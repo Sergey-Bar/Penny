@@ -1,0 +1,12 @@
+competitor_id,competitor_name,feature_name,domain_l1,availability,israel_fit,evidence_url,accessed_at,quote,confidence,claim_vs_verified,notes
+CMP-OS-05,Maybe,Self-hosted Docker deployment,N,3,0,https://github.com/maybe-finance/maybe,2026-11-29,"fully working personal finance app that can be self hosted with Docker",0.9,verified,"Archived July 2025; self-host only."
+CMP-OS-05,Maybe,AGPLv3 open-source licence,P,3,0,https://github.com/maybe-finance/maybe,2026-11-29,"Maybe is distributed under an AGPLv3 license",0.9,verified,"Trademark restrictions on forks."
+CMP-OS-05,Maybe,No active maintenance,O,0,0,https://github.com/maybe-finance/maybe,2026-11-29,"This repository is no longer actively maintained",0.95,verified,"Archived by owner on 2025-07-27."
+CMP-OS-05,Maybe,Personal finance app shell,B,2,0,https://github.com/maybe-finance/maybe,2026-11-29,"The personal finance app for everyone",0.7,claim,"High-level positioning; feature detail not captured."
+CMP-OS-05,Maybe,PostgreSQL and Ruby/Rails stack,N,3,0,https://github.com/maybe-finance/maybe,2026-11-29,"PostgreSQL >9.3",0.85,verified,"Ruby on Rails + Hotwire; Docker required for self-host."
+CMP-OS-07,Portfolio Performance,Desktop portfolio performance tracking,E,3,0,https://github.com/portfolio-performance/portfolio,2026-11-29,"Track and evaluate the performance of your investment portfolio across stocks, cryptocurrencies, and other assets.",0.9,verified,"Desktop Eclipse application; no web or mobile app stated."
+CMP-OS-07,Portfolio Performance,PDF statement importers,A,3,0,https://github.com/portfolio-performance/portfolio,2026-11-29,"PDF Importers",0.8,verified,"Importer list is a contribution area; no Israeli broker formats documented."
+CMP-OS-07,Portfolio Performance,Interactive Brokers Flex Query import,A,3,0,https://github.com/portfolio-performance/portfolio,2026-11-29,"Interactive Flex Query Importers",0.8,verified,"Specific to Interactive Brokers."
+CMP-OS-07,Portfolio Performance,No bank aggregation documented,A,0,1,https://github.com/portfolio-performance/portfolio,2026-11-29,"PDF Importers",0.4,claim,"No bank sync or open banking claim; imports are file-based."
+CMP-OS-07,Portfolio Performance,EPL-1.0 open-source licence,P,3,0,https://github.com/portfolio-performance/portfolio,2026-11-29,"Eclipse Public License",0.9,verified,"Eclipse Public License 1.0."
+CMP-OS-07,Portfolio Performance,Offline desktop app with forum/manual,J,3,0,https://github.com/portfolio-performance/portfolio,2026-11-29,"Downloads",0.7,verified,"Manual and forum linked; no cloud account required."

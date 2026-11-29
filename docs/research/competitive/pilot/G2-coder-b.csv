@@ -1,0 +1,15 @@
+feature_id,competitor_id,feature_name,availability,israel_fit,evidence_url,quote,confidence,claim_vs_verified
+FEAT-CON-001,CMP-IL-01,Open banking aggregation (banks and cards),3,3,https://www.riseup.co.il/connections/,"בזכות הבנקאות הפתוחה יכולים לקוחות בנקים וחברות אשראי לשתף את המידע הבנקאי שלהם עם חברה חיצונית",0.85,verified
+FEAT-CAS-001,CMP-IL-01,Proactive monthly cash-flow forecast,3,3,https://www.riseup.co.il/howitworks/,"תזרים רייזאפ צופה כבר בתחילת כל חודש איך הוא עומד להסתיים",0.85,verified
+FEAT-CAS-002,CMP-IL-01,Weekly spending target,3,3,https://www.riseup.co.il/howitworks/,"המערכת מציגה לך מספר שבועי שמראה בזמן אמת כמה כסף הוצאת, כמה נשאר לך השבוע",0.8,verified
+FEAT-CAS-003,CMP-IL-01,Human cash-flow coaching,3,3,https://www.riseup.co.il/howitworks/,"צוות השירות שלנו שמתמחה בייעוץ תזרימי מותאם אישית יהיה שם בשבילך",0.55,claim
+FEAT-CON-002,CMP-GL-01,Direct bank import,3,0,https://www.ynab.com/pricing,"Direct import currently supports select US, Canadian, UK, and EU Banks.",0.9,verified
+FEAT-CON-003,CMP-GL-01,File-based import,2,0,https://www.ynab.com/pricing,"File-Based Import works like a charm.",0.85,verified
+FEAT-B-001,CMP-GL-01,Multi-currency ledger,0,0,https://www.ynab.com/pricing,"You can select the currency you want to use in YNAB, but you can't use multiple currencies together in a single spending plan.",0.9,verified
+FEAT-L-001,CMP-GL-01,Subscription sharing up to six people,3,0,https://www.ynab.com/pricing,"Share YNAB with partners, families, and other close-knit groups of up to six people",0.9,verified
+FEAT-CON-004,CMP-OS-01,Direct bank sync,3,0,https://github.com/letehaha/moneymatter,"manual or synced from your bank through Monobank, SimpleFIN, LunchFlow and Walutomat",0.85,verified
+FEAT-B-002,CMP-OS-01,Multi-currency ledger,3,0,https://github.com/letehaha/moneymatter,"Multi-currency with automatic exchange rates and one base currency for every total",0.85,verified
+FEAT-K-001,CMP-OS-01,MCP server for AI agents,3,0,https://github.com/letehaha/moneymatter,"MoneyMatter exposes a remote MCP server. Add the endpoint to Claude, ChatGPT or any MCP client",0.9,verified
+FEAT-N-001,CMP-OS-01,Self-hosted Docker deployment,3,0,https://github.com/letehaha/moneymatter,"The stack pulls published Docker images (amd64 and arm64) and exposes the whole app on one port",0.85,verified
+FEAT-C-001,CMP-OS-01,Budget rollover,3,0,https://docs.moneymatter.app/budgeting/start-budgeting/,"Pick a Rollover rule for money left in a line at the end of a period. Carry surplus is selected by default.",0.9,verified
+FEAT-E-002,CMP-OS-01,Investment portfolio tracking,3,0,https://github.com/letehaha/moneymatter,"Investments: portfolios of stocks, ETFs and crypto with daily prices",0.85,verified
