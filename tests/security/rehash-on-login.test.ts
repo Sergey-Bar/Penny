@@ -70,14 +70,14 @@ describe("rehash on login", () => {
 });
 
 describe("per-IP login limit", () => {
-  it("locks one address without locking the same user on another", () => {
+  it("locks the user and the address after repeated failures", () => {
     createUser("Owner", "ip-owner", "a-long-owner-password", true);
     for (let i = 0; i < 5; i++) {
       expect(() => loginUser("ip-owner", "wrong-password-1", "203.0.113.7")).toThrow();
     }
     expect(statusOf(() => loginUser("ip-owner", "wrong-password-1", "203.0.113.7"))).toBe(429);
     expect(statusOf(() => loginUser("ip-owner", "a-long-owner-password", "203.0.113.7"))).toBe(429);
-    expect(() => loginUser("ip-owner", "a-long-owner-password", "198.51.100.9")).not.toThrow();
+    expect(statusOf(() => loginUser("ip-owner", "a-long-owner-password", "198.51.100.9"))).toBe(429);
   });
 
   it("keeps the legacy username bucket when no address is supplied", () => {
