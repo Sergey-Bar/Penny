@@ -199,11 +199,11 @@ export function allowedMemberRoute(path: string, method: string, role: "viewer" 
     return true;
   }
   const reads =
-    /^\/api\/(home|summary|cash-ahead|balance-forecast|control|plan|assets|fi|overview|recap|resilience|wellbeing|suggestions|insights|periodic|budgets|categories|transactions|trash|payees|reconciliation|reports|alerts|insurance|planned|notifications|pivot|calendar|today|inbox|business\/(profile|vat))(\/|$)/;
+    /^\/api\/(home|summary|cash-ahead|balance-forecast|control|plan|assets|fi|overview|recap|resilience|wellbeing|suggestions|insights|periodic|budgets|categories|transactions|trash|payees|reconciliation|reports|alerts|trackers|insurance|planned|notifications|pivot|calendar|today|inbox|business\/(profile|vat))(\/|$)/;
   if (/^\/api\/import(\/|$)/.test(path)) return method === "GET" || role === "editor";
   if (method === "GET") return reads.test(path);
   if (role !== "editor") return false;
-  return /^\/api\/(control|plan|periodic|budgets|categories|transactions|trash|payees|reconciliation|reports|alerts|insurance|planned|calendar|inbox|business\/(profile|vat))(\/|$)/.test(
+  return /^\/api\/(control|plan|periodic|budgets|categories|transactions|trash|payees|reconciliation|reports|alerts|trackers|insurance|planned|calendar|inbox|business\/(profile|vat))(\/|$)/.test(
     path,
   );
 }

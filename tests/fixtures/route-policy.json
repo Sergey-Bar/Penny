@@ -1508,6 +1508,15 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/trackers/spend": {
+    "methods": ["GET"],
+    "roles": {
+      "GET": ["admin", "viewer", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/transactions": {
     "methods": ["GET"],
     "roles": {
