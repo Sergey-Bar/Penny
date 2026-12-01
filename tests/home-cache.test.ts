@@ -42,6 +42,15 @@ describe("Home cache", () => {
     expect(readHomeCache(homeCacheKey(1, "2026-05-01", "2026-05-31", "?owner=bob"))).toBe("bob");
   });
 
+  it("evicts the oldest entry when the cache is full", () => {
+    const keys = Array.from({ length: 33 }, (_, i) =>
+      homeCacheKey(1, "2026-05-01", "2026-05-31", `?i=${i}`),
+    );
+    for (const key of keys) writeHomeCache(key, key);
+    expect(readHomeCache(keys[0])).toBeNull();
+    expect(readHomeCache(keys[32])).toBe(keys[32]);
+  });
+
   it("expires after five minutes and can be disabled", () => {
     vi.useFakeTimers();
     const key = homeCacheKey(1, "2026-05-01", "2026-05-31", "");

@@ -94,6 +94,31 @@ describe("IBKR Flex", () => {
     expect(calls[1]).toContain("q=123456");
   });
 
+  it("retries while a statement is not ready and rejects a missing reference", async () => {
+    let getCalls = 0;
+    const pending = new IbkrClient(
+      { flexToken: "token", queryId: "42", baseUrl: "https://ibkr.test" },
+      (async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/SendRequest"))
+          return new Response(
+            "<FlexQueryResponse><ReferenceCode>r1</ReferenceCode></FlexQueryResponse>",
+          );
+        getCalls += 1;
+        return getCalls === 1
+          ? new Response("<ErrorMessage>statement not ready 1019</ErrorMessage>", { status: 500 })
+          : new Response(statementXml);
+      }) as typeof fetch,
+    );
+    await expect(pending.statement(2)).resolves.toContain("FlexQueryResponse");
+    expect(getCalls).toBe(2);
+    const missing = new IbkrClient(
+      { flexToken: "token", queryId: "42", baseUrl: "https://ibkr.test" },
+      (async () => new Response("<FlexQueryResponse></FlexQueryResponse>")) as typeof fetch,
+    );
+    await expect(missing.statement()).rejects.toMatchObject({ code: "bad_response" });
+  });
+
   it("maps a refused Flex request and missing configuration", async () => {
     const client = new IbkrClient(
       { flexToken: "token", queryId: "42", baseUrl: "https://ibkr.test" },

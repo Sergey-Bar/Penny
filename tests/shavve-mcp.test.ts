@@ -57,6 +57,38 @@ describe("Shavve MCP client", () => {
     await expect(tool.netWorth()).rejects.toMatchObject({ code: "tool" });
   });
 
+  it("falls back to text and maps transport/server errors", async () => {
+    const textClient = new ShavveClient(
+      { endpoint: "https://mcp.shavve.test", apiToken: "key" },
+      mock(() =>
+        json({ jsonrpc: "2.0", id: 1, result: { content: [{ type: "text", text: "plain" }] } }),
+      ).fn,
+    );
+    await expect(textClient.netWorth()).resolves.toEqual({ text: "plain" });
+    const empty = new ShavveClient(
+      { endpoint: "https://mcp.shavve.test", apiToken: "key" },
+      mock(() => json({ jsonrpc: "2.0", id: 1, result: {} })).fn,
+    );
+    await expect(empty.netWorth()).resolves.toEqual({});
+    const server = new ShavveClient(
+      { endpoint: "https://mcp.shavve.test", apiToken: "key" },
+      mock(() => json({ error: "down" }, 500)).fn,
+    );
+    await expect(server.netWorth()).rejects.toMatchObject({ code: "unavailable" });
+    const offline = new ShavveClient(
+      { endpoint: "https://mcp.shavve.test", apiToken: "key" },
+      (async () => {
+        throw new Error("offline");
+      }) as typeof fetch,
+    );
+    await expect(offline.netWorth()).rejects.toMatchObject({ code: "unavailable" });
+    const bad = new ShavveClient(
+      { endpoint: "https://mcp.shavve.test", apiToken: "key" },
+      mock(() => new Response("not json")).fn,
+    );
+    await expect(bad.listTools()).rejects.toMatchObject({ code: "bad_response" });
+  });
+
   it("fails closed without configuration", () => {
     expect(() => new ShavveClient({ endpoint: "", apiToken: "" })).toThrow(ShavveError);
   });

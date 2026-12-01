@@ -98,6 +98,52 @@ describe("Moneytor client", () => {
     ).rejects.toMatchObject({ code: "rate_limit", retryAfterMs: 120_000 });
   });
 
+  it("reads asset worth and insurance summaries", async () => {
+    const { fn, calls } = mock((url) =>
+      url.includes("assetWorth") ? json({ total: 100 }) : json({ insurance: [{ id: "i1" }] }),
+    );
+    const client = new MoneytorClient({ token: "t", baseUrl: base }, fn);
+    await expect(client.assetWorth()).resolves.toEqual({ total: 100 });
+    await expect(client.insurance()).resolves.toEqual([{ id: "i1" }]);
+    expect(calls.map((call) => call.url)).toEqual([
+      `${base}/api/v1/assetWorth`,
+      `${base}/api/v1/insurance`,
+    ]);
+  });
+
+  it("maps charged amounts and pending status", async () => {
+    const { fn } = mock(() =>
+      json({
+        transactions: [
+          {
+            id: "t1",
+            assetId: "a1",
+            date: "2026-05-01",
+            description: "Shop",
+            originalAmount: { amount: -10, currency: "usd" },
+            chargedAmount: { amount: -37, currency: "ils" },
+            status: "pending",
+          },
+        ],
+      }),
+    );
+    const client = new MoneytorClient({ token: "t", baseUrl: base }, fn);
+    await expect(client.transactions({ from: "2026-05-01", to: "2026-05-31" })).resolves.toEqual([
+      {
+        id: "t1",
+        assetId: "a1",
+        date: "2026-05-01",
+        description: "Shop",
+        amount: -10,
+        currency: "USD",
+        chargedAmount: -37,
+        chargedCurrency: "ILS",
+        status: "pending",
+        memo: null,
+      },
+    ]);
+  });
+
   it("requires a token", () => {
     expect(() => new MoneytorClient({ token: "" })).toThrow(MoneytorError);
   });
