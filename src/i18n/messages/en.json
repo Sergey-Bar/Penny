@@ -6513,6 +6513,9 @@
   "groupsTable": {
     "intro": "Related transactions, like a trip, a wedding or a renovation, under one tag: how many, when, and what it cost in all.",
     "search": "Search groups",
+    "savedViews": "Saved views",
+    "saveView": "Save view",
+    "viewName": "View name",
     "col_tag": "Name",
     "col_count": "Transactions",
     "col_to": "Dates",
