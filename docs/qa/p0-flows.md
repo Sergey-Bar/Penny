@@ -22,8 +22,8 @@ added here before its spec is written; a change that removes a P0 row needs a re
 The webServer starts with an empty `e2e/.data`, and every CI invocation deletes it again. Inside one
 run the stateful projects run in this order so they cannot race:
 
-`desktop` + `mobile` + `a11y` -> `flows` (onboarding/import) -> `lock` (passkey) -> `profiles` ->
-`backup` -> `visual` -> `auth`.
+`desktop` + `mobile` + `a11y` -> `flows` (onboarding) -> `imports` (text import) -> `lock`
+(passkey) -> `profiles` -> `backup` -> `visual` -> `auth`.
 
 `auth` runs last because it leaves `app_users` behind. A spec that needs a clean household resets it
 itself through `e2e/fixtures/reset.ts`; a spec that needs rows seeds them through the real API.

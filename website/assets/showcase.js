@@ -57,16 +57,6 @@ if (vault) {
   }
   reduced.addEventListener("change", () => effects.forEach((effect) => effect.cancel()));
 
-  document.querySelector(".vault-cta")?.addEventListener("click", (event) => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    event.preventDefault();
-    if (location.hash !== "#sample-vault") history.pushState(null, "", "#sample-vault");
-    const { top, bottom } = vault.getBoundingClientRect();
-    const navBottom = Math.max(0, navBar?.getBoundingClientRect().bottom ?? 0);
-    if (top < navBottom || bottom > innerHeight) vault.scrollIntoView({ block: "start" });
-    activeTab.focus({ preventScroll: true });
-    playChart();
-  });
 }
 
 const policy = document.getElementById("policy-dialog");
@@ -112,91 +102,132 @@ if (shotDialog && typeof shotDialog.showModal === "function") {
   });
 }
 
+const PAUSE_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="6" width="3.500" height="12" rx="1"/><rect x="13.500" y="6" width="3.500" height="12" rx="1"/></svg>';
+const PLAY_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.500 6.200v11.600a.800.800 0 0 0 1.200.700l9.300-5.800a.800.800 0 0 0 0-1.400L9.700 5.500a.800.800 0 0 0-1.200.700z"/></svg>';
 const importFlow = document.querySelector("[data-import-flow]");
 if (importFlow) {
-  const sources = [...importFlow.querySelectorAll("[data-flow-source]")];
-  const origin = importFlow.querySelector("[data-flow-origin]");
   const he = document.documentElement.lang === "he";
   const money = new Intl.NumberFormat(he ? "he-IL" : "en-IL");
-  const samples = {
-    bank: [
-      [["שופרסל · 043", "SHUFERSAL 043"], -126, ["שופרסל", "Shufersal"], ["מזון", "Groceries"]],
-      [["ארומה · 021", "AROMA 021"], -182, ["ארומה", "Aroma"], ["אוכל בחוץ", "Dining out"]],
-    ],
-    web: [
-      [["פז · 019", "PAZ 019"], -38, ["פז", "Paz"], ["תחבורה", "Transport"]],
-      [["נטפליקס", "NETFLIX.COM"], -55, ["נטפליקס", "Netflix"], ["מנויים", "Subscriptions"]],
-    ],
-    file: [
-      [["סופר־פארם", "SUPER-PHARM"], -72, ["סופר־פארם", "Super-Pharm"], ["בריאות", "Health"]],
-      [["בזק", "BEZEQ"], -109, ["בזק", "Bezeq"], ["תקשורת", "Communications"]],
-    ],
+  const values = [-126, -182, -55, -109];
+  const captions = he
+    ? { waiting: "ממתין לתנועות", loading: "קולט תנועות ל־Penny", recognizing: "מזהה בתי עסק", rules: "מחיל את הכללים שלכם", matching: "מתאים העברות והחזרים", categories: "מסווג תנועות", transactions: "התנועות סווגו", settled: "התמונה מעודכנת" }
+    : { waiting: "Waiting for transactions", loading: "Loading transactions into Penny", recognizing: "Recognizing merchants", rules: "Applying your rules", matching: "Matching transfers and refunds", categories: "Sorting transactions", transactions: "Transactions sorted", settled: "Your picture is up to date" };
+  const phaseOrder = ["waiting", "loading", "recognizing", "rules", "matching", "categories", "transactions", "settled"];
+  const phaseDuration = [1000, 3500, 1500, 1500, 1500, 1500, 2300, 2800];
+  const phaseIndex = (phase) => phaseOrder.indexOf(phase);
+  const phaseDetails = he ? {
+    waiting: ["ממתין לתנועה חדשה", ""],
+    loading: ["4 תנועות", "נקלטות ב־Penny"],
+    recognizing: ["NETFLIX.COM", "נטפליקס"],
+    rules: ["שופרסל · 043", "מזון"],
+    matching: ["העברה לחיסכון", "שני צדדים מותאמים"],
+    categories: ["בזק · 109", "תקשורת"],
+    transactions: ["4 תנועות", "סווגו ונבדקו"],
+    settled: ["עו״ש עודכן", "₪24,208"],
+  } : {
+    waiting: ["Waiting for a new transaction", ""],
+    loading: ["4 transactions", "Loading into Penny"],
+    recognizing: ["NETFLIX.COM", "Netflix"],
+    rules: ["SHUFERSAL · 043", "Groceries"],
+    matching: ["Transfer to savings", "Both sides matched"],
+    categories: ["BEZEQ · 109", "Utilities"],
+    transactions: ["4 transactions", "Sorted and checked"],
+    settled: ["Checking updated", "₪24,208"],
   };
-  const fields = ["", "-extra"].map((suffix) => ({
-    labels: Object.fromEntries(["raw", "name", "category", "step"]
-      .map((key) => [key, importFlow.querySelector(`[data-flow-${key}${suffix}]`)])),
-    amounts: importFlow.querySelectorAll(`[data-flow-amount${suffix}]`),
-  }));
-  const balance = importFlow.querySelector("[data-flow-balance]");
-  const finalBalance = importFlow.querySelector("[data-flow-balance-final]");
+  const activeItems = { recognizing: "2", rules: "0", matching: "3", categories: "1" };
+  const views = [...importFlow.querySelectorAll("[data-output-view]")];
+  const checks = [...importFlow.querySelectorAll("[data-flow-check]")];
+  const story = importFlow.querySelector(".ingest-story");
+  const caption = importFlow.querySelector("[data-flow-caption]");
+  const detail = importFlow.querySelector("[data-flow-detail]");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const opening = 24680;
-  let balances = [opening - 126, opening - 126 - 182];
+  const finalBalance = opening + values.reduce((sum, value) => sum + value, 0);
+  let timer;
+  let flowVisible = !("IntersectionObserver" in window);
+  let flowPaused = false;
 
-  function paintBalance(value) {
-    balance.textContent = "₪" + money.format(value);
+  function setPhase(phase) {
+    story.dataset.flowPhase = phase;
+    story.style.setProperty("--flow-progress", phaseIndex(phase) / (phaseOrder.length - 1));
+    story.dataset.flowActiveItem = activeItems[phase] || "none";
+    story.dataset.flowFocus = phaseIndex(phase) < phaseIndex("loading") ? "input" : phaseIndex(phase) < phaseIndex("transactions") ? "engine" : "output";
+    caption.textContent = captions[phase];
+    if (detail) {
+      const [raw, result] = phaseDetails[phase];
+      detail.querySelector("code").textContent = raw;
+      detail.querySelector("b").textContent = result;
+      detail.classList.toggle("is-empty", !result);
+    }
+    const index = phaseIndex(phase);
+    const firstStep = phaseIndex("recognizing");
+    const firstOutput = phaseIndex("transactions");
+    for (const check of checks) {
+      const step = Number(check.dataset.flowCheck);
+      check.dataset.state = index < firstStep ? "pending" : index >= firstOutput || step < index - firstStep ? "complete" : step === index - firstStep ? "active" : "pending";
+    }
+    const output = phase === "settled" ? "accounts" : index >= firstOutput ? "transactions" : "waiting";
+    for (const view of views) view.hidden = view.dataset.outputView !== output;
   }
 
-  function showSource(source) {
-    for (const button of sources) button.setAttribute("aria-pressed", String(button === source));
-    origin.textContent = source.querySelector(".ingest-source-label").textContent;
-    const rows = samples[source.dataset.flowSource];
-    balances = [opening + rows[0][1], opening + rows[0][1] + rows[1][1]];
-    rows.forEach(([raw, amount, names, categories], index) => {
-      const { labels, amounts } = fields[index];
-      const category = categories[he ? 0 : 1];
-      labels.raw.textContent = raw[he ? 0 : 1];
-      labels.name.textContent = names[he ? 0 : 1];
-      labels.category.textContent = category;
-      labels.step.textContent = (he ? "סיווג לקטגוריה " : "Categorized as ") + category;
-      for (const label of amounts) {
-        label.textContent = (amount < 0 ? "−" : "+") + "₪" + money.format(Math.abs(amount));
-      }
+  function updateMode() {
+    clearTimeout(timer);
+    if (reduced.matches || document.documentElement.classList.contains("motion-off")) {
+      setPhase("settled");
+      return;
+    }
+    // Off screen the story rests at its start, so it always plays from the beginning when scrolled to.
+    if (!flowVisible) {
+      setPhase("waiting");
+      return;
+    }
+    if (flowPaused) return; // stays on the phase it was showing
+    let index = 0;
+    const tick = () => {
+      setPhase(phaseOrder[index]);
+      timer = setTimeout(() => {
+        index = (index + 1) % phaseOrder.length;
+        tick();
+      }, phaseDuration[index]);
+    };
+    tick();
+  }
+
+  function syncFlow() {
+    const running = flowVisible && !flowPaused;
+    importFlow.classList.toggle("is-quiet", !running);
+    for (const svg of importFlow.querySelectorAll("svg:has(animateMotion)")) {
+      if (running) svg.unpauseAnimations();
+      else svg.pauseAnimations();
+    }
+    updateMode();
+  }
+  const flowNote = importFlow.querySelector(".ingest-sample-note");
+  if (flowNote) {
+    const pause = Object.assign(document.createElement("button"), { type: "button", className: "demo-pause" });
+    const paint = () => {
+      pause.innerHTML = flowPaused ? PLAY_ICON : PAUSE_ICON;
+      pause.setAttribute("aria-label", he ? (flowPaused ? "המשך ההדגמה" : "השהיית ההדגמה") : (flowPaused ? "Resume the demo" : "Pause the demo"));
+    };
+    pause.addEventListener("click", () => {
+      flowPaused = !flowPaused;
+      paint();
+      syncFlow();
     });
-    finalBalance.textContent = "₪" + money.format(balances[1]);
-    paintBalance(reduced.matches || importFlow.classList.contains("is-quiet") ? balances[1] : opening);
-    importFlow.classList.remove("is-flowing");
-    importFlow.getBoundingClientRect();
-    importFlow.classList.add("is-flowing");
+    paint();
+    flowNote.prepend(pause);
   }
-
-  // Use the same clock for the row highlights and the running balance.
-  function advanceBalance(event) {
-    if (event.animationName !== "ingest-accent" || event.pseudoElement) return;
-    const { flowBalanceStep } = event.target.dataset;
-    if (flowBalanceStep !== undefined) paintBalance([opening, ...balances][Number(flowBalanceStep)]);
+  for (const element of importFlow.querySelectorAll("[data-flow-balance]")) element.textContent = "₪" + money.format(finalBalance);
+  for (const element of importFlow.querySelectorAll("[data-flow-change]")) element.textContent = "−₪" + money.format(Math.abs(finalBalance - opening));
+  reduced.addEventListener("change", updateMode);
+  new MutationObserver(updateMode).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  if (!flowVisible) {
+    new IntersectionObserver(([entry]) => {
+      flowVisible = entry.isIntersecting;
+      syncFlow();
+    }, { threshold: 0.3 }).observe(importFlow);
   }
-
-  importFlow.addEventListener("animationstart", advanceBalance);
-  importFlow.addEventListener("animationiteration", advanceBalance);
-  reduced.addEventListener("change", () => paintBalance(balances[1]));
-  for (const source of sources) source.addEventListener("click", () => showSource(source));
-  if ("IntersectionObserver" in window) {
-    const stages = [...importFlow.querySelectorAll(".ingest-card")];
-    const inView = new Set();
-    importFlow.classList.add("is-quiet");
-    const observer = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting } of entries) {
-        if (isIntersecting) inView.add(target);
-        else inView.delete(target);
-      }
-      importFlow.classList.toggle("is-quiet", inView.size === 0);
-      if (inView.size) importFlow.classList.add("is-flowing");
-    });
-    for (const stage of stages) observer.observe(stage);
-  } else {
-    importFlow.classList.add("is-flowing");
-  }
+  updateMode();
 }
 
 const ai = document.querySelector("#ai .ai-demo");

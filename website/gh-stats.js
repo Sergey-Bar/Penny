@@ -1,8 +1,10 @@
-// Live GitHub numbers (stars, total installer downloads, latest version) for every [data-gh-stats] box on the page.
+// Live GitHub numbers (stars, total release downloads, counted like the README badge, latest version) for every [data-gh-stats] box on the page.
 // Cached for an hour per visitor (GitHub allows 60 unauthenticated calls an hour); hidden if GitHub can't be reached.
 const REPO = "Sergey-Bar/Penny";
 const KEY = "penny-gh-stats";
 const boxes = document.querySelectorAll("[data-gh-stats]");
+// Coding agents commit under ordinary user accounts, so GitHub lists them as people. They are not contributors here.
+const AI_ACCOUNTS = new Set(["claude", "copilot", "codex", "cursoragent", "devin-ai-integration", "google-labs-jules", "openhands-agent", "sweep-ai", "aider"]);
 
 async function load() {
   try {
@@ -14,7 +16,7 @@ async function load() {
   const stats = {
     at: Date.now(),
     stars: repo.stargazers_count,
-    downloads: releases.reduce((s, r) => s + r.assets.filter((a) => !/sha256sums/i.test(a.name)).reduce((t, a) => t + a.download_count, 0), 0),
+    downloads: releases.reduce((s, r) => s + r.assets.reduce((t, a) => t + a.download_count, 0), 0),
     version: releases.find((r) => !r.draft && !r.prerelease)?.tag_name ?? null,
   };
   try { sessionStorage.setItem(KEY, JSON.stringify(stats)); } catch {}
@@ -27,6 +29,7 @@ if (boxes.length) {
       const fmt = new Intl.NumberFormat(document.documentElement.lang, { notation: s.downloads >= 10_000 ? "compact" : "standard" });
       for (const box of boxes) {
         for (const el of box.querySelectorAll("[data-gh]")) {
+          if (!(el.dataset.gh in s)) continue; // filled elsewhere (the contributor count)
           const v = s[el.dataset.gh];
           if (v == null) el.closest("li, .fact")?.remove();
           else el.textContent = typeof v === "number" ? fmt.format(v) : v;
@@ -40,7 +43,7 @@ if (boxes.length) {
 // Contributors: the list in the page is a snapshot; this replaces it with the current one from GitHub, so a new
 // contributor shows up without a site change. Bots are left out. Cached like the numbers above; on failure the snapshot stays.
 const people = document.querySelector("[data-contributors]");
-const PEOPLE_KEY = "penny-gh-people";
+const PEOPLE_KEY = "penny-gh-people-2";
 
 async function loadPeople() {
   try {
@@ -50,7 +53,7 @@ async function loadPeople() {
   const r = await fetch(`https://api.github.com/repos/${REPO}/contributors?per_page=100`, { headers: { Accept: "application/vnd.github+json" } });
   if (!r.ok) throw new Error(r.status);
   const list = (await r.json())
-    .filter((c) => c.type === "User")
+    .filter((c) => c.type === "User" && !AI_ACCOUNTS.has(c.login.toLowerCase()))
     .map((c) => ({ login: c.login, avatar: c.avatar_url, count: c.contributions }));
   try { sessionStorage.setItem(PEOPLE_KEY, JSON.stringify({ at: Date.now(), list })); } catch {}
   return list;
@@ -68,6 +71,7 @@ if (people) {
   loadPeople()
     .then((list) => {
       if (!list.length) return;
+      for (const el of document.querySelectorAll('[data-gh="contributors"]')) el.textContent = list.length.toLocaleString(he ? "he" : "en");
       const seen = new Set(list.map((c) => c.login.toLowerCase()));
       const items = list.map((c) => {
         const li = document.createElement("li");

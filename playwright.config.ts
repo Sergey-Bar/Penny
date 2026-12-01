@@ -13,9 +13,10 @@ const chrome = process.env.CI ? undefined : "chrome";
 
 // Runs against a production server with its own empty data folder, so tests never touch your real database.
 // Project order is a dependency chain, not a preference:
-//   desktop/mobile/a11y (read-only) -> flows (reset household) -> lock (changes the app lock) ->
-//   profiles (adds a second profile) -> backup (restores a whole database) -> visual (resets and
-//   seeds, skipped unless PENNY_VISUAL=1) -> auth (leaves app_users behind, so it must be last).
+//   desktop/mobile/a11y (read-only) -> flows (onboarding) -> imports (text import) -> lock (changes
+//   the app lock) -> profiles (adds a second profile) -> backup (restores a whole database) ->
+//   visual (resets and seeds, skipped unless PENNY_VISUAL=1) -> auth (leaves app_users behind, so
+//   it must be last).
 export default defineConfig({
   testDir: "e2e",
   grep: SCRIPT === "e2e:p0" ? /@p0/ : undefined,
@@ -59,16 +60,25 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], channel: chrome },
     },
     {
-      // Onboarding and import reset household data, so they run after the stateless projects.
+      // Onboarding resets household data, so it runs after the stateless projects.
       name: "flows",
-      testMatch: /(onboarding|import-text)\.spec\.ts$/,
+      testMatch: /onboarding\.spec\.ts$/,
       dependencies: ["desktop", "mobile", "a11y"],
+      use: { ...devices["Desktop Chrome"], channel: chrome },
+    },
+    {
+      // A separate project, not a second file in `flows`: Playwright runs files in one project in
+      // parallel across workers. Import's beforeEach completes onboarding, which raced the
+      // first-run test's "welcome" write and sent / to /focus. The dependency serializes the files.
+      name: "imports",
+      testMatch: /import-text\.spec\.ts$/,
+      dependencies: ["flows"],
       use: { ...devices["Desktop Chrome"], channel: chrome },
     },
     {
       name: "lock",
       testMatch: /passkey\.spec\.ts$/,
-      dependencies: ["flows"],
+      dependencies: ["imports"],
       use: { ...devices["Desktop Chrome"], channel: chrome },
     },
     {

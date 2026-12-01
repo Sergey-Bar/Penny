@@ -4,36 +4,44 @@ import { ApiError } from "@/server/lib/api-error";
 import { randomBytes, scryptSync, timingSafeEqual, createHash } from "node:crypto";
 import { getDb } from "@/server/db";
 export const USER_COOKIE = "penny-user";
-/** New password hashes use this scrypt cost; a legacy N=16384 hash is upgraded after a good login. */
-export const SCRYPT_N = 2 ** 17;
-const SCRYPT_LEGACY = 2 ** 14;
-const scryptOptions = (n: number) => ({ N: n, r: 8, p: 1, maxmem: 128 * n * 8 * 2 });
 export type AppUser = { id: number; name: string; username: string; isAdmin: boolean };
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
-
-/** `N:salt:hash` for new hashes; `salt:hash` is the format written before the cost bump. */
-function hashPassword(password: string, n = SCRYPT_N): string {
-  const salt = randomBytes(16).toString("hex");
-  return `${n}:${salt}:${scryptSync(password, salt, 64, scryptOptions(n)).toString("hex")}`;
-}
-
-function parsePasswordHash(stored: string): {
-  n: number;
-  salt: string;
-  hash: string;
-  legacy: boolean;
-} {
-  const parts = stored.split(":");
-  if (parts.length === 3) {
-    const n = Number(parts[0]);
-    return {
-      n: Number.isFinite(n) && n >= 2 ** 14 ? n : SCRYPT_LEGACY,
-      salt: parts[1],
-      hash: parts[2],
-      legacy: false,
-    };
+const SCRYPT_COST = 17;
+const SCRYPT_MIN = 14;
+const SCRYPT_MAX = 17;
+const DUMMY_SALT = "00000000000000000000000000000000";
+const DUMMY_HASH = "00".repeat(64);
+const scryptOptions = (cost: number) => ({
+  N: 2 ** cost,
+  r: 8,
+  p: 1,
+  maxmem: 128 * 2 ** cost * 8 * 2,
+});
+const hashPassword = (password: string, salt: string) =>
+  `scrypt$${SCRYPT_COST}$${salt}$${scryptSync(password, salt, 64, scryptOptions(SCRYPT_COST)).toString("hex")}`;
+function verifyPassword(password: string, stored: string): boolean {
+  let cost = SCRYPT_COST;
+  let salt = DUMMY_SALT;
+  let hash = DUMMY_HASH;
+  const [scheme, costText, storedSalt, storedHash] = stored.split("$");
+  if (scheme === "scrypt" && storedSalt && storedHash && Number.isInteger(Number(costText))) {
+    const parsed = Number(costText);
+    if (parsed >= SCRYPT_MIN && parsed <= SCRYPT_MAX) {
+      cost = parsed;
+      salt = storedSalt;
+      hash = storedHash;
+    }
+  } else {
+    const [legacySalt, legacyHash] = stored.split(":");
+    if (legacySalt && legacyHash) {
+      cost = SCRYPT_MIN;
+      salt = legacySalt;
+      hash = legacyHash;
+    }
   }
-  return { n: SCRYPT_LEGACY, salt: parts[0] ?? "", hash: parts[1] ?? "", legacy: true };
+  const expected = Buffer.from(hash, "hex");
+  if (expected.length !== 64) return false;
+  return timingSafeEqual(scryptSync(password, salt, 64, scryptOptions(cost)), expected);
 }
 
 export const accessEnabled = () => !!getDb().prepare("SELECT 1 FROM app_users LIMIT 1").get();
@@ -95,7 +103,8 @@ export function createUser(name: unknown, username: unknown, password: unknown, 
       "Use a name, a 3–50 character username and a password of at least 12 characters",
       400,
     );
-  const passwordHash = hashPassword(password);
+  const salt = randomBytes(16).toString("hex");
+  const passwordHash = hashPassword(password, salt);
   return Number(
     getDb()
       .prepare("INSERT INTO app_users(name,username,password_hash,is_admin) VALUES (?,?,?,?)")
@@ -155,10 +164,8 @@ export function loginUser(
   const user = db
     .prepare("SELECT id,password_hash FROM app_users WHERE username=? AND disabled=0")
     .get(username.toLowerCase()) as { id: number; password_hash: string } | undefined;
-  const parsed = parsePasswordHash(user?.password_hash ?? `0:${"0".repeat(32)}:${"0".repeat(128)}`);
-  const candidate = scryptSync(password, parsed.salt, 64, scryptOptions(parsed.n));
-  const stored = Buffer.from(parsed.hash, "hex");
-  const valid = stored.length === candidate.length && timingSafeEqual(candidate, stored);
+  const stored = user?.password_hash ?? `scrypt$${SCRYPT_COST}$${DUMMY_SALT}$${DUMMY_HASH}`;
+  const valid = verifyPassword(password, stored);
   if (!user || !valid) {
     const failures = (attempt?.failures ?? 0) + 1;
     db.prepare(
@@ -169,17 +176,11 @@ export function loginUser(
   db.prepare("DELETE FROM access_attempts WHERE username=?").run(key);
   // A good login is the only moment the plaintext is available to move a legacy hash to the new cost.
   // The conditional update never overwrites a concurrent password change; a failure leaves login valid.
-  if (parsed.legacy) {
-    try {
-      db.prepare("UPDATE app_users SET password_hash=? WHERE id=? AND password_hash=?").run(
-        hashPassword(password),
-        user.id,
-        user.password_hash,
-      );
-    } catch {
-      // Best effort: the old hash still verifies at its recorded cost.
-    }
-  }
+  if (!stored.startsWith(`scrypt$${SCRYPT_COST}$`))
+    db.prepare("UPDATE app_users SET password_hash=? WHERE id=?").run(
+      hashPassword(password, randomBytes(16).toString("hex")),
+      user.id,
+    );
   return newSession(user.id, { ...meta, ip });
 }
 export function endUserSession(request: Request) {

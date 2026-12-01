@@ -6,7 +6,7 @@ const holder = vi.hoisted(() => ({ db: null as unknown as Database.Database }));
 vi.mock("@/server/db", () => ({ getDb: () => holder.db }));
 
 import { runMigrations } from "@/server/db/migrate";
-import { SCRYPT_N, createUser, loginUser } from "@/server/lib/user-access";
+import { createUser, loginUser } from "@/server/lib/user-access";
 
 function legacyHash(password: string): string {
   const salt = randomBytes(16).toString("hex");
@@ -19,6 +19,11 @@ function storedHash(id: number): string {
       password_hash: string;
     }
   ).password_hash;
+}
+
+function hashFormat(stored: string) {
+  const [scheme, cost, salt, hash] = stored.split("$");
+  return { scheme, cost, salt, hash };
 }
 
 function statusOf(fn: () => unknown): number | undefined {
@@ -43,7 +48,11 @@ afterEach(() => holder.db.close());
 describe("rehash on login", () => {
   it("writes new passwords at the new scrypt cost with a versioned format", () => {
     const id = createUser("Owner", "hash-owner", "a-long-owner-password", true);
-    expect(storedHash(id)).toMatch(new RegExp(`^${SCRYPT_N}:[0-9a-f]{32}:[0-9a-f]{128}$`));
+    const stored = hashFormat(storedHash(id));
+    expect(stored.scheme).toBe("scrypt");
+    expect(stored.cost).toBe("17");
+    expect(stored.salt).toMatch(/^[0-9a-f]{32}$/);
+    expect(stored.hash).toMatch(/^[0-9a-f]{128}$/);
   });
 
   it("upgrades a legacy hash only after a successful login", () => {
@@ -55,7 +64,7 @@ describe("rehash on login", () => {
     expect(storedHash(id)).toBe(legacy);
 
     loginUser("legacy-owner", "a-long-owner-password", "10.0.0.1");
-    expect(storedHash(id)).toMatch(new RegExp(`^${SCRYPT_N}:`));
+    expect(hashFormat(storedHash(id))).toMatchObject({ scheme: "scrypt", cost: "17" });
     expect(() => loginUser("legacy-owner", "a-long-owner-password", "10.0.0.1")).not.toThrow();
   });
 });

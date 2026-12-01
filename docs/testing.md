@@ -105,8 +105,9 @@ Do not test Server Components here. Test the client component that receives thei
 Playwright builds the app and serves it on port 3100 with an isolated `e2e/.data` folder. The
 webServer never reuses an existing server, so a test can never attach to a developer's real data.
 Projects run in one dependency chain so state-mutating specs cannot race:
-`desktop` + `mobile` + `a11y` -> `flows` (onboarding/import) -> `lock` (passkey) -> `profiles` ->
-`backup` (replaces the database) -> `visual` -> `auth` (leaves `app_users` behind, so it is last).
+`desktop` + `mobile` + `a11y` -> `flows` (onboarding) -> `imports` (text import) -> `lock`
+(passkey) -> `profiles` -> `backup` (replaces the database) -> `visual` -> `auth` (leaves
+`app_users` behind, so it is last).
 The disposable database is deleted at the next invocation.
 
 The P0 inventory is in `docs/qa/p0-flows.md`: a journey that can lose money, data or access. A P0
