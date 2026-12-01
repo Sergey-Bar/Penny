@@ -337,6 +337,12 @@ export interface AppSettings {
   notifyQuietEnabled: boolean;
   notifyQuietStart: string;
   notifyQuietEnd: string;
+  /** Telegram is the delivery channel for the scheduled digest. */
+  notifyTelegram: boolean;
+  /** Daily/weekly digest on or off. */
+  notifyDigest: boolean;
+  /** Browser/desktop alerts in the bell. */
+  notifyDesktop: boolean;
   language: "en" | "he";
   displayName: string;
   household: Household;
