@@ -3,10 +3,18 @@ import { NextResponse } from "next/server";
 import { getPlan } from "@/server/db/queries/plan";
 import {
   budgetHistory,
+  ensureBudgetPeriodsAhead,
   getPeriodBudget,
+  getStoredBudgetPeriod,
   setRolloverRule,
 } from "@/server/db/queries/budget-periods";
-import { budgetMonthByKey, budgetMonthRange, isRolloverRule } from "@/lib/finance-period";
+import {
+  budgetMonthByKey,
+  budgetMonthRange,
+  budgetScheduleOf,
+  budgetSchedulePeriod,
+  isRolloverRule,
+} from "@/lib/finance-period";
 import { israelToday } from "@/server/lib/date-utils";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 
@@ -16,19 +24,30 @@ export const dynamic = "force-dynamic";
 export const GET = handle("budgets/period", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   const params = new URL(request.url).searchParams;
-  const startDay = getPlan(workspaceId).monthStartDay;
+  const plan = getPlan(workspaceId);
+  const startDay = plan.monthStartDay;
+  const schedule = budgetScheduleOf(plan);
   const today = israelToday();
   const month = params.get("month");
   const months = Math.min(Math.max(Math.trunc(Number(params.get("months") ?? "6")) || 6, 1), 12);
-  if (month && !/^\d{4}-\d{2}$/.test(month)) {
+  const ahead = Math.min(Math.max(Math.trunc(Number(params.get("ahead") ?? "0")) || 0, 0), 12);
+  if (month && !/^(?:\d{4}-\d{2}|[WBS]:[\w:-]+)$/.test(month)) {
     return NextResponse.json({ error: "invalid month" }, { status: 400 });
   }
-  const range = month ? budgetMonthByKey(startDay, month) : budgetMonthRange(startDay, today);
-  const { lines, view } = getPeriodBudget(workspaceId, range, startDay);
+  const range = month
+    ? (getStoredBudgetPeriod(workspaceId, month) ??
+      (schedule.kind === "monthly" ? budgetMonthByKey(startDay, month) : null))
+    : schedule.kind === "monthly"
+      ? budgetMonthRange(startDay, today)
+      : budgetSchedulePeriod(schedule, today);
+  if (!range) return NextResponse.json({ error: "unknown period" }, { status: 404 });
+  if (ahead > 0) ensureBudgetPeriodsAhead(workspaceId, schedule, today, ahead, startDay);
+  const { lines, view } = getPeriodBudget(workspaceId, range, startDay, schedule);
   return NextResponse.json({
     view,
     lines,
-    history: budgetHistory(workspaceId, startDay, today, months),
+    schedule,
+    history: budgetHistory(workspaceId, startDay, today, months, schedule),
   });
 });
 

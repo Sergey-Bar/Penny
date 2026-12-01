@@ -25,6 +25,7 @@ export function PivotView() {
   const tBoard = useTranslations("board");
   const locale = useLocale();
   const [months, setMonths] = useState<(typeof RANGES)[number]>(6);
+  const [percent, setPercent] = useState(false);
   const [open, setOpen] = useState<number[]>([]);
   const q = useQuery({ queryKey: ["pivot", months], queryFn: () => getPivot(months) });
   if (q.isError) return <DataState error onRetry={() => void q.refetch()} />;
@@ -36,6 +37,8 @@ export function PivotView() {
       new Date(`${m}-01T12:00:00`),
     );
   const money = (n: number) => (n ? shekels(Math.round(n), locale) : "–");
+  const cellText = (value: number, rowTotal: number) =>
+    percent && rowTotal > 0 ? `${Math.round((value / rowTotal) * 100)}%` : money(value);
   const totals = pivotTotals(rows, q.data.months.length);
   const grand = totals.reduce((s, x) => s + x, 0);
 
@@ -89,7 +92,7 @@ export function PivotView() {
                   : undefined
               }
             >
-              <bdi data-money>{money(a)}</bdi>
+              <bdi data-money>{cellText(a, r.total)}</bdi>
             </Link>
           </td>
         ))}
@@ -107,12 +110,23 @@ export function PivotView() {
     <section aria-label={t("title")} className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">{t("hint")}</p>
-        <Segmented
-          label={t("range")}
-          value={String(months)}
-          onChange={(v) => setMonths(Number(v) as (typeof RANGES)[number])}
-          options={RANGES.map((n) => ({ value: String(n), label: t("months", { n }) }))}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <Segmented
+            label={t("view")}
+            value={percent ? "percent" : "amount"}
+            onChange={(v) => setPercent(v === "percent")}
+            options={[
+              { value: "amount", label: t("amount") },
+              { value: "percent", label: t("percent") },
+            ]}
+          />
+          <Segmented
+            label={t("range")}
+            value={String(months)}
+            onChange={(v) => setMonths(Number(v) as (typeof RANGES)[number])}
+            options={RANGES.map((n) => ({ value: String(n), label: t("months", { n }) }))}
+          />
+        </div>
       </div>
       {rows.length === 0 ? (
         <DataState period />
@@ -155,7 +169,7 @@ export function PivotView() {
                 </th>
                 {totals.map((x, i) => (
                   <td key={i} className="px-3 py-2.5 text-end tabular-nums">
-                    <bdi data-money>{money(x)}</bdi>
+                    <bdi data-money>{cellText(x, grand)}</bdi>
                   </td>
                 ))}
                 <td className="px-3 py-2.5 text-end tabular-nums">

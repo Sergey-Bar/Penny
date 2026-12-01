@@ -17,11 +17,13 @@ Node.js 22 or newer. Before you open a PR:
 npm run qa:all         # typegen, typecheck, lint, format, knip, OpenAPI drift, test focus, security gate, coverage
 npm run test:components  # React Testing Library + happy-dom + axe
 npm run test:fuzz        # property and fuzz tests
-npm run e2e:p0           # the P0 end-to-end gate
+npm run e2e:p0           # the P0 end-to-end gate, listed in docs/qa/p0-flows.md
 npm run e2e              # full end-to-end, required for a P0 or import change
 ```
 
 The full pyramid, owners, test-data rules and flaky policy are in [docs/testing.md](docs/testing.md).
+The explicit P0 journey inventory is [docs/qa/p0-flows.md](docs/qa/p0-flows.md); a new money, data or
+access journey is added there before its spec.
 A new route must be declared in `tests/fixtures/route-policy.ts`; the manifest test and the
 authorization matrix both fail until it is.
 
@@ -92,7 +94,7 @@ Penny/
 - Every new pure function gets a Vitest test.
 - UI text goes in both `he.json` and `en.json`. Hebrew text does not use the product name.
 - Commits follow Conventional Commits: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`.
-- Comments explain *why*, not *what*. No em dashes in code, commits or docs.
+- Comments explain _why_, not _what_. No em dashes in code, commits or docs.
 - UI copy never names competitors.
 - Never commit real bank data, passwords, account numbers, or screenshots that show them.
 

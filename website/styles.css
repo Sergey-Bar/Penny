@@ -2343,3 +2343,11 @@ a.feat { transition: border-color var(--t-press) ease, background-color var(--t-
 @keyframes plan-fill { from { inline-size: 0; } to { inline-size: var(--w); } }
 @keyframes plan-line-in { from { stroke-dasharray: 100; stroke-dashoffset: 100; } to { stroke-dasharray: 100; stroke-dashoffset: 0; } }
 @keyframes plan-detail-in { from { opacity: 0; } }
+
+/* Connection status matrix (Beta / Coming soon / Not supported). */
+.status-table { width: 100%; margin: 1rem 0 1.25rem; border-collapse: collapse; font-size: 0.9rem; }
+.status-table caption { text-align: start; font-weight: 700; margin-bottom: 0.5rem; }
+.status-table th, .status-table td { padding: 0.5rem 0.6rem; border-bottom: 1px solid color-mix(in oklab, currentColor 16%, transparent); text-align: start; vertical-align: top; }
+.status-table th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.7; }
+.status-table td:first-child { white-space: nowrap; font-weight: 600; }
+@media (max-width: 640px) { .status-table { display: block; overflow-x: auto; } }

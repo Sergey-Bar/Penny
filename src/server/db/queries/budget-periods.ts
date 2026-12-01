@@ -2,19 +2,22 @@ import "server-only";
 
 import { getDb } from "../index";
 import { getBudgetMoves } from "./budgets";
-import { spendByCategory } from "../../finance/facts";
+import { cashBetween, spendByCategory } from "../../finance/facts";
 import { addDays } from "@/server/lib/date-utils";
 import {
   budgetMonthByKey,
   budgetMonthRange,
+  budgetSchedulePeriod,
   carryAmount,
   effectiveBudget,
   isRolloverRule,
+  normalizeBudgetSchedule,
   shiftBudgetMonthKey,
   type BudgetHistoryView,
   type BudgetLineView,
   type BudgetMonth,
   type BudgetPeriodView,
+  type BudgetSchedule,
   type RolloverRule,
 } from "@/lib/finance-period";
 
@@ -117,10 +120,11 @@ export function ensureBudgetPeriod(
   workspaceId: number,
   range: BudgetMonth,
   startDay: number,
+  schedule: BudgetSchedule = normalizeBudgetSchedule(undefined, startDay),
 ): void {
   if (periodExists(workspaceId, range.key)) return;
   const db = getDb();
-  const previous = budgetMonthRange(startDay, addDays(range.from, -1));
+  const previous = budgetSchedulePeriod(schedule, addDays(range.from, -1));
   // The previous period's leftover includes its moves, so read them from the same setting first.
   syncMoves(workspaceId, previous.key);
   const prevLines = new Map(lineRows(workspaceId, previous.key).map((l) => [l.categoryId, l]));
@@ -166,8 +170,9 @@ export function getPeriodBudget(
   workspaceId: number,
   range: BudgetMonth,
   startDay: number,
+  schedule: BudgetSchedule = normalizeBudgetSchedule(undefined, startDay),
 ): { lines: BudgetLineView[]; view: BudgetPeriodView } {
-  ensureBudgetPeriod(workspaceId, range, startDay);
+  ensureBudgetPeriod(workspaceId, range, startDay, schedule);
   syncMoves(workspaceId, range.key);
   const rows = lineRows(workspaceId, range.key);
   const spent = spendByCategory(workspaceId, range.from, range.to).reduce(
@@ -176,6 +181,10 @@ export function getPeriodBudget(
   );
   const lines = rows.map((r) => ({ ...r, budget: effectiveBudget(r.base, r.carryIn, r.moves) }));
   const planned = lines.reduce((s, l) => s + l.budget, 0);
+  // Ready to Assign: this period's income minus the lines' base. Carry-in is last period's money
+  // already assigned, so it is not new income and is deliberately excluded.
+  const income = cashBetween(workspaceId, range.from, range.to).income;
+  const assignedBase = rows.reduce((sum, row) => sum + row.base, 0);
   return {
     lines,
     view: {
@@ -184,6 +193,8 @@ export function getPeriodBudget(
       planned,
       spent,
       leftover: Math.round((planned - spent) * 100) / 100,
+      income: Math.round(income * 100) / 100,
+      readyToAssign: Math.round((income - assignedBase) * 100) / 100,
     },
   };
 }
@@ -193,8 +204,11 @@ export function getEffectiveBudgets(
   workspaceId: number,
   range: BudgetMonth,
   startDay: number,
+  schedule: BudgetSchedule = normalizeBudgetSchedule(undefined, startDay),
 ): Map<number, BudgetLineView> {
-  return new Map(getPeriodBudget(workspaceId, range, startDay).lines.map((l) => [l.categoryId, l]));
+  return new Map(
+    getPeriodBudget(workspaceId, range, startDay, schedule).lines.map((l) => [l.categoryId, l]),
+  );
 }
 
 /**
@@ -207,13 +221,14 @@ export function setBudgetForPeriod(
   startDay: number,
   categoryId: number,
   amount: number,
+  schedule: BudgetSchedule = normalizeBudgetSchedule(undefined, startDay),
 ): boolean {
   const db = getDb();
   const exists = db
     .prepare("SELECT 1 FROM categories WHERE workspace_id = ? AND id = ?")
     .get(workspaceId, categoryId);
   if (!exists) return false;
-  ensureBudgetPeriod(workspaceId, range, startDay);
+  ensureBudgetPeriod(workspaceId, range, startDay, schedule);
   return db.transaction(() => {
     if (amount <= 0) {
       db.prepare("DELETE FROM budgets WHERE workspace_id = ? AND category_id = ?").run(
@@ -262,6 +277,7 @@ export function budgetHistory(
   startDay: number,
   today: string,
   months = 6,
+  schedule: BudgetSchedule = normalizeBudgetSchedule(undefined, startDay),
 ): BudgetHistoryView[] {
   const out: BudgetHistoryView[] = [];
   const db = getDb();
@@ -269,8 +285,11 @@ export function budgetHistory(
     "SELECT status FROM budget_periods WHERE workspace_id = ? AND period = ?",
   );
   for (let i = 0; i < months; i++) {
-    const range = budgetMonthRange(startDay, today, -i);
-    ensureBudgetPeriod(workspaceId, range, startDay);
+    const range =
+      schedule.kind === "monthly"
+        ? budgetMonthRange(startDay, today, -i)
+        : budgetSchedulePeriod(schedule, today, -i);
+    ensureBudgetPeriod(workspaceId, range, startDay, schedule);
     syncMoves(workspaceId, range.key);
     const lines = lineRows(workspaceId, range.key);
     const planned = lines.reduce((s, l) => s + effectiveBudget(l.base, l.carryIn, l.moves), 0);
@@ -294,8 +313,13 @@ export function budgetHistory(
 }
 
 /** Marks the period closed so it is clearly history. The lines and totals stay untouched. */
-export function closeBudgetPeriod(workspaceId: number, range: BudgetMonth, startDay: number): void {
-  ensureBudgetPeriod(workspaceId, range, startDay);
+export function closeBudgetPeriod(
+  workspaceId: number,
+  range: BudgetMonth,
+  startDay: number,
+  schedule: BudgetSchedule = normalizeBudgetSchedule(undefined, startDay),
+): void {
+  ensureBudgetPeriod(workspaceId, range, startDay, schedule);
   getDb()
     .prepare(
       "UPDATE budget_periods SET status = 'closed', closed_at = datetime('now') WHERE workspace_id = ? AND period = ?",
@@ -304,3 +328,27 @@ export function closeBudgetPeriod(workspaceId: number, range: BudgetMonth, start
 }
 
 export { budgetMonthByKey, budgetMonthRange, shiftBudgetMonthKey };
+
+/** A stored period by its key; weekly/biweekly/semi-monthly keys are not calendar months. */
+export function getStoredBudgetPeriod(workspaceId: number, key: string): BudgetMonth | null {
+  const row = getDb()
+    .prepare(
+      "SELECT period AS key, from_date AS fromDate, to_date AS toDate FROM budget_periods WHERE workspace_id = ? AND period = ?",
+    )
+    .get(workspaceId, key) as { key: string; fromDate: string; toDate: string } | undefined;
+  return row ? { key: row.key, from: row.fromDate, to: row.toDate } : null;
+}
+
+/** Creates the next `count` periods so assigning ahead has a row to write to. */
+export function ensureBudgetPeriodsAhead(
+  workspaceId: number,
+  schedule: BudgetSchedule,
+  today: string,
+  count = 12,
+  startDay = 1,
+): void {
+  for (let i = 0; i <= Math.min(12, Math.max(0, count)); i++) {
+    const range = budgetSchedulePeriod(schedule, today, i);
+    ensureBudgetPeriod(workspaceId, range, startDay, schedule);
+  }
+}
