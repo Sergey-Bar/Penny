@@ -77,7 +77,9 @@ describe("per-IP login limit", () => {
     }
     expect(statusOf(() => loginUser("ip-owner", "wrong-password-1", "203.0.113.7"))).toBe(429);
     expect(statusOf(() => loginUser("ip-owner", "a-long-owner-password", "203.0.113.7"))).toBe(429);
-    expect(statusOf(() => loginUser("ip-owner", "a-long-owner-password", "198.51.100.9"))).toBe(429);
+    expect(statusOf(() => loginUser("ip-owner", "a-long-owner-password", "198.51.100.9"))).toBe(
+      429,
+    );
   });
 
   it("keeps the legacy username bucket when no address is supplied", () => {
