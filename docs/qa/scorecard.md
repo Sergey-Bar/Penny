@@ -22,7 +22,7 @@ Last updated: 2026-12-01.
 
 - `npm run qa:all` runs typegen, typecheck, lint, formatting, knip, OpenAPI drift, the
   breaking-change helper, test focus, the security gate and the full coverage suite.
-- 423 test files (422 pass, 1 skipped) and 3,477 tests pass, including the generated authorization
+- 428 test files (426 pass, 1 skipped) and 3,507 tests pass, including the generated authorization
   matrix, the fuzz properties, the chaos suite, the importer boundary/normalize branches and the
   orchestrator durable path. `npm run qa:all` is green.
 - The route manifest makes a new route declare itself; the OpenAPI document and the authz matrix

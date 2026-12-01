@@ -5961,6 +5961,7 @@
     "perMonth": "{amount} בחודש",
     "perKm": "₪{amount} לק״מ",
     "loanPayment": "החזר הלוואה: {amount} בחודש",
+    "estimatedValue": "שווי מוערך אחרי {years} שנים: {amount}",
     "part": {
       "depreciation": "ירידת ערך",
       "energy": "דלק וטעינה",

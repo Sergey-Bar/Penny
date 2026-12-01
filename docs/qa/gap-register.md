@@ -1,35 +1,37 @@
 # Gap register — v1.0
 
-Status of the remaining work at this release. "Done" means code + a test or a build-verified screen.
-No gap is closed by documentation alone.
+Status of the release work. "Done" means code plus a test or a build-verified screen.
 
 | Area | Status | Evidence / next step |
 |---|---|---|
-| Home owner scope, snapshot reuse, trend/health queries | Done | `tests/home-*.test.ts`, `tests/home-cache.test.ts` |
-| Home indexes, cache and p95 budget | Done | migrations 096/097-deferred, `qa/perf-baseline.json` |
-| External account identity and Wise backfill | Done | migration 098, `tests/external-identity.test.ts` |
-| Financy, Moneytor, Shavve, PayPal, IBKR, crypto | Done (beta) | clients + sync + tests |
-| Browser-scraper beta badges | Done | `tests/provider-beta.test.ts` |
-| Security: rehash, per-IP limit, session devices | Done | migration 103, security tests |
+| Home scope, snapshot, queries, cache, indexes | Done | `tests/home-*.test.ts`, migration 096, baseline |
+| External identity, Wise backfill | Done | migration 098, `tests/external-identity.test.ts` |
+| Financy, Moneytor, Shavve, PayPal, IBKR, crypto | Done (beta) | clients/sync/tests |
+| Beta badges and provider registry | Done | `tests/provider-beta.test.ts` |
+| Rehash, per-IP limit, session devices | Done | migration 103, security tests |
 | OFX/QFX, QIF/MS Money, YNAB headers | Done | `tests/import-ofx.test.ts`, `tests/import-qif.test.ts` |
-| Budget schedules, Ready to Assign, line goals | Schedule/Ready done; line-goal editing partial | `tests/budget-period-schedule.test.ts`; add goal editor next |
+| Budget schedules, Ready to Assign, line goals | Done | `tests/budget-period-schedule.test.ts`, `/budget/goals` |
 | Payees, merge, lazy backfill | Done | `tests/payees.test.ts` |
-| Trash, restore, purge | Done | migration 101, `/trash`, `tests/wave4-migrations.test.ts` |
-| Goal shares, progress, pace | Done | migration 102, `tests/goal-accounts.test.ts` |
+| Trash, restore, purge | Done | migration 101, `/trash` |
+| Goal shares, progress, pace | Done | migration 102, `tests/goal-accounts.test.ts`, plan API |
 | FX display and “no rate” | Done | `tests/fx-convert.test.ts` |
-| Bank reconciliation | Done (drift + dismiss) | `/reconciliation`, `tests/reconciliation.test.ts` |
-| Reports: trends, cash flow, drivers, contributions, projection | Done | report screens + `tests/investment-projection.test.ts`, `tests/sankey.test.ts` |
-| Portfolios + price alerts | Done (balances only); broker import pending | migration 104, `tests/price-alerts.test.ts` |
-| Dashboard reorder/width, hide/show | Done | `tests/home-board.test.ts` |
-| Dashboard date range | Partial (month navigation; no multi-month range) | needs a range aggregate endpoint |
-| Pivot percent; saved views | Percent done; saved views pending | `pivot-view.tsx` |
-| FIRE real spend/save scenarios | Existing FI uses actual monthly expenses/income | extend scenarios screen if needed |
-| Tags cap 20, manager, saved group views | Partial | enforce cap in tag API + UI |
-| Transaction location + map | Not done | migration + optional UI |
-| Rules payee/note/exclude + dry-run | Dry-run done; extra fields partial | `api/rules/preview` |
-| Trackers tag/account/payee/pace | Category trackers done | extend Tracker kind |
-| Subscription price history + reminder | Recurring detects price changes | add reminder setting |
-| Notification per-channel | Quiet hours done | add channel toggles + delivery |
-| PWA offline/install | Offline shell done, cache v3 | install prompt optional |
-| Apple Shortcuts / SMS | SMS bot exists | document Shortcuts endpoint |
-| Docs/QA | gap-register added; scorecard/ledger current | run full gate |
+| Bank reconciliation | Done | `/reconciliation`, `tests/reconciliation.test.ts` |
+| Reports: trends, cash flow, drivers, contributions, projection | Done | report pages, `tests/sankey.test.ts`, `tests/investment-projection.test.ts` |
+| Portfolios, price alerts (migration 104) | Done (balances); broker import pending | `tests/price-alerts.test.ts` |
+| Dashboard hide/show, reorder, width | Done | `tests/home-board.test.ts` |
+| Dashboard free date range | Partial: month strip only | range aggregate endpoint |
+| Pivot percent + saved views | Done | `pivot-view.tsx` |
+| FIRE real spend/save scenarios | Done in existing FI view | `tests/fi.test.ts`, `tests/fire-variants.test.ts` |
+| Tags cap 20, manager | Done in transaction edit | `tests/tag-admin.test.ts` |
+| Saved group views | Pending | local view presets |
+| Transaction location + map | Pending | migration + optional map UI |
+| Rules payee/note/exclude | Pending (preview exists) | extend rule engine |
+| Trackers tag/account/payee/pace | Pending | extend Tracker dimension |
+| Loan payment schedule | Done | `/loans/schedule` |
+| Car estimated value | Done | car calculator result |
+| Subscription price history | Done in recurring insights | `tests/recurring.test.ts` |
+| Subscription reminder | Pending | bill-reminder surface |
+| Notification channels | Done: Telegram/digest/desktop | general settings; email needs SMTP |
+| PWA offline + install | Done: cache v3, install card | `public/sw.js`, general settings |
+| Apple Shortcuts / SMS | SMS bot done; Shortcuts docs pending | add docs |
+| Docs/QA and release gates | Updated through this release | run the gate below |

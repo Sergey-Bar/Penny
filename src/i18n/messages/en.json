@@ -5961,6 +5961,7 @@
     "perMonth": "{amount} a month",
     "perKm": "₪{amount} per km",
     "loanPayment": "Loan payment: {amount} a month",
+    "estimatedValue": "Estimated value after {years} years: {amount}",
     "part": {
       "depreciation": "Value lost",
       "energy": "Fuel and charging",
