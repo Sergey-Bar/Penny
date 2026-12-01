@@ -1,8 +1,8 @@
 /** A minimal Sankey: total income flows to spending categories and to what is left. */
-export interface SankeyNode {
+interface SankeyNode {
   name: string;
 }
-export interface SankeyLink {
+interface SankeyLink {
   source: number;
   target: number;
   value: number;

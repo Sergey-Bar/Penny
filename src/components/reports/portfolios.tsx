@@ -50,17 +50,17 @@ export function Portfolios() {
                       <div className="font-medium">{asset.symbol ?? asset.name}</div>
                       <div className="text-xs text-muted-foreground">{asset.name}</div>
                     </td>
-                    <td className="py-2 text-end tabular-nums">{asset.quantity ?? "�"}</td>
+                    <td className="py-2 text-end tabular-nums">{asset.quantity ?? "-"}</td>
                     <td className="py-2 text-end tabular-nums">
-                      {asset.valueIls == null ? "�" : shekels(asset.valueIls, locale)}
+                      {asset.valueIls == null ? "-" : shekels(asset.valueIls, locale)}
                     </td>
                     <td className="py-2 text-end tabular-nums">
-                      {asset.gainIls == null ? "�" : shekels(asset.gainIls, locale)}
+                      {asset.gainIls == null ? "-" : shekels(asset.gainIls, locale)}
                     </td>
                     <td className="py-2 text-end tabular-nums">
                       {total > 0 && asset.valueIls != null
                         ? `${Math.round((asset.valueIls / total) * 100)}%`
-                        : "�"}
+                        : "-"}
                     </td>
                   </tr>
                 ))}

@@ -129,7 +129,7 @@ export interface BudgetSchedule {
   kind: BudgetScheduleKind;
   /** Monthly and semi-monthly first day (clamped to 1-28); ignored for weekly periods. */
   anchorDay: number;
-  /** 0 = Sunday � 6 = Saturday, for weekly and biweekly periods. */
+  /** 0 = Sunday - 6 = Saturday, for weekly and biweekly periods. */
   weekStart: number;
 }
 

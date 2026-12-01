@@ -1,4 +1,4 @@
-# Gap register — v1.0
+# Gap register - v1.0
 
 Status of the release work. "Done" means code plus a test or a build-verified screen.
 
@@ -14,7 +14,7 @@ Status of the release work. "Done" means code plus a test or a build-verified sc
 | Payees, merge, lazy backfill | Done | `tests/payees.test.ts` |
 | Trash, restore, purge | Done | migration 101, `/trash` |
 | Goal shares, progress, pace | Done | migration 102, `tests/goal-accounts.test.ts`, plan API |
-| FX display and “no rate” | Done | `tests/fx-convert.test.ts` |
+| FX display and -no rate- | Done | `tests/fx-convert.test.ts` |
 | Bank reconciliation | Done | `/reconciliation`, `tests/reconciliation.test.ts` |
 | Reports: trends, cash flow, drivers, contributions, projection | Done | report pages, `tests/sankey.test.ts`, `tests/investment-projection.test.ts` |
 | Portfolios, price alerts (migration 104) | Done (balances); broker import pending | `tests/price-alerts.test.ts` |

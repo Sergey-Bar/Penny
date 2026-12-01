@@ -6331,7 +6331,7 @@
     "title": "Loan payment schedule",
     "back": "Back to loans",
     "balance": "Balance",
-    "terms": "Rate {rate}% · monthly payment {payment}",
+    "terms": "Rate {rate}% Â· monthly payment {payment}",
     "year": "Year",
     "interest": "Interest",
     "principal": "Principal",
