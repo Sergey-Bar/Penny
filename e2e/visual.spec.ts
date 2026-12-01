@@ -57,6 +57,15 @@ test.describe("visual regression", () => {
           await page
             .context()
             .addCookies([{ name: "home_view", value: "detailed", url: baseURL! }]);
+          // The update banner is live external state and shifts the whole page when GitHub answers.
+          // It is not part of any screen under test; pin it off for every comparison.
+          await page.route("**/api/update", (route) =>
+            route.fulfill({
+              status: 200,
+              contentType: "application/json",
+              body: JSON.stringify({ update: null }),
+            }),
+          );
           await page.clock.install({ time: VISUAL_NOW });
           await page.goto(route);
           await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
@@ -67,7 +76,7 @@ test.describe("visual regression", () => {
           await page.waitForTimeout(300);
           await page.addStyleTag({
             content:
-              "*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important;caret-color:transparent!important}",
+              "[data-testid='update-banner']{display:none!important}*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important;caret-color:transparent!important}",
           });
 
           await expect(page).toHaveScreenshot(`${slug(route)}-${combination.name}.png`, {
