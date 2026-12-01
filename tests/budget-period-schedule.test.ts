@@ -10,6 +10,7 @@ import {
   getPeriodBudget,
   getStoredBudgetPeriod,
   setBudgetForPeriod,
+  setBudgetLineGoal,
 } from "@/server/db/queries/budget-periods";
 import { budgetSchedulePeriod, type BudgetSchedule } from "@/lib/finance-period";
 
@@ -64,6 +65,16 @@ describe("budget periods follow the plan schedule", () => {
     expect(view.planned).toBe(100);
     expect(lines[0]).toMatchObject({ categoryId, base: 100, budget: 100 });
     expect(getStoredBudgetPeriod(1, range.key)).toEqual(range);
+  });
+
+  it("stores a sinking-fund goal on the period line", () => {
+    const range = budgetSchedulePeriod(weekly, "2026-05-13");
+    setBudgetForPeriod(1, range, 1, categoryId, 100, weekly);
+    expect(setBudgetLineGoal(1, range.key, categoryId, 900, "2027-01-01")).toBe(true);
+    expect(getPeriodBudget(1, range, 1, weekly).lines[0]).toMatchObject({
+      goalAmount: 900,
+      goalDue: "2027-01-01",
+    });
   });
 
   it("creates the period ahead without needing a calendar month", () => {

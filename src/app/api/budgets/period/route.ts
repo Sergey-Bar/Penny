@@ -3,9 +3,11 @@ import { NextResponse } from "next/server";
 import { getPlan } from "@/server/db/queries/plan";
 import {
   budgetHistory,
+  ensureBudgetPeriod,
   ensureBudgetPeriodsAhead,
   getPeriodBudget,
   getStoredBudgetPeriod,
+  setBudgetLineGoal,
   setRolloverRule,
 } from "@/server/db/queries/budget-periods";
 import {
@@ -57,10 +59,35 @@ export const PATCH = handle("budgets/period", async (request: Request) => {
   const body = (await request.json().catch(() => null)) as {
     categoryId?: unknown;
     rollover?: unknown;
+    goalAmount?: unknown;
+    goalDue?: unknown;
+    period?: unknown;
   } | null;
   const categoryId = Number(body?.categoryId);
-  if (!Number.isSafeInteger(categoryId) || categoryId <= 0 || !isRolloverRule(body?.rollover)) {
-    return NextResponse.json({ error: "categoryId and rollover are required" }, { status: 400 });
+  if (!Number.isSafeInteger(categoryId) || categoryId <= 0) {
+    return NextResponse.json({ error: "categoryId is required" }, { status: 400 });
+  }
+  if (body && ("goalAmount" in body || "goalDue" in body)) {
+    const amount = body.goalAmount == null ? null : Number(body.goalAmount);
+    const due = body.goalDue == null ? null : String(body.goalDue);
+    if (amount != null && (!Number.isFinite(amount) || amount < 0))
+      return NextResponse.json({ error: "goalAmount must be positive" }, { status: 400 });
+    if (due != null && !/^\d{4}-\d{2}-\d{2}$/.test(due))
+      return NextResponse.json({ error: "goalDue must be YYYY-MM-DD" }, { status: 400 });
+    const plan = getPlan(workspaceId);
+    const schedule = budgetScheduleOf(plan);
+    const range =
+      typeof body.period === "string"
+        ? getStoredBudgetPeriod(workspaceId, body.period)
+        : budgetSchedulePeriod(schedule, israelToday());
+    if (!range) return NextResponse.json({ error: "unknown period" }, { status: 404 });
+    ensureBudgetPeriod(workspaceId, range, plan.monthStartDay, schedule);
+    return setBudgetLineGoal(workspaceId, range.key, categoryId, amount, due)
+      ? NextResponse.json({ success: true })
+      : NextResponse.json({ error: "not found" }, { status: 404 });
+  }
+  if (!isRolloverRule(body?.rollover)) {
+    return NextResponse.json({ error: "rollover is required" }, { status: 400 });
   }
   return setRolloverRule(workspaceId, categoryId, body.rollover)
     ? NextResponse.json({ success: true })

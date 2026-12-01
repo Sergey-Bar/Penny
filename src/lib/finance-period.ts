@@ -63,6 +63,9 @@ export interface BudgetLineView {
   moves: number;
   budget: number;
   rollover: RolloverRule;
+  /** Optional sinking-fund target for this line. */
+  goalAmount?: number | null;
+  goalDue?: string | null;
 }
 
 export interface BudgetPeriodView {

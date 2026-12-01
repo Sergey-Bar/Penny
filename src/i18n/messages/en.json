@@ -759,6 +759,17 @@
     "dismiss": "Dismiss",
     "empty": "Everything reconciles."
   },
+  "budgetGoals": {
+    "title": "Budget line goals",
+    "description": "Optional sinking-fund target for a budget line: how much it should reach and when. It does not change the monthly amount.",
+    "base": "Monthly",
+    "goal": "Goal amount",
+    "due": "Due date",
+    "save": "Save",
+    "saved": "Saved.",
+    "saveFailed": "The goal was not saved.",
+    "empty": "No budget lines yet."
+  },
   "reports": {
     "title": "Reports",
     "description": "Read-only views over the same data: trends, cash flow, net worth and retirement.",

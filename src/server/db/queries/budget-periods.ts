@@ -35,6 +35,8 @@ interface LineRow {
   carryIn: number;
   moves: number;
   rollover: RolloverRule;
+  goalAmount?: number | null;
+  goalDue?: string | null;
 }
 
 function periodExists(workspaceId: number, key: string): boolean {
@@ -50,7 +52,8 @@ function lineRows(workspaceId: number, key: string): LineRow[] {
     .prepare(
       `SELECT l.category_id AS categoryId, COALESCE(c.name, '') AS name,
               l.base_amount AS base, l.carry_in AS carryIn, l.moves,
-              COALESCE(b.rollover_rule, 'none') AS rollover
+              COALESCE(b.rollover_rule, 'none') AS rollover,
+              l.goal_amount AS goalAmount, l.goal_due AS goalDue
        FROM budget_lines l
        LEFT JOIN categories c ON c.id = l.category_id AND c.workspace_id = l.workspace_id
        LEFT JOIN budgets b ON b.workspace_id = l.workspace_id AND b.category_id = l.category_id
@@ -268,6 +271,22 @@ export function setRolloverRule(
         "UPDATE budgets SET rollover_rule = ?, updated_at = datetime('now') WHERE workspace_id = ? AND category_id = ?",
       )
       .run(rule, workspaceId, categoryId).changes > 0
+  );
+}
+
+export function setBudgetLineGoal(
+  workspaceId: number,
+  period: string,
+  categoryId: number,
+  amount: number | null,
+  due: string | null,
+): boolean {
+  return (
+    getDb()
+      .prepare(
+        "UPDATE budget_lines SET goal_amount = ?, goal_due = ? WHERE workspace_id = ? AND period = ? AND category_id = ?",
+      )
+      .run(amount, due, workspaceId, period, categoryId).changes > 0
   );
 }
 
