@@ -92,6 +92,8 @@ function checkDocker() {
     const compose = read("docker-compose.yml");
     assert(compose.includes("${PENNY_CONTAINER_NAME:-penny}"), "container_name is not overridable");
     assert(compose.includes("${PENNY_VOLUME_NAME:-penny-data}"), "volume is not overridable");
+    // The service must reference the Compose volume key; `name:` controls the real volume name.
+    assert(compose.includes("penny-data:/data"), "service does not mount the declared volume key");
   });
 }
 

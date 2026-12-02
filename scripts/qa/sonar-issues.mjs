@@ -59,7 +59,9 @@ async function main() {
       (issue) =>
         `| ${issue.key} | ${issue.rule} | ${issue.type} | ${issue.severity} | ` +
         `${issue.component?.replace(`${config.projectKey}:`, "")}:${issue.line ?? "-"} | ` +
-        `${String(issue.message ?? "").replace(/\|/g, "\\|")} |`,
+        `${String(issue.message ?? "")
+          .replace(/\\/g, "\\\\")
+          .replace(/\|/g, "\\|")} |`,
     ),
     "",
   ];

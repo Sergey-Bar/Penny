@@ -30,22 +30,41 @@ jobs:
       - run: npm ci --ignore-scripts
         env:
           PUPPETEER_SKIP_DOWNLOAD: "1"
+      # The server and token are release-owner actions. Until they exist, the job reports a notice
+      # and stays green instead of failing every PR on missing configuration.
+      - name: Check Sonar configuration
+        id: sonar_config
+        env:
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_SCANNER_IMAGE: ${{ vars.SONAR_SCANNER_IMAGE }}
+        run: |
+          if [ -n "$SONAR_HOST_URL" ] && [ -n "$SONAR_TOKEN" ] && [ -n "$SONAR_SCANNER_IMAGE" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::SonarQube is not configured; skipping the scan. See docs/reviews/sonar-2026-12-02.md."
+          fi
       # Both reports feed sonar.javascript.lcov.reportPaths.
       - run: npm run test:coverage
+        if: steps.sonar_config.outputs.enabled == 'true'
       - run: npm run test:coverage:components
+        if: steps.sonar_config.outputs.enabled == 'true'
       - name: Scan and wait for the quality gate
+        if: steps.sonar_config.outputs.enabled == 'true'
         run: npm run sonar:scan
         env:
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_SCANNER_IMAGE: ${{ vars.SONAR_SCANNER_IMAGE }}
       - name: Export open findings
-        if: always()
+        if: steps.sonar_config.outputs.enabled == 'true'
         run: npm run sonar:issues
         env:
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       - name: Quality gate
+        if: steps.sonar_config.outputs.enabled == 'true'
         run: npm run sonar:gate
         env:
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
