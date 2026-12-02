@@ -54,6 +54,7 @@ jobs:
         with:
           target: "docs/api/openapi.json"
           format: openapi
+          rules_file_name: "security/zap/rules.tsv"
           cmd_options: "-c security/zap/api.conf"
           allow_issue_writing: false
           fail_action: true
