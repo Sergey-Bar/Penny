@@ -29,6 +29,8 @@ ZAP baseline warnings are Medium, not High. Each has an owner and an expiry in
 | 10049 | API and authenticated pages intentionally send `Cache-Control: no-store` | Security owner | 2027-03-01 |
 | 10055 | React style attributes need `style-src 'unsafe-inline'`; a nonce does not cover them | Security owner | 2027-03-01 |
 | 90004 | COEP is not enabled because Penny loads no cross-origin isolated resources | Security owner | 2027-03-01 |
+| 2 | The OpenAPI document names `127.0.0.1:3000`, the disposable local scan target | Security owner | 2027-03-01 |
+| 100001 | ZAP flags 401/403 and JSON error bodies as an unexpected content type; the API contract is JSON and those auth responses are expected | Security owner | 2027-03-01 |
 
 ## What is already real
 

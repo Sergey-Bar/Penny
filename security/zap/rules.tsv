@@ -9,3 +9,5 @@
 10049	IGNORE	.*	Non-storable content is intentional: API and authenticated pages set Cache-Control: no-store.
 10055	IGNORE	.*	style-src unsafe-inline is required for React style attributes; a nonce does not cover them.
 90004	IGNORE	.*	COEP is not enabled; Penny loads no cross-origin isolated resources.
+2	IGNORE	.*	Private IP disclosure is the 127.0.0.1 scan target in the local-only OpenAPI document.
+100001	IGNORE	.*	ZAP flags 401/403 and JSON error bodies as an unexpected content type; the API contract is JSON, the auth errors are not.
