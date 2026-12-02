@@ -122,6 +122,8 @@ Status key: **Covered** is good today. **Deepen** exists but is not enough. **Bu
 | Pension and study fund for self-employed | Partial: pension tools | Deepen | L4 |
 | Side income and irregular income | Partial: income categories | Deepen | L3, L4 |
 | Foreign income and foreign accounts | Partial: manual accounts | Build | L8, L10 |
+| Aliyah, relocation and tax residency | Missing | Build checklist | L4, L10 |
+| Business failure and debt restructuring | Missing | Build checklist | L4, L9 |
 | Severance and job change | Partial: calculator | Deepen | L3 |
 | Education funding for children | Missing | Build | L1, L5 |
 | Salary and benefits benchmark | Missing | Skip: no reliable local data | None |
@@ -164,6 +166,9 @@ Status key: **Covered** is good today. **Deepen** exists but is not enough. **Bu
 | Digital legacy and account closure | Missing | Build checklist | L11, L12 |
 | Funeral and burial costs | Missing | Build checklist | L11 |
 | Estate inventory | Partial: family document | Deepen | L11, L12 |
+| Death of spouse and widowhood | Missing | Build checklist | L11 |
+| Aging parents and care coordination | Missing | Build checklist | L11 |
+| Windfall, inheritance and sudden wealth | Missing | Build checklist | L8, L11 |
 | Inherited assets and cost basis | Missing | Build | L11, L10 |
 | Family transfers and gifts | Missing | Build checklist | L11, L12 |
 
@@ -173,6 +178,8 @@ Status key: **Covered** is good today. **Deepen** exists but is not enough. **Bu
 |---|---|---|---|
 | Emergency fund and liquidity ladder | Partial: calculator | Deepen | L9 |
 | Income shock and job loss | Partial: forecast | Deepen | L9, L13 |
+| Market crash and sequence risk | Partial: scenarios | Deepen | L9, L13 |
+| Unemployment rights and retraining | Partial: benefits | Deepen | L10 |
 | Debt cockpit across overdraft, cards, loans and mortgage | Partial: loans and credit score | Build | L9 |
 | Insurance gaps and duplicates | Partial: insurance list | Deepen | L9 |
 | Fraud, phishing and unauthorized charges | Missing | Build | L9 |
@@ -215,6 +222,10 @@ This is a pattern table, not a copy of any product. The goal is parity where it 
 | Manual and offline mode | No bank connection | Manual entry, import, local-first | Covered |
 | Mobile app | Use it on the phone | PWA first, native later | Deepen C8.2 |
 | Community and education | Learn with others | Life-stage checklists and guides, not a social feed | Build L13 |
+| Pension enrollment and transfer | Move or open a pension product | Partner with a licensed process; show the checklist | Partner |
+| Insurance purchase and claims | Buy a policy or file a claim | Partner; track the policy and the claim status | Partner |
+| B2B employer pension platform | Employer-managed enrollment | Not consumer; skip | Skip |
+| Round-ups and dynamic savings | Save automatically from spending | Skip: behavior, not core | Skip |
 | Human adviser marketplace | Talk to a person | Link to official processes and licensed professionals | Skip |
 | Product sales and credit offers | Get a better product | No sales, no ranking, no hidden commission | Skip |
 | Robo-advisory | Tell me what to buy | Calculator and trade-off, not advice | Skip |
@@ -248,10 +259,11 @@ Every relevant item from the external product roadmap that we reviewed is mapped
 | Portfolio analytics | Deepen | C5.4, L8 |
 | Trash and restore | Covered | C8.3 |
 | Split descriptions | Covered | C3.1 |
-| Advanced split and link | Covered | C5.2 |
+| Advanced split and link | Covered | Existing flow matches |
+| Transfer and payment matching | Covered | Existing flow matches |
 | Rich budgeting | Deepen | C4.2 |
 | Financial goals | Deepen | C4.3 |
-| Self-hosting | Covered | C8.2 |
+| Self-hosting | Covered | Existing self-host docs |
 | Tag analysis widget | Build | C4.1 |
 | Tag-based budgeting | Build | C4.1 |
 | Native mobile | Deepen, PWA first | C8.2 |
@@ -280,6 +292,7 @@ Each epic has a **depth** label:
 - [ ] Childcare and school cost budget, including annual and monthly view.
 - [ ] Teen mode: allowance, first account, debit card and savings goal, with limited permissions.
 - [ ] Scam and digital safety checklist for teens.
+- [ ] Special needs child rights and support checklist.
 **First slice:** Add a child savings goal that links to an existing account and shows monthly progress.
 **Done when:** A parent can track one child end to end, and a teen can see only their own view.
 **Depends on:** C4.3, C8.1, L12.
@@ -329,6 +342,8 @@ Each epic has a **depth** label:
 - [ ] Income stability and concentration.
 - [ ] RSU, option and ESPP tracking: vesting, cost, tax, concentration.
 - [ ] Side income and foreign income categories.
+- [ ] Aliyah, relocation and tax residency checklist.
+- [ ] Business failure and debt restructuring checklist.
 **First slice:** Add a tax reserve target for self-employed income.
 **Done when:** A user can see how much of the business cash is already committed to tax.
 **Depends on:** C6.1, L3, L8.
@@ -393,6 +408,7 @@ Each epic has a **depth** label:
 - [ ] RSU, options and concentrated employer stock.
 - [ ] Portfolio analytics: allocation, currency, sector, concentration, gainers and losers.
 - [ ] Dividends, splits and tax lots.
+- [ ] Windfall and inheritance allocation checklist.
 **First slice:** Add one alternative asset with value, cost, currency and source.
 **Done when:** Net worth covers every asset class the user owns, with evidence.
 **Depends on:** C5.1, C5.2, C5.3, C5.4, L4.
@@ -407,8 +423,10 @@ Each epic has a **depth** label:
 - [ ] Insurance coverage map: life, health, disability, LTC, home, car, mortgage life, business.
 - [ ] Gaps, duplicates, renewals and claims checklist.
 - [ ] Debt cockpit: overdraft, cards, installments, loans and mortgage.
+- [ ] Merchant intelligence and top payees, with anomaly evidence.
 - [ ] Emergency fund and liquidity ladder.
 - [ ] Fraud, phishing, unauthorized charge and recovery checklist.
+- [ ] Market crash and income shock playbook.
 **First slice:** Add a coverage-gap card for one family profile.
 **Done when:** A household can see the top 3 protection or debt risks with a next action.
 **Depends on:** C6.3, L12.
@@ -424,6 +442,7 @@ Each epic has a **depth** label:
 - [ ] Refund, loss carryforward, donations and credit points.
 - [ ] Rental, foreign, crypto and self-employed income.
 - [ ] Rights wizard: reserves, arnona, work grant, child savings, disability, unemployment.
+- [ ] Unemployment rights and retraining checklist.
 - [ ] "What if I sell" and "what if I earn more" estimates.
 **First slice:** Add one rights wizard for reserve duty.
 **Done when:** A user can see what applies, what is missing and where to act.
@@ -440,6 +459,8 @@ Each epic has a **depth** label:
 - [ ] Beneficiary review across pension, insurance and accounts.
 - [ ] Power of attorney, guardianship and digital legacy checklist.
 - [ ] Long-term care and health cost planner.
+- [ ] Aging parents, care coordination and widowhood checklist.
+- [ ] Windfall and sudden wealth checklist.
 - [ ] Estate inventory, funeral and family transfer checklist.
 **First slice:** Add a beneficiary review checklist across 3 product types.
 **Done when:** A user can see the documents and people that need attention, with a next action.
