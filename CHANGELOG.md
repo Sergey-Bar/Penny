@@ -2,9 +2,9 @@
 
 All notable changes to Penny. Versions follow [Semantic Versioning](https://semver.org/); dates are Israel time.
 
-## [Unreleased]
+## [1.1.0] - 2026-12-02
 
-Target release: v1.1.0. Configuration only; there is no database migration.
+Configuration only; there is no database migration.
 
 ### Always-on home host and Tailscale remote access
 
@@ -631,5 +631,6 @@ place on first start, and a copy of the database is saved to `data/backups` befo
 
 First public release.
 
+[1.1.0]: https://github.com/Sergey-Bar/Penny/releases/tag/v1.1.0
 [0.2.0]: https://github.com/Sergey-Bar/Penny/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Sergey-Bar/Penny/releases/tag/v0.1.0
