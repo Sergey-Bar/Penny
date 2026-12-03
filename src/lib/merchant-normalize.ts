@@ -19,83 +19,50 @@ const BIDI_AND_NIKUD = (s: string): string =>
     .replace(/\s+/g, " ")
     .trim();
 
-const V1_TRAILING = [
-  /[\s*\-_.#]+$/, // separators: "wolt*", "name -"
-  /\s*(?:סניף|branch)\s*\d*$/i, // explicit branch: "סניף 123"
-  /\s+[*\-_#]\s*\d+$/, // separated number: "AMZN Mktp - 4421" (but not "7-11")
-  // Bare branch number: "שופרסל 123". Kept from the original rule so existing learned keys still match,
-  // which means "Office 365" also becomes "office".
-  /\s+\d+$/,
-];
-
 export function normalizeMerchantV1(description: string): string {
+  const trailing = [
+    /[\s*\-_.#]+$/, // separators: "wolt*", "name -"
+    /\s*(?:סניף|branch)\s*\d*$/i, // explicit branch: "סניף 123"
+    /\s+[*\-_#]\s*\d+$/, // separated number: "AMZN Mktp - 4421" (but not "7-11")
+    // Bare branch number: "שופרסל 123". Kept from the original rule so existing learned keys still match,
+    // which means "Office 365" also becomes "office".
+    /\s+\d+$/,
+  ];
   let s = BIDI_AND_NIKUD(description);
   for (let previous = ""; previous !== s;) {
     previous = s;
-    for (const pattern of V1_TRAILING) s = s.replace(pattern, "");
+    for (const pattern of trailing) s = s.replace(pattern, "");
     s = s.trim();
   }
   return s;
 }
 
 // Payment processors and wallets prepended by card issuers: "PAYPAL *SPOTIFY", "SQ *COFFEE".
-const PROCESSORS = new Set([
-  "paypal",
-  "pp",
-  "sq",
-  "square",
-  "stripe",
-  "sumup",
-  "worldpay",
-  "adyen",
-  "checkout",
-]);
-const WALLET_PAY = new Set(["google", "apple"]);
-
-const LEGAL = new Set([
-  "ltd",
-  "limited",
-  "llc",
-  "inc",
-  "corp",
-  "corporation",
-  "co",
-  "company",
-  "gmbh",
-  "bv",
-  "nv",
-  "sa",
-  "sarl",
-  "plc",
-  "pte",
-  "בעמ",
-]);
-const BRANCH = new Set([
-  "branch",
-  "store",
-  "shop",
-  "no",
-  "number",
-  "סניף",
-  "חנות",
-  "שלוחה",
-  "מס",
-  "מס'",
-]);
-
 const SHORT_DATE = /^\d{1,4}[-/.]\d{1,2}(?:[-/.]\d{1,4})?$/;
 const COMPACT_DATE = /^(?:(?:19|20)\d{6}|\d{8})$/;
 const HASH_NUMBER = /^#\d+$/;
 
 /** Removes the processor/wallet prefix but only when a separator follows it, as the old regex did. */
 function stripProcessor(s: string): string {
+  const processors = new Set([
+    "paypal",
+    "pp",
+    "sq",
+    "square",
+    "stripe",
+    "sumup",
+    "worldpay",
+    "adyen",
+    "checkout",
+  ]);
+  const walletPay = new Set(["google", "apple"]);
   const separator = s.search(/[*#-]/);
   if (separator < 0) return s;
   const head = s.slice(0, separator).trim().split(" ");
   const first = head[0];
   const second = head[1];
-  const isProcessor = head.length === 1 && PROCESSORS.has(first);
-  const isWalletPay = head.length === 2 && WALLET_PAY.has(first) && second === "pay";
+  const isProcessor = head.length === 1 && processors.has(first);
+  const isWalletPay = head.length === 2 && walletPay.has(first) && second === "pay";
   return isProcessor || isWalletPay ? s.slice(separator + 1).trimStart() : s;
 }
 
@@ -104,6 +71,36 @@ function isDateToken(token: string): boolean {
 }
 
 function stripTrailing(s: string): string {
+  const legalSuffixes = new Set([
+    "ltd",
+    "limited",
+    "llc",
+    "inc",
+    "corp",
+    "corporation",
+    "co",
+    "company",
+    "gmbh",
+    "bv",
+    "nv",
+    "sa",
+    "sarl",
+    "plc",
+    "pte",
+    "בעמ",
+  ]);
+  const branchWords = new Set([
+    "branch",
+    "store",
+    "shop",
+    "no",
+    "number",
+    "סניף",
+    "חנות",
+    "שלוחה",
+    "מס",
+    "מס'",
+  ]);
   const tokens = s.split(" ").filter(Boolean);
   let changed = true;
   while (changed && tokens.length > 0) {
@@ -117,12 +114,12 @@ function stripTrailing(s: string): string {
     if (HASH_NUMBER.test(last)) {
       tokens.pop();
       const previous = tokens[tokens.length - 1];
-      if (tokens.length > 1 && previous && BRANCH.has(previous)) tokens.pop();
+      if (tokens.length > 1 && previous && branchWords.has(previous)) tokens.pop();
       changed = true;
       continue;
     }
     const attached = /^(.*)#\d+$/.exec(last);
-    if (attached && BRANCH.has(attached[1])) {
+    if (attached && branchWords.has(attached[1])) {
       tokens.pop();
       changed = true;
       continue;
@@ -130,12 +127,13 @@ function stripTrailing(s: string): string {
     if (/^\d+$/.test(last)) {
       tokens.pop();
       const previous = tokens[tokens.length - 1]?.replace(/#$/, "");
-      if (tokens.length > 1 && previous && (BRANCH.has(previous) || previous === "-")) tokens.pop();
+      if (tokens.length > 1 && previous && (branchWords.has(previous) || previous === "-"))
+        tokens.pop();
       changed = true;
       continue;
     }
     const legal = last.replace(/\.$/, "");
-    if (LEGAL.has(legal)) {
+    if (legalSuffixes.has(legal)) {
       tokens.pop();
       changed = true;
       continue;
@@ -147,14 +145,6 @@ function stripTrailing(s: string): string {
   }
   return tokens.join(" ");
 }
-
-const FINAL_FORMS: Record<string, string> = {
-  ך: "כ",
-  ם: "מ",
-  ן: "נ",
-  ף: "פ",
-  ץ: "צ",
-};
 
 function applyAlias(s: string): string {
   if (/^(?:amzn|amazon)\s+(?:mktp|marketplace|market)\b/.test(s)) return "amazon";
@@ -175,7 +165,8 @@ export function normalizeMerchantV2(description: string): string {
   s = stripTrailing(s)
     .replace(/[\s*\-_.#]+$/, "")
     .trim();
-  s = s.replace(/[ךםןףץ]/g, (ch) => FINAL_FORMS[ch]!);
+  const finalForms: Record<string, string> = { ך: "כ", ם: "מ", ן: "נ", ף: "פ", ץ: "צ" };
+  s = s.replace(/[ךםןףץ]/g, (ch) => finalForms[ch]!);
   return applyAlias(s).replace(/\s+/g, " ").trim();
 }
 
