@@ -42,6 +42,11 @@ export default defineConfig({
         branches: 4,
         functions: 4,
         lines: 7,
+        // The four P0 hooks are now fully exercised; a large component cannot hide behind them.
+        "src/hooks/use-household.ts": { statements: 90, branches: 85, functions: 90, lines: 90 },
+        "src/hooks/use-plan.ts": { statements: 90, branches: 85, functions: 90, lines: 90 },
+        "src/hooks/use-sync-error-text.ts": { statements: 90, branches: 85, functions: 90, lines: 90 },
+        "src/hooks/use-undoable-delete.ts": { statements: 90, branches: 85, functions: 90, lines: 90 },
       },
     },
   },
