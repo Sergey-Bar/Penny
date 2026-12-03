@@ -556,7 +556,7 @@
                       "difficulty":  "Intermediate",
                       "github":  210,
                       "url":  "https://github.com/Sergey-Bar/Penny/issues/210",
-                      "mergedInto":  177
+                      "mergedInto":  [175, 176, 177]
                   },
                   {
                       "id":  "L11",
@@ -1085,7 +1085,7 @@
                       "size":  "M",
                       "category":  "Engineering",
                       "lifeStage":  "",
-                      "release":  "v1.3",
+                      "release":  "v1.2",
                       "difficulty":  "Intermediate",
                       "github":  238,
                       "url":  "https://github.com/Sergey-Bar/Penny/issues/238"

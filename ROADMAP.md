@@ -110,7 +110,7 @@ A direction table, not a copy. Each row is a general product pattern, and the Is
 | v1.6 | 360 days | Life stages, part 2 | L4, L7, L8, L11, L13, L14 |
 | v2.0 | Later | One-stop shop | C3.2, C5.4, C7.2, C8.4 |
 
-**Engineering lanes:** E1, E2, E4, E6, E11 in v1.2; E3, E5, E7, E8, E10, E14 in v1.3; E9, E12, E13, E15, E16 in v1.4.
+**Engineering lanes:** E1, E2, E4, E6, E11, E14 in v1.2; E3, E5, E7, E8, E10 in v1.3; E9, E12, E13, E15, E16 in v1.4.
 
 **Timing rule:** a release does not close because the date arrived. It closes when "done" is true.
 

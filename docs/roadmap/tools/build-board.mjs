@@ -8,7 +8,10 @@ const data = JSON.parse(fs.readFileSync(path.join(root, "roadmap.json"), "utf8")
 
 const statusOrder = ["Ready", "In progress", "Backlog", "Done"];
 const priorityOrder = { P0: 0, P1: 1, P2: 2, P3: 3 };
-const items = [...data.items].sort((a, b) => {
+// Merged epics are closed but their scope lives on: name the destination in the title for both views.
+const withMerge = (i) =>
+  i.mergedInto ? { ...i, title: `${i.title} (merged into ${[i.mergedInto].flat().map((n) => `#${n}`).join(", ")})` } : i;
+const items = data.items.map(withMerge).sort((a, b) => {
   const p = (priorityOrder[a.priority] ?? 9) - (priorityOrder[b.priority] ?? 9);
   if (p !== 0) return p;
   const r = String(a.release).localeCompare(String(b.release));

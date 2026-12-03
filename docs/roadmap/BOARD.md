@@ -51,6 +51,7 @@ _Nothing here._
 |---|---|---|---|---|---|---|---|
 | C1.4 | Translation and RTL QA | P1 | S | Community | - | v1.2 | [#160](https://github.com/Sergey-Bar/Penny/issues/160) |
 | C8.3 | Backup and restore verification | P1 | M | Trust and platforms | - | v1.2 | [#183](https://github.com/Sergey-Bar/Penny/issues/183) |
+| E14 | Accessibility and i18n | P1 | M | Engineering | - | v1.2 | [#238](https://github.com/Sergey-Bar/Penny/issues/238) |
 | C2.2 | Pension clearing-house report parser | P1 | L | Connections | - | v1.3 | [#162](https://github.com/Sergey-Bar/Penny/issues/162) |
 | C5.1 | Pension as a first-class asset class | P1 | L | Wealth and pension | - | v1.3 | [#171](https://github.com/Sergey-Bar/Penny/issues/171) |
 | C5.2 | Manual investments and commodities | P1 | M | Wealth and pension | - | v1.3 | [#172](https://github.com/Sergey-Bar/Penny/issues/172) |
@@ -59,7 +60,6 @@ _Nothing here._
 | C6.3 | Insurance and rights in one place | P1 | M | Tax and rights | - | v1.3 | [#177](https://github.com/Sergey-Bar/Penny/issues/177) |
 | C7.1 | Retirement planner with Monte Carlo | P1 | L | Life planning | - | v1.3 | [#178](https://github.com/Sergey-Bar/Penny/issues/178) |
 | E10 | Observability, diagnostics and support | P1 | M | Engineering | - | v1.3 | [#234](https://github.com/Sergey-Bar/Penny/issues/234) |
-| E14 | Accessibility and i18n | P1 | M | Engineering | - | v1.3 | [#238](https://github.com/Sergey-Bar/Penny/issues/238) |
 | E3 | Sync, import and connector reliability | P1 | L | Engineering | - | v1.3 | [#227](https://github.com/Sergey-Bar/Penny/issues/227) |
 | E5 | Performance and scale | P1 | L | Engineering | - | v1.3 | [#229](https://github.com/Sergey-Bar/Penny/issues/229) |
 | E7 | Frontend foundation and design system | P1 | L | Engineering | - | v1.3 | [#231](https://github.com/Sergey-Bar/Penny/issues/231) |
@@ -98,17 +98,17 @@ _Nothing here._
 | ID | Title | Priority | Size | Category | Life stage | Release | GitHub |
 |---|---|---|---|---|---|---|---|
 | C1.1 | Ten good first issues | P0 | S | Community | - | v1.2 | [#157](https://github.com/Sergey-Bar/Penny/issues/157) |
-| C8.1 | Accessibility completion | P1 | M | Trust and platforms | - | v1.2 | [#181](https://github.com/Sergey-Bar/Penny/issues/181) |
+| C8.1 | Accessibility completion (merged into #238) | P1 | M | Trust and platforms | - | v1.2 | [#181](https://github.com/Sergey-Bar/Penny/issues/181) |
 | GF-01 | i18n placeholder and empty-string test | P1 | S | Community | - | v1.2 | [#186](https://github.com/Sergey-Bar/Penny/issues/186) |
 | GF-11 | Tag rename and merge test | P1 | S | Budget and goals | - | v1.2 | [#196](https://github.com/Sergey-Bar/Penny/issues/196) |
 | GF-12 | Pension label mapping edge cases | P1 | S | Wealth and pension | - | v1.2 | [#197](https://github.com/Sergey-Bar/Penny/issues/197) |
 | GF-21 | Empty-state component test | P1 | S | Engineering | Cross-life | v1.3 | [#243](https://github.com/Sergey-Bar/Penny/issues/243) |
-| C2.3 | Import quality: PDF, OFX, CSV and duplicates | P1 | M | Connections | - | v1.4 | [#163](https://github.com/Sergey-Bar/Penny/issues/163) |
-| L10 | Tax lifecycle and rights engine | P1 | L | Tax and rights | Cross-life | v1.6 | [#210](https://github.com/Sergey-Bar/Penny/issues/210) |
-| C2.4 | Sync reliability and support bundle | P1 | M | Connections | - | v2.0 | [#164](https://github.com/Sergey-Bar/Penny/issues/164) |
-| C8.2 | PWA and mobile | P1 | M | Trust and platforms | - | v2.0 | [#182](https://github.com/Sergey-Bar/Penny/issues/182) |
-| C8.5 | Security and privacy hardening | P1 | M | Trust and platforms | - | v2.0 | [#185](https://github.com/Sergey-Bar/Penny/issues/185) |
-| C7.3 | Mortgage and property deep dive | P2 | M | Life planning | - | v2.0 | [#180](https://github.com/Sergey-Bar/Penny/issues/180) |
+| C2.3 | Import quality: PDF, OFX, CSV and duplicates (merged into #239) | P1 | M | Connections | - | v1.4 | [#163](https://github.com/Sergey-Bar/Penny/issues/163) |
+| L10 | Tax lifecycle and rights engine (merged into #175, #176, #177) | P1 | L | Tax and rights | Cross-life | v1.6 | [#210](https://github.com/Sergey-Bar/Penny/issues/210) |
+| C2.4 | Sync reliability and support bundle (merged into #227) | P1 | M | Connections | - | v2.0 | [#164](https://github.com/Sergey-Bar/Penny/issues/164) |
+| C8.2 | PWA and mobile (merged into #233) | P1 | M | Trust and platforms | - | v2.0 | [#182](https://github.com/Sergey-Bar/Penny/issues/182) |
+| C8.5 | Security and privacy hardening (merged into #228) | P1 | M | Trust and platforms | - | v2.0 | [#185](https://github.com/Sergey-Bar/Penny/issues/185) |
+| C7.3 | Mortgage and property deep dive (merged into #206) | P2 | M | Life planning | - | v2.0 | [#180](https://github.com/Sergey-Bar/Penny/issues/180) |
 
 ## Read more
 
