@@ -60,8 +60,8 @@ required PR check.
 - Actions policy: **applied 2026-12-01**, fork PR workflows from all external contributors require
   approval; GitHub Actions cannot create or approve pull requests.
 - Update branch: **on**, so a contributor or the owner can sync a behind PR from the GitHub UI.
-- Environments: only `github-pages` exists. The documented `release` environment is not configured
-  yet, and `release.yml` does not use one. This is a release gap, not a PR gate.
+- Environments: `release` requires owner approval, admins cannot bypass it, and it only accepts
+  `v*` tags; the `publish` job uses it. `github-pages` is the only other environment.
 - Code owners: `.github/CODEOWNERS`.
 - Tag ruleset `release-tags` (id 28471611): creation, update, deletion and force-update of
   `v*.*.*` are limited to the bypassing owner. Signed tags are the policy; GitHub rulesets cannot

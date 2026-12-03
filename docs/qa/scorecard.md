@@ -99,6 +99,6 @@ the expiry.
 7. **Repository settings.** `main-protection` and `release-tags` are live, along with secret
    scanning, push protection, private vulnerability reporting, Dependabot security updates and
    squash-only auto-merge. Sole-maintainer mode requires no approval; the owner merges a green,
-   up-to-date, conflict-free PR. Still open: configure the `release` environment; enable approvals
-   and CODEOWNERS when a second maintainer exists. Actions are selected/SHA-pinned, and all external
-   fork PR workflows need approval.
+   up-to-date, conflict-free PR. The `release` environment is configured with owner approval and a
+   `v*` tag policy. Still open: enable approvals and CODEOWNERS when a second maintainer exists.
+   Actions are selected/SHA-pinned, and all external fork PR workflows need approval.
