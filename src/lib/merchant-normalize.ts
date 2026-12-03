@@ -1,6 +1,6 @@
 /**
- * Merchant-key normalization. V1 is the frozen algorithm learned categories were written with;
- * V2 is the rollout algorithm: processor prefixes, legal suffixes, branch/store numbers, trailing
+ * Merchant-key normalization. V1 is the frozen algorithm learned categories were written with; V2
+ * is the rollout algorithm: processor prefixes, legal suffixes, branch/store numbers, trailing
  * dates, Hebrew final forms, punctuation and a small alias table. Reads try V2 then V1.
  */
 const MAQAF = /\u05BE/g;
@@ -39,28 +39,114 @@ export function normalizeMerchantV1(description: string): string {
 }
 
 // Payment processors and wallets prepended by card issuers: "PAYPAL *SPOTIFY", "SQ *COFFEE".
-const PROCESSOR_PREFIXES = [
-  /^(?:paypal|pp|sq|square|stripe|sumup|worldpay|adyen|checkout)\s*[*#-]\s*/i,
-  /^(?:google|apple)\s+pay\s*[*#-]\s*/i,
-];
+const PROCESSORS = new Set([
+  "paypal",
+  "pp",
+  "sq",
+  "square",
+  "stripe",
+  "sumup",
+  "worldpay",
+  "adyen",
+  "checkout",
+]);
+const WALLET_PAY = new Set(["google", "apple"]);
 
-const LEGAL_SUFFIXES = [
-  /\s+(?:ltd|limited|llc|inc|corp|corporation|co|company|gmbh|bv|nv|sa|sarl|plc|pte)\b\.?$/i,
-  /\s*בע\s*["״']?\s*מ\s*["״']?\.?$/,
-];
+const LEGAL = new Set([
+  "ltd",
+  "limited",
+  "llc",
+  "inc",
+  "corp",
+  "corporation",
+  "co",
+  "company",
+  "gmbh",
+  "bv",
+  "nv",
+  "sa",
+  "sarl",
+  "plc",
+  "pte",
+  "בעמ",
+]);
+const BRANCH = new Set([
+  "branch",
+  "store",
+  "shop",
+  "no",
+  "number",
+  "סניף",
+  "חנות",
+  "שלוחה",
+  "מס",
+  "מס'",
+]);
 
-const BRANCH_SUFFIXES = [
-  /\s+(?:branch|store|shop|no|number|סניף|חנות|שלוחה|מס'?)\s*#?\s*\d+$/i,
-  /\s*#\s*\d+$/,
-  /\s+\d+$/,
-];
+const SHORT_DATE = /^\d{1,4}[-/.]\d{1,2}(?:[-/.]\d{1,4})?$/;
+const COMPACT_DATE = /^(?:(?:19|20)\d{6}|\d{8})$/;
+const HASH_NUMBER = /^#\d+$/;
 
-const TRAILING_DATES = [
-  /\s+\d{4}[-/.]\d{1,2}[-/.]\d{1,2}$/,
-  /\s+\d{1,2}[-/.]\d{1,2}(?:[-/.]\d{2,4})?$/,
-  /\s+(?:19|20)\d{6}$/,
-  /\s+\d{8}$/,
-];
+/** Removes the processor/wallet prefix but only when a separator follows it, as the old regex did. */
+function stripProcessor(s: string): string {
+  const separator = s.search(/[*#-]/);
+  if (separator < 0) return s;
+  const head = s.slice(0, separator).trim().split(" ");
+  const first = head[0];
+  const second = head[1];
+  const isProcessor = head.length === 1 && PROCESSORS.has(first);
+  const isWalletPay = head.length === 2 && WALLET_PAY.has(first) && second === "pay";
+  return isProcessor || isWalletPay ? s.slice(separator + 1).trimStart() : s;
+}
+
+function isDateToken(token: string): boolean {
+  return SHORT_DATE.test(token) || COMPACT_DATE.test(token);
+}
+
+function stripTrailing(s: string): string {
+  const tokens = s.split(" ").filter(Boolean);
+  let changed = true;
+  while (changed && tokens.length > 0) {
+    changed = false;
+    const last = tokens[tokens.length - 1];
+    if (tokens.length > 1 && isDateToken(last)) {
+      tokens.pop();
+      changed = true;
+      continue;
+    }
+    if (HASH_NUMBER.test(last)) {
+      tokens.pop();
+      const previous = tokens[tokens.length - 1];
+      if (tokens.length > 1 && previous && BRANCH.has(previous)) tokens.pop();
+      changed = true;
+      continue;
+    }
+    const attached = /^(.*)#\d+$/.exec(last);
+    if (attached && BRANCH.has(attached[1])) {
+      tokens.pop();
+      changed = true;
+      continue;
+    }
+    if (/^\d+$/.test(last)) {
+      tokens.pop();
+      const previous = tokens[tokens.length - 1]?.replace(/#$/, "");
+      if (tokens.length > 1 && previous && (BRANCH.has(previous) || previous === "-")) tokens.pop();
+      changed = true;
+      continue;
+    }
+    const legal = last.replace(/\.$/, "");
+    if (LEGAL.has(legal)) {
+      tokens.pop();
+      changed = true;
+      continue;
+    }
+    if (legal === "מ" && tokens[tokens.length - 2] === "בע") {
+      tokens.splice(-2);
+      changed = true;
+    }
+  }
+  return tokens.join(" ");
+}
 
 const FINAL_FORMS: Record<string, string> = {
   ך: "כ",
@@ -70,48 +156,27 @@ const FINAL_FORMS: Record<string, string> = {
   ץ: "צ",
 };
 
-const ALIASES: [RegExp, string][] = [
-  [/^(?:amzn|amazon)\s+(?:mktp|marketplace|market)\b.*$/, "amazon"],
-  [/^apple\s*(?:com|\.com)?\s*(?:\/|\s)?bill\b.*$/, "apple"],
-  [/^google\s*(?:play|\*)/, "google"],
-  [/^netflix\s*(?:com|\.com)?$/, "netflix"],
-  [/^spotify\s+(?:ab|com|\.com)$/, "spotify"],
-  [/^wolt\s+(?:com|\.com)$/, "wolt"],
-];
-
-function stripRepeated(s: string, patterns: RegExp[]): string {
-  let out = s;
-  for (let previous = ""; previous !== out;) {
-    previous = out;
-    for (const pattern of patterns) out = out.replace(pattern, "");
-    out = out.trim();
-  }
-  return out;
+function applyAlias(s: string): string {
+  if (/^(?:amzn|amazon)\s+(?:mktp|marketplace|market)\b/.test(s)) return "amazon";
+  if (/^apple\s*(?:com)?\s*[/\s]*bill\b/.test(s)) return "apple";
+  if (/^google\s*(?:play|\*)/.test(s)) return "google";
+  if (/^netflix\s*(?:com)?$/.test(s)) return "netflix";
+  if (/^spotify\s+(?:ab|com)$/.test(s)) return "spotify";
+  if (/^wolt\s+com$/.test(s)) return "wolt";
+  return s;
 }
 
 export function normalizeMerchantV2(description: string): string {
   let s = BIDI_AND_NIKUD(description);
-
-  for (const prefix of PROCESSOR_PREFIXES) s = s.replace(prefix, "");
-  s = s
+  s = stripProcessor(s)
     .replace(/["'`׳״.,:;!?()[\]{}\\|]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-
-  s = stripRepeated(s, [...TRAILING_DATES, ...BRANCH_SUFFIXES, ...LEGAL_SUFFIXES]);
-  s = s.replace(/[\s*\-_.#]+$/, "").trim();
-
-  // Hebrew final letters are positional; folding them lets "חנות" and "חנותך" compare.
+  s = stripTrailing(s)
+    .replace(/[\s*\-_.#]+$/, "")
+    .trim();
   s = s.replace(/[ךםןףץ]/g, (ch) => FINAL_FORMS[ch]!);
-
-  for (const [pattern, replacement] of ALIASES) {
-    if (pattern.test(s)) {
-      s = replacement;
-      break;
-    }
-  }
-
-  return s.replace(/\s+/g, " ").trim();
+  return applyAlias(s).replace(/\s+/g, " ").trim();
 }
 
 /** The key every write uses after the rollout. */
