@@ -12,42 +12,46 @@ import type {
   SignConvention,
 } from "@/lib/import/types";
 
-const MONTHS: Record<string, number> = {
-  jan: 1,
-  feb: 2,
-  mar: 3,
-  apr: 4,
-  may: 5,
-  jun: 6,
-  jul: 7,
-  aug: 8,
-  sep: 9,
-  oct: 10,
-  nov: 11,
-  dec: 12,
-  ינואר: 1,
-  פברואר: 2,
-  מרץ: 3,
-  מרס: 3,
-  אפריל: 4,
-  מאי: 5,
-  יוני: 6,
-  יולי: 7,
-  אוגוסט: 8,
-  ספטמבר: 9,
-  אוקטובר: 10,
-  נובמבר: 11,
-  דצמבר: 12,
-};
+function monthsMap(): Record<string, number> {
+  return {
+    jan: 1,
+    feb: 2,
+    mar: 3,
+    apr: 4,
+    may: 5,
+    jun: 6,
+    jul: 7,
+    aug: 8,
+    sep: 9,
+    oct: 10,
+    nov: 11,
+    dec: 12,
+    ינואר: 1,
+    פברואר: 2,
+    מרץ: 3,
+    מרס: 3,
+    אפריל: 4,
+    מאי: 5,
+    יוני: 6,
+    יולי: 7,
+    אוגוסט: 8,
+    ספטמבר: 9,
+    אוקטובר: 10,
+    נובמבר: 11,
+    דצמבר: 12,
+  };
+}
 
-const RELATIVE: Record<string, number> = {
-  today: 0,
-  היום: 0,
-  yesterday: -1,
-  אתמול: -1,
-  tomorrow: 1,
-  מחר: 1,
-};
+function relativeMap(): Record<string, number> {
+  return {
+    today: 0,
+    היום: 0,
+    yesterday: -1,
+    אתמול: -1,
+    tomorrow: 1,
+    מחר: 1,
+  };
+}
 
 const isoOf = (y: number, m: number, d: number): string | null => {
   const dt = new Date(Date.UTC(y, m - 1, d));
@@ -77,7 +81,7 @@ export function parseImportDateRobust(
   const order = options.order ?? "dmy";
   const today = options.today ?? utcDay(new Date());
 
-  const relative = RELATIVE[text.toLowerCase()];
+  const relative = relativeMap()[text.toLowerCase()];
   if (relative !== undefined) {
     return utcDay(new Date(Date.parse(`${today}T00:00:00Z`) + relative * 86_400_000));
   }
@@ -105,7 +109,7 @@ export function parseImportDateRobust(
     datePart,
   );
   if (named) {
-    const month = MONTHS[named[2].toLowerCase()];
+    const month = monthsMap()[named[2].toLowerCase()];
     if (month) {
       const year = named[3].length === 2 ? 2000 + +named[3] : +named[3];
       return isoOf(year, month, +named[1]);
