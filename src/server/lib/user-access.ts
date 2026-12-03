@@ -214,6 +214,8 @@ export function allowedMemberRoute(path: string, method: string, role: "viewer" 
   }
   const reads =
     /^\/api\/(home|summary|cash-ahead|balance-forecast|control|plan|assets|fi|overview|recap|resilience|wellbeing|suggestions|insights|periodic|budgets|categories|transactions|trash|payees|reconciliation|reports|alerts|trackers|insurance|planned|notifications|pivot|calendar|today|inbox|business\/(profile|vat))(\/|$)/;
+  // Folder import is a server-wide setting that writes into the first workspace: admin only.
+  if (path === "/api/import/folder") return method === "GET";
   if (/^\/api\/import(\/|$)/.test(path)) return method === "GET" || role === "editor";
   if (method === "GET") return reads.test(path);
   if (role !== "editor") return false;
