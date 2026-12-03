@@ -4,11 +4,11 @@
  * times when a bank failed for a reason that usually clears on its own.
  */
 const TZ = "Asia/Jerusalem";
-const DAY_MS = 24 * 3600 * 1000;
-const HOUR_MS = 3600 * 1000;
 
 /** Waits before the 1st, 2nd and 3rd retry of connections that failed transiently. Then the next daily slot. */
-export const RETRY_DELAYS_MS = [15 * 60_000, 60 * 60_000, 4 * 60 * 60_000];
+export function retryDelaysMs(): number[] {
+  return [15 * 60_000, 60 * 60_000, 4 * 60 * 60_000];
+}
 
 function israelWallClockMs(d: Date): number {
   const parts = Object.fromEntries(
@@ -43,13 +43,13 @@ export function msUntilNextSlot(time: string, now = new Date()): number {
   const nowMs = israelWallClockMs(now);
   const d = new Date(nowMs);
   let slot = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), hour, minute, 0);
-  if (slot <= nowMs) slot += DAY_MS;
+  if (slot <= nowMs) slot += 24 * 3600 * 1000;
   return slot - nowMs;
 }
 
 /** The most recent HH:MM in Israel at or before `now`, as a real timestamp. Off by an hour on the two clock-change days, which only shifts that day's catch-up. */
 export function lastSlotMs(time: string, now = new Date()): number {
-  return now.getTime() + msUntilNextSlot(time, now) - DAY_MS;
+  return now.getTime() + msUntilNextSlot(time, now) - 24 * 3600 * 1000;
 }
 
 export interface ScheduleState {
@@ -67,10 +67,11 @@ export function dueRun(time: string, state: ScheduleState, now = new Date()): Du
   // One full run per slot, however many slots were missed while the computer was off.
   // An hour of slack: on the night clocks go back, the computed slot moves an hour later than
   // yesterday's real one and would otherwise look missed.
-  if (state.lastAttemptMs == null || state.lastAttemptMs < lastSlotMs(time, now) - HOUR_MS)
+  if (state.lastAttemptMs == null || state.lastAttemptMs < lastSlotMs(time, now) - 3600 * 1000)
     return "full";
-  if (!state.retryPending || state.retries >= RETRY_DELAYS_MS.length) return null;
-  return now.getTime() >= state.lastAttemptMs + RETRY_DELAYS_MS[state.retries] ? "retry" : null;
+  const delays = retryDelaysMs();
+  if (!state.retryPending || state.retries >= delays.length) return null;
+  return now.getTime() >= state.lastAttemptMs + delays[state.retries] ? "retry" : null;
 }
 
 /** Resolves with `fallback()` if `work` has not settled within `ms`. The work itself is not cancelled. */

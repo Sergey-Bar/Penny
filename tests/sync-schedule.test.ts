@@ -3,7 +3,7 @@ import os from "os";
 import path from "path";
 import fs from "fs";
 import {
-  RETRY_DELAYS_MS,
+  retryDelaysMs,
   dueRun,
   lastSlotMs,
   msUntilNextSlot,
@@ -59,10 +59,10 @@ describe("when the automatic sync runs", () => {
     });
     const t0 = at("06:00").getTime();
     expect(dueRun("06:00", failed(0, t0), new Date(t0 + 14 * MIN))).toBeNull();
-    expect(dueRun("06:00", failed(0, t0), new Date(t0 + RETRY_DELAYS_MS[0]))).toBe("retry");
+    expect(dueRun("06:00", failed(0, t0), new Date(t0 + retryDelaysMs()[0]))).toBe("retry");
     expect(dueRun("06:00", failed(1, t0), new Date(t0 + 59 * MIN))).toBeNull();
-    expect(dueRun("06:00", failed(1, t0), new Date(t0 + RETRY_DELAYS_MS[1]))).toBe("retry");
-    expect(dueRun("06:00", failed(2, t0), new Date(t0 + RETRY_DELAYS_MS[2]))).toBe("retry");
+    expect(dueRun("06:00", failed(1, t0), new Date(t0 + retryDelaysMs()[1]))).toBe("retry");
+    expect(dueRun("06:00", failed(2, t0), new Date(t0 + retryDelaysMs()[2]))).toBe("retry");
     expect(dueRun("06:00", failed(3, t0), new Date(t0 + 12 * HOUR))).toBeNull();
   });
 
