@@ -105,6 +105,79 @@ describe("SyncProgressDialog", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it("maps every stage label and falls back to working", () => {
+    for (const [stage, key] of [
+      ["ollama-start", "syncDialog.stageOllamaStart"],
+      ["categorizing", "syncDialog.stageCategorizing"],
+      ["memory-hit", "syncDialog.stageMemoryHit"],
+      ["other", "syncDialog.working"],
+    ] as const) {
+      const { unmount } = renderDialog({ stage });
+      expect(screen.getByText(key)).toBeInTheDocument();
+      unmount();
+    }
+  });
+
+  it("shows the skipped title, warning copy and AI link", () => {
+    renderDialog({ done: true, aiWarning: "no key" });
+    expect(screen.getByText("syncDialog.titleSkipped")).toBeInTheDocument();
+    expect(screen.getByText("syncDialog.descSkipped")).toBeInTheDocument();
+    expect(screen.getByText("no key")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "syncDialog.connectAi" })).toHaveAttribute(
+      "href",
+      "/settings/ai",
+    );
+  });
+
+  it("renders manual 2FA, up-to-date, added-only, updated and failed-without-message rows", () => {
+    renderDialog({
+      providers: ["openBanking", "hapoalim", "leumi", "max", "unknown"],
+      rows: [
+        { provider: "openBanking", status: "manual-2fa", added: 0, updated: 0 },
+        { provider: "hapoalim", status: "done", added: 0, updated: 0 },
+        { provider: "leumi", status: "done", added: 2, updated: 0 },
+        { provider: "max", status: "done", added: 2, updated: 1 },
+        { provider: "unknown", status: "error", added: 0, updated: 0 },
+      ],
+    });
+    expect(screen.getByText("syncDialog.rowManual2fa")).toBeInTheDocument();
+    expect(screen.getByText("syncDialog.rowUpToDate")).toBeInTheDocument();
+    expect(screen.getByText("syncDialog.rowAdded")).toBeInTheDocument();
+    expect(screen.getByText("syncDialog.rowAddedUpdated")).toBeInTheDocument();
+    expect(screen.getByText("syncDialog.rowFailed")).toBeInTheDocument();
+    expect(screen.getByText("unknown")).toBeInTheDocument();
+  });
+
+  it("ignores an empty OTP and shows both error shapes", async () => {
+    const user = userEvent.setup();
+    const onSubmitOtp = vi.fn().mockRejectedValue(new Error("wrong code"));
+    const { unmount } = renderDialog({
+      rows: [
+        { provider: "openBanking", status: "awaiting-otp", added: 0, updated: 0, syncRunId: 7 },
+      ],
+      onSubmitOtp,
+    });
+    const code = screen.getByLabelText("syncDialog.otpLabel");
+    await user.click(screen.getByRole("button", { name: "syncDialog.otpSubmit" }));
+    expect(onSubmitOtp).not.toHaveBeenCalled();
+
+    await user.type(code, "1234");
+    await user.click(screen.getByRole("button", { name: "syncDialog.otpSubmit" }));
+    expect(await screen.findByText("wrong code")).toBeInTheDocument();
+    unmount();
+
+    const onSubmitOtpString = vi.fn().mockRejectedValue("offline");
+    renderDialog({
+      rows: [
+        { provider: "openBanking", status: "awaiting-otp", added: 0, updated: 0, syncRunId: 7 },
+      ],
+      onSubmitOtp: onSubmitOtpString,
+    });
+    await user.type(screen.getByLabelText("syncDialog.otpLabel"), "1234");
+    await user.click(screen.getByRole("button", { name: "syncDialog.otpSubmit" }));
+    expect(await screen.findByText("syncDialog.otpSubmitFailed")).toBeInTheDocument();
+  });
+
   it("has no serious or critical axe violations", async () => {
     const { container } = renderDialog({
       done: true,
