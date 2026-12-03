@@ -118,7 +118,15 @@ describe("readXlsx", () => {
       },
       [],
     );
+    const vBomb = zip(
+      {
+        "[Content_Types].xml": "<Types/>",
+        "xl/worksheets/sheet1.xml": `<worksheet><sheetData><row r="1"><c>${"<v>".repeat(80_000)}</c></row></sheetData></worksheet>`,
+      },
+      [],
+    );
     const t = performance.now();
+    expect(await readXlsx(await vBomb)).toEqual([]);
     expect(await readXlsx(bytes)).toEqual([["7"]]);
     expect(performance.now() - t).toBeLessThan(2_000);
   });

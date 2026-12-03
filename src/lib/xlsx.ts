@@ -219,7 +219,7 @@ async function readSheet(xml: string, shared: string[]): Promise<string[][]> {
       const inner = c.inner ?? "";
       const ref = /\br="([A-Z]+\d*)"/.exec(attrs)?.[1];
       const type = /\bt="(\w+)"/.exec(attrs)?.[1];
-      const v = /<v>([\s\S]*?)<\/v>/.exec(inner)?.[1];
+      const v = elements(inner, "v").next().value?.inner;
       let text = "";
       if (type === "s") text = shared[Number(v)] ?? "";
       else if (type === "inlineStr") text = decodeXml(textRuns(inner));
