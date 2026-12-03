@@ -19,6 +19,7 @@
   "reporters": ["clear-text", "progress", "html", "json"],
   "htmlReporter": { "fileName": "coverage/mutation/index.html" },
   "jsonReporter": { "fileName": "coverage/mutation/mutation.json" },
+  "dryRunTimeoutMinutes": 20,
   "tempDirName": "coverage/.stryker-tmp",
   "ignorePatterns": [
     "/.next",
