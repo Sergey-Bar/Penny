@@ -47,6 +47,12 @@ export default defineConfig({
         "src/hooks/use-plan.ts": { statements: 90, branches: 85, functions: 90, lines: 90 },
         "src/hooks/use-sync-error-text.ts": { statements: 90, branches: 85, functions: 90, lines: 90 },
         "src/hooks/use-undoable-delete.ts": { statements: 90, branches: 85, functions: 90, lines: 90 },
+        "src/components/dashboard/sync-progress-dialog.tsx": {
+          statements: 90,
+          branches: 85,
+          functions: 90,
+          lines: 90,
+        },
       },
     },
   },
