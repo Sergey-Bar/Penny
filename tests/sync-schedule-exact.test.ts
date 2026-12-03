@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  RETRY_DELAYS_MS,
+  retryDelaysMs,
   dueRun,
   lastSlotMs,
   msUntilNextSlot,
@@ -13,7 +13,7 @@ const DAY = 24 * HOUR;
 
 describe("schedule constants and Israel wall clock", () => {
   it("retries after exactly 15 minutes, 1 hour and 4 hours", () => {
-    expect(RETRY_DELAYS_MS).toEqual([15 * MIN, HOUR, 4 * HOUR]);
+    expect(retryDelaysMs()).toEqual([15 * MIN, HOUR, 4 * HOUR]);
   });
 
   it("handles winter, summer and a month/year boundary", () => {
@@ -53,7 +53,7 @@ describe("dueRun exact boundaries", () => {
     const last = slot(now) + MIN;
     expect(dueRun(time, { lastAttemptMs: last, retryPending: false, retries: 0 }, now)).toBeNull();
     expect(dueRun(time, { lastAttemptMs: last, retryPending: true, retries: 3 }, now)).toBeNull();
-    for (const [retries, delay] of RETRY_DELAYS_MS.entries()) {
+    for (const [retries, delay] of retryDelaysMs().entries()) {
       const at = new Date(last + delay);
       expect(dueRun(time, { lastAttemptMs: last, retryPending: true, retries }, at)).toBe("retry");
       expect(
