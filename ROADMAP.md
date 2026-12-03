@@ -39,7 +39,7 @@
 
 ## 3. Current state
 
-**Version:** `1.1.0` (2026-12-02).
+**Version:** `1.1.2` (2026-12-02).
 
 **Already strong:**
 - 18 Israeli banks and card companies, file import, OFX, smart sheets.
@@ -60,10 +60,11 @@
 - Accessibility, PWA, backup verification and test coverage in money paths.
 
 **Why this is a 10/10 roadmap:**
-- 59 epics: 29 foundational, 14 life-stage and 16 engineering epics, each with a starting file, a test command and 3 "done" conditions.
-- Every epic is split into 2-4 child issues, and every child is one PR.
+- 53 epics: 23 foundational, 14 life-stage (L1-L15 without L10) and 16 engineering. The foundational epics have a starting file, a test command and 3 "done" conditions; the L and E epics still need them.
+- Merged on 2026-12-03 to remove duplicates: C8.2 into E9, C8.1 into E14, C8.5 into E4, C2.4 into E3, C2.3 into E15, C7.3 into L6, and L10 split into C6.1, C6.2 and C6.3. C1.1 is done.
+- Every epic is split into child issues (GitHub sub-issues), and every child is one PR.
 - One source of truth for Status: the Project. One narrative: this document.
-- 24 real starter tasks, each with a file and a test, not "ideas".
+- 24 starter tasks: 18 code tasks with a file and a test, and 6 official-source briefs.
 - Success measures, anti-goals, and privacy and security rules.
 - Hebrew and English, RTL, and every number has a source or an as-of date.
 
@@ -102,12 +103,12 @@ A direction table, not a copy. Each row is a general product pattern, and the Is
 
 | Release | Window | Theme | Epics |
 |---|---|---|---|
-| v1.2 | 30 days | Trust and contributors | C1.1, C1.2, C1.3, C1.4, C8.1, C8.3, C6.1 foundation |
-| v1.3 | 90 days | Israeli depth | C2.2, C5.1, C5.2, C5.3, C6.1 full, C6.2, C7.1 |
-| v1.4 | 180 days | Daily habit | C3.1, C3.3, C4.1, C4.2, C2.1, C2.3 |
-| v1.5 | 270 days | Life stages, part 1 | L1, L2, L3, L5, L6, L9, L12 |
-| v1.6 | 360 days | Life stages, part 2 | L4, L7, L8, L10, L11, L13, L14 |
-| v2.0 | Later | One-stop shop | C2.4, C3.2, C5.4, C7.2, C7.3, C8.2, C8.4, C8.5 |
+| v1.2 | 30 days | Trust and contributors | C1.2, C1.3, C1.4, E14, C8.3, C6.1 foundation |
+| v1.3 | 90 days | Israeli depth | C2.2, C5.1, C5.2, C5.3, C6.1 full, C6.2, C6.3, C7.1 |
+| v1.4 | 180 days | Daily habit | C3.1, C3.3, C4.1, C4.2, C4.3, C2.1 |
+| v1.5 | 270 days | Life stages, part 1 | L1, L2, L3, L5, L6, L9, L12, L15 |
+| v1.6 | 360 days | Life stages, part 2 | L4, L7, L8, L11, L13, L14 |
+| v2.0 | Later | One-stop shop | C3.2, C5.4, C7.2, C8.4 |
 
 **Engineering lanes:** E1, E2, E4, E6, E11 in v1.2; E3, E5, E7, E8, E10, E14 in v1.3; E9, E12, E13, E15, E16 in v1.4.
 
@@ -123,8 +124,9 @@ A direction table, not a copy. Each row is a general product pattern, and the Is
 | C7.1 Retirement planner | C5.1 | FIRE and retirement depend on liquid vs locked wealth |
 | C7.2 Life events | C7.1 | An event changes a projection and cash flow |
 | C4.3 Shared goals | C3.1, C4.1, C4.2 | A goal needs available balance, tags and envelopes |
-| C8.4 MCP golden suite | C8.5, C6.1 | Read tools need security and tax evidence |
-| C8.2 PWA | C8.1 | Mobile does not ship before basic accessibility |
+| C8.4 MCP golden suite | E4, C6.1 | Read tools need security and tax evidence |
+| E9 Mobile and PWA | E14 | Mobile does not ship before basic accessibility |
+| L15 Household structures | E2, E4 | Splitting a workspace moves data and revokes access |
 
 ---
 
@@ -169,13 +171,13 @@ A direction table, not a copy. Each row is a general product pattern, and the Is
 | Category | The question it answers | Epics | Details |
 |---|---|---|---|
 | 1. Community and contribution | How to join, how to help, how not to get lost | C1.1-C1.4 | [Details](docs/roadmap/FEATURES.en.md#category-1) |
-| 2. Connections and data | Banks, pension, import, sync | C2.1-C2.4 | [Details](docs/roadmap/FEATURES.en.md#category-2) |
+| 2. Connections and data | Banks, pension, import, sync | C2.1-C2.2 | [Details](docs/roadmap/FEATURES.en.md#category-2) |
 | 3. Daily cash flow | What is left, what is due, what changed | C3.1-C3.3 | [Details](docs/roadmap/FEATURES.en.md#category-3) |
 | 4. Budget and goals | What is safe to spend, where money goes | C4.1-C4.3 | [Details](docs/roadmap/FEATURES.en.md#category-4) |
 | 5. Wealth, pension and investments | All assets, including locked ones | C5.1-C5.4 | [Details](docs/roadmap/FEATURES.en.md#category-5) |
 | 6. Tax, rights and insurance | What I am owed, what I pay, what is duplicated | C6.1-C6.3 | [Details](docs/roadmap/FEATURES.en.md#category-6) |
-| 7. Life planning | Retirement, events, home, mortgage | C7.1-C7.3 | [Details](docs/roadmap/FEATURES.en.md#category-7) |
-| 8. Trust, accessibility and platforms | Backup, security, accessibility, mobile, MCP | C8.1-C8.5 | [Details](docs/roadmap/FEATURES.en.md#category-8) |
+| 7. Life planning | Retirement, events, home, mortgage | C7.1-C7.2 | [Details](docs/roadmap/FEATURES.en.md#category-7) |
+| 8. Trust, accessibility and platforms | Backup, security, accessibility, mobile, MCP | C8.3-C8.4 | [Details](docs/roadmap/FEATURES.en.md#category-8) |
 
 **Priority order:**
 - `P0` = now. Blocks contributors or trust.
@@ -196,12 +198,13 @@ The foundational epics cover the product. The life-stage layer covers the househ
 | Service and first career | 18-27 | Soldier pay, release grant, study fund, first job, tax coordination | L2, L3 |
 | Couple and family | 25-40 | Joint or separate, wedding, birth, parental leave, childcare, insurance | L5 |
 | Home purchase | 30-45 | Equity, purchase tax, mortgage, closing costs, renovation, ownership costs | L6 |
-| Peak career and family | 35-55 | Payslip, equity, self-employed, side income, education, debt, tax | L3, L4, L8, L10 |
+| Peak career and family | 35-55 | Payslip, equity, self-employed, side income, education, debt, tax | L3, L4, L8, C6.1 |
 | Pre-retirement | 55-67 | Retirement gap, fees, annuity, bridge to 67, sequence risk, LTC | L11 |
 | Retirement | 67-80 | Income sources, National Insurance, withdrawal order, tax, health | L11 |
 | Late life | 80+ | Care, guardianship, power of attorney, digital legacy, funeral | L11, L12 |
 | Death and inheritance | Any | Will, beneficiaries, probate, inherited assets, digital closure | L11, L12 |
-| Cross-life shocks | Any | Job loss, divorce, illness, reserves, market crash, fraud | L9, L13 |
+| Cross-life shocks | Any | Job loss, divorce, illness, reserves, market crash, fraud | L9, L13, L15 |
+| Household structures | Any | Married, unmarried, separated, divorced, blended, single parent, shared custody, roommates, supporting parents | L15 |
 | Business and mixed household | Any | Business or personal, tax reserve, pension, concentration | L4, L14 |
 
 ### Life-stage epics at a glance
@@ -217,11 +220,11 @@ The foundational epics cover the product. The life-stage layer covers the househ
 | L7 | Property investment, sale and renewal | P2 | v1.6 |
 | L8 | Full wealth and alternatives | P1 | v1.6 |
 | L9 | Protection, debt and resilience | P1 | v1.5 |
-| L10 | Tax lifecycle and rights engine | P1 | v1.6 |
 | L11 | Estate, late life and long-term care | P1 | v1.6 |
 | L12 | Family document vault | P1 | v1.5 |
 | L13 | Life-stage coaching and scenarios | P1 | v1.6 |
 | L14 | Cash, FX and wallet 360 | P2 | v1.6 |
+| L15 | Household structures and transitions | P1 | v1.5 |
 
 **No over-engineering rules:**
 - Build the decision layer, not the transaction layer.
@@ -323,7 +326,7 @@ The product map says what a household needs. The engineering map says how to mak
 | Connection coverage | 100% of the documented banks, with a beta badge | `docs/connections.md` |
 | Number accuracy | 0 unresolved mismatches | integrity report |
 | Time to first review | Under 3 business days | Projects |
-| New contributors | 10 starter issues, 5 completed per quarter | Issues |
+| New contributors | 24 starter issues, 5 completed per quarter | Issues |
 | Accessibility | 0 serious/critical axe findings | `npm run test:a11y` |
 | Backup | Successful restore, documented RTO | `npm run restore:drill` |
 | Trust | 0 secrets in logs or support bundles | `npm run test:security` |
@@ -334,7 +337,7 @@ The product map says what a household needs. The engineering map says how to mak
 
 - Money movement, trading, bill payment, credit applications.
 - Tax, investment or insurance advice.
-- A licensed aggregator, an open banking API dependency, or a direct connection to every bank, pension provider, insurer or investment house.
+- A licensed aggregator, a required open banking API (the optional connector takes a user-supplied endpoint and is never required), or a direct connection to every bank, pension provider, insurer or investment house.
 - A hosted data warehouse or cloud database.
 - A social comparison layer or user ranking.
 - A promise of every bank or every pension product.
@@ -353,7 +356,7 @@ The product map says what a household needs. The engineering map says how to mak
 - [Hebrew roadmap](ROADMAP.he.md)
 - [Issue and Project guide](docs/roadmap/ISSUE-PROJECTS.md)
 - [Contributor playbook](docs/roadmap/CONTRIBUTOR-PLAYBOOK.md)
-- [18 starter tasks](docs/roadmap/GOOD-FIRST-ISSUES.md)
+- [24 starter tasks](docs/roadmap/GOOD-FIRST-ISSUES.md)
 - [Epic template](.github/ISSUE_TEMPLATE/roadmap_epic.yml)
 - [Task template](.github/ISSUE_TEMPLATE/roadmap_task.yml)
 - [Testing](docs/testing.md)
