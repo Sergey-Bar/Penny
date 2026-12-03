@@ -27,7 +27,7 @@ export function useHousehold() {
       toast.success(tCommon("saved"));
     },
     onError: (err, _h, ctx) => {
-      if (ctx) queryClient.setQueryData(["settings"], ctx.before);
+      if (ctx?.before) queryClient.setQueryData(["settings"], ctx.before);
       toast.error(err instanceof Error ? err.message : tCommon("tryAgain"));
     },
   });
