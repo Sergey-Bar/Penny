@@ -53,10 +53,14 @@ export function initHeroLanding(hub) {
   hub.classList.add("will-land");
   const land = () => {
     hub.classList.add("is-landing");
-    addCoins(svg, svg.getCurrentTime() + 1.8);
+    addCoins(svg, svg.getCurrentTime() + 1.4);
   };
   if (!("IntersectionObserver" in window)) return land();
   const scene = hub.querySelector(".hub-scene");
+  // Already in view at load (the usual desktop case): land now rather than a frame later.
+  const r = scene.getBoundingClientRect();
+  const visible = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+  if (visible / Math.min(r.height, innerHeight) >= 0.3) land();
   new IntersectionObserver((entries) => {
     const e = entries.at(-1);
     if (!hub.classList.contains("is-landing")) {
@@ -113,9 +117,20 @@ export function countUp(el, durationMs = 1400) {
   requestAnimationFrame(tick);
 }
 
+// The fixed scroll cue fades out while the map is on screen, so it never covers the board or the Penny mark.
+function initScrollCue() {
+  const cue = document.querySelector(".scroll-cue");
+  const board = document.querySelector(".ch-1 .hero-board");
+  if (!cue || !board || !("IntersectionObserver" in window)) return;
+  const r = board.getBoundingClientRect();
+  cue.classList.toggle("is-covered", r.top < innerHeight && r.bottom > 0); // no visible frame before the observer reports
+  new IntersectionObserver(([e]) => cue.classList.toggle("is-covered", e.isIntersecting)).observe(board);
+}
+
 const hub = document.querySelector(".ch-1 [data-hub]");
 if (hub) {
   initHeroLanding(hub);
   initTilt(hub);
 }
+initScrollCue();
 for (const el of document.querySelectorAll(".hero-stats [data-gh]")) countUp(el);
