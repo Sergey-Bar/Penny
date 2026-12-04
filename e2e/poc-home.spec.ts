@@ -1,4 +1,4 @@
-import { createReadStream, statSync } from "node:fs";
+import { createReadStream, readFileSync, statSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { extname, join, normalize } from "node:path";
@@ -89,4 +89,36 @@ test("map is enhanced", async ({ page }) => {
   await page.goto("/poc-home.html");
   await expect(page.locator(".hero-board")).toHaveClass(/\bis-enhanced\b/, { timeout: 3000 });
   await expect(page.locator(".hub-scene svg")).toHaveCount(1);
+});
+
+// The coverage logos of today's index.html, counted from its own markup.
+const indexLogos = () => {
+  const html = readFileSync(join(ROOT, "index.html"), "utf8");
+  const start = html.indexOf('id="coverage"');
+  return (html.slice(start, html.indexOf("</section>", start)).match(/class="org-logo"><img/g) ?? []).length;
+};
+
+test("logo wall copies are hidden from assistive tech", async ({ page }) => {
+  const expected = indexLogos();
+  expect(expected).toBeGreaterThan(20);
+  await page.goto("/poc-home.html");
+  const wall = page.locator("#coverage .coverage-grid");
+  await expect(wall.locator(".logo-track")).toHaveCount(2);
+  const { total, shown } = await wall.evaluate((el) => {
+    const imgs = [...el.querySelectorAll("li img")];
+    return { total: imgs.length, shown: imgs.filter((img) => !img.closest('[aria-hidden="true"]')).length };
+  });
+  expect(shown).toBe(expected);
+  expect(total).toBe(expected * 2); // every copy sits under aria-hidden="true"
+});
+
+test("under reduced motion chapter 2 rests: static logos, settled pipeline, no tour autoplay", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/poc-home.html");
+  await expect(page.locator("#coverage .logo-track")).toHaveCount(0);
+  await expect(page.locator("#coverage li img")).toHaveCount(indexLogos());
+  await expect(page.locator('#how [data-output-view="transactions"]')).toBeVisible();
+  await expect(page.locator("#how [data-flow-check]")).toHaveCount(4);
+  for (const check of await page.locator("#how [data-flow-check]").all()) await expect(check).toHaveAttribute("data-state", "complete");
+  await expect(page.locator("#demo .tour-progress")).toHaveCount(0);
 });
