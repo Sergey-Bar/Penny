@@ -288,6 +288,10 @@ main { display: block; overflow-x: clip; }
 .ch-5 { padding-block: clamp(48px, 7vw, 96px); background: var(--canvas); }
 .ch-5 > section { width: var(--wrap); margin-inline: auto; border-radius: calc(var(--r-card) + 8px); background: var(--brand); color: var(--brand-ink); --ink: var(--brand-ink); --ink-2: color-mix(in srgb, var(--brand-ink) 82%, transparent); --line: color-mix(in srgb, var(--brand-ink) 18%, transparent); }
 .ch-5 > section .wrap { width: min(100% - 48px, 1100px); }
+/* On the brand panel the brand colour cannot mark anything: buttons invert, focus rings turn brand-ink. */
+.ch-5 .btn-ghost { background: var(--brand-ink); color: var(--brand); box-shadow: none; }
+@media (hover: hover) { .ch-5 .btn-ghost:hover { background: color-mix(in srgb, var(--brand-ink) 88%, var(--brand)); box-shadow: none; } }
+.ch-5 :focus-visible { outline-color: var(--brand-ink); }
 .chapter > section { padding-block: clamp(72px, 9vw, 128px); }
 .chapter > section + section { border-top: 1px solid var(--line); }
 

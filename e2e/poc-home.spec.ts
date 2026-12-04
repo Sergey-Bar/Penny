@@ -47,3 +47,29 @@ test.describe("no-js render", () => {
     }
   });
 });
+
+// WCAG relative luminance contrast; accepts rgb()/rgba() and color(srgb ...) computed values.
+const contrast = (a: string, b: string) => {
+  const lum = (c: string) => {
+    const nums = (c.match(/[\d.]+/g) ?? []).map(Number);
+    const rgb = c.startsWith("color(") ? nums.slice(0, 3) : nums.slice(0, 3).map((n) => n / 255);
+    const [r, g, bl] = rgb.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`ch-5 button is readable (${colorScheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto("/poc-home.html");
+    const btn = page.locator("#start .btn");
+    await expect(btn).toBeVisible();
+    const { fg, bg } = await btn.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { fg: s.color, bg: s.backgroundColor };
+    });
+    expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+  });
+}
