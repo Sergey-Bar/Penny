@@ -137,6 +137,7 @@ html.motion-off .motion-toggle { display: none; }
 .nav-end { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
 .nav-prefs { display: flex; align-items: center; gap: 6px; }
 .nav-shortcuts { display: flex; }
+.nav-end > .a11y-trigger + .nav-shortcuts { margin-inline-start: 2px; }
 .nav-download { display: inline-flex; align-items: center; min-height: 40px; padding-inline: 18px; border-radius: var(--r-pill); background: var(--brand); color: var(--brand-ink); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; box-shadow: 0 1px 2px color-mix(in srgb, var(--brand) 30%, transparent), 0 8px 20px -10px color-mix(in srgb, var(--brand) 60%, transparent); transition: background-color 160ms var(--ease), transform 120ms var(--ease); }
 .nav-download:active { transform: scale(0.97); }
 @media (hover: hover) { .nav-download:hover { background: var(--brand-press); } }
@@ -1279,21 +1280,29 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
 /* ---------- injected by site.js and assets/pip.js ----------
    One floating stack in the inline-end margin, 8px apart, bottom up: accessibility, Pip, back to top (it appears after
    the first screen, on top, so nothing below it moves). Where the margin is too narrow (under 1344px the content runs to
-   24px from the edge), poc-home.js tucks the whole stack (.float-tucked) while a link or button of the page is under it. */
+   24px from the edge), poc-home.js steps Pip and back to top aside (.float-tucked) while a page control is under them.
+   The accessibility button never hides: on phones poc-home.js docks it in the bar, so the stack below is Pip and back to
+   top, and keyboard focus scrolls clear of the stack (scroll-padding). */
 :root { --float-inset: 20px; --float-size: 44px; }
 @media (max-width: 640px) { :root { --float-inset: 12px; --float-size: 42px; } }
+html { scroll-padding-block-end: calc(var(--float-inset) + var(--float-size) + 8px); }
 .a11y-trigger, .back-to-top, .pip-pet { position: fixed; z-index: 45; inset-inline-end: var(--float-inset); transition: opacity 200ms var(--ease); }
 .a11y-trigger { inset-block-end: var(--float-inset); }
 .pip-pet { inset-block-end: calc(var(--float-inset) + var(--float-size) + 8px); }
 .back-to-top { inset-block-end: calc(var(--float-inset) + 2 * (var(--float-size) + 8px)); }
+/* Docked in the bar (phones): an icon button beside the download button, and the stack moves down a slot. */
+.nav .a11y-trigger { position: static; width: 40px; height: 40px; background: transparent; color: var(--ink); box-shadow: none; }
+:root:has(.nav .a11y-trigger) .pip-pet { inset-block-end: var(--float-inset); }
+:root:has(.nav .a11y-trigger) .back-to-top { inset-block-end: calc(var(--float-inset) + var(--float-size) + 8px); }
+:root:has(.nav .a11y-trigger) .a11y-panel { inset-block: calc(var(--nav-h) + 4px) auto; max-height: calc(100dvh - var(--nav-h) - 16px); transform-origin: top; }
 .a11y-trigger, .back-to-top { display: grid; place-items: center; width: var(--float-size); height: var(--float-size); padding: 0; border: 0; border-radius: var(--r-pill); background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow-2); }
 .a11y-trigger svg, .back-to-top svg { width: 20px; height: 20px; vertical-align: 0; }
 .a11y-trigger[aria-expanded="true"] { background: var(--ink); color: var(--canvas); }
 @media (hover: hover) { .a11y-trigger:hover, .back-to-top:hover { color: var(--ink); } .a11y-trigger[aria-expanded="true"]:hover { color: var(--canvas); } }
 .a11y-trigger:active, .back-to-top:active { scale: 0.96; }
-.float-tucked :is(.a11y-trigger[aria-expanded="false"], .back-to-top, .pip-pet:not(:has(.pip-bubble:not([hidden])))):not(:focus-within, :focus-visible) { opacity: 0; pointer-events: none; }
+.float-tucked :is(.back-to-top, .pip-pet:not(:has(.pip-bubble:not([hidden])))):not(:focus-within, :focus-visible) { opacity: 0; pointer-events: none; }
 
-/* The accessibility menu: a non-modal card under the bar, at the content's inline-end edge. */
+/* The accessibility menu: a non-modal card above its button (under the bar when the button is docked there). */
 .a11y-panel { position: fixed; z-index: 70; inset-block-end: calc(var(--float-inset) + var(--float-size) + 10px); inset-inline-end: var(--float-inset); width: min(360px, 100vw - 24px); max-height: calc(100dvh - var(--float-size) - 48px); padding: 18px 18px 16px; overflow-y: auto; overscroll-behavior: contain; border-radius: 20px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-2); font-size: 15px; line-height: 1.45; animation: pop-in 260ms var(--ease); transform-origin: bottom; }
 .a11y-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .a11y-panel-head h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }

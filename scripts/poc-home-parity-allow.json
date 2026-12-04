@@ -29,5 +29,6 @@
   { "kind": "sentence", "value": "Penny היא תוכנה שאתם מריצים בעצמכם, לא שירות מידע פיננסי מורשה", "reason": "voice: no product name in Hebrew (user 2026-12-04)" },
   { "kind": "sentence", "value": "Windows.exemacOS", "reason": "download sheet redesign (user 2026-12-04): Hebrew-only meta lines and file types in their own chips; the run-together text of the old rows is gone" },
   { "kind": "sentence", "value": "IntelMac with Intel", "reason": "download sheet redesign (user 2026-12-04): Hebrew-only meta lines and file types in their own chips; the run-together text of the old rows is gone" },
-  { "kind": "sentence", "value": ".dmgLinux ו-DockerDocker", "reason": "download sheet redesign (user 2026-12-04): Hebrew-only meta lines and file types in their own chips; the run-together text of the old rows is gone" }
+  { "kind": "sentence", "value": ".dmgLinux ו-DockerDocker", "reason": "download sheet redesign (user 2026-12-04): Hebrew-only meta lines and file types in their own chips; the run-together text of the old rows is gone" },
+  { "kind": "sentence", "value": "עיינו בקודהקוד של Penny ב־GitHub", "reason": "voice: no product name in Hebrew (user 2026-12-04)" }
 ]

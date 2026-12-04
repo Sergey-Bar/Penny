@@ -264,8 +264,9 @@ test("reduced motion shows final states and no toggles", async ({ page }) => {
   await expect(page.locator("#privacy .pk")).toHaveCount(0);
 });
 
-// The floating stack (accessibility, Pip, back to top) never rests on a call to action or a pause control.
-const FLOATING = [".a11y-trigger", ".pip-btn", ".back-to-top"];
+// The floating stack (accessibility, Pip, back to top) never rests on a call to action or a pause control. Pip and back
+// to top step aside where they would; the accessibility button never hides (on phones it is docked in the bar).
+const FLOATING = [".a11y-trigger", ".pip-btn", ".back-to-top"]; // checked against main's controls, so a docked button in the bar counts too
 const floatingBoxes = (page: import("@playwright/test").Page) =>
   page.evaluate((sels) => {
     const shown = (el: Element) => {
@@ -275,7 +276,10 @@ const floatingBoxes = (page: import("@playwright/test").Page) =>
     };
     const box = (el: Element) => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, name: el.className || el.tagName }; };
     const floating = sels.flatMap((s) => [...document.querySelectorAll(s)]).filter(shown).map(box);
-    const targets = [...document.querySelectorAll("main a.btn, main button")].filter(shown).map(box);
+    // Controls that have scrolled under the sticky bar are not on screen.
+    const barBottom = document.querySelector(".nav")?.getBoundingClientRect().bottom ?? 0;
+    const targets = [...document.querySelectorAll("main a.btn, main button")].filter((el) => shown(el) && el.getBoundingClientRect().bottom > barBottom).map(box)
+      .map((t) => (t.y < barBottom ? { ...t, h: t.h - (barBottom - t.y), y: barBottom } : t)); // only the part below the bar shows
     return { floating, targets };
   }, FLOATING);
 const overlap = (a: { x: number; y: number; w: number; h: number }, b: typeof a) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -294,8 +298,11 @@ for (const width of [1440, 375]) {
       for (const f of floating) for (const t of targets) expect(overlap(f, t), `${where}: ${f.name} on ${t.name}`).toBe(false);
       return floating.length;
     };
-    // The first screen. At 1440 the stack sits in the side margin: accessibility and Pip show (back to top waits for the
-    // first scroll). At 375 the map's chips fill the bottom of the screen, so the stack steps aside there.
+    // The first screen: the accessibility button always shows, clear of every CTA. At 1440 Pip shows beside it in the
+    // side margin (back to top waits for the first scroll); at 375 the map's chips fill the bottom corners, so Pip steps aside.
+    const a11y = page.locator(".a11y-trigger");
+    await expect(a11y).toBeVisible();
+    expect(await a11y.evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && getComputedStyle(el).opacity === "1"; })).toBe(true);
     const first = await check("first viewport");
     if (width === 1440) expect(first).toBe(2);
     // Down the page, back to top joins; wherever the stack would sit on a control, it steps aside.
@@ -305,6 +312,8 @@ for (const width of [1440, 375]) {
       await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), y);
       await page.waitForTimeout(120);
       most = Math.max(most, await check(`scrollY ${y}`));
+      await expect(a11y, `accessibility button at scrollY ${y}`).toBeVisible();
+      expect(await a11y.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
     }
     expect(most, "the whole stack shows somewhere down the page").toBe(3);
   });

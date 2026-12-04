@@ -592,31 +592,57 @@ function initStart(steps) {
   inView(steps).then(() => steps.classList.add("is-drawn"));
 }
 
-/** site.js puts this machine's rows first and names its system on the sheet (data-os): the first of them is marked. */
-function initDownload(dialog) {
-  const row = dialog?.dataset.os && dialog.querySelector(`.download-option[data-os="${dialog.dataset.os}"]`);
+/**
+ * site.js puts this machine's rows first and names its system on the sheet (data-os): one row is marked. For a Mac the
+ * chip decides, as in os-lead.js: Chromium can tell an Intel Mac (x86) apart; anything else keeps Apple silicon,
+ * the same file the hero leads with.
+ */
+async function initDownload(dialog) {
+  const os = dialog?.dataset.os;
+  const rows = os ? [...dialog.querySelectorAll(`.download-option[data-os="${os}"]`)] : [];
+  let row = rows[0];
   if (!row) return;
+  if (os === "mac") {
+    const arch = await navigator.userAgentData?.getHighEntropyValues?.(["architecture"]).then((v) => v.architecture, () => null);
+    const intel = arch === "x86" && rows.find((r) => r.href.endsWith("-x64.dmg"));
+    if (intel) row.before((row = intel));
+  }
   row.classList.add("is-recommended");
   row.querySelector("b").insertAdjacentHTML("beforeend", ' <span class="download-rec">מומלץ למחשב שלכם</span>');
 }
 
 /**
  * The floating stack (accessibility, Pip, back to top; stacked in CSS) sits in the inline-end margin. Where the margin
- * is too narrow to hold it, a link, button or field of the page can scroll under it: then the whole stack tucks away
- * (.is-tucked on <html>) until that spot has scrolled past, so it never covers a call to action or a pause control.
+ * is too narrow to hold it, a link, button or field of the page can scroll under it: then Pip and back to top step aside
+ * (.float-tucked on <html>) until that spot has scrolled past, so they never cover a call to action or a pause control.
+ * The accessibility button never hides; on phones, where the hero's controls fill the first screen's corners, it is
+ * docked in the bar beside the download button instead.
  */
-const FLOATING = ".a11y-trigger, .pip-btn, .back-to-top:not([hidden])";
+const FLOATING = ".pip-btn, .back-to-top:not([hidden])";
 const UNDER = "main :is(a, button, summary, input, select, [tabindex]), footer a";
 export function floatingCollides() {
-  for (const el of document.querySelectorAll(FLOATING)) {
-    const r = el.getBoundingClientRect();
-    if (!r.width) continue;
-    for (const [x, y] of [[r.left + 2, r.top + 2], [r.right - 2, r.top + 2], [r.left + 2, r.bottom - 2], [r.right - 2, r.bottom - 2], [(r.left + r.right) / 2, (r.top + r.bottom) / 2]])
-      for (const hit of document.elementsFromPoint(x, y)) if (!hit.closest(FLOATING) && hit.closest(UNDER)) return true;
+  const boxes = [...document.querySelectorAll(FLOATING)].map((el) => el.getBoundingClientRect()).filter((r) => r.width);
+  if (!boxes.length) return false;
+  const bar = document.querySelector(".nav")?.getBoundingClientRect().bottom ?? 0; // what scrolled under the bar is hidden
+  const top = Math.min(...boxes.map((r) => r.top)) - 4;
+  for (const el of document.querySelectorAll(UNDER)) {
+    const c = el.getBoundingClientRect();
+    if (!c.width || c.bottom < top || c.bottom <= bar) continue; // cheap reject: above the stack
+    if (boxes.some((r) => c.left < r.right + 4 && r.left - 4 < c.right && c.top < r.bottom + 4 && r.top - 4 < c.bottom) && el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) !== false) return true;
   }
   return false;
 }
 function initFloating() {
+  const a11y = document.querySelector(".a11y-trigger");
+  const slot = document.querySelector(".nav-end .nav-shortcuts");
+  const phone = matchMedia("(max-width: 640px)");
+  const dock = () => {
+    if (!a11y || !slot) return;
+    if (phone.matches) slot.before(a11y);
+    else if (a11y.parentElement !== document.body) document.body.append(a11y);
+  };
+  dock();
+  phone.addEventListener("change", dock);
   let frame = 0;
   const check = () => {
     frame = 0;
@@ -624,8 +650,11 @@ function initFloating() {
   };
   const queue = () => { if (!frame) frame = requestAnimationFrame(check); };
   for (const ev of ["scroll", "resize"]) addEventListener(ev, queue, { passive: true });
-  // Pip arrives when the page is idle, and back to top appears after the first screen: both join the check.
-  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+  // Pip arrives (in <body>) when the page is idle, and back to top appears after the first screen: both join the check.
+  const watch = new MutationObserver(queue);
+  watch.observe(document.body, { childList: true });
+  const top = document.querySelector(".back-to-top");
+  if (top) watch.observe(top, { attributes: true, attributeFilter: ["hidden"] });
   queue();
 }
 
