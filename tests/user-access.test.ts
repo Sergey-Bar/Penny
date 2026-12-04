@@ -67,6 +67,7 @@ it("viewers cannot mutate financial data and editors cannot reach admin routes",
   expect(allowedMemberRoute("/api/import/folder", "POST", "editor")).toBe(false);
   expect(allowedMemberRoute("/api/import/folder", "GET", "editor")).toBe(true);
   expect(allowedMemberRoute("/api/import/parse", "POST", "editor")).toBe(true);
+  // The proxy admits preferences so a member can read their own; the route enforces the write role.
   expect(allowedMemberRoute("/api/preferences", "PUT", "viewer")).toBe(true);
   expect(allowedMemberRoute("/api/pip/consent", "POST", "viewer")).toBe(false);
   expect(allowedMemberRoute("/api/pip/memory", "POST", "viewer")).toBe(false);

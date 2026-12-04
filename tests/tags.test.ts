@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { beforeAll, describe, expect, it } from "vitest";
 import { normalizeTag, ownerSummary, tagBreakdown, tagTotals, walletBalance } from "@/lib/tags";
 
 describe("tags", () => {
@@ -93,5 +96,71 @@ describe("walletBalance", () => {
       walletBalance([{ amount: -40, description: "x", categoryName: null, provider: "cash" }])
         .balance,
     ).toBe(0);
+  });
+});
+
+describe("tag rename and merge", () => {
+  let db: ReturnType<typeof import("@/server/db/index").getDb>;
+  let q: typeof import("@/server/db/queries/transactions");
+
+  beforeAll(async () => {
+    process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-tags-merge-"));
+    db = (await import("@/server/db/index")).getDb();
+    q = await import("@/server/db/queries/transactions");
+    db.pragma("foreign_keys = OFF");
+    const addTx = db.prepare(
+      `INSERT INTO transactions (id, workspace_id, account_number, date, processed_date, original_amount, original_currency, charged_amount, description, type, status, provider, sync_run_id, dedup_hash, kind)
+       VALUES (?, 1, '1', '2026-08-01', '2026-08-01', ?, 'ILS', ?, ?, 'normal', 'completed', 'manual', 1, ?, 'expense')`,
+    );
+    addTx.run(10, -400, -400, "Hotel", "tag-10");
+    addTx.run(11, -600, -600, "Flight", "tag-11");
+    addTx.run(20, -100, -100, "Coffee", "tag-20");
+    addTx.run(21, -200, -200, "Dinner", "tag-21");
+    addTx.run(22, -50, -50, "Shared", "tag-22");
+
+    const addTag = db.prepare(
+      "INSERT INTO transaction_tags (workspace_id, transaction_id, tag) VALUES (1, ?, ?)",
+    );
+    addTag.run(10, "holiday");
+    addTag.run(11, "holiday");
+    addTag.run(20, "a");
+    addTag.run(21, "b");
+    addTag.run(22, "a");
+    addTag.run(22, "b");
+  });
+
+  it("renames a tag while preserving every transaction link and leaving no orphan", () => {
+    q.renameTag(1, "holiday", "vacation");
+    const rows = db
+      .prepare(
+        "SELECT transaction_id AS id, tag FROM transaction_tags WHERE workspace_id = 1 AND tag IN ('holiday', 'vacation') ORDER BY id",
+      )
+      .all() as { id: number; tag: string }[];
+    expect(rows).toEqual([
+      { id: 10, tag: "vacation" },
+      { id: 11, tag: "vacation" },
+    ]);
+    expect(tagTotals(q.getTagRows(1)).find((t) => t.tag === "holiday")).toBeUndefined();
+    expect(tagTotals(q.getTagRows(1)).find((t) => t.tag === "vacation")).toMatchObject({
+      count: 2,
+      total: 1000,
+    });
+  });
+
+  it("merges two tags so the count is the union without duplicates or orphans", () => {
+    q.renameTag(1, "a", "b");
+    const rows = db
+      .prepare(
+        "SELECT transaction_id AS id, tag FROM transaction_tags WHERE workspace_id = 1 AND tag IN ('a', 'b') ORDER BY id",
+      )
+      .all() as { id: number; tag: string }[];
+    expect(rows).toEqual([
+      { id: 20, tag: "b" },
+      { id: 21, tag: "b" },
+      { id: 22, tag: "b" },
+    ]);
+    const totals = tagTotals(q.getTagRows(1));
+    expect(totals.find((t) => t.tag === "a")).toBeUndefined();
+    expect(totals.find((t) => t.tag === "b")).toMatchObject({ count: 3, total: 350 });
   });
 });

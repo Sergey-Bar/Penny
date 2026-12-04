@@ -30,20 +30,6 @@ export interface MatchResult {
   score: number;
 }
 
-const STOP_WORDS = new Set([
-  "של",
-  "את",
-  "על",
-  "the",
-  "and",
-  "ltd",
-  "בע",
-  "ממ",
-  "בעמ",
-  "חברה",
-  "company",
-]);
-
 function normalizeMatchText(description: string): string {
   return description
     .normalize("NFC")
@@ -55,10 +41,23 @@ function normalizeMatchText(description: string): string {
 }
 
 function tokenize(description: string): Set<string> {
+  const stopWords = new Set([
+    "של",
+    "את",
+    "על",
+    "the",
+    "and",
+    "ltd",
+    "בע",
+    "ממ",
+    "בעמ",
+    "חברה",
+    "company",
+  ]);
   return new Set(
     normalizeMatchText(description)
       .split(" ")
-      .filter((token) => token.length > 1 && !STOP_WORDS.has(token)),
+      .filter((token) => token.length > 1 && !stopWords.has(token)),
   );
 }
 
@@ -69,7 +68,9 @@ function jaccard(a: Set<string>, b: Set<string>): number {
   return shared / (a.size + b.size - shared);
 }
 
-const day = (date: string): number => Date.parse(`${date.slice(0, 10)}T00:00:00Z`) / 86_400_000;
+function day(date: string): number {
+  return Date.parse(`${date.slice(0, 10)}T00:00:00Z`) / 86_400_000;
+}
 
 /**
  * 0..150. Identical identifier dominates; a very different description on the same amount and
@@ -99,10 +100,13 @@ export function scoreMatch(a: DedupeRow, b: DedupeRow): number {
   return score;
 }
 
-const sameAmount = (a: DedupeRow, b: DedupeRow) =>
-  Math.round(Math.abs(a.signedAmount) * 100) === Math.round(Math.abs(b.signedAmount) * 100);
+function sameAmount(a: DedupeRow, b: DedupeRow): boolean {
+  return Math.round(Math.abs(a.signedAmount) * 100) === Math.round(Math.abs(b.signedAmount) * 100);
+}
 
-const sameDirection = (a: DedupeRow, b: DedupeRow) => a.signedAmount < 0 === b.signedAmount < 0;
+function sameDirection(a: DedupeRow, b: DedupeRow): boolean {
+  return a.signedAmount < 0 === b.signedAmount < 0;
+}
 
 export interface MatchOptions {
   duplicateScore?: number;
@@ -120,9 +124,6 @@ export function matchStored(
 ): MatchResult[] {
   const duplicateScore = options.duplicateScore ?? 60;
   const possibleScore = options.possibleScore ?? 30;
-  const pool = new Map<number, { row: StoredCandidate; used: boolean }>(
-    stored.map((row) => [row.id, { row, used: false }]),
-  );
   // Index by account, amount and direction so a large statement does not compare every row
   // with every stored row. Date distance and description still decide within the bucket.
   const bucketKey = (row: DedupeRow) =>
@@ -150,9 +151,6 @@ export function matchStored(
   const taken = new Set<number>();
   for (const pair of pairs) {
     if (out[pair.rowIndex].status !== "new" || taken.has(pair.id)) continue;
-    const slot = pool.get(pair.id)!;
-    if (slot.used) continue;
-    slot.used = true;
     taken.add(pair.id);
     out[pair.rowIndex] = {
       status: pair.score >= duplicateScore ? "duplicate" : "possibleDuplicate",

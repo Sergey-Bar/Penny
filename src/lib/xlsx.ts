@@ -180,12 +180,11 @@ async function sheetIndex(
  * rescans to the end for every unclosed tag, so a crafted sheet could stall the server.
  */
 export function* elements(xml: string, tag: string): Generator<{ attrs: string; inner?: string }> {
-  const lower = xml.toLowerCase();
-  const open = `<${tag.toLowerCase()}`;
-  const close = `</${tag.toLowerCase()}>`;
+  const open = `<${tag}`;
+  const close = `</${tag}>`;
   let i = 0;
   let noClose = false; // a close tag missing after i is missing after every later i too
-  while ((i = lower.indexOf(open, i)) !== -1) {
+  while ((i = xml.indexOf(open, i)) !== -1) {
     const start = i + open.length;
     if (/\w/.test(xml[start] ?? "")) {
       i = start;
@@ -198,7 +197,7 @@ export function* elements(xml: string, tag: string): Generator<{ attrs: string; 
       i = gt + 1;
       continue;
     }
-    const end = noClose ? -1 : lower.indexOf(close, gt + 1);
+    const end = noClose ? -1 : xml.indexOf(close, gt + 1);
     if (end === -1) {
       noClose = true;
       i = gt + 1;

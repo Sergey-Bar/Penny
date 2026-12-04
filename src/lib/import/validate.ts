@@ -7,28 +7,28 @@ export interface ValidateContext {
   accountExists?: (accountId: number) => boolean;
 }
 
-const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
-
 /** Reasons that stop a row from being saved; everything else is a visible warning. */
-const FATAL_REASONS: readonly string[] = [
-  "dateMissing",
-  "dateInvalid",
-  "descriptionMissing",
-  "descriptionTooLong",
-  "amountMissing",
-  "amountInvalid",
-  "amountZero",
-  "amountRange",
-  "accountMissing",
-  "categoryKindMismatch",
-  "ownerInvalid",
-  "businessRange",
-  "memoTooLong",
-  "tagsInvalid",
-];
+const fatalReasons = (): Set<string> =>
+  new Set([
+    "dateMissing",
+    "dateInvalid",
+    "descriptionMissing",
+    "descriptionTooLong",
+    "amountMissing",
+    "amountInvalid",
+    "amountZero",
+    "amountRange",
+    "accountMissing",
+    "categoryKindMismatch",
+    "ownerInvalid",
+    "businessRange",
+    "memoTooLong",
+    "tagsInvalid",
+  ]);
 
 export function isFatal(reasons: readonly ImportReason[]): boolean {
-  return reasons.some((reason) => FATAL_REASONS.includes(reason.code));
+  const fatal = fatalReasons();
+  return reasons.some((reason) => fatal.has(reason.code));
 }
 
 /** Validation shared by the preview and save routes; the client calls it too for inline errors. */
@@ -37,9 +37,10 @@ export function validateNormalizedRow(
   context: ValidateContext = {},
 ): ImportReason[] {
   const reasons: ImportReason[] = [];
+  const isoDay = /^\d{4}-\d{2}-\d{2}$/;
   const parsedDate = Date.parse(`${row.date}T00:00:00Z`);
   if (
-    !ISO_DAY.test(row.date) ||
+    !isoDay.test(row.date) ||
     Number.isNaN(parsedDate) ||
     utcDay(new Date(parsedDate)) !== row.date
   )

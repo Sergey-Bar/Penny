@@ -15,14 +15,13 @@ export class MoneyContractError extends Error {
   }
 }
 
-const AMOUNT_RE = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;
-
 /** Parses a number or a plain decimal string into integer agorot. Throws MoneyContractError. */
 export function parseMoneyToMinor(value: unknown): number {
+  const amountRe = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;
   let text: string;
   if (typeof value === "string") {
     const trimmed = value.trim();
-    if (!AMOUNT_RE.test(trimmed)) throw new MoneyContractError("Invalid amount", "bad_money");
+    if (!amountRe.test(trimmed)) throw new MoneyContractError("Invalid amount", "bad_money");
     text = trimmed;
   } else if (typeof value === "number" && Number.isFinite(value)) {
     // JSON numbers can carry binary-float noise (0.1 + 0.2). Anything beyond a rounding
