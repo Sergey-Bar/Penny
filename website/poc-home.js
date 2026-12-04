@@ -2,76 +2,40 @@
 // The map itself comes from assets/hub-map.js and hub-live.js, unchanged; this only choreographs it.
 const root = document.documentElement;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-const NS = "http://www.w3.org/2000/svg";
 
 /** True when motion should stay still: reduced motion, or the site's own motion switch. */
 export function prefersCalm() {
   return reduced.matches || root.classList.contains("motion-off");
 }
 
-// Two glowing coins ride every link into the board centre, starting `delay` seconds into the svg timeline.
-function addCoins(svg, delay) {
-  const links = svg.querySelector(".links");
-  if (!links || svg.querySelector(".coins")) return;
-  const g = document.createElementNS(NS, "g");
-  g.setAttribute("class", "coins");
-  svg.querySelectorAll("path.link").forEach((path, i) => {
-    path.id ||= `route-${i}`;
-    const dur = 2.6 + (i % 3) * 0.5;
-    for (let k = 0; k < 2; k++) {
-      for (const [cls, r, lag] of [["coin-trail", 6, 0.12], ["coin", 3.2, 0]]) {
-        const begin = `${(delay + i * 0.35 + (k * dur) / 2 + lag).toFixed(2)}s`;
-        const coin = document.createElementNS(NS, "circle");
-        coin.setAttribute("class", cls);
-        coin.setAttribute("r", r);
-        coin.setAttribute("opacity", "0");
-        const move = document.createElementNS(NS, "animateMotion");
-        // The links run from the island to the centre (hub-map.js), so 0 → 1 is inward.
-        for (const [name, value] of Object.entries({ dur: `${dur}s`, begin, repeatCount: "indefinite", keyPoints: "0;1", keyTimes: "0;1", calcMode: "spline", keySplines: "0.45 0 0.55 1" })) move.setAttribute(name, value);
-        const mpath = document.createElementNS(NS, "mpath");
-        mpath.setAttribute("href", `#${path.id}`);
-        move.append(mpath);
-        const show = document.createElementNS(NS, "set");
-        for (const [name, value] of Object.entries({ attributeName: "opacity", to: "1", begin })) show.setAttribute(name, value);
-        coin.append(move, show);
-        g.append(coin);
-      }
-    }
-  });
-  links.after(g); // over the floor and links, under the islands and the vault
-}
-
 /**
- * The hero's authored moment: the board settles, islands land one by one, then coins flow into the centre.
- * Numbers islands and links via --n for the CSS stagger. Starts once 30% of the map (or of the screen) shows.
+ * The hero's authored moment: the board settles, islands land one by one, and one quiet sweep runs down each
+ * route into the centre (all CSS). Numbers islands and routes via --n for the stagger. Starts once 30% of the map (or of the screen) shows.
  */
 export function initHeroLanding(hub) {
   const svg = hub?.querySelector(".hub-scene svg");
   if (!svg || prefersCalm() || hub.classList.contains("will-land")) return;
   svg.querySelectorAll(".isl").forEach((el, i) => el.style.setProperty("--n", i));
-  svg.querySelectorAll("path.link").forEach((el, i) => el.style.setProperty("--n", i));
+  svg.querySelectorAll(".hub-route").forEach((el, i) => el.style.setProperty("--n", i)); // link + its sweep
   hub.classList.add("will-land");
   const land = () => {
     hub.classList.add("is-landing");
-    addCoins(svg, svg.getCurrentTime() + 1.4);
+    // After the authored moment the landing sweep stands down, so selection sweeps start cleanly.
+    setTimeout(() => hub.classList.add("is-landed"), 1600);
   };
   if (!("IntersectionObserver" in window)) return land();
   const scene = hub.querySelector(".hub-scene");
   // Already in view at load (the usual desktop case): land now rather than a frame later.
   const r = scene.getBoundingClientRect();
   const visible = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
-  if (visible / Math.min(r.height, innerHeight) >= 0.3) land();
-  new IntersectionObserver((entries) => {
+  if (visible / Math.min(r.height, innerHeight) >= 0.3) return land();
+  const io = new IntersectionObserver((entries) => {
     const e = entries.at(-1);
-    if (!hub.classList.contains("is-landing")) {
-      const shown = e.intersectionRect.height / Math.min(e.boundingClientRect.height, innerHeight);
-      if (shown < 0.3) return;
-      land();
-    }
-    // The coins only move while the map is on screen.
-    if (e.isIntersecting) svg.unpauseAnimations();
-    else svg.pauseAnimations();
-  }, { threshold: [0, 0.1, 0.2, 0.3, 0.4] }).observe(scene);
+    if (e.intersectionRect.height / Math.min(e.boundingClientRect.height, innerHeight) < 0.3) return;
+    land();
+    io.disconnect();
+  }, { threshold: [0, 0.1, 0.2, 0.3, 0.4] });
+  io.observe(scene);
 }
 
 // The board leans towards the pointer, at most 4°, on devices that can hover.
