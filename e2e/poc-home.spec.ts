@@ -487,3 +487,72 @@ test("contributors: many people end in one quiet +N tile", async ({ page }) => {
     expect(await img.getAttribute("title")).toBeNull();
   }
 });
+
+for (const width of [375, 768, 1440]) {
+  test(`no page wider than viewport (${width})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/poc-home.html");
+    await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 30)); } });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+}
+
+test("reduced motion leaves nothing hidden", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/poc-home.html");
+  await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 30)); } });
+  await page.waitForTimeout(500);
+  // Every rendered element in main that carries its own text is fully opaque (closed dialogs and details are not rendered).
+  const faded = await page.evaluate(() =>
+    [...document.querySelectorAll("main *")]
+      .filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) && el.checkVisibility())
+      .filter((el) => !el.matches(".shot-zoom-label")) // a hover/focus hint on pointer devices, not motion-gated content
+      .filter((el) => getComputedStyle(el).opacity !== "1")
+      .map((el) => `${el.tagName}.${el.className}: ${getComputedStyle(el).opacity}`),
+  );
+  expect(faded).toEqual([]);
+  expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length)).toBe(0);
+  // Lockstep with the motion amendment: no pause/play toggles at all.
+  await expect(page.locator(".motion-toggle")).toHaveCount(0);
+  for (const id of MOTION_SECTIONS) await expect(page.locator(`${id} button[aria-pressed]`)).toHaveCount(0);
+});
+
+// Artifacts for review, not baselines: test-results/poc-home/{width}-{scheme}.png. Reduced motion, so every demo is
+// shot in its designed final state rather than wherever its loop happened to be.
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`screenshot matrix (${colorScheme})`, async ({ page }) => {
+    await page.route("https://api.github.com/**", (route) => route.abort());
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    for (const width of [375, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/poc-home.html");
+      // Walk the page once so lazy images load and every chapter has met the viewport.
+      await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 400) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } scrollTo(0, 0); });
+      await page.waitForFunction(() => [...document.images].every((i) => i.complete && (i.naturalWidth > 0 || !i.currentSrc)), null, { timeout: 15_000 });
+      await page.waitForTimeout(500);
+      // Chrome repeats content past a 16384px capture, so the page is saved as numbered 8000px bands, top to bottom.
+      const height = await page.evaluate(() => document.documentElement.scrollHeight);
+      for (let y = 0, n = 1; y < height; y += 8000, n++) {
+        const clip = { x: 0, y, width, height: Math.min(8000, height - y) };
+        await page.screenshot({ path: `test-results/poc-home/${width}-${colorScheme}-${n}.png`, fullPage: true, clip, animations: "disabled" });
+      }
+    }
+  });
+}
+
+// A slow map script used to paint the short fallback first and then swap in the map (CLS 0.44), and the stats count-up
+// used to reflow its line. With the script held back 1.5s, the page must still not shift.
+test("the page does not shift while it loads", async ({ page }) => {
+  await page.setViewportSize({ width: 1350, height: 940 });
+  await page.route(/hub-map\.js/, async (route) => { await new Promise((r) => setTimeout(r, 1500)); await route.continue(); });
+  await page.addInitScript(() => {
+    (window as unknown as { cls: number }).cls = 0;
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!e.hadRecentInput) (window as unknown as { cls: number }).cls += e.value;
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  await page.goto("/poc-home.html");
+  await expect(page.locator(".hero-board")).toHaveClass(/\bis-enhanced\b/, { timeout: 5000 });
+  await page.waitForTimeout(2000); // the count-up ends
+  expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBeLessThan(0.01);
+});

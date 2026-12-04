@@ -67,7 +67,7 @@ button, input, select, textarea { font: inherit; color: inherit; letter-spacing:
 button { cursor: pointer; }
 summary { cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
 summary::-webkit-details-marker { display: none; }
-p { text-wrap: pretty; }
+p, li { text-wrap: pretty; }
 [dir="ltr"], bdi { unicode-bidi: isolate; }
 
 /* Type scale. :where() keeps it low-specificity so chrome and components can size their own headings. */
@@ -410,7 +410,9 @@ dd { margin: 0; }
 .ch-1 .hero-board { --map-w: min(1440px, 100vw - 24px); position: relative; isolation: isolate; width: var(--map-w); margin: clamp(12px, 2vw, 28px) calc((100% - var(--map-w)) / 2) 0; scroll-margin-block-start: calc(var(--nav-h) + 8px); }
 /* The chapter's single glow, pooled under the board. */
 .ch-1 .hero-board::before { content: ""; position: absolute; z-index: -1; inset: -20% -6% 20%; background: radial-gradient(50% 50% at 50% 48%, light-dark(rgb(20 64 230 / 14%), rgb(127 160 255 / 20%)), transparent 74%); pointer-events: none; }
-.hero-board:not(.is-enhanced) .hub-wrap, .hero-board.is-enhanced .board-fallback { display: none; }
+/* With JS (html.js is set before paint) the map holds its own space from the first frame: swapping in from the
+   shorter fallback once hub-map.js ran shifted the whole page (CLS 0.44 in slow loads). No JS keeps the fallback. */
+html:not(.js) .hero-board .hub-wrap, html.js .hero-board .board-fallback { display: none; }
 .ch-1 .hub {
   --n-top: light-dark(#ffffff, #201f26);
   --n-top-2: light-dark(#fcfcfe, #1b1a20);
@@ -631,10 +633,12 @@ dd { margin: 0; }
   html.js:not(.motion-off) .ch-1 h1 .hl { animation: hero-rise 900ms var(--ease) both; }
   html.js:not(.motion-off) .ch-1 h1 .hl + .hl { animation-delay: 80ms; }
   html:not(.motion-off) .ch-1 .hub.will-land:not(.is-landing) .hub-scene { opacity: 0; }
+  /* Before hub-map.js is ready the scene is in place but unseen (no layout change), failing open after 2s. */
+  html.js:not(.motion-off) .ch-1 .hub:not(.ready) .hub-scene { opacity: 0; animation: map-fail-open 1ms 2s forwards; }
   /* hub-map.js paints a frame before poc-home.js runs: keep the map hidden for that gap, and fail open after 1s if poc-home.js never arrives. */
   html.js:not(.motion-off) .ch-1 .hub.ready:not(.will-land, .is-landing) .hub-scene { opacity: 0; animation: map-fail-open 1ms 1s forwards; }
   html:not(.motion-off) .ch-1 .hub.is-landing .hub-scene { animation: board-in 1200ms var(--ease) both; }
-  html:not(.motion-off) .ch-1 .hub.is-landing .isl .bob { animation: isl-in 700ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(300ms + var(--n, 0) * 60ms); }
+  html:not(.motion-off) .ch-1 .hub.is-landing .isl .bob { animation: isl-in 700ms var(--ease) both; animation-delay: calc(300ms + var(--n, 0) * 60ms); }
   html:not(.motion-off) .ch-1 .hub.is-landing .link { animation: link-in 500ms var(--ease) both; animation-delay: calc(500ms + var(--n, 0) * 50ms); }
   html:not(.motion-off) .ch-1 .hub.is-landing:not(.is-landed) .selection-pulse { animation: route-sweep 450ms cubic-bezier(0.45, 0, 0.55, 1) backwards; animation-delay: calc(650ms + var(--n, 0) * 55ms); }
   html:not(.motion-off) .ch-1 .hub .selection-pulse.is-traveling { animation: route-select 700ms cubic-bezier(0.45, 0, 0.55, 1); animation-delay: 0ms; }
@@ -1006,7 +1010,6 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
 .ch-3 .chat-top { display: flex; align-items: center; gap: 10px; flex: none; padding: 2px 12px 8px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 92%, transparent); }
 .ch-3 .chat-back { flex: none; display: grid; place-items: center; width: 28px; color: var(--brand); }
 .ch-3 .chat-back svg { width: 24px; height: 24px; vertical-align: 0; scale: -1 1; } /* points back towards the inline start in RTL */
-/* The bot's picture is the brand tile from the bar (a round disc with two bars would read as a pause button). */
 /* The bot's picture is Pip's face (the BoopFace robot the site's Pip and the app use), drawn still: head, antenna, eyes. */
 .ch-3 .avatar { flex: none; width: 34px; height: 34px; fill: var(--brand); }
 .ch-3 .avatar ellipse { fill: var(--brand-ink); }

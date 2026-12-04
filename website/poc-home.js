@@ -74,11 +74,20 @@ export function countUp(el, durationMs = 1400) {
   const target = Number(digits.replace(/,/g, ""));
   const start = performance.now();
   let shown = text;
+  // Hold the final width while fewer digits show, so the line around the number never reflows (a layout shift).
+  const width = el.getBoundingClientRect().width;
+  if (getComputedStyle(el).display === "inline") el.style.display = "inline-block";
+  el.style.minWidth = `${width}px`;
+  const release = () => {
+    el.style.removeProperty("min-width");
+    el.style.removeProperty("display");
+  };
   const tick = (now) => {
-    if (el.textContent !== shown) return; // gh-stats wrote a fresher number meanwhile
+    if (el.textContent !== shown) return release(); // gh-stats wrote a fresher number meanwhile
     const p = Math.min(1, (now - start) / durationMs);
     shown = el.textContent = unit + numbers.format(Math.round(target * (1 - (1 - p) ** 4)));
     if (p < 1) requestAnimationFrame(tick);
+    else release();
   };
   requestAnimationFrame(tick);
 }
