@@ -144,5 +144,16 @@ test("chat and Q&A end complete", async ({ page, context }) => {
     await expect(el).toBeVisible();
     expect(await el.evaluate((node) => getComputedStyle(node).opacity)).toBe("1");
   }
-  await expect(page.locator("#ai .ai-conversation")).not.toHaveAttribute("aria-busy", /.*/);
+  // The live region was off during the moment and is back on, so a click on another example is announced.
+  await expect(page.locator("#ai .ai-conversation")).toHaveAttribute("aria-live", "polite");
+});
+
+test("answer sentences split only at sentence ends, not inside numbers", async ({ page }) => {
+  await page.goto("/poc-home.html");
+  const parts = await page.evaluate(async () => {
+    const url = "/poc-home.js"; // the page's own module instance, already loaded
+    const { splitSentences } = await import(url);
+    return splitSentences("חיוב בסך 86.00 ₪ בארומה. נשארו ₪2,800.");
+  });
+  expect(parts).toEqual(["חיוב בסך 86.00 ₪ בארומה. ", "נשארו ₪2,800."]);
 });

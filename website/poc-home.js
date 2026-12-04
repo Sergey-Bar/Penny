@@ -216,24 +216,26 @@ export function initLogoWall(root) {
   }
 }
 
-/** Chapter 3, plan: once 30% shows, the forecast line draws, the budget bars fill and the three figures count up. */
+/** Chapter 3, plan: once 30% of a card's picture shows, its line draws or its bars fill, each card on its own. */
 function initPlan(grid) {
   if (!grid || prefersCalm()) return;
-  grid.classList.add("will-draw"); // CSS hides the line and bars only under this class, so without this file they show
-  inView(grid).then(() => grid.classList.add("is-drawn"));
+  for (const viz of grid.querySelectorAll(".plan-viz")) {
+    viz.classList.add("will-draw"); // CSS hides the line and bars only under this class, so without this file they show
+    inView(viz).then(() => viz.classList.add("is-drawn"));
+  }
   // Each figure counts from its first visible pixel, so nobody sees the final value drop back to zero.
   for (const el of grid.querySelectorAll(".plan-preview-label strong")) inView(el, 0.01).then(() => countUp(el, 1200));
 }
 
 /**
  * Chapter 3's authored moment: the bot is typing for 400ms, then today's chat arrives bubble by bubble,
- * all of it in place 1.4s after 30% of the phone shows. The dots only move during that moment.
+ * all of it in place 1.4s after half of the thread shows. The dots only move during that moment.
  */
 function initChat(chat) {
   const body = chat?.querySelector(".chat-body");
   if (!body || prefersCalm()) return;
   body.classList.add("will-chat");
-  inView(chat).then(() => {
+  inView(body, 0.5).then(() => {
     body.classList.remove("will-chat");
     if (prefersCalm()) return;
     body.classList.add("is-typing");
@@ -244,6 +246,9 @@ function initChat(chat) {
     setTimeout(() => body.classList.remove("is-typing"), 1400);
   });
 }
+
+/** Splits text into sentences, keeping every character; a point inside a number ("86.00") does not end one. */
+export const splitSentences = (text) => text.split(/(?<=[.!?]\s+)/);
 
 /**
  * The AI example: the question types in, then the answer fades in sentence by sentence; done within 1.5s.
@@ -260,12 +265,21 @@ function initAsk(demo) {
     const question = q.textContent;
     const answer = a.textContent;
     if (prefersCalm() || !question) return;
-    convo.setAttribute("aria-busy", "true"); // no letter-by-letter announcements in the live region
+    // No letter-by-letter announcements: the live region is off for the moment, and back on after the final text is written.
+    const live = convo.getAttribute("aria-live") ?? "polite";
+    let restored = false;
+    const restore = () => {
+      if (!restored) convo.setAttribute("aria-live", live);
+      restored = true;
+    };
+    convo.setAttribute("aria-live", "off");
+    // A click on another example is still announced: capture runs before showcase.js writes the new text.
+    demo.addEventListener("click", (e) => { if (e.target.closest("[data-ai-example]")) restore(); }, { capture: true });
     // The untyped rest stays in place, transparent, so the bubble never changes size while typing.
     const typed = document.createElement("span");
     const rest = Object.assign(document.createElement("span"), { className: "ai-untyped", textContent: question });
     q.replaceChildren(typed, rest);
-    const lines = (answer.match(/[^.!?]+[.!?]?\s*/g) ?? [answer]).map((t) => Object.assign(document.createElement("span"), { textContent: t }));
+    const lines = splitSentences(answer).map((t) => Object.assign(document.createElement("span"), { textContent: t }));
     a.replaceChildren(...lines);
     const perChar = Math.min(40, 700 / question.length);
     const typeEnd = perChar * question.length;
@@ -286,8 +300,9 @@ function initAsk(demo) {
     };
     requestAnimationFrame(tick);
     setTimeout(() => {
+      if (typed.parentNode === q) q.textContent = question;
       if (lines[0].parentNode === a) a.textContent = answer;
-      convo.removeAttribute("aria-busy");
+      setTimeout(restore, 0);
     }, typeEnd + 100 + (lines.length - 1) * gap + 400);
   });
 }
