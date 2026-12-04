@@ -101,17 +101,19 @@ function initTilt(hub) {
 
 const numbers = new Intl.NumberFormat(root.lang || "he");
 
-/** Counts a plain whole number (e.g. "1,234") up from zero once. Leaves other text, and later writes, alone. */
+/** Counts a whole number (e.g. "1,234" or "₪1,234") up from zero once. Leaves other text, and later writes, alone. */
 export function countUp(el, durationMs = 1400) {
   const text = el.textContent.trim();
-  if (prefersCalm() || !/^\d[\d,]*$/.test(text)) return;
-  const target = Number(text.replace(/,/g, ""));
+  const match = text.match(/^(₪?)(\d[\d,]*)$/);
+  if (prefersCalm() || !match) return;
+  const [, unit, digits] = match;
+  const target = Number(digits.replace(/,/g, ""));
   const start = performance.now();
   let shown = text;
   const tick = (now) => {
     if (el.textContent !== shown) return; // gh-stats wrote a fresher number meanwhile
     const p = Math.min(1, (now - start) / durationMs);
-    shown = el.textContent = numbers.format(Math.round(target * (1 - (1 - p) ** 4)));
+    shown = el.textContent = unit + numbers.format(Math.round(target * (1 - (1 - p) ** 4)));
     if (p < 1) requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
@@ -250,6 +252,82 @@ export function initLogoWall(root) {
   }
 }
 
+/** Chapter 3, plan: once 30% shows, the forecast line draws, the budget bars fill and the three figures count up. */
+function initPlan(grid) {
+  if (!grid || prefersCalm()) return;
+  grid.classList.add("will-draw"); // CSS hides the line and bars only under this class, so without this file they show
+  inView(grid).then(() => grid.classList.add("is-drawn"));
+  // Each figure counts from its first visible pixel, so nobody sees the final value drop back to zero.
+  for (const el of grid.querySelectorAll(".plan-preview-label strong")) inView(el, 0.01).then(() => countUp(el, 1200));
+}
+
+/**
+ * Chapter 3's authored moment: the bot is typing for 400ms, then today's chat arrives bubble by bubble,
+ * all of it in place 1.4s after 30% of the phone shows. The dots only move during that moment.
+ */
+function initChat(chat) {
+  const body = chat?.querySelector(".chat-body");
+  if (!body || prefersCalm()) return;
+  body.classList.add("will-chat");
+  inView(chat).then(() => {
+    body.classList.remove("will-chat");
+    if (prefersCalm()) return;
+    body.classList.add("is-typing");
+    body.querySelectorAll(":scope > :is(.day, .msg)").forEach((el, i) => el.animate(
+      [{ opacity: 0, translate: "0 8px" }, { opacity: 1, translate: "0 0" }],
+      { duration: 400, delay: 400 + i * 120, easing: EASE, fill: "backwards" },
+    ));
+    setTimeout(() => body.classList.remove("is-typing"), 1400);
+  });
+}
+
+/**
+ * The AI example: the question types in, then the answer fades in sentence by sentence; done within 1.5s.
+ * The text ends exactly as in the markup. A click on another example (showcase.js) simply takes over.
+ */
+function initAsk(demo) {
+  const convo = demo?.querySelector(".ai-conversation");
+  const q = convo?.querySelector(".ai-q");
+  const a = convo?.querySelector(".ai-a");
+  if (!q || !a || prefersCalm()) return;
+  demo.classList.add("will-ask");
+  inView(demo).then(() => {
+    demo.classList.remove("will-ask");
+    const question = q.textContent;
+    const answer = a.textContent;
+    if (prefersCalm() || !question) return;
+    convo.setAttribute("aria-busy", "true"); // no letter-by-letter announcements in the live region
+    // The untyped rest stays in place, transparent, so the bubble never changes size while typing.
+    const typed = document.createElement("span");
+    const rest = Object.assign(document.createElement("span"), { className: "ai-untyped", textContent: question });
+    q.replaceChildren(typed, rest);
+    const lines = (answer.match(/[^.!?]+[.!?]?\s*/g) ?? [answer]).map((t) => Object.assign(document.createElement("span"), { textContent: t }));
+    a.replaceChildren(...lines);
+    const perChar = Math.min(40, 700 / question.length);
+    const typeEnd = perChar * question.length;
+    const gap = lines.length > 1 ? Math.min(200, (1400 - typeEnd - 100 - 400) / (lines.length - 1)) : 0;
+    // The bubbles fade in with their first words, never as empty shells.
+    const fade = (el, delay) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay, easing: EASE, fill: "backwards" });
+    fade(q, 0);
+    fade(a, typeEnd + 100);
+    lines.slice(1).forEach((line, i) => fade(line, typeEnd + 100 + (i + 1) * gap));
+    const start = performance.now();
+    const tick = (now) => {
+      if (typed.parentNode !== q) return; // another example was chosen
+      const n = Math.min(question.length, Math.round((now - start) / perChar));
+      typed.textContent = question.slice(0, n);
+      rest.textContent = question.slice(n);
+      if (n < question.length) requestAnimationFrame(tick);
+      else q.textContent = question;
+    };
+    requestAnimationFrame(tick);
+    setTimeout(() => {
+      if (lines[0].parentNode === a) a.textContent = answer;
+      convo.removeAttribute("aria-busy");
+    }, typeEnd + 100 + (lines.length - 1) * gap + 400);
+  });
+}
+
 const hub = document.querySelector(".ch-1 [data-hub]");
 if (hub) {
   initHeroLanding(hub);
@@ -260,3 +338,6 @@ for (const el of document.querySelectorAll(".hero-stats [data-gh]")) countUp(el)
 initTourAutoplay(document.querySelector(".ch-2 .product-tour"));
 initIngest(document.querySelector(".ch-2 [data-import-flow]"));
 initLogoWall(document.querySelector(".ch-2 .coverage-grid"));
+initPlan(document.querySelector(".ch-3 .plan-grid"));
+initChat(document.querySelector(".ch-3 #telegram .chat"));
+initAsk(document.querySelector(".ch-3 #ai .ai-demo"));

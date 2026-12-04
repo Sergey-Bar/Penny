@@ -122,3 +122,27 @@ test("under reduced motion chapter 2 rests: static logos, settled pipeline, no t
   for (const check of await page.locator("#how [data-flow-check]").all()) await expect(check).toHaveAttribute("data-state", "complete");
   await expect(page.locator("#demo .tour-progress")).toHaveCount(0);
 });
+
+test("chat and Q&A end complete", async ({ page, context }) => {
+  // Every bubble and answer of today's index.html, read from that page itself.
+  const BUBBLES = "#telegram .chat-body > :is(.day, .msg, .chat-typing), #ai .ai-q, #ai .ai-a";
+  const index = await context.newPage();
+  await index.goto("/index.html");
+  const squash = (texts: string[]) => texts.map((t) => t.replace(/\s+/g, " ").trim()); // source indentation differs
+  const expected = squash(await index.locator(BUBBLES).allTextContents());
+  await index.close();
+  expect(expected.length).toBeGreaterThan(6);
+
+  await page.goto("/poc-home.html");
+  for (const sel of ["#telegram .chat", "#ai .ai-demo"]) {
+    await page.locator(sel).scrollIntoViewIfNeeded();
+    await page.waitForTimeout(2000);
+  }
+  const bubbles = page.locator(BUBBLES);
+  expect(squash(await bubbles.allTextContents())).toEqual(expected);
+  for (const el of await bubbles.all()) {
+    await expect(el).toBeVisible();
+    expect(await el.evaluate((node) => getComputedStyle(node).opacity)).toBe("1");
+  }
+  await expect(page.locator("#ai .ai-conversation")).not.toHaveAttribute("aria-busy", /.*/);
+});
