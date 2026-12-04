@@ -222,7 +222,7 @@ test("under reduced motion chapter 4 rests: lines drawn, every step lit", async 
   expect(await page.locator("#privacy .wire-in path").first().evaluate((el) => getComputedStyle(el).strokeDashoffset)).toBe("0px");
 });
 
-const MOTION_SECTIONS = ["#how", "#plan", "#telegram", "#privacy"];
+const MOTION_SECTIONS = ["#how", "#automation", "#one-place", "#plan", "#telegram", "#privacy", "#start"];
 // Everything a demo can change: its markup (text, classes, inline styles) and the clock of each running animation.
 const snapshot = (el: Element) => JSON.stringify([el.innerHTML, el.getAnimations({ subtree: true }).filter((a) => a.playState === "running").map((a) => a.currentTime)]);
 

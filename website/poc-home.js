@@ -649,11 +649,116 @@ function initLiveToggle(frame, target, cls) {
   createMotionToggle(frame, { onPlay: () => target.classList.remove(cls), onPause: () => target.classList.add(cls) });
 }
 
-/** Chapter 5's one moment: once 30% of the steps show, a line draws across them and each step's number lights as it arrives. */
+/**
+ * Chapter 5: once 30% of the steps show, a line draws across them and each step's number lights as it arrives.
+ * Then, while on screen, the path retracts softly after a rest and draws again: download, connect, see.
+ */
 function initStart(steps) {
   if (!steps || prefersCalm()) return;
   steps.classList.add("will-draw");
-  inView(steps).then(() => steps.classList.add("is-drawn"));
+  inView(steps).then(() => {
+    steps.classList.add("is-drawn");
+    loopDemo(frameAround(steps), async (wait) => {
+      await wait(4500); // the drawn path rests
+      steps.classList.remove("is-drawn"); // CSS retracts it in 400ms
+      await wait(900);
+      steps.classList.add("is-drawn");
+      await wait(1600);
+    }, () => steps.classList.add("is-drawn"));
+  });
+}
+
+/** A list cannot hold the pause button: its loop gets a plain frame around it. */
+const frameAround = (list) => {
+  const frame = Object.assign(document.createElement("div"), { className: "motion-frame" });
+  list.before(frame);
+  frame.append(list);
+  return frame;
+};
+
+/**
+ * Cycles a class through items while the frame is on screen: each holds `hold` ms, and after a full pass the frame
+ * rests `rest` ms with none marked. Paused or still, no item is marked, which is the page's own picture.
+ */
+function cycle(frame, items, cls, hold = 3500, rest = 1500) {
+  if (!frame || items.length < 2 || prefersCalm()) return;
+  const clear = () => items.forEach((el) => el.classList.remove(cls));
+  return loopDemo(frame, async (wait) => {
+    for (const [i, el] of items.entries()) {
+      clear();
+      el.classList.add(cls);
+      frame.style.setProperty("--at", i);
+      await wait(hold);
+    }
+    clear();
+    await wait(rest);
+  }, () => { clear(); frame.style.removeProperty("--at"); });
+}
+
+/** Chapter 1's proof strip: a brand hairline walks the strip and lifts one fact at a time. Counters stay as they are. */
+function initProof(strip) {
+  if (!strip) return;
+  strip.classList.add("will-tick");
+  const frame = frameAround(strip);
+  // The hairline's place (--at) is set on the frame; the strip reads it from there.
+  cycle(frame, [...strip.children], "is-on", 3000);
+}
+
+/**
+ * Chapter 2's automation plates, one at a time, each with its own short demo of the feature: the banks tick as they
+ * sync, the rules give each merchant its category, the reminder lands on the date, the two sides of a transfer meet,
+ * the files drop into the folder. A rest after the five, then again.
+ */
+function initPlates(grid) {
+  const plates = grid ? [...grid.querySelectorAll(".plate")] : [];
+  if (plates.length !== 5 || prefersCalm()) return;
+  const show = (el, delay = 0, from = { translate: "0 6px" }) => el && el.animate([{ opacity: 0, ...from }, { opacity: 1, translate: "0 0", scale: 1 }], { duration: 600, delay, easing: EASE, fill: "backwards" });
+  const q = (plate, sel) => [...plate.querySelectorAll(sel)];
+  const demos = [
+    (p) => { q(p, ".mini-check").forEach((el, i) => show(el, 300 + i * 450, { scale: 0.6 })); show(p.querySelector(".mini-ok"), 1750); },
+    (p) => { show(p.querySelector(".automation-raw code"), 0, { translate: "0 0" }); q(p, ".mini-cat").forEach((el, i) => show(el, 600 + i * 350, { scale: 0.85 })); show(p.querySelector(".mini-ok"), 1800); },
+    (p) => { p.classList.add("is-active"); show(p.querySelector(".mini-cal-copy span"), 500); show(p.querySelector(".mini-bell"), 900, { scale: 0.7 }); },
+    (p) => { const [a, b] = q(p, ":scope .plate-viz > div"); show(a, 0, { translate: "0 -6px" }); show(b, 0, { translate: "0 6px" }); show(p.querySelector(".matched-link"), 700, { scale: 0.85 }); },
+    (p) => { q(p, ".mini-file").forEach((el, i) => show(el, i * 300, { translate: "0 -10px" })); p.classList.add("is-active"); },
+  ];
+  loopDemo(grid, async (wait) => {
+    for (const [i, plate] of plates.entries()) {
+      plates.forEach((p) => p.classList.toggle("is-on", p === plate));
+      demos[i](plate);
+      await wait(3200);
+      plate.classList.remove("is-active");
+    }
+    plates.forEach((p) => p.classList.remove("is-on"));
+    await wait(1500);
+  }, () => plates.forEach((p) => p.classList.remove("is-on", "is-active")));
+}
+
+/**
+ * The compare card's moment, once, under 2.5s (so it needs no toggle): a brand hairline traces the card's edge from the
+ * heading's corner, then fades into the card's own hairline.
+ */
+function initCompare(card) {
+  if (!card || prefersCalm()) return;
+  card.insertAdjacentHTML("beforeend", '<svg class="callout-trace" aria-hidden="true" focusable="false"><rect pathLength="100" x="1" y="1" rx="31" ry="31"/></svg>');
+  const rect = card.querySelector(".callout-trace rect");
+  inView(card).then(() => {
+    if (prefersCalm()) return;
+    const trace = rect.animate([{ strokeDashoffset: 100, opacity: 1 }, { strokeDashoffset: 0, opacity: 1, offset: 0.75 }, { strokeDashoffset: 0, opacity: 0 }], { duration: 2200, easing: EASE, fill: "forwards" });
+    trace.finished.then(() => card.querySelector(".callout-trace")?.remove(), () => {});
+  });
+}
+
+/** Chapter 3, net worth and portfolio: the two screenshots glide in very slowly (4%) and back, with a rest at each end. */
+function initPan(stories) {
+  const imgs = stories ? [...stories.querySelectorAll(".shot img")] : [];
+  if (!imgs.length || prefersCalm()) return;
+  const glide = (to) => imgs.forEach((img, i) => img.animate([{ scale: to ? 1 : 1.04, translate: to ? "0 0" : `${i ? 1.5 : -1.5}% -2%` }, { scale: to ? 1.04 : 1, translate: to ? `${i ? 1.5 : -1.5}% -2%` : "0 0" }], { duration: 9000, easing: EASE, fill: "forwards" }));
+  loopDemo(stories, async (wait) => {
+    glide(true);
+    await wait(11000);
+    glide(false);
+    await wait(11000);
+  }, () => {});
 }
 
 /**
@@ -751,5 +856,10 @@ run(initArchitecture, document.querySelector(".ch-4 #architecture"));
 run(initHood, document.querySelector(".ch-4 .hood"));
 run(initPeople, document.querySelector(".ch-4 [data-contributors]"));
 run(initStart, document.querySelector(".ch-5 .steps"));
+run(initProof, document.querySelector(".ch-1 .proof"));
+run(initPlates, document.querySelector(".ch-2 .plates"));
+run(initPan, document.querySelector(".ch-3 #one-place .stories"));
+run(cycle, document.querySelector(".ch-3 .ai-choices"), [...document.querySelectorAll(".ch-3 .ai-choices article")], "is-on");
+run(initCompare, document.querySelector(".ch-4 .compare-callout"));
 run(initDownload, document.getElementById("download-dialog"));
 run(initFloating);
