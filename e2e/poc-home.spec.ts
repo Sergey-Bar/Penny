@@ -1,0 +1,49 @@
+import { createReadStream, statSync } from "node:fs";
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { extname, join, normalize } from "node:path";
+import { expect, test } from "@playwright/test";
+
+// The POC is plain static files, so it gets a tiny server of its own instead of the Next app.
+const ROOT = join(process.cwd(), "website");
+const TYPES: Record<string, string> = {
+  ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml",
+  ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".json": "application/json", ".webm": "video/webm",
+};
+let server: Server;
+let origin = "";
+// Every test resolves relative URLs against the server started in beforeAll.
+test.use({ baseURL: async ({}, provide) => provide(origin) });
+
+test.beforeAll(async () => {
+  server = createServer((req, res) => {
+    let path = normalize(join(ROOT, decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname)));
+    if (!path.startsWith(ROOT)) return void res.writeHead(403).end();
+    try {
+      if (statSync(path).isDirectory()) path = join(path, "index.html");
+      statSync(path);
+    } catch {
+      return void res.writeHead(404).end();
+    }
+    res.writeHead(200, { "content-type": TYPES[extname(path)] ?? "application/octet-stream" });
+    createReadStream(path).pipe(res);
+  });
+  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+  origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+});
+test.afterAll(() => new Promise<void>((done) => server.close(() => done())));
+
+test.describe("no-js render", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("no-js render shows every heading", async ({ page }) => {
+    await page.goto("/poc-home.html");
+    // Closed dialogs live inside <main> but are hidden by design.
+    const headings = page.locator("main h2:not(dialog h2)");
+    expect(await headings.count()).toBeGreaterThan(10);
+    for (const h of await headings.all()) {
+      await expect(h).toBeVisible();
+      expect(await h.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+    }
+  });
+});
