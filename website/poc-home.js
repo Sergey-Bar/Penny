@@ -83,14 +83,27 @@ export function countUp(el, durationMs = 1400) {
   requestAnimationFrame(tick);
 }
 
-// The fixed scroll cue fades out while the map is on screen, so it never covers the board or the Penny mark.
+// The fixed scroll cue fades out while the map is on screen, so it never covers the board or the Penny mark, and while
+// the hero's facts (links) pass behind it, as they do on short screens.
 function initScrollCue() {
   const cue = document.querySelector(".scroll-cue");
   const board = document.querySelector(".ch-1 .hero-board");
+  const stats = document.querySelector(".ch-1 .hero-stats");
   if (!cue || !board || !("IntersectionObserver" in window)) return;
   const r = board.getBoundingClientRect();
-  cue.classList.toggle("is-covered", r.top < innerHeight && r.bottom > 0); // no visible frame before the observer reports
-  new IntersectionObserver(([e]) => cue.classList.toggle("is-covered", e.isIntersecting)).observe(board);
+  let onBoard = r.top < innerHeight && r.bottom > 0; // no visible frame before the observer reports
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    const c = cue.getBoundingClientRect();
+    const s = stats?.getBoundingClientRect();
+    const onStats = !!s && s.width > 0 && s.top < c.bottom + 8 && s.bottom > c.top - 8;
+    cue.classList.toggle("is-covered", onBoard || onStats);
+  };
+  const queue = () => { if (!frame) frame = requestAnimationFrame(update); };
+  update();
+  new IntersectionObserver(([e]) => { onBoard = e.isIntersecting; update(); }).observe(board);
+  for (const ev of ["scroll", "resize"]) addEventListener(ev, queue, { passive: true });
 }
 
 /** Resolves once `ratio` of the element (or of the screen, for elements taller than it) is in view. At once when calm. */
@@ -561,7 +574,9 @@ function initArchitecture(section) {
 function initHood(hood) {
   if (!hood) return;
   const inside = (hash) => {
-    const el = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1)));
+    let id = hash.slice(1);
+    try { id = decodeURIComponent(id); } catch {} // a malformed escape (#%E0%A4%A) is just an id nobody has
+    const el = id && document.getElementById(id);
     return el && hood.contains(el) ? el : null;
   };
   const reveal = () => {
@@ -680,26 +695,34 @@ function initFloating() {
   queue();
 }
 
+// Each part starts on its own: one that throws (or rejects) is logged and the rest of the page still comes alive.
+const run = (init, ...args) => {
+  try {
+    Promise.resolve(init(...args)).catch((err) => console.error(init.name, err));
+  } catch (err) {
+    console.error(init.name, err);
+  }
+};
 const hub = document.querySelector(".ch-1 [data-hub]");
 if (hub) {
-  initHeroLanding(hub);
-  initTilt(hub);
-  initLiveToggle(hub.querySelector(".hub-scene-wrap"), hub, "is-motion-paused");
+  run(initHeroLanding, hub);
+  run(initTilt, hub);
+  run(initLiveToggle, hub.querySelector(".hub-scene-wrap"), hub, "is-motion-paused");
 }
 const vault = document.querySelector(".ch-1 .sample-vault.has-scene-timer");
-initLiveToggle(vault, vault, "is-user-paused");
-initScrollCue();
-for (const el of document.querySelectorAll(".hero-stats [data-gh]")) countUp(el);
-initTourAutoplay(document.querySelector(".ch-2 .product-tour"));
-initIngest(document.querySelector(".ch-2 [data-import-flow]"));
-initLogoWall(document.querySelector(".ch-2 .coverage-grid"));
-initPlan(document.querySelector(".ch-3 .plan-grid"));
-initChat(document.querySelector(".ch-3 #telegram .chat"));
-initAsk(document.querySelector(".ch-3 #ai .ai-demo"));
-initPrivacy(document.querySelector(".ch-4 #privacy .boundary-map"));
-initArchitecture(document.querySelector(".ch-4 #architecture"));
-initHood(document.querySelector(".ch-4 .hood"));
-initPeople(document.querySelector(".ch-4 [data-contributors]"));
-initStart(document.querySelector(".ch-5 .steps"));
-initDownload(document.getElementById("download-dialog"));
-initFloating();
+run(initLiveToggle, vault, vault, "is-user-paused");
+run(initScrollCue);
+for (const el of document.querySelectorAll(".hero-stats [data-gh]")) run(countUp, el);
+run(initTourAutoplay, document.querySelector(".ch-2 .product-tour"));
+run(initIngest, document.querySelector(".ch-2 [data-import-flow]"));
+run(initLogoWall, document.querySelector(".ch-2 .coverage-grid"));
+run(initPlan, document.querySelector(".ch-3 .plan-grid"));
+run(initChat, document.querySelector(".ch-3 #telegram .chat"));
+run(initAsk, document.querySelector(".ch-3 #ai .ai-demo"));
+run(initPrivacy, document.querySelector(".ch-4 #privacy .boundary-map"));
+run(initArchitecture, document.querySelector(".ch-4 #architecture"));
+run(initHood, document.querySelector(".ch-4 .hood"));
+run(initPeople, document.querySelector(".ch-4 [data-contributors]"));
+run(initStart, document.querySelector(".ch-5 .steps"));
+run(initDownload, document.getElementById("download-dialog"));
+run(initFloating);

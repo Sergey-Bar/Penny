@@ -189,7 +189,7 @@ test("contributors show photos only, each named", async ({ page }) => {
   await page.route("https://api.github.com/**", (route) => route.abort());
   await page.goto("/poc-home.html");
   const section = page.locator("#contributors");
-  await expect(section.locator("h2")).toHaveText("אנחנו מפתחים בקוד פתוח"); // kept for the anchor and screen readers
+  await expect(section.locator("h2")).toHaveText("הקוד פתוח לכולם"); // kept for the anchor and screen readers
   const shown = await section.evaluate((root) => {
     const visible: string[] = [];
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -386,4 +386,16 @@ test("architecture is collapsed", async ({ page }) => {
   await expect(fresh.locator("details:has(#architecture)")).toHaveAttribute("open", "");
   await expect(fresh.locator("#architecture h2")).toBeInViewport();
   await fresh.close();
+});
+
+test("a malformed address hash does not stop the page", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.goto("/poc-home.html#%E0%A4%A");
+  // The parts that start last still ran: the accessibility button is docked in the bar, and the download sheet opens.
+  await expect(page.locator(".nav .a11y-trigger")).toBeVisible();
+  await page.locator(".nav-end [data-download-open]").click();
+  await expect(page.locator("#download-dialog")).toBeVisible();
+  expect(errors).toEqual([]);
 });
