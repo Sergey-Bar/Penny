@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 // Captures the website's product screenshots (website/assets/shots/{he,en}) from the demo household, so the site
 // always shows the current app. Desktop shots are the top of each screen at 1440×900; phone shots are 375×812 at 1.5×.
-// 1. npm run demo     2. node scripts/capture-site-shots.mjs [base-url] [--dark]
-// --dark shoots only the dark set, in the app's own dark theme, into {he,en}/dark/ (same names and sizes).
-// Never point it at your own data: it screenshots whatever the server shows.
+// 1. PENNY_DEMO_PORT=3100 PENNY_DEMO_NOW=2026-12-18 npm run demo
+// 2. PENNY_DEMO_NOW=2026-12-18 node scripts/capture-site-shots.mjs http://127.0.0.1:3100
+// One run shoots the light set ({he,en}/) and the dark set ({he,en}/dark/, the app's own dark theme, same names and
+// sizes) from the same data. PENNY_DEMO_NOW pins "today" on the server (scripts/demo-clock.cjs) and in the browser,
+// so budgets are mid-month and every run shows the same numbers.
+// It refuses to run unless the server says it is the demo: it changes a preference and screenshots whatever it shows.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,10 +14,13 @@ import { chromium } from "@playwright/test";
 import sharp from "sharp";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const DARK = process.argv.includes("--dark");
-const BASE = process.argv.slice(2).find((a) => !a.startsWith("--")) ?? `http://127.0.0.1:${process.env.PENNY_DEMO_PORT ?? 3000}`;
+const BASE = process.argv[2];
 const OUT = path.join(ROOT, "website", "assets", "shots");
-const theme = DARK ? "dark" : "light";
+const DAY = process.env.PENNY_DEMO_NOW;
+if (!BASE || !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(BASE) || !/^\d{4}-\d{2}-\d{2}$/.test(DAY ?? "")) {
+  console.error("Usage: PENNY_DEMO_NOW=YYYY-MM-DD node scripts/capture-site-shots.mjs http://127.0.0.1:<demo port>");
+  process.exit(1);
+}
 
 const DESKTOP = {
   home: "/",
@@ -40,8 +46,14 @@ const PHONE = {
   "m-more": "/more",
 };
 
-if (!(await fetch(`${BASE}/api/health`).catch(() => null))?.ok) {
-  console.error(`No app at ${BASE}. Start the demo first: npm run demo`);
+// The demo guard, before any write and any shot: the server must report demo mode and the pinned day.
+const diag = await fetch(`${BASE}/api/diagnostics`).then((r) => (r.ok ? r.json() : null), () => null);
+if (diag?.app?.demo !== true) {
+  console.error(`${BASE} is not the demo (or not running). Start it: PENNY_DEMO_NOW=${DAY} npm run demo`);
+  process.exit(1);
+}
+if (!String(diag.generatedAt).startsWith(DAY)) {
+  console.error(`The demo's today is ${diag.generatedAt}, not ${DAY}: start it with PENNY_DEMO_NOW=${DAY}.`);
   process.exit(1);
 }
 // CHROME points at a specific browser binary (for machines without a Chrome install).
@@ -49,7 +61,8 @@ const browser = await chromium.launch({
   channel: process.env.CI || process.env.CHROME ? undefined : "chrome",
   executablePath: process.env.CHROME || undefined,
 });
-for (const lang of ["he", "en"]) {
+for (const theme of ["light", "dark"]) for (const lang of ["he", "en"]) {
+  const DARK = theme === "dark";
   for (const [shots, viewport, scale] of [
     [DESKTOP, { width: 1440, height: 900 }, 1],
     [PHONE, { width: 375, height: 812 }, 1.5],
@@ -72,6 +85,7 @@ for (const lang of ["he", "en"]) {
     // The app keeps its theme in localStorage "theme" (src/app/layout.tsx applies it before first paint).
     await ctx.addInitScript((t) => localStorage.setItem("theme", t), theme);
     const page = await ctx.newPage();
+    await page.clock.install({ time: new Date(`${DAY}T12:00:00Z`) }); // the browser's today matches the server's
     page.on("dialog", (d) => void d.accept()); // the guide asks "hide for good?"
     await page.goto(`${BASE}/profiles`);
     await page
@@ -105,6 +119,23 @@ for (const lang of ["he", "en"]) {
       // Close any first-run guide or toast so the shot shows the screen itself.
       await page.keyboard.press("Escape").catch(() => {});
       await page.evaluate(() => window.scrollTo(0, 0));
+      // No toast, alert or error banner in a product picture (Next's empty, 1px route announcer is role=alert too).
+      // A toast gets 10s to close on its own; still there after that, the run fails.
+      const findAlerts = () =>
+        page
+          .locator('[role="alert"], [data-sonner-toast], [role="status"]:has-text("שגיאה"), [role="status"]:has-text("error")')
+          .evaluateAll((els) =>
+            els
+              .filter((el) => el.getBoundingClientRect().width > 4 && el.textContent.trim() && getComputedStyle(el).visibility !== "hidden")
+              .map((el) => el.textContent.trim().slice(0, 80)),
+          );
+      let alerts = await findAlerts();
+      for (let t = 0; alerts.length && t < 20; t++) {
+        await page.waitForTimeout(500);
+        alerts = await findAlerts();
+      }
+      if (alerts.length === 0) await page.waitForTimeout(400); // the closing toast's own fade
+      if (alerts.length) throw new Error(`${lang} ${theme} ${name}: error UI on screen: ${alerts.join(" | ")}`);
       const isDark = await page.evaluate(() => document.documentElement.classList.contains("dark"));
       if (isDark !== DARK) throw new Error(`${lang} ${name}: the app rendered ${isDark ? "dark" : "light"}, expected ${theme}`);
       const png = await page.screenshot();
