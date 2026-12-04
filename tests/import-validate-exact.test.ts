@@ -68,7 +68,15 @@ describe("validateNormalizedRow exact reasons", () => {
     ],
     ["non-finite signed", row({ signedAmount: Number.POSITIVE_INFINITY }), "amount", "amountRange"],
     ["expense positive", row({ signedAmount: 1 }), "amount", "amountInvalid"],
+    ["expense zero signed", row({ signedAmount: 0 }), "amount", "amountInvalid"],
     ["income negative", row({ kind: "income", signedAmount: -1 }), "amount", "amountInvalid"],
+    ["income zero signed", row({ kind: "income", signedAmount: 0 }), "amount", "amountInvalid"],
+    [
+      "refund zero signed",
+      row({ kind: "expense", refund: true, signedAmount: 0 }),
+      "amount",
+      "amountInvalid",
+    ],
     [
       "refund still positive",
       row({ kind: "expense", refund: true, signedAmount: -1 }),
@@ -106,6 +114,20 @@ describe("validateNormalizedRow exact reasons", () => {
       "categoryKindMismatch",
       { categoryKind: () => "expense" },
     ],
+    [
+      "category invalid kind",
+      row({ categoryId: 1 }),
+      "category",
+      "categoryKindMismatch",
+      { categoryKind: () => "transfer" as never },
+    ],
+    [
+      "transfer category is unknown",
+      row({ categoryId: 1, kind: "transfer", signedAmount: 5 }),
+      "category",
+      "categoryUnknown",
+      { categoryKind: () => null },
+    ],
     ["owner invalid", row({ owner: "ghost" }), "owner", "ownerInvalid", { memberIds: ["a"] }],
     ["business negative", row({ businessSharePct: -1 }), "business", "businessRange"],
     ["business over", row({ businessSharePct: 101 }), "business", "businessRange"],
@@ -135,6 +157,17 @@ describe("validateNormalizedRow exact reasons", () => {
     expect(validateNormalizedRow(row({ kind: "transfer", signedAmount: 5 }))).toEqual([]);
     expect(validateNormalizedRow(row({ memo: null, categoryId: null }))).toEqual([]);
     expect(validateNormalizedRow(row({ owner: "a" }), { memberIds: ["a"] })).toEqual([]);
+  });
+
+  it("accepts a category whose kind matches the row", () => {
+    expect(
+      validateNormalizedRow(row({ categoryId: 1 }), { categoryKind: () => "expense" }),
+    ).toEqual([]);
+    expect(
+      validateNormalizedRow(row({ categoryId: 1, kind: "income", signedAmount: 5 }), {
+        categoryKind: () => "income",
+      }),
+    ).toEqual([]);
   });
 
   it("classifies fatal reasons, size guards and chunks", () => {
