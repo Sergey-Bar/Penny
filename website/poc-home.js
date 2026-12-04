@@ -169,46 +169,47 @@ function initTourAutoplay(tour) {
   restart();
 }
 
-// showcase.js's caption for the settled story; this page is Hebrew only.
-const INGEST_SETTLED = "התמונה מעודכנת";
 const EASE = "cubic-bezier(.16,1,.3,1)";
+
+// The input paths are drawn for rows from y=130 to y=328 of a 430-unit box: stretch the rail so they land on the real row centres.
+function fitInputRail(story) {
+  const rail = story.querySelector(".ingest-rail-input");
+  const rows = story.querySelectorAll(".ingest-input-row");
+  if (!rail || rows.length < 2) return;
+  if (getComputedStyle(story).gridTemplateColumns.split(" ").length < 3) return void rail.removeAttribute("style");
+  const top = story.getBoundingClientRect().top;
+  const mid = (el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2 - top; };
+  const unit = (mid(rows[rows.length - 1]) - mid(rows[0])) / 198;
+  rail.style.marginTop = `${mid(rows[0]) - 130 * unit}px`;
+  rail.style.height = `${430 * unit}px`;
+}
 
 /**
  * Chapter 2's authored moment: once 30% of the pipeline shows, the rows travel source → engine → output,
- * the four steps tick, and each row lands with its category. One pass, done in 1.45s; then it rests settled.
- * showcase.js would loop the stages every ~16s, so it is paused and left driving a detached copy.
+ * the four steps tick, and each row lands with its category. One pass, done in about 1.4s; then it rests settled.
+ * The markup opts out of showcase.js's loop (data-flow-once); its stages are driven here through "flow-phase" events.
  */
 function initIngest(flow) {
-  const old = flow?.querySelector(".ingest-story");
-  if (!old) return;
-  const pause = flow.querySelector(".ingest-sample-note .demo-pause");
-  pause?.click();
-  pause?.remove();
-  const story = old.cloneNode(true);
-  old.replaceWith(story);
-  const checks = [...story.querySelectorAll("[data-flow-check]")];
-  const views = [...story.querySelectorAll("[data-output-view]")];
-  const caption = story.querySelector("[data-flow-caption]");
-  const detail = story.querySelector("[data-flow-detail]");
-  // Back to the detail the markup ships with; showcase.js had already swapped in its waiting text.
-  detail?.classList.remove("is-empty");
-  if (detail) [detail.querySelector("code").textContent, detail.querySelector("b").textContent] = ["NETFLIX.COM", "נטפליקס"];
-  const setChecks = (active) => checks.forEach((c, i) => (c.dataset.state = i < active ? "complete" : i === active ? "active" : "pending"));
-  const setOutput = (done) => {
-    for (const v of views) v.hidden = (v.dataset.outputView === "waiting") === done;
-    story.dataset.flowPhase = done ? "settled" : "waiting";
-    if (done) caption.textContent = INGEST_SETTLED;
-  };
+  const story = flow?.querySelector(".ingest-story");
+  if (!story || !flow.hasAttribute("data-flow-once")) return;
+  let frame = 0;
+  const fit = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => fitInputRail(story)); };
+  fit();
+  if ("ResizeObserver" in window) {
+    // The story's width follows the window; the input list's height follows fonts and heading wraps.
+    const ro = new ResizeObserver(fit);
+    ro.observe(story);
+    ro.observe(story.querySelector(".ingest-input-panel") ?? story);
+  }
+  else addEventListener("resize", fit);
+  const phase = (name) => flow.dispatchEvent(new CustomEvent("flow-phase", { detail: name }));
+  // showcase.js shows one output view at a time; at rest this page keeps the sorted rows beside the updated account.
   const settle = () => {
     flow.classList.remove("will-ingest");
-    story.style.setProperty("--flow-progress", 1);
-    setChecks(checks.length);
-    setOutput(true);
+    phase("settled");
+    story.querySelector('[data-output-view="transactions"]')?.removeAttribute("hidden");
   };
   if (prefersCalm()) return settle();
-  story.style.setProperty("--flow-progress", 0);
-  setChecks(-1);
-  setOutput(false);
   flow.classList.add("will-ingest");
   inView(flow).then(() => {
     if (prefersCalm()) return settle();
@@ -216,22 +217,20 @@ function initIngest(flow) {
     const toward = getComputedStyle(story).direction === "rtl" ? -1 : 1;
     const [dx, dy] = stacked ? [0, 12] : [12 * toward, 0];
     flow.classList.remove("will-ingest"); // the streaks draw (CSS transitions)
-    story.dataset.flowPhase = "loading";
-    story.style.setProperty("--flow-progress", 1);
+    phase("loading");
     story.querySelectorAll(".ingest-input-row").forEach((row, i) => row.animate(
       [{ translate: "0 0" }, { translate: `${dx}px ${dy}px`, opacity: 0.5 }, { translate: "0 0", opacity: 1 }],
       { duration: 600, delay: i * 60, easing: EASE },
     ));
-    checks.forEach((_, i) => setTimeout(() => setChecks(i), 200 + i * 150));
+    ["recognizing", "rules", "matching", "categories"].forEach((name, i) => setTimeout(() => phase(name), 150 + i * 150));
     setTimeout(() => {
-      setChecks(checks.length);
-      setOutput(true);
+      settle();
       story.querySelectorAll(".ingest-result-row").forEach((row, i) => {
-        row.animate([{ opacity: 0, translate: `${-dx}px ${-dy}px` }, { opacity: 1, translate: "0 0" }], { duration: 450, delay: i * 50, easing: EASE, fill: "backwards" });
-        row.querySelector("[data-flow-category]")?.animate([{ opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1 }], { duration: 300, delay: 150 + i * 50, easing: EASE, fill: "backwards" });
+        row.animate([{ opacity: 0, translate: `${-dx}px ${-dy}px` }, { opacity: 1, translate: "0 0" }], { duration: 400, delay: i * 50, easing: EASE, fill: "backwards" });
+        row.querySelector("[data-flow-category]")?.animate([{ opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1 }], { duration: 400, delay: 100 + i * 50, easing: EASE, fill: "backwards" });
       });
-      story.querySelector('[data-output-view="accounts"]')?.animate([{ opacity: 0, translate: "0 8px" }, { opacity: 1, translate: "0 0" }], { duration: 450, delay: 150, easing: EASE, fill: "backwards" });
-    }, 850);
+      story.querySelector('[data-output-view="accounts"]')?.animate([{ opacity: 0, translate: "0 8px" }, { opacity: 1, translate: "0 0" }], { duration: 400, delay: 150, easing: EASE, fill: "backwards" });
+    }, 750);
   });
 }
 

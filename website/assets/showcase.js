@@ -146,6 +146,8 @@ if (importFlow) {
   let timer;
   let flowVisible = !("IntersectionObserver" in window);
   let flowPaused = false;
+  // data-flow-once: the page plays the stages itself, once, through "flow-phase" events; no loop and no pause button.
+  const once = importFlow.hasAttribute("data-flow-once");
 
   function setPhase(phase) {
     story.dataset.flowPhase = phase;
@@ -203,7 +205,7 @@ if (importFlow) {
     updateMode();
   }
   const flowNote = importFlow.querySelector(".ingest-sample-note");
-  if (flowNote) {
+  if (flowNote && !once) {
     const pause = Object.assign(document.createElement("button"), { type: "button", className: "demo-pause" });
     const paint = () => {
       pause.innerHTML = flowPaused ? PLAY_ICON : PAUSE_ICON;
@@ -219,15 +221,20 @@ if (importFlow) {
   }
   for (const element of importFlow.querySelectorAll("[data-flow-balance]")) element.textContent = "₪" + money.format(finalBalance);
   for (const element of importFlow.querySelectorAll("[data-flow-change]")) element.textContent = "−₪" + money.format(Math.abs(finalBalance - opening));
-  reduced.addEventListener("change", updateMode);
-  new MutationObserver(updateMode).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-  if (!flowVisible) {
-    new IntersectionObserver(([entry]) => {
-      flowVisible = entry.isIntersecting;
-      syncFlow();
-    }, { threshold: 0.3 }).observe(importFlow);
+  if (once) {
+    importFlow.addEventListener("flow-phase", (event) => setPhase(event.detail));
+    setPhase("waiting");
+  } else {
+    reduced.addEventListener("change", updateMode);
+    new MutationObserver(updateMode).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    if (!flowVisible) {
+      new IntersectionObserver(([entry]) => {
+        flowVisible = entry.isIntersecting;
+        syncFlow();
+      }, { threshold: 0.3 }).observe(importFlow);
+    }
+    updateMode();
   }
-  updateMode();
 }
 
 const ai = document.querySelector("#ai .ai-demo");
