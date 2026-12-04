@@ -1147,6 +1147,8 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
   .ch-4 .wire-track path:nth-child(4) { stroke-dasharray: 1 1.4; }
   .ch-4 .privacy-track { display: none; }
   /* A short cable from the computer's edge to the port where the wires meet. */
+  .ch-4 .desk-display::before { content: ""; position: absolute; inset-inline-start: 100%; top: calc(50% - 14px); width: 200px; height: 1px; background: color-mix(in srgb, var(--ink) 24%, transparent); }
+  .ch-4 .privacy-device { overflow: clip; }
 }
 /* The chapter's authored moment: once 30% of the map shows, the inbound lines draw from each service to the computer
    (1000ms, staggered 120ms), then the port lights. Hidden only under poc-home.js's class, only while motion is on. */

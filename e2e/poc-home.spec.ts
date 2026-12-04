@@ -399,6 +399,49 @@ test("a malformed address hash does not stop the page", async ({ page }) => {
   await expect(page.locator("#download-dialog")).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+// Product screenshots: the dark set under the dark theme, the light set under the light one, including a live switch
+// from the theme control and the preview dialog. Without JS (fail-open) they are the light ones.
+const PRODUCT_SHOTS = "img[src*='shots/'], img[src^='demo/'], source[srcset*='shots/']";
+const shotUrls = (page: import("@playwright/test").Page) =>
+  page.locator(PRODUCT_SHOTS).evaluateAll((els) => els.map((el) => el.getAttribute(el.matches("source") ? "srcset" : "src") ?? ""));
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`screenshots follow theme (${colorScheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto("/poc-home.html");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
+    const urls = await shotUrls(page);
+    expect(urls.length).toBe(11); // 6 screenshots (tour, net worth, portfolio), 4 phone variants, the computer's screen
+    for (const url of urls) {
+      if (colorScheme === "dark") expect(url, url).toContain("/dark/");
+      else expect(url, url).not.toContain("/dark/");
+    }
+    await expect(page.locator("#privacy .desk-screen img")).toHaveAttribute("src", colorScheme === "dark" ? /\/dark\/home\.webp$/ : /^assets\/shots\/he\/home\.webp$/);
+  });
+}
+
+test("screenshots switch with the theme control, preview included", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/poc-home.html");
+  await page.locator("#one-place .shot").first().click();
+  const preview = page.locator("#shot-dialog img");
+  await expect(page.locator("#shot-dialog")).toBeVisible();
+  await expect(preview).not.toHaveAttribute("src", /\/dark\//);
+  // The theme changes under the open preview (another tab, or the OS while on System): the preview follows.
+  await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
+  await expect(preview).toHaveAttribute("src", /\/dark\/fi\.webp$/);
+  await page.keyboard.press("Escape");
+  for (const url of await shotUrls(page)) expect(url, url).toContain("/dark/");
+  // And back to light from the bar's own control.
+  await page.locator(".nav-prefs .pref-menu:has([data-theme-control]) > summary").click();
+  await page.locator('.nav-prefs [data-theme-control] [data-set="light"]').click();
+  for (const url of await shotUrls(page)) expect(url, url).not.toContain("/dark/");
+  // A light preview image now opens.
+  await page.locator("#one-place .shot").first().click();
+  await expect(preview).toHaveAttribute("src", /\/assets\/shots\/he\/fi\.webp$/);
+});
+
 test("contributors: many people end in one quiet +N tile", async ({ page }) => {
   const people = Array.from({ length: 60 }, (_, i) => ({ login: `person${i + 1}`, type: "User", contributions: 60 - i, avatar_url: `http://127.0.0.1:9/a${i}.png?v=4` }));
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny/contributors**", (r) => r.fulfill({ json: people }));

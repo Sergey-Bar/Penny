@@ -827,6 +827,40 @@ function initFloating() {
   queue();
 }
 
+/** The dark twin of a product screenshot (assets/shots/he/dark/<name>.webp), or null for any other image. */
+export const darkShot = (url) => {
+  const m = /(?:^|\/)(?:assets\/shots\/he|demo\/he)\/([\w-]+\.webp)$/.exec(url ?? "");
+  return m ? `assets/shots/he/dark/${m[1]}` : null;
+};
+
+/**
+ * Product screenshots follow the page's theme (html[data-theme], which theme.js keeps on the resolved light or dark,
+ * System included): img src, picture source srcset and the link the preview opens. Without this file they stay light.
+ * Same names and sizes, so nothing moves. An open preview switches with them.
+ */
+function initShotTheme() {
+  const items = [...document.querySelectorAll("img[src], source[srcset], a.shot[href]")].flatMap((el) => {
+    const attr = el.matches("source") ? "srcset" : el.matches("a") ? "href" : "src";
+    const light = el.getAttribute(attr);
+    const dark = darkShot(light);
+    return dark ? [{ el, attr, light, dark }] : [];
+  });
+  const preview = document.querySelector("#shot-dialog img");
+  const abs = (url) => new URL(url, document.baseURI).href;
+  const apply = () => {
+    const dark = root.dataset.theme === "dark";
+    for (const it of items) {
+      const from = it.el.getAttribute(it.attr);
+      const to = dark ? it.dark : it.light;
+      if (from === to) continue;
+      if (preview?.getAttribute("src") && preview.src === abs(from)) preview.src = abs(to);
+      it.el.setAttribute(it.attr, to);
+    }
+  };
+  apply();
+  new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+}
+
 // Each part starts on its own: one that throws (or rejects) is logged and the rest of the page still comes alive.
 const run = (init, ...args) => {
   try {
@@ -835,6 +869,7 @@ const run = (init, ...args) => {
     console.error(init.name, err);
   }
 };
+run(initShotTheme);
 const hub = document.querySelector(".ch-1 [data-hub]");
 if (hub) {
   run(initHeroLanding, hub);
