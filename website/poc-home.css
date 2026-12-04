@@ -406,6 +406,9 @@ dd { margin: 0; }
   --k-purple: var(--island-edge);
   --k-green: var(--island-accent);
   --k-blue: var(--island-accent);
+  --k-pink: var(--island-accent);
+  --k-paper: var(--island-paper);
+  --k-stone: var(--island-edge);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "scene" "chips" "card" "hint";
@@ -440,6 +443,9 @@ dd { margin: 0; }
 .ch-1 .hub .m .fr { fill: color-mix(in oklab, var(--c) 62%, black); }
 .ch-1 .hub .m :is(polygon, path, ellipse) { stroke: rgb(0 0 0 / 14%); stroke-width: 0.6; stroke-linejoin: round; }
 .ch-1 .hub .vault-door { fill: var(--island-edge); }
+.ch-1 .hub .screen { fill: color-mix(in srgb, var(--brand) 12%, var(--n-top)); stroke: var(--brand); stroke-width: 0.8; }
+.ch-1 .hub .door { fill: color-mix(in srgb, var(--ink) 18%, transparent); }
+.ch-1 .hub .line { fill: var(--island-edge); }
 .ch-1 .hub .vault-dial { fill: none; stroke: var(--brand); stroke-width: 1.5; }
 .ch-1 .hub .island-label { fill: var(--ink); font: 600 17px "Rubik", system-ui, sans-serif; }
 .ch-1 .hub .t-lbl { fill: var(--ink-3); font: 500 11px "Rubik", system-ui, sans-serif; }
