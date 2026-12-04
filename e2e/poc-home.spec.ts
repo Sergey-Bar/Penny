@@ -230,10 +230,10 @@ test("motion sections have a pause control", async ({ page }) => {
     const toggle = section.locator("button[aria-pressed]");
     await expect(toggle).toHaveCount(1);
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
-    await expect(toggle).toHaveAttribute("aria-label", /[֐-׿]/);
+    await expect(toggle).toHaveAttribute("aria-label", "השהיית ההדגמה"); // fixed label; aria-pressed carries the state
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
-    await expect(toggle).toHaveAttribute("aria-label", /[֐-׿]/);
+    await expect(toggle).toHaveAttribute("aria-label", "השהיית ההדגמה"); // fixed label; aria-pressed carries the state
     await page.mouse.move(0, 0); // no hover transitions in the samples
     await page.waitForTimeout(1000); // the settle transitions end
     const before = await section.evaluate(snapshot);

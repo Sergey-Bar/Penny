@@ -107,7 +107,7 @@ export function inView(el, ratio = 0.3) {
   });
 }
 
-const PAUSE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>';
+const PAUSE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M9.5 4.5v15M14.5 4.5v15"/></svg>';
 const PLAY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
 
 /**
@@ -129,10 +129,10 @@ export function createMotionToggle(frame, { onPlay, onPause }) {
   };
   const button = Object.assign(document.createElement("button"), { type: "button", className: "motion-toggle" });
   const paint = () => {
-    button.setAttribute("aria-pressed", String(paused));
-    button.setAttribute("aria-label", paused ? "המשך ההדגמה" : "השהיית ההדגמה");
+    button.setAttribute("aria-pressed", String(paused)); // the label stays put: "pressed" says the demo is paused
     button.innerHTML = paused ? PLAY_ICON : PAUSE_ICON;
   };
+  button.setAttribute("aria-label", "השהיית ההדגמה");
   button.addEventListener("click", () => {
     paused = !paused;
     try { sessionStorage.setItem(key, paused ? "1" : "0"); } catch {}
@@ -281,7 +281,8 @@ function initIngest(flow) {
     phase("settled");
     const accounts = story.querySelector('[data-output-view="accounts"]');
     if (accounts) enter(accounts, 0, { translate: "0 8px" });
-    await wait(3200); // rest on the full picture
+    flow.classList.remove("is-playing"); // rest on the full picture at full strength; the next pass brings the focus back
+    await wait(3200);
     const out = output.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: EASE, fill: "forwards" });
     await wait(400);
     out.cancel();

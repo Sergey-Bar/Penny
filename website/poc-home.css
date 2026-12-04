@@ -740,7 +740,7 @@ html.motion-off .ch-1 .hub-scene-wrap { transform: none; }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.motion-off) .ch-2 .is-playing :is([data-flow-focus="input"] > .ingest-column:not(.ingest-input-column), [data-flow-focus="engine"] > .ingest-column:not(.ingest-engine-column), [data-flow-focus="output"] > .ingest-column:not(.ingest-output-column)) { opacity: 0.45; }
   html:not(.motion-off) .ch-2 .is-playing :is([data-flow-focus="input"] .ingest-input-panel, [data-flow-focus="output"] .ingest-output-panel) { translate: 0 -4px; box-shadow: var(--shadow-2); }
-  html:not(.motion-off) .ch-2 .is-playing [data-flow-focus="engine"] .ingest-engine-panel { translate: 0 -4px; box-shadow: 0 0 0 1.5px var(--brand), 0 2px 4px light-dark(rgb(14 13 18 / 5%), rgb(0 0 0 / 30%)), 0 24px 48px -20px color-mix(in srgb, var(--brand) 45%, transparent); }
+  html:not(.motion-off) .ch-2 .is-playing [data-flow-focus="engine"] .ingest-engine-panel { translate: 0 -4px; box-shadow: 0 0 0 1.5px var(--brand), var(--shadow-2); }
   /* Rails: none before the rows leave, the input rail while the engine works, both once the rows land. Hiding is instant. */
   html:not(.motion-off) .ch-2 .is-playing :is([data-flow-phase="waiting"] .ingest-flow-streaks path, :is([data-flow-phase="loading"], [data-flow-phase="recognizing"], [data-flow-phase="rules"], [data-flow-phase="matching"], [data-flow-phase="categories"]) .ingest-rail-out .ingest-flow-streaks path) { stroke-dashoffset: 100; transition: none; }
 }
@@ -1244,7 +1244,7 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
 .ch-4 .people li { display: flex; }
 .ch-4 .people a { position: relative; display: block; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); transition: translate 400ms var(--ease), box-shadow 400ms var(--ease); }
 .ch-4 .people img { display: block; width: 44px; height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
-.ch-4 .people a:focus-visible { outline: none; }
+.ch-4 .people a:focus-visible { outline: 2px solid transparent; } /* the ring below is the indicator; forced colours paint this outline */
 .ch-4 .people a:is(:hover, :focus-visible) { translate: 0 -2px; box-shadow: 0 0 0 2px var(--canvas), 0 0 0 4px var(--brand); }
 .ch-4 .people a[data-name]::after { content: attr(data-name); position: absolute; z-index: 2; left: 50%; bottom: calc(100% + 10px); translate: -50% 4px; padding: 4px 10px; border-radius: var(--r-pill); background: var(--ink); color: var(--canvas); font-size: 13px; font-weight: 500; line-height: 1.4; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 160ms var(--ease), translate 160ms var(--ease); }
 .ch-4 .people a[data-name]:focus-visible::after { opacity: 1; translate: -50% 0; }
