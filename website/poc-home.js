@@ -38,6 +38,20 @@ export function initHeroLanding(hub) {
   io.observe(scene);
 }
 
+/**
+ * The centre tile names the whole, "הכספת", over the chosen island's detail (hub-map.js writes the island's short name
+ * there, which repeated the island's own label). A copy of the label takes the name; the original stays for hub-map.js.
+ */
+function initVaultLabel(hub) {
+  const label = hub.querySelector(".hub-source-label");
+  if (!label) return;
+  const name = label.cloneNode();
+  name.setAttribute("class", "hub-vault-label");
+  name.textContent = "הכספת";
+  label.after(name);
+  hub.classList.add("has-vault-label");
+}
+
 // The board leans towards the pointer, at most 4°, on devices that can hover.
 function initTilt(hub) {
   const wrap = hub.querySelector(".hub-scene-wrap");
@@ -835,6 +849,14 @@ function initShotTheme() {
   new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 }
 
+/** Footer columns are open accordions in the markup (and without this file); on a phone they fold to their headings. */
+function initFooter(cols) {
+  const narrow = matchMedia("(max-width: 640px)");
+  const sync = () => cols.forEach((d) => { d.open = !narrow.matches; });
+  sync();
+  narrow.addEventListener("change", sync);
+}
+
 // Each part starts on its own: one that throws (or rejects) is logged and the rest of the page still comes alive.
 const run = (init, ...args) => {
   try {
@@ -845,7 +867,11 @@ const run = (init, ...args) => {
 };
 run(initShotTheme);
 const hub = document.querySelector(".ch-1 [data-hub]");
-if (hub) {
+// hub-map.js runs before this file (module order): no map by now means it failed or never loaded, so the plain cards
+// it reserved room for come back instead of an empty block.
+if (hub && !hub.classList.contains("ready")) hub.closest(".hero-board")?.classList.add("map-failed");
+if (hub?.classList.contains("ready")) {
+  run(initVaultLabel, hub);
   run(initHeroLanding, hub);
   run(initTilt, hub);
   run(initLiveToggle, hub.querySelector(".hub-scene-wrap"), hub, "is-motion-paused", "financial-map");
@@ -870,3 +896,4 @@ run(initPan, document.querySelector(".ch-3 #one-place .stories"));
 run(initCompare, document.querySelector(".ch-4 .compare-callout"));
 run(initDownload, document.getElementById("download-dialog"));
 run(initFloating);
+run(initFooter, [...document.querySelectorAll("footer .foot-col")]);
