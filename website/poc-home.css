@@ -1007,8 +1007,9 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
 .ch-3 .chat-back { flex: none; display: grid; place-items: center; width: 28px; color: var(--brand); }
 .ch-3 .chat-back svg { width: 24px; height: 24px; vertical-align: 0; scale: -1 1; } /* points back towards the inline start in RTL */
 /* The bot's picture is the brand tile from the bar (a round disc with two bars would read as a pause button). */
-.ch-3 .avatar { flex: none; display: flex; align-items: center; justify-content: center; gap: 3px; width: 34px; height: 34px; border-radius: 10px; background: var(--ink); }
-.ch-3 .avatar span { width: 4px; height: 11px; border-radius: 2px; background: var(--canvas); }
+/* The bot's picture is Pip's face (the BoopFace robot the site's Pip and the app use), drawn still: head, antenna, eyes. */
+.ch-3 .avatar { flex: none; width: 34px; height: 34px; fill: var(--brand); }
+.ch-3 .avatar ellipse { fill: var(--brand-ink); }
 .ch-3 .chat-title { flex: 1; display: grid; justify-items: center; min-width: 0; line-height: 1.25; text-align: center; }
 .ch-3 .chat-title b { font-size: 15px; font-weight: 600; }
 .ch-3 .chat-bot { display: inline-block; margin-inline-start: 4px; padding: 1px 6px; border-radius: 5px; background: var(--brand-soft); color: var(--brand); font-size: 11px; font-weight: 600; vertical-align: 1px; }
@@ -1146,9 +1147,9 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
   /* The backup line only ever goes out, and only if you turn it on: dashed. */
   .ch-4 .wire-track path:nth-child(4) { stroke-dasharray: 1 1.4; }
   .ch-4 .privacy-track { display: none; }
-  /* A short cable from the computer's edge to the port where the wires meet. */
-  .ch-4 .desk-display::before { content: ""; position: absolute; inset-inline-start: 100%; top: calc(50% - 14px); width: 200px; height: 1px; background: color-mix(in srgb, var(--ink) 24%, transparent); }
-  .ch-4 .privacy-device { overflow: clip; }
+  /* A short cable from the computer's edge to the port where the wires meet. The port sits at the middle of the row, so
+     the cable runs at the device card's middle (the card fills the row), behind the computer, out to the card's edge. */
+  .ch-4 .privacy-device::before { content: ""; position: absolute; top: calc(50% - 0.5px); inset-inline: 50% 0; height: 1px; background: color-mix(in srgb, var(--ink) 24%, transparent); }
 }
 /* The chapter's authored moment: once 30% of the map shows, the inbound lines draw from each service to the computer
    (1000ms, staggered 120ms), then the port lights. Hidden only under poc-home.js's class, only while motion is on. */
@@ -1501,17 +1502,6 @@ html { scroll-padding-block-end: calc(var(--float-inset) + var(--float-size) + 8
    All of it only under poc-home.js's classes, only while motion is on; paused, off screen or still, every section is
    its own static picture. Each loop has the shared pause control (bottom inline-end of its frame). */
 
-/* Proof strip: a brand hairline walks the strip's top rule; the fact under it reads at full ink. */
-.ch-1 .proof.will-tick { position: relative; }
-.motion-frame.has-motion-toggle { --toggle-inset: 0px; padding-block-end: 48px; }
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.motion-off) .ch-1 .proof.will-tick::before { content: ""; position: absolute; top: -1px; inset-inline-start: calc(var(--at, 0) * 20%); width: 20%; height: 2px; border-radius: 2px; background: var(--brand); opacity: 0; transition: inset-inline-start 900ms var(--ease), opacity 400ms var(--ease); }
-  html:not(.motion-off) .ch-1 .proof.will-tick:has(.is-on)::before { opacity: 1; }
-  html:not(.motion-off) .ch-1 .proof.will-tick :is(b, span) { transition: color 600ms var(--ease); }
-  html:not(.motion-off) .ch-1 .proof.will-tick .is-on span { color: var(--ink); }
-}
-@media (max-width: 760px) { .ch-1 .proof.will-tick::before { display: none; } }
-
 /* Automation plates: the plate whose demo plays lifts a little; the rest stay as they are. */
 .ch-2 .plates.has-motion-toggle { position: relative; --toggle-inset: 0px; padding-block-end: 48px; }
 @media (prefers-reduced-motion: no-preference) {
@@ -1527,26 +1517,10 @@ html { scroll-padding-block-end: calc(var(--float-inset) + var(--float-size) + 8
 .ch-3 #one-place .stories.has-motion-toggle { position: relative; --toggle-inset: 0px; padding-block-end: 48px; }
 .ch-3 .story .shot-viewport { overflow: hidden; }
 
-/* AI: the three choices take the focus in turn, as if picking one; the picked card is ringed in brand. */
-.ch-3 .ai-choices.has-motion-toggle { position: relative; --toggle-inset: 0px; padding-block-end: 44px; }
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.motion-off) .ch-3 .ai-choices article { transition: box-shadow 600ms var(--ease), translate 600ms var(--ease); }
-  html:not(.motion-off) .ch-3 .ai-choices h3 { transition: color 600ms var(--ease); }
-  html:not(.motion-off) .ch-3 .ai-choices .is-on { translate: 0 -2px; box-shadow: 0 0 0 1.5px var(--brand), var(--shadow-2); }
-  html:not(.motion-off) .ch-3 .ai-choices .is-on h3 { color: var(--brand); }
-}
-
 /* Compare card: one brand hairline traces the edge on first view, then fades (poc-home.js, 2.2s, no loop). */
 .ch-4 #why .compare-callout { position: relative; }
 .ch-4 .callout-trace { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .ch-4 .callout-trace rect { width: calc(100% - 2px); height: calc(100% - 2px); fill: none; stroke: var(--brand); stroke-width: 1.5; stroke-dasharray: 100 100; stroke-dashoffset: 100; }
-
-/* Start: the drawn path retracts softly before it draws again. */
-.ch-5 .motion-frame .motion-toggle { background: color-mix(in srgb, var(--brand-ink) 16%, transparent); color: var(--brand-ink); box-shadow: none; }
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.motion-off) .ch-5 .steps.will-draw:not(.is-drawn) li::after { transition: scale 400ms var(--ease); }
-  html:not(.motion-off) .ch-5 .steps.will-draw:not(.is-drawn) li:not(:first-child)::before { transition: background-color 400ms var(--ease), color 400ms var(--ease), box-shadow 400ms var(--ease); }
-}
 
 /* ---------- motion off ---------- */
 .theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }

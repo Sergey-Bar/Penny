@@ -128,8 +128,9 @@ const PLAY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
  * The demo runs only while the frame is on screen, the tab is visible, motion is allowed and the visitor has not
  * paused it; onPlay and onPause fire on each change of that. The visitor's choice lasts for the session.
  */
-export function createMotionToggle(frame, { onPlay, onPause }) {
-  const key = `penny.poc.paused.${frame.closest("[id]")?.id ?? ""}`;
+// key names the demo in sessionStorage (its pause survives a reload): the frame's own id, or the explicit key its caller gives.
+export function createMotionToggle(frame, { onPlay, onPause, key: name = frame.id || frame.closest("[id]")?.id || "" }) {
+  const key = `penny.poc.paused.${name}`;
   let paused = false;
   try { paused = sessionStorage.getItem(key) === "1"; } catch {}
   let onScreen = !("IntersectionObserver" in window);
@@ -170,9 +171,10 @@ const EASE = "cubic-bezier(.16,1,.3,1)";
  * A scripted demo that loops while its toggle runs. story(wait) plays one pass; wait(ms) rejects once the demo stops,
  * which ends the pass. On stop, the script's own animations are dropped and settle() shows the complete picture.
  */
-function loopDemo(frame, story, settle) {
+function loopDemo(frame, key, story, settle) {
   let stop = null;
   return createMotionToggle(frame, {
+    key,
     onPlay() {
       const ctrl = new AbortController();
       stop = () => ctrl.abort();
@@ -211,7 +213,7 @@ function initTourAutoplay(tour) {
     restart();
   });
   tour.classList.add("is-paused");
-  const toggle = createMotionToggle(tour, { onPlay: () => tour.classList.remove("is-paused"), onPause: () => tour.classList.add("is-paused") });
+  const toggle = createMotionToggle(tour, { key: "demo", onPlay: () => tour.classList.remove("is-paused"), onPause: () => tour.classList.add("is-paused") });
   const stop = (e) => {
     if (!e.isTrusted) return;
     bar.remove();
@@ -261,7 +263,7 @@ function initIngest(flow) {
   const rows = [...story.querySelectorAll(".ingest-input-row")];
   const results = [...story.querySelectorAll(".ingest-result-row")];
   const enter = (el, delay, from) => el.animate([{ opacity: 0, ...from }, { opacity: 1, translate: "0 0", scale: 1 }], { duration: 600, delay, easing: EASE, fill: "backwards" });
-  loopDemo(flow, async (wait) => {
+  loopDemo(flow, "how", async (wait) => {
     flow.classList.add("is-playing");
     caption?.setAttribute("aria-live", "off"); // the stages repeat; the caption speaks again once the demo rests
     const stacked = getComputedStyle(story).gridTemplateColumns.split(" ").length < 3;
@@ -333,7 +335,7 @@ export function initLogoWall(root) {
   let frame = 0;
   addEventListener("resize", () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(pace); }, { passive: true });
   root.classList.add("is-paused");
-  createMotionToggle(root, { onPlay: () => root.classList.remove("is-paused"), onPause: () => root.classList.add("is-paused") });
+  createMotionToggle(root, { key: "coverage", onPlay: () => root.classList.remove("is-paused"), onPause: () => root.classList.add("is-paused") });
 }
 
 /**
@@ -386,7 +388,7 @@ function initPlan(grid) {
     month.textContent = m.month;
     month.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: EASE });
   };
-  loopDemo(grid.parentElement, async (wait) => {
+  loopDemo(grid.parentElement, "plan", async (wait) => {
     await wait(3500);
     const from = shown;
     const to = shown = PLAN_MONTHS[at = (at + 1) % PLAN_MONTHS.length];
@@ -433,7 +435,7 @@ function initChat(chat) {
     });
     show.forEach((el) => el.animate([{ opacity: 0, translate: "0 8px" }, { opacity: 1, translate: "0 0" }], { duration: 400, easing: EASE }));
   };
-  loopDemo(chat, async (wait) => {
+  loopDemo(chat, "telegram", async (wait) => {
     body.style.minHeight = `${body.offsetHeight}px`; // the thread is complete here; it keeps this height while it plays
     body.classList.add("is-playing");
     items.forEach((el) => el.classList.add("is-out"));
@@ -555,7 +557,7 @@ function initPrivacy(map) {
     [0, 1, 2].forEach((r, n) => packet("in", r, n));
     [1, 2, 3].forEach((r, n) => packet("out", r, n, r === 3 ? LOCK_ICON : ""));
   }
-  createMotionToggle(map, { onPlay: () => map.classList.add("is-flowing"), onPause: () => map.classList.remove("is-flowing") });
+  createMotionToggle(map, { key: "privacy", onPlay: () => map.classList.add("is-flowing"), onPause: () => map.classList.remove("is-flowing") });
 }
 
 /** Architecture: each step's accents light as 30% of its diagram shows. The words are readable before and after. */
@@ -610,7 +612,7 @@ function initPeople(list) {
     observer.disconnect();
     list.querySelector(".people-more")?.remove();
     const people = [...list.children];
-    const cap = peopleCap();
+    const cap = people.length - peopleCap() >= 2 ? peopleCap() : people.length;
     people.forEach((li, i) => {
       li.hidden = i >= cap;
       li.style.setProperty("--i", Math.min(i, 24)); // the stagger-in, capped so a long list still lands in time
@@ -628,7 +630,7 @@ function initPeople(list) {
         img.addEventListener("load", () => li.classList.remove("is-loading"), { once: true });
       }
     });
-    if (people.length > cap) {
+    if (people.length - cap >= 2) { // a "+1" tile would hide one face to say so: then everyone shows
       const more = people.length - cap;
       list.insertAdjacentHTML("beforeend", `<li class="people-more"><a href="${all}" aria-label="ועוד ${more} תורמים בגיטהאב" data-name="ועוד ${more}"><bdi dir="ltr">+${more}</bdi></a></li>`);
     }
@@ -639,69 +641,25 @@ function initPeople(list) {
   phone.addEventListener("change", label);
   if (prefersCalm()) return;
   list.classList.add("will-stagger");
-  inView(list).then(() => list.classList.add("is-in"));
-}
-
-// The map's figures (hub-live.js) and the sample vault's scenes (life-preview.js) change every few seconds: each gets the toggle.
-function initLiveToggle(frame, target, cls) {
-  if (!frame || !target || prefersCalm()) return;
-  target.classList.add(cls);
-  createMotionToggle(frame, { onPlay: () => target.classList.remove(cls), onPause: () => target.classList.add(cls) });
-}
-
-/**
- * Chapter 5: once 30% of the steps show, a line draws across them and each step's number lights as it arrives.
- * Then, while on screen, the path retracts softly after a rest and draws again: download, connect, see.
- */
-function initStart(steps) {
-  if (!steps || prefersCalm()) return;
-  steps.classList.add("will-draw");
-  inView(steps).then(() => {
-    steps.classList.add("is-drawn");
-    loopDemo(frameAround(steps), async (wait) => {
-      await wait(4500); // the drawn path rests
-      steps.classList.remove("is-drawn"); // CSS retracts it in 400ms
-      await wait(900);
-      steps.classList.add("is-drawn");
-      await wait(1600);
-    }, () => steps.classList.add("is-drawn"));
+  inView(list).then(() => {
+    list.classList.add("is-in");
+    // The stagger plays once: when gh-stats.js swaps in the live list later, the new faces just appear.
+    setTimeout(() => list.classList.remove("will-stagger", "is-in"), 600 + 24 * 40 + 100);
   });
 }
 
-/** A list cannot hold the pause button: its loop gets a plain frame around it. */
-const frameAround = (list) => {
-  const frame = Object.assign(document.createElement("div"), { className: "motion-frame" });
-  list.before(frame);
-  frame.append(list);
-  return frame;
-};
-
-/**
- * Cycles a class through items while the frame is on screen: each holds `hold` ms, and after a full pass the frame
- * rests `rest` ms with none marked. Paused or still, no item is marked, which is the page's own picture.
- */
-function cycle(frame, items, cls, hold = 3500, rest = 1500) {
-  if (!frame || items.length < 2 || prefersCalm()) return;
-  const clear = () => items.forEach((el) => el.classList.remove(cls));
-  return loopDemo(frame, async (wait) => {
-    for (const [i, el] of items.entries()) {
-      clear();
-      el.classList.add(cls);
-      frame.style.setProperty("--at", i);
-      await wait(hold);
-    }
-    clear();
-    await wait(rest);
-  }, () => { clear(); frame.style.removeProperty("--at"); });
+// The map's figures (hub-live.js) and the sample vault's scenes (life-preview.js) change every few seconds: each gets the toggle.
+function initLiveToggle(frame, target, cls, key) {
+  if (!frame || !target || prefersCalm()) return;
+  target.classList.add(cls);
+  createMotionToggle(frame, { key, onPlay: () => target.classList.remove(cls), onPause: () => target.classList.add(cls) });
 }
 
-/** Chapter 1's proof strip: a brand hairline walks the strip and lifts one fact at a time. Counters stay as they are. */
-function initProof(strip) {
-  if (!strip) return;
-  strip.classList.add("will-tick");
-  const frame = frameAround(strip);
-  // The hairline's place (--at) is set on the frame; the strip reads it from there.
-  cycle(frame, [...strip.children], "is-on", 3000);
+/** Chapter 5: once 30% of the steps show, a line draws across them and each step's number lights as it arrives. Once. */
+function initStart(steps) {
+  if (!steps || prefersCalm()) return;
+  steps.classList.add("will-draw");
+  inView(steps).then(() => steps.classList.add("is-drawn"));
 }
 
 /**
@@ -721,7 +679,7 @@ function initPlates(grid) {
     (p) => { const [a, b] = q(p, ":scope .plate-viz > div"); show(a, 0, { translate: "0 -6px" }); show(b, 0, { translate: "0 6px" }); show(p.querySelector(".matched-link"), 700, { scale: 0.85 }); },
     (p) => { q(p, ".mini-file").forEach((el, i) => show(el, i * 300, { translate: "0 -10px" })); p.classList.add("is-active"); },
   ];
-  loopDemo(grid, async (wait) => {
+  loopDemo(grid, "automation", async (wait) => {
     for (const [i, plate] of plates.entries()) {
       plates.forEach((p) => p.classList.toggle("is-on", p === plate));
       demos[i](plate);
@@ -744,7 +702,13 @@ function initCompare(card) {
   inView(card).then(() => {
     if (prefersCalm()) return;
     const trace = rect.animate([{ strokeDashoffset: 100, opacity: 1 }, { strokeDashoffset: 0, opacity: 1, offset: 0.75 }, { strokeDashoffset: 0, opacity: 0 }], { duration: 2200, easing: EASE, fill: "forwards" });
-    trace.finished.then(() => card.querySelector(".callout-trace")?.remove(), () => {});
+    // Motion turned off mid-trace (the page's switch or the system setting): the card shows its final, plain state.
+    const stop = () => { if (prefersCalm()) trace.cancel(); };
+    const watch = new MutationObserver(stop);
+    watch.observe(root, { attributes: true, attributeFilter: ["class"] });
+    reduced.addEventListener("change", stop);
+    const done = () => { watch.disconnect(); reduced.removeEventListener("change", stop); card.querySelector(".callout-trace")?.remove(); };
+    trace.finished.then(done, done);
   });
 }
 
@@ -752,8 +716,8 @@ function initCompare(card) {
 function initPan(stories) {
   const imgs = stories ? [...stories.querySelectorAll(".shot img")] : [];
   if (!imgs.length || prefersCalm()) return;
-  const glide = (to) => imgs.forEach((img, i) => img.animate([{ scale: to ? 1 : 1.04, translate: to ? "0 0" : `${i ? 1.5 : -1.5}% -2%` }, { scale: to ? 1.04 : 1, translate: to ? `${i ? 1.5 : -1.5}% -2%` : "0 0" }], { duration: 9000, easing: EASE, fill: "forwards" }));
-  loopDemo(stories, async (wait) => {
+  const glide = (to) => imgs.forEach((img, i) => img.animate([{ scale: to ? 1 : 1.04, translate: to ? "0 0" : `${i ? 1.5 : -1.5}% -1.5%` }, { scale: to ? 1.04 : 1, translate: to ? `${i ? 1.5 : -1.5}% -1.5%` : "0 0" }], { duration: 9000, easing: EASE, fill: "forwards" }));
+  loopDemo(stories, "one-place", async (wait) => {
     glide(true);
     await wait(11000);
     glide(false);
@@ -788,7 +752,8 @@ async function initDownload(dialog) {
  * to action, it is docked in the bar beside the language and appearance icons instead.
  */
 const FLOATING = ".pip-btn, .back-to-top:not([hidden])";
-const UNDER = "main :is(a, button, summary, input, select, [tabindex]), footer a";
+// Page controls, and the device pictures (a floating button on the phone's frame read as part of it).
+const UNDER = "main :is(a, button, summary, input, select, [tabindex], .phone), footer a";
 export function floatingCollides() {
   const boxes = [...document.querySelectorAll(FLOATING)].map((el) => el.getBoundingClientRect()).filter((r) => r.width);
   if (!boxes.length) return false;
@@ -874,7 +839,7 @@ const hub = document.querySelector(".ch-1 [data-hub]");
 if (hub) {
   run(initHeroLanding, hub);
   run(initTilt, hub);
-  run(initLiveToggle, hub.querySelector(".hub-scene-wrap"), hub, "is-motion-paused");
+  run(initLiveToggle, hub.querySelector(".hub-scene-wrap"), hub, "is-motion-paused", "financial-map");
 }
 const vault = document.querySelector(".ch-1 .sample-vault.has-scene-timer");
 run(initLiveToggle, vault, vault, "is-user-paused");
@@ -891,10 +856,8 @@ run(initArchitecture, document.querySelector(".ch-4 #architecture"));
 run(initHood, document.querySelector(".ch-4 .hood"));
 run(initPeople, document.querySelector(".ch-4 [data-contributors]"));
 run(initStart, document.querySelector(".ch-5 .steps"));
-run(initProof, document.querySelector(".ch-1 .proof"));
 run(initPlates, document.querySelector(".ch-2 .plates"));
 run(initPan, document.querySelector(".ch-3 #one-place .stories"));
-run(cycle, document.querySelector(".ch-3 .ai-choices"), [...document.querySelectorAll(".ch-3 .ai-choices article")], "is-on");
 run(initCompare, document.querySelector(".ch-4 .compare-callout"));
 run(initDownload, document.getElementById("download-dialog"));
 run(initFloating);

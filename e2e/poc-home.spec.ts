@@ -222,7 +222,7 @@ test("under reduced motion chapter 4 rests: lines drawn, every step lit", async 
   expect(await page.locator("#privacy .wire-in path").first().evaluate((el) => getComputedStyle(el).strokeDashoffset)).toBe("0px");
 });
 
-const MOTION_SECTIONS = ["#how", "#automation", "#one-place", "#plan", "#telegram", "#privacy", "#start"];
+const MOTION_SECTIONS = ["#how", "#automation", "#one-place", "#plan", "#telegram", "#privacy"];
 // Everything a demo can change: its markup (text, classes, inline styles) and the clock of each running animation.
 const snapshot = (el: Element) => JSON.stringify([el.innerHTML, el.getAnimations({ subtree: true }).filter((a) => a.playState === "running").map((a) => a.currentTime)]);
 
@@ -417,6 +417,18 @@ for (const colorScheme of ["light", "dark"] as const) {
       else expect(url, url).not.toContain("/dark/");
     }
     await expect(page.locator("#privacy .desk-screen img")).toHaveAttribute("src", colorScheme === "dark" ? /\/dark\/home\.webp$/ : /^assets\/shots\/he\/home\.webp$/);
+    // Every picture really loads: the images this viewport shows decode, and each phone variant's file is there.
+    const widths = await page.evaluate(() =>
+      Promise.all(
+        [...document.querySelectorAll<HTMLImageElement>('img[src*="assets/shots/"]')].map(async (img) => {
+          img.loading = "eager";
+          await img.decode().catch(() => {});
+          return [img.currentSrc, img.naturalWidth] as const;
+        }),
+      ),
+    );
+    for (const [src, width] of widths) expect(width, src).toBeGreaterThan(0);
+    for (const url of urls) expect((await page.request.get(new URL(url, page.url()).href)).ok(), url).toBe(true);
   });
 }
 
@@ -440,6 +452,19 @@ test("screenshots switch with the theme control, preview included", async ({ pag
   // A light preview image now opens.
   await page.locator("#one-place .shot").first().click();
   await expect(preview).toHaveAttribute("src", /\/assets\/shots\/he\/fi\.webp$/);
+});
+
+test("contributors: one over the cap shows everyone, no +1 tile", async ({ page }) => {
+  const people = Array.from({ length: 44 }, (_, i) => ({ login: `person${i + 1}`, type: "User", contributions: 60 - i, avatar_url: `http://127.0.0.1:9/a${i}.png?v=4` }));
+  await page.route("https://api.github.com/repos/Sergey-Bar/Penny/contributors**", (r) => r.fulfill({ json: people }));
+  await page.route("https://api.github.com/repos/Sergey-Bar/Penny", (r) => r.abort());
+  await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases**", (r) => r.abort());
+  await page.goto("/poc-home.html");
+  const list = page.locator("#contributors .people");
+  await expect(list.locator('a[href$="/person44"]')).toHaveCount(1);
+  await expect(list.locator("li")).toHaveCount(48); // the 44 and the 4 snapshot people the mock leaves out: cap 47 + 1
+  await expect(list.locator(".people-more")).toHaveCount(0);
+  await expect(list.locator("li:not([hidden])")).toHaveCount(48);
 });
 
 test("contributors: many people end in one quiet +N tile", async ({ page }) => {
