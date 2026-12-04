@@ -78,7 +78,8 @@ p { text-wrap: pretty; }
 :where(h4) { font-size: 1rem; font-weight: 600; line-height: 1.4; }
 
 .wrap { width: var(--wrap); margin-inline: auto; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* #contributors is a photo-only gallery (owner's request): its words stay for assistive tech, and its links show again on focus. */
+.sr, .ch-4 .people :is(b, small), .ch-4 #contributors :is(.repo-activity, .project-links:not(:focus-within), .cta:not(:focus-within)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: absolute; z-index: 100; inset-inline-start: 16px; top: -80px; padding: 10px 18px; border-radius: var(--r-pill); background: var(--ink); color: var(--canvas); font-weight: 600; text-decoration: none; box-shadow: var(--shadow-2); }
 .skip:focus { top: 12px; }
 
@@ -281,9 +282,12 @@ main { display: block; overflow-x: clip; }
 .ch-1 { margin-top: calc(-1 * var(--nav-h)); padding-top: var(--nav-h); background: var(--canvas); }
 .ch-2 { background: var(--surface); }
 .ch-3 { background: var(--canvas); }
-/* Trust reads serious: an ink stage. Its own colour scheme flips every token inside it. */
-.ch-4 { color-scheme: dark; background: radial-gradient(60% 40% at 50% 0%, rgb(127 160 255 / 10%), transparent 70%), #0e0d12; color: var(--ink); }
-:root[data-theme="dark"] .ch-4 { background: radial-gradient(60% 40% at 50% 0%, rgb(127 160 255 / 12%), transparent 70%), #111016; box-shadow: 0 -1px 0 var(--line), 0 1px 0 var(--line); }
+/* Trust reads serious: an ink stage. Its own colour scheme flips every token inside it.
+   The stage tokens are scoped here so the chapter is ink in both page themes; every other token resolves dark. */
+.ch-4 { --canvas: #0e0d12; --surface: #18171d; color-scheme: dark; background: radial-gradient(60% 40% at 50% 0%, color-mix(in srgb, var(--brand) 10%, transparent), transparent 70%), var(--canvas); color: var(--ink); }
+/* On a dark page the stage lifts a step off the canvas and is edged by hairlines. */
+:root[data-theme="dark"] .ch-4 { --canvas: #121117; --surface: #1b1a21; box-shadow: 0 -1px 0 var(--line), 0 1px 0 var(--line); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ch-4 { --canvas: #121117; --surface: #1b1a21; box-shadow: 0 -1px 0 var(--line), 0 1px 0 var(--line); } }
 .ch-5 { padding-block: clamp(48px, 7vw, 96px); background: var(--canvas); }
 .ch-5 > section { width: var(--wrap); margin-inline: auto; border-radius: calc(var(--r-card) + 8px); background: var(--brand); color: var(--brand-ink); --ink: var(--brand-ink); --ink-2: color-mix(in srgb, var(--brand-ink) 82%, transparent); --line: color-mix(in srgb, var(--brand-ink) 18%, transparent); }
 .ch-5 > section .wrap { width: min(100% - 48px, 1100px); }
@@ -586,9 +590,9 @@ html.motion-off .ch-1 .hub-scene-wrap { transform: none; }
 
 /* ---------- chapter 2 · how it works: tour, ingest, automation, coverage ---------- */
 .ch-2 > section { padding-block: clamp(80px, 10vw, 140px); }
-:is(.ch-2, .ch-3) .head-center { margin: 0 auto clamp(40px, 5vw, 64px); text-align: center; }
-:is(.ch-2, .ch-3) .head-center h2 { margin: 0; }
-:is(.ch-2, .ch-3) .head-center p { margin: 18px auto 0; color: var(--ink-2); font-size: clamp(17px, 1.4vw, 20px); line-height: 1.55; }
+:is(.ch-2, .ch-3, .ch-4) .head-center { margin: 0 auto clamp(40px, 5vw, 64px); text-align: center; }
+:is(.ch-2, .ch-3, .ch-4) .head-center h2 { margin: 0; }
+:is(.ch-2, .ch-3, .ch-4) .head-center p { margin: 18px auto 0; color: var(--ink-2); font-size: clamp(17px, 1.4vw, 20px); line-height: 1.55; }
 
 /* Product tour: a segmented control above one large framed window. */
 .ch-2 .product-tour { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 32px; }
@@ -969,6 +973,213 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
 }
 @media (min-width: 1000px) { .ch-3 .ai-panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(48px, 6vw, 88px); } }
 @media (max-width: 560px) { .ch-3 .ai-mcp-note { flex-direction: column; align-items: flex-start; gap: 10px; } }
+
+/* ---------- chapter 4 · why trust it: privacy, architecture, compare, contributors ---------- */
+.ch-4 code { color: var(--ink); font: 500 0.9em/1.4 ui-monospace, "SF Mono", Consolas, monospace; }
+.ch-4 :where(.privacy-services, .privacy-transfers, .ledger, .facts, .tech-path, .arch-layers, .arch-layers ul, .tech-steps, .tech-facts, .tech-open, .test-tiers, .tech-gates, .people) { margin: 0; padding: 0; list-style: none; }
+
+/* Privacy: what enters the computer and what leaves it. */
+.ch-4 .boundary-map { padding: clamp(20px, 3vw, 40px); border-radius: calc(var(--r-card) + 4px); background: var(--surface); box-shadow: var(--shadow-1); }
+.ch-4 .boundary-map > h3 { margin: 0 0 clamp(20px, 2.4vw, 32px); }
+.ch-4 .privacy-map-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.ch-4 .privacy-device { display: grid; place-content: center; justify-items: center; gap: 14px; padding: clamp(20px, 3vw, 36px); border-radius: 20px; background: var(--canvas); box-shadow: inset 0 0 0 1px var(--line); text-align: center; }
+.ch-4 .privacy-device svg { width: min(100%, 260px); height: auto; }
+.ch-4 .privacy-device p { display: grid; gap: 2px; margin: 0; }
+.ch-4 .privacy-device strong { font-size: 19px; font-weight: 600; }
+.ch-4 .privacy-device span { color: var(--ink-2); font-size: 15px; }
+.ch-4 .privacy-device-shadow { fill: rgb(0 0 0 / 45%); }
+.ch-4 .privacy-device-frame { fill: color-mix(in srgb, var(--ink) 7%, var(--surface)); stroke: color-mix(in srgb, var(--ink) 28%, transparent); stroke-width: 1.5; }
+.ch-4 .privacy-device-screen { fill: var(--canvas); stroke: var(--line); }
+.ch-4 .privacy-device-camera { fill: var(--ink-3); }
+.ch-4 .privacy-file-tile { fill: var(--brand-soft); stroke: color-mix(in srgb, var(--brand) 45%, transparent); }
+.ch-4 .privacy-file-icon { fill: none; stroke: var(--brand); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.ch-4 .privacy-device-lines { fill: none; stroke: color-mix(in srgb, var(--ink) 22%, transparent); stroke-width: 3; stroke-linecap: round; }
+.ch-4 .privacy-device-base { fill: color-mix(in srgb, var(--ink) 14%, var(--surface)); stroke: color-mix(in srgb, var(--ink) 28%, transparent); stroke-width: 1.5; stroke-linejoin: round; }
+.ch-4 .privacy-device-notch { fill: color-mix(in srgb, var(--ink) 30%, var(--surface)); }
+.ch-4 .privacy-service { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 10px; padding-block: 16px; border-top: 1px solid var(--line); }
+.ch-4 .privacy-service:last-child { border-bottom: 1px solid var(--line); }
+.ch-4 .privacy-service-name { display: flex; align-items: center; gap: 10px; font-size: 17px; }
+.ch-4 .privacy-service-name strong { font-weight: 600; }
+.ch-4 .privacy-service-name svg { color: var(--ink-2); }
+.ch-4 .privacy-transfers { display: grid; gap: 8px; }
+.ch-4 .privacy-transfer > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; font-size: 15px; line-height: 1.35; }
+.ch-4 .privacy-transfer strong { font-weight: 500; }
+.ch-4 .privacy-transfer div span { flex: none; color: var(--ink-2); font-size: 13px; font-weight: 500; }
+.ch-4 .privacy-transfer[data-direction="in"] div span { color: var(--brand); }
+/* On narrow screens each transfer carries its own line: a hairline out, a brand line in. */
+.ch-4 .privacy-track { display: block; height: 1px; margin-top: 8px; background: var(--line); }
+.ch-4 [data-direction="in"] .privacy-track { background: var(--brand); transform-origin: right; }
+.ch-4 .privacy-wires { display: none; }
+@media (min-width: 900px) {
+  .ch-4 .privacy-map-layout { grid-template-columns: minmax(0, 0.8fr) clamp(56px, 7vw, 96px) minmax(0, 1.3fr); gap: 0; }
+  .ch-4 .privacy-service { grid-template-columns: minmax(7rem, 0.4fr) minmax(0, 1fr); gap: 20px; }
+  .ch-4 .privacy-services { display: grid; grid-auto-rows: 1fr; padding-inline-start: 12px; }
+  /* The wires run from each service to one port on the computer's edge; none of them enters the computer. */
+  .ch-4 .privacy-wires { position: relative; display: block; }
+  .ch-4 .privacy-wires svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .ch-4 .privacy-wires::before { content: ""; position: absolute; z-index: 1; inset-inline-start: -5px; top: calc(50% - 5px); width: 10px; height: 10px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 4px var(--surface); }
+  .ch-4 .privacy-wires path { fill: none; stroke-linecap: round; }
+  .ch-4 .wire-track path { stroke: color-mix(in srgb, var(--ink) 24%, transparent); stroke-width: 1; }
+  .ch-4 .wire-out { display: none; }
+  .ch-4 .wire-in path { stroke: var(--brand); stroke-width: 1.5; stroke-dasharray: 100 100; stroke-dashoffset: 0; }
+  .ch-4 .privacy-track { display: none; }
+}
+/* The chapter's authored moment: once 30% of the map shows, the inbound lines draw from each service to the computer
+   (1000ms, staggered 120ms), then the port lights. Hidden only under poc-home.js's class, only while motion is on. */
+.ch-4 .is-drawn .wire-in path { transition: stroke-dashoffset 1000ms var(--ease); }
+.ch-4 .is-drawn .wire-in path:nth-child(2) { transition-delay: 120ms; }
+.ch-4 .is-drawn .wire-in path:nth-child(3) { transition-delay: 240ms; }
+.ch-4 .is-drawn .privacy-wires::before { transition: opacity 400ms var(--ease) 900ms; }
+.ch-4 .is-drawn [data-direction="in"] .privacy-track { transition: scale 1000ms var(--ease); }
+.ch-4 .is-drawn .privacy-service:nth-child(2) [data-direction="in"] .privacy-track { transition-delay: 120ms; }
+.ch-4 .is-drawn .privacy-service:nth-child(3) [data-direction="in"] .privacy-track { transition-delay: 240ms; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) .ch-4 .will-draw:not(.is-drawn) .wire-in path { stroke-dashoffset: -100; }
+  html:not(.motion-off) .ch-4 .will-draw:not(.is-drawn) .privacy-wires::before { opacity: 0; }
+  html:not(.motion-off) .ch-4 .will-draw:not(.is-drawn) [data-direction="in"] .privacy-track { scale: 0 1; }
+}
+
+.ch-4 .privacy-details { margin-top: 16px; border-bottom: 1px solid var(--line); }
+.ch-4 .privacy-details summary { position: relative; display: flex; align-items: center; min-height: 56px; padding-inline-end: 28px; font-size: 16px; font-weight: 600; }
+.ch-4 .privacy-details summary::after { content: ""; position: absolute; inset-inline-end: 6px; top: 50%; width: 7px; height: 7px; border: solid var(--ink-2); border-width: 0 1.5px 1.5px 0; translate: 0 -70%; rotate: 45deg; transition: rotate 240ms var(--ease); }
+.ch-4 .privacy-details[open] summary::after { rotate: 225deg; translate: 0 -20%; }
+.ch-4 .ledger { display: grid; margin-bottom: 20px; }
+.ch-4 .ledger li { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) auto; align-items: baseline; gap: 4px 24px; padding-block: 14px; border-top: 1px solid var(--line); font-size: 15px; }
+.ch-4 .ledger b { font-weight: 600; }
+.ch-4 .ledger span { color: var(--ink-2); line-height: 1.5; }
+.ch-4 .ledger em { justify-self: end; padding: 2px 10px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink-2); font-size: 13px; font-style: normal; font-weight: 500; white-space: nowrap; }
+.ch-4 .ledger em.stay { background: var(--brand-soft); color: var(--brand); }
+@media (max-width: 700px) {
+  .ch-4 .ledger li { grid-template-columns: minmax(0, 1fr); }
+  .ch-4 .ledger em { justify-self: start; }
+}
+
+/* Three trust items, divided by hairlines. */
+.ch-4 .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: clamp(40px, 5vw, 64px); }
+.ch-4 .facts li { padding-inline: clamp(20px, 2.4vw, 32px); }
+.ch-4 .facts li:first-child { padding-inline-start: 0; }
+.ch-4 .facts li:last-child { padding-inline-end: 0; }
+.ch-4 .facts li + li { border-inline-start: 1px solid var(--line); }
+.ch-4 .facts h3 { margin: 0 0 6px; font-size: 18px; }
+.ch-4 .facts p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
+@media (max-width: 760px) {
+  .ch-4 .facts { grid-template-columns: minmax(0, 1fr); }
+  .ch-4 .facts li, .ch-4 .facts li + li { padding: 18px 0; border-inline-start: 0; border-top: 1px solid var(--line); }
+  .ch-4 .facts li:first-child { padding-top: 0; border-top: 0; }
+}
+
+/* Architecture: seven steps in one vertical sequence. Each step's accents (--lit) light as it scrolls in;
+   its words are full contrast before and after. */
+.ch-4 .tech { --step-gap: clamp(48px, 6vw, 80px); --lit: var(--brand); }
+.ch-4 .tech .wrap { counter-reset: tech-step; }
+.ch-4 .tech-h { counter-increment: tech-step; position: relative; margin: var(--step-gap) 0 16px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 20px; }
+.ch-4 .tech .head-center + .tech-h { margin-top: 0; }
+.ch-4 .tech-h::before { content: counter(tech-step, decimal-leading-zero); display: block; margin-bottom: 6px; color: var(--lit); font-size: 14px; font-weight: 600; letter-spacing: 0.04em; }
+.ch-4 .tech-h::after { content: ""; position: absolute; inset-block-start: -1px; inset-inline-start: 0; width: 40px; height: 2px; background: var(--lit); }
+.ch-4 .tech-h::before, .ch-4 .tech-h::after, .ch-4 .tech :is(.tech-path li, .arch-layers > li, .tech-steps h4, .tech-facts h4, .tech-open li, .tier, .tech-gates li)::before { transition: color 600ms var(--ease), background-color 600ms var(--ease), box-shadow 600ms var(--ease), border-color 600ms var(--ease); }
+.ch-4 .tech-lead { max-width: none; margin: 0 0 16px; color: var(--ink-2); font-size: 16px; }
+.ch-4 .tech .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--step-gap); }
+
+.ch-4 .tech-path { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.ch-4 .tech-path li { position: relative; display: grid; align-content: start; gap: 2px; padding: 20px 0 0; padding-inline-end: 10px; border-top: 1px solid color-mix(in srgb, var(--lit) 55%, transparent); transition: border-color 600ms var(--ease); }
+.ch-4 .tech-path li::before { content: ""; position: absolute; top: -5px; inset-inline-start: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--canvas); box-shadow: inset 0 0 0 1.5px var(--lit); }
+.ch-4 .tech-path li:last-child::before { background: var(--lit); }
+.ch-4 .tech-path li:last-child { border-top-color: transparent; }
+.ch-4 .tech-path b { font-size: 15px; font-weight: 600; }
+.ch-4 .tech-path span { color: var(--ink-2); font-size: 14px; }
+
+.ch-4 .arch-layers { display: grid; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-1); overflow: hidden; }
+.ch-4 .arch-layers > li { position: relative; display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); gap: 10px 28px; padding: 22px 26px; }
+.ch-4 .arch-layers > li + li { border-top: 1px solid var(--line); }
+.ch-4 .arch-layers > li::before { content: ""; position: absolute; inset-block: 22px; inset-inline-start: 0; width: 2px; border-radius: 2px; background: var(--lit); }
+.ch-4 .arch-head h4 { margin: 0 0 2px; font-size: 17px; }
+.ch-4 .arch-head p { margin: 0; color: var(--ink-2); font-size: 14px; }
+.ch-4 .arch-layers ul { display: grid; gap: 8px; }
+.ch-4 .arch-layers ul li { position: relative; padding-inline-start: 16px; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
+.ch-4 .arch-layers ul li::before { content: ""; position: absolute; inset-inline-start: 0; top: 0.78em; width: 6px; height: 1px; background: var(--ink-3); }
+
+.ch-4 .tech-steps { counter-reset: sync; display: grid; }
+.ch-4 .tech-steps li { counter-increment: sync; display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); gap: 4px 28px; padding-block: 14px; border-top: 1px solid var(--line); }
+.ch-4 .tech-steps h4 { display: flex; align-items: baseline; gap: 12px; margin: 0; font-size: 16px; }
+.ch-4 .tech-steps h4::before { content: counter(sync); min-width: 1ch; color: var(--lit); font-size: 13px; font-weight: 600; }
+.ch-4 .tech-steps p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
+
+.ch-4 .tech-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+.ch-4 .tech-facts li { padding-block: 16px 20px; border-top: 1px solid var(--line); }
+.ch-4 .tech-facts h4 { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font-size: 16px; }
+.ch-4 .tech-facts h4::before { content: ""; width: 6px; height: 6px; border-radius: 1px; background: var(--lit); }
+.ch-4 .tech-facts p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
+
+.ch-4 .tech-open { --lit: var(--warn); display: grid; gap: 12px; }
+.ch-4 .tech-open li { position: relative; padding-inline-start: 24px; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
+.ch-4 .tech-open li::before { content: ""; position: absolute; inset-inline-start: 2px; top: 0.5em; width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--lit); }
+
+.ch-4 .test-tiers { display: grid; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-1); }
+.ch-4 .test-tiers li { display: grid; grid-template-columns: 3rem minmax(0, 11rem) minmax(0, 1fr); align-items: baseline; gap: 4px 20px; padding: 16px 22px; }
+.ch-4 .test-tiers li + li { border-top: 1px solid var(--line); }
+.ch-4 .tier { position: relative; justify-self: start; padding: 1px 8px; color: var(--ink); font: 600 12.5px/1.5 ui-monospace, "SF Mono", Consolas, monospace; }
+.ch-4 .tier::before { content: ""; position: absolute; inset: 0; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--lit); }
+.ch-4 .test-tiers h4 { margin: 0; font-size: 16px; }
+.ch-4 .test-tiers p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
+
+.ch-4 .tech-gates { --lit: var(--ok); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+.ch-4 .tech-gates li { position: relative; padding-block: 12px; padding-inline-start: 28px; border-top: 1px solid var(--line); font-size: 15px; }
+.ch-4 .tech-gates li::before { content: ""; position: absolute; inset-inline-start: 5px; top: calc(12px + 0.3em); width: 5px; height: 10px; border: solid var(--lit); border-width: 0 1.75px 1.75px 0; rotate: 45deg; }
+
+@media (min-width: 1000px) {
+  /* Step titles in a narrow column, each diagram beside its title, one hairline across both. */
+  .ch-4 .tech .wrap { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); column-gap: clamp(32px, 4vw, 64px); row-gap: var(--step-gap); }
+  .ch-4 .tech .wrap > * { grid-column: 2; margin: 0; }
+  .ch-4 .tech .wrap > .head-center { grid-column: 1 / -1; margin-inline: auto; }
+  .ch-4 .tech .wrap > .tech-h { grid-column: 1; }
+  .ch-4 .tech-h + * { padding-top: 20px; border-top: 1px solid var(--line); }
+  .ch-4 .tech-h + :is(.arch-layers, .test-tiers) { padding-top: 0; border-top: 0; margin-top: 20px; }
+  .ch-4 .tech-lead + .test-tiers { margin-top: calc(4px - var(--step-gap)); }
+  .ch-4 .tech-h + :is(.tech-steps, .tech-facts, .tech-gates) { padding-top: 0; }
+  .ch-4 .tech-h + .tech-steps li:first-child, .ch-4 .tech-h + :is(.tech-facts, .tech-gates) li:nth-child(-n + 2) { border-top: 0; padding-top: 20px; }
+  .ch-4 .tech-h + .tech-path li { margin-top: 12px; }
+}
+@media (max-width: 999px) {
+  .ch-4 .tech-h + :is(.tech-steps, .tech-facts, .tech-gates) li:first-child { border-top: 0; padding-top: 0; }
+  .ch-4 .tech-h + .tech-facts li:nth-child(2) { border-top: 0; padding-top: 0; }
+  .ch-4 .tech-h + .tech-path { margin-top: 28px; }
+}
+@media (max-width: 700px) {
+  .ch-4 .tech-path { grid-template-columns: minmax(0, 1fr); }
+  .ch-4 .tech-path li, .ch-4 .tech-path li:last-child { padding: 0 0 18px; padding-inline-start: 24px; border-top: 0; border-inline-start: 1px solid color-mix(in srgb, var(--lit) 55%, transparent); }
+  .ch-4 .tech-path li:last-child { border-inline-start-color: transparent; padding-bottom: 0; }
+  .ch-4 .tech-path li::before { top: 6px; inset-inline-start: -5px; }
+  .ch-4 .tech-h + .tech-path { margin-top: 20px; }
+  .ch-4 :is(.arch-layers > li, .tech-steps li) { grid-template-columns: minmax(0, 1fr); }
+  .ch-4 .arch-layers > li { padding: 20px; padding-inline-start: 22px; }
+  .ch-4 :is(.tech-facts, .tech-gates) { grid-template-columns: minmax(0, 1fr); }
+  .ch-4 .tech-h + .tech-facts li:nth-child(2) { border-top: 1px solid var(--line); padding-top: 16px; }
+  .ch-4 .test-tiers li { grid-template-columns: 3rem minmax(0, 1fr); padding: 16px 18px; }
+  .ch-4 .test-tiers p { grid-column: 2; }
+}
+/* Unlit only once poc-home.js marks the section, and only while motion is on. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) .ch-4 .tech.will-light .wrap > :is(.tech-h, .tech-h ~ *):not(.is-lit, .cta) { --lit: color-mix(in srgb, var(--ink) 26%, transparent); }
+}
+
+/* Compare: one light card on the ink stage. Its own colour scheme flips the tokens back to light. */
+.ch-4 #why { padding-block: clamp(56px, 7vw, 96px); }
+.ch-4 #why .compare-callout { --canvas: #f7f6f3; --surface: #ffffff; color-scheme: light; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 28px 56px; max-width: none; padding: clamp(28px, 4.4vw, 64px); border-radius: calc(var(--r-card) + 8px); background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 32px 64px -32px rgb(0 0 0 / 70%); }
+.ch-4 .compare-callout h2 { margin: 0; font-size: clamp(28px, 3.2vw, 44px); }
+.ch-4 .compare-callout p { margin: 14px 0 0; color: var(--ink-2); font-size: 17px; line-height: 1.6; }
+.ch-4 .compare-callout .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (min-width: 900px) { .ch-4 #why .compare-callout { grid-template-columns: minmax(0, 1fr) auto; } .ch-4 .compare-callout .cta { flex-direction: column; } }
+@media (max-width: 560px) { .ch-4 .compare-callout .cta > * { flex: 1 1 100%; } }
+
+/* Contributors: the people, as a gallery of photos. */
+.ch-4 #contributors { padding-block: clamp(56px, 7vw, 96px); }
+.ch-4 .people { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(20px, 3vw, 40px); }
+.ch-4 .people a { display: block; border-radius: 50%; box-shadow: 0 0 0 1px var(--line), 0 16px 32px -16px rgb(0 0 0 / 80%); transition: translate 400ms var(--ease), box-shadow 400ms var(--ease); }
+.ch-4 .people img { display: block; width: clamp(88px, 9vw, 120px); height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
+.ch-4 .people a:focus-visible { outline-offset: 4px; }
+@media (max-width: 560px) { .ch-4 .people { display: grid; grid-template-columns: repeat(2, max-content); justify-content: center; } }
+@media (hover: hover) { .ch-4 .people a:hover { translate: 0 -4px; box-shadow: 0 0 0 2px var(--brand), 0 20px 36px -16px rgb(0 0 0 / 80%); } }
+.ch-4 #contributors :is(.project-links, .cta):focus-within { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; margin-top: 24px; font-size: 15px; }
 
 /* ---------- injected by site.js (refined later): keep the floating controls tidy ---------- */
 .a11y-trigger, .back-to-top { position: fixed; z-index: 45; inset-block-end: 20px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--r-pill); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-2); }

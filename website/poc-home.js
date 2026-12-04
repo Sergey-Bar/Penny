@@ -307,6 +307,45 @@ function initAsk(demo) {
   });
 }
 
+/** Chapter 4's authored moment: once 30% of the boundary map shows, the inbound lines draw from each service to the computer. */
+function initPrivacy(map) {
+  if (!map || prefersCalm()) return;
+  map.classList.add("will-draw"); // CSS hides the lines only under this class, so without this file they show
+  inView(map).then(() => map.classList.add("is-drawn"));
+}
+
+/** Architecture: each step's accents light as 30% of its diagram shows. The words are readable before and after. */
+function initArchitecture(section) {
+  const wrap = section?.querySelector(".wrap");
+  if (!wrap || prefersCalm()) return;
+  section.classList.add("will-light");
+  for (const title of wrap.querySelectorAll(":scope > .tech-h")) {
+    const step = [title];
+    for (let el = title.nextElementSibling; el && !el.matches(".tech-h, .cta"); el = el.nextElementSibling) step.push(el);
+    inView(step[1] ?? title).then(() => step.forEach((el) => el.classList.add("is-lit")));
+  }
+}
+
+/**
+ * Contributors show as photos only: each photo carries the person's name (alt and tooltip), the visible name is
+ * dropped from the accessible name so it is not read twice. Re-run when gh-stats.js swaps in the live list.
+ */
+function initPeople(list) {
+  if (!list) return;
+  const label = () => {
+    for (const a of list.querySelectorAll("a")) {
+      const name = a.querySelector("b");
+      const img = a.querySelector("img");
+      if (!name || !img) continue;
+      img.alt = a.title = name.textContent;
+      name.setAttribute("aria-hidden", "true");
+      img.src = img.src.replace(/([?&]s=)128\b/, "$1256"); // crisp at 2x for the larger tiles
+    }
+  };
+  label();
+  new MutationObserver(label).observe(list, { childList: true });
+}
+
 const hub = document.querySelector(".ch-1 [data-hub]");
 if (hub) {
   initHeroLanding(hub);
@@ -320,3 +359,6 @@ initLogoWall(document.querySelector(".ch-2 .coverage-grid"));
 initPlan(document.querySelector(".ch-3 .plan-grid"));
 initChat(document.querySelector(".ch-3 #telegram .chat"));
 initAsk(document.querySelector(".ch-3 #ai .ai-demo"));
+initPrivacy(document.querySelector(".ch-4 #privacy .boundary-map"));
+initArchitecture(document.querySelector(".ch-4 #architecture"));
+initPeople(document.querySelector(".ch-4 [data-contributors]"));

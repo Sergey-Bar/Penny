@@ -157,3 +157,60 @@ test("answer sentences split only at sentence ends, not inside numbers", async (
   });
   expect(parts).toEqual(["חיוב בסך 86.00 ₪ בארומה. ", "נשארו ₪2,800."]);
 });
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`dark stage text contrast (${colorScheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto("/poc-home.html");
+    // Each p and li against the first opaque background behind it: the ink stage, or the light compare card on it.
+    const pairs = await page.locator(".ch-4").evaluate((stage) =>
+      [...stage.querySelectorAll("p, li")].map((el) => {
+        let bg = "rgba(0, 0, 0, 0)";
+        for (let n: Element | null = el; n && /rgba\(0, 0, 0, 0\)|transparent/.test(bg); n = n.parentElement) bg = getComputedStyle(n).backgroundColor;
+        return { text: (el.textContent ?? "").trim().slice(0, 40), fg: getComputedStyle(el).color, bg };
+      }),
+    );
+    expect(pairs.length).toBeGreaterThan(50);
+    for (const { text, fg, bg } of pairs) expect(contrast(fg, bg), `"${text}": ${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+    // The stage itself is ink in both page themes.
+    const stage = await page.locator(".ch-4").evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(contrast(stage, "rgb(0, 0, 0)")).toBeLessThan(1.3);
+  });
+}
+
+test("contributors show photos only, each named", async ({ page }) => {
+  await page.route("https://api.github.com/**", (route) => route.abort());
+  await page.goto("/poc-home.html");
+  const section = page.locator("#contributors");
+  await expect(section.locator("h2")).toHaveText("Penny מפותחת בקוד פתוח"); // kept for the anchor and screen readers
+  const shown = await section.evaluate((root) => {
+    const visible: string[] = [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+      if (!t.textContent?.trim()) continue;
+      let hidden = false;
+      for (let el = t.parentElement; el && !hidden; el = el === root ? null : el.parentElement) {
+        const s = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        hidden = s.display === "none" || s.visibility === "hidden" || s.clipPath === "inset(50%)" || r.width * r.height <= 1;
+      }
+      if (!hidden) visible.push(t.textContent.trim());
+    }
+    return visible;
+  });
+  expect(shown).toEqual([]);
+  const imgs = section.locator("img");
+  expect(await imgs.count()).toBeGreaterThan(0);
+  for (const img of await imgs.all()) {
+    await expect(img).toBeVisible();
+    expect((await img.getAttribute("alt"))?.trim()).toBeTruthy();
+  }
+});
+
+test("under reduced motion chapter 4 rests: lines drawn, every step lit", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/poc-home.html");
+  await expect(page.locator("#privacy .boundary-map")).not.toHaveClass(/will-draw/);
+  await expect(page.locator("#architecture")).not.toHaveClass(/will-light/);
+  expect(await page.locator("#privacy .wire-in path").first().evaluate((el) => getComputedStyle(el).strokeDashoffset)).toBe("0px");
+});
