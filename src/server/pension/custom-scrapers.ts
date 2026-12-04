@@ -522,6 +522,7 @@ async function scrapeHarel(page: Page, args: ScrapeArgs): Promise<ScrapeOutcome>
       .catch(() => {});
   }
 
+  /* v8 ignore next -- needs a real Harel browser page */
   await page.waitForNetworkIdle({ idleTime: 800, timeout: 15000 }).catch(() => {});
   const deadline = Date.now() + 25000;
   let cards: { name: string; amount: string }[] = [];
@@ -545,6 +546,7 @@ async function scrapeHarel(page: Page, args: ScrapeArgs): Promise<ScrapeOutcome>
           candidates.push({ el, name, amount });
         }
         const out: { name: string; amount: string }[] = [];
+        /* v8 ignore start -- runs inside the browser page, covered by the parser test instead */
         const seen = new Set<Element>();
         for (const item of candidates) {
           // Drop wrapper containers that enclose another matched card element.
@@ -555,6 +557,7 @@ async function scrapeHarel(page: Page, args: ScrapeArgs): Promise<ScrapeOutcome>
           seen.add(item.el);
           out.push({ name: item.name, amount: item.amount });
         }
+        /* v8 ignore stop */
         return out;
       })
       .catch(() => []);

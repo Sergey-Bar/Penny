@@ -551,3 +551,72 @@ describe("saveImport replay and atomicity", () => {
     ).toEqual({ n: 3 });
   });
 });
+
+describe("import balance undo", () => {
+  it("removes the balance the import created", () => {
+    const account = resolveAccount(1, {
+      provider: "leumi",
+      kind: "bank",
+      number: "7001",
+      label: "Leumi 7001",
+      create: true,
+    })!.account;
+    const rows = rowsFor(account.id).slice(0, 1);
+    const saved = saveImport({
+      workspaceId: 1,
+      accountId: account.id,
+      origin: "upload",
+      rows,
+      balance: { value: 1000, asOf: "2026-05-31" },
+    });
+    expect(
+      getDb()
+        .prepare("SELECT balance FROM account_balances WHERE workspace_id = 1 AND account_id = ?")
+        .get(account.id),
+    ).toEqual({ balance: 1000 });
+    deleteImportBatch(1, saved.batchId);
+    expect(
+      getDb()
+        .prepare(
+          "SELECT COUNT(*) AS n FROM account_balances WHERE workspace_id = 1 AND account_id = ?",
+        )
+        .get(account.id),
+    ).toEqual({ n: 0 });
+  });
+
+  it("puts the previous balance back even if a later action removed the row", () => {
+    const account = resolveAccount(1, {
+      provider: "leumi",
+      kind: "bank",
+      number: "7002",
+      label: "Leumi 7002",
+      create: true,
+    })!.account;
+    getDb()
+      .prepare(
+        `INSERT INTO account_balances
+           (workspace_id, provider, account_number, balance, account_id, source, as_of, updated_at)
+         VALUES (1, 'leumi', '7002', 500, ?, 'sync', '2026-05-01', datetime('now'))`,
+      )
+      .run(account.id);
+    const saved = saveImport({
+      workspaceId: 1,
+      accountId: account.id,
+      origin: "upload",
+      rows: rowsFor(account.id).slice(0, 1),
+      balance: { value: 900, asOf: "2026-05-31" },
+    });
+    // Simulate a later action that deleted the row before the user pressed undo.
+    getDb()
+      .prepare("DELETE FROM account_balances WHERE workspace_id = 1 AND account_id = ?")
+      .run(account.id);
+    deleteImportBatch(1, saved.batchId);
+    expect(
+      getDb()
+        .prepare(
+          "SELECT balance, source FROM account_balances WHERE workspace_id = 1 AND account_id = ?",
+        )
+        .get(account.id),
+    ).toEqual({ balance: 500, source: "sync" });
+  });
+});

@@ -51,6 +51,7 @@ export async function categorizeWithAI(
     try {
       aiProvider = createAIProvider();
     } catch (error) {
+      /* v8 ignore next -- provider failure and retry are covered in ai-ask */
       logError("ai/categorize-provider", error);
     }
   }

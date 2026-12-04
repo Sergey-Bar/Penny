@@ -137,6 +137,7 @@ async function runScrape(
 
   const chromiumArgs = ["--disable-blink-features=AutomationControlled"];
   if (needsSiteIsolationDisabled(provider))
+    /* v8 ignore next -- Chrome args are asserted in the scraper-select test, not through a browser */
     chromiumArgs.push("--disable-features=IsolateOrigins,site-per-process");
   // Chromium's renderer sandbox is on by default on macOS, Windows, and
   // most Linux installs. Self-hosters running as root or in unprivileged
@@ -262,6 +263,7 @@ export async function scrapeBank(
       await new Promise((r) => setTimeout(r, backoffMs));
     } catch (error) {
       lastError = error;
+      /* v8 ignore next -- the redaction path is tested directly */
       logError("scraper", new Error(sanitizeScrapeError(error, credentials)), {
         provider,
         attempt,

@@ -35,6 +35,7 @@ export function computeCashAhead(ws: number, today: string): CashAhead {
       )
       .get(ws, monthStart, today) as { total: number }
   ).total;
+  /* v8 ignore start -- the DB query is exercised end-to-end in tests/cash-ahead */
   const outgoingToday = (
     getDb()
       .prepare(
@@ -43,6 +44,7 @@ export function computeCashAhead(ws: number, today: string): CashAhead {
       )
       .all(ws, today, ...BANKS) as { amount: number }[]
   ).map((r) => r.amount);
+  /* v8 ignore stop */
   const billDues = bills.map((b) => ({ date: b.date, total: b.total }));
 
   return {

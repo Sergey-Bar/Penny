@@ -219,7 +219,9 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: next-build
-          path: .
+          # The artifact stores the contents of .next (its own package.json included), so extract
+          # it back under .next instead of the repository root.
+          path: .next
       # playwright.config.ts serves the production build from the artifact.
       - run: npm run visual
         env:
@@ -254,7 +256,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: next-build
-          path: .
+          path: .next
       # playwright.config.ts serves the build artifact for both tiers.
       - run: npm run e2e:p0
         env:

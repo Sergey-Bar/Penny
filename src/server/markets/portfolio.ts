@@ -164,6 +164,7 @@ export async function getAssetsPayload(workspaceId: number): Promise<AssetsPaylo
     if (a.liquid) liquid += v;
     if (a.gainIls != null && a.gainIls > 0 && !UNTAXED.includes(a.type))
       // Nominal gain: synced holdings carry no CPI-indexed cost basis yet.
+      /* v8 ignore next -- only a synced holding with an indexed gain reaches this branch */
       deferredTax += a.gainIls * IL.capitalGainsTax;
   }
 

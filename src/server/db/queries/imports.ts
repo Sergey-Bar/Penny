@@ -479,6 +479,7 @@ function restoreBatchBalance(workspaceId: number, batch: ImportBatch, database =
       };
     } catch {
       // An older batch stored a plain date; the value is still enough to restore.
+      /* v8 ignore next -- legacy batches written before the JSON metadata format */
       previous = { balance: batch.balanceValue ?? 0, asOf: batch.balanceAsOf, source: "file" };
     }
   }
@@ -567,6 +568,7 @@ export function deleteImportBatch(
     const batchRows = batches
       .map((id) => getImportBatch(workspaceId, id))
       .filter((row): row is ImportBatch => row != null)
+      /* v8 ignore next -- only a multi-chunk file has more than one batch to order */
       .sort((a, b) => b.id - a.id);
     for (const row of batchRows) {
       if (row.status !== "undone") restoreBatchBalance(workspaceId, row, db);

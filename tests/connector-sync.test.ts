@@ -6,6 +6,9 @@ vi.mock("@/server/lib/external-identity", () => ({
     link: { id: 1 },
   })),
 }));
+vi.mock("@/server/insights/fx-rates", () => ({
+  dailyRates: vi.fn(async () => ({ USD: [{ date: "2026-05-01", close: 4 }] })),
+}));
 vi.mock("@/server/lib/date-utils", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/server/lib/date-utils")>()),
   israelToday: () => "2026-05-31",
@@ -197,6 +200,62 @@ describe("connector sync adapters", () => {
       originalAmount: -5,
       originalCurrency: "USD",
       chargedAmount: -20,
+      chargedCurrency: "ILS",
+    });
+  });
+
+  it("fetches the rates itself when a connector is not given a rate map", async () => {
+    handler = (url) => {
+      if (url.endsWith("/v1/oauth2/token")) return json({ access_token: "t", expires_in: 3600 });
+      if (url.includes("/v1/reporting/balances"))
+        return json({
+          balances: [
+            {
+              available_balance: { currency_code: "ILS", value: "100" },
+              total_balance: { currency_code: "ILS", value: "100" },
+            },
+          ],
+        });
+      return json({
+        total_pages: 1,
+        transaction_details: [
+          {
+            transaction_info: {
+              transaction_id: "p-usd",
+              transaction_initiation_date: "2026-05-02T00:00:00Z",
+              transaction_amount: { currency_code: "USD", value: "-5" },
+              transaction_status: "S",
+              transaction_subject: "Shop USD",
+            },
+          },
+        ],
+      });
+    };
+    const paypal = await connectPayPal(
+      1,
+      { clientId: "id", clientSecret: "secret" },
+      new Date("2026-05-01"),
+      fetchImpl,
+    );
+    expect(paypal.success).toBe(true);
+    expect(
+      paypal.accounts.flatMap((a) => a.transactions).find((t) => t.identifier === "p-usd"),
+    ).toMatchObject({ chargedAmount: -20, chargedCurrency: "ILS" });
+
+    const xml = `<FlexQueryResponse><FlexStatements><FlexStatement><Trades></Trades><Positions></Positions><CashTransactions><CashTransaction><dateTime>20260502</dateTime><amount>50</amount><currency>USD</currency><type>Dividend</type></CashTransaction></CashTransactions></FlexStatement></FlexStatements></FlexQueryResponse>`;
+    handler = (url) =>
+      url.includes("/SendRequest")
+        ? text("<FlexQueryResponse><ReferenceCode>r1</ReferenceCode></FlexQueryResponse>")
+        : text(xml);
+    const ibkr = await connectIbkr(
+      1,
+      { flexToken: "t", queryId: "q" },
+      new Date("2026-05-01"),
+      fetchImpl,
+    );
+    expect(ibkr.success).toBe(true);
+    expect(ibkr.accounts[0].transactions[0]).toMatchObject({
+      chargedAmount: 200,
       chargedCurrency: "ILS",
     });
   });

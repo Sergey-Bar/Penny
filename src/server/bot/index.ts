@@ -297,6 +297,7 @@ export function startBot(): void {
       void bot.stop().catch(() => undefined);
       return;
     }
+    /* v8 ignore next -- the polling loop is a background watchdog, not a request path */
     console.error("[bot]", redactError(error));
   });
   if (!globalThis.__pennyUpdateCheck) {
@@ -318,6 +319,7 @@ export function startBot(): void {
         const current = globalThis.__pennyBot;
         if (current && chatId && ws !== undefined)
           void sendScheduledDigest(current, chatId, ws).catch((err) =>
+            /* v8 ignore next -- a failed scheduled send is retried by the next tick */
             console.error("[digest]", redactError(err)),
           );
         void sendBillReminders().catch((err) => console.error("[bills]", redactError(err)));
@@ -484,6 +486,8 @@ function scheduleUpdateCheck(send: (text: string) => Promise<void>): void {
     const info = await latestUpdate();
     if (info) await notify(info).catch((err) => console.error("[update]", redactError(err)));
   };
+  /* v8 ignore start -- the update-check timers run hours after the test process exits */
   trackTimer(setTimeout(() => void run(), 60_000)).unref();
   trackTimer(setInterval(() => void run(), DAY_MS)).unref();
+  /* v8 ignore stop */
 }

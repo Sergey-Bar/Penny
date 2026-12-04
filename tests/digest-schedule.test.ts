@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { digestDue, israelClock } from "@/lib/digest-schedule";
+import { digestDue, inQuietHours, israelClock } from "@/lib/digest-schedule";
 
 describe("digestDue", () => {
   // 2026-11-22 is a Sunday; Israel is UTC+2 in November.
@@ -14,5 +14,22 @@ describe("digestDue", () => {
     expect(digestDue(new Date("2026-11-22T05:30:00Z"), null)).toBe(false);
     expect(digestDue(new Date("2026-11-23T10:00:00Z"), null)).toBe(false); // Monday
     expect(digestDue(new Date("2026-11-26T10:00:00Z"), null)).toBe(true); // Thursday
+  });
+});
+
+describe("inQuietHours", () => {
+  const quiet = { enabled: true, start: "22:00", end: "07:00" };
+  it("uses Israel wall-clock time and handles a midnight wrap", () => {
+    expect(inQuietHours(new Date("2026-11-22T20:30:00Z"), quiet)).toBe(true); // 22:30
+    expect(inQuietHours(new Date("2026-11-22T10:00:00Z"), quiet)).toBe(false); // 12:00
+    expect(inQuietHours(new Date("2026-11-22T04:30:00Z"), quiet)).toBe(true); // 06:30
+  });
+  it("is off when disabled or when the window is empty", () => {
+    expect(inQuietHours(new Date("2026-11-22T20:30:00Z"), { ...quiet, enabled: false })).toBe(
+      false,
+    );
+    expect(
+      inQuietHours(new Date("2026-11-22T20:30:00Z"), { ...quiet, start: "22:00", end: "22:00" }),
+    ).toBe(false);
   });
 });
