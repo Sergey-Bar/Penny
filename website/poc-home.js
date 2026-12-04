@@ -557,6 +557,28 @@ function initArchitecture(section) {
   }
 }
 
+/** The collapsed deep dive (details.hood) opens when the address or a link points into it, so #architecture still works. */
+function initHood(hood) {
+  if (!hood) return;
+  const inside = (hash) => {
+    const el = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1)));
+    return el && hood.contains(el) ? el : null;
+  };
+  const reveal = () => {
+    const el = inside(location.hash);
+    if (!el || hood.open) return;
+    hood.open = true;
+    el.scrollIntoView();
+  };
+  // A click on a link to the hash already in the address fires no hashchange: open it before the browser scrolls.
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest?.('a[href^="#"]');
+    if (a && inside(a.getAttribute("href"))) hood.open = true;
+  });
+  addEventListener("hashchange", reveal);
+  reveal();
+}
+
 /**
  * Contributors show as photos only: each photo carries the person's name (alt, and a title for the hover tooltip;
  * CSS shows it on keyboard focus). The visible name is dropped from the accessible name so it is not read twice,
@@ -676,6 +698,7 @@ initChat(document.querySelector(".ch-3 #telegram .chat"));
 initAsk(document.querySelector(".ch-3 #ai .ai-demo"));
 initPrivacy(document.querySelector(".ch-4 #privacy .boundary-map"));
 initArchitecture(document.querySelector(".ch-4 #architecture"));
+initHood(document.querySelector(".ch-4 .hood"));
 initPeople(document.querySelector(".ch-4 [data-contributors]"));
 initStart(document.querySelector(".ch-5 .steps"));
 initDownload(document.getElementById("download-dialog"));

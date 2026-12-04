@@ -38,8 +38,8 @@ test.describe("no-js render", () => {
 
   test("no-js render shows every heading", async ({ page }) => {
     await page.goto("/poc-home.html");
-    // Closed dialogs live inside <main> but are hidden by design.
-    const headings = page.locator("main h2:not(dialog h2)");
+    // Closed dialogs, and the deep dive collapsed under its own name, live inside <main> but are hidden by design.
+    const headings = page.locator("main h2:not(dialog h2, details:not([open]) h2)");
     expect(await headings.count()).toBeGreaterThan(10);
     for (const h of await headings.all()) {
       await expect(h).toBeVisible();
@@ -367,4 +367,23 @@ test("nav is minimal", async ({ page, context }) => {
   const hrefs = await page.locator("[href]").evaluateAll((els) => els.map((a) => a.getAttribute("href")));
   for (const href of original) expect(hrefs, `nav link ${href}`).toContain(href);
   for (const hook of ["[data-download-open]", "[data-theme-control]", "[data-lang-control]"]) expect(await page.locator(`header ${hook}`).count(), hook).toBeGreaterThan(0);
+});
+
+test("architecture is collapsed", async ({ page }) => {
+  await page.goto("/poc-home.html");
+  const hood = page.locator("details:has(#architecture)");
+  await expect(hood).toHaveCount(1);
+  await expect(hood).not.toHaveAttribute("open", "");
+  await expect(page.locator("#architecture h2")).toBeHidden();
+  // Every step heading of the section is still there, and the footer links to it.
+  await expect(page.locator("#architecture h3.tech-h")).toHaveCount(7);
+  await page.locator('footer a[href="#architecture"]').click();
+  await expect(hood).toHaveAttribute("open", "");
+  await expect(page.locator("#architecture h2")).toBeInViewport();
+  // Arriving by address opens it too.
+  const fresh = await page.context().newPage();
+  await fresh.goto("/poc-home.html#architecture");
+  await expect(fresh.locator("details:has(#architecture)")).toHaveAttribute("open", "");
+  await expect(fresh.locator("#architecture h2")).toBeInViewport();
+  await fresh.close();
 });
