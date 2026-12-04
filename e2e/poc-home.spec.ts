@@ -399,3 +399,23 @@ test("a malformed address hash does not stop the page", async ({ page }) => {
   await expect(page.locator("#download-dialog")).toBeVisible();
   expect(errors).toEqual([]);
 });
+test("contributors: many people end in one quiet +N tile", async ({ page }) => {
+  const people = Array.from({ length: 60 }, (_, i) => ({ login: `person${i + 1}`, type: "User", contributions: 60 - i, avatar_url: `http://127.0.0.1:9/a${i}.png?v=4` }));
+  await page.route("https://api.github.com/repos/Sergey-Bar/Penny/contributors**", (r) => r.fulfill({ json: people }));
+  await page.route("https://api.github.com/repos/Sergey-Bar/Penny", (r) => r.abort());
+  await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases**", (r) => r.abort());
+  await page.goto("/poc-home.html");
+  const list = page.locator("#contributors .people");
+  await expect(list.locator('a[href$="/person60"]')).toHaveCount(1); // the live list is in
+  const total = await list.locator("li:not(.people-more)").count(); // gh-stats keeps snapshot people the API missed
+  expect(total).toBeGreaterThanOrEqual(60);
+  await expect(list.locator("li:not([hidden])")).toHaveCount(48); // 47 photos and the tile
+  const more = list.locator(".people-more a");
+  await expect(more).toHaveText(`+${total - 47}`);
+  await expect(more).toHaveAttribute("aria-label", `ועוד ${total - 47} תורמים בגיטהאב`);
+  // Every shown photo is named, and the names are not doubled by a title tooltip.
+  for (const img of await list.locator("li:not([hidden]) img").all()) {
+    expect(await img.getAttribute("alt")).toMatch(/^person\d+$/);
+    expect(await img.getAttribute("title")).toBeNull();
+  }
+});

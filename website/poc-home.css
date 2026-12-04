@@ -1330,19 +1330,34 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
 @media (min-width: 900px) { .ch-4 #why .compare-callout { grid-template-columns: minmax(0, 1fr) auto; } .ch-4 .compare-callout .cta { flex-direction: column; } }
 @media (max-width: 560px) { .ch-4 .compare-callout .cta > * { flex: 1 1 100%; } }
 
-/* Contributors: a small, dense gallery of photos that reads as well with 4 people as with 200: 44px (40px on phones),
-   centred, wrapping at about 16 a row. Hover lifts a photo and rings it in brand (the photo's title names the person);
-   keyboard focus does the same and shows the name, since a title tooltip never shows on focus. */
+/* Contributors: a photo-only community tray that reads as well with 4 people as with 200. The tray hugs its people
+   (a pill with 4, a block of rows of 16 at 1440 with many), each photo sits on a ring with a soft drop. Hover or focus
+   lifts a photo, rings it in brand, passes one sheen over it and shows the name above it. Past 47 people a quiet "+N"
+   disc links to the full list. While a photo loads, or if it fails, its disc stays a calm placeholder. */
 .ch-4 #contributors { padding-block: clamp(56px, 7vw, 96px); }
-.ch-4 .people { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 860px; margin-inline: auto; }
-.ch-4 .people li { display: flex; }
-.ch-4 .people a { position: relative; display: block; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); transition: translate 400ms var(--ease), box-shadow 400ms var(--ease); }
-.ch-4 .people img { display: block; width: 44px; height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
+.ch-4 .people { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: fit-content; max-width: min(100%, 16 * 44px + 15 * 12px + 48px); margin-inline: auto; padding: 18px 24px; border-radius: 34px; background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 70%, transparent), color-mix(in srgb, var(--surface) 30%, transparent)); box-shadow: inset 0 0 0 1px var(--line), 0 24px 48px -32px rgb(0 0 0 / 60%); }
+.ch-4 .people:empty { display: none; }
+.ch-4 .people li { position: relative; display: flex; transition: translate 400ms var(--ease); }
+.ch-4 .people a { position: relative; display: grid; place-items: center; width: 44px; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--ink) 9%, var(--surface)); box-shadow: 0 0 0 2px var(--surface), 0 6px 12px -6px rgb(0 0 0 / 60%); transition: box-shadow 400ms var(--ease); }
+.ch-4 .people img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.ch-4 .people .is-loading img { opacity: 0; }
+.ch-4 .people img { transition: opacity 400ms var(--ease); }
+/* One sheen across the photo on hover: no loop. */
+.ch-4 .people li:not(.people-more)::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(115deg, transparent 38%, rgb(255 255 255 / 32%) 50%, transparent 62%) 140% 0 / 260% 100% no-repeat; pointer-events: none; }
+.ch-4 .people-more a { color: var(--ink-2); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; text-decoration: none; }
 .ch-4 .people a:focus-visible { outline: 2px solid transparent; } /* the ring below is the indicator; forced colours paint this outline */
-.ch-4 .people a:is(:hover, :focus-visible) { translate: 0 -2px; box-shadow: 0 0 0 2px var(--canvas), 0 0 0 4px var(--brand); }
+.ch-4 .people li:has(a:is(:hover, :focus-visible)) { translate: 0 -3px; }
+.ch-4 .people a:is(:hover, :focus-visible) { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--brand), 0 10px 16px -8px rgb(0 0 0 / 60%); }
+.ch-4 .people li:has(a:hover)::after { background-position: -40% 0; transition: background-position 800ms var(--ease); }
 .ch-4 .people a[data-name]::after { content: attr(data-name); position: absolute; z-index: 2; left: 50%; bottom: calc(100% + 10px); translate: -50% 4px; padding: 4px 10px; border-radius: var(--r-pill); background: var(--ink); color: var(--canvas); font-size: 13px; font-weight: 500; line-height: 1.4; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 160ms var(--ease), translate 160ms var(--ease); }
-.ch-4 .people a[data-name]:focus-visible::after { opacity: 1; translate: -50% 0; }
-@media (max-width: 560px) { .ch-4 .people img { width: 40px; } }
+.ch-4 .people a[data-name]:is(:hover, :focus-visible)::after { opacity: 1; translate: -50% 0; }
+@media (max-width: 560px) { .ch-4 .people { gap: 10px; padding: 14px 16px; border-radius: 28px; } .ch-4 .people a { width: 40px; } }
+/* First view: the photos arrive one after another (40ms apart, capped), then rest. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) .ch-4 .people.will-stagger:not(.is-in) li { opacity: 0; }
+  html:not(.motion-off) .ch-4 .people.is-in li { animation: people-in 600ms var(--ease) calc(var(--i, 0) * 40ms) backwards; }
+}
+@keyframes people-in { from { opacity: 0; translate: 0 8px; } }
 .ch-4 #contributors :is(.project-links, .cta):focus-within { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; margin-top: 24px; font-size: 15px; }
 
 /* ---------- injected by site.js and assets/pip.js ----------

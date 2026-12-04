@@ -599,20 +599,47 @@ function initHood(hood) {
  * CSS shows it on keyboard focus). The visible name is dropped from the accessible name so it is not read twice,
  * and the link loses its own title so the name is not announced twice. Re-run when gh-stats.js swaps in the live list.
  */
+// Photos shown before the "+N" tile: three full rows of 16 at 1440, four rows of 6 on a phone (the tile takes the last place).
+const phone = matchMedia("(max-width: 560px)");
+export const peopleCap = () => (phone.matches ? 23 : 47);
+
 function initPeople(list) {
   if (!list) return;
+  const all = list.parentElement.querySelector(".cta a")?.href ?? "https://github.com/Sergey-Bar/Penny/graphs/contributors";
   const label = () => {
-    for (const a of list.querySelectorAll("a")) {
-      const name = a.querySelector("b");
-      const img = a.querySelector("img");
-      if (!name || !img) continue;
-      img.alt = img.title = a.dataset.name = name.textContent;
+    observer.disconnect();
+    list.querySelector(".people-more")?.remove();
+    const people = [...list.children];
+    const cap = peopleCap();
+    people.forEach((li, i) => {
+      li.hidden = i >= cap;
+      li.style.setProperty("--i", Math.min(i, 24)); // the stagger-in, capped so a long list still lands in time
+      const a = li.querySelector("a");
+      const name = a?.querySelector("b");
+      const img = a?.querySelector("img");
+      if (!name || !img) return;
+      img.alt = a.dataset.name = name.textContent; // the custom tooltip (CSS) shows data-name on hover and focus
+      img.removeAttribute("title");
       a.removeAttribute("title");
       name.setAttribute("aria-hidden", "true");
+      // Until the photo arrives the disc shows a quiet placeholder; a photo that fails keeps it.
+      if (!img.complete) {
+        li.classList.add("is-loading");
+        img.addEventListener("load", () => li.classList.remove("is-loading"), { once: true });
+      }
+    });
+    if (people.length > cap) {
+      const more = people.length - cap;
+      list.insertAdjacentHTML("beforeend", `<li class="people-more"><a href="${all}" aria-label="ועוד ${more} תורמים בגיטהאב" data-name="ועוד ${more}"><bdi dir="ltr">+${more}</bdi></a></li>`);
     }
+    observer.observe(list, { childList: true });
   };
+  const observer = new MutationObserver(label);
   label();
-  new MutationObserver(label).observe(list, { childList: true });
+  phone.addEventListener("change", label);
+  if (prefersCalm()) return;
+  list.classList.add("will-stagger");
+  inView(list).then(() => list.classList.add("is-in"));
 }
 
 // The map's figures (hub-live.js) and the sample vault's scenes (life-preview.js) change every few seconds: each gets the toggle.
