@@ -684,12 +684,12 @@ const pages = [
         },
         {
           h: "קוד פתוח שאפשר לבדוק",
-          p: "כל שורה בגיטהאב ברישיון MIT, עם יותר מ-1,200 בדיקות אוטומטיות. ב-Windows העדכון האוטומטי מאמת חתימה לפני ההתקנה.",
+          p: "כל שורה בגיטהאב ברישיון MIT, עם יותר מ-1,200 בדיקות אוטומטיות.",
         },
       ],
       know: [
         "מומלץ להפעיל הצפנת דיסק (BitLocker או FileVault). מפתח ההצפנה יושב ליד מסד הנתונים, והצפנת הדיסק היא ההגנה האחרונה אם המחשב אובד.",
-        "קובצי ההתקנה לא חתומים, ולכן Windows ו-Mac מזהירים בהתקנה הראשונה. ב-Windows העדכון האוטומטי מאמת חתימה ורשימת checksums; ב-Mac מתקינים גרסה חדשה ידנית.",
+        "קובצי ההתקנה לא חתומים, ולכן Windows ו-Mac מזהירים בהתקנה הראשונה; מתקינים גרסה חדשה ידנית.",
         "גישה מהטלפון ברשת הביתית כבויה כברירת מחדל, ומוגנת בקוד גישה כשמפעילים אותה.",
         "בדיקת העדכונים שואלת את GitHub אם יש גרסה חדשה. אפשר לכבות אותה.",
       ],
@@ -752,12 +752,12 @@ const pages = [
         },
         {
           h: "Open source you can inspect",
-          p: "Every line is on GitHub under the MIT licence, with more than 1,200 automated tests. Windows verifies a signed checksum list before its automatic update.",
+          p: "Every line is on GitHub under the MIT licence, with more than 1,200 automated tests.",
         },
       ],
       know: [
         "Turn on full-disk encryption (BitLocker or FileVault). The encryption key sits next to the database, so disk encryption is the last line of defence if the computer is lost.",
-        "The installers aren't signed, so Windows and Mac warn on first install. Windows verifies a signed checksum list before updating automatically; on Mac, install a new version manually.",
+        "The installers aren't signed, so Windows and Mac warn on first install; install a new version manually.",
         "Phone access on your home network is off by default, and protected by an access code when you turn it on.",
         "The update check asks GitHub whether a new version exists. You can turn it off.",
       ],

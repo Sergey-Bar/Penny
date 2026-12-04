@@ -11,4 +11,23 @@ describe("the Docker imports folder is the folder the app scans", () => {
     const source = fs.readFileSync("src/server/lib/folder-import.ts", "utf8");
     expect(source).toContain('path.join(dataDir(), "import")');
   });
+
+  it("never sends local bank pages or test artifacts into the image", () => {
+    const ignore = fs
+      .readFileSync(".dockerignore", "utf8")
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+    for (const entry of [
+      "imports",
+      "coverage",
+      "test-results",
+      "playwright-report",
+      "demo-data",
+      "e2e/.data",
+      "dist-desktop",
+      "qa",
+    ])
+      expect(ignore, `.dockerignore must include ${entry}`).toContain(entry);
+  });
 });

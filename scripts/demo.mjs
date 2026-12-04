@@ -22,6 +22,7 @@ const requestedPort = process.env.PENNY_DEMO_PORT || process.env.PORT;
 const PORT = requestedPort && requestedPort !== "0" ? requestedPort : "3000";
 const keep = process.argv.includes("--keep");
 const resetOnly = process.argv.includes("--reset-only");
+const readOnly = process.argv.includes("--read-only");
 
 function clearDemoData() {
   if (!fs.existsSync(DEMO_DATA)) return;
@@ -57,13 +58,19 @@ console.log(`
   banking, three investment houses and five months of history. Every
   connection screen is filled in, but sync and AI are off: nothing leaves this app.
   Nothing here is real and no bank login is needed.
+  ${readOnly ? "Read-only: you can browse and preview, but nothing is saved." : "Changes are kept between runs."}
   Press Ctrl+C to stop.
 `);
 
 const child = spawn(process.execPath, [nextBin, "dev", "-H", "127.0.0.1", "-p", String(PORT)], {
   cwd: ROOT,
   stdio: "inherit",
-  env: { ...process.env, PENNY_DATA_DIR: DEMO_DATA, PENNY_DEMO: "1" },
+  env: {
+    ...process.env,
+    PENNY_DATA_DIR: DEMO_DATA,
+    PENNY_DEMO: "1",
+    ...(readOnly ? { PENNY_DEMO_READONLY: "1" } : {}),
+  },
 });
 
 child.on("exit", (code, signal) => process.exit(code ?? (signal ? 1 : 0)));

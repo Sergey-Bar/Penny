@@ -21,6 +21,25 @@ vi.mock("@/server/db/queries/home", () => ({
   getNeedsAttentionCounts: () => mocks.attention,
 }));
 
+const route = vi.hoisted(() => ({
+  latestBriefing: vi.fn(),
+  saveBriefing: vi.fn(),
+  setBriefingFeedback: vi.fn(),
+  israelToday: vi.fn(() => "2026-12-02"),
+  isPipEnabled: vi.fn(() => true),
+  workspaceId: vi.fn(() => 1),
+}));
+vi.mock("@/server/pip/repository", () => ({
+  latestBriefing: route.latestBriefing,
+  saveBriefing: route.saveBriefing,
+  setBriefingFeedback: route.setBriefingFeedback,
+}));
+vi.mock("@/server/lib/date-utils", () => ({ israelToday: route.israelToday }));
+vi.mock("@/server/lib/pip-mode", () => ({ isPipEnabled: route.isPipEnabled }));
+vi.mock("@/server/lib/workspace-context", () => ({
+  getWorkspaceIdFromRequest: route.workspaceId,
+}));
+
 import { briefingText, buildBriefing } from "@/server/pip/briefing";
 
 const m = (amount: number) => ({
@@ -57,6 +76,11 @@ const keys = (locale: "he" | "en" = "en") =>
 beforeEach(() => {
   mocks.facts = facts();
   mocks.attention.uncategorized = 0;
+  route.latestBriefing.mockReset();
+  route.saveBriefing.mockReset();
+  route.israelToday.mockReturnValue("2026-12-02");
+  route.isPipEnabled.mockReturnValue(true);
+  route.workspaceId.mockReturnValue(1);
 });
 
 describe("Pip briefing", () => {
@@ -184,5 +208,34 @@ describe("Pip briefing", () => {
     const briefing = buildBriefing({ workspaceId: 1, locale: "en", today: "2026-12-02" });
     expect(briefingText(briefing, "en")).toContain("Pip's daily briefing");
     expect(briefingText(briefing, "he")).toContain("Pip");
+  });
+});
+
+describe("Pip briefing route", () => {
+  const getBriefing = async () => {
+    const { GET } = await import("@/app/api/pip/briefing/route");
+    return GET(new Request("http://localhost/api/pip/briefing?locale=en"));
+  };
+
+  it("rebuilds the briefing when the stored one is from an earlier Israeli day", async () => {
+    route.latestBriefing.mockReturnValue({ asOf: "2026-12-01", generatedAt: asOf, items: [] });
+
+    const response = await getBriefing();
+    const body = (await response.json()) as { asOf: string };
+
+    expect(body.asOf).toBe("2026-12-02");
+    expect(route.saveBriefing).toHaveBeenCalledWith(
+      expect.objectContaining({ asOf: "2026-12-02", locale: "en" }),
+    );
+  });
+
+  it("returns today's stored briefing without rebuilding it", async () => {
+    const stored = { asOf: "2026-12-02", generatedAt: asOf, items: [] };
+    route.latestBriefing.mockReturnValue(stored);
+
+    const response = await getBriefing();
+
+    expect(await response.json()).toEqual(stored);
+    expect(route.saveBriefing).not.toHaveBeenCalled();
   });
 });

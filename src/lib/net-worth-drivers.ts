@@ -18,9 +18,20 @@ export function netWorthDrivers(
   for (const p of [...history].sort((a, b) => a.date.localeCompare(b.date)))
     last.set(p.date.slice(0, 7), p.netWorth);
   const months = [...last.keys()].sort((a, b) => a.localeCompare(b));
-  return months.slice(1).map((month, i) => {
-    const change = (last.get(month) as number) - (last.get(months[i]) as number);
+  const out: DriverMonth[] = [];
+  for (let i = 1; i < months.length; i++) {
+    const month = months[i];
+    // Without the previous calendar month the change covers more than one month. Skip it
+    // instead of folding the missing month into this one.
+    if (previousMonth(month) !== months[i - 1]) continue;
+    const change = (last.get(month) as number) - (last.get(months[i - 1]) as number);
     const saved = savedByMonth[month] ?? 0;
-    return { month, change, saved, market: change - saved };
-  });
+    out.push({ month, change, saved, market: change - saved });
+  }
+  return out;
+}
+
+function previousMonth(month: string): string {
+  const [year, m] = month.split("-").map(Number);
+  return m === 1 ? `${year - 1}-12` : `${year}-${String(m - 1).padStart(2, "0")}`;
 }

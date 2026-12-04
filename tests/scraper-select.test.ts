@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { usesScraperFork } from "@/server/scrapers/select";
+import { needsSiteIsolationDisabled, usesScraperFork } from "@/server/scrapers/select";
 
 describe("usesScraperFork", () => {
   it("is off by default so existing users keep the library their stored rows came from", () => {
@@ -11,5 +11,14 @@ describe("usesScraperFork", () => {
     expect(usesScraperFork("isracard", env)).toBe(true);
     expect(usesScraperFork("max", env)).toBe(true);
     expect(usesScraperFork("leumi", env)).toBe(false);
+  });
+});
+
+describe("needsSiteIsolationDisabled", () => {
+  it("disables site isolation only for providers that read cross-origin frames", () => {
+    for (const provider of ["cal", "mizrahi", "beinleumi", "massad", "otsarHahayal", "pagi"])
+      expect(needsSiteIsolationDisabled(provider), provider).toBe(true);
+    for (const provider of ["hapoalim", "leumi", "discount", "isracard", "max", "oneZero"])
+      expect(needsSiteIsolationDisabled(provider), provider).toBe(false);
   });
 });

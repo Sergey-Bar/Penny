@@ -23,6 +23,7 @@ import {
 import {
   extractDocumentRows,
   extractTextRows,
+  fetchJSON,
   importSheet,
   undoSheetImport,
   type SheetRowInput,
@@ -116,7 +117,7 @@ export function SheetImportCard({ defaultAccount = "" }: { defaultAccount?: stri
 
   const context = useQuery({
     queryKey: ["sheet-import-context"],
-    queryFn: async () => (await (await fetch("/api/import/sheet")).json()) as SheetContext,
+    queryFn: () => fetchJSON<SheetContext>("/api/import/sheet"),
   });
 
   const options = useMemo(
@@ -357,13 +358,16 @@ export function SheetImportCard({ defaultAccount = "" }: { defaultAccount?: stri
           ? [{ i, description: p.values.description, kind: p.values.kind }]
           : [],
       );
-      const res = await fetch("/api/import/sheet/suggest", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          rows: rows.map(({ description, kind }) => ({ description, kind })),
-        }),
-      }).then((r) => r.json() as Promise<{ suggestions?: { index: number; name: string }[] }>);
+      const res = await fetchJSON<{ suggestions?: { index: number; name: string }[] }>(
+        "/api/import/sheet/suggest",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            rows: rows.map(({ description, kind }) => ({ description, kind })),
+          }),
+        },
+      );
       const next = new Map<number, string>();
       for (const s of res.suggestions ?? []) if (rows[s.index]) next.set(rows[s.index].i, s.name);
       return next;

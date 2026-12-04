@@ -1,13 +1,7 @@
 import "server-only";
 
 import { getDb } from "@/server/db";
-import {
-  deleteReceiptRecord,
-  listReceipts,
-  processFileCleanup,
-  queueFileCleanup,
-  receiptPath,
-} from "@/server/db/queries/receipts";
+import { processFileCleanup, receiptPath, type Receipt } from "@/server/db/queries/receipts";
 import { incrementMerchantHits, recordMerchantCategory } from "@/server/lib/merchant-memory";
 import { normalizeMerchant } from "@/lib/merchant-normalize";
 import type { ImportReasonCode } from "@/lib/import/types";
@@ -98,6 +92,9 @@ export interface CreateBatchInput {
   clientToken?: string | null;
   status?: BatchStatus;
   postCommitStatus?: ImportBatch["postCommitStatus"];
+  /** Snapshot of the balance before the batch wrote one, for undo (empty string = none existed). */
+  balanceAsOf?: string | null;
+  balanceValue?: number | null;
 }
 
 export function createImportBatch(input: CreateBatchInput): number {
@@ -107,8 +104,8 @@ export function createImportBatch(input: CreateBatchInput): number {
         `INSERT INTO import_batches
            (workspace_id, account_id, sync_run_id, origin, file_name, file_sha256, file_size, source_format,
             profile_fingerprint, mapping_json, header_json, group_id, chunk_index, client_token, status,
-            post_commit_status)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            post_commit_status, balance_as_of, balance_value)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         input.workspaceId,
@@ -127,6 +124,8 @@ export function createImportBatch(input: CreateBatchInput): number {
         input.clientToken ?? null,
         input.status ?? "saved",
         input.postCommitStatus ?? "completed",
+        input.balanceAsOf ?? null,
+        input.balanceValue ?? null,
       ).lastInsertRowid,
   );
 }
@@ -370,15 +369,28 @@ function deletableTransactions(workspaceId: number, batchIds: number[]): Deletab
     .all(workspaceId, ...batchIds) as DeletableRow[];
 }
 
-function cleanDependencies(workspaceId: number, ids: number[]): void {
+/**
+ * Children of a transaction that must go with it. Receipt files are queued for the post-commit
+ * sweeper, so every deletion path (manual trash, purge, sheet undo and both import undos) shares
+ * one cleanup loop. The database is a parameter so callers using a scoped handle (tests, a route
+ * already inside a transaction) clean the same database they are writing.
+ */
+export function cleanDependencies(workspaceId: number, ids: number[], database = getDb()): void {
   if (ids.length === 0) return;
-  const db = getDb();
+  const db = database;
+  const receipts = db.prepare(
+    `SELECT id, transaction_id AS transactionId, file_name AS fileName
+     FROM transaction_receipts WHERE workspace_id = ? AND transaction_id = ?`,
+  );
+  const deleteReceipt = db.prepare(
+    "DELETE FROM transaction_receipts WHERE workspace_id = ? AND id = ?",
+  );
+  const queueCleanup = db.prepare("INSERT OR IGNORE INTO pending_file_cleanup (path) VALUES (?)");
   for (const id of ids) {
-    for (const receipt of listReceipts(workspaceId, id)) {
-      const deleted = deleteReceiptRecord(workspaceId, receipt.id);
-      if (!deleted) continue;
-      const file = receiptPath(workspaceId, deleted);
-      if (file) queueFileCleanup(file);
+    for (const receipt of receipts.all(workspaceId, id) as Receipt[]) {
+      deleteReceipt.run(workspaceId, receipt.id);
+      const file = receiptPath(workspaceId, receipt);
+      if (file) queueCleanup.run(file);
     }
   }
   // Large group undos must stay under SQLite's bind-variable limit; every chunk is still
@@ -397,6 +409,111 @@ function cleanDependencies(workspaceId: number, ids: number[]): void {
       ...chunk,
     );
   }
+}
+
+/** Deletes transactions in chunks, so a group undo larger than SQLite's bind limit still works. */
+function deleteTransactionsByIds(workspaceId: number, ids: number[], database = getDb()): number {
+  let removed = 0;
+  const CHUNK = 5000;
+  for (let i = 0; i < ids.length; i += CHUNK) {
+    const chunk = ids.slice(i, i + CHUNK);
+    removed += database
+      .prepare(
+        `DELETE FROM transactions WHERE workspace_id = ? AND id IN (${chunk.map(() => "?").join(",")})`,
+      )
+      .run(workspaceId, ...chunk).changes;
+  }
+  return removed;
+}
+
+/**
+ * Merchant memory this batch taught. A key is forgotten only when no transaction outside the
+ * batch still uses it; a merchant seen elsewhere keeps its learned category.
+ */
+function forgetBatchMerchantMemory(
+  workspaceId: number,
+  batchIds: number[],
+  database = getDb(),
+): number {
+  if (batchIds.length === 0) return 0;
+  const placeholders = batchIds.map(() => "?").join(",");
+  const keys = database
+    .prepare(
+      `SELECT DISTINCT merchant_key AS key FROM transactions
+       WHERE workspace_id = ? AND import_batch_id IN (${placeholders}) AND merchant_key IS NOT NULL`,
+    )
+    .all(workspaceId, ...batchIds) as { key: string }[];
+  if (keys.length === 0) return 0;
+  const stillUsed = database.prepare(
+    `SELECT 1 FROM transactions
+     WHERE workspace_id = ? AND merchant_key = ? AND deleted_at IS NULL
+       AND (import_batch_id IS NULL OR import_batch_id NOT IN (${placeholders}))
+     LIMIT 1`,
+  );
+  const forget = database.prepare(
+    "DELETE FROM merchant_categories WHERE workspace_id = ? AND merchant_key = ?",
+  );
+  let removed = 0;
+  for (const { key } of keys) {
+    if (stillUsed.get(workspaceId, key, ...batchIds)) continue;
+    removed += forget.run(workspaceId, key).changes;
+  }
+  return removed;
+}
+
+/** Undo the balance the batch wrote: restore the previous value, or remove the row it created. */
+function restoreBatchBalance(workspaceId: number, batch: ImportBatch, database = getDb()): void {
+  const db = database;
+  if (batch.balanceAsOf == null || batch.accountId == null) return;
+  let previous: { balance: number; asOf: string | null; source: string } | null = null;
+  if (batch.balanceAsOf !== "") {
+    try {
+      const meta = JSON.parse(batch.balanceAsOf) as {
+        asOf?: string | null;
+        source?: string;
+      };
+      previous = {
+        balance: batch.balanceValue ?? 0,
+        asOf: meta.asOf ?? null,
+        source: meta.source ?? "file",
+      };
+    } catch {
+      // An older batch stored a plain date; the value is still enough to restore.
+      previous = { balance: batch.balanceValue ?? 0, asOf: batch.balanceAsOf, source: "file" };
+    }
+  }
+  if (previous) {
+    const updated = db
+      .prepare(
+        `UPDATE account_balances SET balance = ?, source = ?, as_of = ?, updated_at = datetime('now')
+         WHERE workspace_id = ? AND account_id = ?`,
+      )
+      .run(previous.balance, previous.source, previous.asOf, workspaceId, batch.accountId).changes;
+    if (updated === 0) {
+      const account = db
+        .prepare("SELECT provider, number FROM accounts WHERE workspace_id = ? AND id = ?")
+        .get(workspaceId, batch.accountId) as { provider: string; number: string } | undefined;
+      if (account)
+        db.prepare(
+          `INSERT INTO account_balances
+             (workspace_id, provider, account_number, balance, account_id, source, as_of, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'))`,
+        ).run(
+          workspaceId,
+          account.provider,
+          account.number,
+          previous.balance,
+          batch.accountId,
+          previous.source,
+          previous.asOf,
+        );
+    }
+    return;
+  }
+  // The batch created the first balance; remove it unless a later action already changed it.
+  db.prepare(
+    "DELETE FROM account_balances WHERE workspace_id = ? AND account_id = ? AND source = 'file'",
+  ).run(workspaceId, batch.accountId);
 }
 
 export interface DeleteBatchResult {
@@ -441,13 +558,18 @@ export function deleteImportBatch(
     ).run(workspaceId, ...batches);
     const rows = deletableTransactions(workspaceId, batches);
     const ids = rows.map((r) => r.id);
-    cleanDependencies(workspaceId, ids);
-    if (ids.length > 0) {
-      const tx = ids.map(() => "?").join(",");
-      db.prepare(`DELETE FROM transactions WHERE workspace_id = ? AND id IN (${tx})`).run(
-        workspaceId,
-        ...ids,
-      );
+    // A merchant taught only by this batch leaves with it; one seen elsewhere stays learned.
+    forgetBatchMerchantMemory(workspaceId, batches, db);
+    cleanDependencies(workspaceId, ids, db);
+    deleteTransactionsByIds(workspaceId, ids, db);
+    // Unwind balances newest batch first, so chunk two restores chunk one's value before chunk one
+    // restores the value that predated the whole file.
+    const batchRows = batches
+      .map((id) => getImportBatch(workspaceId, id))
+      .filter((row): row is ImportBatch => row != null)
+      .sort((a, b) => b.id - a.id);
+    for (const row of batchRows) {
+      if (row.status !== "undone") restoreBatchBalance(workspaceId, row, db);
     }
     db.prepare(
       `UPDATE import_batches SET status = 'undone', updated_at = datetime('now') WHERE workspace_id = ? AND id IN (${placeholders})`,

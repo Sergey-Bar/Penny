@@ -98,6 +98,14 @@ describe("createRule validation", () => {
       q.createRule(ws, { field: "merchant", op: "contains", value: "x", categoryId: foreign }),
     ).toThrow(/category/i);
   });
+  it("rejects a value that normalizes to nothing", () => {
+    expect(() =>
+      q.createRule(ws, { field: "merchant", op: "contains", value: " . ", kind: "transfer" }),
+    ).toThrow(/merchant/i);
+    expect(() =>
+      q.createRule(ws, { field: "merchant", op: "equals", value: "branch", kind: "transfer" }),
+    ).toThrow(/merchant/i);
+  });
 });
 
 describe("previewRule / applyRuleToPast", () => {
@@ -155,5 +163,81 @@ describe("previewRule / applyRuleToPast", () => {
     expect(rows.map((r) => r.category_id)).toEqual([cat, cat, other]);
     expect(rows.map((r) => r.needs_review)).toEqual([0, 0, 1]);
     expect(q.previewRule(ws, rule).count).toBe(0);
+  });
+});
+
+describe("rule application undo", () => {
+  it("snapshots the matched rows before applying and restores them", async () => {
+    const { insertTransactions } = await import("@/server/db/queries/transactions");
+    const cred = (db.prepare("SELECT id FROM bank_credentials LIMIT 1").get() as { id: number }).id;
+    const [oldCategory, newCategory] = (
+      db
+        .prepare(
+          "SELECT id FROM categories WHERE workspace_id = ? AND kind = 'expense' ORDER BY id LIMIT 2",
+        )
+        .all(ws) as { id: number }[]
+    ).map((r) => r.id);
+    const base = {
+      accountNumber: "1",
+      type: "normal" as const,
+      date: "2026-08-01T00:00:00.000Z",
+      processedDate: "2026-09-10T00:00:00.000Z",
+      originalCurrency: "ILS",
+      status: "completed" as const,
+    };
+    insertTransactions(
+      ws,
+      [
+        { ...base, originalAmount: -11, chargedAmount: -11, description: "undo-snapshot-one" },
+        { ...base, originalAmount: -12, chargedAmount: -12, description: "undo-snapshot-two" },
+      ],
+      "isracard",
+      cred,
+      run,
+    );
+    db.prepare(
+      "UPDATE transactions SET category_id = ?, category_source = 'ai', category_origin = 'merchant', needs_review = 1 WHERE description LIKE 'undo-snapshot%'",
+    ).run(oldCategory);
+
+    const rule = {
+      field: "merchant" as const,
+      op: "contains" as const,
+      value: "undo-snapshot",
+      categoryId: newCategory,
+    };
+    const { applied, undoToken } = q.applyRuleToPastWithUndo(ws, rule);
+    expect(applied).toBe(2);
+    expect(undoToken).toBeTruthy();
+    const read = () =>
+      db
+        .prepare(
+          "SELECT category_id, category_source, category_origin, needs_review FROM transactions WHERE description LIKE 'undo-snapshot%' ORDER BY id",
+        )
+        .all() as {
+        category_id: number;
+        category_source: string;
+        category_origin: string;
+        needs_review: number;
+      }[];
+    expect(
+      read().every(
+        (r) =>
+          r.category_id === newCategory &&
+          r.category_source === "user" &&
+          r.category_origin === "rule" &&
+          r.needs_review === 0,
+      ),
+    ).toBe(true);
+
+    q.undoRuleApplication(ws, undoToken!);
+    expect(
+      read().every(
+        (r) =>
+          r.category_id === oldCategory &&
+          r.category_source === "ai" &&
+          r.category_origin === "merchant" &&
+          r.needs_review === 1,
+      ),
+    ).toBe(true);
   });
 });

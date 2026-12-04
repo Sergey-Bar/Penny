@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import Database from "better-sqlite3";
-import { readFileSync, readdirSync } from "node:fs";
+import { runMigrations } from "@/server/db/migrate";
 import {
   createCapturedCharge,
   matchCapturedCharges,
@@ -8,10 +8,7 @@ import {
 
 function fixture() {
   const db = new Database(":memory:");
-  for (const file of readdirSync("src/server/db/migrations")
-    .filter((f) => f.endsWith(".sql"))
-    .sort())
-    db.exec(readFileSync(`src/server/db/migrations/${file}`, "utf8"));
+  runMigrations(db);
   const ws = (db.prepare("SELECT id FROM workspaces LIMIT 1").get() as { id: number }).id;
   const newRun = () =>
     Number(

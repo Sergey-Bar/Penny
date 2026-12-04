@@ -6,6 +6,10 @@ import { getGlobalSetting } from "../db/queries/settings";
 import { decrypt, isKeyLocked } from "../lib/encryption";
 import { normalizeOllamaUrl } from "@/lib/url-guard";
 import { isCliAgent, runCliAgent } from "./cli-agent";
+import { AI_MODELS } from "./models";
+import { isPipKillSwitch } from "./gate";
+
+const CLAUDE_TIMEOUT_MS = 60_000;
 
 const SYSTEM = `You answer questions about a person's own household money, using ONLY the aggregated JSON data given.
 Answer in the same language as the question (Hebrew or English), in at most two short, calm sentences, numbers in ₪.
@@ -27,6 +31,7 @@ export async function completeAI(
   /** Only for a vision-capable provider (see aiSupportsImages); others ignore it. */
   image?: { base64: string; mediaType: VisionMediaType },
 ): Promise<string | null> {
+  if (isPipKillSwitch()) return null;
   const provider = getGlobalSetting("ai_provider");
 
   if (provider === "ollama") {
@@ -63,25 +68,28 @@ export async function completeAI(
       iv: Buffer.from(iv, "hex"),
       authTag: Buffer.from(authTag, "hex"),
     });
-    const res = await new Anthropic({ apiKey }).messages.create({
-      model: "claude-haiku-4-5-20251001",
-      max_tokens: maxTokens,
-      system,
-      messages: [
-        {
-          role: "user",
-          content: image
-            ? [
-                {
-                  type: "image",
-                  source: { type: "base64", media_type: image.mediaType, data: image.base64 },
-                },
-                { type: "text", text: user },
-              ]
-            : user,
-        },
-      ],
-    });
+    const res = await new Anthropic({ apiKey }).messages.create(
+      {
+        model: AI_MODELS.claude,
+        max_tokens: maxTokens,
+        system,
+        messages: [
+          {
+            role: "user",
+            content: image
+              ? [
+                  {
+                    type: "image",
+                    source: { type: "base64", media_type: image.mediaType, data: image.base64 },
+                  },
+                  { type: "text", text: user },
+                ]
+              : user,
+          },
+        ],
+      },
+      { timeout: CLAUDE_TIMEOUT_MS, signal: AbortSignal.timeout(CLAUDE_TIMEOUT_MS) },
+    );
     const block = res.content[0];
     return block?.type === "text" ? block.text.trim() || null : null;
   }
@@ -105,7 +113,7 @@ export async function completeAI(
           Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
-          model: "gpt-4o-mini",
+          model: AI_MODELS.openai,
           max_tokens: maxTokens,
           messages: [
             { role: "system", content: system },

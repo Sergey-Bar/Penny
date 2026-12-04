@@ -250,6 +250,17 @@ describe("applyBackup", () => {
     expect(fs.existsSync(path.join(dataDir, "receipts", "n.txt"))).toBe(false);
   });
 
+  it("uses a fallback app version when npm does not provide one", () => {
+    const saved = process.env.npm_package_version;
+    delete process.env.npm_package_version;
+    try {
+      expect(open(backup.createBackup(PASS).bytes).appVersion).toBe("1.0.0");
+    } finally {
+      if (saved === undefined) delete process.env.npm_package_version;
+      else process.env.npm_package_version = saved;
+    }
+  });
+
   it("restores an older backup that has no files list", () => {
     settings.setGlobalSetting("core", "v-old");
     const p = open(backup.createBackup(PASS).bytes);

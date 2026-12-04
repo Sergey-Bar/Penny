@@ -46,7 +46,7 @@ it("off Vercel nothing changes", async () => {
   expect(hosts.isAllowedHost("penny-demo.vercel.app")).toBe(false);
 });
 
-it("the public demo refuses actions that would lock, wipe or take it over, but still reads", async () => {
+it("the public demo reads and previews, but never saves", async () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "penny-demo-"));
   try {
     const { proxy } = await onVercel(dataDir);
@@ -65,10 +65,14 @@ it("the public demo refuses actions that would lock, wipe or take it over, but s
       ["/api/backup/restore", "POST"],
       ["/api/profiles", "POST"],
       ["/api/access", "POST"],
+      ["/api/transactions/manual", "POST"],
+      ["/api/import/save", "POST"],
+      ["/api/budgets", "PUT"],
     ])
       expect(req(path, method).status, `${method} ${path}`).toBe(403);
     expect(req("/api/summary", "GET").status).toBe(200);
-    expect(req("/api/transactions/manual", "POST").status).toBe(200); // playing with the demo is fine
+    expect(req("/api/import/preview", "POST").status).toBe(200);
+    expect(req("/api/preferences", "PUT").status).toBe(200);
   } finally {
     globalThis._db?.close();
     globalThis._db = undefined;

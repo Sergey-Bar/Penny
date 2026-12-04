@@ -18,7 +18,7 @@ PRefund
 ^`);
     expect(rows).toEqual([
       {
-        date: "2026-05-02",
+        date: "2026-02-05",
         amount: -120.5,
         payee: "Supermarket",
         memo: "Groceries",
@@ -26,7 +26,7 @@ PRefund
         cleared: "*",
       },
       {
-        date: "2026-05-03",
+        date: "2026-03-05",
         amount: 50,
         payee: "Refund",
         memo: null,
@@ -38,6 +38,11 @@ PRefund
 
   it("accepts a day-first date when the first part cannot be a month", () => {
     expect(parseQif("D25/05/2026\nT-1\nPShop\n^")[0].date).toBe("2026-05-25");
+  });
+
+  it("handles a single-digit day and pads zero-padded days", () => {
+    expect(parseQif("D05/03/2024\nT-1\nPShop\n^")[0].date).toBe("2024-03-05");
+    expect(parseQif("D1/2/2024\nT-1\nPShop\n^")[0].date).toBe("2024-02-01");
   });
 
   it("turns QIF into import rows", async () => {
@@ -52,7 +57,7 @@ PShop
     expect(result.format).toBe("csv");
     expect(result.sheets[0].rows).toEqual([
       ["Date", "Description", "Amount", "Memo", "Category"],
-      ["2026-05-02", "Shop", "-12", "", ""],
+      ["2026-02-05", "Shop", "-12", "", ""],
     ]);
   });
 

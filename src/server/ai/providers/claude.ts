@@ -10,6 +10,9 @@ import type {
 } from "../types";
 import { buildCategorizationPrompt, SYSTEM_PROMPT } from "../prompts";
 import { parseCategoryResponse } from "./parse";
+import { AI_MODELS } from "../models";
+
+const CLAUDE_TIMEOUT_MS = 60_000;
 
 export class ClaudeProvider implements AIProvider {
   private client: Anthropic;
@@ -32,12 +35,15 @@ export class ClaudeProvider implements AIProvider {
       pastCorrections,
     );
 
-    const response = await this.client.messages.create({
-      model: "claude-haiku-4-5-20251001",
-      max_tokens: 4096,
-      system: SYSTEM_PROMPT,
-      messages: [{ role: "user", content: prompt }],
-    });
+    const response = await this.client.messages.create(
+      {
+        model: AI_MODELS.claude,
+        max_tokens: 4096,
+        system: SYSTEM_PROMPT,
+        messages: [{ role: "user", content: prompt }],
+      },
+      { timeout: CLAUDE_TIMEOUT_MS, signal: AbortSignal.timeout(CLAUDE_TIMEOUT_MS) },
+    );
 
     const text = response.content[0].type === "text" ? response.content[0].text : "";
 

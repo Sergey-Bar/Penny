@@ -7,6 +7,7 @@ import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SettingCard } from "@/components/settings/section-shell";
 import { shekels } from "@/lib/money";
+import { fetchJSON } from "@/lib/api";
 
 interface Item {
   key: string;
@@ -20,9 +21,8 @@ interface Item {
 }
 
 async function load(): Promise<Item[]> {
-  const response = await fetch("/api/reconciliation", { cache: "no-store" });
-  if (!response.ok) throw new Error("reconciliation");
-  return ((await response.json()) as { items?: Item[] }).items ?? [];
+  const data = await fetchJSON<{ items?: Item[] }>("/api/reconciliation");
+  return data.items ?? [];
 }
 
 export function ReconciliationList() {
@@ -36,12 +36,15 @@ export function ReconciliationList() {
     );
 
   async function dismiss(key: string) {
-    const response = await fetch("/api/reconciliation", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ key }),
-    });
-    if (!response.ok) return toast.error(t("dismiss"));
+    try {
+      await fetchJSON("/api/reconciliation", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ key }),
+      });
+    } catch {
+      return toast.error(t("dismiss"));
+    }
     await qc.invalidateQueries({ queryKey: ["reconciliation"] });
     toast.success(t("dismiss"));
   }

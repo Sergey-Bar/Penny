@@ -3,7 +3,7 @@
 import { Forward, Back } from "@/components/ui/dir-chevron";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowLeftRight,
   Baby,
@@ -65,6 +65,7 @@ interface BudgetsStepProps {
 
 export function BudgetsStep({ onComplete, onBack }: BudgetsStepProps) {
   const t = useTranslations("setup");
+  const locale = useLocale();
   const { data: categories = [], isLoading } = useQuery({
     queryKey: ["categories", "expense"],
     queryFn: () => getCategories("expense"),
@@ -194,7 +195,7 @@ export function BudgetsStep({ onComplete, onBack }: BudgetsStepProps) {
         </span>
         {total > 0 && (
           <span className="font-bold tabular-nums text-foreground">
-            {t("budgetsTotal", { total: total.toLocaleString() })}
+            {t("budgetsTotal", { total: total.toLocaleString(locale) })}
           </span>
         )}
       </div>

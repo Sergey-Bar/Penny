@@ -231,6 +231,55 @@ test.describe("money features", () => {
     await page.goto("/tips");
     await expect(page.getByRole("heading", { level: 1, name: "Money tips" })).toBeVisible();
   });
+
+  test("@p0 editing a category budget in the table saves the new amount", async ({
+    page,
+    request,
+    baseURL,
+  }) => {
+    const headers = { origin: baseURL! };
+    await page.context().addCookies([{ name: "NEXT_LOCALE", value: "en", url: baseURL! }]);
+
+    const categoriesResponse = await request.get("/api/categories?kind=expense&leavesOnly=1", {
+      headers,
+    });
+    expect(categoriesResponse.ok()).toBe(true);
+    const categories = (await categoriesResponse.json()) as { id: number }[];
+    expect(categories.length, "seeded expense categories").toBeGreaterThan(0);
+    const target = categories[0]!;
+
+    const seeded = await request.put("/api/budgets", {
+      headers,
+      data: { categoryId: target.id, amount: 123 },
+    });
+    expect(seeded.ok()).toBe(true);
+
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(
+      new Date(),
+    );
+    const created = await request.post("/api/transactions/manual", {
+      headers: { ...headers, "idempotency-key": `qa-budget-${Date.now()}` },
+      data: { kind: "expense", amount: 12.34, date: today, description: "QA budget edit" },
+    });
+    expect(created.ok()).toBe(true);
+
+    await page.goto("/budget");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const edit = page.getByRole("button", { name: /Edit the budget for/ }).first();
+    await expect(edit).toBeVisible();
+    await edit.click();
+    const input = page.getByRole("spinbutton");
+    await input.fill("456");
+    await input.press("Enter");
+
+    await expect
+      .poll(async () => {
+        const response = await request.get("/api/budgets", { headers });
+        const rows = (await response.json()) as { categoryId: number; monthlyAmount: number }[];
+        return rows.find((row) => row.categoryId === target.id)?.monthlyAmount;
+      })
+      .toBe(456);
+  });
 });
 
 test.describe("PWA", () => {

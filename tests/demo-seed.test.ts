@@ -1,25 +1,14 @@
 import { describe, it, expect, afterEach } from "vitest";
 import Database from "better-sqlite3";
-import { readFileSync, readdirSync } from "node:fs";
+import { runMigrations } from "@/server/db/migrate";
 import { ensureDemoData } from "@/server/demo/seed";
 
 const connections: Database.Database[] = [];
 function fixture() {
   const db = new Database(":memory:");
   connections.push(db);
-  for (const file of readdirSync("src/server/db/migrations")
-    .filter((f) => f.endsWith(".sql"))
-    .sort()) {
-    db.exec(readFileSync(`src/server/db/migrations/${file}`, "utf8"));
-  }
+  runMigrations(db);
   db.pragma("foreign_keys = ON");
-  // migrate.ts adds these two columns in code (049), so the SQL files alone don't have them.
-  const goalColumns = new Set(
-    (db.pragma("table_info(goals)") as { name: string }[]).map((c) => c.name),
-  );
-  if (!goalColumns.has("kind"))
-    db.exec("ALTER TABLE goals ADD COLUMN kind TEXT NOT NULL DEFAULT 'general'");
-  if (!goalColumns.has("details")) db.exec("ALTER TABLE goals ADD COLUMN details TEXT");
   return db;
 }
 

@@ -54,6 +54,7 @@ const MERCHANT = [
   new RegExp(String.raw`\sב-\s*([^\d\s].*?)${STOP}`),
 ];
 const TRIGGER = /עסק[הא]|חוי?ב|חיוב|רכישה|אושר/;
+const FOREIGN_CURRENCY = /\$|€|£|\b(?:USD|EUR|GBP)\b|דולר|יורו|אירו/i;
 
 /** Date in the text (dd/mm[/yy]), or today. A dd/mm later than today is last year's. */
 function smsDate(text: string, today: string): string {
@@ -76,6 +77,7 @@ function smsDate(text: string, today: string): string {
 export function parseBankSms(raw: string, today: string): CapturedCharge | null {
   const text = norm(raw);
   if (text.startsWith("/") || !TRIGGER.test(text)) return null;
+  if (FOREIGN_CURRENCY.test(text)) return null;
   const a = text.match(AMOUNT);
   if (!a) return null;
   if (a[2] && !/ש"ח|₪|ILS|שקלים/.test(a[2])) return null;

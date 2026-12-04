@@ -1,13 +1,25 @@
 "use client";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
+import { toast } from "sonner";
 import { ApiError } from "@/lib/api";
 
 export function QueryProvider({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
     () =>
       new QueryClient({
+        // A failed query must say so: without this, every card that renders only its "empty"
+        // state makes a network or server error look like the user has no data.
+        queryCache: new QueryCache({
+          onError: (error) => {
+            const message =
+              error instanceof Error && error.message.trim()
+                ? error.message
+                : "Could not load data.";
+            toast.error(message);
+          },
+        }),
         defaultOptions: {
           queries: {
             staleTime: 30_000,

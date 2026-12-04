@@ -94,6 +94,21 @@ describe("replacePensionAssets", () => {
     expect(assets().map((a) => [a.note, a.value])).toEqual([["pension:excellence:a", 250]]);
   });
 
+  it("re-keys fund-scoped assets when a second connection for the same fund is added", () => {
+    replacePensionAssets(holder.db, 1, 7, [account("a", 100), account("b", 50)]);
+    holder.db
+      .prepare(
+        `INSERT INTO pension_connections (id, workspace_id, fund_id, credentials_encrypted, iv, auth_tag)
+         VALUES (8, 1, 'excellence', x'00', x'00', x'00')`,
+      )
+      .run();
+    replacePensionAssets(holder.db, 1, 7, [account("a", 100), account("b", 50)]);
+    expect(assets().map((a) => [a.note, a.value])).toEqual([
+      ["pension:excellence:7:a", 100],
+      ["pension:excellence:7:b", 50],
+    ]);
+  });
+
   it("migrates legacy connection-id asset keys in-place without duplicating", () => {
     holder.db
       .prepare(

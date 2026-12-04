@@ -176,4 +176,23 @@ describe("Financy client", () => {
   it("rejects a client without credentials", () => {
     expect(() => new FinancyClient({ clientId: "", clientSecret: "" })).toThrow(FinancyError);
   });
+
+  it("refuses a plain-http base URL, except on loopback", () => {
+    expect(
+      () =>
+        new FinancyClient({
+          clientId: "id",
+          clientSecret: "secret",
+          baseUrl: "http://financy.example",
+        }),
+    ).toThrow(/https/i);
+    expect(
+      () =>
+        new FinancyClient({
+          clientId: "id",
+          clientSecret: "secret",
+          baseUrl: "http://127.0.0.1:8080",
+        }),
+    ).not.toThrow();
+  });
 });

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { redact } from "@/server/lib/redact";
+import { baseUrlOf } from "@/server/open-banking/client";
 
 /**
  * Financy / Open-Finance.ai read-only client. Authentication is OAuth client credentials, issued to
@@ -160,7 +161,14 @@ export class FinancyClient {
   ) {
     if (!config.clientId.trim() || !config.clientSecret.trim())
       throw new FinancyError("unauthorized", "Financy client id and secret are required");
-    this.base = (config.baseUrl?.trim() || DEFAULT_BASE).replace(/\/+$/, "");
+    try {
+      this.base = config.baseUrl?.trim() ? baseUrlOf({ baseUrl: config.baseUrl }) : DEFAULT_BASE;
+    } catch (error) {
+      throw new FinancyError(
+        "bad_response",
+        error instanceof Error ? error.message : String(error),
+      );
+    }
   }
 
   private async getToken(force = false): Promise<string> {

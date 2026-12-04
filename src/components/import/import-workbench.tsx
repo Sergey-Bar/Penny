@@ -9,6 +9,7 @@ import { israelToday } from "@/lib/dates";
 import { randomId } from "@/lib/random-id";
 import { clearDefaultAccountStamp, statementBalanceAccount } from "@/lib/import/draft";
 import { normalizeImportRow } from "@/lib/import/normalize";
+import { apiFetch } from "@/lib/api";
 import { SourcePicker } from "@/components/import/source-picker";
 import { ImportGrid } from "@/components/import/import-grid";
 import { SummaryBar } from "@/components/import/summary-bar";
@@ -104,7 +105,7 @@ const MAPPING_FIELDS: { key: keyof ImportMapping; label: string }[] = [
 ];
 
 async function requestJson<T>(url: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(url, init);
+  const response = await apiFetch(url, init);
   const body = (await response.json().catch(() => null)) as
     (T & { error?: string; code?: string }) | null;
   if (!response.ok) {

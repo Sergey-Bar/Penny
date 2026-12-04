@@ -193,10 +193,15 @@ export function friendlyError(status: number | "network", body = "", lang = uiLa
   return status in m ? m[status as keyof typeof m] : status >= 500 ? m.server : m[400];
 }
 
-export async function fetchJSON<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${BASE}${url}`, withWorkspaceHeader(init)).catch(() => {
+/** A first-party request that needs the raw Response (a file download or an event stream). */
+export async function apiFetch(url: string, init?: RequestInit): Promise<Response> {
+  return fetch(`${BASE}${url}`, withWorkspaceHeader(init)).catch(() => {
     throw new ApiError(friendlyError("network"), "network");
   });
+}
+
+export async function fetchJSON<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await apiFetch(url, init);
   if (!res.ok) {
     const text = await res.text().catch(() => "");
     let code: string | undefined;

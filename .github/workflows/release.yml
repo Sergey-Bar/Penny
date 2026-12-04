@@ -102,7 +102,7 @@ jobs:
           PUPPETEER_SKIP_DOWNLOAD: "1"
       - run: npm run security:deps
       - run: npm run security:signatures
-      - run: npm test
+      # Tests run in the gate job; the desktop job only packages the already-tested commit.
       - run: npm run desktop:build
       - name: Collect the installers
         shell: bash
@@ -152,7 +152,15 @@ jobs:
           merge-multiple: true
       # The Windows app installs updates itself only when the installer matches this list.
       - name: Checksums
-        run: cd out && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+        run: |
+          cd out
+          # The Docker installers download the source archive, so the signed list must name it too.
+          tag="$GITHUB_REF_NAME"
+          for ext in tar.gz zip; do
+            curl -fsSL "https://github.com/${GITHUB_REPOSITORY}/archive/refs/tags/${tag}.${ext}" -o "${tag}.${ext}"
+          done
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
       # The app installs an update only when this list is signed by the release key (desktop/update.cjs).
       # No key, no release: an unsigned list would turn every user's auto-update off.
       - name: Sign the checksums
@@ -180,38 +188,52 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" out/* --title "Penny $GITHUB_REF_NAME" --notes-file .github/release-notes.md --generate-notes
 
-  deploy-demo:
+  # The public demo image is built once per release and pulled by the Render service.
+  demo-image:
     needs: publish
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    env:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      packages: write
     steps:
-      - name: Note missing deployment token
-        if: env.VERCEL_TOKEN == ''
-        run: echo "::warning::Set the VERCEL_TOKEN repository secret to deploy the demo after releases."
-      - name: Check out the released version
-        if: env.VERCEL_TOKEN != ''
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Node.js
-        if: env.VERCEL_TOKEN != ''
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-          package-manager-cache: false
-      - name: Install Vercel CLI
-        if: env.VERCEL_TOKEN != ''
-        run: npm install --global vercel@68.0.0 # zizmor: ignore[adhoc-packages] Exact Vercel CLI version pinned for the release-only deploy.
-      - name: Link and pull production settings
-        if: env.VERCEL_TOKEN != ''
+      - name: Log in to GitHub Container Registry
+        env:
+          REGISTRY_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: echo "$REGISTRY_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+      - name: Build and push the demo image
         run: |
-          vercel link --yes --project penny --scope sergeybaris-9233s-projects --token="$VERCEL_TOKEN"
-          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
-      - name: Build and deploy the released version
-        if: env.VERCEL_TOKEN != ''
+          tag="$GITHUB_REF_NAME"
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker build \
+            --platform linux/amd64 \
+            --build-arg PENNY_RUN_TESTS=0 \
+            --build-arg PENNY_COMMIT="${GITHUB_SHA::7}" \
+            -t "$image:$tag" \
+            -t "$image:latest" .
+          docker push "$image:$tag"
+          docker push "$image:latest"
+
+  # The free public demo on Render (render.yaml) is an image-backed service.
+  # Its deploy hook pulls exactly the image built for this tag, and only this job calls it:
+  # no preview environments and no per-PR deploys.
+  deploy-render:
+    needs: demo-image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+    steps:
+      - name: Note missing Render deploy hook
+        if: env.RENDER_DEPLOY_HOOK_URL == ''
+        run: echo "::warning::Set RENDER_DEPLOY_HOOK_URL (Render service Settings -> Deploy Hook) to update the free demo after releases."
+      - name: Deploy the released image
+        if: env.RENDER_DEPLOY_HOOK_URL != ''
         run: |
-          vercel build --prod --token="$VERCEL_TOKEN"
-          vercel deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN"
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME}"
+          encoded="$(node -p 'encodeURIComponent(process.argv[1])' "$image")"
+          curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL&imgURL=$encoded"

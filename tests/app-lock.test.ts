@@ -62,6 +62,18 @@ describe("app lock and key wrapping", () => {
     expect(results.filter((r) => r.ok === false && r.reason === "wait")).toHaveLength(3);
   });
 
+  it("keeps remote/LAN failures in a separate back-off bucket from loopback", async () => {
+    const { lock } = await fresh();
+    await lock.enableLock("12345678", 15);
+    const t0 = 2_500_000;
+    expect(await lock.checkSecret("nope", t0, "remote")).toMatchObject({ reason: "wrong" });
+    expect(await lock.checkSecret("12345678", t0 + 500, "remote")).toMatchObject({
+      reason: "wait",
+    });
+    expect(lock.backoff(t0 + 500, "local")).toBeNull();
+    expect(await lock.checkSecret("12345678", t0 + 500, "local")).toEqual({ ok: true });
+  });
+
   it("backs off exponentially after wrong attempts", async () => {
     const { lock } = await fresh();
     await lock.enableLock("12345678", 15);

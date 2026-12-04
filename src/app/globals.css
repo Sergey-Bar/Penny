@@ -44,6 +44,8 @@
   --color-status-on-track: var(--status-on-track);
   --color-status-heads-up: var(--status-heads-up);
   --color-status-over: var(--status-over);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
   --color-gold: var(--gold);
   --color-action: var(--action);
   --color-status-plenty-left: var(--status-plenty-left);
@@ -165,6 +167,8 @@
   --status-heads-up: #9a2800;
   --status-over: #a8000f;
   --status-plenty-left: #55535f;
+  --success: var(--status-on-track);
+  --warning: var(--status-heads-up);
   --radius: 0.875rem;
   /* iOS segmented control: tertiary fill track, white thumb. */
   --segmented: #76728f1f;
@@ -221,6 +225,8 @@
   --status-heads-up: #ff9f0a;
   --status-over: #ff8a80;
   --status-plenty-left: #aaa7b5;
+  --success: var(--status-on-track);
+  --warning: var(--status-heads-up);
   --segmented: #7676803d;
   --segmented-thumb: #3a3944;
   --sidebar: #0c0b0f;
@@ -249,6 +255,8 @@
   --status-on-track: #7ee2a8;
   --status-heads-up: #ffd27a;
   --status-over: #ffb4ab;
+  --success: var(--status-on-track);
+  --warning: var(--status-heads-up);
   position: relative;
   isolation: isolate;
   overflow: hidden;

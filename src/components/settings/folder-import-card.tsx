@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { getFolderImport, updateFolderImport, type FolderImportConfig } from "@/lib/api";
 import { SettingCard } from "@/components/settings/section-shell";
@@ -17,6 +17,7 @@ const FOLDER_ERRORS = ["pdf", "xlsNotSupported", "noHeader", "noRows", "unknownW
 /** Auto-import from a folder: toggle, folder, account name, interval, scan now and recent history. */
 export function FolderImportCard() {
   const t = useTranslations("fileImport.folder");
+  const locale = useLocale();
   const queryClient = useQueryClient();
   // shortcut: new-transactions toast only while this page is open (polls every minute); a global notifier would need app-shell wiring.
   const { data } = useQuery({
@@ -49,7 +50,7 @@ export function FolderImportCard() {
   });
 
   if (!data) return null;
-  const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : t("never"));
+  const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(locale) : t("never"));
   // Known codes from the folder scan are translated; anything else is raw text, shown as is.
   const errorText = (code: string) =>
     code === "tooMany"

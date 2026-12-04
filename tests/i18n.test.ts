@@ -21,4 +21,17 @@ describe("i18n", () => {
     expect(keys(en)).toContain("rules.title");
     expect(keys(he)).toContain("nav.insights");
   });
+  it("has both languages for the UI strings moved out of components", () => {
+    for (const key of [
+      "futureBreakdowns.assetsHint",
+      "futureBreakdowns.availableEarlyRetirement",
+      "otpDialog.required",
+      "sonner.notifications",
+      "investmentHouses.deleteAssetsQuestion",
+      "investments.allProviders",
+    ]) {
+      expect(keys(en)).toContain(key);
+      expect(keys(he)).toContain(key);
+    }
+  });
 });

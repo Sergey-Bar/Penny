@@ -29,7 +29,12 @@ export function backupBeforeMigration(db: Database.Database, reason: string): st
   if (userTables.n === 0) return null;
 
   const dir = backupDir();
-  fs.mkdirSync(dir, { recursive: true });
+  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+  try {
+    fs.chmodSync(dir, 0o700);
+  } catch {
+    // Best effort on filesystems without POSIX modes.
+  }
 
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   const target = path.join(dir, `penny-${stamp}-${reason}.db`);
@@ -58,6 +63,8 @@ export function snapshotTo(db: Database.Database, target: string): void {
     }
     fs.copyFileSync(db.name, target);
   }
+  // A copy of the database is as sensitive as the database itself.
+  fs.chmodSync(target, 0o600);
 }
 
 function pruneBackups(dir: string): void {

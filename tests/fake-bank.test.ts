@@ -68,6 +68,8 @@ const installment = tx("2026-10-15", "KSP", -300, {
 const amazon = tx("2026-12-02", "AMAZON MKTPLACE", -190, {
   originalAmount: -50,
   originalCurrency: "USD",
+  // The card already converted the charge; the row is in shekels like the rest of the card.
+  chargedCurrency: "ILS",
 });
 const woltPending = tx("2026-12-03", "וולט", -120, { status: "pending", identifier: undefined });
 const woltDone = tx("2026-12-03", "וולט", -120, {

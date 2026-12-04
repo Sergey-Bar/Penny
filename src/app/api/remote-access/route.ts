@@ -3,10 +3,12 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import {
   disableRemoteAccess,
+  getRemoteAccess,
   RemoteAccessError,
   remoteAccessStatus,
   setRemoteAccess,
 } from "@/server/remote-access/config";
+import { lockReauth } from "@/server/lib/lock-reauth";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +18,7 @@ const schema = z.object({
   teamDomain: z.string().trim().max(253).optional(),
   aud: z.string().trim().max(128).optional(),
   users: z.array(z.string().trim().max(254)).max(20).optional(),
+  secret: z.string().max(200).optional(),
 });
 
 export const GET = handle("remote-access", async () => {
@@ -24,6 +27,11 @@ export const GET = handle("remote-access", async () => {
 
 export const PUT = handle("remote-access", async (request: Request) => {
   const body = await readValidatedJson(request, schema);
+  // Enabling remote access opens a second network path: re-ask for the lock passphrase.
+  if (body.mode !== "off" && getRemoteAccess().mode === "off") {
+    const refused = await lockReauth(body.secret);
+    if (refused) return refused;
+  }
   try {
     return NextResponse.json(setRemoteAccess(body));
   } catch (error) {

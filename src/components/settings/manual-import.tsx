@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { BANK_PROVIDERS } from "@/lib/types";
 import { INVESTMENT_HOUSES } from "@/lib/investment-houses";
 import { translateProviderName } from "@/lib/i18n-data";
+import { fetchJSON } from "@/lib/api";
 
 const OTHER = "other";
 
@@ -41,7 +42,7 @@ export function ManualImport() {
   const [chosen, setChosen] = useState<string>("");
   const flag = useQuery({
     queryKey: ["import-v2-flag"],
-    queryFn: async () => (await (await fetch("/api/import/flag")).json()) as { enabled?: boolean },
+    queryFn: () => fetchJSON<{ enabled?: boolean }>("/api/import/flag"),
   });
 
   const groups = useMemo(() => {
@@ -106,7 +107,7 @@ export function ManualImport() {
             <InstitutionGrid>
               <InstitutionTile
                 label={t("manualOther")}
-                color="#94a3b8"
+                color="var(--muted-foreground)"
                 selected={chosen === OTHER}
                 onClick={() => setChosen(OTHER)}
               />

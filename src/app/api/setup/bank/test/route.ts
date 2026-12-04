@@ -1,13 +1,14 @@
 import { handle, readJson } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import {
+  getBankCredentialMeta,
   getBankCredentials,
   getRequiresManualTwoFactor,
 } from "@/server/db/queries/bank-credentials";
 import { scrapeBank } from "@/server/scrapers";
 import { connectOpenBanking } from "@/server/open-banking/client";
 import { connectWise } from "@/server/wise/client";
-import type { BankProvider } from "@/lib/types";
+import { BANK_PROVIDERS, type BankProvider } from "@/lib/types";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { demoBlockedResponse } from "@/server/demo/guard";
 import { tryAcquireSync } from "@/server/sync/lock";
@@ -18,14 +19,44 @@ export const POST = handle("setup/bank/test", async (request: Request) => {
 
   const workspaceId = getWorkspaceIdFromRequest(request);
   const body = (await readJson(request)) as {
-    provider: string;
-    credentialId?: number;
-    credentials?: Record<string, string>;
+    provider?: unknown;
+    credentialId?: unknown;
+    credentials?: unknown;
   };
 
+  const credentialId = body.credentialId === undefined ? undefined : Number(body.credentialId);
+  if (credentialId !== undefined && (!Number.isSafeInteger(credentialId) || credentialId <= 0))
+    return NextResponse.json({ success: false, message: "Invalid credential" }, { status: 400 });
+
+  const meta = credentialId !== undefined ? getBankCredentialMeta(workspaceId, credentialId) : null;
+  if (credentialId !== undefined && !meta) {
+    return NextResponse.json({ success: false, message: "Credential not found" }, { status: 404 });
+  }
+  if (!meta && typeof body.provider !== "string") {
+    return NextResponse.json({ success: false, message: "Missing provider" }, { status: 400 });
+  }
+  // An existing credential owns its provider; the request cannot switch it to another bank.
+  const provider = meta?.provider ?? (body.provider as string);
+  if (!BANK_PROVIDERS.some((b) => b.id === provider)) {
+    return NextResponse.json({ success: false, message: "Unknown provider" }, { status: 400 });
+  }
+
+  if (
+    body.credentials !== undefined &&
+    (typeof body.credentials !== "object" || Array.isArray(body.credentials))
+  )
+    return NextResponse.json({ success: false, message: "Invalid credentials" }, { status: 400 });
+
+  const supplied =
+    body.credentials && typeof body.credentials === "object"
+      ? Object.fromEntries(
+          Object.entries(body.credentials as Record<string, unknown>).filter(
+            (entry): entry is [string, string] => typeof entry[1] === "string",
+          ),
+        )
+      : null;
   const credentials =
-    body.credentials ??
-    (body.credentialId != null ? getBankCredentials(workspaceId, body.credentialId) : null);
+    supplied ?? (credentialId !== undefined ? getBankCredentials(workspaceId, credentialId) : null);
 
   if (!credentials) {
     return NextResponse.json(
@@ -35,7 +66,7 @@ export const POST = handle("setup/bank/test", async (request: Request) => {
   }
 
   const manualTwoFactor =
-    body.credentialId != null ? getRequiresManualTwoFactor(workspaceId, body.credentialId) : false;
+    credentialId !== undefined ? getRequiresManualTwoFactor(workspaceId, credentialId) : false;
 
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
@@ -51,19 +82,13 @@ export const POST = handle("setup/bank/test", async (request: Request) => {
   let result;
   try {
     result =
-      body.provider === "openBanking"
+      provider === "openBanking"
         ? await connectOpenBanking(credentials, sevenDaysAgo)
-        : body.provider === "wise"
+        : provider === "wise"
           ? await connectWise(credentials, sevenDaysAgo)
-          : await scrapeBank(
-              workspaceId,
-              body.provider as BankProvider,
-              credentials,
-              sevenDaysAgo,
-              {
-                manualTwoFactor,
-              },
-            );
+          : await scrapeBank(workspaceId, provider as BankProvider, credentials, sevenDaysAgo, {
+              manualTwoFactor,
+            });
   } finally {
     release();
   }

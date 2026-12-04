@@ -4,6 +4,7 @@ import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { getPipMode, isPipEnabled, isPipKillSwitch, pipProviderName } from "@/server/lib/pip-mode";
 import { getGlobalSetting } from "@/server/db/queries/settings";
 import { listConsent } from "@/server/pip/repository";
+import { AI_MODELS } from "@/server/ai/models";
 
 export const dynamic = "force-dynamic";
 
@@ -19,8 +20,10 @@ export const GET = handle("pip/status", async (request: Request) => {
       provider === "ollama"
         ? (getGlobalSetting("ai_ollama_model") ?? "llama3.1")
         : provider === "claude"
-          ? "claude-haiku-4-5-20251001"
-          : provider,
+          ? AI_MODELS.claude
+          : provider === "openai"
+            ? AI_MODELS.openai
+            : provider,
     consent: listConsent(workspaceId),
     scopes: ["minimized_facts", "tool_results", "conversation_summary"],
   });

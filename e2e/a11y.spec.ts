@@ -27,8 +27,19 @@ for (const theme of ["light", "dark"] as const) {
         const response = await page.goto(route);
         expect(response?.status(), `${route} must render, not redirect to an error page`).toBe(200);
         await page.getByRole("heading", { level: 1 }).waitFor();
-        // Let the first client render commit before axe reads the tree.
-        await page.waitForTimeout(500);
+        // Wait for data and hydration instead of a fixed pause: no busy card or skeleton may remain.
+        await expect
+          .poll(() => page.locator('[aria-busy="true"], [data-slot="skeleton"]').count(), {
+            timeout: 15_000,
+          })
+          .toBe(0);
+        // Two frames let the committed client tree paint before axe reads it.
+        await page.evaluate(
+          () =>
+            new Promise<void>((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+            ),
+        );
 
         const results = await new AxeBuilder({ page }).disableRules(["color-contrast"]).analyze();
         const blocking = results.violations.filter((violation) =>
@@ -60,12 +71,10 @@ test.describe("keyboard contract", () => {
     }
     expect(focused).not.toBe("BODY");
 
-    await page.goto("/settings");
-    const trigger = page.getByRole("button").first();
-    if (await trigger.isVisible()) {
-      await trigger.focus();
-      await page.keyboard.press("Enter");
-      await page.keyboard.press("Escape");
-    }
+    await page.goto("/transactions?add=1");
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
   });
 });

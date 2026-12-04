@@ -2,6 +2,7 @@ import "server-only";
 
 import { getDb } from "@/server/db";
 import type { JobLane, JobRow, JobStatus, EnqueueJobInput } from "./types";
+import { getJobHandler } from "./registry";
 import { sqlTime, sqlTimeAfter } from "./locks";
 
 /** Default lane and priority per plan: a post-process runs before the next credential's sync. */
@@ -73,7 +74,8 @@ export function enqueueJob(input: EnqueueJobInput): EnqueueResult {
   const workspaceId = input.workspaceId ?? null;
   const lane = input.lane ?? DEFAULT_LANE[type] ?? "maintenance";
   const priority = input.priority ?? DEFAULT_PRIORITY[type] ?? 100;
-  const maxAttempts = input.maxAttempts ?? DEFAULT_MAX_ATTEMPTS[type] ?? 5;
+  const maxAttempts =
+    input.maxAttempts ?? getJobHandler(type)?.maxAttempts ?? DEFAULT_MAX_ATTEMPTS[type] ?? 5;
   const payloadJson = JSON.stringify(input.payload ?? {});
   const shadow = input.shadow ? 1 : 0;
   const now = Date.now();
@@ -121,13 +123,15 @@ export function getJob(id: number): JobRow | null {
   return (getDb().prepare("SELECT * FROM jobs WHERE id = ?").get(id) as JobRow | undefined) ?? null;
 }
 
-/** Makes an expired lease claimable again without counting a new attempt. */
+/** Makes an expired lease claimable again without counting a new attempt; an exhausted job dies. */
 export function requeueExpiredLeases(): number {
   const now = sqlTime();
   return getDb()
     .prepare(
       `UPDATE jobs
-       SET status = 'queued', lease_owner = NULL, lease_expires_at = NULL,
+       SET status = CASE WHEN attempts >= max_attempts THEN 'dead' ELSE 'queued' END,
+           lease_owner = NULL, lease_expires_at = NULL,
+           completed_at = CASE WHEN attempts >= max_attempts THEN datetime('now') END,
            updated_at = datetime('now')
        WHERE status = 'leased' AND lease_expires_at IS NOT NULL AND lease_expires_at < ?`,
     )

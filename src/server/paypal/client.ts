@@ -208,6 +208,11 @@ export class PayPalClient {
         );
         const totalPages = num(record(payload).total_pages ?? 1);
         if (rows.length === 0 || page >= totalPages) break;
+        if (page === MAX_PAGES)
+          throw new PayPalError(
+            "bad_response",
+            `PayPal returned more than ${MAX_PAGES} transaction pages; narrow the date range`,
+          );
       }
       cursor = new Date(windowEnd.getTime() + 1000);
     }

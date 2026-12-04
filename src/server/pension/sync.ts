@@ -482,10 +482,13 @@ export function replacePensionAssets(
       const name = a.label ?? a.accountNumber;
       const currency = a.currency || "ILS";
       const details = a.details ? JSON.stringify(a.details) : null;
+      // When a second connection for the same fund changes keyScope, adopt the old fund-level key
+      // and re-key it in-place instead of leaving it behind as a duplicate asset.
       const existing =
         (find.get(workspaceId, key) as { id: number } | undefined) ??
         (conn?.fund_id
-          ? (find.get(workspaceId, assetKey(connectionId, a.accountNumber)) as
+          ? ((find.get(workspaceId, assetKey(connectionId, a.accountNumber)) ??
+              find.get(workspaceId, assetKey(conn.fund_id, a.accountNumber))) as
               { id: number } | undefined)
           : undefined);
       if (existing) {

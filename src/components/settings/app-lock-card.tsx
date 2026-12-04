@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { passkeySupport, registerPasskey } from "@/lib/passkey-client";
+import { ApiError, fetchJSON } from "@/lib/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -20,18 +21,23 @@ export interface LockStatus {
   passkeys?: { id: string; rpID: string; createdAt: number }[];
 }
 
-export const getLockStatus = async (): Promise<LockStatus> => (await fetch("/api/lock")).json();
+export const getLockStatus = (): Promise<LockStatus> => fetchJSON<LockStatus>("/api/lock");
 
 /** Posts to a lock API; throws the error code ("wrong", "wait", "weak") for the message. */
 export async function postLock(url: string, body: unknown): Promise<{ recoveryCode?: string }> {
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  const json = (await res.json().catch(() => ({}))) as { error?: string; recoveryCode?: string };
-  if (!res.ok) throw new Error(json.error ?? "failed");
-  return json;
+  try {
+    return await fetchJSON<{ recoveryCode?: string }>(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch (err) {
+    if (err instanceof ApiError) {
+      const details = err.details as { error?: string } | undefined;
+      throw new Error(details?.error ?? err.code ?? "failed");
+    }
+    throw err;
+  }
 }
 
 const ERRORS = ["wrong", "wait", "weak", "no_prf", "cancelled", "passkey_failed"];

@@ -9,6 +9,7 @@ import {
   type CardBankLink,
 } from "@/lib/balance-forecast";
 import { BANK_PROVIDERS } from "@/lib/types";
+import { matchPaidBills } from "@/lib/cash-ahead";
 import { getDb } from "@/server/db";
 import { listAccountBalances } from "@/server/db/queries/assets";
 import { cashReserve } from "@/server/db/queries/financial-control";
@@ -24,6 +25,7 @@ import { bankObligations } from "./obligations";
 
 const MAPPING_KEY = "forecast_card_banks";
 const WINDOW_DAYS = 90;
+const BANKS = BANK_PROVIDERS.filter((b) => b.kind === "bank").map((b) => b.id);
 
 interface BankAccount {
   account: string;
@@ -280,13 +282,37 @@ export function buildAccountsForecast(
   }
 
   // Card statements land in the bank that pays the card.
-  for (const bill of forecastCards({
+  const cardBills = forecastCards({
     today,
     cards: insights.cards,
     series: insights.series,
     installments: insights.installments,
-  })) {
-    if (!bill.account || bill.date < tomorrow || bill.date > horizonEnd) continue;
+  });
+  // A bill dated today is still due unless a same-amount bank transfer already paid it.
+  const outgoingToday = (
+    getDb()
+      .prepare(
+        `SELECT ABS(charged_amount) as amount FROM transactions
+         WHERE workspace_id = ? AND date = ? AND kind = 'transfer' AND charged_amount < 0 AND provider IN (${BANKS.map(() => "?").join(",")})`,
+      )
+      .all(workspaceId, today, ...BANKS) as { amount: number }[]
+  ).map((r) => r.amount);
+  const paidToday = matchPaidBills(
+    today,
+    cardBills.map((b) => ({ date: b.date, total: b.total })),
+    outgoingToday,
+  );
+  for (const bill of cardBills) {
+    if (!bill.account || bill.date < today || bill.date > horizonEnd) continue;
+    if (bill.date === today) {
+      const i = paidToday.findIndex(
+        (paid) => paid.date === bill.date && Math.abs(paid.total - bill.total) < 0.01,
+      );
+      if (i >= 0) {
+        paidToday.splice(i, 1);
+        continue;
+      }
+    }
     const account = bankOf.get(bill.account) ?? primary?.account;
     if (!account) continue;
     const card = cards.find((c) => c.account === bill.account);

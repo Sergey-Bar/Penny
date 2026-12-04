@@ -179,12 +179,13 @@ async function sheetIndex(
  * Each <tag ...>inner</tag> or <tag .../> in order, in linear time. A lazy-body regex
  * rescans to the end for every unclosed tag, so a crafted sheet could stall the server.
  */
-function* elements(xml: string, tag: string): Generator<{ attrs: string; inner?: string }> {
-  const open = `<${tag}`;
-  const close = `</${tag}>`;
+export function* elements(xml: string, tag: string): Generator<{ attrs: string; inner?: string }> {
+  const lower = xml.toLowerCase();
+  const open = `<${tag.toLowerCase()}`;
+  const close = `</${tag.toLowerCase()}>`;
   let i = 0;
   let noClose = false; // a close tag missing after i is missing after every later i too
-  while ((i = xml.indexOf(open, i)) !== -1) {
+  while ((i = lower.indexOf(open, i)) !== -1) {
     const start = i + open.length;
     if (/\w/.test(xml[start] ?? "")) {
       i = start;
@@ -197,7 +198,7 @@ function* elements(xml: string, tag: string): Generator<{ attrs: string; inner?:
       i = gt + 1;
       continue;
     }
-    const end = noClose ? -1 : xml.indexOf(close, gt + 1);
+    const end = noClose ? -1 : lower.indexOf(close, gt + 1);
     if (end === -1) {
       noClose = true;
       i = gt + 1;
@@ -225,6 +226,8 @@ async function readSheet(xml: string, shared: string[]): Promise<string[][]> {
       else if (type === "inlineStr") text = decodeXml(textRuns(inner));
       else if (v != null) text = decodeXml(v);
       const i = ref ? colIndex(ref) : row.length;
+      // Excel's grid ends at column XFD (16383); a crafted ref past it would allocate huge sparse rows.
+      if (i > 16383) continue;
       while (row.length < i) row.push("");
       row[i] = text.trim();
     }

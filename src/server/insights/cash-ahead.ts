@@ -9,7 +9,7 @@ import { forecastCards } from "@/server/insights/forecast";
 import { listAccountBalances } from "@/server/db/queries/assets";
 import { getMonthlyAverages } from "@/server/db/queries/fi";
 import { getPlan } from "@/server/db/queries/plan";
-import { cashAhead, type CashAhead } from "@/lib/cash-ahead";
+import { cashAhead, matchPaidBills, type CashAhead } from "@/lib/cash-ahead";
 import { BANK_PROVIDERS } from "@/lib/types";
 
 const BANKS = BANK_PROVIDERS.filter((b) => b.kind === "bank").map((b) => b.id);
@@ -35,6 +35,15 @@ export function computeCashAhead(ws: number, today: string): CashAhead {
       )
       .get(ws, monthStart, today) as { total: number }
   ).total;
+  const outgoingToday = (
+    getDb()
+      .prepare(
+        `SELECT ABS(charged_amount) as amount FROM transactions
+       WHERE workspace_id = ? AND date = ? AND kind = 'transfer' AND charged_amount < 0 AND provider IN (${BANKS.map(() => "?").join(",")})`,
+      )
+      .all(ws, today, ...BANKS) as { amount: number }[]
+  ).map((r) => r.amount);
+  const billDues = bills.map((b) => ({ date: b.date, total: b.total }));
 
   return {
     accounts: balances.map((b) => ({ ...b, accountNumber: b.accountNumber.slice(-4) })),
@@ -42,17 +51,14 @@ export function computeCashAhead(ws: number, today: string): CashAhead {
       today,
       payday,
       bank: balances.length ? balances.reduce((s, b) => s + b.balance, 0) : null,
-      bills: bills.map((b) => ({ date: b.date, total: b.total })),
+      bills: billDues,
       monthlyIncome,
       incomeSoFar,
       bankDebits: bankObligations(ws, i.series, today, addDays(today, 35)),
       reservedCash: cashReserve(ws),
-      // A card bill the bank debited today (a card-bill transfer from a bank account) is already out of the balance.
-      billPaidToday: !!getDb()
-        .prepare(
-          `SELECT 1 FROM transactions WHERE workspace_id = ? AND date = ? AND kind = 'transfer' AND charged_amount < 0 AND provider IN (${BANKS.map(() => "?").join(",")}) LIMIT 1`,
-        )
-        .get(ws, today, ...BANKS),
+      // A card bill the bank debited today is already out of the balance, but only when the
+      // outgoing transfer amount matches that bill: an unrelated transfer must not hide it.
+      billPaidToday: matchPaidBills(today, billDues, outgoingToday),
     }),
   };
 }

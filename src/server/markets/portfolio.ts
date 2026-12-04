@@ -9,6 +9,7 @@ import {
   saveSnapshots,
 } from "../db/queries/assets";
 import { BANK_PROVIDERS } from "@/lib/types";
+import { IL } from "@/lib/il-defaults";
 import { fxRate, getQuotes } from "./quotes";
 import { BENCHMARKS } from "@/lib/markets";
 import { israelToday } from "../lib/date-utils";
@@ -21,8 +22,6 @@ import { indexRevaluation } from "@/lib/property";
 import { loadDwellingIndex } from "./property";
 import { lastChange } from "@/lib/holdings";
 
-/** Israeli capital gains tax on realised profit. */
-const CAPITAL_GAINS_TAX = 0.25;
 /** Tax-sheltered or taxed differently: no deferred capital gains tax. */
 const UNTAXED: AssetType[] = [
   "pension",
@@ -164,7 +163,8 @@ export async function getAssetsPayload(workspaceId: number): Promise<AssetsPaylo
     total += v;
     if (a.liquid) liquid += v;
     if (a.gainIls != null && a.gainIls > 0 && !UNTAXED.includes(a.type))
-      deferredTax += a.gainIls * CAPITAL_GAINS_TAX;
+      // Nominal gain: synced holdings carry no CPI-indexed cost basis yet.
+      deferredTax += a.gainIls * IL.capitalGainsTax;
   }
 
   saveSnapshots(

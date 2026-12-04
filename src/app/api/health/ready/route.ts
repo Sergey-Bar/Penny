@@ -27,9 +27,14 @@ export const GET = handle("health/ready", async () => {
 
   let probe: Database.Database | undefined;
   try {
-    // Cheap on purpose: opening and reading the migration table catches a missing/unreadable
-    // file without a full quick_check on every probe. Ops status runs the deep check.
+    // Readiness is the deep probe: quick_check catches on-disk corruption that a table read
+    // can miss. The liveness route stays light because the container healthcheck polls it.
     probe = new Database(file, { readonly: true, fileMustExist: true });
+    if (probe.pragma("quick_check", { simple: true }) !== "ok")
+      return NextResponse.json(
+        { ok: false, code: "db_corrupt", locked },
+        { status: 503, headers: { "Cache-Control": "no-store" } },
+      );
     const migrations = probe.prepare("SELECT COUNT(*) AS n FROM _migrations").get() as {
       n: number;
     };

@@ -61,13 +61,18 @@ function matches(rule: Rule, txn: RuleTxn): boolean {
     return rule.op === "gt" ? amount > limit : rule.op === "lt" ? amount < limit : false;
   }
 
-  const subject =
-    rule.field === "merchant" ? normalizeMerchant(txn.description) : txn.accountNumber;
+  const merchant = rule.field === "merchant";
+  // Account numbers (and IBANs) are compared as typed, ignoring only case. The merchant normalizer
+  // strips trailing digits, which would corrupt an IBAN.
+  const subject = merchant
+    ? normalizeMerchant(txn.description)
+    : txn.accountNumber.trim().toLowerCase();
+  const needle = merchant ? normalizeMerchant(rule.value) : rule.value.trim().toLowerCase();
   switch (rule.op) {
     case "contains":
-      return subject.includes(normalizeMerchant(rule.value));
+      return subject.includes(needle);
     case "equals":
-      return subject === normalizeMerchant(rule.value);
+      return subject === needle;
     case "regex":
       return isSafeRegex(rule.value) && new RegExp(rule.value, "i").test(subject);
     default:

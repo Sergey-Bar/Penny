@@ -1,8 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { parseNetstat } from "../../scripts/service/windows.mjs";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { parseNetstat, writeLauncherFile } from "../../scripts/service/windows.mjs";
 
 const line = (local: string, state = "LISTENING") =>
   `  TCP    ${local}          0.0.0.0:0              ${state}       4242`;
+
+describe("launcher VBS", () => {
+  it("writes UTF-16LE with a BOM so a Hebrew install path still works", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "penny-vbs-"));
+    const file = path.join(dir, "penny-launcher.vbs");
+    writeLauncherFile(file, 'CreateObject("WScript.Shell")');
+    const bytes = fs.readFileSync(file);
+    expect([bytes[0], bytes[1]]).toEqual([0xff, 0xfe]);
+    expect(bytes.subarray(2).toString("utf16le")).toBe('CreateObject("WScript.Shell")');
+  });
+});
 
 describe("parseNetstat", () => {
   it("accepts only a loopback listener on the exact port", () => {

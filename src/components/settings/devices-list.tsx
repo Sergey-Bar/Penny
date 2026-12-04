@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { MonitorSmartphone, ShieldOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SettingCard } from "@/components/settings/section-shell";
+import { fetchJSON } from "@/lib/api";
 
 interface Session {
   id: string;
@@ -18,9 +19,8 @@ interface Session {
 }
 
 async function loadSessions(): Promise<Session[]> {
-  const response = await fetch("/api/access/sessions", { cache: "no-store" });
-  if (!response.ok) throw new Error("sessions");
-  return ((await response.json()) as { sessions?: Session[] }).sessions ?? [];
+  const data = await fetchJSON<{ sessions?: Session[] }>("/api/access/sessions");
+  return data.sessions ?? [];
 }
 
 export function DevicesList() {
@@ -37,24 +37,30 @@ export function DevicesList() {
     }).format(new Date(value.replace(" ", "T") + "Z"));
 
   async function revoke(id: string) {
-    const response = await fetch("/api/access/sessions", {
-      method: "DELETE",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ id }),
-    });
-    if (!response.ok) return toast.error(t("revoke"));
+    try {
+      await fetchJSON("/api/access/sessions", {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+    } catch {
+      return toast.error(t("revoke"));
+    }
     await qc.invalidateQueries({ queryKey: ["access-sessions"] });
     toast.success(t("revoked"));
   }
 
   async function revokeOthers() {
     if (!window.confirm(t("confirmOthers"))) return;
-    const response = await fetch("/api/access/sessions", {
-      method: "DELETE",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ others: true }),
-    });
-    if (!response.ok) return toast.error(t("revokeOthers"));
+    try {
+      await fetchJSON("/api/access/sessions", {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ others: true }),
+      });
+    } catch {
+      return toast.error(t("revokeOthers"));
+    }
     await qc.invalidateQueries({ queryKey: ["access-sessions"] });
     toast.success(t("revoked"));
   }

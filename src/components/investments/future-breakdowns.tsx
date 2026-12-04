@@ -73,13 +73,14 @@ export function buildFutureBreakdowns({
   totals,
   locale,
   ti,
+  tf,
 }: {
   assets: Asset[];
   totals: FutureTotals;
   locale: string;
   ti: TranslateInvestments;
+  tf: (key: string, values?: Record<string, string | number>) => string;
 }) {
-  const he = locale === "he";
   const nonLiab = assets.filter((a) => !a.isLiability);
   const liabList = assets.filter((a) => a.isLiability);
   const mortgages = liabList
@@ -90,11 +91,7 @@ export function buildFutureBreakdowns({
   const assetGroups = groupByType(nonLiab);
   const assetsInfo = (
     <div className="space-y-2.5 text-xs">
-      <p className="text-muted-foreground leading-relaxed">
-        {he
-          ? "סך כל הנכסים: חשבונות בנק, השקעות, פנסיה, השתלמות, נדל״ן ונכסים נוספים."
-          : "Total assets: bank accounts, investments, pension, study funds, property and other assets."}
-      </p>
+      <p className="text-muted-foreground leading-relaxed">{tf("assetsHint")}</p>
       <div className="space-y-1 border-t border-border/70 pt-2">
         {assetGroups.map((g) => (
           <Row
@@ -105,27 +102,17 @@ export function buildFutureBreakdowns({
         ))}
       </div>
       <div className="border-t border-border/70 pt-1.5">
-        <Row
-          label={he ? "סה״כ נכסים" : "Total assets"}
-          amount={shekels(totals.assets, locale)}
-          bold
-        />
+        <Row label={tf("totalAssets")} amount={shekels(totals.assets, locale)} bold />
       </div>
     </div>
   );
 
   const liabilitiesInfo = (
     <div className="space-y-2.5 text-xs">
-      <p className="text-muted-foreground leading-relaxed">
-        {he
-          ? "סך כל ההתחייבויות: משכנתא, הלוואות וכרטיסי אשראי."
-          : "Total liabilities: mortgages, loans and credit balances."}
-      </p>
+      <p className="text-muted-foreground leading-relaxed">{tf("liabilitiesHint")}</p>
       <div className="space-y-1 border-t border-border/70 pt-2">
         {liabList.length === 0 ? (
-          <p className="text-muted-foreground">
-            {he ? "אין התחייבויות רשומות." : "No liabilities recorded."}
-          </p>
+          <p className="text-muted-foreground">{tf("noLiabilities")}</p>
         ) : (
           liabList.map((a) => (
             <Row
@@ -137,11 +124,7 @@ export function buildFutureBreakdowns({
         )}
       </div>
       <div className="border-t border-border/70 pt-1.5">
-        <Row
-          label={he ? "סה״כ התחייבויות" : "Total liabilities"}
-          amount={shekels(-totals.liabilities, locale)}
-          bold
-        />
+        <Row label={tf("totalLiabilities")} amount={shekels(-totals.liabilities, locale)} bold />
       </div>
     </div>
   );
@@ -162,15 +145,9 @@ export function buildFutureBreakdowns({
     <div className="space-y-2.5 text-xs">
       <p className="text-muted-foreground leading-relaxed">{ti("deferredTaxHint")}</p>
       <div className="space-y-1.5 border-t border-border/70 pt-2">
-        <p className="font-semibold text-foreground">
-          {he ? "חושב מס (25% על רווח חיובי):" : "Taxed (25% on positive gain):"}
-        </p>
+        <p className="font-semibold text-foreground">{tf("taxedGain")}</p>
         {taxedAssets.length === 0 ? (
-          <p className="text-muted-foreground">
-            {he
-              ? "אין השקעות חייבות במס עם רווח חיובי."
-              : "No taxable holdings with positive gain."}
-          </p>
+          <p className="text-muted-foreground">{tf("noTaxableGain")}</p>
         ) : (
           <div className="max-h-40 space-y-1 overflow-y-auto pe-1">
             {taxedAssets.map((a) => {
@@ -180,7 +157,7 @@ export function buildFutureBreakdowns({
                 <div key={a.id} className="space-y-0.5">
                   <Row label={a.name} amount={shekels(-tax, locale)} />
                   <div className="text-[0.6875rem] text-muted-foreground">
-                    {he ? "רווח:" : "Gain:"} <bdi>{shekels(gain, locale)}</bdi> × 25%
+                    {tf("gain")} <bdi>{shekels(gain, locale)}</bdi> × 25%
                   </div>
                 </div>
               );
@@ -190,11 +167,7 @@ export function buildFutureBreakdowns({
         {taxedAssets.length > 0 && (
           <div className="border-t border-border/50 pt-1">
             <Row
-              label={
-                he
-                  ? `סה״כ רווח חייב (${shekels(totalTaxableGain, locale)}) × 25%`
-                  : `Total taxable gain (${shekels(totalTaxableGain, locale)}) × 25%`
-              }
+              label={tf("totalTaxableGain", { amount: shekels(totalTaxableGain, locale) })}
               amount={shekels(-totals.deferredTax, locale)}
               bold
             />
@@ -204,24 +177,18 @@ export function buildFutureBreakdowns({
 
       {(exemptGroups.length > 0 || noGainTaxable.length > 0) && (
         <div className="space-y-1 border-t border-border/70 pt-2">
-          <p className="font-semibold text-foreground">
-            {he ? "לא חושב עליהם מס:" : "Excluded from tax:"}
-          </p>
+          <p className="font-semibold text-foreground">{tf("excludedFromTax")}</p>
           {exemptGroups.map((g) => (
             <Row
               key={g.type}
-              label={`${typeLabel(g.type, ti)} (${he ? "פטור / מסלול אחר" : "exempt"})`}
+              label={`${typeLabel(g.type, ti)} (${tf("exempt")})`}
               amount={shekels(g.total, locale)}
               muted
             />
           ))}
           {noGainTaxable.length > 0 && (
             <Row
-              label={
-                he
-                  ? `ללא רווח חיובי / עלות חסרה (${noGainTaxable.length})`
-                  : `No positive gain / cost missing (${noGainTaxable.length})`
-              }
+              label={tf("noPositiveGain", { count: noGainTaxable.length })}
               amount={shekels(noGainTotal, locale)}
               muted
             />
@@ -241,9 +208,7 @@ export function buildFutureBreakdowns({
     <div className="space-y-2.5 text-xs">
       <p className="text-muted-foreground leading-relaxed">{ti("liquidNetWorthHint")}</p>
       <div className="space-y-1 border-t border-border/70 pt-2">
-        <p className="font-semibold text-foreground">
-          {he ? "נכסים נזילים שנכנסו:" : "Liquid assets included:"}
-        </p>
+        <p className="font-semibold text-foreground">{tf("liquidIncluded")}</p>
         {liquidGroups.map((g) => (
           <Row
             key={g.type}
@@ -251,37 +216,23 @@ export function buildFutureBreakdowns({
             amount={shekels(g.total, locale)}
           />
         ))}
-        <Row
-          label={he ? "סה״כ נזיל" : "Total liquid"}
-          amount={shekels(totals.liquid, locale)}
-          bold
-        />
+        <Row label={tf("totalLiquid")} amount={shekels(totals.liquid, locale)} bold />
       </div>
 
       <div className="space-y-1 border-t border-border/70 pt-2">
-        <Row
-          label={he ? "פחות חובות (ללא משכנתא)" : "Less debts (excl. mortgage)"}
-          amount={shekels(-nonMortgageLiabilities, locale)}
-        />
+        <Row label={tf("lessDebts")} amount={shekels(-nonMortgageLiabilities, locale)} />
         {mortgages > 0 && (
           <div className="text-[0.6875rem] text-muted-foreground">
-            {he
-              ? `משכנתא (${shekels(mortgages, locale)}) לא הופחתה כי ההחזר כבר בהוצאות החודשיות.`
-              : `Mortgage (${shekels(mortgages, locale)}) excluded as payments are in monthly spending.`}
+            {tf("mortgageExcluded", { amount: shekels(mortgages, locale) })}
           </div>
         )}
-        <Row
-          label={he ? "פחות מס רווח הון עתידי" : "Less future capital gains tax"}
-          amount={shekels(-totals.deferredTax, locale)}
-        />
+        <Row label={tf("lessFutureTax")} amount={shekels(-totals.deferredTax, locale)} />
       </div>
 
       {illiquidGroups.length > 0 && (
         <div className="space-y-1 border-t border-border/70 pt-2">
           <p className="font-semibold text-muted-foreground">
-            {he
-              ? `לא נכלל (לא נזיל — ${shekels(illiquidTotal, locale)}):`
-              : `Excluded (illiquid — ${shekels(illiquidTotal, locale)}):`}
+            {tf("excludedIlliquid", { amount: shekels(illiquidTotal, locale) })}
           </p>
           {illiquidGroups.map((g) => (
             <Row
@@ -296,7 +247,7 @@ export function buildFutureBreakdowns({
 
       <div className="border-t border-border/70 pt-1.5">
         <Row
-          label={he ? "= זמין לפרישה מוקדמת" : "= Available for early retirement"}
+          label={tf("availableEarlyRetirement")}
           amount={shekels(totals.liquidNetWorth, locale)}
           bold
         />

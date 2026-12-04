@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SettingCard } from "@/components/settings/section-shell";
 import { PIP_PROVIDER_SCOPES } from "@/lib/pip";
+import { fetchJSON } from "@/lib/api";
 
 interface MemoryRow {
   id: number;
@@ -30,18 +31,16 @@ interface Consent {
 }
 
 const KINDS = ["goal", "preference", "constraint", "decision", "life-event"];
-const PROVIDERS = ["claude", "ollama", "codex", "gemini", "opencode", "kilo"];
+const PROVIDERS = ["claude", "openai", "ollama", "codex", "gemini", "opencode", "kilo"];
 
 async function loadMemory(): Promise<MemoryRow[]> {
-  const response = await fetch("/api/pip/memory", { cache: "no-store" });
-  if (!response.ok) throw new Error("memory");
-  return ((await response.json()) as { memory?: MemoryRow[] }).memory ?? [];
+  const data = await fetchJSON<{ memory?: MemoryRow[] }>("/api/pip/memory");
+  return data.memory ?? [];
 }
 
 async function loadConsent(): Promise<Consent[]> {
-  const response = await fetch("/api/pip/consent", { cache: "no-store" });
-  if (!response.ok) throw new Error("consent");
-  return ((await response.json()) as { consent?: Consent[] }).consent ?? [];
+  const data = await fetchJSON<{ consent?: Consent[] }>("/api/pip/consent");
+  return data.consent ?? [];
 }
 
 export function PipMemorySection() {
@@ -62,18 +61,21 @@ export function PipMemorySection() {
     } catch {
       // A plain string is a valid memory value; JSON is only a convenience.
     }
-    const response = await fetch("/api/pip/memory", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        kind,
-        key: key.trim(),
-        value: parsed,
-        confidence: 1,
-        expiresAt: expiresAt || null,
-      }),
-    });
-    if (!response.ok) return toast.error(t("add"));
+    try {
+      await fetchJSON("/api/pip/memory", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          kind,
+          key: key.trim(),
+          value: parsed,
+          confidence: 1,
+          expiresAt: expiresAt || null,
+        }),
+      });
+    } catch {
+      return toast.error(t("add"));
+    }
     setKey("");
     setValue("");
     setExpiresAt("");
@@ -82,23 +84,29 @@ export function PipMemorySection() {
   }
 
   async function remove(id: number) {
-    const response = await fetch("/api/pip/memory", {
-      method: "DELETE",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ id }),
-    });
-    if (!response.ok) return toast.error(t("delete"));
+    try {
+      await fetchJSON("/api/pip/memory", {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+    } catch {
+      return toast.error(t("delete"));
+    }
     await qc.invalidateQueries({ queryKey: ["pip-memory"] });
     toast.success(t("deleted"));
   }
 
   async function setConsent(provider: string, scopes: string[], granted: boolean) {
-    const response = await fetch("/api/pip/consent", {
-      method: "PUT",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ provider, scopes, granted }),
-    });
-    if (!response.ok) return toast.error(t("save"));
+    try {
+      await fetchJSON("/api/pip/consent", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ provider, scopes, granted }),
+      });
+    } catch {
+      return toast.error(t("save"));
+    }
     await qc.invalidateQueries({ queryKey: ["pip-consent"] });
     toast.success(t("saved"));
   }

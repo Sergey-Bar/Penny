@@ -2,12 +2,25 @@ import "server-only";
 
 import { israelToday } from "@/server/lib/date-utils";
 import { utcDay } from "@/lib/dates";
+import { convertToIls } from "@/lib/fx-convert";
+import type { DailyRates } from "@/lib/fx-markup";
 import { linkExternalAccount } from "@/server/lib/external-identity";
 import { redact } from "@/server/lib/redact";
+import { dailyRates } from "@/server/insights/fx-rates";
 import type { ScrapeResult, ScrapedAccount } from "@/server/scrapers/types";
 import { PayPalClient, PayPalError, type PayPalTransaction } from "./client";
 
-function mapPayPalTransaction(txn: PayPalTransaction): {
+function chargedInIls(amount: number, currency: string, date: string, rates: DailyRates): number {
+  const code = currency.trim().toUpperCase() || "ILS";
+  const converted = convertToIls(amount, code, rates, date.slice(0, 10));
+  if (converted == null) throw new Error(`No ${code}→ILS rate for ${date.slice(0, 10)}.`);
+  return converted;
+}
+
+function mapPayPalTransaction(
+  txn: PayPalTransaction,
+  rates: DailyRates,
+): {
   type: "normal";
   identifier: string;
   date: string;
@@ -20,15 +33,16 @@ function mapPayPalTransaction(txn: PayPalTransaction): {
   memo: string;
   status: "completed" | "pending";
 } {
+  const currency = txn.currency.toUpperCase();
   return {
     type: "normal",
     identifier: txn.id,
     date: txn.date,
     processedDate: txn.date,
     originalAmount: txn.amount,
-    originalCurrency: txn.currency,
-    chargedAmount: txn.amount,
-    chargedCurrency: txn.currency,
+    originalCurrency: currency,
+    chargedAmount: chargedInIls(txn.amount, currency, txn.date, rates),
+    chargedCurrency: "ILS",
     description: txn.description,
     memo: txn.fee ? `PayPal fee ${txn.fee} ${txn.currency}` : txn.type,
     status: txn.status,
@@ -40,6 +54,7 @@ export async function connectPayPal(
   credentials: Record<string, string>,
   startDate: Date,
   fetchImpl: typeof fetch = fetch,
+  options: { rates?: DailyRates; today?: string } = {},
 ): Promise<ScrapeResult> {
   const client = new PayPalClient(
     { clientId: credentials.clientId ?? "", clientSecret: credentials.clientSecret ?? "" },
@@ -54,6 +69,13 @@ export async function connectPayPal(
         accounts: [],
         errorMessage: "PayPal returned no balances or transactions.",
       };
+
+    const rates =
+      options.rates ??
+      (await dailyRates(
+        [...new Set(transactions.map((txn) => txn.currency))],
+        options.today ?? israelToday(),
+      ));
 
     const accounts = new Map<string, ScrapedAccount>();
     for (const balance of balances) {
@@ -89,7 +111,7 @@ export async function connectPayPal(
         account = { accountNumber: linked.account.number, transactions: [] };
         accounts.set(txn.currency, account);
       }
-      account.transactions.push(mapPayPalTransaction(txn));
+      account.transactions.push(mapPayPalTransaction(txn, rates));
     }
     return { success: true, accounts: [...accounts.values()] };
   } catch (error) {

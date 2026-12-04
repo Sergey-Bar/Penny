@@ -236,4 +236,13 @@ describe("Excellence Trade export", () => {
     expect(out.accounts[0]).toMatchObject({ label: "הראל - קרנות פנסיה", balance: 100000 });
     expect(out.accounts[1]).toMatchObject({ label: "הראל - השתלמות", balance: 20000 });
   });
+  it("keeps same-name Harel products as separate accounts with unique keys", () => {
+    const out = parseHarelCards([
+      { name: "קרנות פנסיה", amount: "₪ 100,000" },
+      { name: "קרנות פנסיה", amount: "₪ 40,000" },
+    ]);
+    expect(out.success).toBe(true);
+    expect(out.accounts.map((a) => a.accountNumber)).toEqual(["קרנות פנסיה", "קרנות פנסיה-2"]);
+    expect(out.accounts.map((a) => a.balance)).toEqual([100000, 40000]);
+  });
 });

@@ -105,6 +105,16 @@ function inQuiet(current: number, start: string, end: string): boolean {
   return from < to ? current >= from && current < to : current >= from || current < to;
 }
 
+/** Whether scheduled notifications must stay silent at this instant, in Israel time. */
+export function inQuietHours(
+  now: Date,
+  quiet: { enabled: boolean; start: string; end: string },
+): boolean {
+  if (!quiet.enabled) return false;
+  const clock = israelClockParts(now);
+  return inQuiet(clock.hour * 60 + clock.minute, quiet.start, quiet.end);
+}
+
 function weekStart(date: string): string {
   const day = new Date(`${date}T12:00:00Z`);
   day.setUTCDate(day.getUTCDate() - day.getUTCDay());

@@ -12,6 +12,10 @@ export const HOURLY_KEEP = 24;
 const RESERVE_BYTES = 500 * 1024 * 1024;
 const NAME_RE = /^penny-hourly-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}\.db$/;
 
+// These local snapshots are an undo aid for the last day only. They are not portable, not
+// passphrase-encrypted and are not a substitute for the user's encrypted backup in Settings;
+// onboarding should keep promoting the portable auto-backup as the durable copy.
+
 export function hourlyBackupDir(dir = dataDir()): string {
   return path.join(dir, "backups", "hourly");
 }

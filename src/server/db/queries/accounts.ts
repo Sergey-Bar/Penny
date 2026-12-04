@@ -424,7 +424,7 @@ export interface UpsertBalanceInput {
   asOf: string;
 }
 
-/** One balance per account. A manual balance newer than a sync is not overwritten by the sync. */
+/** One balance per account. An older source never overwrites a balance with a newer as_of. */
 export function upsertAccountBalance(input: UpsertBalanceInput): void {
   const db = getDb();
   if (input.accountId != null) {
@@ -436,18 +436,15 @@ export function upsertAccountBalance(input: UpsertBalanceInput): void {
          provider = excluded.provider,
          account_number = excluded.account_number,
          balance = CASE
-           WHEN account_balances.source = 'manual' AND excluded.source = 'sync'
-             AND account_balances.as_of IS NOT NULL AND account_balances.as_of >= excluded.as_of
+           WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of >= excluded.as_of
              THEN account_balances.balance
            ELSE excluded.balance END,
          source = CASE
-           WHEN account_balances.source = 'manual' AND excluded.source = 'sync'
-             AND account_balances.as_of IS NOT NULL AND account_balances.as_of >= excluded.as_of
+           WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of >= excluded.as_of
              THEN account_balances.source
            ELSE excluded.source END,
          as_of = CASE
-           WHEN account_balances.source = 'manual' AND excluded.source = 'sync'
-             AND account_balances.as_of IS NOT NULL AND account_balances.as_of >= excluded.as_of
+           WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of >= excluded.as_of
              THEN account_balances.as_of
            ELSE excluded.as_of END,
          updated_at = datetime('now')`,
@@ -468,18 +465,15 @@ export function upsertAccountBalance(input: UpsertBalanceInput): void {
      VALUES (?, ?, ?, ?, NULL, ?, ?, datetime('now'))
      ON CONFLICT(workspace_id, provider, account_number) WHERE account_id IS NULL DO UPDATE SET
        balance = CASE
-         WHEN account_balances.source = 'manual' AND excluded.source = 'sync'
-           AND account_balances.as_of IS NOT NULL AND account_balances.as_of >= excluded.as_of
+         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of >= excluded.as_of
            THEN account_balances.balance
          ELSE excluded.balance END,
        source = CASE
-         WHEN account_balances.source = 'manual' AND excluded.source = 'sync'
-           AND account_balances.as_of IS NOT NULL AND account_balances.as_of >= excluded.as_of
+         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of >= excluded.as_of
            THEN account_balances.source
          ELSE excluded.source END,
        as_of = CASE
-         WHEN account_balances.source = 'manual' AND excluded.source = 'sync'
-           AND account_balances.as_of IS NOT NULL AND account_balances.as_of >= excluded.as_of
+         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of >= excluded.as_of
            THEN account_balances.as_of
          ELSE excluded.as_of END,
        updated_at = datetime('now')`,

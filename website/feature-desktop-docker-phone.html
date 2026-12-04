@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>מחשב, Docker וטלפון · Penny</title>
-<meta name="description" content="Penny כאפליקציה ל-Windows ול-Mac, כשירות ברקע, ב-Docker על שרת ביתי או נאס, ובטלפון ברשת הביתית. מחוץ לבית, בוט הטלגרם מעדכן.">
+<meta name="description" content="Penny כאפליקציה ל-Windows ול-Mac, כשירות ברקע, ב-Docker על שרת ביתי או נאס, ובטלפון ברשת הביתית או דרך Tailscale. מחוץ לבית, בוט הטלגרם מעדכן.">
 <meta property="og:title" content="מחשב, Docker וטלפון · Penny">
-<meta property="og:description" content="Penny כאפליקציה ל-Windows ול-Mac, כשירות ברקע, ב-Docker על שרת ביתי או נאס, ובטלפון ברשת הביתית. מחוץ לבית, בוט הטלגרם מעדכן.">
+<meta property="og:description" content="Penny כאפליקציה ל-Windows ול-Mac, כשירות ברקע, ב-Docker על שרת ביתי או נאס, ובטלפון ברשת הביתית או דרך Tailscale. מחוץ לבית, בוט הטלגרם מעדכן.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2315141a'/%3E%3Crect x='10' y='11' width='4' height='10' rx='2' fill='white'/%3E%3Crect x='18' y='11' width='4' height='10' rx='2' fill='white'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/assistant-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/assistant-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -29,7 +29,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: כל הכסף של הבית, במחשב שלכם">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-desktop-docker-phone.html","mainEntity":[{"@type":"Question","name":"יש אפליקציה לטלפון?","acceptedAnswer":{"@type":"Answer","text":"אין אפליקציה בחנות, אבל אפשר לפתוח את Penny מהטלפון ברשת הביתית (בהפעלה מפורשת ועם נעילה) ולהתקין אותה למסך הבית. מחוץ לבית, בוט הטלגרם מעדכן אתכם."}},{"@type":"Question","name":"צריך להבין במחשבים?","acceptedAnswer":{"@type":"Answer","text":"לא. ב-Windows וב-Mac מורידים קובץ התקנה ומפעילים, בלי טרמינל."}},{"@type":"Question","name":"מה עדיף, אפליקציה או Docker?","acceptedAnswer":{"@type":"Answer","text":"לרוב הבתים, האפליקציה. Docker מתאים ללינוקס, לשרת ביתי או לנאס, ולמי שרוצה את Penny מבודדת מהמחשב."}},{"@type":"Question","name":"המחשב חייב להיות דולק כל הזמן?","acceptedAnswer":{"@type":"Answer","text":"לא, אבל הסנכרון והבוט פועלים רק כשהוא דולק. מי שרוצה שזה ירוץ תמיד מתקין על מחשב שתמיד דולק."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-desktop-docker-phone.html","mainEntity":[{"@type":"Question","name":"יש אפליקציה לטלפון?","acceptedAnswer":{"@type":"Answer","text":"אין אפליקציה בחנות, אבל אפשר לפתוח את Penny מהטלפון ברשת הביתית או ב-tailnet פרטי של Tailscale (בהפעלה מפורשת ועם נעילה) ולהתקין אותה למסך הבית. מחוץ לבית, בוט הטלגרם מעדכן אתכם."}},{"@type":"Question","name":"צריך להבין במחשבים?","acceptedAnswer":{"@type":"Answer","text":"לא. ב-Windows וב-Mac מורידים קובץ התקנה ומפעילים, בלי טרמינל."}},{"@type":"Question","name":"מה עדיף, אפליקציה או Docker?","acceptedAnswer":{"@type":"Answer","text":"לרוב הבתים, האפליקציה. Docker מתאים ללינוקס, לשרת ביתי או לנאס, ולמי שרוצה את Penny מבודדת מהמחשב."}},{"@type":"Question","name":"המחשב חייב להיות דולק כל הזמן?","acceptedAnswer":{"@type":"Answer","text":"לא, אבל הסנכרון והבוט פועלים רק כשהוא דולק. מי שרוצה שזה ירוץ תמיד מתקין על מחשב שתמיד דולק."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -76,7 +76,7 @@
     <div class="wrap">
       <nav class="crumbs" aria-label="מיקום באתר"><a href="features.html">פיצ'רים</a><span aria-hidden="true">/</span><span aria-current="page">מחשב, Docker וטלפון</span></nav>
       <h1>רצה איפה שנוח לכם.</h1>
-      <p class="lead">אפליקציה למחשב לרוב הבתים, קונטיינר למחשב שתמיד דולק, והטלפון שלכם ברשת הביתית. בכל המקרים הנתונים נשארים אצלכם.</p>
+      <p class="lead">אפליקציה למחשב לרוב הבתים, קונטיינר למחשב שתמיד דולק, והטלפון שלכם ברשת הביתית או ב-tailnet פרטי. בכל המקרים הנתונים נשארים אצלכם.</p>
       <div class="cta"><a class="btn btn-primary" href="install.html" data-dl data-win="https://github.com/Sergey-Bar/Penny/releases/download/v0.7.0/Penny-Setup-0.7.0.exe" data-mac="https://github.com/Sergey-Bar/Penny/releases/download/v0.7.0/Penny-0.7.0-arm64.dmg" data-mac-intel="https://github.com/Sergey-Bar/Penny/releases/download/v0.7.0/Penny-0.7.0-x64.dmg">הורדה</a></div>
     </div>
   </div>
@@ -104,7 +104,7 @@
       <div class="copy">
         <h2>Docker, שרת ביתי או נאס</h2>
         <p>פקודה אחת ב-Windows, ב-Mac או בלינוקס.</p>
-        <ul class="ticks"><li>Penny, הסקרייפרים ו-Chromium בקונטיינר, מבודדים מהמחשב</li><li>עדכון מגבה קודם, וחוזר לגרסה הקודמת אם החדשה לא תקינה</li><li>על מחשב שתמיד דולק נכנסים לפי הכתובת שלו, שרשומה ב-PENNY_ALLOWED_HOSTS, עם נעילה</li></ul>
+        <ul class="ticks"><li>Penny, הסקרייפרים ו-Chromium בקונטיינר, מבודדים מהמחשב</li><li>עדכון מגבה קודם, וחוזר לגרסה הקודמת אם החדשה לא תקינה</li><li>על מחשב שתמיד דולק נכנסים לפי הכתובת שלו, שרשומה ב-PENNY_ALLOWED_HOSTS, עם נעילה</li><li>לינוקס תמיד-דלוק עם Tailscale Serve: גישה מרחוק פרטית בלי דומיין ובלי פורט ציבורי</li></ul>
       </div>
     </div>
   </section>
@@ -112,8 +112,8 @@
   <section class="step">
     <div class="wrap narrow">
       <div class="copy">
-        <h2>הטלפון, בבית</h2>
-        <p>מפעילים גישה מהטלפון מאחורי הנעילה, פותחים את Penny ברשת הביתית ומוסיפים אותה למסך הבית.</p>
+        <h2>הטלפון, בבית וב-tailnet</h2>
+        <p>מפעילים גישה מהטלפון מאחורי הנעילה, פותחים את Penny ברשת הביתית או דרך Tailscale, ומוסיפים אותה למסך הבית.</p>
       </div>
     </div>
   </section>
@@ -122,7 +122,7 @@
     <div class="wrap narrow">
       <div class="copy">
         <h2>מחוץ לבית</h2>
-        <p>בוט הטלגרם הוא החלון החוצה: סיכומים, תזכורות וסנכרון לפי בקשה, בלי לפתוח את האפליקציה לאינטרנט. <a href="feature-telegram-bot.html">עוד על הבוט</a>.</p>
+        <p>בוט הטלגרם הוא חלון החוצה, ואפשר גם שרת ביתי עם Tailscale Serve שגישה אליו רק בתוך ה-tailnet. <a href="feature-telegram-bot.html">עוד על הבוט</a>.</p>
       </div>
     </div>
   </section>
@@ -130,7 +130,7 @@
   <section id="know">
     <div class="wrap narrow">
       <h2>טוב לדעת</h2>
-      <ul class="ticks"><li>אין אפליקציה בחנות, ואין גישה מחוץ לבית, בכוונה.</li><li>הסנכרון רץ כשהמחשב דולק.</li><li>גישה מהטלפון כבויה כברירת מחדל ודורשת נעילה. ברשת הביתית התעבורה אינה מוצפנת, אז מפעילים אותה רק ברשת שאתם סומכים עליה.</li><li>למשק בית עם כמה משתמשים יש סביבות עבודה עם כניסה, והרשאות צפייה או עריכה.</li></ul>
+      <ul class="ticks"><li>אין אפליקציה בחנות, ואין פורט ציבורי או Funnel, בכוונה.</li><li>הסנכרון רץ כשהמחשב דולק.</li><li>גישה מהטלפון כבויה כברירת מחדל ודורשת נעילה. ברשת הביתית התעבורה אינה מוצפנת; Tailscale Serve מוסיף הצפנה וזהות.</li><li>למשק בית עם כמה משתמשים יש סביבות עבודה עם כניסה, והרשאות צפייה או עריכה.</li></ul>
     </div>
   </section>
 
@@ -138,7 +138,7 @@
     <div class="wrap narrow">
       <h2>שאלות ותשובות</h2>
       <div class="faq">
-        <details><summary>יש אפליקציה לטלפון?</summary><p>אין אפליקציה בחנות, אבל אפשר לפתוח את Penny מהטלפון ברשת הביתית (בהפעלה מפורשת ועם נעילה) ולהתקין אותה למסך הבית. מחוץ לבית, בוט הטלגרם מעדכן אתכם.</p></details>
+        <details><summary>יש אפליקציה לטלפון?</summary><p>אין אפליקציה בחנות, אבל אפשר לפתוח את Penny מהטלפון ברשת הביתית או ב-tailnet פרטי של Tailscale (בהפעלה מפורשת ועם נעילה) ולהתקין אותה למסך הבית. מחוץ לבית, בוט הטלגרם מעדכן אתכם.</p></details>
         <details><summary>צריך להבין במחשבים?</summary><p>לא. ב-Windows וב-Mac מורידים קובץ התקנה ומפעילים, בלי טרמינל.</p></details>
         <details><summary>מה עדיף, אפליקציה או Docker?</summary><p>לרוב הבתים, האפליקציה. Docker מתאים ללינוקס, לשרת ביתי או לנאס, ולמי שרוצה את Penny מבודדת מהמחשב.</p></details>
         <details><summary>המחשב חייב להיות דולק כל הזמן?</summary><p>לא, אבל הסנכרון והבוט פועלים רק כשהוא דולק. מי שרוצה שזה ירוץ תמיד מתקין על מחשב שתמיד דולק.</p></details>

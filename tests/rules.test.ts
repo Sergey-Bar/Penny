@@ -34,6 +34,20 @@ describe("applyRules", () => {
       applyRules(txn, [r({ field: "amount", op: "lt", value: "200", categoryId: 4 })]),
     ).toBeNull();
   });
+  it("matches an account by IBAN without regard to case", () => {
+    const iban = "IL620108000000099999999";
+    expect(
+      applyRules({ ...txn, accountNumber: iban }, [
+        r({ field: "account", op: "equals", value: iban.toLowerCase(), categoryId: 9 }),
+      ])?.categoryId,
+    ).toBe(9);
+    expect(
+      applyRules({ ...txn, accountNumber: iban.toLowerCase() }, [
+        r({ field: "account", op: "contains", value: "IL62", categoryId: 9 }),
+      ])?.categoryId,
+    ).toBe(9);
+  });
+
   it("first matching rule by id wins", () => {
     const rules = [
       r({ id: 2, field: "merchant", op: "contains", value: "שופרסל", categoryId: 20 }),

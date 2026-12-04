@@ -12,10 +12,24 @@ import {
 import { lookupMerchantCategoriesBulk } from "@/server/lib/merchant-memory";
 import { createAIProvider } from "@/server/ai/factory";
 import { ensureOllamaRunning } from "@/server/ai/ollama-manager";
+import type { AIProvider } from "@/server/ai/types";
 import { logError } from "@/server/lib/log";
-import { friendlyAIError } from "@/server/sync/orchestrator";
 
 const BATCH_SIZE = 50;
+
+export function friendlyAIError(err: unknown, modelName: string): string {
+  const msg = err instanceof Error ? err.message : String(err);
+  if (/model.*not found|pull.*model|404/i.test(msg)) {
+    return `Ollama model "${modelName}" is not installed. Run: ollama pull ${modelName}`;
+  }
+  if (/ECONNREFUSED|fetch failed/i.test(msg)) {
+    return "Ollama is not reachable. Make sure it's installed and that no firewall is blocking port 11434.";
+  }
+  if (/Anthropic|api[_-]?key|401|403/i.test(msg)) {
+    return "Claude API request was rejected. Check your API key in settings.";
+  }
+  return `AI categorization failed: ${msg}`;
+}
 
 export interface AICategorizeResult {
   categorized: number;
@@ -29,17 +43,20 @@ export interface AICategorizeResult {
 export async function categorizeWithAI(
   workspaceId: number,
   maxBatches = 8,
+  existingProvider?: AIProvider,
 ): Promise<AICategorizeResult> {
   const settings = getAppSettings(workspaceId);
-  let aiProvider: ReturnType<typeof createAIProvider> = null;
-  try {
-    aiProvider = createAIProvider();
-  } catch (error) {
-    logError("ai/categorize-provider", error);
+  let aiProvider: ReturnType<typeof createAIProvider> = existingProvider ?? null;
+  if (!existingProvider) {
+    try {
+      aiProvider = createAIProvider();
+    } catch (error) {
+      logError("ai/categorize-provider", error);
+    }
   }
   if (!aiProvider) return { categorized: 0, warning: null };
 
-  if (settings.aiProvider === "ollama") {
+  if (!existingProvider && settings.aiProvider === "ollama") {
     const ollama = await ensureOllamaRunning(settings.ollamaUrl);
     if (!ollama.ok) return { categorized: 0, warning: ollama.error ?? "Ollama is not reachable" };
   }
@@ -93,7 +110,10 @@ export async function categorizeWithAI(
         }[] = [];
         const reviewFlags: { id: number; needsReview: boolean }[] = [];
         for (const mapping of mappings) {
-          const category = categories.find((candidate) => candidate.name === mapping.categoryName);
+          const wanted = mapping.categoryName.trim().toLocaleLowerCase();
+          const category = categories.find(
+            (candidate) => candidate.name.trim().toLocaleLowerCase() === wanted,
+          );
           const transaction = batch[mapping.index];
           if (!category || !transaction) continue;
           const confidence = mapping.confidence ?? null;

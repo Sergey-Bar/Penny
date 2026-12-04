@@ -9,6 +9,7 @@ import { shekels } from "@/lib/money";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SettingCard } from "@/components/settings/section-shell";
+import { fetchJSON } from "@/lib/api";
 
 interface Line {
   categoryId: number;
@@ -24,9 +25,7 @@ interface Payload {
 }
 
 async function load(): Promise<Payload> {
-  const response = await fetch("/api/budgets/period", { cache: "no-store" });
-  if (!response.ok) throw new Error("budget");
-  return (await response.json()) as Payload;
+  return fetchJSON<Payload>("/api/budgets/period");
 }
 
 function GoalRow({
@@ -46,18 +45,22 @@ function GoalRow({
 
   async function save() {
     setSaving(true);
-    const response = await fetch("/api/budgets/period", {
-      method: "PATCH",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        categoryId: line.categoryId,
-        period,
-        goalAmount: amount.trim() === "" ? null : Number(amount),
-        goalDue: due.trim() === "" ? null : due,
-      }),
-    });
+    try {
+      await fetchJSON("/api/budgets/period", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          categoryId: line.categoryId,
+          period,
+          goalAmount: amount.trim() === "" ? null : Number(amount),
+          goalDue: due.trim() === "" ? null : due,
+        }),
+      });
+    } catch {
+      setSaving(false);
+      return toast.error(t("saveFailed"));
+    }
     setSaving(false);
-    if (!response.ok) return toast.error(t("saveFailed"));
     await onSaved();
     toast.success(t("saved"));
   }

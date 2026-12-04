@@ -71,6 +71,28 @@ describe("toScrapeResult", () => {
     expect(t.installments).toEqual({ number: 2, total: 6 });
   });
 
+  it("stores a pending charge with the same negative sign as a completed one", () => {
+    const r = toScrapeResult({
+      success: true,
+      accounts: [
+        {
+          accountNumber: "1",
+          txns: [
+            {
+              ...txn,
+              originalAmount: 75,
+              chargedAmount: 75,
+              status: "pending",
+            },
+          ],
+        },
+      ],
+    });
+    const t = r.accounts[0].transactions[0];
+    expect(t.originalAmount).toBe(-75);
+    expect(t.chargedAmount).toBe(-75);
+  });
+
   it("accepts an unproven window on an account with no rows (quiet or young card)", () => {
     const r = toScrapeResult({
       success: true,

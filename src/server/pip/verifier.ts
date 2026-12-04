@@ -4,6 +4,7 @@ import type { PipToolResult } from "@/lib/pip";
 
 const AMOUNT_RE =
   /(?:₪|ש["״]?ח|ils|nis|shekels?)?\s*([-+]?\d[\d,.]*)\s*(?:₪|ש["״]?ח|ils|nis|shekels?|%)?/gi;
+const CURRENCY_RE = /₪|ש["״]?ח|\bils\b|\bnis\b|\bshekels?\b/i;
 
 function collectNumbers(value: unknown, out: Set<number>, depth = 0): void {
   if (depth > 8 || value == null) return;
@@ -51,7 +52,6 @@ function closeEnough(n: number, allowed: Set<number>): boolean {
     if (Math.abs(n) <= 0.01 && Math.abs(candidate) <= 0.01) return true;
     if (Math.abs(candidate) > 0 && Math.abs(n - candidate) / Math.abs(candidate) <= 0.005)
       return true;
-    if (Math.abs(n) >= 1900 && Math.abs(n) <= 2100 && Number.isInteger(n)) return true;
   }
   return false;
 }
@@ -72,7 +72,14 @@ export function verifyNumbers(text: string, results: PipToolResult[]): Verificat
     const n = Number(raw);
     if (!Number.isFinite(n)) continue;
     if (n >= 1900 && n <= 2100 && Number.isInteger(n)) continue;
-    if (Math.abs(n) >= 1 && Math.abs(n) <= 31 && Number.isInteger(n) && !match[0].includes("%"))
+    // A bare 1..31 is a day or a year, but the same number with a currency sign is an amount.
+    if (
+      Math.abs(n) >= 1 &&
+      Math.abs(n) <= 31 &&
+      Number.isInteger(n) &&
+      !match[0].includes("%") &&
+      !CURRENCY_RE.test(match[0])
+    )
       continue;
     if (!closeEnough(Math.round(n * 100) / 100, allowed)) unsupported.push(n);
   }

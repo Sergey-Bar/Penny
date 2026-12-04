@@ -5,6 +5,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { PORT, REPO_ROOT, renderTemplate } from "./paths.mjs";
 import { addManagedBlock, removeManagedBlock } from "./hosts.mjs";
+import { rotateLogs } from "./logs.mjs";
 
 const LABEL = "com.penny.app";
 const PLIST_PATH = path.join(os.homedir(), "Library", "LaunchAgents", `${LABEL}.plist`);
@@ -83,6 +84,9 @@ export async function run(cmd, { friendlyUrl, loopbackUrl }) {
     case "install": {
       preflight();
       ensureLogDir();
+      rotateLogs(LOG_DIR);
+      // Replace the running agent before it can keep serving the previous .next after an update.
+      bootout();
       writePlist();
       try {
         addManagedBlock();
@@ -90,7 +94,9 @@ export async function run(cmd, { friendlyUrl, loopbackUrl }) {
         console.error(`Hosts file edit failed: ${err.message}`);
         console.error("Service file is still installed. You can fix hosts later.");
       }
-      bootstrap();
+      const r = bootstrap();
+      // bootstrap is a no-op/failure when the label is still loaded; kickstart forces the new binary.
+      if (r.status !== 0) kickstart();
 
       setTimeout(() => {
         const state = checkPortBinding();
@@ -122,9 +128,7 @@ export async function run(cmd, { friendlyUrl, loopbackUrl }) {
     }
     case "start": {
       const r = bootstrap();
-      if (r.status !== 0 && r.stderr?.includes("already loaded")) {
-        kickstart();
-      }
+      if (r.status !== 0) kickstart();
       console.log("Penny started.");
       return;
     }

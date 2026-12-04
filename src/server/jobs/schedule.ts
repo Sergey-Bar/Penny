@@ -8,6 +8,13 @@ import { enqueueJob } from "./queue";
 import { logError, logEvent } from "@/server/lib/log";
 
 const MINUTE_MS = 60_000;
+const BRIEFING_HOUR = 8;
+const israelHourFormat = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Jerusalem",
+  hour: "2-digit",
+  hourCycle: "h23",
+});
+const israelHour = (now: number) => Number(israelHourFormat.format(new Date(now)));
 
 interface ScheduleState {
   timer: ReturnType<typeof setInterval> | null;
@@ -23,7 +30,7 @@ function state(): ScheduleState {
 }
 
 /** Queue the recurring maintenance jobs, one idempotency key per bucket. */
-function enqueueScheduledJobs(now = Date.now()): number {
+export function enqueueScheduledJobs(now = Date.now()): number {
   if (!isBackendActive()) return 0;
   const day = israelToday();
   const hourBucket = new Date(now).toISOString().slice(0, 13);
@@ -63,7 +70,7 @@ function enqueueScheduledJobs(now = Date.now()): number {
     }).created
       ? 1
       : 0;
-    if (isPipEnabled(workspace.id)) {
+    if (isPipEnabled(workspace.id) && israelHour(now) >= BRIEFING_HOUR) {
       enqueued += enqueueJob({
         workspaceId: workspace.id,
         type: "pip.briefing",

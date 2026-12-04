@@ -27,6 +27,7 @@ const text = (body: string, status = 200) =>
 let handler: (url: string, init?: RequestInit) => Response;
 const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) =>
   handler(String(input), init)) as typeof fetch;
+const usdRates = { USD: [{ date: "2026-05-01", close: 4 }] };
 
 beforeEach(() => {
   handler = () => json({}, 404);
@@ -112,6 +113,39 @@ describe("connector sync adapters", () => {
     expect(result.accounts[0].transactions).toHaveLength(1);
   });
 
+  it("converts a Moneytor USD transaction to ILS at save time", async () => {
+    handler = (url) => {
+      if (url.includes("/api/v1/assets"))
+        return json({
+          assets: [{ id: "m1", kind: "bank", name: "Checking", currency: "ILS", value: 100 }],
+        });
+      if (url.includes("/api/v1/transactions"))
+        return json({
+          transactions: [
+            {
+              id: "mt-usd",
+              assetId: "m1",
+              date: "2026-05-02",
+              description: "Shop USD",
+              amount: -10,
+              currency: "USD",
+            },
+          ],
+        });
+      return json({});
+    };
+    const result = await connectMoneytor(1, { apiToken: "t" }, new Date("2026-05-01"), fetchImpl, {
+      rates: usdRates,
+    });
+    expect(result.success).toBe(true);
+    expect(result.accounts[0].transactions[0]).toMatchObject({
+      originalAmount: -10,
+      originalCurrency: "USD",
+      chargedAmount: -40,
+      chargedCurrency: "ILS",
+    });
+  });
+
   it("syncs PayPal balances and transactions", async () => {
     handler = (url) => {
       if (url.endsWith("/v1/oauth2/token")) return json({ access_token: "t", expires_in: 3600 });
@@ -153,9 +187,18 @@ describe("connector sync adapters", () => {
       { clientId: "id", clientSecret: "secret" },
       new Date("2026-05-01"),
       fetchImpl,
+      { rates: usdRates },
     );
     expect(result.success).toBe(true);
-    expect(result.accounts[0].transactions).toHaveLength(1);
+    const usd = result.accounts
+      .flatMap((account) => account.transactions)
+      .find((txn) => txn.identifier === "p2");
+    expect(usd).toMatchObject({
+      originalAmount: -5,
+      originalCurrency: "USD",
+      chargedAmount: -20,
+      chargedCurrency: "ILS",
+    });
   });
 
   it("syncs IBKR cash and positions", async () => {
@@ -172,9 +215,16 @@ describe("connector sync adapters", () => {
       { flexToken: "t", queryId: "q" },
       new Date("2026-05-01"),
       fetchImpl,
+      { rates: usdRates },
     );
     expect(result.success).toBe(true);
     expect(result.securities).toHaveLength(1);
+    expect(result.accounts[0].transactions[0]).toMatchObject({
+      originalAmount: 50,
+      originalCurrency: "USD",
+      chargedAmount: 200,
+      chargedCurrency: "ILS",
+    });
   });
 
   it("syncs crypto balances as securities", async () => {

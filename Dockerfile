@@ -18,8 +18,10 @@ RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY . .
 # The reviewed allowlist and npm registry signatures must match before tests or a runtime image.
 RUN npm run security:deps && npm run security:signatures
-# Tests run as part of the build: if they fail, no image is produced and the running version stays.
-RUN npm test
+# Tests are a CI gate, not a build step: a user build must not wait on (or fail because of) the
+# ten-minute suite. Set PENNY_RUN_TESTS=1 to run them inside the image build as well.
+ARG PENNY_RUN_TESTS=0
+RUN if [ "$PENNY_RUN_TESTS" = "1" ]; then npm test; fi
 RUN npm run build && npm prune --omit=dev --no-audit --no-fund
 
 FROM base AS runtime

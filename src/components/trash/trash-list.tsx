@@ -7,6 +7,7 @@ import { RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SettingCard } from "@/components/settings/section-shell";
 import { shekels } from "@/lib/money";
+import { fetchJSON } from "@/lib/api";
 
 interface TrashedTransaction {
   id: number;
@@ -18,9 +19,8 @@ interface TrashedTransaction {
 }
 
 async function loadTrash(): Promise<TrashedTransaction[]> {
-  const response = await fetch("/api/trash", { cache: "no-store" });
-  if (!response.ok) throw new Error("trash");
-  return ((await response.json()) as { transactions?: TrashedTransaction[] }).transactions ?? [];
+  const data = await fetchJSON<{ transactions?: TrashedTransaction[] }>("/api/trash");
+  return data.transactions ?? [];
 }
 
 export function TrashList() {
@@ -34,23 +34,29 @@ export function TrashList() {
     );
 
   async function restore(id: number) {
-    const response = await fetch("/api/trash", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action: "restore", id }),
-    });
-    if (!response.ok) return toast.error(t("restore"));
+    try {
+      await fetchJSON("/api/trash", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "restore", id }),
+      });
+    } catch {
+      return toast.error(t("restore"));
+    }
     await qc.invalidateQueries({ queryKey: ["trash"] });
     toast.success(t("restored"));
   }
 
   async function purge() {
-    const response = await fetch("/api/trash", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action: "purge" }),
-    });
-    if (!response.ok) return toast.error(t("purge"));
+    try {
+      await fetchJSON("/api/trash", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "purge" }),
+      });
+    } catch {
+      return toast.error(t("purge"));
+    }
     await qc.invalidateQueries({ queryKey: ["trash"] });
     toast.success(t("purged"));
   }

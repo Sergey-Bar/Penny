@@ -2,6 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
+import { IMPORT_LIMITS } from "@/lib/import/types";
 
 // L1: the drop folder. A half-downloaded statement must wait for a stable second scan, a finished
 // file must move without overwriting, and a subfolder name must map back to an account.
@@ -38,6 +39,16 @@ describe("pickStableFiles", () => {
 
     const second = folder.pickStableFiles(dir, first.seen);
     expect(second.ready).toEqual(["statement.csv"]);
+  });
+
+  it("ignores a file larger than the import limit", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "penny-pick-"));
+    const big = path.join(dir, "huge.csv");
+    fs.writeFileSync(big, "a");
+    fs.truncateSync(big, IMPORT_LIMITS.maxFileBytes + 1);
+    const first = folder.pickStableFiles(dir, {});
+    expect(first.ready).toEqual([]);
+    expect(Object.keys(first.seen)).not.toContain("huge.csv");
   });
 
   it("does not return a file whose size changed between scans", () => {

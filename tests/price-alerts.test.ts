@@ -1,4 +1,5 @@
 import Database from "better-sqlite3";
+import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const holder = vi.hoisted(() => ({ db: null as unknown as Database.Database }));
@@ -36,6 +37,16 @@ describe("price alerts", () => {
     expect(listPriceAlerts(1).find((a) => a.id === above.id)?.active).toBe(false);
     expect(listPriceAlerts(1).find((a) => a.id === below.id)?.active).toBe(true);
     expect(evaluatePriceAlerts(1, quotes)).toEqual([]);
+  });
+
+  it("requires an Origin on the GET route that evaluates alerts", async () => {
+    const { proxy } = await import("@/proxy");
+    const response = proxy(
+      new NextRequest("http://127.0.0.1:3000/api/markets", {
+        headers: { host: "127.0.0.1:3000" },
+      }),
+    );
+    expect(response.status).toBe(403);
   });
 
   it("re-arms a duplicate alert and rejects invalid input", () => {

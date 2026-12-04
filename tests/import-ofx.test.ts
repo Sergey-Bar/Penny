@@ -110,4 +110,20 @@ DATA:OFXSGML
     expect(ofxDate("20261231235959.000[-2:IST]")).toBe("2026-12-31");
     expect(ofxDate("nope")).toBeNull();
   });
+
+  it("rejects an impossible calendar date instead of rolling it over", () => {
+    expect(ofxDate("20260231")).toBeNull();
+    expect(ofxDate("20260229")).toBeNull();
+    expect(ofxDate("20240229")).toBe("2024-02-29");
+  });
+
+  it("reads a comma decimal separator", () => {
+    const statement = parseOfx(`<OFX><STMTTRN>
+      <DTPOSTED>20260502
+      <TRNAMT>-12,50
+      <FITID>f1
+      <NAME>Shop
+    </STMTTRN></OFX>`);
+    expect(statement.transactions[0].amount).toBe(-12.5);
+  });
 });

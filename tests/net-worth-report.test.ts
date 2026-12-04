@@ -52,8 +52,35 @@ describe("net worth report", () => {
     add(-200, "expense", "2026-02-02");
 
     const report = netWorthReport(1, "2026-03-15", 3);
-    expect(report.history.at(-1)).toEqual({ date: "2026-02-01", netWorth: 1200 });
+    expect(report.history.at(-1)).toEqual({ date: "2026-02-28", netWorth: 1200 });
     expect(report.drivers.at(-1)).toMatchObject({ month: "2026-02", change: 200, saved: 800 });
+  });
+
+  it("subtracts liabilities and carries an asset forward into a month with no snapshot", () => {
+    const insertAsset = (name: string, liability: boolean) =>
+      Number(
+        holder.db
+          .prepare(
+            `INSERT INTO assets (workspace_id, name, type, currency, symbol, quantity, manual_value, is_liability)
+             VALUES (1, ?, ?, 'ILS', 'AAA', 1, 0, ?)`,
+          )
+          .run(name, liability ? "mortgage" : "stock", liability ? 1 : 0).lastInsertRowid,
+      );
+    const home = insertAsset("Home", false);
+    const mortgage = insertAsset("Mortgage", true);
+    const savings = insertAsset("Savings", false);
+    const snap = (assetId: number, date: string, value: number) =>
+      holder.db
+        .prepare("INSERT INTO asset_snapshots (asset_id, date, value_ils) VALUES (?, ?, ?)")
+        .run(assetId, date, value);
+    snap(home, "2026-01-31", 2_000_000);
+    snap(mortgage, "2026-01-31", 1_200_000);
+    snap(savings, "2026-02-28", 500);
+
+    expect(netWorthReport(1, "2026-03-15", 3).history).toEqual([
+      { date: "2026-01-31", netWorth: 800_000 },
+      { date: "2026-02-28", netWorth: 800_500 },
+    ]);
   });
 
   it("returns an empty report for a workspace with no assets", () => {

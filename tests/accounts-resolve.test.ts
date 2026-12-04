@@ -199,6 +199,63 @@ describe("linked account balances", () => {
     expect(accounts.getAccountBalance(1, usd.id)?.balance).toBe(25);
   });
 
+  it("keeps a newer balance when an older import arrives from any source", () => {
+    const account = create("discount", "7300", "ILS");
+    const write = (balance: number, source: "sync" | "file" | "manual", asOf: string) =>
+      accounts.upsertAccountBalance({
+        workspaceId: 1,
+        accountId: account.id,
+        provider: account.provider,
+        accountNumber: account.number,
+        balance,
+        source,
+        asOf,
+      });
+
+    write(200, "sync", "2026-12-01");
+    write(50, "file", "2026-11-01");
+    expect(accounts.getAccountBalance(1, account.id)).toMatchObject({
+      balance: 200,
+      asOf: "2026-12-01",
+    });
+
+    // The same day keeps the existing row too; only a newer day replaces it.
+    write(75, "manual", "2026-12-01");
+    expect(accounts.getAccountBalance(1, account.id)?.balance).toBe(200);
+    write(300, "file", "2026-12-02");
+    expect(accounts.getAccountBalance(1, account.id)).toMatchObject({
+      balance: 300,
+      asOf: "2026-12-02",
+    });
+  });
+
+  it("keeps a newer unlinked balance when an older import arrives", () => {
+    accounts.upsertAccountBalance({
+      workspaceId: 1,
+      accountId: null,
+      provider: "file",
+      accountNumber: "7301",
+      balance: 200,
+      source: "manual",
+      asOf: "2026-12-01",
+    });
+    accounts.upsertAccountBalance({
+      workspaceId: 1,
+      accountId: null,
+      provider: "file",
+      accountNumber: "7301",
+      balance: 50,
+      source: "file",
+      asOf: "2026-11-01",
+    });
+    const row = getDb()
+      .prepare(
+        "SELECT balance, as_of AS asOf FROM account_balances WHERE workspace_id = 1 AND provider = 'file' AND account_number = '7301' AND account_id IS NULL",
+      )
+      .get();
+    expect(row).toMatchObject({ balance: 200, asOf: "2026-12-01" });
+  });
+
   it("removes the unlinked balance once a linked balance is written", async () => {
     const { saveAccountBalances } = await import("@/server/db/queries/assets");
     const account = create("discount", "7200", "ILS");

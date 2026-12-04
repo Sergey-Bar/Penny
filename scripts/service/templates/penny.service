@@ -10,6 +10,7 @@ WorkingDirectory={{repoRoot}}
 ExecStart="{{nodePath}}" "{{repoRoot}}/scripts/serve.mjs" {{port}}
 Environment=NODE_ENV=production
 Environment=PATH={{pathEnv}}
+Environment="PENNY_LOG_DIR={{logDir}}"
 Restart=on-failure
 RestartSec=5
 StandardOutput=append:{{logDir}}/out.log
@@ -21,6 +22,9 @@ PrivateTmp=true
 ProtectSystem=full
 ProtectHome=read-only
 ReadWritePaths="{{repoRoot}}/data" "{{logDir}}"
+# Encrypted backups default to ~/Documents/Penny backups; the leading - keeps the unit valid when
+# the folder does not exist yet (ProtectHome=read-only would otherwise block writes to it).
+ReadWritePaths="-%h/Documents/Penny backups"
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
 
 [Install]

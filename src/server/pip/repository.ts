@@ -340,11 +340,22 @@ export function setConsent(input: {
     );
 }
 
-export function hasConsent(workspaceId: number, provider: string): boolean {
+export function hasConsent(
+  workspaceId: number,
+  provider: string,
+  requiredScope?: string | readonly string[],
+): boolean {
   const row = getDb()
-    .prepare("SELECT granted FROM pip_consents WHERE workspace_id = ? AND provider = ?")
-    .get(workspaceId, provider) as { granted: number } | undefined;
-  return row?.granted === 1;
+    .prepare(
+      "SELECT granted, scopes_json FROM pip_consents WHERE workspace_id = ? AND provider = ?",
+    )
+    .get(workspaceId, provider) as { granted: number; scopes_json: string } | undefined;
+  if (row?.granted !== 1) return false;
+  const required =
+    requiredScope == null ? [] : Array.isArray(requiredScope) ? requiredScope : [requiredScope];
+  if (required.length === 0) return true;
+  const scopes = parseScopes(row.scopes_json);
+  return required.every((scope) => scopes.includes(scope));
 }
 
 export interface MemoryRow {

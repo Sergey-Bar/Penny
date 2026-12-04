@@ -7,7 +7,7 @@ import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Plus, Target, Trash2 } from "lucide-react";
-import { getCategories, getSummary } from "@/lib/api";
+import { fetchJSON, getCategories, getSummary } from "@/lib/api";
 import { randomId } from "@/lib/random-id";
 import { loadPreference, storePreference } from "@/lib/preference-sync";
 import { parseTrackers, trackerStatus, type Tracker } from "@/lib/trackers";
@@ -51,9 +51,8 @@ export function TrackersView() {
           from: x.from,
           to: x.to,
         });
-        const response = await fetch(`/api/trackers/spend?${params}`, { cache: "no-store" });
-        if (!response.ok) throw new Error("tracker spend");
-        return (await response.json()) as { spent: number };
+        const data = await fetchJSON<{ spent: number }>(`/api/trackers/spend?${params}`);
+        return data;
       },
     })),
   });

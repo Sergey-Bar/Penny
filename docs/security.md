@@ -200,6 +200,16 @@ listed (market prices, public datasets, an AI provider) fail until it is added.
 Verified with `docker compose`: an allowed host (api.github.com, a bank) answers through the proxy; a
 host not listed (example.com, a look-alike `evil<bank>.co.il`) is refused; a direct connection has no DNS.
 
+## 12b. Public market data
+
+Two default paths read public data with no account or key. When a foreign-currency transaction needs
+the exchange rate, `src/server/insights/fx-rates.ts` asks Yahoo Finance for that day's close. Market
+screens read public instrument and index data from data.gov.il and the CBS. Only the currency pair or
+instrument is requested; a transaction, account, balance or description is never sent. Responses are
+cached per day, fetched on demand, and can be blocked by turning off egress (the Docker allowlist lists
+these hosts commented out). This is why the README says the update check is not the only default
+network call.
+
 ## 13. Desktop self-update
 
 The Windows app installs an update only when the installer's SHA-256 is in the release's `SHA256SUMS.txt`

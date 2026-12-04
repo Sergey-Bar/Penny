@@ -171,6 +171,17 @@ describe("loadInsights", () => {
     const card = loadInsights(ws, "2026-11-04", 15).cards.find((c) => c.account === "3");
     expect(card?.posted["2026-11-15"]).toBe(100);
   });
+  it("uses the stored pending sign, not the legacy fork switch", () => {
+    const previous = process.env.PENNY_SCRAPER_FORK;
+    process.env.PENNY_SCRAPER_FORK = "1";
+    try {
+      const card = loadInsights(ws, "2026-11-04", 15).cards.find((c) => c.account === "3");
+      expect(card?.posted["2026-11-15"]).toBe(100);
+    } finally {
+      if (previous === undefined) delete process.env.PENNY_SCRAPER_FORK;
+      else process.env.PENNY_SCRAPER_FORK = previous;
+    }
+  });
   it("puts pending charges on the next bill, not today's, on billing day", () => {
     const card = loadInsights(ws, "2026-11-15", 15).cards.find((c) => c.account === "2");
     expect(card?.posted["2026-12-15"]).toBe(25);

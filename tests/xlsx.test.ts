@@ -82,6 +82,13 @@ describe("readXlsx", () => {
     ]);
   });
 
+  it("ignores a cell reference past Excel's last column", async () => {
+    const sheetXml = `<worksheet><sheetData><row r="1"><c r="XFE1" t="inlineStr"><is><t>overflow</t></is></c><c r="B1" t="inlineStr"><is><t>ok</t></is></c></row></sheetData></worksheet>`;
+    const bytes = await zip({ "xl/worksheets/sheet1.xml": sheetXml }, []);
+    // XFE is column 16384, one past XFD; the crafted cell must not expand the row.
+    expect(await readXlsx(bytes)).toEqual([["", "ok"]]);
+  });
+
   it("reads every sheet in order (sheet10 after sheet2)", async () => {
     const one = (v: string) =>
       `<worksheet><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>${v}</t></is></c></row></sheetData></worksheet>`;

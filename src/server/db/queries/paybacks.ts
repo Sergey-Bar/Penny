@@ -1,5 +1,6 @@
 import "server-only";
 
+import type Database from "better-sqlite3";
 import { roundSums } from "@/lib/money";
 import { getDb } from "../index";
 import { coversExpense, paybackPair, type PaybackError, type PaybackKind } from "@/lib/payback";
@@ -200,8 +201,11 @@ export function linkPayback(
 }
 
 /** Removes the link whose credit is `creditId` and gives the credit its own kind, category and share back. */
-export function unlinkPayback(workspaceId: number, creditId: number): boolean {
-  const db = getDb();
+export function unlinkPayback(
+  workspaceId: number,
+  creditId: number,
+  db: Database.Database = getDb(),
+): boolean {
   const link = db
     .prepare(
       `SELECT prev_kind AS kind, prev_category_id AS categoryId, prev_business_share_pct AS businessSharePct

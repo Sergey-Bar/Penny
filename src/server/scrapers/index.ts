@@ -10,10 +10,10 @@ import {
 import type { ScrapeResult, ScrapedSecurity } from "./types";
 import { toScrapeResult, type RawScrapeResult } from "./result";
 import { scrapeHapoalimSecurities } from "./hapoalim-securities";
-import { usesScraperFork } from "./select";
+import { needsSiteIsolationDisabled, usesScraperFork } from "./select";
 import { preparePage } from "./user-agent";
 import { SYNC_ERRORS } from "@/lib/sync-errors";
-import { redact } from "@/server/lib/redact";
+import { redact, redactKnownSecrets } from "@/server/lib/redact";
 import type { BankProvider } from "@/lib/types";
 import { getWorkspaceSetting } from "../db/queries/settings";
 
@@ -43,6 +43,17 @@ function sanitizeError(error: unknown): string {
     return "An unknown error occurred during scraping";
   }
   return redact(error.message);
+}
+
+/**
+ * A bank's error text can echo the password without naming it. Patterns cannot see that, so every
+ * detail that leaves the scraper also gets the actual credential values replaced.
+ */
+export function sanitizeScrapeError(error: unknown, credentials: Record<string, string>): string {
+  const secrets = Object.values(credentials).filter(
+    (value): value is string => typeof value === "string" && value.length >= 4,
+  );
+  return redactKnownSecrets(sanitizeError(error), secrets);
 }
 
 /**
@@ -124,10 +135,9 @@ async function runScrape(
     };
   }
 
-  const chromiumArgs = [
-    "--disable-blink-features=AutomationControlled",
-    "--disable-features=IsolateOrigins,site-per-process",
-  ];
+  const chromiumArgs = ["--disable-blink-features=AutomationControlled"];
+  if (needsSiteIsolationDisabled(provider))
+    chromiumArgs.push("--disable-features=IsolateOrigins,site-per-process");
   // Chromium's renderer sandbox is on by default on macOS, Windows, and
   // most Linux installs. Self-hosters running as root or in unprivileged
   // Docker need to opt out (the sandbox fails to start there).
@@ -197,7 +207,9 @@ async function runScrape(
   if (!result.success) {
     const errorType = result.errorType ?? "GENERIC";
     const friendly = FRIENDLY_ERRORS[errorType];
-    const detail = result.errorMessage ? sanitizeError(new Error(result.errorMessage)) : errorType;
+    const detail = result.errorMessage
+      ? sanitizeScrapeError(new Error(result.errorMessage), credentials)
+      : errorType;
     logError("scraper", new Error(`failed (${errorType}): ${detail}`), { provider });
     return {
       success: false,
@@ -250,7 +262,10 @@ export async function scrapeBank(
       await new Promise((r) => setTimeout(r, backoffMs));
     } catch (error) {
       lastError = error;
-      logError("scraper", new Error(sanitizeError(error)), { provider, attempt });
+      logError("scraper", new Error(sanitizeScrapeError(error, credentials)), {
+        provider,
+        attempt,
+      });
       const { retryable } = classifyError(error);
       if (!retryable || attempt === MAX_ATTEMPTS) break;
       const backoffMs = 2000 * attempt;
@@ -260,7 +275,7 @@ export async function scrapeBank(
   }
 
   const { friendly, retryable } = classifyError(lastError);
-  const detail = sanitizeError(lastError);
+  const detail = sanitizeScrapeError(lastError, credentials);
   return {
     success: false,
     accounts: [],

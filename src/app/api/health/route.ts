@@ -8,16 +8,11 @@ import { dataDir } from "@/server/lib/data-dir";
 
 export const dynamic = "force-dynamic";
 
-/** How long a healthy answer is reused: setup polls this endpoint twice a second. */
-const OK_TTL_MS = 60_000;
-
 type DatabaseCheck =
   | { state: "empty" } // first run: no database yet is normal, not a failure
   | { state: "ok"; tables: number }
   | { state: "corrupt"; detail: string }
   | { state: "unreadable"; detail: string };
-
-let cached: { at: number; check: DatabaseCheck } | null = null;
 
 function databaseFile(): string | undefined {
   const dir = dataDir();
@@ -26,18 +21,17 @@ function databaseFile(): string | undefined {
 }
 
 /**
- * Opens the database read-only and asks SQLite whether the file is intact. Never writes:
- * a health check must not migrate or touch the app's data.
+ * Liveness only: opens the database read-only and lists its tables. Never writes. The deep
+ * `quick_check` lives in the readiness probe, so this stays cheap enough for the 30-second
+ * container healthcheck.
  */
 function inspect(file: string): DatabaseCheck {
   let probe: Database.Database | undefined;
   try {
     probe = new Database(file, { readonly: true, fileMustExist: true });
-    const integrity = probe.pragma("quick_check", { simple: true });
     const { tables } = probe
       .prepare("SELECT count(*) AS tables FROM sqlite_master WHERE type = 'table'")
       .get() as { tables: number };
-    if (integrity !== "ok") return { state: "corrupt", detail: String(integrity) };
     return { state: "ok", tables };
   } catch (err) {
     return { state: "unreadable", detail: err instanceof Error ? err.message : String(err) };
@@ -53,12 +47,7 @@ function inspect(file: string): DatabaseCheck {
 function checkDatabase(): DatabaseCheck {
   const file = databaseFile();
   if (!file) return { state: "empty" };
-  // quick_check reads the whole file, so a good answer is kept for a minute. A bad one is
-  // never cached: a database that was only locked must report healthy as soon as it opens.
-  if (cached && Date.now() - cached.at < OK_TTL_MS) return cached.check;
-  const check = inspect(file);
-  cached = check.state === "ok" ? { at: Date.now(), check } : null;
-  return check;
+  return inspect(file);
 }
 
 export const GET = handle("health", () => {

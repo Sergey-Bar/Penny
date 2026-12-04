@@ -10,6 +10,7 @@ import {
   currentUser,
   membership,
   allowedMemberRoute,
+  clientIp,
   newSession,
   USER_COOKIE,
 } from "@/server/lib/user-access";
@@ -66,6 +67,7 @@ it("viewers cannot mutate financial data and editors cannot reach admin routes",
   expect(allowedMemberRoute("/api/import/folder", "POST", "editor")).toBe(false);
   expect(allowedMemberRoute("/api/import/folder", "GET", "editor")).toBe(true);
   expect(allowedMemberRoute("/api/import/parse", "POST", "editor")).toBe(true);
+  expect(allowedMemberRoute("/api/preferences", "PUT", "viewer")).toBe(true);
   expect(allowedMemberRoute("/api/pip/consent", "POST", "viewer")).toBe(false);
   expect(allowedMemberRoute("/api/pip/memory", "POST", "viewer")).toBe(false);
   expect(allowedMemberRoute("/api/pip/consent", "POST", "editor")).toBe(true);
@@ -115,4 +117,80 @@ it("persists preferences per identity and rejects stale revisions", async () => 
     }),
   );
   expect(await result.json()).toEqual({ value: null, revision: 0 });
+
+  // A viewer cannot write preferences at all.
+  expect((await putPreference(put(b, 1))).status).toBe(403);
+
+  const profileId = Number(
+    holder.db.prepare("INSERT INTO profiles (workspace_id, name) VALUES (1, 'Kid')").run()
+      .lastInsertRowid,
+  );
+  const profilePut = (token: string) =>
+    new Request("http://localhost/api/preferences", {
+      method: "PUT",
+      headers: {
+        cookie: `${USER_COOKIE}=${token}`,
+        "x-workspace-id": "1",
+        "x-profile-id": String(profileId),
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ key: "studio", value: { theme: "kid" }, revision: 0 }),
+    });
+  expect((await putPreference(profilePut(a))).status).toBe(200);
+  // The owner (admin) may target the profile; the viewer may not use the header to read it.
+  const asOwner = await getPreference(
+    new Request("http://localhost/api/preferences?key=studio", {
+      headers: {
+        cookie: `${USER_COOKIE}=${a}`,
+        "x-workspace-id": "1",
+        "x-profile-id": String(profileId),
+      },
+    }),
+  );
+  expect(await asOwner.json()).toMatchObject({ value: { theme: "kid" } });
+  const asViewer = await getPreference(
+    new Request("http://localhost/api/preferences?key=studio", {
+      headers: {
+        cookie: `${USER_COOKIE}=${b}`,
+        "x-workspace-id": "1",
+        "x-profile-id": String(profileId),
+      },
+    }),
+  );
+  expect(await asViewer.json()).toEqual({ value: null, revision: 0 });
+});
+
+it("serves folder-import settings and history only to the owner", async () => {
+  const admin = createUser("Owner", "owner", "long-passphrase-123", true);
+  const viewer = createUser("Viewer", "viewer", "another-passphrase-123");
+  holder.db.prepare("INSERT INTO workspace_members VALUES (?,1,'viewer')").run(viewer);
+  const { GET } = await import("@/app/api/import/folder/route");
+  const get = (token: string) =>
+    new Request("http://localhost/api/import/folder", {
+      headers: { cookie: `${USER_COOKIE}=${token}`, "x-workspace-id": "1" },
+    });
+  expect((await GET(get(newSession(viewer)))).status).toBe(403);
+  expect((await GET(get(newSession(admin)))).status).toBe(200);
+});
+
+it("trusts cf-connecting-ip only for a Cloudflare remote mode", () => {
+  const previous = process.env.PENNY_REMOTE_ACCESS;
+  const request = () =>
+    new Request("http://localhost", {
+      headers: {
+        "cf-connecting-ip": "203.0.113.9",
+        "x-forwarded-for": "198.51.100.7, 10.0.0.2",
+      },
+    });
+  try {
+    delete process.env.PENNY_REMOTE_ACCESS;
+    expect(clientIp(request())).toBe("198.51.100.7");
+    process.env.PENNY_REMOTE_ACCESS = "named";
+    expect(clientIp(request())).toBe("203.0.113.9");
+    process.env.PENNY_REMOTE_ACCESS = "proxy";
+    expect(clientIp(request())).toBe("198.51.100.7");
+  } finally {
+    if (previous === undefined) delete process.env.PENNY_REMOTE_ACCESS;
+    else process.env.PENNY_REMOTE_ACCESS = previous;
+  }
 });

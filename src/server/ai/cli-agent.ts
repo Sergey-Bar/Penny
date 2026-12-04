@@ -47,6 +47,54 @@ export const OPENCODE_READONLY_CONFIG = {
 const usesOpenCodeConfig = (id: CliAgentId) => id === "opencode" || id === "kilo";
 
 export type CliAgentId = keyof typeof CLI_AGENTS;
+
+// The CLIs need a shell and their own config/auth, nothing else. Passing process.env wholesale
+// would hand every provider key, bot token and database path to a third-party binary.
+const SHELL_ENV = [
+  "PATH",
+  "PATHEXT",
+  "HOME",
+  "USERPROFILE",
+  "APPDATA",
+  "LOCALAPPDATA",
+  "SystemRoot",
+  "WINDIR",
+  "ComSpec",
+  "TEMP",
+  "TMP",
+];
+const AGENT_AUTH_ENV = [
+  "OPENAI_API_KEY",
+  "ANTHROPIC_API_KEY",
+  "GEMINI_API_KEY",
+  "GOOGLE_API_KEY",
+  "GOOGLE_APPLICATION_CREDENTIALS",
+  "OPENROUTER_API_KEY",
+  "OPENCODE_API_KEY",
+  "KILO_API_KEY",
+  "CODEX_HOME",
+  "OPENCODE_CONFIG_CONTENT",
+  "KILO_CONFIG_CONTENT",
+  "XDG_CONFIG_HOME",
+  "XDG_DATA_HOME",
+];
+
+/** A minimal environment for one agent run: shell basics, its own auth, and the sandbox cwd. */
+export function cliAgentEnv(
+  _id: CliAgentId,
+  cwd: string,
+  source: Record<string, string | undefined> = process.env,
+): NodeJS.ProcessEnv {
+  const env: Record<string, string> = {};
+  for (const key of [...SHELL_ENV, ...AGENT_AUTH_ENV]) {
+    const value = source[key];
+    if (value !== undefined) env[key] = value;
+  }
+  // OpenCode/Kilo resolve their project dir from $PWD first, which may still point at this app's folder.
+  env.PWD = cwd;
+  // NODE_ENV is required by the augmented ProcessEnv type but is not needed by the agents.
+  return env as NodeJS.ProcessEnv;
+}
 export const isCliAgent = (p: string | null | undefined): p is CliAgentId => !!p && p in CLI_AGENTS;
 
 /** Is the agent's binary on PATH? */
@@ -60,8 +108,7 @@ export function runCliAgent(id: CliAgentId, prompt: string, timeoutMs = 120_000)
   const { bin, args } = CLI_AGENTS[id];
   // Empty working dir so the agent sees no project files.
   const cwd = mkdtempSync(join(tmpdir(), "penny-agent-"));
-  // OpenCode/Kilo resolve their project dir from $PWD first, which may still point at this app's folder.
-  const env: NodeJS.ProcessEnv = { ...process.env, PWD: cwd };
+  const env = cliAgentEnv(id, cwd);
   if (usesOpenCodeConfig(id)) {
     const json = JSON.stringify(OPENCODE_READONLY_CONFIG);
     writeFileSync(join(cwd, "opencode.json"), json);

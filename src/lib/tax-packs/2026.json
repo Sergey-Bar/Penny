@@ -12,9 +12,9 @@
       "checkedAt": "2026-11-30"
     },
     {
-      "label": "National Insurance Institute",
-      "url": "https://www.btl.gov.il/",
-      "checkedAt": "2026-11-30"
+      "label": "National Insurance Institute (self-employed rates)",
+      "url": "https://www.btl.gov.il/Insurance/Rates/pages/%D7%9C%D7%A2%D7%A6%D7%9E%D7%90%D7%99%D7%9D.aspx",
+      "checkedAt": "2026-12-04"
     }
   ],
   "incomeTaxBrackets": [
@@ -29,7 +29,7 @@
   "nationalInsurance": {
     "reducedUpTo": 7703,
     "ceiling": 51910,
-    "selfEmployed": [0.061, 0.18]
+    "selfEmployed": [0.077, 0.18]
   },
   "vatDeadlines": [],
   "taxDeadlines": [
@@ -42,6 +42,7 @@
   "notes": [
     "VAT is 18% since 1 January 2025.",
     "A monthly VAT report is due by the 15th of the following month; a bi-monthly report by the 15th after the two-month period.",
+    "Self-employed National Insurance + health: 7.70% up to ₪7,703/month and 18% above it, verified 2026-12-04.",
     "Figures are for planning and review. They are not a filing or advice."
   ]
 }
