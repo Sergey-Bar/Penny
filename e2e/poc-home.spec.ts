@@ -265,7 +265,7 @@ test("reduced motion shows final states and no toggles", async ({ page }) => {
 });
 
 // The floating stack (accessibility, Pip, back to top) never rests on a call to action or a pause control. Pip and back
-// to top step aside where they would; the accessibility button never hides (on phones it is docked in the bar).
+// to top step aside where they would; the accessibility button never hides (under 1344px it is docked in the bar).
 const FLOATING = [".a11y-trigger", ".pip-btn", ".back-to-top"]; // checked against main's controls, so a docked button in the bar counts too
 const floatingBoxes = (page: import("@playwright/test").Page) =>
   page.evaluate((sels) => {
@@ -284,7 +284,8 @@ const floatingBoxes = (page: import("@playwright/test").Page) =>
   }, FLOATING);
 const overlap = (a: { x: number; y: number; w: number; h: number }, b: typeof a) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
-for (const width of [1440, 375]) {
+// 1024 is in the range (641-1343px) where the side margin is too narrow for the stack: there the accessibility button is docked in the bar.
+for (const width of [1440, 1024, 375]) {
   test(`floating buttons never overlap (${width})`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.route("https://api.github.com/**", (route) => route.abort());
@@ -335,4 +336,35 @@ test("the page shows no Pip rename, colour or shape controls", async ({ page }) 
   await expect(page.locator(".pip-btn")).not.toHaveAttribute("aria-label", /^X,/);
   const faceColor = await page.locator("boop-face").getAttribute("color");
   expect(faceColor).not.toBe("#ff0000");
+});
+
+test("nav is minimal", async ({ page, context }) => {
+  // Every link of today's index.html header, read from that page itself.
+  const index = await context.newPage();
+  await index.goto("/index.html");
+  const original = await index.locator("header.nav a[href]").evaluateAll((els) => [...new Set(els.map((a) => a.getAttribute("href")))]);
+  await index.close();
+  expect(original.length).toBeGreaterThan(10);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/poc-home.html");
+  const items = page.locator(".nav-links > li");
+  const visible = await items.evaluateAll((els) => els.filter((el) => el.getBoundingClientRect().width > 0).length);
+  expect(visible).toBeGreaterThan(0);
+  expect(visible).toBeLessThanOrEqual(4);
+  // The centre set sits in the middle of the bar.
+  const { centre, bar } = await page.evaluate(() => {
+    const r = document.querySelector(".nav-links")!.getBoundingClientRect();
+    const b = document.querySelector(".nav-bar")!.getBoundingClientRect();
+    return { centre: r.left + r.width / 2, bar: b.left + b.width / 2 };
+  });
+  expect(Math.abs(centre - bar)).toBeLessThan(2);
+  // Language and appearance are icon buttons: no visible words in the bar besides the brand, the items and the call to action.
+  const prefs = page.locator(".nav-prefs .pref-menu > summary");
+  await expect(prefs).toHaveCount(2);
+  for (const summary of await prefs.all()) expect((await summary.boundingBox())!.width).toBeLessThanOrEqual(40);
+  await expect(page.locator(".nav-end [data-download-open]")).toHaveText("הורדה");
+  const hrefs = await page.locator("[href]").evaluateAll((els) => els.map((a) => a.getAttribute("href")));
+  for (const href of original) expect(hrefs, `nav link ${href}`).toContain(href);
+  for (const hook of ["[data-download-open]", "[data-theme-control]", "[data-lang-control]"]) expect(await page.locator(`header ${hook}`).count(), hook).toBeGreaterThan(0);
 });

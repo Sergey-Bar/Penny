@@ -28,7 +28,7 @@
   --shadow-1: 0 0 0 1px var(--line), 0 1px 2px light-dark(rgb(14 13 18 / 6%), rgb(0 0 0 / 40%));
   --shadow-2: 0 0 0 1px var(--line), 0 2px 4px light-dark(rgb(14 13 18 / 5%), rgb(0 0 0 / 30%)), 0 24px 48px -20px light-dark(rgb(20 40 120 / 30%), rgb(0 0 0 / 70%));
   --wrap: min(1200px, 100% - 48px);
-  --nav-h: 72px;
+  --nav-h: 64px;
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
@@ -111,34 +111,37 @@ p { text-wrap: pretty; }
 html.motion-off .motion-toggle { display: none; }
 @media (prefers-reduced-motion: reduce) { .motion-toggle { display: none; } }
 
-/* ---------- nav ---------- */
+/* ---------- nav ----------
+   A calm three-part bar, 64px: brand at the start, four items centred, and at the end the preference icons and the one
+   call to action. It is clear over the hero glow and gains its frosted surface and hairline once the page scrolls. */
 .nav {
   position: sticky; top: 0; z-index: 50;
-  background: color-mix(in srgb, var(--canvas) 82%, transparent);
-  backdrop-filter: saturate(160%) blur(16px);
-  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  background: color-mix(in srgb, var(--canvas) 78%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
   box-shadow: 0 1px 0 transparent;
-  transition: box-shadow 240ms var(--ease);
+  transition: box-shadow 240ms var(--ease), background-color 240ms var(--ease);
 }
 .has-scrolled .nav { box-shadow: 0 1px 0 var(--line); }
-/* At the very top the bar sits on the hero glow; it gains its frosted surface once the page scrolls. */
 .js:not(.has-scrolled) .nav:not(:has(.mobile-menu:not([hidden]))) { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
 @media (prefers-reduced-transparency: reduce) { .nav { background: var(--canvas); backdrop-filter: none; -webkit-backdrop-filter: none; } }
-.nav-bar { position: relative; display: flex; align-items: center; gap: 28px; min-height: var(--nav-h); }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-size: 20px; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; }
-.brand-mark { display: inline-grid; grid-auto-flow: column; place-content: center; gap: 3.5px; width: 30px; height: 30px; border-radius: 9px; background: var(--ink); }
-.brand-mark span { width: 4px; height: 12px; border-radius: 2px; background: var(--canvas); }
-.nav-links { display: flex; align-items: center; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.nav-links > li > a, .mega > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding-inline: 14px; border-radius: var(--r-pill); color: var(--ink-2); font-size: 15px; font-weight: 500; text-decoration: none; transition: color 160ms var(--ease), background-color 160ms var(--ease); }
-.mega > summary svg { width: 14px; height: 14px; vertical-align: 0; transition: transform 240ms var(--ease); }
+.nav-bar { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px; min-height: var(--nav-h); }
+.nav-bar > .brand { justify-self: start; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-size: 19px; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; }
+.brand-mark { display: inline-grid; grid-auto-flow: column; place-content: center; gap: 3.5px; width: 28px; height: 28px; border-radius: 8px; background: var(--ink); }
+.brand-mark span { width: 4px; height: 11px; border-radius: 2px; background: var(--canvas); }
+.nav-links { display: flex; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.nav-links > li > a, .mega > summary { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding-inline: 12px; border-radius: var(--r-pill); color: var(--ink-2); font-size: 14.5px; font-weight: 500; text-decoration: none; transition: color 160ms var(--ease), background-color 160ms var(--ease); }
+.mega > summary svg { width: 12px; height: 12px; vertical-align: 0; opacity: 0.55; transition: transform 240ms var(--ease); }
 .mega[open] > summary { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .mega[open] > summary svg { transform: rotate(180deg); }
-@media (hover: hover) { .nav-links > li > a:hover, .mega > summary:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); } }
-.nav-end { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
-.nav-prefs { display: flex; align-items: center; gap: 6px; }
-.nav-shortcuts { display: flex; }
-.nav-end > .a11y-trigger + .nav-shortcuts { margin-inline-start: 2px; }
-.nav-download { display: inline-flex; align-items: center; min-height: 40px; padding-inline: 18px; border-radius: var(--r-pill); background: var(--brand); color: var(--brand-ink); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; box-shadow: 0 1px 2px color-mix(in srgb, var(--brand) 30%, transparent), 0 8px 20px -10px color-mix(in srgb, var(--brand) 60%, transparent); transition: background-color 160ms var(--ease), transform 120ms var(--ease); }
+@media (hover: hover) { .nav-links > li > a:hover, .mega > summary:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); } }
+.nav-end { display: flex; align-items: center; justify-self: end; gap: 4px; }
+.nav-prefs { display: flex; align-items: center; gap: 4px; }
+.nav-shortcuts { display: flex; align-items: center; }
+/* A hairline separates the quiet icons from the call to action. */
+.nav-shortcuts::before { content: ""; width: 1px; height: 20px; margin-inline: 8px 12px; background: var(--line); }
+.nav-download { display: inline-flex; align-items: center; min-height: 36px; padding-inline: 16px; border-radius: var(--r-pill); background: var(--brand); color: var(--brand-ink); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%), 0 1px 2px color-mix(in srgb, var(--brand) 30%, transparent); transition: background-color 160ms var(--ease), transform 120ms var(--ease); }
 .nav-download:active { transform: scale(0.97); }
 @media (hover: hover) { .nav-download:hover { background: var(--brand-press); } }
 
@@ -154,8 +157,7 @@ html.motion-off .motion-toggle { display: none; }
 .feat-index a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 10px; border-radius: 14px; color: var(--ink); font-size: 15px; font-weight: 500; text-decoration: none; transition: background-color 160ms var(--ease); }
 .feat-index a svg { box-sizing: content-box; width: 18px; height: 18px; padding: 7px; border-radius: 10px; background: var(--brand-soft); color: var(--brand); }
 @media (hover: hover) { .feat-index a:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); } }
-.nav-links .mega-all { display: flex; justify-content: center; gap: 8px; padding: 16px; border-top: 1px solid var(--line); color: var(--brand); font-size: 15px; font-weight: 600; text-decoration: none; }
-@media (hover: hover) { .nav-links .mega-all:hover { background: color-mix(in srgb, var(--brand) 6%, transparent); } }
+.nav-links .mega-all { display: flex; justify-content: center; padding: 16px; border-top: 1px solid var(--line); font-size: 15px; font-weight: 600; }
 
 /* Guides: a small menu under its own label. */
 .mega-mini { position: relative; }
@@ -164,14 +166,14 @@ html.motion-off .motion-toggle { display: none; }
 .mega-mini .mega-pop a { display: flex; align-items: center; min-height: 42px; padding-inline: 12px; border-radius: 12px; color: var(--ink); font-size: 15px; font-weight: 500; text-decoration: none; }
 @media (hover: hover) { .mega-mini .mega-pop a:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); } }
 
-/* Language and appearance: a small pill each, choices open under it. */
+/* Language and appearance: two quiet icon buttons, each opening a small list. The words stay for assistive tech. */
 .pref-menu { position: relative; }
-.pref-menu > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding-inline: 12px; border-radius: var(--r-pill); color: var(--ink-2); font-size: 14px; font-weight: 500; white-space: nowrap; transition: color 160ms var(--ease), background-color 160ms var(--ease); }
-.pref-menu > summary svg { width: 17px; height: 17px; vertical-align: 0; }
-.pref-menu > summary .pref-chev { width: 13px; height: 13px; opacity: 0.6; }
+.pref-menu > summary, .nav .a11y-trigger { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: var(--r-pill); color: var(--ink-2); transition: color 160ms var(--ease), background-color 160ms var(--ease); }
+.pref-menu > summary svg { width: 18px; height: 18px; vertical-align: 0; }
+.pref-menu > summary :is([data-lang-value], .pref-theme-label, .pref-chev) { display: none; }
 .pref-menu[open] > summary { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
-@media (hover: hover) { .pref-menu > summary:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); } }
-.pref-pop { position: absolute; z-index: 60; inset-block-start: calc(100% + 8px); inset-inline-end: 0; min-width: 188px; padding: 6px; border-radius: 18px; }
+@media (hover: hover) { :is(.pref-menu > summary, .nav .a11y-trigger):hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); } }
+.pref-pop { position: absolute; z-index: 60; inset-block-start: calc(100% + 10px); inset-inline-end: 0; min-width: 188px; padding: 6px; border-radius: 18px; }
 .pref-pop .lang-switch, .js .pref-pop .theme { display: grid; gap: 2px; }
 .pref-pop .theme { display: none; }
 .pref-pop .lang-switch :is(a, button), .pref-pop .theme button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding-inline: 12px; border: 0; border-radius: 12px; background: transparent; color: var(--ink-2); font-size: 15px; font-weight: 500; text-align: start; text-decoration: none; }
@@ -182,11 +184,12 @@ html.motion-off .motion-toggle { display: none; }
 .pref-pop .theme button[data-set="light"]::after { content: "בהיר"; }
 .pref-pop .theme button[data-set="dark"]::after { content: "כהה"; }
 @media (hover: hover) { .pref-pop :is(.lang-switch :is(a, button), .theme button):not([aria-current], [aria-pressed="true"]):hover { background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink); } }
-/* The appearance menu needs theme.js; without it the summary would open an empty pop. */
-html:not(.js) .pref-menu:has(.theme) { display: none; }
+/* The appearance controls need theme.js; without it they would do nothing. */
+html:not(.js) :is(.pref-menu:has(.theme), .menu-pref-theme) { display: none; }
 
-/* Mobile menu */
-.menu-btn { display: none; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ink); }
+/* Mobile menu: a sheet under the bar. The four main places first, large; the rest in two quiet columns; then the
+   language and appearance as segmented controls. */
+.menu-btn { display: none; place-items: center; width: 40px; height: 40px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ink); }
 .menu-btn svg { width: 22px; height: 22px; vertical-align: 0; }
 .menu-btn .x, .menu-btn[aria-expanded="true"] .bars { display: none; }
 .menu-btn[aria-expanded="true"] .x { display: block; }
@@ -194,19 +197,26 @@ html:not(.js) .pref-menu:has(.theme) { display: none; }
 .mobile-menu { display: none; }
 /* site.js closes the menu at 1041px and up, so the breakpoint follows it. */
 @media (max-width: 1040px) {
-  .nav-links, .nav .hide-md { display: none; }
+  .nav-bar { display: flex; gap: 12px; }
+  .nav-links, .nav .hide-md, .nav-shortcuts::before { display: none; }
+  .nav-end { margin-inline-start: auto; }
+  .nav-shortcuts { margin-inline-start: 4px; }
   .menu-btn { display: grid; }
-  .mobile-menu:not([hidden]) { display: block; max-height: calc(100dvh - var(--nav-h) - 12px); margin-bottom: 12px; padding: 8px; overflow: auto; overscroll-behavior: contain; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-2); animation: pop-in 260ms var(--ease); transform-origin: top; }
+  .mobile-menu:not([hidden]) { display: grid; gap: 4px; max-height: calc(100dvh - var(--nav-h) - 12px); margin-bottom: 12px; padding: 10px 10px 12px; overflow: auto; overscroll-behavior: contain; border-radius: 22px; background: var(--surface); box-shadow: var(--shadow-2); animation: pop-in 260ms var(--ease); transform-origin: top; }
   .mobile-menu ul { margin: 0; padding: 0; list-style: none; }
-  .mobile-menu li + li { border-top: 1px solid var(--line); }
-  .mobile-menu ul a { display: flex; align-items: center; min-height: 50px; padding-inline: 14px; color: var(--ink); font-size: 17px; font-weight: 500; text-decoration: none; }
-  .mobile-menu ul a:active { background: var(--brand-soft); }
-  .mobile-menu .pref-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; margin-top: 8px; padding: 10px 4px 4px; border-top: 1px solid var(--line); }
-  .mobile-menu .pref-row .pref-menu { flex: 1 1 calc(50% - 4px); min-width: 0; }
-  .mobile-menu .pref-row .pref-menu > summary { justify-content: space-between; width: 100%; min-height: 44px; background: color-mix(in srgb, var(--ink) 5%, transparent); }
-  .mobile-menu .pref-row .pref-pop { position: static; min-width: 0; margin-top: 6px; box-shadow: var(--shadow-1); animation: none; }
+  .mobile-menu .menu-main a { display: flex; align-items: center; min-height: 52px; padding-inline: 14px; border-radius: 14px; color: var(--ink); font-size: 21px; font-weight: 600; letter-spacing: -0.015em; text-decoration: none; }
+  .mobile-menu .menu-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 6px 4px 0; padding-top: 10px; border-top: 1px solid var(--line); }
+  .mobile-menu .menu-more a { display: flex; align-items: center; min-height: 44px; padding-inline: 10px; border-radius: 12px; color: var(--ink-2); font-size: 15px; font-weight: 500; text-decoration: none; }
+  .mobile-menu a:active { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+  .mobile-menu .menu-prefs { display: grid; gap: 8px; margin: 6px 4px 0; padding-top: 12px; border-top: 1px solid var(--line); }
+  .mobile-menu .menu-pref { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-inline: 10px 0; color: var(--ink-2); font-size: 14px; font-weight: 500; }
+  .mobile-menu :is(.lang-switch, .theme) { display: flex; gap: 2px; padding: 3px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--ink) 6%, transparent); }
+  .mobile-menu :is(.lang-switch :is(a, button), .theme button) { display: grid; place-items: center; min-width: 40px; min-height: 36px; padding-inline: 12px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ink-2); font-size: 14px; font-weight: 500; text-decoration: none; }
+  .mobile-menu .theme button { padding: 0; }
+  .mobile-menu .theme svg { width: 17px; height: 17px; vertical-align: 0; }
+  .mobile-menu :is(.lang-switch [aria-current], .theme [aria-pressed="true"]) { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1); }
 }
-@media (max-width: 420px) { .nav-bar { gap: 12px; } .nav-download { padding-inline: 14px; } }
+@media (max-width: 380px) { .nav-download { padding-inline: 14px; } .mobile-menu .menu-main a { font-size: 19px; } }
 
 /* ---------- dialogs ---------- */
 dialog { max-width: calc(100% - 24px); max-height: min(86dvh, 900px); padding: 0; border: 0; border-radius: var(--r-card); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-2); overscroll-behavior: contain; }
@@ -1281,8 +1291,8 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
    One floating stack in the inline-end margin, 8px apart, bottom up: accessibility, Pip, back to top (it appears after
    the first screen, on top, so nothing below it moves). Where the margin is too narrow (under 1344px the content runs to
    24px from the edge), poc-home.js steps Pip and back to top aside (.float-tucked) while a page control is under them.
-   The accessibility button never hides: on phones poc-home.js docks it in the bar, so the stack below is Pip and back to
-   top, and keyboard focus scrolls clear of the stack (scroll-padding). */
+   The accessibility button never hides: under 1344px poc-home.js docks it in the bar, so it can never rest on a control;
+   the stack below is Pip and back to top, and keyboard focus scrolls clear of the stack (scroll-padding). */
 :root { --float-inset: 20px; --float-size: 44px; }
 @media (max-width: 640px) { :root { --float-inset: 12px; --float-size: 42px; } }
 html { scroll-padding-block-end: calc(var(--float-inset) + var(--float-size) + 8px); }
@@ -1290,8 +1300,8 @@ html { scroll-padding-block-end: calc(var(--float-inset) + var(--float-size) + 8
 .a11y-trigger { inset-block-end: var(--float-inset); }
 .pip-pet { inset-block-end: calc(var(--float-inset) + var(--float-size) + 8px); }
 .back-to-top { inset-block-end: calc(var(--float-inset) + 2 * (var(--float-size) + 8px)); }
-/* Docked in the bar (phones): an icon button beside the download button, and the stack moves down a slot. */
-.nav .a11y-trigger { position: static; width: 40px; height: 40px; background: transparent; color: var(--ink); box-shadow: none; }
+/* Docked in the bar (under 1344px): an icon beside language and appearance, and the stack moves down a slot. */
+.nav .a11y-trigger { position: static; width: 36px; height: 36px; background: transparent; color: var(--ink-2); box-shadow: none; }
 :root:has(.nav .a11y-trigger) .pip-pet { inset-block-end: var(--float-inset); }
 :root:has(.nav .a11y-trigger) .back-to-top { inset-block-end: calc(var(--float-inset) + var(--float-size) + 8px); }
 :root:has(.nav .a11y-trigger) .a11y-panel { inset-block: calc(var(--nav-h) + 4px) auto; max-height: calc(100dvh - var(--nav-h) - 16px); transform-origin: top; }
