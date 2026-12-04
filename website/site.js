@@ -154,6 +154,7 @@ if (downloadDialog) {
   if (os && options) {
     const matching = [...options.querySelectorAll(`[data-os="${os}"]`)];
     options.prepend(...matching);
+    downloadDialog.dataset.os = os; // a page can mark the row picked for this machine
   }
   for (const trigger of document.querySelectorAll("[data-download-open]"))
     trigger.addEventListener("click", (event) => {
@@ -366,4 +367,4 @@ addEventListener(
 paintProgress();
 
 // Pip, the app's pet: fetched only once the page is idle, so it never competes with the content.
-(window.requestIdleCallback || setTimeout)(() => import(new URL("assets/pip.js?v=7", import.meta.url)).catch(() => {}));
+(window.requestIdleCallback || setTimeout)(() => import(new URL("assets/pip.js?v=8", import.meta.url)).catch(() => {}));

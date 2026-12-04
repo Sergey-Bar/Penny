@@ -61,16 +61,21 @@ const contrast = (a: string, b: string) => {
 };
 
 for (const colorScheme of ["light", "dark"] as const) {
-  test(`ch-5 button is readable (${colorScheme})`, async ({ page }) => {
+  test(`ch-5 buttons are readable (${colorScheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     await page.goto("/poc-home.html");
-    const btn = page.locator("#start .btn");
-    await expect(btn).toBeVisible();
-    const { fg, bg } = await btn.evaluate((el) => {
-      const s = getComputedStyle(el);
-      return { fg: s.color, bg: s.backgroundColor };
-    });
-    expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+    const btns = page.locator("#start .btn");
+    await expect(btns).toHaveCount(2);
+    for (const btn of await btns.all()) {
+      await expect(btn).toBeVisible();
+      // Against the first opaque background: the button's own, or the brand panel behind an outline button.
+      const { fg, bg } = await btn.evaluate((el) => {
+        let bg = "rgba(0, 0, 0, 0)";
+        for (let n: Element | null = el; n && /rgba\(0, 0, 0, 0\)|transparent/.test(bg); n = n.parentElement) bg = getComputedStyle(n).backgroundColor;
+        return { fg: getComputedStyle(el).color, bg };
+      });
+      expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+    }
   });
 }
 
@@ -184,7 +189,7 @@ test("contributors show photos only, each named", async ({ page }) => {
   await page.route("https://api.github.com/**", (route) => route.abort());
   await page.goto("/poc-home.html");
   const section = page.locator("#contributors");
-  await expect(section.locator("h2")).toHaveText("Penny מפותחת בקוד פתוח"); // kept for the anchor and screen readers
+  await expect(section.locator("h2")).toHaveText("אנחנו מפתחים בקוד פתוח"); // kept for the anchor and screen readers
   const shown = await section.evaluate((root) => {
     const visible: string[] = [];
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -257,4 +262,68 @@ test("reduced motion shows final states and no toggles", async ({ page }) => {
   for (const el of await page.locator("#telegram .chat-body > :is(.day, .msg, .chat-typing)").all()) await expect(el).toBeVisible();
   // #privacy: lines drawn, no packets.
   await expect(page.locator("#privacy .pk")).toHaveCount(0);
+});
+
+// The floating stack (accessibility, Pip, back to top) never rests on a call to action or a pause control.
+const FLOATING = [".a11y-trigger", ".pip-btn", ".back-to-top"];
+const floatingBoxes = (page: import("@playwright/test").Page) =>
+  page.evaluate((sels) => {
+    const shown = (el: Element) => {
+      for (let n: Element | null = el; n; n = n.parentElement) if (Number(getComputedStyle(n).opacity) < 0.5 || getComputedStyle(n).visibility === "hidden") return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.bottom > 0 && r.top < innerHeight;
+    };
+    const box = (el: Element) => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, name: el.className || el.tagName }; };
+    const floating = sels.flatMap((s) => [...document.querySelectorAll(s)]).filter(shown).map(box);
+    const targets = [...document.querySelectorAll("main a.btn, main button")].filter(shown).map(box);
+    return { floating, targets };
+  }, FLOATING);
+const overlap = (a: { x: number; y: number; w: number; h: number }, b: typeof a) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+for (const width of [1440, 375]) {
+  test(`floating buttons never overlap (${width})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.route("https://api.github.com/**", (route) => route.abort());
+    await page.goto("/poc-home.html");
+    await expect(page.locator(".pip-btn")).toHaveCount(1, { timeout: 8000 }); // Pip arrives when the page is idle
+    await page.waitForTimeout(400);
+    const check = async (where: string) => {
+      const { floating, targets } = await floatingBoxes(page);
+      for (let i = 0; i < floating.length; i++)
+        for (let j = i + 1; j < floating.length; j++) expect(overlap(floating[i], floating[j]), `${where}: ${floating[i].name} on ${floating[j].name}`).toBe(false);
+      for (const f of floating) for (const t of targets) expect(overlap(f, t), `${where}: ${f.name} on ${t.name}`).toBe(false);
+      return floating.length;
+    };
+    // The first screen. At 1440 the stack sits in the side margin: accessibility and Pip show (back to top waits for the
+    // first scroll). At 375 the map's chips fill the bottom of the screen, so the stack steps aside there.
+    const first = await check("first viewport");
+    if (width === 1440) expect(first).toBe(2);
+    // Down the page, back to top joins; wherever the stack would sit on a control, it steps aside.
+    const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    let most = first;
+    for (let y = 600; y < max; y += 700) {
+      await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), y);
+      await page.waitForTimeout(120);
+      most = Math.max(most, await check(`scrollY ${y}`));
+    }
+    expect(most, "the whole stack shows somewhere down the page").toBe(3);
+  });
+}
+
+test("the page shows no Pip rename, colour or shape controls", async ({ page }) => {
+  await page.goto("/poc-home.html");
+  const pip = page.locator(".pip-pet");
+  await expect(pip).toHaveCount(1, { timeout: 8000 });
+  await page.locator(".pip-btn").click();
+  await expect(page.locator(".pip-bubble")).toBeVisible();
+  // The bubble offers only "hide"; the customizer (name, colour, size, look, head shape) is not on the page at all.
+  await expect(page.locator(".pip-bubble .pip-link")).toHaveCount(1);
+  await expect(page.locator(".pip-panel, .pip-swatches, .pip-color, .pip-seg, input[name^='pip-'], select[name^='pip-']")).toHaveCount(0);
+  // Pip takes the theme's colour, not a saved one.
+  await page.evaluate(() => localStorage.setItem("penny.site.pip", JSON.stringify({ name: "X", color: "#ff0000" })));
+  await page.reload();
+  await expect(page.locator(".pip-btn")).toHaveCount(1, { timeout: 8000 });
+  await expect(page.locator(".pip-btn")).not.toHaveAttribute("aria-label", /^X,/);
+  const faceColor = await page.locator("boop-face").getAttribute("color");
+  expect(faceColor).not.toBe("#ff0000");
 });

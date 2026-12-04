@@ -307,6 +307,18 @@ export function initLogoWall(root) {
       list.append(copy);
     }
   }
+  // Every row drifts at the pace of the shortest one (the pension row, one loop in 30s), so the long bank row is not faster.
+  const rows = [...root.querySelectorAll(".logo-track ul")];
+  const pace = () => {
+    const halves = rows.map((ul) => ul.offsetWidth / 2);
+    const speed = Math.min(...halves) / 30; // px per second
+    if (!speed) return;
+    rows.forEach((ul, i) => ul.style.setProperty("--drift-dur", `${(halves[i] / speed).toFixed(2)}s`));
+  };
+  pace();
+  document.fonts?.ready.then(pace);
+  let frame = 0;
+  addEventListener("resize", () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(pace); }, { passive: true });
   root.classList.add("is-paused");
   createMotionToggle(root, { onPlay: () => root.classList.remove("is-paused"), onPause: () => root.classList.add("is-paused") });
 }
@@ -573,6 +585,50 @@ function initLiveToggle(frame, target, cls) {
   createMotionToggle(frame, { onPlay: () => target.classList.remove(cls), onPause: () => target.classList.add(cls) });
 }
 
+/** Chapter 5's one moment: once 30% of the steps show, a line draws across them and each step's number lights as it arrives. */
+function initStart(steps) {
+  if (!steps || prefersCalm()) return;
+  steps.classList.add("will-draw");
+  inView(steps).then(() => steps.classList.add("is-drawn"));
+}
+
+/** site.js puts this machine's rows first and names its system on the sheet (data-os): the first of them is marked. */
+function initDownload(dialog) {
+  const row = dialog?.dataset.os && dialog.querySelector(`.download-option[data-os="${dialog.dataset.os}"]`);
+  if (!row) return;
+  row.classList.add("is-recommended");
+  row.querySelector("b").insertAdjacentHTML("beforeend", ' <span class="download-rec">מומלץ למחשב שלכם</span>');
+}
+
+/**
+ * The floating stack (accessibility, Pip, back to top; stacked in CSS) sits in the inline-end margin. Where the margin
+ * is too narrow to hold it, a link, button or field of the page can scroll under it: then the whole stack tucks away
+ * (.is-tucked on <html>) until that spot has scrolled past, so it never covers a call to action or a pause control.
+ */
+const FLOATING = ".a11y-trigger, .pip-btn, .back-to-top:not([hidden])";
+const UNDER = "main :is(a, button, summary, input, select, [tabindex]), footer a";
+export function floatingCollides() {
+  for (const el of document.querySelectorAll(FLOATING)) {
+    const r = el.getBoundingClientRect();
+    if (!r.width) continue;
+    for (const [x, y] of [[r.left + 2, r.top + 2], [r.right - 2, r.top + 2], [r.left + 2, r.bottom - 2], [r.right - 2, r.bottom - 2], [(r.left + r.right) / 2, (r.top + r.bottom) / 2]])
+      for (const hit of document.elementsFromPoint(x, y)) if (!hit.closest(FLOATING) && hit.closest(UNDER)) return true;
+  }
+  return false;
+}
+function initFloating() {
+  let frame = 0;
+  const check = () => {
+    frame = 0;
+    root.classList.toggle("float-tucked", floatingCollides());
+  };
+  const queue = () => { if (!frame) frame = requestAnimationFrame(check); };
+  for (const ev of ["scroll", "resize"]) addEventListener(ev, queue, { passive: true });
+  // Pip arrives when the page is idle, and back to top appears after the first screen: both join the check.
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+  queue();
+}
+
 const hub = document.querySelector(".ch-1 [data-hub]");
 if (hub) {
   initHeroLanding(hub);
@@ -592,3 +648,6 @@ initAsk(document.querySelector(".ch-3 #ai .ai-demo"));
 initPrivacy(document.querySelector(".ch-4 #privacy .boundary-map"));
 initArchitecture(document.querySelector(".ch-4 #architecture"));
 initPeople(document.querySelector(".ch-4 [data-contributors]"));
+initStart(document.querySelector(".ch-5 .steps"));
+initDownload(document.getElementById("download-dialog"));
+initFloating();
