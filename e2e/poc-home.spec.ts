@@ -161,10 +161,10 @@ test("chat and Q&A end complete", async ({ page, context }) => {
   expect(expected.length).toBeGreaterThan(6);
 
   await page.goto("/poc-home.html");
-  // The chat loops while on screen; paused, it shows the whole thread.
+  // The chat plays once when it shows, then rests on the whole thread.
   await page.locator("#telegram .chat").scrollIntoViewIfNeeded();
-  await page.waitForTimeout(1500);
-  await page.locator("#telegram .motion-toggle").click();
+  await expect(page.locator("#telegram .motion-toggle")).toBeVisible();
+  await expect(page.locator("#telegram .motion-toggle")).toBeHidden({ timeout: 30_000 });
   await page.locator("#ai .ai-demo").scrollIntoViewIfNeeded();
   await page.waitForTimeout(2000);
   const bubbles = page.locator(BUBBLES);
@@ -173,6 +173,9 @@ test("chat and Q&A end complete", async ({ page, context }) => {
     await expect(el).toBeVisible();
     expect(await el.evaluate((node) => getComputedStyle(node).opacity)).toBe("1");
   }
+  // The bot writes money as "₪86.00", never a number followed by " ₪". (The visitor's own message is a forwarded card
+  // SMS and keeps the card company's format.)
+  for (const text of await page.locator("#telegram :is(.chat-pinned, .msg:not(.me), .copy, .head-center)").allInnerTexts()) expect(text).not.toMatch(/\d ₪/);
   // The live region was off during the moment and is back on, so a click on another example is announced.
   await expect(page.locator("#ai .ai-conversation")).toHaveAttribute("aria-live", "polite");
 });
@@ -207,11 +210,11 @@ for (const colorScheme of ["light", "dark"] as const) {
   });
 }
 
-test("contributors show photos only, each named", async ({ page }) => {
+test("contributors: a heading and a sub-line, then photos only, each named", async ({ page }) => {
   await page.route("https://api.github.com/**", (route) => route.abort());
   await page.goto("/poc-home.html");
   const section = page.locator("#contributors");
-  await expect(section.locator("h2")).toHaveText("הקוד פתוח לכולם"); // kept for the anchor and screen readers
+  await expect(section.locator("h2")).toHaveText("האנשים שבונים את זה");
   const shown = await section.evaluate((root) => {
     const visible: string[] = [];
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -227,7 +230,7 @@ test("contributors show photos only, each named", async ({ page }) => {
     }
     return visible;
   });
-  expect(shown).toEqual([]);
+  expect(shown).toEqual(["האנשים שבונים את זה", "ב־GitHub אפשר לעיין בקוד, לראות מה השתנה בכל גרסה ולהציע תיקון."]);
   const imgs = section.locator("img");
   expect(await imgs.count()).toBeGreaterThan(0);
   for (const img of await imgs.all()) {
@@ -241,7 +244,7 @@ test("under reduced motion chapter 4 rests: lines drawn, every step lit", async 
   await page.goto("/poc-home.html");
   await expect(page.locator("#privacy .boundary-map")).not.toHaveClass(/will-draw/);
   await expect(page.locator("#architecture")).not.toHaveClass(/will-light/);
-  expect(await page.locator("#privacy .wire-in path").first().evaluate((el) => getComputedStyle(el).strokeDashoffset)).toBe("0px");
+  expect(await page.locator("#privacy .lane-in").first().evaluate((el) => getComputedStyle(el).strokeDashoffset)).toBe("0px");
 });
 
 const MOTION_SECTIONS = ["#how", "#automation", "#one-place", "#plan", "#telegram", "#privacy"];
@@ -256,23 +259,106 @@ test("motion sections have a pause control", async ({ page }) => {
     await page.waitForTimeout(2500); // the demo is under way
     const toggle = section.locator("button[aria-pressed]");
     await expect(toggle).toHaveCount(1);
+    await expect(toggle).toBeVisible();
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await expect(toggle).toHaveAttribute("aria-label", "השהיית ההדגמה"); // fixed label; aria-pressed carries the state
+    await expect(section.locator(".motion-restart")).toHaveAttribute("aria-label", "הפעלה מחדש של ההדגמה");
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
     await expect(toggle).toHaveAttribute("aria-label", "השהיית ההדגמה"); // fixed label; aria-pressed carries the state
     await page.mouse.move(0, 0); // no hover transitions in the samples
-    await page.waitForTimeout(1000); // the settle transitions end
+    await page.waitForTimeout(400);
     const before = await section.evaluate(snapshot);
     await page.waitForTimeout(1500);
     expect(await section.evaluate(snapshot), `${id} still changes while paused`).toBe(before);
+    // Play carries on from where it was.
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  }
+});
+
+// Every demo plays once, then rests: the pause button goes, the restart button stays, nothing moves any more.
+test("a demo plays once and settles", async ({ page }) => {
+  await page.goto("/poc-home.html");
+  const map = page.locator("#privacy .boundary-map");
+  await map.scrollIntoViewIfNeeded();
+  await expect(map.locator(".motion-toggle")).toBeVisible();
+  await expect(map.locator(".lane-packet").first()).toBeAttached({ timeout: 8000 });
+  await expect(map.locator(".motion-toggle")).toBeHidden({ timeout: 20_000 });
+  await expect(map.locator(".motion-restart")).toBeVisible();
+  await expect(map.locator(".lane-packet")).toHaveCount(0);
+  const before = await map.evaluate(snapshot);
+  await page.waitForTimeout(1500);
+  expect(await map.evaluate(snapshot)).toBe(before);
+});
+
+test("restart plays a demo again from the start", async ({ page }) => {
+  await page.goto("/poc-home.html");
+  const plan = page.locator("#plan");
+  await plan.locator(".plan-grid").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+  // Mid-way: a later month shows. Restart: January again, then the months play.
+  await expect(plan.locator(".plan-month")).not.toHaveText("ינואר", { timeout: 8000 });
+  await plan.locator(".motion-restart").click();
+  await expect(plan.locator(".plan-month")).toHaveText("ינואר");
+  await expect(plan.locator(".motion-toggle")).toBeVisible();
+  await expect(plan.locator(".plan-month")).toHaveText("פברואר", { timeout: 8000 });
+});
+
+test("the hero map: money flows into the vault once and ends on the final figures", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/poc-home.html");
+  const scene = page.locator(".hub-scene");
+  await expect(scene.locator(".map-packet").first()).toBeAttached({ timeout: 6000 });
+  await expect(page.locator(".hub-scene-wrap .motion-toggle")).toBeHidden({ timeout: 15_000 });
+  await expect(scene.locator(".map-packet")).toHaveCount(0);
+  await expect(scene.locator(".t-val-a")).toHaveText("₪80,000");
+  expect((await scene.locator(".island-sum").allTextContents()).sort()).toEqual(["₪24,680", "₪58,000", "₪9,320", "−₪12,000"].sort());
+});
+
+test("the hero map rests on its final figures under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/poc-home.html");
+  const scene = page.locator(".hub-scene");
+  await expect(scene.locator(".t-val-a")).toHaveText("₪80,000");
+  expect((await scene.locator(".island-sum").allTextContents()).sort()).toEqual(["₪24,680", "₪58,000", "₪9,320", "−₪12,000"].sort());
+  await expect(scene.locator(".map-packet")).toHaveCount(0);
+});
+
+test("#how: a packet leaves every source row, the stages take the focus in turn, all three end complete", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/poc-home.html");
+  const flow = page.locator("#how .incoming-flow");
+  const story = flow.locator(".ingest-story");
+  await flow.scrollIntoViewIfNeeded();
+  await expect(story).toHaveAttribute("data-stage", "input");
+  // Every source row has a logo mark, and no bare count heads the list.
+  const rows = flow.locator(".ingest-input-row");
+  expect(await rows.count()).toBeGreaterThanOrEqual(6);
+  for (const row of await rows.all()) await expect(row.locator("img")).toHaveCount(1);
+  await expect(flow.locator(".ingest-count")).toHaveCount(0);
+  // One rail per row, and at least one packet on the way.
+  expect(await flow.locator(".ingest-rail-input .ingest-flow-tracks path").count()).toBe(await rows.count());
+  await expect(flow.locator(".flow-packet").first()).toBeAttached({ timeout: 6000 });
+  await expect(story).toHaveAttribute("data-stage", "engine");
+  await expect(story).toHaveAttribute("data-stage", "output", { timeout: 15_000 });
+  await expect(flow.locator(".motion-toggle")).toBeHidden({ timeout: 15_000 });
+  await expect(story).not.toHaveAttribute("data-stage", /./);
+  for (const check of await flow.locator("[data-flow-check]").all()) await expect(check).toHaveAttribute("data-state", "complete");
+  await expect(flow.locator('[data-output-view="transactions"]')).toBeVisible();
+  await expect(flow.locator('[data-output-view="accounts"]')).toBeVisible();
+  // The three stages are one size.
+  const sizes = await flow.locator(".ingest-panel").evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
+  for (const [w, h] of sizes) {
+    expect(Math.abs(w - sizes[0][0])).toBeLessThanOrEqual(2);
+    expect(Math.abs(h - sizes[0][1])).toBeLessThanOrEqual(2);
   }
 });
 
 test("reduced motion shows final states and no toggles", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/poc-home.html");
-  await expect(page.locator(".motion-toggle")).toHaveCount(0);
+  await expect(page.locator(".motion-ctrl")).toHaveCount(0);
   for (const id of MOTION_SECTIONS) await expect(page.locator(`${id} button[aria-pressed]`)).toHaveCount(0);
   // #how: the sorted rows and the updated account, every step done.
   await expect(page.locator('#how [data-output-view="transactions"]')).toBeVisible();
@@ -282,8 +368,8 @@ test("reduced motion shows final states and no toggles", async ({ page }) => {
   await expect(page.locator("#plan .plan-preview-label strong")).toHaveText(["₪520", "₪18,833", "₪790"]);
   // #telegram: the whole thread.
   for (const el of await page.locator("#telegram .chat-body > :is(.day, .msg, .chat-typing)").all()) await expect(el).toBeVisible();
-  // #privacy: lines drawn, no packets.
-  await expect(page.locator("#privacy .pk")).toHaveCount(0);
+  // #privacy: lanes drawn, no packets.
+  await expect(page.locator("#privacy .lane-packet, #privacy .row-packet")).toHaveCount(0);
 });
 
 // The floating stack (accessibility, Pip, back to top) never rests on a call to action or a pause control. Pip and back
@@ -386,9 +472,117 @@ test("nav is minimal", async ({ page, context }) => {
   await expect(prefs).toHaveCount(2);
   for (const summary of await prefs.all()) expect((await summary.boundingBox())!.width).toBeLessThanOrEqual(40);
   await expect(page.locator(".nav-end [data-download-open]")).toHaveText("הורדה");
+  await expect(page.locator(".nav-links > li > a, .nav-links > li > details > summary")).toHaveText(["פיצ'רים", "הטבות", "שאלות נפוצות", "מדריכים"]);
+  await expect(page.locator(".nav-links details:has(> summary:text-is('שאלות נפוצות')) a")).toHaveText(["איך זה עובד", "איך מתקינים", "כל השאלות"]);
   const hrefs = await page.locator("[href]").evaluateAll((els) => els.map((a) => a.getAttribute("href")));
   for (const href of original) expect(hrefs, `nav link ${href}`).toContain(href);
   for (const hook of ["[data-download-open]", "[data-theme-control]", "[data-lang-control]"]) expect(await page.locator(`header ${hook}`).count(), hook).toBeGreaterThan(0);
+});
+
+test("the bar's demo and download share one slot, and the demo waits while the hero shows its own", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/poc-home.html");
+  const slot = page.locator(".nav-cta");
+  const demo = slot.locator(".nav-demo");
+  await expect(slot.locator("a")).toHaveCount(2);
+  await expect(page.locator(".ch-1 .vault-cta")).toBeInViewport();
+  await expect(slot).toHaveClass(/is-hero-cta/);
+  await expect(demo).toBeHidden(); // the hero's own "נסו אותי" is on screen
+  await page.evaluate(() => scrollTo(0, document.querySelector("#how")!.getBoundingClientRect().top + scrollY));
+  await expect(slot).not.toHaveClass(/is-hero-cta/);
+  // At rest the slot reads as the download; hover or keyboard focus opens the demo beside it.
+  const width = () => demo.evaluate((el) => el.getBoundingClientRect().width);
+  await expect.poll(width).toBeLessThan(2);
+  await slot.locator(".nav-download").hover();
+  await expect.poll(width).toBeGreaterThan(60);
+  await expect(demo).toHaveAttribute("href", "demo/");
+  await page.mouse.move(700, 600);
+  await expect.poll(width).toBeLessThan(2);
+  await demo.focus();
+  await expect.poll(width).toBeGreaterThan(60);
+});
+
+test("on touch the bar shows the demo and the download, both compact", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, locale: "he-IL" });
+  const page = await context.newPage();
+  await page.goto("/poc-home.html");
+  await page.evaluate(() => scrollTo(0, document.querySelector("#how")!.getBoundingClientRect().top + scrollY));
+  const demo = page.locator(".nav-cta .nav-demo");
+  await expect(demo).toBeVisible();
+  await expect(demo).toHaveText("דמו", { useInnerText: true });
+  await expect(demo).toHaveAccessibleName("דמו");
+  await expect(page.locator(".nav-cta .nav-download")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await context.close();
+});
+
+test("wide footer columns stay open: their headings are not tab stops and do not fold", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/poc-home.html");
+  const col = page.locator("footer .foot-col").first();
+  const summary = col.locator("> summary");
+  await expect(col).toHaveAttribute("open", "");
+  await expect(summary).toHaveAttribute("tabindex", "-1");
+  await summary.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Space");
+  await expect(col).toHaveAttribute("open", "");
+  await summary.dispatchEvent("click");
+  await expect(col).toHaveAttribute("open", "");
+  // Narrow, they fold again and take focus.
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(col).not.toHaveAttribute("open", "");
+  await expect(summary).not.toHaveAttribute("tabindex", "-1");
+});
+
+test("the download sheet leads with this machine's file as a large card", async ({ page }) => {
+  await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases/tags/**", (r) =>
+    r.fulfill({ json: { assets: [{ name: "Penny-Setup-0.7.0.exe", size: 94371840 }, { name: "Penny-0.7.0-arm64.dmg", size: 120586240 }, { name: "Penny-0.7.0-x64.dmg", size: 125829120 }] } }));
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "userAgentData", { get: () => undefined });
+    Object.defineProperty(navigator, "platform", { get: () => "Win32" });
+  });
+  await page.goto("/poc-home.html");
+  await page.locator(".nav-end [data-download-open]").click();
+  const dialog = page.locator("#download-dialog");
+  await expect(dialog).toBeVisible();
+  const card = dialog.locator(".download-option.is-recommended");
+  await expect(card).toHaveCount(1);
+  await expect(card).toHaveAttribute("data-os", "win");
+  await expect(card.locator(".download-cta")).toHaveText("הורדה ל-Windows");
+  await expect(card.locator(".download-meta")).toHaveText("v0.7.0 · x64 · 90 MB");
+  await expect(dialog.locator(".download-others")).toHaveText("מערכות אחרות");
+  await expect(dialog.locator('.download-foot a[href$="/SHA256SUMS.txt"]')).toHaveCount(1);
+  await expect(dialog.locator('.download-foot a[href="https://github.com/Sergey-Bar/Penny/releases"]')).toHaveCount(1);
+  await page.setViewportSize({ width: 375, height: 812 });
+  expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test("the hood: a centred title, the system map, and the seven test layers as a pyramid", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/poc-home.html#architecture");
+  const title = page.locator(".hood > summary .hood-title");
+  const t = (await title.boundingBox())!;
+  const s = (await page.locator(".hood > summary").boundingBox())!;
+  expect(Math.abs(t.x + t.width / 2 - (s.x + s.width / 2))).toBeLessThan(2);
+  await expect(page.locator("#architecture .arch-svg-wide")).toBeVisible();
+  await expect(page.locator("#architecture .arch-svg-narrow")).toBeHidden();
+  await expect(page.locator("#architecture .arch-svg-wide .arch-node")).toHaveCount(11);
+  // L0 is the base: the lowest band and the widest; each band up is narrower.
+  const bands = await page.locator("#architecture .test-tiers > li").evaluateAll((lis) => lis.map((li) => {
+    const r = li.getBoundingClientRect();
+    return { label: li.querySelector(".tier")!.textContent, top: r.top, width: parseFloat(getComputedStyle(li, "::before").width) };
+  }));
+  expect(bands.map((b) => b.label)).toEqual(["L0", "L1", "L2", "L3", "L4", "L5", "L6"]);
+  for (let i = 1; i < bands.length; i++) {
+    expect(bands[i].top).toBeLessThan(bands[i - 1].top);
+    expect(bands[i].width).toBeLessThan(bands[i - 1].width);
+  }
+  await page.locator("#architecture [data-tests-open]").click();
+  await expect(page.locator("#tests-dialog")).toBeVisible();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(page.locator("#architecture .arch-svg-narrow")).toBeVisible();
+  await expect(page.locator("#architecture .arch-svg-wide")).toBeHidden();
 });
 
 test("architecture is collapsed", async ({ page }) => {
@@ -477,38 +671,66 @@ test("screenshots switch with the theme control, preview included", async ({ pag
 });
 
 test("contributors: one over the cap shows everyone, no +1 tile", async ({ page }) => {
-  const people = Array.from({ length: 44 }, (_, i) => ({ login: `person${i + 1}`, type: "User", contributions: 60 - i, avatar_url: `http://127.0.0.1:9/a${i}.png?v=4` }));
+  const people = Array.from({ length: 56 }, (_, i) => ({ login: `person${i + 1}`, type: "User", contributions: 60 - i, avatar_url: `http://127.0.0.1:9/a${i}.png?v=4` }));
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny/contributors**", (r) => r.fulfill({ json: people }));
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny", (r) => r.abort());
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases**", (r) => r.abort());
   await page.goto("/poc-home.html");
   const list = page.locator("#contributors .people");
-  await expect(list.locator('a[href$="/person44"]')).toHaveCount(1);
-  await expect(list.locator("li")).toHaveCount(48); // the 44 and the 4 snapshot people the mock leaves out: cap 47 + 1
+  await expect(list.locator('a[href$="/person56"]')).toHaveCount(1);
+  await expect(list.locator("li")).toHaveCount(60); // the 56 and the 4 snapshot people the mock leaves out: cap 59 + 1
   await expect(list.locator(".people-more")).toHaveCount(0);
-  await expect(list.locator("li:not([hidden])")).toHaveCount(48);
+  await expect(list.locator("li:not([hidden])")).toHaveCount(60);
+  await expect(list).toHaveAttribute("data-layout", "grid");
 });
 
 test("contributors: many people end in one quiet +N tile", async ({ page }) => {
-  const people = Array.from({ length: 60 }, (_, i) => ({ login: `person${i + 1}`, type: "User", contributions: 60 - i, avatar_url: `http://127.0.0.1:9/a${i}.png?v=4` }));
+  const people = Array.from({ length: 70 }, (_, i) => ({ login: `person${i + 1}`, type: "User", contributions: 80 - i, avatar_url: `http://127.0.0.1:9/a${i}.png?v=4` }));
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny/contributors**", (r) => r.fulfill({ json: people }));
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny", (r) => r.abort());
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases**", (r) => r.abort());
   await page.goto("/poc-home.html");
   const list = page.locator("#contributors .people");
-  await expect(list.locator('a[href$="/person60"]')).toHaveCount(1); // the live list is in
+  await expect(list.locator('a[href$="/person70"]')).toHaveCount(1); // the live list is in
   const total = await list.locator("li:not(.people-more)").count(); // gh-stats keeps snapshot people the API missed
-  expect(total).toBeGreaterThanOrEqual(60);
-  await expect(list.locator("li:not([hidden])")).toHaveCount(48); // 47 photos and the tile
+  expect(total).toBeGreaterThanOrEqual(70);
+  await expect(list.locator("li:not([hidden])")).toHaveCount(60); // 59 photos and the tile
   const more = list.locator(".people-more a");
-  await expect(more).toHaveText(`+${total - 47}`);
-  await expect(more).toHaveAttribute("aria-label", `ועוד ${total - 47} תורמים בגיטהאב`);
+  await expect(more).toHaveText(`+${total - 59}`);
+  await expect(more).toHaveAttribute("aria-label", `ועוד ${total - 59} תורמים בגיטהאב`);
   // Every shown photo is named, and the names are not doubled by a title tooltip.
   for (const img of await list.locator("li:not([hidden]) img").all()) {
     expect(await img.getAttribute("alt")).toMatch(/^person\d+$/);
     expect(await img.getAttribute("title")).toBeNull();
   }
 });
+
+// The layout follows the head count: a row of larger photos for a few, a dense grid for many, and a "+N" tile past
+// the cap. The list is swapped in the page the way gh-stats.js swaps in the live one (no GitHub call needed).
+for (const [count, layout, shown] of [[1, "few", 1], [4, "few", 4], [30, "grid", 30], [200, "more", 60]] as const) {
+  test(`contributors: ${count} people`, async ({ page }) => {
+    await page.route("https://api.github.com/**", (route) => route.abort());
+    await page.goto("/poc-home.html");
+    const list = page.locator("#contributors .people");
+    await list.evaluate((ul, n) => {
+      ul.replaceChildren(...Array.from({ length: n }, (_, i) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<a href="https://github.com/p${i}"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="64" height="64" alt=""><b>p${i}</b><small>1</small></a>`;
+        return li;
+      }));
+    }, count);
+    await expect(list).toHaveAttribute("data-layout", layout);
+    await expect(list.locator("li:not([hidden])")).toHaveCount(shown);
+    if (layout === "more") await expect(list.locator(".people-more a")).toHaveText(`+${count - 59}`);
+    else await expect(list.locator(".people-more")).toHaveCount(0);
+    const size = await list.locator("li a").first().evaluate((a) => a.getBoundingClientRect().width);
+    if (layout === "few") expect(size).toBeGreaterThanOrEqual(64);
+    else expect(size).toBeLessThan(50);
+    const box = await list.boundingBox();
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(1280);
+  });
+}
 
 for (const width of [375, 768, 1440]) {
   test(`no page wider than viewport (${width})`, async ({ page }) => {
@@ -520,10 +742,10 @@ for (const width of [375, 768, 1440]) {
     // Every rendered box must sit within the window (±1px), except content that is meant to run past it inside its own
     // scroller, mask or crop: the drifting logo rows, the phone's scrolling row of map chips, the map's masked grid,
     // the cropped screenshots (the full image behind a panel-sized frame) and words kept only for assistive tech.
-    const INTENTIONAL = ".logo-track, .hub-chips, .hub-scene svg > rect[mask], .crop > *, .sr, #contributors :is(.project-links, .cta)";
+    const INTENTIONAL = ".logo-track, .hub-chips, .hub-scene svg > rect[mask], .crop > *, .sr, #contributors :is(.project-links, .cta):not(:focus-within)";
     const out = await page.evaluate((skip) =>
       [...document.querySelectorAll("main *, footer *")]
-        .filter((el) => !el.closest(skip) && !el.closest("dialog, details:not([open])") && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+        .filter((el) => !el.closest(skip) && !el.closest("dialog") && !(el.closest("details:not([open])") && !el.closest("summary")) && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
         .map((el) => ({ el, r: el.getBoundingClientRect() }))
         .filter(({ r }) => r.width > 0 && r.height > 0 && (r.left < -1 || r.right > innerWidth + 1))
         .map(({ el, r }) => `${el.tagName}.${el.getAttribute("class") ?? ""} [${Math.round(r.left)}, ${Math.round(r.right)}]`), INTENTIONAL);
@@ -552,8 +774,8 @@ test("reduced motion leaves nothing hidden", async ({ page }) => {
   );
   expect(faded).toEqual([]);
   expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length)).toBe(0);
-  // Lockstep with the motion amendment: no pause/play toggles at all.
-  await expect(page.locator(".motion-toggle")).toHaveCount(0);
+  // Lockstep with the motion amendment: no motion controls at all.
+  await expect(page.locator(".motion-ctrl")).toHaveCount(0);
   for (const id of MOTION_SECTIONS) await expect(page.locator(`${id} button[aria-pressed]`)).toHaveCount(0);
 });
 

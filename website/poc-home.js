@@ -2,6 +2,7 @@
 // The map itself comes from assets/hub-map.js and hub-live.js, unchanged; this only choreographs it.
 const root = document.documentElement;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const NS = "http://www.w3.org/2000/svg";
 
 /** True when motion should stay still: reduced motion, or the site's own motion switch. */
 export function prefersCalm() {
@@ -50,6 +51,116 @@ function initVaultLabel(hub) {
   name.textContent = "הכספת";
   label.after(name);
   hub.classList.add("has-vault-label");
+}
+
+/**
+ * The hero's money (demo figures that add up): each money island shows its balance, written as the page writes money
+ * ("₪80,000"). Net worth = the bank accounts + pension + the business − the loans.
+ */
+export const MAP_SOURCES = [
+  { id: "banks", value: 24680 },
+  { id: "loans", value: -12000 },
+  { id: "business", value: 9320 },
+  { id: "pension", value: 58000 },
+];
+/**
+ * The part of a route (island → centre, in the map's ground plane) that shows between its island and the vault's
+ * board, as [start, end] lengths: the island covers about 97×60 units around its own centre, the board 325×190.
+ */
+export function openStretch(route) {
+  const length = route.getTotalLength();
+  const a = route.getPointAtLength(0);
+  const inside = (p, cx, cy, w, h) => Math.abs(p.x - cx) / w + Math.abs(p.y - cy) / h <= 1;
+  let start = 0;
+  let end = length;
+  for (let i = 0; i <= 80; i++) {
+    const at = (length * i) / 80;
+    const p = route.getPointAtLength(at);
+    if (!start && !inside(p, a.x, a.y, 97, 60)) start = at;
+    if (inside(p, 0, 0, 325, 190)) { end = at; break; }
+  }
+  return end > start ? [start, end] : [0, length];
+}
+const shekels = (v) => `${v < 0 ? "−" : ""}₪${numbers.format(Math.abs(Math.round(v)))}`;
+
+/**
+ * The map's story, once (after the landing): each money island's balance counts in, a small packet leaves it along
+ * its hairline into the vault, and as each one arrives the vault's net worth counts on to its final ₪80,000.
+ * hub-live.js's own cycling is held for good on this page (.is-motion-paused), so the vault shows the final figures.
+ */
+function initMapFlow(hub) {
+  const svg = hub.querySelector(".hub-scene svg");
+  const worth = svg?.querySelector(".t-val-a");
+  const left = svg?.querySelector(".t-val-b");
+  if (!worth || !left) return;
+  hub.classList.add("is-motion-paused");
+  const total = MAP_SOURCES.reduce((sum, s) => sum + s.value, 0);
+  worth.textContent = shekels(total);
+  left.textContent = shekels(5700);
+  const sources = MAP_SOURCES.flatMap(({ id, value }) => {
+    const isl = svg.querySelector(`.isl[data-id="${id}"]`);
+    const label = isl?.querySelector(".island-label");
+    const route = [...svg.querySelectorAll(".hub-route .link")].find((p) => {
+      const t = isl?.getAttribute("transform")?.match(/-?[\d.]+/g);
+      return t && p.getAttribute("d").startsWith(`M${t[0]} ${t[1]}`);
+    });
+    if (!label || !route) return [];
+    const sum = document.createElementNS(NS, "text");
+    sum.setAttribute("class", "island-sum");
+    // On the name's own line, after it: LTR, so a minus stays in front of the shekel sign.
+    sum.setAttribute("direction", "ltr");
+    sum.setAttribute("text-anchor", "end");
+    sum.setAttribute("x", (-label.getComputedTextLength() - 8).toFixed(1));
+    sum.textContent = shekels(value);
+    label.after(sum);
+    return [{ value, sum, route }];
+  });
+  if (sources.length !== MAP_SOURCES.length || prefersCalm()) return;
+  const lane = document.createElementNS(NS, "g");
+  lane.setAttribute("class", "map-flow");
+  svg.querySelector(".links")?.after(lane);
+  const wrap = hub.querySelector(".hub-scene-wrap");
+  createMotionToggle(wrap, {
+    key: "financial-map",
+    async story({ wait, tween }) {
+      lane.replaceChildren();
+      worth.textContent = shekels(0);
+      worth.dataset.v = 0;
+      sources.forEach((s) => { s.sum.textContent = shekels(0); });
+      await wait(1300); // the board lands first
+      let shown = 0;
+      let turn = 0; // the latest arrival owns the vault's figure, so two counts never fight over it
+      await Promise.all(sources.map(async ({ value, sum, route }, i) => {
+        await wait(i * 320);
+        await tween(700, (e) => { sum.textContent = shekels(value * e); });
+        const dot = document.createElementNS(NS, "circle");
+        dot.setAttribute("class", "map-packet");
+        dot.setAttribute("r", "4.5");
+        lane.append(dot);
+        const [from, to] = openStretch(route);
+        await tween(900, (e) => {
+          const pt = route.getPointAtLength(from + (to - from) * e);
+          dot.setAttribute("cx", pt.x.toFixed(1));
+          dot.setAttribute("cy", pt.y.toFixed(1));
+        });
+        dot.remove();
+        const was = Number(worth.dataset.v ?? 0);
+        const now = (shown += value);
+        const mine = ++turn;
+        await tween(500, (e) => {
+          if (mine !== turn) return;
+          worth.dataset.v = was + (now - was) * e;
+          worth.textContent = shekels(+worth.dataset.v);
+        });
+      }));
+    },
+    settle() {
+      lane.replaceChildren();
+      worth.removeAttribute("data-v");
+      worth.textContent = shekels(total);
+      sources.forEach((s) => { s.sum.textContent = shekels(s.value); });
+    },
+  });
 }
 
 // The board leans towards the pointer, at most 4°, on devices that can hover.
@@ -145,79 +256,182 @@ export function inView(el, ratio = 0.3) {
 
 const PAUSE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M9.5 4.5v15M14.5 4.5v15"/></svg>';
 const PLAY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
-
-/**
- * The one pause/play control of every looping demo: a 32px button at the frame's bottom inline-end corner (CSS).
- * The demo runs only while the frame is on screen, the tab is visible, motion is allowed and the visitor has not
- * paused it; onPlay and onPause fire on each change of that. The visitor's choice lasts for the session.
- */
-// key names the demo in sessionStorage (its pause survives a reload): the frame's own id, or the explicit key its caller gives.
-export function createMotionToggle(frame, { onPlay, onPause, key: name = frame.id || frame.closest("[id]")?.id || "" }) {
-  const key = `penny.poc.paused.${name}`;
-  let paused = false;
-  try { paused = sessionStorage.getItem(key) === "1"; } catch {}
-  let onScreen = !("IntersectionObserver" in window);
-  let running = false;
-  const sync = () => {
-    const run = !paused && onScreen && !document.hidden && !prefersCalm();
-    if (run === running) return;
-    running = run;
-    (run ? onPlay : onPause)();
-  };
-  const button = Object.assign(document.createElement("button"), { type: "button", className: "motion-toggle" });
-  const paint = () => {
-    button.setAttribute("aria-pressed", String(paused)); // the label stays put: "pressed" says the demo is paused
-    button.innerHTML = paused ? PLAY_ICON : PAUSE_ICON;
-  };
-  button.setAttribute("aria-label", "השהיית ההדגמה");
-  button.addEventListener("click", () => {
-    paused = !paused;
-    try { sessionStorage.setItem(key, paused ? "1" : "0"); } catch {}
-    paint();
-    sync();
-  });
-  paint();
-  frame.classList.add("has-motion-toggle");
-  frame.append(button);
-  document.addEventListener("visibilitychange", sync);
-  reduced.addEventListener("change", sync);
-  new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ["class"] });
-  // On screen means some of the frame is in the middle 70% of the window.
-  if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }, { rootMargin: "-15% 0px" }).observe(frame);
-  else sync();
-  return button;
-}
+const RESTART_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg>';
 
 const EASE = "cubic-bezier(.16,1,.3,1)";
+/** The page's --ease as a function of progress (0..1), for figures and packets moved frame by frame. */
+export const ease = (p) => {
+  // cubic-bezier(.16,1,.3,1): solve x(t) = p by Newton steps, then return y(t).
+  const bez = (t, a, b) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+  let t = p;
+  for (let i = 0; i < 6; i++) {
+    const x = bez(t, 0.16, 0.3) - p;
+    const dx = 3 * 0.16 * (1 - t) ** 2 + 6 * (0.3 - 0.16) * t * (1 - t) + 3 * (1 - 0.3) * t * t;
+    if (Math.abs(x) < 1e-4 || !dx) break;
+    t = Math.min(1, Math.max(0, t - x / dx));
+  }
+  return bez(t, 1, 1);
+};
 
 /**
- * A scripted demo that loops while its toggle runs. story(wait) plays one pass; wait(ms) rejects once the demo stops,
- * which ends the pass. On stop, the script's own animations are dropped and settle() shows the complete picture.
+ * One pass of a demo, on a clock that stops while the demo is held (paused, off screen or in a hidden tab):
+ * wait(ms) and tween(ms, paint) count only running time, and every animation in the frame freezes with them.
+ * Once the pass is stopped, wait() rejects, which ends the story.
  */
-function loopDemo(frame, key, story, settle) {
-  let stop = null;
-  return createMotionToggle(frame, {
-    key,
-    onPlay() {
-      const ctrl = new AbortController();
-      stop = () => ctrl.abort();
-      const wait = (ms) => new Promise((done, fail) => {
-        if (ctrl.signal.aborted) return fail(ctrl.signal.reason);
-        const t = setTimeout(done, ms);
-        ctrl.signal.addEventListener("abort", () => { clearTimeout(t); fail(ctrl.signal.reason); }, { once: true });
-      });
-      (async () => { for (;;) await story(wait); })().catch(() => {});
-    },
-    onPause() {
-      stop?.();
-      for (const a of frame.getAnimations({ subtree: true })) if (!(a instanceof CSSAnimation || a instanceof CSSTransition)) a.cancel();
-      settle();
-    },
+function createRun(frame) {
+  const ctrl = new AbortController();
+  const { signal } = ctrl;
+  const timers = new Set();
+  let heldAt = 0;
+  let lost = 0; // ms spent held
+  let frozen = [];
+  const now = () => (heldAt || performance.now()) - lost;
+  const wait = (ms) => new Promise((done, fail) => {
+    if (signal.aborted) return fail(signal.reason);
+    const t = { left: ms, start: 0, id: 0 };
+    t.arm = () => { t.start = performance.now(); t.id = setTimeout(() => { timers.delete(t); done(); }, t.left); };
+    timers.add(t);
+    if (!heldAt) t.arm();
+    signal.addEventListener("abort", () => { clearTimeout(t.id); timers.delete(t); fail(signal.reason); }, { once: true });
   });
+  // Moves something frame by frame: paint(eased progress). Resolves at the end, or quietly when the pass stops.
+  const tween = (ms, paint, curve = ease) => new Promise((done) => {
+    const t0 = now();
+    const step = () => {
+      if (signal.aborted) return done();
+      const p = Math.min(1, (now() - t0) / ms);
+      paint(curve(p));
+      if (p < 1) requestAnimationFrame(step);
+      else done();
+    };
+    step();
+  });
+  // n events of a kind on a target (e.g. a CSS animation's iterations); rejects when the pass stops.
+  const events = (target, type, n = 1, accept = () => true) => new Promise((done, fail) => {
+    if (signal.aborted) return fail(signal.reason);
+    let seen = 0;
+    const on = (e) => { if (accept(e) && ++seen >= n) { target.removeEventListener(type, on); done(); } };
+    target.addEventListener(type, on);
+    signal.addEventListener("abort", () => { target.removeEventListener(type, on); fail(signal.reason); }, { once: true });
+  });
+  return {
+    signal, wait, tween, events, now,
+    stop: () => ctrl.abort(new Error("stopped")),
+    hold() {
+      if (heldAt) return;
+      heldAt = performance.now();
+      for (const t of timers) { clearTimeout(t.id); t.left -= heldAt - t.start; }
+      frozen = frame.getAnimations({ subtree: true }).filter((a) => a.playState === "running");
+      frozen.forEach((a) => a.pause());
+    },
+    release() {
+      if (!heldAt) return;
+      lost += performance.now() - heldAt;
+      heldAt = 0;
+      for (const t of timers) t.arm();
+      frozen.forEach((a) => { if (a.playState === "paused") a.play(); });
+      frozen = [];
+    },
+  };
 }
 
-// Product tour autoplay: the line under the chosen tab fills in 7s, then the next tab opens.
-// CSS pauses it on hover and focus, the toggle off screen or on request; any click or key from the visitor ends it.
+/**
+ * The one motion control of every demo, at the frame's bottom inline-end corner (CSS).
+ *
+ * With story(run): the demo plays ONCE, from the first time 30% of the frame shows, then rests on its final picture.
+ * While it plays there is a pause/play button (aria-pressed says paused), and always a restart button that plays it
+ * again from the start. The pass holds (its clock and animations freeze) while paused, off screen or in a hidden tab;
+ * motion turned off ends it on the final picture. settle() paints that final picture; story(run) must begin by
+ * setting its own first frame, so a restart replays it cleanly.
+ *
+ * With onPlay/onPause instead (the continuous logo rows): only pause/play, run while on screen and not paused.
+ * Returns { hold(reason), release(reason), stop() } so a demo can hold on hover or end on the visitor's own click.
+ */
+export function createMotionToggle(frame, { story, settle = () => {}, onPlay, onPause, key = frame.id || frame.closest("[id]")?.id || "" }) {
+  const box = Object.assign(document.createElement("div"), { className: "motion-ctrl" });
+  box.dataset.motionKey = key;
+  const pause = Object.assign(document.createElement("button"), { type: "button", className: "motion-toggle" });
+  pause.setAttribute("aria-label", "השהיית ההדגמה"); // the label stays put: "pressed" says the demo is paused
+  const holds = new Set(); // why the demo is held: "user", "offscreen", "hidden", "hover"
+  const paint = () => {
+    const paused = holds.has("user");
+    pause.setAttribute("aria-pressed", String(paused));
+    pause.innerHTML = paused ? PLAY_ICON : PAUSE_ICON;
+  };
+  frame.classList.add("has-motion-toggle");
+  let apply = () => {}; // set per mode below
+  const hold = (why) => { holds.add(why); apply(); };
+  const release = (why) => { holds.delete(why); apply(); };
+  pause.addEventListener("click", () => { (holds.has("user") ? release : hold)("user"); paint(); });
+  paint();
+  box.append(pause);
+  frame.append(box);
+  const watch = () => {
+    document.addEventListener("visibilitychange", () => (document.hidden ? hold : release)("hidden"));
+    if ("IntersectionObserver" in window) {
+      // On screen means some of the frame is in the middle 70% of the window.
+      new IntersectionObserver(([e]) => (e.isIntersecting ? release : hold)("offscreen"), { rootMargin: "-15% 0px" }).observe(frame);
+    }
+  };
+
+  if (!story) {
+    // Continuous: runs while nothing holds it and motion is allowed.
+    let running = false;
+    apply = () => {
+      const run = !holds.size && !prefersCalm();
+      if (run === running) return;
+      running = run;
+      if (run) onPlay();
+      else onPause();
+    };
+    if ("IntersectionObserver" in window) holds.add("offscreen");
+    watch();
+    reduced.addEventListener("change", apply);
+    new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ["class"] });
+    apply();
+    return { hold, release, stop: () => hold("user") };
+  }
+
+  let run = null;
+  const restart = Object.assign(document.createElement("button"), { type: "button", className: "motion-restart", innerHTML: RESTART_ICON });
+  restart.setAttribute("aria-label", "הפעלה מחדש של ההדגמה");
+  box.prepend(restart);
+  const setPlaying = (on) => {
+    pause.hidden = !on;
+    frame.classList.toggle("is-motion-playing", on);
+  };
+  apply = () => { if (run) (holds.size ? run.hold : run.release)(); };
+  const end = () => {
+    if (!run) return;
+    run.stop();
+    run = null;
+    // The pass's own animations go; CSS ones belong to the page's states and settle with them.
+    for (const a of frame.getAnimations({ subtree: true })) if (!(a instanceof CSSAnimation || a instanceof CSSTransition)) a.cancel();
+    settle();
+    setPlaying(false);
+  };
+  const start = () => {
+    end();
+    if (prefersCalm()) return;
+    holds.delete("user");
+    paint();
+    const current = run = createRun(frame);
+    setPlaying(true);
+    apply();
+    Promise.resolve(story(current)).then(() => { if (run === current) end(); }, () => {});
+  };
+  restart.addEventListener("click", start);
+  setPlaying(false);
+  watch();
+  const calm = () => { if (prefersCalm()) end(); };
+  reduced.addEventListener("change", calm);
+  new MutationObserver(calm).observe(root, { attributes: true, attributeFilter: ["class"] });
+  inView(frame).then(() => { if (!run && !prefersCalm()) start(); });
+  return { hold, release, stop: end };
+}
+
+// Product tour autoplay, once: the line inside the chosen tab fills in 7s, then the next tab opens, until the four have
+// shown and the tour is back on the first. It holds on hover and focus; any click or key from the visitor ends it.
 function initTourAutoplay(tour) {
   const list = tour?.querySelector('[role="tablist"]');
   const tabs = list ? [...list.querySelectorAll('[role="tab"]')] : [];
@@ -225,109 +439,162 @@ function initTourAutoplay(tour) {
   const bar = Object.assign(document.createElement("span"), { className: "tour-progress" });
   bar.setAttribute("aria-hidden", "true");
   list.append(bar);
-  const restart = () => {
-    bar.classList.remove("is-ticking");
-    void bar.offsetWidth; // restart the CSS animation
-    bar.classList.add("is-ticking");
-  };
-  bar.addEventListener("animationend", () => {
-    const i = tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
-    tabs[(i + 1) % tabs.length].click(); // site.js switches the panel
-    restart();
+  const motion = createMotionToggle(tour, {
+    key: "demo",
+    async story({ wait }) {
+      tabs[0].click(); // site.js switches the panel
+      for (let i = 1; i <= tabs.length; i++) {
+        bar.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 7000, easing: "linear" });
+        await wait(7000);
+        tabs[i % tabs.length].click();
+      }
+    },
   });
-  tour.classList.add("is-paused");
-  const toggle = createMotionToggle(tour, { key: "demo", onPlay: () => tour.classList.remove("is-paused"), onPause: () => tour.classList.add("is-paused") });
-  const stop = (e) => {
-    if (!e.isTrusted) return;
-    bar.remove();
-    toggle.remove(); // nothing moves any more
-  };
+  for (const [on, off] of [["pointerenter", "pointerleave"], ["focusin", "focusout"]]) {
+    tour.addEventListener(on, () => motion.hold("hover"));
+    tour.addEventListener(off, () => motion.release("hover"));
+  }
+  const stop = (e) => { if (e.isTrusted) motion.stop(); };
   list.addEventListener("click", stop);
   list.addEventListener("keydown", stop);
-  restart();
 }
 
-// The input paths are drawn for rows from y=130 to y=328 of a 430-unit box: stretch the rail so they land on the real row centres.
-function fitInputRail(story) {
-  const rail = story.querySelector(".ingest-rail-input");
-  const rows = story.querySelectorAll(".ingest-input-row");
-  if (!rail || rows.length < 2) return;
-  if (getComputedStyle(story).gridTemplateColumns.split(" ").length < 3) return void rail.removeAttribute("style");
-  const top = story.getBoundingClientRect().top;
-  const mid = (el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2 - top; };
-  const unit = (mid(rows[rows.length - 1]) - mid(rows[0])) / 198;
-  rail.style.marginTop = `${mid(rows[0]) - 130 * unit}px`;
-  rail.style.height = `${430 * unit}px`;
+/** A small packet that travels a drawn path (start to end, eased arrival) and is gone at the end. */
+function sendPacket(run, path, ms = 900, cls = "flow-packet") {
+  const svg = path.ownerSVGElement;
+  const dot = document.createElementNS(NS, "circle");
+  dot.setAttribute("class", cls);
+  dot.setAttribute("r", "4");
+  svg.append(dot);
+  const length = path.getTotalLength();
+  return run.tween(ms, (e) => {
+    const p = path.getPointAtLength(length * e);
+    dot.setAttribute("cx", p.x.toFixed(1));
+    dot.setAttribute("cy", p.y.toFixed(1));
+  }).then(() => dot.remove());
 }
 
 /**
- * Chapter 2's living demo, in a loop while it is on screen: the rows arrive (focus on the source), the engine takes
- * the focus and ticks its four steps, then the output takes it as the rows land with their categories and the
- * account updates; a rest, and again. The markup opts out of showcase.js's own loop (data-flow-once): showcase.js
- * shows the settled picture and paints each stage this file names through "flow-phase" events.
+ * Side by side (three columns), the input rail is redrawn in pixels: one curve from each source row's centre to the
+ * middle of the engine panel, so a packet leaves every row. Stacked, the short vertical rails stay as drawn.
+ */
+function drawInputRail(story) {
+  const rail = story.querySelector(".ingest-rail-input");
+  const svg = rail?.querySelector(".ingest-flow-desktop");
+  const rows = [...story.querySelectorAll(".ingest-input-row")];
+  const engine = story.querySelector(".ingest-engine-panel");
+  if (!svg || !rows.length || !engine || getComputedStyle(svg).display === "none") return;
+  const box = rail.getBoundingClientRect();
+  const w = box.width;
+  const mid = (el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2 - box.top; };
+  const to = mid(engine);
+  // The rail sits between the columns: on this RTL page the sources are at its right (x = w), the engine at its left.
+  const curves = rows.map((row) => { const y = mid(row).toFixed(1); return `M${w.toFixed(1)} ${y} C${(w * 0.48).toFixed(1)} ${y} ${(w * 0.5).toFixed(1)} ${to.toFixed(1)} 0 ${to.toFixed(1)}`; });
+  svg.setAttribute("viewBox", `0 0 ${w.toFixed(1)} ${box.height.toFixed(1)}`);
+  for (const g of svg.querySelectorAll(".ingest-flow-tracks, .ingest-flow-streaks")) {
+    g.replaceChildren(...curves.map((d) => {
+      const path = document.createElementNS(NS, "path");
+      path.setAttribute("d", d);
+      if (g.matches(".ingest-flow-streaks")) path.setAttribute("pathLength", "100");
+      return path;
+    }));
+  }
+}
+
+/**
+ * Chapter 2, "how the data reaches you", once: stage 1 takes the focus as its merchants arrive; a packet leaves each
+ * source row for stage 2, which takes the focus and ticks its checks as the packets land; when it is ready a packet
+ * goes on to stage 3, which takes the focus as the sorted rows and the updated account appear. It rests with all
+ * three complete. The markup opts out of showcase.js's own loop (data-flow-once): showcase.js shows the settled picture
+ * and paints each stage this file names through "flow-phase" events.
  */
 function initIngest(flow) {
   const story = flow?.querySelector(".ingest-story");
   if (!story || !flow.hasAttribute("data-flow-once")) return;
+  const rows = [...story.querySelectorAll(".ingest-input-row")];
+  const results = [...story.querySelectorAll(".ingest-result-row")];
+  const amount = (el) => Number(el.querySelector("bdi")?.textContent.replace(/[^\d]/g, "") ?? 0);
+  const spent = rows.reduce((sum, row) => sum + amount(row), 0);
+  const balance = 24680 - spent; // the opening balance of the sample account (vault and showcase.js)
+  const detail = story.querySelector("[data-flow-detail]");
+  // showcase.js counts its own four sample rows: the page shows every row, so its figures follow the rows here.
+  const fix = () => {
+    for (const el of story.querySelectorAll("[data-flow-balance]")) el.textContent = `₪${numbers.format(balance)}`;
+    for (const el of story.querySelectorAll("[data-flow-change]")) el.textContent = `−₪${numbers.format(spent)}`;
+    const code = detail?.querySelector("code");
+    const result = detail?.querySelector("b");
+    if (code) code.textContent = code.textContent.replace(/^4 /, `${rows.length} `);
+    if (result && /^₪[\d,]+$/.test(result.textContent)) result.textContent = `₪${numbers.format(balance)}`;
+  };
+  const phase = (name) => { flow.dispatchEvent(new CustomEvent("flow-phase", { detail: name })); fix(); };
+  fix();
   let frame = 0;
-  const fit = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => fitInputRail(story)); };
+  const fit = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => drawInputRail(story)); };
   fit();
   if ("ResizeObserver" in window) {
-    // The story's width follows the window; the input list's height follows fonts and heading wraps.
     const ro = new ResizeObserver(fit);
     ro.observe(story);
     ro.observe(story.querySelector(".ingest-input-panel") ?? story);
   }
   else addEventListener("resize", fit);
   if (prefersCalm()) return;
-  const phase = (name) => flow.dispatchEvent(new CustomEvent("flow-phase", { detail: name }));
   const caption = story.querySelector("[data-flow-caption]");
-  const output = story.querySelector(".ingest-output-panel");
-  const rows = [...story.querySelectorAll(".ingest-input-row")];
-  const results = [...story.querySelectorAll(".ingest-result-row")];
+  const focus = (stage) => { story.dataset.stage = stage; };
   const enter = (el, delay, from) => el.animate([{ opacity: 0, ...from }, { opacity: 1, translate: "0 0", scale: 1 }], { duration: 600, delay, easing: EASE, fill: "backwards" });
-  loopDemo(flow, "how", async (wait) => {
-    flow.classList.add("is-playing");
-    caption?.setAttribute("aria-live", "off"); // the stages repeat; the caption speaks again once the demo rests
-    const stacked = getComputedStyle(story).gridTemplateColumns.split(" ").length < 3;
-    const toward = getComputedStyle(story).direction === "rtl" ? -1 : 1;
-    const [dx, dy] = stacked ? [0, 12] : [12 * toward, 0];
-    // 1. Source: the rows arrive.
-    phase("waiting");
-    output.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: EASE });
-    rows.forEach((row, i) => enter(row, 200 + i * 90, { translate: "0 8px" }));
-    await wait(1800);
-    // 2. Engine: the rows leave along the rail, the steps tick one by one.
-    phase("loading");
-    rows.forEach((row, i) => row.animate(
-      [{ translate: "0 0" }, { translate: `${dx}px ${dy}px`, opacity: 0.5 }, { translate: "0 0", opacity: 1 }],
-      { duration: 900, delay: i * 90, easing: EASE },
-    ));
-    await wait(1000);
-    for (const name of ["recognizing", "rules", "matching", "categories"]) {
-      phase(name);
+  const visible = (svg) => svg && getComputedStyle(svg).display !== "none";
+  createMotionToggle(flow, {
+    key: "how",
+    async story(run) {
+      const { wait } = run;
+      flow.classList.add("is-playing");
+      caption?.setAttribute("aria-live", "off"); // the stages change fast; the caption speaks again once the demo rests
+      drawInputRail(story);
+      // 1. Stage 1 in focus: the merchants arrive.
+      focus("input");
+      phase("waiting");
+      rows.forEach((row, i) => enter(row, 150 + i * 110, { translate: "0 8px" }));
+      await wait(250 + rows.length * 110 + 700);
+      // 2. A packet from each source row to stage 2; its checks tick as they land.
+      const railIn = story.querySelector(".ingest-rail-input");
+      const desk = railIn.querySelector(".ingest-flow-desktop");
+      const lanes = visible(desk) ? [...desk.querySelectorAll(".ingest-flow-tracks path")] : [railIn.querySelector(".ingest-flow-mobile-track")];
+      phase("loading");
+      const ticks = ["recognizing", "rules", "matching", "categories"];
+      let landed = 0;
+      await Promise.all(rows.map(async (row, i) => {
+        await wait(i * 160);
+        row.animate([{ backgroundColor: "color-mix(in srgb, var(--brand) 8%, transparent)" }, { backgroundColor: "transparent" }], { duration: 700, easing: EASE });
+        await sendPacket(run, lanes[Math.min(i, lanes.length - 1)], 850);
+        landed += 1;
+        if (landed === 1) focus("engine");
+        const step = Math.min(ticks.length, Math.ceil((landed * ticks.length) / rows.length));
+        if (story.dataset.flowPhase !== ticks[step - 1]) phase(ticks[step - 1]);
+      }));
       await wait(900);
-    }
-    // 3. Output: each row lands with its category, then the account updates.
-    phase("transactions");
-    results.forEach((row, i) => {
-      enter(row, 150 + i * 90, { translate: `${-dx}px ${-dy}px` });
-      const chip = row.querySelector("[data-flow-category]");
-      if (chip) enter(chip, 350 + i * 90, { scale: 0.85 });
-    });
-    await wait(2400);
-    phase("settled");
-    const accounts = story.querySelector('[data-output-view="accounts"]');
-    if (accounts) enter(accounts, 0, { translate: "0 8px" });
-    flow.classList.remove("is-playing"); // rest on the full picture at full strength; the next pass brings the focus back
-    await wait(3200);
-    const out = output.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: EASE, fill: "forwards" });
-    await wait(400);
-    out.cancel();
-  }, () => {
-    flow.classList.remove("is-playing");
-    phase("settled");
-    caption?.setAttribute("aria-live", "polite");
+      // 3. Stage 2 is ready: one packet on to stage 3, which takes the focus.
+      phase("transactions"); // every check complete
+      const railOut = story.querySelector(".ingest-rail-out");
+      const outDesk = railOut.querySelector(".ingest-flow-desktop");
+      const outPath = visible(outDesk) ? outDesk.querySelector(".ingest-flow-tracks") : railOut.querySelector(".ingest-flow-mobile-track");
+      if (outPath) await sendPacket(run, outPath, 700);
+      focus("output");
+      results.forEach((row, i) => {
+        enter(row, 100 + i * 90, { translate: "0 6px" });
+        const chip = row.querySelector("span");
+        if (chip) enter(chip, 300 + i * 90, { scale: 0.85 });
+      });
+      await wait(300 + results.length * 90 + 900);
+      phase("settled");
+      const accounts = story.querySelector('[data-output-view="accounts"]');
+      if (accounts) enter(accounts, 0, { translate: "0 8px" });
+      await wait(900);
+    },
+    settle() {
+      flow.classList.remove("is-playing");
+      delete story.dataset.stage;
+      phase("settled");
+      caption?.setAttribute("aria-live", "polite");
+    },
   });
 }
 
@@ -396,9 +663,6 @@ function initPlan(grid) {
   if (figures.length !== 6 || bars.length !== 4 || !line || !area || !dot || !tag) return;
   const month = Object.assign(document.createElement("span"), { className: "plan-month", textContent: PLAN_MONTHS[0].month });
   tag.prepend(month, " · ");
-  let at = 0;
-  let shown = PLAN_MONTHS[0];
-  let raf = 0;
   const mix = (a, b, p) => a.map((v, i) => v + (b[i] - v) * p);
   const paint = (nums, l) => {
     figures.forEach((el, i) => { el.textContent = "₪" + numbers.format(Math.round(nums[i])); });
@@ -411,31 +675,32 @@ function initPlan(grid) {
     month.textContent = m.month;
     month.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: EASE });
   };
-  loopDemo(grid.parentElement, "plan", async (wait) => {
-    await wait(3500);
-    const from = shown;
-    const to = shown = PLAN_MONTHS[at = (at + 1) % PLAN_MONTHS.length];
+  const tweenTo = (run, from, to) => {
     show(to);
-    const start = performance.now();
-    const step = (now) => {
-      const p = Math.min(1, (now - start) / 900);
-      const e = 1 - (1 - p) ** 4;
-      paint(mix(from.nums, to.nums, e), mix(from.line, to.line, e));
-      if (p < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-  }, () => {
-    // Paused or off screen: the month being shown completes at once and stays.
-    cancelAnimationFrame(raf);
-    paint(shown.nums, shown.line);
+    return run.tween(900, (e) => paint(mix(from.nums, to.nums, e), mix(from.line, to.line, e)));
+  };
+  // Once: February, March and April, then back to January, the page's own picture.
+  createMotionToggle(grid.parentElement, {
+    key: "plan",
+    async story(run) {
+      let from = PLAN_MONTHS[0]; // a restart has settled on it first
+      for (const i of [1, 2, 3, 0]) {
+        await run.wait(3500);
+        await tweenTo(run, from, (from = PLAN_MONTHS[i]));
+      }
+    },
+    settle() {
+      show(PLAN_MONTHS[0]);
+      paint(PLAN_MONTHS[0].nums, PLAN_MONTHS[0].line);
+    },
   });
 }
 
 const TICK_ICON = '<svg class="msg-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 /**
- * Chapter 3's chat, in a loop while it is on screen: before each bot message Penny is typing for 800ms, the visitor's
- * message goes out and gets its sent tick, the full chat rests 2.5s, the thread fades out and plays again.
+ * Chapter 3's chat, played once when it comes on screen (restart plays it again): before each bot message Penny is
+ * typing for 800ms, and the visitor's message goes out and gets its sent tick; the full chat then rests.
  * New bubbles push the thread up from the composer, as in a real chat. Paused or still, the full chat shows.
  */
 function initChat(chat) {
@@ -458,7 +723,7 @@ function initChat(chat) {
     });
     show.forEach((el) => el.animate([{ opacity: 0, translate: "0 8px" }, { opacity: 1, translate: "0 0" }], { duration: 400, easing: EASE }));
   };
-  loopDemo(chat, "telegram", async (wait) => {
+  createMotionToggle(chat, { key: "telegram", async story({ wait }) {
     body.style.minHeight = `${body.offsetHeight}px`; // the thread is complete here; it keeps this height while it plays
     body.classList.add("is-playing");
     items.forEach((el) => el.classList.add("is-out"));
@@ -481,16 +746,12 @@ function initChat(chat) {
       await wait(1100);
     }
     change([typing]); // the chat's last line, as in the page's own picture
-    await wait(2500);
-    const out = body.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: EASE, fill: "forwards" });
     await wait(400);
-    items.forEach((el) => el.classList.add("is-out"));
-    out.cancel();
-  }, () => {
+  }, settle() {
     body.classList.remove("is-playing", "is-typing");
     body.style.minHeight = "";
     items.forEach((el) => el.classList.remove("is-out", "is-sending"));
-  });
+  } });
 }
 
 /** Splits text into sentences, keeping every character; a point inside a number ("86.00") does not end one. */
@@ -553,34 +814,146 @@ function initAsk(demo) {
   });
 }
 
-const LOCK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-
-/** Scales a path's coordinates, x by sx and y by sy (its numbers alternate x, y), e.g. from viewBox units to px. */
-export const scalePath = (d, sx, sy) => { let i = 0; return d.replace(/-?\d*\.?\d+/g, (n) => +(n * (i++ % 2 ? sy : sx)).toFixed(1)); };
+/**
+ * Chapter 3, MCP: once, a question leaves your AI tool through the read-only bridge to your data (a hollow packet),
+ * and the answer comes back the same way (a brand packet); the bridge ticks as each passes. At rest: no packets.
+ */
+function initMcp(band) {
+  const fig = band?.querySelector(".mcp-diagram");
+  const links = fig ? [...fig.querySelectorAll(".mcp-link")] : [];
+  const hub = fig?.querySelector(".mcp-hub");
+  if (links.length !== 2 || !hub || prefersCalm()) return;
+  // Along one link, from its inline start (the tools' side on this RTL page) or back from its end.
+  const pass = (run, link, back, ask) => {
+    const dot = Object.assign(document.createElement("i"), { className: `mcp-packet${ask ? " is-ask" : ""}` });
+    link.append(dot);
+    const upright = link.clientHeight > link.clientWidth;
+    return run.tween(800, (e) => {
+      const p = back ? 1 - e : e;
+      if (upright) dot.style.top = `calc(${(p * 100).toFixed(1)}% - ${(p * 8).toFixed(1)}px)`;
+      else dot.style.insetInlineStart = `calc(${(p * 100).toFixed(1)}% - ${(p * 8).toFixed(1)}px)`;
+    }).then(() => dot.remove());
+  };
+  const tick = () => hub.animate([{ scale: 1 }, { scale: 1.06 }, { scale: 1 }], { duration: 420, easing: EASE });
+  createMotionToggle(band, {
+    key: "ai",
+    async story(run) {
+      await run.wait(400);
+      await pass(run, links[0], false, true);
+      tick();
+      await pass(run, links[1], false, true);
+      await run.wait(500);
+      await pass(run, links[1], true, false);
+      tick();
+      await pass(run, links[0], true, false);
+      await run.wait(300);
+    },
+    settle: () => fig.querySelectorAll(".mcp-packet").forEach((el) => el.remove()),
+  });
+}
 
 /**
- * Chapter 4: once 30% of the boundary map shows, the inbound lines draw from each service to the computer.
- * Then, while on screen, small packets keep arriving along them and the port answers each arrival (CSS, under
- * .is-flowing). Rarer outbound packets go only to the optional services; the encrypted backup carries a lock.
+ * Chapter 4, what enters the computer and what leaves it. Side by side, every transfer gets its own lane, drawn in
+ * pixels from its row to its own port on the computer card's edge: outbound lanes are quiet dashed hairlines, inbound
+ * ones brand lines. Once (when 30% shows) the lanes draw, then one packet runs each lane in its direction, service by
+ * service: out from the computer, back in to it; the port ticks as a packet lands. The encrypted backup's packet
+ * carries a lock. Stacked, each transfer's own line carries its packet. It rests with every lane drawn and no packets.
  */
 function initPrivacy(map) {
-  if (!map || prefersCalm()) return;
-  map.classList.add("will-draw"); // CSS hides the lines only under this class, so without this file they show
-  inView(map).then(() => map.classList.add("is-drawn"));
-  const wires = map.querySelector(".privacy-wires");
+  const wires = map?.querySelector(".privacy-wires");
   const svg = wires?.querySelector("svg");
-  const routes = svg ? [...svg.querySelectorAll(".wire-track path")].map((p) => p.getAttribute("d")) : [];
-  if (routes.length === 4) {
-    const box = svg.viewBox.baseVal;
-    const fit = () => routes.forEach((d, i) => wires.style.setProperty(`--route-${i}`, `path("${scalePath(d, wires.clientWidth / box.width, wires.clientHeight / box.height)}")`));
-    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(wires);
-    fit();
-    // Inbound: bank, cloud AI, Telegram. Outbound: cloud AI, Telegram, and the encrypted backup.
-    const packet = (dir, route, n, html = "") => wires.insertAdjacentHTML("beforeend", `<span class="pk pk-${dir}${html ? " pk-lock" : ""}" style="--n:${n};offset-path:var(--route-${route})">${html}</span>`);
-    [0, 1, 2].forEach((r, n) => packet("in", r, n));
-    [1, 2, 3].forEach((r, n) => packet("out", r, n, r === 3 ? LOCK_ICON : ""));
-  }
-  createMotionToggle(map, { key: "privacy", onPlay: () => map.classList.add("is-flowing"), onPause: () => map.classList.remove("is-flowing") });
+  const device = map?.querySelector(".privacy-device");
+  const transfers = map ? [...map.querySelectorAll(".privacy-transfer")] : [];
+  if (!svg || !device || !transfers.length) return;
+  const lanes = [];
+  const draw = () => {
+    const box = wires.getBoundingClientRect();
+    if (!box.width || getComputedStyle(wires).display === "none") return;
+    // The lanes end on the computer itself: its screen's outer edge, ports spread down the middle of the screen.
+    const dev = (device.querySelector(".desk-display") ?? device).getBoundingClientRect();
+    const w = dev.left - box.left; // this RTL page: the computer sits at the wires' inline start, on their right
+    const mid = dev.top + dev.height / 2 - box.top;
+    const gap = Math.min(18, (dev.height * 0.7) / transfers.length);
+    svg.setAttribute("viewBox", `0 0 ${box.width.toFixed(1)} ${box.height.toFixed(1)}`);
+    svg.removeAttribute("preserveAspectRatio");
+    lanes.length = 0;
+    const backup = map.querySelector(".privacy-service:last-child"); // the encrypted backup: its packet carries a lock
+    svg.replaceChildren(...transfers.flatMap((row, k) => {
+      const r = row.getBoundingClientRect();
+      const y = (r.top + r.height / 2 - box.top).toFixed(1);
+      const port = (mid + (k - (transfers.length - 1) / 2) * gap).toFixed(1);
+      const dir = row.dataset.direction;
+      // From the services (x = 0) to the computer's edge (x = w).
+      const path = document.createElementNS(NS, "path");
+      path.setAttribute("d", `M0 ${y} C${(w * 0.55).toFixed(1)} ${y} ${(w * 0.45).toFixed(1)} ${port} ${w.toFixed(1)} ${port}`);
+      path.setAttribute("pathLength", "100");
+      path.setAttribute("class", `lane lane-${dir}`);
+      path.style.setProperty("--k", k);
+      const dot = document.createElementNS(NS, "circle");
+      dot.setAttribute("class", `lane-port lane-port-${dir}`);
+      dot.setAttribute("cx", w.toFixed(1));
+      dot.setAttribute("cy", port);
+      dot.setAttribute("r", "3");
+      lanes.push({ path, dot, dir, lock: dir === "out" && row.closest(".privacy-service") === backup });
+      return [path, dot];
+    }));
+    map.classList.add("has-lanes");
+  };
+  draw();
+  if ("ResizeObserver" in window) new ResizeObserver(() => requestAnimationFrame(draw)).observe(map);
+  if (prefersCalm()) return;
+  // A packet on a lane, in its direction; the port answers its arrival (or its departure, outbound) with one tick.
+  const tick = (dot) => dot.animate([{ r: 3 }, { r: 5.5 }, { r: 3 }], { duration: 500, easing: EASE });
+  const lanePacket = async (run, lane) => {
+    const g = document.createElementNS(NS, "g");
+    g.setAttribute("class", `lane-packet lane-packet-${lane.dir}${lane.lock ? " has-lock" : ""}`);
+    g.innerHTML = lane.lock
+      ? '<circle r="9"/><path d="M-3.5 -0.5h7v5h-7zM-2 -0.5v-2a2 2 0 0 1 4 0v2"/>'
+      : '<circle r="4"/>';
+    svg.append(g);
+    const length = lane.path.getTotalLength();
+    if (lane.dir === "out") tick(lane.dot);
+    await run.tween(1000, (e) => {
+      const p = lane.path.getPointAtLength(length * (lane.dir === "in" ? e : 1 - e));
+      g.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
+    });
+    g.remove();
+    if (lane.dir === "in") tick(lane.dot);
+  };
+  // Stacked: a dot along the transfer's own line.
+  const rowPacket = (run, row) => {
+    const track = row.querySelector(".privacy-track");
+    if (!track) return run.wait(0);
+    const dot = Object.assign(document.createElement("i"), { className: "row-packet" });
+    track.append(dot);
+    const out = row.dataset.direction === "out";
+    return run.tween(1000, (e) => { dot.style.insetInlineStart = `calc(${((out ? e : 1 - e) * 100).toFixed(1)}% - ${((out ? e : 1 - e) * 6).toFixed(1)}px)`; }).then(() => dot.remove());
+  };
+  createMotionToggle(map, {
+    key: "privacy",
+    async story(run) {
+      map.classList.remove("is-drawn");
+      map.classList.add("will-draw");
+      await run.wait(60);
+      map.classList.add("is-drawn"); // CSS draws the lanes (1000ms, staggered)
+      await run.wait(1300);
+      const wide = map.classList.contains("has-lanes") && getComputedStyle(wires).display !== "none";
+      const services = [...map.querySelectorAll(".privacy-service")];
+      await Promise.all(services.map(async (service, i) => {
+        await run.wait(i * 700);
+        for (const row of service.querySelectorAll(".privacy-transfer")) {
+          const lane = lanes[transfers.indexOf(row)];
+          await (wide && lane ? lanePacket(run, lane) : rowPacket(run, row));
+          await run.wait(150);
+        }
+      }));
+    },
+    settle() {
+      map.querySelectorAll(".lane-packet, .row-packet").forEach((el) => el.remove());
+      map.classList.remove("will-draw");
+      map.classList.add("is-drawn");
+    },
+  });
 }
 
 /** Architecture: each step's accents light as 30% of its diagram shows. The words are readable before and after. */
@@ -624,9 +997,11 @@ function initHood(hood) {
  * CSS shows it on keyboard focus). The visible name is dropped from the accessible name so it is not read twice,
  * and the link loses its own title so the name is not announced twice. Re-run when gh-stats.js swaps in the live list.
  */
-// Photos shown before the "+N" tile: three full rows of 16 at 1440, four rows of 6 on a phone (the tile takes the last place).
+// Photos shown before the "+N" tile: four full rows of 15 at 1440, four rows of 6 on a phone (the tile takes the last place).
 const phone = matchMedia("(max-width: 560px)");
-export const peopleCap = () => (phone.matches ? 23 : 47);
+export const peopleCap = () => (phone.matches ? 23 : 59);
+// Up to 8 people sit in one row of larger photos; more fill a dense grid; past the cap the grid ends in a "+N" tile.
+const FEW = 8;
 
 function initPeople(list) {
   if (!list) return;
@@ -636,6 +1011,7 @@ function initPeople(list) {
     list.querySelector(".people-more")?.remove();
     const people = [...list.children];
     const cap = people.length - peopleCap() >= 2 ? peopleCap() : people.length;
+    list.dataset.layout = people.length <= FEW ? "few" : cap < people.length ? "more" : "grid";
     people.forEach((li, i) => {
       li.hidden = i >= cap;
       li.style.setProperty("--i", Math.min(i, 24)); // the stagger-in, capped so a long list still lands in time
@@ -671,11 +1047,24 @@ function initPeople(list) {
   });
 }
 
-// The map's figures (hub-live.js) and the sample vault's scenes (life-preview.js) change every few seconds: each gets the toggle.
-function initLiveToggle(frame, target, cls, key) {
-  if (!frame || !target || prefersCalm()) return;
-  target.classList.add(cls);
-  createMotionToggle(frame, { key, onPlay: () => target.classList.remove(cls), onPause: () => target.classList.add(cls) });
+/**
+ * The sample vault's scenes (life-preview.js, 18 life stages) change on each turn of its progress line. Once: three
+ * changes (about 20s), then the line hides and the card rests on the scene it reached.
+ * shortcut: life-preview.js cannot jump back to its first scene, so a restart continues from there; add a reset hook there if needed.
+ */
+function initVault(vault) {
+  const clock = vault?.querySelector(".vault-progress");
+  if (!clock || prefersCalm()) return;
+  const changes = 3;
+  vault.classList.add("is-user-paused");
+  createMotionToggle(vault, {
+    key: "sample-vault",
+    async story({ events }) {
+      vault.classList.remove("is-user-paused", "is-played");
+      await events(clock, "animationiteration", changes, (e) => e.animationName === "vault-tick");
+    },
+    settle: () => vault.classList.add("is-user-paused", "is-played"),
+  });
 }
 
 /** Chapter 5: once 30% of the steps show, a line draws across them and each step's number lights as it arrives. Once. */
@@ -688,7 +1077,7 @@ function initStart(steps) {
 /**
  * Chapter 2's automation plates, one at a time, each with its own short demo of the feature: the banks tick as they
  * sync, the rules give each merchant its category, the reminder lands on the date, the two sides of a transfer meet,
- * the files drop into the folder. A rest after the five, then again.
+ * the files drop into the folder. One pass of the five, then they rest (restart plays them again).
  */
 function initPlates(grid) {
   const plates = grid ? [...grid.querySelectorAll(".plate")] : [];
@@ -702,16 +1091,14 @@ function initPlates(grid) {
     (p) => { const [a, b] = q(p, ":scope .plate-viz > div"); show(a, 0, { translate: "0 -6px" }); show(b, 0, { translate: "0 6px" }); show(p.querySelector(".matched-link"), 700, { scale: 0.85 }); },
     (p) => { q(p, ".mini-file").forEach((el, i) => show(el, i * 300, { translate: "0 -10px" })); p.classList.add("is-active"); },
   ];
-  loopDemo(grid, "automation", async (wait) => {
+  createMotionToggle(grid, { key: "automation", async story({ wait }) {
     for (const [i, plate] of plates.entries()) {
       plates.forEach((p) => p.classList.toggle("is-on", p === plate));
       demos[i](plate);
       await wait(3200);
       plate.classList.remove("is-active");
     }
-    plates.forEach((p) => p.classList.remove("is-on"));
-    await wait(1500);
-  }, () => plates.forEach((p) => p.classList.remove("is-on", "is-active")));
+  }, settle: () => plates.forEach((p) => p.classList.remove("is-on", "is-active")) });
 }
 
 /**
@@ -740,12 +1127,12 @@ function initPan(stories) {
   const imgs = stories ? [...stories.querySelectorAll(".shot img")] : [];
   if (!imgs.length || prefersCalm()) return;
   const glide = (to) => imgs.forEach((img, i) => img.animate([{ scale: to ? 1 : 1.04, translate: to ? "0 0" : `${i ? 1.5 : -1.5}% -1.5%` }, { scale: to ? 1.04 : 1, translate: to ? `${i ? 1.5 : -1.5}% -1.5%` : "0 0" }], { duration: 9000, easing: EASE, fill: "forwards" }));
-  loopDemo(stories, "one-place", async (wait) => {
+  createMotionToggle(stories, { key: "one-place", async story({ wait }) {
     glide(true);
-    await wait(11000);
+    await wait(10000);
     glide(false);
-    await wait(11000);
-  }, () => {});
+    await wait(9000);
+  } });
 }
 
 /**
@@ -753,6 +1140,13 @@ function initPan(stories) {
  * chip decides, as in os-lead.js: Chromium can tell an Intel Mac (x86) apart; anything else keeps Apple silicon,
  * the same file the hero leads with.
  */
+/** The bar's demo link steps aside while the hero's own demo button is on screen, so the page never shows it twice. */
+function initNavCta(slot) {
+  const hero = document.querySelector(".ch-1 .vault-cta");
+  if (!slot || !hero) return;
+  new IntersectionObserver(([e]) => slot.classList.toggle("is-hero-cta", e.isIntersecting)).observe(hero);
+}
+
 async function initDownload(dialog) {
   const os = dialog?.dataset.os;
   const rows = os ? [...dialog.querySelectorAll(`.download-option[data-os="${os}"]`)] : [];
@@ -763,8 +1157,36 @@ async function initDownload(dialog) {
     const intel = arch === "x86" && rows.find((r) => r.href.endsWith("-x64.dmg"));
     if (intel) row.before((row = intel));
   }
+  // The file for this machine becomes the large card: what it is, its version, arch and (once GitHub answers) size.
   row.classList.add("is-recommended");
-  row.querySelector("b").insertAdjacentHTML("beforeend", ' <span class="download-rec">מומלץ למחשב שלכם</span>');
+  const name = row.querySelector("b").firstChild.textContent.trim();
+  const version = dialog.querySelector(".download-ver")?.textContent.trim();
+  const copy = row.querySelector(".download-copy");
+  const meta = Object.assign(document.createElement("span"), { className: "download-meta", dir: "ltr", textContent: [version, row.dataset.arch].filter(Boolean).join(" · ") });
+  copy.prepend(Object.assign(document.createElement("span"), { className: "download-rec", textContent: "מתאים למחשב שלכם" }));
+  copy.append(meta);
+  row.append(Object.assign(document.createElement("span"), { className: "download-cta", textContent: `הורדה ל-${name}` }));
+  row.nextElementSibling?.before(Object.assign(document.createElement("p"), { className: "download-others", textContent: "מערכות אחרות" }));
+  const size = await releaseSize(version, row.href.split("/").pop());
+  if (size) meta.textContent += ` · ${Math.round(size / 1048576)} MB`;
+}
+
+/** The size of one file of a release, from GitHub, cached for the visit. null when GitHub cannot say: no size beats a wrong one. */
+async function releaseSize(tag, file) {
+  if (!tag || !file) return null;
+  const key = `penny-release-${tag}`;
+  try {
+    let assets = JSON.parse(sessionStorage.getItem(key) || "null");
+    if (!assets) {
+      const r = await fetch(`https://api.github.com/repos/Sergey-Bar/Penny/releases/tags/${encodeURIComponent(tag)}`, { headers: { Accept: "application/vnd.github+json" } });
+      if (!r.ok) return null;
+      assets = Object.fromEntries((await r.json()).assets.map((a) => [a.name, a.size]));
+      sessionStorage.setItem(key, JSON.stringify(assets));
+    }
+    return assets[file] ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -852,7 +1274,19 @@ function initShotTheme() {
 /** Footer columns are open accordions in the markup (and without this file); on a phone they fold to their headings. */
 function initFooter(cols) {
   const narrow = matchMedia("(max-width: 640px)");
-  const sync = () => cols.forEach((d) => { d.open = !narrow.matches; });
+  // Wide, every column is open and its summary is only a heading: out of the tab order, and a click or key cannot fold it.
+  const hold = (e) => { if (!narrow.matches) e.preventDefault(); };
+  const sync = () => cols.forEach((d) => {
+    d.open = !narrow.matches;
+    const summary = d.querySelector(":scope > summary");
+    if (narrow.matches) summary?.removeAttribute("tabindex");
+    else summary?.setAttribute("tabindex", "-1");
+  });
+  for (const d of cols) {
+    const summary = d.querySelector(":scope > summary");
+    summary?.addEventListener("click", hold);
+    summary?.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") hold(e); });
+  }
   sync();
   narrow.addEventListener("change", sync);
 }
@@ -874,10 +1308,9 @@ if (hub?.classList.contains("ready")) {
   run(initVaultLabel, hub);
   run(initHeroLanding, hub);
   run(initTilt, hub);
-  run(initLiveToggle, hub.querySelector(".hub-scene-wrap"), hub, "is-motion-paused", "financial-map");
+  run(initMapFlow, hub);
 }
-const vault = document.querySelector(".ch-1 .sample-vault.has-scene-timer");
-run(initLiveToggle, vault, vault, "is-user-paused");
+run(initVault, document.querySelector(".ch-1 .sample-vault.has-scene-timer"));
 run(initScrollCue);
 for (const el of document.querySelectorAll(".hero-stats [data-gh]")) run(countUp, el);
 run(initTourAutoplay, document.querySelector(".ch-2 .product-tour"));
@@ -886,6 +1319,7 @@ run(initLogoWall, document.querySelector(".ch-2 .coverage-grid"));
 run(initPlan, document.querySelector(".ch-3 .plan-grid"));
 run(initChat, document.querySelector(".ch-3 #telegram .chat"));
 run(initAsk, document.querySelector(".ch-3 #ai .ai-demo"));
+run(initMcp, document.querySelector(".ch-3 #ai .ai-mcp"));
 run(initPrivacy, document.querySelector(".ch-4 #privacy .boundary-map"));
 run(initArchitecture, document.querySelector(".ch-4 #architecture"));
 run(initHood, document.querySelector(".ch-4 .hood"));
@@ -897,3 +1331,4 @@ run(initCompare, document.querySelector(".ch-4 .compare-callout"));
 run(initDownload, document.getElementById("download-dialog"));
 run(initFloating);
 run(initFooter, [...document.querySelectorAll("footer .foot-col")]);
+run(initNavCta, document.querySelector(".nav-cta"));

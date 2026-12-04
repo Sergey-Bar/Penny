@@ -22,6 +22,8 @@
   --brand-fg: light-dark(#1440e6, #8ea8ff);
   --brand-soft: light-dark(#e7ecff, rgb(127 160 255 / 14%));
   --ok: light-dark(#12703c, #5fd08f);
+  /* Warm gold for the star on hover: 3.5:1 on the light pill, 9:1 on the dark one (a graphic needs 3:1). */
+  --gold: light-dark(#b7791f, #f2c14e);
   --warn: light-dark(#9a4d00, #f0a95a);
   --alert: light-dark(#b3261e, #ff8a80);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -81,7 +83,7 @@ p, li { text-wrap: pretty; }
 :where(h4) { font-size: 1rem; font-weight: 600; line-height: 1.4; }
 
 .wrap { width: var(--wrap); margin-inline: auto; }
-/* #contributors is a photo-only gallery (owner's request): its words stay for assistive tech, and its links show again on focus. */
+/* #contributors: a heading and a sub-line (user, round 3), then photos only; the names and links stay for assistive tech, and the links show again on focus. */
 .sr, .ch-4 .people :is(b, small), .ch-4 #contributors :is(.repo-activity, .project-links:not(:focus-within), .cta:not(:focus-within)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: absolute; z-index: 100; inset-inline-start: 16px; top: -80px; padding: 10px 18px; border-radius: var(--r-pill); background: var(--ink); color: var(--canvas); font-weight: 600; text-decoration: none; box-shadow: var(--shadow-2); }
 .skip:focus { top: 12px; }
@@ -116,18 +118,21 @@ svg.arw { width: 12px; height: 12px; flex: none; vertical-align: 0; transition: 
 .more:focus-visible > span { background-size: 100% 1px; }
 @media (prefers-reduced-motion: reduce) { .more > span, svg.arw { transition: none; } }
 
-/* ---------- motion toggle ----------
-   The one pause/play control of every looping demo (poc-home.js createMotionToggle): 32px, at the bottom inline-end
-   corner of the demo's frame. Each frame sets --toggle-inset to sit it in its own padding. Gone when motion is off. */
+/* ---------- motion controls ----------
+   Every demo plays once when it first shows, then rests on its final picture (poc-home.js createMotionToggle). Its
+   controls sit at the bottom inline-end corner of the demo's frame, 32px each: pause/play while it plays, and restart
+   (↻) to play it again. The continuous logo rows get pause/play only. Each frame sets --toggle-inset to sit them in its
+   own padding. Gone when motion is off. */
 .has-motion-toggle { position: relative; }
-.motion-toggle { position: absolute; z-index: 3; inset-block-end: var(--toggle-inset, 12px); inset-inline-end: var(--toggle-inset, 12px); display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--r-pill); background: color-mix(in srgb, var(--surface) 90%, transparent); color: var(--ink-2); box-shadow: var(--shadow-1); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: color 160ms var(--ease), box-shadow 160ms var(--ease), scale 120ms var(--ease); }
-.motion-toggle svg { width: 16px; height: 16px; vertical-align: 0; }
-.motion-toggle:active { scale: 0.94; }
-.motion-toggle:focus-visible { outline-offset: 2px; }
+.motion-ctrl { position: absolute; z-index: 3; inset-block-end: var(--toggle-inset, 12px); inset-inline-end: var(--toggle-inset, 12px); display: flex; gap: 6px; }
+.motion-ctrl > button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--r-pill); background: color-mix(in srgb, var(--surface) 90%, transparent); color: var(--ink-2); box-shadow: var(--shadow-1); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: color 160ms var(--ease), box-shadow 160ms var(--ease), scale 120ms var(--ease); }
+.motion-ctrl svg { width: 16px; height: 16px; vertical-align: 0; }
+.motion-ctrl > button:active { scale: 0.94; }
+.motion-ctrl > button:focus-visible { outline-offset: 2px; }
 .motion-toggle[aria-pressed="true"] { color: var(--brand-fg); }
-@media (hover: hover) { .motion-toggle:hover { color: var(--ink); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent), 0 2px 6px -2px color-mix(in srgb, var(--ink) 20%, transparent); } }
-html.motion-off .motion-toggle { display: none; }
-@media (prefers-reduced-motion: reduce) { .motion-toggle { display: none; } }
+@media (hover: hover) { .motion-ctrl > button:hover { color: var(--ink); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent), 0 2px 6px -2px color-mix(in srgb, var(--ink) 20%, transparent); } }
+html.motion-off .motion-ctrl { display: none; }
+@media (prefers-reduced-motion: reduce) { .motion-ctrl { display: none; } }
 
 /* ---------- nav ----------
    A calm three-part bar, 64px: brand at the start, four items centred, and at the end the preference icons and the one
@@ -162,6 +167,23 @@ html.motion-off .motion-toggle { display: none; }
 .nav-download { display: inline-flex; align-items: center; min-height: 36px; padding-inline: 16px; border-radius: var(--r-pill); background: var(--brand); color: var(--brand-ink); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--brand-ink) 14%, transparent), 0 1px 2px color-mix(in srgb, var(--brand) 30%, transparent); transition: background-color 160ms var(--ease), transform 120ms var(--ease); }
 .nav-download:active { transform: scale(0.97); }
 @media (hover: hover) { .nav-download:hover { background: var(--brand-press); } }
+/* Demo and download share one slot. With a mouse the slot shows the download, and the demo slides open beside it on
+   hover or keyboard focus (Tab lands on the demo first, which opens it). On touch both show, compact. While the hero's
+   own demo button is on screen (poc-home.js marks .is-hero-cta) the bar does not repeat it. */
+.nav-cta { display: flex; align-items: center; }
+.nav-demo { display: grid; grid-template-columns: 0fr; min-height: 36px; border-radius: var(--r-pill); color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; opacity: 0; transition: grid-template-columns 260ms var(--ease), opacity 200ms var(--ease), background-color 160ms var(--ease); }
+.nav-demo > span { display: flex; align-items: center; min-width: 0; overflow: hidden; }
+.nav-demo :is(.nav-demo-long, .nav-demo-short) { padding-inline: 14px; }
+.nav-demo-short { display: none; }
+.nav-cta:is(:hover, :focus-within) .nav-demo { grid-template-columns: 1fr; margin-inline-end: 4px; opacity: 1; }
+.nav-demo:focus-visible { outline-offset: -2px; }
+@media (hover: hover) { .nav-demo:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); } }
+@media (hover: none) {
+  .nav-demo { grid-template-columns: 1fr; margin-inline-end: 4px; opacity: 1; box-shadow: inset 0 0 0 1px var(--line); }
+  .nav-demo-long { display: none; }
+  .nav-demo-short { display: block; }
+}
+.nav-cta.is-hero-cta .nav-demo { display: none; }
 
 /* Popovers share one surface and one entrance. */
 .mega-pop, .pref-pop { background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow-2); animation: pop-in 260ms var(--ease); transform-origin: top; }
@@ -268,51 +290,67 @@ dialog form { margin: 0; }
 .policy-fields dt { color: var(--ink-2); }
 .policy-fields dd { margin: 0; font-weight: 600; }
 
-/* Download: an install sheet. One row per file, all on one grid: system mark, name and meta, file type, action glyph.
-   site.js puts this machine's rows first and names its system (data-os); poc-home.js marks the first as recommended.
-   The title takes focus on open (autofocus, tabindex -1), so no ring lands on the close button; Tab reaches it next. */
-.download-dialog { width: min(520px, 100% - 24px); }
+/* Download: an install sheet. site.js puts this machine's rows first and names its system (data-os); poc-home.js turns
+   the first into the large card (version, arch, size once GitHub answers) and the rest into a quiet list under a label.
+   With no system detected (phones, tablets) every row is the quiet kind. The title takes focus on open (autofocus,
+   tabindex -1), so no ring lands on the close button; Tab reaches it next. */
+.download-dialog { width: min(540px, 100% - 24px); }
 .download-dialog h2:focus { outline: none; }
-.download-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 24px 24px 18px; }
+.download-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 26px 28px 20px; }
 .download-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.download-title h2 { font-size: 22px; letter-spacing: -0.01em; }
 .download-ver { padding: 2px 8px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink-3); font: 500 12px/1.5 ui-monospace, "SF Mono", Consolas, monospace; }
 .download-head p { margin: 6px 0 0; color: var(--ink-2); font-size: 15px; }
-.download-close { width: 36px; height: 36px; margin: -4px -6px 0 0; padding: 0; background: transparent; color: var(--ink-3); }
+.download-close { width: 36px; height: 36px; margin: -4px -8px 0 0; padding: 0; background: transparent; color: var(--ink-3); }
 .download-close svg { width: 18px; height: 18px; vertical-align: 0; }
 .download-close:focus-visible { outline-offset: 0; }
-.download-options { display: grid; gap: 2px; margin: 0 12px; }
-.download-option { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 20px; align-items: center; gap: 14px; min-height: 72px; padding: 12px; border-radius: 16px; color: var(--ink); text-decoration: none; transition: background-color 160ms var(--ease); }
+.download-options { display: grid; margin: 0 16px; }
+.download-option { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto 18px; align-items: center; gap: 14px; min-height: 60px; padding: 10px 12px; border-radius: 12px; color: var(--ink); text-decoration: none; transition: background-color 160ms var(--ease); }
 .download-option:focus-visible { outline-offset: -2px; }
-.download-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
-.download-icon svg { width: 20px; height: 20px; vertical-align: 0; }
-.download-copy { display: grid; gap: 3px; min-width: 0; }
-.download-copy b { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 16px; font-weight: 600; line-height: 1.35; }
-.download-copy small { color: var(--ink-3); font-size: 13.5px; line-height: 1.4; }
-.download-chip, .download-rec { display: inline-flex; align-items: center; min-height: 22px; padding-inline: 8px; border-radius: var(--r-pill); font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; }
-.download-chip { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink-2); }
-.download-rec { background: var(--brand); color: var(--brand-ink); }
-.download-ext { grid-column: 3; padding: 3px 8px; border-radius: 7px; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-3); font: 500 12.5px/1.4 ui-monospace, "SF Mono", Consolas, monospace; }
+.download-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); }
+.download-icon svg { width: 18px; height: 18px; vertical-align: 0; }
+.download-copy { display: grid; gap: 2px; min-width: 0; }
+.download-copy b { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.download-copy small { color: var(--ink-3); font-size: 13px; line-height: 1.4; }
+.download-chip { display: inline-flex; align-items: center; min-height: 20px; padding-inline: 7px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink-2); font-size: 11.5px; font-weight: 500; line-height: 1; white-space: nowrap; }
+.download-ext { grid-column: 3; color: var(--ink-3); font: 500 12.5px/1.4 ui-monospace, "SF Mono", Consolas, monospace; }
 .download-go { grid-column: 4; display: grid; place-items: center; color: var(--ink-3); transition: color 160ms var(--ease), translate 200ms var(--ease); }
-.download-go svg { width: 20px; height: 20px; vertical-align: 0; }
-.download-option.is-recommended { background: var(--brand-soft); }
-.download-option.is-recommended .download-icon { background: var(--brand); color: var(--brand-ink); box-shadow: none; }
-.download-option.is-recommended .download-go { color: var(--brand-fg); }
+.download-go svg { width: 18px; height: 18px; vertical-align: 0; }
+/* The large card: system mark, an eyebrow, the name, a mono meta line, and a full-width button that is the card's own action. */
+.download-option.is-recommended { grid-template-columns: 56px minmax(0, 1fr); grid-template-areas: "icon copy" "cta cta"; gap: 18px 16px; margin-bottom: 8px; padding: 20px; border-radius: 18px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line), var(--shadow-1); }
+.download-option.is-recommended .download-icon { grid-area: icon; width: 56px; height: 56px; border-radius: 16px; background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink); }
+.download-option.is-recommended .download-icon svg { width: 26px; height: 26px; }
+.download-option.is-recommended .download-copy { grid-area: copy; gap: 4px; }
+.download-option.is-recommended .download-copy b { font-size: 20px; letter-spacing: -0.01em; }
+.download-option.is-recommended :is(.download-ext, .download-go, small) { display: none; }
+.download-rec { color: var(--brand-fg); font-size: 12.5px; font-weight: 600; letter-spacing: 0.01em; }
+.download-meta { justify-self: start; color: var(--ink-3); font: 500 12.5px/1.5 ui-monospace, "SF Mono", Consolas, monospace; }
+.download-cta { grid-area: cta; display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: var(--r-pill); background: var(--brand); color: var(--brand-ink); font-size: 16px; font-weight: 600; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--brand-ink) 14%, transparent); transition: background-color 160ms var(--ease), transform 120ms var(--ease); }
+.download-option.is-recommended:active .download-cta { transform: scale(0.985); }
+.download-others { margin: 10px 12px 2px; color: var(--ink-3); font-size: 12.5px; font-weight: 600; letter-spacing: 0.02em; }
+.download-option:not(.is-recommended) { position: relative; }
+.download-option:not(.is-recommended) + .download-option:not(.is-recommended)::before { content: ""; position: absolute; inset: 0 12px auto; border-top: 1px solid var(--line); transition: opacity 160ms var(--ease); }
 @media (hover: hover) {
   .download-option:not(.is-recommended):hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+  .download-option:not(.is-recommended):hover::before, .download-option:not(.is-recommended):hover + .download-option::before { opacity: 0; }
   .download-option:hover .download-go { color: var(--brand-fg); translate: 0 2px; }
   .download-option[data-os="linux"]:hover .download-go { translate: -2px 0; }
+  .download-option.is-recommended:hover .download-cta { background: var(--brand-press); }
   .download-close:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
 }
-.download-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px; margin-top: 14px; padding: 16px 24px 22px; border-top: 1px solid var(--line); }
-.download-foot .btn { min-height: 40px; padding-inline: 18px; font-size: 14px; }
+/* The foot is three quiet links in one line: the guide, the checksums, every release. */
+.download-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; margin-top: 16px; padding: 10px 28px 18px; border-top: 1px solid var(--line); }
+.download-foot .btn { min-height: 40px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--ink-2); font-size: 14px; font-weight: 500; }
+.download-links { display: contents; }
+@media (hover: hover) { .download-foot .btn:hover { background: none; color: var(--ink); } }
 .download-all { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; color: var(--ink-2); font-size: 14px; font-weight: 500; text-decoration: none; transition: color 160ms var(--ease); }
 .download-all svg { width: 16px; height: 16px; vertical-align: 0; }
 @media (hover: hover) { .download-all:hover { color: var(--ink); } }
 @media (max-width: 420px) {
   .download-head { padding: 20px 18px 14px; }
-  .download-options { margin-inline: 6px; }
-  .download-option { grid-template-columns: 40px minmax(0, 1fr) auto 18px; gap: 12px; }
-  .download-icon { width: 40px; height: 40px; }
+  .download-options { margin-inline: 8px; }
+  .download-option.is-recommended { padding: 16px; gap: 16px 14px; grid-template-columns: 48px minmax(0, 1fr); }
+  .download-option.is-recommended .download-icon { width: 48px; height: 48px; }
   .download-foot { padding-inline: 18px; }
 }
 
@@ -438,6 +476,9 @@ dd { margin: 0; }
 .hero-stats svg { width: 16px; height: 16px; vertical-align: 0; color: var(--ink-3); }
 .hero-stats b { color: var(--ink); font-size: 16px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 @media (hover: hover) { .ch-1 .hero-stats a:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink); } }
+/* The stars count: its star turns gold, filled, on hover or focus. */
+.hero-stars svg { transition: color 200ms var(--ease), fill 200ms var(--ease); }
+.hero-stars:is(:hover, :focus-visible) svg { color: var(--gold); fill: var(--gold); }
 /* A phone: the two claims on one row, the three counts on the next; no orphan. */
 @media (max-width: 560px) {
   .hero-stats { display: inline-grid; grid-template-columns: repeat(6, auto); justify-content: center; row-gap: 4px; }
@@ -482,7 +523,7 @@ html.js .hero-board.map-failed .hub-wrap { display: none; }
 .ch-1 .hub-stage { display: contents; }
 /* The tilt lives on the wrapper so it never fights the board's settle animation on the scene. */
 .ch-1 .hub-scene-wrap { position: relative; grid-area: scene; aspect-ratio: 1380 / 820; transform: perspective(1800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 700ms var(--ease); }
-.ch-1 .hub-scene { position: absolute; inset: 0; }
+.ch-1 .hub-scene { position: absolute; inset: 0; --brand: var(--brand-fg); } /* the drawing keeps its brighter blue in dark mode; light is unchanged */
 .ch-1 .hub-scene svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .ch-1 .hub-scene .isl { pointer-events: auto; cursor: pointer; }
 
@@ -525,6 +566,9 @@ html.js .hero-board.map-failed .hub-wrap { display: none; }
 .ch-1 .hub .ring { fill: none; stroke: var(--brand); stroke-width: 6; stroke-linecap: round; }
 .ch-1 .hub :is(.hub-source-label, .hub-vault-label) { fill: var(--ink); font: 600 14.5px "Rubik", system-ui, sans-serif; }
 .ch-1 .hub.has-vault-label .hub-source-label { display: none; }
+/* poc-home.js: each money island's balance under its name, and the packets that carry it into the vault. */
+.ch-1 .hub .island-sum { fill: var(--ink-2); font: 500 12px "Rubik", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.ch-1 .hub .map-packet { fill: var(--brand); stroke: var(--n-top); stroke-width: 1.5; }
 .ch-1 .hub .hub-source-detail { fill: var(--ink-2); font: 500 11px "Rubik", system-ui, sans-serif; }
 /* Routes are crisp hairlines; the chosen one turns solid brand. No looping traffic on the map. */
 .ch-1 .hub .link { fill: none; stroke: light-dark(rgb(14 13 18 / 22%), rgb(255 255 255 / 20%)); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; transition: stroke 400ms var(--ease), stroke-width 400ms var(--ease); }
@@ -618,6 +662,7 @@ html.js .hero-board.map-failed .hub-wrap { display: none; }
 .has-scene-timer .vault-progress { animation: vault-tick 6.5s linear infinite; }
 :is(.is-scene-offscreen, .is-user-paused, .sample-vault:has(:focus-visible)) .vault-progress, body:has(#policy-dialog[open]) .vault-progress { animation-play-state: paused; }
 @keyframes vault-tick { to { transform: scaleX(1); } }
+.sample-vault.is-played .vault-progress { visibility: hidden; }
 
 .vault-tabs { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 18px; background: color-mix(in srgb, var(--ink) 5%, transparent); --tab-offset: 0%; --tab-direction: 1; }
 .chapter .vault-tabs { display: grid; gap: 4px; }
@@ -729,12 +774,10 @@ html.motion-off .ch-1 .hub-scene-wrap { transform: none; }
 /* The thumb and the autoplay line share one position: under the chosen tab. RTL moves them leftwards. */
 .ch-2 .tabs::before, .ch-2 .tour-progress { position: absolute; inset-inline-start: 4px; inline-size: calc((100% - 20px) / 4); translate: calc(var(--tab-i) * (100% + 4px) * -1) 0; transition: translate 420ms var(--ease); }
 .ch-2 .tabs::before { content: ""; z-index: -1; inset-block: 4px; border-radius: var(--r-pill); background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgb(14 13 18 / 6%), 0 6px 16px -8px rgb(14 13 18 / 18%); }
-.ch-2 .tour-progress { inset-block-end: 6px; block-size: 2px; padding-inline: 16px; background: var(--brand); background-clip: content-box; transform: scaleX(0); transform-origin: right; pointer-events: none; }
-.ch-2 .tour-progress.is-ticking { animation: tour-tick 7s linear; }
-.ch-2 .product-tour:is(:hover, :focus-within, .is-paused) .tour-progress { animation-play-state: paused; }
+/* The autoplay line sits inside the chosen pill, 7px above its rounded edge and 24px in from its ends, so it never meets the curve. */
+.ch-2 .tour-progress { inset-block-end: 11px; block-size: 2px; padding-inline: 24px; border-radius: 1px; background: var(--brand); background-clip: content-box; transform: scaleX(0); transform-origin: right; pointer-events: none; }
 /* The toggle gets a row of its own under the tour, so it never sits on the screenshot or the list. */
 .ch-2 .product-tour.has-motion-toggle { --toggle-inset: 0px; padding-block-end: 48px; }
-@keyframes tour-tick { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .chapter .product-tour [role="tab"] { justify-content: center; min-width: 0; min-height: 44px; padding-inline: 8px; background: transparent; color: var(--ink-2); font-size: 15px; font-weight: 500; white-space: nowrap; transition: color 160ms var(--ease); }
 .chapter .product-tour [role="tab"][aria-selected="true"] { background: transparent; color: var(--ink); }
 @media (hover: hover) { .chapter .product-tour [role="tab"]:hover { color: var(--ink); } }
@@ -843,29 +886,29 @@ html.motion-off .ch-1 .hub-scene-wrap { transform: none; }
 .ch-2 .ingest-flow-mobile { width: 20px; height: 42px; }
 .ch-2 .ingest-sample-note { margin: 18px 0 0; color: var(--ink-3); font-size: 14px; text-align: center; max-width: none; }
 .ch-2 .incoming-flow.has-motion-toggle { --toggle-inset: clamp(10px, 1.6vw, 22px); }
-.ch-2 .has-motion-toggle .ingest-sample-note { padding-inline: 44px; }
+.ch-2 .has-motion-toggle .ingest-sample-note { padding-inline: 84px; }
 /* At rest (and at the end of each pass) the sorted rows stay beside the updated account; showcase.js shows one view at a time. */
 .ch-2 .ingest-story[data-flow-phase="settled"] [data-output-view="transactions"][hidden] { visibility: visible; }
 
-/* The living demo (poc-home.js adds .is-playing while it loops): the stage in focus stays bright and lifts,
-   the other two dim; the rails draw as the rows travel them. At rest everything is at full strength. */
+/* The staged story (poc-home.js, once): data-stage names the stage in focus. It stays bright and lifts; the other two
+   dim. Packets (.flow-packet) carry the rows along the rails; the brand streaks show once a stage has passed its data on.
+   At rest everything is at full strength. */
 .ch-2 .ingest-column { transition: opacity 600ms var(--ease); }
 .ch-2 .ingest-panel { transition: box-shadow 600ms var(--ease), translate 600ms var(--ease); }
+.ch-2 .flow-packet { fill: var(--brand); stroke: var(--surface); stroke-width: 1.5; }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.motion-off) .ch-2 .is-playing :is([data-flow-focus="input"] > .ingest-column:not(.ingest-input-column), [data-flow-focus="engine"] > .ingest-column:not(.ingest-engine-column), [data-flow-focus="output"] > .ingest-column:not(.ingest-output-column)) { opacity: 0.45; }
-  html:not(.motion-off) .ch-2 .is-playing :is([data-flow-focus="input"] .ingest-input-panel, [data-flow-focus="output"] .ingest-output-panel) { translate: 0 -4px; box-shadow: var(--shadow-2); }
-  html:not(.motion-off) .ch-2 .is-playing [data-flow-focus="engine"] .ingest-engine-panel { translate: 0 -4px; box-shadow: 0 0 0 1.5px var(--brand), var(--shadow-2); }
-  /* Rails: none before the rows leave, the input rail while the engine works, both once the rows land. Hiding is instant. */
-  html:not(.motion-off) .ch-2 .is-playing :is([data-flow-phase="waiting"] .ingest-flow-streaks path, :is([data-flow-phase="loading"], [data-flow-phase="recognizing"], [data-flow-phase="rules"], [data-flow-phase="matching"], [data-flow-phase="categories"]) .ingest-rail-out .ingest-flow-streaks path) { stroke-dashoffset: 100; transition: none; }
+  html:not(.motion-off) .ch-2 .is-playing :is([data-stage="input"] > .ingest-column:not(.ingest-input-column), [data-stage="engine"] > .ingest-column:not(.ingest-engine-column), [data-stage="output"] > .ingest-column:not(.ingest-output-column)) { opacity: 0.4; }
+  html:not(.motion-off) .ch-2 .is-playing :is([data-stage="input"] .ingest-input-panel, [data-stage="output"] .ingest-output-panel) { translate: 0 -4px; box-shadow: var(--shadow-2); }
+  html:not(.motion-off) .ch-2 .is-playing [data-stage="engine"] .ingest-engine-panel { translate: 0 -4px; box-shadow: 0 0 0 1.5px var(--brand), var(--shadow-2); }
+  html:not(.motion-off) .ch-2 .is-playing :is([data-stage="input"], [data-stage="engine"]) .ingest-flow-streaks path { stroke-dashoffset: 100; transition: none; }
 }
 @media (min-width: 1000px) {
-  .ch-2 .ingest-story { grid-template-columns: minmax(0, 1fr) 64px minmax(0, 0.92fr) 64px minmax(0, 1.08fr); }
+  /* Three stages of one size: equal columns, equal heights; each stage's content fills it. */
+  .ch-2 .ingest-story { grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr) 64px minmax(0, 1fr); }
   .ch-2 .ingest-rail { place-items: stretch; }
-  /* The engine sits mid-height between the two lists. */
-  .ch-2 .ingest-engine-column { align-self: center; }
-  /* The input list keeps its own height; poc-home.js (fitInputRail) sets the rail's offset and height from the row centres. */
-  .ch-2 .ingest-input-column, .ch-2 .ingest-rail-input { align-self: start; }
-  .ch-2 .ingest-rail-input { display: block; height: 372px; }
+  .ch-2 .ingest-input-list { flex: 1; grid-auto-rows: 1fr; }
+  .ch-2 .ingest-engine-panel .ingest-checklist { flex: 1; grid-auto-rows: 1fr; }
+  /* poc-home.js redraws the input rail in pixels, from each row's centre to the engine's middle. */
   .ch-2 .ingest-flow-mobile { display: none; }
   .ch-2 .ingest-flow-desktop { display: block; width: 100%; height: 100%; }
   .ch-2 .ingest-rail-out .ingest-flow-desktop { align-self: center; height: 20px; }
@@ -980,7 +1023,8 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
 .ch-2 .cover-figures dd { margin: 0; color: var(--ink); font-size: clamp(72px, 9vw, 132px); font-weight: 600; line-height: 0.9; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
 .ch-2 .cover-figures dt { color: var(--ink-2); font-size: 15px; line-height: 1.35; }
 @media (min-width: 900px) { .ch-2 .head-split { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); } }
-.ch-2 .coverage-note b { color: var(--ink); font-weight: 600; }
+/* The read-only promise is the lead line; the explanation and its link follow on the next. */
+.ch-2 .coverage-note b { display: block; margin-bottom: 2px; color: var(--ink); font-weight: 600; }
 .ch-2 .coverage-note { text-wrap: balance; }
 .ch-2 .coverage-note a { white-space: nowrap; }
 
@@ -1003,7 +1047,7 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
 .ch-3 .plan-demo { display: flex; gap: 0.3em; width: fit-content; margin: 20px auto 0; }
 /* The demo month (poc-home.js) leads the demo label; the toggle sits on the same row, at the inline end. */
 .ch-3 .plan-month { color: var(--ink); }
-#plan .wrap > .motion-toggle { inset-block-end: -3px; inset-inline-end: 0; }
+#plan .wrap > .motion-ctrl { inset-block-end: -3px; inset-inline-end: 0; }
 @media (min-width: 900px) {
   .ch-3 .story { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(40px, 5vw, 64px); }
   .ch-3 .story.flip { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); }
@@ -1141,22 +1185,61 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
 }
 @keyframes chat-dot { 50% { opacity: 1; translate: 0 -2px; } }
 
-/* AI: the three choices beside the example question. */
+/* AI, one story: local, optional cloud, or none (each with the marks of what the code supports), the example
+   question beside them, then MCP as its own band: your AI tools, the read-only bridge, your data on the computer. */
 .ch-3 .ai-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: start; }
 .ch-3 .ai-overview > p { margin: 0 0 24px; color: var(--ink); font-size: clamp(18px, 1.5vw, 21px); font-weight: 500; line-height: 1.5; }
 .ch-3 .ai-choices { display: grid; gap: 12px; }
 .ch-3 .ai-choices article { padding: 18px 22px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-1); }
-.ch-3 .ai-choices h3 { margin: 0 0 4px; font-size: 18px; }
+.ch-3 .ai-choice-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 6px; }
+.ch-3 .ai-choices h3 { margin: 0; font-size: 18px; }
 .ch-3 .ai-choices p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
+.ch-3 .ai-local { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--brand) 35%, transparent), var(--shadow-1); }
+/* Marks: monochrome at rest, the maker's own colour on hover. Local files, never hotlinked. */
+.ch-3 .ai-marks { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ch-3 .ai-mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink-2); transition: color 200ms var(--ease), background-color 200ms var(--ease); }
+.ch-3 .ai-mark svg { width: 18px; height: 18px; vertical-align: 0; }
+@media (hover: hover) {
+  .ch-3 .ai-mark:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+  .ch-3 .ai-mark.is-claude:hover { color: #d97757; }
+  .ch-3 .ai-mark.is-gemini:hover { color: #8e75b2; }
+}
+.ch-3 .ai-marks-note { margin: 20px 0 0; color: var(--ink-3); font-size: 13px; text-align: center; }
 .ch-3 .ai-tech { margin-top: 24px; border-block: 1px solid var(--line); }
 .ch-3 .ai-tech summary { position: relative; padding: 14px 0; padding-inline-end: 28px; font-size: 15px; font-weight: 600; }
 .ch-3 .ai-tech summary::after { content: ""; position: absolute; inset-inline-end: 6px; top: 50%; width: 7px; height: 7px; border: solid var(--ink-2); border-width: 0 1.5px 1.5px 0; translate: 0 -70%; rotate: 45deg; transition: rotate 240ms var(--ease); }
 .ch-3 .ai-tech[open] summary::after { rotate: 225deg; translate: 0 -20%; }
 .ch-3 .ai-tech p { margin: 0 0 16px; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
-.ch-3 .ai-mcp-note { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 18px; border-bottom: 1px solid var(--line); }
-.ch-3 .ai-mcp-note b { font-size: 16px; font-weight: 600; }
-.ch-3 .ai-mcp-note p { margin: 2px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+.ch-3 .ai-mcp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: center; margin-top: clamp(40px, 5vw, 64px); padding: clamp(20px, 3vw, 36px); border-radius: calc(var(--r-card) + 4px); background: var(--surface); box-shadow: var(--shadow-1); }
+.ch-3 .ai-mcp-note { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.ch-3 .ai-mcp-note b { font-size: clamp(20px, 1.8vw, 24px); font-weight: 600; letter-spacing: -0.015em; }
+.ch-3 .ai-mcp-note p { margin: 6px 0 0; color: var(--ink-2); font-size: 16px; line-height: 1.55; }
 .ch-3 .ai-mcp-note a { flex: none; font-size: 15px; font-weight: 500; }
+/* The diagram: three nodes joined by two links; poc-home.js sends one request in and one answer back, once. */
+.ch-3 .mcp-diagram { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(28px, 1fr) auto minmax(28px, 1fr) minmax(0, 1fr); align-items: center; margin: 0; }
+.ch-3 .mcp-node { display: grid; gap: 6px; justify-items: center; padding: 16px; border-radius: 18px; background: var(--canvas); box-shadow: inset 0 0 0 1px var(--line); text-align: center; }
+.ch-3 .mcp-kicker, .ch-3 .mcp-node > span { color: var(--ink-3); font-size: 13px; font-weight: 500; }
+.ch-3 .mcp-clients { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; justify-items: start; }
+.ch-3 .mcp-clients li { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.ch-3 .mcp-clients svg { width: 16px; height: 16px; color: var(--ink-2); vertical-align: 0; transition: color 200ms var(--ease); }
+@media (hover: hover) { .ch-3 .mcp-clients li:hover svg:has(use) { color: #d97757; } }
+.ch-3 .mcp-hub { padding: 14px 18px; background: var(--brand); box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--brand) 70%, transparent); }
+.ch-3 .mcp-hub b { color: var(--brand-ink); font-size: 18px; font-weight: 700; letter-spacing: 0.02em; }
+.ch-3 .mcp-diagram .mcp-hub > span { color: color-mix(in srgb, var(--brand-ink) 85%, transparent); }
+.ch-3 .mcp-data svg { width: 26px; height: 26px; color: var(--brand-fg); }
+.ch-3 .mcp-data b { font-size: 15px; font-weight: 600; }
+.ch-3 .mcp-link { position: relative; height: 1.5px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+.ch-3 .mcp-packet { position: absolute; top: -3.25px; inset-inline-start: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--brand-fg); box-shadow: 0 0 0 1.5px var(--surface); }
+.ch-3 .mcp-packet.is-ask { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--ink); }
+@media (min-width: 1000px) { .ch-3 .ai-mcp { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); gap: clamp(32px, 4vw, 56px); } }
+@media (max-width: 999px) { .ch-3 .ai-mcp.has-motion-toggle { padding-block-end: 64px; } }
+/* Narrow: the nodes stack and the links stand upright. */
+@media (max-width: 640px) {
+  .ch-3 .mcp-diagram { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .ch-3 .mcp-node { width: 100%; }
+  .ch-3 .mcp-link { width: 1.5px; height: 28px; }
+  .ch-3 .mcp-packet { inset-inline-start: -3.25px; top: 0; }
+}
 .ch-3 .ai-demo { align-self: center; display: grid; gap: 18px; padding: clamp(20px, 2.6vw, 32px); border-radius: calc(var(--r-card) + 4px); background: var(--surface); box-shadow: var(--shadow-2); }
 .ch-3 .ai-tag { justify-self: start; display: inline-flex; align-items: center; min-height: 28px; padding-inline: 12px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink-2); font-size: 13px; font-weight: 500; }
 /* Four examples as a balanced 2x2, never three and an orphan. */
@@ -1177,7 +1260,6 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
   html:not(.motion-off) .ch-3 .ai-demo.will-ask :is(.ai-q, .ai-a) { opacity: 0; }
 }
 @media (min-width: 1000px) { .ch-3 .ai-panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(48px, 6vw, 88px); } }
-@media (max-width: 560px) { .ch-3 .ai-mcp-note { flex-direction: column; align-items: flex-start; gap: 10px; } }
 
 /* ---------- chapter 4 · why trust it: privacy, architecture, compare, contributors ---------- */
 .ch-4 code { color: var(--ink); font: 500 0.9em/1.4 ui-monospace, "SF Mono", Consolas, monospace; }
@@ -1239,45 +1321,42 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
      the cable runs at the device card's middle (the card fills the row), behind the computer, out to the card's edge. */
   .ch-4 .privacy-device::before { content: ""; position: absolute; top: calc(50% - 0.5px); inset-inline: 50% 0; height: 1px; background: color-mix(in srgb, var(--ink) 24%, transparent); }
 }
-/* The chapter's authored moment: once 30% of the map shows, the inbound lines draw from each service to the computer
-   (1000ms, staggered 120ms), then the port lights. Hidden only under poc-home.js's class, only while motion is on. */
+/* poc-home.js redraws the wires as lanes (.has-lanes): one per transfer, each from its row to its own port on the
+   computer card's edge, so direction reads at a glance. Outbound: a quiet dashed hairline and a hollow port. Inbound:
+   a brand line and a filled port. The single shared port and its cable stand down. */
+.ch-4 .has-lanes .privacy-wires::before, .ch-4 .has-lanes .privacy-device::before { display: none; }
+.ch-4 .privacy-wires .lane { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.ch-4 .privacy-wires .lane-out { stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: 1; stroke-dasharray: 0.9 1.4; }
+.ch-4 .privacy-wires .lane-in { stroke: var(--brand-fg); stroke-width: 1.5; stroke-dasharray: 100 100; }
+.ch-4 .lane-port { stroke-width: 1.5; }
+.ch-4 .lane-port-in { fill: var(--brand-fg); stroke: var(--surface); }
+.ch-4 .lane-port-out { fill: var(--surface); stroke: color-mix(in srgb, var(--ink) 55%, transparent); }
+/* Packets: crisp, no glow. Inbound brand dots, outbound hollow ones; the encrypted backup's carries a lock. */
+.ch-4 .lane-packet-in circle { fill: var(--brand-fg); stroke: var(--surface); stroke-width: 1.5; }
+.ch-4 .lane-packet-out circle { fill: var(--surface); stroke: var(--ink); stroke-width: 1.25; }
+.ch-4 .lane-packet.has-lock path { fill: none; stroke: var(--ink); stroke-width: 1.3; stroke-linejoin: round; }
+/* Stacked: each transfer's own line, dashed out and brand in, carries its packet. */
+.ch-4 .row-packet { position: absolute; top: -2.5px; width: 6px; height: 6px; border-radius: 50%; background: var(--brand-fg); }
+.ch-4 [data-direction="out"] .row-packet { background: var(--surface); box-shadow: inset 0 0 0 1.25px var(--ink); }
+@media (max-width: 899px) {
+  .ch-4 [data-direction="out"] .privacy-track { display: block; background: none; border-top: 1px dashed color-mix(in srgb, var(--ink) 40%, transparent); height: 0; }
+}
+
+/* The chapter's authored moment (once, poc-home.js): the lanes draw, staggered, before the packets run.
+   Hidden only under poc-home.js's class, only while motion is on. */
 .ch-4 .is-drawn .wire-in path { transition: stroke-dashoffset 1000ms var(--ease); }
 .ch-4 .is-drawn .wire-in path:nth-child(2) { transition-delay: 120ms; }
 .ch-4 .is-drawn .wire-in path:nth-child(3) { transition-delay: 240ms; }
-.ch-4 .is-drawn .privacy-wires::before { transition: opacity 400ms var(--ease) 900ms; }
+.ch-4 .is-drawn .lane-in { transition: stroke-dashoffset 1000ms var(--ease) calc(var(--k, 0) * 90ms); }
+.ch-4 .is-drawn :is(.lane-out, .lane-port) { transition: opacity 600ms var(--ease) calc(var(--k, 0) * 90ms); }
 .ch-4 .is-drawn [data-direction="in"] .privacy-track { transition: scale 1000ms var(--ease); }
-.ch-4 .is-drawn .privacy-service:nth-child(2) [data-direction="in"] .privacy-track { transition-delay: 120ms; }
-.ch-4 .is-drawn .privacy-service:nth-child(3) [data-direction="in"] .privacy-track { transition-delay: 240ms; }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.motion-off) .ch-4 .will-draw:not(.is-drawn) .wire-in path { stroke-dashoffset: -100; }
-  html:not(.motion-off) .ch-4 .will-draw:not(.is-drawn) .privacy-wires::before { opacity: 0; }
+  html:not(.motion-off) .ch-4 .will-draw:not(.is-drawn) .lane-in { stroke-dashoffset: -100; }
+  html:not(.motion-off) .ch-4 .will-draw:not(.is-drawn) :is(.lane-out, .lane-port) { opacity: 0; }
   html:not(.motion-off) .ch-4 .will-draw:not(.is-drawn) [data-direction="in"] .privacy-track { scale: 0 1; }
 }
-
-/* The living flow (poc-home.js adds .is-flowing while the map is on screen and not paused). Packets travel in a
-   straight line at an even pace (linear): inbound ones, brand squares, arrive every 1.6s and the port on the computer's
-   edge answers each with one ring; outbound ones, hollow, leave every 4.8s and only towards the optional services.
-   poc-home.js scales each route to px as --route-N. At rest there are no packets. */
 .ch-4 .boundary-map.has-motion-toggle { --toggle-inset: 12px; }
 @media (max-width: 899px) { .ch-4 .boundary-map.has-motion-toggle { padding-block-end: 60px; } }
-.ch-4 .pk { position: absolute; left: 0; top: 0; width: 6px; height: 6px; border-radius: 1.5px; background: var(--brand); offset-anchor: center; offset-rotate: 0deg; opacity: 0; pointer-events: none; }
-.ch-4 .pk-out { background: var(--surface); box-shadow: inset 0 0 0 1.25px var(--ink-2); }
-.ch-4 .pk-out.pk-lock { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent); color: var(--ink); }
-.ch-4 .pk-lock svg { width: 11px; height: 11px; vertical-align: 0; }
-.ch-4 .privacy-wires::after { content: ""; position: absolute; inset-inline-start: -5px; top: calc(50% - 5px); width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--brand); opacity: 0; pointer-events: none; }
-.ch-4 .privacy-service:nth-child(2) { --svc: 1; }
-.ch-4 .privacy-service:nth-child(3) { --svc: 2; }
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.motion-off) .ch-4 .is-flowing .pk-in { animation: pk-in 4.8s linear calc(1s + var(--n) * 1.6s) infinite; }
-  html:not(.motion-off) .ch-4 .is-flowing .pk-out { animation: pk-out 14.4s linear calc(1.8s + var(--n) * 4.8s) infinite; }
-  html:not(.motion-off) .ch-4 .is-flowing .privacy-wires::after { animation: port-ring 1.6s var(--ease) 2.6s infinite; }
-  /* Stacked (no wires): each inbound line carries its own packet, towards its "to the computer" label. */
-  html:not(.motion-off) .ch-4 .is-flowing [data-direction="in"] .privacy-track::after { content: ""; position: absolute; top: -2.5px; inset-inline-start: 0; width: 6px; height: 6px; border-radius: 1.5px; background: var(--brand); opacity: 0; animation: pk-row 4.8s linear calc(1s + var(--svc, 0) * 1.6s) infinite; }
-}
-@keyframes pk-in { 0% { offset-distance: 100%; opacity: 0; } 3%, 30% { opacity: 1; } 33.3%, 100% { offset-distance: 0%; opacity: 0; } }
-@keyframes pk-out { 0% { offset-distance: 0%; opacity: 0; } 1%, 10% { opacity: 1; } 11.1%, 100% { offset-distance: 100%; opacity: 0; } }
-@keyframes port-ring { 0% { opacity: 0.9; scale: 1; } 50%, 100% { opacity: 0; scale: 2.6; } }
-@keyframes pk-row { 0% { inset-inline-start: 0; opacity: 0; } 3%, 30% { opacity: 1; } 33.3%, 100% { inset-inline-start: calc(100% - 6px); opacity: 0; } }
 
 .ch-4 .privacy-details { margin-top: 16px; border-bottom: 1px solid var(--line); }
 .ch-4 .privacy-details summary { position: relative; display: flex; align-items: center; min-height: 56px; padding-inline-end: 28px; font-size: 16px; font-weight: 600; }
@@ -1313,11 +1392,11 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
 /* The technical deep dive is collapsed under a quieter name at the end of the stage; a link to #architecture opens it
    (poc-home.js, and the browser itself on a fragment). Opened, its diagrams light as they always did. */
 .ch-4 .hood { border-top: 1px solid var(--line); }
-.ch-4 .hood > summary { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding-block: 28px; padding-inline-end: 36px; }
-.ch-4 .hood-title { color: var(--ink); font-size: 18px; font-weight: 600; letter-spacing: -0.01em; transition: color 160ms var(--ease); }
-.ch-4 .hood-sub { color: var(--ink-2); font-size: 15px; }
-.ch-4 .hood > summary::after { content: ""; position: absolute; inset-inline-end: 6px; top: 50%; width: 8px; height: 8px; border: solid var(--ink-2); border-width: 0 1.5px 1.5px 0; translate: 0 -70%; rotate: 45deg; transition: rotate 240ms var(--ease); }
-.ch-4 .hood[open] > summary::after { rotate: 225deg; translate: 0 -20%; }
+.ch-4 .hood > summary { display: grid; justify-items: center; gap: 6px; padding-block: 36px 28px; text-align: center; }
+.ch-4 .hood-title { color: var(--ink); font-size: clamp(20px, 2vw, 24px); font-weight: 600; letter-spacing: -0.01em; transition: color 160ms var(--ease); }
+.ch-4 .hood-sub { max-width: 46ch; color: var(--ink-2); font-size: 15px; }
+.ch-4 .hood > summary::after { content: ""; width: 8px; height: 8px; margin-top: 10px; border: solid var(--ink-2); border-width: 0 1.5px 1.5px 0; rotate: 45deg; transition: rotate 240ms var(--ease), translate 240ms var(--ease); }
+.ch-4 .hood[open] > summary::after { rotate: 225deg; translate: 0 4px; }
 @media (hover: hover) { .ch-4 .hood > summary:hover .hood-title { color: var(--brand-fg); } }
 .ch-4 .hood > .tech { padding-block: clamp(16px, 2vw, 32px) clamp(72px, 9vw, 128px); }
 .ch-4 .tech { --step-gap: clamp(48px, 6vw, 80px); --lit: var(--brand); }
@@ -1364,13 +1443,50 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
 .ch-4 .tech-open li { position: relative; padding-inline-start: 24px; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
 .ch-4 .tech-open li::before { content: ""; position: absolute; inset-inline-start: 2px; top: 0.5em; width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--lit); }
 
-.ch-4 .test-tiers { display: grid; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-1); }
-.ch-4 .test-tiers li { display: grid; grid-template-columns: 3rem minmax(0, 11rem) minmax(0, 1fr); align-items: baseline; gap: 4px 20px; padding: 16px 22px; }
-.ch-4 .test-tiers li + li { border-top: 1px solid var(--line); }
-.ch-4 .tier { position: relative; justify-self: start; padding: 1px 8px; color: var(--ink); font: 600 12.5px/1.5 ui-monospace, "SF Mono", Consolas, monospace; }
-.ch-4 .tier::before { content: ""; position: absolute; inset: 0; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--lit); }
-.ch-4 .test-tiers h4 { margin: 0; font-size: 16px; }
-.ch-4 .test-tiers p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
+.ch-4 .test-tiers { display: flex; flex-direction: column-reverse; gap: 6px; }
+.ch-4 .test-tiers li { --i: 0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-areas: "band text"; align-items: center; gap: 0 24px; }
+.ch-4 .test-tiers li:nth-child(2) { --i: 1; } .ch-4 .test-tiers li:nth-child(3) { --i: 2; } .ch-4 .test-tiers li:nth-child(4) { --i: 3; }
+.ch-4 .test-tiers li:nth-child(5) { --i: 4; } .ch-4 .test-tiers li:nth-child(6) { --i: 5; } .ch-4 .test-tiers li:nth-child(7) { --i: 6; }
+/* Each band is a trapezoid: its top edge is the width of the band above, so the seven stack into one pyramid. */
+.ch-4 .test-tiers li::before { content: ""; grid-area: band; justify-self: center; align-self: stretch; width: calc(100% - var(--i) * 12%); min-height: 52px; clip-path: polygon(calc(6 / (100 - var(--i) * 12) * 100%) 0, calc(100% - 6 / (100 - var(--i) * 12) * 100%) 0, 100% 100%, 0 100%); background: color-mix(in srgb, var(--lit) calc(12% + var(--i) * 9%), var(--surface)); transition: background-color 600ms var(--ease); }
+.ch-4 .test-tiers :is(.tier, h4) { grid-area: band; z-index: 1; align-self: center; justify-self: center; }
+.ch-4 .tier { translate: 0 -11px; color: var(--ink-2); font: 600 11.5px/1 ui-monospace, "SF Mono", Consolas, monospace; letter-spacing: 0.04em; }
+.ch-4 .test-tiers h4 { translate: 0 8px; margin: 0; font-size: 15px; text-align: center; }
+.ch-4 .test-tiers p { grid-area: text; margin: 0; padding-block: 6px; color: var(--ink-2); font-size: 14.5px; line-height: 1.5; }
+.ch-4 .test-numbers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 28px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.ch-4 .test-numbers li { display: grid; align-content: start; gap: 4px; padding: 18px 0 0; padding-inline-end: 12px; }
+.ch-4 .test-numbers b { color: var(--ink); font-size: clamp(24px, 2.4vw, 30px); font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; justify-self: start; }
+.ch-4 .test-numbers span { color: var(--ink-2); font-size: 14px; line-height: 1.4; }
+.ch-4 .test-run { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 20px 0 0; color: var(--ink-2); font-size: 15px; }
+.ch-4 .test-run code { padding: 3px 8px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); font-size: 13px; }
+.ch-4 .test-more { margin-inline-start: 6px; padding: 0; border: 0; background: none; color: var(--brand-fg); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ch-4 .test-more:focus-visible { outline: 2px solid var(--brand-fg); outline-offset: 3px; border-radius: 4px; }
+
+/* System map (inline SVG, page tokens, light and dark). The wide map is mirrored for RTL; narrow screens get a portrait. */
+.ch-4 .arch-map { margin: 0 0 var(--step-gap); padding: clamp(16px, 2.4vw, 32px); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); }
+.ch-4 .arch-svg { display: block; width: 100%; height: auto; margin-inline: auto; font-family: inherit; }
+.ch-4 .arch-svg-narrow { display: none; max-width: 400px; }
+@media (max-width: 899px) { .ch-4 .arch-svg-wide { display: none; } .ch-4 .arch-svg-narrow { display: block; } .ch-4 .arch-map { padding: 14px 10px 18px; } }
+.ch-4 .arch-zone { fill: color-mix(in srgb, var(--brand) 4%, transparent); stroke: color-mix(in srgb, var(--brand-fg) 45%, transparent); stroke-width: 1.25; stroke-dasharray: 2 5; stroke-linecap: round; }
+.ch-4 .arch-zone-label { fill: var(--brand-fg); font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
+.ch-4 .arch-edge { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-linejoin: round; }
+.ch-4 .arch-edge.is-main { stroke: var(--brand-fg); stroke-width: 2; }
+.ch-4 .arch-edge.is-optional { stroke-dasharray: 5 5; }
+.ch-4 .arch-tip { fill: var(--ink-3); } .ch-4 .arch-tip.is-main { fill: var(--brand-fg); }
+.ch-4 .arch-edge-label { fill: var(--ink-2); font-size: 12px; font-weight: 500; paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+.ch-4 .arch-node rect { fill: var(--canvas); stroke: var(--line); stroke-width: 1.25; }
+.ch-4 .arch-node.is-main rect { stroke: color-mix(in srgb, var(--brand-fg) 55%, var(--line)); }
+.ch-4 .arch-node.is-guard rect { fill: color-mix(in srgb, var(--brand) 8%, var(--canvas)); stroke: var(--brand-fg); }
+.ch-4 .arch-node.is-data rect { fill: color-mix(in srgb, var(--ok) 8%, var(--canvas)); stroke: color-mix(in srgb, var(--ok) 60%, var(--line)); }
+.ch-4 .arch-node.is-out rect { fill: var(--surface); stroke: var(--ink-3); stroke-dasharray: 4 4; }
+.ch-4 .arch-node text { fill: var(--ink); font-size: 15px; font-weight: 600; }
+.ch-4 .arch-node .arch-sub { fill: var(--ink-2); font-size: 12.5px; font-weight: 400; }
+.ch-4 .arch-svg-narrow .arch-node text { font-size: 15px; } .ch-4 .arch-svg-narrow .arch-node .arch-sub { font-size: 12.5px; }
+.ch-4 .arch-map figcaption { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; margin-top: 16px; color: var(--ink-2); font-size: 14px; }
+.ch-4 .arch-key { display: inline-flex; align-items: center; gap: 8px; }
+.ch-4 .arch-key::before { content: ""; flex: none; width: 22px; height: 0; border-top: 2px solid var(--ink-3); }
+.ch-4 .arch-key.is-zone::before { height: 12px; border: 1.25px dotted var(--brand-fg); border-radius: 3px; }
+.ch-4 .arch-key.is-dashed::before { border-top-style: dashed; }
 
 .ch-4 .tech-gates { --lit: var(--ok); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
 .ch-4 .tech-gates li { position: relative; padding-block: 12px; padding-inline-start: 28px; border-top: 1px solid var(--line); font-size: 15px; }
@@ -1380,7 +1496,8 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
   /* Step titles in a narrow column, each diagram beside its title, one hairline across both. */
   .ch-4 .tech .wrap { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); column-gap: clamp(32px, 4vw, 64px); row-gap: var(--step-gap); }
   .ch-4 .tech .wrap > * { grid-column: 2; margin: 0; }
-  .ch-4 .tech .wrap > .head-center { grid-column: 1 / -1; margin-inline: auto; }
+  .ch-4 .tech .wrap > :is(.head-center, .arch-map) { grid-column: 1 / -1; }
+  .ch-4 .tech .wrap > .head-center { margin-inline: auto; }
   .ch-4 .tech .wrap > .tech-h { grid-column: 1; }
   .ch-4 .tech-h + * { padding-top: 20px; border-top: 1px solid var(--line); }
   .ch-4 .tech-h + :is(.arch-layers, .test-tiers) { padding-top: 0; border-top: 0; margin-top: 20px; }
@@ -1404,8 +1521,10 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
   .ch-4 .arch-layers > li { padding: 20px; padding-inline-start: 22px; }
   .ch-4 :is(.tech-facts, .tech-gates) { grid-template-columns: minmax(0, 1fr); }
   .ch-4 .tech-h + .tech-facts li:nth-child(2) { border-top: 1px solid var(--line); padding-top: 16px; }
-  .ch-4 .test-tiers li { grid-template-columns: 3rem minmax(0, 1fr); padding: 16px 18px; }
-  .ch-4 .test-tiers p { grid-column: 2; }
+  .ch-4 .test-tiers li { grid-template-columns: minmax(0, 1fr); grid-template-areas: "band" "text"; }
+  .ch-4 .test-tiers li::before { width: calc(100% - var(--i) * 8%); clip-path: polygon(calc(4 / (100 - var(--i) * 8) * 100%) 0, calc(100% - 4 / (100 - var(--i) * 8) * 100%) 0, 100% 100%, 0 100%); }
+  .ch-4 .test-tiers p { padding: 6px 4px 14px; text-align: center; }
+  .ch-4 .test-numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* Unlit only once poc-home.js marks the section, and only while motion is on. */
 @media (prefers-reduced-motion: no-preference) {
@@ -1431,11 +1550,16 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
    lifts a photo, rings it in brand, passes one sheen over it and shows the name above it. Past 47 people a quiet "+N"
    disc links to the full list. While a photo loads, or if it fails, its disc stays a calm placeholder. */
 .ch-4 #contributors { padding-block: clamp(56px, 7vw, 96px); }
-.ch-4 .people { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: fit-content; max-width: min(100%, 16 * 44px + 15 * 12px + 48px); margin-inline: auto; padding: 18px 24px; border-radius: 34px; background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 70%, transparent), color-mix(in srgb, var(--surface) 30%, transparent)); box-shadow: inset 0 0 0 1px var(--line), 0 24px 48px -32px rgb(0 0 0 / 60%); }
+.ch-4 .people { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: fit-content; max-width: min(100%, 15 * 44px + 14 * 12px + 48px); margin-inline: auto; padding: 18px 24px; border-radius: 34px; background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 70%, transparent), color-mix(in srgb, var(--surface) 30%, transparent)); box-shadow: inset 0 0 0 1px var(--line), 0 24px 48px -32px rgb(0 0 0 / 60%); }
 .ch-4 .people:empty { display: none; }
+.ch-4 .people-head { max-width: 640px; }
+/* A few people: one composed row of larger photos. */
+.ch-4 .people[data-layout="few"] { gap: 20px; padding: 22px 30px; }
+.ch-4 .people[data-layout="few"] a { width: 76px; box-shadow: 0 0 0 3px var(--surface), 0 10px 20px -10px rgb(0 0 0 / 60%); }
+.ch-4 .people[data-layout="few"] a:is(:hover, :focus-visible) { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--brand), 0 14px 24px -12px rgb(0 0 0 / 60%); }
 .ch-4 .people li { position: relative; display: flex; transition: translate 400ms var(--ease); }
 .ch-4 .people a { position: relative; display: grid; place-items: center; width: 44px; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--ink) 9%, var(--surface)); box-shadow: 0 0 0 2px var(--surface), 0 6px 12px -6px rgb(0 0 0 / 60%); transition: box-shadow 400ms var(--ease); }
-.ch-4 .people img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.ch-4 .people img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; font-size: 0; } /* font-size 0: a photo that fails shows no alt text to stretch the disc */
 .ch-4 .people .is-loading img { opacity: 0; }
 .ch-4 .people img { transition: opacity 400ms var(--ease); }
 /* One sheen across the photo on hover: no loop. */
@@ -1447,7 +1571,7 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
 .ch-4 .people li:has(a:hover)::after { background-position: -40% 0; transition: background-position 800ms var(--ease); }
 .ch-4 .people a[data-name]::after { content: attr(data-name); position: absolute; z-index: 2; left: 50%; bottom: calc(100% + 10px); translate: -50% 4px; padding: 4px 10px; border-radius: var(--r-pill); background: var(--ink); color: var(--canvas); font-size: 13px; font-weight: 500; line-height: 1.4; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 160ms var(--ease), translate 160ms var(--ease); }
 .ch-4 .people a[data-name]:is(:hover, :focus-visible)::after { opacity: 1; translate: -50% 0; }
-@media (max-width: 560px) { .ch-4 .people { gap: 10px; padding: 14px 16px; border-radius: 28px; } .ch-4 .people a { width: 40px; } }
+@media (max-width: 560px) { .ch-4 .people { gap: 10px; padding: 14px 16px; border-radius: 28px; } .ch-4 .people a { width: 40px; } .ch-4 .people[data-layout="few"] { gap: 14px; padding: 16px 20px; } .ch-4 .people[data-layout="few"] a { width: 56px; } }
 /* First view: the photos arrive one after another (40ms apart, capped), then rest. */
 @media (prefers-reduced-motion: no-preference) {
   html:not(.motion-off) .ch-4 .people.will-stagger:not(.is-in) li { opacity: 0; }
