@@ -31,6 +31,7 @@ describe("duplicate transaction indexes", () => {
       ).map((row) => row.name);
       expect(names).toContain("idx_transactions_ws_account_date");
       expect(names).toContain("idx_transactions_workspace_date");
+      expect(names).toContain("idx_transactions_workspace_open");
       expect(names).not.toContain("idx_transactions_account_date");
       expect(names).not.toContain("idx_transactions_workspace");
     } finally {
