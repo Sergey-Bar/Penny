@@ -94,9 +94,29 @@ test("map is enhanced", async ({ page }) => {
   await page.goto("/poc-home.html");
   await expect(page.locator(".hero-board")).toHaveClass(/\bis-enhanced\b/, { timeout: 3000 });
   await expect(page.locator(".hub-scene svg")).toHaveCount(1);
+  // The centre tile names the whole; the island keeps its own name.
+  await expect(page.locator(".hub-scene .hub-vault-label")).toHaveText("הכספת");
+  await expect(page.locator(".hub-scene .hub-source-label")).toBeHidden();
 });
 
-// The coverage logos of today's index.html, counted from its own markup.
+test("a failed map script brings back the plain cards, not an empty block", async ({ page }) => {
+  await page.route(/hub-map\.js/, (route) => route.abort());
+  await page.goto("/poc-home.html");
+  await page.waitForLoadState("load");
+  const cards = page.locator(".hero-board .board-fallback .fallback-card");
+  await expect(cards).toHaveCount(4);
+  for (const card of await cards.all()) await expect(card).toBeVisible();
+  await expect(page.locator(".hero-board .hub-wrap")).toBeHidden();
+  // The board is no taller than its cards: no reserved, empty map space.
+  const { board, fallback } = await page.evaluate(() => ({
+    board: document.querySelector(".hero-board")!.getBoundingClientRect().height,
+    fallback: document.querySelector(".hero-board .board-fallback")!.getBoundingClientRect().height,
+  }));
+  expect(board - fallback).toBeLessThan(40);
+});
+
+// The coverage organisations of today's index.html, counted from its own markup (one logo each there; on this page a
+// sister bank that shares its group's mark shows a text monogram instead).
 const indexLogos = () => {
   const html = readFileSync(join(ROOT, "index.html"), "utf8");
   const start = html.indexOf('id="coverage"');
@@ -110,8 +130,8 @@ test("logo wall copies are hidden from assistive tech", async ({ page }) => {
   const wall = page.locator("#coverage .coverage-grid");
   await expect(wall.locator(".logo-track")).toHaveCount(2);
   const { total, shown } = await wall.evaluate((el) => {
-    const imgs = [...el.querySelectorAll("li img")];
-    return { total: imgs.length, shown: imgs.filter((img) => !img.closest('[aria-hidden="true"]')).length };
+    const orgs = [...el.querySelectorAll("li:has(.org-logo)")];
+    return { total: orgs.length, shown: orgs.filter((li) => !li.closest('[aria-hidden="true"]')).length };
   });
   expect(shown).toBe(expected);
   expect(total).toBe(expected * 2); // every copy sits under aria-hidden="true"
@@ -121,7 +141,7 @@ test("under reduced motion chapter 2 rests: static logos, settled pipeline, no t
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/poc-home.html");
   await expect(page.locator("#coverage .logo-track")).toHaveCount(0);
-  await expect(page.locator("#coverage li img")).toHaveCount(indexLogos());
+  await expect(page.locator("#coverage li:has(.org-logo)")).toHaveCount(indexLogos());
   await expect(page.locator('#how [data-output-view="transactions"]')).toBeVisible();
   await expect(page.locator("#how [data-flow-check]")).toHaveCount(4);
   for (const check of await page.locator("#how [data-flow-check]").all()) await expect(check).toHaveAttribute("data-state", "complete");
@@ -133,7 +153,9 @@ test("chat and Q&A end complete", async ({ page, context }) => {
   const BUBBLES = "#telegram .chat-body > :is(.day, .msg, .chat-typing), #ai .ai-q, #ai .ai-a";
   const index = await context.newPage();
   await index.goto("/index.html");
-  const squash = (texts: string[]) => texts.map((t) => t.replace(/\s+/g, " ").trim()); // source indentation differs
+  // Source indentation differs; and this page writes money and separators as the bot itself does (src/server/bot:
+  // "₪3,240", " · "), where index.html has "3,240 ₪" and ", ", so both sides are read in the bot's format.
+  const squash = (texts: string[]) => texts.map((t) => t.replace(/\s+/g, " ").trim().replace(/(\d[\d,.]*) ₪/g, "₪$1").replace(/, (₪[\d,.]+), /g, " · $1 · ").replace(/(₪[\d,.]+), /g, "$1 · "));
   const expected = squash(await index.locator(BUBBLES).allTextContents());
   await index.close();
   expect(expected.length).toBeGreaterThan(6);
@@ -494,6 +516,18 @@ for (const width of [375, 768, 1440]) {
     await page.goto("/poc-home.html");
     await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 30)); } });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    // main clips its overflow (overflow-x: clip), so the page width alone cannot see a box that sticks out inside it.
+    // Every rendered box must sit within the window (±1px), except content that is meant to run past it inside its own
+    // scroller, mask or crop: the drifting logo rows, the phone's scrolling row of map chips, the map's masked grid,
+    // the cropped screenshots (the full image behind a panel-sized frame) and words kept only for assistive tech.
+    const INTENTIONAL = ".logo-track, .hub-chips, .hub-scene svg > rect[mask], .crop > *, .sr, #contributors :is(.project-links, .cta)";
+    const out = await page.evaluate((skip) =>
+      [...document.querySelectorAll("main *, footer *")]
+        .filter((el) => !el.closest(skip) && !el.closest("dialog, details:not([open])") && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+        .map((el) => ({ el, r: el.getBoundingClientRect() }))
+        .filter(({ r }) => r.width > 0 && r.height > 0 && (r.left < -1 || r.right > innerWidth + 1))
+        .map(({ el, r }) => `${el.tagName}.${el.getAttribute("class") ?? ""} [${Math.round(r.left)}, ${Math.round(r.right)}]`), INTENTIONAL);
+    expect(out).toEqual([]);
   });
 }
 
@@ -502,13 +536,19 @@ test("reduced motion leaves nothing hidden", async ({ page }) => {
   await page.goto("/poc-home.html");
   await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 30)); } });
   await page.waitForTimeout(500);
-  // Every rendered element in main that carries its own text is fully opaque (closed dialogs and details are not rendered).
+  // Every rendered element in main that carries its own text is fully opaque, counting every ancestor up to <main>
+  // (closed dialogs and details are not rendered): a faded wrapper hides its words as surely as their own opacity.
   const faded = await page.evaluate(() =>
     [...document.querySelectorAll("main *")]
-      .filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) && el.checkVisibility())
-      .filter((el) => !el.matches(".shot-zoom-label")) // a hover/focus hint on pointer devices, not motion-gated content
-      .filter((el) => getComputedStyle(el).opacity !== "1")
-      .map((el) => `${el.tagName}.${el.className}: ${getComputedStyle(el).opacity}`),
+      .filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) && el.checkVisibility({ visibilityProperty: true }))
+      .filter((el) => !el.closest(".shot-zoom-label")) // a hover/focus hint on pointer devices, not motion-gated content
+      .map((el) => {
+        let opacity = 1;
+        for (let n: Element | null = el; n && n.tagName !== "MAIN"; n = n.parentElement) opacity *= +getComputedStyle(n).opacity;
+        return { el, opacity };
+      })
+      .filter(({ opacity }) => opacity < 1)
+      .map(({ el, opacity }) => `${el.tagName}.${el.className}: ${opacity}`),
   );
   expect(faded).toEqual([]);
   expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length)).toBe(0);
