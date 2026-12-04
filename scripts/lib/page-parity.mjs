@@ -2,7 +2,7 @@ import { Window } from "happy-dom";
 
 const norm = (s) => s.replace(/\s+/g, " ").trim();
 const uniq = (a) => [...new Set(a)];
-const BLOCK = /^(address|article|aside|blockquote|br|dd|details|div|dl|dt|fieldset|figcaption|figure|footer|form|h[1-6]|header|hr|li|main|nav|ol|p|pre|section|summary|table|td|th|tr|ul|button|label|a|dialog)$/i;
+const BLOCK = /^(address|article|aside|blockquote|br|dd|details|div|dl|dt|fieldset|figcaption|figure|footer|form|h[1-6]|header|hr|li|main|nav|ol|p|pre|section|summary|table|td|th|tr|ul|dialog)$/i;
 
 function parse(html) {
   const win = new Window();
@@ -56,7 +56,7 @@ function rawTexts(html) {
 }
 
 export function extractSentences(html) {
-  const out = rawTexts(html).flatMap((t) => t.split(/[.!?·|\n\r]+/).map(norm));
+  const out = rawTexts(html).flatMap((t) => t.split(/\.(?=\s|$)|[!?·|\n\r]+/).map(norm));
   return uniq(out.filter((s) => s.length >= 2));
 }
 
@@ -67,7 +67,8 @@ export function diffParity(base, candidate) {
   for (const [list, kind] of [["headings", "heading"], ["hrefs", "href"], ["ids", "id"], ["dialogs", "dialog"], ["dataHooks", "dataHook"]]) {
     for (const v of b[list]) if (!c[list].includes(v)) missing.push({ kind, value: v });
   }
-  const full = norm(rawTexts(candidate).join(" "));
+  // Joined by newline so a base sentence must sit inside one candidate fragment.
+  const full = extractSentences(candidate).join("\n");
   for (const s of extractSentences(base)) if (!full.includes(s)) missing.push({ kind: "sentence", value: s });
   return { missing };
 }

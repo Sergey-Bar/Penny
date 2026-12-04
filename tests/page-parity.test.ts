@@ -44,4 +44,17 @@ describe("page parity", () => {
       { kind: "sentence", value: "b" },
     ]);
   });
+
+  it("a decimal lost from the candidate is reported even if its digits appear elsewhere", () => {
+    const d = diffParity("<p>ריבית 18.5%</p>", "<p>18</p><p>5%</p>");
+    expect(d.missing).toEqual([{ kind: "sentence", value: "ריבית 18.5%" }]);
+  });
+
+  it("a sentence split into two paragraphs is reported", () => {
+    const d = diffParity(
+      '<p>קראו את <a href="x">המדריך</a> לפני ההתקנה</p>',
+      '<p>קראו את המדריך</p><p>לפני ההתקנה</p>',
+    );
+    expect(d.missing).toContainEqual({ kind: "sentence", value: "קראו את המדריך לפני ההתקנה" });
+  });
 });
