@@ -24,9 +24,10 @@ export const GET = handle("pip/briefing", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   if (!isPipEnabled(workspaceId)) throw new ApiError("Pip is disabled", 409, "pip_disabled");
   const locale = localeOf(request);
+  const today = israelToday();
   const existing = latestBriefing(workspaceId, locale);
-  if (existing) return NextResponse.json(existing);
-  const briefing = buildBriefing({ workspaceId, locale, today: israelToday() });
+  if (existing?.asOf === today) return NextResponse.json(existing);
+  const briefing = buildBriefing({ workspaceId, locale, today });
   saveBriefing({ workspaceId, asOf: briefing.asOf, locale, briefing });
   return NextResponse.json(briefing);
 });

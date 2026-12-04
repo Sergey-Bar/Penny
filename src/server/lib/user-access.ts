@@ -3,6 +3,7 @@ import "server-only";
 import { ApiError } from "@/server/lib/api-error";
 import { randomBytes, scryptSync, timingSafeEqual, createHash } from "node:crypto";
 import { getDb } from "@/server/db";
+import { getRemoteAccess } from "@/server/remote-access/config";
 export const USER_COOKIE = "penny-user";
 export type AppUser = { id: number; name: string; username: string; isAdmin: boolean };
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
@@ -57,8 +58,13 @@ function cookieToken(request: Request) {
   );
 }
 export function clientIp(request: Request): string {
-  const direct = request.headers.get("cf-connecting-ip")?.trim();
-  if (direct) return direct.slice(0, 64);
+  // Cloudflare sets this header; a LAN client can set it too. Trust it only when a Cloudflare
+  // tunnel/quick tunnel is the configured remote access mode, not on loopback or LAN.
+  const mode = getRemoteAccess().mode;
+  if (mode === "named" || mode === "quick") {
+    const direct = request.headers.get("cf-connecting-ip")?.trim();
+    if (direct) return direct.slice(0, 64);
+  }
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   if (forwarded) return forwarded.slice(0, 64);
   return "local";
@@ -215,7 +221,8 @@ export function allowedMemberRoute(path: string, method: string, role: "viewer" 
   }
   const reads =
     /^\/api\/(home|summary|cash-ahead|balance-forecast|control|plan|assets|fi|overview|recap|resilience|wellbeing|suggestions|insights|periodic|budgets|categories|transactions|trash|payees|reconciliation|reports|alerts|trackers|insurance|planned|notifications|pivot|calendar|today|inbox|business\/(profile|vat))(\/|$)/;
-  // Folder import is a server-wide setting that writes into the first workspace: admin only.
+  // Folder import is a server-wide setting that writes into the first workspace. Reads are
+  // narrowed to admin in the route, because the response includes a local path and history.
   if (path === "/api/import/folder") return method === "GET";
   if (/^\/api\/import(\/|$)/.test(path)) return method === "GET" || role === "editor";
   if (method === "GET") return reads.test(path);

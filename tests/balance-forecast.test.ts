@@ -39,6 +39,25 @@ describe("forecastBalance", () => {
     expect(f.nextPayday).toBeNull();
   });
 
+  it("counts a card bill dated today unless it was already paid", () => {
+    const bills = [{ date: "2026-11-05", total: 2_500 }];
+    const due = forecastBalance({ ...base, bank: 3_000, bills, recurring: [] });
+    expect(due.points[0]).toEqual({ date: "2026-11-05", balance: 500 });
+    expect(due.events?.find((e) => e.date === "2026-11-05")).toMatchObject({
+      amount: -2_500,
+      kind: "card",
+    });
+
+    const paid = forecastBalance({
+      ...base,
+      bank: 3_000,
+      bills,
+      recurring: [],
+      billPaidToday: true,
+    });
+    expect(paid.points[0]).toEqual({ date: "2026-11-05", balance: 3_000 });
+  });
+
   it("clamps monthly dates to short months", () => {
     expect(chargesBetween("monthly", "2026-01-31", "2026-02-01", "2026-04-30")).toEqual([
       "2026-02-28",
@@ -120,6 +139,30 @@ describe("projectAccounts", () => {
     expect(f.accounts[0].points.map((p) => p.low)).toEqual([100, 87, 74, 61]);
     expect(f.accounts[0].points.map((p) => p.high)).toEqual([100, 93, 86, 79]);
     expect(f.accounts[0].dailyRate).toBe(10);
+  });
+
+  it("applies a card bill dated today to today's point", () => {
+    const f = projectAccounts({
+      today: "2026-11-05",
+      accounts: [{ account: "A", name: "Bank A", provider: "hapoalim", balance: 1_000 }],
+      events: [
+        {
+          date: "2026-11-05",
+          account: "A",
+          name: "card",
+          amount: -400,
+          kind: "card",
+          estimated: false,
+        },
+      ],
+      days: 1,
+    });
+    expect(f.accounts[0].points[0]).toEqual({
+      date: "2026-11-05",
+      expected: 600,
+      low: 600,
+      high: 600,
+    });
   });
 
   it("reports the shortfall against the buffer and the day it is first needed", () => {

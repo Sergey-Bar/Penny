@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DEMO_BLOCKED_MESSAGE, isDemoMode } from "@/server/demo/mode";
+import { DEMO_BLOCKED_MESSAGE, isDemoMode, isReadOnlyDemo } from "@/server/demo/mode";
 import { demoBlockedResponse } from "@/server/demo/guard";
 
 describe("demo outbound guard", () => {
@@ -16,5 +16,28 @@ describe("demo outbound guard", () => {
   it("stays out of the way of a normal install", () => {
     vi.stubEnv("PENNY_DEMO", "");
     expect(demoBlockedResponse()).toBeNull();
+  });
+});
+
+describe("read-only demo", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("defaults to read-only on the public host", () => {
+    vi.stubEnv("VERCEL", "1");
+    expect(isReadOnlyDemo()).toBe(true);
+  });
+
+  it("leaves the local demo writable unless asked", () => {
+    vi.stubEnv("PENNY_DEMO", "1");
+    vi.stubEnv("PENNY_DEMO_READONLY", "");
+    expect(isReadOnlyDemo()).toBe(false);
+    vi.stubEnv("PENNY_DEMO_READONLY", "1");
+    expect(isReadOnlyDemo()).toBe(true);
+  });
+
+  it("is off for a normal install, even with the read-only flag set", () => {
+    vi.stubEnv("PENNY_DEMO", "");
+    vi.stubEnv("PENNY_DEMO_READONLY", "1");
+    expect(isReadOnlyDemo()).toBe(false);
   });
 });

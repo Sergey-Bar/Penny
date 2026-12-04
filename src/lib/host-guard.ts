@@ -11,7 +11,10 @@ const fromEnv = (pennyEnv("ALLOWED_HOSTS") ?? "")
   .map((h) => (h.includes(":") && !h.startsWith("[") ? `[${h}]` : h));
 
 export function allowedHostsFromEnv(): string[] {
-  return [...fromEnv];
+  // Render injects the service's own onrender.com hostname. It is server-provided,
+  // never client-controlled, so a free demo works without a custom domain.
+  const renderHost = (process.env.RENDER_EXTERNAL_HOSTNAME ?? "").trim().toLowerCase();
+  return [...fromEnv, ...(renderHost ? [renderHost] : [])];
 }
 
 /** Private LAN names only (10/8, 172.16/12, 192.168/16, fe80::/10, *.local). Never public addresses. */
@@ -29,7 +32,7 @@ export function isPrivateLanName(name: string): boolean {
 /** `lan`: phone access is on (and the app lock is set), so private LAN names are accepted too. */
 export function isAllowedHost(
   host: string | null,
-  extra: string[] = fromEnv,
+  extra: string[] = allowedHostsFromEnv(),
   lan = false,
 ): boolean {
   if (!host) return false;

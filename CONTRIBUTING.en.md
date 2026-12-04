@@ -98,7 +98,7 @@ Routes in `src/app/api` stay thin; the logic lives in `src/server/` and `src/lib
 
 Research notes often come from named products, advisers, forums or paid reports. Do not copy names, prose or proprietary structures into the repository. Write the finding in your own words, cite the source only in the private research log, and keep the product name out of code, tests, comments, docs, UI copy and commit messages.
 
-The check reads hashed terms from `PENNY_ANON_TERM_HASHES` (or the legacy `PENNY_ANON_SOURCE_HASHES`) and optional plaintext terms from `PENNY_ANON_TERMS`. Hashes are SHA-256 of a normalized one-to-four-word phrase. CI can set the secret; without it the check reports that no source hashes are configured and passes.
+The check reads hashed terms from `PENNY_ANON_TERM_HASHES` (or the legacy `PENNY_ANON_SOURCE_HASHES`) and optional plaintext terms from `PENNY_ANON_TERMS`. Hashes are SHA-256 of a normalized one-to-four-word phrase. CI can set the secret; without it (a fork or a local run) the same scan still runs and also looks for built-in credential patterns such as private keys and cloud tokens.
 
 ```bash
 npm run check:anonymity        # scan tracked files, or the tree when git is unavailable

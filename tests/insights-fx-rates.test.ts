@@ -48,11 +48,34 @@ describe("dailyRates", () => {
     expect(fetchExternalMock.mock.calls[0][0]).toContain("GBPILS=X");
   });
 
-  it("caches a provider failure for the day instead of retrying every read", async () => {
+  it("retries a provider failure on the next read instead of caching it for the day", async () => {
     fetchExternalMock.mockResolvedValue({ ok: false, status: 503 });
     const { dailyRates } = await import("@/server/insights/fx-rates");
     await expect(dailyRates(["CHF"], "2026-01-15")).resolves.toEqual({ CHF: [] });
     await expect(dailyRates(["CHF"], "2026-01-15")).resolves.toEqual({ CHF: [] });
-    expect(fetchExternalMock).toHaveBeenCalledTimes(1);
+    expect(fetchExternalMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("caches the first successful read after a failure", async () => {
+    fetchExternalMock.mockResolvedValueOnce({ ok: false, status: 503 }).mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        chart: {
+          result: [
+            {
+              timestamp: [1_700_000_000],
+              indicators: { quote: [{ close: [4.2] }] },
+              meta: { gmtoffset: 0 },
+            },
+          ],
+        },
+      }),
+    });
+    const { dailyRates } = await import("@/server/insights/fx-rates");
+    await expect(dailyRates(["JPY"], "2026-01-15")).resolves.toEqual({ JPY: [] });
+    const recovered = await dailyRates(["JPY"], "2026-01-15");
+    expect(recovered.JPY?.[0]?.close).toBe(4.2);
+    await dailyRates(["JPY"], "2026-01-15");
+    expect(fetchExternalMock).toHaveBeenCalledTimes(2);
   });
 });

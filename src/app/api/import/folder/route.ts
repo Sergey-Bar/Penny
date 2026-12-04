@@ -8,6 +8,7 @@ import {
   updateFolderImportConfig,
 } from "@/server/lib/folder-import";
 import { validateDir } from "@/server/lib/legacy-export";
+import { accessEnabled, currentUser } from "@/server/lib/user-access";
 
 /** A validation key ("notAbsolute") or a malformed body answers 400; disk and database trouble (it carries a code) goes to handle(). */
 const fail = (e: unknown) => {
@@ -15,8 +16,13 @@ const fail = (e: unknown) => {
   return NextResponse.json({ error: domainMessage(e) ?? "invalid" }, { status: 400 });
 };
 
-/** Folder auto-import settings and recent history. */
-export const GET = handle("import/folder", async () => {
+/**
+ * Folder auto-import settings and recent history. The response names a local path and files from
+ * every workspace, so only the owner may read it; viewers and editors get a stripped 403.
+ */
+export const GET = handle("import/folder", async (request: Request) => {
+  if (accessEnabled() && !currentUser(request)?.isAdmin)
+    return NextResponse.json({ error: "owner-required" }, { status: 403 });
   return NextResponse.json(getFolderImportConfig());
 });
 

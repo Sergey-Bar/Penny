@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import Database from "better-sqlite3";
-import { readFileSync, readdirSync } from "node:fs";
+import { runMigrations } from "@/server/db/migrate";
 
 const holder = vi.hoisted(() => ({ db: null as unknown as Database.Database }));
 vi.mock("server-only", () => ({}));
@@ -20,10 +20,7 @@ import { computeDedupHash } from "@/server/lib/dedup";
 
 function fixture() {
   const db = new Database(":memory:");
-  for (const f of readdirSync("src/server/db/migrations")
-    .filter((f) => f.endsWith(".sql"))
-    .sort())
-    db.exec(readFileSync(`src/server/db/migrations/${f}`, "utf8"));
+  runMigrations(db);
   db.pragma("foreign_keys = OFF"); // no bank_credentials row needed for credential 1
   holder.db = db;
   const ws = (db.prepare("SELECT id FROM workspaces LIMIT 1").get() as { id: number }).id;
@@ -221,7 +218,7 @@ describe("sync and imported files", () => {
   it("lists stored rows a day around the range for file dedupe", () => {
     const { ws } = fixture();
     expect(storedForImport(ws, "1234", "2026-11-03", "2026-11-10")).toEqual([
-      { date: "2026-11-02", amount: -80 },
+      { date: "2026-11-02", amount: -80, description: "SUPER PHARM" },
     ]);
     expect(storedForImport(ws, "1234", "2026-11-04", "2026-11-10")).toEqual([]);
   });

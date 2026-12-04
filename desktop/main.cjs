@@ -58,15 +58,31 @@ function findBrowser() {
 }
 
 /** A free port on localhost, so a second app or dev server never clashes. */
-function freePort(preferred = 0, host = "127.0.0.1") {
+function freePort(preferred = 0, host = "127.0.0.1", required = false) {
   return new Promise((resolve, reject) => {
     const s = net.createServer();
-    s.once("error", (e) => (preferred ? resolve(freePort(0, host)) : reject(e)));
+    s.once("error", (e) =>
+      preferred && !required ? resolve(freePort(0, host)) : reject(e),
+    );
     s.listen(preferred, host, () => {
       const { port } = s.address();
       s.close(() => resolve(port));
     });
   });
+}
+
+/** Shown while the server starts, so the app is never invisible for a minute. */
+function loadingPage() {
+  const he = app.getLocale().startsWith("he");
+  return `data:text/html;charset=utf-8,${encodeURIComponent(
+    `<!doctype html><html lang="${he ? "he" : "en"}" dir="${he ? "rtl" : "ltr"}"><head><style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4f3fb;color:#171326}
+.card{text-align:center;padding:32px}h1{font-size:1.25rem;margin:0 0 8px}p{margin:0;color:#4b4566}
+.dot{display:inline-block;width:8px;height:8px;margin:0 3px;border-radius:50%;background:#6c5ce7;animation:b 1s infinite alternate}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}@keyframes b{to{opacity:.2}}
+@media (prefers-color-scheme:dark){body{background:#0b0a1a;color:#f2f0fa}p{color:#b6b0d0}}
+</style></head><body><main class="card"><h1>${he ? "Penny מתחילה" : "Penny is starting"}</h1><p>${he ? "עוד רגע, טוענת את הנתונים שלכם." : "One moment, loading your data."}</p><span class="dot"></span><span class="dot"></span><span class="dot"></span></main></body></html>`,
+  )}`;
 }
 
 async function waitFor(url, ms = 60000) {
@@ -99,7 +115,19 @@ async function start() {
     fs.existsSync(path.join(dataDir, "lan-access.json")) &&
     fs.existsSync(path.join(dataDir, ".app-lock.json"));
   const host = lan ? "0.0.0.0" : "127.0.0.1";
-  const port = await freePort(lan ? 41234 : 0, host);
+  let port;
+  try {
+    // Phone access keeps its fixed port; a silent random one would break the saved phone URL.
+    port = await freePort(lan ? 41234 : 0, host, lan);
+  } catch {
+    dialog.showErrorBox(
+      "Penny",
+      lan
+        ? "Phone access needs port 41234, but another app is using it. Close that app or turn phone access off, then open Penny again."
+        : "Penny could not open a local port. Close another copy of Penny and try again.",
+    );
+    return app.quit();
+  }
   const browser = findBrowser();
 
   server = spawn(process.execPath, [entry], {
@@ -168,7 +196,9 @@ async function start() {
       openOutside(target);
     }
   });
-  win.once("ready-to-show", () => win.show());
+  // Paint the loading card immediately instead of waiting up to a minute for the server.
+  await win.loadURL(loadingPage());
+  win.show();
 
   if (!(await waitFor(`${url}/api/health`))) {
     dialog.showErrorBox("Penny", "Penny did not start in time. Try opening it again.");
@@ -200,14 +230,15 @@ async function checkForUpdate() {
   )
     return;
   try {
-    // The Settings > Privacy switch lives in the app's database; a locked app (401) keeps the default.
+    // The Settings > Privacy switch lives in the app's database. A locked app (401) cannot read it,
+    // so a null answer must be treated as "off" instead of quietly downloading an update.
     const setting =
       appUrl &&
       (await fetch(`${appUrl}/api/update`).then(
         (r) => (r.ok ? r.json() : null),
         () => null,
       ));
-    if (setting && setting.enabled === false) return;
+    if (!setting || setting.enabled === false) return;
     const found = await downloadUpdate({
       repo: process.env.PENNY_UPDATE_REPO || "Sergey-Bar/Penny",
       current: app.getVersion(),

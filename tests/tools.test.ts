@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brokerOutcome, fundSwitch, gemelVsBroker } from "@/lib/tools";
+import { brokerOutcome, CAPITAL_GAINS_TAX, fundSwitch, gemelVsBroker } from "@/lib/tools";
 import { fiOdds, yearsToTarget, yearsToTargetWithEvents } from "@/lib/fi";
 import { parsePlan } from "@/lib/plan";
 
@@ -48,6 +48,9 @@ describe("gemelVsBroker", () => {
     });
     expect(r.broker).toBeCloseTo(240_000, 6);
     expect(r.gemelLump).toBeCloseTo(240_000, 6);
+  });
+  it("uses the dated capital-gains rate", () => {
+    expect(CAPITAL_GAINS_TAX).toBe(IL.capitalGainsTax);
   });
 });
 

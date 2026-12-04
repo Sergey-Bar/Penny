@@ -179,7 +179,7 @@ async function sheetIndex(
  * Each <tag ...>inner</tag> or <tag .../> in order, in linear time. A lazy-body regex
  * rescans to the end for every unclosed tag, so a crafted sheet could stall the server.
  */
-function* elements(xml: string, tag: string): Generator<{ attrs: string; inner?: string }> {
+export function* elements(xml: string, tag: string): Generator<{ attrs: string; inner?: string }> {
   const open = `<${tag}`;
   const close = `</${tag}>`;
   let i = 0;
@@ -219,12 +219,14 @@ async function readSheet(xml: string, shared: string[]): Promise<string[][]> {
       const inner = c.inner ?? "";
       const ref = /\br="([A-Z]+\d*)"/.exec(attrs)?.[1];
       const type = /\bt="(\w+)"/.exec(attrs)?.[1];
-      const v = /<v>([\s\S]*?)<\/v>/.exec(inner)?.[1];
+      const v = elements(inner, "v").next().value?.inner;
       let text = "";
       if (type === "s") text = shared[Number(v)] ?? "";
       else if (type === "inlineStr") text = decodeXml(textRuns(inner));
       else if (v != null) text = decodeXml(v);
       const i = ref ? colIndex(ref) : row.length;
+      // Excel's grid ends at column XFD (16383); a crafted ref past it would allocate huge sparse rows.
+      if (i > 16383) continue;
       while (row.length < i) row.push("");
       row[i] = text.trim();
     }

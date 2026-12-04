@@ -61,6 +61,19 @@ describe("detectRecurring", () => {
     ]);
     expect(s.map((x) => x.account).sort()).toEqual(["1", "2"]);
   });
+  it("finds two subscriptions from the same merchant charged on the same day", () => {
+    const s = detectRecurring([
+      t("2026-08-05", -5),
+      t("2026-09-05", -5),
+      t("2026-10-05", -5),
+      t("2026-08-05", -15),
+      t("2026-09-05", -15),
+      t("2026-10-05", -15),
+    ]);
+    expect(s).toHaveLength(2);
+    expect(s.map((x) => x.expectedAmount).sort((a, b) => a - b)).toEqual([5, 15]);
+    expect(s.every((x) => x.occurrences === 3)).toBe(true);
+  });
   it("never merges different currencies", () => {
     const s = detectRecurring([
       t("2026-09-10", -10, { currency: "USD" }),

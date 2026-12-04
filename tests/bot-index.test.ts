@@ -7,11 +7,13 @@ const digestSend = vi.hoisted(() => ({ send: vi.fn(async () => undefined) }));
 vi.mock("@/server/bot/digest", () => ({ sendScheduledDigest: digestSend.send }));
 
 const holder = vi.hoisted(() => ({
+  conflict: false,
   instances: [] as {
     handlers: Map<string, (ctx: unknown) => Promise<void>>;
     api: { setMyCommands: ReturnType<typeof vi.fn>; sendMessage: ReturnType<typeof vi.fn> };
     catch: ReturnType<typeof vi.fn>;
     start: ReturnType<typeof vi.fn>;
+    stop: ReturnType<typeof vi.fn>;
   }[],
 }));
 
@@ -20,7 +22,13 @@ vi.mock("grammy", () => {
     handlers = new Map<string, (ctx: unknown) => Promise<void>>();
     api = { setMyCommands: vi.fn(async () => undefined), sendMessage: vi.fn(async () => ({})) };
     catch = vi.fn();
-    start = vi.fn(async () => undefined);
+    start = vi.fn(async () => {
+      if (holder.conflict)
+        throw Object.assign(new Error("Conflict: terminated by other getUpdates request"), {
+          error_code: 409,
+        });
+    });
+    stop = vi.fn(async () => undefined);
     constructor() {
       holder.instances.push(this);
     }
@@ -83,6 +91,27 @@ describe("bot wiring", () => {
     interval.mockRestore();
   });
 
+  it("stops its timers when Telegram reports a 409 conflict", async () => {
+    globalThis.__pennyBot = undefined;
+    globalThis.__pennyUpdateCheck = true;
+    globalThis.__pennyDigest = false;
+    holder.conflict = true;
+    const clear = vi.spyOn(globalThis, "clearInterval");
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      startBot();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(globalThis.__pennyBot).toBeUndefined();
+      expect(clear).toHaveBeenCalled();
+      expect(error).toHaveBeenCalledWith(expect.stringContaining("409"));
+      expect(holder.instances.at(-1)!.stop).toHaveBeenCalled();
+    } finally {
+      holder.conflict = false;
+      clear.mockRestore();
+      error.mockRestore();
+    }
+  });
+
   it("registers handlers and answers text, files and callbacks", async () => {
     globalThis.__pennyBot = undefined;
     globalThis.__pennyUpdateCheck = true;
@@ -102,7 +131,10 @@ describe("bot wiring", () => {
 
     const old = context({ message: { message_id: 3, text: "/short" } });
     await textHandler(old);
-    expect(old.reply).toHaveBeenCalled();
+    expect(old.reply).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ parse_mode: "HTML" }),
+    );
 
     const free = context({ message: { message_id: 4, text: "how much did I spend?" } });
     await textHandler(free);
@@ -137,7 +169,10 @@ describe("bot wiring", () => {
 
     const inbox = context({ callbackQuery: { data: "m:/inbox" } });
     await bot.handlers.get("callback_query:data")!(inbox);
-    expect(inbox.editMessageText).toHaveBeenCalled();
+    expect(inbox.editMessageText).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ parse_mode: "HTML" }),
+    );
 
     for (const tab of ["m:/agenda", "m:/coverage", "m:/more"]) {
       const menu = context({ callbackQuery: { data: tab } });

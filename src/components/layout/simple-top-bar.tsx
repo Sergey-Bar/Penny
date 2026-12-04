@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Eye, EyeOff, Lock, Search, Settings as SettingsIcon } from "lucide-react";
-import { getActivity, getHome } from "@/lib/api";
+import { fetchJSON, getActivity, getHome } from "@/lib/api";
 import { getLockStatus } from "@/components/settings/app-lock-card";
 import { SyncStatusPill } from "@/components/home/sync-status-pill";
 import { IconButton } from "@/components/ui/icon-button";
@@ -93,7 +93,7 @@ export function SimpleTopBar() {
             label={t("lockNow")}
             size="icon"
             onClick={async () => {
-              await fetch("/api/lock", {
+              await fetchJSON("/api/lock", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ action: "lock" }),

@@ -5,6 +5,8 @@ import { computeDedupHash } from "../../lib/dedup";
 import { roundCents } from "@/lib/money";
 import { normalizeMerchant } from "@/lib/merchant-normalize";
 import { recordMerchantCategory } from "@/server/lib/merchant-memory";
+import { cleanDependencies } from "./imports";
+import { processFileCleanup } from "./receipts";
 import type { CategoryKind } from "@/lib/types";
 
 /** Leaf categories by name, for the sheet's category column. Duplicates keep the first. */
@@ -183,7 +185,7 @@ export function recordSheetImport(
 /** Undo one sheet save: its rows, the file batches it created, and the record. */
 export function deleteSheetImport(workspaceId: number, importId: number): number {
   const db = getDb();
-  return db.transaction(() => {
+  const removed = db.transaction(() => {
     const row = db
       .prepare("SELECT id FROM sheet_imports WHERE workspace_id = ? AND id = ?")
       .get(workspaceId, importId) as { id: number } | undefined;
@@ -193,7 +195,7 @@ export function deleteSheetImport(workspaceId: number, importId: number): number
         .prepare("SELECT transaction_id FROM sheet_import_rows WHERE sheet_import_id = ?")
         .all(importId) as { transaction_id: number }[]
     ).map((r) => r.transaction_id);
-    let removed = 0;
+    let count = 0;
     if (ids.length > 0) {
       const runs = (
         db
@@ -203,7 +205,8 @@ export function deleteSheetImport(workspaceId: number, importId: number): number
           )
           .all(workspaceId, ...ids) as { id: number }[]
       ).map((r) => r.id);
-      removed = db
+      cleanDependencies(workspaceId, ids, db);
+      count = db
         .prepare(
           `DELETE FROM transactions WHERE workspace_id = ? AND id IN (${ids.map(() => "?").join(",")})`,
         )
@@ -226,6 +229,8 @@ export function deleteSheetImport(workspaceId: number, importId: number): number
       workspaceId,
       importId,
     );
-    return removed;
+    return count;
   })();
+  if (removed > 0) processFileCleanup();
+  return removed;
 }

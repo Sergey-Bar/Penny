@@ -3,9 +3,11 @@ import {
   buildImportRows,
   findHeaderRow,
   guessColumns,
+  inferPositiveIsExpense,
   markDuplicates,
   parseHtmlTable,
   parseImportDate,
+  scanAmounts,
 } from "@/lib/file-import";
 
 describe("findHeaderRow / guessColumns", () => {
@@ -74,6 +76,26 @@ describe("parseImportDate", () => {
   });
 });
 
+describe("sign convention", () => {
+  const map = { date: 0, description: 1, amount: 2, debit: null, credit: null };
+  it("uses the majority sign: one refund does not turn 40 charges into income", () => {
+    const body = [
+      ...Array.from({ length: 40 }, (_, i) => ["01/02/2024", `Charge ${i}`, "100.00"]),
+      ["02/02/2024", "Refund", "-120.00"],
+    ];
+    const positiveIsExpense = inferPositiveIsExpense(scanAmounts(body, map));
+    expect(positiveIsExpense).toBe(true);
+    const { rows } = buildImportRows(body, map, positiveIsExpense);
+    expect(rows.filter((row) => row.amount === -100)).toHaveLength(40);
+    expect(rows.filter((row) => row.amount === 120)).toHaveLength(1);
+  });
+
+  it("keeps a negative-majority bank file as signed", () => {
+    expect(inferPositiveIsExpense([-10, -20, -30, 5])).toBe(false);
+    expect(inferPositiveIsExpense([])).toBe(true);
+  });
+});
+
 describe("buildImportRows", () => {
   const map = { date: 0, description: 1, amount: 2, debit: null, credit: null };
   it("flips card amounts and skips totals and blanks", () => {
@@ -139,6 +161,11 @@ describe("parseHtmlTable", () => {
     const html = "<table><tr><td>A &amp;lt;b&amp;gt; &#8362;5 <<b>script> <b</td></tr></table>";
     expect(parseHtmlTable(html)).toEqual([["A &lt;b&gt; ₪5 script"]]);
   });
+  it("caps a hostile colspan", () => {
+    const rows = parseHtmlTable(`<table><tr><td colspan="99999999">A</td></tr></table>`);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toHaveLength(1000);
+  });
 });
 
 describe("markDuplicates", () => {
@@ -146,7 +173,7 @@ describe("markDuplicates", () => {
     const r = { date: "2024-02-01", description: "קפה", amount: -12 };
     const out = markDuplicates(
       [r, r, { ...r, amount: -13 }],
-      [{ date: "2024-02-01", amount: -12 }],
+      [{ date: "2024-02-01", amount: -12, description: "קפה" }],
     );
     expect(out.map((x) => [x.seq, x.duplicate])).toEqual([
       [1, true],
@@ -155,16 +182,24 @@ describe("markDuplicates", () => {
     ]);
   });
 
-  it("matches a synced row a day apart with other text, but not two days apart", () => {
+  it("matches the same merchant a day apart, but not two days apart", () => {
     const rows = [
       { date: "2024-02-01", description: "SUPER-PHARM TLV", amount: -80 },
       { date: "2024-02-05", description: "שופרסל", amount: -200 },
     ];
     const out = markDuplicates(rows, [
-      { date: "2024-02-02T00:00:00.000Z", amount: -80 },
-      { date: "2024-02-03", amount: -200 },
+      { date: "2024-02-02T00:00:00.000Z", amount: -80, description: "SUPER-PHARM TLV" },
+      { date: "2024-02-03", amount: -200, description: "שופרסל" },
     ]);
     expect(out.map((x) => x.duplicate)).toEqual([true, false]);
+  });
+
+  it("keeps a real row with the same amount but a different merchant", () => {
+    const out = markDuplicates(
+      [{ date: "2024-03-02", description: "קפה", amount: -20 }],
+      [{ date: "2024-03-01", amount: -20, description: "חניה" }],
+    );
+    expect(out[0].duplicate).toBe(false);
   });
 
   it("a stored row absorbs one file row, so a same-amount charge a day later is kept", () => {
@@ -172,7 +207,7 @@ describe("markDuplicates", () => {
       { date: "2024-02-01", description: "חניון", amount: -100 },
       { date: "2024-02-02", description: "חניון", amount: -100 },
     ];
-    const stored = [{ date: "2024-02-01", amount: -100 }];
+    const stored = [{ date: "2024-02-01", amount: -100, description: "חניון" }];
     expect(markDuplicates(rows, stored).filter((x) => !x.duplicate)).toHaveLength(1);
     expect(markDuplicates([...rows].reverse(), stored).filter((x) => !x.duplicate)).toHaveLength(1);
   });

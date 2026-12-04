@@ -47,6 +47,8 @@ export interface ScrapeResult {
   /** Accounts covered by a complete securities capture, including accounts with no holdings. */
   securitiesAccounts?: string[];
   errorMessage?: string;
+  /** A successful sync that still has something the user should see (e.g. a truncated history). */
+  warning?: string;
   /** A transient failure worth one more attempt. */
   retryable?: boolean;
 }

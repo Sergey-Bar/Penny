@@ -2,11 +2,15 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import qrcode from "qrcode-generator";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { SettingCard, SettingRow, StatusChip } from "@/components/settings/section-shell";
 import { postLock } from "@/components/settings/app-lock-card";
+import { fetchJSON } from "@/lib/api";
 
 interface LanStatus {
   enabled: boolean;
@@ -43,12 +47,14 @@ function UrlQr({ url, label }: { url: string; label: string }) {
 export function LanAccessCard() {
   const t = useTranslations("settings.privacy");
   const qc = useQueryClient();
+  const [secret, setSecret] = useState("");
   const status = useQuery({
     queryKey: ["lan"],
-    queryFn: async (): Promise<LanStatus> => (await fetch("/api/lan")).json(),
+    queryFn: () => fetchJSON<LanStatus>("/api/lan"),
   });
   const toggle = useMutation({
-    mutationFn: (enabled: boolean) => postLock("/api/lan", { enabled }),
+    mutationFn: (enabled: boolean) => postLock("/api/lan", { enabled, secret }),
+    onSuccess: () => setSecret(""),
     onSettled: () => void qc.invalidateQueries({ queryKey: ["lan"] }),
   });
   const restart = useMutation({
@@ -73,18 +79,49 @@ export function LanAccessCard() {
           <Switch
             id="lan-access"
             checked={s?.enabled ?? false}
-            disabled={!s || toggle.isPending || (lockOff && !s?.enabled)}
+            disabled={
+              !s ||
+              toggle.isPending ||
+              (lockOff && !s?.enabled) ||
+              (!s?.enabled && s?.lockEnabled === true && !secret)
+            }
             onCheckedChange={(v) => toggle.mutate(v)}
           />
         </SettingRow>
+        {s?.lockEnabled && !s.enabled && (
+          <div className="space-y-1.5">
+            <Label htmlFor="lan-lock-secret">{t("lockCurrent")}</Label>
+            <Input
+              id="lan-lock-secret"
+              type="password"
+              autoComplete="current-password"
+              value={secret}
+              onChange={(e) => setSecret(e.target.value)}
+              dir="ltr"
+            />
+          </div>
+        )}
+        <div className="space-y-2" role="alert">
+          <p className="rounded-xl border border-status-heads-up/40 bg-status-heads-up/10 p-3 text-footnote">
+            {t("lanUnencrypted")}
+          </p>
+          <p className="text-footnote text-muted-foreground">{t("lanTailscaleHint")}</p>
+        </div>
         {toggle.error && (
           <p role="alert" className="text-sm text-destructive">
-            {t(toggle.error.message === "lock_required" ? "lanLockRequired" : "lockError_failed")}
+            {t(
+              toggle.error.message === "lock_required"
+                ? "lanLockRequired"
+                : toggle.error.message === "remote_proxy_conflict"
+                  ? "lanProxyConflict"
+                  : toggle.error.message === "wrong" || toggle.error.message === "wait"
+                    ? `lockError_${toggle.error.message}`
+                    : "lockError_failed",
+            )}
           </p>
         )}
         {s?.enabled && (
           <>
-            <p className="text-sm text-muted-foreground">{t("lanUnencrypted")}</p>
             {s.urls.length > 0 ? (
               <div className="space-y-1">
                 <p className="text-sm">{t("lanOpenOnPhone")}</p>

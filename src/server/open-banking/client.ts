@@ -1,8 +1,11 @@
 import "server-only";
 import { israelToday, utcDay } from "@/server/lib/date-utils";
 
+import { convertToIls } from "@/lib/fx-convert";
+import type { DailyRates } from "@/lib/fx-markup";
 import { SYNC_ERRORS } from "@/lib/sync-errors";
 import { redact } from "@/server/lib/redact";
+import { dailyRates } from "@/server/insights/fx-rates";
 import type { ScrapedAccount, ScrapedTransaction, ScrapeResult } from "@/server/scrapers/types";
 
 /**
@@ -75,7 +78,8 @@ class OpenBankingError extends Error {
   }
 }
 
-function baseUrlOf(credentials: OpenBankingCredentials): string {
+/** Shared by every open-banking client: https only (or loopback), no URL credentials. */
+export function baseUrlOf(credentials: { baseUrl?: string }): string {
   const raw = credentials.baseUrl?.trim();
   if (!raw) throw new Error(SYNC_ERRORS.openBankingNoUrl);
   let url: URL;
@@ -202,10 +206,18 @@ function descriptionOf(txn: BgTransaction): string {
   return unique.join(" · ") || "Open banking transaction";
 }
 
+function chargedInIls(amount: number, currency: string, date: string, rates: DailyRates): number {
+  const code = currency.trim().toUpperCase() || "ILS";
+  const converted = convertToIls(amount, code, rates, date.slice(0, 10));
+  if (converted == null) throw new Error(`No ${code}→ILS rate for ${date.slice(0, 10)}.`);
+  return converted;
+}
+
 function toScrapedTransaction(
   txn: BgTransaction,
   pending: boolean,
   today: string,
+  rates: DailyRates,
 ): ScrapedTransaction {
   const raw = Number(txn.transactionAmount?.amount ?? 0);
   // The standard is signed: a debit (expense) arrives negative, which is also
@@ -216,7 +228,7 @@ function toScrapedTransaction(
       : txn.creditDebitIndicator === "DBIT"
         ? -Math.abs(raw)
         : raw;
-  const currency = txn.transactionAmount?.currency?.trim() || "ILS";
+  const currency = txn.transactionAmount?.currency?.trim().toUpperCase() || "ILS";
   const date = isoDate(txn.bookingDate ?? txn.valueDate, today);
   return {
     type: "normal",
@@ -225,8 +237,8 @@ function toScrapedTransaction(
     processedDate: date,
     originalAmount: signed,
     originalCurrency: currency,
-    chargedAmount: signed,
-    chargedCurrency: currency,
+    chargedAmount: chargedInIls(signed, currency, date, rates),
+    chargedCurrency: "ILS",
     description: descriptionOf(txn),
     memo: txn.bankTransactionCode,
     status: pending ? "pending" : "completed",
@@ -240,6 +252,7 @@ function toScrapedTransaction(
 export async function connectOpenBanking(
   credentials: Record<string, string>,
   startDate: Date,
+  options: { rates?: DailyRates; today?: string } = {},
 ): Promise<ScrapeResult> {
   const creds: OpenBankingCredentials = {
     baseUrl: credentials.baseUrl,
@@ -261,12 +274,16 @@ export async function connectOpenBanking(
 
     const today = israelToday();
     const dateFrom = utcDay(startDate);
-    const scraped: ScrapedAccount[] = [];
+    const fetched: {
+      accountNumber: string;
+      balance?: number;
+      rows: { txn: BgTransaction; pending: boolean }[];
+    }[] = [];
 
     for (const account of accounts) {
       const accountId = account.resourceId ?? account.id ?? account.iban ?? account.bbAN;
       if (!accountId) continue;
-      const transactions: ScrapedTransaction[] = [];
+      const rows: { txn: BgTransaction; pending: boolean }[] = [];
       let url: string | null =
         `${base}/v1/accounts/${encodeURIComponent(accountId)}/transactions?dateFrom=${dateFrom}&dateTo=${today}&bookingStatus=both`;
       const seen = new Set<string>();
@@ -276,16 +293,35 @@ export async function connectOpenBanking(
           throw new Error(SYNC_ERRORS.openBankingTooManyPages);
         seen.add(url);
         const payload: BgTransactionsResponse = await getJson<BgTransactionsResponse>(creds, url);
-        for (const { txn, pending } of txnsOf(payload))
-          transactions.push(toScrapedTransaction(txn, pending, today));
+        rows.push(...txnsOf(payload));
         url = nextPageUrl(payload, url);
       }
-      scraped.push({
+      fetched.push({
         accountNumber: account.iban ?? account.bbAN ?? accountId,
         balance: balanceOf(account),
-        transactions,
+        rows,
       });
     }
+
+    const rates =
+      options.rates ??
+      (await dailyRates(
+        [
+          ...new Set(
+            fetched.flatMap((account) =>
+              account.rows.map(({ txn }) => txn.transactionAmount?.currency?.trim() || "ILS"),
+            ),
+          ),
+        ],
+        options.today ?? today,
+      ));
+    const scraped: ScrapedAccount[] = fetched.map((account) => ({
+      accountNumber: account.accountNumber,
+      balance: account.balance,
+      transactions: account.rows.map(({ txn, pending }) =>
+        toScrapedTransaction(txn, pending, today, rates),
+      ),
+    }));
 
     const total = scraped.reduce((sum, a) => sum + a.transactions.length, 0);
     console.log(`[open-banking] success: ${scraped.length} account(s), ${total} transaction(s)`);

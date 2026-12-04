@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/server/db";
 import {
   isSyncRunning,
@@ -14,7 +14,27 @@ beforeEach(() => {
     .run();
 });
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe("sync lock", () => {
+  it("renews its own lease for a long scrape without the caller", () => {
+    vi.useFakeTimers();
+    const lease = tryAcquireSync("manual", 60)!;
+    getDb()
+      .prepare("UPDATE runtime_locks SET expires_at = ? WHERE name = 'sync'")
+      .run(sqlTime(Date.now() + 5_000));
+    vi.advanceTimersByTime(30_000);
+    const row = getDb()
+      .prepare("SELECT expires_at FROM runtime_locks WHERE name = 'sync'")
+      .get() as { expires_at: string };
+    expect(row.expires_at > sqlTime(Date.now() + 5_000)).toBe(true);
+    expect(isSyncRunning()).toBe(true);
+    lease();
+    expect(isSyncRunning()).toBe(false);
+  });
+
   it("lets one run hold the lock and refuses the second", () => {
     const release = tryAcquireSync("manual");
     expect(release).not.toBeNull();

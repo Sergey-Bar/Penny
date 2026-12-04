@@ -21,6 +21,8 @@
         <string>production</string>
         <key>PATH</key>
         <string>{{pathEnv}}</string>
+        <key>PENNY_LOG_DIR</key>
+        <string>{{logDir}}</string>
     </dict>
 
     <key>RunAtLoad</key>

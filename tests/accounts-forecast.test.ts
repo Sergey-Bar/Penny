@@ -86,4 +86,32 @@ describe("buildAccountsForecast", () => {
     const payload = forecast.buildAccountsForecast(workspace, "2026-01-15", 30)!;
     expect(payload.cardBanks.find((link) => link.card === "9999")?.bank).not.toBe("gone");
   });
+
+  it("counts a card bill dated today unless a matching bank transfer paid it", () => {
+    addCard("7777", "max", "2026-01-15", -250);
+    const due = forecast.buildAccountsForecast(workspace, "2026-01-15", 30)!;
+    expect(due.events.find((e) => e.card === "7777" && e.date === "2026-01-15")).toMatchObject({
+      amount: -250,
+    });
+    const linked = due.cardBanks.find((link) => link.card === "7777")!;
+    const bank = due.accounts.find((a) => a.account === linked.bank)!;
+    expect(bank.points[0]).toMatchObject({
+      date: "2026-01-15",
+      expected: bank.startBalance - 250,
+    });
+
+    db.prepare(
+      `INSERT INTO transactions
+         (workspace_id, account_number, date, processed_date, original_amount, original_currency,
+          charged_amount, charged_currency, description, type, status, provider, sync_run_id,
+          kind, dedup_hash)
+       VALUES (?, ?, '2026-01-15', '2026-01-15', -250, 'ILS', -250, 'ILS', 'card settlement',
+         'normal', 'completed', 'leumi', ?, 'transfer', 'transfer-7777')`,
+    ).run(workspace, linked.bank, runId);
+
+    const paid = forecast.buildAccountsForecast(workspace, "2026-01-15", 30)!;
+    expect(paid.events.find((e) => e.card === "7777" && e.date === "2026-01-15")).toBeUndefined();
+    const paidBank = paid.accounts.find((a) => a.account === linked.bank)!;
+    expect(paidBank.points[0].expected).toBe(paidBank.startBalance);
+  });
 });

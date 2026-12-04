@@ -18,7 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { fetchJSON } from "@/lib/api";
+import { apiFetch, fetchJSON } from "@/lib/api";
 import { randomId } from "@/lib/random-id";
 import { getActiveProfileIdSync, getActiveWorkspaceIdSync } from "@/lib/workspace-store";
 import type {
@@ -387,7 +387,7 @@ export function PipPanel({ onClose, page = false }: { onClose?: () => void; page
       .then(setWhatSees)
       .catch(() => undefined);
     try {
-      const response = await fetch("/api/pip/chat", {
+      const response = await apiFetch("/api/pip/chat", {
         method: "POST",
         headers: headersFor(),
         body: JSON.stringify({ threadId: threadId ?? undefined, message: trimmed, locale }),

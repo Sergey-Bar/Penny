@@ -1,7 +1,9 @@
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { isLockEnabled } from "@/server/lib/app-lock";
+import { lockReauth } from "@/server/lib/lock-reauth";
 import { isLanEnabled, lanAddresses, setLanEnabled } from "@/server/lib/lan-access";
+import { getRemoteAccess } from "@/server/remote-access/config";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +30,7 @@ export const POST = handle("lan", async (request: Request) => {
   const body = ((await request.json().catch(() => ({}))) ?? {}) as {
     enabled?: unknown;
     action?: unknown;
+    secret?: unknown;
   };
   if (body.action === "restart") {
     if (!restartable()) return NextResponse.json({ error: "not_restartable" }, { status: 400 });
@@ -38,6 +41,16 @@ export const POST = handle("lan", async (request: Request) => {
     return NextResponse.json({ error: "bad_request" }, { status: 400 });
   if (body.enabled && !isLockEnabled())
     return NextResponse.json({ error: "lock_required" }, { status: 409 });
+  // Tailscale Serve injects identity headers; mixing it with plain LAN access would accept them
+  // from the home network too. The two modes are mutually exclusive.
+  if (body.enabled && getRemoteAccess().mode === "proxy")
+    return NextResponse.json({ error: "remote_proxy_conflict" }, { status: 409 });
+  // Turning this on widens the network surface, so a borrowed session is not enough: ask for the
+  // lock passphrase again, exactly like creating a backup.
+  if (body.enabled && !isLanEnabled()) {
+    const refused = await lockReauth(body.secret);
+    if (refused) return refused;
+  }
   setLanEnabled(body.enabled);
   return NextResponse.json({ ok: true });
 });

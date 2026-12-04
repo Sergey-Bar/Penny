@@ -1,5 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { MoneytorClient, MoneytorError } from "@/server/moneytor/client";
+
+vi.mock("@/server/lib/external-identity", () => ({
+  linkExternalAccount: () => ({ account: { number: "acc-1" } }),
+}));
 
 const base = "https://moneytor.test";
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
@@ -19,6 +23,48 @@ function mock(handler: (url: string, init?: RequestInit) => Response) {
 }
 
 describe("Moneytor client", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("reports truncation after the page limit", async () => {
+    const { fn } = mock(() =>
+      json({
+        transactions: [
+          {
+            id: "t1",
+            assetId: "a1",
+            date: "2026-05-01",
+            description: "Shop",
+            amount: -10,
+            currency: "ILS",
+          },
+        ],
+      }),
+    );
+    const client = new MoneytorClient({ token: "t", baseUrl: base }, fn);
+    const result = await client.allTransactions({
+      from: "2026-05-01",
+      to: "2026-05-31",
+      pageSize: 1,
+    });
+    expect(result.truncated).toBe(true);
+    expect(result.transactions).toHaveLength(100);
+  });
+
+  it("returns truncation as a warning on a successful sync", async () => {
+    vi.spyOn(MoneytorClient.prototype, "assets").mockResolvedValue([
+      { id: "a1", kind: "bank", name: "Checking", currency: "ILS", value: 10 },
+    ]);
+    vi.spyOn(MoneytorClient.prototype, "allTransactions").mockResolvedValue({
+      transactions: [],
+      truncated: true,
+    });
+    const { connectMoneytor } = await import("@/server/moneytor/sync");
+    const result = await connectMoneytor(1, { apiToken: "t" }, new Date("2026-05-01"));
+    expect(result.success).toBe(true);
+    expect(result.warning).toMatch(/truncated/i);
+    expect(result.errorMessage).toBeUndefined();
+  });
+
   it("sends the personal bearer token and maps assets", async () => {
     const { fn, calls } = mock(() =>
       json({
@@ -146,5 +192,14 @@ describe("Moneytor client", () => {
 
   it("requires a token", () => {
     expect(() => new MoneytorClient({ token: "" })).toThrow(MoneytorError);
+  });
+
+  it("refuses a plain-http base URL, except on loopback", () => {
+    expect(() => new MoneytorClient({ token: "t", baseUrl: "http://moneytor.example" })).toThrow(
+      /https/i,
+    );
+    expect(
+      () => new MoneytorClient({ token: "t", baseUrl: "http://127.0.0.1:8080" }),
+    ).not.toThrow();
   });
 });

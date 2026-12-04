@@ -80,9 +80,9 @@ interface AutoSpend {
 
 /**
  * Auto-budget default: average monthly spend across the last N completed
- * calendar months (excluding the current month). Divides by months *available*,
- * so a fresh DB with one month of history returns that month's spend, not
- * one-third of it.
+ * calendar months (excluding the current month). Divides by the number of
+ * periods in the window, so a category that spent in only one of three months
+ * is averaged at a third of that spend instead of counting as its normal month.
  */
 export function getAutoBudgetAverage(workspaceId: number, monthsBack: number = 3): AutoSpend[] {
   const now = israelNoon();
@@ -98,7 +98,6 @@ export function getAutoBudgetAverage(workspaceId: number, monthsBack: number = 3
 
   const db = getDb();
   const totals = new Map<number, number>();
-  const monthsSeen = new Map<number, number>();
 
   for (const { from, to } of periods) {
     const rows = roundSums(
@@ -116,14 +115,13 @@ export function getAutoBudgetAverage(workspaceId: number, monthsBack: number = 3
     for (const r of rows) {
       if (r.amount <= 0) continue;
       totals.set(r.categoryId, (totals.get(r.categoryId) ?? 0) + r.amount);
-      monthsSeen.set(r.categoryId, (monthsSeen.get(r.categoryId) ?? 0) + 1);
     }
   }
 
   const result: AutoSpend[] = [];
+  const periodCount = periods.length || 1;
   for (const [categoryId, total] of totals) {
-    const months = monthsSeen.get(categoryId) ?? 1;
-    result.push({ categoryId, amount: total / months });
+    result.push({ categoryId, amount: total / periodCount });
   }
   return result;
 }

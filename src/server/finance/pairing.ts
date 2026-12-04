@@ -127,6 +127,9 @@ export function reconcileFlows(workspaceId: number): FlowReconcileResult {
       drawdown.kind = "transfer";
       recordMatch.run(workspaceId, "loan_drawdown", drawdown.id, null, JSON.stringify([before]));
     }
+    // A drawdown may have been labelled in an earlier pass (another sync), so look at every
+    // drawdown in this workspace's rows, not only the ones detected in this pass.
+    const drawdownPool = rows.filter((r) => r.amount > 0 && r.flowType === "loan_drawdown");
     const repayments = rows.filter(
       (r) =>
         r.amount < 0 &&
@@ -135,7 +138,7 @@ export function reconcileFlows(workspaceId: number): FlowReconcileResult {
         r.flowType === "expense",
     );
     for (const repayment of repayments) {
-      const loan = [...drawdowns].reverse().find((d) => d.date <= repayment.date) ?? null;
+      const loan = [...drawdownPool].reverse().find((d) => d.date <= repayment.date) ?? null;
       const before = snapshot(repayment);
       setFlow.run("loan_repayment", loan?.id ?? null, repayment.id, workspaceId);
       repayment.flowType = "loan_repayment";
@@ -152,13 +155,18 @@ export function reconcileFlows(workspaceId: number): FlowReconcileResult {
 
     // 2. Transfers between our own bank accounts: opposite amounts, different accounts, close dates.
     const negatives = rows.filter(
-      (r) => r.amount < 0 && r.flowType === "expense" && isBankProvider(r.provider),
+      (r) =>
+        r.amount < 0 &&
+        r.flowType === "expense" &&
+        isBankProvider(r.provider) &&
+        r.transferPairId == null,
     );
     const positives = rows.filter(
       (r) =>
         r.amount > 0 &&
         isBankProvider(r.provider) &&
-        (r.flowType === "income" || r.flowType === "transfer_internal"),
+        (r.flowType === "income" || r.flowType === "transfer_internal") &&
+        r.transferPairId == null,
     );
     const used = new Set<number>();
     for (const positive of positives) {

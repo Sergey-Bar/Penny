@@ -26,19 +26,21 @@ export const failed = (errorMessage: string): ScrapeOutcome => ({
 });
 
 export function parseHarelCards(cards: { name: string; amount: string }[]): ScrapeOutcome {
-  const accounts: ScrapedAccount[] = [];
-  for (const c of cards) {
+  const valid = cards.flatMap((c) => {
     const parsed = parseMoney(c.amount);
-    if (!parsed || parsed.amount <= 0) continue;
-    const name = c.name.trim() || "הראל";
-    accounts.push({
-      accountNumber: name,
+    return parsed && parsed.amount > 0 ? [{ card: c, parsed }] : [];
+  });
+  const keys = uniqueKeys(valid, ({ card }) => card.name.trim() || "הראל");
+  const accounts: ScrapedAccount[] = valid.map(({ card, parsed }, i) => {
+    const name = card.name.trim() || "הראל";
+    return {
+      accountNumber: keys[i],
       label: `הראל - ${name}`,
       balance: parsed.amount,
       currency: parsed.currency,
       transactions: [],
-    });
-  }
+    };
+  });
   return accounts.length > 0 ? { success: true, accounts } : failed(SYNC_ERRORS.pensionNoData);
 }
 

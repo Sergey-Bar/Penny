@@ -1,6 +1,6 @@
 import { decodeStatementText, parseCsv, sniffFileKind } from "@/lib/csv";
 import { IMPORT_LIMITS, IMPORT_WARN_ROWS, type ImportReason } from "@/lib/import/types";
-import { readXlsxWorkbook } from "@/lib/xlsx";
+import { elements, readXlsxWorkbook } from "@/lib/xlsx";
 import { parseOfx } from "./ofx";
 import { parseQif } from "./qif";
 
@@ -65,12 +65,12 @@ export function parseHtmlTableAdvanced(html: string): string[][] {
       .replace(/\s+/g, " ")
       .trim();
 
-  const tables = [...html.matchAll(/<table\b[^>]*>([\s\S]*?)<\/table>/gi)].map((m) => m[1]);
+  const tables = [...elements(html, "table")].map((table) => table.inner ?? "");
   if (tables.length === 0) return [];
   const biggest = tables.sort((a, b) => b.length - a.length)[0];
   const rows: string[][] = [];
   const pending = new Map<number, { value: string; left: number }>();
-  for (const tr of biggest.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
+  for (const tr of elements(biggest, "tr")) {
     const row: string[] = [];
     let column = 0;
     const put = (value: string) => {
@@ -85,7 +85,7 @@ export function parseHtmlTableAdvanced(html: string): string[][] {
       row[column] = value;
       column++;
     };
-    for (const cell of tr[1].matchAll(/<t([dh])\b([^>]*)>([\s\S]*?)<\/t\1>/gi)) {
+    for (const cell of (tr.inner ?? "").matchAll(/<t([dh])\b([^>]*)>([\s\S]*?)<\/t\1>/gi)) {
       const attrs = cell[2];
       const value = text(cell[3]);
       const colspan = spanValue(attrs, "colspan");

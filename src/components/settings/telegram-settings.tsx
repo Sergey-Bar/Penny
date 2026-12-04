@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Forward } from "@/components/ui/dir-chevron";
 import { Send } from "lucide-react";
+import { fetchJSON } from "@/lib/api";
 import {
   SectionShell,
   SettingCard,
@@ -30,16 +31,12 @@ interface Status {
   digest: DigestSettings;
 }
 
-const call = async (method: string, body?: unknown): Promise<Status> => {
-  const res = await fetch("/api/telegram", {
+const call = (method: string, body?: unknown): Promise<Status> =>
+  fetchJSON<Status>("/api/telegram", {
     method,
     headers: { "Content-Type": "application/json" },
     body: body ? JSON.stringify(body) : undefined,
   });
-  if (!res.ok)
-    throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error ?? "failed");
-  return res.json();
-};
 
 /** Connect a Telegram bot the user made with BotFather; linking happens by opening the bot from here. */
 export function TelegramSettings() {

@@ -3,7 +3,6 @@
 // src/server/lib/portable-backup.ts, so Settings can restore a file this script wrote.
 import crypto from "node:crypto";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import readline from "node:readline/promises";
 import Database from "better-sqlite3";
@@ -69,8 +68,11 @@ async function askPassphrase() {
 
 const passphrase = await askPassphrase();
 
-// VACUUM INTO writes a consistent snapshot without touching the live database.
-const snapshot = path.join(os.tmpdir(), `penny-backup-${process.pid}-${Date.now()}.db`);
+// The snapshot holds the same data as the live database, so it stays in the app's data folder
+// (never the shared OS temp folder) with owner-only permissions until it is encrypted.
+const outDir = path.join(dataDir, "backups");
+fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
+const snapshot = path.join(outDir, `.penny-backup-${process.pid}-${Date.now()}.db`);
 try {
   const db = new Database(dbFile);
   try {
@@ -78,6 +80,7 @@ try {
   } finally {
     db.close();
   }
+  fs.chmodSync(snapshot, 0o600);
 
   const payload = {
     format: 1,
@@ -97,11 +100,10 @@ try {
   ]);
   const file = Buffer.concat([MAGIC, Buffer.from([LOG_N]), salt, iv, cipher.getAuthTag(), body]);
 
-  const outDir = path.join(dataDir, "backups");
-  fs.mkdirSync(outDir, { recursive: true });
   const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
   const target = path.join(outDir, `penny-backup-${stamp}.pennybak`);
-  fs.writeFileSync(target, file);
+  fs.writeFileSync(target, file, { mode: 0o600 });
+  fs.chmodSync(target, 0o600);
   console.log(`Backup written: ${target} (${(file.length / 1024 / 1024).toFixed(1)} MB)`);
   console.log(
     "Restore it from Settings -> Accounts and import -> Data -> Restore, or in a new install.",

@@ -32,7 +32,9 @@ export const POST = handle("pip/what-sees", async (request: Request) => {
   const provider = pipProviderName();
   const consent = listConsent(workspaceId);
   const providerAllowed =
-    provider == null ? false : provider === "ollama" || hasConsent(workspaceId, provider);
+    provider == null
+      ? false
+      : provider === "ollama" || hasConsent(workspaceId, provider, ["minimized_facts"]);
   return NextResponse.json({
     tools: plans.map((plan) => {
       const tool = PIP_TOOL_MAP.get(plan.name);

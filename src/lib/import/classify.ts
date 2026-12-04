@@ -180,8 +180,10 @@ export function classifyKind(input: ClassifyInput): ClassifyResult {
           reasons: [{ code: "cardBillTransfer" }],
         });
       }
+      // A positive card bill without a matching card statement is money coming back, not a charge.
       return result({
         kind: "expense",
+        refund: true,
         kindSource: "pattern",
         confidence: 0.55,
         needsReview: true,

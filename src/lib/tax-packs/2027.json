@@ -1,0 +1,55 @@
+{
+  "year": 2027,
+  "checkedAt": "2026-12-04",
+  "status": "stale",
+  "vatRate": 0.18,
+  "vatDueDay": 15,
+  "creditPointValue": 242,
+  "capitalGainsTax": 0.25,
+  "sources": [
+    {
+      "label": "Israel Tax Authority",
+      "url": "https://www.gov.il/he/departments/israel_tax_authority",
+      "checkedAt": "2026-12-04"
+    },
+    {
+      "label": "Economic Efficiency Law 2024, sections 33A and 120B(e): indexation frozen for 2025-2027",
+      "url": "https://www.gov.il/he/departments/israel_tax_authority",
+      "checkedAt": "2026-12-04"
+    },
+    {
+      "label": "National Insurance Institute (self-employed rates)",
+      "url": "https://www.btl.gov.il/Insurance/Rates/pages/%D7%9C%D7%A2%D7%A6%D7%9E%D7%90%D7%99%D7%9D.aspx",
+      "checkedAt": "2026-12-04"
+    }
+  ],
+  "incomeTaxBrackets": [
+    { "upTo": 7010, "rate": 0.1 },
+    { "upTo": 10060, "rate": 0.14 },
+    { "upTo": 19000, "rate": 0.2 },
+    { "upTo": 25100, "rate": 0.31 },
+    { "upTo": 46690, "rate": 0.35 },
+    { "upTo": 60130, "rate": 0.47 },
+    { "upTo": null, "rate": 0.5 }
+  ],
+  "nationalInsurance": {
+    "reducedUpTo": 7703,
+    "ceiling": 51910,
+    "selfEmployed": [0.077, 0.18]
+  },
+  "vatDeadlines": [],
+  "taxDeadlines": [
+    {
+      "date": "2027-05-31",
+      "label": "Annual income-tax return for 2026 (individual extension)",
+      "kind": "tax"
+    }
+  ],
+  "notes": [
+    "The Tax Authority has not published the official 2027 withholding tables yet.",
+    "Brackets and the credit point are frozen at their 2026 values by the 2024 Economic Efficiency Law (sections 33A and 120B(e)).",
+    "VAT is 18%; no order raising it for 2027 was published as of 2026-12-04.",
+    "National Insurance thresholds are copied from the 2026 table until BTL publishes the 2027 table; the self-employed rates (7.70%/18%) are unchanged.",
+    "Figures are for planning and review. They are not a filing or advice."
+  ]
+}

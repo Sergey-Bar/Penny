@@ -6,7 +6,10 @@ import {
   setGlobalSetting,
   setWorkspaceSetting,
 } from "@/server/db/queries/settings";
+import { isPipKillSwitch } from "@/server/ai/gate";
 import { parsePipMode, type PipMode } from "@/lib/pip";
+
+export { isPipKillSwitch };
 
 const SETTING = "pip_v2";
 const KILL_SETTING = "pip_kill_switch";
@@ -19,11 +22,6 @@ export function getPipMode(workspaceId?: number | null): PipMode {
     if (workspace) return workspace;
   }
   return parsePipMode(getGlobalSetting(SETTING)) ?? "off";
-}
-
-export function isPipKillSwitch(): boolean {
-  if (process.env.PENNY_PIP_KILL === "1" || process.env.PENNY_PIP_KILL === "true") return true;
-  return getGlobalSetting(KILL_SETTING) === "on";
 }
 
 export function isPipEnabled(workspaceId?: number | null): boolean {

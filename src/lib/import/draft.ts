@@ -66,7 +66,8 @@ export function parseKindValue(raw: string | null | undefined): ImportKindChoice
 const cell = (row: readonly string[], index: number | null): string =>
   index == null ? "" : (row[index] ?? "").trim();
 
-const SUMMARY_ROW = /^(?:סה["׳']?כ|סיכום|יתרה|balance|total|sum|page|עמוד)\b/i;
+const SUMMARY_ROW =
+  /^(?:סה["׳״']?כ|סיכום|יתרה|balance|total|sum|page|עמוד)(?![A-Za-z0-9_\u05d0-\u05ea])/i;
 
 /** Table rows (after the header) -> editable drafts. Pending rows are counted, not dropped silently. */
 export function tableToDrafts(

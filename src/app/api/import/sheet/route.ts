@@ -227,49 +227,57 @@ export const POST = handle("import/sheet", async (request: Request) => {
   }
 
   const db = getDb();
-  const transactionIds: number[] = [];
   const cashRows = fresh.filter((r) => r.account === SHEET_CASH_ACCOUNT);
   const accountRows = fresh.filter((r) => r.account !== SHEET_CASH_ACCOUNT);
 
-  for (const row of cashRows) {
-    const id = createManualTransaction(
-      db,
-      workspaceId,
-      {
-        kind: row.values.kind,
-        amount: row.values.amount,
-        date: row.values.date,
-        description: row.values.description,
-        categoryId: row.values.categoryId,
-        account: SHEET_CASH_ACCOUNT,
-        memo: row.values.memo,
-        tags: row.values.tags,
-        owner: row.values.owner,
-        businessSharePct: row.values.businessSharePct,
-      },
-      memberIds,
-    );
-    transactionIds.push(id);
-    statuses.push({ index: row.index, status: "added" });
-  }
+  // One save is one unit: a failure while writing any row rolls back the manual rows, batches and
+  // links instead of leaving a half-added sheet that undo cannot describe.
+  const { transactionIds, batchId, importId } = db.transaction(() => {
+    const ids: number[] = [];
+    for (const row of cashRows) {
+      const id = createManualTransaction(
+        db,
+        workspaceId,
+        {
+          kind: row.values.kind,
+          amount: row.values.amount,
+          date: row.values.date,
+          description: row.values.description,
+          categoryId: row.values.categoryId,
+          account: SHEET_CASH_ACCOUNT,
+          memo: row.values.memo,
+          tags: row.values.tags,
+          owner: row.values.owner,
+          businessSharePct: row.values.businessSharePct,
+        },
+        memberIds,
+      );
+      ids.push(id);
+      statuses.push({ index: row.index, status: "added" });
+    }
 
-  let batchId: number | null = null;
-  for (const [account, rows] of groupBy(accountRows, (r) => r.account)) {
-    const inserted = insertSheetRows(
-      workspaceId,
-      account,
-      rows.map((r) => r.values),
-    );
-    batchId ??= inserted.batchId;
-    transactionIds.push(...inserted.ids);
-    // A hash collision inside one batch (two identical rows already in the sheet) inserts once.
-    rows.forEach((row, i) =>
-      statuses.push({ index: row.index, status: inserted.flags[i] ? "added" : "duplicate" }),
-    );
-  }
+    let createdBatchId: number | null = null;
+    for (const [account, rows] of groupBy(accountRows, (r) => r.account)) {
+      const inserted = insertSheetRows(
+        workspaceId,
+        account,
+        rows.map((r) => r.values),
+      );
+      createdBatchId ??= inserted.batchId;
+      ids.push(...inserted.ids);
+      // A hash collision inside one batch (two identical rows already in the sheet) inserts once.
+      rows.forEach((row, i) =>
+        statuses.push({ index: row.index, status: inserted.flags[i] ? "added" : "duplicate" }),
+      );
+    }
 
-  const importId =
-    transactionIds.length > 0 ? recordSheetImport(workspaceId, transactionIds, duplicates) : null;
+    return {
+      transactionIds: ids,
+      batchId: createdBatchId,
+      importId:
+        ids.length > 0 ? recordSheetImport(workspaceId, ids, duplicates) : (null as number | null),
+    };
+  })();
   const categorized = fresh.filter((r) => r.values.categoryId != null).length;
   return NextResponse.json({
     dryRun: false,

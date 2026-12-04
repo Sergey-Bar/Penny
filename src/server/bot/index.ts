@@ -22,7 +22,8 @@ import { getActivitySnapshot } from "../sync/activity";
 import { createUpdateNotifier, HOW_TO_UPDATE } from "../update/check";
 import { currentInstall, latestUpdate, updatesEnabled } from "../update/latest";
 import { redactError } from "../lib/redact";
-import { getGlobalSetting, setGlobalSetting } from "../db/queries/settings";
+import { getAppSettings, getGlobalSetting, setGlobalSetting } from "../db/queries/settings";
+import { inQuietHours } from "@/lib/digest-schedule";
 import { intakeTelegramFile, inboxCallback } from "./inbox";
 import { insightCallback, todayCard, agendaCard, coverageCard, moreCard } from "./today";
 import { answerForTelegram } from "./ask";
@@ -35,6 +36,19 @@ declare global {
   var __pennyBot: Bot | undefined;
   var __pennyUpdateCheck: boolean | undefined;
   var __pennyDigest: boolean | undefined;
+  var __pennyBotTimers: Set<ReturnType<typeof setInterval>> | undefined;
+}
+
+function trackTimer(timer: ReturnType<typeof setInterval>): ReturnType<typeof setInterval> {
+  (globalThis.__pennyBotTimers ??= new Set()).add(timer);
+  return timer;
+}
+
+function stopBotTimers(): void {
+  for (const timer of globalThis.__pennyBotTimers ?? []) clearInterval(timer);
+  globalThis.__pennyBotTimers?.clear();
+  globalThis.__pennyDigest = false;
+  globalThis.__pennyUpdateCheck = false;
 }
 
 // One persistent "menu" key; everything else lives in inline tabs on the card.
@@ -165,6 +179,7 @@ export function startBot(): void {
     // The reply keyboard stays put; inline tabs ride on the last part so they sit under the whole card.
     for (const [i, part] of parts.entries())
       await ctx.reply(part, {
+        parse_mode: "HTML",
         reply_markup: i === parts.length - 1 ? menuMarkup(cmdOf(text)) : KEYBOARD,
       });
   });
@@ -260,7 +275,9 @@ export function startBot(): void {
       const { listInbox } = await import("../documents/repository");
       const { inboxListText } = await import("./inbox");
       const text = ws === undefined ? "" : inboxListText(ws, listInbox(ws, { limit: 20 }));
-      await ctx.editMessageText(text, { reply_markup: menuMarkup(cmd) }).catch(ignoreUnchanged);
+      await ctx
+        .editMessageText(text, { parse_mode: "HTML", reply_markup: menuMarkup(cmd) })
+        .catch(ignoreUnchanged);
       return;
     }
     const edit = (text: string) =>
@@ -272,7 +289,17 @@ export function startBot(): void {
 
   bot.catch((err) => console.error("[bot]", redactError(err)));
   globalThis.__pennyBot = bot;
-  void bot.start();
+  void bot.start().catch((error: unknown) => {
+    if ((error as { error_code?: unknown } | null)?.error_code === 409) {
+      console.error("[bot] another poller already uses this token (409); stopping timers");
+      stopBotTimers();
+      globalThis.__pennyBot = undefined;
+      void bot.stop().catch(() => undefined);
+      return;
+    }
+    /* v8 ignore next -- the polling loop is a background watchdog, not a request path */
+    console.error("[bot]", redactError(error));
+  });
   if (!globalThis.__pennyUpdateCheck) {
     globalThis.__pennyUpdateCheck = true;
     scheduleUpdateCheck((text) => {
@@ -285,16 +312,19 @@ export function startBot(): void {
   }
   if (!globalThis.__pennyDigest) {
     globalThis.__pennyDigest = true;
-    setInterval(() => {
-      const { chatId } = getBotConfig();
-      const ws = listAllWorkspaceIds()[0];
-      const current = globalThis.__pennyBot;
-      if (current && chatId && ws !== undefined)
-        void sendScheduledDigest(current, chatId, ws).catch((err) =>
-          console.error("[digest]", redactError(err)),
-        );
-      void sendBillReminders().catch((err) => console.error("[bills]", redactError(err)));
-    }, 15 * 60_000).unref();
+    trackTimer(
+      setInterval(() => {
+        const { chatId } = getBotConfig();
+        const ws = listAllWorkspaceIds()[0];
+        const current = globalThis.__pennyBot;
+        if (current && chatId && ws !== undefined)
+          void sendScheduledDigest(current, chatId, ws).catch((err) =>
+            /* v8 ignore next -- a failed scheduled send is retried by the next tick */
+            console.error("[digest]", redactError(err)),
+          );
+        void sendBillReminders().catch((err) => console.error("[bills]", redactError(err)));
+      }, 15 * 60_000),
+    ).unref();
   }
 }
 
@@ -415,14 +445,27 @@ export async function sendSyncAlerts(
   if (text) await bot.api.sendMessage(chatId, text);
 }
 
-/** Sends a Pip briefing to the linked Telegram chat. Silent when the bot is off or the app is locked. */
-export async function sendPipBriefing(workspaceId: number, text: string): Promise<void> {
+/**
+ * Sends a Pip briefing to the linked Telegram chat. Silent when the bot is off, the app is locked
+ * or quiet hours are on; the boolean lets the caller record delivery only when it really happened.
+ */
+export async function sendPipBriefing(workspaceId: number, text: string): Promise<boolean> {
   const { chatId } = getBotConfig();
   const bot = globalThis.__pennyBot;
-  if (!bot || !chatId || isKeyLocked() || !text) return;
-  if (workspaceId <= 0) return;
+  if (!bot || !chatId || isKeyLocked() || !text) return false;
+  if (workspaceId <= 0) return false;
+  const app = getAppSettings(workspaceId);
+  if (
+    inQuietHours(new Date(), {
+      enabled: app.notifyQuietEnabled,
+      start: app.notifyQuietStart,
+      end: app.notifyQuietEnd,
+    })
+  )
+    return false;
   const parts = splitMessage(text);
   for (const part of parts) await bot.api.sendMessage(chatId, part);
+  return true;
 }
 
 /** Called after the bot is saved or removed in settings. */
@@ -443,6 +486,8 @@ function scheduleUpdateCheck(send: (text: string) => Promise<void>): void {
     const info = await latestUpdate();
     if (info) await notify(info).catch((err) => console.error("[update]", redactError(err)));
   };
-  setTimeout(() => void run(), 60_000).unref();
-  setInterval(() => void run(), DAY_MS).unref();
+  /* v8 ignore start -- the update-check timers run hours after the test process exits */
+  trackTimer(setTimeout(() => void run(), 60_000)).unref();
+  trackTimer(setInterval(() => void run(), DAY_MS)).unref();
+  /* v8 ignore stop */
 }

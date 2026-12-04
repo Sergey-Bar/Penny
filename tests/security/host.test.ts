@@ -73,4 +73,16 @@ describe("Host gate", () => {
     expect(call("evil.example", "/transactions").status).toBe(403);
     expect(call("127.0.0.1", "/transactions").status).not.toBe(403);
   });
+
+  it("admits only the Render-provided hostname", () => {
+    const previous = process.env.RENDER_EXTERNAL_HOSTNAME;
+    process.env.RENDER_EXTERNAL_HOSTNAME = "penny-demo.onrender.com";
+    try {
+      expect(call("penny-demo.onrender.com").status).not.toBe(403);
+      expect(call("other.onrender.com").status).toBe(403);
+    } finally {
+      if (previous == null) delete process.env.RENDER_EXTERNAL_HOSTNAME;
+      else process.env.RENDER_EXTERNAL_HOSTNAME = previous;
+    }
+  });
 });

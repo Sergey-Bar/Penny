@@ -43,8 +43,40 @@ const nextConfig: NextConfig = {
   },
   serverExternalPackages: ["better-sqlite3", "israeli-bank-scrapers", "@sergienko4/israeli-bank-scrapers", "israeli-pension-scrapers", "puppeteer", "puppeteer-extra", "puppeteer-extra-plugin-stealth"],
   devIndicators: false,
-  // Include shared worktree dependencies on the host and use /app inside Docker.
-  turbopack: { root: path.resolve(require.resolve("next/package.json"), "../../..") },
+  experimental: {
+    // The proxy buffers each request body, and its 10MB default would reject large backups and
+    // policy PDFs even though the proxy itself allows up to 128MB.
+    proxyClientMaxBodySize: "128mb",
+  },
+  turbopack: {
+    // Include shared worktree dependencies on the host and use /app inside Docker.
+    root: path.resolve(require.resolve("next/package.json"), "../../.."),
+    // These paths intentionally touch runtime files (data folders, the user's CLI binary, a
+    // downloaded statement). Turbopack cannot know the paths statically and warns that it traced
+    // the whole project; the warning is acknowledged here instead of hiding a real module issue.
+    ignoreIssue: [
+      {
+        path: "**/src/app/api/data/wipe/route.ts",
+        title: "Dynamic filesystem access causes tracing of the whole project",
+      },
+      {
+        path: "**/src/server/ai/cli-agent.ts",
+        title: "Dynamic filesystem access causes tracing of the whole project",
+      },
+      {
+        path: "**/src/server/ai/ollama-manager.ts",
+        title: "Dynamic filesystem access causes tracing of the whole project",
+      },
+      {
+        path: "**/src/server/lib/folder-import.ts",
+        title: "Dynamic filesystem access causes tracing of the whole project",
+      },
+      {
+        path: "**/src/server/pension/custom-scrapers.ts",
+        title: "Dynamic filesystem access causes tracing of the whole project",
+      },
+    ],
+  },
   async headers() {
     return [
       {

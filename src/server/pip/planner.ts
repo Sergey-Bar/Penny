@@ -66,12 +66,16 @@ function findCategory(question: string, names: string[]): string | undefined {
 }
 
 function extractAmount(text: string): number | null {
-  const match = text.match(
-    /(?:₪|ש["״]?ח|ils|nis|shekels?)?\s*([\d][\d,.]{0,12})\s*(?:₪|ש["״]?ח|ils|nis|shekels?)?/i,
-  );
-  if (!match) return null;
-  const value = Number(match[1].replace(/,/g, ""));
-  return Number.isFinite(value) && value > 0 ? value : null;
+  // A loan question contains several numbers: the principal, the term and the rate. Keep the
+  // largest number that is not a percentage or a duration, so "25 שנה של 1,200,000" is 1,200,000.
+  let best: number | null = null;
+  for (const match of text.matchAll(/\d[\d,]*(?:\.\d+)?/g)) {
+    const rest = text.slice(match.index! + match[0].length);
+    if (/^\s*(?:%|years?\b|yrs?\b|שנים|שנה)/i.test(rest)) continue;
+    const value = Number(match[0].replace(/,/g, ""));
+    if (Number.isFinite(value) && value > 0 && (best === null || value > best)) best = value;
+  }
+  return best;
 }
 
 function extractPercent(text: string): number | null {

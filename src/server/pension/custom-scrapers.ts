@@ -12,6 +12,7 @@ import type { PensionCredentials } from "@/lib/pension";
 import { readStatementTable } from "@/lib/file-import";
 import { SYNC_ERRORS } from "@/lib/sync-errors";
 import { redactError } from "@/server/lib/redact";
+import { pennyEnv } from "@/lib/legacy-names";
 import {
   failed,
   parseAltshulerCards,
@@ -521,6 +522,8 @@ async function scrapeHarel(page: Page, args: ScrapeArgs): Promise<ScrapeOutcome>
       .catch(() => {});
   }
 
+  /* v8 ignore next -- needs a real Harel browser page */
+  await page.waitForNetworkIdle({ idleTime: 800, timeout: 15000 }).catch(() => {});
   const deadline = Date.now() + 25000;
   let cards: { name: string; amount: string }[] = [];
   while (Date.now() < deadline) {
@@ -543,16 +546,18 @@ async function scrapeHarel(page: Page, args: ScrapeArgs): Promise<ScrapeOutcome>
           candidates.push({ el, name, amount });
         }
         const out: { name: string; amount: string }[] = [];
-        const seen = new Set<string>();
+        /* v8 ignore start -- runs inside the browser page, covered by the parser test instead */
+        const seen = new Set<Element>();
         for (const item of candidates) {
           // Drop wrapper containers that enclose another matched card element.
           const isWrapper = candidates.some(
             (other) => other.el !== item.el && item.el.contains(other.el),
           );
-          if (isWrapper || seen.has(item.name)) continue;
-          seen.add(item.name);
+          if (isWrapper || seen.has(item.el)) continue;
+          seen.add(item.el);
           out.push({ name: item.name, amount: item.amount });
         }
+        /* v8 ignore stop */
         return out;
       })
       .catch(() => []);
@@ -574,8 +579,9 @@ export type CustomFund = keyof typeof SCRAPERS;
 /** Runs one of our own Puppeteer scrapers. The browser is always closed; nothing is written to disk but the temp export. */
 export async function scrapeCustom(fund: CustomFund, args: ScrapeArgs): Promise<ScrapeOutcome> {
   const headless = args.headless ?? process.env.PENSION_SCRAPERS_HEADFUL !== "1";
+  // The honored name is PENNY_DISABLE_CHROMIUM_SANDBOX, as in the compose file and the docs.
   const noSandbox =
-    process.env.DISABLE_CHROMIUM_SANDBOX === "1" || process.env.PENSION_SCRAPERS_NO_SANDBOX === "1";
+    pennyEnv("DISABLE_CHROMIUM_SANDBOX") === "1" || process.env.PENSION_SCRAPERS_NO_SANDBOX === "1";
   const browser = (await puppeteer.launch({
     headless,
     defaultViewport: headless ? { width: 1280, height: 900 } : null,

@@ -4,7 +4,6 @@ import { getDb } from "../db/index";
 import { normalizeMerchant } from "../rules/normalize";
 import { addDays, daysBetween, israelDay, monthKey } from "../lib/date-utils";
 import { isCardProvider } from "../lib/card-providers";
-import { usesScraperFork } from "../scrapers/select";
 import { detectRecurring, isActive, type Series } from "./recurring";
 import { createManualRecurring } from "./manual-recurring";
 import { projectInstallments, type ProjectedPayment } from "./installments";
@@ -61,8 +60,8 @@ function loadPendingByAccount(workspaceId: number): Map<string, number> {
   const byAccount = new Map<string, number>();
   for (const r of rows) {
     if (!isCardProvider(r.provider)) continue;
-    // The fork reports pending charges unsigned; the default library signs them like completed rows (refunds positive).
-    const charge = usesScraperFork(r.provider) ? Math.abs(r.amount) : -r.amount;
+    // Ingestion signs pending rows like completed ones: charges negative, refunds positive.
+    const charge = -r.amount;
     byAccount.set(r.account, (byAccount.get(r.account) ?? 0) + charge);
   }
   return byAccount;

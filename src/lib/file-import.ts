@@ -1,7 +1,8 @@
 import { utcDay } from "@/lib/dates";
 import { decodeStatementText, parseAmount, parseCsv, sniffFileKind } from "@/lib/csv";
 import { roundCents } from "@/lib/money";
-import { readXlsx } from "@/lib/xlsx";
+import { elements, readXlsx } from "@/lib/xlsx";
+import { matchStored, type StoredCandidate } from "@/lib/import/dedupe";
 
 /** Bank / credit-card statement import: header detection, column mapping and row parsing. */
 export const IMPORT_FIELDS = ["date", "description", "amount", "debit", "credit"] as const;
@@ -191,11 +192,15 @@ export function scanAmounts(body: string[][], map: ImportMap): number[] {
 }
 
 /**
- * Card statements list charges as positive; bank statements list them as negative. If the file has
- * any negative amount, spending is negative and positive values are incomes or refunds.
+ * Card statements list charges as positive; bank statements list them as negative. Decide by the
+ * majority of signs, so a single refund does not turn a whole card export into income.
  */
 export function inferPositiveIsExpense(amounts: number[]): boolean {
-  return !amounts.some((n) => n < 0);
+  if (amounts.length === 0) return true;
+  const positives = amounts.filter((n) => n > 0).length;
+  const negatives = amounts.filter((n) => n < 0).length;
+  // A tie is not a majority: keep the signed bank reading, where the negative row is spending.
+  return positives > negatives;
 }
 
 /** Fallback when no row looks like a header: the first row with at least two non-empty cells. */
@@ -247,28 +252,42 @@ export function buildImportRows(
 
 const importKey = (r: ImportRow) => `${r.date}|${r.amount}|${r.description}`;
 
+export interface StoredImportRow {
+  date: string;
+  amount: number;
+  description?: string;
+}
+
 /**
  * Marks rows already stored for this account, whether a bank sync or an earlier file stored them.
- * A stored row matches a file row with the same amount dated within a day (banks and exports often
- * differ by a day and in the description text); each stored row matches at most one file row, so two
- * real coffees both survive. `seq` numbers identical rows in the file (for dedup_sequence).
+ * The same scorer as the v2 importer is used, so the description counts: a real charge with the
+ * same amount but a different merchant is kept, while a similar merchant a day either side is a
+ * duplicate. Each stored row matches at most one file row. `seq` numbers identical rows in the
+ * file (for dedup_sequence).
  */
-export function markDuplicates(rows: ImportRow[], stored: { date: string; amount: number }[]) {
-  const day = (d: string) => Date.parse(d.slice(0, 10)) / 86_400_000;
-  const pool = stored.map((r) => ({ day: day(r.date), amount: r.amount, used: false }));
+export function markDuplicates(rows: ImportRow[], stored: StoredImportRow[]) {
+  const candidates: StoredCandidate[] = stored.map((r, index) => ({
+    id: index + 1,
+    accountId: 0,
+    date: r.date.slice(0, 10),
+    description: r.description ?? "",
+    signedAmount: r.amount,
+  }));
+  const matches = matchStored(
+    rows.map((r) => ({
+      accountId: 0,
+      date: r.date,
+      description: r.description,
+      signedAmount: r.amount,
+    })),
+    candidates,
+  );
   const seen = new Map<string, number>();
-  return rows.map((r) => {
+  return rows.map((r, index) => {
     const k = importKey(r);
     const seq = (seen.get(k) ?? 0) + 1;
     seen.set(k, seq);
-    const d = day(r.date);
-    let best: (typeof pool)[number] | undefined;
-    for (const p of pool) {
-      if (p.used || p.amount !== r.amount || Math.abs(p.day - d) > 1) continue;
-      if (!best || Math.abs(p.day - d) < Math.abs(best.day - d)) best = p;
-    }
-    if (best) best.used = true;
-    return { ...r, seq, duplicate: best !== undefined };
+    return { ...r, seq, duplicate: matches[index].status !== "new" };
   });
 }
 
@@ -297,11 +316,13 @@ export function parseHtmlTable(html: string): string[][] {
       .replace(/\s+/g, " ")
       .trim();
   const rows: string[][] = [];
-  for (const tr of html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
+  for (const tr of elements(html, "tr")) {
     const row: string[] = [];
-    for (const td of tr[1].matchAll(/<t([dh])\b([^>]*)>([\s\S]*?)<\/t\1>/gi)) {
+    for (const td of (tr.inner ?? "").matchAll(/<t([dh])\b([^>]*)>([\s\S]*?)<\/t\1>/gi)) {
       row.push(text(td[3]));
-      for (let k = Number(/colspan="?(\d+)/i.exec(td[2])?.[1] ?? 1); k > 1; k--) row.push("");
+      const rawSpan = Number(/colspan="?(\d+)/i.exec(td[2])?.[1] ?? 1);
+      const span = Number.isFinite(rawSpan) ? Math.min(1000, Math.max(1, Math.trunc(rawSpan))) : 1;
+      for (let k = span; k > 1; k--) row.push("");
     }
     if (row.some((c) => c)) rows.push(row);
   }
@@ -334,6 +355,8 @@ export interface StatementImport {
   skipped: number;
   /** Card statements read their own sign; "bank" keeps it, so a refund stays an expense. */
   source: "bank" | "card";
+  /** No negative amount in a single amount column: positive values were treated as expenses. */
+  signAssumed: boolean;
 }
 
 /** File → transactions with the auto-detected columns (the unattended folder import). Throws "noHeader". */
@@ -344,7 +367,13 @@ export async function statementRows(bytes: Uint8Array, name: string): Promise<St
   const map = guessColumns(table[h]);
   const body = table.slice(h + 1);
   const dates = map.date == null ? [] : body.map((r) => r[map.date!] ?? "");
-  const positiveIsExpense = inferPositiveIsExpense(scanAmounts(body, map));
+  const amounts = scanAmounts(body, map);
+  const positiveIsExpense = inferPositiveIsExpense(amounts);
   const { rows, skipped } = buildImportRows(body, map, positiveIsExpense, detectDateOrder(dates));
-  return { rows, skipped, source: positiveIsExpense ? "card" : "bank" };
+  return {
+    rows,
+    skipped,
+    source: positiveIsExpense ? "card" : "bank",
+    signAssumed: map.amount != null && positiveIsExpense && !amounts.some((n) => n < 0),
+  };
 }

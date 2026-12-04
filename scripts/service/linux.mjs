@@ -5,6 +5,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { PORT, REPO_ROOT, renderTemplate } from "./paths.mjs";
 import { addManagedBlock, removeManagedBlock } from "./hosts.mjs";
+import { rotateLogs } from "./logs.mjs";
 
 const UNIT_NAME = "penny.service";
 const UNIT_DIR = path.join(
@@ -31,6 +32,16 @@ function ensureLogDir() {
     fs.chmodSync(LOG_DIR, 0o700);
   } catch {
     // best-effort
+  }
+}
+
+// A user service needs lingering to keep running after logout, and after a reboot at boot time.
+function enableLinger() {
+  const r = spawnSync(systemBin("loginctl"), ["enable-linger"], { stdio: "ignore" });
+  if (r.status !== 0) {
+    console.warn(
+      "Could not enable lingering. Run `loginctl enable-linger $USER` to keep Penny running after logout.",
+    );
   }
 }
 
@@ -93,9 +104,13 @@ export async function run(cmd, { friendlyUrl }) {
       preflight();
       ensureSystemdAvailable();
       ensureLogDir();
+      rotateLogs(LOG_DIR);
       writeUnit();
       systemctl(["daemon-reload"]);
-      systemctl(["enable", "--now", UNIT_NAME]);
+      enableLinger();
+      systemctl(["enable", UNIT_NAME]);
+      // restart also starts the service, and replaces a running unit after an update.
+      systemctl(["restart", UNIT_NAME]);
       try {
         addManagedBlock();
       } catch (err) {
@@ -146,9 +161,12 @@ export async function run(cmd, { friendlyUrl }) {
       return;
     }
     case "logs": {
-      spawnSync(systemBin("journalctl"), ["--user", "-u", UNIT_NAME, "-f"], {
-        stdio: "inherit",
-      });
+      // The unit appends to files, not the journal, so tail the files the unit writes.
+      ensureLogDir();
+      const outLog = path.join(LOG_DIR, "out.log");
+      const errLog = path.join(LOG_DIR, "err.log");
+      console.log(`tail -f ${errLog} ${outLog}`);
+      spawnSync(systemBin("tail"), ["-f", errLog, outLog], { stdio: "inherit" });
       return;
     }
     case "open": {

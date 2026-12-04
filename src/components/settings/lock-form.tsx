@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { unlockWithPasskey } from "@/lib/passkey-client";
+import { ApiError, fetchJSON } from "@/lib/api";
 
 /** The one field on the lock screen. A wrong try waits longer each time (the server enforces it). */
 export function LockForm({ next, hasPasskey = false }: { next: string; hasPasskey?: boolean }) {
@@ -20,16 +21,22 @@ export function LockForm({ next, hasPasskey = false }: { next: string; hasPasske
       onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
-        const res = await fetch("/api/lock/unlock", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ secret }),
-        }).catch(() => null);
-        if (res?.ok) return window.location.assign(next);
-        const body = ((await res?.json().catch(() => ({}))) ?? {}) as { retryAfter?: number };
-        setSecret("");
-        setError(t(res?.status === 429 ? "wait" : "wrong", { seconds: body.retryAfter ?? 1 }));
-        setBusy(false);
+        try {
+          await fetchJSON("/api/lock/unlock", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ secret }),
+          });
+          return window.location.assign(next);
+        } catch (err) {
+          const apiError = err instanceof ApiError ? err : null;
+          const retryAfter =
+            (apiError?.details as { retryAfter?: number } | undefined)?.retryAfter ?? 1;
+          setSecret("");
+          setError(t(apiError?.status === 429 ? "wait" : "wrong", { seconds: retryAfter }));
+        } finally {
+          setBusy(false);
+        }
       }}
     >
       <div className="space-y-2">

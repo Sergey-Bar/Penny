@@ -5,6 +5,7 @@ import path from "node:path";
 import { dataDir } from "@/server/lib/data-dir";
 import { writeOwnerOnly } from "@/server/lib/encryption";
 import { isLockEnabled } from "@/server/lib/app-lock";
+import { isLanEnabled } from "@/server/lib/lan-access";
 import { logError } from "@/server/lib/log";
 import {
   invalidRemoteUsers,
@@ -187,6 +188,12 @@ function assertConfigured(input: {
   if (input.mode === "off") return;
   if (!isLockEnabled())
     throw new RemoteAccessError("Turn on the app lock before remote access", "lock_required", 409);
+  if (input.mode === "proxy" && isLanEnabled())
+    throw new RemoteAccessError(
+      "Turn off phone access on the home network before Tailscale Serve",
+      "lan_enabled",
+      409,
+    );
   if (input.mode === "proxy") {
     if (!input.host)
       throw new RemoteAccessError(

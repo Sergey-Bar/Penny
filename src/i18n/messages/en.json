@@ -1447,6 +1447,8 @@
       "lanLabel": "Allow phone access",
       "lanLockRequired": "Needs the app lock.",
       "lanUnencrypted": "Traffic on your home network isn't encrypted. Use this only on a network you trust.",
+      "lanTailscaleHint": "Plain HTTP on your Wi-Fi can be read by anyone on the network. To reach Penny from outside your home, use Tailscale Serve instead of exposing this port.",
+      "lanProxyConflict": "Turn off Tailscale remote access before enabling phone access.",
       "lanOpenOnPhone": "On your phone, open in the browser:",
       "lanNoNetwork": "No local network connection found. Connect to Wi-Fi and refresh.",
       "lanFirewall": "The first time, Windows may ask whether to allow network access. Allow it for private networks only.",
@@ -2282,6 +2284,7 @@
   "investments": {
     "title": "Investments",
     "subtitle": "Your assets and liabilities",
+    "allProviders": "All",
     "addAsset": "Add asset",
     "importCsv": "Import file",
     "loadFailed": "Assets did not load. Try again.",
@@ -7199,5 +7202,47 @@
     "proxyNoFunnel": "Serve only. Funnel would expose Penny to the public internet and is refused.",
     "active": "Remote access is on for {host}.",
     "inactive": "Remote access is off."
+  },
+  "futureBreakdowns": {
+    "assetsHint": "Total assets: bank accounts, investments, pension, study funds, property and other assets.",
+    "liabilitiesHint": "Total liabilities: mortgages, loans and credit balances.",
+    "totalAssets": "Total assets",
+    "noLiabilities": "No liabilities recorded.",
+    "totalLiabilities": "Total liabilities",
+    "taxedGain": "Taxed (25% on positive gain):",
+    "noTaxableGain": "No taxable holdings with positive gain.",
+    "gain": "Gain:",
+    "totalTaxableGain": "Total taxable gain ({amount}) × 25%",
+    "excludedFromTax": "Excluded from tax:",
+    "exempt": "exempt",
+    "noPositiveGain": "No positive gain / cost missing ({count})",
+    "liquidIncluded": "Liquid assets included:",
+    "totalLiquid": "Total liquid",
+    "lessDebts": "Less debts (excl. mortgage)",
+    "mortgageExcluded": "Mortgage ({amount}) excluded as payments are in monthly spending.",
+    "lessFutureTax": "Less future capital gains tax",
+    "excludedIlliquid": "Excluded (illiquid — {amount}):",
+    "availableEarlyRetirement": "= Available for early retirement"
+  },
+  "otpDialog": {
+    "submitFailed": "Failed to submit code",
+    "required": "Verification code required",
+    "placeholder": "Enter SMS code",
+    "sending": "Sending…",
+    "submit": "Submit"
+  },
+  "sonner": {
+    "notifications": "Notifications"
+  },
+  "investmentHouses": {
+    "connectedHeading": "Connected investment houses · {count}",
+    "deleteAssetsQuestion": "Delete synced assets too?",
+    "disconnectDelete": "Disconnect & delete",
+    "keepAssets": "Keep assets",
+    "childSuffix": "Child",
+    "childAccount": "Child account",
+    "labelOptional": "Label (optional)",
+    "labelPlaceholder": "e.g. Mine / Kid 1",
+    "childAccountToggle": "Child's account"
   }
 }

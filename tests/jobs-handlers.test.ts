@@ -22,6 +22,8 @@ beforeAll(async () => {
   queue = await import("@/server/jobs/queue");
   const maintenance = await import("@/server/jobs/handlers/maintenance");
   maintenance.registerMaintenanceJobHandlers();
+  const pip = await import("@/server/jobs/handlers/pip");
+  pip.registerPipJobHandlers();
   const { createWorkspace } = await import("@/server/db/queries/workspaces");
   ws = createWorkspace("Handlers").id;
 });
@@ -69,6 +71,40 @@ describe("scheduler", () => {
       }[]
     ).map((row) => row.type);
     expect(types).toEqual(["integrity.check", "intelligence.refresh", "reclassify.workspace"]);
+  });
+
+  it("waits for a reasonable hour before the daily briefing and keeps the handler attempt cap", () => {
+    const previous = process.env.PENNY_PIP_V2;
+    process.env.PENNY_PIP_V2 = "on";
+    try {
+      db.prepare("DELETE FROM jobs WHERE type = 'pip.briefing'").run();
+      const count = () =>
+        (
+          db
+            .prepare(
+              "SELECT COUNT(*) AS n FROM jobs WHERE type = 'pip.briefing' AND workspace_id = ?",
+            )
+            .get(ws) as { n: number }
+        ).n;
+
+      schedule.enqueueScheduledJobs(Date.parse("2026-12-02T05:00:00Z")); // 07:00 in Israel
+      expect(count()).toBe(0);
+
+      schedule.enqueueScheduledJobs(Date.parse("2026-12-02T06:00:00Z")); // 08:00 in Israel
+      expect(count()).toBe(1);
+      expect(
+        (
+          db
+            .prepare(
+              "SELECT max_attempts FROM jobs WHERE type = 'pip.briefing' AND workspace_id = ?",
+            )
+            .get(ws) as { max_attempts: number }
+        ).max_attempts,
+      ).toBe(3);
+    } finally {
+      if (previous === undefined) delete process.env.PENNY_PIP_V2;
+      else process.env.PENNY_PIP_V2 = previous;
+    }
   });
 
   it("starts one timer and is safe to call twice", () => {

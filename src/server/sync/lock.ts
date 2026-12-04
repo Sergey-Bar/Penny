@@ -27,6 +27,17 @@ function credentialLockName(credentialId: number): string {
   return `${CREDENTIAL_PREFIX}${credentialId}`;
 }
 
+/**
+ * A single bank connection may run for ten minutes, longer than the five-minute lease. Every holder
+ * renews its own lease, so callers cannot forget the heartbeat and a second process cannot take over
+ * a sync that is still writing.
+ */
+function autoHeartbeat(name: string, owner: string, ttlSeconds: number): () => void {
+  const timer = setInterval(() => heartbeatLock(name, owner, ttlSeconds), 30_000);
+  timer.unref?.();
+  return () => clearInterval(timer);
+}
+
 function hasLiveCredentialLock(): boolean {
   return !!getDb()
     .prepare(
@@ -46,9 +57,11 @@ export function tryAcquireSync(kind: SyncLockKind, ttlSeconds = TTL_SECONDS): Sy
   const owner = `sync:${kind}:${process.pid}:${randomUUID()}`;
   if (!acquireLock(LOCK_NAME, owner, ttlSeconds, { kind, pid: process.pid })) return null;
   let released = false;
+  const stopHeartbeat = autoHeartbeat(LOCK_NAME, owner, ttlSeconds);
   const lease = (() => {
     if (released) return;
     released = true;
+    stopHeartbeat();
     releaseLock(LOCK_NAME, owner);
   }) as SyncLease;
   lease.owner = owner;
@@ -70,9 +83,11 @@ export function tryAcquireCredentialSync(
   const owner = `${name}:${kind}:${process.pid}:${randomUUID()}`;
   if (!acquireLock(name, owner, ttlSeconds, { kind, credentialId, pid: process.pid })) return null;
   let released = false;
+  const stopHeartbeat = autoHeartbeat(name, owner, ttlSeconds);
   const lease = (() => {
     if (released) return;
     released = true;
+    stopHeartbeat();
     releaseLock(name, owner);
   }) as SyncLease;
   lease.owner = owner;

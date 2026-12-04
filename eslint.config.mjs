@@ -22,10 +22,37 @@ const eslintConfig = defineConfig([
     "website/assets/boopface/**",
   ]),
   // A leading underscore marks a value dropped on purpose.
-  { rules: { "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", caughtErrorsIgnorePattern: "^_" }] } },
+  {
+    rules: {
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_", caughtErrorsIgnorePattern: "^_" },
+      ],
+    },
+  },
   // The UTC day is the wrong "today" for two or three hours every night in Israel.
   {
     files: ["src/**"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "CallExpression[callee.property.name='slice'][arguments.0.value=0][arguments.1.value=10][callee.object.callee.property.name='toISOString']",
+          message:
+            "Use israelToday() for the current day, israelDay(value) for a stored instant, or utcDay(date) for a date built in UTC (src/lib/dates.ts).",
+        },
+        {
+          selector: "CallExpression[callee.name='fetch'][arguments.0.value=/^\\/api/]",
+          message:
+            "Use fetchJSON() from src/lib/api.ts (or apiFetch() for a stream/download) so the workspace and profile headers are sent.",
+        },
+      ],
+    },
+  },
+  // The API client is the one place that may call fetch("/api…"): it is where the headers are added.
+  {
+    files: ["src/lib/api.ts"],
     rules: {
       "no-restricted-syntax": [
         "error",

@@ -8,6 +8,7 @@ import {
   getJob,
   heartbeatJob,
   queueStats,
+  requeueExpiredLeases,
   retryDeadJob,
 } from "@/server/jobs/queue";
 import { acquireLock, releaseLock } from "@/server/jobs/locks";
@@ -94,6 +95,38 @@ describe("job queue", () => {
     ).toBe("dead");
     expect(getJob(id)?.status).toBe("dead");
     expect(retryDeadJob(id)).toBe(true);
+    expect(getJob(id)?.status).toBe("queued");
+  });
+
+  it("dead-letters an expired lease once the attempt cap is reached", () => {
+    const { id } = enqueueJob({
+      workspaceId: 1,
+      type: "sync.run",
+      idempotencyKey: "expired",
+      maxAttempts: 1,
+    });
+    expect(claimNextJob("critical", "owner")?.id).toBe(id);
+    getDb()
+      .prepare("UPDATE jobs SET lease_expires_at = datetime('now', '-1 minute') WHERE id = ?")
+      .run(id);
+
+    expect(requeueExpiredLeases()).toBe(1);
+    expect(getJob(id)?.status).toBe("dead");
+  });
+
+  it("requeues an expired lease while attempts remain", () => {
+    const { id } = enqueueJob({
+      workspaceId: 1,
+      type: "sync.run",
+      idempotencyKey: "expired-retry",
+      maxAttempts: 2,
+    });
+    expect(claimNextJob("critical", "owner")?.id).toBe(id);
+    getDb()
+      .prepare("UPDATE jobs SET lease_expires_at = datetime('now', '-1 minute') WHERE id = ?")
+      .run(id);
+
+    expect(requeueExpiredLeases()).toBe(1);
     expect(getJob(id)?.status).toBe("queued");
   });
 

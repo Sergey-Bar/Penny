@@ -6,6 +6,10 @@ import { assertCanonicalAmount } from "@/lib/money-contract";
 import { normalizeMerchant } from "@/lib/merchant-normalize";
 import { isValidOwner, normalizeTag } from "@/lib/tags";
 import { EditError } from "@/server/db/queries/transaction-edits";
+import { cleanDependencies } from "@/server/db/queries/imports";
+import { unlinkPayback } from "@/server/db/queries/paybacks";
+import { processFileCleanup } from "@/server/db/queries/receipts";
+import { softDeleteTransaction } from "@/server/db/queries/transactions";
 
 /** Rows the user typed in (cash wallet or the add sheet). Everything else came from a bank/file and would return on the next sync. */
 export const MANUAL_PROVIDERS = ["cash", "manual"];
@@ -331,12 +335,16 @@ export function updateTransactionFields(
   })();
 }
 
-/** Deletes a manual row and returns what is needed to re-create it (undo). Bank rows cannot be deleted: they would come back on the next sync. */
+/**
+ * Moves a manual row to the trash and returns what is needed to re-create it. Bank rows cannot be
+ * deleted: they would come back on the next sync. Receipt files follow the row out, so the trash
+ * never keeps a link to a file that is already gone.
+ */
 export function deleteManualTransaction(db: Database.Database, ws: number, id: number) {
   const row = db
     .prepare(
       `SELECT provider, kind, ABS(charged_amount) AS amount, substr(date,1,10) AS date, description, category_id AS categoryId, account_number AS account, memo, owner, is_excluded AS excluded, business_share_pct AS businessSharePct
-     FROM transactions WHERE workspace_id=? AND id=?`,
+     FROM transactions WHERE workspace_id=? AND id=? AND deleted_at IS NULL`,
     )
     .get(ws, id) as { provider: string; excluded: number; [k: string]: unknown } | undefined;
   if (!row) throw new EditError("Transaction not found", 404);
@@ -348,7 +356,20 @@ export function deleteManualTransaction(db: Database.Database, ws: number, id: n
       .prepare("SELECT tag FROM transaction_tags WHERE workspace_id=? AND transaction_id=?")
       .all(ws, id) as { tag: string }[]
   ).map((t) => t.tag);
-  db.prepare("DELETE FROM transactions WHERE workspace_id=? AND id=?").run(ws, id);
+  const deleted = db.transaction(() => {
+    // A soft delete does not fire the hard-delete trigger, so undo the payback links explicitly:
+    // the credit must get its own kind, category and business share back before it is left alone.
+    const links = db
+      .prepare(
+        "SELECT credit_id AS creditId FROM transaction_links WHERE workspace_id = ? AND (credit_id = ? OR expense_id = ?)",
+      )
+      .all(ws, id, id) as { creditId: number }[];
+    for (const { creditId } of links) unlinkPayback(ws, creditId, db);
+    cleanDependencies(ws, [id], db);
+    return softDeleteTransaction(ws, id, db);
+  })();
+  if (!deleted) throw new EditError("Transaction not found", 404);
+  processFileCleanup();
   return { ...rest, excluded: !!excluded, tags };
 }
 

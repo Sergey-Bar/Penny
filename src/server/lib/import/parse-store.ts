@@ -25,6 +25,7 @@ export interface StoredParse {
 }
 
 const TTL_MS = 30 * 60 * 1000;
+const MAX_ENTRIES = 10;
 const store = new Map<string, StoredParse>();
 
 /** Drop every expired parse, not only the id a request happened to visit. */
@@ -38,6 +39,11 @@ function sweepExpired(): void {
 /** A random, workspace-scoped parse token; memory-only and gone on restart (the file stays pending). */
 export function putParse(parse: Omit<StoredParse, "createdAt">): string {
   sweepExpired();
+  while (store.size >= MAX_ENTRIES) {
+    const oldest = store.keys().next().value;
+    if (oldest === undefined) break;
+    store.delete(oldest);
+  }
   const id = `p_${randomBytes(12).toString("hex")}`;
   store.set(id, { ...parse, createdAt: Date.now() });
   return id;

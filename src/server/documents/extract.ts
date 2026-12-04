@@ -3,12 +3,13 @@ import "server-only";
 import { extractText, getDocumentProxy } from "unpdf";
 import { aiSupportsImages, completeAI } from "@/server/ai/ask";
 import { redact } from "@/server/lib/redact";
+import { isPipKillSwitch } from "@/server/ai/gate";
 import { getGlobalSetting } from "@/server/db/queries/settings";
 import { israelToday } from "@/server/lib/date-utils";
 import { getTaxPack } from "@/lib/tax-pack";
-import { sniffFileKind, decodeStatementText } from "@/lib/csv";
+import { parseAmount, sniffFileKind, decodeStatementText } from "@/lib/csv";
 import { sniffImageType } from "@/lib/text-import";
-import { statementRows } from "@/lib/file-import";
+import { inferPositiveIsExpense, statementRows } from "@/lib/file-import";
 import { parsePensionReport } from "@/lib/pension-report";
 import { parsePensionReportCsv } from "@/lib/pension-report-csv";
 import type {
@@ -45,7 +46,7 @@ const empty = (kind: DocumentKind): DocumentExtraction => ({
 });
 
 const aiDisabled = () =>
-  process.env.PENNY_PIP_KILL === "1" || (getGlobalSetting("ai_provider") ?? "none") === "none";
+  isPipKillSwitch() || (getGlobalSetting("ai_provider") ?? "none") === "none";
 
 /** Pulls the first JSON object out of a model reply, which often wraps it in prose or a fence. */
 function jsonObject(raw: string): Record<string, unknown> | null {
@@ -70,8 +71,16 @@ const num = (v: unknown): number | null => {
   return Number.isFinite(n) ? Math.round(n * 100) / 100 : null;
 };
 
-const iso = (v: unknown): string | null =>
-  typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) ? v : null;
+const iso = (v: unknown): string | null => {
+  if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
+  const [year, month, day] = v.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+    ? v
+    : null;
+};
 
 function proposedTransactions(value: unknown, confidence: number): ProposedTransaction[] {
   if (!Array.isArray(value)) return [];
@@ -119,11 +128,22 @@ function evidenceOf(value: unknown): DocumentEvidence[] {
   });
 }
 
-/** A dated money line in a PDF's text, for the deterministic statement pass. */
-function statementFromText(text: string, confidence = 0.64): ProposedTransaction[] {
-  const out: ProposedTransaction[] = [];
+/**
+ * A dated money line in a PDF's text, for the deterministic statement pass. Card statements often
+ * have no negative row at all, so positive values are treated as expenses instead of income; a
+ * refund printed as `120.00-` is still recognised as money coming back.
+ */
+function statementFromText(
+  text: string,
+  confidence = 0.64,
+): { transactions: ProposedTransaction[]; signAssumed: boolean } {
+  const parsed: {
+    date: string;
+    description: string;
+    amount: number;
+  }[] = [];
   const lineRe =
-    /(?:^|\n)\s*(?:(\d{4}-\d{2}-\d{2})|(\d{1,2})[./](\d{1,2})[./](\d{2,4}))\s+(.{2,120}?)\s+(-?[\d,]+(?:\.\d{1,2})?)\s*(?:₪|ש"ח|ILS)?\s*(?=\n|$)/g;
+    /(?:^|\n)\s*(?:(\d{4}-\d{2}-\d{2})|(\d{1,2})[./](\d{1,2})[./](\d{2,4}))\s+(.{2,120}?)\s+(-?[\d,]+(?:\.\d{1,2})?-?)\s*(?:₪|ש"ח|ILS)?\s*(?=\n|$)/g;
   for (const match of text.matchAll(lineRe)) {
     let date = match[1] ?? "";
     if (!date) {
@@ -134,18 +154,31 @@ function statementFromText(text: string, confidence = 0.64): ProposedTransaction
       date = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
     }
     const description = match[5].replace(/\s+/g, " ").trim();
-    const amount = num(match[6]);
+    const amount = parseAmount(match[6]);
     if (!iso(date) || !description || amount == null || amount === 0) continue;
-    out.push({
-      date,
-      description: description.slice(0, 200),
-      amount: Math.abs(amount),
-      kind: amount < 0 ? "expense" : "income",
-      confidence,
-    });
-    if (out.length >= 500) break;
+    parsed.push({ date, description: description.slice(0, 200), amount });
+    if (parsed.length >= 500) break;
   }
-  return out;
+  // Same majority rule as the CSV reader: one refund must not turn 40 charges into income. With no
+  // negative line at all, positive values are spending and the caller gets a sign warning.
+  const positiveIsExpense = inferPositiveIsExpense(parsed.map((row) => row.amount));
+  const signAssumed = parsed.length > 0 && !parsed.some((row) => row.amount < 0);
+  return {
+    signAssumed,
+    transactions: parsed.map((row) => ({
+      date: row.date,
+      description: row.description,
+      amount: Math.abs(row.amount),
+      kind: positiveIsExpense
+        ? row.amount > 0
+          ? "expense"
+          : "income"
+        : row.amount < 0
+          ? "expense"
+          : "income",
+      confidence,
+    })),
+  };
 }
 
 const STATEMENT_SYSTEM = `You read a bank or card statement and list every money movement.
@@ -306,7 +339,7 @@ export async function extractDocument(input: ExtractInput): Promise<DocumentExtr
 
   if (kind === "statement" && (fileKind === "xlsx" || fileKind === "xls" || fileKind === "text")) {
     try {
-      const { rows, skipped } = await statementRows(bytes, name);
+      const { rows, skipped, signAssumed } = await statementRows(bytes, name);
       const transactions = rows.map((row) => ({
         ...row,
         kind: row.amount < 0 ? ("expense" as const) : ("income" as const),
@@ -318,7 +351,10 @@ export async function extractDocument(input: ExtractInput): Promise<DocumentExtr
         fields: { rows: transactions.length, skipped },
         transactions,
         evidence: [{ label: "file", quote: name }],
-        warnings: skipped ? ["skipped_rows"] : [],
+        warnings: [
+          ...(skipped ? ["skipped_rows"] : []),
+          ...(signAssumed ? ["sign_assumed_expense"] : []),
+        ],
       });
     } catch {
       // An unusual export: fall through to text/AI.
@@ -376,7 +412,7 @@ export async function extractDocument(input: ExtractInput): Promise<DocumentExtr
   }
 
   if (kind === "statement" && text) {
-    const transactions = statementFromText(text);
+    const { transactions, signAssumed } = statementFromText(text);
     if (transactions.length) {
       return finish({
         ...base,
@@ -384,6 +420,7 @@ export async function extractDocument(input: ExtractInput): Promise<DocumentExtr
         fields: { rows: transactions.length },
         transactions,
         evidence: [{ label: "text", quote: transactions[0]?.description }],
+        warnings: signAssumed ? ["sign_assumed_expense"] : [],
       });
     }
   }
@@ -393,15 +430,20 @@ export async function extractDocument(input: ExtractInput): Promise<DocumentExtr
       .split(/\r?\n/)
       .map((l) => l.trim())
       .filter(Boolean);
-    const totalLine = lines.find((l) => /total|סהכ|לתשלום/i.test(l));
+    const totalLine = lines.find((l) => /total|סה["״]?כ|לתשלום/i.test(l));
     const amount = totalLine ? num(totalLine.match(/-?[\d,]+(?:\.\d{1,2})?/)?.[0]) : null;
     const dateLine = lines.find((l) => /\d{1,2}[./]\d{1,2}[./]\d{2,4}/.test(l));
     const rawDate = dateLine?.match(/(\d{1,2})[./](\d{1,2})[./](\d{2,4})/);
+    const receiptDate = rawDate
+      ? iso(
+          `${Number(rawDate[3]) < 100 ? 2000 + Number(rawDate[3]) : Number(rawDate[3])}-${rawDate[2].padStart(2, "0")}-${rawDate[1].padStart(2, "0")}`,
+        )
+      : null;
     const receipt: ProposedReceipt | null =
-      amount != null && rawDate
+      amount != null && receiptDate
         ? {
             merchant: lines[0].slice(0, 120),
-            date: `${Number(rawDate[3]) < 100 ? 2000 + Number(rawDate[3]) : Number(rawDate[3])}-${rawDate[2].padStart(2, "0")}-${rawDate[1].padStart(2, "0")}`,
+            date: receiptDate,
             amount,
             currency: "ILS",
             transactionId: null,

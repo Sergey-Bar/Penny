@@ -38,4 +38,11 @@ describe("Pip numeric verifier", () => {
   it("rejects an invented percentage", () => {
     expect(verifyNumbers("You spent ₪1,235, up 84%.", [result]).ok).toBe(false);
   });
+
+  it("verifies a small amount when it carries a currency sign", () => {
+    expect(verifyNumbers("You spent ₪30 on the subscription.", [result]).ok).toBe(false);
+    expect(verifyNumbers("You spent 30 shekels on the subscription.", [result]).ok).toBe(false);
+    // A bare 1..31 is still a day or a year, not an amount.
+    expect(verifyNumbers("It happened 30 days ago; you spent ₪1,235.", [result]).ok).toBe(true);
+  });
 });

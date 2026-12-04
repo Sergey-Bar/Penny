@@ -14,5 +14,18 @@ export function isDemoMode(env: Record<string, string | undefined> = process.env
 /** Running on Vercel (the public demo). */
 export const isHostedDemo = (env: Record<string, string | undefined> = process.env) => !!env.VERCEL;
 
+/**
+ * Read-only demo: every screen and every preview works, but nothing is saved.
+ * The public demo is always read-only, because one shared instance must not turn
+ * one visitor's edits into another visitor's data. A local demo opts in with
+ * PENNY_DEMO_READONLY=1 (or `npm run demo -- --read-only`).
+ */
+export function isReadOnlyDemo(env: Record<string, string | undefined> = process.env): boolean {
+  if (isHostedDemo(env)) return true;
+  if (!isDemoMode(env)) return false;
+  const value = env.PENNY_DEMO_READONLY?.trim().toLowerCase();
+  return value === "1" || value === "true";
+}
+
 export const DEMO_BLOCKED_MESSAGE =
   "מצב דמו: הפעולה כבויה והנתונים כאן הם לדוגמה. (Demo mode: this action is off and this household is sample data.)";

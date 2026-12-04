@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import dynamic from "next/dynamic";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -27,7 +28,6 @@ import { BankHealthCard } from "./bank-health-card";
 import { SyncFailureBanner } from "./sync-failure-banner";
 import { SimpleHome } from "./simple-home";
 import { MoneyMap } from "./money-map";
-import { DashboardBoard } from "./dashboard-board";
 import { QuickStartRail } from "./quick-start-rail";
 import { NextStep } from "./today-card";
 import { QuickActions } from "./quick-actions";
@@ -35,6 +35,13 @@ import { HomeViewSwitch } from "./home-view-switch";
 import { usePlan } from "@/hooks/use-plan";
 import { CardError, CardSkeleton } from "./card-shell";
 import type { HomePayload, HomeSection } from "@/lib/types";
+
+// The detailed board carries every chart; load it only when that view is chosen instead of
+// shipping Recharts to the calm home (and Focus) as well.
+const DashboardBoard = dynamic(
+  () => import("./dashboard-board").then((module) => module.DashboardBoard),
+  { ssr: false },
+);
 
 export function HomePage({ focus = false }: { focus?: boolean } = {}) {
   const router = useRouter();

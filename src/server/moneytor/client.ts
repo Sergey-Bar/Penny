@@ -1,6 +1,7 @@
 import "server-only";
 
 import { redact } from "@/server/lib/redact";
+import { baseUrlOf } from "@/server/open-banking/client";
 
 /**
  * Moneytor's public read API (Premium). A personal token is valid for about six months; every
@@ -120,7 +121,14 @@ export class MoneytorClient {
   ) {
     if (!config.token.trim())
       throw new MoneytorError("token_expired", "Moneytor API token is missing");
-    this.base = (config.baseUrl?.trim() || DEFAULT_BASE).replace(/\/+$/, "");
+    try {
+      this.base = config.baseUrl?.trim() ? baseUrlOf({ baseUrl: config.baseUrl }) : DEFAULT_BASE;
+    } catch (error) {
+      throw new MoneytorError(
+        "bad_response",
+        error instanceof Error ? error.message : String(error),
+      );
+    }
   }
 
   private async get<T>(path: string, query?: Record<string, string | number>): Promise<T> {

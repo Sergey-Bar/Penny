@@ -10,12 +10,13 @@ import type {
 import { buildCategorizationPrompt, SYSTEM_PROMPT } from "../prompts";
 import { fetchExternal } from "@/server/lib/fetch-external";
 import { parseCategoryResponse } from "./parse";
+import { AI_MODELS } from "../models";
 
 export class OpenAIProvider implements AIProvider {
   private apiKey: string;
   private model: string;
 
-  constructor(apiKey: string, model = "gpt-4o-mini") {
+  constructor(apiKey: string, model: string = AI_MODELS.openai) {
     this.apiKey = apiKey;
     this.model = model;
   }

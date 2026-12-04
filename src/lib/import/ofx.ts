@@ -4,6 +4,7 @@
  * field names, so one tolerant reader handles both without a native dependency.
  */
 import { parseAmount } from "@/lib/csv";
+import { elements } from "@/lib/xlsx";
 
 interface OfxTransaction {
   fitId: string | null;
@@ -31,7 +32,19 @@ export function ofxDate(raw: string | null): string | null {
   if (!raw) return null;
   const digits = raw.trim().match(/^(\d{4})(\d{2})(\d{2})/);
   if (!digits) return null;
-  return `${digits[1]}-${digits[2]}-${digits[3]}`;
+  const year = Number(digits[1]);
+  const month = Number(digits[2]);
+  const day = Number(digits[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+    ? `${digits[1]}-${digits[2]}-${digits[3]}`
+    : null;
+}
+
+function amount(raw: string | null): number | null {
+  return raw ? parseAmount(raw) : null;
 }
 
 export function parseOfx(content: string): OfxStatement {
@@ -40,11 +53,10 @@ export function parseOfx(content: string): OfxStatement {
   const accountNumber = tag(text, "ACCTID");
   const transactions: OfxTransaction[] = [];
 
-  const blocks = text.matchAll(/<STMTTRN>([\s\S]*?)<\/STMTTRN>/gi);
-  for (const match of blocks) {
-    const block = match[1];
+  for (const match of elements(text, "STMTTRN")) {
+    const block = match.inner ?? "";
     const date = ofxDate(tag(block, "DTPOSTED") ?? tag(block, "DTUSER"));
-    const value = parseAmount(tag(block, "TRNAMT") ?? undefined);
+    const value = amount(tag(block, "TRNAMT"));
     if (!date || value == null) continue;
     const name = tag(block, "NAME");
     const memo = tag(block, "MEMO");

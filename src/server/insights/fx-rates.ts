@@ -39,10 +39,10 @@ export async function dailyRates(currencies: string[], today: string): Promise<D
       .map(async (c) => {
         const hit = cache.get(c);
         if (hit?.day === today) return void (out[c] = hit.closes);
-        // A failure is cached for the day too, so an offline host doesn't wait on Yahoo with every request.
-        const closes = await fetchDaily(c).catch(() => hit?.closes ?? []);
-        cache.set(c, { day: today, closes });
-        out[c] = closes;
+        // Cache only a successful read: a failed provider must be retried on the next request, not silenced for the day.
+        const closes = await fetchDaily(c).catch(() => null);
+        if (closes) cache.set(c, { day: today, closes });
+        out[c] = closes ?? hit?.closes ?? [];
       }),
   );
   return out;

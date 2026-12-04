@@ -5,6 +5,15 @@ import { expect, test } from "@playwright/test";
 const BASE = `http://localhost:${process.env.PENNY_E2E_PORT ?? 3100}`;
 const PASS = "e2e passphrase";
 
+test.beforeAll(async ({ playwright }) => {
+  const api = await playwright.request.newContext({
+    baseURL: BASE,
+    extraHTTPHeaders: { origin: BASE },
+  });
+  await api.put("/api/setup/onboarding", { data: { step: "complete" } });
+  await api.dispose();
+});
+
 test.describe("passkey unlock", () => {
   test.skip(({ isMobile }) => isMobile, "one browser is enough");
 
@@ -79,7 +88,10 @@ test.describe("passkey unlock", () => {
     await page.getByRole("button", { name: "פתיחה", exact: true }).click();
     await expect(page.getByRole("alert")).toBeVisible();
     // The lock backs off for a second after a wrong try before it accepts the recovery code.
-    await page.waitForTimeout(2200);
+    const backoffStarted = Date.now();
+    await expect
+      .poll(() => Date.now() - backoffStarted, { timeout: 10_000, intervals: [250] })
+      .toBeGreaterThanOrEqual(2200);
 
     await page.locator("#lock-secret").fill(recovery);
     await page.getByRole("button", { name: "פתיחה", exact: true }).click();

@@ -27,6 +27,7 @@ import {
   statementRows,
   type ImportRow,
 } from "@/lib/file-import";
+import { IMPORT_LIMITS } from "@/lib/import/types";
 
 /** Dedupe against stored rows, insert, then the same merchant memory and rules a bank sync gets. Shared by /api/import and the folder scan. */
 export function saveStatementImport(
@@ -89,6 +90,7 @@ export function pickStableFiles(dir: string, prev: Seen): { ready: string[]; see
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (!e.isFile() || !isImportable(e.name)) continue;
     const st = fs.statSync(path.join(dir, e.name));
+    if (st.size > IMPORT_LIMITS.maxFileBytes) continue;
     const sig = `${st.size}:${st.mtimeMs}`;
     seen[e.name] = sig;
     if (st.size > 0 && prev[e.name] === sig) ready.push(e.name);

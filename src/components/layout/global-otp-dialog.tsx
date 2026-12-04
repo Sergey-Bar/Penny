@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { INVESTMENT_HOUSES } from "@/lib/investment-houses";
+import { fetchJSON } from "@/lib/api";
 import type { ActivitySnapshot } from "@/lib/types";
 
 interface PendingOtpItem {
@@ -22,9 +23,11 @@ const HOUSE_MAP = new Map<string, { he: string; en: string }>(
 );
 
 async function fetchPendingOtps(): Promise<{ pending: PendingOtpItem[] }> {
-  const res = await fetch("/api/sync/otp", { cache: "no-store" });
-  if (!res.ok) return { pending: [] };
-  return res.json() as Promise<{ pending: PendingOtpItem[] }>;
+  try {
+    return await fetchJSON<{ pending: PendingOtpItem[] }>("/api/sync/otp");
+  } catch {
+    return { pending: [] };
+  }
 }
 
 /**
@@ -33,6 +36,7 @@ async function fetchPendingOtps(): Promise<{ pending: PendingOtpItem[] }> {
  */
 export function GlobalOtpDialog() {
   const locale = useLocale();
+  const t = useTranslations("otpDialog");
   const he = locale === "he";
   const queryClient = useQueryClient();
   const [code, setCode] = useState("");
@@ -78,18 +82,16 @@ export function GlobalOtpDialog() {
     if (!trimmed || submitting) return;
     setSubmitting(true);
     try {
-      const res = await fetch("/api/sync/otp", {
+      await fetchJSON("/api/sync/otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ syncRunId: activeOtp.syncRunId, code: trimmed }),
       });
-      if (!res.ok) {
-        const err = (await res.json().catch(() => ({}))) as { message?: string };
-        toast.error(err.message ?? (he ? "שליחת הקוד נכשלה" : "Failed to submit code"));
-        return;
-      }
       setCode("");
       await queryClient.invalidateQueries({ queryKey: ["sync-otp-pending"] });
+    } catch (err) {
+      const message = err instanceof Error && err.message ? err.message : t("submitFailed");
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }
@@ -103,9 +105,7 @@ export function GlobalOtpDialog() {
             <KeyRound className="size-4" aria-hidden />
           </div>
           <div className="min-w-0">
-            <DialogTitle className="text-base">
-              {he ? "נדרש קוד אימות (SMS)" : "Verification code required"}
-            </DialogTitle>
+            <DialogTitle className="text-base">{t("required")}</DialogTitle>
             <DialogDescription className="truncate text-xs">{providerTitle}</DialogDescription>
           </div>
         </div>
@@ -114,14 +114,14 @@ export function GlobalOtpDialog() {
             autoFocus
             dir="ltr"
             inputMode="numeric"
-            placeholder={he ? "הזינו את הקוד שהתקבל ב-SMS" : "Enter SMS code"}
+            placeholder={t("placeholder")}
             value={code}
             onChange={(e) => setCode(e.target.value)}
             disabled={submitting}
           />
           <div className="flex justify-end">
             <Button type="submit" disabled={!code.trim() || submitting}>
-              {submitting ? (he ? "שולח…" : "Sending…") : he ? "אישור" : "Submit"}
+              {submitting ? t("sending") : t("submit")}
             </Button>
           </div>
         </form>

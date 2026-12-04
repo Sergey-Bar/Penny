@@ -21,9 +21,12 @@ beforeAll(async () => {
 });
 afterAll(() => void server.close());
 
-const run = (baseUrl = base) => {
+const run = (
+  baseUrl = base,
+  options: { rates?: Record<string, { date: string; close: number }[]> } = {},
+) => {
   hits = [];
-  return connectOpenBanking({ baseUrl, token: "test-token" }, new Date("2024-01-01"));
+  return connectOpenBanking({ baseUrl, token: "test-token" }, new Date("2024-01-01"), options);
 };
 const accounts = {
   accounts: [
@@ -83,6 +86,38 @@ describe("open banking client", () => {
     const endless = await run();
     expect(endless.success).toBe(false);
     expect(hits).toHaveLength(51); // the account list + 50 pages, then it stops
+  });
+
+  it("converts a foreign transaction to ILS, and fails when there is no rate", async () => {
+    handler = (url) => {
+      if (url.startsWith("/v1/accounts?")) return { body: accounts };
+      return {
+        body: {
+          transactions: {
+            booked: [
+              {
+                transactionId: "usd",
+                bookingDate: "2024-02-01",
+                transactionAmount: { amount: "-10", currency: "USD" },
+              },
+            ],
+          },
+        },
+      };
+    };
+    const rates = { USD: [{ date: "2024-01-01", close: 3.5 }] };
+    const converted = await run(base, { rates });
+    expect(converted.success).toBe(true);
+    expect(converted.accounts[0].transactions[0]).toMatchObject({
+      originalAmount: -10,
+      originalCurrency: "USD",
+      chargedAmount: -35,
+      chargedCurrency: "ILS",
+    });
+
+    const missing = await run(base, { rates: {} });
+    expect(missing.success).toBe(false);
+    expect(missing.errorMessage).toMatch(/No USD→ILS rate for 2024-02-01/);
   });
 
   it("refuses plain http to another machine without sending anything", async () => {

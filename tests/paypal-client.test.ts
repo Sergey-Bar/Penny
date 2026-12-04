@@ -82,6 +82,31 @@ describe("PayPal client", () => {
     expect(transactionUrls[0].url).toContain("page_size=500");
   });
 
+  it("throws instead of reporting success after the page cap", async () => {
+    const { fn } = mock((url) => {
+      if (url.endsWith("/v1/oauth2/token")) return json({ access_token: "t", expires_in: 3600 });
+      return json({
+        total_pages: 200,
+        transaction_details: [
+          {
+            transaction_info: {
+              transaction_id: "p1",
+              transaction_initiation_date: "2026-01-05T00:00:00Z",
+              transaction_amount: { currency_code: "USD", value: "-1" },
+              transaction_status: "S",
+              transaction_subject: "Shop",
+            },
+          },
+        ],
+      });
+    });
+    const client = new PayPalClient({ clientId: "id", clientSecret: "secret", baseUrl: base }, fn);
+    await expect(client.transactions("2026-01-01", "2026-01-02")).rejects.toMatchObject({
+      code: "bad_response",
+      message: expect.stringMatching(/100 transaction pages/),
+    });
+  });
+
   it("maps auth and rate-limit failures", async () => {
     const clientFor = (status: number, headers: Record<string, string> = {}) =>
       new PayPalClient(

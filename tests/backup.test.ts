@@ -18,6 +18,7 @@ describe("backupBeforeMigration", () => {
     expect(file).toBeTruthy();
     expect(fs.existsSync(file!)).toBe(true);
     expect(fs.statSync(file!).size).toBeGreaterThan(0);
+    if (process.platform !== "win32") expect(fs.statSync(file!).mode & 0o777).toBe(0o600);
   });
 
   it("keeps only the newest five copies", async () => {
@@ -28,5 +29,24 @@ describe("backupBeforeMigration", () => {
     }
     const copies = fs.readdirSync(backup.backupDir()).filter((f) => f.endsWith(".db"));
     expect(copies.length).toBe(5);
+  });
+});
+
+describe("portable backup temporary files", () => {
+  it("stay in the data folder instead of the shared OS temp folder", () => {
+    const source = fs.readFileSync("src/server/lib/portable-backup.ts", "utf8");
+    expect(source).not.toContain("os.tmpdir");
+    expect(source).toContain('path.join(dataDir(), "tmp")');
+  });
+});
+
+describe("CLI backup temporary files", () => {
+  it("stages the snapshot in data/backups with owner-only permissions", () => {
+    const source = fs.readFileSync("scripts/backup.mjs", "utf8");
+    expect(source).not.toContain("node:os");
+    expect(source).not.toContain("os.tmpdir");
+    expect(source).toContain('path.join(dataDir, "backups")');
+    expect(source).toContain("fs.chmodSync(snapshot, 0o600)");
+    expect(source).toContain("fs.writeFileSync(target, file, { mode: 0o600 })");
   });
 });

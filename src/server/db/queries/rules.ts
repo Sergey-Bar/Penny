@@ -1,7 +1,9 @@
 import "server-only";
 
+import { randomUUID } from "node:crypto";
 import { getDb } from "../index";
 import { applyRules, isSafeRegex, type Rule, type TxnKind } from "@/server/rules/engine";
+import { normalizeMerchant } from "@/server/rules/normalize";
 
 export type NewRule = Omit<Rule, "id">;
 
@@ -33,6 +35,13 @@ export function validateRule(workspaceId: number, rule: NewRule): void {
     !(Number.isFinite(Number(rule.value)) && Number(rule.value) >= 0)
   ) {
     throw new Error("Amount must be a non-negative number");
+  }
+  if (
+    (rule.field === "merchant" || rule.field === "account") &&
+    (rule.op === "contains" || rule.op === "equals") &&
+    normalizeMerchant(rule.value) === ""
+  ) {
+    throw new Error("Rule value must contain a merchant name");
   }
   if (rule.op === "regex" && !isSafeRegex(rule.value)) {
     throw new Error("Unsafe or invalid regex pattern");
@@ -134,10 +143,31 @@ export function previewRule(
   return { count: hits.length, sample: [...new Set(hits.map((h) => h.description))].slice(0, 5) };
 }
 
-/** Applies one rule to existing transactions it matches (see matchPast for what is skipped). Returns how many rows changed. */
-export function applyRuleToPast(workspaceId: number, rule: NewRule): number {
+type RuleSnapshotRow = {
+  id: number;
+  categoryId: number | null;
+  categorySource: string | null;
+  categoryOrigin: string | null;
+  needsReview: number;
+  kind: string | null;
+};
+
+/**
+ * Applies one rule to existing transactions it matches (see matchPast for what is skipped).
+ * The matched rows are snapshotted before the update so `undoRuleApplication` can restore them.
+ */
+export function applyRuleToPastWithUndo(
+  workspaceId: number,
+  rule: NewRule,
+): { applied: number; undoToken: string | null } {
   const hits = matchPast(workspaceId, rule);
+  if (hits.length === 0) return { applied: 0, undoToken: null };
   const db = getDb();
+  const snap = db.prepare(
+    `SELECT id, category_id as categoryId, category_source as categorySource,
+            category_origin as categoryOrigin, needs_review as needsReview, kind
+     FROM transactions WHERE workspace_id = ? AND id = ?`,
+  );
   const update = db.prepare(
     `UPDATE transactions
      SET category_id = COALESCE(?, category_id),
@@ -149,8 +179,53 @@ export function applyRuleToPast(workspaceId: number, rule: NewRule): number {
      WHERE id = ? AND workspace_id = ?`,
   );
   const cat = rule.categoryId ?? null;
+  const undoToken = randomUUID();
   db.transaction(() => {
+    const rows = hits.map((row) => snap.get(workspaceId, row.id) as RuleSnapshotRow);
+    db.prepare("INSERT INTO reconcile_undo (token,workspace_id,before_json) VALUES (?,?,?)").run(
+      undoToken,
+      workspaceId,
+      JSON.stringify({ rows }),
+    );
+    db.prepare("DELETE FROM reconcile_undo WHERE created_at<datetime('now','-1 day')").run();
     for (const row of hits) update.run(cat, cat, cat, rule.kind ?? null, cat, row.id, workspaceId);
   })();
-  return hits.length;
+  return { applied: hits.length, undoToken };
+}
+
+/** Applies one rule to past rows and returns how many changed. Kept for callers that do not need the undo token. */
+export function applyRuleToPast(workspaceId: number, rule: NewRule): number {
+  return applyRuleToPastWithUndo(workspaceId, rule).applied;
+}
+
+/** Restores the row fields captured by `applyRuleToPastWithUndo`, within the same one-day window as reconcile undo. */
+export function undoRuleApplication(workspaceId: number, token: string): void {
+  const db = getDb();
+  db.transaction(() => {
+    const entry = db
+      .prepare(
+        `SELECT before_json FROM reconcile_undo
+         WHERE token = ? AND workspace_id = ? AND created_at >= datetime('now','-1 day')`,
+      )
+      .get(token, workspaceId) as { before_json: string } | undefined;
+    if (!entry) throw new Error("Undo expired or already used");
+    const { rows } = JSON.parse(entry.before_json) as { rows: RuleSnapshotRow[] };
+    const restore = db.prepare(
+      `UPDATE transactions
+       SET category_id = ?, category_source = ?, category_origin = ?,
+           needs_review = ?, kind = ?, updated_at = datetime('now')
+       WHERE id = ? AND workspace_id = ?`,
+    );
+    for (const row of rows)
+      restore.run(
+        row.categoryId,
+        row.categorySource,
+        row.categoryOrigin,
+        row.needsReview,
+        row.kind,
+        row.id,
+        workspaceId,
+      );
+    db.prepare("DELETE FROM reconcile_undo WHERE token = ?").run(token);
+  })();
 }

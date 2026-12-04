@@ -211,7 +211,7 @@ describe("markSheetDuplicates", () => {
   it("skips only as many rows as are already stored for the account", () => {
     const out = markSheetDuplicates(
       [row("2024-03-05", "קפה", 12), row("2024-03-06", "קפה", 12), row("2024-03-07", "קפה", 12)],
-      () => [{ date: "2024-03-05", amount: -12 }],
+      () => [{ date: "2024-03-05", amount: -12, description: "קפה" }],
     );
     expect(out.map((d) => d.duplicate)).toEqual([true, false, false]);
   });
@@ -233,7 +233,8 @@ describe("markSheetDuplicates", () => {
         { account: "cash", date: "2024-03-05", description: "א", amount: 10, kind: "expense" },
         { account: "leumi", date: "2024-03-05", description: "א", amount: 10, kind: "expense" },
       ],
-      (account) => (account === "cash" ? [{ date: "2024-03-05", amount: -10 }] : []),
+      (account) =>
+        account === "cash" ? [{ date: "2024-03-05", amount: -10, description: "א" }] : [],
     );
     expect(out.map((d) => d.duplicate)).toEqual([true, false]);
   });

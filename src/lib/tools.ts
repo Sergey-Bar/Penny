@@ -1,5 +1,6 @@
 /** Small calculators after "המשקיע העצל" (lazyinvestor.co.il). Estimates, not advice. */
 import { projectBalance } from "./plan";
+import { IL } from "./il-defaults";
 
 export interface Fees {
   depositPct: number;
@@ -27,7 +28,8 @@ export function fundSwitch(
   return { current: a, alternative: b, diff: b - a };
 }
 
-export const CAPITAL_GAINS_TAX = 0.25;
+/** Israeli capital gains tax on real gains, from the dated defaults. */
+export const CAPITAL_GAINS_TAX = IL.capitalGainsTax;
 
 export interface GemelVsBrokerInputs {
   initial: number;

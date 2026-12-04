@@ -4,6 +4,15 @@ All notable changes to Penny. Versions follow [Semantic Versioning](https://semv
 
 ## [Unreleased]
 
+### Changed
+
+- Rewrote the importer date parser and the merchant tokenizer as character/token scans, removing the
+  parsed-format regexes that dominated Stryker survivors. Added boundary tables for every supported
+  date, serial, merchant suffix and alias shape, plus dedupe, validation and classification edges.
+- Full mutation score is now **92.78% covered / 92.48% total** (2,338 killed/timeout, 182 survived,
+  8 no-coverage) and the Stryker gate is raised to `break: 90` (low 88, high 90). No mutator or file
+  was disabled; `money.ts` (88.6) and `sync-schedule.ts` (88.3) are the remaining sub-90 tails.
+
 ### Security
 
 - Forced `tar@8.0.5` for the Electron build toolchain and `minimatch@11.0.10` for the affected

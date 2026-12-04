@@ -10,5 +10,13 @@ node_modules
 .superpowers
 .claude
 docs/superpowers
+imports
+coverage
+test-results
+playwright-report
+demo-data
+e2e/.data
+dist-desktop
+qa
 *.log
 tsconfig.tsbuildinfo

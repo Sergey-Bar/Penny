@@ -2,6 +2,7 @@ import { handle } from "@/server/lib/api-error";
 import { israelToday } from "@/server/lib/date-utils";
 import { NextResponse } from "next/server";
 import { completeAI } from "@/server/ai/ask";
+import { redact } from "@/server/lib/redact";
 import { EXTRACT_SYSTEM, MAX_TEXT_IMPORT, parseExtractedRows } from "@/lib/text-import";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +20,7 @@ export const POST = handle("import/text", async (request: Request) => {
   const today = israelToday();
   let reply: string | null;
   try {
-    reply = await completeAI(EXTRACT_SYSTEM, `Today is ${today}.\n\nText:\n${text}`, 4000);
+    reply = await completeAI(EXTRACT_SYSTEM, `Today is ${today}.\n\nText:\n${redact(text)}`, 4000);
   } catch {
     return NextResponse.json({ error: "aiFailed" }, { status: 502 });
   }

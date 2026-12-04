@@ -50,6 +50,22 @@ describe("transaction receipts", () => {
     expect(file.headers.get("content-type")).toBe("application/pdf");
     expect(await file.text()).toBe("%PDF-1.4 test");
 
+    // A restored backup may carry any mime; HTML must download, never render inline.
+    const evilId = Number(
+      db
+        .prepare(
+          "INSERT INTO transaction_receipts (workspace_id, transaction_id, file_name, original_name, mime, size) VALUES (?, ?, ?, ?, ?, ?)",
+        )
+        .run(ws, txn, "evil.html", "evil.html", "text/html", 27).lastInsertRowid,
+    );
+    const { dataDir } = await import("@/server/lib/data-dir");
+    const folder = path.join(dataDir(), "receipts", String(ws), String(txn));
+    fs.mkdirSync(folder, { recursive: true });
+    fs.writeFileSync(path.join(folder, "evil.html"), "<script>alert(1)</script>");
+    const evil = await one.GET(new Request("http://127.0.0.1/"), ctx(evilId));
+    expect(evil.headers.get("content-type")).toBe("application/octet-stream");
+    expect(evil.headers.get("content-disposition")).toMatch(/^attachment;/);
+
     expect(
       (await one.DELETE(new Request("http://127.0.0.1/", { method: "DELETE" }), ctx(created.id)))
         .status,
@@ -98,6 +114,119 @@ describe("receipt cleanup on batch undo", () => {
     ).toEqual({ n: 0 });
     expect(file && fs.existsSync(file)).toBe(false);
     expect(db.prepare("SELECT COUNT(*) AS n FROM pending_file_cleanup").get()).toEqual({ n: 0 });
+  });
+});
+
+describe("receipt cleanup on legacy and sheet undo", () => {
+  it("removes receipt files when a legacy file import or a sheet save is undone", async () => {
+    const { getDb } = await import("@/server/db");
+    const { getWorkspaceIdFromRequest } = await import("@/server/lib/workspace-context");
+    const { addReceipt, receiptFile } = await import("@/server/db/queries/receipts");
+    const { createLegacySyncRun } = await import("@/server/db/queries/imports");
+    const { deleteFileImport } = await import("@/server/db/queries/transactions");
+    const { createManualTransaction } = await import("@/server/db/queries/manual-transactions");
+    const { deleteSheetImport, recordSheetImport } =
+      await import("@/server/db/queries/sheet-imports");
+    const db = getDb();
+    const ws = getWorkspaceIdFromRequest(new Request("http://127.0.0.1/"));
+
+    const run = createLegacySyncRun(ws, "legacy.csv");
+    const legacy = Number(
+      db
+        .prepare(
+          "INSERT INTO transactions (workspace_id,account_number,date,processed_date,original_amount,original_currency,charged_amount,description,type,status,provider,sync_run_id,dedup_hash,kind,origin) VALUES (?,'legacy','2026-11-01','2026-11-01',-10,'ILS',-10,'Legacy','normal','completed','file',?,'legacy-r1','expense','file')",
+        )
+        .run(ws, run).lastInsertRowid,
+    );
+    const legacyReceipt = addReceipt(ws, legacy, {
+      name: "legacy.pdf",
+      mime: "application/pdf",
+      data: Buffer.from("%PDF-1.4 legacy"),
+    })!;
+    const legacyFile = receiptFile(ws, legacyReceipt);
+    expect(deleteFileImport(ws, run)).toBe(1);
+    expect(
+      db
+        .prepare("SELECT COUNT(*) AS n FROM transaction_receipts WHERE transaction_id = ?")
+        .get(legacy),
+    ).toEqual({ n: 0 });
+    expect(legacyFile && fs.existsSync(legacyFile)).toBe(false);
+
+    const manual = createManualTransaction(
+      db,
+      ws,
+      { kind: "expense", amount: 10, date: "2026-11-02", description: "Sheet row" },
+      [],
+    );
+    const sheetReceipt = addReceipt(ws, manual, {
+      name: "sheet.pdf",
+      mime: "application/pdf",
+      data: Buffer.from("%PDF-1.4 sheet"),
+    })!;
+    const sheetFile = receiptFile(ws, sheetReceipt);
+    const importId = recordSheetImport(ws, [manual], 0);
+    expect(deleteSheetImport(ws, importId)).toBe(1);
+    expect(
+      db
+        .prepare("SELECT COUNT(*) AS n FROM transaction_receipts WHERE transaction_id = ?")
+        .get(manual),
+    ).toEqual({ n: 0 });
+    expect(sheetFile && fs.existsSync(sheetFile)).toBe(false);
+  });
+});
+
+describe("receipt cleanup on manual trash and purge", () => {
+  it("removes receipt records and files when a manual row is trashed or purged", async () => {
+    const { getDb } = await import("@/server/db");
+    const { getWorkspaceIdFromRequest } = await import("@/server/lib/workspace-context");
+    const { addReceipt, receiptFile } = await import("@/server/db/queries/receipts");
+    const { createManualTransaction, deleteManualTransaction } =
+      await import("@/server/db/queries/manual-transactions");
+    const { softDeleteTransaction, purgeDeletedTransactions } =
+      await import("@/server/db/queries/transactions");
+    const db = getDb();
+    const ws = getWorkspaceIdFromRequest(new Request("http://127.0.0.1/"));
+    const make = () =>
+      createManualTransaction(
+        db,
+        ws,
+        { kind: "expense", amount: 10, date: "2026-11-01", description: "Manual receipt" },
+        [],
+      );
+
+    const trashed = make();
+    const trashedReceipt = addReceipt(ws, trashed, {
+      name: "trash.pdf",
+      mime: "application/pdf",
+      data: Buffer.from("%PDF-1.4 trash"),
+    })!;
+    const trashedFile = receiptFile(ws, trashedReceipt);
+    deleteManualTransaction(db, ws, trashed);
+    expect(
+      db
+        .prepare("SELECT COUNT(*) AS n FROM transaction_receipts WHERE transaction_id = ?")
+        .get(trashed),
+    ).toEqual({ n: 0 });
+    expect(trashedFile && fs.existsSync(trashedFile)).toBe(false);
+
+    const purged = make();
+    const purgedReceipt = addReceipt(ws, purged, {
+      name: "purge.pdf",
+      mime: "application/pdf",
+      data: Buffer.from("%PDF-1.4 purge"),
+    })!;
+    const purgedFile = receiptFile(ws, purgedReceipt);
+    softDeleteTransaction(ws, purged);
+    db.prepare("UPDATE transactions SET deleted_at = datetime('now', '-40 days') WHERE id = ?").run(
+      purged,
+    );
+    expect(purgeDeletedTransactions(ws, 30)).toBe(1);
+    expect(
+      db
+        .prepare("SELECT COUNT(*) AS n FROM transaction_receipts WHERE transaction_id = ?")
+        .get(purged),
+    ).toEqual({ n: 0 });
+    expect(purgedFile && fs.existsSync(purgedFile)).toBe(false);
   });
 });
 

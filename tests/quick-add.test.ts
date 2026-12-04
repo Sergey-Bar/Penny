@@ -65,7 +65,15 @@ describe("parseBankSms", () => {
     });
   });
   it("ignores foreign currency, chat and commands", () => {
-    expect(parseBankSms("אושרה עסקה ב-Amazon בסך 20.00 $", TODAY)).toBeNull();
+    for (const raw of [
+      "אושרה עסקה ב-Amazon בסך 20.00 $",
+      "אושרה עסקה ב-Amazon בסך 45.90 דולר",
+      "אושרה עסקה ב-ASOS בסך 45.90 USD",
+      "אושרה עסקה ב-Zara בסך 30 EUR",
+      "אושרה עסקה ב-H&M בסך 20 GBP",
+      "אושרה עסקה ב-Shein בסך 20 £",
+    ])
+      expect(parseBankSms(raw, TODAY), raw).toBeNull();
     expect(parseBankSms("מה המצב החודש?", TODAY)).toBeNull();
     expect(parseBankSms("/month", TODAY)).toBeNull();
     expect(parseBankSms('אושרה עסקה בסך 20 ש"ח', TODAY)).toBeNull();

@@ -14,7 +14,9 @@ type Mode = RemoteAccessStatus["mode"];
 
 export function RemoteAccessCard() {
   const t = useTranslations("remoteAccess");
+  const tLock = useTranslations("settings.privacy");
   const [status, setStatus] = useState<RemoteAccessStatus | null>(null);
+  const [secret, setSecret] = useState("");
   const [mode, setMode] = useState<Mode>("off");
   const [host, setHost] = useState("");
   const [teamDomain, setTeamDomain] = useState("");
@@ -53,6 +55,7 @@ export function RemoteAccessCard() {
           host,
           teamDomain,
           aud,
+          secret,
           users: users
             .split(/[\s,;]+/)
             .map((entry) => entry.trim())
@@ -61,6 +64,7 @@ export function RemoteAccessCard() {
       });
       setStatus(next);
       setUsers(next.users.join(", "));
+      setSecret("");
       setMessage(t("saved"));
     } catch (error) {
       setMessage(error instanceof Error ? error.message : t("lockRequired"));
@@ -89,6 +93,8 @@ export function RemoteAccessCard() {
   const envManaged = status.source === "env";
   const active = status.mode !== "off";
   const proxyNeedsUsers = mode === "proxy" && normalizeRemoteUsers(users).length === 0;
+  // Turning the second network path on asks for the lock passphrase again.
+  const needsSecret = status.lockEnabled && !active && mode !== "off";
 
   return (
     <SettingCard
@@ -207,8 +213,24 @@ export function RemoteAccessCard() {
             )}
           </div>
         )}
+        {needsSecret && (
+          <div className="space-y-1.5">
+            <Label htmlFor="remote-lock-secret">{tLock("lockCurrent")}</Label>
+            <Input
+              id="remote-lock-secret"
+              type="password"
+              autoComplete="current-password"
+              value={secret}
+              onChange={(event) => setSecret(event.target.value)}
+              dir="ltr"
+            />
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={() => void save()} disabled={saving || envManaged}>
+          <Button
+            onClick={() => void save()}
+            disabled={saving || envManaged || (needsSecret && !secret)}
+          >
             {t("save")}
           </Button>
           <Button variant="ghost" onClick={() => void disable()} disabled={saving || envManaged}>

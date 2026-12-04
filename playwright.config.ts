@@ -4,7 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
 // Specs that reset the household, change the lock or replace the database are kept out of the
 // stateless projects and run in an ordered chain after them.
 const SHARED_STATE =
-  /(profiles|passkey|a11y|onboarding|manual-entry|import-text|backup|visual|auth)\.spec\.ts$/;
+  /(profiles|passkey|a11y|onboarding|manual-entry|lan-http|import-text|backup|visual|auth)\.spec\.ts$/;
 const PORT = Number(process.env.PENNY_E2E_PORT ?? 3100);
 // Local runs use the installed Chrome; CI sets PENNY_E2E_CHANNEL=chromium and uses the browser
 // bundled with the pinned Playwright image, so the visual baselines are reproducible.
@@ -27,6 +27,10 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 15_000 },
   fullyParallel: false,
+  // One worker runs the projects in the order below. A failure in one spec must not silently skip
+  // the rest (Playwright's project dependencies do exactly that), so no project depends on another;
+  // every stateful spec resets or completes the state it needs before it runs.
+  workers: 1,
   retries: process.env.CI ? 1 : 0,
   // Nightly treats a retry that only passed the second time as a failure, so a flake is visible.
   failOnFlakyTests: process.env.PENNY_E2E_FAIL_ON_FLAKY === "1",
@@ -63,47 +67,42 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], channel: CHANNEL },
     },
     {
-      // Manual entry writes rows, so it runs after the read-only projects and before onboarding
-      // resets the household. Desktop and mobile viewports share this one project to keep the
-      // state chain intact.
+      // Manual entry writes rows; it completes onboarding itself.
       name: "manual",
       testMatch: /manual-entry\.spec\.ts$/,
-      dependencies: ["desktop", "mobile", "a11y"],
       use: { ...devices["Desktop Chrome"], channel: CHANNEL },
     },
     {
-      // Onboarding resets household data, so it runs after the stateless projects.
+      // The LAN-over-HTTP journey also writes a row and completes onboarding.
+      name: "lan",
+      testMatch: /lan-http\.spec\.ts$/,
+      use: { ...devices["Desktop Chrome"], channel: CHANNEL },
+    },
+    {
+      // Onboarding resets household data in beforeEach.
       name: "flows",
       testMatch: /onboarding\.spec\.ts$/,
-      dependencies: ["desktop", "mobile", "a11y", "manual"],
       use: { ...devices["Desktop Chrome"], channel: CHANNEL },
     },
     {
-      // A separate project, not a second file in `flows`: Playwright runs files in one project in
-      // parallel across workers. Import's beforeEach completes onboarding, which raced the
-      // first-run test's "welcome" write and sent / to /focus. The dependency serializes the files.
       name: "imports",
       testMatch: /import-text\.spec\.ts$/,
-      dependencies: ["flows"],
       use: { ...devices["Desktop Chrome"], channel: CHANNEL },
     },
     {
       name: "lock",
       testMatch: /passkey\.spec\.ts$/,
-      dependencies: ["imports"],
       use: { ...devices["Desktop Chrome"], channel: CHANNEL },
     },
     {
       name: "profiles",
       testMatch: /profiles\.spec\.ts$/,
-      dependencies: ["lock"],
       use: { ...devices["Desktop Chrome"], channel: CHANNEL },
     },
     {
-      // A restore replaces the database; nothing after it may depend on data made before it.
+      // A restore replaces the database; it resets its own household first.
       name: "backup",
       testMatch: /backup\.spec\.ts$/,
-      dependencies: ["profiles"],
       use: { ...devices["Desktop Chrome"], channel: CHANNEL },
     },
     {
@@ -111,14 +110,13 @@ export default defineConfig({
       // that has no baselines unless PENNY_VISUAL=1.
       name: "visual",
       testMatch: /visual\.spec\.ts$/,
-      dependencies: ["backup"],
       use: { ...devices["Desktop Chrome"], channel: CHANNEL },
     },
     {
       // auth runs last because it leaves app_users behind; the next invocation deletes e2e/.data.
+      // The single worker keeps it after every other project without a blocking dependency.
       name: "auth",
       testMatch: /auth\.spec\.ts$/,
-      dependencies: ["visual"],
       use: { ...devices["Desktop Chrome"], channel: CHANNEL },
     },
   ],
