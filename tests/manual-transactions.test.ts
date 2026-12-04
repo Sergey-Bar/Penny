@@ -1,20 +1,18 @@
 import { describe, it, expect, afterEach } from "vitest";
 import Database from "better-sqlite3";
-import { readFileSync, readdirSync } from "node:fs";
+import { runMigrations } from "@/server/db/migrate";
 import {
   createManualTransaction,
   deleteManualTransaction,
   updateTransactionFields,
 } from "@/server/db/queries/manual-transactions";
+import { purgeDeletedTransactions, restoreTransaction } from "@/server/db/queries/transactions";
 
 const connections: Database.Database[] = [];
 function fixture() {
   const db = new Database(":memory:");
   connections.push(db);
-  for (const file of readdirSync("src/server/db/migrations")
-    .filter((f) => f.endsWith(".sql"))
-    .sort())
-    db.exec(readFileSync(`src/server/db/migrations/${file}`, "utf8"));
+  runMigrations(db);
   db.pragma("foreign_keys = ON");
   const ws = (db.prepare("SELECT id FROM workspaces LIMIT 1").get() as { id: number }).id;
   const leaf = (kind: string) =>
@@ -152,7 +150,7 @@ describe("manual transactions", () => {
     expect(() => deleteManualTransaction(db, ws, 1)).toThrow(/hide/);
     expect(get(1)).toBeDefined();
   });
-  it("delete returns a snapshot that re-creates the row (undo), scoped to the workspace", () => {
+  it("moves a deleted row to the trash, restores it, and purges after 30 days", () => {
     const { db, ws, expense, get } = fixture();
     const id = createManualTransaction(
       db,
@@ -162,14 +160,30 @@ describe("manual transactions", () => {
     );
     expect(() => deleteManualTransaction(db, ws + 100, id)).toThrow(/not found/);
     const snap = deleteManualTransaction(db, ws, id);
+    expect(get(id)?.deleted_at).toBeTruthy();
+    expect(snap).toMatchObject({ description: "Coffee", tags: ["a"] });
+
+    expect(restoreTransaction(ws, id, db)).toBe(true);
+    expect(get(id)?.deleted_at).toBeNull();
+
+    deleteManualTransaction(db, ws, id);
+    db.prepare("UPDATE transactions SET deleted_at = datetime('now', '-40 days') WHERE id = ?").run(
+      id,
+    );
+    expect(purgeDeletedTransactions(ws, 30, db)).toBe(1);
     expect(get(id)).toBeUndefined();
+  });
+
+  it("keeps the snapshot usable to re-create the row", () => {
+    const { db, ws, expense, get } = fixture();
+    const id = createManualTransaction(db, ws, { ...base, categoryId: expense }, []);
+    const snap = deleteManualTransaction(db, ws, id);
     const again = createManualTransaction(db, ws, snap, []);
     expect(get(again)).toMatchObject({
       charged_amount: -42.5,
       description: "Coffee",
       category_id: expense,
       date: "2026-11-10",
-      business_share_pct: 25,
     });
   });
   it("keeps the real charge and derives the personal part from a business share", () => {

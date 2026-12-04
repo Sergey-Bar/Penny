@@ -8,6 +8,7 @@ import { Bell, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SettingCard } from "@/components/settings/section-shell";
+import { fetchJSON } from "@/lib/api";
 import { shekels } from "@/lib/money";
 
 interface Alert {
@@ -20,9 +21,8 @@ interface Alert {
 }
 
 async function load(): Promise<Alert[]> {
-  const response = await fetch("/api/alerts", { cache: "no-store" });
-  if (!response.ok) throw new Error("alerts");
-  return ((await response.json()) as { alerts?: Alert[] }).alerts ?? [];
+  const data = await fetchJSON<{ alerts?: Alert[] }>("/api/alerts");
+  return data.alerts ?? [];
 }
 
 export function PriceAlertsCard() {
@@ -36,12 +36,15 @@ export function PriceAlertsCard() {
 
   async function add() {
     if (!symbol.trim() || !(Number(price) > 0)) return;
-    const response = await fetch("/api/alerts", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ symbol: symbol.trim(), direction, price: Number(price) }),
-    });
-    if (!response.ok) return toast.error(t("alertsFailed"));
+    try {
+      await fetchJSON("/api/alerts", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ symbol: symbol.trim(), direction, price: Number(price) }),
+      });
+    } catch {
+      return toast.error(t("alertsFailed"));
+    }
     setSymbol("");
     setPrice("");
     await qc.invalidateQueries({ queryKey: ["price-alerts"] });
@@ -49,12 +52,15 @@ export function PriceAlertsCard() {
   }
 
   async function remove(id: number) {
-    const response = await fetch("/api/alerts", {
-      method: "DELETE",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ id }),
-    });
-    if (!response.ok) return toast.error(t("alertsFailed"));
+    try {
+      await fetchJSON("/api/alerts", {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+    } catch {
+      return toast.error(t("alertsFailed"));
+    }
     await qc.invalidateQueries({ queryKey: ["price-alerts"] });
   }
 

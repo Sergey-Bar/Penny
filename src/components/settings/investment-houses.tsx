@@ -71,6 +71,7 @@ const STEPS: Partial<
 /** Investment houses: the wired funds connect and sync balances into assets; the rest are listed as coming soon. */
 export function InvestmentHouses({ mode = "all" }: { mode?: "all" | "connected" | "catalog" }) {
   const t = useTranslations("settings.bank");
+  const th = useTranslations("investmentHouses");
   const tError = useTranslations("syncErrors");
   // Known sync errors are stored in English; show them in the user's language.
   const errorText = (message: string) => {
@@ -178,9 +179,7 @@ export function InvestmentHouses({ mode = "all" }: { mode?: "all" | "connected" 
             id={showCatalog ? undefined : "investment-houses-connected"}
             className="px-4 text-sm font-semibold text-muted-foreground"
           >
-            {locale === "he"
-              ? `בתי השקעות מחוברים · ${connections.length}`
-              : `Connected investment houses · ${connections.length}`}
+            {th("connectedHeading", { count: connections.length })}
           </h3>
           <InstitutionGrid>
             {connections.map((c) => {
@@ -227,9 +226,7 @@ export function InvestmentHouses({ mode = "all" }: { mode?: "all" | "connected" 
                     {confirmDisconnectId === c.id && (
                       <div className="flex flex-wrap items-center gap-1 rounded-lg bg-muted/60 p-2 text-xs">
                         <span className="basis-full text-muted-foreground">
-                          {locale === "he"
-                            ? "למחוק גם את הנכסים המסונכרנים?"
-                            : "Delete synced assets too?"}
+                          {th("deleteAssetsQuestion")}
                         </span>
                         <Button
                           size="sm"
@@ -240,7 +237,7 @@ export function InvestmentHouses({ mode = "all" }: { mode?: "all" | "connected" 
                             void deletePension(c.id, true).then(refresh);
                           }}
                         >
-                          {locale === "he" ? "נתק ומחק נכסים" : "Disconnect & delete"}
+                          {th("disconnectDelete")}
                         </Button>
                         <Button
                           size="sm"
@@ -251,7 +248,7 @@ export function InvestmentHouses({ mode = "all" }: { mode?: "all" | "connected" 
                             void deletePension(c.id, false).then(refresh);
                           }}
                         >
-                          {locale === "he" ? "שמור נכסים" : "Keep assets"}
+                          {th("keepAssets")}
                         </Button>
                       </div>
                     )}
@@ -375,10 +372,8 @@ export function InvestmentHouses({ mode = "all" }: { mode?: "all" | "connected" 
                 const finalLabel =
                   form.isChild && !trimmed.includes("ילד") && !trimmed.toLowerCase().includes("kid")
                     ? trimmed
-                      ? `${trimmed} (${locale === "he" ? "ילד" : "Child"})`
-                      : locale === "he"
-                        ? "חשבון ילד"
-                        : "Child account"
+                      ? `${trimmed} (${th("childSuffix")})`
+                      : th("childAccount")
                     : trimmed;
                 act.mutate({
                   ...(form.connectionId != null ? { connectionId: form.connectionId } : {}),
@@ -389,10 +384,10 @@ export function InvestmentHouses({ mode = "all" }: { mode?: "all" | "connected" 
               }}
             >
               <label className="grid gap-1 text-xs font-medium">
-                {locale === "he" ? "תווית (אופציונלי)" : "Label (optional)"}
+                {th("labelOptional")}
                 <Input
                   type="text"
-                  placeholder={locale === "he" ? "למשל: שלי / ילד 1" : "e.g. Mine / Kid 1"}
+                  placeholder={th("labelPlaceholder")}
                   value={form.label}
                   onChange={(e) => setForm({ ...form, label: e.target.value })}
                 />
@@ -404,7 +399,7 @@ export function InvestmentHouses({ mode = "all" }: { mode?: "all" | "connected" 
                   onChange={(e) => setForm({ ...form, isChild: e.target.checked })}
                   className="size-4 rounded border-border accent-primary"
                 />
-                {locale === "he" ? "חשבון של ילד" : "Child's account"}
+                {th("childAccountToggle")}
               </label>
               {LOGIN_FIELDS[form.fundId].map((f) => (
                 <label key={f} className="grid gap-1 text-xs font-medium">

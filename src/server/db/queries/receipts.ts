@@ -85,7 +85,7 @@ export function receiptPath(workspaceId: number, r: Receipt): string | null {
 }
 
 /** Delete the record only; the caller queues the file for cleanup after its transaction commits. */
-export function deleteReceiptRecord(workspaceId: number, id: number): Receipt | null {
+function deleteReceiptRecord(workspaceId: number, id: number): Receipt | null {
   const r = getReceipt(workspaceId, id);
   if (!r) return null;
   getDb()
@@ -94,7 +94,7 @@ export function deleteReceiptRecord(workspaceId: number, id: number): Receipt | 
   return r;
 }
 
-export function queueFileCleanup(filePath: string): void {
+function queueFileCleanup(filePath: string): void {
   getDb().prepare("INSERT OR IGNORE INTO pending_file_cleanup (path) VALUES (?)").run(filePath);
 }
 

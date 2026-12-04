@@ -1,16 +1,13 @@
 import { describe, it, expect, afterEach } from "vitest";
 import Database from "better-sqlite3";
-import { readFileSync, readdirSync } from "node:fs";
+import { runMigrations } from "@/server/db/migrate";
 import { editTransactions } from "@/server/db/queries/transaction-edits";
 
 const connections: Database.Database[] = [];
 function fixture() {
   const db = new Database(":memory:");
   connections.push(db);
-  for (const file of readdirSync("src/server/db/migrations")
-    .filter((f) => f.endsWith(".sql"))
-    .sort())
-    db.exec(readFileSync(`src/server/db/migrations/${file}`, "utf8"));
+  runMigrations(db);
   db.pragma("foreign_keys = ON");
   const ws = (db.prepare("SELECT id FROM workspaces LIMIT 1").get() as { id: number }).id;
   const cats = db

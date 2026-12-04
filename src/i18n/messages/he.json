@@ -1447,6 +1447,8 @@
       "lanLabel": "לאפשר גישה מהטלפון",
       "lanLockRequired": "דורש נעילת אפליקציה.",
       "lanUnencrypted": "התעבורה ברשת הביתית אינה מוצפנת – השתמשו בזה רק ברשת שאתם סומכים עליה.",
+      "lanTailscaleHint": "HTTP לא מוצפן ברשת ה-Wi-Fi יכול להיקרא בידי כל מי שנמצא ברשת. כדי להגיע ל-Penny מחוץ לבית, השתמשו ב-Tailscale Serve במקום לפתוח את הפורט הזה.",
+      "lanProxyConflict": "כבו את הגישה המרוחקת דרך Tailscale לפני הפעלת גישה מהטלפון.",
       "lanOpenOnPhone": "בטלפון, פתחו בדפדפן:",
       "lanNoNetwork": "לא נמצא חיבור לרשת מקומית. התחברו ל-Wi-Fi ורעננו.",
       "lanFirewall": "בפעם הראשונה Windows עשוי לשאול אם לאפשר גישה לרשת – אשרו לרשתות פרטיות בלבד.",
@@ -2282,6 +2284,7 @@
   "investments": {
     "title": "השקעות",
     "subtitle": "הנכסים וההתחייבויות שלכם",
+    "allProviders": "הכל",
     "addAsset": "הוספת נכס",
     "importCsv": "ייבוא מקובץ",
     "loadFailed": "הנכסים לא נטענו. נסו שוב.",
@@ -4305,14 +4308,14 @@
     "group_rituals": "הרגלים קטנים",
     "group_explore": "לגלות",
     "group_documents": "מסמכים וקבצים",
-    "portfolios_title": "???? ??????",
-    "portfolios_hint": "??????, ????? ???????",
+    "portfolios_title": "תיקי השקעות",
+    "portfolios_hint": "אחזקות, הקצאה ורווחים",
     "reports_title": "דוחות",
     "reports_hint": "מגמות, תזרים, שווי נקי ועצמאות כלכלית במקום אחד",
     "subscriptions_title": "מינויים",
     "subscriptions_hint": "חיובים חוזרים וההיסטוריה של המחיר",
-    "reconciliation_title": "??????",
-    "reconciliation_hint": "??????? ???? ???? ?-Penny ?????",
+    "reconciliation_title": "התאמות",
+    "reconciliation_hint": "חשבונות שבהם הבנק ו-Penny מציגים יתרה שונה",
     "trash_title": "פח אשפה",
     "trash_hint": "שחזור תנועה שמחקת, או מחיקה סופית",
     "recap_title": "סיכום חודשי",
@@ -7199,5 +7202,47 @@
     "proxyNoFunnel": "רק Serve. Funnel חושף את Penny לאינטרנט הציבורי ונחסם.",
     "active": "גישה מרחוק פעילה עבור {host}.",
     "inactive": "גישה מרחוק כבויה."
+  },
+  "futureBreakdowns": {
+    "assetsHint": "סך כל הנכסים: חשבונות בנק, השקעות, פנסיה, השתלמות, נדל״ן ונכסים נוספים.",
+    "liabilitiesHint": "סך כל ההתחייבויות: משכנתא, הלוואות וכרטיסי אשראי.",
+    "totalAssets": "סה״כ נכסים",
+    "noLiabilities": "אין התחייבויות רשומות.",
+    "totalLiabilities": "סה״כ התחייבויות",
+    "taxedGain": "חושב מס (25% על רווח חיובי):",
+    "noTaxableGain": "אין השקעות חייבות במס עם רווח חיובי.",
+    "gain": "רווח:",
+    "totalTaxableGain": "סה״כ רווח חייב ({amount}) × 25%",
+    "excludedFromTax": "לא חושב עליהם מס:",
+    "exempt": "פטור / מסלול אחר",
+    "noPositiveGain": "ללא רווח חיובי / עלות חסרה ({count})",
+    "liquidIncluded": "נכסים נזילים שנכנסו:",
+    "totalLiquid": "סה״כ נזיל",
+    "lessDebts": "פחות חובות (ללא משכנתא)",
+    "mortgageExcluded": "משכנתא ({amount}) לא הופחתה כי ההחזר כבר בהוצאות החודשיות.",
+    "lessFutureTax": "פחות מס רווח הון עתידי",
+    "excludedIlliquid": "לא נכלל (לא נזיל — {amount}):",
+    "availableEarlyRetirement": "= זמין לפרישה מוקדמת"
+  },
+  "otpDialog": {
+    "submitFailed": "שליחת הקוד נכשלה",
+    "required": "נדרש קוד אימות (SMS)",
+    "placeholder": "הזינו את הקוד שהתקבל ב-SMS",
+    "sending": "שולח…",
+    "submit": "אישור"
+  },
+  "sonner": {
+    "notifications": "התראות"
+  },
+  "investmentHouses": {
+    "connectedHeading": "בתי השקעות מחוברים · {count}",
+    "deleteAssetsQuestion": "למחוק גם את הנכסים המסונכרנים?",
+    "disconnectDelete": "נתק ומחק נכסים",
+    "keepAssets": "שמור נכסים",
+    "childSuffix": "ילד",
+    "childAccount": "חשבון ילד",
+    "labelOptional": "תוית (אופציונלי)",
+    "labelPlaceholder": "למשל: שלי / ילד 1",
+    "childAccountToggle": "חשבון של ילד"
   }
 }

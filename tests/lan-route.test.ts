@@ -40,7 +40,13 @@ describe("phone access", () => {
     expect(fs.existsSync(path.join(dataDir, "lan-access.json"))).toBe(false);
 
     await lock.enableLock("12345678", 15);
-    expect((await lan.POST(post({ enabled: true }))).status).toBe(200);
+    // Turning phone access on widens the network surface: the lock passphrase is required again.
+    expect((await lan.POST(post({ enabled: true }))).status).toBe(401);
+    expect(fs.existsSync(path.join(dataDir, "lan-access.json"))).toBe(false);
+    lock.succeeded();
+    expect((await lan.POST(post({ enabled: true, secret: "wrong-pass" }))).status).toBe(401);
+    lock.succeeded();
+    expect((await lan.POST(post({ enabled: true, secret: "12345678" }))).status).toBe(200);
     expect(fs.existsSync(path.join(dataDir, "lan-access.json"))).toBe(true);
 
     // The flag is what the launchers read before starting the server.

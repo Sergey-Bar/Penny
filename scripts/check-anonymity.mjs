@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 const ROOT = process.cwd();
 const EXCLUDED_DIRS = new Set([
@@ -35,6 +36,20 @@ const TEXT = new Set([
   ".txt",
 ]);
 
+// High-confidence credential shapes. These run even when no private term list is configured,
+// so a fork or a local run still checks something instead of skipping the whole scan.
+const BUILTIN_PATTERNS = [
+  { name: "private key block", re: /-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----/ },
+  { name: "GitHub token", re: /\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/ },
+  { name: "cloud access key", re: /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/ },
+  { name: "API secret", re: /\bsk-[A-Za-z0-9]{20,}\b/ },
+  { name: "Slack token", re: /\bxox[abprs]-[A-Za-z0-9-]{10,}\b/ },
+];
+
+// Tests and report fixtures deliberately contain fake keys and tokens. The name check still
+// covers them; the built-in credential scan only protects shipping code and docs.
+const FIXTURE_DIRS = /^(?:tests|e2e|qa|\.github\/workflows\/fixtures)\//;
+
 function hash(value) {
   return createHash("sha256").update(value).digest("hex");
 }
@@ -60,9 +75,13 @@ const hashedTerms = new Set(
     .filter(Boolean),
 );
 
-if (plainTerms.length === 0 && hashedTerms.size === 0) {
-  console.log("anonymity: no source hashes configured, scan skipped");
-  process.exit(0);
+export function builtinFinding(line) {
+  for (const { name, re } of BUILTIN_PATTERNS) if (re.test(line)) return name;
+  return null;
+}
+
+export function shouldScanBuiltin(file) {
+  return !FIXTURE_DIRS.test(file.replace(/\\/g, "/"));
 }
 
 function trackedFiles() {
@@ -117,39 +136,68 @@ function matches(text) {
   return null;
 }
 
-const findings = [];
-if (process.argv.includes("--diff")) {
-  const lines = diffLines();
-  if (lines == null) {
-    console.log("anonymity: no git diff available, scanning tracked files");
-  } else {
-    for (const line of lines) {
-      if (matches(line)) findings.push({ file: "(diff)", line: 0 });
+export function main(argv = process.argv.slice(2)) {
+  if (plainTerms.length === 0 && hashedTerms.size === 0) {
+    console.log(
+      "anonymity: no source hashes configured; scanning for built-in credential patterns",
+    );
+  }
+
+  const findings = [];
+  const secrets = [];
+  let scanned = false;
+
+  if (argv.includes("--diff")) {
+    const lines = diffLines();
+    if (lines == null) {
+      console.log("anonymity: no git diff available, scanning tracked files");
+    } else {
+      scanned = true;
+      for (const line of lines) {
+        if (matches(line)) findings.push({ file: "(diff)", line: 0 });
+        const secret = builtinFinding(line);
+        if (secret) secrets.push({ file: "(diff)", line: 0, secret });
+      }
     }
   }
-}
 
-if (findings.length === 0) {
-  for (const file of trackedFiles()) {
-    if (file === "scripts/check-anonymity.mjs") continue;
-    let text;
-    try {
-      text = fs.readFileSync(path.join(ROOT, file), "utf8");
-    } catch {
-      continue;
-    }
-    if (text.includes("\0")) continue;
-    const rows = text.split(/\r?\n/);
-    for (let index = 0; index < rows.length; index++) {
-      if (matches(rows[index])) findings.push({ file, line: index + 1 });
+  if (!scanned) {
+    for (const file of trackedFiles()) {
+      if (file === "scripts/check-anonymity.mjs") continue;
+      let text;
+      try {
+        text = fs.readFileSync(path.join(ROOT, file), "utf8");
+      } catch {
+        continue;
+      }
+      if (text.includes("\0")) continue;
+      const scanBuiltin = shouldScanBuiltin(file);
+      const rows = text.split(/\r?\n/);
+      for (let index = 0; index < rows.length; index++) {
+        if (matches(rows[index])) findings.push({ file, line: index + 1 });
+        if (scanBuiltin) {
+          const secret = builtinFinding(rows[index]);
+          if (secret) secrets.push({ file, line: index + 1, secret });
+        }
+      }
     }
   }
+
+  if (findings.length > 0 || secrets.length > 0) {
+    for (const finding of findings.slice(0, 50))
+      console.error(`anonymity: ${finding.file}${finding.line ? `:${finding.line}` : ""}`);
+    for (const secret of secrets.slice(0, 50))
+      console.error(
+        `anonymity: ${secret.file}${secret.line ? `:${secret.line}` : ""} (${secret.secret})`,
+      );
+    console.error(
+      `anonymity: ${findings.length + secrets.length} match(es); remove source-derived names or credentials`,
+    );
+    process.exit(1);
+  }
+  console.log("anonymity: no source-derived names or credentials found");
 }
 
-if (findings.length > 0) {
-  for (const finding of findings.slice(0, 50))
-    console.error(`anonymity: ${finding.file}${finding.line ? `:${finding.line}` : ""}`);
-  console.error(`anonymity: ${findings.length} match(es); remove source-derived names or quotes`);
-  process.exit(1);
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main();
 }
-console.log("anonymity: no source-derived names found");

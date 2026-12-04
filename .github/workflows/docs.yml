@@ -5,6 +5,12 @@ on:
     branches: [main]
     paths:
       - 'website/**'
+      - 'scripts/site/**'
+      - '.github/workflows/docs.yml'
+  pull_request:
+    paths:
+      - 'website/**'
+      - 'scripts/site/**'
       - '.github/workflows/docs.yml'
   workflow_dispatch:
 
@@ -24,6 +30,11 @@ jobs:
         with:
           persist-credentials: false
 
+      # The generated pages are committed. Rebuild them and fail when they drift from
+      # scripts/site/content, so a source edit cannot ship a stale site.
+      - name: Check generated pages are current
+        run: npm run site:build && git diff --exit-code -- website
+
       # Plain static files: nothing to build.
       - name: Upload artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
@@ -32,6 +43,8 @@ jobs:
 
   deploy:
     needs: build
+    # Pull requests run the drift check above but never publish the site.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     # Only the job that publishes gets the Pages token.
     permissions:

@@ -9,6 +9,7 @@ import { systemBin } from "./lib/system-bin.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -28,6 +29,23 @@ function tryRun(cmd, args, opts = {}) {
   return spawnSync(cmd, args, { stdio: "ignore", ...opts });
 }
 
+function assumeYes() {
+  return process.argv.includes("--yes") || process.argv.includes("-y");
+}
+
+async function confirmRemoval(question) {
+  if (assumeYes()) return true;
+  // No terminal to ask in (CI, a piped run): keep the app instead of deleting it silently.
+  if (!process.stdin.isTTY) return false;
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    const reply = await rl.question(`${question} [y/N] `);
+    return /^y(es)?$/i.test(reply.trim());
+  } finally {
+    rl.close();
+  }
+}
+
 function uninstallService() {
   step("Removing background service");
   const r = spawnSync(process.execPath, [SERVICE_INSTALL, "uninstall"], {
@@ -39,18 +57,28 @@ function uninstallService() {
   }
 }
 
-export async function macUninstall(name = "Penny") {
+export async function macUninstall(
+  name = "Penny",
+  {
+    confirm = confirmRemoval,
+    appPath = path.join(os.homedir(), "Applications", `${name}.app`),
+  } = {},
+) {
   step(`Quitting ${name} desktop app (if running)`);
   tryRun("osascript", ["-e", `tell application "${name}" to quit`]);
   // Give the GUI app a moment to flush and exit before we remove its bundle.
   await new Promise((r) => setTimeout(r, 500));
   done("done");
 
-  step(`Removing ~/Applications/${name}.app`);
-  const appPath = path.join(os.homedir(), "Applications", `${name}.app`);
+  step(`Removing ${appPath}`);
   if (fs.existsSync(appPath)) {
-    fs.rmSync(appPath, { recursive: true, force: true });
-    done("removed");
+    // The bundle is the currently installed app, not an old leftover: ask first.
+    if (!(await confirm(`Delete the installed ${name} app at ${appPath}?`))) {
+      done("kept (not confirmed; pass --yes to remove without asking)");
+    } else {
+      fs.rmSync(appPath, { recursive: true, force: true });
+      done("removed");
+    }
   } else {
     done("not present");
   }
@@ -68,7 +96,7 @@ export async function macUninstall(name = "Penny") {
   }
 }
 
-export function windowsUninstall(name = "Penny") {
+export async function windowsUninstall(name = "Penny", { confirm = confirmRemoval } = {}) {
   step(`Stopping ${name} desktop app (if running)`);
   tryRun("taskkill", ["/IM", `${name}.exe`, "/F"]);
   done("done");
@@ -78,12 +106,17 @@ export function windowsUninstall(name = "Penny") {
   if (localAppData) {
     const installDir = path.join(localAppData, "Programs", name);
     if (fs.existsSync(installDir)) {
-      try {
-        fs.rmSync(installDir, { recursive: true, force: true });
-        done("removed");
-      } catch (err) {
-        console.error(`   could not remove: ${err.message}`);
-        console.error(`   close any open ${name} windows and retry.`);
+      // The folder is the currently installed version, not an old leftover: ask first.
+      if (!(await confirm(`Delete the installed ${name} app at ${installDir}?`))) {
+        done("kept (not confirmed; pass --yes to remove without asking)");
+      } else {
+        try {
+          fs.rmSync(installDir, { recursive: true, force: true });
+          done("removed");
+        } catch (err) {
+          console.error(`   could not remove: ${err.message}`);
+          console.error(`   close any open ${name} windows and retry.`);
+        }
       }
     } else {
       done("not present");
@@ -131,7 +164,7 @@ async function main() {
       await macUninstall();
       break;
     case "win32":
-      windowsUninstall();
+      await windowsUninstall();
       break;
     case "linux":
       linuxUninstall();

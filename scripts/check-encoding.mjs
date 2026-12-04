@@ -12,6 +12,11 @@ import path from "node:path";
 const ROOT = path.resolve(import.meta.dirname, "..");
 const EXCLUDED_DIRS = new Set([
   ".git",
+  // Nested worktrees and agent scratch copies are not part of this checkout's shipped text.
+  ".claude",
+  ".kilo",
+  ".agents",
+  ".superpowers",
   ".next",
   ".next-demo",
   "node_modules",

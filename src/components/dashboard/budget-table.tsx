@@ -97,7 +97,7 @@ export function BudgetTable({
       rows: categories.filter((c) => c.parentId === p.categoryId && (c.budget > 0 || c.spent > 0)),
     })),
     ...(loose.length
-      ? [{ key: "loose", title: t("ungrouped"), color: "#9ca3af", rows: loose }]
+      ? [{ key: "loose", title: t("ungrouped"), color: "var(--muted-foreground)", rows: loose }]
       : []),
   ].filter((g) => g.rows.length > 0);
   const sum = (rows: CategoryWithData[], f: (c: CategoryWithData) => number) =>

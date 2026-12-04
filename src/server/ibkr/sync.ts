@@ -1,10 +1,21 @@
 import "server-only";
 
 import { utcDay } from "@/lib/dates";
+import { convertToIls } from "@/lib/fx-convert";
+import type { DailyRates } from "@/lib/fx-markup";
+import { israelToday } from "@/server/lib/date-utils";
 import { linkExternalAccount } from "@/server/lib/external-identity";
 import { redact } from "@/server/lib/redact";
+import { dailyRates } from "@/server/insights/fx-rates";
 import type { ScrapeResult, ScrapedSecurity, ScrapedTransaction } from "@/server/scrapers/types";
 import { IbkrClient, IbkrError } from "./client";
+
+function chargedInIls(amount: number, currency: string, date: string, rates: DailyRates): number {
+  const code = currency.trim().toUpperCase() || "ILS";
+  const converted = convertToIls(amount, code, rates, date.slice(0, 10));
+  if (converted == null) throw new Error(`No ${code}→ILS rate for ${date.slice(0, 10)}.`);
+  return converted;
+}
 
 /** IBKR Flex: cash movements become transactions; positions become securities. */
 export async function connectIbkr(
@@ -12,6 +23,7 @@ export async function connectIbkr(
   credentials: Record<string, string>,
   startDate: Date,
   fetchImpl: typeof fetch = fetch,
+  options: { rates?: DailyRates; today?: string } = {},
 ): Promise<ScrapeResult> {
   const client = new IbkrClient(
     {
@@ -34,21 +46,29 @@ export async function connectIbkr(
     });
     const accountNumber = linked.account.number;
     const from = utcDay(startDate);
-    const transactions: ScrapedTransaction[] = statement.cash
-      .filter((cash) => !cash.date || cash.date >= from)
-      .map((cash, index) => ({
+    const cashRows = statement.cash.filter((cash) => !cash.date || cash.date >= from);
+    const rates =
+      options.rates ??
+      (await dailyRates(
+        [...new Set(cashRows.map((cash) => cash.currency))],
+        options.today ?? israelToday(),
+      ));
+    const transactions: ScrapedTransaction[] = cashRows.map((cash, index) => {
+      const currency = cash.currency.toUpperCase();
+      return {
         type: "normal",
         identifier: `ibkr-cash-${cash.date}-${index}`,
         date: cash.date,
         processedDate: cash.date,
         originalAmount: cash.amount,
-        originalCurrency: cash.currency,
-        chargedAmount: cash.amount,
-        chargedCurrency: cash.currency,
+        originalCurrency: currency,
+        chargedAmount: chargedInIls(cash.amount, currency, cash.date, rates),
+        chargedCurrency: "ILS",
         description: cash.description || "IBKR cash movement",
         memo: "Interactive Brokers Flex",
         status: "completed",
-      }));
+      };
+    });
 
     const securities: ScrapedSecurity[] = statement.positions.map((position) => ({
       accountNumber,

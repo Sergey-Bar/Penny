@@ -7,6 +7,7 @@ import { israelToday } from "@/server/lib/date-utils";
 import { logEvent } from "@/server/lib/log";
 import { buildBriefing, briefingText } from "@/server/pip/briefing";
 import { hasBriefingDelivery, saveBriefing } from "@/server/pip/repository";
+import { getHideAmounts } from "@/server/bot/config";
 
 const payload = z.object({
   workspaceId: z.number().int().positive().optional(),
@@ -57,14 +58,19 @@ export function registerPipJobHandlers(): void {
       ) {
         try {
           const bot = await import("@/server/bot/index");
-          await bot.sendPipBriefing(workspaceId, briefingText(he, "he"));
-          saveBriefing({
+          const delivered = await bot.sendPipBriefing(
             workspaceId,
-            asOf: he.asOf,
-            locale: "he",
-            briefing: he,
-            channel: "telegram",
-          });
+            briefingText(he, "he", getHideAmounts()),
+          );
+          // An older/mocked sender may not return a value; only an explicit false means "not sent".
+          if (delivered !== false)
+            saveBriefing({
+              workspaceId,
+              asOf: he.asOf,
+              locale: "he",
+              briefing: he,
+              channel: "telegram",
+            });
         } catch (error) {
           logEvent("pip.briefing.telegram_failed", {
             workspaceId,

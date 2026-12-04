@@ -2,6 +2,7 @@ import { describe, expect, it, beforeAll } from "vitest";
 import fs from "fs";
 import os from "os";
 import path from "path";
+import { normalizeMerchant } from "@/lib/merchant-normalize";
 
 let getDb: typeof import("@/server/db/index").getDb;
 let resolveAccount: typeof import("@/server/db/queries/accounts").resolveAccount;
@@ -454,6 +455,66 @@ describe("saveImport replay and atomicity", () => {
     expect(stored.map((entry) => entry.seq)).toEqual([0, 1]);
   });
 
+  it("restores the previous balance and forgets merchant memory learned only from the batch", () => {
+    const account = resolveAccount(1, {
+      provider: "leumi",
+      kind: "bank",
+      number: "undo-balance",
+      label: "Undo balance",
+      create: true,
+    })!.account;
+    const db = getDb();
+    db.prepare(
+      `INSERT INTO account_balances
+         (workspace_id, provider, account_number, balance, account_id, source, as_of)
+       VALUES (1, 'leumi', 'undo-balance', 1000, ?, 'manual', '2026-01-01')`,
+    ).run(account.id);
+    const rows = rowsFor(account.id).map((row, index) => ({
+      ...row,
+      description: `Undo merchant ${account.id} ${index}`,
+    }));
+    const saved = saveImport({
+      workspaceId: 1,
+      accountId: account.id,
+      origin: "upload",
+      rows,
+      balance: { value: 500, asOf: "2026-11-30" },
+    });
+    expect(saved.added).toBe(3);
+    expect(
+      db
+        .prepare(
+          "SELECT balance, source, as_of AS asOf FROM account_balances WHERE workspace_id = 1 AND account_id = ?",
+        )
+        .get(account.id),
+    ).toEqual({ balance: 500, source: "file", asOf: "2026-11-30" });
+
+    const key = normalizeMerchant(rows[0].description);
+    const category = db
+      .prepare("SELECT id FROM categories WHERE workspace_id = 1 AND kind = 'expense' LIMIT 1")
+      .get() as { id: number };
+    db.prepare(
+      `INSERT OR REPLACE INTO merchant_categories (workspace_id, merchant_key, category_id, kind, source)
+       VALUES (1, ?, ?, 'expense', 'user')`,
+    ).run(key, category.id);
+
+    expect(deleteImportBatch(1, saved.batchId).removed).toBe(3);
+    expect(
+      db
+        .prepare(
+          "SELECT balance, source, as_of AS asOf FROM account_balances WHERE workspace_id = 1 AND account_id = ?",
+        )
+        .get(account.id),
+    ).toEqual({ balance: 1000, source: "manual", asOf: "2026-01-01" });
+    expect(
+      db
+        .prepare(
+          "SELECT COUNT(*) AS n FROM merchant_categories WHERE workspace_id = 1 AND merchant_key = ?",
+        )
+        .get(key),
+    ).toEqual({ n: 0 });
+  });
+
   it("resumes a batch by id after its post-commit pass failed", () => {
     const account = resolveAccount(1, {
       provider: "leumi",
@@ -488,5 +549,74 @@ describe("saveImport replay and atomicity", () => {
         .prepare("SELECT COUNT(*) AS n FROM transactions WHERE import_batch_id = ?")
         .get(first.batchId),
     ).toEqual({ n: 3 });
+  });
+});
+
+describe("import balance undo", () => {
+  it("removes the balance the import created", () => {
+    const account = resolveAccount(1, {
+      provider: "leumi",
+      kind: "bank",
+      number: "7001",
+      label: "Leumi 7001",
+      create: true,
+    })!.account;
+    const rows = rowsFor(account.id).slice(0, 1);
+    const saved = saveImport({
+      workspaceId: 1,
+      accountId: account.id,
+      origin: "upload",
+      rows,
+      balance: { value: 1000, asOf: "2026-05-31" },
+    });
+    expect(
+      getDb()
+        .prepare("SELECT balance FROM account_balances WHERE workspace_id = 1 AND account_id = ?")
+        .get(account.id),
+    ).toEqual({ balance: 1000 });
+    deleteImportBatch(1, saved.batchId);
+    expect(
+      getDb()
+        .prepare(
+          "SELECT COUNT(*) AS n FROM account_balances WHERE workspace_id = 1 AND account_id = ?",
+        )
+        .get(account.id),
+    ).toEqual({ n: 0 });
+  });
+
+  it("puts the previous balance back even if a later action removed the row", () => {
+    const account = resolveAccount(1, {
+      provider: "leumi",
+      kind: "bank",
+      number: "7002",
+      label: "Leumi 7002",
+      create: true,
+    })!.account;
+    getDb()
+      .prepare(
+        `INSERT INTO account_balances
+           (workspace_id, provider, account_number, balance, account_id, source, as_of, updated_at)
+         VALUES (1, 'leumi', '7002', 500, ?, 'sync', '2026-05-01', datetime('now'))`,
+      )
+      .run(account.id);
+    const saved = saveImport({
+      workspaceId: 1,
+      accountId: account.id,
+      origin: "upload",
+      rows: rowsFor(account.id).slice(0, 1),
+      balance: { value: 900, asOf: "2026-05-31" },
+    });
+    // Simulate a later action that deleted the row before the user pressed undo.
+    getDb()
+      .prepare("DELETE FROM account_balances WHERE workspace_id = 1 AND account_id = ?")
+      .run(account.id);
+    deleteImportBatch(1, saved.batchId);
+    expect(
+      getDb()
+        .prepare(
+          "SELECT balance, source FROM account_balances WHERE workspace_id = 1 AND account_id = ?",
+        )
+        .get(account.id),
+    ).toEqual({ balance: 500, source: "sync" });
   });
 });

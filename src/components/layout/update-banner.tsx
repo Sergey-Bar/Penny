@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Download, X } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
+import { fetchJSON } from "@/lib/api";
 
 interface Update {
   current: string;
@@ -20,8 +21,7 @@ export function UpdateBanner() {
   const t = useTranslations("update");
   const { data } = useQuery({
     queryKey: ["update"],
-    queryFn: async () =>
-      ((await (await fetch("/api/update")).json()) as { update: Update | null }).update,
+    queryFn: async () => (await fetchJSON<{ update: Update | null }>("/api/update")).update,
     staleTime: 6 * 60 * 60 * 1000,
     retry: false,
   });

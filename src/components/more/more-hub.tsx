@@ -50,7 +50,7 @@ const GROUPS = [
       { href: "/life", key: "life", Icon: Compass },
       { href: "/reports", key: "reports", Icon: ChartNoAxesColumn },
       { href: "/accounts/portfolios", key: "portfolios", Icon: Briefcase },
-      { href: "/subscriptions", key: "subscriptions", Icon: Repeat2 },
+      { href: "/recurring", key: "subscriptions", Icon: Repeat2 },
       { href: "/trash", key: "trash", Icon: Trash2 },
       { href: "/reconciliation", key: "reconciliation", Icon: Scale },
       { href: "/calculators", key: "calculators", Icon: Calculator },

@@ -1,0 +1,31 @@
+# Free public demo on Render: an image-backed web service on the free plan,
+# with a Render-provided onrender.com URL (no domain purchase).
+# Preview environments are off, so pull requests never deploy.
+previews:
+  generation: off
+
+services:
+  - type: web
+    name: penny-demo
+    runtime: image
+    image:
+      # Forked? Replace sergey-bar with your GitHub owner/user; the release workflow
+      # pushes to ghcr.io/<your-owner>/penny.
+      url: ghcr.io/sergey-bar/penny:latest
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    envVars:
+      # The image listens on 41234; Render routes public traffic to this port.
+      - key: PORT
+        value: "41234"
+      - key: PENNY_DEMO
+        value: "1"
+      - key: PENNY_DEMO_READONLY
+        value: "1"
+      - key: PENNY_UPDATE_CHECK
+        value: "0"
+      - key: PENNY_DISABLE_CHROMIUM_SANDBOX
+        value: "1"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"

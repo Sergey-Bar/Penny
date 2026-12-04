@@ -50,6 +50,37 @@ test.describe("first-run onboarding", () => {
     );
   });
 
+  test("@p0 connects a bank and shows it as an account", async ({ page, request, baseURL }) => {
+    const headers = { origin: baseURL! };
+    const savedStep = await request.put("/api/setup/onboarding", {
+      headers,
+      data: { step: "connect" },
+    });
+    expect(savedStep.ok()).toBe(true);
+
+    await page.goto("/setup");
+    await expect(page).toHaveURL(/\/setup$/);
+    await page.getByRole("button", { name: /Connect a bank or card automatically/ }).click();
+    await page.getByRole("button", { name: /Wise/ }).first().click();
+
+    await page.getByLabel("Account label").fill("QA bank");
+    await page.getByLabel("API token").fill("qa-read-only-token");
+    await page.getByRole("button", { name: "Save and continue" }).click();
+
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/One account ready/);
+
+    const integrationsResponse = await request.get("/api/integrations", { headers });
+    expect(integrationsResponse.ok()).toBe(true);
+    const integrations = (await integrationsResponse.json()) as {
+      id: number;
+      provider: string;
+      label: string;
+    }[];
+    const connected = integrations.find((item) => item.provider === "wise");
+    expect(connected?.label).toBe("QA bank");
+    if (connected) await request.delete(`/api/integrations/${connected.id}`, { headers });
+  });
+
   test("@p0 completing onboarding is permanent unless forced", async ({
     page,
     request,

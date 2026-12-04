@@ -76,7 +76,7 @@ test.describe("visual regression", () => {
           await page.waitForTimeout(300);
           await page.addStyleTag({
             content:
-              "[data-testid='update-banner']{display:none!important}*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important;caret-color:transparent!important}",
+              "[data-testid='update-banner'],[data-sonner-toaster]{display:none!important}*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important;caret-color:transparent!important}",
           });
 
           await expect(page).toHaveScreenshot(`${slug(route)}-${combination.name}.png`, {

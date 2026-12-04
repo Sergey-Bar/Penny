@@ -61,7 +61,7 @@ function normalizedRows(
     installmentTotal: null,
     identifier: null,
     balance: null,
-    kindSource: "user",
+    kindSource: "default",
     confidence: row.confidence ?? confidence,
     reasons: [],
   }));

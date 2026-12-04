@@ -41,6 +41,22 @@ function Wait-Healthy {
     return $false
 }
 
+# A rollback must also undo the new version's migrations: put the newest pre-update copy of the
+# database and its key back into the volume before the previous image starts.
+function Restore-LatestBackup {
+    $restore = @'
+set -e
+latest=$(ls -1dt /data/backups/*/ 2>/dev/null | head -n 1)
+[ -n "$latest" ] || exit 1
+[ -f "$latest/penny.db" ] || exit 1
+rm -f /data/penny.db-wal /data/penny.db-shm
+cp "$latest/penny.db" /data/penny.db
+if [ -f "$latest/.encryption-key" ]; then cp "$latest/.encryption-key" /data/.encryption-key; fi
+exit 0
+'@
+    Invoke-Quiet { docker run --rm --user 0 --entrypoint sh -v "${volume}:/data" $previous -c $restore }
+}
+
 if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { Write-Host "Docker is not installed. Get it from https://www.docker.com/products/docker-desktop/ and try again."; exit 1 }
 if (-not (Invoke-Quiet { docker version })) { Write-Host "Docker is not running. Start Docker Desktop and try again."; exit 1 }
 
@@ -116,6 +132,8 @@ if (Wait-Healthy) {
 Write-Host "The new version did not become healthy. Rolling back."
 docker compose logs --tail 30 penny
 if ($hadPrevious) {
+    Invoke-Quiet { docker stop $container }
+    if (-not (Restore-LatestBackup)) { Write-Host "Could not restore the pre-update database; starting the previous version on the current data." }
     docker tag $previous $image
     docker compose up -d --no-build
     if (Wait-Healthy) { Write-Host "Rolled back to the previous version." } else { Write-Host "Rollback did not come up healthy either. Your data is backed up in the volume under /data/backups." }

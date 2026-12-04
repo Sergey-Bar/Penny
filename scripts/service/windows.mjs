@@ -16,16 +16,22 @@ function whichNode() {
   return r.stdout.split(/\r?\n/).filter(Boolean)[0].trim();
 }
 
+// WScript reads ANSI VBS files, so a Hebrew path in UTF-8 turns into mojibake.
+// UTF-16LE with a BOM keeps the path intact.
+export function writeLauncherFile(filePath, content) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.writeFileSync(filePath, "\uFEFF" + content, { encoding: "utf16le" });
+}
+
 // wscript.exe is a GUI-subsystem host, so launching node through this
 // VBScript avoids the visible console window node.exe would otherwise get.
 function writeLauncherVbs() {
-  fs.mkdirSync(LAUNCHER_DIR, { recursive: true });
   const content = renderTemplate("penny-launcher.vbs", {
     port: PORT,
     repoRoot: REPO_ROOT,
     nodePath: whichNode(),
   });
-  fs.writeFileSync(LAUNCHER_VBS, content, { encoding: "utf-8" });
+  writeLauncherFile(LAUNCHER_VBS, content);
 }
 
 function removeLauncherVbs() {

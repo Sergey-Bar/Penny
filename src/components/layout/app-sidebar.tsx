@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PanelLeftIcon, Search, ChevronDown, Plus } from "lucide-react";
-import { getActivity, getHome } from "@/lib/api";
+import { fetchJSON, getActivity, getHome } from "@/lib/api";
 import { getLockStatus } from "@/components/settings/app-lock-card";
 import { useSyncState } from "@/components/home/sync-status-pill";
 import { OPEN_COMMAND_PALETTE } from "./command-palette";
@@ -410,7 +410,7 @@ export function AppSidebar() {
               onLock={
                 lock.data?.enabled
                   ? async () => {
-                      await fetch("/api/lock", {
+                      await fetchJSON("/api/lock", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({ action: "lock" }),

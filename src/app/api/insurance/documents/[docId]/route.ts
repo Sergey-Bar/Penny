@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { NextResponse } from "next/server";
 import {
   deleteInsuranceDocument,
+  FILE_MIME,
   getInsuranceDocument,
   insuranceDocumentFile,
   setInsuranceDocumentClaimStatus,
@@ -23,10 +24,13 @@ export const GET = handle(
     if (!doc) return NextResponse.json({ error: "not found" }, { status: 404 });
     const file = insuranceDocumentFile(workspaceId, doc);
     if (!file) return NextResponse.json({ error: "file is missing" }, { status: 404 });
+    // A restored backup may carry any mime. Never let it render as HTML in the app's origin:
+    // unknown types are downloaded as opaque bytes, never opened inline.
+    const inline = Object.prototype.hasOwnProperty.call(FILE_MIME, doc.mime);
     return new NextResponse(new Uint8Array(fs.readFileSync(file)), {
       headers: {
-        "content-type": doc.mime,
-        "content-disposition": `inline; filename*=UTF-8''${encodeURIComponent(doc.originalName)}`,
+        "content-type": inline ? doc.mime : "application/octet-stream",
+        "content-disposition": `${inline ? "inline" : "attachment"}; filename*=UTF-8''${encodeURIComponent(doc.originalName)}`,
         "cache-control": "private, no-store",
       },
     });

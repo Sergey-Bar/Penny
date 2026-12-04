@@ -17,32 +17,50 @@ export const POST = handle("setup/bank", async (request: Request) => {
 
   const workspaceId = getWorkspaceIdFromRequest(request);
   const body = (await request.json().catch(() => null)) as {
-    provider: string;
-    credentials: Record<string, string>;
-    label?: string;
-    credentialId?: number;
-    requiresManualTwoFactor?: boolean;
+    provider?: unknown;
+    credentials?: unknown;
+    label?: unknown;
+    credentialId?: unknown;
+    requiresManualTwoFactor?: unknown;
   } | null;
 
-  if (!body?.provider || !body.credentials) {
+  if (!body || !body.credentials) {
     return NextResponse.json(
       { success: false, message: "Missing provider or credentials" },
       { status: 400 },
     );
   }
-
-  const info = BANK_PROVIDERS.find((b) => b.id === body.provider);
-  const passwordKeys =
-    info?.credentialFields.filter((f) => f.type === "password").map((f) => f.key) ?? [];
-
-  const credentialId = body.credentialId;
-  const existing = credentialId != null ? getBankCredentials(workspaceId, credentialId) : null;
-
-  if (credentialId != null && !getBankCredentialMeta(workspaceId, credentialId)) {
-    return NextResponse.json({ success: false, message: "Credential not found" }, { status: 404 });
+  if (typeof body.credentials !== "object" || Array.isArray(body.credentials)) {
+    return NextResponse.json({ success: false, message: "Invalid credentials" }, { status: 400 });
   }
 
-  const merged: Record<string, string> = { ...body.credentials };
+  const credentialId = body.credentialId === undefined ? undefined : Number(body.credentialId);
+  if (credentialId !== undefined && (!Number.isSafeInteger(credentialId) || credentialId <= 0))
+    return NextResponse.json({ success: false, message: "Invalid credential" }, { status: 400 });
+
+  const meta = credentialId !== undefined ? getBankCredentialMeta(workspaceId, credentialId) : null;
+  if (credentialId !== undefined && !meta) {
+    return NextResponse.json({ success: false, message: "Credential not found" }, { status: 404 });
+  }
+  if (!meta && typeof body.provider !== "string") {
+    return NextResponse.json({ success: false, message: "Missing provider" }, { status: 400 });
+  }
+  // An update keeps the provider that is already stored; the client never chooses it again.
+  const provider = meta?.provider ?? (body.provider as string);
+  const info = BANK_PROVIDERS.find((b) => b.id === provider);
+  if (!info) {
+    return NextResponse.json({ success: false, message: "Unknown provider" }, { status: 400 });
+  }
+  const passwordKeys = info.credentialFields.filter((f) => f.type === "password").map((f) => f.key);
+
+  const existing =
+    credentialId !== undefined ? getBankCredentials(workspaceId, credentialId) : null;
+
+  // Only strings reach the stored JSON; an object/array value must not crash `.trim()` below.
+  const merged: Record<string, string> = {};
+  for (const [key, value] of Object.entries(body.credentials as Record<string, unknown>)) {
+    if (typeof value === "string") merged[key] = value;
+  }
   for (const key of passwordKeys) {
     if (!merged[key] || merged[key].trim() === "") {
       if (existing && existing[key]) {
@@ -65,17 +83,18 @@ export const POST = handle("setup/bank", async (request: Request) => {
   }
 
   const label =
-    body.label?.trim() ||
-    (credentialId != null
-      ? getBankCredentialMeta(workspaceId, credentialId)?.label
-      : defaultLabelForProvider(workspaceId, body.provider)) ||
-    defaultLabelForProvider(workspaceId, body.provider);
+    (typeof body.label === "string" ? body.label.trim() : "") ||
+    meta?.label ||
+    defaultLabelForProvider(workspaceId, provider);
 
   try {
-    const id = saveBankCredentials(workspaceId, body.provider, merged, {
+    const id = saveBankCredentials(workspaceId, provider, merged, {
       credentialId,
       label,
-      requiresManualTwoFactor: body.requiresManualTwoFactor,
+      requiresManualTwoFactor:
+        typeof body.requiresManualTwoFactor === "boolean"
+          ? body.requiresManualTwoFactor
+          : undefined,
     });
     return NextResponse.json({ success: true, credentialId: id });
   } catch (err) {

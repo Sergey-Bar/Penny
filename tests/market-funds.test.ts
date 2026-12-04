@@ -109,6 +109,18 @@ describe("server fund catalog", () => {
     expect(JSON.parse(String(mocks.db.writes[0][1]))).toHaveLength(1);
   });
 
+  it("pages past a full page instead of silently truncating at the limit", async () => {
+    const fund = (id: number) => ({ FUND_ID: id, FUND_NAME: `Fund ${id}` });
+    mocks.fetchExternal
+      .mockResolvedValueOnce(json(latest))
+      .mockResolvedValueOnce(json({ success: true, result: { total: 2, records: [fund(1)] } }))
+      .mockResolvedValueOnce(json({ success: true, result: { total: 2, records: [fund(2)] } }));
+    const funds = await loadFunds("gemel");
+    expect(funds.map((f) => f.id)).toEqual([1, 2]);
+    expect(mocks.fetchExternal).toHaveBeenCalledTimes(3);
+    expect(String(mocks.fetchExternal.mock.calls[2][0])).toContain("offset=1");
+  });
+
   it("marks a failed HTTP response and falls back to the cache", async () => {
     mocks.db.cached = { payload: JSON.stringify([{ id: 3 }]), fetchedAt: 0 };
     mocks.fetchExternal.mockResolvedValueOnce(new Response("no", { status: 503 }));

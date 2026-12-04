@@ -98,7 +98,7 @@ export function FinancialControl() {
       }
       return result;
     } catch (e) {
-      toast.error(he ? tr("cannotComplete") : e instanceof Error ? e.message : "Unable to save");
+      toast.error(e instanceof Error && e.message ? e.message : tr("cannotComplete"));
       return null;
     } finally {
       setBusy(false);

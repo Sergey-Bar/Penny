@@ -134,13 +134,13 @@ Stops and removes the service, removes the hosts entry on Windows, and removes e
 
 Want to see Penny without connecting a bank? `npm run demo` creates a made-up household in its own temporary folder (`penny-demo-data` in the system temp directory) and starts the app on it: two bank accounts, two cards, an open-banking connection, three connected investment houses, five months of transactions, budgets, goals, assets, insurance and planned expenses. Every connection screen looks connected, but nothing leaves the computer: sync, bank connection tests, AI, Telegram and the update check are all blocked with the same message. Your own `data/penny.db` is never opened.
 
-The demo is kept between runs so you can change things and try them. `npm run dev:demo` starts it again, and `npm run demo:reset` deletes it and starts over.
+The demo is kept between runs so you can change things and try them. `npm run dev:demo` starts it again, and `npm run demo:reset` deletes it and starts over. For a demo that only browses (`npm run demo:readonly`), every write is refused and the seeded household stays as it is.
 
-## Public demo on Vercel
+## Free public demo
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FSergey-Bar%2FPenny)
+The demo needs no domain and no server. `render.yaml` deploys the read-only app on Render's free plan, which gives it an `onrender.com` URL. The release workflow builds an image from every `vX.Y.Z` tag, pushes it to GitHub Container Registry, and triggers a Render deploy hook with that exact tag. Preview environments are disabled, so pull requests never deploy and never use the free tier.
 
-Deploys the full app with a made-up household, so anyone can click through every screen. On Vercel Penny always runs as the demo: the data lives in `/tmp` and starts fresh on each new instance, nothing reaches a bank, an AI provider or Telegram, and nothing can lock, wipe or take over the shared demo. It answers only on the deployment's own Vercel addresses; add a custom domain to `PENNY_ALLOWED_HOSTS`. Not for real data.
+Set up Render once: push a release tag so the image exists, make the GHCR package public, create a Render Blueprint from this repository, then add the service's deploy hook as the `RENDER_DEPLOY_HOOK_URL` repository secret. The app accepts the Render-provided hostname automatically. The free service spins down after 15 minutes without traffic, and its ephemeral filesystem starts each release from a fresh made-up household; `PENNY_DEMO_READONLY=1` refuses every write, and nothing reaches a bank, an AI provider or Telegram. Full steps: [deploy/demo/README.md](../deploy/demo/README.md). Not for real data.
 
 ## Where your data lives
 

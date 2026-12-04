@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getLockStatus } from "@/components/settings/app-lock-card";
+import { apiFetch, fetchJSON } from "@/lib/api";
 
 interface BackupFile {
   name: string;
@@ -37,8 +38,7 @@ export function BackupCard() {
 
   const backups = useQuery({
     queryKey: ["backups"],
-    queryFn: async () =>
-      ((await (await fetch("/api/backup")).json()) as { backups?: BackupFile[] }).backups ?? [],
+    queryFn: async () => (await fetchJSON<{ backups?: BackupFile[] }>("/api/backup")).backups ?? [],
   });
 
   const errorText = (code: string) => {
@@ -65,7 +65,7 @@ export function BackupCard() {
 
   const download = useMutation({
     mutationFn: async () => {
-      const res = await fetch("/api/backup", {
+      const res = await apiFetch("/api/backup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ passphrase, secret }),
@@ -101,7 +101,7 @@ export function BackupCard() {
       form.set("file", file);
       form.set("passphrase", passphrase);
       form.set("secret", secret);
-      const res = await fetch("/api/backup/restore", { method: "POST", body: form });
+      const res = await apiFetch("/api/backup/restore", { method: "POST", body: form });
       const body = (await res.json().catch(() => ({}))) as {
         error?: string;
         counts?: { transactions: number };

@@ -72,22 +72,28 @@ export function toScrapeResult(result: RawScrapeResult): ScrapeResult {
         typeof account.balance === "number" && Number.isFinite(account.balance)
           ? account.balance
           : undefined,
-      transactions: account.txns.map((txn): ScrapedTransaction => ({
-        type: txn.type === "installments" ? "installments" : "normal",
-        identifier: txn.identifier ?? undefined,
-        date: txn.date,
-        processedDate: txn.processedDate,
-        originalAmount: txn.originalAmount,
-        originalCurrency: txn.originalCurrency,
-        chargedAmount: txn.chargedAmount,
-        chargedCurrency: txn.chargedCurrency ?? undefined,
-        description: txn.description,
-        memo: txn.memo ?? undefined,
-        installments: txn.installments
-          ? { number: txn.installments.number, total: txn.installments.total }
-          : undefined,
-        status: txn.status === "completed" ? "completed" : "pending",
-      })),
+      transactions: account.txns.map((txn): ScrapedTransaction => {
+        // The fork reports pending charges unsigned. Store them with the same negative sign as a
+        // completed charge, so every reader agrees and no reader has to know the provider.
+        const pending = txn.status !== "completed";
+        const signed = (amount: number) => (pending ? -Math.abs(amount) : amount);
+        return {
+          type: txn.type === "installments" ? "installments" : "normal",
+          identifier: txn.identifier ?? undefined,
+          date: txn.date,
+          processedDate: txn.processedDate,
+          originalAmount: signed(txn.originalAmount),
+          originalCurrency: txn.originalCurrency,
+          chargedAmount: signed(txn.chargedAmount),
+          chargedCurrency: txn.chargedCurrency ?? undefined,
+          description: txn.description,
+          memo: txn.memo ?? undefined,
+          installments: txn.installments
+            ? { number: txn.installments.number, total: txn.installments.total }
+            : undefined,
+          status: txn.status === "completed" ? "completed" : "pending",
+        };
+      }),
     })),
   };
 }

@@ -12,7 +12,7 @@ import { isLanEnabled } from "@/server/lib/lan-access";
 import { getRemoteAccess, isRemoteHost } from "@/server/remote-access/config";
 import { remoteAccessCheck } from "@/server/remote-access";
 import { isMcpToken, MCP_TOKEN_HEADER } from "@/server/lib/mcp-token";
-import { DEMO_BLOCKED_MESSAGE, isHostedDemo } from "@/server/demo/mode";
+import { DEMO_BLOCKED_MESSAGE, isReadOnlyDemo } from "@/server/demo/mode";
 import { contentSecurityPolicy } from "@/lib/csp";
 
 /**
@@ -36,12 +36,20 @@ const API_BODY_BYTES: [RegExp, number][] = [
 ];
 const apiBodyLimit = (path: string): number =>
   API_BODY_BYTES.find(([pattern]) => pattern.test(path))?.[1] ?? DEFAULT_API_BODY_BYTES;
-// GET routes with side effects: the Ollama model list makes the server fetch a URL (and may start Ollama).
-const ORIGIN_CHECKED_GETS = new Set(["/api/ai/ollama/models"]);
+// GET routes with side effects: the Ollama model list makes the server fetch a URL (and may start
+// Ollama), and the markets route marks price alerts triggered.
+const ORIGIN_CHECKED_GETS = new Set(["/api/ai/ollama/models", "/api/markets"]);
 const QUICK_ADD = "/api/quick-add";
 
-const HOSTED_DEMO_BLOCKED =
-  /^\/api\/(lock|data|backup|access|profiles|workspaces|device-tokens|quick-add|lan|remote-access|import\/folder|legacy|telegram|setup\/(bank|ai))(\/|$)/;
+// The read-only demo still allows UI preferences (theme, layout) and previews that never write.
+const READ_ONLY_DEMO_SAFE_WRITES = new Set([
+  "POST /api/import/parse",
+  "POST /api/import/preview",
+  "POST /api/import/sheet/suggest",
+  "POST /api/rules/preview",
+  "PUT /api/preferences",
+]);
+const READ_ONLY_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 export function proxy(request: NextRequest) {
   const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
@@ -54,6 +62,9 @@ export function proxy(request: NextRequest) {
   requestHeaders.set("Content-Security-Policy", csp);
   const remote = getRemoteAccess();
   const remoteHost = isRemoteHost(request.headers.get("host"), remote.host);
+  // Tailscale Serve identity headers are only meaningful for the proxy mode. A LAN request that
+  // reaches the same port could otherwise be mistaken for a trusted Tailscale hop.
+  const lanAllowed = isLanEnabled() && isLockEnabled() && remote.mode !== "proxy";
   // next.config.ts computes HSTS at build time, and a proxy-mode install usually sets the host at
   // runtime. Send the header from here whenever this request arrived on the configured remote host.
   const hsts = remote.mode !== "off" && remoteHost;
@@ -70,7 +81,7 @@ export function proxy(request: NextRequest) {
     !isAllowedHost(
       request.headers.get("host"),
       [...allowedHostsFromEnv(), ...(remote.host ? [remote.host] : [])],
-      isLanEnabled() && isLockEnabled(),
+      lanAllowed,
     )
   ) {
     return finish(new NextResponse("Forbidden: unexpected host", { status: 403 }));
@@ -84,8 +95,10 @@ export function proxy(request: NextRequest) {
   const remoteCheck = remoteAccessCheck({
     host: request.headers.get("host"),
     jwt: request.headers.get("cf-access-jwt-assertion"),
-    proxyUser: request.headers.get("tailscale-user-login"),
-    proxyHeadersInfo: request.headers.get("tailscale-headers-info"),
+    // Read the already-sanitized headers, so a non-remote host never reaches the check with a
+    // forged Tailscale identity even if the check's host comparison changes later.
+    proxyUser: requestHeaders.get("tailscale-user-login"),
+    proxyHeadersInfo: requestHeaders.get("tailscale-headers-info"),
   });
   if (!remoteCheck.ok) {
     return finish(
@@ -102,11 +115,11 @@ export function proxy(request: NextRequest) {
     declaredLength > apiBodyLimit(pathname)
   )
     return finish(NextResponse.json({ error: "Request body is too large" }, { status: 413 }));
-  // The public demo is shared by every visitor: nothing may lock it, wipe it or change who can use it.
+  // The demo is sample data, not a workspace: browsing and previews work, nothing is saved.
   if (
-    isHostedDemo() &&
-    request.method !== "GET" &&
-    HOSTED_DEMO_BLOCKED.test(request.nextUrl.pathname)
+    isReadOnlyDemo() &&
+    !READ_ONLY_METHODS.has(request.method) &&
+    !READ_ONLY_DEMO_SAFE_WRITES.has(`${request.method} ${request.nextUrl.pathname}`)
   )
     return finish(NextResponse.json({ error: DEMO_BLOCKED_MESSAGE }, { status: 403 }));
 

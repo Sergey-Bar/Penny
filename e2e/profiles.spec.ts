@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { resetHousehold } from "./fixtures/reset";
 
 // The empty test install would otherwise start at first-run onboarding.
 test.beforeAll(async ({ playwright }) => {
@@ -7,6 +8,8 @@ test.beforeAll(async ({ playwright }) => {
     baseURL: base,
     extraHTTPHeaders: { origin: base },
   });
+  // The spec starts from one profile, whatever an earlier project left behind.
+  await resetHousehold(api, base);
   await api.put("/api/setup/onboarding", { data: { step: "complete" } });
   await api.dispose();
 });

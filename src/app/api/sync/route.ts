@@ -83,8 +83,6 @@ export const POST = handle("sync", async (request: Request) => {
 
       const headerPathTracking = headerPresent;
       if (headerPathTracking) markSyncStart("manual");
-      const syncHeartbeat = setInterval(() => releaseSync.heartbeat(), 30_000);
-      syncHeartbeat.unref?.();
       try {
         const summaries: WorkspaceSummary[] = [];
         if (headerPresent) {
@@ -155,7 +153,6 @@ export const POST = handle("sync", async (request: Request) => {
           error instanceof Error ? redact(error.message) : "An unexpected error occurred";
         send("error", { message });
       } finally {
-        clearInterval(syncHeartbeat);
         if (headerPathTracking) markSyncEnd();
         releaseSync();
       }

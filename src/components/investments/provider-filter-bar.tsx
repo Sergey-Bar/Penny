@@ -12,6 +12,7 @@ import { INVESTMENT_HOUSES } from "@/lib/investment-houses";
 export function ProviderFilterBar() {
   const locale = useLocale();
   const tBanks = useTranslations("banks");
+  const t = useTranslations("investments");
   const searchParams = useSearchParams();
   const router = useRouter();
   const selectedProvider = searchParams.get("provider");
@@ -49,7 +50,7 @@ export function ProviderFilterBar() {
         variant={!selectedProvider ? "default" : "outline"}
         onClick={() => setProviderFilter(null)}
       >
-        {locale === "he" ? "הכל" : "All"}
+        {t("allProviders")}
       </Button>
       {providers.map((p) => (
         <Button

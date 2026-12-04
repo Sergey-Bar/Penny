@@ -225,6 +225,17 @@ export function saveImport(input: SaveImportInput): SaveImportResult {
     // The replay markers are part of the same transaction as the rows and counts: a failed
     // attempt rolls them back, so a retry is not answered from an empty batch.
     syncRunId = createLegacySyncRun(input.workspaceId, input.fileName ?? null);
+    // Keep what undo needs to put the account balance back the way it was before this file.
+    const previousBalance = input.balance
+      ? (db
+          .prepare(
+            `SELECT balance, as_of AS asOf, source FROM account_balances
+             WHERE workspace_id = ? AND account_id = ?
+             ORDER BY COALESCE(as_of, updated_at) DESC LIMIT 1`,
+          )
+          .get(input.workspaceId, account.id) as
+          { balance: number; asOf: string | null; source: string } | undefined)
+      : undefined;
     batchId = createImportBatch({
       workspaceId: input.workspaceId,
       accountId: account.id,
@@ -241,6 +252,12 @@ export function saveImport(input: SaveImportInput): SaveImportResult {
       chunkIndex: input.chunkIndex ?? 0,
       clientToken: input.clientToken,
       postCommitStatus: "pending",
+      balanceAsOf: input.balance
+        ? previousBalance
+          ? JSON.stringify({ asOf: previousBalance.asOf, source: previousBalance.source })
+          : ""
+        : null,
+      balanceValue: previousBalance?.balance ?? null,
     });
     rows.forEach((row, index) => {
       const reasons = validation[index];

@@ -18,7 +18,6 @@ import { extractFromCell, isSafeRegex, namedGroups } from "@/lib/import/extract"
 import { migrateProfileV1, importProfileKey, parseImportProfile } from "@/lib/import/profile";
 import { detectPreset, presetMapping, type ImportPreset } from "@/lib/import/presets";
 import { parseHtmlTableAdvanced, readImportSource, ImportReadError } from "@/lib/import/read";
-import { parseStatementText } from "@/lib/import/text";
 
 const HEADER = ["תאריך", "תיאור", "סכום", "יתרה"];
 
@@ -129,6 +128,13 @@ describe("HTML tables", () => {
       ["A", "C", "D"],
     ]);
   });
+
+  it("parses many unclosed row tags in linear time", () => {
+    const html = `<table>${"<tr>".repeat(30_000)}</tr></table>`;
+    const started = performance.now();
+    expect(parseHtmlTableAdvanced(html)).toEqual([]);
+    expect(performance.now() - started).toBeLessThan(2_000);
+  });
 });
 
 describe("readImportSource", () => {
@@ -236,26 +242,6 @@ describe("presets", () => {
   });
 });
 
-describe("text statements", () => {
-  it("parses dated lines with amounts", () => {
-    const text = `דוח תנועות
-01/02/2024 שופרסל תל אביב -84.90
-02/02/2024 משכורת חברה בע"מ 9,000.00
-סה"כ 8,915.10`;
-    const parsed = parseStatementText(text);
-    expect(parsed.rows).toHaveLength(2);
-    expect(parsed.rows[0]).toMatchObject({ date: "2024-02-01", amount: 84.9, kind: "expense" });
-    expect(parsed.rows[1]).toMatchObject({ amount: 9000, kind: "income" });
-    expect(parsed.looksTabular).toBe(true);
-  });
-
-  it("does not pretend prose is a table", () => {
-    const parsed = parseStatementText("שלום, זה לא דוח.");
-    expect(parsed.rows).toHaveLength(0);
-    expect(parsed.looksTabular).toBe(false);
-  });
-});
-
 describe("regressions", () => {
   it("keeps the credit when the debit cell is zero", () => {
     const mapping = guessImportMapping(["Date", "Description", "Debit", "Credit"]);
@@ -321,14 +307,13 @@ describe("regressions", () => {
     expect(rows[0]).toHaveLength(1000);
   });
 
-  it("keeps a DR marker as an expense in pasted text", () => {
-    const parsed = parseStatementText("01/02/2024 Shop 50.00 DR");
-    expect(parsed.rows[0]).toMatchObject({ amount: 50, kind: "expense" });
-  });
-
-  it("keeps a DR marker that follows a currency suffix", () => {
-    const parsed = parseStatementText("01/02/2024 Shop 50.00 ILS DR");
-    expect(parsed.rows[0]).toMatchObject({ amount: 50, kind: "expense" });
+  it("skips a Hebrew total row instead of treating it as a transaction", () => {
+    const { drafts, skipped } = tableToDrafts(
+      [["", 'סה"כ', "8,915.10"]],
+      guessImportMapping(["תאריך", "תיאור", "סכום"]),
+    );
+    expect(drafts).toHaveLength(0);
+    expect(skipped).toBe(1);
   });
 });
 

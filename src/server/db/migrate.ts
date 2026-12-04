@@ -138,15 +138,16 @@ export function runMigrations(db: Database.Database): void {
         if (file === "073_israel_days.sql") toIsraelDays(db);
         if (file === FAMILY_COLORS_MIGRATION || file === SATURATED_COLORS_MIGRATION)
           applyFamilyColors(db);
+        // Checked inside the transaction, before the migration is recorded: a violation rolls the
+        // file back, so the next start retries it instead of running with dangling references.
+        const violations = db.pragma("foreign_key_check") as unknown[];
+        if (violations.length > 0) {
+          throw new Error(
+            `Foreign key violations after migration ${file}: ${JSON.stringify(violations)}`,
+          );
+        }
         db.prepare("INSERT INTO _migrations (name) VALUES (?)").run(file);
       }).immediate();
-
-      const violations = db.pragma("foreign_key_check") as unknown[];
-      if (violations.length > 0) {
-        throw new Error(
-          `Foreign key violations after migration ${file}: ${JSON.stringify(violations)}`,
-        );
-      }
     } finally {
       db.pragma("foreign_keys = ON");
     }

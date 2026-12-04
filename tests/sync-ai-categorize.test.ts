@@ -86,6 +86,20 @@ describe("AI categorization lane", () => {
     expect(JSON.parse(row.reasons)).toEqual([{ code: "aiSuggested" }]);
   });
 
+  it("matches the model's category name case-insensitively", async () => {
+    setGlobalSetting("ai_provider", "claude");
+    fake.provider = {
+      categorize: async (rows) =>
+        rows.map((_, index) => ({ index, categoryName: "groceries", confidence: 7 })),
+    };
+    const result = await categorizeWithAI(1);
+    expect(result.categorized).toBe(1);
+    const row = getDb().prepare("SELECT category_id FROM transactions").get() as {
+      category_id: number | null;
+    };
+    expect(row.category_id).toBeGreaterThan(0);
+  });
+
   it("flags low-confidence suggestions for review", async () => {
     setGlobalSetting("ai_provider", "claude");
     fake.provider = {

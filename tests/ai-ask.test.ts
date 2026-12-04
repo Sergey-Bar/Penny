@@ -74,6 +74,7 @@ describe("completeAI", () => {
     await expect(ask.completeAI("s", "u", 50)).resolves.toBe("claude");
     expect(anthropicCreate).toHaveBeenCalledWith(
       expect.objectContaining({ max_tokens: 50, system: "s" }),
+      expect.objectContaining({ timeout: 60_000, signal: expect.any(AbortSignal) }),
     );
 
     anthropicCreate.mockResolvedValueOnce({ content: [{ type: "tool_use" }] });
@@ -109,6 +110,19 @@ describe("completeAI", () => {
 
     fetchMock.mockResolvedValueOnce(new Response("no", { status: 429 }));
     await expect(ask.completeAI("s", "u")).rejects.toThrow("429");
+  });
+
+  it("honours the kill switch before calling any provider", async () => {
+    settings.setGlobalSetting("ai_provider", "claude");
+    setKey("ai_api_key", "sk-claude");
+    anthropicCreate.mockClear();
+    process.env.PENNY_PIP_KILL = "1";
+    try {
+      await expect(ask.completeAI("s", "u")).resolves.toBeNull();
+      expect(anthropicCreate).not.toHaveBeenCalled();
+    } finally {
+      delete process.env.PENNY_PIP_KILL;
+    }
   });
 
   it("reports image support only for the two vision providers", () => {

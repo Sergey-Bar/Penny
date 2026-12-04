@@ -30,6 +30,27 @@ describe("document extraction branches", () => {
     expect(result.usedAI).toBe(false);
   });
 
+  it('reads a Hebrew סה"כ total and rejects an impossible receipt date', async () => {
+    const ok = await extractDocument({
+      kind: "receipt",
+      name: "receipt.txt",
+      mime: "text/plain",
+      bytes: bytes('Cafe\n01/11/2026\nסה"כ 42.00'),
+      consent: false,
+    });
+    expect(ok.receipt).toMatchObject({ merchant: "Cafe", date: "2026-11-01", amount: 42 });
+
+    const bad = await extractDocument({
+      kind: "receipt",
+      name: "receipt.txt",
+      mime: "text/plain",
+      bytes: bytes('Cafe\n31/02/2026\nסה"כ 42.00'),
+      consent: false,
+    });
+    expect(bad.receipt).toBeUndefined();
+    expect(bad.needsConsent).toBe(true);
+  });
+
   it("reads a dd/mm/yyyy statement line", async () => {
     const result = await extractDocument({
       kind: "statement",
@@ -51,6 +72,30 @@ describe("document extraction branches", () => {
     });
     expect(result.transactions).toHaveLength(2);
     expect(result.confidence).toBeGreaterThan(0.5);
+  });
+
+  it("treats a card PDF with no negative amount as expenses and warns", async () => {
+    const result = await extractDocument({
+      kind: "statement",
+      name: "card.txt",
+      mime: "text/plain",
+      bytes: bytes("2026-11-01 Shop 100\n2026-11-02 Cafe 42.50"),
+      consent: false,
+    });
+    expect(result.transactions?.map((row) => row.kind)).toEqual(["expense", "expense"]);
+    expect(result.warnings).toContain("sign_assumed_expense");
+  });
+
+  it("accepts a trailing-minus refund instead of dropping the line", async () => {
+    const result = await extractDocument({
+      kind: "statement",
+      name: "card.txt",
+      mime: "text/plain",
+      bytes: bytes("2026-11-01 Shop 100\n2026-11-02 Cafe 20\n2026-11-03 Refund 120.00-"),
+      consent: false,
+    });
+    expect(result.transactions).toHaveLength(3);
+    expect(result.transactions?.[2]).toMatchObject({ amount: 120, kind: "income" });
   });
 
   it("asks for consent for a kind that needs AI, but not for other", async () => {

@@ -8,8 +8,10 @@ import { CliAgentProvider } from "./providers/cli-agent";
 import { isCliAgent } from "./cli-agent";
 import { getGlobalSetting } from "../db/queries/settings";
 import { decrypt, isKeyLocked } from "../lib/encryption";
+import { isPipKillSwitch } from "./gate";
 
 export function createAIProvider(): AIProvider | null {
+  if (isPipKillSwitch()) return null;
   const provider = getGlobalSetting("ai_provider");
 
   if (provider === "claude") {

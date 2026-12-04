@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 import {
   CircleCheckIcon,
@@ -30,6 +30,7 @@ function useIsNarrow() {
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme();
   const he = useLocale() === "he";
+  const t = useTranslations("sonner");
   const narrow = useIsNarrow();
 
   return (
@@ -42,7 +43,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       dir={he ? "rtl" : "ltr"}
       // On a phone a message sits under the page header, not over it: the menu, Pip and the title stay in reach.
       mobileOffset={{ top: "4.5rem", left: "0.75rem", right: "0.75rem" }}
-      containerAriaLabel={he ? "התראות" : "Notifications"}
+      containerAriaLabel={t("notifications")}
       className="toaster group"
       icons={{
         success: <CircleCheckIcon className="size-4" />,

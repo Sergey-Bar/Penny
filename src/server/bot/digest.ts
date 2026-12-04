@@ -9,6 +9,7 @@ import { redactError } from "../lib/redact";
 import { israelToday } from "../lib/date-utils";
 import { splitMessage } from "./commands";
 import { agendaCard, coverageCard, menuTabs, todayCard } from "./today";
+import { getHideAmounts } from "./config";
 import { botLocale, txt } from "./format";
 
 const KEY = "telegram_digest";
@@ -63,10 +64,11 @@ export async function sendScheduledDigest(
   const digest = await buildCoachDigest(workspaceId, israelToday(), kind === "weekly" ? 30 : 7);
   if (kind === "daily" && !digest.nextAction && !digest.inboxCount && !digest.overdue.length)
     return;
-  const card = todayCard(digest, false);
+  const hide = getHideAmounts();
+  const card = todayCard(digest, hide);
   const sections = [card.text];
   if (kind === "weekly") {
-    sections.push(agendaCard(digest).text);
+    sections.push(agendaCard(digest, hide).text);
     sections.push(coverageCard(digest).text);
     if (digest.businessTasks.length)
       sections.push(

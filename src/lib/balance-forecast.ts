@@ -75,7 +75,8 @@ export interface BalanceForecast {
 
 /**
  * Bank balance day by day: today's synced balance, plus salary on payday, minus card bills on their
- * forecast dates and recurring bank debits on their expected dates. Today's point is the balance as synced.
+ * forecast dates and recurring bank debits on their expected dates. Today's point is the synced
+ * balance plus today's card bills the bank has not already debited.
  */
 export function forecastBalance(input: {
   today: string;
@@ -86,6 +87,8 @@ export function forecastBalance(input: {
   recurring: { cadence: Cadence; lastDate: string; amount: number }[];
   days?: number;
   scheduled?: { date: string; total: number }[];
+  /** Today's card bill is already out of the synced bank balance. */
+  billPaidToday?: boolean;
 }): BalanceForecast {
   const days = input.days ?? 90;
   const end = addDays(input.today, days);
@@ -105,11 +108,12 @@ export function forecastBalance(input: {
     add(d, input.monthlyIncome);
     events.push({ date: d, amount: input.monthlyIncome, kind: "income" });
   }
-  for (const b of input.bills)
-    if (b.date >= from && b.date <= end) {
-      add(b.date, -b.total);
-      events.push({ date: b.date, amount: -b.total, kind: "card" });
-    }
+  for (const b of input.bills) {
+    if (b.date < input.today || b.date > end) continue;
+    if (b.date === input.today && input.billPaidToday) continue;
+    add(b.date, -b.total);
+    events.push({ date: b.date, amount: -b.total, kind: "card" });
+  }
   for (const s of input.recurring)
     for (const d of chargesBetween(s.cadence, s.lastDate, from, end)) {
       add(d, -s.amount);
@@ -121,7 +125,7 @@ export function forecastBalance(input: {
       add(event.date, -event.total);
       events.push({ date: event.date, amount: -event.total, kind: "recurring" });
     }
-  const points = [{ date: input.today, balance: input.bank }];
+  const points = [{ date: input.today, balance: input.bank + (delta.get(input.today) ?? 0) }];
   for (let i = 1; i <= days; i++) {
     const date = addDays(input.today, i);
     points.push({ date, balance: points[i - 1].balance + (delta.get(date) ?? 0) });
@@ -243,27 +247,30 @@ export function projectAccounts(input: {
     const rate = Math.max(0, acc.dailyRate ?? 0);
     const byDate = new Map<string, AccountEventInput[]>();
     for (const e of input.events) {
-      if (e.account !== acc.account || e.date <= input.today || e.date > horizonEnd) continue;
+      if (e.account !== acc.account || e.date < input.today || e.date > horizonEnd) continue;
       byDate.set(e.date, [...(byDate.get(e.date) ?? []), e]);
     }
 
     let expected = acc.balance;
     let low = acc.balance;
     let high = acc.balance;
+    const apply = (e: AccountEventInput) => {
+      expected += e.amount;
+      if (e.estimated) {
+        low += e.amount < 0 ? e.amount * 1.1 : e.amount * 0.9;
+        high += e.amount < 0 ? e.amount * 0.9 : e.amount * 1.05;
+      } else {
+        low += e.amount;
+        high += e.amount;
+      }
+    };
+    // A card bill dated today and not yet debited leaves the account today.
+    for (const e of byDate.get(input.today) ?? []) apply(e);
     const points: AccountPoint[] = [
       { date: input.today, expected: round2(expected), low: round2(low), high: round2(high) },
     ];
     for (let date = addDays(input.today, 1); date <= horizonEnd; date = addDays(date, 1)) {
-      for (const e of byDate.get(date) ?? []) {
-        expected += e.amount;
-        if (e.estimated) {
-          low += e.amount < 0 ? e.amount * 1.1 : e.amount * 0.9;
-          high += e.amount < 0 ? e.amount * 0.9 : e.amount * 1.05;
-        } else {
-          low += e.amount;
-          high += e.amount;
-        }
-      }
+      for (const e of byDate.get(date) ?? []) apply(e);
       expected -= rate;
       low -= rate * 1.3;
       high -= rate * 0.7;

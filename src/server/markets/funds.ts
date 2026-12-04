@@ -12,19 +12,40 @@ const RESOURCES: Record<FundSource, string> = {
 };
 const API = "https://data.gov.il/api/3/action/datastore_search";
 const TTL_MS = 24 * 60 * 60 * 1000;
+const PAGE = 3000;
 
 type Row = Record<string, string | number | null>;
+type Page = { records: Row[]; total: number };
 
-async function get(params: Record<string, string>): Promise<Row[]> {
+async function get(params: Record<string, string>): Promise<Page> {
   const res = await fetchExternal(
     `${API}?${new URLSearchParams(params)}`,
     { cache: "no-store" },
     20_000,
   );
   if (!res.ok) throw new Error(`data.gov.il ${res.status}`);
-  const json = (await res.json()) as { success: boolean; result: { records: Row[] } };
+  const json = (await res.json()) as {
+    success: boolean;
+    result: { records: Row[]; total?: number };
+  };
   if (!json.success) throw new Error("data.gov.il request failed");
-  return json.result.records;
+  const records = json.result.records;
+  return {
+    records,
+    total: typeof json.result.total === "number" ? json.result.total : records.length,
+  };
+}
+
+/** Every matching row: the API's total is checked, so a full first page is never silently truncated. */
+async function getAll(params: Record<string, string>): Promise<Row[]> {
+  const first = await get({ ...params, limit: String(PAGE) });
+  const rows = [...first.records];
+  while (rows.length < first.total) {
+    const page = await get({ ...params, limit: String(PAGE), offset: String(rows.length) });
+    if (page.records.length === 0) break;
+    rows.push(...page.records);
+  }
+  return rows;
 }
 
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -58,15 +79,16 @@ export async function loadFunds(source: FundSource): Promise<Fund[]> {
   if (recentlyFailed(`funds:${source}`)) return cached ? JSON.parse(cached.payload) : [];
   try {
     const resource = RESOURCES[source];
-    const [latest] = await get({
+    const latest = (
+      await get({
+        resource_id: resource,
+        limit: "1",
+        sort: "REPORT_PERIOD desc",
+        fields: "REPORT_PERIOD",
+      })
+    ).records[0];
+    const rows = await getAll({
       resource_id: resource,
-      limit: "1",
-      sort: "REPORT_PERIOD desc",
-      fields: "REPORT_PERIOD",
-    });
-    const rows = await get({
-      resource_id: resource,
-      limit: "3000",
       filters: JSON.stringify({ REPORT_PERIOD: latest.REPORT_PERIOD }),
     });
     const funds = rows.map((r) => toFund(source, r)).filter((f) => f.id && f.name);

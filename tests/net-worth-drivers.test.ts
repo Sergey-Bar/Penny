@@ -21,4 +21,15 @@ describe("netWorthDrivers", () => {
   it("needs two months to say anything", () => {
     expect(netWorthDrivers([{ date: "2026-11-01", netWorth: 5 }], {})).toEqual([]);
   });
+
+  it("does not merge a missing month into the following one", () => {
+    const got = netWorthDrivers(
+      [
+        { date: "2026-09-30", netWorth: 1000 },
+        { date: "2026-11-30", netWorth: 1400 },
+      ],
+      { "2026-10": 100, "2026-11": 200 },
+    );
+    expect(got).toEqual([]);
+  });
 });

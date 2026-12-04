@@ -1,16 +1,17 @@
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
-import { currentUser } from "@/server/lib/user-access";
+import { accessEnabled, currentUser, membership, type AppUser } from "@/server/lib/user-access";
 import { getDb } from "@/server/db";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { profileFromRequest } from "@/server/db/queries/profiles";
 // Preferences belong to the active profile (X-Profile-ID); without one, the signed-in user or "local".
-// Household keys are shared by every profile.
+// Household keys are shared by every profile. A non-admin may only use their own identity: the
+// header must not let a viewer read or write another profile's preferences.
 const HOUSEHOLD = new Set(["activation"]);
-const who = (request: Request, ws: number, key?: unknown) => {
+const who = (request: Request, ws: number, key: unknown, actor: AppUser | null) => {
   if (HOUSEHOLD.has(key as string)) return "household";
-  const p = profileFromRequest(request, ws);
-  return p ? `p${p.id}` : String(currentUser(request)?.id ?? "local");
+  const p = !accessEnabled() || actor?.isAdmin ? profileFromRequest(request, ws) : null;
+  return p ? `p${p.id}` : String(actor?.id ?? "local");
 };
 const valid = (key: unknown): key is string =>
   typeof key === "string" &&
@@ -18,9 +19,12 @@ const valid = (key: unknown): key is string =>
     key,
   );
 export const GET = handle("preferences", async (request: Request) => {
+  const actor = currentUser(request);
+  if (accessEnabled() && !actor)
+    return NextResponse.json({ error: "sign-in-required" }, { status: 401 });
   const ws = getWorkspaceIdFromRequest(request),
     key = new URL(request.url).searchParams.get("key"),
-    profile = who(request, ws, key);
+    profile = who(request, ws, key, actor);
   if (!valid(key)) return NextResponse.json({ error: "Invalid preference" }, { status: 400 });
   const row = getDb()
     .prepare(
@@ -32,9 +36,14 @@ export const GET = handle("preferences", async (request: Request) => {
   );
 });
 export const PUT = handle("preferences", async (request: Request) => {
-  const ws = getWorkspaceIdFromRequest(request),
-    body = await request.json().catch(() => null),
-    profile = who(request, ws, body?.key);
+  const actor = currentUser(request);
+  const ws = getWorkspaceIdFromRequest(request);
+  if (accessEnabled() && !actor)
+    return NextResponse.json({ error: "sign-in-required" }, { status: 401 });
+  if (accessEnabled() && actor && !actor.isAdmin && membership(actor, ws) !== "editor")
+    return NextResponse.json({ error: "editor-required" }, { status: 403 });
+  const body = await request.json().catch(() => null),
+    profile = who(request, ws, body?.key, actor);
   if (
     !body ||
     !valid(body.key) ||

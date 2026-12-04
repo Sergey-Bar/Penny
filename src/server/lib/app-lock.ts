@@ -77,13 +77,20 @@ export interface StoredPasskey extends Wrap {
   createdAt: number;
 }
 
+export type UnlockScope = "local" | "remote";
+type FailureBucket = { count: number; until: number };
+
 declare global {
   var __pennySessions: Map<string, number> | undefined;
-  var __pennyUnlockFails: { count: number; until: number } | undefined;
+  var __pennyUnlockFails: Partial<Record<UnlockScope, FailureBucket>> | undefined;
 }
 
 const sessions = () => (globalThis.__pennySessions ??= new Map());
-const fails = () => (globalThis.__pennyUnlockFails ??= { count: 0, until: 0 });
+/** A failed LAN/remote guess must not lock the owner out on loopback (and the reverse). */
+const fails = (scope: UnlockScope) => {
+  const buckets = (globalThis.__pennyUnlockFails ??= {});
+  return (buckets[scope] ??= { count: 0, until: 0 });
+};
 
 export function isLockEnabled(): boolean {
   return fs.existsSync(lockFilePath());
@@ -268,11 +275,15 @@ export type CheckResult =
   { ok: true } | { ok: false; reason: "wrong" | "wait"; retryAfter?: number };
 
 /** Verifies the current passphrase, with exponential backoff after failures (1s, 2s, 4s ... up to 15 min). */
-export async function checkSecret(secret: unknown, now = Date.now()): Promise<CheckResult> {
-  const wait = backoff(now);
+export async function checkSecret(
+  secret: unknown,
+  now = Date.now(),
+  scope: UnlockScope = "local",
+): Promise<CheckResult> {
+  const wait = backoff(now, scope);
   if (wait) return wait;
   // Count the attempt before the async scrypt, so parallel guesses hit the back-off too.
-  const charged = failed(now);
+  const charged = failed(now, scope);
   const lock = readLock();
   if (
     !lock ||
@@ -280,27 +291,27 @@ export async function checkSecret(secret: unknown, now = Date.now()): Promise<Ch
     !((await verify(lock, secret)) || tryRecovery(lock, secret))
   )
     return charged;
-  succeeded();
+  succeeded(scope);
   return { ok: true };
 }
 
 /** A "wait" result while backing off, else null. Shared by passphrase, recovery code and passkey. */
-export function backoff(now = Date.now()): CheckResult | null {
-  const f = fails();
+export function backoff(now = Date.now(), scope: UnlockScope = "local"): CheckResult | null {
+  const f = fails(scope);
   return now < f.until
     ? { ok: false, reason: "wait", retryAfter: Math.ceil((f.until - now) / 1000) }
     : null;
 }
 
-export function failed(now = Date.now()): CheckResult {
-  const f = fails();
+export function failed(now = Date.now(), scope: UnlockScope = "local"): CheckResult {
+  const f = fails(scope);
   f.count += 1;
   f.until = now + Math.min(1000 * 2 ** (f.count - 1), 15 * 60_000);
   return { ok: false, reason: "wrong", retryAfter: Math.ceil((f.until - now) / 1000) };
 }
 
-export function succeeded(): void {
-  const f = fails();
+export function succeeded(scope: UnlockScope = "local"): void {
+  const f = fails(scope);
   f.count = 0;
   f.until = 0;
 }

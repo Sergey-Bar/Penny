@@ -62,6 +62,20 @@ remove_old_volume() {
   [ -n "$OLD_VOLUME" ] && docker volume rm "$OLD_VOLUME" >/dev/null 2>&1 && echo "Removed the old data volume."
   return 0
 }
+# A rollback must also undo the new version's migrations: put the newest pre-update copy of the
+# database and its key back into the volume before the previous image starts.
+restore_latest_backup() {
+  docker run --rm --user 0 --entrypoint sh -v "$VOLUME":/data "$PREVIOUS" -c '
+    set -e
+    latest=$(ls -1dt /data/backups/*/ 2>/dev/null | head -n 1)
+    [ -n "$latest" ] || exit 1
+    [ -f "$latest/penny.db" ] || exit 1
+    rm -f /data/penny.db-wal /data/penny.db-shm
+    cp "$latest/penny.db" /data/penny.db
+    if [ -f "$latest/.encryption-key" ]; then cp "$latest/.encryption-key" /data/.encryption-key; fi
+    exit 0
+  '
+}
 move_data_volume || exit 1
 
 # 3. Keep the current image so we can go back to it.
@@ -83,6 +97,8 @@ if wait_healthy; then echo "Updated to $PENNY_COMMIT. Penny is running at http:/
 echo "The new version did not become healthy. Rolling back."
 docker compose logs --tail 30 penny
 if [ "$had_previous" = 1 ]; then
+  docker stop "$CONTAINER" >/dev/null 2>&1 || true
+  restore_latest_backup || echo "Could not restore the pre-update database; starting the previous version on the current data."
   docker tag "$PREVIOUS" "$IMAGE"
   docker compose up -d --no-build
   if wait_healthy; then echo "Rolled back to the previous version."; else echo "Rollback did not come up healthy either. Your data is backed up in the volume under /data/backups."; fi

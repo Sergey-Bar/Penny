@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SettingCard } from "@/components/settings/section-shell";
+import { fetchJSON } from "@/lib/api";
 
 interface DeviceToken {
   id: number;
@@ -14,14 +15,12 @@ interface DeviceToken {
   lastUsedAt: string | null;
 }
 
-async function call<T>(url: string, method: string, body?: unknown): Promise<T> {
-  const res = await fetch(url, {
+function call<T>(url: string, method: string, body?: unknown): Promise<T> {
+  return fetchJSON<T>(url, {
     method,
     headers: { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (!res.ok) throw new Error("failed");
-  return res.json() as Promise<T>;
 }
 
 /** Device tokens for adding expenses from a phone automation; each token is shown once. */
@@ -36,7 +35,7 @@ export function DeviceTokensCard() {
   });
   const lan = useQuery({
     queryKey: ["lan"],
-    queryFn: async (): Promise<{ urls: string[] }> => (await fetch("/api/lan")).json(),
+    queryFn: () => fetchJSON<{ urls: string[] }>("/api/lan"),
   });
   const create = useMutation({
     mutationFn: () => call<{ token: string }>("/api/device-tokens", "POST", { name }),

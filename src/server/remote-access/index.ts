@@ -1,6 +1,7 @@
 import "server-only";
 
 import { isLockEnabled } from "@/server/lib/app-lock";
+import { isLanEnabled } from "@/server/lib/lan-access";
 import { logError } from "@/server/lib/log";
 import { normalizeTailscaleLogin } from "@/lib/remote-access";
 import { getRemoteAccess, isRemoteHost } from "./config";
@@ -37,6 +38,15 @@ export function remoteAccessCheck(input: {
   const config = getRemoteAccess();
   if (config.mode === "off") return { ok: true };
   if (!isRemoteHost(input.host, config.host)) return { ok: true };
+  // Never run Tailscale Serve identity checks while plain LAN access is also open: a LAN client
+  // could reach this host name and forge the headers.
+  if (config.mode === "proxy" && isLanEnabled())
+    return {
+      ok: false,
+      status: 503,
+      code: "remote_proxy_lan_conflict",
+      message: "Turn off phone access on the home network before using Tailscale Serve",
+    };
   if (!isLockEnabled())
     return {
       ok: false,

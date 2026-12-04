@@ -199,8 +199,13 @@ export function buildBriefing(input: {
   };
 }
 
-export function briefingText(briefing: PipBriefing, locale: PipLocale): string {
+export function briefingText(
+  briefing: PipBriefing,
+  locale: PipLocale,
+  headersOnly = false,
+): string {
   const he = locale === "he";
   const head = he ? "התדריך היומי של Pip" : "Pip's daily briefing";
+  if (headersOnly) return head;
   return [head, ...briefing.items.map((item) => `• ${item.title}: ${item.body}`)].join("\n");
 }

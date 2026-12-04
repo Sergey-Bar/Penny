@@ -65,6 +65,22 @@ describe("Pip planner", () => {
     expect(calculator?.args).toMatchObject({ name: "compound", years: 10, annualReturnPct: 6 });
   });
 
+  it("uses the largest number that is not a percentage or a duration", () => {
+    const mortgage = plan("משכנתא ל-25 שנה של 1,200,000", "he").find(
+      (tool) => tool.name === "calculator.run",
+    );
+    expect(mortgage?.args).toMatchObject({
+      name: "mortgage_payment",
+      amount: 1_200_000,
+      years: 25,
+    });
+
+    const loan = plan("הלוואה של 50,000 ל-5 שנים בריבית 6%", "he").find(
+      (tool) => tool.name === "calculator.run",
+    );
+    expect(loan?.args).toMatchObject({ name: "loan_payoff", amount: 50_000, years: 5 });
+  });
+
   it("uses the previous question for a short follow-up", () => {
     const tools = plan("And last month?", "en", [
       { role: "user", content: "Why did my spending rise?" },

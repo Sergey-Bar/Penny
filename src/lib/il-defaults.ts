@@ -2,8 +2,13 @@
  * Israeli figures the app relies on, in one dated place. Update every January.
  * Sources: Israel Tax Authority, Capital Market Authority, Bank of Israel (research notes, Nov 2026).
  */
+const BANK_OF_ISRAEL_RATE = 3.25;
+const PRIME_SPREAD = 1.5;
+
 export const IL = {
   year: 2026,
+  /** When the figures above were last checked against their sources. */
+  checkedOn: "2026-11",
   /** Monthly salary ceiling for tax-exempt study fund deposits (salaried). 2026, frozen. https://www.mygemel.net/blog/?p=3453 */
   studyFundSalaryCeiling: 15_712,
   /** A study fund is free to withdraw, tax-free, six years after the first deposit (three at retirement age). Income Tax Ordinance §3(e1). https://www.kolzchut.org.il/he/קרן_השתלמות */
@@ -16,9 +21,9 @@ export const IL = {
   pensionFeeCap: { deposit: 6, balance: 0.5 },
   /** Years back a tax refund can be claimed (form 135). */
   taxRefundYears: 6,
-  bankOfIsraelRate: 3.25,
-  /** Prime = Bank of Israel rate + 1.5. */
-  primeRate: 4.75,
+  bankOfIsraelRate: BANK_OF_ISRAEL_RATE,
+  /** Prime = Bank of Israel rate + 1.5, derived so a rate update cannot drift. */
+  primeRate: BANK_OF_ISRAEL_RATE + PRIME_SPREAD,
   /** Typical prime-track mortgage rate (prime − 0.5), Nov 2026. A reference for comparison, not an offer. */
   typicalMortgageRate: 4.25,
   /**
@@ -40,6 +45,7 @@ export const IL = {
   /**
    * Extra credit points, 2026. Children [birth year, turning 1–2, 3, 4–5, 6–17, 18] per child, mother vs father:
    * https://www.kolzchut.org.il/he/נקודות_זיכוי_ממס_הכנסה_להורה_לילד_עד_גיל_5 and .../נקודות_זיכוי_ממס_הכנסה_להורים_לילדים_בגיל_12-6
+   * The mother's 2 points on the 6–17 bucket include ages 13–17 (since 2024), verified 2026-12-04.
    * Degree (one year after finishing): BA 1, MA 0.5. Discharge (36 months): full service 2, short 1.
    * Single parent +1. New immigrant by year since aliyah (8.5 points over 54 months): 1, 3, 2.5, 1.5, 0.5.
    * Degree, discharge and immigrant figures: kolzchut.org.il and protocol.co.il/income-tax-credit-points (secondary, Nov 2026).
@@ -72,16 +78,18 @@ export const IL = {
   /** Credit for employee pension deposits: 35% of up to 7% of salary, salary capped (ITA, 2025 figure). */
   pensionCredit: { rate: 0.35, ofSalary: 0.07, salaryCeiling: 9_700 },
   /**
-   * Bituach Leumi + health tax, 2026. Rates unchanged from 2025. From 2026 the reduced-rate band is
-   * indexed to the CPI from ₪7,522 (not 60% of the average wage): ₪7,703. Ceiling ₪51,910.
-   * Source: btl.gov.il circulars for 2026 (בל/651, "מקדמות ודמי ביטוח לעצמאים 2026").
+   * Bituach Leumi + health tax, 2026. From 2026 the reduced-rate band is indexed to the CPI from
+   * ₪7,522 (not 60% of the average wage): ₪7,703. Ceiling ₪51,910. Self-employed reduced NI rose
+   * from 2.87% to 4.47% on 1 Jan 2025, so NI + health is 7.70% (full band stays 18%).
+   * Verified 2026-12-04: https://www.btl.gov.il/Insurance/Rates/pages/לעצמאים.aspx
+   * and https://www.btl.gov.il/insurance/national%20insurance/type_list/self_employed/pages/hishov.dmey.bituach.aspx
    */
   bituach: {
     reducedUpTo: 7_703,
     ceiling: 51_910,
     /** [reduced, full] — national insurance + health tax combined. */
     employee: [0.0104 + 0.0323, 0.07 + 0.0517],
-    selfEmployed: [0.0287 + 0.0323, 0.1283 + 0.0517],
+    selfEmployed: [0.0447 + 0.0323, 0.1283 + 0.0517],
   },
   /** Mandatory pension for the self-employed (Pension Law §6B, 2017): 4.45% up to half the avg wage, 12.55% up to the full avg wage. Avg wage 2026: ₪13,769 (btl.gov.il). */
   selfEmployedPension: { averageWage: 13_769, lowRate: 0.0445, highRate: 0.1255 },

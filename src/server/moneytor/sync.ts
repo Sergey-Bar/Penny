@@ -2,8 +2,11 @@ import "server-only";
 
 import { israelToday } from "@/server/lib/date-utils";
 import { utcDay } from "@/lib/dates";
+import { convertToIls } from "@/lib/fx-convert";
+import type { DailyRates } from "@/lib/fx-markup";
 import { linkExternalAccount } from "@/server/lib/external-identity";
 import { redact } from "@/server/lib/redact";
+import { dailyRates } from "@/server/insights/fx-rates";
 import type { ScrapeResult, ScrapedAccount, ScrapedTransaction } from "@/server/scrapers/types";
 import {
   MoneytorClient,
@@ -12,8 +15,17 @@ import {
   type MoneytorTransaction,
 } from "./client";
 
-function mapMoneytorTransaction(txn: MoneytorTransaction): ScrapedTransaction {
+function chargedInIls(amount: number, currency: string, date: string, rates: DailyRates): number {
+  const code = currency.trim().toUpperCase() || "ILS";
+  const converted = convertToIls(amount, code, rates, date.slice(0, 10));
+  if (converted == null) throw new Error(`No ${code}→ILS rate for ${date.slice(0, 10)}.`);
+  return converted;
+}
+
+function mapMoneytorTransaction(txn: MoneytorTransaction, rates: DailyRates): ScrapedTransaction {
   const currency = txn.currency.toUpperCase();
+  const chargedCurrency = (txn.chargedCurrency ?? currency).toUpperCase();
+  const chargedAmount = txn.chargedAmount ?? txn.amount;
   return {
     type: "normal",
     identifier: txn.id,
@@ -21,8 +33,8 @@ function mapMoneytorTransaction(txn: MoneytorTransaction): ScrapedTransaction {
     processedDate: txn.date,
     originalAmount: txn.amount,
     originalCurrency: currency,
-    chargedAmount: txn.chargedAmount ?? txn.amount,
-    chargedCurrency: txn.chargedCurrency ?? (currency === "ILS" ? "ILS" : currency),
+    chargedAmount: chargedInIls(chargedAmount, chargedCurrency, txn.date, rates),
+    chargedCurrency: "ILS",
     description: txn.description,
     memo: txn.memo ?? undefined,
     status: txn.status,
@@ -40,6 +52,7 @@ export async function connectMoneytor(
   credentials: Record<string, string>,
   startDate: Date,
   fetchImpl: typeof fetch = fetch,
+  options: { rates?: DailyRates; today?: string } = {},
 ): Promise<ScrapeResult> {
   const client = new MoneytorClient(
     { token: credentials.apiToken ?? "", baseUrl: credentials.baseUrl },
@@ -76,9 +89,15 @@ export async function connectMoneytor(
       from: utcDay(startDate),
       to: israelToday(),
     });
+    const rates =
+      options.rates ??
+      (await dailyRates(
+        [...new Set(transactions.map((txn) => txn.chargedCurrency ?? txn.currency))],
+        options.today ?? israelToday(),
+      ));
     for (const txn of transactions) {
       const account = accounts.get(txn.assetId);
-      if (account) account.transactions.push(mapMoneytorTransaction(txn));
+      if (account) account.transactions.push(mapMoneytorTransaction(txn, rates));
     }
 
     const scraped: ScrapedAccount[] = [...accounts.values()].map((account) => ({
@@ -93,8 +112,7 @@ export async function connectMoneytor(
       accounts: scraped,
       ...(truncated
         ? {
-            errorMessage:
-              "Moneytor history was truncated at the page limit; run the sync again later.",
+            warning: "Moneytor history was truncated at the page limit; run the sync again later.",
           }
         : {}),
     };

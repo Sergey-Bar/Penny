@@ -75,12 +75,22 @@ describe("sign-in lockout", () => {
     }
   });
 
-  it("reads the client IP from Cloudflare first, then the first forwarded hop", () => {
+  it("reads the client IP from Cloudflare only behind a Cloudflare tunnel, then the first hop", () => {
     const from = (headers: Record<string, string>) =>
       userAccess.clientIp(new Request("http://localhost/api/access", { headers }));
-    expect(from({ "cf-connecting-ip": "203.0.113.9" })).toBe("203.0.113.9");
-    expect(from({ "x-forwarded-for": "198.51.100.4, 10.0.0.1" })).toBe("198.51.100.4");
-    expect(from({})).toBe("local");
+    const saved = process.env.PENNY_REMOTE_ACCESS;
+    try {
+      process.env.PENNY_REMOTE_ACCESS = "named";
+      expect(from({ "cf-connecting-ip": "203.0.113.9" })).toBe("203.0.113.9");
+      process.env.PENNY_REMOTE_ACCESS = "off";
+      // A LAN client can set the Cloudflare header itself; it must not choose its own bucket.
+      expect(from({ "cf-connecting-ip": "203.0.113.9" })).toBe("local");
+      expect(from({ "x-forwarded-for": "198.51.100.4, 10.0.0.1" })).toBe("198.51.100.4");
+      expect(from({})).toBe("local");
+    } finally {
+      if (saved === undefined) delete process.env.PENNY_REMOTE_ACCESS;
+      else process.env.PENNY_REMOTE_ACCESS = saved;
+    }
   });
 
   it("blocks an IP across usernames after ten failures, and another IP still works", () => {

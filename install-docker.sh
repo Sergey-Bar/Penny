@@ -50,11 +50,38 @@ run() {
   exec bash "$script"
 }
 
+sha256_file() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | awk '{print $1}'
+  elif command -v shasum >/dev/null 2>&1; then shasum -a 256 "$1" | awk '{print $1}'
+  elif command -v openssl >/dev/null 2>&1; then openssl dgst -sha256 "$1" | awk '{print $NF}'
+  else return 1
+  fi
+}
+
 download() { # $1 = tag: replaces the code in $DIR, keeps imports/ and .env
   guard_cleanup_dir "$DIR" || return 1
-  local tmp
+  local tmp archive sums expected actual
   tmp="$(mktemp -d)" || return 1
-  curl -fsSL "https://github.com/$REPO/archive/refs/tags/$1.tar.gz" | tar -xz -C "$tmp" --strip-components=1 || { rm -rf "$tmp"; return 1; }
+  archive="$tmp/$1.tar.gz"
+  sums="$tmp/SHA256SUMS.txt"
+  curl -fsSL "https://github.com/$REPO/archive/refs/tags/$1.tar.gz" -o "$archive" || { rm -rf "$tmp"; return 1; }
+  # The release checksum list binds the tag to these exact source bytes before they run.
+  curl -fsSL "https://github.com/$REPO/releases/download/$1/SHA256SUMS.txt" -o "$sums" || {
+    say "Could not download the checksums for $1."
+    rm -rf "$tmp"
+    return 1
+  }
+  expected="$(awk -v name="$1.tar.gz" '$2 == name || $2 == "*" name { print $1; exit }' "$sums")"
+  [ -n "$expected" ] || { say "Refusing: SHA256SUMS.txt has no checksum for $1.tar.gz."; rm -rf "$tmp"; return 1; }
+  actual="$(sha256_file "$archive")" || { say "Refusing: no SHA-256 tool available."; rm -rf "$tmp"; return 1; }
+  if [ "$actual" != "$expected" ]; then
+    say "Refusing: checksum mismatch for $1.tar.gz."
+    rm -rf "$tmp"
+    return 1
+  fi
+  tar -xzf "$archive" -C "$tmp" --strip-components=1 || { rm -rf "$tmp"; return 1; }
+  # Do not copy the download artifacts into the install folder.
+  rm -f "$archive" "$sums"
   mkdir -p "$DIR"
   find "$DIR" -mindepth 1 -maxdepth 1 ! -name imports ! -name .env -exec rm -rf {} +
   cp -R "$tmp"/. "$DIR"/ && rm -rf "$tmp"

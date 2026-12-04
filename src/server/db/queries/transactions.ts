@@ -1,4 +1,5 @@
 import "server-only";
+import type Database from "better-sqlite3";
 import { roundSums, roundCents } from "@/lib/money";
 import { normalizeMerchant } from "@/lib/merchant-normalize";
 import { isGeneric, listGenericPatterns } from "../../lib/generic-descriptions";
@@ -24,7 +25,8 @@ import type {
 } from "@/lib/types";
 import { isTransactionSortField, TRANSACTION_SORT_SQL } from "@/lib/transaction-sort";
 import { enqueueJob } from "@/server/jobs/queue";
-import { storedImportCandidates } from "./imports";
+import { cleanDependencies, storedImportCandidates } from "./imports";
+import { processFileCleanup } from "./receipts";
 export type TransactionKindFilter = "expense" | "income" | "all";
 
 interface RawTransaction {
@@ -1439,24 +1441,28 @@ export function storedForImport(
   from: string,
   to: string,
   source?: "bank" | "card",
-): { date: string; amount: number }[] {
+): { date: string; amount: number; description: string }[] {
   if (source != null) {
     const resolved = resolveStatementAccount(workspaceId, account, source);
     if (resolved?.ambiguous) return [];
     if (resolved) {
       const { id, number } = resolved.account;
       return storedImportCandidates(workspaceId, id, number, from, to).map(
-        ({ date, signedAmount: amount }) => ({ date, amount }),
+        ({ date, signedAmount: amount, description }) => ({ date, amount, description }),
       );
     }
   }
   return getDb()
     .prepare(
-      `SELECT substr(date, 1, 10) AS date, charged_amount AS amount FROM transactions
+      `SELECT substr(date, 1, 10) AS date, charged_amount AS amount, description FROM transactions
        WHERE workspace_id = ? AND account_number = ? AND substr(date, 1, 10) BETWEEN date(?, '-1 day') AND date(?, '+1 day')
          ${source == null ? "" : "AND account_id IS NULL AND provider = 'file'"}`,
     )
-    .all(workspaceId, account, from, to) as { date: string; amount: number }[];
+    .all(workspaceId, account, from, to) as {
+    date: string;
+    amount: number;
+    description: string;
+  }[];
 }
 
 /**
@@ -1599,21 +1605,54 @@ export function flagBatchForReview(workspaceId: number, batchId: number): number
     .run(workspaceId, batchId).changes;
 }
 
-/** Undo for one import: removes only that batch's rows (provider 'file'). */
+/** Undo for one import: removes only that batch's rows (provider 'file'), with their children. */
 export function deleteFileImport(workspaceId: number, batchId: number): number {
   const db = getDb();
-  return db.transaction(() => {
-    const n = db
+  const removed = db.transaction(() => {
+    const ids = (
+      db
+        .prepare(
+          "SELECT id FROM transactions WHERE workspace_id = ? AND sync_run_id = ? AND provider = 'file'",
+        )
+        .all(workspaceId, batchId) as { id: number }[]
+    ).map((row) => row.id);
+    // Merchant memory the file taught, unless another row still uses the merchant.
+    const keys = db
       .prepare(
-        "DELETE FROM transactions WHERE workspace_id = ? AND sync_run_id = ? AND provider = 'file'",
+        `SELECT DISTINCT merchant_key AS key FROM transactions
+         WHERE workspace_id = ? AND sync_run_id = ? AND provider = 'file' AND merchant_key IS NOT NULL`,
       )
-      .run(workspaceId, batchId).changes;
+      .all(workspaceId, batchId) as { key: string }[];
+    const stillUsed = db.prepare(
+      `SELECT 1 FROM transactions
+       WHERE workspace_id = ? AND merchant_key = ? AND deleted_at IS NULL
+         AND NOT (sync_run_id = ? AND provider = 'file')
+       LIMIT 1`,
+    );
+    const forget = db.prepare(
+      "DELETE FROM merchant_categories WHERE workspace_id = ? AND merchant_key = ?",
+    );
+    for (const { key } of keys) {
+      if (!stillUsed.get(workspaceId, key, batchId)) forget.run(workspaceId, key);
+    }
+    cleanDependencies(workspaceId, ids, db);
+    let count = 0;
+    for (let i = 0; i < ids.length; i += 5000) {
+      const chunk = ids.slice(i, i + 5000);
+      count += db
+        .prepare(
+          `DELETE FROM transactions WHERE workspace_id = ? AND id IN (${chunk.map(() => "?").join(",")})`,
+        )
+        .run(workspaceId, ...chunk).changes;
+    }
     db.prepare("DELETE FROM sync_runs WHERE workspace_id = ? AND id = ? AND provider = 'file'").run(
       workspaceId,
       batchId,
     );
-    return n;
+    return count;
   })();
+  if (removed > 0) processFileCleanup();
+  return removed;
 }
 
 /** Past statement imports, newest first, for the import history list. Undo is deleteFileImport. */
@@ -1712,9 +1751,13 @@ export function getChildRows(
 }
 
 /** Trash (101): a user deletion is reversible; sync/import pruning stays a hard delete. */
-export function softDeleteTransaction(workspaceId: number, id: number): boolean {
+export function softDeleteTransaction(
+  workspaceId: number,
+  id: number,
+  db: Database.Database = getDb(),
+): boolean {
   return (
-    getDb()
+    db
       .prepare(
         "UPDATE transactions SET deleted_at = datetime('now'), updated_at = datetime('now') WHERE workspace_id = ? AND id = ? AND deleted_at IS NULL",
       )
@@ -1722,9 +1765,13 @@ export function softDeleteTransaction(workspaceId: number, id: number): boolean 
   );
 }
 
-export function restoreTransaction(workspaceId: number, id: number): boolean {
+export function restoreTransaction(
+  workspaceId: number,
+  id: number,
+  db: Database.Database = getDb(),
+): boolean {
   return (
-    getDb()
+    db
       .prepare(
         "UPDATE transactions SET deleted_at = NULL, updated_at = datetime('now') WHERE workspace_id = ? AND id = ? AND deleted_at IS NOT NULL",
       )
@@ -1733,13 +1780,36 @@ export function restoreTransaction(workspaceId: number, id: number): boolean {
 }
 
 /** Removes trashed rows older than the grace period (default 30 days). */
-export function purgeDeletedTransactions(workspaceId: number, days = 30): number {
+export function purgeDeletedTransactions(
+  workspaceId: number,
+  days = 30,
+  db: Database.Database = getDb(),
+): number {
   const horizon = `-${Math.max(1, Math.trunc(days))} days`;
-  return getDb()
-    .prepare(
-      "DELETE FROM transactions WHERE workspace_id = ? AND deleted_at IS NOT NULL AND deleted_at < datetime('now', ?)",
-    )
-    .run(workspaceId, horizon).changes;
+  const removed = db.transaction(() => {
+    const ids = (
+      db
+        .prepare(
+          `SELECT id FROM transactions
+           WHERE workspace_id = ? AND deleted_at IS NOT NULL AND deleted_at < datetime('now', ?)`,
+        )
+        .all(workspaceId, horizon) as { id: number }[]
+    ).map((row) => row.id);
+    if (ids.length === 0) return 0;
+    cleanDependencies(workspaceId, ids, db);
+    let count = 0;
+    for (let i = 0; i < ids.length; i += 5000) {
+      const chunk = ids.slice(i, i + 5000);
+      count += db
+        .prepare(
+          `DELETE FROM transactions WHERE workspace_id = ? AND id IN (${chunk.map(() => "?").join(",")})`,
+        )
+        .run(workspaceId, ...chunk).changes;
+    }
+    return count;
+  })();
+  if (removed > 0) processFileCleanup();
+  return removed;
 }
 
 export function listDeletedTransactions(

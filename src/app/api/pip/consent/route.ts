@@ -9,7 +9,7 @@ import { PIP_PROVIDER_SCOPES } from "@/lib/pip";
 export const dynamic = "force-dynamic";
 
 const schema = z.object({
-  provider: z.enum(["claude", "ollama", "codex", "gemini", "opencode", "kilo"]),
+  provider: z.enum(["claude", "openai", "ollama", "codex", "gemini", "opencode", "kilo"]),
   scopes: z.array(z.enum(PIP_PROVIDER_SCOPES)).max(10),
   granted: z.boolean(),
 });

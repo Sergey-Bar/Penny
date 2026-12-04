@@ -7,6 +7,7 @@ import { getDb } from "../db";
 import { addDaysISO } from "@/lib/insight-lifecycle";
 import { israelToday } from "../lib/date-utils";
 import { botDate, botMoney, botLocale, esc, txt, type BotMarkup } from "./format";
+import { getHideAmounts } from "./config";
 
 const PREFIX = "i1";
 
@@ -60,13 +61,16 @@ export function todayCard(
   };
 }
 
-export function agendaCard(digest: CoachDigest): { text: string; markup?: BotMarkup } {
+export function agendaCard(
+  digest: CoachDigest,
+  hide = getHideAmounts(),
+): { text: string; markup?: BotMarkup } {
   const locale = botLocale();
   if (!digest.agenda.length)
     return { text: txt(locale, "אין אירועים ב-30 הימים הקרובים.", "Nothing in the next 30 days.") };
   const lines = [`<b>${txt(locale, "יומן · 30 יום", "Agenda · 30 days")}</b>`];
   for (const event of digest.agenda.slice(0, 12)) {
-    const amount = event.amount != null ? ` · ${botMoney(event.amount, false, locale)}` : "";
+    const amount = event.amount != null ? ` · ${botMoney(event.amount, hide, locale)}` : "";
     lines.push(
       `• ${botDate(event.date, locale)} · ${esc(event.title)} · ${esc(event.source)}${amount}`,
     );

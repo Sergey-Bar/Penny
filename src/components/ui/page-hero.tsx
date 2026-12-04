@@ -133,6 +133,7 @@ function PageHero({
 export function FutureHero() {
   const t = useTranslations("pageHero");
   const ti = useTranslations("investments");
+  const tf = useTranslations("futureBreakdowns");
   const tn = useTranslations("nav");
   const locale = useLocale();
   const selectedProvider = useSearchParams().get("provider");
@@ -195,6 +196,7 @@ export function FutureHero() {
         totals: tot,
         locale,
         ti: (key) => ti(key as Parameters<typeof ti>[0]),
+        tf: tf as unknown as (key: string, values?: Record<string, string | number>) => string,
       })
     : null;
   const fact = (key: string, label: string, v: number, info?: React.ReactNode): StatStripItem => ({

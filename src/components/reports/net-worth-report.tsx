@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { shekels } from "@/lib/money";
 import { SettingCard } from "@/components/settings/section-shell";
+import { fetchJSON } from "@/lib/api";
 
 interface Report {
   history: { date: string; netWorth: number }[];
@@ -11,9 +12,7 @@ interface Report {
 }
 
 async function load(): Promise<Report> {
-  const response = await fetch("/api/reports/net-worth-drivers?months=24", { cache: "no-store" });
-  if (!response.ok) throw new Error("report");
-  return (await response.json()) as Report;
+  return fetchJSON<Report>("/api/reports/net-worth-drivers?months=24");
 }
 
 export function NetWorthReport({ mode }: { mode: "drivers" | "contributions" }) {

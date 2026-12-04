@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { DataState } from "@/components/ui/data-state";
 import { INVESTMENT_HOUSES } from "@/lib/investment-houses";
 import { translateProviderName } from "@/lib/i18n-data";
+import { fetchJSON } from "@/lib/api";
 import type { ActivitySnapshot } from "@/lib/types";
 import type { Locale } from "@/i18n/routing";
 
@@ -24,9 +25,7 @@ interface SyncLogEntry {
 }
 
 async function fetchSyncLogs(): Promise<{ logs: SyncLogEntry[] }> {
-  const res = await fetch("/api/sync/logs", { cache: "no-store" });
-  if (!res.ok) throw new Error("Failed to load sync logs");
-  return res.json() as Promise<{ logs: SyncLogEntry[] }>;
+  return fetchJSON<{ logs: SyncLogEntry[] }>("/api/sync/logs");
 }
 
 const HOUSE_NAMES = new Map(INVESTMENT_HOUSES.map((h) => [h.id, h.name]));
@@ -64,8 +63,7 @@ export default function SyncLogsPage() {
 
   const clearMutation = useMutation({
     mutationFn: async () => {
-      const res = await fetch("/api/sync/logs", { method: "DELETE" });
-      if (!res.ok) throw new Error("Failed to clear logs");
+      await fetchJSON("/api/sync/logs", { method: "DELETE" });
     },
     onSuccess: () => {
       queryClient.setQueryData(["sync-logs"], { logs: [] });

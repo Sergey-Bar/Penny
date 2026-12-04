@@ -200,9 +200,7 @@ export function TransactionsTable({
       await queryClient.invalidateQueries();
       toast.success(t("changesSaved"));
     } catch (error) {
-      toast.error(
-        he ? t("saveFailedHe") : error instanceof Error ? error.message : "Could not save",
-      );
+      toast.error(error instanceof Error && error.message ? error.message : t("saveFailed"));
       throw error;
     } finally {
       setEditing(false);
@@ -745,7 +743,7 @@ export function TransactionsTable({
               aria-live="polite"
             >
               <bdi className="font-semibold tabular-nums text-foreground">
-                {total.toLocaleString()}
+                {total.toLocaleString(locale === "he" ? "he-IL" : "en-US")}
               </bdi>{" "}
               {t("countChip")}
             </p>

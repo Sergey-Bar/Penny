@@ -2,6 +2,7 @@ import { handle } from "@/server/lib/api-error";
 import fs from "node:fs";
 import { NextResponse } from "next/server";
 import { deleteReceipt, getReceipt, receiptFile } from "@/server/db/queries/receipts";
+import { FILE_MIME } from "@/server/db/queries/insurance";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 
 export const dynamic = "force-dynamic";
@@ -14,10 +15,13 @@ export const GET = handle(
     const r = getReceipt(ws, Number((await params).id));
     const file = r && receiptFile(ws, r);
     if (!r || !file) return NextResponse.json({ error: "not found" }, { status: 404 });
+    // A restored backup may carry any mime. Never let it render as HTML in the app's origin:
+    // unknown types are downloaded as opaque bytes, never opened inline.
+    const inline = Object.prototype.hasOwnProperty.call(FILE_MIME, r.mime);
     return new NextResponse(new Uint8Array(fs.readFileSync(file)), {
       headers: {
-        "content-type": r.mime,
-        "content-disposition": `inline; filename*=UTF-8''${encodeURIComponent(r.originalName)}`,
+        "content-type": inline ? r.mime : "application/octet-stream",
+        "content-disposition": `${inline ? "inline" : "attachment"}; filename*=UTF-8''${encodeURIComponent(r.originalName)}`,
         "cache-control": "private, no-store",
       },
     });

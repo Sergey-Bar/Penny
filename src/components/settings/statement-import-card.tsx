@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { FileUp, Upload } from "lucide-react";
-import { importStatement, listStatementImports, undoStatementImport } from "@/lib/api";
+import { fetchJSON, importStatement, listStatementImports, undoStatementImport } from "@/lib/api";
 import { loadPreference, storePreference } from "@/lib/preference-sync";
 import {
   buildImportRows,
@@ -87,9 +87,9 @@ export function StatementImportCard({ defaultAccount = "" }: { defaultAccount?: 
     queryKey: ["import-accounts"],
     queryFn: async () =>
       (
-        (await (await fetch("/api/transactions/owners")).json()) as {
+        await fetchJSON<{
           accounts?: { accountNumber: string; label: string | null; provider: string }[];
-        }
+        }>("/api/transactions/owners")
       ).accounts ?? [],
   });
 

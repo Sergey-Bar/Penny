@@ -42,6 +42,16 @@ function Install-Penny {
         return -not ($reply -match '^[nN]')
     }
 
+    # A line from the signed release SHA256SUMS.txt ("<hash>  <name>" or "<hash> *<name>").
+    function Get-ExpectedSha256($sumsText, $fileName) {
+        foreach ($line in ($sumsText -split "`r?`n")) {
+            if ($line -match '^([A-Fa-f0-9]{64})\s+\*?(.+)$' -and $Matches[2].Trim() -eq $fileName) {
+                return $Matches[1].ToLowerInvariant()
+            }
+        }
+        return $null
+    }
+
     # 1. Docker installed?
     if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
         Write-Host "Docker Desktop is not installed."
@@ -72,23 +82,76 @@ function Install-Penny {
     try { $latest = (Invoke-RestMethod "https://api.github.com/repos/$repo/releases/latest").tag_name } catch { }
     if (-not $latest) {
         Write-Host "Could not reach GitHub to find the newest release."
-        if (-not (Test-Path $dir)) { return }
+        return
     }
 
-    # Replaces the code in $dir with a release, keeping imports\ and .env.
+    # Replaces the code in $dir with a release, keeping imports\ and .env. The download is staged
+    # in a temporary folder and an installed tree is built there first, so a failed download or
+    # build leaves the code that is already on disk untouched.
     function Get-Release($tag) {
         Assert-SafePennyDir $dir
         $tmp = Join-Path ([IO.Path]::GetTempPath()) ("penny-" + [guid]::NewGuid())
-        New-Item -ItemType Directory $tmp | Out-Null
-        $zip = Join-Path $tmp "src.zip"
-        Invoke-WebRequest "https://github.com/$repo/archive/refs/tags/$tag.zip" -OutFile $zip
-        Expand-Archive $zip -DestinationPath $tmp
-        $src = Get-ChildItem $tmp -Directory | Select-Object -First 1
-        New-Item -ItemType Directory -Force $dir | Out-Null
-        Get-ChildItem $dir -Force | Where-Object { $_.Name -notin @("imports", ".env") } | Remove-Item -Recurse -Force
-        Copy-Item (Join-Path $src.FullName "*") $dir -Recurse -Force
-        Remove-Item $tmp -Recurse -Force
-        Set-Content (Join-Path $dir ".penny-version") $tag
+        $stage = Join-Path ([IO.Path]::GetTempPath()) ("penny-stage-" + [guid]::NewGuid())
+        New-Item -ItemType Directory -Force $tmp | Out-Null
+        try {
+            $zip = Join-Path $tmp "src.zip"
+            $sums = Join-Path $tmp "SHA256SUMS.txt"
+            Invoke-WebRequest "https://github.com/$repo/archive/refs/tags/$tag.zip" -OutFile $zip
+            # The release checksum list binds the tag to these exact source bytes before they run.
+            Invoke-WebRequest "https://github.com/$repo/releases/download/$tag/SHA256SUMS.txt" -OutFile $sums
+            $expected = Get-ExpectedSha256 (Get-Content $sums -Raw) "$tag.zip"
+            if (-not $expected) {
+                Write-Host "Refusing: SHA256SUMS.txt has no checksum for $tag.zip."
+                return $false
+            }
+            $actual = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLowerInvariant()
+            if ($actual -ne $expected) {
+                Write-Host "Refusing: checksum mismatch for $tag.zip."
+                return $false
+            }
+            Expand-Archive $zip -DestinationPath $tmp
+            $src = Get-ChildItem $tmp -Directory | Select-Object -First 1
+            New-Item -ItemType Directory -Force $stage | Out-Null
+            Copy-Item (Join-Path $src.FullName "*") $stage -Recurse -Force
+            Set-Content (Join-Path $stage ".penny-version") $tag
+
+            if (Test-Path (Join-Path $dir "docker-compose.yml")) {
+                # Build the staged tree under a throwaway tag; penny:latest and $dir stay as they are.
+                $oldTag = $env:PENNY_IMAGE_TAG
+                $previousEap = $ErrorActionPreference
+                $env:PENNY_IMAGE_TAG = "staging-" + [guid]::NewGuid().ToString("N")
+                # A failed build writes to stderr; under Stop that is terminating in Windows
+                # PowerShell 5.1, so run this expected-failure probe with Continue.
+                $ErrorActionPreference = "Continue"
+                Push-Location $stage
+                try {
+                    # Out-Host keeps build output out of this function's return value.
+                    docker compose build | Out-Host
+                    $ok = $LASTEXITCODE -eq 0
+                } finally {
+                    Pop-Location
+                    docker image rm ("penny:" + $env:PENNY_IMAGE_TAG) *> $null
+                    $env:PENNY_IMAGE_TAG = $oldTag
+                    $ErrorActionPreference = $previousEap
+                }
+                if (-not $ok) {
+                    Write-Host "Build failed. The installed version was not changed."
+                    return $false
+                }
+            }
+
+            # Build passed (or this is a fresh install): swap the staged tree in.
+            New-Item -ItemType Directory -Force $dir | Out-Null
+            Get-ChildItem $dir -Force | Where-Object { $_.Name -notin @("imports", ".env") } | Remove-Item -Recurse -Force
+            Copy-Item (Join-Path $stage "*") $dir -Recurse -Force
+            return $true
+        } catch {
+            Write-Host "Download failed. The installed version was not changed."
+            return $false
+        } finally {
+            Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
+            Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
+        }
     }
 
     function Get-InstalledVersion {
@@ -115,7 +178,7 @@ function Install-Penny {
             git -c advice.detachedHead=false clone --quiet --branch $latest "https://github.com/$repo.git" $dir
             if ($LASTEXITCODE -ne 0) { Write-Host "Download failed."; return }
         } else {
-            Get-Release $latest
+            if (-not (Get-Release $latest)) { return }
         }
         & powershell -NoProfile -ExecutionPolicy Bypass -File (Get-Script "start" "Penny-docker.ps1")
         return
@@ -125,7 +188,9 @@ function Install-Penny {
     $have = Get-InstalledVersion
     if ($latest -and $have -ne $latest) {
         if (Confirm-Step "Penny $(if ($have) { $have } else { '(unknown version)' }) is installed. Update to $($latest)? Your data is backed up first.") {
-            if (-not (Test-Path (Join-Path $dir ".git"))) { Get-Release $latest }
+            if (-not (Test-Path (Join-Path $dir ".git"))) {
+                if (-not (Get-Release $latest)) { return }
+            }
             & powershell -NoProfile -ExecutionPolicy Bypass -File (Get-Script "update" "Penny-update.ps1")
             return
         }
