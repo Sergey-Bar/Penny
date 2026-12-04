@@ -72,5 +72,7 @@
   { "kind": "sentence", "value": "לניהול תקציב ←", "reason": "arrows (user 2026-12-04): the ←/→ text glyph is replaced by the one 12px SVG arrow from the icon family; the words are unchanged" },
   { "kind": "sentence", "value": "לתחזית היתרה ←", "reason": "arrows (user 2026-12-04): the ←/→ text glyph is replaced by the one 12px SVG arrow from the icon family; the words are unchanged" },
   { "kind": "sentence", "value": "להזדמנויות לחיסכון ←", "reason": "arrows (user 2026-12-04): the ←/→ text glyph is replaced by the one 12px SVG arrow from the icon family; the words are unchanged" },
-  { "kind": "sentence", "value": "על MCP ←", "reason": "arrows (user 2026-12-04): the ←/→ text glyph is replaced by the one 12px SVG arrow from the icon family; the words are unchanged" }
+  { "kind": "sentence", "value": "על MCP ←", "reason": "arrows (user 2026-12-04): the ←/→ text glyph is replaced by the one 12px SVG arrow from the icon family; the words are unchanged" },
+  { "kind": "sentence", "value": "9:41▂▄▆ ◔ ▰", "reason": "device mockup (user 2026-12-04): the phone's status bar and pinned bar draw their icons (signal, wifi, battery, pin) as SVG from the icon family instead of text glyphs and emoji; aria-hidden in both pages, and the time and words are unchanged" },
+  { "kind": "sentence", "value": "📌Penny", "reason": "device mockup (user 2026-12-04): the phone's status bar and pinned bar draw their icons (signal, wifi, battery, pin) as SVG from the icon family instead of text glyphs and emoji; aria-hidden in both pages, and the time and words are unchanged" }
 ]
