@@ -1,4 +1,6 @@
 [
   { "kind": "href", "value": "styles.css?v=0.5.0-111", "reason": "The POC loads its own stylesheet, poc-home.css, instead of styles.css." },
-  { "kind": "href", "value": "#financial-map", "reason": "The map now sits above the scroll cue, so the cue points at the first section of chapter 2 (#demo)." }
+  { "kind": "href", "value": "#financial-map", "reason": "The map now sits above the scroll cue, so the cue points at the first section of chapter 2 (#demo)." },
+  { "kind": "href", "value": "assets/fonts/assistant-latin.woff2", "reason": "Hebrew POC uses Rubik only" },
+  { "kind": "sentence", "value": "המשיכו למפה", "reason": "scroll cue retargeted from the map to chapter 2" }
 ]

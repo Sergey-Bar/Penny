@@ -73,3 +73,20 @@ for (const colorScheme of ["light", "dark"] as const) {
     expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
   });
 }
+
+test("hero facts keep static numbers when GitHub fails", async ({ page }) => {
+  await page.route("https://api.github.com/**", (route) => route.abort());
+  await page.goto("/poc-home.html");
+  await page.waitForLoadState("networkidle");
+  for (const key of ["stars", "downloads", "contributors"]) {
+    const el = page.locator(`.hero-stats [data-gh="${key}"]`);
+    await expect(el).toBeVisible();
+    await expect(el).toHaveText(/^\d[\d,]*$/);
+  }
+});
+
+test("map is enhanced", async ({ page }) => {
+  await page.goto("/poc-home.html");
+  await expect(page.locator(".hero-board")).toHaveClass(/\bis-enhanced\b/, { timeout: 3000 });
+  await expect(page.locator(".hub-scene svg")).toHaveCount(1);
+});
