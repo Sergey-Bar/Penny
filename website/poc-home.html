@@ -255,7 +255,7 @@
           <p>התנועות מגיעות ממקורות שונים. לפני שפותחים את Penny, היא כבר מזהה בתי עסק, מחילה כללים ומעדכנת את התמונה.</p>
         </div>
         <div class="incoming-flow" data-import-flow data-flow-once data-reveal>
-          <div class="ingest-story" data-flow-phase="waiting">
+          <div class="ingest-story" data-flow-phase="waiting" style="--flow-progress: 1">
             <figure class="ingest-column ingest-input-column">
               <div class="ingest-panel ingest-input-panel">
                 <div class="ingest-panel-head"><div><span class="ingest-kicker">מקור</span><h3>תנועות מהבנקים ומהקבצים</h3></div><span class="ingest-count">4 תנועות</span></div>
@@ -279,10 +279,10 @@
               <div class="ingest-panel ingest-engine-panel">
                 <div class="ingest-brand"><span class="brand-mark" aria-hidden="true"><span></span><span></span></span><b>Penny</b><span class="ingest-live-dot" aria-hidden="true"></span></div>
                 <ol class="ingest-checklist">
-                  <li data-flow-check="0"><span aria-hidden="true"></span>זיהוי בתי עסק</li>
-                  <li data-flow-check="1"><span aria-hidden="true"></span>החלת הכללים שלכם</li>
-                  <li data-flow-check="2"><span aria-hidden="true"></span>התאמת העברות והחזרים</li>
-                  <li data-flow-check="3"><span aria-hidden="true"></span>סיווג לקטגוריות</li>
+                  <li data-flow-check="0" data-state="complete"><span aria-hidden="true"></span>זיהוי בתי עסק</li>
+                  <li data-flow-check="1" data-state="complete"><span aria-hidden="true"></span>החלת הכללים שלכם</li>
+                  <li data-flow-check="2" data-state="complete"><span aria-hidden="true"></span>התאמת העברות והחזרים</li>
+                  <li data-flow-check="3" data-state="complete"><span aria-hidden="true"></span>סיווג לקטגוריות</li>
                 </ol>
                 <div class="ingest-stage-detail" data-flow-detail aria-hidden="true"><code dir="ltr">NETFLIX.COM</code><span aria-hidden="true">→</span><b>נטפליקס</b></div>
                 <div class="ingest-engine-foot"><span class="ingest-progress"><i></i></span><span data-flow-caption aria-live="polite">ממתין לתנועות</span></div>
@@ -298,11 +298,11 @@
             </span>
             <section class="ingest-column ingest-output-column" aria-label="התוצאה ב־Penny">
               <div class="ingest-panel ingest-output-panel">
-                <div class="ingest-output-view" data-output-view="waiting">
+                <div class="ingest-output-view" data-output-view="waiting" hidden>
                   <div class="ingest-panel-head"><h3>ממתין לקבלת נתונים</h3><span class="ingest-wait-dot" aria-hidden="true"></span></div>
                   <div class="ingest-skeletons" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
                 </div>
-                <div class="ingest-output-view" data-output-view="transactions" hidden>
+                <div class="ingest-output-view" data-output-view="transactions">
                   <div class="ingest-panel-head"><h3>תנועות חדשות</h3><span class="ingest-result-count">4 סווגו</span></div>
                   <div class="ingest-result-list">
                     <div class="ingest-result-row" data-flow-item="0"><b data-flow-name="0">שופרסל</b><span data-flow-category="0">מזון</span><bdi dir="ltr" data-flow-amount="0">−₪126</bdi></div>
@@ -311,7 +311,7 @@
                     <div class="ingest-result-row" data-flow-item="3"><b data-flow-name="3">בזק</b><span data-flow-category="3">תקשורת</span><bdi dir="ltr" data-flow-amount="3">−₪109</bdi></div>
                   </div>
                 </div>
-                <div class="ingest-output-view" data-output-view="accounts" hidden>
+                <div class="ingest-output-view" data-output-view="accounts">
                   <div class="ingest-panel-head"><h3>החשבונות עודכנו</h3><span class="ingest-updated-badge"><span class="ingest-live-dot" aria-hidden="true"></span>מעודכן</span></div>
                   <div class="ingest-account-summary"><div class="ingest-net-worth"><span>יתרה בעו״ש</span><bdi dir="ltr" data-flow-balance>₪24,208</bdi><small>לאחר קליטת התנועות</small></div><div class="ingest-spark" aria-label="היתרה לאחר קליטת התנועות"><svg viewBox="0 0 220 100" role="img" aria-hidden="true"><path d="M4 78 42 64 78 70 116 45 151 52 183 25 216 14"/></svg><span>היתרה מתעדכנת</span></div></div>
                   <div class="ingest-account-foot"><span>4 תנועות נכנסו לתמונה</span><bdi dir="ltr" data-flow-change>−₪472</bdi></div><div class="ingest-budget"><span>נשאר בתקציב המזון</span><bdi dir="ltr">₪320</bdi><i aria-hidden="true"></i></div>

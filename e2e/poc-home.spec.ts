@@ -134,10 +134,12 @@ test("chat and Q&A end complete", async ({ page, context }) => {
   expect(expected.length).toBeGreaterThan(6);
 
   await page.goto("/poc-home.html");
-  for (const sel of ["#telegram .chat", "#ai .ai-demo"]) {
-    await page.locator(sel).scrollIntoViewIfNeeded();
-    await page.waitForTimeout(2000);
-  }
+  // The chat loops while on screen; paused, it shows the whole thread.
+  await page.locator("#telegram .chat").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1500);
+  await page.locator("#telegram .motion-toggle").click();
+  await page.locator("#ai .ai-demo").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(2000);
   const bubbles = page.locator(BUBBLES);
   expect(squash(await bubbles.allTextContents())).toEqual(expected);
   for (const el of await bubbles.all()) {
@@ -213,4 +215,46 @@ test("under reduced motion chapter 4 rests: lines drawn, every step lit", async 
   await expect(page.locator("#privacy .boundary-map")).not.toHaveClass(/will-draw/);
   await expect(page.locator("#architecture")).not.toHaveClass(/will-light/);
   expect(await page.locator("#privacy .wire-in path").first().evaluate((el) => getComputedStyle(el).strokeDashoffset)).toBe("0px");
+});
+
+const MOTION_SECTIONS = ["#how", "#plan", "#telegram", "#privacy"];
+// Everything a demo can change: its markup (text, classes, inline styles) and the clock of each running animation.
+const snapshot = (el: Element) => JSON.stringify([el.innerHTML, el.getAnimations({ subtree: true }).filter((a) => a.playState === "running").map((a) => a.currentTime)]);
+
+test("motion sections have a pause control", async ({ page }) => {
+  await page.goto("/poc-home.html");
+  for (const id of MOTION_SECTIONS) {
+    const section = page.locator(id);
+    await section.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(2500); // the demo is under way
+    const toggle = section.locator("button[aria-pressed]");
+    await expect(toggle).toHaveCount(1);
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await expect(toggle).toHaveAttribute("aria-label", /[֐-׿]/);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect(toggle).toHaveAttribute("aria-label", /[֐-׿]/);
+    await page.mouse.move(0, 0); // no hover transitions in the samples
+    await page.waitForTimeout(1000); // the settle transitions end
+    const before = await section.evaluate(snapshot);
+    await page.waitForTimeout(1500);
+    expect(await section.evaluate(snapshot), `${id} still changes while paused`).toBe(before);
+  }
+});
+
+test("reduced motion shows final states and no toggles", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/poc-home.html");
+  await expect(page.locator(".motion-toggle")).toHaveCount(0);
+  for (const id of MOTION_SECTIONS) await expect(page.locator(`${id} button[aria-pressed]`)).toHaveCount(0);
+  // #how: the sorted rows and the updated account, every step done.
+  await expect(page.locator('#how [data-output-view="transactions"]')).toBeVisible();
+  await expect(page.locator('#how [data-output-view="accounts"]')).toBeVisible();
+  for (const check of await page.locator("#how [data-flow-check]").all()) await expect(check).toHaveAttribute("data-state", "complete");
+  // #plan: the page's own figures.
+  await expect(page.locator("#plan .plan-preview-label strong")).toHaveText(["₪520", "₪18,833", "₪790"]);
+  // #telegram: the whole thread.
+  for (const el of await page.locator("#telegram .chat-body > :is(.day, .msg, .chat-typing)").all()) await expect(el).toBeVisible();
+  // #privacy: lines drawn, no packets.
+  await expect(page.locator("#privacy .pk")).toHaveCount(0);
 });

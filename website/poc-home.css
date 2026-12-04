@@ -98,6 +98,19 @@ p { text-wrap: pretty; }
   .btn-ghost:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent), 0 1px 2px rgb(14 13 18 / 6%); }
 }
 
+/* ---------- motion toggle ----------
+   The one pause/play control of every looping demo (poc-home.js createMotionToggle): 32px, at the bottom inline-end
+   corner of the demo's frame. Each frame sets --toggle-inset to sit it in its own padding. Gone when motion is off. */
+.has-motion-toggle { position: relative; }
+.motion-toggle { position: absolute; z-index: 3; inset-block-end: var(--toggle-inset, 12px); inset-inline-end: var(--toggle-inset, 12px); display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--r-pill); background: color-mix(in srgb, var(--surface) 90%, transparent); color: var(--ink-2); box-shadow: var(--shadow-1); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: color 160ms var(--ease), box-shadow 160ms var(--ease), scale 120ms var(--ease); }
+.motion-toggle svg { width: 16px; height: 16px; vertical-align: 0; }
+.motion-toggle:active { scale: 0.94; }
+.motion-toggle:focus-visible { outline-offset: 2px; }
+.motion-toggle[aria-pressed="true"] { color: var(--brand); }
+@media (hover: hover) { .motion-toggle:hover { color: var(--ink); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent), 0 2px 6px -2px color-mix(in srgb, var(--ink) 20%, transparent); } }
+html.motion-off .motion-toggle { display: none; }
+@media (prefers-reduced-motion: reduce) { .motion-toggle { display: none; } }
+
 /* ---------- nav ---------- */
 .nav {
   position: sticky; top: 0; z-index: 50;
@@ -481,9 +494,8 @@ dd { margin: 0; }
 .vault-heading { display: flex; align-items: center; gap: 10px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
 .vault-heading h2 { min-width: 0; margin: 0; font-size: clamp(24px, 2.6vw, 34px); letter-spacing: -0.03em; }
 .vault-heading > span { flex: none; padding: 4px 11px; border-radius: var(--r-pill); background: var(--brand-soft); color: var(--brand); font-size: 13px; font-weight: 600; line-height: 1.4; }
-.demo-pause { flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin-inline-start: auto; padding: 0; border: 0; border-radius: var(--r-pill); background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink-2); transition: background-color 160ms var(--ease), color 160ms var(--ease); }
-.demo-pause svg { width: 16px; height: 16px; vertical-align: 0; }
-@media (hover: hover) { .demo-pause:hover { background: color-mix(in srgb, var(--ink) 11%, transparent); color: var(--ink); } }
+/* life-preview.js adds its own pause button; on this page the shared motion toggle takes its place. */
+.sample-vault .demo-pause { display: none; }
 .vault-switcher { display: grid; gap: 12px; align-content: start; min-inline-size: 0; }
 .vault-scenes { position: relative; display: grid; padding: 14px 18px; border-radius: 18px; background: var(--canvas); overflow: clip; }
 .vault-scene-window { display: grid; align-items: center; min-inline-size: 0; min-block-size: 58px; overflow: clip; perspective: 560px; }
@@ -605,7 +617,9 @@ html.motion-off .ch-1 .hub-scene-wrap { transform: none; }
 .ch-2 .tabs::before { content: ""; z-index: -1; inset-block: 4px; border-radius: var(--r-pill); background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgb(14 13 18 / 6%), 0 6px 16px -8px rgb(14 13 18 / 18%); }
 .ch-2 .tour-progress { inset-block-end: 6px; block-size: 2px; padding-inline: 16px; background: var(--brand); background-clip: content-box; transform: scaleX(0); transform-origin: right; pointer-events: none; }
 .ch-2 .tour-progress.is-ticking { animation: tour-tick 7s linear; }
-.ch-2 .product-tour:is(:hover, :focus-within, .is-offscreen) .tour-progress { animation-play-state: paused; }
+.ch-2 .product-tour:is(:hover, :focus-within, .is-paused) .tour-progress { animation-play-state: paused; }
+/* The toggle gets a row of its own under the tour, so it never sits on the screenshot or the list. */
+.ch-2 .product-tour.has-motion-toggle { --toggle-inset: 0px; padding-block-end: 48px; }
 @keyframes tour-tick { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .chapter .product-tour [role="tab"] { justify-content: center; min-width: 0; min-height: 44px; padding-inline: 8px; background: transparent; color: var(--ink-2); font-size: 15px; font-weight: 500; white-space: nowrap; transition: color 160ms var(--ease); }
 .chapter .product-tour [role="tab"][aria-selected="true"] { background: transparent; color: var(--ink); }
@@ -711,11 +725,25 @@ html.motion-off .ch-1 .hub-scene-wrap { transform: none; }
 .ch-2 .ingest-flow-streaks path:nth-child(2) { transition-delay: 60ms; }
 .ch-2 .ingest-flow-streaks path:nth-child(3) { transition-delay: 120ms; }
 .ch-2 .ingest-flow-streaks path:nth-child(4) { transition-delay: 180ms; }
-.ch-2 .ingest-rail-out .ingest-flow-streaks path { transition-delay: 700ms; }
-.ch-2 .will-ingest .ingest-flow-streaks path { stroke-dashoffset: 100; }
 .ch-2 .ingest-flow-desktop { display: none; }
 .ch-2 .ingest-flow-mobile { width: 20px; height: 42px; }
 .ch-2 .ingest-sample-note { margin: 18px 0 0; color: var(--ink-3); font-size: 14px; text-align: center; max-width: none; }
+.ch-2 .incoming-flow.has-motion-toggle { --toggle-inset: clamp(10px, 1.6vw, 22px); }
+.ch-2 .has-motion-toggle .ingest-sample-note { padding-inline: 44px; }
+/* At rest (and at the end of each pass) the sorted rows stay beside the updated account; showcase.js shows one view at a time. */
+.ch-2 .ingest-story[data-flow-phase="settled"] [data-output-view="transactions"][hidden] { visibility: visible; }
+
+/* The living demo (poc-home.js adds .is-playing while it loops): the stage in focus stays bright and lifts,
+   the other two dim; the rails draw as the rows travel them. At rest everything is at full strength. */
+.ch-2 .ingest-column { transition: opacity 600ms var(--ease); }
+.ch-2 .ingest-panel { transition: box-shadow 600ms var(--ease), translate 600ms var(--ease); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) .ch-2 .is-playing :is([data-flow-focus="input"] > .ingest-column:not(.ingest-input-column), [data-flow-focus="engine"] > .ingest-column:not(.ingest-engine-column), [data-flow-focus="output"] > .ingest-column:not(.ingest-output-column)) { opacity: 0.45; }
+  html:not(.motion-off) .ch-2 .is-playing :is([data-flow-focus="input"] .ingest-input-panel, [data-flow-focus="output"] .ingest-output-panel) { translate: 0 -4px; box-shadow: var(--shadow-2); }
+  html:not(.motion-off) .ch-2 .is-playing [data-flow-focus="engine"] .ingest-engine-panel { translate: 0 -4px; box-shadow: 0 0 0 1.5px var(--brand), 0 2px 4px light-dark(rgb(14 13 18 / 5%), rgb(0 0 0 / 30%)), 0 24px 48px -20px color-mix(in srgb, var(--brand) 45%, transparent); }
+  /* Rails: none before the rows leave, the input rail while the engine works, both once the rows land. Hiding is instant. */
+  html:not(.motion-off) .ch-2 .is-playing :is([data-flow-phase="waiting"] .ingest-flow-streaks path, :is([data-flow-phase="loading"], [data-flow-phase="recognizing"], [data-flow-phase="rules"], [data-flow-phase="matching"], [data-flow-phase="categories"]) .ingest-rail-out .ingest-flow-streaks path) { stroke-dashoffset: 100; transition: none; }
+}
 @media (min-width: 1000px) {
   .ch-2 .ingest-story { grid-template-columns: minmax(0, 1fr) 64px minmax(0, 0.92fr) 64px minmax(0, 1.08fr); }
   .ch-2 .ingest-rail { place-items: stretch; }
@@ -799,7 +827,8 @@ html.motion-off .ch-1 .hub-scene-wrap { transform: none; }
 .ch-2 .logo-track { overflow: hidden; mask-image: linear-gradient(to right, transparent, #000 64px, #000 calc(100% - 64px), transparent); }
 .ch-2 .logo-track ul { flex-wrap: nowrap; width: max-content; padding: 4px 0 4px 10px; animation: logo-drift 30s linear infinite; }
 .ch-2 .coverage-card:nth-child(2) .logo-track ul { animation-direction: reverse; }
-.ch-2 .logo-track:hover ul, .ch-2 .coverage-card:focus-within .logo-track ul { animation-play-state: paused; }
+.ch-2 .logo-track:hover ul, .ch-2 .coverage-card:focus-within .logo-track ul, .ch-2 .coverage-grid.is-paused .logo-track ul { animation-play-state: paused; }
+.ch-2 .coverage-grid.has-motion-toggle { --toggle-inset: 0px; padding-block-end: 44px; }
 @keyframes logo-drift { to { translate: 50% 0; } }
 @media (prefers-reduced-motion: reduce) {
   .ch-2 .logo-track { mask-image: none; }
@@ -828,7 +857,10 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
 /* Demo labels sit under their pictures, never on them. */
 .ch-3 .shot-figure { margin: 0; }
 .ch-3 .shot-figure .demo-tag { margin-top: 14px; }
-.ch-3 .plan-demo { display: flex; width: fit-content; margin: 20px auto 0; }
+.ch-3 .plan-demo { display: flex; gap: 0.3em; width: fit-content; margin: 20px auto 0; }
+/* The demo month (poc-home.js) leads the demo label; the toggle sits on the same row, at the inline end. */
+.ch-3 .plan-month { color: var(--ink); }
+#plan .wrap > .motion-toggle { inset-block-end: -3px; inset-inline-end: 0; }
 @media (min-width: 900px) {
   .ch-3 .story { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(40px, 5vw, 72px); }
   .ch-3 .story.flip .copy { order: 2; }
@@ -861,7 +893,7 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
 .ch-3 .plan-breakdown bdi { color: var(--ink); font-weight: 600; }
 /* Hidden only once poc-home.js marks the grid and only while motion is on; it draws when 30% of the grid shows.
    The transitions belong to .is-drawn alone, so hiding is instant and only the reveal moves. */
-.ch-3 .is-drawn .plan-bars i::before { transition: scale 1000ms var(--ease); }
+.ch-3 .is-drawn .plan-bars i::before { transition: scale 1000ms var(--ease), width 900ms var(--ease); }
 .ch-3 .is-drawn .plan-bars span:nth-child(2) i::before { transition-delay: 80ms; }
 .ch-3 .is-drawn .plan-bars span:nth-child(3) i::before { transition-delay: 160ms; }
 .ch-3 .is-drawn .plan-bars span:nth-child(4) i::before { transition-delay: 240ms; }
@@ -926,9 +958,14 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
 .ch-3 .compose-send svg { width: 18px; height: 18px; vertical-align: 0; scale: -1 1; }
 .ch-3 .chat .demo-tag { align-self: center; margin: 0 0 10px; }
 .ch-3 .ai-demo .demo-tag { justify-self: center; }
-/* Hidden only once poc-home.js marks the chat and only while motion is on; the dots move only during the moment. */
+.ch-3 .msg-tick { width: 14px; height: 14px; margin-inline-start: 3px; vertical-align: -3px; color: var(--brand); transition: opacity 400ms var(--ease); }
+.ch-3 .chat.has-motion-toggle { --toggle-inset: 8px; }
+/* The living chat (poc-home.js): while it plays, the thread keeps its full height and grows up from the composer;
+   bubbles not yet sent are out of the flow. Only under poc-home.js's classes, only while motion is on. */
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.motion-off) .ch-3 .chat-body.will-chat > :is(.day, .msg) { opacity: 0; }
+  html:not(.motion-off) .ch-3 .chat-body.is-playing { justify-content: flex-end; }
+  html:not(.motion-off) .ch-3 .chat-body.is-playing > .is-out { display: none; }
+  html:not(.motion-off) .ch-3 .chat-body .is-sending .msg-tick { opacity: 0; }
   html:not(.motion-off) .ch-3 .chat-body.is-typing .chat-typing i { animation: chat-dot 900ms var(--ease) infinite; }
   html:not(.motion-off) .ch-3 .chat-body.is-typing .chat-typing i:nth-of-type(2) { animation-delay: 150ms; }
   html:not(.motion-off) .ch-3 .chat-body.is-typing .chat-typing i:nth-of-type(3) { animation-delay: 300ms; }
@@ -1007,7 +1044,8 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
 .ch-4 .privacy-transfer div span { flex: none; color: var(--ink-2); font-size: 13px; font-weight: 500; }
 .ch-4 .privacy-transfer[data-direction="in"] div span { color: var(--brand); }
 /* On narrow screens each transfer carries its own line: a hairline out, a brand line in. */
-.ch-4 .privacy-track { display: block; height: 1px; margin-top: 8px; background: var(--line); }
+.ch-4 .privacy-track { position: relative; display: block; height: 1px; margin-top: 8px; background: var(--line); }
+.ch-4 [data-direction="out"] .privacy-track { display: none; } /* stacked with the list's own hairlines it read as clutter */
 .ch-4 [data-direction="in"] .privacy-track { background: var(--brand); transform-origin: right; }
 .ch-4 .privacy-wires { display: none; }
 @media (min-width: 900px) {
@@ -1022,6 +1060,8 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
   .ch-4 .wire-track path { stroke: color-mix(in srgb, var(--ink) 24%, transparent); stroke-width: 1; }
   .ch-4 .wire-out { display: none; }
   .ch-4 .wire-in path { stroke: var(--brand); stroke-width: 1.5; stroke-dasharray: 100 100; stroke-dashoffset: 0; }
+  /* The backup line only ever goes out, and only if you turn it on: dashed. */
+  .ch-4 .wire-track path:nth-child(4) { stroke-dasharray: 1 1.4; }
   .ch-4 .privacy-track { display: none; }
 }
 /* The chapter's authored moment: once 30% of the map shows, the inbound lines draw from each service to the computer
@@ -1038,6 +1078,31 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
   html:not(.motion-off) .ch-4 .will-draw:not(.is-drawn) .privacy-wires::before { opacity: 0; }
   html:not(.motion-off) .ch-4 .will-draw:not(.is-drawn) [data-direction="in"] .privacy-track { scale: 0 1; }
 }
+
+/* The living flow (poc-home.js adds .is-flowing while the map is on screen and not paused). Packets travel in a
+   straight line at an even pace (linear): inbound ones, brand squares, arrive every 1.6s and the port on the computer's
+   edge answers each with one ring; outbound ones, hollow, leave every 4.8s and only towards the optional services.
+   poc-home.js scales each route to px as --route-N. At rest there are no packets. */
+.ch-4 .boundary-map.has-motion-toggle { --toggle-inset: 12px; }
+@media (max-width: 899px) { .ch-4 .boundary-map.has-motion-toggle { padding-block-end: 60px; } }
+.ch-4 .pk { position: absolute; left: 0; top: 0; width: 6px; height: 6px; border-radius: 1.5px; background: var(--brand); offset-anchor: center; offset-rotate: 0deg; opacity: 0; pointer-events: none; }
+.ch-4 .pk-out { background: var(--surface); box-shadow: inset 0 0 0 1.25px var(--ink-2); }
+.ch-4 .pk-out.pk-lock { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent); color: var(--ink); }
+.ch-4 .pk-lock svg { width: 11px; height: 11px; vertical-align: 0; }
+.ch-4 .privacy-wires::after { content: ""; position: absolute; inset-inline-start: -5px; top: calc(50% - 5px); width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--brand); opacity: 0; pointer-events: none; }
+.ch-4 .privacy-service:nth-child(2) { --svc: 1; }
+.ch-4 .privacy-service:nth-child(3) { --svc: 2; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) .ch-4 .is-flowing .pk-in { animation: pk-in 4.8s linear calc(1s + var(--n) * 1.6s) infinite; }
+  html:not(.motion-off) .ch-4 .is-flowing .pk-out { animation: pk-out 14.4s linear calc(1.8s + var(--n) * 4.8s) infinite; }
+  html:not(.motion-off) .ch-4 .is-flowing .privacy-wires::after { animation: port-ring 1.6s var(--ease) 2.6s infinite; }
+  /* Stacked (no wires): each inbound line carries its own packet, towards its "to the computer" label. */
+  html:not(.motion-off) .ch-4 .is-flowing [data-direction="in"] .privacy-track::after { content: ""; position: absolute; top: -2.5px; inset-inline-start: 0; width: 6px; height: 6px; border-radius: 1.5px; background: var(--brand); opacity: 0; animation: pk-row 4.8s linear calc(1s + var(--svc, 0) * 1.6s) infinite; }
+}
+@keyframes pk-in { 0% { offset-distance: 100%; opacity: 0; } 3%, 30% { opacity: 1; } 33.3%, 100% { offset-distance: 0%; opacity: 0; } }
+@keyframes pk-out { 0% { offset-distance: 0%; opacity: 0; } 1%, 10% { opacity: 1; } 11.1%, 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes port-ring { 0% { opacity: 0.9; scale: 1; } 50%, 100% { opacity: 0; scale: 2.6; } }
+@keyframes pk-row { 0% { inset-inline-start: 0; opacity: 0; } 3%, 30% { opacity: 1; } 33.3%, 100% { inset-inline-start: calc(100% - 6px); opacity: 0; } }
 
 .ch-4 .privacy-details { margin-top: 16px; border-bottom: 1px solid var(--line); }
 .ch-4 .privacy-details summary { position: relative; display: flex; align-items: center; min-height: 56px; padding-inline-end: 28px; font-size: 16px; font-weight: 600; }
@@ -1171,14 +1236,19 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
 @media (min-width: 900px) { .ch-4 #why .compare-callout { grid-template-columns: minmax(0, 1fr) auto; } .ch-4 .compare-callout .cta { flex-direction: column; } }
 @media (max-width: 560px) { .ch-4 .compare-callout .cta > * { flex: 1 1 100%; } }
 
-/* Contributors: the people, as a gallery of photos. */
+/* Contributors: a small, dense gallery of photos that reads as well with 4 people as with 200: 44px (40px on phones),
+   centred, wrapping at about 16 a row. Hover lifts a photo and rings it in brand (the photo's title names the person);
+   keyboard focus does the same and shows the name, since a title tooltip never shows on focus. */
 .ch-4 #contributors { padding-block: clamp(56px, 7vw, 96px); }
-.ch-4 .people { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(20px, 3vw, 40px); }
-.ch-4 .people a { display: block; border-radius: 50%; box-shadow: 0 0 0 1px var(--line), 0 16px 32px -16px rgb(0 0 0 / 80%); transition: translate 400ms var(--ease), box-shadow 400ms var(--ease); }
-.ch-4 .people img { display: block; width: clamp(88px, 9vw, 120px); height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
-.ch-4 .people a:focus-visible { outline-offset: 4px; }
-@media (max-width: 560px) { .ch-4 .people { display: grid; grid-template-columns: repeat(2, max-content); justify-content: center; } }
-@media (hover: hover) { .ch-4 .people a:hover { translate: 0 -4px; box-shadow: 0 0 0 2px var(--brand), 0 20px 36px -16px rgb(0 0 0 / 80%); } }
+.ch-4 .people { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 860px; margin-inline: auto; }
+.ch-4 .people li { display: flex; }
+.ch-4 .people a { position: relative; display: block; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); transition: translate 400ms var(--ease), box-shadow 400ms var(--ease); }
+.ch-4 .people img { display: block; width: 44px; height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
+.ch-4 .people a:focus-visible { outline: none; }
+.ch-4 .people a:is(:hover, :focus-visible) { translate: 0 -2px; box-shadow: 0 0 0 2px var(--canvas), 0 0 0 4px var(--brand); }
+.ch-4 .people a[data-name]::after { content: attr(data-name); position: absolute; z-index: 2; left: 50%; bottom: calc(100% + 10px); translate: -50% 4px; padding: 4px 10px; border-radius: var(--r-pill); background: var(--ink); color: var(--canvas); font-size: 13px; font-weight: 500; line-height: 1.4; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 160ms var(--ease), translate 160ms var(--ease); }
+.ch-4 .people a[data-name]:focus-visible::after { opacity: 1; translate: -50% 0; }
+@media (max-width: 560px) { .ch-4 .people img { width: 40px; } }
 .ch-4 #contributors :is(.project-links, .cta):focus-within { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; margin-top: 24px; font-size: 15px; }
 
 /* ---------- injected by site.js (refined later): keep the floating controls tidy ---------- */

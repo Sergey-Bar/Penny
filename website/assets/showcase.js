@@ -146,7 +146,7 @@ if (importFlow) {
   let timer;
   let flowVisible = !("IntersectionObserver" in window);
   let flowPaused = false;
-  // data-flow-once: the page plays the stages itself, once, through "flow-phase" events; no loop and no pause button.
+  // data-flow-once: the page plays the stages itself through "flow-phase" events; no loop of its own and no pause button.
   const once = importFlow.hasAttribute("data-flow-once");
 
   function setPhase(phase) {
@@ -223,7 +223,7 @@ if (importFlow) {
   for (const element of importFlow.querySelectorAll("[data-flow-change]")) element.textContent = "−₪" + money.format(Math.abs(finalBalance - opening));
   if (once) {
     importFlow.addEventListener("flow-phase", (event) => setPhase(event.detail));
-    setPhase("waiting");
+    setPhase("settled"); // the full picture until the page starts a pass, and for good if it never does
   } else {
     reduced.addEventListener("change", updateMode);
     new MutationObserver(updateMode).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
