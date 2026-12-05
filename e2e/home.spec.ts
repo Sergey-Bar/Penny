@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import { extname, join, normalize } from "node:path";
 import { expect, test } from "@playwright/test";
 
-// The POC is plain static files, so it gets a tiny server of its own instead of the Next app.
+// The homepage is plain static files, so it gets a tiny server of its own instead of the Next app.
 const ROOT = join(process.cwd(), "website");
 const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml",
@@ -16,9 +16,10 @@ let origin = "";
 // A 1x1 png for the hotlinked contributor avatars.
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
 // Hermetic by default: no live GitHub. Tests that need GitHub data register their own routes after this one, and the last registered wins.
-test.beforeEach(async ({ page }) => {
-  await page.route("https://api.github.com/**", (route) => route.abort());
-  await page.route("https://avatars.githubusercontent.com/**", (route) => route.fulfill({ contentType: "image/png", body: PNG }));
+// On the context, so pages a test opens itself are hermetic too; a test's own page.route still wins.
+test.beforeEach(async ({ context }) => {
+  await context.route((url) => url.hostname !== "127.0.0.1", (route) => route.abort());
+  await context.route("https://avatars.githubusercontent.com/**", (route) => route.fulfill({ contentType: "image/png", body: PNG }));
 });
 test.use({ baseURL: async ({}, provide) => provide(origin) });
 
@@ -44,7 +45,7 @@ test.describe("no-js render", () => {
   test.use({ javaScriptEnabled: false });
 
   test("no-js: the hero shows both of its options as plain links with their words", async ({ page }) => {
-    await page.goto("/poc-home.html");
+    await page.goto("/");
     await expect(page.locator(".ch-1 .start-go")).toBeHidden();
     const demo = page.locator(".ch-1 .opt-demo");
     const download = page.locator(".ch-1 .opt-download");
@@ -57,7 +58,7 @@ test.describe("no-js render", () => {
   });
 
   test("no-js render shows every heading", async ({ page }) => {
-    await page.goto("/poc-home.html");
+    await page.goto("/");
     // Closed dialogs, and the deep dive collapsed under its own name, live inside <main> but are hidden by design.
     const headings = page.locator("main h2:not(dialog h2, details:not([open]) h2)");
     expect(await headings.count()).toBeGreaterThan(10);
@@ -83,7 +84,7 @@ const contrast = (a: string, b: string) => {
 for (const colorScheme of ["light", "dark"] as const) {
   test(`ch-5 buttons are readable (${colorScheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
-    await page.goto("/poc-home.html");
+    await page.goto("/");
     const btns = page.locator("#start .btn");
     await expect(btns).toHaveCount(2);
     for (const btn of await btns.all()) {
@@ -101,7 +102,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 
 test("hero facts keep static numbers when GitHub fails", async ({ page }) => {
   await page.route("https://api.github.com/**", (route) => route.abort());
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   await page.waitForLoadState("networkidle");
   for (const key of ["stars", "downloads", "contributors"]) {
     const el = page.locator(`.hero-stats [data-gh="${key}"]`);
@@ -111,7 +112,7 @@ test("hero facts keep static numbers when GitHub fails", async ({ page }) => {
 });
 
 test("map is enhanced", async ({ page }) => {
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   await expect(page.locator(".hero-board")).toHaveClass(/\bis-enhanced\b/, { timeout: 3000 });
   await expect(page.locator(".hub-scene svg")).toHaveCount(1);
   // The centre tile names the whole; the island keeps its own name.
@@ -121,7 +122,7 @@ test("map is enhanced", async ({ page }) => {
 
 test("a failed map script brings back the plain cards, not an empty block", async ({ page }) => {
   await page.route(/hub-map\.js/, (route) => route.abort());
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   await page.waitForLoadState("load");
   const cards = page.locator(".hero-board .board-fallback .fallback-card");
   await expect(cards).toHaveCount(4);
@@ -135,18 +136,18 @@ test("a failed map script brings back the plain cards, not an empty block", asyn
   expect(board - fallback).toBeLessThan(40);
 });
 
-// The coverage organisations of today's index.html, counted from its own markup (one logo each there; on this page a
-// sister bank that shares its group's mark shows a text monogram instead).
+// The coverage organisations, counted from the page's own markup (a logo each; a sister bank that shares its group's
+// mark shows a text monogram instead).
 const indexLogos = () => {
   const html = readFileSync(join(ROOT, "index.html"), "utf8");
   const start = html.indexOf('id="coverage"');
-  return (html.slice(start, html.indexOf("</section>", start)).match(/class="org-logo"><img/g) ?? []).length;
+  return (html.slice(start, html.indexOf("</section>", start)).match(/class="org-logo[" ]/g) ?? []).length;
 };
 
 test("logo wall copies are hidden from assistive tech", async ({ page }) => {
   const expected = indexLogos();
   expect(expected).toBeGreaterThan(20);
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   const wall = page.locator("#coverage .coverage-grid");
   await expect(wall.locator(".logo-track")).toHaveCount(2);
   const { total, shown } = await wall.evaluate((el) => {
@@ -159,7 +160,7 @@ test("logo wall copies are hidden from assistive tech", async ({ page }) => {
 
 test("under reduced motion chapter 2 rests: static logos, settled pipeline, no tour autoplay", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   await expect(page.locator("#coverage .logo-track")).toHaveCount(0);
   await expect(page.locator("#coverage li:has(.org-logo)")).toHaveCount(indexLogos());
   await expect(page.locator('#how [data-output-view="transactions"]')).toBeVisible();
@@ -180,7 +181,7 @@ test("chat and Q&A end complete", async ({ page, context }) => {
   await index.close();
   expect(expected.length).toBeGreaterThan(6);
 
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   // The chat plays once when it shows, then rests on the whole thread.
   await page.locator("#telegram .chat").scrollIntoViewIfNeeded();
   await expect(page.locator("#telegram .motion-toggle")).toBeVisible();
@@ -201,7 +202,7 @@ test("chat and Q&A end complete", async ({ page, context }) => {
 });
 
 test("answer sentences split only at sentence ends, not inside numbers", async ({ page }) => {
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   const parts = await page.evaluate(async () => {
     const url = "/poc-home.js"; // the page's own module instance, already loaded
     const { splitSentences } = await import(url);
@@ -213,7 +214,7 @@ test("answer sentences split only at sentence ends, not inside numbers", async (
 for (const colorScheme of ["light", "dark"] as const) {
   test(`dark stage text contrast (${colorScheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
-    await page.goto("/poc-home.html");
+    await page.goto("/");
     // Each p and li against the first opaque background behind it: the ink stage, or the light compare card on it.
     const pairs = await page.locator(".ch-4").evaluate((stage) =>
       [...stage.querySelectorAll("p, li")].map((el) => {
@@ -232,7 +233,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 
 test("contributors: a heading and a sub-line, then photos only, each named", async ({ page }) => {
   await page.route("https://api.github.com/**", (route) => route.abort());
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   const section = page.locator("#contributors");
   await expect(section.locator("h2")).toHaveText("האנשים שבונים את זה");
   const shown = await section.evaluate((root) => {
@@ -261,7 +262,7 @@ test("contributors: a heading and a sub-line, then photos only, each named", asy
 
 test("under reduced motion chapter 4 rests: lines drawn, every step lit", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   await expect(page.locator("#privacy .boundary-map")).not.toHaveClass(/will-draw/);
   await expect(page.locator("#architecture")).not.toHaveClass(/will-light/);
   expect(await page.locator("#privacy .lane-in").first().evaluate((el) => getComputedStyle(el).strokeDashoffset)).toBe("0px");
@@ -272,7 +273,7 @@ const MOTION_SECTIONS = ["#how", "#automation", "#one-place", "#plan", "#telegra
 const snapshot = (el: Element) => JSON.stringify([el.innerHTML, el.getAnimations({ subtree: true }).filter((a) => a.playState === "running").map((a) => a.currentTime)]);
 
 test("motion sections have a pause control", async ({ page }) => {
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   for (const id of MOTION_SECTIONS) {
     const section = page.locator(id);
     await section.scrollIntoViewIfNeeded();
@@ -299,7 +300,7 @@ test("motion sections have a pause control", async ({ page }) => {
 
 // Every demo plays once, then rests: the pause button goes, the restart button stays, nothing moves any more.
 test("a demo plays once and settles", async ({ page }) => {
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   const map = page.locator("#privacy .boundary-map");
   await map.scrollIntoViewIfNeeded();
   await expect(map.locator(".motion-toggle")).toBeVisible();
@@ -313,7 +314,7 @@ test("a demo plays once and settles", async ({ page }) => {
 });
 
 test("restart plays a demo again from the start", async ({ page }) => {
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   const plan = page.locator("#plan");
   await plan.locator(".plan-grid").scrollIntoViewIfNeeded();
   await page.waitForTimeout(500);
@@ -333,7 +334,7 @@ const mapFigures = (scene: import("@playwright/test").Locator) => scene.evaluate
 
 test("the hero map: data packets travel each hairline into the vault once, with no amounts, and the board lands on its own figures", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   const scene = page.locator(".hub-scene");
   // The islands show their names only: no amount under any of them.
   await expect(scene.locator(".island-sum")).toHaveCount(0);
@@ -367,7 +368,7 @@ test("the hero map: data packets travel each hairline into the vault once, with 
 });
 test("the hero map rests on its final figures under reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   const scene = page.locator(".hub-scene");
   await expect(scene.locator(".t-val-a")).toHaveText(MAP_END.worth);
   expect(await mapFigures(scene)).toEqual(MAP_END);
@@ -378,7 +379,7 @@ test("the hero map's restart sits inside the map frame's top start corner", asyn
   for (const width of [375, 1440]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: "he-IL" });
     const page = await context.newPage();
-    await page.goto("/poc-home.html");
+    await page.goto("/");
     const { ctrl, frame, hub } = await page.evaluate(() => {
       const r = (s: string) => document.querySelector(s)!.getBoundingClientRect().toJSON();
       return { ctrl: r(".hub-scene-wrap > .motion-ctrl"), frame: r(".hub-scene-wrap"), hub: r(".ch-1 .hub") };
@@ -394,7 +395,7 @@ test("the hero map's restart sits inside the map frame's top start corner", asyn
 
 test("#how: a packet leaves every source row, the stages take the focus in turn, all three end complete", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   const flow = page.locator("#how .incoming-flow");
   const story = flow.locator(".ingest-story");
   await flow.scrollIntoViewIfNeeded();
@@ -428,7 +429,7 @@ test("#how: a packet leaves every source row, the stages take the focus in turn,
 
 test("the tour's own pause and restart act at once, under the pointer and under keyboard focus", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   const tour = page.locator(".ch-2 .product-tour");
   await tour.scrollIntoViewIfNeeded();
   const tabs = tour.locator('[role="tab"]');
@@ -456,7 +457,7 @@ const inside = (a: DOMRect | { left: number; top: number; right: number; bottom:
 for (const width of [375, 1440]) {
   test(`progress indicators stay inside their containers (${width})`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/poc-home.html");
+    await page.goto("/");
     const rect = (sel: string) => page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().toJSON());
     // The tour: a fill inside the chosen pill, clipped to its rounded shape.
     await page.locator("#demo .product-tour").scrollIntoViewIfNeeded();
@@ -491,7 +492,7 @@ async function openHeroDownload(page: import("@playwright/test").Page) {
 
 test("the hero's call to action: hover opens two icon options and the whole group stays centred", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   const cta = page.locator(".ch-1 .start-cta");
   const go = cta.locator(".start-go");
   const demo = cta.locator(".opt-demo");
@@ -536,7 +537,7 @@ test("the hero's call to action: hover opens two icon options and the whole grou
 
 test("the hero's call to action by keyboard: Tab reaches both options, Escape folds them", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   const go = page.locator(".ch-1 .start-go");
   await go.focus();
   await expect(go).toBeFocused();
@@ -561,7 +562,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     const context = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, locale: "he-IL", colorScheme });
     const page = await context.newPage();
     await page.route("https://api.github.com/**", (route) => route.abort());
-    await page.goto("/poc-home.html");
+    await page.goto("/");
     const go = page.locator(".ch-1 .start-go");
     await expect(go).toBeVisible();
     await expect(page.locator(".ch-1 .start-options")).toBeHidden();
@@ -609,7 +610,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 
 test("under reduced motion the hero shows both options as plain links with their words", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   await expect(page.locator(".ch-1 .start-go")).toBeHidden();
   await expect(page.locator(".ch-1 .opt-demo")).toHaveText("נסו אותי");
   await expect(page.locator(".ch-1 .opt-download")).toHaveText("הורדה בחינם");
@@ -621,7 +622,7 @@ test("under reduced motion the hero shows both options as plain links with their
 for (const width of [375, 768, 1440]) {
   test(`the privacy computer fits inside its box (${width})`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/poc-home.html");
+    await page.goto("/");
     const device = page.locator("#privacy .privacy-device");
     await device.scrollIntoViewIfNeeded();
     const { box, desk, parts } = await device.evaluate((el) => ({
@@ -657,7 +658,7 @@ test.describe("first plays do not move the page", () => {
     test(`no shift: ${key}`, async ({ page }) => {
       test.setTimeout(90_000);
       await page.setViewportSize({ width: 1440, height: 900 });
-      await page.goto("/poc-home.html");
+      await page.goto("/");
       await page.evaluate(() => document.fonts.ready);
       const ctrl = page.locator(`.motion-ctrl[data-motion-key="${key}"]`);
       await expect(ctrl).toHaveCount(1);
@@ -685,7 +686,7 @@ test.describe("first plays do not move the page", () => {
 
 test("reduced motion shows final states and no toggles", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   await expect(page.locator(".motion-ctrl")).toHaveCount(0);
   for (const id of MOTION_SECTIONS) await expect(page.locator(`${id} button[aria-pressed]`)).toHaveCount(0);
   // #how: the sorted rows and the updated account, every step done.
@@ -725,7 +726,7 @@ for (const width of [1440, 1024, 375]) {
   test(`floating buttons never overlap (${width})`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.route("https://api.github.com/**", (route) => route.abort());
-    await page.goto("/poc-home.html");
+    await page.goto("/");
     await expect(page.locator(".pip-btn")).toHaveCount(1, { timeout: 8000 }); // Pip arrives when the page is idle
     await page.waitForTimeout(400);
     const check = async (where: string) => {
@@ -737,9 +738,16 @@ for (const width of [1440, 1024, 375]) {
     };
     // The first screen: the accessibility button always shows, clear of every CTA. At 1440 Pip shows beside it in the
     // side margin (back to top waits for the first scroll); at 375 the map's chips fill the bottom corners, so Pip steps aside.
+    // On a phone (640px and below) the button lives in the menu sheet instead, so only Pip and back to top float.
+    const phone = width <= 640;
     const a11y = page.locator(".a11y-trigger");
-    await expect(a11y).toBeVisible();
-    expect(await a11y.evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && getComputedStyle(el).opacity === "1"; })).toBe(true);
+    if (phone) {
+      await expect(a11y).toBeHidden();
+      await expect(page.locator(".mobile-menu .menu-a11y")).toHaveCount(1);
+    } else {
+      await expect(a11y).toBeVisible();
+      expect(await a11y.evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && getComputedStyle(el).opacity === "1"; })).toBe(true);
+    }
     const first = await check("first viewport");
     if (width === 1440) expect(first).toBe(2);
     // Down the page, back to top joins; wherever the stack would sit on a control, it steps aside.
@@ -749,15 +757,34 @@ for (const width of [1440, 1024, 375]) {
       await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), y);
       await page.waitForTimeout(120);
       most = Math.max(most, await check(`scrollY ${y}`));
+      if (phone) continue;
       await expect(a11y, `accessibility button at scrollY ${y}`).toBeVisible();
       expect(await a11y.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
     }
-    expect(most, "the whole stack shows somewhere down the page").toBe(3);
+    expect(most, "the whole stack shows somewhere down the page").toBe(phone ? 2 : 3);
   });
 }
 
+// Phone, as on the subpages: the menu sheet is modal, it carries the accessibility panel, and the footer's folded
+// summaries are plain buttons (aria-level only goes with role="heading", which comes back on widening).
+test("phone: modal menu with the accessibility item, footer headings only when wide", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  const summary = page.locator("footer .foot-col > summary").first();
+  await expect(summary).not.toHaveAttribute("role", /./);
+  await expect(summary).not.toHaveAttribute("aria-level", /./);
+  await page.locator(".menu-btn").click();
+  expect(await page.evaluate(() => [document.querySelector("main")!.inert, document.querySelector("footer")!.inert])).toEqual([true, true]);
+  await page.locator(".mobile-menu .menu-a11y").click();
+  await expect(page.locator("#site-a11y-panel")).toBeVisible();
+  expect(await page.evaluate(() => document.querySelector("main")!.inert)).toBe(false);
+  await page.setViewportSize({ width: 1024, height: 812 });
+  await expect(summary).toHaveAttribute("role", "heading");
+  await expect(summary).toHaveAttribute("aria-level", "2");
+});
+
 test("the page shows no Pip rename, colour or shape controls", async ({ page }) => {
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   const pip = page.locator(".pip-pet");
   await expect(pip).toHaveCount(1, { timeout: 8000 });
   await page.locator(".pip-btn").click();
@@ -783,7 +810,7 @@ test("nav is minimal", async ({ page, context }) => {
   expect(original.length).toBeGreaterThan(10);
 
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   const items = page.locator(".nav-links > li");
   const visible = await items.evaluateAll((els) => els.filter((el) => el.getBoundingClientRect().width > 0).length);
   expect(visible).toBeGreaterThan(0);
@@ -802,8 +829,7 @@ test("nav is minimal", async ({ page, context }) => {
   await expect(page.locator(".nav-links > li > a, .nav-links > li > details > summary")).toHaveText(["פיצ'רים", "הטבות", "שאלות נפוצות", "מדריכים"]);
   await expect(page.locator(".nav-links details:has(> summary:text-is('שאלות נפוצות')) a")).toHaveText(["איך זה עובד", "איך מתקינים", "כל השאלות"]);
   const hrefs = await page.locator("[href]").evaluateAll((els) => els.map((a) => a.getAttribute("href")));
-  // English is the POC's own twin, en/poc-home.html, where the index links en/.
-  for (const href of original.map((h) => (h === "en/" ? "en/poc-home.html" : h))) expect(hrefs, `nav link ${href}`).toContain(href);
+  for (const href of original) expect(hrefs, `nav link ${href}`).toContain(href);
   for (const hook of ["[data-theme-control]", "[data-lang-control]"]) expect(await page.locator(`header ${hook}`).count(), hook).toBeGreaterThan(0);
 });
 
@@ -813,7 +839,7 @@ for (const [width, touch] of [[1440, false], [375, true]] as const) {
   test(`the top bar has no download or demo button (${width})`, async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width, height: 812 }, hasTouch: touch, isMobile: touch, locale: "he-IL" });
     const page = await context.newPage();
-    await page.goto("/poc-home.html");
+    await page.goto("/");
     const bar = page.locator(".nav-bar");
     for (const y of [0, 2000]) {
       await page.evaluate((top) => scrollTo(0, top), y);
@@ -837,7 +863,7 @@ for (const [width, touch] of [[1440, false], [375, true]] as const) {
 
 test("wide footer columns stay open: their headings are not tab stops and do not fold", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   const col = page.locator("footer .foot-col").first();
   const summary = col.locator("> summary");
   await expect(col).toHaveAttribute("open", "");
@@ -863,7 +889,7 @@ test("the download sheet leads with this machine's file as a large card", async 
   });
   const sizeCalls: string[] = [];
   page.on("request", (r) => { if (r.url().includes("/releases/tags/")) sizeCalls.push(r.url()); });
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   await page.waitForLoadState("networkidle");
   expect(sizeCalls).toEqual([]); // the size is asked for only once the sheet opens
   await openHeroDownload(page);
@@ -883,7 +909,7 @@ test("the download sheet leads with this machine's file as a large card", async 
 
 test("the hood: a centred title, the system map, and the seven test layers as a pyramid", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/poc-home.html#architecture");
+  await page.goto("/#architecture");
   const title = page.locator(".hood > summary .hood-title");
   const t = (await title.boundingBox())!;
   const s = (await page.locator(".hood > summary").boundingBox())!;
@@ -909,7 +935,7 @@ test("the hood: a centred title, the system map, and the seven test layers as a 
 });
 
 test("architecture is collapsed", async ({ page }) => {
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   const hood = page.locator("details:has(#architecture)");
   await expect(hood).toHaveCount(1);
   await expect(hood).not.toHaveAttribute("open", "");
@@ -921,7 +947,7 @@ test("architecture is collapsed", async ({ page }) => {
   await expect(page.locator("#architecture h2")).toBeInViewport();
   // Arriving by address opens it too.
   const fresh = await page.context().newPage();
-  await fresh.goto("/poc-home.html#architecture");
+  await fresh.goto("/#architecture");
   await expect(fresh.locator("details:has(#architecture)")).toHaveAttribute("open", "");
   await expect(fresh.locator("#architecture h2")).toBeInViewport();
   await fresh.close();
@@ -931,7 +957,7 @@ test("a malformed address hash does not stop the page", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.setViewportSize({ width: 1024, height: 900 });
-  await page.goto("/poc-home.html#%E0%A4%A");
+  await page.goto("/#%E0%A4%A");
   // The parts that start last still ran: the accessibility button is docked in the bar, and the download sheet opens.
   await expect(page.locator(".nav .a11y-trigger")).toBeVisible();
   await openHeroDownload(page);
@@ -947,7 +973,7 @@ const shotUrls = (page: import("@playwright/test").Page) =>
 for (const colorScheme of ["light", "dark"] as const) {
   test(`screenshots follow theme (${colorScheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
-    await page.goto("/poc-home.html");
+    await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
     const urls = await shotUrls(page);
     expect(urls.length).toBe(11); // 6 screenshots (tour, net worth, portfolio), 4 phone variants, the computer's screen
@@ -974,7 +1000,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 test("screenshots switch with the theme control, preview included", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   await page.locator("#one-place .shot").first().click();
   const preview = page.locator("#shot-dialog img");
   await expect(page.locator("#shot-dialog")).toBeVisible();
@@ -994,14 +1020,14 @@ test("screenshots switch with the theme control, preview included", async ({ pag
 });
 
 test("contributors: one over the cap shows everyone, no +1 tile", async ({ page }) => {
-  const people = Array.from({ length: 56 }, (_, i) => ({ login: `person${i + 1}`, type: "User", contributions: 60 - i, avatar_url: `http://127.0.0.1:9/a${i}.png?v=4` }));
+  const people = Array.from({ length: 55 }, (_, i) => ({ login: `person${i + 1}`, type: "User", contributions: 60 - i, avatar_url: `http://127.0.0.1:9/a${i}.png?v=4` }));
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny/contributors**", (r) => r.fulfill({ json: people }));
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny", (r) => r.abort());
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases**", (r) => r.abort());
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   const list = page.locator("#contributors .people");
-  await expect(list.locator('a[href$="/person56"]')).toHaveCount(1);
-  await expect(list.locator("li")).toHaveCount(60); // the 56 and the 4 snapshot people the mock leaves out: cap 59 + 1
+  await expect(list.locator('a[href$="/person55"]')).toHaveCount(1);
+  await expect(list.locator("li")).toHaveCount(60); // the 55 and the 5 snapshot people the mock leaves out: cap 59 + 1
   await expect(list.locator(".people-more")).toHaveCount(0);
   await expect(list.locator("li:not([hidden])")).toHaveCount(60);
   await expect(list).toHaveAttribute("data-layout", "grid");
@@ -1012,7 +1038,7 @@ test("contributors: many people end in one quiet +N tile", async ({ page }) => {
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny/contributors**", (r) => r.fulfill({ json: people }));
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny", (r) => r.abort());
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases**", (r) => r.abort());
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   const list = page.locator("#contributors .people");
   await expect(list.locator('a[href$="/person70"]')).toHaveCount(1); // the live list is in
   const total = await list.locator("li:not(.people-more)").count(); // gh-stats keeps snapshot people the API missed
@@ -1033,7 +1059,7 @@ test("contributors: many people end in one quiet +N tile", async ({ page }) => {
 for (const [count, layout, shown] of [[1, "few", 1], [4, "few", 4], [30, "grid", 30], [200, "more", 60]] as const) {
   test(`contributors: ${count} people`, async ({ page }) => {
     await page.route("https://api.github.com/**", (route) => route.abort());
-    await page.goto("/poc-home.html");
+    await page.goto("/");
     const list = page.locator("#contributors .people");
     await list.evaluate((ul, n) => {
       ul.replaceChildren(...Array.from({ length: n }, (_, i) => {
@@ -1058,7 +1084,7 @@ for (const [count, layout, shown] of [[1, "few", 1], [4, "few", 4], [30, "grid",
 for (const width of [375, 768, 1440]) {
   test(`no page wider than viewport (${width})`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/poc-home.html");
+    await page.goto("/");
     await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 30)); } });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     // main clips its overflow (overflow-x: clip), so the page width alone cannot see a box that sticks out inside it.
@@ -1078,7 +1104,7 @@ for (const width of [375, 768, 1440]) {
 
 test("reduced motion leaves nothing hidden", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 30)); } });
   await page.waitForTimeout(500);
   // Every rendered element in main that carries its own text is fully opaque, counting every ancestor up to <main>
@@ -1102,7 +1128,7 @@ test("reduced motion leaves nothing hidden", async ({ page }) => {
   for (const id of MOTION_SECTIONS) await expect(page.locator(`${id} button[aria-pressed]`)).toHaveCount(0);
 });
 
-// Artifacts for review, not baselines: test-results/poc-home/{width}-{scheme}.png. Reduced motion, so every demo is
+// Artifacts for review, not baselines: test-results/home/{width}-{scheme}.png. Reduced motion, so every demo is
 // shot in its designed final state rather than wherever its loop happened to be.
 for (const colorScheme of ["light", "dark"] as const) {
   test(`screenshot matrix (${colorScheme})`, async ({ page }) => {
@@ -1110,7 +1136,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     for (const width of [375, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto("/poc-home.html");
+      await page.goto("/");
       // Walk the page once so lazy images load and every chapter has met the viewport.
       await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 400) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } scrollTo(0, 0); });
       await page.waitForFunction(() => [...document.images].every((i) => i.complete && (i.naturalWidth > 0 || !i.currentSrc)), null, { timeout: 15_000 });
@@ -1119,7 +1145,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       const height = await page.evaluate(() => document.documentElement.scrollHeight);
       for (let y = 0, n = 1; y < height; y += 8000, n++) {
         const clip = { x: 0, y, width, height: Math.min(8000, height - y) };
-        await page.screenshot({ path: `test-results/poc-home/${width}-${colorScheme}-${n}.png`, fullPage: true, clip, animations: "disabled" });
+        await page.screenshot({ path: `test-results/home/${width}-${colorScheme}-${n}.png`, fullPage: true, clip, animations: "disabled" });
       }
     }
   });
@@ -1136,7 +1162,7 @@ test("the page does not shift while it loads", async ({ page }) => {
       for (const e of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!e.hadRecentInput) (window as unknown as { cls: number }).cls += e.value;
     }).observe({ type: "layout-shift", buffered: true });
   });
-  await page.goto("/poc-home.html");
+  await page.goto("/");
   await expect(page.locator(".hero-board")).toHaveClass(/\bis-enhanced\b/, { timeout: 5000 });
   await page.waitForTimeout(2000); // the count-up ends
   expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBeLessThan(0.01);

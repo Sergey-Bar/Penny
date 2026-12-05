@@ -4,21 +4,22 @@ import type { AddressInfo } from "node:net";
 import { extname, join, normalize } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
-// The English twin of the homepage POC (website/en/poc-home.html): the key behaviours of poc-home.spec.ts, left to right.
-// Runs in the "chromium-en" project (locale en-US) of playwright.poc-home.config.ts.
+// The English homepage (website/en/index.html): the key behaviours of home.spec.ts, left to right.
+// Runs in the "chromium-en" project (locale en-US) of playwright.home.config.ts.
 const ROOT = join(process.cwd(), "website");
 const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml",
   ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".json": "application/json",
 };
-const PAGE = "/en/poc-home.html";
+const PAGE = "/en/";
 const DEMO_URL = "https://penny-finance-demo.vercel.app/";
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
 let server: Server;
 let origin = "";
-test.beforeEach(async ({ page }) => {
-  await page.route("https://api.github.com/**", (route) => route.abort());
-  await page.route("https://avatars.githubusercontent.com/**", (route) => route.fulfill({ contentType: "image/png", body: PNG }));
+// On the context, so pages a test opens itself are hermetic too; a test's own page.route still wins.
+test.beforeEach(async ({ context }) => {
+  await context.route((url) => url.hostname !== "127.0.0.1", (route) => route.abort());
+  await context.route("https://avatars.githubusercontent.com/**", (route) => route.fulfill({ contentType: "image/png", body: PNG }));
 });
 test.use({ baseURL: async ({}, provide) => provide(origin) });
 test.beforeAll(async () => {
@@ -39,16 +40,16 @@ test.beforeAll(async () => {
 });
 test.afterAll(() => new Promise<void>((done) => server.close(() => done())));
 
-test("the English page is English, left to right, and its language switch links the Hebrew POC", async ({ page }) => {
+test("the English page is English, left to right, and its language switch links the Hebrew homepage", async ({ page }) => {
   await page.goto(PAGE);
-  await expect(page).toHaveURL(/\/en\/poc-home\.html$/); // lang.js does not bounce an English visitor
+  await expect(page).toHaveURL(/\/en\/$/); // lang.js does not bounce an English visitor
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   const body = await page.locator("body").innerText();
   // Only the language switch speaks Hebrew.
   expect(body.replace(/עברית/g, "")).not.toMatch(/[֐-׿]/);
-  for (const a of await page.locator('[data-lang-control] a[data-lang="he"]').all()) await expect(a).toHaveAttribute("href", "../poc-home.html");
-  for (const a of await page.locator('[data-lang-control] a[data-lang="en"]').all()) await expect(a).toHaveAttribute("href", "poc-home.html");
+  for (const a of await page.locator('[data-lang-control] a[data-lang="he"]').all()) await expect(a).toHaveAttribute("href", "../");
+  for (const a of await page.locator('[data-lang-control] a[data-lang="en"]').all()) await expect(a).toHaveAttribute("href", "./");
 });
 
 for (const width of [375, 1440]) {
@@ -193,8 +194,8 @@ test("nav is minimal and keeps every link of the English index header", async ({
   });
   expect(Math.abs(centre - bar)).toBeLessThan(2);
   const hrefs = await page.locator("[href]").evaluateAll((els) => els.map((a) => a.getAttribute("href")));
-  // Its Hebrew link now points at the Hebrew POC, and Download moved out of the bar into the hero and the sheet.
-  for (const href of original.filter((h) => h !== "../")) expect(hrefs, `nav link ${href}`).toContain(href);
+  // Download lives in the hero and the sheet, not in the bar.
+  for (const href of original) expect(hrefs, `nav link ${href}`).toContain(href);
   await expect(page.locator(".nav-bar [data-download-open], .nav-bar a[href*='vercel']")).toHaveCount(0);
 });
 
