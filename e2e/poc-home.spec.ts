@@ -553,6 +553,42 @@ for (const width of [375, 768, 1440]) {
 }
 const rect = (page: import("@playwright/test").Page, sel: string) => page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().toJSON());
 
+// A demo's first play must not move the page. The visitor has scrolled on so that only the lower part of the demo (or
+// of the window's height of it) still shows: the browser's scroll anchoring would pick a node inside the demo there,
+// and every message or row the demo adds would drag the page (seen on #telegram). Scroll position and the footer
+// stay put, to the pixel, for the whole first play.
+test.describe("first plays do not move the page", () => {
+  test.describe.configure({ mode: "parallel" });
+  for (const key of ["financial-map", "sample-vault", "demo", "how", "automation", "one-place", "plan", "telegram", "ai", "privacy"]) {
+    test(`no shift: ${key}`, async ({ page }) => {
+      test.setTimeout(90_000);
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto("/poc-home.html");
+      await page.evaluate(() => document.fonts.ready);
+      const ctrl = page.locator(`.motion-ctrl[data-motion-key="${key}"]`);
+      await expect(ctrl).toHaveCount(1);
+      // About 40% of the demo (at most 40% of a window) still in view, its top above the window.
+      // Scrolled there the way a visitor does, a wheel step at a time: the demo starts on the way, as it does for them.
+      const target = await ctrl.evaluate((c) => {
+        const r = c.parentElement!.getBoundingClientRect();
+        return scrollY + r.top + r.height - Math.max(Math.min(r.height, innerHeight) * 0.4, innerHeight * 0.3);
+      });
+      for (let y = 120; y < target + 120; y += 120) {
+        await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), Math.min(y, target));
+        await page.waitForTimeout(25);
+      }
+      await page.waitForTimeout(400);
+      const where = () => page.evaluate(() => ({ y: Math.round(scrollY), footer: Math.round(document.querySelector("footer")!.getBoundingClientRect().top) }));
+      const before = await where();
+      await expect(ctrl.locator(".motion-toggle")).toBeVisible({ timeout: 5000 }); // it plays
+      await expect(ctrl.locator(".motion-toggle")).toBeHidden({ timeout: 70_000 }); // and has ended
+      const after = await where();
+      expect(Math.abs(after.y - before.y), "scrollY").toBeLessThanOrEqual(1);
+      expect(Math.abs(after.footer - before.footer), "content below").toBeLessThanOrEqual(1);
+    });
+  }
+});
+
 test("reduced motion shows final states and no toggles", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/poc-home.html");
