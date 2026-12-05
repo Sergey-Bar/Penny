@@ -1253,7 +1253,7 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
 @media (hover: hover) { .ch-3 .mcp-clients li:hover svg:has(use) { color: #d97757; } }
 .ch-3 .mcp-hub { padding: 14px 18px; background: var(--brand); box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--brand) 70%, transparent); }
 .ch-3 .mcp-hub b { color: var(--brand-ink); font-size: 18px; font-weight: 700; letter-spacing: 0.02em; }
-.ch-3 .mcp-diagram .mcp-hub > span { color: color-mix(in srgb, var(--brand-ink) 85%, transparent); }
+.ch-3 .mcp-diagram .mcp-hub > span { color: var(--brand-ink); } /* full strength: 85% fell under 4.5:1 on the dark brand */
 .ch-3 .mcp-data svg { width: 26px; height: 26px; color: var(--brand-fg); }
 .ch-3 .mcp-data b { font-size: 15px; font-weight: 600; }
 .ch-3 .mcp-link { position: relative; height: 1.5px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
@@ -1678,6 +1678,17 @@ html { scroll-padding-block-end: calc(var(--float-inset) + var(--float-size) + 8
 .pip-link { min-height: 28px; padding: 0; border: 0; background: none; color: var(--ink-2); font-size: 13.5px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 @media (hover: hover) { .pip-link:hover { color: var(--ink); } }
 @media print { .a11y-trigger, .back-to-top, .pip-pet { display: none; } }
+/* Phone, as on the subpages: no floating column. The accessibility panel opens from the menu sheet (site.js adds .menu-a11y),
+   Pip is one compact bubble in the inline-start corner, back to top keeps the inline-end one, and the footer leaves room under its last line. */
+.menu-a11y { display: none; }
+@media (max-width: 640px) {
+  .a11y-trigger, .nav .a11y-trigger { display: none; }
+  .menu-a11y { display: flex; align-items: center; gap: 12px; min-height: 48px; margin: 6px 4px 0; padding-inline: 10px; border: 0; border-top: 1px solid var(--line); border-radius: 0 0 14px 14px; background: transparent; color: var(--ink-2); font: inherit; font-size: 15px; font-weight: 500; text-align: start; }
+  .menu-a11y svg { flex: none; width: 20px; height: 20px; }
+  .pip-pet, :root:has(.nav .a11y-trigger) .pip-pet { inset-block-end: max(12px, env(safe-area-inset-bottom)); inset-inline: max(12px, env(safe-area-inset-left)) auto; justify-items: start; }
+  .back-to-top, :root:has(.nav .a11y-trigger) .back-to-top { inset-block-end: max(var(--float-inset), env(safe-area-inset-bottom)); }
+  footer { padding-block-end: calc(40px + 44px + env(safe-area-inset-bottom)); }
+}
 
 /* ---------- accessibility menu modes (site.js classes on <html>) ---------- */
 /* Text size: the whole page scales, as browser zoom does, so px-set type grows too. */

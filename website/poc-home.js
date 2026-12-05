@@ -1316,8 +1316,8 @@ function initFooter(cols) {
     d.open = !narrow.matches;
     const summary = d.querySelector(":scope > summary");
     // Wide, the summary is the column's heading; on a phone it is the accordion button.
-    if (narrow.matches) { summary?.removeAttribute("tabindex"); summary?.removeAttribute("role"); }
-    else { summary?.setAttribute("tabindex", "-1"); summary?.setAttribute("role", "heading"); }
+    if (narrow.matches) { for (const a of ["tabindex", "role", "aria-level"]) summary?.removeAttribute(a); }
+    else { summary?.setAttribute("tabindex", "-1"); summary?.setAttribute("role", "heading"); summary?.setAttribute("aria-level", "2"); } // aria-level is only valid with the heading role
   });
   for (const d of cols) {
     const summary = d.querySelector(":scope > summary");
