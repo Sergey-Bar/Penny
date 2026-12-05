@@ -127,6 +127,8 @@ svg.arw { width: 12px; height: 12px; flex: none; vertical-align: 0; transition: 
 .motion-ctrl { position: absolute; z-index: 3; inset-block-end: var(--toggle-inset, 12px); inset-inline-end: var(--toggle-inset, 12px); display: flex; gap: 6px; }
 .motion-ctrl > button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--r-pill); background: color-mix(in srgb, var(--surface) 90%, transparent); color: var(--ink-2); box-shadow: var(--shadow-1); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: color 160ms var(--ease), box-shadow 160ms var(--ease), scale 120ms var(--ease); }
 .motion-ctrl svg { width: 16px; height: 16px; vertical-align: 0; }
+/* The hero map: its controls go to the empty corner at the start side, away from the floating stack at the end. */
+.ch-1 .hub-scene-wrap > .motion-ctrl { inset-inline: 12px auto; }
 .motion-ctrl > button:active { scale: 0.94; }
 .motion-ctrl > button:focus-visible { outline-offset: 2px; }
 .motion-toggle[aria-pressed="true"] { color: var(--brand-fg); }
@@ -567,7 +569,7 @@ html.js .hero-board.map-failed .hub-wrap { display: none; }
 .ch-1 .hub :is(.hub-source-label, .hub-vault-label) { fill: var(--ink); font: 600 14.5px "Rubik", system-ui, sans-serif; }
 .ch-1 .hub.has-vault-label .hub-source-label { display: none; }
 /* poc-home.js: each money island's balance under its name, and the packets that carry it into the vault. */
-.ch-1 .hub .island-sum { fill: var(--ink-2); font: 500 12px "Rubik", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.ch-1 .hub .island-sum { fill: var(--ink-2); font: 500 11px "Rubik", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 .ch-1 .hub .map-packet { fill: var(--brand); stroke: var(--n-top); stroke-width: 1.5; }
 .ch-1 .hub .hub-source-detail { fill: var(--ink-2); font: 500 11px "Rubik", system-ui, sans-serif; }
 /* Routes are crisp hairlines; the chosen one turns solid brand. No looping traffic on the map. */
@@ -606,7 +608,7 @@ html.js .hero-board.map-failed .hub-wrap { display: none; }
   .ch-1 .hub-hint { align-self: start; text-align: start; }
 }
 @media (max-width: 700px) {
-  .ch-1 .hub :is(.island-label, .t-lbl, .hub-source-label, .hub-source-detail) { display: none; }
+  .ch-1 .hub :is(.island-label, .island-sum, .t-lbl, .hub-source-label, .hub-source-detail) { display: none; }
 }
 @media (max-width: 640px) {
   .ch-1 .hub-chips { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 12px; padding: 4px 12px 8px; scrollbar-width: none; }
@@ -823,13 +825,12 @@ html.motion-off .ch-1 .hub-scene-wrap { transform: none; }
 .ch-2 :is(.ingest-count, .ingest-result-count, .ingest-updated-badge) { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink-2); font-size: 13px; font-weight: 500; white-space: nowrap; }
 .ch-2 :is(.ingest-result-count, .ingest-updated-badge) { background: color-mix(in srgb, var(--ok) 12%, transparent); color: var(--ok); }
 .ch-2 .ingest-input-list, .ch-2 .ingest-result-list { display: grid; }
-.ch-2 .ingest-input-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding-block: 10px; border-top: 1px solid var(--line); }
+.ch-2 .ingest-input-row { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: 12px; padding-block: 10px; border-top: 1px solid var(--line); }
 .ch-2 .ingest-input-row img, .ch-2 .ingest-merchant-mark { display: block; width: 32px; height: 32px; border-radius: 9px; object-fit: contain; }
 /* Brand logos keep a white tile, so dark marks stay visible in the dark theme. */
 .ch-2 :is(.ingest-input-row > img, .ingest-merchant-mark, .mini-logo) { padding: 2px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
 .ch-2 .ingest-merchant-mark img { width: 100%; height: 100%; object-fit: contain; }
 .ch-2 .ingest-input-row b, .ch-2 .ingest-result-row b { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; }
-.ch-2 .ingest-input-row small { display: block; color: var(--ink-3); font-size: 13px; line-height: 1.3; }
 .ch-2 .ingest-story bdi { font-size: 15px; font-weight: 600; white-space: nowrap; }
 /* The engine: brand mark, the four steps, the progress line. */
 .ch-2 .ingest-engine-panel { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--brand) 40%, transparent), 0 18px 40px -24px color-mix(in srgb, var(--brand) 50%, transparent); }
@@ -893,11 +894,12 @@ html.motion-off .ch-1 .hub-scene-wrap { transform: none; }
 /* The staged story (poc-home.js, once): data-stage names the stage in focus. It stays bright and lifts; the other two
    dim. Packets (.flow-packet) carry the rows along the rails; the brand streaks show once a stage has passed its data on.
    At rest everything is at full strength. */
-.ch-2 .ingest-column { transition: opacity 600ms var(--ease); }
+.ch-2 .ingest-column :is(h3, b, small, bdi, p, li, figcaption, .ingest-kicker, .ingest-engine-foot, .ingest-skeletons) { transition: opacity 600ms var(--ease); }
 .ch-2 .ingest-panel { transition: box-shadow 600ms var(--ease), translate 600ms var(--ease); }
 .ch-2 .flow-packet { fill: var(--brand); stroke: var(--surface); stroke-width: 1.5; }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.motion-off) .ch-2 .is-playing :is([data-stage="input"] > .ingest-column:not(.ingest-input-column), [data-stage="engine"] > .ingest-column:not(.ingest-engine-column), [data-stage="output"] > .ingest-column:not(.ingest-output-column)) { opacity: 0.4; }
+  /* The stages out of focus dim their words, not their marks, so the merchant logos stay legible. */
+  html:not(.motion-off) .ch-2 .is-playing :is([data-stage="input"] > .ingest-column:not(.ingest-input-column), [data-stage="engine"] > .ingest-column:not(.ingest-engine-column), [data-stage="output"] > .ingest-column:not(.ingest-output-column)) :is(h3, b, small, bdi, p, li, figcaption, .ingest-kicker, .ingest-engine-foot, .ingest-skeletons) { opacity: 0.45; }
   html:not(.motion-off) .ch-2 .is-playing :is([data-stage="input"] .ingest-input-panel, [data-stage="output"] .ingest-output-panel) { translate: 0 -4px; box-shadow: var(--shadow-2); }
   html:not(.motion-off) .ch-2 .is-playing [data-stage="engine"] .ingest-engine-panel { translate: 0 -4px; box-shadow: 0 0 0 1.5px var(--brand), var(--shadow-2); }
   html:not(.motion-off) .ch-2 .is-playing :is([data-stage="input"], [data-stage="engine"]) .ingest-flow-streaks path { stroke-dashoffset: 100; transition: none; }
@@ -907,7 +909,9 @@ html.motion-off .ch-1 .hub-scene-wrap { transform: none; }
   .ch-2 .ingest-story { grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr) 64px minmax(0, 1fr); }
   .ch-2 .ingest-rail { place-items: stretch; }
   .ch-2 .ingest-input-list { flex: 1; grid-auto-rows: 1fr; }
-  .ch-2 .ingest-engine-panel .ingest-checklist { flex: 1; grid-auto-rows: 1fr; }
+  /* The checks stay one compact group in the middle of the taller panel, not spread over its height. */
+  .ch-2 .ingest-engine-panel .ingest-checklist { flex: 1; align-content: center; }
+  .ch-2 .ingest-engine-panel .ingest-checklist li { padding-block: 14px; }
   /* poc-home.js redraws the input rail in pixels, from each row's centre to the engine's middle. */
   .ch-2 .ingest-flow-mobile { display: none; }
   .ch-2 .ingest-flow-desktop { display: block; width: 100%; height: 100%; }
@@ -1355,8 +1359,8 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
   html:not(.motion-off) .ch-4 .will-draw:not(.is-drawn) :is(.lane-out, .lane-port) { opacity: 0; }
   html:not(.motion-off) .ch-4 .will-draw:not(.is-drawn) [data-direction="in"] .privacy-track { scale: 0 1; }
 }
-.ch-4 .boundary-map.has-motion-toggle { --toggle-inset: 12px; }
-@media (max-width: 899px) { .ch-4 .boundary-map.has-motion-toggle { padding-block-end: 60px; } }
+/* The controls sit in their own band under the rows, clear of the last row's hairline. */
+.ch-4 .boundary-map.has-motion-toggle { --toggle-inset: 12px; padding-block-end: 60px; }
 
 .ch-4 .privacy-details { margin-top: 16px; border-bottom: 1px solid var(--line); }
 .ch-4 .privacy-details summary { position: relative; display: flex; align-items: center; min-height: 56px; padding-inline-end: 28px; font-size: 16px; font-weight: 600; }

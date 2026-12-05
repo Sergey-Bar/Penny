@@ -335,7 +335,10 @@ test("#how: a packet leaves every source row, the stages take the focus in turn,
   // Every source row has a logo mark, and no bare count heads the list.
   const rows = flow.locator(".ingest-input-row");
   expect(await rows.count()).toBeGreaterThanOrEqual(6);
-  for (const row of await rows.all()) await expect(row.locator("img")).toHaveCount(1);
+  for (const row of await rows.all()) {
+    await expect(row.locator("img")).toHaveCount(1);
+    await expect(row).not.toHaveText(/\d/); // just the business name with its mark: no amount, no raw descriptor
+  }
   await expect(flow.locator(".ingest-count")).toHaveCount(0);
   // One rail per row, and at least one packet on the way.
   expect(await flow.locator(".ingest-rail-input .ingest-flow-tracks path").count()).toBe(await rows.count());
@@ -348,11 +351,36 @@ test("#how: a packet leaves every source row, the stages take the focus in turn,
   await expect(flow.locator('[data-output-view="transactions"]')).toBeVisible();
   await expect(flow.locator('[data-output-view="accounts"]')).toBeVisible();
   // The three stages are one size.
+  await expect(flow.locator(".ingest-panel")).toHaveCount(3);
   const sizes = await flow.locator(".ingest-panel").evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
   for (const [w, h] of sizes) {
     expect(Math.abs(w - sizes[0][0])).toBeLessThanOrEqual(2);
     expect(Math.abs(h - sizes[0][1])).toBeLessThanOrEqual(2);
   }
+});
+
+test("the tour's own pause and restart act at once, under the pointer and under keyboard focus", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/poc-home.html");
+  const tour = page.locator(".ch-2 .product-tour");
+  await tour.scrollIntoViewIfNeeded();
+  const tabs = tour.locator('[role="tab"]');
+  const restart = tour.locator(".motion-restart");
+  // Mouse: ↻ with the pointer left resting on it; the demo still moves on to the next tab.
+  await restart.waitFor();
+  await restart.hover();
+  await restart.click();
+  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true", { timeout: 10_000 });
+  // Keyboard: focus on pause, pause, then play again; the demo moves on while focus stays on the control.
+  await page.mouse.move(5, 5);
+  const pause = tour.locator(".motion-toggle");
+  await pause.focus();
+  await page.keyboard.press("Enter");
+  await expect(pause).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Enter");
+  await expect(pause).toHaveAttribute("aria-pressed", "false");
+  await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true", { timeout: 10_000 });
 });
 
 test("reduced motion shows final states and no toggles", async ({ page }) => {
@@ -542,7 +570,11 @@ test("the download sheet leads with this machine's file as a large card", async 
     Object.defineProperty(navigator, "userAgentData", { get: () => undefined });
     Object.defineProperty(navigator, "platform", { get: () => "Win32" });
   });
+  const sizeCalls: string[] = [];
+  page.on("request", (r) => { if (r.url().includes("/releases/tags/")) sizeCalls.push(r.url()); });
   await page.goto("/poc-home.html");
+  await page.waitForLoadState("networkidle");
+  expect(sizeCalls).toEqual([]); // the size is asked for only once the sheet opens
   await page.locator(".nav-end [data-download-open]").click();
   const dialog = page.locator("#download-dialog");
   await expect(dialog).toBeVisible();
@@ -567,7 +599,7 @@ test("the hood: a centred title, the system map, and the seven test layers as a 
   expect(Math.abs(t.x + t.width / 2 - (s.x + s.width / 2))).toBeLessThan(2);
   await expect(page.locator("#architecture .arch-svg-wide")).toBeVisible();
   await expect(page.locator("#architecture .arch-svg-narrow")).toBeHidden();
-  await expect(page.locator("#architecture .arch-svg-wide .arch-node")).toHaveCount(11);
+  await expect(page.locator("#architecture .arch-svg-wide .arch-node")).toHaveCount(13);
   // L0 is the base: the lowest band and the widest; each band up is narrower.
   const bands = await page.locator("#architecture .test-tiers > li").evaluateAll((lis) => lis.map((li) => {
     const r = li.getBoundingClientRect();

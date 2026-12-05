@@ -107,10 +107,12 @@ function initMapFlow(hub) {
     if (!label || !route) return [];
     const sum = document.createElementNS(NS, "text");
     sum.setAttribute("class", "island-sum");
-    // On the name's own line, after it: LTR, so a minus stays in front of the shekel sign.
+    // A line under the name, aligned with it: it fits the tile for every island, the loans' minus included
+    // (after the name it ran off the loans tile; above it, into the 3D models).
+    // LTR so a minus stays in front of the shekel sign; anchor end puts its right edge where the name starts.
     sum.setAttribute("direction", "ltr");
     sum.setAttribute("text-anchor", "end");
-    sum.setAttribute("x", (-label.getComputedTextLength() - 8).toFixed(1));
+    sum.setAttribute("y", "13");
     sum.textContent = shekels(value);
     label.after(sum);
     return [{ value, sum, route }];
@@ -450,8 +452,10 @@ function initTourAutoplay(tour) {
       }
     },
   });
-  for (const [on, off] of [["pointerenter", "pointerleave"], ["focusin", "focusout"]]) {
-    tour.addEventListener(on, () => motion.hold("hover"));
+  // Hover or focus on the tour holds it, but not on its own pause and restart: those must act at once.
+  const hover = (e) => (e.target.closest?.(".motion-ctrl") ? motion.release("hover") : motion.hold("hover"));
+  for (const [on, off] of [["pointerover", "pointerleave"], ["focusin", "focusout"]]) {
+    tour.addEventListener(on, hover);
     tour.addEventListener(off, () => motion.release("hover"));
   }
   const stop = (e) => { if (e.isTrusted) motion.stop(); };
@@ -514,7 +518,7 @@ function initIngest(flow) {
   const rows = [...story.querySelectorAll(".ingest-input-row")];
   const results = [...story.querySelectorAll(".ingest-result-row")];
   const amount = (el) => Number(el.querySelector("bdi")?.textContent.replace(/[^\d]/g, "") ?? 0);
-  const spent = rows.reduce((sum, row) => sum + amount(row), 0);
+  const spent = results.reduce((sum, row) => sum + amount(row), 0); // stage 1 shows names and marks only
   const balance = 24680 - spent; // the opening balance of the sample account (vault and showcase.js)
   const detail = story.querySelector("[data-flow-detail]");
   // showcase.js counts its own four sample rows: the page shows every row, so its figures follow the rows here.
@@ -557,6 +561,8 @@ function initIngest(flow) {
       // 2. A packet from each source row to stage 2; its checks tick as they land.
       const railIn = story.querySelector(".ingest-rail-input");
       const desk = railIn.querySelector(".ingest-flow-desktop");
+      // Stacked (<1000px) the rows sit one above another inside stage 1, so a rail per row would cross the rows under
+      // it: there the packets share the one rail between the stages, one per row, in turn.
       const lanes = visible(desk) ? [...desk.querySelectorAll(".ingest-flow-tracks path")] : [railIn.querySelector(".ingest-flow-mobile-track")];
       phase("loading");
       const ticks = ["recognizing", "rules", "matching", "categories"];
@@ -1135,11 +1141,6 @@ function initPan(stories) {
   } });
 }
 
-/**
- * site.js puts this machine's rows first and names its system on the sheet (data-os): one row is marked. For a Mac the
- * chip decides, as in os-lead.js: Chromium can tell an Intel Mac (x86) apart; anything else keeps Apple silicon,
- * the same file the hero leads with.
- */
 /** The bar's demo link steps aside while the hero's own demo button is on screen, so the page never shows it twice. */
 function initNavCta(slot) {
   const hero = document.querySelector(".ch-1 .vault-cta");
@@ -1147,6 +1148,11 @@ function initNavCta(slot) {
   new IntersectionObserver(([e]) => slot.classList.toggle("is-hero-cta", e.isIntersecting)).observe(hero);
 }
 
+/**
+ * site.js puts this machine's rows first and names its system on the sheet (data-os): one row is marked. For a Mac the
+ * chip decides, as in os-lead.js: Chromium can tell an Intel Mac (x86) apart; anything else keeps Apple silicon,
+ * the same file the hero leads with.
+ */
 async function initDownload(dialog) {
   const os = dialog?.dataset.os;
   const rows = os ? [...dialog.querySelectorAll(`.download-option[data-os="${os}"]`)] : [];
@@ -1167,8 +1173,14 @@ async function initDownload(dialog) {
   copy.append(meta);
   row.append(Object.assign(document.createElement("span"), { className: "download-cta", textContent: `הורדה ל-${name}` }));
   row.nextElementSibling?.before(Object.assign(document.createElement("p"), { className: "download-others", textContent: "מערכות אחרות" }));
-  const size = await releaseSize(version, row.href.split("/").pop());
-  if (size) meta.textContent += ` · ${Math.round(size / 1048576)} MB`;
+  // The size asks GitHub, so only once the sheet is first opened: a visit that never opens it makes no call.
+  const sized = new MutationObserver(async () => {
+    if (!dialog.open) return;
+    sized.disconnect();
+    const size = await releaseSize(version, row.href.split("/").pop());
+    if (size) meta.textContent += ` · ${Math.round(size / 1048576)} MB`;
+  });
+  sized.observe(dialog, { attributes: true, attributeFilter: ["open"] });
 }
 
 /** The size of one file of a release, from GitHub, cached for the visit. null when GitHub cannot say: no size beats a wrong one. */
