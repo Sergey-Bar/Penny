@@ -882,7 +882,7 @@ test("wide footer columns stay open: their headings are not tab stops and do not
 
 test("the download sheet leads with this machine's file as a large card", async ({ page }) => {
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases/tags/**", (r) =>
-    r.fulfill({ json: { assets: [{ name: "Penny-Setup-0.7.0.exe", size: 94371840 }, { name: "Penny-0.7.0-arm64.dmg", size: 120586240 }, { name: "Penny-0.7.0-x64.dmg", size: 125829120 }] } }));
+    r.fulfill({ json: { assets: [{ name: "Penny-Setup-1.1.1.exe", size: 94371840 }, { name: "Penny-1.1.1-arm64.dmg", size: 120586240 }, { name: "Penny-1.1.1-x64.dmg", size: 125829120 }] } }));
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "userAgentData", { get: () => undefined });
     Object.defineProperty(navigator, "platform", { get: () => "Win32" });
@@ -899,7 +899,7 @@ test("the download sheet leads with this machine's file as a large card", async 
   await expect(card).toHaveCount(1);
   await expect(card).toHaveAttribute("data-os", "win");
   await expect(card.locator(".download-cta")).toHaveText("הורדה ל-Windows");
-  await expect(card.locator(".download-meta")).toHaveText("v0.7.0 · x64 · 90 MB");
+  await expect(card.locator(".download-meta")).toHaveText("v1.1.1 · x64 · 90 MB");
   await expect(dialog.locator(".download-others")).toHaveText("מערכות אחרות");
   await expect(dialog.locator('.download-foot a[href$="/SHA256SUMS.txt"]')).toHaveCount(1);
   await expect(dialog.locator('.download-foot a[href="https://github.com/Sergey-Bar/Penny/releases"]')).toHaveCount(1);

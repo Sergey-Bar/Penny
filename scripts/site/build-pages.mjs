@@ -296,7 +296,11 @@ for (const [lang, t] of Object.entries(LANGS)) {
         /<link rel="stylesheet" href="((?:\.\.\/)?)styles\.css\?v=[^"]*">/,
         '<link rel="stylesheet" href="$1assets/site.css?v=1">',
       )
-      .replace(/assets\/fonts\/assistant-/g, "assets/fonts/rubik-");
+      .replace(/assets\/fonts\/assistant-/g, "assets/fonts/rubik-")
+      .replace(/<link rel="icon"[^>]*>/, grab(head, /<link rel="icon"[^>]*>/, "favicon")[0]);
+    // The saved language pick (and Auto) must hold on every page, these included.
+    if (!h.includes("lang.js"))
+      h = h.replace(/<link rel="stylesheet"/, `<script src="${t.up}lang.js?v=2"></script>\n$&`);
     h = h.includes("<footer>")
       ? h.replace(FOOTER, swap(footer))
       : h.replace(/<\/main>\n\n?/, `</main>\n\n${swap(footer)}\n`);
@@ -435,6 +439,14 @@ for (const [lang, t] of Object.entries(LANGS)) {
       .join("") +
     `      </div>\n`;
 
+  // The shared ending: download, or see every feature. Feature and comparison pages close with it.
+  const fx = {
+    he: ["כל הכסף של הבית, במקום אחד.", "חינם וקוד פתוח, על המחשב שלכם. מורידים, מחברים חשבון ראשון ורואים את התמונה.", "לכל הפיצ'רים"],
+    en: ["All of your household's money, in one place.", "Free and open source, on your own computer. Download, connect a first account and see the picture.", "All features"],
+  }[lang];
+  const endCta = `      <div class="end-cta">\n        <div>\n          <h2>${fx[0]}</h2>\n          <p>${fx[1]}</p>\n        </div>\n        <div class="cta">${dlBtn.replace("btn btn-primary", "btn btn-primary btn-lg")}<a class="btn btn-ghost btn-lg" href="features.html">${fx[2]}</a></div>\n      </div>\n`;
+  const endBandDl = `  <section class="end-band">\n    <div class="wrap">\n${endCta}    </div>\n  </section>\n\n`;
+
   // ---- feature pages ----
   for (const p of features) {
     const c = p[lang];
@@ -462,12 +474,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
         const rest = attrs.replace(/\s*class="[^"]*"/, "");
         return `<section${cls.length ? ` class="${cls.join(" ")}"` : ""}${rest}>`;
       });
-    const fx = {
-      he: ["כל הכסף של הבית, במקום אחד.", "חינם וקוד פתוח, על המחשב שלכם. מורידים, מחברים חשבון ראשון ורואים את התמונה.", "לכל הפיצ'רים"],
-      en: ["All of your household's money, in one place.", "Free and open source, on your own computer. Download, connect a first account and see the picture.", "All features"],
-    }[lang];
-    const end = `      <div class="end-cta">\n        <div>\n          <h2>${fx[0]}</h2>\n          <p>${fx[1]}</p>\n        </div>\n        <div class="cta">${dlBtn.replace("btn btn-primary", "btn btn-primary btn-lg")}<a class="btn btn-ghost btn-lg" href="features.html">${fx[2]}</a></div>\n      </div>\n`;
-    const related = featureCards(t.related, p.related, p.slug).replace(/    <\/div>\n  <\/section>\n\n$/, `${end}    </div>\n  </section>\n\n`);
+    const related = featureCards(t.related, p.related, p.slug).replace(/    <\/div>\n  <\/section>\n\n$/, `${endCta}    </div>\n  </section>\n\n`);
     shell({
       file,
       title: card.title,
@@ -605,7 +612,8 @@ for (const [lang, t] of Object.entries(LANGS)) {
           )
           .join("") +
         `</tbody></table></div>\n      ${sources}\n      <div class="choose"><div><h2>${c.usTitle}</h2><p>${c.us}</p></div><div><h2>${c.themTitle}</h2><p>${c.them}</p></div></div>\n` +
-        `      <p class="map-more"><a class="btn btn-ghost" href="compare.html#compare">${t.fullTable}</a></p>\n      <p class="more-links">${t.otherCompare}: ${others.join("")}</p>\n    </div>\n  </section>\n\n`,
+        `      <p class="map-more"><a class="btn btn-ghost" href="compare.html#compare">${t.fullTable}</a></p>\n      <p class="more-links">${t.otherCompare}: ${others.join("")}</p>\n    </div>\n  </section>\n\n` +
+        endBandDl,
     });
   }
   const ci = compare.index[lang];
@@ -631,7 +639,8 @@ for (const [lang, t] of Object.entries(LANGS)) {
       ) +
       `    </div>\n  </section>\n\n` +
       partial.replace(/<h2>.*?<\/h2>/, `<h2>${t.comparisonTable}</h2>`) +
-      "\n",
+      "\n" +
+      endBandDl,
   });
 
   // ---- help: the groups, with the same in-page topic links as the FAQ ----
