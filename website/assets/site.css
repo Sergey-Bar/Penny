@@ -1,10 +1,9 @@
 /* The site's shared design layer: every subpage (he and en) loads this one file. It is the premium homepage's system
    (poc-home.css: tokens, type, top bar, menus, footer, buttons, arrow links) plus page-type layouts for feature pages,
    guides, comparisons, hubs, help, FAQ, install and the legal pages.
-   The pre-premium styles.css still styles the page-specific components (offers, chat, tables); it is imported into the
-   `legacy` layer, so anything here wins over it without a specificity fight, and its colours resolve to the new tokens. */
+   The pre-premium styles.css still styles the page-specific components (offers, chat, tables); scripts/site/build-pages.mjs bundles it into the
+   `legacy` layer of assets/site.bundle.css (the file pages link), so anything here wins over it without a specificity fight, and its colours resolve to the new tokens. */
 @layer base, legacy;
-@import url("../styles.css?v=0.5.0-111") layer(legacy);
 
 /* Rubik, self-hosted under the SIL Open Font License. */
 
@@ -246,6 +245,17 @@ html:not(.js) :is(.pref-menu:has(.theme), .menu-pref-theme) { display: none; }
   .mobile-menu :is(.lang-switch [aria-current], .theme [aria-pressed="true"]) { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1); }
 }
 @media (max-width: 380px) { .mobile-menu .menu-main a { font-size: 19px; } }
+
+/* Phone: no floating column. The accessibility panel opens from the menu sheet (site.js adds .menu-a11y), and Pip is one
+   compact bubble in the inline-start corner (back-to-top keeps the inline-end one), with room under the footer so it never sits over the last line. */
+.menu-a11y { display: none; }
+@media (max-width: 640px) {
+  .a11y-trigger { display: none; }
+  .menu-a11y { display: flex; align-items: center; gap: 12px; min-height: 48px; margin: 6px 4px 0; padding-inline: 10px; border: 0; border-top: 1px solid var(--line); border-radius: 0 0 14px 14px; background: transparent; color: var(--ink-2); font: inherit; font-size: 15px; font-weight: 500; text-align: start; }
+  .menu-a11y svg { flex: none; width: 20px; height: 20px; }
+  .pip-pet { inset-block-end: max(12px, env(safe-area-inset-bottom)); inset-inline: max(12px, env(safe-area-inset-left)) auto; justify-items: start; } /* the back-to-top button owns the inline-end corner */
+  footer { padding-block-end: calc(40px + 44px + env(safe-area-inset-bottom)); }
+}
 
 /* ---------- footer ---------- */
 footer { padding: 72px 0 40px; border-top: 1px solid var(--line); background: var(--canvas); color: var(--ink-2); font-size: 15px; }

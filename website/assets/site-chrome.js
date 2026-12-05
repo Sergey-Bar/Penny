@@ -36,8 +36,8 @@ function initFooter(cols) {
   const sync = () => cols.forEach((d) => {
     d.open = !narrow.matches;
     const summary = d.querySelector(":scope > summary");
-    if (narrow.matches) { summary?.removeAttribute("tabindex"); summary?.removeAttribute("role"); }
-    else { summary?.setAttribute("tabindex", "-1"); summary?.setAttribute("role", "heading"); }
+    if (narrow.matches) { for (const a of ["tabindex", "role", "aria-level"]) summary?.removeAttribute(a); }
+    else { summary?.setAttribute("tabindex", "-1"); summary?.setAttribute("role", "heading"); summary?.setAttribute("aria-level", "2"); } // aria-level is only valid with the heading role
   });
   for (const d of cols) {
     const summary = d.querySelector(":scope > summary");

@@ -28,6 +28,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
 // .pip-pet (so it follows the theme), without the customizer or any saved look, and still until first opened.
 const FIXED = document.body.hasAttribute("data-pip-fixed");
 const SCALE = FIXED ? 0.7 : 1;
+const narrow = matchMedia("(max-width: 640px)");
 
 const store = (area, key, value) => {
   try {
@@ -190,7 +191,7 @@ if (store(sessionStorage, HIDE) !== "1") {
   let skinJob = 0;
   /** Puts the saved choices on the face and into the controls. */
   function apply() {
-    const px = Math.round((innerWidth < 560 ? PHONE[pet.size] : SIZES[pet.size]) * SCALE); // a phone has less room, so every size is a step smaller
+    const px = Math.round((narrow.matches ? 40 : innerWidth < 560 ? PHONE[pet.size] : SIZES[pet.size]) * SCALE); // up to 640px Pip is one compact corner bubble // a phone has less room, so every size is a step smaller
     const color = pet.color || ink();
     wrap.style.setProperty("--pip", px + "px");
     face.setAttribute("size", String(px));
@@ -239,6 +240,7 @@ if (store(sessionStorage, HIDE) !== "1") {
     apply();
   });
   apply();
+  narrow.addEventListener("change", apply);
 
   let n = 0;
   let timer;

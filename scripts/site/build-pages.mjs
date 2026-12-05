@@ -6,6 +6,7 @@
 // The top bar, footer, icons and card texts are taken from features.html, so that page stays the one place they are
 // edited by hand. Also points the menus, the footer and the cards at every feature page that exists.
 // Safe to run again:  npm run site:build
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -133,6 +134,21 @@ const clip = (text, max = 165) => {
 const featureFile = (p) => `feature-${p.slug}.html`;
 const featureById = Object.fromEntries(features.map((p) => [p.id, p]));
 const built = [];
+const { darkShot } = await import(pathToFileURL(path.join(SITE, "assets/site-chrome.js")).href);
+
+// ---- one render-blocking stylesheet instead of a chain: styles.css goes in the `legacy` layer (as site.css's @import did),
+// then site.css, so the cascade is the same. Its relative url()s were relative to website/; the bundle sits in assets/. ----
+const bundleCss = () => {
+  const lf = (f) => fs.readFileSync(path.join(SITE, f), "utf8").replace(/\r\n/g, "\n");
+  const own = lf("assets/site.css");
+  const imp = /^@layer base, legacy;\n/m; // the legacy sheet goes right after the layer order, where the @import was
+  if (!imp.test(own)) throw new Error("build-pages: site.css lost its layer order");
+  const legacy = lf("styles.css").replace(/url\("assets\//g, 'url("');
+  return own.replace(imp, (m) => `${m}@layer legacy {\n${legacy}\n}\n`);
+};
+const bundle = bundleCss();
+fs.writeFileSync(path.join(SITE, "assets/site.bundle.css"), bundle);
+const BUNDLE_V = crypto.createHash("sha1").update(bundle).digest("hex").slice(0, 8);
 
 for (const [lang, t] of Object.entries(LANGS)) {
   // ---- point menus, footers and cards at the feature pages that exist ----
@@ -209,12 +225,22 @@ for (const [lang, t] of Object.entries(LANGS)) {
         `<li><a href="${current}" aria-current="page">`,
       );
     built.push(file);
+    // The hero screenshot is the page's LCP: fetch it with the stylesheet, not after the layout. Its dark twin has its own
+    // preload, so each visitor fetches one (a manual theme choice that differs from the system's costs one extra fetch).
+    const hero = body.match(/page-hero">[\s\S]*?<img src="([^"]+)"/)?.[1];
+    const preload = hero
+      ? [[hero, "light"], [darkShot(hero), "dark"]]
+          .filter(([u]) => u)
+          .map(([u, scheme]) => `<link rel="preload" as="image" href="${u}" imagesrcset="${u} 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: ${scheme})">
+`)
+          .join("")
+      : "";
     write(
       t.dir + file,
-      pageHead +
+      pageHead.replace(/(<link rel="stylesheet" href="[^"]*assets\/site)/, `${preload}$1`) +
         `<script type="application/ld+json">${jsonLd(ld || pageLd(file, title, desc))}</script>\n` +
         `</head>\n<body>\n${bar}\n${NOTE}<main id="main">\n${body}</main>\n\n${foot}\n` +
-        `<script type="module" src="${t.up}assets/site-chrome.js?v=1"></script>\n<script type="module" src="${t.up}theme.js?v=0.5.0-29"></script>\n<script type="module" src="${t.up}site.js?v=0.5.0-70"></script>\n<script type="module" src="${t.up}os-lead.js"></script>\n</body>\n</html>\n`,
+        `<script type="module" src="${t.up}assets/site-chrome.js?v=2"></script>\n<script type="module" src="${t.up}theme.js?v=0.5.0-29"></script>\n<script type="module" src="${t.up}site.js?v=0.5.0-71"></script>\n<script type="module" src="${t.up}os-lead.js"></script>\n</body>\n</html>\n`,
     );
   };
   // ---- the other hand-written pages: the same top bar, footer and stylesheet as every other page ----
@@ -236,7 +262,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
     if (!h.includes("assets/site-chrome.js"))
       h = h.replace(
         /<script type="module" src="((?:\.\.\/)?)theme\.js/,
-        '<script type="module" src="$1assets/site-chrome.js?v=1"></script>\n$&',
+        '<script type="module" src="$1assets/site-chrome.js?v=2"></script>\n$&',
       );
     write(t.dir + name, h);
   }
@@ -547,6 +573,14 @@ for (const file of new Set(built))
     map = map.replace("</urlset>", entry + "</urlset>");
   }
 write("sitemap.xml", map);
+
+// ---- every page that links the design layer links the bundle, with a content hash ----
+for (const dir of ["", "en/"])
+  for (const f of fs.readdirSync(path.join(SITE, dir)).filter((x) => x.endsWith(".html"))) {
+    const h = read(dir + f);
+    const out = h.replace(/assets\/site(?:\.bundle)?\.css\?v=[^"]*/, `assets/site.bundle.css?v=${BUNDLE_V}`);
+    if (out !== h) write(dir + f, out);
+  }
 console.log(
   `Built ${new Set(built).size} pages in 2 languages: ${features.length} features, ${guides.length} guides, ${compare.pages.length} comparisons, help and FAQ.`,
 );
