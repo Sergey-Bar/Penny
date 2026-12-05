@@ -466,6 +466,13 @@ describe("ImportWorkbench", () => {
     expect(await screen.findByRole("button", { name: "importV2.savedDone" })).toBeInTheDocument();
   });
 
+  it("falls back to an empty history when the request fails", async () => {
+    workbenchFetch({ batches: () => jsonResponse({ message: "offline" }, 500) });
+    renderWithQuery(<ImportWorkbench />);
+
+    expect(await screen.findByText("importV2.history.empty")).toBeInTheDocument();
+  });
+
   it("lists import history and undoes a whole group", async () => {
     const fetch = workbenchFetch({
       batches: [
