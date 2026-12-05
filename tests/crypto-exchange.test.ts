@@ -86,6 +86,17 @@ describe("crypto read-only adapter", () => {
     await expect(bad.balances()).rejects.toMatchObject({ code: "unauthorized" });
   });
 
+  it("reports Kraken's NANO balance as XNO, the ticker Binance uses", async () => {
+    const client = new CryptoClient(
+      { exchange: "kraken", apiKey: "key", apiSecret: Buffer.from("secret").toString("base64") },
+      mock(() => json({ error: [], result: { NANO: "12.5", XXDG: "100" } })).fn,
+    );
+    await expect(client.balances()).resolves.toEqual([
+      { asset: "XNO", amount: 12.5 },
+      { asset: "DOGE", amount: 100 },
+    ]);
+  });
+
   it("accepts only the three exchanges", () => {
     expect(() => new CryptoClient({ exchange: "ftx", apiKey: "k", apiSecret: "s" })).toThrow(
       CryptoError,
