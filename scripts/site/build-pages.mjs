@@ -170,9 +170,13 @@ for (const [lang, t] of Object.entries(LANGS)) {
     / aria-current="page"/g,
     "",
   );
-  const footer = grab(feat, /<footer>[\s\S]*?<\/footer>\n/, "footer")[0];
-  // The top bar has no download button any more: a feature page's own call to action opens the install page.
-  const dlBtn = `<a class="btn btn-primary" href="install.html">${t.download}</a>`;
+  // The footer and the download sheet after it. [data-download-open] opens the sheet; without JS it is the install page.
+  const FOOTER =
+    /<footer>[\s\S]*?<\/footer>\n(?:<dialog class="download-dialog"[\s\S]*?<\/dialog>\n)?/;
+  const footer = grab(feat, FOOTER, "footer")[0];
+  if (!footer.includes("download-dialog"))
+    throw new Error("build-pages: no download sheet after the footer");
+  const dlBtn = `<a class="btn btn-primary" href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">${t.download}</a>`;
   const cards = Object.fromEntries(
     [
       ...feat.matchAll(
@@ -217,14 +221,17 @@ for (const [lang, t] of Object.entries(LANGS)) {
   for (const name of ["install.html", "privacy.html", "terms.html"]) {
     const swap = (s) => s.replace(/features\.html" hreflang/g, `${name}" hreflang`);
     let h = read(t.dir + name)
-      .replace(/(?:<a class="skip"[^\n]*\n\n?)?<header class="nav">[\s\S]*?<\/header>\n/, swap(chrome))
+      .replace(
+        /(?:<a class="skip"[^\n]*\n\n?)?<header class="nav">[\s\S]*?<\/header>\n/,
+        swap(chrome),
+      )
       .replace(
         /<link rel="stylesheet" href="((?:\.\.\/)?)styles\.css\?v=[^"]*">/,
         '<link rel="stylesheet" href="$1assets/site.css?v=1">',
       )
       .replace(/assets\/fonts\/assistant-/g, "assets/fonts/rubik-");
     h = h.includes("<footer>")
-      ? h.replace(/<footer>[\s\S]*?<\/footer>\n/, swap(footer))
+      ? h.replace(FOOTER, swap(footer))
       : h.replace(/<\/main>\n\n?/, `</main>\n\n${swap(footer)}\n`);
     if (!h.includes("assets/site-chrome.js"))
       h = h.replace(
@@ -251,27 +258,57 @@ for (const [lang, t] of Object.entries(LANGS)) {
       throw new Error(`build-pages: no screenshot ${s.shot} for ${lang}`);
     return `<a class="shot" href="${src}"><img src="${src}" width="1440" height="900" alt="${s.alt ?? ""}" loading="lazy" decoding="async"></a>`;
   };
-  const steps = (sections, numbered = false) => {
+  // The sections, in order. One with a picture is a full-width band beside it; a run of text-only sections is one band of
+  // cards (2 or 3 across), so short sections read as a set instead of a tall stack of near-empty bands.
+  // `icon` marks each card (the feature's own glyph); `numbered` puts the step number there instead (guides).
+  const steps = (sections, numbered = false, icon = "") => {
     let flip = false;
+    const num = (i) =>
+      numbered
+        ? `<span class="num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>\n        `
+        : "";
+    const ticks = (s) =>
+      s.list
+        ? `\n        <ul class="ticks">${s.list.map((x) => `<li>${x}</li>`).join("")}</ul>`
+        : "";
+    const blocks = [];
+    sections.forEach((s, i) => {
+      const isCard = !s.shot && !s.embed;
+      if (isCard && blocks.at(-1)?.cards) blocks.at(-1).cards.push([s, i]);
+      else blocks.push(isCard ? { cards: [[s, i]] } : { one: [s, i] });
+    });
     return (
-      sections
-        .map((s, i) => {
+      blocks
+        .map((b, k) => {
+          const band = `step${k % 2 ? "" : " tint"}`;
+          if (b.cards?.length > 1) {
+            const cols = b.cards.length % 3 === 0 || b.cards.length > 4 ? 3 : 2;
+            const mark =
+              icon && !numbered
+                ? `<div class="glyph" aria-hidden="true">${icon}</div>\n          `
+                : "";
+            return (
+              `  <section class="${band} step-cards">\n    <div class="wrap">\n      <div class="cards cards-${cols}">\n` +
+              b.cards
+                .map(
+                  ([s, i]) =>
+                    `        <div class="card">\n          ${mark}${num(i)}<h2>${s.h}</h2>\n          <p>${s.p}</p>${ticks(s)}\n        </div>\n`,
+                )
+                .join("") +
+              `      </div>\n    </div>\n  </section>\n`
+            );
+          }
+          const [s, i] = b.one ?? b.cards[0];
           const inline = s.embed && INLINE.has(s.embed) ? "\n        " + EMBED[s.embed]() : "";
           const visual =
             s.embed && !INLINE.has(s.embed) ? EMBED[s.embed]() : s.shot ? shotTag(s) : "";
           const copy =
-            `<div class="copy">\n        ` +
-            (numbered
-              ? `<span class="num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>\n        `
-              : "") +
-            `<h2>${s.h}</h2>\n        <p>${s.p}</p>` +
-            (s.list
-              ? `\n        <ul class="ticks">${s.list.map((x) => `<li>${x}</li>`).join("")}</ul>`
-              : "") +
+            `<div class="copy">\n        ${num(i)}<h2>${s.h}</h2>\n        <p>${s.p}</p>` +
+            ticks(s) +
             inline +
             `\n      </div>`;
           const cls = visual ? `wrap spread${(flip = !flip) ? "" : " flip"}` : "wrap narrow";
-          return `  <section class="step${i % 2 ? "" : " tint"}">\n    <div class="${cls}">\n      ${copy}${visual ? "\n      " + visual : ""}\n    </div>\n  </section>\n`;
+          return `  <section class="${band}">\n    <div class="${cls}">\n      ${copy}${visual ? "\n      " + visual : ""}\n    </div>\n  </section>\n`;
         })
         .join("\n") + "\n"
     );
@@ -349,7 +386,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       ld: faqLd(file, c.faq),
       body:
         pageHead(crumbs("features.html", t.features, card.title), c.h1, c.intro, cta, heroShot) +
-        steps(sections) +
+        steps(sections, false, card.icon) +
         know(c.know) +
         faq(c.faq) +
         featureCards(t.related, p.related, p.slug),
