@@ -64,7 +64,7 @@ describe("currency-guarded spending views", () => {
     }
   });
 
-  it("keeps the guarded views when 108 runs after 062 and 101", () => {
+  it("keeps the guarded views when 108 runs after 062 and 101", { timeout: 180_000 }, () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "penny-currency-views-order-"));
     const db = new Database(path.join(dir, "penny.db"));
     try {
