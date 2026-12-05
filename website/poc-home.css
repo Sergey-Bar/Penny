@@ -422,8 +422,7 @@ main { display: block; overflow-x: clip; }
 @media (max-width: 640px) { .scroll-cue { display: none; } }
 .chapter section > .wrap > :first-child:where(div) { max-width: 780px; }
 .chapter section p { max-width: 68ch; }
-.chapter :where(section, .hero) a:not(.btn, .os-download) { color: var(--brand-fg); }
-.os-download { display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding-inline: 26px; border-radius: var(--r-pill); background: var(--surface); color: var(--ink); text-decoration: none; box-shadow: var(--shadow-1); }
+.chapter :where(section, .hero) a:not(.btn, .start-opt) { color: var(--brand-fg); }
 .os-icons { display: inline-flex; gap: 6px; color: var(--ink-3); }
 .os-icons svg { width: 18px; height: 18px; vertical-align: 0; }
 .chapter [role="tablist"] { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -438,18 +437,50 @@ dd { margin: 0; }
 .ch-1 h1 { margin: 0; letter-spacing: -0.01em; } /* looser than the scale's -0.04em, so the strokes never touch */
 .ch-1 h1 .hl { display: inline-block; }
 .ch-1 .lead { max-width: 34em; margin: 24px auto 0; color: var(--ink-2); font-size: clamp(17px, 1.4vw, 20px); line-height: 1.55; }
+/* The hero's one call to action, "בואו נתחיל", and its two options: try the demo, download. The base (no JS, reduced
+   motion, motion off) is the two options as plain buttons with their words, side by side; nothing is hidden. */
 .ch-1 .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
-.ch-1 .os-download { transition: box-shadow 160ms var(--ease), transform 120ms var(--ease); }
-.ch-1 .os-download b { font-size: 17px; font-weight: 600; }
-.ch-1 .os-download:active { transform: scale(0.97); }
-/* A phone: the two buttons share one row, equal widths, 46px tall. */
-@media (max-width: 560px) {
-  .ch-1 .cta { flex-wrap: nowrap; gap: 10px; max-width: 360px; margin-inline: auto; }
-  .ch-1 .cta > * { flex: 1 1 0; min-width: 0; min-height: 46px; padding-inline: 14px; justify-content: center; gap: 8px; }
-  .ch-1 .cta > .btn-lg, .ch-1 .os-download b { font-size: 16px; }
-  .ch-1 .cta svg { width: 18px; height: 18px; }
+.ch-1 .start-go { display: none; }
+.ch-1 .start-go .arw { width: 20px; height: 20px; transition: translate 360ms var(--ease); }
+.ch-1 .start-options { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.ch-1 .start-opt { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding-inline: 26px; border-radius: var(--r-pill); background: var(--surface); color: var(--ink); font-size: 17px; font-weight: 600; text-decoration: none; white-space: nowrap; box-shadow: var(--shadow-1); transition: background-color 160ms var(--ease), box-shadow 160ms var(--ease), transform 120ms var(--ease); }
+.ch-1 .start-opt svg { flex: none; width: 20px; height: 20px; }
+.ch-1 .start-opt.opt-demo { background: var(--brand); color: var(--brand-ink); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--brand-ink) 14%, transparent), 0 1px 2px color-mix(in srgb, var(--brand) 30%, transparent); }
+.ch-1 .start-opt:active { transform: scale(0.97); }
+.ch-1 .start-opt span { min-width: 0; overflow: hidden; }
+@media (hover: hover) {
+  .ch-1 .start-opt:not(.opt-demo):hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent), 0 1px 2px rgb(14 13 18 / 6%); }
+  .ch-1 .start-opt.opt-demo:hover { background: var(--brand-press); }
 }
-@media (hover: hover) { .ch-1 .os-download:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent), 0 1px 2px rgb(14 13 18 / 6%); } }
+@media (max-width: 560px) {
+  .ch-1 .start-options { flex-wrap: nowrap; gap: 10px; width: min(100%, 360px); }
+  .ch-1 .start-opt { flex: 1 1 0; min-width: 0; min-height: 46px; padding-inline: 14px; gap: 8px; font-size: 16px; }
+  .ch-1 .start-opt svg { width: 18px; height: 18px; }
+}
+/* With JS and motion: one button. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js:not(.motion-off) .ch-1 .start-go { display: inline-flex; gap: 10px; }
+  /* A mouse: hovering or focusing the button opens two round icon options beside it, at its inline end. They are
+     positioned out of flow, so nothing moves; each widens to its words on its own hover or focus. Escape folds them
+     (.is-closed, poc-home.js) until the pointer or the focus leaves. */
+  @media (hover: hover) and (pointer: fine) {
+    html.js:not(.motion-off) .ch-1 .start-cta { position: relative; width: fit-content; margin-inline: auto; }
+    html.js:not(.motion-off) .ch-1 .start-options { position: absolute; inset-block: 0; inset-inline-start: 100%; width: max-content; flex-wrap: nowrap; align-items: center; gap: 8px; padding-inline-start: 10px; opacity: 0; visibility: hidden; translate: 10px 0; transition: opacity 240ms var(--ease), translate 420ms var(--ease), visibility 0s linear 240ms; }
+    html.js:not(.motion-off) .ch-1 .start-cta:is(:hover, :focus-within, .is-open):not(.is-closed) .start-options { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s; }
+    html.js:not(.motion-off) .ch-1 .start-cta:is(:hover, :focus-within, .is-open):not(.is-closed) .start-go .arw { translate: -3px 0; }
+    html.js:not(.motion-off) .ch-1 .start-opt { display: grid; grid-template-columns: 20px 0fr; gap: 0; min-height: 48px; min-width: 48px; padding-inline: 14px; font-size: 15px; transition: grid-template-columns 320ms var(--ease), gap 320ms var(--ease), background-color 160ms var(--ease), box-shadow 160ms var(--ease); }
+    html.js:not(.motion-off) .ch-1 .start-opt:is(:hover, :focus-visible) { grid-template-columns: 20px 1fr; gap: 8px; }
+  }
+  /* Touch: the first tap opens the two options inline, words shown; beside the button when they fit, else just below. */
+  @media not ((hover: hover) and (pointer: fine)) {
+    html.js:not(.motion-off) .ch-1 .start-options { display: none; }
+    html.js:not(.motion-off) .ch-1 .start-cta.is-open .start-options { display: flex; animation: start-open 360ms var(--ease); }
+    html.js:not(.motion-off) .ch-1 .start-cta.is-open .start-go .arw { rotate: -90deg; }
+    html.js:not(.motion-off) .ch-1 .start-go .arw { transition: rotate 360ms var(--ease); }
+  }
+}
+@keyframes start-open { from { opacity: 0; translate: 0 -6px; } }
+@media (max-width: 560px) { .ch-1 .start-go { min-height: 48px; padding-inline: 24px; font-size: 16px; } }
 
 /* The project facts: one quiet pill under the buttons. */
 .hero-stats { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; margin: 28px 0 0; padding: 5px; list-style: none; border-radius: 24px; background: color-mix(in srgb, var(--surface) 72%, transparent); box-shadow: var(--shadow-1); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--ink-2); font-size: 14px; line-height: 1.2; }
@@ -457,9 +488,8 @@ dd { margin: 0; }
 .hero-stats li + li { border-inline-start: 1px solid var(--line); }
 .hero-stats :is(.hero-fact > span, a) { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding-inline: 14px; border-radius: var(--r-pill); }
 .ch-1 .hero-stats a { color: var(--ink-2); text-decoration: none; transition: color 160ms var(--ease), background-color 160ms var(--ease); }
-/* The two claims read as tags, apart from the counts: tinted, no hairline between them. */
+/* The claim reads as a tag, apart from the counts. */
 .hero-stats .hero-fact > span { min-height: 30px; padding-inline: 12px; background: var(--brand-soft); color: var(--brand-fg); font-size: 13.5px; font-weight: 600; }
-.hero-stats .hero-fact + .hero-fact { margin-inline-start: 4px; border: 0; }
 .hero-stats .hero-fact + li:not(.hero-fact) { margin-inline-start: 6px; }
 .hero-stats svg { width: 16px; height: 16px; vertical-align: 0; color: var(--ink-3); }
 .hero-stats b { color: var(--ink); font-size: 16px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
@@ -467,16 +497,13 @@ dd { margin: 0; }
 /* The stars count: its star turns gold, filled, on hover or focus. */
 .hero-stars svg { transition: color 200ms var(--ease), fill 200ms var(--ease); }
 .hero-stars:is(:hover, :focus-visible) svg { color: var(--gold); fill: var(--gold); }
-/* A phone: one composed card. The two claims are a quiet line of text on top (no chips), and the three counts sit in an
+/* A phone: one composed card. The claim is a quiet line of text on top (no chip), and the three counts sit in an
    even row under a hairline. */
 @media (max-width: 560px) {
   .hero-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: min(100%, 360px); padding: 10px 4px 4px; border-radius: 22px; }
   .hero-stats li { grid-column: span 2; justify-content: center; }
-  .hero-stats .hero-fact { grid-column: span 3; }
-  .hero-stats .hero-fact:first-child { justify-content: flex-end; }
-  .hero-stats .hero-fact:nth-child(2) { justify-content: flex-start; }
+  .hero-stats .hero-fact { grid-column: 1 / -1; }
   .hero-stats .hero-fact > span { min-height: 22px; padding-inline: 8px; background: none; color: var(--ink-2); font-size: 13.5px; font-weight: 500; }
-  .hero-stats .hero-fact:nth-child(2) > span::before { content: ""; width: 3px; height: 3px; margin-inline: -9px 6px; border-radius: 50%; background: var(--ink-3); }
   .hero-stats li:not(.hero-fact) { margin-block-start: 8px; padding-block-start: 4px; border-block-start: 1px solid var(--line); }
   .hero-stats .hero-fact + li:not(.hero-fact) { margin-inline-start: 0; border-inline-start: 0; }
   .hero-stats a { flex: 1; justify-content: center; gap: 5px; padding-inline: 4px; }
@@ -1665,7 +1692,7 @@ html { scroll-padding-block-end: calc(var(--float-inset) + var(--float-size) + 8
 :root.a11y-hc-light, :root.a11y-hc-light * { color-scheme: light !important; --canvas: #fff !important; --surface: #fff !important; --ink: #000 !important; --ink-2: #1f1f1f !important; --ink-3: #333 !important; --line: #555 !important; --brand: #0036a8 !important; --brand-press: #002a85 !important; --brand-ink: #fff !important; --brand-soft: #e5edff !important; --shadow-1: 0 0 0 1px #555 !important; --shadow-2: 0 0 0 2px #000 !important; }
 :root.a11y-hc-dark, :root.a11y-hc-dark * { color-scheme: dark !important; --canvas: #000 !important; --surface: #000 !important; --ink: #fff !important; --ink-2: #eee !important; --ink-3: #ccc !important; --line: #aaa !important; --brand: #9ccaff !important; --brand-press: #c4e0ff !important; --brand-ink: #000 !important; --brand-soft: #102040 !important; --shadow-1: 0 0 0 1px #aaa !important; --shadow-2: 0 0 0 2px #fff !important; }
 :root.a11y-hc :is(.ch-1, .ch-4, .ch-5 > section, .hero) { background-image: none !important; }
-:root.a11y-hc a:not(.btn, .menu-download, .os-download, .brand) { text-decoration: underline !important; text-underline-offset: 0.18em; }
+:root.a11y-hc a:not(.btn, .menu-download, .start-opt, .brand) { text-decoration: underline !important; text-underline-offset: 0.18em; }
 :root.a11y-spacing body :where(*:not(svg, svg *)) { line-height: 1.6 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
 :root.a11y-spacing body :is(p, li) + :is(p, li) { margin-block-start: 0.75em; }
 :root.a11y-font, :root.a11y-font body, :root.a11y-font body * { font-family: Arial, "Arial Hebrew", sans-serif !important; }

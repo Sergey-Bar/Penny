@@ -1193,6 +1193,40 @@ function initPan(stories) {
 }
 
 /**
+ * The hero's "בואו נתחיל": the CSS opens its two options on hover or focus with a mouse; this adds the tap that opens
+ * them on touch (and pins them with a mouse), Escape that folds them back onto the button, and aria-expanded that
+ * says whether they show.
+ */
+function initStartCta(cta) {
+  const go = cta?.querySelector(".start-go");
+  if (!go) return;
+  const fine = matchMedia("(hover: hover) and (pointer: fine)");
+  const sync = () => go.setAttribute("aria-expanded", String(!cta.classList.contains("is-closed")
+    && (cta.classList.contains("is-open") || (fine.matches && cta.matches(":hover, :focus-within")))));
+  go.addEventListener("click", () => {
+    cta.classList.remove("is-closed");
+    cta.classList.toggle("is-open");
+    sync();
+  });
+  cta.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    cta.classList.remove("is-open");
+    cta.classList.add("is-closed");
+    go.focus();
+    sync();
+  });
+  // Folded by Escape until the pointer and the focus have both left; then hover and focus open it again.
+  const reset = () => {
+    if (!cta.matches(":hover, :focus-within")) cta.classList.remove("is-closed");
+    sync();
+  };
+  cta.addEventListener("pointerleave", () => requestAnimationFrame(reset));
+  cta.addEventListener("focusout", () => requestAnimationFrame(reset));
+  cta.addEventListener("pointerenter", sync);
+  cta.addEventListener("focusin", sync);
+}
+
+/**
  * site.js puts this machine's rows first and names its system on the sheet (data-os): one row is marked. For a Mac the
  * chip decides, as in os-lead.js: Chromium can tell an Intel Mac (x86) apart; anything else keeps Apple silicon,
  * the same file the hero leads with.
@@ -1390,5 +1424,6 @@ run(initPlates, document.querySelector(".ch-2 .plates"));
 run(initPan, document.querySelector(".ch-3 #one-place .stories"));
 run(initCompare, document.querySelector(".ch-4 .compare-callout"));
 run(initDownload, document.getElementById("download-dialog"));
+run(initStartCta, document.querySelector(".ch-1 .start-cta"));
 run(initFloating);
 run(initFooter, [...document.querySelectorAll("footer .foot-col")]);

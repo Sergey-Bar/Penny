@@ -43,6 +43,19 @@ test.afterAll(() => new Promise<void>((done) => server.close(() => done())));
 test.describe("no-js render", () => {
   test.use({ javaScriptEnabled: false });
 
+  test("no-js: the hero shows both of its options as plain links with their words", async ({ page }) => {
+    await page.goto("/poc-home.html");
+    await expect(page.locator(".ch-1 .start-go")).toBeHidden();
+    const demo = page.locator(".ch-1 .opt-demo");
+    const download = page.locator(".ch-1 .opt-download");
+    await expect(demo).toBeVisible();
+    await expect(demo).toHaveText("נסו אותי");
+    await expect(demo).toHaveAttribute("href", "https://penny-finance-demo.vercel.app/");
+    await expect(download).toBeVisible();
+    await expect(download).toHaveText("הורדה בחינם");
+    await expect(download).toHaveAttribute("href", "install.html");
+  });
+
   test("no-js render shows every heading", async ({ page }) => {
     await page.goto("/poc-home.html");
     // Closed dialogs, and the deep dive collapsed under its own name, live inside <main> but are hidden by design.
@@ -489,27 +502,105 @@ for (const width of [375, 1440]) {
   });
 }
 
-// A phone: the two hero buttons share one row, equal widths, 44-48px tall; the stats pill reads as one unit, the claims
-// as quiet text above an even row of three counts, in both themes.
+// The hero's one call to action. With a mouse its two options open on hover or focus, icon-only, each widening to its
+// words; on touch the first tap opens them with their words; without JS or under reduced motion both show as plain
+// links with their words. The demo keeps today's address and the download its dialog hook.
+const DEMO_URL = "https://penny-finance-demo.vercel.app/";
+async function openHeroDownload(page: import("@playwright/test").Page) {
+  await page.locator(".ch-1 .start-go").hover();
+  await page.locator(".ch-1 .opt-download").click();
+}
+
+test("the hero's call to action: hover opens two icon options without moving anything", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/poc-home.html");
+  const cta = page.locator(".ch-1 .start-cta");
+  const go = cta.locator(".start-go");
+  const demo = cta.locator(".opt-demo");
+  const download = cta.locator(".opt-download");
+  await expect(go).toHaveText("בואו נתחיל");
+  await expect(go).toHaveAttribute("aria-expanded", "false");
+  await expect(demo).toBeHidden();
+  await expect(download).toBeHidden();
+  const rest = await page.evaluate(() => { const g = document.querySelector(".start-go")!.getBoundingClientRect(); return { go: { left: g.left, top: g.top + scrollY }, stats: document.querySelector(".hero-stats")!.getBoundingClientRect().top + scrollY }; });
+  await go.hover();
+  await expect(demo).toBeVisible();
+  await expect(download).toBeVisible();
+  await expect(go).toHaveAttribute("aria-expanded", "true");
+  await expect(demo).toHaveAttribute("href", DEMO_URL);
+  await expect(demo).toHaveAccessibleName("נסו אותי");
+  await expect(download).toHaveAttribute("data-download-open", "");
+  await expect(download).toHaveAttribute("aria-controls", "download-dialog");
+  await expect(download).toHaveAccessibleName("הורדה בחינם");
+  // Icon-only until hovered; then the option widens to its words.
+  const width = (l: typeof demo) => l.evaluate((el) => el.getBoundingClientRect().width);
+  await expect.poll(() => width(demo)).toBeLessThanOrEqual(56);
+  await download.hover();
+  await expect.poll(() => width(download)).toBeGreaterThan(100);
+  await expect(download.locator("span")).toBeVisible();
+  // Nothing moved: the button and the line under it are where they were on the page.
+  const open = await page.evaluate(() => { const g = document.querySelector(".start-go")!.getBoundingClientRect(); return { go: { left: g.left, top: g.top + scrollY }, stats: document.querySelector(".hero-stats")!.getBoundingClientRect().top + scrollY }; });
+  expect(open.go.left).toBeCloseTo(rest.go.left, 0);
+  expect(open.go.top).toBeCloseTo(rest.go.top, 0);
+  expect(open.stats).toBeCloseTo(rest.stats, 0);
+  await download.click();
+  await expect(page.locator("#download-dialog")).toBeVisible();
+});
+
+test("the hero's call to action by keyboard: Tab reaches both options, Escape folds them", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/poc-home.html");
+  const go = page.locator(".ch-1 .start-go");
+  await go.focus();
+  await expect(go).toBeFocused();
+  await expect(go).toHaveAttribute("aria-expanded", "true");
+  for (const name of ["נסו אותי", "הורדה בחינם"]) {
+    await page.keyboard.press("Tab");
+    const focused = page.locator(":focus");
+    await expect(focused).toHaveAccessibleName(name);
+    await expect(focused).toBeVisible();
+    // A visible focus ring, and the option shows its words.
+    expect(await focused.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe("none");
+    await expect(focused.locator("span")).toBeVisible();
+  }
+  await page.keyboard.press("Escape");
+  await expect(go).toBeFocused();
+  await expect(go).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator(".ch-1 .opt-demo")).toBeHidden();
+});
+
 for (const colorScheme of ["light", "dark"] as const) {
-  test(`the phone hero: one row of buttons and one composed stats pill (${colorScheme})`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme });
-    await page.setViewportSize({ width: 375, height: 812 });
+  test(`the phone hero: one tap opens the two options with their words, and the stats pill is one card (${colorScheme})`, async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, locale: "he-IL", colorScheme });
+    const page = await context.newPage();
+    await page.route("https://api.github.com/**", (route) => route.abort());
     await page.goto("/poc-home.html");
-    const btns = await page.locator(".ch-1 .cta > *").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
-    expect(btns).toHaveLength(2);
-    expect(Math.abs(btns[0].top - btns[1].top)).toBeLessThanOrEqual(1);
-    expect(Math.abs(btns[0].width - btns[1].width)).toBeLessThanOrEqual(1);
-    for (const b of btns) {
-      expect(b.height).toBeGreaterThanOrEqual(44);
-      expect(b.height).toBeLessThanOrEqual(48);
-      expect(b.left).toBeGreaterThanOrEqual(0);
-      expect(b.right).toBeLessThanOrEqual(375);
+    const go = page.locator(".ch-1 .start-go");
+    await expect(go).toBeVisible();
+    await expect(page.locator(".ch-1 .start-options")).toBeHidden();
+    const goBox = (await go.boundingBox())!;
+    expect(goBox.height).toBeGreaterThanOrEqual(44);
+    expect(goBox.height).toBeLessThanOrEqual(48);
+    await go.tap();
+    await expect(go).toHaveAttribute("aria-expanded", "true");
+    const opts = await page.locator(".ch-1 .start-opt").evaluateAll((els) => els.map((e) => ({ r: e.getBoundingClientRect().toJSON(), label: e.querySelector("span")!.getBoundingClientRect().width })));
+    expect(opts).toHaveLength(2);
+    expect(Math.abs(opts[0].r.top - opts[1].r.top)).toBeLessThanOrEqual(1); // one compact row
+    expect(Math.abs(opts[0].r.width - opts[1].r.width)).toBeLessThanOrEqual(1);
+    for (const o of opts) {
+      expect(o.label).toBeGreaterThan(20); // the words show: nothing hover-only on touch
+      expect(o.r.height).toBeGreaterThanOrEqual(44);
+      expect(o.r.height).toBeLessThanOrEqual(48);
+      expect(o.r.left).toBeGreaterThanOrEqual(0);
+      expect(o.r.right).toBeLessThanOrEqual(375);
     }
-    const facts = await page.locator(".hero-stats .hero-fact > span").evaluateAll((els) => els.map((e) => ({ r: e.getBoundingClientRect().toJSON(), bg: getComputedStyle(e).backgroundColor })));
-    expect(facts).toHaveLength(2);
-    for (const f of facts) expect(f.bg).toBe("rgba(0, 0, 0, 0)"); // text, not chips
-    expect(Math.abs(facts[0].r.top - facts[1].r.top)).toBeLessThanOrEqual(1);
+    await expect(page.locator(".ch-1 .opt-demo")).toHaveAttribute("href", DEMO_URL);
+    await page.locator(".ch-1 .opt-download").tap();
+    await expect(page.locator("#download-dialog")).toBeVisible();
+    // The stats pill: "קוד פתוח" as quiet text over an even row of three counts; "חינם" moved into the download.
+    const facts = await page.locator(".hero-stats .hero-fact > span").evaluateAll((els) => els.map((e) => ({ text: e.textContent, r: e.getBoundingClientRect().toJSON(), bg: getComputedStyle(e).backgroundColor })));
+    expect(facts.map((f) => f.text)).toEqual(["קוד פתוח"]);
+    expect(facts[0].bg).toBe("rgba(0, 0, 0, 0)");
     const counts = await page.locator(".hero-stats li:not(.hero-fact)").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
     expect(counts).toHaveLength(3);
     for (const c of counts) {
@@ -517,10 +608,19 @@ for (const colorScheme of ["light", "dark"] as const) {
       expect(Math.abs(c.width - counts[0].width)).toBeLessThanOrEqual(1);
       expect(c.top).toBeGreaterThan(facts[0].r.bottom);
     }
-    const pill = await page.locator(".hero-stats").evaluate((el) => el.getBoundingClientRect().toJSON());
-    for (const r of [...facts.map((f) => f.r), ...counts]) expect(inside(r, pill)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await context.close();
   });
 }
+
+test("under reduced motion the hero shows both options as plain links with their words", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/poc-home.html");
+  await expect(page.locator(".ch-1 .start-go")).toBeHidden();
+  await expect(page.locator(".ch-1 .opt-demo")).toHaveText("נסו אותי");
+  await expect(page.locator(".ch-1 .opt-download")).toHaveText("הורדה בחינם");
+  for (const l of await page.locator(".ch-1 .start-opt").all()) await expect(l).toBeVisible();
+});
 
 // #privacy: the whole computer (screen, chin, stand and its shadow) sits inside its own box, and the lanes still end on
 // its screen's edge.
@@ -771,7 +871,7 @@ test("the download sheet leads with this machine's file as a large card", async 
   await page.goto("/poc-home.html");
   await page.waitForLoadState("networkidle");
   expect(sizeCalls).toEqual([]); // the size is asked for only once the sheet opens
-  await page.locator(".ch-1 .cta [data-download-open]").click();
+  await openHeroDownload(page);
   const dialog = page.locator("#download-dialog");
   await expect(dialog).toBeVisible();
   const card = dialog.locator(".download-option.is-recommended");
@@ -839,7 +939,7 @@ test("a malformed address hash does not stop the page", async ({ page }) => {
   await page.goto("/poc-home.html#%E0%A4%A");
   // The parts that start last still ran: the accessibility button is docked in the bar, and the download sheet opens.
   await expect(page.locator(".nav .a11y-trigger")).toBeVisible();
-  await page.locator(".ch-1 .cta [data-download-open]").click();
+  await openHeroDownload(page);
   await expect(page.locator("#download-dialog")).toBeVisible();
   expect(errors).toEqual([]);
 });
