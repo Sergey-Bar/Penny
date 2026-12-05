@@ -118,7 +118,7 @@ const list = [
 ];
 
 const TAIL = {
-  he: "Penny היא תוכנה חינמית בקוד פתוח שרצה על המחשב שלכם. כך הן נראות זו מול זו, לפי מה שמתפרסם באתר או בחנות האפליקציות של כל מוצר.",
+  he: "האפליקציה שלנו היא תוכנה חינמית בקוד פתוח שרצה על המחשב שלכם. כך הן נראות זו מול זו, לפי מה שמתפרסם באתר או בחנות האפליקציות של כל מוצר.",
   en: "Penny is free, open-source software that runs on your own computer. This is how they look side by side, going by what each product says on its own site or app-store page.",
 };
 const text = (p, lang) => {

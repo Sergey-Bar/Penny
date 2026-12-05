@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>חיבור בוט הטלגרם · Penny</title>
-<meta name="description" content="יוצרים בוט פרטי בטלגרם, מדביקים את הטוקן ב-Penny, מחברים את הצ׳אט בלחיצה על Start, ומקבלים סיכומים, תזכורות והתראות. אפשר להסתיר סכומים.">
+<meta name="description" content="יוצרים בוט פרטי בטלגרם, מדביקים את הטוקן באפליקציה, מחברים את הצ׳אט בלחיצה על Start, ומקבלים סיכומים, תזכורות והתראות. אפשר להסתיר סכומים.">
 <meta property="og:title" content="חיבור בוט הטלגרם · Penny">
-<meta property="og:description" content="יוצרים בוט פרטי בטלגרם, מדביקים את הטוקן ב-Penny, מחברים את הצ׳אט בלחיצה על Start, ומקבלים סיכומים, תזכורות והתראות. אפשר להסתיר סכומים.">
+<meta property="og:description" content="יוצרים בוט פרטי בטלגרם, מדביקים את הטוקן באפליקציה, מחברים את הצ׳אט בלחיצה על Start, ומקבלים סיכומים, תזכורות והתראות. אפשר להסתיר סכומים.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2315141a'/%3E%3Crect x='10' y='11' width='4' height='10' rx='2' fill='white'/%3E%3Crect x='18' y='11' width='4' height='10' rx='2' fill='white'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/rubik-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -29,7 +29,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: כל הכסף של הבית, במחשב שלכם">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/guide-connect-the-telegram-bot.html","mainEntity":[{"@type":"Question","name":"למה צריך ליצור בוט משלי?","acceptedAnswer":{"@type":"Answer","text":"כי אין שרת של Penny באמצע. הבוט שייך לכם, והטוקן שלו נשמר מוצפן במחשב שלכם בלבד."}},{"@type":"Question","name":"מישהו אחר יכול לדבר עם הבוט שלי?","acceptedAnswer":{"@type":"Answer","text":"הבוט מחובר לצ׳אט אחד, זה שלחצתם בו Start מתוך Penny, ועונה רק לו."}},{"@type":"Question","name":"מה עוד אפשר לעשות מהצ׳אט?","acceptedAnswer":{"@type":"Answer","text":"לסווג תנועות חדשות, להעביר לבוט הודעת SMS על חיוב בכרטיס כדי לשמור אותה, ולבקש סנכרון. כל מה שהבוט עושה."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/guide-connect-the-telegram-bot.html","mainEntity":[{"@type":"Question","name":"למה צריך ליצור בוט משלי?","acceptedAnswer":{"@type":"Answer","text":"כי אין שרת שלנו באמצע. הבוט שייך לכם, והטוקן שלו נשמר מוצפן במחשב שלכם בלבד."}},{"@type":"Question","name":"מישהו אחר יכול לדבר עם הבוט שלי?","acceptedAnswer":{"@type":"Answer","text":"הבוט מחובר לצ׳אט אחד, זה שלחצתם בו Start מתוך האפליקציה, ועונה רק לו."}},{"@type":"Question","name":"מה עוד אפשר לעשות מהצ׳אט?","acceptedAnswer":{"@type":"Answer","text":"לסווג תנועות חדשות, להעביר לבוט הודעת SMS על חיוב בכרטיס כדי לשמור אותה, ולבקש סנכרון. כל מה שהבוט עושה."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -80,7 +80,7 @@
     <div class="wrap">
       <nav class="crumbs" aria-label="מיקום באתר"><a href="guides.html">מדריכים</a><span aria-hidden="true">/</span><span aria-current="page">חיבור בוט הטלגרם</span></nav>
       <h1>איך מחברים את בוט הטלגרם ומקבלים עדכונים לטלפון.</h1>
-      <p class="lead">הבוט הוא שלכם: אתם יוצרים אותו בטלגרם, והוא מדבר רק עם Penny שעל המחשב שלכם ורק עם הצ׳אט שלכם. ההגדרה לוקחת כמה דקות.</p>
+      <p class="lead">הבוט הוא שלכם: אתם יוצרים אותו בטלגרם, והוא מדבר רק עם האפליקציה שעל המחשב שלכם ורק עם הצ׳אט שלכם. ההגדרה לוקחת כמה דקות.</p>
     </div>
   </div>
 
@@ -90,7 +90,7 @@
         <div class="card">
           <span class="num" aria-hidden="true">01</span>
         <h2>פותחים את הגדרות הטלגרם</h2>
-          <p>ב-Penny נכנסים ל<b>הגדרות ← טלגרם</b>. ההגדרה שם מחולקת לשני שלבים: יוצרים בוט, ואז מחברים את הצ׳אט.</p>
+          <p>באפליקציה נכנסים ל<b>הגדרות ← טלגרם</b>. ההגדרה שם מחולקת לשני שלבים: יוצרים בוט, ואז מחברים את הצ׳אט.</p>
         </div>
         <div class="card">
           <span class="num" aria-hidden="true">02</span>
@@ -100,13 +100,13 @@
         </div>
         <div class="card">
           <span class="num" aria-hidden="true">03</span>
-        <h2>מדביקים את הטוקן ב-Penny</h2>
-          <p>חוזרים ל-Penny, מדביקים את הטוקן בשדה <b>טוקן הבוט</b> ולוחצים <b>חיבור</b>. הטוקן נשמר מוצפן במחשב הזה בלבד. אם טלגרם לא מאשרת אותו, בודקים שהעתקתם אותו במלואו ושיש חיבור לאינטרנט.</p>
+        <h2>מדביקים את הטוקן באפליקציה</h2>
+          <p>חוזרים לאפליקציה, מדביקים את הטוקן בשדה <b>טוקן הבוט</b> ולוחצים <b>חיבור</b>. הטוקן נשמר מוצפן במחשב הזה בלבד. אם טלגרם לא מאשרת אותו, בודקים שהעתקתם אותו במלואו ושיש חיבור לאינטרנט.</p>
         </div>
         <div class="card">
           <span class="num" aria-hidden="true">04</span>
         <h2>מחברים את הצ׳אט</h2>
-          <p>ב<b>שלב 2: מחברים את הצ׳אט</b> לוחצים על הכפתור שפותח את הבוט בטלגרם, ושם לוחצים <b>Start</b>. זה מחבר את הצ׳אט שלכם, ורק אותו. ב-Penny מופיע שהבוט מחובר.</p>
+          <p>ב<b>שלב 2: מחברים את הצ׳אט</b> לוחצים על הכפתור שפותח את הבוט בטלגרם, ושם לוחצים <b>Start</b>. זה מחבר את הצ׳אט שלכם, ורק אותו. באפליקציה מופיע שהבוט מחובר.</p>
         </div>
         <div class="card">
           <span class="num" aria-hidden="true">05</span>
@@ -131,7 +131,7 @@
   <section id="know">
     <div class="wrap narrow">
       <h2>טוב לדעת</h2>
-      <ul class="ticks"><li>הבוט פועל כשהמחשב עם Penny דולק, ושותק כשהאפליקציה נעולה.</li><li>הסיכומים וההתראות עוברים דרך טלגרם. זה אחד הדברים היחידים שיוצאים מהמחשב, ורק כי חיברתם את הבוט.</li><li>כדי להפסיק, לוחצים <b>ניתוק הבוט</b> באותו עמוד בהגדרות.</li></ul>
+      <ul class="ticks"><li>הבוט פועל כשהמחשב עם האפליקציה דולק, ושותק כשהאפליקציה נעולה.</li><li>הסיכומים וההתראות עוברים דרך טלגרם. זה אחד הדברים היחידים שיוצאים מהמחשב, ורק כי חיברתם את הבוט.</li><li>כדי להפסיק, לוחצים <b>ניתוק הבוט</b> באותו עמוד בהגדרות.</li></ul>
     </div>
   </section>
 
@@ -139,8 +139,8 @@
     <div class="wrap narrow">
       <h2>שאלות ותשובות</h2>
       <div class="faq">
-        <details><summary>למה צריך ליצור בוט משלי?</summary><p>כי אין שרת של Penny באמצע. הבוט שייך לכם, והטוקן שלו נשמר מוצפן במחשב שלכם בלבד.</p></details>
-        <details><summary>מישהו אחר יכול לדבר עם הבוט שלי?</summary><p>הבוט מחובר לצ׳אט אחד, זה שלחצתם בו Start מתוך Penny, ועונה רק לו.</p></details>
+        <details><summary>למה צריך ליצור בוט משלי?</summary><p>כי אין שרת שלנו באמצע. הבוט שייך לכם, והטוקן שלו נשמר מוצפן במחשב שלכם בלבד.</p></details>
+        <details><summary>מישהו אחר יכול לדבר עם הבוט שלי?</summary><p>הבוט מחובר לצ׳אט אחד, זה שלחצתם בו Start מתוך האפליקציה, ועונה רק לו.</p></details>
         <details><summary>מה עוד אפשר לעשות מהצ׳אט?</summary><p>לסווג תנועות חדשות, להעביר לבוט הודעת SMS על חיוב בכרטיס כדי לשמור אותה, ולבקש סנכרון. <a href="feature-telegram-bot.html">כל מה שהבוט עושה</a>.</p></details>
       </div>
     </div>

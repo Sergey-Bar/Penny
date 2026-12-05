@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>בוט טלגרם · Penny</title>
-<meta name="description" content="בוט טלגרם פרטי שמדבר עם Penny שעל המחשב שלכם: סיכום שלוש פעמים בשבוע, משוב אחרי כל סנכרון, תזכורות לפני חיובים והתראות כשבנק מפסיק להסתנכרן.">
+<meta name="description" content="בוט טלגרם פרטי שמדבר עם האפליקציה שעל המחשב שלכם: סיכום שלוש פעמים בשבוע, משוב אחרי כל סנכרון, תזכורות לפני חיובים והתראות כשבנק מפסיק להסתנכרן.">
 <meta property="og:title" content="בוט טלגרם · Penny">
-<meta property="og:description" content="בוט טלגרם פרטי שמדבר עם Penny שעל המחשב שלכם: סיכום שלוש פעמים בשבוע, משוב אחרי כל סנכרון, תזכורות לפני חיובים והתראות כשבנק מפסיק להסתנכרן.">
+<meta property="og:description" content="בוט טלגרם פרטי שמדבר עם האפליקציה שעל המחשב שלכם: סיכום שלוש פעמים בשבוע, משוב אחרי כל סנכרון, תזכורות לפני חיובים והתראות כשבנק מפסיק להסתנכרן.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2315141a'/%3E%3Crect x='10' y='11' width='4' height='10' rx='2' fill='white'/%3E%3Crect x='18' y='11' width='4' height='10' rx='2' fill='white'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/rubik-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -29,7 +29,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: כל הכסף של הבית, במחשב שלכם">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-telegram-bot.html","mainEntity":[{"@type":"Question","name":"איך מחברים את הבוט?","acceptedAnswer":{"@type":"Answer","text":"יוצרים בוט אצל BotFather בטלגרם, מדביקים את האסימון שלו בהגדרות של Penny, פותחים את הבוט ולוחצים Start. המדריך המלא."}},{"@type":"Question","name":"זה עובד מחוץ לבית?","acceptedAnswer":{"@type":"Answer","text":"כן. הבוט הוא החלון החוצה: סיכומים, תזכורות וסנכרון לפי בקשה מכל מקום, בלי לפתוח את האפליקציה לאינטרנט."}},{"@type":"Question","name":"מי רואה את ההודעות?","acceptedAnswer":{"@type":"Answer","text":"אתם וטלגרם. ההודעות נשלחות מ-Penny שעל המחשב שלכם ישירות לטלגרם, ואין שרת של Penny באמצע."}},{"@type":"Question","name":"חייבים טלגרם כדי להשתמש ב-Penny?","acceptedAnswer":{"@type":"Answer","text":"לא. הכול עובד גם בלי הבוט. הוא תוספת למי שרוצה עדכונים בטלפון."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-telegram-bot.html","mainEntity":[{"@type":"Question","name":"איך מחברים את הבוט?","acceptedAnswer":{"@type":"Answer","text":"יוצרים בוט אצל BotFather בטלגרם, מדביקים את האסימון שלו בהגדרות האפליקציה, פותחים את הבוט ולוחצים Start. המדריך המלא."}},{"@type":"Question","name":"זה עובד מחוץ לבית?","acceptedAnswer":{"@type":"Answer","text":"כן. הבוט הוא החלון החוצה: סיכומים, תזכורות וסנכרון לפי בקשה מכל מקום, בלי לפתוח את האפליקציה לאינטרנט."}},{"@type":"Question","name":"מי רואה את ההודעות?","acceptedAnswer":{"@type":"Answer","text":"אתם וטלגרם. ההודעות נשלחות מהמחשב שלכם ישירות לטלגרם, ואין שרת שלנו באמצע."}},{"@type":"Question","name":"חייבים טלגרם כדי להשתמש באפליקציה?","acceptedAnswer":{"@type":"Answer","text":"לא. הכול עובד גם בלי הבוט. הוא תוספת למי שרוצה עדכונים בטלפון."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -80,7 +80,7 @@
     <div class="wrap">
       <nav class="crumbs" aria-label="מיקום באתר"><a href="features.html">פיצ'רים</a><span aria-hidden="true">/</span><span aria-current="page">בוט טלגרם</span></nav>
       <h1>הכסף שלכם, בצ'אט בטלגרם.</h1>
-      <p class="lead">יוצרים בוט פרטי משלכם בטלגרם, מדביקים את האסימון שלו בהגדרות ולוחצים Start. הוא עונה רק לצ'אט שלכם, ומדבר עם Penny שעל המחשב שלכם, לא עם שרת שלנו.</p>
+      <p class="lead">יוצרים בוט פרטי משלכם בטלגרם, מדביקים את האסימון שלו בהגדרות ולוחצים Start. הוא עונה רק לצ'אט שלכם, ומדבר עם האפליקציה שעל המחשב שלכם, לא עם שרת שלנו.</p>
       <div class="cta"><a class="btn btn-primary" href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">הורדה</a></div>
     </div>
   </div>
@@ -148,7 +148,7 @@
   <section id="know">
     <div class="wrap narrow">
       <h2>טוב לדעת</h2>
-      <ul class="ticks"><li>הבוט עונה רק לצ'אט שחיברתם, ושותק כשהאפליקציה נעולה.</li><li>אפשר להסתיר סכומים בצ'אט.</li><li>הסיכומים וההתראות עוברים דרך טלגרם. זה אחד הדברים היחידים שיוצאים מהמחשב, ורק אם חיברתם את הבוט.</li><li>הבוט פועל כשהמחשב עם Penny דולק.</li></ul>
+      <ul class="ticks"><li>הבוט עונה רק לצ'אט שחיברתם, ושותק כשהאפליקציה נעולה.</li><li>אפשר להסתיר סכומים בצ'אט.</li><li>הסיכומים וההתראות עוברים דרך טלגרם. זה אחד הדברים היחידים שיוצאים מהמחשב, ורק אם חיברתם את הבוט.</li><li>הבוט פועל כשהמחשב עם האפליקציה דולק.</li></ul>
     </div>
   </section>
 
@@ -156,10 +156,10 @@
     <div class="wrap narrow">
       <h2>שאלות ותשובות</h2>
       <div class="faq">
-        <details><summary>איך מחברים את הבוט?</summary><p>יוצרים בוט אצל BotFather בטלגרם, מדביקים את האסימון שלו בהגדרות של Penny, פותחים את הבוט ולוחצים Start. <a href='guide-connect-the-telegram-bot.html'>המדריך המלא</a>.</p></details>
+        <details><summary>איך מחברים את הבוט?</summary><p>יוצרים בוט אצל BotFather בטלגרם, מדביקים את האסימון שלו בהגדרות האפליקציה, פותחים את הבוט ולוחצים Start. <a href='guide-connect-the-telegram-bot.html'>המדריך המלא</a>.</p></details>
         <details><summary>זה עובד מחוץ לבית?</summary><p>כן. הבוט הוא החלון החוצה: סיכומים, תזכורות וסנכרון לפי בקשה מכל מקום, בלי לפתוח את האפליקציה לאינטרנט.</p></details>
-        <details><summary>מי רואה את ההודעות?</summary><p>אתם וטלגרם. ההודעות נשלחות מ-Penny שעל המחשב שלכם ישירות לטלגרם, ואין שרת של Penny באמצע.</p></details>
-        <details><summary>חייבים טלגרם כדי להשתמש ב-Penny?</summary><p>לא. הכול עובד גם בלי הבוט. הוא תוספת למי שרוצה עדכונים בטלפון.</p></details>
+        <details><summary>מי רואה את ההודעות?</summary><p>אתם וטלגרם. ההודעות נשלחות מהמחשב שלכם ישירות לטלגרם, ואין שרת שלנו באמצע.</p></details>
+        <details><summary>חייבים טלגרם כדי להשתמש באפליקציה?</summary><p>לא. הכול עובד גם בלי הבוט. הוא תוספת למי שרוצה עדכונים בטלפון.</p></details>
       </div>
     </div>
   </section>
