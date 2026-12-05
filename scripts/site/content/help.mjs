@@ -10,6 +10,7 @@ const help = {
     lead: "זה פרויקט קוד פתוח בלי מוקד תמיכה. במקום זה, הכול כתוב ופתוח: מדריכים, מסמכים, ומקום לשאול ולדווח.",
     groups: [
       {
+        id: "start",
         h: "מתחילים",
         p: "מתחילים בהתקנה, וממשיכים לפי הצורך עם מדריך קצר ומעשי.",
         links: [
@@ -26,6 +27,7 @@ const help = {
         ],
       },
       {
+        id: "trouble",
         h: "משהו לא עובד",
         p: "רוב התקלות הן בהתקנה או בסנכרון עם בנק, ולרובן יש פתרון כתוב.",
         links: [
@@ -47,6 +49,7 @@ const help = {
         ],
       },
       {
+        id: "docs",
         h: "מסמכים מפורטים",
         p: "המסמכים המלאים נמצאים בגיטהאב, באנגלית.",
         links: [
@@ -79,6 +82,7 @@ const help = {
         ],
       },
       {
+        id: "updates",
         h: "עדכוני הפרויקט",
         p: "השינויים, התוכניות והעדכונים מתועדים בפומבי.",
         links: [
@@ -88,6 +92,7 @@ const help = {
         ],
       },
       {
+        id: "security",
         h: "אבטחה ותרומה לפרויקט",
         p: "מצאתם בעיית אבטחה, או רוצים לעזור? כך עושים את זה נכון.",
         links: [
@@ -113,6 +118,7 @@ const help = {
     lead: "Penny is an open-source project with no support desk. Instead, everything is written down and open: guides, docs, and a place to ask and report.",
     groups: [
       {
+        id: "start",
         h: "Getting started",
         p: "Start with the install steps, then use a practical guide if you need one.",
         links: [
@@ -129,6 +135,7 @@ const help = {
         ],
       },
       {
+        id: "trouble",
         h: "Something isn't working",
         p: "Most problems are with installing or with a bank sync, and most have a written fix.",
         links: [
@@ -150,6 +157,7 @@ const help = {
         ],
       },
       {
+        id: "docs",
         h: "Detailed docs",
         p: "The full documents are on GitHub.",
         links: [
@@ -186,6 +194,7 @@ const help = {
         ],
       },
       {
+        id: "updates",
         h: "Project updates",
         p: "Changes, plans and release notes are documented in public.",
         links: [
@@ -199,6 +208,7 @@ const help = {
         ],
       },
       {
+        id: "security",
         h: "Security and contributing",
         p: "Found a security problem, or want to help? Here is how to do it right.",
         links: [

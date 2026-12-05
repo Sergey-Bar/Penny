@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="../lang.js?v=2"></script>
-<link rel="stylesheet" href="../assets/site.bundle.css?v=fd9f9bdc">
+<link rel="stylesheet" href="../assets/site.bundle.css?v=b35329de">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/guide-backup-and-move-computers.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/guide-backup-and-move-computers.html">
@@ -80,63 +80,88 @@
       <nav class="crumbs" aria-label="Breadcrumb"><a href="guides.html">Guides</a><span aria-hidden="true">/</span><span aria-current="page">Back up and move computers</span></nav>
       <h1>How to back up Penny and move to a new computer.</h1>
       <p class="lead">All your data lives on one computer, so backing it up is up to you. One backup file holds everything, opens only with your passphrase, and is all you need to restore on another machine.</p>
+      <dl class="gx-meta">
+        <div><dt>Time</dt><dd>About 10 minutes</dd></div>
+        <div><dt>Level</dt><dd>Beginner</dd></div>
+        <div class="gx-needs"><dt>You need</dt><dd><ul><li>A backup passphrase of at least 8 characters</li><li>A folder your cloud syncs, for automatic backup</li></ul></dd></div>
+      </dl>
     </div>
   </div>
 
-  <section class="step tint step-cards">
-    <div class="wrap">
-      <div class="cards cards-3">
-        <div class="card">
-          <span class="num" aria-hidden="true">01</span>
-        <h2>Create an encrypted backup file</h2>
+  <div class="wrap gx-article">
+    <details class="gx-toc" open data-gx-toc>
+      <summary>On this page</summary>
+      <ol>
+        <li><a href="#step-1">Create an encrypted backup file</a></li>
+        <li><a href="#step-2">Keep the passphrase somewhere safe</a></li>
+        <li><a href="#step-3">Turn on automatic backup</a></li>
+        <li><a href="#step-4">Install Penny on the new computer</a></li>
+        <li><a href="#step-5">Restore from the backup</a></li>
+        <li><a href="#step-6">Check that everything is back</a></li>
+        <li><a href="#know">Good to know</a></li>
+        <li><a href="#faq">Questions and answers</a></li>
+      </ol>
+    </details>
+    <div class="gx-body">
+      <ol class="gx-steps">
+        <li class="gx-step" id="step-1">
+          <span class="gx-n" aria-hidden="true">1</span>
+          <h2>Create an encrypted backup file</h2>
           <p>Under <b>Settings → Import/Export</b> find <b>Full backup and restore</b>. Type a <b>Backup passphrase</b> of at least 8 characters and press <b>Download backup</b>. The file holds the database and the key that decrypts your stored bank credentials.</p>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">02</span>
-        <h2>Keep the passphrase somewhere safe</h2>
+        </li>
+        <li class="gx-step" id="step-2">
+          <span class="gx-n" aria-hidden="true">2</span>
+          <h2>Keep the passphrase somewhere safe</h2>
           <p>Without the passphrase the file cannot be opened, by us either. Keep it in a password manager or somewhere else that doesn't depend on this computer.</p>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">03</span>
-        <h2>Turn on automatic backup</h2>
+        </li>
+        <li class="gx-step" id="step-3">
+          <span class="gx-n" aria-hidden="true">3</span>
+          <h2>Turn on automatic backup</h2>
           <p>On the same page, under <b>Automatic cloud backup</b>, an encrypted copy of all your data is saved by itself into a folder you choose.</p>
-        <ul class="ticks"><li>First save a <b>Backup passphrase</b></li><li>In <b>Backup folder</b>, type the full path of a folder that Google Drive, OneDrive, Dropbox or iCloud syncs</li><li>Turn on <b>Automatic backup</b></li><li>The newest 7 backups are kept, and older ones are deleted</li></ul>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">04</span>
-        <h2>Install Penny on the new computer</h2>
+          <ul class="ticks"><li>First save a <b>Backup passphrase</b></li><li>In <b>Backup folder</b>, type the full path of a folder that Google Drive, OneDrive, Dropbox or iCloud syncs</li><li>Turn on <b>Automatic backup</b></li><li>The newest 7 backups are kept, and older ones are deleted</li></ul>
+        </li>
+        <li class="gx-step" id="step-4">
+          <span class="gx-n" aria-hidden="true">4</span>
+          <h2>Install Penny on the new computer</h2>
           <p>Install as usual from the <a href="install.html">install page</a>, and bring the latest backup file, from the cloud folder or on a portable drive.</p>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">05</span>
-        <h2>Restore from the backup</h2>
+        </li>
+        <li class="gx-step" id="step-5">
+          <span class="gx-n" aria-hidden="true">5</span>
+          <h2>Restore from the backup</h2>
           <p>In <b>Full backup and restore</b>, under <b>Restore from a backup</b>, press <b>Choose a backup file</b>, type the passphrase, tick <b>I understand the current data will be replaced</b> and press <b>Restore</b>. When it finishes it tells you how many transactions were restored.</p>
-        <ul class="ticks"><li>If the app lock is on, turn it off under <b>Privacy & security</b>, restore, then turn it on again</li></ul>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">06</span>
-        <h2>Check that everything is back</h2>
+          <ul class="ticks"><li>If the app lock is on, turn it off under <b>Privacy & security</b>, restore, then turn it on again</li></ul>
+        </li>
+        <li class="gx-step" id="step-6">
+          <span class="gx-n" aria-hidden="true">6</span>
+          <h2>Check that everything is back</h2>
           <p>Run a sync to make sure the bank connections work, and set the automatic backup folder on the new computer, because its path may be different.</p>
+        </li>
+      </ol>
+      <section id="know" class="gx-know">
+        <h2>Good to know</h2>
+        <div class="gx-callout gx-warn"><p><b>Warning</b> Restoring replaces all current data. A copy of it is saved in the backups folder first, and you have to confirm explicitly.</p></div>
+        <div class="gx-callout gx-note"><p><b>Note</b> Automatic backup doesn't run while the app is locked. It runs once you unlock it.</p></div>
+        <div class="gx-callout gx-warn"><p><b>Warning</b> The CSV export of transactions is not encrypted: anyone who gets the file can read everything. To keep a copy, use the encrypted backup.</p></div>
+        <div class="gx-callout gx-note"><p><b>Note</b> On a source install you can also copy the data folder to the new computer. <a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">Details in the install guide</a>.</p></div>
+      </section>
+      <section id="faq" class="gx-faq">
+        <h2>Questions and answers</h2>
+        <div class="faq">
+          <details><summary>I forgot the backup passphrase. Can I restore?</summary><p>No. Without the passphrase the file does not open. If the data is still on the old computer, create a new backup there with a new passphrase.</p></details>
+          <details><summary>Does the backup include my bank passwords?</summary><p>It includes the key that decrypts your bank credentials, so after a restore the connections work without typing them again. That is why the file should be protected by a strong passphrase.</p></details>
+          <details><summary>Is it safe to put the backup in the cloud?</summary><p>The file is encrypted and opens only with the backup passphrase, so the cloud provider can't read it. <a href="feature-privacy-security.html">More on privacy and security</a>.</p></details>
         </div>
-      </div>
+      </section>
     </div>
-  </section>
+  </div>
 
-  <section id="know">
-    <div class="wrap narrow">
-      <h2>Good to know</h2>
-      <ul class="ticks"><li>Restoring replaces all current data. A copy of it is saved in the backups folder first, and you have to confirm explicitly.</li><li>Automatic backup doesn't run while the app is locked. It runs once you unlock it.</li><li>The CSV export of transactions is not encrypted: anyone who gets the file can read everything. To keep a copy, use the encrypted backup.</li><li>On a source install you can also copy the data folder to the new computer. <a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">Details in the install guide</a>.</li></ul>
-    </div>
-  </section>
-
-  <section id="faq" class="tint">
-    <div class="wrap narrow">
-      <h2>Questions and answers</h2>
-      <div class="faq">
-        <details><summary>I forgot the backup passphrase. Can I restore?</summary><p>No. Without the passphrase the file does not open. If the data is still on the old computer, create a new backup there with a new passphrase.</p></details>
-        <details><summary>Does the backup include my bank passwords?</summary><p>It includes the key that decrypts your bank credentials, so after a restore the connections work without typing them again. That is why the file should be protected by a strong passphrase.</p></details>
-        <details><summary>Is it safe to put the backup in the cloud?</summary><p>The file is encrypted and opens only with the backup passphrase, so the cloud provider can't read it. <a href="feature-privacy-security.html">More on privacy and security</a>.</p></details>
+  <section class="gx-next-band">
+    <div class="wrap">
+      <p class="gx-kicker">Next guide</p>
+      <div class="gx-next">
+        <a class="feat gx-card" href="guide-connect-your-first-bank.html"><span class="gx-card-n" aria-hidden="true">01</span><h2>How to connect your first bank and see your transactions.</h2><p>From install to a first automatic sync: picking a bank or card company, entering your sign-in details, the one-time code, and daily sync. And what to do when a connection doesn't work.</p><span class="gx-card-meta">About 10 minutes · Beginner</span><span class="more"><span>Read the guide</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></a>
       </div>
+      <p class="gx-all"><a class="more" href="guides.html"><span>All guides</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></a></p>
     </div>
   </section>
 
@@ -153,6 +178,7 @@
     </div>
   </section>
 
+<script type="module" src="../assets/site-guides.js?v=1"></script>
 </main>
 
 <footer>

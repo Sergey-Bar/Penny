@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="../lang.js?v=2"></script>
-<link rel="stylesheet" href="../assets/site.bundle.css?v=fd9f9bdc">
+<link rel="stylesheet" href="../assets/site.bundle.css?v=b35329de">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/guide-connect-your-first-bank.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/guide-connect-your-first-bank.html">
@@ -80,80 +80,93 @@
       <nav class="crumbs" aria-label="Breadcrumb"><a href="guides.html">Guides</a><span aria-hidden="true">/</span><span aria-current="page">Connect your first bank</span></nav>
       <h1>How to connect your first bank and see your transactions.</h1>
       <p class="lead">By the end of this guide, one account's transactions and balances will show in Penny and refresh on their own once a day. It takes a few minutes, and at any step you can stop and import a file instead.</p>
+      <dl class="gx-meta">
+        <div><dt>Time</dt><dd>About 10 minutes</dd></div>
+        <div><dt>Level</dt><dd>Beginner</dd></div>
+        <div class="gx-needs"><dt>You need</dt><dd><ul><li>Penny installed on your computer</li><li>Your bank website sign-in details</li><li>Chrome or Edge on the computer</li></ul></dd></div>
+      </dl>
     </div>
   </div>
 
-  <section class="step tint step-cards">
-    <div class="wrap">
-      <div class="cards cards-2">
-        <div class="card">
-          <span class="num" aria-hidden="true">01</span>
-        <h2>Install and open Penny</h2>
+  <div class="wrap gx-article">
+    <details class="gx-toc" open data-gx-toc>
+      <summary>On this page</summary>
+      <ol>
+        <li><a href="#step-1">Install and open Penny</a></li>
+        <li><a href="#step-2">Get the bank account ready</a></li>
+        <li><a href="#step-3">Pick a bank or card company</a></li>
+        <li><a href="#step-4">Enter your sign-in details</a></li>
+        <li><a href="#step-5">Run the first sync</a></li>
+        <li><a href="#step-6">Let it run every day</a></li>
+        <li><a href="#step-7">If the connection doesn't work, import a file</a></li>
+        <li><a href="#know">Good to know</a></li>
+        <li><a href="#faq">Questions and answers</a></li>
+      </ol>
+    </details>
+    <div class="gx-body">
+      <ol class="gx-steps">
+        <li class="gx-step" id="step-1">
+          <span class="gx-n" aria-hidden="true">1</span>
+          <h2>Install and open Penny</h2>
           <p>If you haven't installed it yet, start on the <a href="install.html">install page</a>. On first open a short onboarding walks you through, and one of its steps is <b>How should your data arrive?</b></p>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">02</span>
-        <h2>Get the bank account ready</h2>
+        </li>
+        <li class="gx-step" id="step-2">
+          <span class="gx-n" aria-hidden="true">2</span>
+          <h2>Get the bank account ready</h2>
           <p>Bank-website sync uses your account details. Penny can request a one-time code on supported connections; the process varies by bank.</p>
-        <ul class="ticks"><li>Do not turn off two-factor authentication to connect Penny</li><li>Check whether open banking supports your account, or import a statement file instead</li><li>Make sure Chrome or Edge is installed. Sync uses it</li></ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="step">
-    <div class="wrap spread">
-      <div class="copy">
-        <span class="num" aria-hidden="true">03</span>
-        <h2>Pick a bank or card company</h2>
-        <p>In onboarding choose <b>Connect a bank or card automatically</b>. After onboarding the same place is under <b>Settings → Accounts & import</b>, in the row <b>Automatic: connect a bank or card</b>. Pick your bank from the list and read <b>Before you connect</b>.</p>
-      </div>
-      <a class="shot" href="../demo/en/accounts.webp"><img src="../demo/en/accounts.webp" width="1440" height="900" alt="The all-accounts page: net worth, the accounts and the list of bank connections" loading="lazy" decoding="async"></a>
-    </div>
-  </section>
-
-  <section class="step tint step-cards">
-    <div class="wrap">
-      <div class="cards cards-2">
-        <div class="card">
-          <span class="num" aria-hidden="true">04</span>
-        <h2>Enter your sign-in details</h2>
+          <ul class="ticks"><li>Do not turn off two-factor authentication to connect Penny</li><li>Check whether open banking supports your account, or import a statement file instead</li><li>Make sure Chrome or Edge is installed. Sync uses it</li></ul>
+        </li>
+        <li class="gx-step" id="step-3">
+          <span class="gx-n" aria-hidden="true">3</span>
+          <h2>Pick a bank or card company</h2>
+          <p>In onboarding choose <b>Connect a bank or card automatically</b>. After onboarding the same place is under <b>Settings → Accounts & import</b>, in the row <b>Automatic: connect a bank or card</b>. Pick your bank from the list and read <b>Before you connect</b>.</p>
+          <figure class="gx-shot"><a class="shot" href="../demo/en/accounts.webp"><img src="../demo/en/accounts.webp" width="1440" height="900" alt="The all-accounts page: net worth, the accounts and the list of bank connections" loading="lazy" decoding="async"></a></figure>
+        </li>
+        <li class="gx-step" id="step-4">
+          <span class="gx-n" aria-hidden="true">4</span>
+          <h2>Enter your sign-in details</h2>
           <p>Type the same details you use on the bank's website and press <b>Connect</b>. They are stored encrypted on this computer only, and are not sent to any external server.</p>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">05</span>
-        <h2>Run the first sync</h2>
+        </li>
+        <li class="gx-step" id="step-5">
+          <span class="gx-n" aria-hidden="true">5</span>
+          <h2>Run the first sync</h2>
           <p>During a sync you see each account's progress. If the bank sends a code, a row says <b>Enter the one-time code we just sent you</b>: type the code and press <b>Submit</b>. When it finishes it says <b>Sync complete</b>, with the number of new transactions.</p>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">06</span>
-        <h2>Let it run every day</h2>
+        </li>
+        <li class="gx-step" id="step-6">
+          <span class="gx-n" aria-hidden="true">6</span>
+          <h2>Let it run every day</h2>
           <p>From now on transactions update on their own once a day, while the computer is on. For an update right now, press <b>Sync all</b> on the <b>Accounts & import</b> page.</p>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">07</span>
-        <h2>If the connection doesn't work, import a file</h2>
+        </li>
+        <li class="gx-step" id="step-7">
+          <span class="gx-n" aria-hidden="true">7</span>
+          <h2>If the connection doesn't work, import a file</h2>
           <p>A bank can change its website and break a connection until it is fixed. Meanwhile download an Excel or CSV file from the bank's site and import it, and no data is lost. <a href="feature-import-files.html">How importing works</a>.</p>
+        </li>
+      </ol>
+      <section id="know" class="gx-know">
+        <h2>Good to know</h2>
+        <div class="gx-callout gx-warn"><p><b>Warning</b> Bank sync is in beta and is not an official bank service. Pulling data automatically from a bank's site may violate its terms of service.</p></div>
+        <div class="gx-callout gx-note"><p><b>Note</b> For a bank that sends a one-time code on the first sync, a long-term token is saved, so later syncs don't need a fresh code.</p></div>
+        <div class="gx-callout gx-tip"><p><b>Tip</b> If your bank offers open banking, you can pick it as the way to connect: no bank password, with re-approval every so often.</p></div>
+      </section>
+      <section id="faq" class="gx-faq">
+        <h2>Questions and answers</h2>
+        <div class="faq">
+          <details><summary>Where is my bank password stored?</summary><p>Encrypted, on your computer only. It is sent only to the bank's own site during a sync. <a href="feature-privacy-security.html">More on privacy and security</a>.</p></details>
+          <details><summary>My bank isn't in the list. What now?</summary><p>Import its statement files. Any file with date, description and amount columns works.</p></details>
+          <details><summary>Do I have to connect a password to use Penny?</summary><p>No. Importing a file works with no passwords and no access to the account, and you can mix the two.</p></details>
         </div>
-      </div>
+      </section>
     </div>
-  </section>
+  </div>
 
-  <section id="know">
-    <div class="wrap narrow">
-      <h2>Good to know</h2>
-      <ul class="ticks"><li>Bank sync is in beta and is not an official bank service. Pulling data automatically from a bank's site may violate its terms of service.</li><li>For a bank that sends a one-time code on the first sync, a long-term token is saved, so later syncs don't need a fresh code.</li><li>If your bank offers open banking, you can pick it as the way to connect: no bank password, with re-approval every so often.</li></ul>
-    </div>
-  </section>
-
-  <section id="faq" class="tint">
-    <div class="wrap narrow">
-      <h2>Questions and answers</h2>
-      <div class="faq">
-        <details><summary>Where is my bank password stored?</summary><p>Encrypted, on your computer only. It is sent only to the bank's own site during a sync. <a href="feature-privacy-security.html">More on privacy and security</a>.</p></details>
-        <details><summary>My bank isn't in the list. What now?</summary><p>Import its statement files. Any file with date, description and amount columns works.</p></details>
-        <details><summary>Do I have to connect a password to use Penny?</summary><p>No. Importing a file works with no passwords and no access to the account, and you can mix the two.</p></details>
+  <section class="gx-next-band">
+    <div class="wrap">
+      <p class="gx-kicker">Next guide</p>
+      <div class="gx-next">
+        <a class="feat gx-card" href="guide-move-from-excel-or-another-app.html"><span class="gx-card-n" aria-hidden="true">02</span><h2>How to move from Excel or another app without losing your history.</h2><p>Export your transactions to a file, import it or paste the table into the smart sheet, map the columns, let Penny spot duplicates and suggest categories, and save. You can undo.</p><span class="gx-card-meta">About 20 minutes · Beginner</span><span class="more"><span>Read the guide</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></a>
       </div>
+      <p class="gx-all"><a class="more" href="guides.html"><span>All guides</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></a></p>
     </div>
   </section>
 
@@ -170,6 +183,7 @@
     </div>
   </section>
 
+<script type="module" src="../assets/site-guides.js?v=1"></script>
 </main>
 
 <footer>

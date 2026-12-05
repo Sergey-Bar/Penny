@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="../lang.js?v=2"></script>
-<link rel="stylesheet" href="../assets/site.bundle.css?v=fd9f9bdc">
+<link rel="stylesheet" href="../assets/site.bundle.css?v=b35329de">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/guide-monthly-family-budget.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/guide-monthly-family-budget.html">
@@ -80,84 +80,94 @@
       <nav class="crumbs" aria-label="Breadcrumb"><a href="guides.html">Guides</a><span aria-hidden="true">/</span><span aria-current="page">A monthly family budget</span></nav>
       <h1>How to build a monthly family budget, and stay in it.</h1>
       <p class="lead">A good budget starts from what you really spend, not what you wish you spent. Penny builds it from your history, then shows through the month whether you're on pace.</p>
+      <dl class="gx-meta">
+        <div><dt>Time</dt><dd>About 15 minutes</dd></div>
+        <div><dt>Level</dt><dd>Intermediate</dd></div>
+        <div class="gx-needs"><dt>You need</dt><dd><ul><li>At least one full month of transactions</li></ul></dd></div>
+      </dl>
     </div>
   </div>
 
-  <section class="step tint">
-    <div class="wrap narrow">
-      <div class="copy">
-        <span class="num" aria-hidden="true">01</span>
-        <h2>Make sure there is history</h2>
-        <p>Budget suggestions are worked out from your average spend over the last three full months, and they appear after at least one full month. If you've only just started, <a href="guide-move-from-excel-or-another-app.html">import a few months back</a>.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="step">
-    <div class="wrap spread">
-      <div class="copy">
-        <span class="num" aria-hidden="true">02</span>
-        <h2>Build a budget from your average</h2>
-        <p>On the <b>Budget</b> page press <b>Build a budget from your average</b>. Each category gets a suggested amount, rounded up, next to its average. Change any amount you like and press <b>Save</b>.</p>
-      </div>
-      <a class="shot" href="../demo/en/budget.webp"><img src="../demo/en/budget.webp" width="1440" height="900" alt="The budget page: what is left this month, the button to build a budget from your average, and the category table" loading="lazy" decoding="async"></a>
-    </div>
-  </section>
-
-  <section class="step tint step-cards">
-    <div class="wrap">
-      <div class="cards cards-2">
-        <div class="card">
-          <span class="num" aria-hidden="true">03</span>
-        <h2>Set a monthly target</h2>
+  <div class="wrap gx-article">
+    <details class="gx-toc" open data-gx-toc>
+      <summary>On this page</summary>
+      <ol>
+        <li><a href="#step-1">Make sure there is history</a></li>
+        <li><a href="#step-2">Build a budget from your average</a></li>
+        <li><a href="#step-3">Set a monthly target</a></li>
+        <li><a href="#step-4">Read the pace</a></li>
+        <li><a href="#step-5">Check that every shekel has a job</a></li>
+        <li><a href="#step-6">Add a tracker for one thing</a></li>
+        <li><a href="#step-7">Recap the month</a></li>
+        <li><a href="#know">Good to know</a></li>
+        <li><a href="#faq">Questions and answers</a></li>
+      </ol>
+    </details>
+    <div class="gx-body">
+      <ol class="gx-steps">
+        <li class="gx-step" id="step-1">
+          <span class="gx-n" aria-hidden="true">1</span>
+          <h2>Make sure there is history</h2>
+          <p>Budget suggestions are worked out from your average spend over the last three full months, and they appear after at least one full month. If you've only just started, <a href="guide-move-from-excel-or-another-app.html">import a few months back</a>.</p>
+        </li>
+        <li class="gx-step" id="step-2">
+          <span class="gx-n" aria-hidden="true">2</span>
+          <h2>Build a budget from your average</h2>
+          <p>On the <b>Budget</b> page press <b>Build a budget from your average</b>. Each category gets a suggested amount, rounded up, next to its average. Change any amount you like and press <b>Save</b>.</p>
+          <figure class="gx-shot"><a class="shot" href="../demo/en/budget.webp"><img src="../demo/en/budget.webp" width="1440" height="900" alt="The budget page: what is left this month, the button to build a budget from your average, and the category table" loading="lazy" decoding="async"></a></figure>
+        </li>
+        <li class="gx-step" id="step-3">
+          <span class="gx-n" aria-hidden="true">3</span>
+          <h2>Set a monthly target</h2>
           <p>In the General settings, set your planned spending for the month. The Budget page uses it to compare your spending pace. Without a target, the comparison is hidden.</p>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">04</span>
-        <h2>Read the pace</h2>
+        </li>
+        <li class="gx-step" id="step-4">
+          <span class="gx-n" aria-hidden="true">4</span>
+          <h2>Read the pace</h2>
           <p>The <b>Spending pace</b> card shows two numbers: how much of the budget is spent, and how much of the month has passed. When the first is larger than the second, you're spending too fast. Each category has its own bar, and overspending is flagged.</p>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">05</span>
-        <h2>Check that every shekel has a job</h2>
+        </li>
+        <li class="gx-step" id="step-5">
+          <span class="gx-n" aria-hidden="true">5</span>
+          <h2>Check that every shekel has a job</h2>
           <p>The <b>Every shekel a job</b> card compares this month's income with what is assigned to budgets. If income is left with no job, raise a budget, savings or a goal. If budgets promise more than came in, lower one of them.</p>
-        <ul class="ticks"><li>The 50/30/20 view shows the split between needs, wants and savings</li></ul>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">06</span>
-        <h2>Add a tracker for one thing</h2>
+          <ul class="ticks"><li>The 50/30/20 view shows the split between needs, wants and savings</li></ul>
+        </li>
+        <li class="gx-step" id="step-6">
+          <span class="gx-n" aria-hidden="true">6</span>
+          <h2>Add a tracker for one thing</h2>
           <p>Under <b>Trackers</b> press <b>New tracker</b> and give it a name, from and to dates, a limit in shekels and categories. Eating out until month end, say, or a holiday or a renovation.</p>
+        </li>
+        <li class="gx-step" id="step-7">
+          <span class="gx-n" aria-hidden="true">7</span>
+          <h2>Recap the month</h2>
+          <p>The <b>Period recap</b> shows the month in a few cards: how much was set aside, and how spending compares with the month before. If you've connected the <a href="feature-telegram-bot.html">Telegram bot</a>, you also get the new expenses after every sync, with what is left in each one's budget.</p>
+          <figure class="gx-shot"><a class="shot" href="../assets/shots/en/recap.webp"><img src="../assets/shots/en/recap.webp" width="1440" height="900" alt="Period recap: how much was set aside this month, and spending against the month before" loading="lazy" decoding="async"></a></figure>
+        </li>
+      </ol>
+      <section id="know" class="gx-know">
+        <h2>Good to know</h2>
+        <div class="gx-callout gx-note"><p><b>Note</b> All profiles share one household, and each person keeps their own screen layout.</p></div>
+        <div class="gx-callout gx-note"><p><b>Note</b> The budget is built from the transactions in the app, whether they came from sync, a file or manual entry.</p></div>
+        <div class="gx-callout gx-note"><p><b>Note</b> A large expense you know is coming (a trip, a device, a repair) is worth writing down as a planned expense, so it joins the forecast.</p></div>
+      </section>
+      <section id="faq" class="gx-faq">
+        <h2>Questions and answers</h2>
+        <div class="faq">
+          <details><summary>I have no history yet. Can I start?</summary><p>Yes. You can type a budget for each category by hand. Suggestions from your average appear after one full month.</p></details>
+          <details><summary>Can I undo a budget built from my average?</summary><p>Yes. After saving there is an <b>Undo</b>, and any amount can be changed later.</p></details>
+          <details><summary>How do I know I'm overspending before the month ends?</summary><p>By the pace: compare what is spent of the budget with the part of the month that has passed. <a href="feature-budgeting.html">More on budgeting</a>.</p></details>
         </div>
-      </div>
+      </section>
     </div>
-  </section>
+  </div>
 
-  <section class="step">
-    <div class="wrap spread flip">
-      <div class="copy">
-        <span class="num" aria-hidden="true">07</span>
-        <h2>Recap the month</h2>
-        <p>The <b>Period recap</b> shows the month in a few cards: how much was set aside, and how spending compares with the month before. If you've connected the <a href="feature-telegram-bot.html">Telegram bot</a>, you also get the new expenses after every sync, with what is left in each one's budget.</p>
+  <section class="gx-next-band">
+    <div class="wrap">
+      <p class="gx-kicker">Next guide</p>
+      <div class="gx-next">
+        <a class="feat gx-card" href="guide-connect-the-telegram-bot.html"><span class="gx-card-n" aria-hidden="true">04</span><h2>How to connect the Telegram bot and get updates on your phone.</h2><p>Create a private bot in Telegram, paste its token into Penny, link your chat by pressing Start, and get summaries, reminders and alerts. Amounts can be hidden.</p><span class="gx-card-meta">About 5 minutes · Beginner</span><span class="more"><span>Read the guide</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></a>
       </div>
-      <a class="shot" href="../assets/shots/en/recap.webp"><img src="../assets/shots/en/recap.webp" width="1440" height="900" alt="Period recap: how much was set aside this month, and spending against the month before" loading="lazy" decoding="async"></a>
-    </div>
-  </section>
-
-  <section id="know">
-    <div class="wrap narrow">
-      <h2>Good to know</h2>
-      <ul class="ticks"><li>All profiles share one household, and each person keeps their own screen layout.</li><li>The budget is built from the transactions in the app, whether they came from sync, a file or manual entry.</li><li>A large expense you know is coming (a trip, a device, a repair) is worth writing down as a planned expense, so it joins the forecast.</li></ul>
-    </div>
-  </section>
-
-  <section id="faq" class="tint">
-    <div class="wrap narrow">
-      <h2>Questions and answers</h2>
-      <div class="faq">
-        <details><summary>I have no history yet. Can I start?</summary><p>Yes. You can type a budget for each category by hand. Suggestions from your average appear after one full month.</p></details>
-        <details><summary>Can I undo a budget built from my average?</summary><p>Yes. After saving there is an <b>Undo</b>, and any amount can be changed later.</p></details>
-        <details><summary>How do I know I'm overspending before the month ends?</summary><p>By the pace: compare what is spent of the budget with the part of the month that has passed. <a href="feature-budgeting.html">More on budgeting</a>.</p></details>
-      </div>
+      <p class="gx-all"><a class="more" href="guides.html"><span>All guides</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></a></p>
     </div>
   </section>
 
@@ -174,6 +184,7 @@
     </div>
   </section>
 
+<script type="module" src="../assets/site-guides.js?v=1"></script>
 </main>
 
 <footer>

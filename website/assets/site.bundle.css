@@ -4155,3 +4155,147 @@ dialog form { margin: 0; }
 .download-option:hover { transform: none; }
 .download-icon { background: none; }
 .download-foot span { margin-inline-start: 0; }
+
+/* ==========================================================================================================
+   Guides, help and FAQ (prefix gx-). Appended to site.bundle.css by scripts/site/build-pages.mjs, after site.css.
+   Read mode: one article column at a reading measure, a contents list beside it, numbered steps on one rail.
+   ========================================================================================================== */
+
+/* ---------- guide head: time, level and what you need ---------- */
+.gx-meta { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 0; }
+.gx-meta > div { display: flex; align-items: baseline; gap: 8px; min-height: 40px; padding: 8px 16px; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--shadow-1); }
+.gx-meta dt { color: var(--ink-3); font-size: 13px; font-weight: 500; }
+.gx-meta dd { margin: 0; color: var(--ink); font-size: 15px; font-weight: 600; }
+.gx-meta .gx-needs { flex-basis: 100%; align-items: flex-start; border-radius: 18px; }
+.gx-meta .gx-needs dt { flex: none; }
+.gx-meta ul { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 0; padding: 0; list-style: none; }
+.gx-meta li:not(:last-child)::after { content: "·"; margin-inline: 10px; color: var(--ink-3); font-weight: 400; }
+@media (min-width: 961px) { .gx-meta .gx-needs { flex-basis: auto; border-radius: var(--r-pill); } }
+@media (max-width: 640px) {
+  .gx-meta { display: grid; gap: 10px; padding: 16px 18px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-1); }
+  .gx-meta > div, .gx-meta .gx-needs { display: grid; grid-template-columns: 80px minmax(0, 1fr); min-height: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  .gx-meta ul { display: grid; gap: 4px; }
+  .gx-meta li:not(:last-child)::after { content: none; }
+}
+
+/* ---------- the article: contents beside the steps ---------- */
+.gx-article { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: clamp(32px, 4vw, 56px) clamp(48px, 6vw, 88px); border-top: 1px solid var(--line); }
+@media (min-width: 961px) { .gx-article { grid-template-columns: 232px minmax(0, 1fr); gap: clamp(48px, 6vw, 96px); } }
+.gx-body { min-width: 0; max-width: 760px; }
+.gx-body :is(.gx-step, #know, #faq) { scroll-margin-top: calc(var(--nav-h) + 24px); }
+
+/* contents: sticky on a desktop, a folding card on a phone (site-guides.js folds it; without JS it stays open) */
+.gx-toc { align-self: start; }
+.gx-toc summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; color: var(--ink-3); font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
+.gx-toc ol { display: grid; gap: 2px; margin: 4px 0 0; padding: 0; list-style: none; border-inline-start: 1px solid var(--line); counter-reset: gx; }
+.gx-toc li { counter-increment: gx; }
+.gx-toc a { display: flex; gap: 10px; margin-inline-start: -1px; padding: 7px 14px; border-inline-start: 2px solid transparent; color: var(--ink-2); font-size: 14.5px; line-height: 1.4; text-decoration: none; transition: color 160ms var(--ease), border-color 160ms var(--ease); }
+.gx-toc a::before { content: counter(gx); flex: none; min-width: 1.2em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.gx-toc a:is(:hover, [aria-current]) { color: var(--ink); }
+.gx-toc a[aria-current] { border-inline-start-color: var(--brand); font-weight: 500; }
+.gx-toc a[aria-current]::before { color: var(--brand-fg); }
+@media (min-width: 961px) {
+  .gx-toc { position: sticky; top: calc(var(--nav-h) + 24px); max-height: calc(100dvh - var(--nav-h) - 48px); overflow-y: auto; }
+  .gx-toc summary { pointer-events: none; }
+}
+@media (max-width: 960px) {
+  .gx-toc { padding: 4px 20px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-1); }
+  .gx-toc summary { color: var(--ink); font-size: 15px; letter-spacing: 0; }
+  .gx-toc summary::after { content: ""; width: 8px; height: 8px; border: solid var(--ink-2); border-width: 0 1.5px 1.5px 0; rotate: 45deg; translate: 0 -25%; transition: rotate 240ms var(--ease); }
+  .gx-toc[open] summary::after { rotate: 225deg; translate: 0 25%; }
+  .gx-toc ol { margin-bottom: 14px; }
+}
+
+/* ---------- numbered steps on one rail ---------- */
+.gx-steps { margin: 0; padding: 0; list-style: none; }
+.gx-step { position: relative; padding-inline-start: 64px; padding-bottom: clamp(40px, 4.5vw, 56px); }
+.gx-step::before { content: ""; position: absolute; inset-inline-start: 19px; top: 48px; bottom: 8px; width: 2px; border-radius: 2px; background: var(--line); }
+.gx-step:last-child { padding-bottom: 0; }
+.gx-step:last-child::before { display: none; }
+.gx-n { position: absolute; inset-inline-start: 0; top: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-fg); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gx-step h2 { margin: 4px 0 10px; font-size: clamp(22px, 2.1vw, 28px); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+.gx-step > p { max-width: 68ch; margin: 0; color: var(--ink-2); font-size: clamp(16.5px, 1.25vw, 18px); line-height: 1.65; }
+.gx-step > p a, .gx-callout a, .gx-faq .faq a { color: var(--brand-fg); }
+.gx-step b { color: var(--ink); font-weight: 600; }
+.gx-step .ticks { max-width: 68ch; margin: 18px 0 0; padding: 0; }
+.gx-step .ticks li { font-size: 16.5px; }
+@media (max-width: 640px) {
+  .gx-step { padding-inline-start: 48px; }
+  .gx-step::before { inset-inline-start: 15px; top: 40px; }
+  .gx-n { width: 32px; height: 32px; font-size: 14px; }
+  .gx-step h2 { margin-top: 2px; }
+}
+
+/* a command: selectable without JS; the copy button appears with it */
+.gx-cmd { max-width: 420px; margin: 18px 0 0; }
+.gx-cmd pre { padding-block: 14px; font-size: 15px; }
+.gx-cmd .copy-btn { top: 50%; translate: 0 -50%; }
+
+/* a screenshot: the whole frame, at the article's width; a link opens the full size */
+.gx-shot { margin: 24px 0 0; }
+.gx-shot .shot { display: block; overflow: hidden; border-radius: 16px; }
+/* shortcut: one crop for every capture (the workspace, without the side menu); a per-shot focus if one ever misses */
+.gx-shot .shot { aspect-ratio: 16 / 9; }
+.gx-shot .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transform: scale(1.25); transform-origin: 0 0; filter: none; }
+[dir="ltr"] .gx-shot .shot img { transform-origin: 100% 0; }
+
+/* ---------- callouts: note, tip and warning share one shape; only the accent and the label change ---------- */
+.gx-know, .gx-faq { margin-top: clamp(48px, 5vw, 72px); padding-top: clamp(32px, 4vw, 48px); border-top: 1px solid var(--line); }
+.gx-know h2, .gx-faq h2 { margin: 0 0 20px; font-size: clamp(24px, 2.4vw, 32px); font-weight: 700; letter-spacing: -0.025em; }
+.gx-know { display: grid; gap: 12px; }
+.gx-know h2 { margin-bottom: 8px; }
+.gx-callout { --gx-c: var(--brand-fg); padding: 16px 20px; border-inline-start: 3px solid var(--gx-c); border-radius: 6px 16px 16px 6px; background: var(--surface); box-shadow: var(--shadow-1); }
+.gx-callout:dir(rtl) { border-radius: 16px 6px 6px 16px; }
+.gx-callout p { max-width: 68ch; margin: 0; color: var(--ink-2); font-size: 16px; line-height: 1.6; }
+.gx-callout b:first-child { display: block; margin-bottom: 2px; color: var(--gx-c); font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
+.gx-tip { --gx-c: var(--ok); }
+.gx-warn { --gx-c: var(--warn); }
+.gx-faq .faq { max-width: none; }
+
+/* ---------- the way on: the next guide, then the features the guide used ---------- */
+.gx-next-band { padding-block: clamp(48px, 6vw, 88px); border-top: 1px solid var(--line); background: color-mix(in srgb, var(--ink) 2.5%, var(--canvas)); }
+.gx-kicker { margin: 0 0 14px; color: var(--ink-3); font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
+.gx-next { max-width: 760px; }
+.gx-next .gx-card h2 { font-size: clamp(22px, 2.2vw, 28px); font-weight: 700; letter-spacing: -0.02em; }
+.gx-all { margin: 20px 0 0; }
+.gx-all .more { color: var(--brand-fg); font-size: 15px; font-weight: 600; }
+.gx-next-band + #related { padding-block: clamp(48px, 6vw, 88px); }
+
+/* ---------- guide cards (hub and next guide), and grouped sections (hub and help) ---------- */
+a.gx-card { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+.gx-card-n { display: inline-grid; place-items: center; min-width: 40px; height: 26px; margin-bottom: 16px; padding-inline: 10px; border-radius: var(--r-pill); background: var(--brand-soft); color: var(--brand-fg); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gx-card > p { margin: 0 0 18px; }
+.gx-card-meta { margin: auto 0 14px; color: var(--ink-3); font-size: 14px; font-weight: 500; }
+.gx-card .more { color: var(--brand-fg); font-size: 15px; font-weight: 600; }
+@media (hover: hover) {
+  .gx-card:hover .more > span { background-size: 100% 1px; }
+  .gx-card:hover svg.arw { translate: -2px 0; }
+  [dir="ltr"] .gx-card:hover svg.arw { translate: 2px 0; }
+}
+.gx-card:focus-visible .more > span { background-size: 100% 1px; }
+html[dir="ltr"] :is(.gx-card, .gx-all) svg.arw { scale: -1 1; }
+
+.gx-group { padding-block: clamp(40px, 5vw, 72px); border-top: 1px solid var(--line); scroll-margin-top: calc(var(--nav-h) + 56px); }
+.gx-group-head { max-width: 68ch; margin-bottom: 24px; }
+.gx-group-head h2 { margin: 0 0 8px; font-size: clamp(26px, 2.6vw, 36px); font-weight: 700; line-height: 1.08; letter-spacing: -0.03em; }
+.gx-group-head p { margin: 0; color: var(--ink-2); font-size: clamp(17px, 1.3vw, 19px); line-height: 1.6; }
+.gx-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.gx-cards:has(> .gx-card) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; }
+.gx-cards .gx-card { padding: clamp(24px, 2.6vw, 32px); }
+
+/* ---------- topic links that stay in reach (help and FAQ) ---------- */
+.gx-topics { position: sticky; top: var(--nav-h); z-index: 5; padding-block: 12px; background: color-mix(in srgb, var(--canvas) 90%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.faq-topic { scroll-margin-top: calc(var(--nav-h) + 56px); }
+.gx-topics a[href]:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .gx-topics { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; padding-inline: 16px; }
+  .gx-topics a { flex: none; }
+}
+@media (prefers-reduced-transparency: reduce) { .gx-topics { background: var(--canvas); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+
+/* ---------- the end of help and FAQ: somewhere to go next ---------- */
+.gx-end { padding-block: clamp(48px, 6vw, 88px); border-top: 1px solid var(--line); }
+.gx-end-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 40px; padding: clamp(28px, 4vw, 48px); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); }
+.gx-end-card h2 { margin: 0 0 8px; font-size: clamp(24px, 2.6vw, 34px); font-weight: 700; letter-spacing: -0.025em; }
+.gx-end-card p { max-width: 52ch; margin: 0; color: var(--ink-2); font-size: 17px; line-height: 1.6; }
+.gx-end-card .cta { display: flex; flex-wrap: wrap; gap: 12px; }

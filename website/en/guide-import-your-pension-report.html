@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="../lang.js?v=2"></script>
-<link rel="stylesheet" href="../assets/site.bundle.css?v=fd9f9bdc">
+<link rel="stylesheet" href="../assets/site.bundle.css?v=b35329de">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/guide-import-your-pension-report.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/guide-import-your-pension-report.html">
@@ -80,79 +80,89 @@
       <nav class="crumbs" aria-label="Breadcrumb"><a href="guides.html">Guides</a><span aria-hidden="true">/</span><span aria-current="page">Import your pension report</span></nav>
       <h1>How to import your agent's pension report and check your fees.</h1>
       <p class="lead">The periodic report your agent or advisor sends holds all your long-term savings in one place. One import brings it into Penny, and from there you see what each product is worth and what you pay for it.</p>
+      <dl class="gx-meta">
+        <div><dt>Time</dt><dd>About 20 minutes</dd></div>
+        <div><dt>Level</dt><dd>Advanced</dd></div>
+        <div class="gx-needs"><dt>You need</dt><dd><ul><li>The periodic report from your agent or adviser</li><li>A tool that turns it into a JSON file</li></ul></dd></div>
+      </dl>
     </div>
   </div>
 
-  <section class="step tint step-cards">
-    <div class="wrap">
-      <div class="cards cards-3">
-        <div class="card">
-          <span class="num" aria-hidden="true">01</span>
-        <h2>Get the periodic report</h2>
+  <div class="wrap gx-article">
+    <details class="gx-toc" open data-gx-toc>
+      <summary>On this page</summary>
+      <ol>
+        <li><a href="#step-1">Get the periodic report</a></li>
+        <li><a href="#step-2">Turn it into JSON</a></li>
+        <li><a href="#step-3">Import the file</a></li>
+        <li><a href="#step-4">Check what came in</a></li>
+        <li><a href="#step-5">Check your fees against the market</a></li>
+        <li><a href="#step-6">Refresh when a new report arrives</a></li>
+        <li><a href="#know">Good to know</a></li>
+        <li><a href="#faq">Questions and answers</a></li>
+      </ol>
+    </details>
+    <div class="gx-body">
+      <ol class="gx-steps">
+        <li class="gx-step" id="step-1">
+          <span class="gx-n" aria-hidden="true">1</span>
+          <h2>Get the periodic report</h2>
           <p>Ask your insurance agent or advisor for the periodic report: pension, study fund, provident fund and the insurance in them. This differs from the pension clearing-house report: Penny imports an agent's report as JSON, but does not read clearing-house reports directly.</p>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">02</span>
-        <h2>Turn it into JSON</h2>
+        </li>
+        <li class="gx-step" id="step-2">
+          <span class="gx-n" aria-hidden="true">2</span>
+          <h2>Turn it into JSON</h2>
           <p>Penny doesn't read the PDF itself. The data has to be extracted into a JSON file shaped like the example file. Any tool that produces that shape works. <a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/pension-report.md">The full format</a>.</p>
-        <ul class="ticks"><li>The report date, as YYYY-MM-DD</li><li>Total savings, from the report's own summary</li><li>For each product: type, name, provider and balance</li><li>Optionally: management fees, the monthly deposit and the insurance in the report</li></ul>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">03</span>
-        <h2>Import the file</h2>
+          <ul class="ticks"><li>The report date, as YYYY-MM-DD</li><li>Total savings, from the report's own summary</li><li>For each product: type, name, provider and balance</li><li>Optionally: management fees, the monthly deposit and the insurance in the report</li></ul>
+        </li>
+        <li class="gx-step" id="step-3">
+          <span class="gx-n" aria-hidden="true">3</span>
+          <h2>Import the file</h2>
           <p>Under <b>Settings → Accounts & import</b>, in the group <b>Pension, study funds and investment houses</b>, find <b>Import a pension report</b>. There is a link to an <b>Example file</b> there. Press <b>Choose a JSON file</b> and pick your file.</p>
+        </li>
+        <li class="gx-step" id="step-4">
+          <span class="gx-n" aria-hidden="true">4</span>
+          <h2>Check what came in</h2>
+          <p>When it finishes it tells you how many products and policies were imported. Each product lands in assets with its value on the report date, its management fees and its monthly deposit. Each policy lands in insurance, with a monthly premium.</p>
+          <figure class="gx-shot"><a class="shot" href="../demo/en/accounts.webp"><img src="../demo/en/accounts.webp" width="1440" height="900" alt="The accounts list: a pension, a study fund and an investment portfolio under investments and savings" loading="lazy" decoding="async"></a></figure>
+        </li>
+        <li class="gx-step" id="step-5">
+          <span class="gx-n" aria-hidden="true">5</span>
+          <h2>Check your fees against the market</h2>
+          <p><b>Money on the table</b> lists management fees that are above what is usual in the market, with the yearly amount and the next step. Once you've dealt with one, press <b>Done it</b> and the saving counts.</p>
+          <figure class="gx-shot"><a class="shot" href="../demo/en/savings.webp"><img src="../demo/en/savings.webp" width="1440" height="900" alt="Money on the table: high fees on a pension and a study fund, each with a yearly amount" loading="lazy" decoding="async"></a></figure>
+        </li>
+        <li class="gx-step" id="step-6">
+          <span class="gx-n" aria-hidden="true">6</span>
+          <h2>Refresh when a new report arrives</h2>
+          <p>Import the new report the same way. A product that already exists is updated, not duplicated, and what you changed yourself, such as an asset's name or the notes on a policy, is kept.</p>
+        </li>
+      </ol>
+      <section id="know" class="gx-know">
+        <h2>Good to know</h2>
+        <div class="gx-callout gx-note"><p><b>Note</b> The import is checked against the report's own summary: if the products don't add up to the total savings, the file is refused and nothing is imported.</p></div>
+        <div class="gx-callout gx-note"><p><b>Note</b> Penny does not import pension clearing-house reports directly. You can import an agent's report as JSON; a separate guide explains how to read a clearing-house report.</p></div>
+        <div class="gx-callout gx-note"><p><b>Note</b> The comparison with the market is an estimate, not pension advice.</p></div>
+        <div class="gx-callout gx-note"><p><b>Note</b> The file is read and stored on your computer, and none of it leaves.</p></div>
+      </section>
+      <section id="faq" class="gx-faq">
+        <h2>Questions and answers</h2>
+        <div class="faq">
+          <details><summary>My provider syncs directly. Do I still need the report?</summary><p>You don't have to. Meitav, Altshuler Shaham, Phoenix, Excellence Trade, Harel, Migdal, Clal and Menora connect directly and update your balances. The report adds fees, deposits and insurance. <a href="feature-pension-savings.html">More on pension and savings</a>.</p></details>
+          <details><summary>The import failed. What do I check?</summary><p>That the file is valid JSON, that it matches the example file, and that the products' balances add up to the total savings in the summary.</p></details>
+          <details><summary>What if I import the same report twice?</summary><p>It is updated, not duplicated. The same report is recognised by its date, member and source.</p></details>
         </div>
-      </div>
+      </section>
     </div>
-  </section>
+  </div>
 
-  <section class="step">
-    <div class="wrap spread">
-      <div class="copy">
-        <span class="num" aria-hidden="true">04</span>
-        <h2>Check what came in</h2>
-        <p>When it finishes it tells you how many products and policies were imported. Each product lands in assets with its value on the report date, its management fees and its monthly deposit. Each policy lands in insurance, with a monthly premium.</p>
+  <section class="gx-next-band">
+    <div class="wrap">
+      <p class="gx-kicker">Next guide</p>
+      <div class="gx-next">
+        <a class="feat gx-card" href="guide-backup-and-move-computers.html"><span class="gx-card-n" aria-hidden="true">06</span><h2>How to back up Penny and move to a new computer.</h2><p>Create an encrypted backup file, turn on automatic backup to a folder your cloud syncs, and restore everything on a new computer, including access to your bank accounts.</p><span class="gx-card-meta">About 10 minutes · Beginner</span><span class="more"><span>Read the guide</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></a>
       </div>
-      <a class="shot" href="../demo/en/accounts.webp"><img src="../demo/en/accounts.webp" width="1440" height="900" alt="The accounts list: a pension, a study fund and an investment portfolio under investments and savings" loading="lazy" decoding="async"></a>
-    </div>
-  </section>
-
-  <section class="step tint">
-    <div class="wrap spread flip">
-      <div class="copy">
-        <span class="num" aria-hidden="true">05</span>
-        <h2>Check your fees against the market</h2>
-        <p><b>Money on the table</b> lists management fees that are above what is usual in the market, with the yearly amount and the next step. Once you've dealt with one, press <b>Done it</b> and the saving counts.</p>
-      </div>
-      <a class="shot" href="../demo/en/savings.webp"><img src="../demo/en/savings.webp" width="1440" height="900" alt="Money on the table: high fees on a pension and a study fund, each with a yearly amount" loading="lazy" decoding="async"></a>
-    </div>
-  </section>
-
-  <section class="step">
-    <div class="wrap narrow">
-      <div class="copy">
-        <span class="num" aria-hidden="true">06</span>
-        <h2>Refresh when a new report arrives</h2>
-        <p>Import the new report the same way. A product that already exists is updated, not duplicated, and what you changed yourself, such as an asset's name or the notes on a policy, is kept.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="know">
-    <div class="wrap narrow">
-      <h2>Good to know</h2>
-      <ul class="ticks"><li>The import is checked against the report's own summary: if the products don't add up to the total savings, the file is refused and nothing is imported.</li><li>Penny does not import pension clearing-house reports directly. You can import an agent's report as JSON; a separate guide explains how to read a clearing-house report.</li><li>The comparison with the market is an estimate, not pension advice.</li><li>The file is read and stored on your computer, and none of it leaves.</li></ul>
-    </div>
-  </section>
-
-  <section id="faq" class="tint">
-    <div class="wrap narrow">
-      <h2>Questions and answers</h2>
-      <div class="faq">
-        <details><summary>My provider syncs directly. Do I still need the report?</summary><p>You don't have to. Meitav, Altshuler Shaham, Phoenix, Excellence Trade, Harel, Migdal, Clal and Menora connect directly and update your balances. The report adds fees, deposits and insurance. <a href="feature-pension-savings.html">More on pension and savings</a>.</p></details>
-        <details><summary>The import failed. What do I check?</summary><p>That the file is valid JSON, that it matches the example file, and that the products' balances add up to the total savings in the summary.</p></details>
-        <details><summary>What if I import the same report twice?</summary><p>It is updated, not duplicated. The same report is recognised by its date, member and source.</p></details>
-      </div>
+      <p class="gx-all"><a class="more" href="guides.html"><span>All guides</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></a></p>
     </div>
   </section>
 
@@ -169,6 +179,7 @@
     </div>
   </section>
 
+<script type="module" src="../assets/site-guides.js?v=1"></script>
 </main>
 
 <footer>

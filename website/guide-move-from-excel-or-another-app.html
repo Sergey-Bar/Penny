@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="lang.js?v=2"></script>
-<link rel="stylesheet" href="assets/site.bundle.css?v=fd9f9bdc">
+<link rel="stylesheet" href="assets/site.bundle.css?v=b35329de">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/guide-move-from-excel-or-another-app.html">
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/guide-move-from-excel-or-another-app.html">
@@ -81,69 +81,88 @@
       <nav class="crumbs" aria-label="מיקום באתר"><a href="guides.html">מדריכים</a><span aria-hidden="true">/</span><span aria-current="page">מעבר מ-Excel או מאפליקציה אחרת</span></nav>
       <h1>איך עוברים מ-Excel או מאפליקציה אחרת בלי לאבד היסטוריה.</h1>
       <p class="lead">ההיסטוריה שלכם לא צריכה להישאר מאחור. כל טבלה עם תאריך, תיאור וסכום יכולה להיכנס, מקובץ או בהדבקה, ואפשר לבדוק כל שורה לפני השמירה.</p>
+      <dl class="gx-meta">
+        <div><dt>זמן</dt><dd>כ-20 דקות</dd></div>
+        <div><dt>רמה</dt><dd>מתחילים</dd></div>
+        <div class="gx-needs"><dt>מה צריך</dt><dd><ul><li>קובץ CSV או Excel, או טבלה להדבקה</li><li>עמודות תאריך, תיאור וסכום</li></ul></dd></div>
+      </dl>
     </div>
   </div>
 
-  <section class="step tint step-cards">
-    <div class="wrap">
-      <div class="cards cards-3">
-        <div class="card">
-          <span class="num" aria-hidden="true">01</span>
-        <h2>מייצאים את התנועות מהמקום הישן</h2>
+  <div class="wrap gx-article">
+    <details class="gx-toc" open data-gx-toc>
+      <summary>בעמוד הזה</summary>
+      <ol>
+        <li><a href="#step-1">מייצאים את התנועות מהמקום הישן</a></li>
+        <li><a href="#step-2">דרך א׳: מייבאים קובץ</a></li>
+        <li><a href="#step-3">דרך ב׳: מדביקים לגיליון החכם</a></li>
+        <li><a href="#step-4">בודקים כפילויות</a></li>
+        <li><a href="#step-5">נותנים קטגוריות</a></li>
+        <li><a href="#step-6">שומרים, ואם צריך מבטלים</a></li>
+        <li><a href="#know">טוב לדעת</a></li>
+        <li><a href="#faq">שאלות ותשובות</a></li>
+      </ol>
+    </details>
+    <div class="gx-body">
+      <ol class="gx-steps">
+        <li class="gx-step" id="step-1">
+          <span class="gx-n" aria-hidden="true">1</span>
+          <h2>מייצאים את התנועות מהמקום הישן</h2>
           <p>מהאפליקציה הקודמת מייצאים קובץ CSV או Excel. גיליון Excel שלכם אפשר להשאיר כמו שהוא. מה שחשוב הוא שיהיו בו עמודות תאריך, תיאור וסכום, או חובה וזכות.</p>
-        <ul class="ticks"><li>CSV ו-xlsx נקראים ישר</li><li>קובץ xls בינארי ישן: שומרים אותו מחדש כ-xlsx או כ-CSV</li><li>תאריכים בצורת יום/חודש/שנה, שנה-חודש-יום, או תאריך של Excel</li></ul>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">02</span>
-        <h2>דרך א׳: מייבאים קובץ</h2>
+          <ul class="ticks"><li>CSV ו-xlsx נקראים ישר</li><li>קובץ xls בינארי ישן: שומרים אותו מחדש כ-xlsx או כ-CSV</li><li>תאריכים בצורת יום/חודש/שנה, שנה-חודש-יום, או תאריך של Excel</li></ul>
+        </li>
+        <li class="gx-step" id="step-2">
+          <span class="gx-n" aria-hidden="true">2</span>
+          <h2>דרך א׳: מייבאים קובץ</h2>
           <p>ב<b>הגדרות ← חשבונות וייבוא</b> בוחרים <b>ידני: ייבוא קובץ</b>, בוחרים את המוסד או <b>מוסד אחר / ללא מוסד</b>, ואז <b>בחירת קובץ</b>. לפני השמירה מופיעה תצוגה מקדימה של עשר השורות הראשונות, ואפשר לתקן בה את העמודות.</p>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">03</span>
-        <h2>דרך ב׳: מדביקים לגיליון החכם</h2>
+        </li>
+        <li class="gx-step" id="step-3">
+          <span class="gx-n" aria-hidden="true">3</span>
+          <h2>דרך ב׳: מדביקים לגיליון החכם</h2>
           <p>ב<b>ייבוא חכם בגיליון</b> מעתיקים טבלה שלמה מ-Excel או מ-Google Sheets, מדביקים כמו שהיא ולוחצים <b>טעינת השורות</b>. כל תא ניתן לתיקון בגיליון עצמו.</p>
-        <ul class="ticks"><li>שורת כותרת מזוהה לבד. בלי כותרת נפתח <b>שיוך עמודות</b></li><li>בוחרים <b>חשבון ברירת מחדל</b> ו<b>סדר תאריכים</b></li><li>קובעים אם סכום חיובי הוא הוצאה או הכנסה</li></ul>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">04</span>
-        <h2>בודקים כפילויות</h2>
+          <ul class="ticks"><li>שורת כותרת מזוהה לבד. בלי כותרת נפתח <b>שיוך עמודות</b></li><li>בוחרים <b>חשבון ברירת מחדל</b> ו<b>סדר תאריכים</b></li><li>קובעים אם סכום חיובי הוא הוצאה או הכנסה</li></ul>
+        </li>
+        <li class="gx-step" id="step-4">
+          <span class="gx-n" aria-hidden="true">4</span>
+          <h2>בודקים כפילויות</h2>
           <p>תנועה שכבר שמורה באותו חשבון מסומנת <b>כבר קיימת</b> ומדולגת, כך שאפשר לייבא קבצים חופפים בלי חשש. אם זו באמת תנועה נפרדת, אפשר לכלול אותה בכל זאת.</p>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">05</span>
-        <h2>נותנים קטגוריות</h2>
+        </li>
+        <li class="gx-step" id="step-5">
+          <span class="gx-n" aria-hidden="true">5</span>
+          <h2>נותנים קטגוריות</h2>
           <p>בגיליון החכם לוחצים <b>הצעת קטגוריות</b>, וההצעות מגיעות מבתי עסק שכבר לימדתם. מאשרים את כולן או בוחרים קטגוריה ידנית בכל שורה.</p>
+        </li>
+        <li class="gx-step" id="step-6">
+          <span class="gx-n" aria-hidden="true">6</span>
+          <h2>שומרים, ואם צריך מבטלים</h2>
+          <p>לוחצים על כפתור השמירה, שמראה כמה תנועות ייכנסו. בסיום כתוב כמה נשמרו וכמה כפילויות דולגו. מיד אחרי השמירה אפשר ללחוץ <b>ביטול</b> ולבטל את כל הייבוא.</p>
+          <figure class="gx-shot"><a class="shot" href="demo/he/transactions.webp"><img src="demo/he/transactions.webp" width="1440" height="900" alt="עמוד התנועות: רשימה מקובצת לפי שבוע, עם קטגוריה, חשבון ובעלים לכל תנועה" loading="lazy" decoding="async"></a></figure>
+        </li>
+      </ol>
+      <section id="know" class="gx-know">
+        <h2>טוב לדעת</h2>
+        <div class="gx-callout gx-note"><p><b>הערה</b> יש תקרה למספר השורות בייבוא אחד. קובץ גדול מאוד כדאי לפצל לפי תקופה.</p></div>
+        <div class="gx-callout gx-note"><p><b>הערה</b> שורות על חשבון המזומן נשמרות כתנועות ידניות שאפשר לערוך תמיד. שורות על חשבון אמיתי נשמרות כמו ייבוא מקובץ, כך שהסנכרון הבא לא ישכפל אותן.</p></div>
+        <div class="gx-callout gx-note"><p><b>הערה</b> הקובץ נקרא רק במחשב הזה ולא נשלח לשום מקום.</p></div>
+      </section>
+      <section id="faq" class="gx-faq">
+        <h2>שאלות ותשובות</h2>
+        <div class="faq">
+          <details><summary>אפשר לייבא PDF?</summary><p>ייבוא הקובץ הרגיל לא קורא PDF. בגיליון החכם יש קריאה עם AI לדף חשבון, קבלה או טקסט חופשי, והיא דורשת ספק AI מחובר. הטקסט נשלח רק לספק שבחרתם.</p></details>
+          <details><summary>מה קורה אם ייבאתי משהו שגוי?</summary><p>מיד אחרי השמירה אפשר לבטל את כל הייבוא בלחיצה אחת, ולנסות שוב.</p></details>
+          <details><summary>אחרי שעברתי, צריך להמשיך לייבא ידנית?</summary><p>לא חייבים. אפשר לחבר את הבנק לסנכרון אוטומטי, והתנועות החדשות יגיעו לבד בלי לשכפל את מה שייבאתם. <a href="guide-connect-your-first-bank.html">איך מחברים בנק</a>.</p></details>
         </div>
-      </div>
+      </section>
     </div>
-  </section>
+  </div>
 
-  <section class="step">
-    <div class="wrap spread">
-      <div class="copy">
-        <span class="num" aria-hidden="true">06</span>
-        <h2>שומרים, ואם צריך מבטלים</h2>
-        <p>לוחצים על כפתור השמירה, שמראה כמה תנועות ייכנסו. בסיום כתוב כמה נשמרו וכמה כפילויות דולגו. מיד אחרי השמירה אפשר ללחוץ <b>ביטול</b> ולבטל את כל הייבוא.</p>
+  <section class="gx-next-band">
+    <div class="wrap">
+      <p class="gx-kicker">המדריך הבא</p>
+      <div class="gx-next">
+        <a class="feat gx-card" href="guide-monthly-family-budget.html"><span class="gx-card-n" aria-hidden="true">03</span><h2>איך בונים תקציב חודשי למשפחה, ונשארים בו.</h2><p>בונים תקציב מהממוצע שלכם בלחיצה, עוקבים אחרי קצב ההוצאה, בודקים שכל שקל קיבל תפקיד, מוסיפים מעקב לתקופה, ומסכמים את החודש.</p><span class="gx-card-meta">כ-15 דקות · בינוני</span><span class="more"><span>לקריאת המדריך</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></a>
       </div>
-      <a class="shot" href="demo/he/transactions.webp"><img src="demo/he/transactions.webp" width="1440" height="900" alt="עמוד התנועות: רשימה מקובצת לפי שבוע, עם קטגוריה, חשבון ובעלים לכל תנועה" loading="lazy" decoding="async"></a>
-    </div>
-  </section>
-
-  <section id="know">
-    <div class="wrap narrow">
-      <h2>טוב לדעת</h2>
-      <ul class="ticks"><li>יש תקרה למספר השורות בייבוא אחד. קובץ גדול מאוד כדאי לפצל לפי תקופה.</li><li>שורות על חשבון המזומן נשמרות כתנועות ידניות שאפשר לערוך תמיד. שורות על חשבון אמיתי נשמרות כמו ייבוא מקובץ, כך שהסנכרון הבא לא ישכפל אותן.</li><li>הקובץ נקרא רק במחשב הזה ולא נשלח לשום מקום.</li></ul>
-    </div>
-  </section>
-
-  <section id="faq" class="tint">
-    <div class="wrap narrow">
-      <h2>שאלות ותשובות</h2>
-      <div class="faq">
-        <details><summary>אפשר לייבא PDF?</summary><p>ייבוא הקובץ הרגיל לא קורא PDF. בגיליון החכם יש קריאה עם AI לדף חשבון, קבלה או טקסט חופשי, והיא דורשת ספק AI מחובר. הטקסט נשלח רק לספק שבחרתם.</p></details>
-        <details><summary>מה קורה אם ייבאתי משהו שגוי?</summary><p>מיד אחרי השמירה אפשר לבטל את כל הייבוא בלחיצה אחת, ולנסות שוב.</p></details>
-        <details><summary>אחרי שעברתי, צריך להמשיך לייבא ידנית?</summary><p>לא חייבים. אפשר לחבר את הבנק לסנכרון אוטומטי, והתנועות החדשות יגיעו לבד בלי לשכפל את מה שייבאתם. <a href="guide-connect-your-first-bank.html">איך מחברים בנק</a>.</p></details>
-      </div>
+      <p class="gx-all"><a class="more" href="guides.html"><span>לכל המדריכים</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></a></p>
     </div>
   </section>
 
@@ -160,6 +179,7 @@
     </div>
   </section>
 
+<script type="module" src="assets/site-guides.js?v=1"></script>
 </main>
 
 <footer>

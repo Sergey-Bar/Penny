@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="lang.js?v=2"></script>
-<link rel="stylesheet" href="assets/site.bundle.css?v=fd9f9bdc">
+<link rel="stylesheet" href="assets/site.bundle.css?v=b35329de">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/guide-connect-the-telegram-bot.html">
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/guide-connect-the-telegram-bot.html">
@@ -81,68 +81,94 @@
       <nav class="crumbs" aria-label="מיקום באתר"><a href="guides.html">מדריכים</a><span aria-hidden="true">/</span><span aria-current="page">חיבור בוט הטלגרם</span></nav>
       <h1>איך מחברים את בוט הטלגרם ומקבלים עדכונים לטלפון.</h1>
       <p class="lead">הבוט הוא שלכם: אתם יוצרים אותו בטלגרם, והוא מדבר רק עם האפליקציה שעל המחשב שלכם ורק עם הצ׳אט שלכם. ההגדרה לוקחת כמה דקות.</p>
+      <dl class="gx-meta">
+        <div><dt>זמן</dt><dd>כ-5 דקות</dd></div>
+        <div><dt>רמה</dt><dd>מתחילים</dd></div>
+        <div class="gx-needs"><dt>מה צריך</dt><dd><ul><li>חשבון טלגרם</li><li>מחשב שהאפליקציה פועלת בו</li></ul></dd></div>
+      </dl>
     </div>
   </div>
 
-  <section class="step tint step-cards">
-    <div class="wrap">
-      <div class="cards cards-3">
-        <div class="card">
-          <span class="num" aria-hidden="true">01</span>
-        <h2>פותחים את הגדרות הטלגרם</h2>
+  <div class="wrap gx-article">
+    <details class="gx-toc" open data-gx-toc>
+      <summary>בעמוד הזה</summary>
+      <ol>
+        <li><a href="#step-1">פותחים את הגדרות הטלגרם</a></li>
+        <li><a href="#step-2">יוצרים בוט אצל BotFather</a></li>
+        <li><a href="#step-3">מדביקים את הטוקן באפליקציה</a></li>
+        <li><a href="#step-4">מחברים את הצ׳אט</a></li>
+        <li><a href="#step-5">מבקשים תמונת מצב ראשונה</a></li>
+        <li><a href="#step-6">מחליטים אם להסתיר סכומים</a></li>
+        <li><a href="#step-7">יודעים מה יגיע</a></li>
+        <li><a href="#know">טוב לדעת</a></li>
+        <li><a href="#faq">שאלות ותשובות</a></li>
+      </ol>
+    </details>
+    <div class="gx-body">
+      <ol class="gx-steps">
+        <li class="gx-step" id="step-1">
+          <span class="gx-n" aria-hidden="true">1</span>
+          <h2>פותחים את הגדרות הטלגרם</h2>
           <p>באפליקציה נכנסים ל<b>הגדרות ← טלגרם</b>. ההגדרה שם מחולקת לשני שלבים: יוצרים בוט, ואז מחברים את הצ׳אט.</p>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">02</span>
-        <h2>יוצרים בוט אצל BotFather</h2>
+        </li>
+        <li class="gx-step" id="step-2">
+          <span class="gx-n" aria-hidden="true">2</span>
+          <h2>יוצרים בוט אצל BotFather</h2>
           <p>זה <b>שלב 1: יוצרים בוט</b>. עושים אותו בטלגרם, בטלפון או במחשב.</p>
-        <ul class="ticks"><li>פותחים בטלגרם את <bdi dir="ltr">@BotFather</bdi> ושולחים <bdi dir="ltr">/newbot</bdi></li><li>בוחרים שם ושם משתמש לבוט</li><li>מעתיקים את הטוקן שהוא שולח</li></ul>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">03</span>
-        <h2>מדביקים את הטוקן באפליקציה</h2>
+          <ul class="ticks"><li>פותחים בטלגרם את <bdi dir="ltr">@BotFather</bdi> ושולחים <bdi dir="ltr">/newbot</bdi></li><li>בוחרים שם ושם משתמש לבוט</li><li>מעתיקים את הטוקן שהוא שולח</li></ul>
+          <div class="cmd gx-cmd"><pre tabindex="0" dir="ltr">/newbot</pre><button class="copy-btn" type="button" data-copy hidden>העתקה</button></div>
+        </li>
+        <li class="gx-step" id="step-3">
+          <span class="gx-n" aria-hidden="true">3</span>
+          <h2>מדביקים את הטוקן באפליקציה</h2>
           <p>חוזרים לאפליקציה, מדביקים את הטוקן בשדה <b>טוקן הבוט</b> ולוחצים <b>חיבור</b>. הטוקן נשמר מוצפן במחשב הזה בלבד. אם טלגרם לא מאשרת אותו, בודקים שהעתקתם אותו במלואו ושיש חיבור לאינטרנט.</p>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">04</span>
-        <h2>מחברים את הצ׳אט</h2>
+        </li>
+        <li class="gx-step" id="step-4">
+          <span class="gx-n" aria-hidden="true">4</span>
+          <h2>מחברים את הצ׳אט</h2>
           <p>ב<b>שלב 2: מחברים את הצ׳אט</b> לוחצים על הכפתור שפותח את הבוט בטלגרם, ושם לוחצים <b>Start</b>. זה מחבר את הצ׳אט שלכם, ורק אותו. באפליקציה מופיע שהבוט מחובר.</p>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">05</span>
-        <h2>מבקשים תמונת מצב ראשונה</h2>
+        </li>
+        <li class="gx-step" id="step-5">
+          <span class="gx-n" aria-hidden="true">5</span>
+          <h2>מבקשים תמונת מצב ראשונה</h2>
           <p>בבוט יש שני כפתורים: תמונת מצב מצומצמת ותמונת מצב מלאה. אפשר גם לשלוח <bdi dir="ltr">/short</bdi> או <bdi dir="ltr">/full</bdi>. אם קיבלתם תשובה, הכול עובד.</p>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">06</span>
-        <h2>מחליטים אם להסתיר סכומים</h2>
+        </li>
+        <li class="gx-step" id="step-6">
+          <span class="gx-n" aria-hidden="true">6</span>
+          <h2>מחליטים אם להסתיר סכומים</h2>
           <p>ב<b>הסתרת סכומים בטלגרם</b> מסתירים את הסכומים בהודעות. בהודעות לבחירת קטגוריה עדיין מופיעים שם בית העסק והתאריך.</p>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">07</span>
-        <h2>יודעים מה יגיע</h2>
+        </li>
+        <li class="gx-step" id="step-7">
+          <span class="gx-n" aria-hidden="true">7</span>
+          <h2>יודעים מה יגיע</h2>
           <p>מעכשיו הבוט שולח לבד:</p>
-        <ul class="ticks"><li>סיכום בימי ראשון, שלישי וחמישי בבוקר</li><li>ההוצאות החדשות אחרי כל סנכרון, ומה נשאר בתקציב של כל אחת</li><li>תזכורת לפני חיובים קרובים</li><li>התראה כשחיבור לבנק מתחיל להיכשל, וכשהוא חוזר</li></ul>
+          <ul class="ticks"><li>סיכום בימי ראשון, שלישי וחמישי בבוקר</li><li>ההוצאות החדשות אחרי כל סנכרון, ומה נשאר בתקציב של כל אחת</li><li>תזכורת לפני חיובים קרובים</li><li>התראה כשחיבור לבנק מתחיל להיכשל, וכשהוא חוזר</li></ul>
+        </li>
+      </ol>
+      <section id="know" class="gx-know">
+        <h2>טוב לדעת</h2>
+        <div class="gx-callout gx-note"><p><b>הערה</b> הבוט פועל כשהמחשב עם האפליקציה דולק, ושותק כשהאפליקציה נעולה.</p></div>
+        <div class="gx-callout gx-note"><p><b>הערה</b> הסיכומים וההתראות עוברים דרך טלגרם. זה אחד הדברים היחידים שיוצאים מהמחשב, ורק כי חיברתם את הבוט.</p></div>
+        <div class="gx-callout gx-note"><p><b>הערה</b> כדי להפסיק, לוחצים <b>ניתוק הבוט</b> באותו עמוד בהגדרות.</p></div>
+      </section>
+      <section id="faq" class="gx-faq">
+        <h2>שאלות ותשובות</h2>
+        <div class="faq">
+          <details><summary>למה צריך ליצור בוט משלי?</summary><p>כי אין שרת שלנו באמצע. הבוט שייך לכם, והטוקן שלו נשמר מוצפן במחשב שלכם בלבד.</p></details>
+          <details><summary>מישהו אחר יכול לדבר עם הבוט שלי?</summary><p>הבוט מחובר לצ׳אט אחד, זה שלחצתם בו Start מתוך האפליקציה, ועונה רק לו.</p></details>
+          <details><summary>מה עוד אפשר לעשות מהצ׳אט?</summary><p>לסווג תנועות חדשות, להעביר לבוט הודעת SMS על חיוב בכרטיס כדי לשמור אותה, ולבקש סנכרון. <a href="feature-telegram-bot.html">כל מה שהבוט עושה</a>.</p></details>
         </div>
-      </div>
+      </section>
     </div>
-  </section>
+  </div>
 
-  <section id="know">
-    <div class="wrap narrow">
-      <h2>טוב לדעת</h2>
-      <ul class="ticks"><li>הבוט פועל כשהמחשב עם האפליקציה דולק, ושותק כשהאפליקציה נעולה.</li><li>הסיכומים וההתראות עוברים דרך טלגרם. זה אחד הדברים היחידים שיוצאים מהמחשב, ורק כי חיברתם את הבוט.</li><li>כדי להפסיק, לוחצים <b>ניתוק הבוט</b> באותו עמוד בהגדרות.</li></ul>
-    </div>
-  </section>
-
-  <section id="faq" class="tint">
-    <div class="wrap narrow">
-      <h2>שאלות ותשובות</h2>
-      <div class="faq">
-        <details><summary>למה צריך ליצור בוט משלי?</summary><p>כי אין שרת שלנו באמצע. הבוט שייך לכם, והטוקן שלו נשמר מוצפן במחשב שלכם בלבד.</p></details>
-        <details><summary>מישהו אחר יכול לדבר עם הבוט שלי?</summary><p>הבוט מחובר לצ׳אט אחד, זה שלחצתם בו Start מתוך האפליקציה, ועונה רק לו.</p></details>
-        <details><summary>מה עוד אפשר לעשות מהצ׳אט?</summary><p>לסווג תנועות חדשות, להעביר לבוט הודעת SMS על חיוב בכרטיס כדי לשמור אותה, ולבקש סנכרון. <a href="feature-telegram-bot.html">כל מה שהבוט עושה</a>.</p></details>
+  <section class="gx-next-band">
+    <div class="wrap">
+      <p class="gx-kicker">המדריך הבא</p>
+      <div class="gx-next">
+        <a class="feat gx-card" href="guide-import-your-pension-report.html"><span class="gx-card-n" aria-hidden="true">05</span><h2>איך מייבאים את דוח הפנסיה מהסוכן ובודקים את דמי הניהול.</h2><p>ממירים את הדוח התקופתי של הסוכן לקובץ JSON, מייבאים אותו, ורואים כל מוצר בנכסים, כל פוליסה בביטוחים, ואת דמי הניהול שלכם מול השוק.</p><span class="gx-card-meta">כ-20 דקות · מתקדם</span><span class="more"><span>לקריאת המדריך</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></a>
       </div>
+      <p class="gx-all"><a class="more" href="guides.html"><span>לכל המדריכים</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></a></p>
     </div>
   </section>
 
@@ -159,6 +185,7 @@
     </div>
   </section>
 
+<script type="module" src="assets/site-guides.js?v=1"></script>
 </main>
 
 <footer>

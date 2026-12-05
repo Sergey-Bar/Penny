@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="../lang.js?v=2"></script>
-<link rel="stylesheet" href="../assets/site.bundle.css?v=fd9f9bdc">
+<link rel="stylesheet" href="../assets/site.bundle.css?v=b35329de">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/guide-connect-the-telegram-bot.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/guide-connect-the-telegram-bot.html">
@@ -80,68 +80,94 @@
       <nav class="crumbs" aria-label="Breadcrumb"><a href="guides.html">Guides</a><span aria-hidden="true">/</span><span aria-current="page">Connect the Telegram bot</span></nav>
       <h1>How to connect the Telegram bot and get updates on your phone.</h1>
       <p class="lead">The bot is yours: you create it in Telegram, and it talks only to the Penny on your computer and only to your chat. Setting it up takes a few minutes.</p>
+      <dl class="gx-meta">
+        <div><dt>Time</dt><dd>About 5 minutes</dd></div>
+        <div><dt>Level</dt><dd>Beginner</dd></div>
+        <div class="gx-needs"><dt>You need</dt><dd><ul><li>A Telegram account</li><li>The computer that runs Penny</li></ul></dd></div>
+      </dl>
     </div>
   </div>
 
-  <section class="step tint step-cards">
-    <div class="wrap">
-      <div class="cards cards-3">
-        <div class="card">
-          <span class="num" aria-hidden="true">01</span>
-        <h2>Open the Telegram settings</h2>
+  <div class="wrap gx-article">
+    <details class="gx-toc" open data-gx-toc>
+      <summary>On this page</summary>
+      <ol>
+        <li><a href="#step-1">Open the Telegram settings</a></li>
+        <li><a href="#step-2">Create a bot with BotFather</a></li>
+        <li><a href="#step-3">Paste the token into Penny</a></li>
+        <li><a href="#step-4">Link your chat</a></li>
+        <li><a href="#step-5">Ask for a first snapshot</a></li>
+        <li><a href="#step-6">Decide whether to hide amounts</a></li>
+        <li><a href="#step-7">Know what will arrive</a></li>
+        <li><a href="#know">Good to know</a></li>
+        <li><a href="#faq">Questions and answers</a></li>
+      </ol>
+    </details>
+    <div class="gx-body">
+      <ol class="gx-steps">
+        <li class="gx-step" id="step-1">
+          <span class="gx-n" aria-hidden="true">1</span>
+          <h2>Open the Telegram settings</h2>
           <p>In Penny go to <b>Settings → Telegram</b>. The setup there has two steps: create a bot, then link your chat.</p>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">02</span>
-        <h2>Create a bot with BotFather</h2>
+        </li>
+        <li class="gx-step" id="step-2">
+          <span class="gx-n" aria-hidden="true">2</span>
+          <h2>Create a bot with BotFather</h2>
           <p>This is <b>Step 1: Create a bot</b>. You do it in Telegram, on your phone or your computer.</p>
-        <ul class="ticks"><li>In Telegram, open @BotFather and send /newbot</li><li>Pick a name and a username for the bot</li><li>Copy the token it sends</li></ul>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">03</span>
-        <h2>Paste the token into Penny</h2>
+          <ul class="ticks"><li>In Telegram, open @BotFather and send /newbot</li><li>Pick a name and a username for the bot</li><li>Copy the token it sends</li></ul>
+          <div class="cmd gx-cmd"><pre tabindex="0" dir="ltr">/newbot</pre><button class="copy-btn" type="button" data-copy hidden>Copy</button></div>
+        </li>
+        <li class="gx-step" id="step-3">
+          <span class="gx-n" aria-hidden="true">3</span>
+          <h2>Paste the token into Penny</h2>
           <p>Back in Penny, paste the token into the <b>Bot token</b> field and press <b>Connect</b>. The token is stored encrypted on this computer only. If Telegram doesn't accept it, check that you copied all of it and that you're online.</p>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">04</span>
-        <h2>Link your chat</h2>
+        </li>
+        <li class="gx-step" id="step-4">
+          <span class="gx-n" aria-hidden="true">4</span>
+          <h2>Link your chat</h2>
           <p>Under <b>Step 2: Link your chat</b>, press the button that opens the bot in Telegram, and press <b>Start</b> there. That links your chat, and only yours. Penny then shows the bot as connected.</p>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">05</span>
-        <h2>Ask for a first snapshot</h2>
+        </li>
+        <li class="gx-step" id="step-5">
+          <span class="gx-n" aria-hidden="true">5</span>
+          <h2>Ask for a first snapshot</h2>
           <p>The bot has two buttons: short snapshot and full snapshot. You can also send /short or /full. If you get an answer, everything works.</p>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">06</span>
-        <h2>Decide whether to hide amounts</h2>
+        </li>
+        <li class="gx-step" id="step-6">
+          <span class="gx-n" aria-hidden="true">6</span>
+          <h2>Decide whether to hide amounts</h2>
           <p><b>Hide amounts in Telegram</b> hides the amounts in messages. Messages that ask you to pick a category still show the merchant name and the date.</p>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">07</span>
-        <h2>Know what will arrive</h2>
+        </li>
+        <li class="gx-step" id="step-7">
+          <span class="gx-n" aria-hidden="true">7</span>
+          <h2>Know what will arrive</h2>
           <p>From now on the bot sends, on its own:</p>
-        <ul class="ticks"><li>A summary on Sunday, Tuesday and Thursday mornings</li><li>New expenses after every sync, with what is left in each one's budget</li><li>A reminder before upcoming charges</li><li>An alert when a bank connection starts failing, and when it recovers</li></ul>
+          <ul class="ticks"><li>A summary on Sunday, Tuesday and Thursday mornings</li><li>New expenses after every sync, with what is left in each one's budget</li><li>A reminder before upcoming charges</li><li>An alert when a bank connection starts failing, and when it recovers</li></ul>
+        </li>
+      </ol>
+      <section id="know" class="gx-know">
+        <h2>Good to know</h2>
+        <div class="gx-callout gx-note"><p><b>Note</b> The bot works while the computer running Penny is on, and stays quiet while the app is locked.</p></div>
+        <div class="gx-callout gx-note"><p><b>Note</b> Summaries and alerts pass through Telegram. It is one of the few things that leave your computer, and only because you connected the bot.</p></div>
+        <div class="gx-callout gx-note"><p><b>Note</b> To stop, press <b>Disconnect bot</b> on the same settings page.</p></div>
+      </section>
+      <section id="faq" class="gx-faq">
+        <h2>Questions and answers</h2>
+        <div class="faq">
+          <details><summary>Why do I have to create my own bot?</summary><p>Because there is no Penny server in between. The bot belongs to you, and its token is stored encrypted on your computer only.</p></details>
+          <details><summary>Can someone else talk to my bot?</summary><p>The bot is linked to one chat, the one where you pressed Start from Penny, and it answers only that chat.</p></details>
+          <details><summary>What else can I do from the chat?</summary><p>Categorise new transactions, forward the bot an SMS about a card charge so it saves it, and ask for a sync. <a href="feature-telegram-bot.html">Everything the bot does</a>.</p></details>
         </div>
-      </div>
+      </section>
     </div>
-  </section>
+  </div>
 
-  <section id="know">
-    <div class="wrap narrow">
-      <h2>Good to know</h2>
-      <ul class="ticks"><li>The bot works while the computer running Penny is on, and stays quiet while the app is locked.</li><li>Summaries and alerts pass through Telegram. It is one of the few things that leave your computer, and only because you connected the bot.</li><li>To stop, press <b>Disconnect bot</b> on the same settings page.</li></ul>
-    </div>
-  </section>
-
-  <section id="faq" class="tint">
-    <div class="wrap narrow">
-      <h2>Questions and answers</h2>
-      <div class="faq">
-        <details><summary>Why do I have to create my own bot?</summary><p>Because there is no Penny server in between. The bot belongs to you, and its token is stored encrypted on your computer only.</p></details>
-        <details><summary>Can someone else talk to my bot?</summary><p>The bot is linked to one chat, the one where you pressed Start from Penny, and it answers only that chat.</p></details>
-        <details><summary>What else can I do from the chat?</summary><p>Categorise new transactions, forward the bot an SMS about a card charge so it saves it, and ask for a sync. <a href="feature-telegram-bot.html">Everything the bot does</a>.</p></details>
+  <section class="gx-next-band">
+    <div class="wrap">
+      <p class="gx-kicker">Next guide</p>
+      <div class="gx-next">
+        <a class="feat gx-card" href="guide-import-your-pension-report.html"><span class="gx-card-n" aria-hidden="true">05</span><h2>How to import your agent's pension report and check your fees.</h2><p>Turn your agent's periodic report into a JSON file, import it, and see each product in assets, each policy in insurance, and your management fees against the market.</p><span class="gx-card-meta">About 20 minutes · Advanced</span><span class="more"><span>Read the guide</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></a>
       </div>
+      <p class="gx-all"><a class="more" href="guides.html"><span>All guides</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></a></p>
     </div>
   </section>
 
@@ -158,6 +184,7 @@
     </div>
   </section>
 
+<script type="module" src="../assets/site-guides.js?v=1"></script>
 </main>
 
 <footer>
