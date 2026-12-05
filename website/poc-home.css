@@ -127,8 +127,8 @@ svg.arw { width: 12px; height: 12px; flex: none; vertical-align: 0; transition: 
 .motion-ctrl { position: absolute; z-index: 3; inset-block-end: var(--toggle-inset, 12px); inset-inline-end: var(--toggle-inset, 12px); display: flex; gap: 6px; }
 .motion-ctrl > button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--r-pill); background: color-mix(in srgb, var(--surface) 90%, transparent); color: var(--ink-2); box-shadow: var(--shadow-1); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: color 160ms var(--ease), box-shadow 160ms var(--ease), scale 120ms var(--ease); }
 .motion-ctrl svg { width: 16px; height: 16px; vertical-align: 0; }
-/* The hero map: its controls go to the empty corner at the start side, away from the floating stack at the end. */
-.ch-1 .hub-scene-wrap > .motion-ctrl { inset-inline: 12px auto; }
+/* The hero map: its controls sit in the map frame's top start corner (empty sky in every width), away from the floating stack at the end. */
+.ch-1 .hub-scene-wrap > .motion-ctrl { inset-block: 16px auto; inset-inline: 16px auto; }
 .motion-ctrl > button:active { scale: 0.94; }
 .motion-ctrl > button:focus-visible { outline-offset: 2px; }
 .motion-toggle[aria-pressed="true"] { color: var(--brand-fg); }
@@ -163,30 +163,6 @@ html.motion-off .motion-ctrl { display: none; }
 @media (hover: hover) { .nav-links > li > a:hover, .mega > summary:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); } }
 .nav-end { display: flex; align-items: center; justify-self: end; gap: 4px; }
 .nav-prefs { display: flex; align-items: center; gap: 4px; }
-.nav-shortcuts { display: flex; align-items: center; }
-/* A hairline separates the quiet icons from the call to action. */
-.nav-shortcuts::before { content: ""; width: 1px; height: 20px; margin-inline: 8px 12px; background: var(--line); }
-.nav-download { display: inline-flex; align-items: center; min-height: 36px; padding-inline: 16px; border-radius: var(--r-pill); background: var(--brand); color: var(--brand-ink); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--brand-ink) 14%, transparent), 0 1px 2px color-mix(in srgb, var(--brand) 30%, transparent); transition: background-color 160ms var(--ease), transform 120ms var(--ease); }
-.nav-download:active { transform: scale(0.97); }
-@media (hover: hover) { .nav-download:hover { background: var(--brand-press); } }
-/* Demo and download share one slot. With a mouse the slot shows the download, and the demo slides open beside it on
-   hover or keyboard focus (Tab lands on the demo first, which opens it). On touch both show, compact. While the hero's
-   own demo button is on screen (poc-home.js marks .is-hero-cta) the bar does not repeat it. */
-.nav-cta { display: flex; align-items: center; }
-.nav-demo { display: grid; grid-template-columns: 0fr; min-height: 36px; border-radius: var(--r-pill); color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; opacity: 0; transition: grid-template-columns 260ms var(--ease), opacity 200ms var(--ease), background-color 160ms var(--ease); }
-.nav-demo > span { display: flex; align-items: center; min-width: 0; overflow: hidden; }
-.nav-demo :is(.nav-demo-long, .nav-demo-short) { padding-inline: 14px; }
-.nav-demo-short { display: none; }
-.nav-cta:is(:hover, :focus-within) .nav-demo { grid-template-columns: 1fr; margin-inline-end: 4px; opacity: 1; }
-.nav-demo:focus-visible { outline-offset: -2px; }
-@media (hover: hover) { .nav-demo:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); } }
-@media (hover: none) {
-  .nav-demo { grid-template-columns: 1fr; margin-inline-end: 4px; opacity: 1; box-shadow: inset 0 0 0 1px var(--line); }
-  .nav-demo-long { display: none; }
-  .nav-demo-short { display: block; }
-}
-.nav-cta.is-hero-cta .nav-demo { display: none; }
-
 /* Popovers share one surface and one entrance. */
 .mega-pop, .pref-pop { background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow-2); animation: pop-in 260ms var(--ease); transform-origin: top; }
 @keyframes pop-in { from { opacity: 0; transform: translateY(-6px) scale(0.985); } }
@@ -240,13 +216,15 @@ html:not(.js) :is(.pref-menu:has(.theme), .menu-pref-theme) { display: none; }
 /* site.js closes the menu at 1041px and up, so the breakpoint follows it. */
 @media (max-width: 1040px) {
   .nav-bar { display: flex; gap: 12px; }
-  .nav-links, .nav .hide-md, .nav-shortcuts::before { display: none; }
+  .nav-links, .nav .hide-md { display: none; }
   .nav-end { margin-inline-start: auto; }
-  .nav-shortcuts { margin-inline-start: 4px; }
   .menu-btn { display: grid; }
   .mobile-menu:not([hidden]) { display: grid; gap: 4px; max-height: calc(100dvh - var(--nav-h) - 12px); margin-bottom: 12px; padding: 10px 10px 12px; overflow: auto; overscroll-behavior: contain; border-radius: 22px; background: var(--surface); box-shadow: var(--shadow-2); animation: pop-in 260ms var(--ease); transform-origin: top; }
   .mobile-menu ul { margin: 0; padding: 0; list-style: none; }
   .mobile-menu .menu-main a { display: flex; align-items: center; min-height: 52px; padding-inline: 14px; border-radius: 14px; color: var(--ink); font-size: 21px; font-weight: 600; letter-spacing: -0.015em; text-decoration: none; }
+  /* Download: the one call to action of the sheet, full width under the main places. */
+  .mobile-menu .menu-download { display: flex; align-items: center; justify-content: center; min-height: 48px; margin: 6px 4px 0; border-radius: var(--r-pill); background: var(--brand); color: var(--brand-ink); font-size: 16px; font-weight: 600; text-decoration: none; }
+  .mobile-menu .menu-download:active { background: var(--brand-press); }
   .mobile-menu .menu-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 6px 4px 0; padding-top: 10px; border-top: 1px solid var(--line); }
   .mobile-menu .menu-more a { display: flex; align-items: center; min-height: 44px; padding-inline: 10px; border-radius: 12px; color: var(--ink-2); font-size: 15px; font-weight: 500; text-decoration: none; }
   .mobile-menu a:active { background: color-mix(in srgb, var(--ink) 6%, transparent); }
@@ -258,7 +236,7 @@ html:not(.js) :is(.pref-menu:has(.theme), .menu-pref-theme) { display: none; }
   .mobile-menu .theme svg { width: 17px; height: 17px; vertical-align: 0; }
   .mobile-menu :is(.lang-switch [aria-current], .theme [aria-pressed="true"]) { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1); }
 }
-@media (max-width: 380px) { .nav-download { padding-inline: 14px; } .mobile-menu .menu-main a { font-size: 19px; } }
+@media (max-width: 380px) { .mobile-menu .menu-main a { font-size: 19px; } }
 
 /* ---------- dialogs ---------- */
 dialog { max-width: calc(100% - 24px); max-height: min(86dvh, 900px); padding: 0; border: 0; border-radius: var(--r-card); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-2); overscroll-behavior: contain; }
@@ -442,7 +420,7 @@ main { display: block; overflow-x: clip; }
 @media (max-width: 640px) { .scroll-cue { display: none; } }
 .chapter section > .wrap > :first-child:where(div) { max-width: 780px; }
 .chapter section p { max-width: 68ch; }
-.chapter :where(section, .hero) a:not(.btn, .nav-download, .os-download) { color: var(--brand-fg); }
+.chapter :where(section, .hero) a:not(.btn, .os-download) { color: var(--brand-fg); }
 .os-download { display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding-inline: 26px; border-radius: var(--r-pill); background: var(--surface); color: var(--ink); text-decoration: none; box-shadow: var(--shadow-1); }
 .os-icons { display: inline-flex; gap: 6px; color: var(--ink-3); }
 .os-icons svg { width: 18px; height: 18px; vertical-align: 0; }
@@ -462,7 +440,13 @@ dd { margin: 0; }
 .ch-1 .os-download { transition: box-shadow 160ms var(--ease), transform 120ms var(--ease); }
 .ch-1 .os-download b { font-size: 17px; font-weight: 600; }
 .ch-1 .os-download:active { transform: scale(0.97); }
-@media (max-width: 560px) { .ch-1 .cta > * { flex: 1 1 100%; max-width: 340px; justify-content: center; } }
+/* A phone: the two buttons share one row, equal widths, 46px tall. */
+@media (max-width: 560px) {
+  .ch-1 .cta { flex-wrap: nowrap; gap: 10px; max-width: 360px; margin-inline: auto; }
+  .ch-1 .cta > * { flex: 1 1 0; min-width: 0; min-height: 46px; padding-inline: 14px; justify-content: center; gap: 8px; }
+  .ch-1 .cta > .btn-lg, .ch-1 .os-download b { font-size: 16px; }
+  .ch-1 .cta svg { width: 18px; height: 18px; }
+}
 @media (hover: hover) { .ch-1 .os-download:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent), 0 1px 2px rgb(14 13 18 / 6%); } }
 
 /* The project facts: one quiet pill under the buttons. */
@@ -481,15 +465,20 @@ dd { margin: 0; }
 /* The stars count: its star turns gold, filled, on hover or focus. */
 .hero-stars svg { transition: color 200ms var(--ease), fill 200ms var(--ease); }
 .hero-stars:is(:hover, :focus-visible) svg { color: var(--gold); fill: var(--gold); }
-/* A phone: the two claims on one row, the three counts on the next; no orphan. */
+/* A phone: one composed card. The two claims are a quiet line of text on top (no chips), and the three counts sit in an
+   even row under a hairline. */
 @media (max-width: 560px) {
-  .hero-stats { display: inline-grid; grid-template-columns: repeat(6, auto); justify-content: center; row-gap: 4px; }
+  .hero-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: min(100%, 360px); padding: 10px 4px 4px; border-radius: 22px; }
   .hero-stats li { grid-column: span 2; justify-content: center; }
   .hero-stats .hero-fact { grid-column: span 3; }
-  .hero-stats .hero-fact:first-child { justify-content: flex-end; } /* the two tags meet in the middle */
+  .hero-stats .hero-fact:first-child { justify-content: flex-end; }
   .hero-stats .hero-fact:nth-child(2) { justify-content: flex-start; }
-  .hero-stats .hero-fact + li:not(.hero-fact) { margin: 0; border: 0; }
-  .hero-stats :is(.hero-fact > span, a) { padding-inline: 10px; }
+  .hero-stats .hero-fact > span { min-height: 22px; padding-inline: 8px; background: none; color: var(--ink-2); font-size: 13.5px; font-weight: 500; }
+  .hero-stats .hero-fact:nth-child(2) > span::before { content: ""; width: 3px; height: 3px; margin-inline: -9px 6px; border-radius: 50%; background: var(--ink-3); }
+  .hero-stats li:not(.hero-fact) { margin-block-start: 8px; padding-block-start: 4px; border-block-start: 1px solid var(--line); }
+  .hero-stats .hero-fact + li:not(.hero-fact) { margin-inline-start: 0; border-inline-start: 0; }
+  .hero-stats a { flex: 1; justify-content: center; gap: 5px; padding-inline: 4px; }
+  .hero-stats b { font-size: 15px; }
 }
 
 /* The map: as wide as the screen allows, standing straight on the paper. */
@@ -520,7 +509,12 @@ html.js .hero-board.map-failed .hub-wrap { display: none; }
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "scene" "chips" "card" "hint";
-  row-gap: 16px;
+  row-gap: 12px;
+  /* One frame holds the map, its chips and its card, so they read as one unit. */
+  padding-block-end: clamp(16px, 2.4vw, 32px);
+  border-radius: clamp(24px, 3vw, 36px);
+  background: color-mix(in srgb, var(--surface) 46%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 80%, transparent);
 }
 .ch-1 .hub-stage { display: contents; }
 /* The tilt lives on the wrapper so it never fights the board's settle animation on the scene. */
@@ -568,9 +562,12 @@ html.js .hero-board.map-failed .hub-wrap { display: none; }
 .ch-1 .hub .ring { fill: none; stroke: var(--brand); stroke-width: 6; stroke-linecap: round; }
 .ch-1 .hub :is(.hub-source-label, .hub-vault-label) { fill: var(--ink); font: 600 14.5px "Rubik", system-ui, sans-serif; }
 .ch-1 .hub.has-vault-label .hub-source-label { display: none; }
-/* poc-home.js: each money island's balance under its name, and the packets that carry it into the vault. */
-.ch-1 .hub .island-sum { fill: var(--ink-2); font: 500 11px "Rubik", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
-.ch-1 .hub .map-packet { fill: var(--brand); stroke: var(--n-top); stroke-width: 1.5; }
+/* poc-home.js: the month's movements, as signed amount tags travelling the hairlines (drawn in CSS px, scaled by JS). */
+.ch-1 .hub .map-tag { pointer-events: none; }
+.ch-1 .hub .map-tag rect { fill: color-mix(in srgb, var(--tag) 9%, var(--surface)); stroke: color-mix(in srgb, var(--tag) 34%, transparent); stroke-width: 1; }
+.ch-1 .hub .map-tag text { fill: var(--tag); font: 600 13px "Rubik", system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.ch-1 .hub .map-tag.is-in { --tag: var(--ok); }
+.ch-1 .hub .map-tag.is-out { --tag: var(--alert); }
 .ch-1 .hub .hub-source-detail { fill: var(--ink-2); font: 500 11px "Rubik", system-ui, sans-serif; }
 /* Routes are crisp hairlines; the chosen one turns solid brand. No looping traffic on the map. */
 .ch-1 .hub .link { fill: none; stroke: light-dark(rgb(14 13 18 / 22%), rgb(255 255 255 / 20%)); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; transition: stroke 400ms var(--ease), stroke-width 400ms var(--ease); }
@@ -608,7 +605,7 @@ html.js .hero-board.map-failed .hub-wrap { display: none; }
   .ch-1 .hub-hint { align-self: start; text-align: start; }
 }
 @media (max-width: 700px) {
-  .ch-1 .hub :is(.island-label, .island-sum, .t-lbl, .hub-source-label, .hub-source-detail) { display: none; }
+  .ch-1 .hub :is(.island-label, .t-lbl, .hub-source-label, .hub-source-detail) { display: none; }
 }
 @media (max-width: 640px) {
   .ch-1 .hub-chips { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 12px; padding: 4px 12px 8px; scrollbar-width: none; }
@@ -776,8 +773,10 @@ html.motion-off .ch-1 .hub-scene-wrap { transform: none; }
 /* The thumb and the autoplay line share one position: under the chosen tab. RTL moves them leftwards. */
 .ch-2 .tabs::before, .ch-2 .tour-progress { position: absolute; inset-inline-start: 4px; inline-size: calc((100% - 20px) / 4); translate: calc(var(--tab-i) * (100% + 4px) * -1) 0; transition: translate 420ms var(--ease); }
 .ch-2 .tabs::before { content: ""; z-index: -1; inset-block: 4px; border-radius: var(--r-pill); background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgb(14 13 18 / 6%), 0 6px 16px -8px rgb(14 13 18 / 18%); }
-/* The autoplay line sits inside the chosen pill, 7px above its rounded edge and 24px in from its ends, so it never meets the curve. */
-.ch-2 .tour-progress { inset-block-end: 11px; block-size: 2px; padding-inline: 24px; border-radius: 1px; background: var(--brand); background-clip: content-box; transform: scaleX(0); transform-origin: right; pointer-events: none; }
+/* The autoplay progress is a quiet fill sweeping across the chosen pill itself, from its start edge: the same box as the
+   thumb, clipped to its rounded shape, under the label. */
+.ch-2 .tour-progress { z-index: -1; inset-block: 4px; overflow: hidden; border-radius: var(--r-pill); pointer-events: none; }
+.ch-2 .tour-progress i { display: block; block-size: 100%; background: color-mix(in srgb, var(--brand) 11%, transparent); transform: scaleX(0); transform-origin: right; }
 /* The toggle gets a row of its own under the tour, so it never sits on the screenshot or the list. */
 .ch-2 .product-tour.has-motion-toggle { --toggle-inset: 0px; padding-block-end: 48px; }
 .chapter .product-tour [role="tab"] { justify-content: center; min-width: 0; min-height: 44px; padding-inline: 8px; background: transparent; color: var(--ink-2); font-size: 15px; font-weight: 500; white-space: nowrap; transition: color 160ms var(--ease); }
@@ -1273,14 +1272,14 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
 .ch-4 .boundary-map { padding: clamp(20px, 3vw, 40px); border-radius: calc(var(--r-card) + 4px); background: var(--surface); box-shadow: var(--shadow-1); }
 .ch-4 .boundary-map > h3 { margin: 0 0 clamp(20px, 2.4vw, 32px); }
 .ch-4 .privacy-map-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-.ch-4 .privacy-device { position: relative; display: grid; place-content: center; justify-items: center; gap: 18px; padding: clamp(20px, 3vw, 36px); border-radius: 20px; background: var(--canvas); box-shadow: inset 0 0 0 1px var(--line); text-align: center; }
+.ch-4 .privacy-device { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 18px; padding: clamp(20px, 3vw, 36px); border-radius: 20px; background: var(--canvas); box-shadow: inset 0 0 0 1px var(--line); text-align: center; }
 .ch-4 .privacy-device p { display: grid; gap: 2px; margin: 0; }
 .ch-4 .privacy-device strong { font-size: 19px; font-weight: 600; }
 .ch-4 .privacy-device span { color: var(--ink-2); font-size: 15px; }
 /* The computer: a large all-in-one drawn in CSS (no logo). A slim black glass bezel, a thin aluminium chin and a
    flat aluminium stand; the screen shows the app (poc-home.js swaps in the dark screenshot in the dark theme).
    The label sits above it so the screen's middle is the box's middle, where the wires meet. */
-.ch-4 .desk { --al-hi: #f4f4f2; --al: #d6d5d1; --al-lo: #a9a8a3; display: grid; justify-items: center; width: 340px; max-width: 100%; }
+.ch-4 .desk { --al-hi: #f4f4f2; --al: #d6d5d1; --al-lo: #a9a8a3; display: grid; justify-items: center; width: min(280px, 100%); }
 .ch-4 .desk-display { position: relative; width: 100%; border-radius: 12px; background: linear-gradient(180deg, var(--al-hi), var(--al) 60%, var(--al-lo)); box-shadow: 0 0 0 1px rgb(0 0 0 / 16%), 0 18px 36px -18px rgb(0 0 0 / 55%); }
 .ch-4 .desk-screen { position: relative; margin: 0; aspect-ratio: 16 / 10; overflow: hidden; border: 6px solid #0b0b0c; border-radius: 12px 12px 0 0; background: #0b0b0c; }
 .ch-4 .desk-screen img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; border-radius: 2px; }
@@ -1663,7 +1662,7 @@ html { scroll-padding-block-end: calc(var(--float-inset) + var(--float-size) + 8
 :root.a11y-hc-light, :root.a11y-hc-light * { color-scheme: light !important; --canvas: #fff !important; --surface: #fff !important; --ink: #000 !important; --ink-2: #1f1f1f !important; --ink-3: #333 !important; --line: #555 !important; --brand: #0036a8 !important; --brand-press: #002a85 !important; --brand-ink: #fff !important; --brand-soft: #e5edff !important; --shadow-1: 0 0 0 1px #555 !important; --shadow-2: 0 0 0 2px #000 !important; }
 :root.a11y-hc-dark, :root.a11y-hc-dark * { color-scheme: dark !important; --canvas: #000 !important; --surface: #000 !important; --ink: #fff !important; --ink-2: #eee !important; --ink-3: #ccc !important; --line: #aaa !important; --brand: #9ccaff !important; --brand-press: #c4e0ff !important; --brand-ink: #000 !important; --brand-soft: #102040 !important; --shadow-1: 0 0 0 1px #aaa !important; --shadow-2: 0 0 0 2px #fff !important; }
 :root.a11y-hc :is(.ch-1, .ch-4, .ch-5 > section, .hero) { background-image: none !important; }
-:root.a11y-hc a:not(.btn, .nav-download, .os-download, .brand) { text-decoration: underline !important; text-underline-offset: 0.18em; }
+:root.a11y-hc a:not(.btn, .menu-download, .os-download, .brand) { text-decoration: underline !important; text-underline-offset: 0.18em; }
 :root.a11y-spacing body :where(*:not(svg, svg *)) { line-height: 1.6 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
 :root.a11y-spacing body :is(p, li) + :is(p, li) { margin-block-start: 0.75em; }
 :root.a11y-font, :root.a11y-font body, :root.a11y-font body * { font-family: Arial, "Arial Hebrew", sans-serif !important; }

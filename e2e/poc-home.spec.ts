@@ -312,24 +312,66 @@ test("restart plays a demo again from the start", async ({ page }) => {
   await expect(plan.locator(".plan-month")).toHaveText("פברואר", { timeout: 8000 });
 });
 
-test("the hero map: money flows into the vault once and ends on the final figures", async ({ page }) => {
+// The board's own figures: what the map ends on, and what reduced motion, motion off and no animation show.
+const MAP_END = { worth: "₪80,000", left: "₪5,700", used: "72%" };
+const mapFigures = (scene: import("@playwright/test").Locator) => scene.evaluate((s) => ({
+  worth: s.querySelector(".t-val-a")!.textContent, left: s.querySelector(".t-val-b")!.textContent, used: s.querySelector(".t-val-c")!.textContent,
+}));
+
+test("the hero map: signed income and expense tags travel the hairlines once, and the vault lands on its own figures", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/poc-home.html");
   const scene = page.locator(".hub-scene");
-  await expect(scene.locator(".map-packet").first()).toBeAttached({ timeout: 6000 });
+  // The islands show their names only: no amount under any of them.
+  await expect(scene.locator(".island-sum")).toHaveCount(0);
+  for (const label of await scene.locator(".island-label").allTextContents()) expect(label).not.toMatch(/\d/);
+  // Under way: every movement shows as a signed tag, income and expenses each in their own colour.
+  const tags = new Set<string>();
+  const colours = new Set<string>();
+  const seen = Date.now();
+  while (Date.now() - seen < 10_000 && tags.size < 5) {
+    for (const t of await scene.locator(".map-tag").evaluateAll((els) => els.map((g) => [g.textContent, g.getAttribute("class"), getComputedStyle(g.querySelector("text")!).fill]))) {
+      tags.add(t[0]!);
+      colours.add(`${t[1]} ${t[2]}`);
+    }
+    await page.waitForTimeout(50);
+  }
+  expect([...tags].sort()).toEqual(["+₪1,850", "+₪12,400", "+₪4,600", "−₪2,400", "−₪3,180"].sort());
+  expect(new Set([...colours].map((c) => c.replace(/^map-tag /, ""))).size).toBe(2); // one ok colour for income, one alert colour for expenses
   await expect(page.locator(".hub-scene-wrap .motion-toggle")).toBeHidden({ timeout: 15_000 });
-  await expect(scene.locator(".map-packet")).toHaveCount(0);
-  await expect(scene.locator(".t-val-a")).toHaveText("₪80,000");
-  expect((await scene.locator(".island-sum").allTextContents()).sort()).toEqual(["₪24,680", "₪58,000", "₪9,320", "−₪12,000"].sort());
+  await expect(scene.locator(".map-tag")).toHaveCount(0);
+  expect(await mapFigures(scene)).toEqual(MAP_END);
+  // Restart replays the month from its start figures.
+  await page.locator(".hub-scene-wrap .motion-restart").click();
+  await expect.poll(() => mapFigures(scene).then((f) => f.worth)).toBe("₪66,730");
+  await expect.poll(() => mapFigures(scene), { timeout: 15_000 }).toEqual(MAP_END);
 });
 
 test("the hero map rests on its final figures under reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/poc-home.html");
   const scene = page.locator(".hub-scene");
-  await expect(scene.locator(".t-val-a")).toHaveText("₪80,000");
-  expect((await scene.locator(".island-sum").allTextContents()).sort()).toEqual(["₪24,680", "₪58,000", "₪9,320", "−₪12,000"].sort());
-  await expect(scene.locator(".map-packet")).toHaveCount(0);
+  await expect(scene.locator(".t-val-a")).toHaveText(MAP_END.worth);
+  expect(await mapFigures(scene)).toEqual(MAP_END);
+  await expect(scene.locator(".map-tag, .island-sum")).toHaveCount(0);
+});
+
+test("the hero map's restart sits inside the map frame's top start corner", async ({ browser }) => {
+  for (const width of [375, 1440]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, locale: "he-IL" });
+    const page = await context.newPage();
+    await page.goto("/poc-home.html");
+    const { ctrl, frame, hub } = await page.evaluate(() => {
+      const r = (s: string) => document.querySelector(s)!.getBoundingClientRect().toJSON();
+      return { ctrl: r(".hub-scene-wrap > .motion-ctrl"), frame: r(".hub-scene-wrap"), hub: r(".ch-1 .hub") };
+    });
+    // In the frame (the panel that holds map, chips and card), near its top and its right (start) edge.
+    expect(ctrl.top - hub.top).toBeGreaterThanOrEqual(8);
+    expect(ctrl.top - frame.top).toBeLessThan(32);
+    expect(hub.right - ctrl.right).toBeGreaterThanOrEqual(8);
+    expect(hub.right - ctrl.right).toBeLessThan(32);
+    await context.close();
+  }
 });
 
 test("#how: a packet leaves every source row, the stages take the focus in turn, all three end complete", async ({ page }) => {
@@ -389,6 +431,100 @@ test("the tour's own pause and restart act at once, under the pointer and under 
   await expect(pause).toHaveAttribute("aria-pressed", "false");
   await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true", { timeout: 10_000 });
 });
+
+// Every progress or loading line stays inside its own element, ends included: no line poking past a rounded edge.
+const inside = (a: DOMRect | { left: number; top: number; right: number; bottom: number }, b: { left: number; top: number; right: number; bottom: number }) =>
+  a.left >= b.left - 1 && a.right <= b.right + 1 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1;
+for (const width of [375, 1440]) {
+  test(`progress indicators stay inside their containers (${width})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/poc-home.html");
+    const rect = (sel: string) => page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().toJSON());
+    // The tour: a fill inside the chosen pill, clipped to its rounded shape.
+    await page.locator("#demo .product-tour").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(2500);
+    const track = page.locator("#demo .tour-progress");
+    const style = await track.evaluate((el) => ({ overflow: getComputedStyle(el).overflow, radius: parseFloat(getComputedStyle(el).borderTopLeftRadius), h: el.getBoundingClientRect().height }));
+    expect(style.overflow).toBe("hidden");
+    expect(style.radius).toBeGreaterThanOrEqual(style.h / 2);
+    const fill = await rect("#demo .tour-progress i");
+    expect(fill.width).toBeGreaterThan(2); // under way
+    expect(inside(fill, await rect("#demo .tour-progress"))).toBe(true);
+    expect(inside(await rect("#demo .tour-progress"), await rect('#demo [role="tab"][aria-selected="true"]'))).toBe(true);
+    expect(inside(await rect("#demo .tour-progress"), await rect("#demo .tabs"))).toBe(true);
+    // The vault's scene line, the import engine's line and the plan's bars.
+    await page.locator("#sample-vault").scrollIntoViewIfNeeded();
+    expect(inside(await rect(".vault-progress"), await rect(".vault-scenes"))).toBe(true);
+    await page.locator("#how .ingest-progress").scrollIntoViewIfNeeded();
+    expect(inside(await rect("#how .ingest-progress i"), await rect("#how .ingest-progress"))).toBe(true);
+    await page.locator("#plan .plan-bars").scrollIntoViewIfNeeded();
+    for (const bar of await page.locator("#plan .plan-bars i").all()) expect(inside(await bar.evaluate((el) => el.getBoundingClientRect().toJSON()), await rect("#plan .plan-bars"))).toBe(true);
+  });
+}
+
+// A phone: the two hero buttons share one row, equal widths, 44-48px tall; the stats pill reads as one unit, the claims
+// as quiet text above an even row of three counts, in both themes.
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`the phone hero: one row of buttons and one composed stats pill (${colorScheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/poc-home.html");
+    const btns = await page.locator(".ch-1 .cta > *").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+    expect(btns).toHaveLength(2);
+    expect(Math.abs(btns[0].top - btns[1].top)).toBeLessThanOrEqual(1);
+    expect(Math.abs(btns[0].width - btns[1].width)).toBeLessThanOrEqual(1);
+    for (const b of btns) {
+      expect(b.height).toBeGreaterThanOrEqual(44);
+      expect(b.height).toBeLessThanOrEqual(48);
+      expect(b.left).toBeGreaterThanOrEqual(0);
+      expect(b.right).toBeLessThanOrEqual(375);
+    }
+    const facts = await page.locator(".hero-stats .hero-fact > span").evaluateAll((els) => els.map((e) => ({ r: e.getBoundingClientRect().toJSON(), bg: getComputedStyle(e).backgroundColor })));
+    expect(facts).toHaveLength(2);
+    for (const f of facts) expect(f.bg).toBe("rgba(0, 0, 0, 0)"); // text, not chips
+    expect(Math.abs(facts[0].r.top - facts[1].r.top)).toBeLessThanOrEqual(1);
+    const counts = await page.locator(".hero-stats li:not(.hero-fact)").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+    expect(counts).toHaveLength(3);
+    for (const c of counts) {
+      expect(Math.abs(c.top - counts[0].top)).toBeLessThanOrEqual(1);
+      expect(Math.abs(c.width - counts[0].width)).toBeLessThanOrEqual(1);
+      expect(c.top).toBeGreaterThan(facts[0].r.bottom);
+    }
+    const pill = await page.locator(".hero-stats").evaluate((el) => el.getBoundingClientRect().toJSON());
+    for (const r of [...facts.map((f) => f.r), ...counts]) expect(inside(r, pill)).toBe(true);
+  });
+}
+
+// #privacy: the whole computer (screen, chin, stand and its shadow) sits inside its own box, and the lanes still end on
+// its screen's edge.
+for (const width of [375, 768, 1440]) {
+  test(`the privacy computer fits inside its box (${width})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/poc-home.html");
+    const device = page.locator("#privacy .privacy-device");
+    await device.scrollIntoViewIfNeeded();
+    const { box, desk, parts } = await device.evaluate((el) => ({
+      box: el.getBoundingClientRect().toJSON(),
+      desk: el.querySelector(".desk")!.getBoundingClientRect().toJSON(),
+      parts: [...el.querySelectorAll(".desk-display, .desk-chin, .desk-stand")].map((p) => p.getBoundingClientRect().toJSON()),
+    }));
+    expect(inside(desk, box)).toBe(true);
+    for (const p of parts) expect(inside(p, box)).toBe(true);
+    expect(desk.left - box.left).toBeGreaterThanOrEqual(16); // comfortable padding
+    expect(box.right - desk.right).toBeGreaterThanOrEqual(16);
+    if (width === 1440) {
+      const display = await rect(page, "#privacy .desk-display");
+      const ports = await page.locator("#privacy .lane-port").evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }));
+      expect(ports.length).toBeGreaterThan(0);
+      for (const p of ports) {
+        expect(Math.abs(p.x - display.left)).toBeLessThanOrEqual(2);
+        expect(p.y).toBeGreaterThan(display.top);
+        expect(p.y).toBeLessThan(display.bottom);
+      }
+    }
+  });
+}
+const rect = (page: import("@playwright/test").Page, sel: string) => page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().toJSON());
 
 test("reduced motion shows final states and no toggles", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -506,50 +642,40 @@ test("nav is minimal", async ({ page, context }) => {
   const prefs = page.locator(".nav-prefs .pref-menu > summary");
   await expect(prefs).toHaveCount(2);
   for (const summary of await prefs.all()) expect((await summary.boundingBox())!.width).toBeLessThanOrEqual(40);
-  await expect(page.locator(".nav-end [data-download-open]")).toHaveText("הורדה");
   await expect(page.locator(".nav-links > li > a, .nav-links > li > details > summary")).toHaveText(["פיצ'רים", "הטבות", "שאלות נפוצות", "מדריכים"]);
   await expect(page.locator(".nav-links details:has(> summary:text-is('שאלות נפוצות')) a")).toHaveText(["איך זה עובד", "איך מתקינים", "כל השאלות"]);
   const hrefs = await page.locator("[href]").evaluateAll((els) => els.map((a) => a.getAttribute("href")));
   for (const href of original) expect(hrefs, `nav link ${href}`).toContain(href);
-  for (const hook of ["[data-download-open]", "[data-theme-control]", "[data-lang-control]"]) expect(await page.locator(`header ${hook}`).count(), hook).toBeGreaterThan(0);
+  for (const hook of ["[data-theme-control]", "[data-lang-control]"]) expect(await page.locator(`header ${hook}`).count(), hook).toBeGreaterThan(0);
 });
 
-test("the bar's demo and download share one slot, and the demo waits while the hero shows its own", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/poc-home.html");
-  const slot = page.locator(".nav-cta");
-  const demo = slot.locator(".nav-demo");
-  await expect(slot.locator("a")).toHaveCount(2);
-  await expect(page.locator(".ch-1 .vault-cta")).toBeInViewport();
-  await expect(slot).toHaveClass(/is-hero-cta/);
-  await expect(demo).toBeHidden(); // the hero's own "נסו אותי" is on screen
-  await page.evaluate(() => scrollTo(0, document.querySelector("#how")!.getBoundingClientRect().top + scrollY));
-  await expect(slot).not.toHaveClass(/is-hero-cta/);
-  // At rest the slot reads as the download; hover or keyboard focus opens the demo beside it.
-  const width = () => demo.evaluate((el) => el.getBoundingClientRect().width);
-  await expect.poll(width).toBeLessThan(2);
-  await slot.locator(".nav-download").hover();
-  await expect.poll(width).toBeGreaterThan(60);
-  await expect(demo).toHaveAttribute("href", "demo/");
-  await page.mouse.move(700, 600);
-  await expect.poll(width).toBeLessThan(2);
-  await demo.focus();
-  await expect.poll(width).toBeGreaterThan(60);
-});
-
-test("on touch the bar shows the demo and the download, both compact", async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, locale: "he-IL" });
-  const page = await context.newPage();
-  await page.goto("/poc-home.html");
-  await page.evaluate(() => scrollTo(0, document.querySelector("#how")!.getBoundingClientRect().top + scrollY));
-  const demo = page.locator(".nav-cta .nav-demo");
-  await expect(demo).toBeVisible();
-  await expect(demo).toHaveText("דמו", { useInnerText: true });
-  await expect(demo).toHaveAccessibleName("דמו");
-  await expect(page.locator(".nav-cta .nav-download")).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  await context.close();
-});
+// The bar holds the brand, the nav, appearance and language: no download and no demo, at any width. Download stays in the
+// hero, the closing call to action, the footer and the phone's menu sheet.
+for (const [width, touch] of [[1440, false], [375, true]] as const) {
+  test(`the top bar has no download or demo button (${width})`, async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width, height: 812 }, hasTouch: touch, isMobile: touch, locale: "he-IL" });
+    const page = await context.newPage();
+    await page.goto("/poc-home.html");
+    const bar = page.locator(".nav-bar");
+    for (const y of [0, 2000]) {
+      await page.evaluate((top) => scrollTo(0, top), y);
+      await expect(bar.locator("[data-download-open], a[href*='demo'], a[href*='vercel']")).toHaveCount(0);
+      const words = await bar.evaluate((el) => [...el.querySelectorAll("a, button, summary")].filter((e) => e.checkVisibility() && !e.closest(".mobile-menu")).map((e) => (e as HTMLElement).innerText.trim()).filter(Boolean));
+      expect(words.filter((w) => /הורדה|דמו|נסו/.test(w))).toEqual([]);
+    }
+    for (const where of [".ch-1 .cta", "#start .cta", "footer", "#mobile-menu"]) expect(await page.locator(`${where} [data-download-open]`).count(), where).toBeGreaterThan(0);
+    if (touch) {
+      await page.locator(".menu-btn").click();
+      const dl = page.locator("#mobile-menu .menu-download");
+      await expect(dl).toBeVisible();
+      await dl.click();
+      await expect(page.locator("#download-dialog")).toBeVisible();
+      await expect(page.locator("#mobile-menu")).toBeHidden();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await context.close();
+  });
+}
 
 test("wide footer columns stay open: their headings are not tab stops and do not fold", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -582,7 +708,7 @@ test("the download sheet leads with this machine's file as a large card", async 
   await page.goto("/poc-home.html");
   await page.waitForLoadState("networkidle");
   expect(sizeCalls).toEqual([]); // the size is asked for only once the sheet opens
-  await page.locator(".nav-end [data-download-open]").click();
+  await page.locator(".ch-1 .cta [data-download-open]").click();
   const dialog = page.locator("#download-dialog");
   await expect(dialog).toBeVisible();
   const card = dialog.locator(".download-option.is-recommended");
@@ -650,7 +776,7 @@ test("a malformed address hash does not stop the page", async ({ page }) => {
   await page.goto("/poc-home.html#%E0%A4%A");
   // The parts that start last still ran: the accessibility button is docked in the bar, and the download sheet opens.
   await expect(page.locator(".nav .a11y-trigger")).toBeVisible();
-  await page.locator(".nav-end [data-download-open]").click();
+  await page.locator(".ch-1 .cta [data-download-open]").click();
   await expect(page.locator("#download-dialog")).toBeVisible();
   expect(errors).toEqual([]);
 });

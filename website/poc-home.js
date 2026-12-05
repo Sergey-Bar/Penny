@@ -54,15 +54,25 @@ function initVaultLabel(hub) {
 }
 
 /**
- * The hero's money (demo figures that add up): each money island shows its balance, written as the page writes money
- * ("₪80,000"). Net worth = the bank accounts + pension + the business − the loans.
+ * The hero's month (demo figures that add up): income comes in from its island, expenses leave to theirs. The vault's
+ * figures start the month before them and end on the board's own figures (net worth ₪80,000, budget left ₪5,700, 72%
+ * used), which are also what reduced motion, motion off and settle() show. Only the expense to the budget moves the
+ * budget tiles.
  */
-export const MAP_SOURCES = [
-  { id: "banks", value: 24680 },
-  { id: "loans", value: -12000 },
-  { id: "business", value: 9320 },
-  { id: "pension", value: 58000 },
+export const MAP_FLOWS = [
+  { id: "banks", value: 12400 }, // salary
+  { id: "business", value: 4600 }, // a client's payment
+  { id: "budgets", value: -3180 }, // the month's spending
+  { id: "pension", value: 1850 }, // the monthly deposit
+  { id: "loans", value: -2400 }, // the loan payment
 ];
+export const MAP_END = { worth: 80000, left: 5700, budget: 20357 }; // hub-live.js's first sample and its budget
+/** The vault before the month's movements: what the flows must add to, to land on MAP_END. */
+export const mapStart = (flows = MAP_FLOWS) => ({
+  worth: MAP_END.worth - flows.reduce((sum, f) => sum + f.value, 0),
+  left: MAP_END.left - flows.filter((f) => f.id === "budgets").reduce((sum, f) => sum + f.value, 0),
+});
+export const usedPct = (left) => (1 - left / MAP_END.budget) * 100;
 /**
  * The part of a route (island → centre, in the map's ground plane) that shows between its island and the vault's
  * board, as [start, end] lengths: the island covers about 97×60 units around its own centre, the board 325×190.
@@ -82,85 +92,108 @@ export function openStretch(route) {
   return end > start ? [start, end] : [0, length];
 }
 const shekels = (v) => `${v < 0 ? "−" : ""}₪${numbers.format(Math.abs(Math.round(v)))}`;
+export const signed = (v) => `${v < 0 ? "−" : "+"}₪${numbers.format(Math.abs(Math.round(v)))}`;
 
 /**
- * The map's story, once (after the landing): each money island's balance counts in, a small packet leaves it along
- * its hairline into the vault, and as each one arrives the vault's net worth counts on to its final ₪80,000.
- * hub-live.js's own cycling is held for good on this page (.is-motion-paused), so the vault shows the final figures.
+ * The map's story, once (after the landing): one signed amount tag per movement travels its island's hairline, into
+ * the vault for income ("+₪12,400", ok colour) and out of it for an expense ("−₪3,180", alert colour). The vault's
+ * figures count with each one: net worth as income lands or an expense leaves, budget left and its ring with the
+ * spending. hub-live.js's own cycling is held for good on this page (.is-motion-paused).
  */
 function initMapFlow(hub) {
   const svg = hub.querySelector(".hub-scene svg");
   const worth = svg?.querySelector(".t-val-a");
   const left = svg?.querySelector(".t-val-b");
-  if (!worth || !left) return;
+  const used = svg?.querySelector(".t-val-c");
+  const ring = svg?.querySelector(".ring");
+  if (!worth || !left || !used || !ring) return;
   hub.classList.add("is-motion-paused");
-  const total = MAP_SOURCES.reduce((sum, s) => sum + s.value, 0);
-  worth.textContent = shekels(total);
-  left.textContent = shekels(5700);
-  const sources = MAP_SOURCES.flatMap(({ id, value }) => {
-    const isl = svg.querySelector(`.isl[data-id="${id}"]`);
-    const label = isl?.querySelector(".island-label");
-    const route = [...svg.querySelectorAll(".hub-route .link")].find((p) => {
-      const t = isl?.getAttribute("transform")?.match(/-?[\d.]+/g);
-      return t && p.getAttribute("d").startsWith(`M${t[0]} ${t[1]}`);
-    });
-    if (!label || !route) return [];
-    const sum = document.createElementNS(NS, "text");
-    sum.setAttribute("class", "island-sum");
-    // A line under the name, aligned with it: it fits the tile for every island, the loans' minus included
-    // (after the name it ran off the loans tile; above it, into the 3D models).
-    // LTR so a minus stays in front of the shekel sign; anchor end puts its right edge where the name starts.
-    sum.setAttribute("direction", "ltr");
-    sum.setAttribute("text-anchor", "end");
-    sum.setAttribute("y", "13");
-    sum.textContent = shekels(value);
-    label.after(sum);
-    return [{ value, sum, route }];
-  });
-  if (sources.length !== MAP_SOURCES.length || prefersCalm()) return;
+  const paintLeft = (v) => {
+    left.textContent = shekels(v);
+    used.textContent = `${Math.round(usedPct(v))}%`;
+    ring.setAttribute("stroke-dasharray", `${usedPct(v).toFixed(2)} 100`);
+  };
+  const settle = () => {
+    worth.textContent = shekels(MAP_END.worth);
+    worth.classList.remove("is-up", "is-down");
+    paintLeft(MAP_END.left);
+  };
+  settle();
+  const routes = new Map([...svg.querySelectorAll(".hub-route .link")].map((p) => [p.dataset.routeFor, p]));
+  const flows = MAP_FLOWS.filter((f) => routes.has(f.id));
+  if (flows.length !== MAP_FLOWS.length || prefersCalm()) return;
   const lane = document.createElementNS(NS, "g");
   lane.setAttribute("class", "map-flow");
-  svg.querySelector(".links")?.after(lane);
+  svg.append(lane); // above the islands: a tag never slips under a tile
+  const scene = hub.querySelector(".hub-scene");
+  // A tag drawn in CSS pixels: the group is scaled by the map's own scale, so it reads the same at every width.
+  const makeTag = (value) => {
+    const g = document.createElementNS(NS, "g");
+    g.setAttribute("class", `map-tag ${value < 0 ? "is-out" : "is-in"}`);
+    const pill = document.createElementNS(NS, "rect");
+    const text = document.createElementNS(NS, "text");
+    text.setAttribute("direction", "ltr"); // the sign stays in front of the shekel sign
+    text.setAttribute("text-anchor", "middle");
+    text.setAttribute("y", "4.6");
+    text.textContent = signed(value);
+    g.append(pill, text);
+    lane.append(g);
+    const w = Math.ceil(text.getComputedTextLength()) + 16;
+    Object.entries({ x: -w / 2, y: -12, width: w, height: 24, rx: 12 }).forEach(([k, v]) => pill.setAttribute(k, v));
+    g.half = w / 2;
+    return g;
+  };
   const wrap = hub.querySelector(".hub-scene-wrap");
   createMotionToggle(wrap, {
     key: "financial-map",
     async story({ wait, tween }) {
       lane.replaceChildren();
-      worth.textContent = shekels(0);
-      worth.dataset.v = 0;
-      sources.forEach((s) => { s.sum.textContent = shekels(0); });
+      const start = mapStart(flows);
+      let net = start.worth;
+      let budgetLeft = start.left;
+      worth.textContent = shekels(net);
+      paintLeft(budgetLeft);
       await wait(1300); // the board lands first
-      let shown = 0;
-      let turn = 0; // the latest arrival owns the vault's figure, so two counts never fight over it
-      await Promise.all(sources.map(async ({ value, sum, route }, i) => {
-        await wait(i * 320);
-        await tween(700, (e) => { sum.textContent = shekels(value * e); });
-        const dot = document.createElementNS(NS, "circle");
-        dot.setAttribute("class", "map-packet");
-        dot.setAttribute("r", "4.5");
-        lane.append(dot);
-        const [from, to] = openStretch(route);
-        await tween(900, (e) => {
-          const pt = route.getPointAtLength(from + (to - from) * e);
-          dot.setAttribute("cx", pt.x.toFixed(1));
-          dot.setAttribute("cy", pt.y.toFixed(1));
-        });
-        dot.remove();
-        const was = Number(worth.dataset.v ?? 0);
-        const now = (shown += value);
+      let turn = 0; // the latest movement owns the vault's figure, so two counts never fight over it
+      const count = async (value) => {
+        const was = net;
+        net += value;
         const mine = ++turn;
-        await tween(500, (e) => {
-          if (mine !== turn) return;
-          worth.dataset.v = was + (now - was) * e;
-          worth.textContent = shekels(+worth.dataset.v);
+        worth.classList.toggle("is-up", value > 0);
+        worth.classList.toggle("is-down", value < 0);
+        await tween(600, (e) => { if (mine === turn) worth.textContent = shekels(was + value * e); });
+        if (mine === turn) worth.classList.remove("is-up", "is-down");
+      };
+      await Promise.all(flows.map(async ({ id, value }, i) => {
+        await wait(i * 650);
+        const route = routes.get(id);
+        const [a, b] = openStretch(route);
+        const [from, to] = value > 0 ? [a, b] : [b, a]; // income runs into the vault, an expense out of it
+        const tag = makeTag(value);
+        const k = 1380 / (scene.offsetWidth || 1380);
+        let spend = null;
+        if (value < 0) {
+          spend = count(value); // the money leaves the vault as the tag sets off
+          if (id === "budgets") {
+            const was = budgetLeft;
+            budgetLeft += value;
+            tween(600, (e) => paintLeft(was + value * e));
+          }
+        }
+        await tween(1500, (e) => {
+          const pt = route.getPointAtLength(from + (to - from) * e);
+          const edge = 690 - (tag.half + 4) * k; // on a phone a tag near an outer island stays inside the map
+          const x = Math.max(-edge, Math.min(edge, pt.x));
+          tag.setAttribute("transform", `translate(${x.toFixed(1)} ${pt.y.toFixed(1)}) scale(${k.toFixed(3)})`);
+          tag.style.opacity = Math.min(1, e * 6, (1 - e) * 5).toFixed(2);
         });
+        tag.remove();
+        await (spend ?? count(value));
       }));
     },
     settle() {
       lane.replaceChildren();
-      worth.removeAttribute("data-v");
-      worth.textContent = shekels(total);
-      sources.forEach((s) => { s.sum.textContent = shekels(s.value); });
+      settle();
     },
   });
 }
@@ -432,15 +465,17 @@ export function createMotionToggle(frame, { story, settle = () => {}, onPlay, on
   return { hold, release, stop: end };
 }
 
-// Product tour autoplay, once: the line inside the chosen tab fills in 7s, then the next tab opens, until the four have
+// Product tour autoplay, once: a quiet fill sweeps across the chosen pill in 7s, then the next tab opens, until the four have
 // shown and the tour is back on the first. It holds on hover and focus; any click or key from the visitor ends it.
 function initTourAutoplay(tour) {
   const list = tour?.querySelector('[role="tablist"]');
   const tabs = list ? [...list.querySelectorAll('[role="tab"]')] : [];
   if (tabs.length < 2 || prefersCalm()) return;
-  const bar = Object.assign(document.createElement("span"), { className: "tour-progress" });
-  bar.setAttribute("aria-hidden", "true");
-  list.append(bar);
+  const track = Object.assign(document.createElement("span"), { className: "tour-progress" });
+  track.setAttribute("aria-hidden", "true");
+  const bar = document.createElement("i");
+  track.append(bar);
+  list.append(track);
   const motion = createMotionToggle(tour, {
     key: "demo",
     async story({ wait }) {
@@ -1141,13 +1176,6 @@ function initPan(stories) {
   } });
 }
 
-/** The bar's demo link steps aside while the hero's own demo button is on screen, so the page never shows it twice. */
-function initNavCta(slot) {
-  const hero = document.querySelector(".ch-1 .vault-cta");
-  if (!slot || !hero) return;
-  new IntersectionObserver(([e]) => slot.classList.toggle("is-hero-cta", e.isIntersecting)).observe(hero);
-}
-
 /**
  * site.js puts this machine's rows first and names its system on the sheet (data-os): one row is marked. For a Mac the
  * chip decides, as in os-lead.js: Chromium can tell an Intel Mac (x86) apart; anything else keeps Apple silicon,
@@ -1348,4 +1376,3 @@ run(initCompare, document.querySelector(".ch-4 .compare-callout"));
 run(initDownload, document.getElementById("download-dialog"));
 run(initFloating);
 run(initFooter, [...document.querySelectorAll("footer .foot-col")]);
-run(initNavCta, document.querySelector(".nav-cta"));
