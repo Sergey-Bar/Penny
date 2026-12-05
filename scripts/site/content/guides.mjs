@@ -4,9 +4,13 @@ const DOCS = "https://github.com/Sergey-Bar/Penny/blob/main/docs";
 const pages = [
   {
     slug: "connect-your-first-bank",
+    group: "start",
+    level: "start",
     related: ["banks", "import", "privacy"],
     he: {
       title: "חיבור בנק ראשון",
+      time: "כ-10 דקות",
+      needs: ["האפליקציה מותקנת במחשב", "פרטי הכניסה לאתר הבנק", "Chrome או Edge במחשב"],
       h1: "איך מחברים בנק ראשון ורואים את התנועות.",
       desc: "מהתקנה ועד סנכרון אוטומטי ראשון: בחירת בנק או חברת אשראי, הזנת פרטי הכניסה, קוד חד-פעמי, וסנכרון יומי. ומה עושים כשהחיבור לא עובד.",
       intro:
@@ -49,9 +53,9 @@ const pages = [
         },
       ],
       know: [
-        "סנכרון הבנקים בבטא, והוא אינו שירות רשמי של הבנק. משיכת נתונים אוטומטית מאתר הבנק עלולה להפר את תנאי השימוש שלו.",
+        { kind: "warn", text: "סנכרון הבנקים בבטא, והוא אינו שירות רשמי של הבנק. משיכת נתונים אוטומטית מאתר הבנק עלולה להפר את תנאי השימוש שלו." },
         "לבנק ששולח קוד חד-פעמי בסנכרון הראשון נשמר אסימון אימות, כך שבסנכרונים הבאים לא צריך קוד חדש.",
-        "אם הבנק מציע בנקאות פתוחה, אפשר לבחור בה בצורת החיבור: בלי סיסמה לבנק, עם אישור מחדש אחת לתקופה.",
+        { kind: "tip", text: "אם הבנק מציע בנקאות פתוחה, אפשר לבחור בה בצורת החיבור: בלי סיסמה לבנק, עם אישור מחדש אחת לתקופה." },
       ],
       faq: [
         [
@@ -70,6 +74,8 @@ const pages = [
     },
     en: {
       title: "Connect your first bank",
+      time: "About 10 minutes",
+      needs: ["Penny installed on your computer", "Your bank website sign-in details", "Chrome or Edge on the computer"],
       h1: "How to connect your first bank and see your transactions.",
       desc: "From install to a first automatic sync: picking a bank or card company, entering your sign-in details, the one-time code, and daily sync. And what to do when a connection doesn't work.",
       intro:
@@ -112,9 +118,9 @@ const pages = [
         },
       ],
       know: [
-        "Bank sync is in beta and is not an official bank service. Pulling data automatically from a bank's site may violate its terms of service.",
+        { kind: "warn", text: "Bank sync is in beta and is not an official bank service. Pulling data automatically from a bank's site may violate its terms of service." },
         "For a bank that sends a one-time code on the first sync, a long-term token is saved, so later syncs don't need a fresh code.",
-        "If your bank offers open banking, you can pick it as the way to connect: no bank password, with re-approval every so often.",
+        { kind: "tip", text: "If your bank offers open banking, you can pick it as the way to connect: no bank password, with re-approval every so often." },
       ],
       faq: [
         [
@@ -134,9 +140,13 @@ const pages = [
   },
   {
     slug: "move-from-excel-or-another-app",
+    group: "start",
+    level: "start",
     related: ["import", "transactions", "budgets"],
     he: {
       title: "מעבר מ-Excel או מאפליקציה אחרת",
+      time: "כ-20 דקות",
+      needs: ["קובץ CSV או Excel, או טבלה להדבקה", "עמודות תאריך, תיאור וסכום"],
       h1: "איך עוברים מ-Excel או מאפליקציה אחרת בלי לאבד היסטוריה.",
       desc: "מייצאים את התנועות לקובץ, מייבאים אותו או מדביקים את הטבלה לגיליון החכם, משייכים עמודות, מאשרים את הכפילויות והקטגוריות שמוצעות לכם, ושומרים. אפשר לבטל.",
       intro:
@@ -201,6 +211,8 @@ const pages = [
     },
     en: {
       title: "Move from Excel or another app",
+      time: "About 20 minutes",
+      needs: ["A CSV or Excel file, or a table to paste", "Date, description and amount columns"],
       h1: "How to move from Excel or another app without losing your history.",
       desc: "Export your transactions to a file, import it or paste the table into the smart sheet, map the columns, let Penny spot duplicates and suggest categories, and save. You can undo.",
       intro:
@@ -266,9 +278,13 @@ const pages = [
   },
   {
     slug: "monthly-family-budget",
+    group: "daily",
+    level: "mid",
     related: ["budgets", "forecasts", "telegram"],
     he: {
       title: "תקציב חודשי למשפחה",
+      time: "כ-15 דקות",
+      needs: ["חודש מלא אחד של תנועות לפחות"],
       h1: "איך בונים תקציב חודשי למשפחה, ונשארים בו.",
       desc: "בונים תקציב מהממוצע שלכם בלחיצה, עוקבים אחרי קצב ההוצאה, בודקים שכל שקל קיבל תפקיד, מוסיפים מעקב לתקופה, ומסכמים את החודש.",
       intro:
@@ -330,6 +346,8 @@ const pages = [
     },
     en: {
       title: "A monthly family budget",
+      time: "About 15 minutes",
+      needs: ["At least one full month of transactions"],
       h1: "How to build a monthly family budget, and stay in it.",
       desc: "Build a budget from your own average in one click, follow your spending pace, check that every shekel has a job, add a tracker for a period, and recap the month.",
       intro:
@@ -392,9 +410,13 @@ const pages = [
   },
   {
     slug: "import-your-pension-report",
+    group: "keep",
+    level: "adv",
     related: ["pension", "table", "insurance"],
     he: {
       title: "ייבוא דוח הפנסיה",
+      time: "כ-20 דקות",
+      needs: ["הדוח התקופתי מהסוכן או מהיועץ", "כלי שממיר אותו לקובץ JSON"],
       h1: "איך מייבאים את דוח הפנסיה מהסוכן ובודקים את דמי הניהול.",
       desc: "ממירים את הדוח התקופתי של הסוכן לקובץ JSON, מייבאים אותו, ורואים כל מוצר בנכסים, כל פוליסה בביטוחים, ואת דמי הניהול שלכם מול השוק.",
       intro:
@@ -458,6 +480,8 @@ const pages = [
     },
     en: {
       title: "Import your pension report",
+      time: "About 20 minutes",
+      needs: ["The periodic report from your agent or adviser", "A tool that turns it into a JSON file"],
       h1: "How to import your agent's pension report and check your fees.",
       desc: "Turn your agent's periodic report into a JSON file, import it, and see each product in assets, each policy in insurance, and your management fees against the market.",
       intro:
@@ -522,9 +546,13 @@ const pages = [
   },
   {
     slug: "backup-and-move-computers",
+    group: "keep",
+    level: "start",
     related: ["privacy", "anywhere", "household"],
     he: {
       title: "גיבוי ומעבר למחשב חדש",
+      time: "כ-10 דקות",
+      needs: ["סיסמת גיבוי של 8 תווים לפחות", "תיקייה שהענן מסנכרן, לגיבוי האוטומטי"],
       h1: "איך מגבים את הנתונים ועוברים למחשב חדש.",
       desc: "יוצרים קובץ גיבוי מוצפן, מפעילים גיבוי אוטומטי לתיקייה שהענן שלכם מסנכרן, ומשחזרים הכול במחשב חדש, כולל הגישה לחשבונות הבנק.",
       intro:
@@ -565,9 +593,9 @@ const pages = [
         },
       ],
       know: [
-        "השחזור מחליף את כל הנתונים הקיימים. לפני כן נשמר עותק שלהם בתיקיית backups, וצריך לאשר במפורש.",
+        { kind: "warn", text: "השחזור מחליף את כל הנתונים הקיימים. לפני כן נשמר עותק שלהם בתיקיית backups, וצריך לאשר במפורש." },
         "הגיבוי האוטומטי לא רץ כשהאפליקציה נעולה. הוא מתבצע אחרי שפותחים אותה.",
-        "ייצוא ה-CSV של התנועות אינו מוצפן: מי שמקבל את הקובץ יכול לקרוא הכול. לשמירת עותק משתמשים בגיבוי המוצפן.",
+        { kind: "warn", text: "ייצוא ה-CSV של התנועות אינו מוצפן: מי שמקבל את הקובץ יכול לקרוא הכול. לשמירת עותק משתמשים בגיבוי המוצפן." },
         `בהתקנה מקוד המקור אפשר גם להעתיק את תיקיית data למחשב החדש. <a href="${DOCS}/install.md">הפרטים במדריך ההתקנה</a>.`,
       ],
       faq: [
@@ -587,6 +615,8 @@ const pages = [
     },
     en: {
       title: "Back up and move computers",
+      time: "About 10 minutes",
+      needs: ["A backup passphrase of at least 8 characters", "A folder your cloud syncs, for automatic backup"],
       h1: "How to back up Penny and move to a new computer.",
       desc: "Create an encrypted backup file, turn on automatic backup to a folder your cloud syncs, and restore everything on a new computer, including access to your bank accounts.",
       intro:
@@ -627,9 +657,9 @@ const pages = [
         },
       ],
       know: [
-        "Restoring replaces all current data. A copy of it is saved in the backups folder first, and you have to confirm explicitly.",
+        { kind: "warn", text: "Restoring replaces all current data. A copy of it is saved in the backups folder first, and you have to confirm explicitly." },
         "Automatic backup doesn't run while the app is locked. It runs once you unlock it.",
-        "The CSV export of transactions is not encrypted: anyone who gets the file can read everything. To keep a copy, use the encrypted backup.",
+        { kind: "warn", text: "The CSV export of transactions is not encrypted: anyone who gets the file can read everything. To keep a copy, use the encrypted backup." },
         `On a source install you can also copy the data folder to the new computer. <a href="${DOCS}/install.md">Details in the install guide</a>.`,
       ],
       faq: [
@@ -650,9 +680,13 @@ const pages = [
   },
   {
     slug: "connect-the-telegram-bot",
+    group: "daily",
+    level: "start",
     related: ["telegram", "budgets", "privacy"],
     he: {
       title: "חיבור בוט הטלגרם",
+      time: "כ-5 דקות",
+      needs: ["חשבון טלגרם", "מחשב שהאפליקציה פועלת בו"],
       h1: "איך מחברים את בוט הטלגרם ומקבלים עדכונים לטלפון.",
       desc: "יוצרים בוט פרטי בטלגרם, מדביקים את הטוקן באפליקציה, מחברים את הצ׳אט בלחיצה על Start, ומקבלים סיכומים, תזכורות והתראות. אפשר להסתיר סכומים.",
       intro:
@@ -670,6 +704,7 @@ const pages = [
             "בוחרים שם ושם משתמש לבוט",
             "מעתיקים את הטוקן שהוא שולח",
           ],
+          cmd: "/newbot",
         },
         {
           h: "מדביקים את הטוקן באפליקציה",
@@ -720,6 +755,8 @@ const pages = [
     },
     en: {
       title: "Connect the Telegram bot",
+      time: "About 5 minutes",
+      needs: ["A Telegram account", "The computer that runs Penny"],
       h1: "How to connect the Telegram bot and get updates on your phone.",
       desc: "Create a private bot in Telegram, paste its token into Penny, link your chat by pressing Start, and get summaries, reminders and alerts. Amounts can be hidden.",
       intro:
@@ -737,6 +774,7 @@ const pages = [
             "Pick a name and a username for the bot",
             "Copy the token it sends",
           ],
+          cmd: "/newbot",
         },
         {
           h: "Paste the token into Penny",

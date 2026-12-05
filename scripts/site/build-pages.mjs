@@ -56,6 +56,26 @@ const LANGS = {
     comparisonTable: "טבלת השוואה",
     jumpToComparison: "לטבלת ההשוואה",
     vs: "מול",
+    gx: {
+      onPage: "בעמוד הזה",
+      time: "זמן",
+      level: "רמה",
+      needs: "מה צריך",
+      levels: { start: "מתחילים", mid: "בינוני", adv: "מתקדם" },
+      callout: { note: "הערה", tip: "טיפ", warn: "שימו לב" },
+      copy: "העתקה",
+      next: "המדריך הבא",
+      read: "לקריאת המדריך",
+      groups: {
+        start: ["מתחילים", "החיבור הראשון, והמעבר מהכלי הקודם."],
+        daily: ["שימוש שוטף", "תקציב לחודש ועדכונים לטלפון."],
+        keep: ["חיסכון וגיבוי", "החיסכון לטווח ארוך, והנתונים שלכם שמורים."],
+      },
+      stuck: ["לא מצאתם את מה שחיפשתם?", "יש מדריכים צעד אחר צעד, שאלות נפוצות, ומסמכים מלאים בגיטהאב."],
+      toGuides: "למדריכים",
+      toHelp: "לעזרה ומשאבים",
+      toFaq: "לשאלות הנפוצות",
+    },
     guidesIndex: {
       title: "מדריכים",
       desc: "מדריכים צעד אחר צעד ל-Penny: חיבור בנק ראשון, מעבר מ-Excel, תקציב משפחתי, דוח הפנסיה, גיבוי וחיבור בוט הטלגרם.",
@@ -85,6 +105,26 @@ const LANGS = {
     comparisonTable: "Comparison table",
     jumpToComparison: "View the comparison table",
     vs: "vs",
+    gx: {
+      onPage: "On this page",
+      time: "Time",
+      level: "Level",
+      needs: "You need",
+      levels: { start: "Beginner", mid: "Intermediate", adv: "Advanced" },
+      callout: { note: "Note", tip: "Tip", warn: "Warning" },
+      copy: "Copy",
+      next: "Next guide",
+      read: "Read the guide",
+      groups: {
+        start: ["Getting started", "Your first connection, and the move from your old tool."],
+        daily: ["Everyday", "A budget for the month and updates on your phone."],
+        keep: ["Savings and backup", "Long-term savings, and keeping your data safe."],
+      },
+      stuck: ["Didn't find what you were looking for?", "There are step-by-step guides, common questions, and full docs on GitHub."],
+      toGuides: "To the guides",
+      toHelp: "Help and resources",
+      toFaq: "Common questions",
+    },
     guidesIndex: {
       title: "Step-by-step guides",
       desc: "Step-by-step guides to Penny: your first bank, moving from Excel, a family budget, the pension report, backup and the Telegram bot.",
@@ -145,7 +185,7 @@ const bundleCss = () => {
   const imp = /^@layer base, legacy;\n/m; // the legacy sheet goes right after the layer order, where the @import was
   if (!imp.test(own)) throw new Error("build-pages: site.css lost its layer order");
   const legacy = lf("styles.css").replace(/url\("assets\//g, 'url("');
-  return own.replace(imp, (m) => `${m}@layer legacy {\n${legacy}\n}\n`) + lf("assets/site-features.css");
+  return own.replace(imp, (m) => `${m}@layer legacy {\n${legacy}\n}\n`) + lf("assets/site-features.css") + lf("assets/site-offers.css") + lf("assets/site-guides.css");
 };
 const bundle = bundleCss();
 fs.writeFileSync(path.join(SITE, "assets/site.bundle.css"), bundle);
@@ -440,10 +480,43 @@ for (const [lang, t] of Object.entries(LANGS)) {
     });
   }
 
-  // ---- guides ----
-  for (const p of guides) {
+  // ---- guides: an article with a contents list, numbered steps, callouts and a way on (site-guides.css, prefix gx-) ----
+  const g = t.gx;
+  const ARW = `<svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>`;
+  const more = (href, text, cls = "more") => `<a class="${cls}" href="${href}"><span>${text}</span>${ARW}</a>`;
+  const gMeta = (p) =>
+    `      <dl class="gx-meta">\n        <div><dt>${g.time}</dt><dd>${p[lang].time}</dd></div>\n        <div><dt>${g.level}</dt><dd>${g.levels[p.level]}</dd></div>\n` +
+    `        <div class="gx-needs"><dt>${g.needs}</dt><dd><ul>${p[lang].needs.map((x) => `<li>${x}</li>`).join("")}</ul></dd></div>\n      </dl>\n`;
+  const callout = (x) => {
+    const { kind = "note", text } = typeof x === "string" ? { text: x } : x;
+    if (!g.callout[kind]) throw new Error(`build-pages: unknown callout kind ${kind}`);
+    return `        <div class="gx-callout gx-${kind}"><p><b>${g.callout[kind]}</b> ${text}</p></div>\n`;
+  };
+  const gStep = (s, i) =>
+    `        <li class="gx-step" id="step-${i + 1}">\n          <span class="gx-n" aria-hidden="true">${i + 1}</span>\n          <h2>${s.h}</h2>\n          <p>${s.p}</p>` +
+    (s.list ? `\n          <ul class="ticks">${s.list.map((x) => `<li>${x}</li>`).join("")}</ul>` : "") +
+    (s.cmd ? `\n          <div class="cmd gx-cmd"><pre tabindex="0" dir="ltr">${s.cmd}</pre><button class="copy-btn" type="button" data-copy hidden>${g.copy}</button></div>` : "") +
+    (s.shot ? `\n          <figure class="gx-shot">${shotTag(s)}</figure>` : "") +
+    `\n        </li>\n`;
+  // The guides in the hub's order (by group); the numbers and "next guide" follow it.
+  const order = Object.keys(g.groups).flatMap((id) => guides.filter((p) => p.group === id));
+  const guideCard = (p, hx = "h3") =>
+    `        <a class="feat gx-card" href="guide-${p.slug}.html"><span class="gx-card-n" aria-hidden="true">${String(order.indexOf(p) + 1).padStart(2, "0")}</span><${hx}>${p[lang].h1}</${hx}><p>${p[lang].desc}</p><span class="gx-card-meta">${p[lang].time} · ${g.levels[p.level]}</span><span class="more"><span>${g.read}</span>${ARW}</span></a>\n`;
+  const endBand = (links) =>
+    `  <section class="gx-end">\n    <div class="wrap">\n      <div class="gx-end-card">\n        <div>\n          <h2>${g.stuck[0]}</h2>\n          <p>${g.stuck[1]}</p>\n        </div>\n        <div class="cta">${links.map(([href, text], k) => `<a class="btn ${k ? "btn-ghost" : "btn-primary"}" href="${href}">${text}</a>`).join("")}</div>\n      </div>\n    </div>\n  </section>\n\n`;
+  const topics = (items) =>
+    `  <nav class="faq-topics gx-topics" aria-label="${lang === "he" ? "נושאים" : "Topics"}">\n    ${items.map(([id, h]) => `<a href="#${id}">${h}</a>`).join("\n    ")}\n  </nav>\n\n`;
+  guides.forEach((p) => {
     const c = p[lang];
+    if (!c.time || !c.needs?.length || !g.levels[p.level] || !g.groups[p.group])
+      throw new Error(`build-pages: guide ${p.slug} needs time, needs, level and group`);
     const file = `guide-${p.slug}.html`;
+    const next = order[(order.indexOf(p) + 1) % order.length];
+    const toc = [
+      ...c.sections.map((s, i) => [`step-${i + 1}`, s.h]),
+      ...(c.know?.length ? [["know", t.know]] : []),
+      ...(c.faq?.length ? [["faq", t.faq]] : []),
+    ];
     shell({
       file,
       title: c.title,
@@ -451,13 +524,26 @@ for (const [lang, t] of Object.entries(LANGS)) {
       current: "guides.html",
       ld: faqLd(file, c.faq),
       body:
-        pageHead(crumbs("guides.html", t.guides, c.title), c.h1, c.intro) +
-        steps(c.sections, true) +
-        know(c.know) +
-        faq(c.faq) +
-        featureCards(t.used, p.related, p.slug),
+        pageHead(crumbs("guides.html", t.guides, c.title), c.h1, c.intro, gMeta(p)) +
+        `  <div class="wrap gx-article">\n    <details class="gx-toc" open data-gx-toc>\n      <summary>${g.onPage}</summary>\n      <ol>\n` +
+        toc.map(([id, h]) => `        <li><a href="#${id}">${h}</a></li>\n`).join("") +
+        `      </ol>\n    </details>\n    <div class="gx-body">\n      <ol class="gx-steps">\n` +
+        c.sections.map(gStep).join("") +
+        `      </ol>\n` +
+        (c.know?.length ? `      <section id="know" class="gx-know">\n        <h2>${t.know}</h2>\n${c.know.map(callout).join("")}      </section>\n` : "") +
+        (c.faq?.length
+          ? `      <section id="faq" class="gx-faq">\n        <h2>${t.faq}</h2>\n        <div class="faq">\n` +
+            c.faq.map(([q, a]) => `          <details><summary>${q}</summary><p>${a}</p></details>\n`).join("") +
+            `        </div>\n      </section>\n`
+          : "") +
+        `    </div>\n  </div>\n\n` +
+        `  <section class="gx-next-band">\n    <div class="wrap">\n      <p class="gx-kicker">${g.next}</p>\n      <div class="gx-next">\n` +
+        guideCard(next, "h2") +
+        `      </div>\n      <p class="gx-all">${more("guides.html", t.moreGuides)}</p>\n    </div>\n  </section>\n\n` +
+        featureCards(t.used, p.related, p.slug) +
+        `<script type="module" src="${t.up}assets/site-guides.js?v=1"></script>\n`,
     });
-  }
+  });
   const gi = t.guidesIndex;
   shell({
     file: "guides.html",
@@ -466,9 +552,16 @@ for (const [lang, t] of Object.entries(LANGS)) {
     current: "guides.html",
     body:
       pageHead("", gi.h1, gi.lead) +
-      `  <section class="tint">\n    <div class="wrap">\n` +
-      linkCards(guides.map((p) => [`guide-${p.slug}.html`, p[lang].h1, p[lang].desc])) +
-      `    </div>\n  </section>\n\n`,
+      topics(Object.entries(g.groups).map(([id, [h]]) => [id, h])) +
+      Object.entries(g.groups)
+        .map(
+          ([id, [h, lead]]) =>
+            `  <section class="gx-group" id="${id}">\n    <div class="wrap">\n      <div class="gx-group-head">\n        <h2>${h}</h2>\n        <p>${lead}</p>\n      </div>\n      <div class="gx-cards">\n` +
+            order.filter((p) => p.group === id).map((p) => guideCard(p)).join("") +
+            `      </div>\n    </div>\n  </section>\n\n`,
+        )
+        .join("") +
+      endBand([["faq.html", g.toFaq], ["help.html", g.toHelp]]),
   });
 
   // ---- comparisons: Penny's column and one other, cut from the table on the home page ----
@@ -541,7 +634,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       "\n",
   });
 
-  // ---- help ----
+  // ---- help: the groups, with the same in-page topic links as the FAQ ----
   const hp = help[lang];
   shell({
     file: "help.html",
@@ -550,20 +643,22 @@ for (const [lang, t] of Object.entries(LANGS)) {
     current: null,
     body:
       pageHead("", hp.h1, hp.lead) +
+      topics(hp.groups.map((x) => [x.id, x.h])) +
       hp.groups
         .map(
-          (g, i) =>
-            `  <section${i % 2 ? "" : ' class="tint"'}>\n    <div class="wrap">\n      <div class="head">\n        <h2>${g.h}</h2>\n        <p>${g.p}</p>\n      </div>\n` +
-            linkCards(g.links, "h3") +
+          (x) =>
+            `  <section class="gx-group" id="${x.id}">\n    <div class="wrap">\n      <div class="gx-group-head">\n        <h2>${x.h}</h2>\n        <p>${x.p}</p>\n      </div>\n` +
+            linkCards(x.links, "h3").replace('class="feat-grid"', 'class="feat-grid gx-cards"') +
             `    </div>\n  </section>\n\n`,
         )
-        .join(""),
+        .join("") +
+      endBand([["faq.html", g.toFaq], ["guides.html", g.toGuides]]),
   });
 
   // ---- frequently asked questions ----
   const fq = faqPage[lang];
   const faqItems = fq.topics.flatMap((topic) => topic.questions);
-  const topicNav = `  <nav class="faq-topics" aria-label="${lang === "he" ? "נושאים" : "Topics"}">\n    ${fq.topics.map((topic) => `<a href="#${topic.id}">${topic.h}</a>`).join("\n    ")}\n  </nav>\n\n`;
+  const topicNav = topics(fq.topics.map((topic) => [topic.id, topic.h]));
   const faqGroups = fq.topics
     .map(
       (topic) =>
@@ -580,7 +675,11 @@ for (const [lang, t] of Object.entries(LANGS)) {
     desc: fq.desc,
     current: "faq.html",
     ld: faqLd("faq.html", faqItems),
-    body: pageHead("", fq.h1, fq.lead) + topicNav + faqGroups,
+    body:
+      pageHead("", fq.h1, fq.lead) +
+      topicNav +
+      faqGroups +
+      endBand([["guides.html", g.toGuides], ["help.html", g.toHelp]]),
   });
 }
 
