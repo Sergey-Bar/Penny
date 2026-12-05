@@ -163,6 +163,24 @@ svg.arw { width: 12px; height: 12px; flex: none; vertical-align: 0; transition: 
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-size: 19px; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; }
 .brand-mark { display: inline-grid; grid-auto-flow: column; place-content: center; gap: 3.5px; width: 28px; height: 28px; border-radius: 8px; background: var(--ink); }
 .brand-mark span { width: 4px; height: 11px; border-radius: 2px; background: var(--canvas); }
+/* The top bar's mark is alive: its eyes blink every ~5-6s (one double blink per 17s cycle) and glance toward the inline end
+   now and then, on a 23s cycle so the two never line up the same way twice. Transforms only (scale, translate); none with reduced motion. */
+.nav .brand-mark { --look: 1.5px; }
+[dir="rtl"] .nav .brand-mark { --look: -1.5px; }
+.nav .brand-mark span { animation: eye-blink 17s linear infinite, eye-glance 23s var(--ease) infinite; }
+@media (hover: hover) { .nav .brand:hover .brand-mark span { animation: eye-blink-once 160ms linear; } }
+.nav .brand:focus-visible .brand-mark span { animation: eye-blink-once 160ms linear; }
+@keyframes eye-blink {
+  0%, 30%, 30.94%, 65%, 65.94%, 67.2%, 68.14%, 97%, 97.94%, 100% { scale: 1 1; }
+  30.47%, 65.47%, 67.67%, 97.47% { scale: 1 0.1; }
+}
+@keyframes eye-blink-once { 50% { scale: 1 0.1; } }
+@keyframes eye-glance {
+  0%, 40%, 53%, 100% { translate: 0 0; }
+  43%, 50% { translate: var(--look) 0; }
+}
+@media (prefers-reduced-motion: reduce) { .nav .brand-mark span { animation: none !important; } }
+html.motion-off .nav .brand-mark span { animation: none !important; }
 .nav-links { display: flex; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .nav-links > li > a, .mega > summary { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding-inline: 12px; border-radius: var(--r-pill); color: var(--ink-2); font-size: 14.5px; font-weight: 500; text-decoration: none; transition: color 160ms var(--ease), background-color 160ms var(--ease); }
 .mega > summary svg { width: 12px; height: 12px; vertical-align: 0; opacity: 0.55; transition: transform 240ms var(--ease); }
@@ -249,6 +267,7 @@ html:not(.js) :is(.pref-menu:has(.theme), .menu-pref-theme) { display: none; }
 /* Phone: no floating column. The accessibility panel opens from the menu sheet (site.js adds .menu-a11y), and Pip is one
    compact bubble in the inline-start corner (back-to-top keeps the inline-end one), with room under the footer so it never sits over the last line. */
 .menu-a11y { display: none; }
+.float-tucked :is(.back-to-top, .pip-pet:not(:has(.pip-bubble:not([hidden])))):not(:focus-within, :focus-visible) { opacity: 0; pointer-events: none; } /* site-chrome.js */
 @media (max-width: 640px) {
   .a11y-trigger { display: none; }
   .menu-a11y { display: flex; align-items: center; gap: 12px; min-height: 48px; margin: 6px 4px 0; padding-inline: 10px; border: 0; border-top: 1px solid var(--line); border-radius: 0 0 14px 14px; background: transparent; color: var(--ink-2); font: inherit; font-size: 15px; font-weight: 500; text-align: start; }
@@ -326,7 +345,7 @@ main > section, footer { content-visibility: visible; }
 main { display: block; overflow-x: clip; }
 .page-head { position: relative; isolation: isolate; padding-block: clamp(40px, 6vw, 88px) clamp(32px, 4.5vw, 64px); }
 .page-head::before { inset: 0 0 auto; height: 520px; background: radial-gradient(52% 78% at 50% 0%, color-mix(in srgb, var(--brand) 9%, transparent), transparent 72%); }
-.page-head h1 { max-inline-size: 20ch; margin: 0 0 20px; font-size: clamp(38px, 5.2vw, 68px); font-weight: 700; line-height: 1.04; letter-spacing: -0.035em; }
+.page-head h1 { max-inline-size: 20ch; margin: 0 0 20px; font-size: clamp(38px, 5.2vw, 68px); font-weight: 800; line-height: 1.04; letter-spacing: -0.01em; } /* as the homepage H1 */
 .page-head .lead { max-inline-size: 40rem; margin: 0 0 28px; color: var(--ink-2); font-size: clamp(18px, 1.5vw, 21px); line-height: 1.55; }
 .page-head .lead:last-child { margin-bottom: 0; }
 .page-head .cta { gap: 12px; }
@@ -440,27 +459,23 @@ main:has(.crumbs a[href="guides.html"]) .step:not(.step-cards) h2 { font-size: c
 
 /* ---------- legal pages: comfortable reading ---------- */
 .legal { max-width: 68ch; padding-block: clamp(40px, 6vw, 88px); line-height: 1.7; }
-.legal h1 { margin: 0 0 12px; font-size: clamp(36px, 4.6vw, 56px); font-weight: 700; line-height: 1.06; letter-spacing: -0.035em; }
+.legal h1 { margin: 0 0 12px; font-size: clamp(38px, 5.2vw, 68px); font-weight: 800; line-height: 1.04; letter-spacing: -0.01em; } /* the page-head H1 */
 .legal h1 + p { color: var(--ink-3); font-size: 15px; }
 .legal h2 { margin: 44px 0 10px; font-size: clamp(21px, 2vw, 26px); font-weight: 700; letter-spacing: -0.02em; }
 .legal p, .legal li { color: var(--ink-2); }
 .legal a { color: var(--brand-fg); }
 
-/* ---------- offers (benefits and its topic pages): the legacy components on the new surfaces ---------- */
-:is(.offer-card, .offer-panel, .offers-notes .wrap > p, .plan-cards > *) { border-color: var(--line); }
-
 /* Phones: nothing may scroll sideways. */
 @media (max-width: 640px) {
-  .page-head h1 { font-size: clamp(34px, 9.5vw, 44px); }
+  :is(.page-head, .legal) h1 { font-size: clamp(34px, 9.5vw, 44px); }
   .cta .btn { flex: 1 1 auto; }
 }
 
 /* Feature pages: the head beside the first screenshot, as on the homepage's hero. */
 .page-hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
-.page-hero h1 { font-size: clamp(36px, 4.4vw, 60px); }
 @media (max-width: 960px) { .page-hero .wrap { grid-template-columns: minmax(0, 1fr); } }
 /* Scrolling tables hold their own visually hidden labels: unpositioned, those would stretch the page sideways. */
-:is(.partners-table, .compare, .runs, td) { position: relative; }
+:is(.compare, .runs, td) { position: relative; }
 
 /* ---------- the download sheet (from poc-home.css; site.js opens it and puts this machine first) ---------- */
 /* ---------- dialogs ---------- */
@@ -554,6 +569,30 @@ dialog form { margin: 0; }
 .card .ticks li { font-size: 15px; }
 @media (max-width: 960px) { .cards-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .cards-2, .cards-3 { grid-template-columns: minmax(0, 1fr); } }
+/* Card grids never leave a hole (wide screens): a 3-column grid runs on 6 tracks, so a last row of 2 shares the row, a last
+   card of 1 sits centred, and 4 cards make 2 + 2. Rows stretch, so cards in a row share one height. */
+@media (min-width: 961px) {
+  :is(.feat-grid:not(.fx-grid-2), .cards-3) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  :is(.feat-grid:not(.fx-grid-2), .cards-3) > * { grid-column: span 2; }
+  :is(.feat-grid:not(.fx-grid-2), .cards-3) > :is(:nth-child(3n+1):nth-last-child(2), :nth-child(3n+2):last-child, :first-child:nth-last-child(4), :first-child:nth-last-child(4) ~ *) { grid-column: span 3; }
+  :is(.feat-grid:not(.fx-grid-2), .cards-3) > :nth-child(3n+1):last-child:not(:first-child) { grid-column: 3 / span 2; }
+}
+@media (min-width: 641px) and (max-width: 960px) { :is(.feat-grid, .cards-3) > :nth-child(odd):last-child { grid-column: 1 / -1; } }
+/* Hairline lists: an odd last item takes the full row, four runs read as 2 + 2. */
+.ai-modes > :nth-child(odd):last-child { grid-column: 1 / -1; }
+@media (min-width: 901px) { .runs:has(> :first-child:nth-last-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- the end of a page: one call to action (feature pages and hub, guides hub, help, FAQ) ---------- */
+.end-band { padding-block: clamp(48px, 6vw, 88px); border-top: 1px solid var(--line); }
+.end-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 40px; padding: clamp(28px, 4vw, 48px); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); }
+.end-cta:not(:first-child) { margin-top: clamp(40px, 5vw, 64px); }
+.tint .end-cta { background: var(--canvas); }
+.end-cta > div:first-child { flex: 1 1 22rem; }
+.end-cta h2 { margin: 0 0 8px; color: var(--ink); font-size: clamp(24px, 2.6vw, 34px); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
+.end-cta p { max-width: 52ch; margin: 0; color: var(--ink-2); font-size: clamp(16px, 1.2vw, 18px); line-height: 1.6; }
+.end-cta .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 640px) { .end-cta .cta, .end-cta .btn { width: 100%; } }
+
 /* What the legacy layer would still add to the sheet. */
 .download-dialog { border: 0; }
 .download-head, .download-foot { border: 0; }

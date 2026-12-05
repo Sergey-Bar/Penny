@@ -48,7 +48,35 @@ function initFooter(cols) {
   narrow.addEventListener("change", sync);
 }
 
+// Pip and back to top step aside (.float-tucked on <html>) while a link, button or field of the page is under them, as on
+// the homepage (poc-home.js floatingCollides), so on a phone they never cover a call to action or the footer's last links.
+const FLOATING = ".pip-btn, .back-to-top:not([hidden])";
+const UNDER = "main :is(a, button, summary, input, select, [tabindex], figcaption), footer a";
+export function floatingCollides() {
+  const boxes = [...document.querySelectorAll(FLOATING)].map((el) => el.getBoundingClientRect()).filter((r) => r.width);
+  if (!boxes.length) return false;
+  const bar = document.querySelector(".nav")?.getBoundingClientRect().bottom ?? 0;
+  const top = Math.min(...boxes.map((r) => r.top)) - 4;
+  for (const el of document.querySelectorAll(UNDER)) {
+    const c = el.getBoundingClientRect();
+    if (!c.width || c.bottom < top || c.bottom <= bar) continue;
+    if (boxes.some((r) => c.left < r.right + 4 && r.left - 4 < c.right && c.top < r.bottom + 4 && r.top - 4 < c.bottom) && el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) !== false) return true;
+  }
+  return false;
+}
+function initFloating() {
+  let frame = 0;
+  const check = () => { frame = 0; root.classList.toggle("float-tucked", floatingCollides()); };
+  const queue = () => { if (!frame) frame = requestAnimationFrame(check); };
+  for (const ev of ["scroll", "resize"]) addEventListener(ev, queue, { passive: true });
+  const watch = new MutationObserver(queue); // Pip arrives when the page is idle, back to top after the first screen
+  watch.observe(document.body, { childList: true });
+  const top = document.querySelector(".back-to-top");
+  if (top) watch.observe(top, { attributes: true, attributeFilter: ["hidden"] });
+  queue();
+}
+
 if (typeof document !== "undefined") // importable from a test
-  for (const [init, arg] of [[initShotTheme], [initFooter, [...document.querySelectorAll("footer .foot-col")]]]) {
+  for (const [init, arg] of [[initShotTheme], [initFloating], [initFooter, [...document.querySelectorAll("footer .foot-col")]]]) {
     try { init(arg); } catch (err) { console.error(init.name, err); }
   }

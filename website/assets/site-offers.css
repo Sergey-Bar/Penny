@@ -3,8 +3,7 @@
 
 /* ---------- hero: what the page compares, when it was checked, the disclosure ---------- */
 .ox-hero { padding-block: clamp(40px, 6vw, 88px) clamp(28px, 3.5vw, 48px); }
-.ox-hero h1 { max-inline-size: 22ch; font-weight: 800; letter-spacing: -0.01em; }
-.ox-hero .lead { max-inline-size: 60ch; margin-bottom: 20px; }
+.ox-hero .lead { margin-bottom: 20px; }
 .ox-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; }
 .ox-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding-inline: 12px; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--shadow-1); color: var(--ink-2); font-size: 13.5px; font-weight: 500; }
 .ox-chip-date { color: var(--ink); }
@@ -108,10 +107,6 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 .ox-table thead .row-logo { display: block; margin: 0 0 8px; }
 .ox-table tbody th:has(.row-logo) { white-space: nowrap; }
 /* The provider the page is about, and the offer column: a quiet tint, not a "winner" mark. */
-.ox-table tr.is-own :is(th, td) { background: color-mix(in srgb, var(--brand) 5%, var(--surface)); }
-.ox-table tr.is-own + tr:not(.is-own) :is(th, td) { border-top: 1px solid var(--line); }
-.ox-table :is(th, td).is-offer { background: color-mix(in srgb, var(--brand) 5%, var(--surface)); }
-.ox-table thead th.is-offer { color: var(--brand-fg); box-shadow: inset 0 2px 0 var(--brand); }
 /* The lowest figure in a column, only where the data marks it. */
 .ox-best { display: inline-block; margin-top: 6px; padding: 1px 8px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--ok) 12%, transparent); color: var(--ok); font-size: 12px; font-style: normal; font-weight: 600; }
 .ox-crit { display: inline-flex; align-items: flex-start; gap: 10px; }
@@ -154,8 +149,6 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
   .ox-marks td .ox-mark + small { margin: 0; }
   .ox-table td > .sr { grid-column: auto; }
   .ox-table tbody tr:hover :is(th, td) { background: none; }
-  .ox-table tr.is-own th { background: color-mix(in srgb, var(--brand) 6%, var(--surface)); }
-  .ox-table tr.is-own td, .ox-table td.is-offer { background: none; }
   .ox-split, .ox-pair { grid-template-columns: minmax(0, 1fr); }
   .ox-solo { grid-template-columns: minmax(0, 1fr); }
 }
@@ -174,12 +167,6 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 
 /* ---------- foot: related comparisons (the homepage's card grid), then sources and dates ---------- */
 .ox-related { padding-block: clamp(48px, 6vw, 88px); border-top: 1px solid var(--line); }
-.ox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
-.ox-grid .feat { padding: 22px; }
-.ox-grid .glyph { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 14px; }
-.ox-grid .glyph svg { width: 20px; height: 20px; }
-.ox-grid .feat h3 { font-size: 17px; }
-.ox-grid .feat > p { font-size: 14.5px; }
 .ox-sources { padding-block: clamp(48px, 6vw, 88px); border-top: 1px solid var(--line); }
 .ox-sources h2 { margin: 0 0 14px; font-size: clamp(20px, 2vw, 24px); font-weight: 700; letter-spacing: -0.015em; }
 .ox-sources p { max-inline-size: 68ch; margin: 0 0 12px; color: var(--ink-2); font-size: 14.5px; line-height: 1.65; }

@@ -281,7 +281,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       pageHead.replace(/(<link rel="stylesheet" href="[^"]*assets\/site)/, `${preload}$1`) +
         `<script type="application/ld+json">${jsonLd(ld || pageLd(file, title, desc))}</script>\n` +
         `</head>\n<body>\n${bar}\n${NOTE}<main id="main">\n${body}</main>\n\n${foot}\n` +
-        `<script type="module" src="${t.up}assets/site-chrome.js?v=2"></script>\n<script type="module" src="${t.up}theme.js?v=0.5.0-29"></script>\n<script type="module" src="${t.up}site.js?v=0.5.0-71"></script>\n<script type="module" src="${t.up}os-lead.js"></script>\n</body>\n</html>\n`,
+        `<script type="module" src="${t.up}assets/site-chrome.js?v=3"></script>\n<script type="module" src="${t.up}theme.js?v=0.5.0-29"></script>\n<script type="module" src="${t.up}site.js?v=0.5.0-71"></script>\n<script type="module" src="${t.up}os-lead.js"></script>\n</body>\n</html>\n`,
     );
   };
   // ---- the other hand-written pages: the same top bar, footer and stylesheet as every other page ----
@@ -303,7 +303,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
     if (!h.includes("assets/site-chrome.js"))
       h = h.replace(
         /<script type="module" src="((?:\.\.\/)?)theme\.js/,
-        '<script type="module" src="$1assets/site-chrome.js?v=2"></script>\n$&',
+        '<script type="module" src="$1assets/site-chrome.js?v=3"></script>\n$&',
       );
     write(t.dir + name, h);
   }
@@ -466,7 +466,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       he: ["כל הכסף של הבית, במקום אחד.", "חינם וקוד פתוח, על המחשב שלכם. מורידים, מחברים חשבון ראשון ורואים את התמונה.", "לכל הפיצ'רים"],
       en: ["All of your household's money, in one place.", "Free and open source, on your own computer. Download, connect a first account and see the picture.", "All features"],
     }[lang];
-    const end = `      <div class="fx-end">\n        <div>\n          <h2>${fx[0]}</h2>\n          <p>${fx[1]}</p>\n        </div>\n        <div class="cta">${dlBtn.replace("btn btn-primary", "btn btn-primary btn-lg")}<a class="btn btn-ghost btn-lg" href="features.html">${fx[2]}</a></div>\n      </div>\n`;
+    const end = `      <div class="end-cta">\n        <div>\n          <h2>${fx[0]}</h2>\n          <p>${fx[1]}</p>\n        </div>\n        <div class="cta">${dlBtn.replace("btn btn-primary", "btn btn-primary btn-lg")}<a class="btn btn-ghost btn-lg" href="features.html">${fx[2]}</a></div>\n      </div>\n`;
     const related = featureCards(t.related, p.related, p.slug).replace(/    <\/div>\n  <\/section>\n\n$/, `${end}    </div>\n  </section>\n\n`);
     shell({
       file,
@@ -503,7 +503,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
   const guideCard = (p, hx = "h3") =>
     `        <a class="feat gx-card" href="guide-${p.slug}.html"><span class="gx-card-n" aria-hidden="true">${String(order.indexOf(p) + 1).padStart(2, "0")}</span><${hx}>${p[lang].h1}</${hx}><p>${p[lang].desc}</p><span class="gx-card-meta">${p[lang].time} · ${g.levels[p.level]}</span><span class="more"><span>${g.read}</span>${ARW}</span></a>\n`;
   const endBand = (links) =>
-    `  <section class="gx-end">\n    <div class="wrap">\n      <div class="gx-end-card">\n        <div>\n          <h2>${g.stuck[0]}</h2>\n          <p>${g.stuck[1]}</p>\n        </div>\n        <div class="cta">${links.map(([href, text], k) => `<a class="btn ${k ? "btn-ghost" : "btn-primary"}" href="${href}">${text}</a>`).join("")}</div>\n      </div>\n    </div>\n  </section>\n\n`;
+    `  <section class="end-band">\n    <div class="wrap">\n      <div class="end-cta">\n        <div>\n          <h2>${g.stuck[0]}</h2>\n          <p>${g.stuck[1]}</p>\n        </div>\n        <div class="cta">${links.map(([href, text], k) => `<a class="btn ${k ? "btn-ghost" : "btn-primary"}" href="${href}">${text}</a>`).join("")}</div>\n      </div>\n    </div>\n  </section>\n\n`;
   const topics = (items) =>
     `  <nav class="faq-topics gx-topics" aria-label="${lang === "he" ? "נושאים" : "Topics"}">\n    ${items.map(([id, h]) => `<a href="#${id}">${h}</a>`).join("\n    ")}\n  </nav>\n\n`;
   guides.forEach((p) => {

@@ -13,20 +13,8 @@
 .page-hero .chat { margin-inline: auto; }
 .page-hero .wrap > :is(.chat, .ledger) { justify-self: center; width: 100%; max-width: 460px; }
 
-/* H1 as on the homepage. */
-main:has(.crumbs a[href="features.html"]) .page-head h1 { font-weight: 800; letter-spacing: -0.01em; }
-
-/* The page ends with its related features and one call to action, in the same band (no extra divider). */
-.fx-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 40px; margin-top: clamp(40px, 5vw, 64px); padding: clamp(28px, 4vw, 48px); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); }
-.tint .fx-end { background: var(--canvas); }
-.fx-end > div:first-child { flex: 1 1 22rem; }
-.fx-end h2 { margin: 0 0 8px; color: var(--ink); font-size: clamp(24px, 2.6vw, 34px); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
-.fx-end p { max-width: 52ch; margin: 0; color: var(--ink-2); font-size: clamp(16px, 1.2vw, 18px); line-height: 1.6; }
-.fx-end .cta { display: flex; flex-wrap: wrap; gap: 12px; }
-@media (max-width: 640px) { .fx-end .cta, .fx-end .btn { width: 100%; } }
 
 /* ---------- the hub ---------- */
-.fx-hub-head h1 { font-weight: 800; letter-spacing: -0.01em; }
 .fx-index { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 28px; }
 .fx-index h2 { margin: 0 0 8px; padding-inline-start: 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
 .fx-index h2 a { min-height: 32px; padding: 0; color: var(--ink-3); text-decoration: none; }

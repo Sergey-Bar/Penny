@@ -157,6 +157,24 @@ html.motion-off .motion-ctrl { display: none; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-size: 19px; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; }
 .brand-mark { display: inline-grid; grid-auto-flow: column; place-content: center; gap: 3.5px; width: 28px; height: 28px; border-radius: 8px; background: var(--ink); }
 .brand-mark span { width: 4px; height: 11px; border-radius: 2px; background: var(--canvas); }
+/* The top bar's mark is alive: its eyes blink every ~5-6s (one double blink per 17s cycle) and glance toward the inline end
+   now and then, on a 23s cycle so the two never line up the same way twice. Transforms only (scale, translate); none with reduced motion. */
+.nav .brand-mark { --look: 1.5px; }
+[dir="rtl"] .nav .brand-mark { --look: -1.5px; }
+.nav .brand-mark span { animation: eye-blink 17s linear infinite, eye-glance 23s var(--ease) infinite; }
+@media (hover: hover) { .nav .brand:hover .brand-mark span { animation: eye-blink-once 160ms linear; } }
+.nav .brand:focus-visible .brand-mark span { animation: eye-blink-once 160ms linear; }
+@keyframes eye-blink {
+  0%, 30%, 30.94%, 65%, 65.94%, 67.2%, 68.14%, 97%, 97.94%, 100% { scale: 1 1; }
+  30.47%, 65.47%, 67.67%, 97.47% { scale: 1 0.1; }
+}
+@keyframes eye-blink-once { 50% { scale: 1 0.1; } }
+@keyframes eye-glance {
+  0%, 40%, 53%, 100% { translate: 0 0; }
+  43%, 50% { translate: var(--look) 0; }
+}
+@media (prefers-reduced-motion: reduce) { .nav .brand-mark span { animation: none !important; } }
+html.motion-off .nav .brand-mark span { animation: none !important; }
 .nav-links { display: flex; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .nav-links > li > a, .mega > summary { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding-inline: 12px; border-radius: var(--r-pill); color: var(--ink-2); font-size: 14.5px; font-weight: 500; text-decoration: none; transition: color 160ms var(--ease), background-color 160ms var(--ease); }
 .mega > summary svg { width: 12px; height: 12px; vertical-align: 0; opacity: 0.55; transition: transform 240ms var(--ease); }
