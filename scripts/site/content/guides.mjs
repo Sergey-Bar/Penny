@@ -75,15 +75,15 @@ const pages = [
     en: {
       title: "Connect your first bank",
       time: "About 10 minutes",
-      needs: ["Penny installed on your computer", "Your bank website sign-in details", "Chrome or Edge on the computer"],
+      needs: ["Penny installed on your computer", "Sign-in details for your bank's website", "Chrome or Edge on the computer"],
       h1: "How to connect your first bank and see your transactions.",
       desc: "From install to a first automatic sync: picking a bank or card company, entering your sign-in details, the one-time code, and daily sync. And what to do when a connection doesn't work.",
       intro:
-        "By the end of this guide, one account's transactions and balances will show in Penny and refresh on their own once a day. It takes a few minutes, and at any step you can stop and import a file instead.",
+        "By the end of this guide, one account's transactions and balances will show in Penny and refresh automatically once a day. It takes a few minutes, and at any step you can stop and import a file instead.",
       sections: [
         {
           h: "Install and open Penny",
-          p: `If you haven't installed it yet, start on the <a href="install.html">install page</a>. On first open a short onboarding walks you through, and one of its steps is <b>How should your data arrive?</b>`,
+          p: `If you haven't installed it yet, start on the <a href="install.html">install page</a>. The first time you open it, a short onboarding walks you through setup. One of its steps is <b>How should your data arrive?</b>`,
         },
         {
           h: "Get the bank account ready",
@@ -110,17 +110,17 @@ const pages = [
         },
         {
           h: "Let it run every day",
-          p: "From now on transactions update on their own once a day, while the computer is on. For an update right now, press <b>Sync all</b> on the <b>Accounts & import</b> page.",
+          p: "From now on transactions update automatically once a day, while the computer is on. For an update right now, press <b>Sync all</b> on the <b>Accounts & import</b> page.",
         },
         {
           h: "If the connection doesn't work, import a file",
-          p: `A bank can change its website and break a connection until it is fixed. Meanwhile download an Excel or CSV file from the bank's site and import it, and no data is lost. <a href="feature-import-files.html">How importing works</a>.`,
+          p: `A bank can change its website and break a connection until it is fixed. In the meantime, download an Excel or CSV file from the bank's site and import it, so no data is lost. <a href="feature-import-files.html">How importing works</a>.`,
         },
       ],
       know: [
         { kind: "warn", text: "Bank sync is in beta and is not an official bank service. Pulling data automatically from a bank's site may violate its terms of service." },
         "For a bank that sends a one-time code on the first sync, a long-term token is saved, so later syncs don't need a fresh code.",
-        { kind: "tip", text: "If your bank offers open banking, you can pick it as the way to connect: no bank password, with re-approval every so often." },
+        { kind: "tip", text: "If your bank offers open banking, you can pick it as the way to connect: no bank password, though you need to re-approve access from time to time." },
       ],
       faq: [
         [
@@ -132,7 +132,7 @@ const pages = [
           "Import its statement files. Any file with date, description and amount columns works.",
         ],
         [
-          "Do I have to connect a password to use Penny?",
+          "Do I have to give Penny my bank password?",
           "No. Importing a file works with no passwords and no access to the account, and you can mix the two.",
         ],
       ],
@@ -235,7 +235,7 @@ const pages = [
           h: "Option B: paste into the smart sheet",
           p: "In <b>Smart sheet import</b>, copy a whole table from Excel or Google Sheets, paste it as it is and press <b>Load rows</b>. Every cell can be fixed in the sheet itself.",
           list: [
-            "A header row is detected on its own. Without one, <b>Column mapping</b> opens",
+            "A header row is detected automatically. Without one, <b>Column mapping</b> opens",
             "Choose a <b>Default account</b> and the <b>Date order</b>",
             "Set whether a positive amount is an expense or income",
           ],
@@ -365,7 +365,7 @@ const pages = [
         },
         {
           h: "Set a monthly target",
-          p: "In the General settings, set your planned spending for the month. The Budget page uses it to compare your spending pace. Without a target, the comparison is hidden.",
+          p: "In General settings, set your planned spending for the month. The Budget page uses it to compare your spending pace. Without a target, the comparison is hidden.",
         },
         {
           h: "Read the pace",
@@ -378,11 +378,11 @@ const pages = [
         },
         {
           h: "Add a tracker for one thing",
-          p: "Under <b>Trackers</b> press <b>New tracker</b> and give it a name, from and to dates, a limit in shekels and categories. Eating out until month end, say, or a holiday or a renovation.",
+          p: "Under <b>Trackers</b> press <b>New tracker</b> and give it a name, from and to dates, a limit in shekels and categories. For example: eating out until the end of the month, a holiday or a renovation.",
         },
         {
           h: "Recap the month",
-          p: `The <b>Period recap</b> shows the month in a few cards: how much was set aside, and how spending compares with the month before. If you've connected the <a href="feature-telegram-bot.html">Telegram bot</a>, you also get the new expenses after every sync, with what is left in each one's budget.`,
+          p: `The <b>Period recap</b> shows the month in a few cards: how much was set aside, and how spending compares with the month before. If you've connected the <a href="feature-telegram-bot.html">Telegram bot</a>, you also get the new expenses after every sync, with what is left in each category's budget.`,
           shot: "assets/shots/recap",
           alt: "Period recap: how much was set aside this month, and spending against the month before",
         },
@@ -481,7 +481,7 @@ const pages = [
     en: {
       title: "Import your pension report",
       time: "About 20 minutes",
-      needs: ["The periodic report from your agent or adviser", "A tool that turns it into a JSON file"],
+      needs: ["The periodic report from your agent or advisor", "A tool that turns it into a JSON file"],
       h1: "How to import your agent's pension report and check your fees.",
       desc: "Turn your agent's periodic report into a JSON file, import it, and see each product in assets, each policy in insurance, and your management fees against the market.",
       intro:
@@ -513,7 +513,7 @@ const pages = [
         },
         {
           h: "Check your fees against the market",
-          p: "<b>Money on the table</b> lists management fees that are above what is usual in the market, with the yearly amount and the next step. Once you've dealt with one, press <b>Done it</b> and the saving counts.",
+          p: "<b>Money on the table</b> lists management fees that are above what is typical in the market, with the yearly amount and the next step. Once you've dealt with one, press <b>Done it</b> and the saving counts.",
           shot: "demo/savings",
           alt: "Money on the table: high fees on a pension and a study fund, each with a yearly amount",
         },
@@ -539,7 +539,7 @@ const pages = [
         ],
         [
           "What if I import the same report twice?",
-          "It is updated, not duplicated. The same report is recognised by its date, member and source.",
+          "It is updated, not duplicated. The same report is recognized by its date, member and source.",
         ],
       ],
     },
@@ -632,7 +632,7 @@ const pages = [
         },
         {
           h: "Turn on automatic backup",
-          p: "On the same page, under <b>Automatic cloud backup</b>, an encrypted copy of all your data is saved by itself into a folder you choose.",
+          p: "On the same page, under <b>Automatic cloud backup</b>, an encrypted copy of all your data is saved automatically to a folder you choose.",
           list: [
             "First save a <b>Backup passphrase</b>",
             "In <b>Backup folder</b>, type the full path of a folder that Google Drive, OneDrive, Dropbox or iCloud syncs",
@@ -797,7 +797,7 @@ const pages = [
           p: "From now on the bot sends, on its own:",
           list: [
             "A summary on Sunday, Tuesday and Thursday mornings",
-            "New expenses after every sync, with what is left in each one's budget",
+            "New expenses after every sync, with what is left in each category's budget",
             "A reminder before upcoming charges",
             "An alert when a bank connection starts failing, and when it recovers",
           ],
@@ -819,7 +819,7 @@ const pages = [
         ],
         [
           "What else can I do from the chat?",
-          `Categorise new transactions, forward the bot an SMS about a card charge so it saves it, and ask for a sync. <a href="feature-telegram-bot.html">Everything the bot does</a>.`,
+          `Categorize new transactions, forward the bot an SMS about a card charge so it saves it, and ask for a sync. <a href="feature-telegram-bot.html">Everything the bot does</a>.`,
         ],
       ],
     },

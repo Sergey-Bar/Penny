@@ -73,7 +73,7 @@ const pages = [
       h1: "AI if you want it, on your terms.",
       desc: "AI on your terms in Penny: local Ollama, Claude or OpenAI with your API key, four supported CLI agents, or no AI at all. It sorts transactions and answers questions; the separate MCP server is read-only.",
       intro:
-        "Everything works without AI. Turn it on and it sorts the transactions your rules and the merchant dictionary don't know, and answers questions about your money in plain words. You choose where it runs.",
+        "Everything works without AI. Turn it on and it sorts the transactions your rules and the merchant dictionary don't know, and answers questions about your money in plain language. You choose where it runs.",
       sections: [
         {
           h: "Seven AI options. You choose.",
@@ -88,11 +88,11 @@ const pages = [
         },
         {
           h: "It sorts only what is left",
-          p: "A new transaction gets its category first from what you corrected before for that merchant, then from a built-in dictionary of about 200 Israeli merchants. AI, if you chose one, sees only what is left.",
+          p: "A new transaction gets its category first from your past corrections for that merchant, then from a built-in dictionary of about 200 Israeli merchants. AI, if you chose one, sees only what is left.",
         },
         {
           h: "Ask your money",
-          p: 'Ask a question in plain words, such as "how much did we spend on food last month?", and get an answer from your own data.',
+          p: 'Ask a question in plain language, such as "how much did we spend on food last month?", and get an answer from your own data.',
         },
         {
           h: "It reads statements",
@@ -102,7 +102,7 @@ const pages = [
           h: "An MCP server for AI assistants",
           p: "Claude, ChatGPT or any MCP client can ask about the household's money: where the month went, which subscriptions got more expensive and what is coming up before payday.",
           list: [
-            "Read-only: no tool writes, categorises, syncs or deletes",
+            "Read-only: no tool writes, categorizes, syncs or deletes",
             "Local: it talks only to the app on your computer",
             "It never sees the lock PIN or a bank login",
           ],
@@ -193,13 +193,13 @@ const pages = [
     },
     en: {
       h1: "Every policy, and the document someone will need one day.",
-      desc: "All the household's insurance in one place: coverage, excess, renewal date and agent, what you actually paid, a double-insurance check, and a family document.",
+      desc: "All the household's insurance in one place: coverage, deductible, renewal date and agent, what you actually paid, a double-insurance check, and a family document.",
       intro:
         "Insurance is scattered across companies, agents and bank charges. Penny gathers it into one list, shows what it really costs, and prepares a document for whoever will need to find everything.",
       sections: [
         {
           h: "Every policy in one list",
-          p: "For each policy you see what it covers, the excess, when it renews and who the agent is, and you can attach its documents.",
+          p: "For each policy you see what it covers, the deductible, when it renews and who the agent is, and you can attach its documents.",
           shot: "demo/insurance",
           alt: "The insurance screen: monthly premium, paid in the last year, and policies with their renewal dates",
         },
@@ -369,7 +369,7 @@ const pages = [
             "Forgotten money (Har HaKesef) and a benefits check",
             "Bank fees against the basic track",
             "Debt payoff and loan cost",
-            "A knowledge centre of short guides, and a daily tip",
+            "A knowledge center of short guides, and a daily tip",
           ],
         },
       ],
@@ -466,7 +466,7 @@ const pages = [
     },
     en: {
       h1: "One household, and everyone gets their own screen.",
-      desc: "Profiles for everyone at home on the same household, splitting with people, a business share and report, a monthly recap, a coach called Pip, and an accessibility menu saved per profile.",
+      desc: "Profiles for everyone at home in the same household, splitting expenses with others, a business share and report, a monthly recap, a coach called Pip, and an accessibility menu saved per profile.",
       intro:
         "A household's money belongs to several people. Everyone sees the same accounts and the same budget, and each person arranges their own screen the way that suits them.",
       sections: [
@@ -475,7 +475,7 @@ const pages = [
           p: 'Pick a profile on the "who\'s using?" screen. Each has its own picture, its own home layout and its own accessibility choices, and the data is shared by all.',
         },
         {
-          h: "Splitting with people",
+          h: "Splitting expenses with others",
           p: 'Mark who owes you part of an expense and see what each person owes. When they pay, "paid it all back" takes one tap.',
         },
         {
@@ -502,7 +502,7 @@ const pages = [
         },
       ],
       know: [
-        "Profiles are for people in the same home and see the same data. For separation with sign-in and permissions there are workspaces.",
+        "Profiles are for people in the same home and see the same data. For separate sign-ins and permissions, use workspaces.",
         "The app is in Hebrew and English, with a full right-to-left layout.",
         "The accessibility statement explains what has been checked, known limits, and our WCAG 2.2 AA target.",
       ],
@@ -615,7 +615,7 @@ const pages = [
         },
         {
           h: "Away from home",
-          p: `The Telegram bot is your window out, and an always-on home server can be reached privately through Tailscale Serve. <a href="feature-telegram-bot.html">More on the bot</a>.`,
+          p: `The Telegram bot keeps you posted, and an always-on home server can be reached privately through Tailscale Serve. <a href="feature-telegram-bot.html">More on the bot</a>.`,
         },
       ],
       know: [

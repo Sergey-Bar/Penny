@@ -152,7 +152,7 @@ const help = {
           [
             `${GH}/issues`,
             "Report a problem",
-            "Open an issue on GitHub. No account details, passwords or screenshots with real data.",
+            "Open an issue on GitHub. Don't include account details, passwords or screenshots with real data.",
           ],
         ],
       },
@@ -220,9 +220,9 @@ const help = {
           [
             `${GH}/blob/main/CONTRIBUTING.md`,
             "How to contribute",
-            "Setting up a dev environment, the code rules and how to open a pull request.",
+            "Setting up a dev environment, the coding conventions and how to open a pull request.",
           ],
-          ["./#contributors", "Project contributors", "The people Penny exists thanks to."],
+          ["./#contributors", "Project contributors", "The people who make Penny possible."],
         ],
       },
     ],

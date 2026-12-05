@@ -83,7 +83,7 @@ test("reduced motion shows final states and no toggles", async ({ page }) => {
   await expect(page.locator("#privacy .lane-packet, #privacy .row-packet")).toHaveCount(0);
   // The hero: both options as plain links, with their words.
   await expect(page.locator(".ch-1 .start-go")).toBeHidden();
-  await expect(page.locator(".ch-1 .opt-demo")).toHaveText("Try me");
+  await expect(page.locator(".ch-1 .opt-demo")).toHaveText("Try the demo");
   await expect(page.locator(".ch-1 .opt-download")).toHaveText("Free download");
 });
 
@@ -128,7 +128,7 @@ test("the hero's call to action: hover opens two icon options and the whole grou
   await expect(demo).toBeVisible();
   await expect(go).toHaveAttribute("aria-expanded", "true");
   await expect(demo).toHaveAttribute("href", DEMO_URL);
-  await expect(demo).toHaveAccessibleName("Try me");
+  await expect(demo).toHaveAccessibleName("Try the demo");
   await expect(download).toHaveAccessibleName("Free download");
   // Left to right, the options open at the button's right and the group stays centred.
   await expect.poll(async () => { const o = await measure(); return o.boxes === 3 && Math.abs(o.mid - o.centre) <= 2 && o.optsLeft >= o.goRight - 1; }).toBe(true);
@@ -144,7 +144,7 @@ test("the hero's call to action by keyboard: Tab reaches both options, Escape fo
   const go = page.locator(".ch-1 .start-go");
   await go.focus();
   await expect(go).toHaveAttribute("aria-expanded", "true");
-  for (const name of ["Try me", "Free download"]) {
+  for (const name of ["Try the demo", "Free download"]) {
     await page.keyboard.press("Tab");
     const focused = page.locator(":focus");
     await expect(focused).toHaveAccessibleName(name);

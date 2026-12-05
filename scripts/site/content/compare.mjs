@@ -108,7 +108,7 @@ const list = [
     },
     us: {
       he: "נמאס לכם להקליד. אתם רוצים שהתנועות ייכנסו ויסווגו לבד, ושהתקציב, התחזית והמקומות שבהם אפשר לחסוך יחושבו בשבילכם. את הקובץ הקיים אפשר לייבא.",
-      en: "You're tired of typing. You want transactions to arrive and be categorised on their own, and the budget, the forecast and the places you could save to be worked out for you. Your existing file can be imported.",
+      en: "You're tired of typing. You want transactions to arrive and be categorized automatically, and the budget, the forecast and the places you could save to be worked out for you. Your existing file can be imported.",
     },
     them: {
       he: "אתם אוהבים לבנות הכול בעצמכם, מוכנים להקליד או להעתיק תנועות ביד, ורוצים קובץ שנפתח גם בטלפון.",
@@ -119,7 +119,7 @@ const list = [
 
 const TAIL = {
   he: "האפליקציה שלנו היא תוכנה חינמית בקוד פתוח שרצה על המחשב שלכם. כך הן נראות זו מול זו, לפי מה שמתפרסם באתר או בחנות האפליקציות של כל מוצר.",
-  en: "Penny is free, open-source software that runs on your own computer. This is how they look side by side, going by what each product says on its own site or app-store page.",
+  en: "Penny is free, open-source software that runs on your own computer. Here is how they compare side by side, based on what each product says on its own site or app-store page.",
 };
 const text = (p, lang) => {
   const name = p.column[lang];
@@ -153,8 +153,8 @@ const compare = {
     },
     en: {
       title: "Compare",
-      desc: "Penny against RiseUp, Shavve, Moneytor, FamilyBiz, Cover, MyFinanda, your bank's app and Excel: price, bank connection, privacy and capabilities.",
-      h1: "Penny against what's available in Israel.",
+      desc: "Penny compared with RiseUp, Shavve, Moneytor, FamilyBiz, Cover, MyFinanda, your bank's app and Excel: price, bank connection, privacy and capabilities.",
+      h1: "How Penny compares with the alternatives in Israel.",
       lead: "We checked what each product says about itself on its own site or app-store page. Where others do better than us, we wrote that down.",
     },
   },

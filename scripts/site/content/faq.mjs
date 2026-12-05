@@ -91,10 +91,10 @@ const faq = {
           ],
           [
             "What if my computer breaks?",
-            "You can set up an automatic encrypted backup in a folder synced by Google Drive, OneDrive, Dropbox or iCloud. It opens only with your backup passphrase, and you can restore your data and account connections from it.",
+            "You can set up an automatic encrypted backup to a folder synced by Google Drive, OneDrive, Dropbox or iCloud. It opens only with your backup passphrase, and you can restore your data and account connections from it.",
           ],
           [
-            "Is it allowed to sync data from my bank's website?",
+            "Am I allowed to sync data from my bank's website?",
             "Collecting data from a bank's website may be subject to its terms of service. Penny is for personal use with your own accounts, on your own computer, and not for running as a service for others.",
           ],
         ],

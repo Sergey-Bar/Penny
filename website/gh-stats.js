@@ -78,7 +78,8 @@ if (people) {
         const a = Object.assign(document.createElement("a"), { href: `https://github.com/${encodeURIComponent(c.login)}` });
         const img = Object.assign(document.createElement("img"), { src: `${c.avatar}&s=128`, width: 64, height: 64, alt: "", loading: "lazy", decoding: "async" });
         const name = Object.assign(document.createElement("b"), { textContent: c.login });
-        const n = Object.assign(document.createElement("small"), { textContent: `${c.count.toLocaleString(he ? "he" : "en")} ${he ? "תרומות" : "contributions"}` });
+        const one = c.count === 1, num = c.count.toLocaleString(he ? "he" : "en");
+        const n = Object.assign(document.createElement("small"), { textContent: he ? (one ? "תרומה אחת" : `${num} תרומות`) : `${num} ${one ? "contribution" : "contributions"}` });
         a.append(img, name, n);
         li.append(a);
         return li;

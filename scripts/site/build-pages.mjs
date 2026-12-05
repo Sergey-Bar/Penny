@@ -121,7 +121,7 @@ const LANGS = {
         keep: ["Savings and backup", "Long-term savings, and keeping your data safe."],
       },
       stuck: ["Didn't find what you were looking for?", "There are step-by-step guides, common questions, and full docs on GitHub."],
-      toGuides: "To the guides",
+      toGuides: "Browse the guides",
       toHelp: "Help and resources",
       toFaq: "Common questions",
     },
@@ -304,6 +304,12 @@ for (const [lang, t] of Object.entries(LANGS)) {
     h = h.includes("<footer>")
       ? h.replace(FOOTER, swap(footer))
       : h.replace(/<\/main>\n\n?/, `</main>\n\n${swap(footer)}\n`);
+    // The install page ends like the guides hub: where to go when something is still unclear.
+    if (name === "install.html" && !h.includes('class="end-band"'))
+      h = h.replace(
+        /\n<\/main>/,
+        `\n  <section class="end-band">\n    <div class="wrap">\n      <div class="end-cta">\n        <div>\n          <h2>${t.gx.stuck[0]}</h2>\n          <p>${t.gx.stuck[1]}</p>\n        </div>\n        <div class="cta"><a class="btn btn-primary btn-lg" href="faq.html">${t.gx.toFaq}</a><a class="btn btn-ghost btn-lg" href="help.html">${t.gx.toHelp}</a></div>\n      </div>\n    </div>\n  </section>\n</main>`,
+      );
     if (!h.includes("assets/site-chrome.js"))
       h = h.replace(
         /<script type="module" src="((?:\.\.\/)?)theme\.js/,
@@ -442,7 +448,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
   // The shared ending: download, or see every feature. Feature and comparison pages close with it.
   const fx = {
     he: ["כל הכסף של הבית, במקום אחד.", "חינם וקוד פתוח, על המחשב שלכם. מורידים, מחברים חשבון ראשון ורואים את התמונה.", "לכל הפיצ'רים"],
-    en: ["All of your household's money, in one place.", "Free and open source, on your own computer. Download, connect a first account and see the picture.", "All features"],
+    en: ["All of your household's money, in one place.", "Free and open source, on your own computer. Download it, connect your first account and see the full picture.", "All features"],
   }[lang];
   const endCta = `      <div class="end-cta">\n        <div>\n          <h2>${fx[0]}</h2>\n          <p>${fx[1]}</p>\n        </div>\n        <div class="cta">${dlBtn.replace("btn btn-primary", "btn btn-primary btn-lg")}<a class="btn btn-ghost btn-lg" href="features.html">${fx[2]}</a></div>\n      </div>\n`;
   const endBandDl = `  <section class="end-band">\n    <div class="wrap">\n${endCta}    </div>\n  </section>\n\n`;
@@ -510,7 +516,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
   const guideCard = (p, hx = "h3") =>
     `        <a class="feat gx-card" href="guide-${p.slug}.html"><span class="gx-card-n" aria-hidden="true">${String(order.indexOf(p) + 1).padStart(2, "0")}</span><${hx}>${p[lang].h1}</${hx}><p>${p[lang].desc}</p><span class="gx-card-meta">${p[lang].time} · ${g.levels[p.level]}</span><span class="more"><span>${g.read}</span>${ARW}</span></a>\n`;
   const endBand = (links) =>
-    `  <section class="end-band">\n    <div class="wrap">\n      <div class="end-cta">\n        <div>\n          <h2>${g.stuck[0]}</h2>\n          <p>${g.stuck[1]}</p>\n        </div>\n        <div class="cta">${links.map(([href, text], k) => `<a class="btn ${k ? "btn-ghost" : "btn-primary"}" href="${href}">${text}</a>`).join("")}</div>\n      </div>\n    </div>\n  </section>\n\n`;
+    `  <section class="end-band">\n    <div class="wrap">\n      <div class="end-cta">\n        <div>\n          <h2>${g.stuck[0]}</h2>\n          <p>${g.stuck[1]}</p>\n        </div>\n        <div class="cta">${links.map(([href, text], k) => `<a class="btn btn-lg ${k ? "btn-ghost" : "btn-primary"}" href="${href}">${text}</a>`).join("")}</div>\n      </div>\n    </div>\n  </section>\n\n`;
   const topics = (items) =>
     `  <nav class="faq-topics gx-topics" aria-label="${lang === "he" ? "נושאים" : "Topics"}">\n    ${items.map(([id, h]) => `<a href="#${id}">${h}</a>`).join("\n    ")}\n  </nav>\n\n`;
   guides.forEach((p) => {

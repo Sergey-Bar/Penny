@@ -96,7 +96,7 @@ PLANS = {
         ('One', 'חינם בהעברת 5,000 ₪ בחודש, אחרת 49 ₪', 'בלי עמלות עו״ש ודמי כרטיס, כרטיס וחשבון בלי עמלות מט״ח, ופיקדונות בריבית.', 'למי שמעביר לחשבון 5,000 ₪ בחודש, ומשלם או קונה במט״ח.'),
         ('One+', 'חינם בהעברת 10,000 ₪ בחודש, אחרת 89 ₪', 'כל מה שב-One, ועוד 10 פעולות בניירות ערך בחינם בכל חודש.', 'למי שמעביר 10,000 ₪ בחודש וקונה ניירות ערך כמה פעמים בחודש.'),
         ('One Business', 'חינם בהעברת 5,000 ₪ בחודש, אחרת 49 ₪', 'ניהול מע״מ אוטומטי וחשבוניות דיגיטליות, וכל מה שב-One.', 'לעצמאים ולעסקים קטנים שאינם תאגידים.')],
- 'en': [('Zero', 'Pay as you use', 'No main account fees and no custody or management fee. You pay only for what you use.', 'For anyone who wants an account with no fixed monthly payment.'),
+ 'en': [('Zero', 'Pay as you go', 'No main account fees and no custody or management fee. You pay only for what you use.', 'For anyone who wants an account with no fixed monthly payment.'),
         ('One', 'Free with ₪5,000 transferred a month, otherwise ₪49', 'No account or card fees, a card and account with no foreign-currency fees, and interest-bearing deposits.', 'For anyone who transfers ₪5,000 a month in, and pays or buys in foreign currency.'),
         ('One+', 'Free with ₪10,000 transferred a month, otherwise ₪89', 'Everything in One, plus 10 free securities trades every month.', 'For anyone who transfers ₪10,000 a month in and buys securities several times a month.'),
         ('One Business', 'Free with ₪5,000 transferred a month, otherwise ₪49', 'Automatic VAT handling and digital invoices, plus everything in One.', 'For freelancers and small businesses that are not corporations.')],
@@ -251,7 +251,7 @@ T = {
    desc='Sign-up offers for ONE ZERO, Psagot Trade, IBI and RiseUp, with comparisons of bank plans and fees, trading-account fees and money-platform features.',
    h1='Sign-up offers', lead='What each provider offers, and how it compares with its competitors.',
    note='Affiliate links: if you sign up through them, we may earn a commission or a benefit. This is not a recommendation or financial advice.',
-   tabs=['Bank', 'Trading account', 'Cash flow'], tabs_label='Fields',
+   tabs=['Bank', 'Trading account', 'Cash flow'], tabs_label='Topics',
    bank=dict(kind='Digital bank', name='ONE ZERO', desc='Up to ₪1,150 in BUYME credit for opening an account.',
      steps=['Download the app and open a One or One+ account', 'Enter the code <b>SBRARZA3</b> on the "Manage benefits" screen', 'Transfer ₪500 into the account within 90 days'],
      terms='Benefits are subject to the promotion terms on the bank\'s site.', cta='Open a ONE ZERO account',
@@ -341,9 +341,20 @@ def hero(lang, h1, lead, extra='', crumbs=''):
     return ('<div class="page-head ox-hero">\n    <div class="wrap">\n      %s<h1>%s</h1>\n      <p class="lead">%s</p>\n      %s\n      %s\n      %s\n    </div>\n  </div>\n'
             % (crumbs, h1, lead, meta, disclose, extra))
 
-def sources(lang, srcs):
-    return ('<section class="ox-sources" aria-labelledby="src-h"><div class="wrap"><h2 id="src-h">%s</h2>%s</div></section>'
-            % (M[lang]['sources'], ''.join('<p>%s</p>' % q for q in srcs)))
+END = {
+ 'he': ('כל החיובים שלכם, במקום אחד.', 'מחברים חשבונות וכרטיסים ורואים כל עמלה וכל חיוב, על המחשב שלכם. חינם וקוד פתוח.', 'הורדה בחינם', 'לכל ההטבות', "לכל הפיצ'רים"),
+ 'en': ('Every charge you pay, in one place.', 'Connect your accounts and cards and see every fee and charge, on your own computer. Free and open source.', 'Free download', 'All offers', 'All features'),
+}
+
+def sources(lang, srcs, current='benefits.html'):
+    """The checked sources, then the same closing band as the feature and comparison pages: download, or keep browsing."""
+    h2, p, dl, back, feats = END[lang]
+    more = ('features.html', feats) if current == 'benefits.html' else ('benefits.html', back)
+    end = ('<section class="end-band"><div class="wrap"><div class="end-cta"><div><h2>%s</h2><p>%s</p></div><div class="cta">'
+           '<a class="btn btn-primary btn-lg" href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">%s</a>'
+           '<a class="btn btn-ghost btn-lg" href="%s">%s</a></div></div></div></section>') % (h2, p, dl, more[0], more[1])
+    return ('<section class="ox-sources" aria-labelledby="src-h"><div class="wrap"><h2 id="src-h">%s</h2>%s</div></section>\n  %s'
+            % (M[lang]['sources'], ''.join('<p>%s</p>' % q for q in srcs), end))
 
 def main(lang, up):
     t = T[lang]; x = X[lang]; he = lang == 'he'; b = t['bank']; tr = t['trade']; r = t['riseup']
@@ -356,7 +367,7 @@ def main(lang, up):
     oz = [('Zero', ('0 ₪', 'תשלום לפי שימוש'), ('לפי התעריפון', '')), ('One', ('0 ₪', 'בהעברת 5,000 ₪ בחודש, אחרת 49 ₪'), ('0 ₪', '')),
           ('One+', ('0 ₪', 'בהעברת 10,000 ₪ בחודש, אחרת 89 ₪'), ('0 ₪', '')), ('One Business', ('0 ₪', 'בהעברת 5,000 ₪ בחודש, אחרת 49 ₪'), ('0 ₪', ''))]
     if not he:
-        oz = [('Zero', ('₪0', 'Pay as you use'), ('Per the fee schedule', '')), ('One', ('₪0', 'With ₪5,000 transferred a month, otherwise ₪49'), ('₪0', '')),
+        oz = [('Zero', ('₪0', 'Pay as you go'), ('Per the fee schedule', '')), ('One', ('₪0', 'With ₪5,000 transferred a month, otherwise ₪49'), ('₪0', '')),
               ('One+', ('₪0', 'With ₪10,000 transferred a month, otherwise ₪89'), ('₪0', '')), ('One Business', ('₪0', 'With ₪5,000 transferred a month, otherwise ₪49'), ('₪0', ''))]
     span = (lambda a, b_: ('%s ₪' % a if a == b_ else '%s עד %s ₪' % (a, b_))) if he else (lambda a, b_: ('₪%s' % a if a == b_ else '₪%s to ₪%s' % (a, b_)))
     track = ('מסלול בסיסי עד מורחב' if he else 'Basic to extended track')
@@ -433,8 +444,8 @@ TOPICS = {
  },
  'en': {
   'bank-fees.html': ('Israeli bank fees compared', 'Israeli bank fees compared: monthly price and card fee',
-     'What a current account costs at each bank: the monthly track price and the credit card fee at ten banks, next to the four ONE ZERO plans.',
-     'A current-account track at the banks costs ₪8.5 to ₪30 a month, and the credit card fee is ₪14.9 to ₪19.8 a month. ONE ZERO has no fee tracks: on the One plan the account is free with ₪5,000 transferred a month.', 'Bank fees'),
+     'What a checking account costs at each bank: the monthly track price and the credit card fee at ten banks, next to the four ONE ZERO plans.',
+     'A checking-account track at the banks costs ₪8.5 to ₪30 a month, and the credit card fee is ₪14.9 to ₪19.8 a month. ONE ZERO has no fee tracks: on the One plan the account is free with ₪5,000 transferred a month.', 'Bank fees'),
   'trading-accounts.html': ('Israeli trading accounts compared', 'Israeli trading accounts compared: brokers and banks',
      'Trading fees, account fees and the first deposit at ten trading accounts: six investment houses and brokers, and four banks.',
      'At the investment houses, buying and selling in Israel costs 0.07% to 0.08%, and at the banks the list price is 0.4% to 0.52%. In the US the investment houses charge one cent a share, with a minimum of 2.5 to 7.5 USD per trade.', 'Trading accounts'),
@@ -496,7 +507,7 @@ def topic_main(lang, file, P):
     crumbs = '<nav class="crumbs" aria-label="%s"><a href="benefits.html">%s</a><span aria-hidden="true">/</span><span aria-current="page">%s</span></nav>\n      ' % (w['crumbs'], t['nav'], label)
     return ('<main id="main" class="ox-page">\n  %s'
             '  <section class="ox-band ox-topic">\n    <div class="wrap">\n      %s%s\n    </div>\n  </section>\n  %s\n  %s\n</main>'
-            % (hero(lang, h1, lead, stats(figures) if figures else '', crumbs), '<p class="ox-intro">%s</p>' % intro if intro else '', body, related(lang, file), sources(lang, srcs)))
+            % (hero(lang, h1, lead, stats(figures) if figures else '', crumbs), '<p class="ox-intro">%s</p>' % intro if intro else '', body, related(lang, file), sources(lang, srcs, file)))
 
 N_ = r'(\d(?:[\d,.]*\d)?)'  # an amount never ends in its separator
 def shekel_first(s):
@@ -518,6 +529,8 @@ def write_page(lang, d, file, title, desc, main_html, crumb=None):
         assert a in s, a
         s = s.replace(a, a.replace('features.html', file))
     s = re.sub(r'<script type="application/ld\+json">.*?</script>\n?', '', s, flags=re.S)
+    # The features hub's map scripts have nothing to act on here: the same lean script set as the other subpages.
+    s = re.sub(r'<script type="module" src="[^"]*assets/(?:hub-map|hub-live|reveal)\.js[^"]*"></script>\n?', '', s)
     if lang == 'he': main_html = shekel_first(main_html)
     i, j = s.index('<main id="main">'), s.index('</main>') + len('</main>')
     s = s[:i] + main_html + s[j:]

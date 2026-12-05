@@ -70,11 +70,11 @@ const pages = [
       h1: "Every shekel in one list, sorted the way you taught it.",
       desc: "All transactions from every account in one list: grouped by week, with search, filters, splits and tags. Rules and merchant memory sort them on every sync.",
       intro:
-        "Transactions from every bank, card and file land in one list. Penny remembers how you categorised each merchant, so you tidy up once and not every month again.",
+        "Transactions from every bank, card and file land in one list. Penny remembers how you categorized each merchant, so you tidy up once, not every month.",
       sections: [
         {
           h: "One list, grouped by week",
-          p: "Every transaction in its category colour, with a total for each week and each month.",
+          p: "Every transaction in its category color, with a total for each week and each month.",
           list: [
             "Search and filters",
             "Edit several transactions at once",
@@ -102,7 +102,7 @@ const pages = [
         },
         {
           h: "Sorted even without AI",
-          p: "A new transaction gets its category first from what you corrected before for that merchant, then from a built-in dictionary of about 200 Israeli merchants. AI, if you chose one, only sees what is left.",
+          p: "A new transaction gets its category first from your past corrections for that merchant, then from a built-in dictionary of about 200 Israeli merchants. AI, if you chose one, only sees what is left.",
         },
         {
           h: "Cash, and export",
@@ -110,14 +110,14 @@ const pages = [
         },
       ],
       know: [
-        "The categories are yours: groups and subcategories share a colour family, and you can create your own.",
+        "The categories are yours: groups and subcategories share a color family, and you can create your own.",
         "For a transaction that is partly work, the original amount stays in the cash flow and card charges, and personal reports show only the household's share.",
         `A transaction that arrives from both sync and a file is stored once. <a href="feature-import-files.html">How importing works</a>.`,
       ],
       faq: [
         [
-          "Do I have to categorise every transaction by hand?",
-          'No. Rules, what you corrected before and the built-in dictionary sort most transactions. The rest waits in the "to review" queue.',
+          "Do I have to categorize every transaction by hand?",
+          'No. Rules, your past corrections and the built-in dictionary sort most transactions. The rest waits in the "to review" queue.',
         ],
         [
           "Can I split a transaction across categories?",
@@ -221,7 +221,7 @@ const pages = [
         },
         {
           h: "Why spending changed",
-          p: "This month against the same days last month or last year, per merchant.",
+          p: "This month compared with the same days last month or last year, per merchant.",
           list: [
             "A price that went up, or a larger volume",
             "A new merchant, or one that is gone",
@@ -242,7 +242,7 @@ const pages = [
         ],
         [
           "What is the difference between a recurring charge and a planned expense?",
-          "A recurring charge is recognised from the past. A planned expense is something you know is coming: you write it once and it matches itself to the real charge.",
+          "A recurring charge is recognized from the past. A planned expense is something you know is coming: you write it once and it matches itself to the real charge.",
         ],
         [
           "Is the forecast for all accounts together?",
@@ -330,7 +330,7 @@ const pages = [
             "Fees above the market on pension, provident and study funds",
             "Overlapping insurance",
             "Idle cash",
-            "The tax credit on donations (section 46)",
+            "The tax credit on donations (Section 46)",
           ],
         },
         {
@@ -343,7 +343,7 @@ const pages = [
         },
       ],
       know: [
-        "This is an estimate from your own transactions and data, not financial advice. Fees are compared with a usual market level.",
+        "This is an estimate from your own transactions and data, not financial advice. Fees are compared with a typical market level.",
         "The check is as good as the data: without pension balances or an insurance list, those items won't appear.",
         `Fund fees come from your pension balances and your agent's report. <a href="feature-pension-savings.html">More on pension and savings</a>.`,
       ],
@@ -426,7 +426,7 @@ const pages = [
       h1: "Holdings next to everyday money, in any currency.",
       desc: "Holdings with buys and sells, allocation by type and currency against the S&P 500 and TA-125, indices, currencies and commodities, and private ventures.",
       intro:
-        "Your portfolio sits in the same place as your current account and cards, so you see all your money together and not in five different apps.",
+        "Your portfolio sits in the same place as your checking account and cards, so you see all your money together and not in five different apps.",
       sections: [
         {
           h: "Holdings, buys and sells",
@@ -436,7 +436,7 @@ const pages = [
         },
         {
           h: "A balance that syncs",
-          p: "Your Excellence Trade brokerage balance syncs on its own, along with pension and savings balances.",
+          p: "Your Excellence Trade brokerage balance syncs automatically, along with pension and savings balances.",
         },
         {
           h: "Allocation, against the indices",
@@ -448,7 +448,7 @@ const pages = [
         },
         {
           h: "Private ventures",
-          p: "For investments that aren't traded on an exchange, you see how much was invested, how much is outstanding and how much has been realised.",
+          p: "For investments that aren't traded on an exchange, you see how much was invested, how much is outstanding and how much has been realized.",
         },
       ],
       know: [
@@ -537,11 +537,11 @@ const pages = [
       h1: "Where the household stands, and where it's heading.",
       desc: "Net worth over time from every asset and liability, loans with their progress, savings goals, financial independence and a lifetime money model.",
       intro:
-        "Everything the household owns and everything it owes, in one number that updates on its own. And on top of it, the planning: goals, financial independence, and what happens up to age 90.",
+        "Everything the household owns and everything it owes, in one number that updates automatically. On top of that, planning: goals, financial independence, and what happens up to age 90.",
       sections: [
         {
           h: "Net worth, from every account",
-          p: "An accounts tree with a total per group and a page per account: banks, investments and savings, property and loans. Net worth is worked out from all of it, and kept over time.",
+          p: "An accounts tree with a total per group and a page per account: banks, investments and savings, property and loans. Net worth is calculated from all of it and tracked over time.",
           shot: "demo/accounts",
           alt: "All accounts: net worth, assets and liabilities, and the accounts tree by group",
         },
