@@ -8,6 +8,8 @@ if (menuBtn && menu) {
   const set = (open, focus) => {
     menuBtn.setAttribute("aria-expanded", open);
     menu.hidden = !open;
+    // Modal while open: the page behind the sheet is out of reach of Tab and of assistive tech.
+    for (const el of document.body.children) if (el !== menu.closest("header") && !el.matches("script")) el.inert = open;
     if (!open && focus) menuBtn.focus();
   };
   menuBtn.addEventListener("click", () => set(menuBtn.getAttribute("aria-expanded") !== "true"));
@@ -154,6 +156,7 @@ if (downloadDialog) {
   if (os && options) {
     const matching = [...options.querySelectorAll(`[data-os="${os}"]`)];
     options.prepend(...matching);
+    downloadDialog.dataset.os = os; // a page can mark the row picked for this machine
   }
   for (const trigger of document.querySelectorAll("[data-download-open]"))
     trigger.addEventListener("click", (event) => {
@@ -254,17 +257,29 @@ panel.innerHTML = `<div class="a11y-panel-head"><h2 id="site-a11y-title">${acces
   <fieldset class="a11y-group"><legend>${accessibilityText.contrast}</legend><div class="a11y-choice-row a11y-contrast-choices"><label><input type="radio" name="site-a11y-contrast" data-a11y="contrast" value="off"><span>${accessibilityText.standard}</span></label><label><input type="radio" name="site-a11y-contrast" data-a11y="contrast" value="light"><span>${accessibilityText.contrastLight}</span></label><label><input type="radio" name="site-a11y-contrast" data-a11y="contrast" value="dark"><span>${accessibilityText.contrastDark}</span></label></div></fieldset>
   <div class="a11y-toggle-list">${a11yToggles.map((key) => `<label class="a11y-option"><input type="checkbox" data-a11y="${key}"><span>${accessibilityText[key]}</span></label>`).join("")}</div><button type="button" class="a11y-reset" data-a11y-reset>${accessibilityText.reset}</button>`;
 document.body.append(a11yButton, panel);
+// On a phone the floating trigger is hidden (site.css) and the same panel opens from the mobile menu sheet.
+const a11yItem = document.createElement("button");
+a11yItem.type = "button";
+a11yItem.className = "menu-a11y";
+a11yItem.setAttribute("aria-haspopup", "dialog");
+a11yItem.setAttribute("aria-controls", "site-a11y-panel");
+a11yItem.innerHTML = `${a11yButton.innerHTML}<span>${accessibilityText.open}</span>`;
+a11yItem.addEventListener("click", () => {
+  if (menuBtn.getAttribute("aria-expanded") === "true") menuBtn.click(); // closes the sheet
+  setA11yOpen(true);
+});
+menu?.append(a11yItem);
 const setA11yOpen = (open, restoreFocus = false) => {
   panel.hidden = !open;
   a11yButton.setAttribute("aria-expanded", String(open));
   a11yButton.setAttribute("aria-label", open ? accessibilityText.close : accessibilityText.open);
   if (open) panel.querySelector("button:not(:disabled)")?.focus();
-  else if (restoreFocus) a11yButton.focus();
+  else if (restoreFocus) (getComputedStyle(a11yButton).display === "none" && menuBtn ? menuBtn : a11yButton).focus();
 };
 a11yButton.addEventListener("click", () => setA11yOpen(panel.hidden));
 panel.querySelector(".a11y-close").addEventListener("click", () => setA11yOpen(false, true));
 document.addEventListener("click", (event) => {
-  if (!panel.hidden && !panel.contains(event.target) && !event.target.closest(".a11y-trigger")) setA11yOpen(false);
+  if (!panel.hidden && !panel.contains(event.target) && !event.target.closest(".a11y-trigger, .menu-a11y")) setA11yOpen(false);
 });
 document.addEventListener("keydown", (event) => {
   if (event.altKey && event.key.toLowerCase() === "a" && !/input|textarea|select/i.test(event.target.tagName)) {
@@ -366,4 +381,4 @@ addEventListener(
 paintProgress();
 
 // Pip, the app's pet: fetched only once the page is idle, so it never competes with the content.
-(window.requestIdleCallback || setTimeout)(() => import(new URL("assets/pip.js?v=7", import.meta.url)).catch(() => {}));
+(window.requestIdleCallback || setTimeout)(() => import(new URL("assets/pip.js?v=9", import.meta.url)).catch(() => {}));

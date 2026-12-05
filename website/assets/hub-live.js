@@ -37,7 +37,7 @@ for (const scene of document.querySelectorAll('.hero-board .hub-scene')) {
     observer.observe(scene);
   }
 
-  const paused = () => !visible || document.hidden || reduced.matches || root.classList.contains('motion-off');
+  const paused = () => !visible || document.hidden || reduced.matches || root.classList.contains('motion-off') || scene.closest('.is-motion-paused');
   const lerp = (a, b, t) => a + (b - a) * t;
   const money = (value) => '₪' + formatter.format(Math.round(value));
 

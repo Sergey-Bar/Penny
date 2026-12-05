@@ -30,10 +30,10 @@ jobs:
         with:
           persist-credentials: false
 
-      # The generated pages are committed. Rebuild them and fail when they drift from
+      # The generated pages (build-pages, then build-offers) are committed. Rebuild them and fail when they drift from
       # scripts/site/content, so a source edit cannot ship a stale site.
       - name: Check generated pages are current
-        run: npm run site:build && git diff --exit-code -- website
+        run: npm run site:build && python3 scripts/site/build-offers.py website && git diff --exit-code -- website
 
       # Plain static files: nothing to build.
       - name: Upload artifact

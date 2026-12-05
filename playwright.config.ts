@@ -5,6 +5,8 @@ import { defineConfig, devices } from "@playwright/test";
 // stateless projects and run in an ordered chain after them.
 const SHARED_STATE =
   /(profiles|passkey|a11y|onboarding|manual-entry|lan-http|import-text|backup|visual|auth)\.spec\.ts$/;
+// The static homepage specs serve website/ themselves and run only under playwright.home.config.ts.
+const SITE = /home(-en)?\.spec\.ts$/;
 const PORT = Number(process.env.PENNY_E2E_PORT ?? 3100);
 // Local runs use the installed Chrome; CI sets PENNY_E2E_CHANNEL=chromium and uses the browser
 // bundled with the pinned Playwright image, so the visual baselines are reproducible.
@@ -53,12 +55,12 @@ export default defineConfig({
   projects: [
     {
       name: "desktop",
-      testIgnore: SHARED_STATE,
+      testIgnore: [SHARED_STATE, SITE],
       use: { ...devices["Desktop Chrome"], channel: CHANNEL },
     },
     {
       name: "mobile",
-      testIgnore: SHARED_STATE,
+      testIgnore: [SHARED_STATE, SITE],
       use: { ...devices["Pixel 7"], channel: CHANNEL },
     },
     {

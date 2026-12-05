@@ -9,7 +9,7 @@ const pages = [
       h1: "כל שקל ברשימה אחת, מסווג כמו שלימדתם.",
       desc: "כל התנועות מכל החשבונות ברשימה אחת: מקובצות לפי שבוע, עם חיפוש, סינון, פיצול ותגיות. כללים וזיכרון בתי עסק מסווגים אותן בכל סנכרון.",
       intro:
-        "התנועות מכל הבנקים, הכרטיסים והקבצים נכנסות לרשימה אחת. Penny זוכרת איך סיווגתם כל בית עסק, כך שמסדרים פעם אחת ולא כל חודש מחדש.",
+        "התנועות מכל הבנקים, הכרטיסים והקבצים נכנסות לרשימה אחת. האפליקציה זוכרת איך סיווגתם כל בית עסק, כך שמסדרים פעם אחת ולא כל חודש מחדש.",
       sections: [
         {
           h: "רשימה אחת, מקובצת לפי שבוע",
@@ -70,11 +70,11 @@ const pages = [
       h1: "Every shekel in one list, sorted the way you taught it.",
       desc: "All transactions from every account in one list: grouped by week, with search, filters, splits and tags. Rules and merchant memory sort them on every sync.",
       intro:
-        "Transactions from every bank, card and file land in one list. Penny remembers how you categorised each merchant, so you tidy up once and not every month again.",
+        "Transactions from every bank, card and file land in one list. Penny remembers how you categorized each merchant, so you tidy up once, not every month.",
       sections: [
         {
           h: "One list, grouped by week",
-          p: "Every transaction in its category colour, with a total for each week and each month.",
+          p: "Every transaction in its category color, with a total for each week and each month.",
           list: [
             "Search and filters",
             "Edit several transactions at once",
@@ -102,7 +102,7 @@ const pages = [
         },
         {
           h: "Sorted even without AI",
-          p: "A new transaction gets its category first from what you corrected before for that merchant, then from a built-in dictionary of about 200 Israeli merchants. AI, if you chose one, only sees what is left.",
+          p: "A new transaction gets its category first from your past corrections for that merchant, then from a built-in dictionary of about 200 Israeli merchants. AI, if you chose one, only sees what is left.",
         },
         {
           h: "Cash, and export",
@@ -110,14 +110,14 @@ const pages = [
         },
       ],
       know: [
-        "The categories are yours: groups and subcategories share a colour family, and you can create your own.",
+        "The categories are yours: groups and subcategories share a color family, and you can create your own.",
         "For a transaction that is partly work, the original amount stays in the cash flow and card charges, and personal reports show only the household's share.",
         `A transaction that arrives from both sync and a file is stored once. <a href="feature-import-files.html">How importing works</a>.`,
       ],
       faq: [
         [
-          "Do I have to categorise every transaction by hand?",
-          'No. Rules, what you corrected before and the built-in dictionary sort most transactions. The rest waits in the "to review" queue.',
+          "Do I have to categorize every transaction by hand?",
+          'No. Rules, your past corrections and the built-in dictionary sort most transactions. The rest waits in the "to review" queue.',
         ],
         [
           "Can I split a transaction across categories?",
@@ -140,7 +140,7 @@ const pages = [
       h1: "כמה יישאר, ומה עוד בדרך.",
       desc: "תחזית יתרה לכל חשבון בנק, חיובים קבועים ומנויים שנמצאים לבד, תשלומים שנותרו, הוצאות מתוכננות, והסבר למה ההוצאות השתנו.",
       intro:
-        "Penny מסתכלת קדימה: מה היתרה הצפויה בכל חשבון, אילו חיובים עוד יגיעו החודש ובחודש הבא, ומה השתנה בהוצאות לעומת התקופה הקודמת.",
+        "תראו מה צפוי: מה היתרה הצפויה בכל חשבון, אילו חיובים עוד יגיעו החודש ובחודש הבא, ומה השתנה בהוצאות לעומת התקופה הקודמת.",
       sections: [
         {
           h: "תחזית יתרה לכל חשבון",
@@ -150,7 +150,7 @@ const pages = [
         },
         {
           h: "חיובים קבועים ומנויים, שנמצאים לבד",
-          p: "Penny מזהה חיובים שחוזרים ומנויים מתוך התנועות, ומציגה אותם בלוח שנה של מה שעוד יגיע החודש ובחודש הבא.",
+          p: "חיובים שחוזרים ומנויים מזוהים מתוך התנועות ומוצגים בלוח שנה של מה שעוד יגיע החודש ובחודש הבא.",
         },
         {
           h: "תשלומים והתחייבויות",
@@ -221,7 +221,7 @@ const pages = [
         },
         {
           h: "Why spending changed",
-          p: "This month against the same days last month or last year, per merchant.",
+          p: "This month compared with the same days last month or last year, per merchant.",
           list: [
             "A price that went up, or a larger volume",
             "A new merchant, or one that is gone",
@@ -242,7 +242,7 @@ const pages = [
         ],
         [
           "What is the difference between a recurring charge and a planned expense?",
-          "A recurring charge is recognised from the past. A planned expense is something you know is coming: you write it once and it matches itself to the real charge.",
+          "A recurring charge is recognized from the past. A planned expense is something you know is coming: you write it once and it matches itself to the real charge.",
         ],
         [
           "Is the forecast for all accounts together?",
@@ -264,7 +264,7 @@ const pages = [
       h1: "סכום שנתי אחד לכל מה שאפשר לחסוך.",
       desc: "כסף על השולחן: עמלות בנק, ריבית על מינוס, עמלת המרה, דמי ניהול מעל השוק, ביטוח כפול, כסף שיושב בלי תשואה וזיכוי על תרומות, בסכום שנתי אחד עם צעד הבא לכל אחד.",
       intro:
-        "Penny עוברת על התנועות והנתונים שלכם ומחפשת איפה אתם משלמים יותר ממה שצריך. התוצאה היא מספר שנתי אחד, ורשימה קצרה של מה לעשות איתו.",
+        "התנועות והנתונים שלכם נבדקים כדי למצוא איפה אתם משלמים יותר ממה שצריך. התוצאה היא מספר שנתי אחד, ורשימה קצרה של מה לעשות איתו.",
       sections: [
         {
           h: "מספר אחד, ורשימה שמרכיבה אותו",
@@ -300,10 +300,10 @@ const pages = [
       faq: [
         [
           "מאיפה מגיע הסכום?",
-          "מהתנועות ומהנתונים שכבר ב-Penny: עמלות וריביות שירדו מהחשבון, דמי הניהול שלכם, רשימת הביטוחים והיתרות.",
+          "מהתנועות ומהנתונים שכבר הכנסתם: עמלות וריביות שירדו מהחשבון, דמי הניהול שלכם, רשימת הביטוחים והיתרות.",
         ],
         [
-          "Penny מבצעת את השינוי בשבילי?",
+          "האפליקציה מבצעת את השינוי בשבילי?",
           "לא. היא מראה מה אפשר לחסוך ומה הצעד הבא, ואתם מבצעים אותו מול הבנק, הקופה או חברת הביטוח.",
         ],
         ["מה קורה כשטיפלתי בסעיף?", "מסמנים אותו כבוצע, והסכום שלו נספר כחיסכון."],
@@ -330,7 +330,7 @@ const pages = [
             "Fees above the market on pension, provident and study funds",
             "Overlapping insurance",
             "Idle cash",
-            "The tax credit on donations (section 46)",
+            "The tax credit on donations (Section 46)",
           ],
         },
         {
@@ -343,7 +343,7 @@ const pages = [
         },
       ],
       know: [
-        "This is an estimate from your own transactions and data, not financial advice. Fees are compared with a usual market level.",
+        "This is an estimate from your own transactions and data, not financial advice. Fees are compared with a typical market level.",
         "The check is as good as the data: without pension balances or an insurance list, those items won't appear.",
         `Fund fees come from your pension balances and your agent's report. <a href="feature-pension-savings.html">More on pension and savings</a>.`,
       ],
@@ -403,13 +403,13 @@ const pages = [
       ],
       know: [
         "בשביל שערי השוק נשלח החוצה רק הסימול או שם הסדרה, ל-Yahoo Finance ולאתרי מידע ציבורי, ורק אם אתם עוקבים אחרי השקעות.",
-        "Penny מציגה את ההשקעות שלכם. היא לא מבצעת קנייה או מכירה, והיא לא ייעוץ השקעות.",
+        "אתם רואים כאן את ההשקעות שלכם. אין כאן קנייה או מכירה, וזה לא ייעוץ השקעות.",
         `ההשקעות נכנסות לשווי הנקי של הבית. <a href="feature-net-worth-goals.html">עוד על שווי נקי ויעדים</a>.`,
       ],
       faq: [
         [
-          "אפשר לקנות ולמכור דרך Penny?",
-          "לא. Penny רק מציגה: רושמים בה קניות ומכירות שביצעתם, והיא עוקבת אחרי השווי.",
+          "אפשר לקנות ולמכור דרך האפליקציה?",
+          "לא. זו רק תצוגה: רושמים קניות ומכירות שביצעתם, ורואים את השווי מתעדכן.",
         ],
         [
           "מאיפה מגיעים המחירים?",
@@ -426,7 +426,7 @@ const pages = [
       h1: "Holdings next to everyday money, in any currency.",
       desc: "Holdings with buys and sells, allocation by type and currency against the S&P 500 and TA-125, indices, currencies and commodities, and private ventures.",
       intro:
-        "Your portfolio sits in the same place as your current account and cards, so you see all your money together and not in five different apps.",
+        "Your portfolio sits in the same place as your checking account and cards, so you see all your money together and not in five different apps.",
       sections: [
         {
           h: "Holdings, buys and sells",
@@ -436,7 +436,7 @@ const pages = [
         },
         {
           h: "A balance that syncs",
-          p: "Your Excellence Trade brokerage balance syncs on its own, along with pension and savings balances.",
+          p: "Your Excellence Trade brokerage balance syncs automatically, along with pension and savings balances.",
         },
         {
           h: "Allocation, against the indices",
@@ -448,7 +448,7 @@ const pages = [
         },
         {
           h: "Private ventures",
-          p: "For investments that aren't traded on an exchange, you see how much was invested, how much is outstanding and how much has been realised.",
+          p: "For investments that aren't traded on an exchange, you see how much was invested, how much is outstanding and how much has been realized.",
         },
       ],
       know: [
@@ -499,7 +499,7 @@ const pages = [
         },
         {
           h: "יעדי חיסכון שמסתדרים יחד",
-          p: "מגדירים יעדים, ו-Penny בודקת שכולם מסתדרים יחד עם מה שאתם מצליחים לחסוך.",
+          p: "מגדירים יעדים, ותראו אם כולם מסתדרים יחד עם מה שאתם מצליחים לחסוך.",
         },
         {
           h: "עצמאות כלכלית",
@@ -520,7 +520,7 @@ const pages = [
       faq: [
         [
           "מה נכנס לשווי הנקי?",
-          'כל הנכסים וכל ההתחייבויות שב-Penny: חשבונות בנק, השקעות, פנסיה וחיסכון, נדל"ן, והלוואות וחובות.',
+          'כל הנכסים וכל ההתחייבויות שהכנסתם: חשבונות בנק, השקעות, פנסיה וחיסכון, נדל"ן, והלוואות וחובות.',
         ],
         [
           "צריך לעדכן את השווי ביד?",
@@ -528,7 +528,7 @@ const pages = [
         ],
         [
           "מה זה עצמאות כלכלית כאן?",
-          "הנקודה שבה ההשקעות יכולות לכסות את ההוצאות שלכם. Penny מעריכה מתי תגיעו אליה, לפי ההנחות שעל המסך.",
+          "הנקודה שבה ההשקעות יכולות לכסות את ההוצאות שלכם. תראו הערכה מתי תגיעו אליה, לפי ההנחות שעל המסך.",
         ],
         ["זה ייעוץ פיננסי?", "לא. אלה הערכות לפי הנתונים וההנחות שלכם, והן לא מחליפות יועץ."],
       ],
@@ -537,11 +537,11 @@ const pages = [
       h1: "Where the household stands, and where it's heading.",
       desc: "Net worth over time from every asset and liability, loans with their progress, savings goals, financial independence and a lifetime money model.",
       intro:
-        "Everything the household owns and everything it owes, in one number that updates on its own. And on top of it, the planning: goals, financial independence, and what happens up to age 90.",
+        "Everything the household owns and everything it owes, in one number that updates automatically. On top of that, planning: goals, financial independence, and what happens up to age 90.",
       sections: [
         {
           h: "Net worth, from every account",
-          p: "An accounts tree with a total per group and a page per account: banks, investments and savings, property and loans. Net worth is worked out from all of it, and kept over time.",
+          p: "An accounts tree with a total per group and a page per account: banks, investments and savings, property and loans. Net worth is calculated from all of it and tracked over time.",
           shot: "demo/accounts",
           alt: "All accounts: net worth, assets and liabilities, and the accounts tree by group",
         },

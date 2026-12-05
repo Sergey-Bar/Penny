@@ -1,7 +1,7 @@
   <section id="compare">
     <div class="wrap">
       <div class="head">
-        <h2>Penny against what's available in Israel.</h2>
+        <h2>How Penny compares with the alternatives in Israel.</h2>
         <p>We checked what each product says about itself on its website or in the app store. Where we found nothing we wrote "Not stated", which doesn't mean the feature is missing. Where others do better than us, we said so. "Bank app" was checked at Hapoalim, Leumi and Pepper.</p>
       </div>
       <div class="compare-summary">
@@ -52,10 +52,10 @@
         <p>So you can decide on the facts.</p>
       </div>
       <ul class="limits">
-        <li><h3>Bank sync is in beta</h3><p>It signs in to the bank's website with your password, and can break when a bank changes its site until it's fixed. File import always works. Automatic retrieval from a bank's website may break its terms of use.</p></li>
-        <li><h3>No app in the store</h3><p>On your phone you open Penny over your home network and can add it to the home screen. There is no access from outside the home, on purpose.</p></li>
-        <li><h3>The computer has to be on</h3><p>Sync runs while the computer is on. You set up the backup, to a folder your own cloud syncs.</p></li>
-        <li><h3>The installers aren't signed</h3><p>Windows and Mac show a warning on first install; install a new version manually.</p></li>
+        <li><h3>Bank sync is in beta</h3><p>It signs in to the bank's website with your password, and a connection can break when a bank changes its site, until it's fixed. File import always works. Pulling data automatically from a bank's website may violate its terms of service.</p></li>
+        <li><h3>No app-store app</h3><p>On your phone you open Penny over your home network and can add it to the home screen. Access from outside the home is off by default, and works only through a private tunnel you set up.</p></li>
+        <li><h3>The computer has to be on</h3><p>Sync runs while the computer is on. You set up the backup yourself, to a folder your own cloud syncs.</p></li>
+        <li><h3>The installers aren't signed</h3><p>Windows and Mac show a warning on first install. Windows then updates itself; on a Mac you install each new version over the old one.</p></li>
       </ul>
     </div>
   </section>

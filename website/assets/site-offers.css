@@ -1,0 +1,172 @@
+/* Offers pages (benefits.html and its topic pages), prefix ox-. Built by scripts/site/build-offers.py, loaded after site.bundle.css.
+   Tokens only, from site.css. The legacy offers rules in styles.css no longer match: every component here has an ox- class. */
+
+/* ---------- hero: what the page compares, when it was checked, the disclosure ---------- */
+.ox-hero { padding-block: clamp(40px, 6vw, 88px) clamp(28px, 3.5vw, 48px); }
+.ox-hero .lead { margin-bottom: 20px; }
+.ox-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; }
+.ox-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding-inline: 12px; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--shadow-1); color: var(--ink-2); font-size: 13.5px; font-weight: 500; }
+.ox-chip-date { color: var(--ink); }
+.ox-chip-date::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+.ox-disclose { max-inline-size: 68ch; margin: 0; padding: 12px 16px; border-inline-start: 3px solid var(--gold); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-1); color: var(--ink-2); font-size: 14.5px; line-height: 1.55; }
+.ox-disclose b { color: var(--ink); font-weight: 600; }
+
+/* Key figures under the hero (topic pages), and the four offer tiles (benefits). */
+.ox-stats, .ox-tiles { display: grid; gap: 16px; margin: 28px 0 0; padding: 0; list-style: none; }
+.ox-stats { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.ox-stats li { display: grid; gap: 4px; padding: 18px 20px; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); }
+.ox-stats b, .ox-tiles b { color: var(--ink); font-size: clamp(24px, 2.4vw, 30px); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ox-stats span, .ox-tile-sub { color: var(--ink-2); font-size: 14.5px; line-height: 1.45; }
+.ox-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ox-tiles button { display: grid; align-content: start; gap: 6px; inline-size: 100%; block-size: 100%; padding: 20px; border: 0; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); color: inherit; font: inherit; text-align: start; cursor: pointer; transition: box-shadow 240ms var(--ease), translate 240ms var(--ease); }
+@media (hover: hover) { .ox-tiles button:hover { translate: 0 -2px; box-shadow: var(--shadow-2); } }
+.ox-tiles button:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+.ox-tile-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; color: var(--ink-2); font-size: 14px; font-weight: 600; }
+.ox-tile-brand .row-logo { inline-size: 36px; block-size: 36px; margin: 0; padding: 3px; border-radius: 10px; box-shadow: 0 0 0 1px var(--line); }
+@media (max-width: 960px) { .ox-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- the body band, its sections and tabs ---------- */
+.ox-band { padding-block: 0 clamp(48px, 6vw, 88px); }
+.ox-block { margin-top: clamp(40px, 5vw, 64px); }
+.ox-block-head { margin-bottom: 18px; }
+.ox-block-head h2 { margin: 0; font-size: clamp(22px, 2.3vw, 30px); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+.ox-block-head p { max-inline-size: 68ch; margin: 8px 0 0; color: var(--ink-2); }
+.ox-intro { max-inline-size: 68ch; margin: 0; color: var(--ink-2); font-size: clamp(17px, 1.3vw, 19px); line-height: 1.6; }
+.ox-intro + .ox-block { margin-top: 32px; }
+.ox-topic > .wrap > .ox-block:first-child { margin-top: 0; }
+.ox-more { margin: 16px 0 0; color: var(--brand-fg); font-weight: 600; }
+
+.ox-tabs { position: sticky; top: calc(var(--nav-h) + 8px); z-index: 6; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 0 0 clamp(28px, 3.5vw, 40px); padding: 4px; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--shadow-1); }
+.ox-tabs [role="tab"] { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding-inline: 12px; border: 0; border-radius: var(--r-pill); background: none; color: var(--ink-2); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background-color 160ms var(--ease), color 160ms var(--ease); }
+.ox-tabs [role="tab"]:hover { color: var(--ink); }
+.ox-tabs [aria-selected="true"] { background: var(--ink); color: var(--canvas); }
+.ox-tabs [role="tab"]:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.ox-tabs svg { width: 18px; height: 18px; flex: none; }
+.ox-panel { display: grid; gap: 0; }
+.ox-panel:focus-visible { outline: 2px solid var(--brand); outline-offset: 8px; border-radius: 8px; }
+.ox-panel > :first-child { margin-top: 0; }
+.ox-panel[hidden] { display: none; }
+/* The markup hides no panel. With JS, a panel shows only while its tab is selected (site.js then also sets [hidden]);
+   without JS every panel shows, one after another, and the tabs (which could not switch) step aside. */
+.js .ox-band:has(#ot-0[aria-selected="false"]) #op-0,
+.js .ox-band:has(#ot-1[aria-selected="false"]) #op-1,
+.js .ox-band:has(#ot-2[aria-selected="false"]) #op-2 { display: none; }
+html:not(.js) .ox-tabs { display: none; }
+html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
+
+/* ---------- offer card: provider, the offer, its terms, the date and the disclosure ---------- */
+.ox-split { display: grid; grid-template-columns: minmax(300px, 0.42fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.ox-split > .ox-block { margin-top: 0; }
+.ox-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.ox-solo { grid-template-columns: minmax(0, 560px); }
+.ox-offer { display: flex; flex-direction: column; gap: 18px; padding: clamp(22px, 2.4vw, 30px); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-2); }
+.ox-offer-head { display: flex; align-items: center; gap: 14px; }
+.ox-offer-head h3 { margin: 0; color: var(--ink); font-size: 22px; font-weight: 700; letter-spacing: -0.015em; }
+.ox-kind { margin: 0 0 2px; color: var(--ink-3); font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
+.ox-badge.row-logo { inline-size: 48px; block-size: 48px; margin: 0; padding: 5px; border-radius: 14px; box-shadow: 0 0 0 1px var(--line); }
+.ox-points { display: grid; gap: 10px; margin: 0; padding: 16px 0 0; border-top: 1px solid var(--line); list-style: none; }
+.ox-points li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; align-items: center; color: var(--ink-2); font-size: 15.5px; line-height: 1.45; }
+.ox-points svg { box-sizing: content-box; width: 18px; height: 18px; padding: 7px; border-radius: 10px; background: var(--brand-soft); color: var(--brand-fg); margin-inline-start: -7px; }
+.ox-points b { color: var(--ink); font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ox-steps { display: grid; gap: 8px; margin: 0; padding: 14px 16px 14px 16px; padding-inline-start: 36px; border-radius: 14px; background: var(--canvas); color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+.ox-steps li::marker { color: var(--brand-fg); font-weight: 700; }
+.ox-terms { margin: 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.55; }
+.ox-terms b { color: var(--ink); font-weight: 600; }
+.ox-offer-foot { display: grid; gap: 12px; margin-top: auto; padding-top: 4px; }
+.ox-offer-foot .btn { inline-size: 100%; white-space: normal; text-align: center; }
+.ox-fine { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; margin: 0; color: var(--ink-3); font-size: 13px; }
+.ox-tag { padding: 2px 10px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--gold) 14%, transparent); color: var(--ink); font-weight: 600; }
+
+/* ONE ZERO's four plans. */
+.ox-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.ox-plans li { padding: 22px; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); }
+.ox-plans h3 { margin: 0 0 6px; color: var(--ink); font-size: 19px; font-weight: 700; }
+.ox-plans p { margin: 8px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+.ox-plans .ox-plan-price { margin-top: 0; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ox-plans .ox-plan-fit { padding-top: 10px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 14px; }
+.ox-band:not(:has(.ox-split)) .ox-plans { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .ox-band:not(:has(.ox-split)) .ox-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- comparison tables: hairline rows, tabular figures, a head row that sticks under the top bar ---------- */
+/* overflow: clip (not auto) keeps the rounded corners without making a scroller, so the head can stick to the page. */
+.ox-table { position: relative; overflow: clip; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); }
+.ox-table:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+.ox-table table { inline-size: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; }
+.ox-table caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ox-table :is(th, td) { padding: 14px 18px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+.ox-table tbody tr:last-child :is(th, td) { border-bottom: 0; }
+.ox-table thead th { position: sticky; top: var(--nav-h); z-index: 2; background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: var(--ink-2); font-size: 13.5px; font-weight: 600; letter-spacing: 0.01em; vertical-align: bottom; }
+.ox-table tbody th { color: var(--ink); font-weight: 600; }
+.ox-table td { color: var(--ink); font-variant-numeric: tabular-nums; }
+.ox-table td b { display: block; color: var(--ink); font-size: 16px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.ox-table td small { display: block; margin-top: 3px; color: var(--ink-3); font-size: 13px; line-height: 1.4; }
+.ox-table td .plain { color: var(--ink); font-size: 14.5px; line-height: 1.4; }
+.ox-table tbody tr:hover :is(th, td) { background: color-mix(in srgb, var(--brand) 4%, var(--surface)); }
+.ox-table .row-logo { inline-size: 28px; block-size: 28px; margin-inline-end: 10px; padding: 2px; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
+.ox-table .row-logo.mono { font-size: 11px; box-shadow: none; }
+.ox-table thead .row-logo { display: block; margin: 0 0 8px; }
+.ox-table tbody th:has(.row-logo) { white-space: nowrap; }
+/* The provider the page is about, and the offer column: a quiet tint, not a "winner" mark. */
+/* The lowest figure in a column, only where the data marks it. */
+.ox-best { display: inline-block; margin-top: 6px; padding: 1px 8px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--ok) 12%, transparent); color: var(--ok); font-size: 12px; font-style: normal; font-weight: 600; }
+.ox-crit { display: inline-flex; align-items: flex-start; gap: 10px; }
+.ox-crit svg { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--brand-fg); }
+.ox-mark { width: 20px; height: 20px; vertical-align: middle; }
+.ox-mark.yes { color: var(--ok); }
+.ox-mark:is(.no, .na) { color: var(--ink-3); }
+.ox-table td .ox-mark + small { display: inline; margin-inline-start: 6px; }
+.ox-marks td, .ox-marks thead th:not(:first-child) { text-align: center; }
+.ox-marks td .ox-mark + small { display: block; margin: 2px 0 0; }
+.ox-marks td .ox-mark { display: block; margin-inline: auto; }
+.ox-marks tbody th { inline-size: 26%; }
+.ox-wide table { table-layout: fixed; }
+.ox-wide tbody th { inline-size: 18%; }
+.ox-facts { max-inline-size: 760px; }
+.ox-facts tbody th { inline-size: 42%; }
+
+/* Phones and narrow tablets: each row becomes a card, every value under its column's name. No sideways scroll. */
+@media (max-width: 860px) {
+  .ox-table { overflow: visible; border-radius: 0; background: none; box-shadow: none; }
+  .ox-table table, .ox-table tbody, .ox-table tr, .ox-table th, .ox-table td { display: block; inline-size: auto; }
+  .ox-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ox-table tbody { display: grid; gap: 12px; }
+  .ox-table tbody tr { overflow: clip; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-1); }
+  .ox-table tbody th { padding: 14px 16px; border-bottom: 1px solid var(--line); font-size: 16px; white-space: normal; }
+  .ox-table tbody tr:last-child th { border-bottom: 1px solid var(--line); }
+  .ox-table td { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 2px 12px; align-items: baseline; padding: 10px 16px; text-align: start !important; }
+  .ox-table td::before { content: attr(data-label); color: var(--ink-3); font-size: 13.5px; font-weight: 500; line-height: 1.4; }
+  .ox-table td > * { grid-column: 2; }
+  .ox-table td b { font-size: 15.5px; }
+  .ox-table td .ox-best { justify-self: start; }
+  .ox-table :is(tbody, thead) th { inline-size: auto; }
+  /* Yes/no matrices: one card per row, the columns side by side inside it, each name over its mark. */
+  .ox-marks tbody tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); }
+  .ox-marks tbody th { grid-column: 1 / -1; }
+  .ox-marks td { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 2px; border-bottom: 0; text-align: center !important; }
+  .ox-marks td::before { font-size: 11.5px; text-align: center; overflow-wrap: anywhere; }
+  .ox-marks td b { font-size: 14px; }
+  .ox-marks td :is(small, b, .plain) { font-size: 12px; text-align: center; overflow-wrap: anywhere; }
+  .ox-marks td .ox-mark + small { margin: 0; }
+  .ox-table td > .sr { grid-column: auto; }
+  .ox-table tbody tr:hover :is(th, td) { background: none; }
+  .ox-split, .ox-pair { grid-template-columns: minmax(0, 1fr); }
+  .ox-solo { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .ox-tiles { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .ox-tiles button { padding: 16px; }
+  .ox-tile-brand { font-size: 13px; }
+  .ox-plans, .ox-band:not(:has(.ox-split)) .ox-plans { grid-template-columns: minmax(0, 1fr); }
+  .ox-tabs { top: calc(var(--nav-h) + 4px); }
+  .ox-tabs [role="tab"] { gap: 6px; padding-inline: 6px; font-size: 14px; }
+  .ox-tabs svg { display: none; }
+  .ox-stats { gap: 8px; margin-top: 20px; }
+  .ox-stats li { padding: 14px 16px; border-radius: 18px; }
+  .ox-stats b { font-size: 22px; }
+}
+
+/* ---------- foot: related comparisons (the homepage's card grid), then sources and dates ---------- */
+.ox-related { padding-block: clamp(48px, 6vw, 88px); border-top: 1px solid var(--line); }
+.ox-sources { padding-block: clamp(48px, 6vw, 88px); border-top: 1px solid var(--line); }
+.ox-sources h2 { margin: 0 0 14px; font-size: clamp(20px, 2vw, 24px); font-weight: 700; letter-spacing: -0.015em; }
+.ox-sources p { max-inline-size: 68ch; margin: 0 0 12px; color: var(--ink-2); font-size: 14.5px; line-height: 1.65; }
