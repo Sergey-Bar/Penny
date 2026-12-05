@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="lang.js?v=2"></script>
-<link rel="stylesheet" href="assets/site.bundle.css?v=5344c16a">
+<link rel="stylesheet" href="assets/site.bundle.css?v=83c29fd1">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/guide-import-your-pension-report.html">
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/guide-import-your-pension-report.html">
@@ -81,79 +81,89 @@
       <nav class="crumbs" aria-label="מיקום באתר"><a href="guides.html">מדריכים</a><span aria-hidden="true">/</span><span aria-current="page">ייבוא דוח הפנסיה</span></nav>
       <h1>איך מייבאים את דוח הפנסיה מהסוכן ובודקים את דמי הניהול.</h1>
       <p class="lead">הדוח התקופתי שהסוכן או היועץ שולח מכיל את כל החיסכון לטווח ארוך במקום אחד. ייבוא אחד מכניס אותו, ומשם רואים מה שווה כל מוצר וכמה אתם משלמים עליו.</p>
+      <dl class="gx-meta">
+        <div><dt>זמן</dt><dd>כ-20 דקות</dd></div>
+        <div><dt>רמה</dt><dd>מתקדם</dd></div>
+        <div class="gx-needs"><dt>מה צריך</dt><dd><ul><li>הדוח התקופתי מהסוכן או מהיועץ</li><li>כלי שממיר אותו לקובץ JSON</li></ul></dd></div>
+      </dl>
     </div>
   </div>
 
-  <section class="step tint step-cards">
-    <div class="wrap">
-      <div class="cards cards-3">
-        <div class="card">
-          <span class="num" aria-hidden="true">01</span>
-        <h2>משיגים את הדוח התקופתי</h2>
+  <div class="wrap gx-article">
+    <details class="gx-toc" open data-gx-toc>
+      <summary>בעמוד הזה</summary>
+      <ol>
+        <li><a href="#step-1">משיגים את הדוח התקופתי</a></li>
+        <li><a href="#step-2">ממירים אותו ל-JSON</a></li>
+        <li><a href="#step-3">מייבאים את הקובץ</a></li>
+        <li><a href="#step-4">בודקים מה נכנס</a></li>
+        <li><a href="#step-5">בודקים את דמי הניהול מול השוק</a></li>
+        <li><a href="#step-6">מרעננים כשמגיע דוח חדש</a></li>
+        <li><a href="#know">טוב לדעת</a></li>
+        <li><a href="#faq">שאלות ותשובות</a></li>
+      </ol>
+    </details>
+    <div class="gx-body">
+      <ol class="gx-steps">
+        <li class="gx-step" id="step-1">
+          <span class="gx-n" aria-hidden="true">1</span>
+          <h2>משיגים את הדוח התקופתי</h2>
           <p>מבקשים מסוכן הביטוח או מהיועץ את הדוח התקופתי: פנסיה, קרן השתלמות, קופת גמל והביטוחים שבהם. זה דוח שונה מדוח המסלקה: מייבאים דוח סוכן כ-JSON, ולא ישירות את דוח המסלקה.</p>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">02</span>
-        <h2>ממירים אותו ל-JSON</h2>
+        </li>
+        <li class="gx-step" id="step-2">
+          <span class="gx-n" aria-hidden="true">2</span>
+          <h2>ממירים אותו ל-JSON</h2>
           <p>את קובץ ה-PDF עצמו אי אפשר לייבא. צריך להוציא ממנו את הנתונים לקובץ JSON במבנה של קובץ הדוגמה. כל כלי שמפיק את המבנה הזה מתאים. <a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/pension-report.md">המבנה המלא</a>.</p>
-        <ul class="ticks"><li>תאריך הדוח, בצורה YYYY-MM-DD</li><li>סך החיסכון, מתוך הסיכום של הדוח עצמו</li><li>לכל מוצר: סוג, שם, חברה ויתרה</li><li>אם רוצים: דמי ניהול, הפקדה חודשית והביטוחים שבדוח</li></ul>
-        </div>
-        <div class="card">
-          <span class="num" aria-hidden="true">03</span>
-        <h2>מייבאים את הקובץ</h2>
+          <ul class="ticks"><li>תאריך הדוח, בצורה YYYY-MM-DD</li><li>סך החיסכון, מתוך הסיכום של הדוח עצמו</li><li>לכל מוצר: סוג, שם, חברה ויתרה</li><li>אם רוצים: דמי ניהול, הפקדה חודשית והביטוחים שבדוח</li></ul>
+        </li>
+        <li class="gx-step" id="step-3">
+          <span class="gx-n" aria-hidden="true">3</span>
+          <h2>מייבאים את הקובץ</h2>
           <p>ב<b>הגדרות ← חשבונות וייבוא</b>, בקבוצה <b>פנסיה, השתלמות ובתי השקעות</b>, מוצאים את <b>ייבוא דוח פנסיה</b>. יש שם קישור ל<b>קובץ דוגמה</b>. לוחצים <b>בחירת קובץ JSON</b> ובוחרים את הקובץ.</p>
+        </li>
+        <li class="gx-step" id="step-4">
+          <span class="gx-n" aria-hidden="true">4</span>
+          <h2>בודקים מה נכנס</h2>
+          <p>בסיום כתוב כמה מוצרים וכמה פוליסות יובאו. כל מוצר נכנס לנכסים עם השווי שלו בתאריך הדוח, דמי הניהול וההפקדה החודשית. כל פוליסה נכנסת לביטוחים, עם פרמיה חודשית.</p>
+          <figure class="gx-shot"><a class="shot" href="demo/he/accounts.webp"><img src="demo/he/accounts.webp" width="1440" height="900" alt="רשימת החשבונות: פנסיה, קרן השתלמות ותיק השקעות תחת השקעות וחיסכון" loading="lazy" decoding="async"></a></figure>
+        </li>
+        <li class="gx-step" id="step-5">
+          <span class="gx-n" aria-hidden="true">5</span>
+          <h2>בודקים את דמי הניהול מול השוק</h2>
+          <p>ב<b>כסף על השולחן</b> מופיעים דמי ניהול שגבוהים מהמקובל בשוק, עם הסכום השנתי והצעד הבא. אחרי שטיפלתם, לוחצים <b>עשיתי</b>, והחיסכון נספר.</p>
+          <figure class="gx-shot"><a class="shot" href="demo/he/savings.webp"><img src="demo/he/savings.webp" width="1440" height="900" alt="כסף על השולחן: דמי ניהול גבוהים בפנסיה ובקרן ההשתלמות, עם סכום שנתי לכל אחד" loading="lazy" decoding="async"></a></figure>
+        </li>
+        <li class="gx-step" id="step-6">
+          <span class="gx-n" aria-hidden="true">6</span>
+          <h2>מרעננים כשמגיע דוח חדש</h2>
+          <p>מייבאים את הדוח החדש באותה דרך. מוצר שכבר קיים מתעדכן ולא משוכפל, ומה ששיניתם בעצמכם, כמו שם הנכס או ההערות על פוליסה, נשמר.</p>
+        </li>
+      </ol>
+      <section id="know" class="gx-know">
+        <h2>טוב לדעת</h2>
+        <div class="gx-callout gx-note"><p><b>הערה</b> הייבוא נבדק מול הסיכום של הדוח עצמו: אם סכום המוצרים לא מתאים לסך החיסכון, הקובץ נדחה ושום דבר לא נכנס.</p></div>
+        <div class="gx-callout gx-note"><p><b>הערה</b> אי אפשר לייבא ישירות דוח מהמסלקה הפנסיונית. אפשר לייבא דוח סוכן כקובץ JSON; יש מדריך נפרד לקריאת דוח המסלקה.</p></div>
+        <div class="gx-callout gx-note"><p><b>הערה</b> ההשוואה לשוק היא הערכה, לא ייעוץ פנסיוני.</p></div>
+        <div class="gx-callout gx-note"><p><b>הערה</b> הקובץ נקרא ונשמר על המחשב שלכם, ושום דבר ממנו לא יוצא החוצה.</p></div>
+      </section>
+      <section id="faq" class="gx-faq">
+        <h2>שאלות ותשובות</h2>
+        <div class="faq">
+          <details><summary>הגוף שלי מסתנכרן ישירות. צריך בכל זאת את הדוח?</summary><p>לא חייבים. מיטב, אלטשולר שחם, הפניקס, אקסלנס טרייד, הראל, מגדל, כלל ומנורה מתחברים ישירות ומעדכנים את היתרות. הדוח מוסיף דמי ניהול, הפקדות וביטוחים. <a href="feature-pension-savings.html">עוד על פנסיה וחיסכון</a>.</p></details>
+          <details><summary>הייבוא נכשל. מה בודקים?</summary><p>שהקובץ הוא JSON תקין, שהוא מתאים לקובץ הדוגמה, ושסכום היתרות של המוצרים שווה לסך החיסכון שבסיכום.</p></details>
+          <details><summary>מה קורה אם אייבא את אותו דוח פעמיים?</summary><p>הוא מתעדכן ולא משוכפל. אותו דוח מזוהה לפי התאריך, שם העמית והמקור.</p></details>
         </div>
-      </div>
+      </section>
     </div>
-  </section>
+  </div>
 
-  <section class="step">
-    <div class="wrap spread">
-      <div class="copy">
-        <span class="num" aria-hidden="true">04</span>
-        <h2>בודקים מה נכנס</h2>
-        <p>בסיום כתוב כמה מוצרים וכמה פוליסות יובאו. כל מוצר נכנס לנכסים עם השווי שלו בתאריך הדוח, דמי הניהול וההפקדה החודשית. כל פוליסה נכנסת לביטוחים, עם פרמיה חודשית.</p>
+  <section class="gx-next-band">
+    <div class="wrap">
+      <p class="gx-kicker">המדריך הבא</p>
+      <div class="gx-next">
+        <a class="feat gx-card" href="guide-backup-and-move-computers.html"><span class="gx-card-n" aria-hidden="true">06</span><h2>איך מגבים את הנתונים ועוברים למחשב חדש.</h2><p>יוצרים קובץ גיבוי מוצפן, מפעילים גיבוי אוטומטי לתיקייה שהענן שלכם מסנכרן, ומשחזרים הכול במחשב חדש, כולל הגישה לחשבונות הבנק.</p><span class="gx-card-meta">כ-10 דקות · מתחילים</span><span class="more"><span>לקריאת המדריך</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></a>
       </div>
-      <a class="shot" href="demo/he/accounts.webp"><img src="demo/he/accounts.webp" width="1440" height="900" alt="רשימת החשבונות: פנסיה, קרן השתלמות ותיק השקעות תחת השקעות וחיסכון" loading="lazy" decoding="async"></a>
-    </div>
-  </section>
-
-  <section class="step tint">
-    <div class="wrap spread flip">
-      <div class="copy">
-        <span class="num" aria-hidden="true">05</span>
-        <h2>בודקים את דמי הניהול מול השוק</h2>
-        <p>ב<b>כסף על השולחן</b> מופיעים דמי ניהול שגבוהים מהמקובל בשוק, עם הסכום השנתי והצעד הבא. אחרי שטיפלתם, לוחצים <b>עשיתי</b>, והחיסכון נספר.</p>
-      </div>
-      <a class="shot" href="demo/he/savings.webp"><img src="demo/he/savings.webp" width="1440" height="900" alt="כסף על השולחן: דמי ניהול גבוהים בפנסיה ובקרן ההשתלמות, עם סכום שנתי לכל אחד" loading="lazy" decoding="async"></a>
-    </div>
-  </section>
-
-  <section class="step">
-    <div class="wrap narrow">
-      <div class="copy">
-        <span class="num" aria-hidden="true">06</span>
-        <h2>מרעננים כשמגיע דוח חדש</h2>
-        <p>מייבאים את הדוח החדש באותה דרך. מוצר שכבר קיים מתעדכן ולא משוכפל, ומה ששיניתם בעצמכם, כמו שם הנכס או ההערות על פוליסה, נשמר.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="know">
-    <div class="wrap narrow">
-      <h2>טוב לדעת</h2>
-      <ul class="ticks"><li>הייבוא נבדק מול הסיכום של הדוח עצמו: אם סכום המוצרים לא מתאים לסך החיסכון, הקובץ נדחה ושום דבר לא נכנס.</li><li>אי אפשר לייבא ישירות דוח מהמסלקה הפנסיונית. אפשר לייבא דוח סוכן כקובץ JSON; יש מדריך נפרד לקריאת דוח המסלקה.</li><li>ההשוואה לשוק היא הערכה, לא ייעוץ פנסיוני.</li><li>הקובץ נקרא ונשמר על המחשב שלכם, ושום דבר ממנו לא יוצא החוצה.</li></ul>
-    </div>
-  </section>
-
-  <section id="faq" class="tint">
-    <div class="wrap narrow">
-      <h2>שאלות ותשובות</h2>
-      <div class="faq">
-        <details><summary>הגוף שלי מסתנכרן ישירות. צריך בכל זאת את הדוח?</summary><p>לא חייבים. מיטב, אלטשולר שחם, הפניקס, אקסלנס טרייד, הראל, מגדל, כלל ומנורה מתחברים ישירות ומעדכנים את היתרות. הדוח מוסיף דמי ניהול, הפקדות וביטוחים. <a href="feature-pension-savings.html">עוד על פנסיה וחיסכון</a>.</p></details>
-        <details><summary>הייבוא נכשל. מה בודקים?</summary><p>שהקובץ הוא JSON תקין, שהוא מתאים לקובץ הדוגמה, ושסכום היתרות של המוצרים שווה לסך החיסכון שבסיכום.</p></details>
-        <details><summary>מה קורה אם אייבא את אותו דוח פעמיים?</summary><p>הוא מתעדכן ולא משוכפל. אותו דוח מזוהה לפי התאריך, שם העמית והמקור.</p></details>
-      </div>
+      <p class="gx-all"><a class="more" href="guides.html"><span>לכל המדריכים</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></a></p>
     </div>
   </section>
 
@@ -170,6 +180,7 @@
     </div>
   </section>
 
+<script type="module" src="assets/site-guides.js?v=1"></script>
 </main>
 
 <footer>

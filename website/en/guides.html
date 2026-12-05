@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="../lang.js?v=2"></script>
-<link rel="stylesheet" href="../assets/site.bundle.css?v=5344c16a">
+<link rel="stylesheet" href="../assets/site.bundle.css?v=83c29fd1">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/guides.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/guides.html">
@@ -82,15 +82,59 @@
     </div>
   </div>
 
-  <section class="tint">
+  <nav class="faq-topics gx-topics" aria-label="Topics">
+    <a href="#start">Getting started</a>
+    <a href="#daily">Everyday</a>
+    <a href="#keep">Savings and backup</a>
+  </nav>
+
+  <section class="gx-group" id="start">
     <div class="wrap">
-      <div class="feat-grid">
-        <a class="feat" href="guide-connect-your-first-bank.html"><h2>How to connect your first bank and see your transactions.</h2><p>From install to a first automatic sync: picking a bank or card company, entering your sign-in details, the one-time code, and daily sync. And what to do when a connection doesn't work.</p></a>
-        <a class="feat" href="guide-move-from-excel-or-another-app.html"><h2>How to move from Excel or another app without losing your history.</h2><p>Export your transactions to a file, import it or paste the table into the smart sheet, map the columns, let Penny spot duplicates and suggest categories, and save. You can undo.</p></a>
-        <a class="feat" href="guide-monthly-family-budget.html"><h2>How to build a monthly family budget, and stay in it.</h2><p>Build a budget from your own average in one click, follow your spending pace, check that every shekel has a job, add a tracker for a period, and recap the month.</p></a>
-        <a class="feat" href="guide-import-your-pension-report.html"><h2>How to import your agent's pension report and check your fees.</h2><p>Turn your agent's periodic report into a JSON file, import it, and see each product in assets, each policy in insurance, and your management fees against the market.</p></a>
-        <a class="feat" href="guide-backup-and-move-computers.html"><h2>How to back up Penny and move to a new computer.</h2><p>Create an encrypted backup file, turn on automatic backup to a folder your cloud syncs, and restore everything on a new computer, including access to your bank accounts.</p></a>
-        <a class="feat" href="guide-connect-the-telegram-bot.html"><h2>How to connect the Telegram bot and get updates on your phone.</h2><p>Create a private bot in Telegram, paste its token into Penny, link your chat by pressing Start, and get summaries, reminders and alerts. Amounts can be hidden.</p></a>
+      <div class="gx-group-head">
+        <h2>Getting started</h2>
+        <p>Your first connection, and the move from your old tool.</p>
+      </div>
+      <div class="gx-cards">
+        <a class="feat gx-card" href="guide-connect-your-first-bank.html"><span class="gx-card-n" aria-hidden="true">01</span><h3>How to connect your first bank and see your transactions.</h3><p>From install to a first automatic sync: picking a bank or card company, entering your sign-in details, the one-time code, and daily sync. And what to do when a connection doesn't work.</p><span class="gx-card-meta">About 10 minutes · Beginner</span><span class="more"><span>Read the guide</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></a>
+        <a class="feat gx-card" href="guide-move-from-excel-or-another-app.html"><span class="gx-card-n" aria-hidden="true">02</span><h3>How to move from Excel or another app without losing your history.</h3><p>Export your transactions to a file, import it or paste the table into the smart sheet, map the columns, let Penny spot duplicates and suggest categories, and save. You can undo.</p><span class="gx-card-meta">About 20 minutes · Beginner</span><span class="more"><span>Read the guide</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="gx-group" id="daily">
+    <div class="wrap">
+      <div class="gx-group-head">
+        <h2>Everyday</h2>
+        <p>A budget for the month and updates on your phone.</p>
+      </div>
+      <div class="gx-cards">
+        <a class="feat gx-card" href="guide-monthly-family-budget.html"><span class="gx-card-n" aria-hidden="true">03</span><h3>How to build a monthly family budget, and stay in it.</h3><p>Build a budget from your own average in one click, follow your spending pace, check that every shekel has a job, add a tracker for a period, and recap the month.</p><span class="gx-card-meta">About 15 minutes · Intermediate</span><span class="more"><span>Read the guide</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></a>
+        <a class="feat gx-card" href="guide-connect-the-telegram-bot.html"><span class="gx-card-n" aria-hidden="true">04</span><h3>How to connect the Telegram bot and get updates on your phone.</h3><p>Create a private bot in Telegram, paste its token into Penny, link your chat by pressing Start, and get summaries, reminders and alerts. Amounts can be hidden.</p><span class="gx-card-meta">About 5 minutes · Beginner</span><span class="more"><span>Read the guide</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="gx-group" id="keep">
+    <div class="wrap">
+      <div class="gx-group-head">
+        <h2>Savings and backup</h2>
+        <p>Long-term savings, and keeping your data safe.</p>
+      </div>
+      <div class="gx-cards">
+        <a class="feat gx-card" href="guide-import-your-pension-report.html"><span class="gx-card-n" aria-hidden="true">05</span><h3>How to import your agent's pension report and check your fees.</h3><p>Turn your agent's periodic report into a JSON file, import it, and see each product in assets, each policy in insurance, and your management fees against the market.</p><span class="gx-card-meta">About 20 minutes · Advanced</span><span class="more"><span>Read the guide</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></a>
+        <a class="feat gx-card" href="guide-backup-and-move-computers.html"><span class="gx-card-n" aria-hidden="true">06</span><h3>How to back up Penny and move to a new computer.</h3><p>Create an encrypted backup file, turn on automatic backup to a folder your cloud syncs, and restore everything on a new computer, including access to your bank accounts.</p><span class="gx-card-meta">About 10 minutes · Beginner</span><span class="more"><span>Read the guide</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="gx-end">
+    <div class="wrap">
+      <div class="gx-end-card">
+        <div>
+          <h2>Didn't find what you were looking for?</h2>
+          <p>There are step-by-step guides, common questions, and full docs on GitHub.</p>
+        </div>
+        <div class="cta"><a class="btn btn-primary" href="faq.html">Common questions</a><a class="btn btn-ghost" href="help.html">Help and resources</a></div>
       </div>
     </div>
   </section>

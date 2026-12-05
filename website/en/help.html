@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="../lang.js?v=2"></script>
-<link rel="stylesheet" href="../assets/site.bundle.css?v=5344c16a">
+<link rel="stylesheet" href="../assets/site.bundle.css?v=83c29fd1">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/help.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/help.html">
@@ -82,26 +82,34 @@
     </div>
   </div>
 
-  <section class="tint">
+  <nav class="faq-topics gx-topics" aria-label="Topics">
+    <a href="#start">Getting started</a>
+    <a href="#trouble">Something isn't working</a>
+    <a href="#docs">Detailed docs</a>
+    <a href="#updates">Project updates</a>
+    <a href="#security">Security and contributing</a>
+  </nav>
+
+  <section class="gx-group" id="start">
     <div class="wrap">
-      <div class="head">
+      <div class="gx-group-head">
         <h2>Getting started</h2>
         <p>Start with the install steps, then use a practical guide if you need one.</p>
       </div>
-      <div class="feat-grid">
+      <div class="feat-grid gx-cards">
         <a class="feat" href="install.html"><h3>Download and install</h3><p>The steps for each system, what you need first, and what to set up after.</p></a>
         <a class="feat" href="guides.html"><h3>Guides</h3><p>Step by step: your first bank, moving from Excel, a budget, pension, backup and Telegram.</p></a>
       </div>
     </div>
   </section>
 
-  <section>
+  <section class="gx-group" id="trouble">
     <div class="wrap">
-      <div class="head">
+      <div class="gx-group-head">
         <h2>Something isn't working</h2>
         <p>Most problems are with installing or with a bank sync, and most have a written fix.</p>
       </div>
-      <div class="feat-grid">
+      <div class="feat-grid gx-cards">
         <a class="feat" href="install.html#trouble"><h3>Common problems</h3><p>Windows and Mac warnings, a failed sync, Docker, a busy port and more.</p></a>
         <a class="feat" href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md#troubleshooting"><h3>Full troubleshooting</h3><p>The complete list in the install guide on GitHub.</p></a>
         <a class="feat" href="https://github.com/Sergey-Bar/Penny/issues"><h3>Report a problem</h3><p>Open an issue on GitHub. No account details, passwords or screenshots with real data.</p></a>
@@ -109,13 +117,13 @@
     </div>
   </section>
 
-  <section class="tint">
+  <section class="gx-group" id="docs">
     <div class="wrap">
-      <div class="head">
+      <div class="gx-group-head">
         <h2>Detailed docs</h2>
         <p>The full documents are on GitHub.</p>
       </div>
-      <div class="feat-grid">
+      <div class="feat-grid gx-cards">
         <a class="feat" href="https://github.com/Sergey-Bar/Penny/blob/main/docs/features.md"><h3>Every capability in detail</h3><p>What's in the app, who it suits, and which institutions are supported.</p></a>
         <a class="feat" href="https://github.com/Sergey-Bar/Penny/blob/main/docs/importing.md"><h3>Importing files</h3><p>Statement files, the import folder, the smart sheet and the pension report.</p></a>
         <a class="feat" href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md"><h3>Connect an AI agent (MCP)</h3><p>How to let an AI agent read the household's numbers, read-only.</p></a>
@@ -126,13 +134,13 @@
     </div>
   </section>
 
-  <section>
+  <section class="gx-group" id="updates">
     <div class="wrap">
-      <div class="head">
+      <div class="gx-group-head">
         <h2>Project updates</h2>
         <p>Changes, plans and release notes are documented in public.</p>
       </div>
-      <div class="feat-grid">
+      <div class="feat-grid gx-cards">
         <a class="feat" href="https://github.com/Sergey-Bar/Penny/releases"><h3>Releases and changes</h3><p>The installers and the list of changes for each version.</p></a>
         <a class="feat" href="https://github.com/Sergey-Bar/Penny/blob/main/docs/features.md#roadmap"><h3>Roadmap</h3><p>What is done and what is still open.</p></a>
         <a class="feat" href="features.html"><h3>All features</h3><p>Explore the features available in Penny.</p></a>
@@ -140,16 +148,28 @@
     </div>
   </section>
 
-  <section class="tint">
+  <section class="gx-group" id="security">
     <div class="wrap">
-      <div class="head">
+      <div class="gx-group-head">
         <h2>Security and contributing</h2>
         <p>Found a security problem, or want to help? Here is how to do it right.</p>
       </div>
-      <div class="feat-grid">
+      <div class="feat-grid gx-cards">
         <a class="feat" href="https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md"><h3>Report a security issue</h3><p>The security policy, and how to disclose responsibly.</p></a>
         <a class="feat" href="https://github.com/Sergey-Bar/Penny/blob/main/CONTRIBUTING.md"><h3>How to contribute</h3><p>Setting up a dev environment, the code rules and how to open a pull request.</p></a>
         <a class="feat" href="./#contributors"><h3>Project contributors</h3><p>The people Penny exists thanks to.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="gx-end">
+    <div class="wrap">
+      <div class="gx-end-card">
+        <div>
+          <h2>Didn't find what you were looking for?</h2>
+          <p>There are step-by-step guides, common questions, and full docs on GitHub.</p>
+        </div>
+        <div class="cta"><a class="btn btn-primary" href="faq.html">Common questions</a><a class="btn btn-ghost" href="guides.html">To the guides</a></div>
       </div>
     </div>
   </section>
