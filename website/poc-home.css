@@ -583,9 +583,6 @@ html.js .hero-board.map-failed .hub-wrap { display: none; }
 .ch-1 .hub .island-label { fill: var(--ink); font: 600 17px "Rubik", system-ui, sans-serif; }
 .ch-1 .hub .t-lbl { fill: var(--ink-3); font: 500 11px "Rubik", system-ui, sans-serif; }
 .ch-1 .hub .t-val { fill: var(--ink); font: 700 21px "Rubik", system-ui, sans-serif; letter-spacing: -0.02em; }
-.ch-1 .hub .t-val-a { transition: fill 350ms var(--ease); }
-.ch-1 .hub .t-val-a.is-up { fill: var(--ok); }
-.ch-1 .hub .t-val-a.is-down { fill: var(--alert); }
 .ch-1 .hub .t-area { fill: color-mix(in srgb, var(--brand) 16%, transparent); }
 .ch-1 .hub .t-line { fill: none; stroke: var(--brand); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
 .ch-1 .hub .t-point { fill: var(--brand); stroke: var(--n-top); stroke-width: 1.5; }
@@ -593,13 +590,9 @@ html.js .hero-board.map-failed .hub-wrap { display: none; }
 .ch-1 .hub .ring { fill: none; stroke: var(--brand); stroke-width: 6; stroke-linecap: round; }
 .ch-1 .hub :is(.hub-source-label, .hub-vault-label) { fill: var(--ink); font: 600 14.5px "Rubik", system-ui, sans-serif; }
 .ch-1 .hub.has-vault-label .hub-source-label { display: none; }
-/* poc-home.js: the month's movements, as signed amount tags travelling the hairlines (drawn in CSS px, scaled by JS). */
-.ch-1 .hub .map-tag { pointer-events: none; }
-.ch-1 .hub .map-tag rect { fill: color-mix(in srgb, var(--tag) 9%, var(--surface)); stroke: color-mix(in srgb, var(--tag) 34%, transparent); stroke-width: 1; }
-.ch-1 .hub .map-tag text { fill: var(--tag); font: 600 13px "Rubik", system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
-.ch-1 .hub .map-tag.is-in { --tag: var(--ok); }
-.ch-1 .hub .map-tag.is-out { --tag: var(--alert); }
-.ch-1 .hub .map-tag.is-move { --tag: var(--ink-2); } /* a transfer between the household's own accounts: neither gain nor loss */
+/* poc-home.js: data packets travel each island hairline into the vault (drawn in CSS px, scaled by JS), as in #privacy. */
+.ch-1 .hub .map-packet { pointer-events: none; }
+.ch-1 .hub .map-packet circle { fill: var(--brand); stroke: var(--surface); stroke-width: 1.5; }
 .ch-1 .hub .hub-source-detail { fill: var(--ink-2); font: 500 11px "Rubik", system-ui, sans-serif; }
 /* Routes are crisp hairlines; the chosen one turns solid brand. No looping traffic on the map. */
 .ch-1 .hub .link { fill: none; stroke: light-dark(rgb(14 13 18 / 22%), rgb(255 255 255 / 20%)); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; transition: stroke 400ms var(--ease), stroke-width 400ms var(--ease); }

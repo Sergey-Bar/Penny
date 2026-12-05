@@ -331,69 +331,47 @@ const mapFigures = (scene: import("@playwright/test").Locator) => scene.evaluate
   worth: s.querySelector(".t-val-a")!.textContent, left: s.querySelector(".t-val-b")!.textContent, used: s.querySelector(".t-val-c")!.textContent,
 }));
 
-test("the hero map: signed income, expense and transfer tags travel the hairlines once, and the vault lands on its own figures", async ({ page }) => {
+test("the hero map: data packets travel each hairline into the vault once, with no amounts, and the board lands on its own figures", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/poc-home.html");
   const scene = page.locator(".hub-scene");
   // The islands show their names only: no amount under any of them.
   await expect(scene.locator(".island-sum")).toHaveCount(0);
   for (const label of await scene.locator(".island-label").allTextContents()) expect(label).not.toMatch(/\d/);
-  // Under way: every movement shows as a signed tag; income, spending and the loan transfer each in their own colour,
-  // each readable on its own pill (4.5:1 at least).
-  const tags = new Set<string>();
-  const colours = new Set<string>();
-  let lowest = Infinity;
-  const seen = Date.now();
-  while (Date.now() - seen < 10_000 && tags.size < 5) {
-    for (const t of await scene.locator(".map-tag").evaluateAll((els) => els.map((g) => [g.textContent, g.getAttribute("class"), getComputedStyle(g.querySelector("text")!).fill, getComputedStyle(g.querySelector("rect")!).fill]))) {
-      tags.add(t[0]!);
-      colours.add(`${t[1]} ${t[2]}`);
-      lowest = Math.min(lowest, contrast(t[2]!, t[3]!));
-    }
-    await page.waitForTimeout(50);
+  // Under way: plain packets, no words or amounts, each moving towards the vault (the map's centre, 0 0).
+  const routes = await scene.locator(".hub-route .link[data-route-for]").count();
+  const seen = new Map<string, number[]>(); // island → its packet's distances from the centre, in order
+  let most = 0;
+  const started = Date.now();
+  while (Date.now() - started < 10_000) {
+    const now = await scene.locator(".map-flow").evaluate((lane) => ({ text: lane.textContent, at: [...lane.querySelectorAll(".map-packet")].map((g) => { const m = (g as SVGGElement).transform.baseVal.consolidate()?.matrix; return [(g as SVGGElement).dataset.from!, m ? Math.hypot(m.e, m.f) : NaN] as const; }) }));
+    expect(now.text).toBe("");
+    most = Math.max(most, now.at.length);
+    for (const [from, d] of now.at) seen.set(from, [...(seen.get(from) ?? []), d]);
+    if (most && !now.at.length) break;
+    await page.waitForTimeout(40);
   }
-  expect([...tags].sort()).toEqual(["+₪1,850", "+₪12,400", "+₪4,600", "−₪2,400", "−₪3,180"].sort());
-  expect([...colours].map((c) => c.split(" ")[1]).sort()).toEqual(["is-in", "is-move", "is-out"]);
-  expect(new Set([...colours].map((c) => c.replace(/^map-tag /, ""))).size).toBe(3); // ok for income, alert for spending, quiet for the transfer
-  expect(lowest).toBeGreaterThanOrEqual(4.5);
+  expect(routes).toBeGreaterThan(1);
+  expect(most).toBeGreaterThan(1); // staggered: several on their way at once
+  expect(most).toBeLessThanOrEqual(routes);
+  expect(seen.size).toBe(routes); // one from every island
+  for (const [from, ds] of seen) { const d = ds.filter(Number.isFinite); expect(d.at(-1)!, from).toBeLessThan(d[0]); } // inward
   await expect(page.locator(".hub-scene-wrap .motion-toggle")).toBeHidden({ timeout: 15_000 });
-  await expect(scene.locator(".map-tag")).toHaveCount(0);
+  await expect(scene.locator(".map-packet")).toHaveCount(0);
   expect(await mapFigures(scene)).toEqual(MAP_END);
-  // Restart replays the month from its start figures.
+  // Restart: the figures begin a little below and ease up to the same final values as the data arrives.
   await page.locator(".hub-scene-wrap .motion-restart").click();
-  await expect.poll(() => mapFigures(scene).then((f) => f.worth)).toBe("₪64,330");
+  await expect.poll(() => mapFigures(scene).then((f) => f.worth)).toBe("₪76,000");
+  await expect(scene.locator(".map-packet").first()).toBeAttached({ timeout: 5000 });
   await expect.poll(() => mapFigures(scene), { timeout: 15_000 }).toEqual(MAP_END);
 });
-
-// The arithmetic, on the page's own data: income and spending change net worth, the loan payment (banks → loan) does
-// not, the spending alone uses the budget; start + movements = the board's figures.
-test("the hero map's movements add up: start + movements = final", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/poc-home.html");
-  const m = await page.evaluate(async (url) => {
-    const { MAP_FLOWS, MAP_END, mapStart, worthChange, usedPct } = await import(url); // the page's own module instance
-    return { flows: MAP_FLOWS, end: MAP_END, start: mapStart(), changes: MAP_FLOWS.map(worthChange), used: [usedPct(mapStart().left), usedPct(MAP_END.left)].map(Math.round) };
-  }, "/poc-home.js");
-  type Flow = { kind: string; id: string; to?: string; value: number };
-  const flows = m.flows as Flow[];
-  expect(flows.find((f) => f.kind === "transfer")).toMatchObject({ id: "banks", to: "loans" });
-  expect(m.changes).toEqual(flows.map((f) => (f.kind === "transfer" ? 0 : f.value)));
-  for (const f of flows) expect(f.kind === "income" ? f.value > 0 : f.value < 0, `${f.kind} ${f.id}`).toBe(true);
-  expect(m.start.worth + m.changes.reduce((a: number, b: number) => a + b, 0)).toBe(m.end.worth);
-  expect(m.end.worth).toBe(80000);
-  expect(m.start.worth).toBe(64330);
-  expect(m.start.left + flows.filter((f) => f.kind === "expense").reduce((a, f) => a + f.value, 0)).toBe(m.end.left);
-  expect(m.end.left).toBe(5700);
-  expect(m.used).toEqual([56, 72]);
-});
-
 test("the hero map rests on its final figures under reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/poc-home.html");
   const scene = page.locator(".hub-scene");
   await expect(scene.locator(".t-val-a")).toHaveText(MAP_END.worth);
   expect(await mapFigures(scene)).toEqual(MAP_END);
-  await expect(scene.locator(".map-tag, .island-sum")).toHaveCount(0);
+  await expect(scene.locator(".map-packet, .island-sum")).toHaveCount(0);
 });
 
 test("the hero map's restart sits inside the map frame's top start corner", async ({ browser }) => {

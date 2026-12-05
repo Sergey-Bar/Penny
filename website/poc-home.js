@@ -54,31 +54,11 @@ function initVaultLabel(hub) {
 }
 
 /**
- * The hero's month (demo figures that add up, the way the money really moves). The vault's figures start the month
- * before these movements and end on the board's own figures (net worth ₪80,000, budget left ₪5,700, 72% used), which
- * are also what reduced motion, motion off and settle() show.
- * - income raises cash and net worth; the pension line is the employer's deposit, which is income too;
- * - spending lowers cash and net worth, and uses up the budget;
- * - the loan payment moves cash from the banks to the loan: cash and debt both fall by it, net worth does not change.
+ * The vault's board: its final figures (hub-live.js's first sample and its budget) are what reduced motion, motion off
+ * and settle() show. While the islands' data arrives the figures ease up to them from a little below, nothing more.
  */
-export const MAP_FLOWS = [
-  { kind: "income", id: "banks", value: 12400 }, // salary into the bank accounts
-  { kind: "income", id: "business", value: 4600 }, // a client's payment
-  { kind: "expense", id: "budgets", value: -3180 }, // the month's spending, against the budget
-  { kind: "income", id: "pension", value: 1850 }, // the employer's pension deposit
-  { kind: "transfer", id: "banks", to: "loans", value: -2400 }, // the loan payment: banks → loan, debt down by as much
-];
-export const MAP_END = { worth: 80000, left: 5700, budget: 20357 }; // hub-live.js's first sample and its budget
-/** What a movement does to net worth: a transfer between the household's own accounts and debts changes nothing. */
-export const worthChange = (f) => (f.kind === "transfer" ? 0 : f.value);
-/**
- * The vault before the month's movements, so that they land exactly on MAP_END:
- * worth 80,000 − (12,400 + 4,600 − 3,180 + 1,850 + 0) = 64,330; budget left 5,700 + 3,180 = 8,880 (56% used).
- */
-export const mapStart = (flows = MAP_FLOWS) => ({
-  worth: MAP_END.worth - flows.reduce((sum, f) => sum + worthChange(f), 0),
-  left: MAP_END.left - flows.filter((f) => f.kind === "expense").reduce((sum, f) => sum + f.value, 0),
-});
+export const MAP_END = { worth: 80000, left: 5700, budget: 20357 };
+export const MAP_FROM = { worth: 76000, left: 7300 }; // 64% of the budget used, rising to 72%
 export const usedPct = (left) => (1 - left / MAP_END.budget) * 100;
 /**
  * The part of a route (island → centre, in the map's ground plane) that shows between its island and the vault's
@@ -98,14 +78,12 @@ export function openStretch(route) {
   }
   return end > start ? [start, end] : [0, length];
 }
-const shekels = (v) => `${v < 0 ? "−" : ""}₪${numbers.format(Math.abs(Math.round(v)))}`;
-export const signed = (v) => `${v < 0 ? "−" : "+"}₪${numbers.format(Math.abs(Math.round(v)))}`;
+const shekels = (v) => `₪${numbers.format(Math.round(v))}`;
 
 /**
- * The map's story, once (after the landing): one signed amount tag per movement travels its island's hairline, into
- * the vault for income ("+₪12,400", ok colour) and out of it for an expense ("−₪3,180", alert colour). The vault's
- * figures count with each one: net worth as income lands or an expense leaves, budget left and its ring with the
- * spending. hub-live.js's own cycling is held for good on this page (.is-motion-paused).
+ * The map's story, once (after the landing): a small data packet travels each island's hairline into the vault, in
+ * turn, as in #privacy; each arrival eases the board's figures a step closer to their final values. No amounts ride
+ * on the lines. hub-live.js's own cycling is held for good on this page (.is-motion-paused).
  */
 function initMapFlow(hub) {
   const svg = hub.querySelector(".hub-scene svg");
@@ -115,101 +93,54 @@ function initMapFlow(hub) {
   const ring = svg?.querySelector(".ring");
   if (!worth || !left || !used || !ring) return;
   hub.classList.add("is-motion-paused");
-  const paintLeft = (v) => {
-    left.textContent = shekels(v);
-    used.textContent = `${Math.round(usedPct(v))}%`;
-    ring.setAttribute("stroke-dasharray", `${usedPct(v).toFixed(2)} 100`);
+  const paint = (p) => { // p: 0 = MAP_FROM, 1 = MAP_END
+    const l = MAP_FROM.left + (MAP_END.left - MAP_FROM.left) * p;
+    worth.textContent = shekels(MAP_FROM.worth + (MAP_END.worth - MAP_FROM.worth) * p);
+    left.textContent = shekels(l);
+    used.textContent = `${Math.round(usedPct(l))}%`;
+    ring.setAttribute("stroke-dasharray", `${usedPct(l).toFixed(2)} 100`);
   };
-  const settle = () => {
-    worth.textContent = shekels(MAP_END.worth);
-    worth.classList.remove("is-up", "is-down");
-    paintLeft(MAP_END.left);
-  };
-  settle();
-  const routes = new Map([...svg.querySelectorAll(".hub-route .link")].map((p) => [p.dataset.routeFor, p]));
-  const flows = MAP_FLOWS.filter((f) => routes.has(f.id) && (!f.to || routes.has(f.to)));
-  if (flows.length !== MAP_FLOWS.length || prefersCalm()) return;
+  paint(1);
+  const routes = [...svg.querySelectorAll(".hub-route .link[data-route-for]")];
+  if (!routes.length || prefersCalm()) return;
   const lane = document.createElementNS(NS, "g");
   lane.setAttribute("class", "map-flow");
-  svg.append(lane); // above the islands: a tag never slips under a tile
+  svg.append(lane); // above the islands: a packet never slips under a tile
   const scene = hub.querySelector(".hub-scene");
-  // A tag drawn in CSS pixels: the group is scaled by the map's own scale, so it reads the same at every width.
-  const makeTag = (value, kind) => {
-    const g = document.createElementNS(NS, "g");
-    g.setAttribute("class", `map-tag ${kind === "transfer" ? "is-move" : value < 0 ? "is-out" : "is-in"}`);
-    const pill = document.createElementNS(NS, "rect");
-    const text = document.createElementNS(NS, "text");
-    text.setAttribute("direction", "ltr"); // the sign stays in front of the shekel sign
-    text.setAttribute("text-anchor", "middle");
-    text.setAttribute("y", "4.6");
-    text.textContent = signed(value);
-    g.append(pill, text);
-    lane.append(g);
-    const w = Math.ceil(text.getComputedTextLength()) + 16;
-    Object.entries({ x: -w / 2, y: -12, width: w, height: 24, rx: 12 }).forEach(([k, v]) => pill.setAttribute(k, v));
-    g.half = w / 2;
-    return g;
-  };
-  const wrap = hub.querySelector(".hub-scene-wrap");
-  createMotionToggle(wrap, {
+  createMotionToggle(hub.querySelector(".hub-scene-wrap"), {
     key: "financial-map",
     async story({ wait, tween }) {
       lane.replaceChildren();
-      const start = mapStart(flows);
-      let net = start.worth;
-      let budgetLeft = start.left;
-      worth.textContent = shekels(net);
-      paintLeft(budgetLeft);
+      let p = 0;
+      let turn = 0; // the latest arrival owns the board, so two counts never fight over it
+      paint(p);
       await wait(1300); // the board lands first
-      let turn = 0; // the latest movement owns the vault's figure, so two counts never fight over it
-      const count = async (value) => {
-        const was = net;
-        net += value;
-        const mine = ++turn;
-        worth.classList.toggle("is-up", value > 0);
-        worth.classList.toggle("is-down", value < 0);
-        await tween(600, (e) => { if (mine === turn) worth.textContent = shekels(was + value * e); });
-        if (mine === turn) worth.classList.remove("is-up", "is-down");
-      };
-      const k = () => 1380 / (scene.offsetWidth || 1380);
-      // One leg of a tag's trip along an island's hairline: into the vault (inward) or out to the island.
-      const leg = (tag, id, inward, ms, fade) => {
-        const route = routes.get(id);
+      const s = (1380 / (scene.offsetWidth || 1380)).toFixed(3); // drawn in CSS px: the same size at every width
+      await Promise.all(routes.map(async (route, i) => {
+        await wait(i * 450);
+        const g = document.createElementNS(NS, "g");
+        g.setAttribute("class", "map-packet");
+        g.dataset.from = route.dataset.routeFor;
+        g.innerHTML = '<circle r="4"/>';
+        lane.append(g);
         const [a, b] = openStretch(route);
-        const [from, to] = inward ? [a, b] : [b, a];
-        const s = k();
-        return tween(ms, (e) => {
-          const pt = route.getPointAtLength(from + (to - from) * e);
-          const edge = 690 - (tag.half + 4) * s; // on a phone a tag near an outer island stays inside the map
-          const x = Math.max(-edge, Math.min(edge, pt.x));
-          tag.setAttribute("transform", `translate(${x.toFixed(1)} ${pt.y.toFixed(1)}) scale(${s.toFixed(3)})`);
-          tag.style.opacity = Math.min(1, fade.in ? e * 12 : 1, fade.out ? (1 - e) * 8 : 1).toFixed(2);
+        await tween(1100, (e) => {
+          const pt = route.getPointAtLength(a + (b - a) * e);
+          g.setAttribute("transform", `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)}) scale(${s})`);
+          g.style.opacity = Math.min(1, e * 10, (1 - e) * 10).toFixed(2);
         });
-      };
-      await Promise.all(flows.map(async ({ kind, id, to, value }, i) => {
-        await wait(i * 650);
-        const tag = makeTag(value, kind);
-        if (kind === "transfer") {
-          // Out of the banks and on to the loan, through the vault: net worth stays as it is.
-          await leg(tag, id, true, 1000, { in: true });
-          await leg(tag, to, false, 1000, { out: true });
-        } else if (kind === "income") {
-          await leg(tag, id, true, 1500, { in: true, out: true });
-          await count(value);
-        } else {
-          const spend = count(value); // the money leaves the vault as the tag sets off
-          const was = budgetLeft;
-          budgetLeft += value;
-          tween(600, (e) => paintLeft(was + value * e));
-          await leg(tag, id, false, 1500, { in: true, out: true });
-          await spend;
-        }
-        tag.remove();
+        g.remove();
+        const was = p;
+        p += 1 / routes.length;
+        const to = p;
+        const mine = ++turn;
+        await tween(500, (e) => { if (mine === turn) paint(was + (to - was) * e); });
       }));
+      paint(1);
     },
     settle() {
       lane.replaceChildren();
-      settle();
+      paint(1);
     },
   });
 }
