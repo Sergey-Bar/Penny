@@ -4240,7 +4240,7 @@ dialog form { margin: 0; }
 [dir="ltr"] .gx-shot .shot img { transform-origin: 100% 0; }
 
 /* ---------- callouts: note, tip and warning share one shape; only the accent and the label change ---------- */
-.gx-know, .gx-faq { margin-top: clamp(48px, 5vw, 72px); padding-top: clamp(32px, 4vw, 48px); border-top: 1px solid var(--line); }
+.gx-know, .gx-faq { margin-top: clamp(40px, 4vw, 56px); padding-top: clamp(28px, 3vw, 40px); border-top: 1px solid var(--line); }
 .gx-know h2, .gx-faq h2 { margin: 0 0 20px; font-size: clamp(24px, 2.4vw, 32px); font-weight: 700; letter-spacing: -0.025em; }
 .gx-know { display: grid; gap: 12px; }
 .gx-know h2 { margin-bottom: 8px; }
