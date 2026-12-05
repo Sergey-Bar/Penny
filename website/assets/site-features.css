@@ -1,0 +1,79 @@
+/* Features: the hub (features.html) and every feature-*.html. Bundled after site.css by build-pages.mjs; prefix fx-. */
+
+/* ---------- feature pages ---------- */
+/* The hero's visual when the page has no screenshot: the feature at a glance, as a raised card beside the H1. */
+.fx-glance { padding: clamp(24px, 3vw, 36px); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-2); }
+.fx-glance .glyph { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 20px; border-radius: 16px; background: var(--brand-soft); color: var(--brand-fg); }
+.fx-glance .glyph svg { width: 24px; height: 24px; }
+.fx-glance > p { margin: 0 0 20px; color: var(--ink); font-size: clamp(19px, 1.6vw, 22px); font-weight: 600; line-height: 1.35; letter-spacing: -0.015em; }
+.fx-glance .ticks { display: grid; gap: 12px; margin: 0; padding: 20px 0 0; border-top: 1px solid var(--line); list-style: none; }
+.fx-glance .ticks li { position: relative; font-size: 16px; }
+
+/* The hero's chat and ledger sit in the visual column at their own width. */
+.page-hero .chat { margin-inline: auto; }
+.page-hero .wrap > :is(.chat, .ledger) { justify-self: center; width: 100%; max-width: 460px; }
+
+
+/* ---------- the hub ---------- */
+.fx-index { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 28px; }
+.fx-index h2 { margin: 0 0 8px; padding-inline-start: 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
+.fx-index h2 a { min-height: 32px; padding: 0; color: var(--ink-3); text-decoration: none; }
+.fx-index h2 a:hover { color: var(--ink); text-decoration: underline; }
+@media (max-width: 1000px) { .fx-index { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .fx-index { grid-template-columns: minmax(0, 1fr); } }
+
+/* One section per domain: a numbered head, its feature cards, then the domain's own detail. */
+.fx-domain { padding-block: clamp(48px, 6vw, 88px); }
+.fx-domain .head .num { margin-bottom: 14px; }
+.feat-grid.fx-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 640px) { .feat-grid.fx-grid-2 { grid-template-columns: minmax(0, 1fr); } }
+.fx-sub { margin-top: clamp(40px, 5vw, 64px); }
+.fx-sub h3, .fx-sub .copy h3 { margin: 0 0 10px; color: var(--ink); font-size: clamp(22px, 2vw, 28px); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+div.fx-sub:not(.spread) > p { max-width: 68ch; margin: 0 0 28px; color: var(--ink-2); font-size: 17px; line-height: 1.6; }
+.fx-sub .copy > p { color: var(--ink-2); font-size: 17px; line-height: 1.6; }
+
+/* The Telegram page's hero: the homepage's chat (poc-home.css .ch-3), scoped to the hero. The phone is a plain
+   token-coloured frame here, without the homepage's titanium literals. */
+.page-hero .chat { display: grid; justify-items: center; gap: 14px; width: 100%; margin: 0; font-size: 13px; line-height: 1.4; }
+.page-hero .chat-status { position: relative; display: flex; align-items: center; justify-content: space-between; height: 50px; flex: none; padding: 4px 30px 0; color: var(--ink); font-size: 14px; font-weight: 600; }
+.page-hero .chat-time { font-variant-numeric: tabular-nums; }
+.page-hero .chat-status-icons { display: flex; align-items: center; gap: 5px; }
+.page-hero .chat-status-icons svg { width: auto; height: 11px; vertical-align: 0; }
+.page-hero .chat-status-icons .chat-battery { height: 12px; }
+.page-hero .chat-top { display: flex; align-items: center; gap: 10px; flex: none; padding: 2px 12px 8px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 92%, transparent); }
+.page-hero .chat-back { flex: none; display: grid; place-items: center; width: 28px; color: var(--brand-fg); }
+.page-hero .chat-back svg { width: 24px; height: 24px; vertical-align: 0; scale: -1 1; } /* points back towards the inline start in RTL */
+.page-hero .avatar { flex: none; width: 34px; height: 34px; fill: var(--brand); }
+.page-hero .avatar ellipse { fill: var(--brand-ink); }
+.page-hero .chat-title { flex: 1; display: grid; justify-items: center; min-width: 0; line-height: 1.25; text-align: center; }
+.page-hero .chat-title b { font-size: 15px; font-weight: 600; }
+.page-hero .chat-bot { display: inline-block; margin-inline-start: 4px; padding: 1px 6px; border-radius: 5px; background: var(--brand-soft); color: var(--brand-fg); font-size: 11px; font-weight: 600; vertical-align: 1px; }
+.page-hero .chat-title small { color: var(--ink-2); font-size: 12px; }
+.page-hero .chat-title small::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-inline-end: 5px; border-radius: 50%; background: var(--ok); vertical-align: 1px; }
+.page-hero .chat-pinned { display: flex; flex: none; align-items: center; gap: 8px; padding: 6px 14px; border-bottom: 1px solid var(--line); box-shadow: inset -2px 0 0 var(--brand); color: var(--ink-2); font-size: 12px; }
+.page-hero .chat-pinned b { color: var(--ink); font-weight: 600; }
+.page-hero .chat-pin { display: grid; color: var(--brand-fg); }
+.page-hero .chat-pin svg { width: 14px; height: 14px; vertical-align: 0; }
+.page-hero .chat-body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 5px; overflow: hidden; padding: 8px 10px; --wall: color-mix(in srgb, var(--brand-soft) 55%, var(--canvas)); background: linear-gradient(color-mix(in srgb, var(--wall) 45%, transparent), color-mix(in srgb, var(--wall) 45%, transparent)), url("telegram-pattern.svg") 0 0 / 220px 220px, var(--wall); }
+.page-hero .chat .day { align-self: center; padding: 2px 10px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--ink-2); font-size: 12px; }
+.page-hero .chat .msg { position: relative; flex: none; max-width: 86%; margin: 0; align-self: flex-start; padding: 5px 10px 3px; border-radius: 16px; border-end-start-radius: 5px; background: var(--surface); box-shadow: var(--shadow-1); white-space: pre-line; }
+.page-hero .chat .msg.me { align-self: flex-end; border-end-start-radius: 16px; border-end-end-radius: 5px; background: var(--brand-soft); }
+.page-hero .chat .msg b { font-weight: 600; }
+.page-hero .chat .msg time { display: block; margin-top: 0; color: var(--ink-3); font-size: 11px; text-align: end; }
+.page-hero .kbd span { padding: 4px; border-radius: 9px; background: color-mix(in srgb, var(--brand) 8%, var(--surface)); color: var(--brand-fg); font-size: 12px; font-weight: 500; text-align: center; }
+.page-hero .chat-typing { display: inline-flex; align-items: center; gap: 3px; align-self: flex-start; padding: 7px 12px; border-radius: 14px; border-end-start-radius: 5px; background: var(--surface); color: var(--ink-2); font-size: 12px; }
+.page-hero .chat-typing span { margin-inline-end: 4px; }
+.page-hero .chat-typing i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.5; }
+.page-hero .chat-compose { display: flex; flex: none; align-items: center; gap: 8px; padding: 8px 12px 24px; background: var(--surface); border-top: 1px solid var(--line); color: var(--ink-3); }
+.page-hero .compose-field { flex: 1; padding: 7px 14px; border-radius: var(--r-pill); background: var(--canvas); box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; }
+.page-hero :is(.compose-attach, .compose-emoji) { display: grid; place-items: center; }
+.page-hero :is(.compose-attach, .compose-emoji) svg { width: 22px; height: 22px; vertical-align: 0; }
+.page-hero .compose-send { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); }
+.page-hero .compose-send svg { width: 18px; height: 18px; vertical-align: 0; scale: -1 1; }
+.page-hero .chat .demo-tag { margin: 0; }
+.page-hero .kbd { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 6px; white-space: normal; }
+.page-hero .chat { max-width: none; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+.page-hero .phone { width: min(100%, 360px); aspect-ratio: 9 / 18; padding: 8px; border-radius: 48px; background: var(--surface); box-shadow: var(--shadow-2), 0 0 0 1px var(--line); }
+.page-hero .phone-screen { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 40px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.page-hero :is(.phone-island, .phone-home) { display: none; }
+html[dir="ltr"] .page-hero .chat-back svg { scale: 1 1; } /* in English the back arrow points left */

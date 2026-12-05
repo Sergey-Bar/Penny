@@ -14,7 +14,7 @@ const pages = [
       h1: "כל הבנקים וכרטיסי האשראי, מסתנכרנים לבד.",
       desc: "סנכרון אוטומטי של 18 בנקים וחברות אשראי בישראל, כל יום, עם סיסמאות שמוצפנות על המחשב שלכם. גם בנקאות פתוחה, קוד חד-פעמי והגנה מכפילויות.",
       intro:
-        "Penny נכנסת לאתר הבנק ולאתר חברת האשראי במקומכם, מושכת את התנועות והיתרות ומעדכנת אותן כל יום. הסיסמאות נשמרות מוצפנות על המחשב שלכם, ולא עוברות דרך שום שרת.",
+        "האפליקציה נכנסת לאתר הבנק ולאתר חברת האשראי במקומכם, מושכת את התנועות והיתרות ומעדכנת אותן כל יום. הסיסמאות נשמרות מוצפנות על המחשב שלכם, ולא עוברות דרך שום שרת.",
       sections: [
         {
           h: "18 בנקים וחברות אשראי בישראל",
@@ -38,7 +38,7 @@ const pages = [
         },
         {
           h: "בנקאות פתוחה במקום סיסמה",
-          p: "אם קיבלתם מהבנק או מצובר המידע שלכם פרטי XS2A, כתובת API ואסימון גישה אחרי מתן הסכמה, אפשר להזין אותם ב-Penny. כרגע אין חיבור מובנה ל-Open-Finance.ai; Penny לא מנפיקה הסכמה ולא מספקת את האסימון.",
+          p: "אם קיבלתם מהבנק או מצובר המידע שלכם פרטי XS2A, כתובת API ואסימון גישה אחרי מתן הסכמה, אפשר להזין אותם בהגדרות. כרגע אין חיבור מובנה ל-Open-Finance.ai; האפליקציה לא מנפיקה הסכמה ולא מספקת את האסימון.",
         },
         {
           h: "שום דבר לא נספר פעמיים",
@@ -48,7 +48,7 @@ const pages = [
       know: [
         "הסנכרון האוטומטי בבטא: בנק יכול לשנות את האתר שלו ולשבור חיבור עד שמתקנים. ייבוא מקובץ עובד תמיד.",
         "תמיכה באימות דו-שלבי תלויה בבנק ובסוג החיבור. אל תכבו את ההגנה בחשבון: אם הסנכרון לא עובד איתה, אפשר לבדוק בנקאות פתוחה או לייבא קובץ תנועות.",
-        "משיכת נתונים אוטומטית מאתר הבנק עלולה להפר את תנאי השימוש שלו. Penny נועדה לחשבונות שלכם בלבד.",
+        "משיכת נתונים אוטומטית מאתר הבנק עלולה להפר את תנאי השימוש שלו. השתמשו בסנכרון רק לחשבונות שלכם.",
         "הסנכרון משתמש ב-Chrome או ב-Edge שכבר מותקן אצלכם, ורץ רק כשהמחשב דולק.",
       ],
       faq: [
@@ -62,7 +62,7 @@ const pages = [
         ],
         [
           "זה בטוח לתת לאפליקציה את הסיסמה לבנק?",
-          "הסיסמה נשמרת רק על המחשב שלכם, מוצפנת ב-AES-256-GCM, ונשלחת רק לאתר של הבנק עצמו בזמן הסנכרון. אין שרת של Penny שהיא עוברת דרכו, והקוד פתוח לבדיקה.",
+          "הסיסמה נשמרת רק על המחשב שלכם, מוצפנת ב-AES-256-GCM, ונשלחת רק לאתר של הבנק עצמו בזמן הסנכרון. אין שרת שלנו שהיא עוברת דרכו, והקוד פתוח לבדיקה.",
         ],
         [
           "כל כמה זמן החשבונות מתעדכנים?",
@@ -71,10 +71,10 @@ const pages = [
       ],
     },
     en: {
-      h1: "Every bank and credit card, synced on its own.",
+      h1: "Every bank and credit card, synced automatically.",
       desc: "Automatic sync for 18 Israeli banks and card companies, every day, with passwords encrypted on your own computer. Plus open banking, one-time codes and duplicate protection.",
       intro:
-        "Penny signs in to your bank's and card company's websites for you, pulls transactions and balances, and refreshes them every day. Passwords are stored encrypted on your computer and never pass through a server.",
+        "Penny signs in to your bank and card company websites for you, pulls transactions and balances, and refreshes them every day. Passwords are stored encrypted on your computer and never pass through a server.",
       sections: [
         {
           h: "18 Israeli banks and card companies",
@@ -150,7 +150,7 @@ const pages = [
         },
         {
           h: "תיקייה שמייבאת לבד",
-          p: "Penny עוקבת אחרי תיקייה במחשב, עם תת-תיקייה לכל חשבון. קובץ שנזרק לשם מיובא ועובר לתיקיית המיובאים, ואם משהו נכשל הוא עובר הצידה עם הסבר למה.",
+          p: "האפליקציה עוקבת אחרי תיקייה במחשב, עם תת-תיקייה לכל חשבון. קובץ שנזרק לשם מיובא ועובר לתיקיית המיובאים, ואם משהו נכשל הוא עובר הצידה עם הסבר למה.",
         },
         {
           h: "גיליון חכם",
@@ -163,7 +163,7 @@ const pages = [
         },
         {
           h: "PDF, צילום או טקסט",
-          p: "אפשר להדביק טקסט של דף חשבון, קבלה או הודעה. ב-PDF, Penny מחלצת מקומית את שכבת הטקסט ושולחת אותה לספק ה-AI; תמונות נקראות ישירות רק עם Claude או OpenAI. קובץ PDF סרוק ללא שכבת טקסט לא נקרא.",
+          p: "אפשר להדביק טקסט של דף חשבון, קבלה או הודעה. ב-PDF שכבת הטקסט מחולצת מקומית ונשלחת לספק ה-AI; תמונות נקראות ישירות רק עם Claude או OpenAI. קובץ PDF סרוק ללא שכבת טקסט לא נקרא.",
         },
         {
           h: "שום דבר לא נספר פעמיים",
@@ -195,8 +195,8 @@ const pages = [
       ],
     },
     en: {
-      h1: "Whatever your bank exports, comes in.",
-      desc: "Import CSV and Excel statements, a folder that imports on its own, a smart sheet for pasted tables, and text-based PDFs or images where supported.",
+      h1: "If your bank can export it, Penny can import it.",
+      desc: "CSV and Excel statements, a watched folder that imports automatically, a smart sheet for pasted tables, and text-based PDFs or images where supported.",
       intro:
         "For accounts without automatic sync, for months the bank no longer shows, or if you'd rather not hand over a password. Importing a file always works, even when a bank changes its website.",
       sections: [
@@ -207,14 +207,14 @@ const pages = [
           alt: "Transactions after an import, grouped by week",
         },
         {
-          h: "A folder that imports on its own",
+          h: "A watched folder that imports automatically",
           p: "Penny watches a folder on your computer, with one subfolder per account. A file dropped there is imported and moved to the imported folder, and if something fails it is set aside with a note saying why.",
         },
         {
           h: "The smart sheet",
           p: "Paste a table as it is, from Excel, Google Sheets or a list you typed.",
           list: [
-            "The header row is detected on its own: date, description, amount, account, category, tags and more",
+            "The header row is detected automatically: date, description, amount, account, category, tags and more",
             "Every cell can be edited in place before saving",
             "The whole import can be undone in one click",
           ],
@@ -225,7 +225,7 @@ const pages = [
         },
         {
           h: "Nothing is counted twice",
-          p: "A transaction that already exists on the same account, for the same amount and at most a day apart, is recognised and not saved again. When one arrives from both sync and a file, the synced copy stays, with your category, notes and tags.",
+          p: "A transaction that already exists on the same account, for the same amount and at most a day apart, is recognized and not saved again. When one arrives from both sync and a file, the synced copy stays, with your category, notes and tags.",
         },
       ],
       know: [
@@ -262,7 +262,7 @@ const pages = [
       h1: "תקציב שמראה את הקצב, לא רק את הסכום.",
       desc: "תקציב לכל קטגוריה שנבנה מהממוצע שלכם, קצב הוצאה לאורך החודש, מעטפות ותצוגת 50/30/20, מעקבים לתקופה וסיכומים לחודש, רבעון ושנה.",
       intro:
-        "לכל קטגוריה תקציב, כמה יצא וכמה נשאר. Penny מראה גם אם אתם בקצב הנכון, כך שרואים בעיה כבר באמצע החודש ולא בסופו.",
+        "לכל קטגוריה תקציב, כמה יצא וכמה נשאר. תראו גם אם אתם בקצב הנכון, כך שרואים בעיה כבר באמצע החודש ולא בסופו.",
       sections: [
         {
           h: "תקציב לכל קטגוריה, בלחיצה",
@@ -322,7 +322,7 @@ const pages = [
       h1: "A budget that shows the pace, not just the total.",
       desc: "A budget per category built from your own average, spending pace through the month, envelopes and a 50/30/20 view, trackers for a period, and summaries by month, quarter and year.",
       intro:
-        "Each category has a budget, what was spent and what is left. Penny also shows whether you're on pace, so you see a problem in the middle of the month and not at the end.",
+        "Each category has a budget, what was spent and what is left. Penny also shows whether you're on pace, so you spot a problem mid-month, not at the end.",
       sections: [
         {
           h: "A budget per category, in one click",
@@ -355,7 +355,7 @@ const pages = [
         },
       ],
       know: [
-        "After every sync, the Telegram bot tells you about new expenses and what is left in each one's budget.",
+        "After every sync, the Telegram bot tells you about new expenses and what is left in each category's budget.",
         "A planned expense (a trip, a device, a repair) is written once, joins the forecast and matches itself to the real charge.",
         "A transaction that is partly work gets a business percentage, and personal reports show only the household's share.",
       ],
@@ -409,7 +409,7 @@ const pages = [
         },
         {
           h: "דמי הניהול שלכם מול השוק",
-          p: 'Penny משווה את דמי הניהול שלכם למה שמקובל בשוק. מה שגבוה מדי מופיע ב"כסף על השולחן", עם הסכום השנתי והצעד הבא.',
+          p: 'דמי הניהול שלכם מושווים למה שמקובל בשוק. מה שגבוה מדי מופיע ב"כסף על השולחן", עם הסכום השנתי והצעד הבא.',
           shot: "demo/savings",
           alt: "כסף על השולחן: דמי ניהול גבוהים בפנסיה ובקרן ההשתלמות",
         },
@@ -428,8 +428,8 @@ const pages = [
         },
       ],
       know: [
-        "Penny לא קוראת קובצי PDF של דוח הסוכן. כל כלי שמוציא את הנתונים ל-JSON במבנה שבדוגמה מתאים.",
-        "Penny לא מייבאת ישירות דוח מהמסלקה הפנסיונית. אפשר לייבא דוח סוכן כקובץ JSON, ויש מדריך נפרד לקריאת דוח המסלקה.",
+        "קובצי PDF של דוח הסוכן לא נקראים ישירות. כל כלי שמוציא את הנתונים ל-JSON במבנה שבדוגמה מתאים.",
+        "אי אפשר לייבא ישירות דוח מהמסלקה הפנסיונית. אפשר לייבא דוח סוכן כקובץ JSON, ויש מדריך נפרד לקריאת דוח המסלקה.",
         "המחשבונים נותנים הערכה, לא ייעוץ פנסיוני.",
         "הדוח נקרא ונשמר על המחשב שלכם, ושום דבר ממנו לא יוצא החוצה.",
       ],
@@ -443,24 +443,24 @@ const pages = [
           `מייבאים את דוח הסוכן כקובץ JSON, והמוצרים נכנסים לנכסים עם השווי, דמי הניהול וההפקדות. <a href="${GH}/blob/main/docs/pension-report.md">מבנה הקובץ</a>.`,
         ],
         [
-          "Penny קוראת את דוח המסלקה הפנסיונית?",
-          "לא. Penny מייבאת דוח סוכן כקובץ JSON, ולא קוראת ישירות דוח מהמסלקה. יש מדריך נפרד לקריאת דוח המסלקה.",
+          "אפשר לייבא את דוח המסלקה הפנסיונית?",
+          "לא. מייבאים דוח סוכן כקובץ JSON, ולא ישירות את הדוח מהמסלקה. יש מדריך נפרד לקריאת דוח המסלקה.",
         ],
         [
           "זה ייעוץ פנסיוני?",
-          "לא. Penny מציגה את הנתונים שלכם ונותנת הערכות. היא לא שירות מורשה ולא מחליפה יועץ.",
+          "לא. אתם רואים את הנתונים שלכם ומקבלים הערכות. זה לא שירות מורשה, וזה לא מחליף יועץ.",
         ],
       ],
     },
     en: {
       h1: "Pension, study fund and provident fund, next to everyday money.",
-      desc: "Pension, study fund and provident fund balances synced from eight houses, agent report import, your fees against the market, and tools for choosing a track or annuity versus lump sum.",
+      desc: "Pension, study fund and provident fund balances synced from eight pension and investment houses, agent report import, your fees against the market, and tools for choosing a track or annuity versus lump sum.",
       intro:
         "Long-term savings stop being a letter once a year. Balances sync on their own, fees are checked against the market, and all of it counts toward the household's net worth.",
       sections: [
         {
-          h: "Balances synced from eight houses",
-          p: "Connect your pension provider or investment house once, and the balance updates on its own.",
+          h: "Balances synced from eight pension and investment houses",
+          p: "Connect your pension provider or investment house once, and the balance updates automatically.",
           embed: "houses",
           shot: "demo/accounts",
           alt: "Pension, study fund and an investment portfolio in the accounts list",
@@ -477,7 +477,7 @@ const pages = [
         },
         {
           h: "Your fees against the market",
-          p: 'Penny compares your management fees with what is usual in the market. Anything too high shows up in "Money on the table", with the yearly amount and the next step.',
+          p: 'Penny compares your management fees with what is typical in the market. Anything too high shows up in "Money on the table", with the yearly amount and the next step.',
           shot: "demo/savings",
           alt: "Money on the table: high fees on a pension and a study fund",
         },
@@ -503,7 +503,7 @@ const pages = [
       ],
       faq: [
         [
-          "Which houses do balances sync from?",
+          "Which providers do balances sync from?",
           "Altshuler Shaham, Phoenix, Excellence Trade, Clal, Harel, Meitav, Menora and Migdal.",
         ],
         [
@@ -527,9 +527,9 @@ const pages = [
     related: ["budgets", "banks", "privacy"],
     he: {
       h1: "הכסף שלכם, בצ'אט בטלגרם.",
-      desc: "בוט טלגרם פרטי שמדבר עם Penny שעל המחשב שלכם: סיכום שלוש פעמים בשבוע, משוב אחרי כל סנכרון, תזכורות לפני חיובים והתראות כשבנק מפסיק להסתנכרן.",
+      desc: "בוט טלגרם פרטי שמדבר עם האפליקציה שעל המחשב שלכם: סיכום שלוש פעמים בשבוע, משוב אחרי כל סנכרון, תזכורות לפני חיובים והתראות כשבנק מפסיק להסתנכרן.",
       intro:
-        "יוצרים בוט פרטי משלכם בטלגרם, מדביקים את האסימון שלו בהגדרות ולוחצים Start. הוא עונה רק לצ'אט שלכם, ומדבר עם Penny שעל המחשב שלכם, לא עם שרת שלנו.",
+        "יוצרים בוט פרטי משלכם בטלגרם, מדביקים את האסימון שלו בהגדרות ולוחצים Start. הוא עונה רק לצ'אט שלכם, ומדבר עם האפליקציה שעל המחשב שלכם, לא עם שרת שלנו.",
       sections: [
         {
           h: "סיכום שלוש פעמים בשבוע",
@@ -561,12 +561,12 @@ const pages = [
         "הבוט עונה רק לצ'אט שחיברתם, ושותק כשהאפליקציה נעולה.",
         "אפשר להסתיר סכומים בצ'אט.",
         "הסיכומים וההתראות עוברים דרך טלגרם. זה אחד הדברים היחידים שיוצאים מהמחשב, ורק אם חיברתם את הבוט.",
-        "הבוט פועל כשהמחשב עם Penny דולק.",
+        "הבוט פועל כשהמחשב עם האפליקציה דולק.",
       ],
       faq: [
         [
           "איך מחברים את הבוט?",
-          "יוצרים בוט אצל BotFather בטלגרם, מדביקים את האסימון שלו בהגדרות של Penny, פותחים את הבוט ולוחצים Start. <a href='guide-connect-the-telegram-bot.html'>המדריך המלא</a>.",
+          "יוצרים בוט אצל BotFather בטלגרם, מדביקים את האסימון שלו בהגדרות האפליקציה, פותחים את הבוט ולוחצים Start. <a href='guide-connect-the-telegram-bot.html'>המדריך המלא</a>.",
         ],
         [
           "זה עובד מחוץ לבית?",
@@ -574,23 +574,23 @@ const pages = [
         ],
         [
           "מי רואה את ההודעות?",
-          "אתם וטלגרם. ההודעות נשלחות מ-Penny שעל המחשב שלכם ישירות לטלגרם, ואין שרת של Penny באמצע.",
+          "אתם וטלגרם. ההודעות נשלחות מהמחשב שלכם ישירות לטלגרם, ואין שרת שלנו באמצע.",
         ],
         [
-          "חייבים טלגרם כדי להשתמש ב-Penny?",
+          "חייבים טלגרם כדי להשתמש באפליקציה?",
           "לא. הכול עובד גם בלי הבוט. הוא תוספת למי שרוצה עדכונים בטלפון.",
         ],
       ],
     },
     en: {
       h1: "Your money, in a Telegram chat.",
-      desc: "A private Telegram bot that talks to the Penny on your own computer: a summary three times a week, feedback after every sync, reminders before charges and alerts when a bank stops syncing.",
+      desc: "A private Telegram bot that talks to Penny on your own computer: a summary three times a week, feedback after every sync, reminders before charges and alerts when a bank stops syncing.",
       intro:
-        "Create a private bot of your own in Telegram, paste its token into Settings and press Start. It answers only your chat, and it talks to the Penny on your computer, not to a server of ours.",
+        "Create a private bot of your own in Telegram, paste its token into Settings and press Start. It answers only your chat, and it talks to Penny on your computer, not to a server of ours.",
       sections: [
         {
           h: "A summary three times a week",
-          p: "On Sunday, Tuesday and Thursday mornings: how much is free, how much went out this month, and when the next card charges land.",
+          p: "On Sunday, Tuesday and Thursday mornings: how much is free to spend, how much went out this month, and when the next card charges land.",
           embed: "chat",
         },
         {
@@ -606,8 +606,8 @@ const pages = [
           ],
         },
         {
-          h: "Categorise and add on the go",
-          p: "Categorise new transactions with a tap, or forward the bot an SMS about a card charge and it saves it as a transaction.",
+          h: "Categorize and add on the go",
+          p: "Categorize new transactions with a tap, or forward the bot an SMS about a card charge and it saves it as a transaction.",
         },
         {
           h: "On request",
@@ -627,11 +627,11 @@ const pages = [
         ],
         [
           "Does it work away from home?",
-          "Yes. The bot is the window out: summaries, reminders and sync on request from anywhere, without opening the app to the internet.",
+          "Yes. The bot works from anywhere: summaries, reminders and on-demand sync, without exposing the app to the internet.",
         ],
         [
           "Who sees the messages?",
-          "You and Telegram. Messages go from the Penny on your computer straight to Telegram, with no Penny server in between.",
+          "You and Telegram. Messages go from Penny on your computer straight to Telegram, with no Penny server in between.",
         ],
         [
           "Do I need Telegram to use Penny?",
@@ -646,13 +646,13 @@ const pages = [
     related: ["banks", "ai", "anywhere"],
     he: {
       h1: "הנתונים שלכם לא יוצאים מהבית.",
-      desc: "Penny רצה על המחשב שלכם בלבד: מאזינה רק ל-127.0.0.1, מצפינה את סיסמאות הבנק ב-AES-256-GCM, ננעלת בסיסמה, PIN או מפתח גישה, ומגבה בהצפנה.",
+      desc: "הכול רץ על המחשב שלכם בלבד: האפליקציה מאזינה רק ל-127.0.0.1, מצפינה את סיסמאות הבנק ב-AES-256-GCM, ננעלת בסיסמה, PIN או מפתח גישה, ומגבה בהצפנה.",
       intro:
-        "Penny היא תוכנה על המחשב שלכם, לא שירות. אין חשבון משתמש, אין שרת שלנו, ואין מעקב. הנתונים נשמרים בקובץ אחד שאפשר לגבות, לייצא או למחוק.",
+        "זו תוכנה על המחשב שלכם, לא שירות. אין חשבון משתמש, אין שרת שלנו, ואין מעקב. הנתונים נשמרים בקובץ אחד שאפשר לגבות, לייצא או למחוק.",
       sections: [
         {
           h: "מה נשאר בבית, ומה יוצא",
-          p: "Penny מאזינה רק לכתובת 127.0.0.1 וחוסמת בקשות מאתרים אחרים. זה כל מה שיוצא החוצה אי פעם, ורק כי הפעלתם אותו.",
+          p: "האפליקציה מאזינה רק לכתובת 127.0.0.1 וחוסמת בקשות מאתרים אחרים. זה כל מה שיוצא החוצה אי פעם, ורק כי הפעלתם אותו.",
           embed: "ledger",
         },
         {
@@ -689,7 +689,7 @@ const pages = [
       ],
       know: [
         "מומלץ להפעיל הצפנת דיסק (BitLocker או FileVault). מפתח ההצפנה יושב ליד מסד הנתונים, והצפנת הדיסק היא ההגנה האחרונה אם המחשב אובד.",
-        "קובצי ההתקנה לא חתומים, ולכן Windows ו-Mac מזהירים בהתקנה הראשונה; מתקינים גרסה חדשה ידנית.",
+        "קובצי ההתקנה לא חתומים, ולכן Windows ו-Mac מזהירים בהתקנה הראשונה. ב-Windows העדכון מגיע לבד, וב-Mac מתקינים גרסה חדשה מעל הקודמת.",
         "גישה מהטלפון ברשת הביתית כבויה כברירת מחדל, ומוגנת בקוד גישה כשמפעילים אותה.",
         "בדיקת העדכונים שואלת את GitHub אם יש גרסה חדשה. אפשר לכבות אותה.",
       ],
@@ -699,7 +699,7 @@ const pages = [
           "מסד הנתונים נשאר במחשב. מידע יוצא רק דרך חיבורים שהפעלתם: לבנק או לספק בנקאות פתוחה, ל-AI בענן או לטלגרם, ולגיבוי המוצפן שבחרתם.",
         ],
         [
-          "מישהו ב-Penny יכול לראות את הנתונים שלי?",
+          "מישהו מאיתנו יכול לראות את הנתונים שלי?",
           "לא. אין שרת, אין חשבון משתמש ואין מעקב. הכול נשמר בקובץ על המחשב שלכם.",
         ],
         [
@@ -714,13 +714,13 @@ const pages = [
     },
     en: {
       h1: "Your data doesn't leave home.",
-      desc: "Penny runs only on your own computer: it listens on 127.0.0.1 alone, encrypts bank passwords with AES-256-GCM, locks with a password, PIN or passkey, and backs up encrypted.",
+      desc: "Penny runs only on your own computer: it listens on 127.0.0.1 alone, encrypts bank passwords with AES-256-GCM, locks with a passphrase, PIN or passkey, and backs up encrypted.",
       intro:
         "Penny is software on your computer, not a service. There is no user account, no server of ours and no tracking. Your data lives in one file you can back up, export or delete.",
       sections: [
         {
           h: "What stays home, and what leaves",
-          p: "Penny listens only on 127.0.0.1 and blocks requests from other sites. This is everything that ever leaves, and only because you turned it on.",
+          p: "Penny listens only on 127.0.0.1 and blocks requests from other sites. Here is everything that ever leaves, and only when you turn it on.",
           embed: "ledger",
         },
         {
@@ -729,10 +729,10 @@ const pages = [
         },
         {
           h: "A lock",
-          p: "Lock the app so whoever sits at the computer doesn't see your money.",
+          p: "Lock the app so anyone at the computer can't see your money.",
           list: [
-            "A password, a PIN or a passkey",
-            "While the app is locked, the encryption key isn't on disk without your password",
+            "A passphrase, a PIN or a passkey",
+            "While the app is locked, the encryption key isn't on disk without your passphrase",
             "Automatic lock after a period without use",
           ],
         },
@@ -742,9 +742,9 @@ const pages = [
         },
         {
           h: "Backup, export and delete",
-          p: "Your data, and you decide what happens to it.",
+          p: "It's your data, and you decide what happens to it.",
           list: [
-            "An automatic encrypted backup that opens only with your password",
+            "An automatic encrypted backup that opens only with your backup passphrase",
             "A restore that brings everything back, including access to accounts",
             "A full export of your data",
             "A full wipe",
@@ -752,12 +752,12 @@ const pages = [
         },
         {
           h: "Open source you can inspect",
-          p: "Every line is on GitHub under the MIT licence, with more than 1,200 automated tests.",
+          p: "Every line is on GitHub under the MIT license, with more than 1,200 automated tests.",
         },
       ],
       know: [
-        "Turn on full-disk encryption (BitLocker or FileVault). The encryption key sits next to the database, so disk encryption is the last line of defence if the computer is lost.",
-        "The installers aren't signed, so Windows and Mac warn on first install; install a new version manually.",
+        "Turn on full-disk encryption (BitLocker or FileVault). The encryption key sits next to the database, so disk encryption is the last line of defense if the computer is lost.",
+        "The installers aren't signed, so Windows and Mac warn on first install. Windows then updates itself; on a Mac you install each new version over the old one.",
         "Phone access on your home network is off by default, and protected by an access code when you turn it on.",
         "The update check asks GitHub whether a new version exists. You can turn it off.",
       ],
@@ -772,7 +772,7 @@ const pages = [
         ],
         [
           "What if my computer breaks?",
-          "Set up an automatic encrypted backup to a folder that Google Drive, OneDrive, Dropbox or iCloud syncs. The file opens only with your backup password, and a restore brings all your data back.",
+          "Set up an automatic encrypted backup to a folder that Google Drive, OneDrive, Dropbox or iCloud syncs. The file opens only with your backup passphrase, and a restore brings all your data back.",
         ],
         [
           "Where can I read about security in depth?",
