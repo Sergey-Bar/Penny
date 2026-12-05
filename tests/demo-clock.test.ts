@@ -8,14 +8,24 @@ const probe = (env: Record<string, string>) =>
   JSON.parse(
     execFileSync(
       process.execPath,
-      ["--require", CLOCK, "-e", 'console.log(JSON.stringify([new Date().toISOString().slice(0, 10), new Date(Date.now()).toISOString().slice(0, 10), new Date(2020, 0, 2).getFullYear(), new Date() instanceof Date]))'],
+      [
+        "--require",
+        CLOCK,
+        "-e",
+        "console.log(JSON.stringify([new Date().toISOString().slice(0, 10), new Date(Date.now()).toISOString().slice(0, 10), new Date(2020, 0, 2).getFullYear(), new Date() instanceof Date]))",
+      ],
       { env: { ...process.env, PENNY_DEMO: "", PENNY_DEMO_NOW: "", ...env }, encoding: "utf8" },
     ),
   ) as [string, string, number, boolean];
 
 describe("demo clock", () => {
   it("pins today in demo mode and leaves explicit dates alone", () => {
-    expect(probe({ PENNY_DEMO: "1", PENNY_DEMO_NOW: "2026-12-18" })).toEqual(["2026-12-18", "2026-12-18", 2020, true]);
+    expect(probe({ PENNY_DEMO: "1", PENNY_DEMO_NOW: "2026-12-18" })).toEqual([
+      "2026-12-18",
+      "2026-12-18",
+      2020,
+      true,
+    ]);
   });
 
   it("does nothing outside demo mode or without a valid day", () => {

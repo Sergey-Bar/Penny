@@ -53,9 +53,15 @@ const pages = [
         },
       ],
       know: [
-        { kind: "warn", text: "סנכרון הבנקים בבטא, והוא אינו שירות רשמי של הבנק. משיכת נתונים אוטומטית מאתר הבנק עלולה להפר את תנאי השימוש שלו." },
+        {
+          kind: "warn",
+          text: "סנכרון הבנקים בבטא, והוא אינו שירות רשמי של הבנק. משיכת נתונים אוטומטית מאתר הבנק עלולה להפר את תנאי השימוש שלו.",
+        },
         "לבנק ששולח קוד חד-פעמי בסנכרון הראשון נשמר אסימון אימות, כך שבסנכרונים הבאים לא צריך קוד חדש.",
-        { kind: "tip", text: "אם הבנק מציע בנקאות פתוחה, אפשר לבחור בה בצורת החיבור: בלי סיסמה לבנק, עם אישור מחדש אחת לתקופה." },
+        {
+          kind: "tip",
+          text: "אם הבנק מציע בנקאות פתוחה, אפשר לבחור בה בצורת החיבור: בלי סיסמה לבנק, עם אישור מחדש אחת לתקופה.",
+        },
       ],
       faq: [
         [
@@ -75,7 +81,11 @@ const pages = [
     en: {
       title: "Connect your first bank",
       time: "About 10 minutes",
-      needs: ["Penny installed on your computer", "Sign-in details for your bank's website", "Chrome or Edge on the computer"],
+      needs: [
+        "Penny installed on your computer",
+        "Sign-in details for your bank's website",
+        "Chrome or Edge on the computer",
+      ],
       h1: "How to connect your first bank and see your transactions.",
       desc: "From install to a first automatic sync: picking a bank or card company, entering your sign-in details, the one-time code, and daily sync. And what to do when a connection doesn't work.",
       intro:
@@ -118,9 +128,15 @@ const pages = [
         },
       ],
       know: [
-        { kind: "warn", text: "Bank sync is in beta and is not an official bank service. Pulling data automatically from a bank's site may violate its terms of service." },
+        {
+          kind: "warn",
+          text: "Bank sync is in beta and is not an official bank service. Pulling data automatically from a bank's site may violate its terms of service.",
+        },
         "For a bank that sends a one-time code on the first sync, a long-term token is saved, so later syncs don't need a fresh code.",
-        { kind: "tip", text: "If your bank offers open banking, you can pick it as the way to connect: no bank password, though you need to re-approve access from time to time." },
+        {
+          kind: "tip",
+          text: "If your bank offers open banking, you can pick it as the way to connect: no bank password, though you need to re-approve access from time to time.",
+        },
       ],
       faq: [
         [
@@ -481,7 +497,10 @@ const pages = [
     en: {
       title: "Import your pension report",
       time: "About 20 minutes",
-      needs: ["The periodic report from your agent or advisor", "A tool that turns it into a JSON file"],
+      needs: [
+        "The periodic report from your agent or advisor",
+        "A tool that turns it into a JSON file",
+      ],
       h1: "How to import your agent's pension report and check your fees.",
       desc: "Turn your agent's periodic report into a JSON file, import it, and see each product in assets, each policy in insurance, and your management fees against the market.",
       intro:
@@ -593,9 +612,15 @@ const pages = [
         },
       ],
       know: [
-        { kind: "warn", text: "השחזור מחליף את כל הנתונים הקיימים. לפני כן נשמר עותק שלהם בתיקיית backups, וצריך לאשר במפורש." },
+        {
+          kind: "warn",
+          text: "השחזור מחליף את כל הנתונים הקיימים. לפני כן נשמר עותק שלהם בתיקיית backups, וצריך לאשר במפורש.",
+        },
         "הגיבוי האוטומטי לא רץ כשהאפליקציה נעולה. הוא מתבצע אחרי שפותחים אותה.",
-        { kind: "warn", text: "ייצוא ה-CSV של התנועות אינו מוצפן: מי שמקבל את הקובץ יכול לקרוא הכול. לשמירת עותק משתמשים בגיבוי המוצפן." },
+        {
+          kind: "warn",
+          text: "ייצוא ה-CSV של התנועות אינו מוצפן: מי שמקבל את הקובץ יכול לקרוא הכול. לשמירת עותק משתמשים בגיבוי המוצפן.",
+        },
         `בהתקנה מקוד המקור אפשר גם להעתיק את תיקיית data למחשב החדש. <a href="${DOCS}/install.md">הפרטים במדריך ההתקנה</a>.`,
       ],
       faq: [
@@ -616,7 +641,10 @@ const pages = [
     en: {
       title: "Back up and move computers",
       time: "About 10 minutes",
-      needs: ["A backup passphrase of at least 8 characters", "A folder your cloud syncs, for automatic backup"],
+      needs: [
+        "A backup passphrase of at least 8 characters",
+        "A folder your cloud syncs, for automatic backup",
+      ],
       h1: "How to back up Penny and move to a new computer.",
       desc: "Create an encrypted backup file, turn on automatic backup to a folder your cloud syncs, and restore everything on a new computer, including access to your bank accounts.",
       intro:
@@ -657,9 +685,15 @@ const pages = [
         },
       ],
       know: [
-        { kind: "warn", text: "Restoring replaces all current data. A copy of it is saved in the backups folder first, and you have to confirm explicitly." },
+        {
+          kind: "warn",
+          text: "Restoring replaces all current data. A copy of it is saved in the backups folder first, and you have to confirm explicitly.",
+        },
         "Automatic backup doesn't run while the app is locked. It runs once you unlock it.",
-        { kind: "warn", text: "The CSV export of transactions is not encrypted: anyone who gets the file can read everything. To keep a copy, use the encrypted backup." },
+        {
+          kind: "warn",
+          text: "The CSV export of transactions is not encrypted: anyone who gets the file can read everything. To keep a copy, use the encrypted backup.",
+        },
         `On a source install you can also copy the data folder to the new computer. <a href="${DOCS}/install.md">Details in the install guide</a>.`,
       ],
       faq: [

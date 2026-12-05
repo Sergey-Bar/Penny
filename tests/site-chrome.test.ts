@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-// @ts-expect-error -- a plain browser module without types
 import { darkShot } from "../website/assets/site-chrome.js";
 
 describe("site screenshots follow the theme", () => {

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
-// @ts-expect-error plain .mjs module without types
-import { applyAllowlist, diffParity, extractSentences, extractStructure } from "../scripts/lib/page-parity.mjs";
+import {
+  applyAllowlist,
+  diffParity,
+  extractSentences,
+  extractStructure,
+} from "../scripts/lib/page-parity.mjs";
 
 describe("page parity", () => {
   it("extracts headings, ids, hrefs, dialogs and data hooks", () => {
@@ -53,7 +57,7 @@ describe("page parity", () => {
   it("a sentence split into two paragraphs is reported", () => {
     const d = diffParity(
       '<p>קראו את <a href="x">המדריך</a> לפני ההתקנה</p>',
-      '<p>קראו את המדריך</p><p>לפני ההתקנה</p>',
+      "<p>קראו את המדריך</p><p>לפני ההתקנה</p>",
     );
     expect(d.missing).toContainEqual({ kind: "sentence", value: "קראו את המדריך לפני ההתקנה" });
   });

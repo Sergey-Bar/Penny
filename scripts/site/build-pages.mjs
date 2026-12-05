@@ -71,7 +71,10 @@ const LANGS = {
         daily: ["שימוש שוטף", "תקציב לחודש ועדכונים לטלפון."],
         keep: ["חיסכון וגיבוי", "החיסכון לטווח ארוך, והנתונים שלכם שמורים."],
       },
-      stuck: ["לא מצאתם את מה שחיפשתם?", "יש מדריכים צעד אחר צעד, שאלות נפוצות, ומסמכים מלאים בגיטהאב."],
+      stuck: [
+        "לא מצאתם את מה שחיפשתם?",
+        "יש מדריכים צעד אחר צעד, שאלות נפוצות, ומסמכים מלאים בגיטהאב.",
+      ],
       toGuides: "למדריכים",
       toHelp: "לעזרה ומשאבים",
       toFaq: "לשאלות הנפוצות",
@@ -120,7 +123,10 @@ const LANGS = {
         daily: ["Everyday", "A budget for the month and updates on your phone."],
         keep: ["Savings and backup", "Long-term savings, and keeping your data safe."],
       },
-      stuck: ["Didn't find what you were looking for?", "There are step-by-step guides, common questions, and full docs on GitHub."],
+      stuck: [
+        "Didn't find what you were looking for?",
+        "There are step-by-step guides, common questions, and full docs on GitHub.",
+      ],
       toGuides: "Browse the guides",
       toHelp: "Help and resources",
       toFaq: "Common questions",
@@ -185,7 +191,12 @@ const bundleCss = () => {
   const imp = /^@layer base, legacy;\n/m; // the legacy sheet goes right after the layer order, where the @import was
   if (!imp.test(own)) throw new Error("build-pages: site.css lost its layer order");
   const legacy = lf("styles.css").replace(/url\("assets\//g, 'url("');
-  return own.replace(imp, (m) => `${m}@layer legacy {\n${legacy}\n}\n`) + lf("assets/site-features.css") + lf("assets/site-offers.css") + lf("assets/site-guides.css");
+  return (
+    own.replace(imp, (m) => `${m}@layer legacy {\n${legacy}\n}\n`) +
+    lf("assets/site-features.css") +
+    lf("assets/site-offers.css") +
+    lf("assets/site-guides.css")
+  );
 };
 const bundle = bundleCss();
 fs.writeFileSync(path.join(SITE, "assets/site.bundle.css"), bundle);
@@ -270,10 +281,18 @@ for (const [lang, t] of Object.entries(LANGS)) {
     // preload, so each visitor fetches one (a manual theme choice that differs from the system's costs one extra fetch).
     const hero = body.match(/page-hero">[\s\S]*?<img src="([^"]+)"/)?.[1];
     const preload = hero
-      ? [[hero, "light"], [darkShot(hero), "dark"]]
+      ? [
+          [hero, "light"],
+          [darkShot(hero), "dark"],
+        ]
           .filter(([u]) => u)
-          .map(([u, scheme]) => `<link rel="preload" as="image" href="${u}" imagesrcset="${u} 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: ${scheme})">
-`)
+          .map(
+            ([
+              u,
+              scheme,
+            ]) => `<link rel="preload" as="image" href="${u}" imagesrcset="${u} 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: ${scheme})">
+`,
+          )
           .join("")
       : "";
     write(
@@ -447,8 +466,16 @@ for (const [lang, t] of Object.entries(LANGS)) {
 
   // The shared ending: download, or see every feature. Feature and comparison pages close with it.
   const fx = {
-    he: ["כל הכסף של הבית, במקום אחד.", "חינם וקוד פתוח, על המחשב שלכם. מורידים, מחברים חשבון ראשון ורואים את התמונה.", "לכל הפיצ'רים"],
-    en: ["All of your household's money, in one place.", "Free and open source, on your own computer. Download it, connect your first account and see the full picture.", "All features"],
+    he: [
+      "כל הכסף של הבית, במקום אחד.",
+      "חינם וקוד פתוח, על המחשב שלכם. מורידים, מחברים חשבון ראשון ורואים את התמונה.",
+      "לכל הפיצ'רים",
+    ],
+    en: [
+      "All of your household's money, in one place.",
+      "Free and open source, on your own computer. Download it, connect your first account and see the full picture.",
+      "All features",
+    ],
   }[lang];
   const endCta = `      <div class="end-cta">\n        <div>\n          <h2>${fx[0]}</h2>\n          <p>${fx[1]}</p>\n        </div>\n        <div class="cta">${dlBtn.replace("btn btn-primary", "btn btn-primary btn-lg")}<a class="btn btn-ghost btn-lg" href="features.html">${fx[2]}</a></div>\n      </div>\n`;
   const endBandDl = `  <section class="end-band">\n    <div class="wrap">\n${endCta}    </div>\n  </section>\n\n`;
@@ -464,23 +491,35 @@ for (const [lang, t] of Object.entries(LANGS)) {
     // the privacy ledger), else the feature at a glance (its card's line and ticks from features.html).
     const [first, ...rest] = c.sections;
     const sideEmbed = first.embed && !INLINE.has(first.embed);
-    const ticks = grab(feat, new RegExp(`id="f-${p.id}">.*?<ul class="ticks">(.*?)</ul>`), `ticks f-${p.id}`)[1];
+    const ticks = grab(
+      feat,
+      new RegExp(`id="f-${p.id}">.*?<ul class="ticks">(.*?)</ul>`),
+      `ticks f-${p.id}`,
+    )[1];
     const heroVisual = first.shot
       ? shotTag(first)
       : sideEmbed
         ? EMBED[first.embed]()
         : `<div class="fx-glance"><div class="glyph" aria-hidden="true">${card.icon}</div><p>${card.blurb}</p><ul class="ticks">${ticks}</ul></div>`;
-    const sections = [{ ...first, shot: undefined, embed: sideEmbed ? undefined : first.embed }, ...rest];
+    const sections = [
+      { ...first, shot: undefined, embed: sideEmbed ? undefined : first.embed },
+      ...rest,
+    ];
     // One divider system: bands after the hero alternate tint and plain, whatever mix of bands the page has.
     let band = 0;
     const alternate = (html) =>
       html.replace(/<section([^>]*)>/g, (m, attrs) => {
-        const cls = (attrs.match(/class="([^"]*)"/)?.[1] ?? "").split(" ").filter((x) => x && x !== "tint");
+        const cls = (attrs.match(/class="([^"]*)"/)?.[1] ?? "")
+          .split(" ")
+          .filter((x) => x && x !== "tint");
         if (band++ % 2 === 0) cls.push("tint");
         const rest = attrs.replace(/\s*class="[^"]*"/, "");
         return `<section${cls.length ? ` class="${cls.join(" ")}"` : ""}${rest}>`;
       });
-    const related = featureCards(t.related, p.related, p.slug).replace(/    <\/div>\n  <\/section>\n\n$/, `${endCta}    </div>\n  </section>\n\n`);
+    const related = featureCards(t.related, p.related, p.slug).replace(
+      /    <\/div>\n  <\/section>\n\n$/,
+      `${endCta}    </div>\n  </section>\n\n`,
+    );
     shell({
       file,
       title: card.title,
@@ -489,14 +528,20 @@ for (const [lang, t] of Object.entries(LANGS)) {
       ld: faqLd(file, c.faq),
       body:
         pageHead(crumbs("features.html", t.features, card.title), c.h1, c.intro, cta, heroVisual) +
-        alternate(steps(sections, false, (i) => featureIcon(p.slug, i) ?? card.icon) + know(c.know) + faq(c.faq) + related),
+        alternate(
+          steps(sections, false, (i) => featureIcon(p.slug, i) ?? card.icon) +
+            know(c.know) +
+            faq(c.faq) +
+            related,
+        ),
     });
   }
 
   // ---- guides: an article with a contents list, numbered steps, callouts and a way on (site-guides.css, prefix gx-) ----
   const g = t.gx;
   const ARW = `<svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>`;
-  const more = (href, text, cls = "more") => `<a class="${cls}" href="${href}"><span>${text}</span>${ARW}</a>`;
+  const more = (href, text, cls = "more") =>
+    `<a class="${cls}" href="${href}"><span>${text}</span>${ARW}</a>`;
   const gMeta = (p) =>
     `      <dl class="gx-meta">\n        <div><dt>${g.time}</dt><dd>${p[lang].time}</dd></div>\n        <div><dt>${g.level}</dt><dd>${g.levels[p.level]}</dd></div>\n` +
     `        <div class="gx-needs"><dt>${g.needs}</dt><dd><ul>${p[lang].needs.map((x) => `<li>${x}</li>`).join("")}</ul></dd></div>\n      </dl>\n`;
@@ -507,8 +552,12 @@ for (const [lang, t] of Object.entries(LANGS)) {
   };
   const gStep = (s, i) =>
     `        <li class="gx-step" id="step-${i + 1}">\n          <span class="gx-n" aria-hidden="true">${i + 1}</span>\n          <h2>${s.h}</h2>\n          <p>${s.p}</p>` +
-    (s.list ? `\n          <ul class="ticks">${s.list.map((x) => `<li>${x}</li>`).join("")}</ul>` : "") +
-    (s.cmd ? `\n          <div class="cmd gx-cmd"><pre tabindex="0" dir="ltr">${s.cmd}</pre><button class="copy-btn" type="button" data-copy hidden>${g.copy}</button></div>` : "") +
+    (s.list
+      ? `\n          <ul class="ticks">${s.list.map((x) => `<li>${x}</li>`).join("")}</ul>`
+      : "") +
+    (s.cmd
+      ? `\n          <div class="cmd gx-cmd"><pre tabindex="0" dir="ltr">${s.cmd}</pre><button class="copy-btn" type="button" data-copy hidden>${g.copy}</button></div>`
+      : "") +
     (s.shot ? `\n          <figure class="gx-shot">${shotTag(s)}</figure>` : "") +
     `\n        </li>\n`;
   // The guides in the hub's order (by group); the numbers and "next guide" follow it.
@@ -543,10 +592,14 @@ for (const [lang, t] of Object.entries(LANGS)) {
         `      </ol>\n    </details>\n    <div class="gx-body">\n      <ol class="gx-steps">\n` +
         c.sections.map(gStep).join("") +
         `      </ol>\n` +
-        (c.know?.length ? `      <section id="know" class="gx-know">\n        <h2>${t.know}</h2>\n${c.know.map(callout).join("")}      </section>\n` : "") +
+        (c.know?.length
+          ? `      <section id="know" class="gx-know">\n        <h2>${t.know}</h2>\n${c.know.map(callout).join("")}      </section>\n`
+          : "") +
         (c.faq?.length
           ? `      <section id="faq" class="gx-faq">\n        <h2>${t.faq}</h2>\n        <div class="faq">\n` +
-            c.faq.map(([q, a]) => `          <details><summary>${q}</summary><p>${a}</p></details>\n`).join("") +
+            c.faq
+              .map(([q, a]) => `          <details><summary>${q}</summary><p>${a}</p></details>\n`)
+              .join("") +
             `        </div>\n      </section>\n`
           : "") +
         `    </div>\n  </div>\n\n` +
@@ -570,11 +623,17 @@ for (const [lang, t] of Object.entries(LANGS)) {
         .map(
           ([id, [h, lead]]) =>
             `  <section class="gx-group" id="${id}">\n    <div class="wrap">\n      <div class="gx-group-head">\n        <h2>${h}</h2>\n        <p>${lead}</p>\n      </div>\n      <div class="gx-cards">\n` +
-            order.filter((p) => p.group === id).map((p) => guideCard(p)).join("") +
+            order
+              .filter((p) => p.group === id)
+              .map((p) => guideCard(p))
+              .join("") +
             `      </div>\n    </div>\n  </section>\n\n`,
         )
         .join("") +
-      endBand([["faq.html", g.toFaq], ["help.html", g.toHelp]]),
+      endBand([
+        ["faq.html", g.toFaq],
+        ["help.html", g.toHelp],
+      ]),
   });
 
   // ---- comparisons: Penny's column and one other, cut from the table on the home page ----
@@ -667,7 +726,10 @@ for (const [lang, t] of Object.entries(LANGS)) {
             `    </div>\n  </section>\n\n`,
         )
         .join("") +
-      endBand([["faq.html", g.toFaq], ["guides.html", g.toGuides]]),
+      endBand([
+        ["faq.html", g.toFaq],
+        ["guides.html", g.toGuides],
+      ]),
   });
 
   // ---- frequently asked questions ----
@@ -694,7 +756,10 @@ for (const [lang, t] of Object.entries(LANGS)) {
       pageHead("", fq.h1, fq.lead) +
       topicNav +
       faqGroups +
-      endBand([["guides.html", g.toGuides], ["help.html", g.toHelp]]),
+      endBand([
+        ["guides.html", g.toGuides],
+        ["help.html", g.toHelp],
+      ]),
   });
 }
 
@@ -713,7 +778,10 @@ write("sitemap.xml", map);
 for (const dir of ["", "en/"])
   for (const f of fs.readdirSync(path.join(SITE, dir)).filter((x) => x.endsWith(".html"))) {
     const h = read(dir + f);
-    const out = h.replace(/assets\/site(?:\.bundle)?\.css\?v=[^"]*/, `assets/site.bundle.css?v=${BUNDLE_V}`);
+    const out = h.replace(
+      /assets\/site(?:\.bundle)?\.css\?v=[^"]*/,
+      `assets/site.bundle.css?v=${BUNDLE_V}`,
+    );
     if (out !== h) write(dir + f, out);
   }
 console.log(

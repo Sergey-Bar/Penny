@@ -2,7 +2,8 @@ import { Window } from "happy-dom";
 
 const norm = (s) => s.replace(/\s+/g, " ").trim();
 const uniq = (a) => [...new Set(a)];
-const BLOCK = /^(address|article|aside|blockquote|br|dd|details|div|dl|dt|fieldset|figcaption|figure|footer|form|h[1-6]|header|hr|li|main|nav|ol|p|pre|section|summary|table|td|th|tr|ul|dialog)$/i;
+const BLOCK =
+  /^(address|article|aside|blockquote|br|dd|details|div|dl|dt|fieldset|figcaption|figure|footer|form|h[1-6]|header|hr|li|main|nav|ol|p|pre|section|summary|table|td|th|tr|ul|dialog)$/i;
 
 function parse(html) {
   const win = new Window();
@@ -13,15 +14,22 @@ function parse(html) {
 export function extractStructure(html) {
   const doc = parse(html);
   const all = [...doc.querySelectorAll("*")];
-  const attr = (sel, name) => uniq([...doc.querySelectorAll(sel)].map((e) => e.getAttribute(name)).filter(Boolean));
+  const attr = (sel, name) =>
+    uniq([...doc.querySelectorAll(sel)].map((e) => e.getAttribute(name)).filter(Boolean));
   return {
-    headings: uniq([...doc.querySelectorAll("h1,h2,h3,h4,[role=heading]")].map((e) => norm(e.textContent)).filter(Boolean)),
+    headings: uniq(
+      [...doc.querySelectorAll("h1,h2,h3,h4,[role=heading]")]
+        .map((e) => norm(e.textContent))
+        .filter(Boolean),
+    ),
     hrefs: attr("[href]", "href"),
     ids: attr("[id]", "id"),
     dialogs: attr("dialog[id]", "id"),
     dataHooks: uniq(
       all.flatMap((e) =>
-        [...e.attributes].filter((a) => a.name.startsWith("data-")).map((a) => (a.value ? `${a.name}=${a.value}` : a.name)),
+        [...e.attributes]
+          .filter((a) => a.name.startsWith("data-"))
+          .map((a) => (a.value ? `${a.name}=${a.value}` : a.name)),
       ),
     ),
   };
@@ -64,12 +72,19 @@ export function diffParity(base, candidate) {
   const b = extractStructure(base);
   const c = extractStructure(candidate);
   const missing = [];
-  for (const [list, kind] of [["headings", "heading"], ["hrefs", "href"], ["ids", "id"], ["dialogs", "dialog"], ["dataHooks", "dataHook"]]) {
+  for (const [list, kind] of [
+    ["headings", "heading"],
+    ["hrefs", "href"],
+    ["ids", "id"],
+    ["dialogs", "dialog"],
+    ["dataHooks", "dataHook"],
+  ]) {
     for (const v of b[list]) if (!c[list].includes(v)) missing.push({ kind, value: v });
   }
   // Joined by newline so a base sentence must sit inside one candidate fragment.
   const full = extractSentences(candidate).join("\n");
-  for (const s of extractSentences(base)) if (!full.includes(s)) missing.push({ kind: "sentence", value: s });
+  for (const s of extractSentences(base))
+    if (!full.includes(s)) missing.push({ kind: "sentence", value: s });
   return { missing };
 }
 
