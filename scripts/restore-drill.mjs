@@ -28,7 +28,7 @@ function applyMigrations(db) {
   const files = fs
     .readdirSync(MIGRATIONS)
     .filter((name) => name.endsWith(".sql"))
-    .sort();
+    .sort((a, b) => a.localeCompare(b));
   for (const file of files) db.exec(fs.readFileSync(path.join(MIGRATIONS, file), "utf8"));
   db.exec(`CREATE TABLE IF NOT EXISTS _migrations (
     id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE,

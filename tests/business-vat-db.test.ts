@@ -2,16 +2,23 @@ import { beforeAll, describe, expect, it } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import type Database from "better-sqlite3";
 
 let vat: typeof import("@/server/business/vat");
 let profile: typeof import("@/server/db/queries/business-profile");
 let bot: typeof import("@/server/bot/business");
+let db: Database.Database;
+let createManualTransaction: typeof import("@/server/db/queries/manual-transactions").createManualTransaction;
+let israelToday: typeof import("@/server/lib/date-utils").israelToday;
 
 beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-vat-"));
   const dbModule = await import("@/server/db");
   const { runMigrations } = await import("@/server/db/migrate");
   runMigrations(dbModule.getDb());
+  db = dbModule.getDb();
+  ({ createManualTransaction } = await import("@/server/db/queries/manual-transactions"));
+  ({ israelToday } = await import("@/server/lib/date-utils"));
   vat = await import("@/server/business/vat");
   profile = await import("@/server/db/queries/business-profile");
   bot = await import("@/server/bot/business");
@@ -54,5 +61,53 @@ describe("business VAT", () => {
     expect(bot.deadlinesMessage(3)).toContain("אין מועדי");
     expect(bot.businessMonthMessage(1, false)).toContain("עסקי");
     expect(bot.accountantFile(1).buffer.length).toBeGreaterThan(0);
+  });
+
+  it("shows a carry-forward and exports business rows plus documents", () => {
+    const today = israelToday();
+    const categoryId = Number(
+      db
+        .prepare(
+          "INSERT INTO categories (workspace_id, name, color, kind, vat_deductible) VALUES (?, ?, ?, 'expense', 1)",
+        )
+        .run(1, "Deductible supplies", "#123456").lastInsertRowid,
+    );
+    createManualTransaction(
+      db,
+      1,
+      {
+        kind: "expense",
+        amount: 100,
+        date: today,
+        description: "Deductible supplies",
+        categoryId,
+        account: "cash",
+        businessSharePct: 100,
+      },
+      [],
+    );
+    db.prepare(
+      `INSERT INTO document_inbox
+         (workspace_id, file_name, original_name, mime, size, sha256, kind, status, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run(
+      1,
+      "f.csv",
+      "invoice.csv",
+      "text/csv",
+      10,
+      "vat-doc-1",
+      "statement",
+      "approved",
+      `${today} 10:00:00`,
+    );
+
+    const message = bot.vatMessage(1, false);
+    expect(message).toContain("לקיזוז");
+
+    const file = bot.accountantFile(1);
+    expect(file.filename).toBe(`penny-accountant-${today.slice(0, 7)}-01-${today}.csv`);
+    expect(file.buffer.toString("utf8")).toContain("Deductible supplies");
+    expect(file.buffer.toString("utf8")).toContain("invoice.csv");
   });
 });

@@ -61,7 +61,7 @@ export const POST = handle(
 
     const release = tryAcquireSync("manual");
     if (!release) return fail("A sync is already running.", 409, "sync-running");
-    const days = statement.rows.map((r) => r.date).sort();
+    const days = statement.rows.map((r) => r.date).sort((a, b) => a.localeCompare(b));
     const from = new Date(`${days[0]}T00:00:00Z`);
     let syncRunId: number | null = null;
     try {

@@ -210,7 +210,16 @@ export function BackupCard() {
 
         <div className="space-y-1 border-t border-border/60 pt-4">
           <h4 className="text-sm font-medium">{t("backupListTitle")}</h4>
-          {backups.data && backups.data.length > 0 ? (
+          {backups.isError ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <p role="alert" className="text-caption text-destructive">
+                {t("backupListFailed")}
+              </p>
+              <Button variant="ghost" size="sm" onClick={() => void backups.refetch()}>
+                {t("retry")}
+              </Button>
+            </div>
+          ) : backups.data && backups.data.length > 0 ? (
             <ul className="space-y-1 text-caption text-muted-foreground">
               {backups.data.slice(0, 5).map((b) => (
                 <li key={b.name} dir="ltr" className="flex flex-wrap items-center gap-2">

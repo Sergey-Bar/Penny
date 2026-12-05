@@ -40,7 +40,7 @@ export function listGoals(workspaceId: number): Goal[] {
   const rows = roundSums(
     getDb()
       .prepare(
-        `SELECT id, name, kind, details, target_amount as targetAmount, target_date as targetDate, saved_amount as openingSavedAmount, saved_amount + COALESCE((SELECT SUM(l.contribution) FROM goal_links l JOIN transactions t ON t.id=l.transaction_id WHERE l.goal_id=goals.id AND t.is_excluded=0 AND t.kind='transfer' AND t.status='completed'),0) as savedAmount
+        `SELECT id, name, kind, details, target_amount as targetAmount, target_date as targetDate, saved_amount as openingSavedAmount, saved_amount + COALESCE((SELECT SUM(l.contribution) FROM goal_links l JOIN transactions t ON t.id=l.transaction_id WHERE l.goal_id=goals.id AND t.is_excluded=0 AND t.deleted_at IS NULL AND t.kind='transfer' AND t.status='completed'),0) as savedAmount
        FROM goals WHERE workspace_id = ? ORDER BY target_date`,
       )
       .all(workspaceId) as (Goal & { details: string | null })[],
@@ -72,7 +72,7 @@ function tripActual(workspaceId: number, start: string, end: string): number {
     getDb()
       .prepare(
         `SELECT COALESCE(-SUM(t.personal_amount), 0) AS total FROM transactions t JOIN categories c ON c.id = t.category_id
-     WHERE t.workspace_id = ? AND t.is_excluded = 0 AND t.kind = 'expense' AND substr(t.date, 1, 10) BETWEEN ? AND ?
+     WHERE t.workspace_id = ? AND t.is_excluded = 0 AND t.deleted_at IS NULL AND t.kind = 'expense' AND substr(t.date, 1, 10) BETWEEN ? AND ?
        AND (c.name = 'Travel' OR c.parent_id IN (SELECT id FROM categories WHERE workspace_id = ? AND name = 'Travel'))`,
       )
       .get(workspaceId, start, end, workspaceId) as { total: number },

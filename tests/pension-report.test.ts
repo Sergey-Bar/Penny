@@ -23,6 +23,8 @@ interface Draft {
   summary: Record<string, unknown>;
   products: Record<string, unknown>[];
   insurance: Record<string, unknown>[];
+  agent?: Record<string, unknown> | null;
+  issuedAt?: string;
 }
 const edit = (change: (report: Draft) => void) => {
   const report = example();
@@ -165,6 +167,210 @@ describe("pension report parsing", () => {
     expect(isReportDate("2026-06-30")).toBe(true);
     expect(isReportDate("2026-02-30")).toBe(false);
     expect(isReportDate("30/06/2026")).toBe(false);
+    expect(isReportDate(20260630)).toBe(false);
+  });
+
+  it("keeps optional product details, numeric policy numbers and parsed tracks", () => {
+    const report = parsePensionReport(
+      edit((r) => {
+        r.products[0].policyNumber = 123456789;
+        delete r.products[0].feeDeposit;
+        r.products[0].joinDate = "not-a-date";
+        r.products[0].tracks = [
+          { name: "   " },
+          { name: "Track A", share: "10", balance: "5000", returns: ["1.5", "bad"] },
+          { name: "Track B", returns: "nope" },
+        ];
+        delete r.products[0].components;
+        r.products[0].coverageCost = null;
+        r.products[0].coverages = [{ name: "" }, { name: "Disability", pct: "75", monthly: "100" }];
+        r.products[0].expectedAnnuity = "2100";
+        r.products[0].insuredSalary = "";
+      }),
+    );
+    if (typeof report === "string") throw new Error(report);
+
+    const product = report.products[0];
+    expect(product.policyNumber).toBe("123456789");
+    expect(product.feeDeposit).toBeNull();
+    expect(product.joinDate).toBeNull();
+    expect(product.tracks).toHaveLength(2);
+    expect(product.tracks[0]).toMatchObject({
+      name: "Track A",
+      share: 10,
+      balance: 5000,
+      returns: [1.5, null],
+    });
+    expect(product.tracks[1].returns).toEqual([]);
+    expect(product.components).toBeNull();
+    expect(product.coverageCost).toBeNull();
+    expect(product.coverages).toEqual([{ name: "Disability", pct: 75, monthly: 100 }]);
+    expect(product.expectedAnnuity).toBe(2100);
+    expect(product.insuredSalary).toBeNull();
+  });
+
+  it("reads agent metadata and insurance fields with their monthly premium", () => {
+    const report = parsePensionReport(
+      edit((r) => {
+        r.summary.totalSavings = 412001.5;
+        r.issuedAt = "2026-07-15";
+        r.agent = { name: "  Agent  ", agency: "", phone: 123, email: "agent@example.com" };
+        r.insurance[0].premium = 120;
+        r.insurance[0].premiumFrequency = "annual";
+        delete r.insurance[0].coverage;
+        delete r.insurance[0].insurer;
+        r.insurance[0].provider = "Provider";
+      }),
+    );
+    if (typeof report === "string") throw new Error(report);
+
+    expect(report.totalSavings).toBe(412001.5);
+    expect(report.agent).toEqual({
+      name: "Agent",
+      agency: null,
+      phone: null,
+      email: "agent@example.com",
+    });
+    expect(report.insurance[0]).toMatchObject({
+      provider: "Provider",
+      premium: 10,
+      coverage: null,
+    });
+  });
+
+  it("falls through an empty insurer to the provider name", () => {
+    const report = parsePensionReport(
+      edit((r) => {
+        r.insurance[0].insurer = "";
+        r.insurance[0].provider = "Migdal";
+      }),
+    );
+    if (typeof report === "string") throw new Error(report);
+    expect(report.insurance[0].provider).toBe("Migdal");
+  });
+
+  it("accepts a report without insurance, agent metadata or product tracks", () => {
+    const report = parsePensionReport(
+      edit((r) => {
+        delete (r as unknown as Record<string, unknown>).insurance;
+        delete r.agent;
+        delete r.issuedAt;
+        r.products[1].tracks = "not a list";
+      }),
+    );
+    if (typeof report === "string") throw new Error(report);
+
+    expect(report.insurance).toEqual([]);
+    expect(report.agent).toBeNull();
+    expect(report.issuedAt).toBeNull();
+    expect(report.products[1].tracks).toEqual([]);
+  });
+
+  it("refuses malformed products and insurance entries", () => {
+    expect(
+      parsePensionReport(
+        edit((r) => {
+          delete (r as unknown as Record<string, unknown>).summary;
+        }),
+      ),
+    ).toContain("summary is required");
+    expect(
+      parsePensionReport(
+        edit((r) => {
+          (r as unknown as Record<string, unknown>).summary = [];
+        }),
+      ),
+    ).toContain("summary is required");
+    expect(
+      parsePensionReport(
+        edit((r) => {
+          (r.products as unknown[])[0] = null;
+        }),
+      ),
+    ).toContain("product 1 must be an object");
+    expect(
+      parsePensionReport(
+        edit((r) => {
+          delete r.products[0].name;
+        }),
+      ),
+    ).toContain("name is required");
+    expect(
+      parsePensionReport(
+        edit((r) => {
+          delete r.products[0].provider;
+        }),
+      ),
+    ).toContain("provider is required");
+    expect(
+      parsePensionReport(
+        edit((r) => {
+          r.products[0].feeDeposit = 10.5;
+        }),
+      ),
+    ).toContain("feeDeposit must be a percentage up to 10");
+    expect(
+      parsePensionReport(
+        edit((r) => {
+          r.products = [];
+        }),
+      ),
+    ).toContain("non-empty list");
+    expect(
+      parsePensionReport(
+        edit((r) => {
+          r.products = Array.from({ length: 201 }, () => ({ ...r.products[0] }));
+        }),
+      ),
+    ).toContain("at most 200 products");
+    expect(
+      parsePensionReport(
+        edit((r) => {
+          (r as unknown as Record<string, unknown>).insurance = {};
+        }),
+      ),
+    ).toContain("insurance must be a list");
+    expect(
+      parsePensionReport(
+        edit((r) => {
+          (r.insurance as unknown[])[0] = null;
+        }),
+      ),
+    ).toContain("insurance 1 must be an object");
+    expect(
+      parsePensionReport(
+        edit((r) => {
+          delete r.insurance[0].name;
+        }),
+      ),
+    ).toContain("name is required");
+    expect(
+      parsePensionReport(
+        edit((r) => {
+          delete r.insurance[0].insurer;
+        }),
+      ),
+    ).toContain("insurer is required");
+    expect(
+      parsePensionReport(
+        edit((r) => {
+          delete r.insurance[0].premium;
+        }),
+      ),
+    ).toContain("premium is required");
+    expect(
+      parsePensionReport(
+        edit((r) => {
+          r.insurance = Array.from({ length: 51 }, () => ({ ...r.insurance[0] }));
+        }),
+      ),
+    ).toContain("at most 50 insurance policies");
+  });
+
+  it("omits the employer and number tail when there is nothing to show", () => {
+    const product = parsed().products[0];
+
+    expect(reportAssetName({ ...product, employer: null, policyNumber: "abc" })).toBe(product.name);
   });
 });
 
@@ -270,5 +476,42 @@ describe("pension report import", () => {
       .prepare("SELECT monthly_deposit AS deposit FROM assets WHERE type = 'study_fund'")
       .get() as { deposit: number | null };
     expect(study.deposit).toBeNull();
+  });
+
+  it("stores null agent fields and no insured when the report has no member or agent", () => {
+    const report = parsePensionReport(
+      edit((r) => {
+        delete r.agent;
+        (r as unknown as Record<string, unknown>).member = "";
+      }),
+    );
+    if (typeof report === "string") throw new Error(report);
+
+    importPensionReport(1, report);
+    const policy = holder.db
+      .prepare(
+        "SELECT agent_name AS agentName, agent_phone AS agentPhone, insured FROM insurance_policies",
+      )
+      .get();
+    expect(policy).toEqual({ agentName: null, agentPhone: null, insured: null });
+  });
+
+  it("fills coverage on an existing policy that had none", () => {
+    importPensionReport(1, parsed());
+    holder.db.prepare("UPDATE insurance_policies SET coverage = NULL").run();
+
+    const report = parsePensionReport(
+      edit((r) => {
+        r.insurance[0].coverage = 777777;
+      }),
+    );
+    if (typeof report === "string") throw new Error(report);
+    importPensionReport(1, report);
+
+    expect(count("SELECT COUNT(*) AS n FROM insurance_policies")).toBe(1);
+    const policy = holder.db.prepare("SELECT coverage FROM insurance_policies").get() as {
+      coverage: number;
+    };
+    expect(policy.coverage).toBe(777777);
   });
 });

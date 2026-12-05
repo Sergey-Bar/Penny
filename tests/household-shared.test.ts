@@ -67,6 +67,23 @@ describe("profiles share the household completely", () => {
     ).toBe(200);
     expect((await (await prefs.GET(req(b, "preferences?key=studio"))).json()).value).toBeNull();
   });
+
+  it("accepts the appearance preference that hides the markets section", async () => {
+    const put = await prefs.PUT(
+      req(a, "preferences", {
+        key: "investments-markets",
+        value: { hidden: true },
+        revision: 0,
+      }),
+    );
+    expect(put.status).toBe(200);
+    expect(
+      (await (await prefs.GET(req(a, "preferences?key=investments-markets"))).json()).value,
+    ).toEqual({ hidden: true });
+    expect(
+      (await (await prefs.GET(req(b, "preferences?key=investments-markets"))).json()).value,
+    ).toBeNull();
+  });
 });
 
 describe("047 household preferences migration", () => {

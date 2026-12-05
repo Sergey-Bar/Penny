@@ -1,0 +1,326 @@
+import { describe, expect, it, vi } from "vitest";
+import { ApiError } from "@/server/lib/api-error";
+import { IMPORT_LIMITS, type NormalizedRow } from "@/lib/import/types";
+
+const access = vi.hoisted(() => ({
+  enabled: false,
+  user: null as { id: string } | null,
+  role: null as "editor" | "viewer" | null,
+}));
+
+vi.mock("@/server/lib/user-access", () => ({
+  accessEnabled: () => access.enabled,
+  currentUser: () => access.user,
+  membership: () => access.role,
+}));
+
+import {
+  assertBodySize,
+  coerceNormalizedRows,
+  readBody,
+  readBoundedBytes,
+  readBoundedFormData,
+  readBoundedJson,
+  requireImportEditor,
+} from "@/server/lib/import/request";
+
+const failure = async (fn: () => unknown) => {
+  try {
+    await fn();
+  } catch (error) {
+    return error as ApiError;
+  }
+  throw new Error("expected the call to throw");
+};
+
+const base = (overrides: Record<string, unknown> = {}) => ({
+  rowIndex: 1,
+  date: "2024-03-05",
+  description: "Coffee",
+  amount: 50,
+  kind: "expense",
+  accountId: 1,
+  ...overrides,
+});
+
+describe("request body bounds", () => {
+  it("ignores a missing content-length and accepts a body under the cap", async () => {
+    const empty = new Request("http://127.0.0.1/x", { method: "GET" });
+    expect(() => assertBodySize(empty)).not.toThrow();
+    expect(Array.from(await readBoundedBytes(empty))).toEqual([]);
+
+    const request = new Request("http://127.0.0.1/x", {
+      method: "POST",
+      body: "abc",
+      headers: { "content-length": "3" },
+    });
+    expect(new TextDecoder().decode(await readBoundedBytes(request, 10))).toBe("abc");
+  });
+
+  it("rejects a declared body over the cap before reading it", async () => {
+    const request = new Request("http://127.0.0.1/x", {
+      method: "POST",
+      headers: { "content-length": "100" },
+    });
+    const error = await failure(() => assertBodySize(request, 10));
+    expect(error.status).toBe(413);
+    expect(error.code).toBe("tooLarge");
+  });
+
+  it("stops a chunked body that crosses the cap", async () => {
+    const request = new Request("http://127.0.0.1/x", {
+      method: "POST",
+      body: new Uint8Array(32),
+    });
+    request.headers.delete("content-length");
+    const error = await failure(() => readBoundedBytes(request, 16));
+    expect(error.status).toBe(413);
+    expect(error.code).toBe("tooLarge");
+  });
+
+  it("rejects malformed JSON and a non-object JSON body", async () => {
+    const bad = new Request("http://127.0.0.1/x", { method: "POST", body: "{" });
+    expect((await failure(() => readBoundedJson(bad))).code).toBe("bad_json");
+
+    for (const body of ["null", "[]", '"text"']) {
+      const request = new Request("http://127.0.0.1/x", { method: "POST", body });
+      const error = await failure(() => readBody(request));
+      expect(error.status).toBe(400);
+      expect(error.code).toBe("bad_json");
+    }
+
+    const ok = new Request("http://127.0.0.1/x", { method: "POST", body: '{"a":1}' });
+    expect(await readBody<{ a: number }>(ok)).toEqual({ a: 1 });
+  });
+
+  it("reports invalid multipart bytes as a bad request", async () => {
+    const request = new Request("http://127.0.0.1/x", {
+      method: "POST",
+      headers: { "content-type": "text/plain" },
+      body: "not multipart",
+    });
+    const error = await failure(() => readBoundedFormData(request));
+    expect(error.status).toBe(400);
+    expect(error.code).toBe("bad_json");
+  });
+
+  it("allows import only for an editor when access control is on", async () => {
+    const request = new Request("http://127.0.0.1/x");
+    access.enabled = false;
+    expect(() => requireImportEditor(request, 1)).not.toThrow();
+
+    access.enabled = true;
+    access.user = null;
+    expect(
+      (() => {
+        try {
+          requireImportEditor(request, 1);
+        } catch (error) {
+          return error as ApiError;
+        }
+      })()?.code,
+    ).toBe("forbidden");
+
+    access.user = { id: "u1" };
+    access.role = "viewer";
+    let error: ApiError | undefined;
+    try {
+      requireImportEditor(request, 1);
+    } catch (caught) {
+      error = caught as ApiError;
+    }
+    expect(error?.status).toBe(403);
+
+    access.role = "editor";
+    expect(() => requireImportEditor(request, 1)).not.toThrow();
+    access.enabled = false;
+    access.user = null;
+    access.role = null;
+  });
+});
+
+describe("normalized row coercion branches", () => {
+  it("rejects a non-array/empty body and an oversized row list", () => {
+    expect(() => coerceNormalizedRows(null)).toThrow(ApiError);
+    expect(() => coerceNormalizedRows({})).toThrow(ApiError);
+    expect(() => coerceNormalizedRows([])).toThrow(ApiError);
+    const tooMany = Array.from({ length: IMPORT_LIMITS.maxRows + 1 }, () => base());
+    expect(
+      (() => {
+        try {
+          coerceNormalizedRows(tooMany);
+        } catch (error) {
+          return error as ApiError;
+        }
+      })()?.code,
+    ).toBe("tooManyRows");
+  });
+
+  it("rejects malformed row objects at each field", () => {
+    const cases: [unknown, string][] = [
+      [null, "bad_json"],
+      [{ ...base(), date: 1 }, "bad_json"],
+      [{ ...base(), description: null }, "bad_json"],
+      [{ ...base(), amount: "50" }, "bad_json"],
+      [{ ...base(), amount: Number.POSITIVE_INFINITY }, "bad_json"],
+      [{ ...base(), kind: "refund" }, "bad_json"],
+      [{ ...base(), accountId: "1" }, "accountMissing"],
+      [{ ...base(), accountId: 1.5 }, "accountMissing"],
+      [{ ...base(), accountId: 0 }, "accountMissing"],
+      [{ ...base(), signedAmount: Number.NaN }, "bad_json"],
+    ];
+    for (const [item, code] of cases) {
+      const error = (() => {
+        try {
+          coerceNormalizedRows([item]);
+        } catch (caught) {
+          return caught as ApiError;
+        }
+      })();
+      expect(error?.code).toBe(code);
+    }
+  });
+
+  it("enforces the destination account and unique row indexes", () => {
+    expect(() => coerceNormalizedRows([base()], { accountId: 1 })).not.toThrow();
+    expect(
+      (() => {
+        try {
+          coerceNormalizedRows([base()], { accountId: 2 });
+        } catch (error) {
+          return error as ApiError;
+        }
+      })()?.code,
+    ).toBe("accountMismatch");
+    expect(
+      (() => {
+        try {
+          coerceNormalizedRows([base({ rowIndex: 5 }), base({ rowIndex: 5 })]);
+        } catch (error) {
+          return error as ApiError;
+        }
+      })()?.code,
+    ).toBe("duplicateRowIndex");
+    expect(
+      (() => {
+        try {
+          coerceNormalizedRows([base({ signedAmount: 50 })]);
+        } catch (error) {
+          return error as ApiError;
+        }
+      })()?.code,
+    ).toBe("bad_json");
+  });
+
+  it("computes a signed amount for every kind/refund combination", () => {
+    expect(coerceNormalizedRows([base({ kind: "expense", refund: false })])[0].signedAmount).toBe(
+      -50,
+    );
+    expect(coerceNormalizedRows([base({ kind: "expense", refund: true })])[0].signedAmount).toBe(
+      50,
+    );
+    expect(coerceNormalizedRows([base({ kind: "income" })])[0].signedAmount).toBe(50);
+    expect(
+      coerceNormalizedRows([base({ kind: "transfer", signedAmount: -50 })])[0].signedAmount,
+    ).toBe(-50);
+    expect(
+      coerceNormalizedRows([base({ kind: "expense", refund: true, signedAmount: 50 })])[0]
+        .signedAmount,
+    ).toBe(50);
+  });
+
+  it("fills defaults and filters optional fields", () => {
+    const [row] = coerceNormalizedRows([
+      {
+        ...base({
+          rowIndex: undefined,
+          processedDate: undefined,
+          categoryId: 7,
+          categorySource: undefined,
+          tags: ["a", 2, "b"],
+          owner: "u1",
+          businessSharePct: 25,
+          memo: "note",
+          originalAmount: 40,
+          originalCurrency: "USD",
+          installmentNumber: 2,
+          installmentTotal: 6,
+          identifier: "id-1",
+          balance: 900,
+          kindSource: undefined,
+          confidence: 0.4,
+          reasons: [null, 5, { code: 1 }, { code: "ruleApplied" }],
+        }),
+        signedAmount: -50,
+      },
+    ]);
+    expect(row).toMatchObject({
+      rowIndex: 1,
+      processedDate: "2024-03-05",
+      categoryId: 7,
+      categorySource: "none",
+      tags: ["a", "b"],
+      owner: "u1",
+      businessSharePct: 25,
+      memo: "note",
+      originalAmount: 40,
+      originalCurrency: "USD",
+      installmentNumber: 2,
+      installmentTotal: 6,
+      identifier: "id-1",
+      balance: 900,
+      kindSource: "default",
+      confidence: 0.4,
+    });
+    expect(row.reasons).toEqual([{ code: "ruleApplied" }]);
+    expect(row.amount).toBe(50);
+  });
+
+  it("keeps explicit row optional values and uses fallbacks for missing ones", () => {
+    const [row] = coerceNormalizedRows([
+      {
+        ...base({ rowIndex: 2, accountId: 1 }),
+        processedDate: "2024-03-06",
+        categoryId: "x",
+        categorySource: "user",
+        tags: "not-an-array",
+        owner: 3,
+        businessSharePct: "10",
+        memo: 4,
+        originalAmount: "4",
+        originalCurrency: 5,
+        installmentNumber: "2",
+        installmentTotal: "6",
+        identifier: 7,
+        balance: "9",
+        kindSource: "sign",
+        confidence: "0.5",
+        reasons: "none",
+      },
+    ]);
+    expect(row).toMatchObject({
+      processedDate: "2024-03-06",
+      categoryId: null,
+      categorySource: "user",
+      tags: [],
+      owner: null,
+      businessSharePct: 0,
+      memo: null,
+      originalAmount: null,
+      originalCurrency: null,
+      installmentNumber: null,
+      installmentTotal: null,
+      identifier: null,
+      balance: null,
+      kindSource: "sign",
+      confidence: 0,
+      reasons: [],
+    });
+  });
+
+  it("maps a row directly onto a NormalizedRow shape", () => {
+    const [row] = coerceNormalizedRows([base()]);
+    const typed: NormalizedRow = row;
+    expect(typed.kind).toBe("expense");
+  });
+});

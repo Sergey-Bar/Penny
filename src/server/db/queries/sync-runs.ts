@@ -2,6 +2,7 @@ import "server-only";
 
 import { getDb } from "../index";
 import type { SyncRun } from "@/lib/types";
+import { redact } from "@/server/lib/redact";
 
 export function createSyncRun(
   workspaceId: number,
@@ -56,7 +57,7 @@ export function failSyncRun(id: number, errorMessage: string): void {
        SET status = 'failed', completed_at = datetime('now'), error_message = ?
        WHERE id = ?`,
     )
-    .run(errorMessage, id);
+    .run(redact(errorMessage), id);
 }
 
 /**
@@ -79,7 +80,7 @@ export function latestSyncStartMs(): number | null {
   const row = getDb().prepare("SELECT MAX(started_at) AS at FROM sync_runs").get() as {
     at: string | null;
   };
-  const ms = row.at ? Date.parse(`${row.at.replace(" ", "T")}Z`) : NaN;
+  const ms = row.at ? Date.parse(`${row.at.replace(" ", "T")}Z`) : Number.NaN;
   return Number.isFinite(ms) ? ms : null;
 }
 

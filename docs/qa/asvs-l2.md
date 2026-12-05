@@ -37,7 +37,7 @@ Status: mapped. The gaps are listed at the end and tracked in `docs/qa/scorecard
 | V6.4 | Key storage | Owner-only key file, `tests/security/crypto.test.ts`; OS keychain is a tracked gap |
 | V7.1 | Error handling | `handle`/`errorResponse`; `tests/route-wrapper.test.ts`, `tests/response-contract.test.ts` |
 | V7.2 | Error logging | `src/server/lib/log.ts`, `tests/security/redaction.test.ts`, `tests/log-event.test.ts` |
-| V8.1 | Data protection | Encryption at rest for credentials; backups encrypted |
+| V8.1 | Data protection | Credentials are AES-256-GCM encrypted at rest and backups are encrypted; the SQLite ledger is plaintext unless the OS disk is encrypted (accepted risk, `docs/qa/security-findings.md`, expiry 2027-06-01) |
 | V8.2 | Client-side storage | No secrets in localStorage; the privacy flag is a cookie |
 | V8.3 | Sensitive data in requests | `tests/privacy.test.ts`, `tests/security/redaction.test.ts` |
 | V9.1 | Communication security | Loopback by default; remote access behind Cloudflare Access, `tests/proxy-remote.test.ts` |
@@ -80,9 +80,9 @@ Each finding gets a severity, a reproduction, a regression test and a re-test da
 | Gap | Impact | Owner | Decision / expiry |
 |---|---|---|---|
 | OS keychain (DPAPI/Keychain/libsecret) instead of a key file | Disk read of the key file plus the DB decrypts secrets | crypto | Separate hardening epic; register 2027-06-01 |
-| SQLCipher for the database | Transactions are plaintext in SQLite | crypto | Separate hardening epic; register 2027-06-01 |
+| SQLCipher for the database | Transactions are plaintext in SQLite. **v1.1.3 accepts this risk** with OS FDE (BitLocker/FileVault/LUKS), app lock, encrypted backups and an owner-only data directory; the UI does not claim database encryption. Re-test: `tests/encryption-key.test.ts` (copied DB without key does not decrypt credentials). | crypto | Accepted in v1.1.3; separate hardening epic, expiry 2027-06-01 |
 | ZAP active scan in weekly job | Not yet automated | security | Open; register 2027-03-01 |
 | External penetration test | No independent adversarial result | Maintainer | Open; register 2027-03-01 |
-| Scraper process/container isolation | A compromised scraper shares the server process and can read the DB and key | security | Accepted for v1.1.1; separate epic 2027-06-01 |
+| Scraper process/container isolation | A compromised scraper shares the server process and can read the DB and key | security | Accepted for v1.1.3; separate epic 2027-06-01 |
 
 The status, evidence and expiry for every row are kept in `docs/qa/security-findings.md`.

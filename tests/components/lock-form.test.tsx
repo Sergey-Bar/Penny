@@ -1,9 +1,12 @@
-import { screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { LockForm } from "@/components/settings/lock-form";
 import { expectNoSeriousA11yViolations, jsonResponse, stubFetch } from "./helpers";
-import { render } from "@testing-library/react";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("LockForm", () => {
   it("renders one labelled password field with the submit disabled while empty", () => {
@@ -52,6 +55,23 @@ describe("LockForm", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("lock.wait");
   });
 
+  it("unlocks and redirects to the requested next path on success", async () => {
+    const user = userEvent.setup();
+    const assign = vi.spyOn(window.location, "assign").mockImplementation(() => {});
+    const fetch = stubFetch(() => jsonResponse({ ok: true }));
+    render(<LockForm next="/accounts" />);
+
+    await user.type(screen.getByLabelText("lock.label"), "secret");
+    await user.click(screen.getByRole("button", { name: "lock.submit" }));
+
+    await waitFor(() => expect(assign).toHaveBeenCalledWith("/accounts"));
+    expect(fetch).toHaveBeenCalledWith(
+      "/api/lock/unlock",
+      expect.objectContaining({ method: "POST" }),
+    );
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("still explains a network failure instead of leaving the form spinning", async () => {
     const user = userEvent.setup();
     stubFetch(() => Promise.reject(new Error("offline")));
@@ -83,8 +103,60 @@ describe("LockForm", () => {
     expect(screen.getByRole("button", { name: "lock.passkey" })).toBeInTheDocument();
   });
 
+  it("explains a passkey that cannot produce a PRF instead of failing silently", async () => {
+    const user = userEvent.setup();
+    const fetch = stubFetch(() => jsonResponse({ error: "no_prf" }, 400));
+    render(<LockForm next="/home" hasPasskey />);
+
+    await user.click(screen.getByRole("button", { name: "lock.passkey" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("lock.noPrf");
+    expect(fetch).toHaveBeenCalledWith(
+      "/api/lock/unlock",
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
+
+  it("shows the wait copy when a passkey attempt is rate limited", async () => {
+    const user = userEvent.setup();
+    stubFetch(() => jsonResponse({ error: "wait", retryAfter: 30 }, 429));
+    render(<LockForm next="/home" hasPasskey />);
+
+    await user.click(screen.getByRole("button", { name: "lock.passkey" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("lock.wait");
+  });
+
+  it("explains a cancelled and a rejected passkey prompt", async () => {
+    const user = userEvent.setup();
+    stubFetch(() => jsonResponse({ options: { challenge: "AAAA" }, prfSalts: {} }));
+    const get = vi
+      .fn()
+      .mockRejectedValueOnce(Object.assign(new Error("cancelled"), { name: "NotAllowedError" }))
+      .mockRejectedValueOnce(new Error("boom"));
+    vi.stubGlobal("navigator", { credentials: { get } });
+    render(<LockForm next="/home" hasPasskey />);
+
+    await user.click(screen.getByRole("button", { name: "lock.passkey" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("lock.cancelled");
+
+    await user.click(screen.getByRole("button", { name: "lock.passkey" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("lock.passkeyWrong"));
+  });
+
   it("has no serious or critical axe violations", async () => {
     const { container } = render(<LockForm next="/home" />);
+    await expectNoSeriousA11yViolations(container);
+  });
+
+  it("has no serious or critical axe violations with an error shown", async () => {
+    const user = userEvent.setup();
+    stubFetch(() => jsonResponse({}, 401));
+    const { container } = render(<LockForm next="/home" />);
+
+    await user.type(screen.getByLabelText("lock.label"), "secret{enter}");
+    await screen.findByRole("alert");
+
     await expectNoSeriousA11yViolations(container);
   });
 });

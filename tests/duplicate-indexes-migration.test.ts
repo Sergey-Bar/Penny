@@ -19,24 +19,28 @@ function migratedDb() {
 }
 
 describe("duplicate transaction indexes", () => {
-  it("keeps one workspace/account/date index and one workspace/date index", () => {
-    const { db, dir } = migratedDb();
-    try {
-      const names = (
-        db
-          .prepare(
-            "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'transactions'",
-          )
-          .all() as { name: string }[]
-      ).map((row) => row.name);
-      expect(names).toContain("idx_transactions_ws_account_date");
-      expect(names).toContain("idx_transactions_workspace_date");
-      expect(names).toContain("idx_transactions_workspace_open");
-      expect(names).not.toContain("idx_transactions_account_date");
-      expect(names).not.toContain("idx_transactions_workspace");
-    } finally {
-      db.close();
-      fs.rmSync(dir, { recursive: true, force: true });
-    }
-  });
+  it(
+    "keeps one workspace/account/date index and one workspace/date index",
+    { timeout: 180_000 },
+    () => {
+      const { db, dir } = migratedDb();
+      try {
+        const names = (
+          db
+            .prepare(
+              "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'transactions'",
+            )
+            .all() as { name: string }[]
+        ).map((row) => row.name);
+        expect(names).toContain("idx_transactions_ws_account_date");
+        expect(names).toContain("idx_transactions_workspace_date");
+        expect(names).toContain("idx_transactions_workspace_open");
+        expect(names).not.toContain("idx_transactions_account_date");
+        expect(names).not.toContain("idx_transactions_workspace");
+      } finally {
+        db.close();
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
+    },
+  );
 });

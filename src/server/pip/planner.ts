@@ -18,8 +18,6 @@ interface PlanInput {
   categoryNames: string[];
 }
 
-const HEBREW = /[\u0590-\u05FF]/;
-
 function has(text: string, words: string[]): boolean {
   return words.some((word) => text.includes(word));
 }
@@ -93,7 +91,6 @@ function extractYears(text: string): number | null {
 }
 
 function calculatorPlan(input: PlanInput, question: string): PipToolPlan | null {
-  const he = HEBREW.test(question) || input.locale === "he";
   const amount = extractAmount(question);
   const percent = extractPercent(question);
   const years = extractYears(question);
@@ -181,7 +178,7 @@ function calculatorPlan(input: PlanInput, question: string): PipToolPlan | null 
       name: "calculator.run",
       args: { name: "gross_net", gross: amount, sex: "man", extraPoints: 0 },
     };
-  return he ? null : null;
+  return null;
 }
 
 export function planTools(input: PlanInput): PipToolPlan[] {
@@ -198,7 +195,7 @@ export function planTools(input: PlanInput): PipToolPlan[] {
   const period = spendingPeriod(input, question);
   const category = findCategory(question, input.categoryNames);
   const merchantMatch = original.match(
-    /(?:at|with|merchant|אצל|אצל|ל)([A-Za-z\u0590-\u05FF][\w\u0590-\u05FF .&'-]{2,40})/,
+    /(?:\bat\s*|\bwith\s*|\bmerchant\s*|אצל\s*|ל\s*)([A-Za-z\u0590-\u05FF][\w\u0590-\u05FF .&'-]{2,40})/,
   );
   const merchant = merchantMatch?.[1]?.trim();
 

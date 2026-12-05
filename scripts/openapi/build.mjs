@@ -119,7 +119,7 @@ function operation(apiPath, method, policy, roles) {
 
 export function buildOpenApi(policies) {
   const paths = {};
-  for (const apiPath of Object.keys(policies).sort()) {
+  for (const apiPath of Object.keys(policies).sort((a, b) => a.localeCompare(b))) {
     const policy = policies[apiPath];
     const entry = {};
     for (const method of METHODS) {

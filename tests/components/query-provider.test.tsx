@@ -31,6 +31,29 @@ describe("QueryProvider", () => {
     expect(screen.getByText("failed")).toBeInTheDocument();
   });
 
+  it("lets a card with its own error state opt out of the toast", async () => {
+    function SilentQuery() {
+      const query = useQuery({
+        queryKey: ["query-provider-silent"],
+        queryFn: async () => {
+          throw new Error("markets unavailable");
+        },
+        retry: false,
+        meta: { silentError: true },
+      });
+      return <p>{query.isError ? "inline error" : "loading"}</p>;
+    }
+
+    render(
+      <QueryProvider>
+        <SilentQuery />
+      </QueryProvider>,
+    );
+
+    expect(await screen.findByText("inline error")).toBeInTheDocument();
+    expect(toastError).not.toHaveBeenCalled();
+  });
+
   it("does not toast a query that resolves", async () => {
     function WorkingQuery() {
       const query = useQuery({
