@@ -45,6 +45,7 @@ const LANGS = {
     related: "פיצ'רים קשורים",
     used: "הפיצ'רים שבמדריך",
     more: "לדף המלא",
+    download: "הורדה",
     moreGuides: "לכל המדריכים",
     feature: "יכולת",
     fullTable: "לטבלת ההשוואה המלאה, מול כל המוצרים",
@@ -73,6 +74,7 @@ const LANGS = {
     related: "Related features",
     used: "Features used in this guide",
     more: "Full page",
+    download: "Download",
     moreGuides: "All guides",
     feature: "Capability",
     fullTable: "The full comparison table, against every product",
@@ -169,11 +171,8 @@ for (const [lang, t] of Object.entries(LANGS)) {
     "",
   );
   const footer = grab(feat, /<footer>[\s\S]*?<\/footer>\n/, "footer")[0];
-  const dlBtn = grab(
-    chrome,
-    /<a class="btn btn-primary cta-btn"[^>]*data-dl[^>]*>[^<]*<\/a>/,
-    "download button",
-  )[0].replace(" cta-btn", "");
+  // The top bar has no download button any more: a feature page's own call to action opens the install page.
+  const dlBtn = `<a class="btn btn-primary" href="install.html">${t.download}</a>`;
   const cards = Object.fromEntries(
     [
       ...feat.matchAll(
@@ -198,6 +197,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       .replace(/(<meta property="og:description" content=")[^"]*/, `$1${clip(plain(desc))}`)
       .replace(/Penny\/((?:en\/)?)features\.html"/g, `Penny/$1${file}"`);
     let bar = chrome.replace(/features\.html" hreflang/g, `${file}" hreflang`);
+    const foot = footer.replace(/features\.html" hreflang/g, `${file}" hreflang`);
     if (current === "features") bar = bar.replace("<summary>", '<summary aria-current="page">');
     else if (current)
       bar = bar.replaceAll(
@@ -209,14 +209,38 @@ for (const [lang, t] of Object.entries(LANGS)) {
       t.dir + file,
       pageHead +
         `<script type="application/ld+json">${jsonLd(ld || pageLd(file, title, desc))}</script>\n` +
-        `</head>\n<body>\n${bar}\n${NOTE}<main id="main">\n${body}</main>\n\n${footer}\n` +
-        `<script type="module" src="${t.up}theme.js?v=0.5.0-29"></script>\n<script type="module" src="${t.up}site.js?v=0.5.0-70"></script>\n<script type="module" src="${t.up}os-lead.js"></script>\n</body>\n</html>\n`,
+        `</head>\n<body>\n${bar}\n${NOTE}<main id="main">\n${body}</main>\n\n${foot}\n` +
+        `<script type="module" src="${t.up}assets/site-chrome.js?v=1"></script>\n<script type="module" src="${t.up}theme.js?v=0.5.0-29"></script>\n<script type="module" src="${t.up}site.js?v=0.5.0-70"></script>\n<script type="module" src="${t.up}os-lead.js"></script>\n</body>\n</html>\n`,
     );
   };
+  // ---- the other hand-written pages: the same top bar, footer and stylesheet as every other page ----
+  for (const name of ["install.html", "privacy.html", "terms.html"]) {
+    const swap = (s) => s.replace(/features\.html" hreflang/g, `${name}" hreflang`);
+    let h = read(t.dir + name)
+      .replace(/(?:<a class="skip"[^\n]*\n\n?)?<header class="nav">[\s\S]*?<\/header>\n/, swap(chrome))
+      .replace(
+        /<link rel="stylesheet" href="((?:\.\.\/)?)styles\.css\?v=[^"]*">/,
+        '<link rel="stylesheet" href="$1assets/site.css?v=1">',
+      )
+      .replace(/assets\/fonts\/assistant-/g, "assets/fonts/rubik-");
+    h = h.includes("<footer>")
+      ? h.replace(/<footer>[\s\S]*?<\/footer>\n/, swap(footer))
+      : h.replace(/<\/main>\n\n?/, `</main>\n\n${swap(footer)}\n`);
+    if (!h.includes("assets/site-chrome.js"))
+      h = h.replace(
+        /<script type="module" src="((?:\.\.\/)?)theme\.js/,
+        '<script type="module" src="$1assets/site-chrome.js?v=1"></script>\n$&',
+      );
+    write(t.dir + name, h);
+  }
+
   const crumbs = (parentHref, parent, here) =>
     `      <nav class="crumbs" aria-label="${t.crumbs}"><a href="${parentHref}">${parent}</a><span aria-hidden="true">/</span><span aria-current="page">${here}</span></nav>\n`;
-  const pageHead = (crumb, h1, lead, cta = "") =>
-    `  <div class="page-head">\n    <div class="wrap">\n${crumb}      <h1>${h1}</h1>\n      <p class="lead">${lead}</p>\n${cta}    </div>\n  </div>\n\n`;
+  // A feature page's head stands beside its first screenshot (`shot`), like the homepage's hero.
+  const pageHead = (crumb, h1, lead, cta = "", shot = "") =>
+    shot
+      ? `  <div class="page-head page-hero">\n    <div class="wrap">\n      <div class="hero-copy">\n${crumb}      <h1>${h1}</h1>\n      <p class="lead">${lead}</p>\n${cta}      </div>\n      ${shot.replace(' loading="lazy"', ' fetchpriority="high"')}\n    </div>\n  </div>\n\n`
+      : `  <div class="page-head">\n    <div class="wrap">\n${crumb}      <h1>${h1}</h1>\n      <p class="lead">${lead}</p>\n${cta}    </div>\n  </div>\n\n`;
   const shotTag = (s) => {
     const src = `${t.up}${path.posix.dirname(s.shot)}/${lang}/${path.posix.basename(s.shot)}.webp`;
     if (
@@ -314,6 +338,9 @@ for (const [lang, t] of Object.entries(LANGS)) {
     if (!card) throw new Error(`build-pages: no card f-${p.id} in ${t.dir}features.html`);
     const file = featureFile(p);
     const cta = `      <div class="cta">${dlBtn}</div>\n`;
+    const [first, ...rest] = c.sections;
+    const heroShot = first.shot && !first.embed ? shotTag(first) : "";
+    const sections = heroShot ? [{ ...first, shot: undefined }, ...rest] : c.sections;
     shell({
       file,
       title: card.title,
@@ -321,8 +348,8 @@ for (const [lang, t] of Object.entries(LANGS)) {
       current: "features",
       ld: faqLd(file, c.faq),
       body:
-        pageHead(crumbs("features.html", t.features, card.title), c.h1, c.intro, cta) +
-        steps(c.sections) +
+        pageHead(crumbs("features.html", t.features, card.title), c.h1, c.intro, cta, heroShot) +
+        steps(sections) +
         know(c.know) +
         faq(c.faq) +
         featureCards(t.related, p.related, p.slug),

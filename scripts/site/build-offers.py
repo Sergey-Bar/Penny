@@ -481,10 +481,11 @@ def write_page(lang, d, file, title, desc, main_html, crumb=None):
     i, j = s.index('<main id="main">'), s.index('</main>') + len('</main>')
     s = s[:i] + main_html + s[j:]
     s = re.sub(r'(data-lang="(?:he|en)" href="[^"]*?)features\.html', lambda m: m.group(1) + file, s)
+    s = re.sub(r'features\.html(" hreflang="(?:he|en)" lang=)', lambda m: file + m.group(1), s)  # the footer's language link
     # The top bar marks the offers section as the current one, not "Features".
     k = s.index('</header>')
     bar = s[:k].replace('<summary aria-current="page">', '<summary>')
-    assert bar.count('<li><a href="benefits.html">') == 1, 'offers link in the top bar'
+    assert bar.count('<li><a href="benefits.html">') >= 1, 'offers link in the top bar'  # the bar and the mobile menu
     s = bar.replace('<li><a href="benefits.html">', '<li><a href="benefits.html" aria-current="%s">' % ('page' if file == 'benefits.html' else 'true')) + s[k:]
     url = ORIGIN + d + file
     ld = [{'@context': 'https://schema.org', '@type': 'WebPage', 'inLanguage': lang, 'url': url, 'name': title.replace(' · Penny', ''), 'description': desc,
