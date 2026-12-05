@@ -511,7 +511,7 @@ async function openHeroDownload(page: import("@playwright/test").Page) {
   await page.locator(".ch-1 .opt-download").click();
 }
 
-test("the hero's call to action: hover opens two icon options without moving anything", async ({ page }) => {
+test("the hero's call to action: hover opens two icon options and the whole group stays centred", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/poc-home.html");
   const cta = page.locator(".ch-1 .start-cta");
@@ -522,7 +522,16 @@ test("the hero's call to action: hover opens two icon options without moving any
   await expect(go).toHaveAttribute("aria-expanded", "false");
   await expect(demo).toBeHidden();
   await expect(download).toBeHidden();
-  const rest = await page.evaluate(() => { const g = document.querySelector(".start-go")!.getBoundingClientRect(); return { go: { left: g.left, top: g.top + scrollY }, stats: document.querySelector(".hero-stats")!.getBoundingClientRect().top + scrollY }; });
+  // The visible group (the button, plus the options once open) against the hero's centre line, in page coordinates.
+  const measure = () => page.evaluate(() => {
+    const go = document.querySelector(".ch-1 .start-go")!.getBoundingClientRect();
+    const shown = getComputedStyle(document.querySelector(".ch-1 .start-options")!).visibility === "visible";
+    const boxes = [go, ...(shown ? [...document.querySelectorAll(".ch-1 .start-opt")].map((e) => e.getBoundingClientRect()) : [])];
+    const hero = document.querySelector(".ch-1 .hero-stats")!.getBoundingClientRect();
+    return { boxes: boxes.length, go: { top: go.top + scrollY, height: go.height }, stats: hero.top + scrollY, mid: (Math.min(...boxes.map((r) => r.left)) + Math.max(...boxes.map((r) => r.right))) / 2, centre: innerWidth / 2 };
+  });
+  const rest = await measure();
+  expect(Math.abs(rest.mid - rest.centre)).toBeLessThanOrEqual(2);
   await go.hover();
   await expect(demo).toBeVisible();
   await expect(download).toBeVisible();
@@ -538,9 +547,9 @@ test("the hero's call to action: hover opens two icon options without moving any
   await download.hover();
   await expect.poll(() => width(download)).toBeGreaterThan(100);
   await expect(download.locator("span")).toBeVisible();
-  // Nothing moved: the button and the line under it are where they were on the page.
-  const open = await page.evaluate(() => { const g = document.querySelector(".start-go")!.getBoundingClientRect(); return { go: { left: g.left, top: g.top + scrollY }, stats: document.querySelector(".hero-stats")!.getBoundingClientRect().top + scrollY }; });
-  expect(open.go.left).toBeCloseTo(rest.go.left, 0);
+  // Open, the whole group (button and options) is centred; the row height and the line under it did not move.
+  await expect.poll(async () => { const o = await measure(); return o.boxes === 3 && Math.abs(o.mid - o.centre) <= 2; }).toBe(true);
+  const open = await measure();
   expect(open.go.top).toBeCloseTo(rest.go.top, 0);
   expect(open.stats).toBeCloseTo(rest.stats, 0);
   await download.click();
@@ -570,7 +579,7 @@ test("the hero's call to action by keyboard: Tab reaches both options, Escape fo
 });
 
 for (const colorScheme of ["light", "dark"] as const) {
-  test(`the phone hero: one tap opens the two options with their words, and the stats pill is one card (${colorScheme})`, async ({ browser }) => {
+  test(`the phone hero: one tap turns the button into the two options in its own row, and the stats pill is one card (${colorScheme})`, async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, locale: "he-IL", colorScheme });
     const page = await context.newPage();
     await page.route("https://api.github.com/**", (route) => route.abort());
@@ -581,10 +590,17 @@ for (const colorScheme of ["light", "dark"] as const) {
     const goBox = (await go.boundingBox())!;
     expect(goBox.height).toBeGreaterThanOrEqual(44);
     expect(goBox.height).toBeLessThanOrEqual(48);
+    const goTop = goBox.y + (await page.evaluate(() => scrollY));
     await go.tap();
     await expect(go).toHaveAttribute("aria-expanded", "true");
+    // The button gives way to the options in the same row; the focus moves on to the first of them.
+    await expect(go).toBeHidden();
+    await expect(page.locator(".ch-1 .opt-demo")).toBeFocused();
+    await expect.poll(() => page.locator(".ch-1 .start-options").evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
     const opts = await page.locator(".ch-1 .start-opt").evaluateAll((els) => els.map((e) => ({ r: e.getBoundingClientRect().toJSON(), label: e.querySelector("span")!.getBoundingClientRect().width })));
     expect(opts).toHaveLength(2);
+    const scrolled = await page.evaluate(() => scrollY);
+    for (const o of opts) { expect(Math.abs(o.r.top + scrolled - goTop)).toBeLessThanOrEqual(2); expect(Math.abs(o.r.height - goBox.height)).toBeLessThanOrEqual(2); }
     expect(Math.abs(opts[0].r.top - opts[1].r.top)).toBeLessThanOrEqual(1); // one compact row
     expect(Math.abs(opts[0].r.width - opts[1].r.width)).toBeLessThanOrEqual(1);
     for (const o of opts) {

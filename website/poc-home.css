@@ -460,27 +460,29 @@ dd { margin: 0; }
 /* With JS and motion: one button. */
 @media (prefers-reduced-motion: no-preference) {
   html.js:not(.motion-off) .ch-1 .start-go { display: inline-flex; gap: 10px; }
-  /* A mouse: hovering or focusing the button opens two round icon options beside it, at its inline end. They are
-     positioned out of flow, so nothing moves; each widens to its words on its own hover or focus. Escape folds them
+  /* A mouse: hovering or focusing the button opens two round icon options at its inline end, sliding out from behind
+     it while the button moves aside by half their width, so the group stays centred on the page. Only translate and
+     opacity change: nothing else moves. Each option widens to its words on its own hover or focus. Escape folds them
      (.is-closed, poc-home.js) until the pointer or the focus leaves. */
   @media (hover: hover) and (pointer: fine) {
-    html.js:not(.motion-off) .ch-1 .start-cta { position: relative; width: fit-content; margin-inline: auto; }
-    html.js:not(.motion-off) .ch-1 .start-options { position: absolute; inset-block: 0; inset-inline-start: 100%; width: max-content; flex-wrap: nowrap; align-items: center; gap: 8px; padding-inline-start: 10px; opacity: 0; visibility: hidden; translate: 10px 0; transition: opacity 240ms var(--ease), translate 420ms var(--ease), visibility 0s linear 240ms; }
-    html.js:not(.motion-off) .ch-1 .start-cta:is(:hover, :focus-within, .is-open):not(.is-closed) .start-options { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s; }
+    html.js:not(.motion-off) .ch-1 .start-cta { --half: 57px; position: relative; width: fit-content; margin-inline: auto; } /* half of 10 + 48 + 8 + 48; JS keeps it live */
+    html.js:not(.motion-off) .ch-1 .start-go { position: relative; z-index: 1; transition: translate 420ms var(--ease), background-color 160ms var(--ease), box-shadow 160ms var(--ease), transform 120ms var(--ease); }
+    html.js:not(.motion-off) .ch-1 .start-cta:is(:hover, :focus-within, .is-open):not(.is-closed) .start-go { translate: var(--half) 0; }
+    html.js:not(.motion-off) .ch-1 .start-options { position: absolute; inset-block: 0; inset-inline-start: 100%; width: max-content; flex-wrap: nowrap; align-items: center; gap: 8px; padding-inline-start: 10px; opacity: 0; visibility: hidden; translate: calc(var(--half) + 28px) 0; transition: opacity 240ms var(--ease), translate 420ms var(--ease), visibility 0s linear 240ms; }
+    html.js:not(.motion-off) .ch-1 .start-cta:is(:hover, :focus-within, .is-open):not(.is-closed) .start-options { opacity: 1; visibility: visible; translate: var(--half) 0; transition-delay: 0s; }
     html.js:not(.motion-off) .ch-1 .start-cta:is(:hover, :focus-within, .is-open):not(.is-closed) .start-go .arw { translate: -3px 0; }
     html.js:not(.motion-off) .ch-1 .start-opt { display: grid; grid-template-columns: 20px 0fr; gap: 0; min-height: 48px; min-width: 48px; padding-inline: 14px; font-size: 15px; transition: grid-template-columns 320ms var(--ease), gap 320ms var(--ease), background-color 160ms var(--ease), box-shadow 160ms var(--ease); }
     html.js:not(.motion-off) .ch-1 .start-opt:is(:hover, :focus-visible) { grid-template-columns: 20px 1fr; gap: 8px; }
   }
-  /* Touch: the first tap opens the two options inline, words shown; beside the button when they fit, else just below. */
+  /* Touch: the first tap turns the button into the two options, with their words, in the same row and height. */
   @media not ((hover: hover) and (pointer: fine)) {
     html.js:not(.motion-off) .ch-1 .start-options { display: none; }
-    html.js:not(.motion-off) .ch-1 .start-cta.is-open .start-options { display: flex; animation: start-open 360ms var(--ease); }
-    html.js:not(.motion-off) .ch-1 .start-cta.is-open .start-go .arw { rotate: -90deg; }
-    html.js:not(.motion-off) .ch-1 .start-go .arw { transition: rotate 360ms var(--ease); }
+    html.js:not(.motion-off) .ch-1 .start-cta.is-open .start-go { display: none; }
+    html.js:not(.motion-off) .ch-1 .start-cta.is-open .start-options { display: flex; animation: start-open 280ms var(--ease); }
   }
 }
-@keyframes start-open { from { opacity: 0; translate: 0 -6px; } }
-@media (max-width: 560px) { .ch-1 .start-go { min-height: 48px; padding-inline: 24px; font-size: 16px; } }
+@keyframes start-open { from { opacity: 0; scale: 0.97; } }
+@media (max-width: 560px) { .ch-1 .start-go { min-height: 46px; padding-inline: 24px; font-size: 16px; } } /* the options' row height */
 
 /* The project facts: one quiet pill under the buttons. */
 .hero-stats { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; margin: 28px 0 0; padding: 5px; list-style: none; border-radius: 24px; background: color-mix(in srgb, var(--surface) 72%, transparent); box-shadow: var(--shadow-1); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--ink-2); font-size: 14px; line-height: 1.2; }

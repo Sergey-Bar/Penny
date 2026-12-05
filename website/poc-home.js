@@ -1201,12 +1201,17 @@ function initStartCta(cta) {
   const go = cta?.querySelector(".start-go");
   if (!go) return;
   const fine = matchMedia("(hover: hover) and (pointer: fine)");
+  // The button moves aside by half the options' live width (an option widens to its words), so the group stays centred.
+  const options = cta.querySelector(".start-options");
+  if (options && "ResizeObserver" in window) new ResizeObserver(() => { if (options.offsetWidth) cta.style.setProperty("--half", `${options.offsetWidth / 2}px`); }).observe(options);
   const sync = () => go.setAttribute("aria-expanded", String(!cta.classList.contains("is-closed")
     && (cta.classList.contains("is-open") || (fine.matches && cta.matches(":hover, :focus-within")))));
   go.addEventListener("click", () => {
     cta.classList.remove("is-closed");
     cta.classList.toggle("is-open");
     sync();
+    // On touch the button gives way to the options: the focus goes on to the first of them.
+    if (!fine.matches && cta.classList.contains("is-open")) cta.querySelector(".start-opt")?.focus();
   });
   cta.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
