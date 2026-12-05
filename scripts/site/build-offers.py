@@ -2,7 +2,7 @@
 Usage: python scripts/site/build-offers.py website   (run it after scripts/site/build-pages.mjs)
 The offers page compares affiliate offers; each topic page answers one search (bank fees, trading accounts,
 cash-flow apps, and one page per provider). None of them names the site's own product in its content."""
-import re, sys, os, html, json
+import re, sys, os, html, json, hashlib
 site = sys.argv[1]
 os.chdir(site)
 ORIGIN = 'https://sergey-bar.github.io/Penny/'
@@ -33,35 +33,47 @@ I = {
  'umbrella': svg('<path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9zM12 12v6a2 2 0 0 0 4 0"/>'),
  'calendar': svg('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'),
  'star': svg('<path d="M12 3.500l2.700 5.500 6 .900-4.350 4.200 1 6-5.350-2.800-5.350 2.800 1-6L3.300 9.900l6-.900z"/>'),
- 'yes': '<svg class="mark yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>',
- 'no': '<svg class="mark no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>',
- 'na': '<svg class="mark na" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 12h10"/></svg>',
+ 'yes': '<svg class="ox-mark yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>',
+ 'no': '<svg class="ox-mark no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+ 'na': '<svg class="ox-mark na" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 12h10"/></svg>',
 }
 
-def rowhead(icon, text): return '<span class="crit">%s<span>%s</span></span>' % (I[icon], text)
+def rowhead(icon, text): return '<span class="ox-crit">%s<span>%s</span></span>' % (I[icon], text)
 def val(v, n=''): return '<b>%s</b>%s' % (v, '<small>%s</small>' % n if n else '')
 def badge(text, up='', logo=''):
-    if logo: return '<img class="brand-badge" src="%sassets/logos/%s" alt="" width="40" height="40" loading="lazy" decoding="async">' % (up, logo)
-    return '<span class="brand-badge" aria-hidden="true">%s</span>' % text
+    if logo: return '<img class="row-logo ox-badge" src="%sassets/logos/%s" alt="" width="44" height="44" loading="lazy" decoding="async">' % (up, logo)
+    return '<span class="ox-badge" aria-hidden="true">%s</span>' % text
 
-def table(cid, cap, head, rows, offer_cols=(), cls=''):
+def plain(h):
+    """A header cell as plain text, for the label each value carries when a table stacks into cards on phones."""
+    h = re.sub(r'<(span|i)[^>]*aria-hidden="true"[^>]*>.*?</\1>', '', h, flags=re.S)
+    return html.escape(re.sub(r'\s+', ' ', html.unescape(re.sub('<[^>]+>', ' ', h))).strip(), quote=True)
+
+def table(cid, cap, head, rows, offer_cols=(), cls='', own_rows=0):
+    """A comparison table. Wide screens: a hairline table whose head row sticks under the top bar.
+    Phones: every row stacks into a card, each value under its column's name (data-label)."""
+    labels = [plain(h) for h in head]
     th = ''.join('<th scope="col"%s>%s</th>' % (' class="is-offer"' if i - 1 in offer_cols else '', h) for i, h in enumerate(head))
-    body = ''.join('<tr><th scope="row">%s</th>%s</tr>' % (r[0], ''.join('<td%s>%s</td>' % (' class="is-offer"' if i in offer_cols else '', c) for i, c in enumerate(r[1:]))) for r in rows)
-    return ('<div class="partners-table criteria-table %s" role="region" tabindex="0" aria-labelledby="%s"><table><caption id="%s">%s</caption><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>'
+    body = ''.join('<tr%s><th scope="row">%s</th>%s</tr>' % (' class="is-own"' if n < own_rows else '', r[0], ''.join(
+        '<td data-label="%s"%s>%s</td>' % (labels[i + 1], ' class="is-offer"' if i in offer_cols else '', c) for i, c in enumerate(r[1:]))) for n, r in enumerate(rows))
+    return ('<div class="ox-table %s" role="region" tabindex="0" aria-labelledby="%s"><table><caption id="%s">%s</caption><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>'
             % (cls, cid, cid, cap, th, body))
 
-def card(kind, name, points, steps, terms, href, cta, badge_html):
-    """An offer in scan-first form: one line per benefit, the number first."""
+def card(kind, name, points, steps, terms, href, cta, badge_html, lang):
+    """An offer in scan-first form: one line per benefit, the number first, then the terms, the date and the disclosure."""
+    m = M[lang]
     pts = ''.join('<li>%s<span><b>%s</b> %s</span></li>' % (I[i], b, t) for i, b, t in points)
-    ol = ('<ol>%s</ol>' % ''.join('<li>%s</li>' % x for x in steps)) if steps else ''
-    return ('<div class="offer-card"><div class="offer-brand">%s<div><p class="partner-kind">%s</p><h3>%s</h3></div></div><ul class="offer-points">%s</ul>%s<p class="partner-terms">%s</p>'
-            '<a class="btn btn-primary" rel="sponsored noopener" target="_blank" href="%s">%s</a></div>') % (badge_html, kind, name, pts, ol, terms, href, cta)
-
-def tldr(label, items):
-    return ''  # the hero tiles and the offer cards already say this once
+    ol = ('<ol class="ox-steps">%s</ol>' % ''.join('<li>%s</li>' % x for x in steps)) if steps else ''
+    return ('<article class="ox-offer"><header class="ox-offer-head">%s<div><p class="ox-kind">%s</p><h3>%s</h3></div></header><ul class="ox-points">%s</ul>%s'
+            '<p class="ox-terms"><b>%s</b> %s</p><div class="ox-offer-foot"><a class="btn btn-primary" rel="sponsored noopener" target="_blank" href="%s">%s</a>'
+            '<p class="ox-fine"><span class="ox-tag">%s</span><span>%s</span></p></div></article>') % (badge_html, kind, name, pts, ol, m['terms'], terms, href, cta, m['aff'], m['asof'])
 
 def mono(text):
     return '<span class="row-logo mono" aria-hidden="true">%s</span>' % text
+
+def stats(items):
+    """Key figures in the hero: the number first, what it is under it."""
+    return '<ul class="ox-stats">%s</ul>' % ''.join('<li><b>%s</b><span>%s</span></li>' % q for q in items)
 
 # ---------- data ----------
 # ONE ZERO plans, from onezerobank.com/plans (read 2026-12-01).
@@ -309,14 +321,38 @@ TILES = {
         ('ibi.co.il.png', 'IBI Trade', '₪300', 'gift into the trading account', 1), ('riseup.co.il.png', 'RiseUp', 'A free month', 'then 50% off for two months', 2)],
 }
 
+# Words the offer cards, the hero and the foot of every page share.
+M = {
+ 'he': dict(terms='תנאים:', aff='קישור שותפים', asof='נבדק ב-1 בדצמבר 2026', disclose='גילוי נאות', sources='מקורות ותאריכי בדיקה',
+            compares='מה משווים כאן'),
+ 'en': dict(terms='Terms:', aff='Affiliate link', asof='Checked 1 December 2026', disclose='Disclosure', sources='Sources and dates',
+            compares='What this page compares'),
+}
+
+def block(title, body, sub=''):
+    """One titled section of a page: a heading, an optional line under it, then the table, cards or offer."""
+    return '<div class="ox-block"><div class="ox-block-head"><h2>%s</h2>%s</div>%s</div>' % (title, '<p>%s</p>' % sub if sub else '', body)
+
+def hero(lang, h1, lead, extra='', crumbs=''):
+    """The page head: what the page compares, when it was checked, and the affiliate disclosure, before anything else."""
+    m = M[lang]
+    meta = '<p class="ox-meta"><span class="ox-chip ox-chip-date">%s</span><span class="ox-chip">%s</span></p>' % (META[lang][1], META[lang][0])
+    disclose = '<p class="ox-disclose"><b>%s</b> %s</p>' % (m['disclose'], T[lang]['note'])
+    return ('<div class="page-head ox-hero">\n    <div class="wrap">\n      %s<h1>%s</h1>\n      <p class="lead">%s</p>\n      %s\n      %s\n      %s\n    </div>\n  </div>\n'
+            % (crumbs, h1, lead, meta, disclose, extra))
+
+def sources(lang, srcs):
+    return ('<section class="ox-sources" aria-labelledby="src-h"><div class="wrap"><h2 id="src-h">%s</h2>%s</div></section>'
+            % (M[lang]['sources'], ''.join('<p>%s</p>' % q for q in srcs)))
+
 def main(lang, up):
     t = T[lang]; x = X[lang]; he = lang == 'he'; b = t['bank']; tr = t['trade']; r = t['riseup']
     mark = lambda v: I['yes'] + '<span class="sr">%s</span>' % ('כן' if he else 'Yes') if v else I['na'] + '<span class="sr">%s</span>' % ('לא' if he else 'No')
-    plans = ''.join('<li><h4>%s</h4><p class="plan-price">%s</p><p>%s</p><p class="plan-fit">%s</p></li>' % q for q in PLANS[lang])
+    plans = ''.join('<li><h3>%s</h3><p class="ox-plan-price">%s</p><p>%s</p><p class="ox-plan-fit">%s</p></li>' % q for q in PLANS[lang])
     matrix = table('cmp-plans', b['plans_cap'], [b['feature'], 'Zero', 'One', 'One+', 'One Business'],
-                   [[row[0] if he else row[1]] + [mark(v) for v in row[2:]] for row in PLAN_ROWS], cls='marks-table')
+                   [[row[0] if he else row[1]] + [mark(v) for v in row[2:]] for row in PLAN_ROWS], cls='ox-marks')
     money = lambda v: '<b>%s ₪</b>' % v if he else '<b>₪%s</b>' % v
-    img = lambda f: '<img class="row-logo" src="%sassets/logos/%s" alt="" width="22" height="22" loading="lazy" decoding="async">' % (up, f)
+    img = lambda f: '<img class="row-logo" src="%sassets/logos/%s" alt="" width="24" height="24" loading="lazy" decoding="async">' % (up, f)
     oz = [('Zero', ('0 ₪', 'תשלום לפי שימוש'), ('לפי התעריפון', '')), ('One', ('0 ₪', 'בהעברת 5,000 ₪ בחודש, אחרת 49 ₪'), ('0 ₪', '')),
           ('One+', ('0 ₪', 'בהעברת 10,000 ₪ בחודש, אחרת 89 ₪'), ('0 ₪', '')), ('One Business', ('0 ₪', 'בהעברת 5,000 ₪ בחודש, אחרת 49 ₪'), ('0 ₪', ''))]
     if not he:
@@ -327,62 +363,51 @@ def main(lang, up):
     rows = [[img('onezero.png') + 'ONE ZERO ' + n_, val(*price), val(*cardfee)] for n_, price, cardfee in oz]
     rows += [[(img(q[0]) if q[0] else mono((q[1] if he else q[2])[0])) + (q[1] if he else q[2]), val(span(q[3], q[4]), track if q[3] != q[4] else ''), money(q[5])] for q in BANK_FEES[1:]]
     rows.append([img('pepper.co.il.png') + ('פפר (לאומי)' if he else 'Pepper (Leumi)'), val('0 ₪' if he else '₪0', 'אין עמלות עו״ש בסיסיות' if he else 'No basic account fees'), val('לפי התעריפון' if he else 'Per the fee schedule')])
-    fees = table('cmp-bank', b['fees_cap'], b['cols'], rows, cls='fees-table')
-    bank = (tldr(x['short'], x['bank_tldr'])
-            + '<div class="offer-top">%s<div class="offer-compare"><h2>%s</h2><ul class="plan-cards">%s</ul></div></div><h2 class="offer-h">%s</h2>%s'
-              '<h2 class="offer-h">%s</h2>%s<p class="offer-source">%s</p>'
-            % (card(b['kind'], b['name'], x['bank_points'], b['steps'], b['terms'], L['bank'], b['cta'], badge('', up, 'onezero.png')),
-               b['plans_h'], plans, b['plans_more'], matrix, b['fees_h'], fees, b['src']))
+    fees = table('cmp-bank', b['fees_cap'], b['cols'], rows, cls='ox-providers', own_rows=4)
+    plan_list = '<ul class="ox-plans">%s</ul>' % plans
+    bank_card = card(b['kind'], b['name'], x['bank_points'], b['steps'], b['terms'], L['bank'], b['cta'], badge('', up, 'onezero.png'), lang)
+    bank = ('<div class="ox-split">%s%s</div>%s%s'
+            % (bank_card, block(b['plans_h'], plan_list), block(b['plans_more'], matrix), block(b['fees_h'], fees)))
 
     acc = ACCOUNTS[lang]
-    low = '<i class="best">%s</i>' % acc['low']
+    low = '<i class="ox-best">%s</i>' % acc['low']
     trows = [[(img(logo) if logo else mono(short)) + name] + [val(c[0], c[1]) + (low if len(c) > 2 else '') for c in cells] for name, logo, short, cells in acc['rows']]
-    trade_table = table('cmp-trading', tr['cap'], acc['cols'], trows, cls='accounts-table')
+    trade_table = table('cmp-trading', tr['cap'], acc['cols'], trows, cls='ox-providers ox-wide')
     p, i = tr['psagot'], tr['ibi']
-    trade = (tldr(x['short'], x['trade_tldr'])
-             + '<div class="offer-pair">%s%s</div><h2 class="offer-h">%s</h2>%s<p class="offer-source">%s</p>'
-             % (card(p['kind'], p['name'], x['psagot_points'], [], x['psagot_terms'], L['psagot'], p['cta'], badge('', up, 'psagot.co.il.png')),
-                card(i['kind'], i['name'], x['ibi_points'], [], x['ibi_terms'], L['ibi'], i['cta'], badge('', up, 'ibi.co.il.png')),
-                x['trade_h'], trade_table, x['trade_src']))
+    psagot_card = card(p['kind'], p['name'], x['psagot_points'], [], x['psagot_terms'], L['psagot'], p['cta'], badge('', up, 'psagot.co.il.png'), lang)
+    ibi_card = card(i['kind'], i['name'], x['ibi_points'], [], x['ibi_terms'], L['ibi'], i['cta'], badge('', up, 'ibi.co.il.png'), lang)
+    trade = '<div class="ox-pair">%s%s</div>%s' % (psagot_card, ibi_card, block(x['trade_h'], trade_table))
 
     phead = [r['crit']] + [(img(PLAT_LOGO[n]) if n in PLAT_LOGO else mono(PLAT_BADGE[n])) + n for n in PLATFORMS]
-    rise = (tldr(x['short'], x['rise_tldr'])
-            + '<div class="offer-pair">%s</div><h2 class="offer-h">%s</h2>%s<p class="offer-source">%s</p>'
-            % (card(r['kind'], r['name'], x['rise_points'], [], r['terms'], L['riseup'], r['cta'], badge('', up, 'riseup.co.il.png')),
-               r['h'], table('cmp-riseup', r['cap'], phead, platform_table(lang) + [[rowhead('star', STAND[lang][0])] + ['<span class="plain">%s</span>' % b for a, b in STAND[lang][1]]], offer_cols=(0,)), r['src']))
-
     plat = platform_table(lang)
+    rise_card = card(r['kind'], r['name'], x['rise_points'], [], r['terms'], L['riseup'], r['cta'], badge('', up, 'riseup.co.il.png'), lang)
+    stand = [[rowhead('star', STAND[lang][0])] + ['<span class="plain">%s</span>' % b_ for a_, b_ in STAND[lang][1]]]
+    rise = '<div class="ox-pair ox-solo">%s</div>%s' % (rise_card, block(r['h'], table('cmp-riseup', r['cap'], phead, plat + stand, offer_cols=(0,), cls='ox-marks ox-wide')))
+
     P = dict(
-        bank_card=card(b['kind'], b['name'], x['bank_points'], b['steps'], b['terms'], L['bank'], b['cta'], badge('', up, 'onezero.png')),
-        plans='<ul class="plan-cards">%s</ul>' % plans, matrix=matrix, fees=fees, bank_src=b['src'],
-        psagot_card=card(p['kind'], p['name'], x['psagot_points'], [], x['psagot_terms'], L['psagot'], p['cta'], badge('', up, 'psagot.co.il.png')),
-        ibi_card=card(i['kind'], i['name'], x['ibi_points'], [], x['ibi_terms'], L['ibi'], i['cta'], badge('', up, 'ibi.co.il.png')),
-        accounts=trade_table, trade_src=x['trade_src'],
-        houses=table('cmp-houses', tr['cap'], acc['cols'], trows[:6], cls='accounts-table'),
+        bank_card=bank_card, plans=plan_list, matrix=matrix, fees=fees, bank_src=b['src'],
+        psagot_card=psagot_card, ibi_card=ibi_card, accounts=trade_table, trade_src=x['trade_src'],
+        houses=table('cmp-houses', tr['cap'], acc['cols'], trows[:6], cls='ox-providers ox-wide'),
         facts={n: table('facts-%s' % n, acc['cols'][0], [acc['cols'][0], acc['rows'][k][0]],
-                        [[rowhead(ic, col), val(c[0], c[1])] for ic, col, c in zip(['fee', 'il', 'globe', 'deposit', 'plus'], acc['cols'][1:], acc['rows'][k][3])], cls='facts-table')
+                        [[rowhead(ic, col), val(c[0], c[1])] for ic, col, c in zip(['fee', 'il', 'globe', 'deposit', 'plus'], acc['cols'][1:], acc['rows'][k][3])], cls='ox-facts')
                for n, k in (('psagot', 0), ('ibi', 1))},
-        rise_card=card(r['kind'], r['name'], x['rise_points'], [], r['terms'], L['riseup'], r['cta'], badge('', up, 'riseup.co.il.png')),
-        platforms=table('cmp-platforms', r['cap'], phead, plat, offer_cols=(0,)), rise_src=r['src'],
-        rise_facts=table('facts-riseup', r['cap'], [r['crit'], 'RiseUp'], [[q[0], q[1]] for q in plat], cls='facts-table'),
+        rise_card=rise_card,
+        platforms=table('cmp-platforms', r['cap'], phead, plat, offer_cols=(0,), cls='ox-marks ox-wide'), rise_src=r['src'],
+        rise_facts=table('facts-riseup', r['cap'], [r['crit'], 'RiseUp'], [[q[0], q[1]] for q in plat], cls='ox-facts'),
     )
     icons = [I['bank'], I['chart'], I['flow']]
-    tabs = ''.join('<button type="button" role="tab" id="ot-%d" aria-controls="op-%d" aria-selected="%s" data-tab-hash="%s"%s>%s%s</button>'
+    tabs = ''.join('<button type="button" role="tab" id="ot-%d" aria-controls="op-%d" aria-selected="%s" data-tab-hash="%s"%s>%s<span>%s</span></button>'
                    % (n, n, 'true' if n == 0 else 'false', HASHES[n], '' if n == 0 else ' tabindex="-1"', icons[n], t['tabs'][n]) for n in range(3))
-    panels = ''.join('<div class="offer-panel" role="tabpanel" id="op-%d" aria-labelledby="ot-%d" tabindex="0"%s>%s</div>' % (n, n, '' if n == 0 else ' hidden', body)
+    # No `hidden` in the markup: site-offers.css hides the unselected panels only when JS runs, so without JS all three show.
+    panels = ''.join('<div class="ox-panel" role="tabpanel" id="op-%d" aria-labelledby="ot-%d" tabindex="0">%s</div>' % (n, n, body)
                      for n, body in enumerate([bank, trade, rise]))
-    # Sources and the affiliate note move to the foot of the page, beside the site's own disclaimer.
-    srcs = re.findall(r'<p class="offer-source">(.*?)</p>', panels, flags=re.S)
-    panels = re.sub(r'<p class="offer-source">.*?</p>', '', panels, flags=re.S)
-    tiles = '<ul class="offer-tiles">%s</ul>' % ''.join(
-        '<li><button type="button" data-tab-target="ot-%d"><img src="%sassets/logos/%s" alt="" width="44" height="44" decoding="async"><span class="tile-name">%s</span><b>%s</b><span class="tile-sub">%s</span></button></li>'
+    srcs = [b['src'], x['trade_src'], r['src']]
+    tiles = '<ul class="ox-tiles">%s</ul>' % ''.join(
+        '<li><button type="button" data-tab-target="ot-%d"><span class="ox-tile-brand"><img class="row-logo" src="%sassets/logos/%s" alt="" width="36" height="36" decoding="async"><span>%s</span></span><b>%s</b><span class="ox-tile-sub">%s</span></button></li>'
         % (tab, up, logo, name, big, sub) for logo, name, big, sub, tab in TILES[lang])
-    meta = '<p class="offer-meta"><span>%s</span><span>%s</span></p>' % META[lang]
-    faq = related(lang, '')
-    notes = '<section class="offers-notes"><div class="wrap"><p>%s</p>%s</div></section>' % (t['note'], ''.join('<p>%s</p>' % q for q in srcs))
-    return ('<main id="main">\n  <div class="page-head offers-head">\n    <div class="wrap">\n      <h1>%s</h1>\n      <p class="lead">%s</p>\n      %s\n      %s\n    </div>\n  </div>\n'
-            '  <section class="offers">\n    <div class="wrap">\n      <div class="tabs offer-tabs" role="tablist" aria-label="%s">%s</div>\n      %s\n    </div>\n  </section>\n  %s\n  %s\n</main>'
-            % (t['h1'], t['lead'], meta, tiles, t['tabs_label'], tabs, panels, faq, notes)), P
+    return ('<main id="main" class="ox-page">\n  %s'
+            '  <section class="ox-band">\n    <div class="wrap">\n      <div class="ox-tabs" role="tablist" aria-label="%s">%s</div>\n      %s\n    </div>\n  </section>\n  %s\n  %s\n</main>'
+            % (hero(lang, t['h1'], t['lead'], tiles), t['tabs_label'], tabs, panels, related(lang, 'benefits.html'), sources(lang, srcs))), P
 
 
 # ---------- topic pages ----------
@@ -432,39 +457,55 @@ W = {
             houses='Next to the other investment houses', full_trade='The full comparison, banks included', full_bank='Compare the fees with ten banks', full_flow='Compare with four other platforms'),
 }
 
+ARROW = '<svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>'
+GLYPH = {'benefits.html': 'gift', 'bank-fees.html': 'fee', 'trading-accounts.html': 'chart', 'cashflow-apps.html': 'flow',
+         'one-zero.html': 'bank', 'psagot-trade.html': 'il', 'ibi-trade.html': 'globe', 'riseup.html': 'person'}
+
 def related(lang, current):
-    """Links between the offers page and its topic pages, so each is one click from the others."""
-    w = W[lang]
-    items = [('benefits.html', w['all'])] + [(f, v[4]) for f, v in TOPICS[lang].items()]
-    return ('<nav class="topic-links" aria-labelledby="more-h"><div class="wrap"><h2 id="more-h">%s</h2><ul>%s</ul></div></nav>'
-            % (w['more'], ''.join('<li><a href="%s">%s</a></li>' % q for q in items if q[0] != current)))
+    """Links between the offers page and its topic pages, so each is one click from the others: the homepage's card grid."""
+    w, t = W[lang], T[lang]
+    items = [('benefits.html', w['all'], t['lead'])] + [(f, v[4], v[2]) for f, v in TOPICS[lang].items()]
+    cards = ''.join('<a class="feat" href="%s"><div class="glyph" aria-hidden="true">%s</div><h3>%s</h3><p>%s</p></a>' % (f, I[GLYPH[f]], name, sub)
+                    for f, name, sub in items if f != current)
+    return ('<section id="related" class="ox-related" aria-labelledby="more-h"><div class="wrap"><div class="head"><h2 id="more-h">%s</h2></div><div class="feat-grid ox-grid">%s</div></div></section>'
+            % (w['more'], cards))
 
 def topic_body(lang, file, P):
-    w, t = W[lang], T[lang]
-    h = lambda text: '<h2 class="offer-h">%s</h2>' % text
-    go = lambda href, text: '<p class="topic-more"><a href="%s">%s</a></p>' % (href, text)
+    w, t, x = W[lang], T[lang], X[lang]
+    go = lambda href, text: '<p class="ox-more"><a class="more" href="%s"><span>%s</span>%s</a></p>' % (href, text, ARROW)
+    pair = lambda *cards: '<div class="ox-pair%s">%s</div>' % (' ox-solo' if len(cards) == 1 else '', ''.join(cards))
     if file == 'bank-fees.html':
-        return h(t['bank']['fees_cap']) + P['fees'] + h(t['bank']['plans_h']) + P['plans'] + h(t['bank']['plans_more']) + P['matrix'] + h(w['offer']) + '<div class="offer-pair">%s</div>' % P['bank_card'], [P['bank_src']]
+        return (block(t['bank']['fees_cap'], P['fees']) + block(t['bank']['plans_h'], P['plans']) + block(t['bank']['plans_more'], P['matrix'])
+                + block(w['offer'], pair(P['bank_card']))), [P['bank_src']], x['bank_tldr']
     if file == 'trading-accounts.html':
-        return h(X[lang]['trade_h']) + P['accounts'] + h(w['offers']) + '<div class="offer-pair">%s%s</div>' % (P['psagot_card'], P['ibi_card']), [P['trade_src']]
+        return block(x['trade_h'], P['accounts']) + block(w['offers'], pair(P['psagot_card'], P['ibi_card'])), [P['trade_src']], []
     if file == 'cashflow-apps.html':
-        return h(t['riseup']['h']) + P['platforms'] + h(w['offer']) + '<div class="offer-pair">%s</div>' % P['rise_card'], [P['rise_src']]
+        return block(t['riseup']['h'], P['platforms']) + block(w['offer'], pair(P['rise_card'])), [P['rise_src']], []
     if file == 'one-zero.html':
-        return ('<div class="offer-pair">%s</div>' % P['bank_card'] + h(w['plans']) + P['plans'] + h(t['bank']['plans_more']) + P['matrix'] + go('bank-fees.html', w['full_bank'])), [P['bank_src']]
+        return (block(w['offer'], pair(P['bank_card'])) + block(w['plans'], P['plans']) + block(t['bank']['plans_more'], P['matrix'] + go('bank-fees.html', w['full_bank']))), [P['bank_src']], x['bank_tldr']
     if file in ('psagot-trade.html', 'ibi-trade.html'):
         n = file.split('-')[0]
-        return ('<div class="offer-pair">%s</div>' % P[n + '_card'] + h(w['glance']) + P['facts'][n] + h(w['houses']) + P['houses'] + go('trading-accounts.html', w['full_trade'])), [P['trade_src']]
-    return ('<div class="offer-pair">%s</div>' % P['rise_card'] + h(w['glance']) + P['rise_facts'] + go('cashflow-apps.html', w['full_flow'])), [P['rise_src']]
+        return (block(w['offer'], pair(P[n + '_card'])) + block(w['glance'], P['facts'][n]) + block(w['houses'], P['houses'] + go('trading-accounts.html', w['full_trade']))), [P['trade_src']], \
+            [(q[1], q[2]) for q in x[n + '_points']]
+    return (block(w['offer'], pair(P['rise_card'])) + block(w['glance'], P['rise_facts'] + go('cashflow-apps.html', w['full_flow']))), [P['rise_src']], x['rise_tldr']
 
 def topic_main(lang, file, P):
     h1, _title, lead, intro, label = TOPICS[lang][file]
     w, t = W[lang], T[lang]
-    body, srcs = topic_body(lang, file, P)
-    crumbs = '<nav class="crumbs" aria-label="%s"><a href="benefits.html">%s</a><span aria-hidden="true">/</span><span aria-current="page">%s</span></nav>' % (w['crumbs'], t['nav'], label)
-    notes = '<section class="offers-notes"><div class="wrap"><p>%s</p>%s</div></section>' % (t['note'], ''.join('<p>%s</p>' % q for q in srcs))
-    return ('<main id="main">\n  <div class="page-head offers-head topic-head">\n    <div class="wrap">\n      %s\n      <h1>%s</h1>\n      <p class="lead">%s</p>\n      <p class="offer-meta"><span>%s</span><span>%s</span></p>\n    </div>\n  </div>\n'
-            '  <section class="offers topic">\n    <div class="wrap">\n      %s%s\n    </div>\n  </section>\n  %s\n  %s\n</main>'
-            % (crumbs, h1, lead, META[lang][0], META[lang][1], '<p class="topic-intro">%s</p>' % intro if intro else '', body, related(lang, file), notes))
+    body, srcs, figures = topic_body(lang, file, P)
+    crumbs = '<nav class="crumbs" aria-label="%s"><a href="benefits.html">%s</a><span aria-hidden="true">/</span><span aria-current="page">%s</span></nav>\n      ' % (w['crumbs'], t['nav'], label)
+    return ('<main id="main" class="ox-page">\n  %s'
+            '  <section class="ox-band ox-topic">\n    <div class="wrap">\n      %s%s\n    </div>\n  </section>\n  %s\n  %s\n</main>'
+            % (hero(lang, h1, lead, stats(figures) if figures else '', crumbs), '<p class="ox-intro">%s</p>' % intro if intro else '', body, related(lang, file), sources(lang, srcs)))
+
+OX_V = hashlib.sha1(open('assets/site-offers.css', 'rb').read().replace(b'\r\n', b'\n')).hexdigest()[:8]
+N_ = r'(\d(?:[\d,.]*\d)?)'  # an amount never ends in its separator
+def shekel_first(s):
+    """Hebrew amounts read "₪1,150", as on the homepage. Ranges keep the sign on both ends; the figures do not change."""
+    s = re.sub(N_ + '–' + N_ + ' ₪', r'<bdi dir="ltr">₪\1–\2</bdi>', s)  # a range reads left to right, or RTL flips it
+    s = re.sub(N_ + ' (עד|או) ' + N_ + ' ₪', r'₪\1 \2 ₪\3', s)
+    return re.sub(N_ + ' ₪', r'₪\1', s)
+assert shekel_first('8.5 עד 30 ₪, 44–55 ₪, 49 או 89 ₪, עד 1,150 ₪') == '₪8.5 עד ₪30, <bdi dir="ltr">₪44–55</bdi>, ₪49 או ₪89, עד ₪1,150'
 
 def write_page(lang, d, file, title, desc, main_html, crumb=None):
     """One page: the head and chrome of features.html around `main_html`, with its own title, links and structured data."""
@@ -478,8 +519,12 @@ def write_page(lang, d, file, title, desc, main_html, crumb=None):
         assert a in s, a
         s = s.replace(a, a.replace('features.html', file))
     s = re.sub(r'<script type="application/ld\+json">.*?</script>\n?', '', s, flags=re.S)
+    if lang == 'he': main_html = shekel_first(main_html)
     i, j = s.index('<main id="main">'), s.index('</main>') + len('</main>')
     s = s[:i] + main_html + s[j:]
+    # The offers stylesheet (ox-) after the shared bundle, with a content hash like the bundle's.
+    s, n = re.subn(r'(<link rel="stylesheet" href="([^"]*)assets/site\.bundle\.css\?v=[^"]*">)', lambda m: m.group(1) + '\n<link rel="stylesheet" href="%sassets/site-offers.css?v=%s">' % (m.group(2), OX_V), s, count=1)
+    assert n == 1, 'bundle link in features.html'
     s = re.sub(r'(data-lang="(?:he|en)" href="[^"]*?)features\.html', lambda m: m.group(1) + file, s)
     s = re.sub(r'features\.html(" hreflang="(?:he|en)" lang=)', lambda m: file + m.group(1), s)  # the footer's language link
     # The top bar marks the offers section as the current one, not "Features".
@@ -496,7 +541,7 @@ def write_page(lang, d, file, title, desc, main_html, crumb=None):
             {'@type': 'ListItem', 'position': 2, 'name': crumb, 'item': url}]})
     s = s.replace('</body>', '<script type="application/ld+json">%s</script>\n</body>' % json.dumps(ld, ensure_ascii=False).replace('<', '\\u003c'))
     open(d + file, 'w', encoding='utf-8', newline='\n').write(s)
-    body = s[s.index('<main id="main">'):s.index('</main>')]
+    body = s[s.index('<main id="main"'):s.index('</main>')]
     assert 'Penny' not in body, 'product name leaked into the content of ' + d + file
 
 for lang, d, up in [('he', '', ''), ('en', 'en/', '../')]:
