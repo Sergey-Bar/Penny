@@ -54,23 +54,30 @@ function initVaultLabel(hub) {
 }
 
 /**
- * The hero's month (demo figures that add up): income comes in from its island, expenses leave to theirs. The vault's
- * figures start the month before them and end on the board's own figures (net worth ₪80,000, budget left ₪5,700, 72%
- * used), which are also what reduced motion, motion off and settle() show. Only the expense to the budget moves the
- * budget tiles.
+ * The hero's month (demo figures that add up, the way the money really moves). The vault's figures start the month
+ * before these movements and end on the board's own figures (net worth ₪80,000, budget left ₪5,700, 72% used), which
+ * are also what reduced motion, motion off and settle() show.
+ * - income raises cash and net worth; the pension line is the employer's deposit, which is income too;
+ * - spending lowers cash and net worth, and uses up the budget;
+ * - the loan payment moves cash from the banks to the loan: cash and debt both fall by it, net worth does not change.
  */
 export const MAP_FLOWS = [
-  { id: "banks", value: 12400 }, // salary
-  { id: "business", value: 4600 }, // a client's payment
-  { id: "budgets", value: -3180 }, // the month's spending
-  { id: "pension", value: 1850 }, // the monthly deposit
-  { id: "loans", value: -2400 }, // the loan payment
+  { kind: "income", id: "banks", value: 12400 }, // salary into the bank accounts
+  { kind: "income", id: "business", value: 4600 }, // a client's payment
+  { kind: "expense", id: "budgets", value: -3180 }, // the month's spending, against the budget
+  { kind: "income", id: "pension", value: 1850 }, // the employer's pension deposit
+  { kind: "transfer", id: "banks", to: "loans", value: -2400 }, // the loan payment: banks → loan, debt down by as much
 ];
 export const MAP_END = { worth: 80000, left: 5700, budget: 20357 }; // hub-live.js's first sample and its budget
-/** The vault before the month's movements: what the flows must add to, to land on MAP_END. */
+/** What a movement does to net worth: a transfer between the household's own accounts and debts changes nothing. */
+export const worthChange = (f) => (f.kind === "transfer" ? 0 : f.value);
+/**
+ * The vault before the month's movements, so that they land exactly on MAP_END:
+ * worth 80,000 − (12,400 + 4,600 − 3,180 + 1,850 + 0) = 64,330; budget left 5,700 + 3,180 = 8,880 (56% used).
+ */
 export const mapStart = (flows = MAP_FLOWS) => ({
-  worth: MAP_END.worth - flows.reduce((sum, f) => sum + f.value, 0),
-  left: MAP_END.left - flows.filter((f) => f.id === "budgets").reduce((sum, f) => sum + f.value, 0),
+  worth: MAP_END.worth - flows.reduce((sum, f) => sum + worthChange(f), 0),
+  left: MAP_END.left - flows.filter((f) => f.kind === "expense").reduce((sum, f) => sum + f.value, 0),
 });
 export const usedPct = (left) => (1 - left / MAP_END.budget) * 100;
 /**
@@ -120,16 +127,16 @@ function initMapFlow(hub) {
   };
   settle();
   const routes = new Map([...svg.querySelectorAll(".hub-route .link")].map((p) => [p.dataset.routeFor, p]));
-  const flows = MAP_FLOWS.filter((f) => routes.has(f.id));
+  const flows = MAP_FLOWS.filter((f) => routes.has(f.id) && (!f.to || routes.has(f.to)));
   if (flows.length !== MAP_FLOWS.length || prefersCalm()) return;
   const lane = document.createElementNS(NS, "g");
   lane.setAttribute("class", "map-flow");
   svg.append(lane); // above the islands: a tag never slips under a tile
   const scene = hub.querySelector(".hub-scene");
   // A tag drawn in CSS pixels: the group is scaled by the map's own scale, so it reads the same at every width.
-  const makeTag = (value) => {
+  const makeTag = (value, kind) => {
     const g = document.createElementNS(NS, "g");
-    g.setAttribute("class", `map-tag ${value < 0 ? "is-out" : "is-in"}`);
+    g.setAttribute("class", `map-tag ${kind === "transfer" ? "is-move" : value < 0 ? "is-out" : "is-in"}`);
     const pill = document.createElementNS(NS, "rect");
     const text = document.createElementNS(NS, "text");
     text.setAttribute("direction", "ltr"); // the sign stays in front of the shekel sign
@@ -164,31 +171,40 @@ function initMapFlow(hub) {
         await tween(600, (e) => { if (mine === turn) worth.textContent = shekels(was + value * e); });
         if (mine === turn) worth.classList.remove("is-up", "is-down");
       };
-      await Promise.all(flows.map(async ({ id, value }, i) => {
-        await wait(i * 650);
+      const k = () => 1380 / (scene.offsetWidth || 1380);
+      // One leg of a tag's trip along an island's hairline: into the vault (inward) or out to the island.
+      const leg = (tag, id, inward, ms, fade) => {
         const route = routes.get(id);
         const [a, b] = openStretch(route);
-        const [from, to] = value > 0 ? [a, b] : [b, a]; // income runs into the vault, an expense out of it
-        const tag = makeTag(value);
-        const k = 1380 / (scene.offsetWidth || 1380);
-        let spend = null;
-        if (value < 0) {
-          spend = count(value); // the money leaves the vault as the tag sets off
-          if (id === "budgets") {
-            const was = budgetLeft;
-            budgetLeft += value;
-            tween(600, (e) => paintLeft(was + value * e));
-          }
-        }
-        await tween(1500, (e) => {
+        const [from, to] = inward ? [a, b] : [b, a];
+        const s = k();
+        return tween(ms, (e) => {
           const pt = route.getPointAtLength(from + (to - from) * e);
-          const edge = 690 - (tag.half + 4) * k; // on a phone a tag near an outer island stays inside the map
+          const edge = 690 - (tag.half + 4) * s; // on a phone a tag near an outer island stays inside the map
           const x = Math.max(-edge, Math.min(edge, pt.x));
-          tag.setAttribute("transform", `translate(${x.toFixed(1)} ${pt.y.toFixed(1)}) scale(${k.toFixed(3)})`);
-          tag.style.opacity = Math.min(1, e * 6, (1 - e) * 5).toFixed(2);
+          tag.setAttribute("transform", `translate(${x.toFixed(1)} ${pt.y.toFixed(1)}) scale(${s.toFixed(3)})`);
+          tag.style.opacity = Math.min(1, fade.in ? e * 12 : 1, fade.out ? (1 - e) * 8 : 1).toFixed(2);
         });
+      };
+      await Promise.all(flows.map(async ({ kind, id, to, value }, i) => {
+        await wait(i * 650);
+        const tag = makeTag(value, kind);
+        if (kind === "transfer") {
+          // Out of the banks and on to the loan, through the vault: net worth stays as it is.
+          await leg(tag, id, true, 1000, { in: true });
+          await leg(tag, to, false, 1000, { out: true });
+        } else if (kind === "income") {
+          await leg(tag, id, true, 1500, { in: true, out: true });
+          await count(value);
+        } else {
+          const spend = count(value); // the money leaves the vault as the tag sets off
+          const was = budgetLeft;
+          budgetLeft += value;
+          tween(600, (e) => paintLeft(was + value * e));
+          await leg(tag, id, false, 1500, { in: true, out: true });
+          await spend;
+        }
         tag.remove();
-        await (spend ?? count(value));
       }));
     },
     settle() {

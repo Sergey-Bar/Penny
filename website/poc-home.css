@@ -568,6 +568,7 @@ html.js .hero-board.map-failed .hub-wrap { display: none; }
 .ch-1 .hub .map-tag text { fill: var(--tag); font: 600 13px "Rubik", system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 .ch-1 .hub .map-tag.is-in { --tag: var(--ok); }
 .ch-1 .hub .map-tag.is-out { --tag: var(--alert); }
+.ch-1 .hub .map-tag.is-move { --tag: var(--ink-2); } /* a transfer between the household's own accounts: neither gain nor loss */
 .ch-1 .hub .hub-source-detail { fill: var(--ink-2); font: 500 11px "Rubik", system-ui, sans-serif; }
 /* Routes are crisp hairlines; the chosen one turns solid brand. No looping traffic on the map. */
 .ch-1 .hub .link { fill: none; stroke: light-dark(rgb(14 13 18 / 22%), rgb(255 255 255 / 20%)); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; transition: stroke 400ms var(--ease), stroke-width 400ms var(--ease); }
