@@ -1,7 +1,7 @@
 # Coverage branch triage - v1.1.3 candidate
 
 Measured on the release candidate with `node node_modules/vitest/vitest.mjs run --coverage`
-(2026-12-05, final branch pass): 586 test files passed (1 skipped), 5,676 tests passed (1 skipped).
+(2026-12-05, final branch pass): 589 test files passed (1 skipped), 5,687 tests passed (1 skipped).
 
 | Layer | Statements | Branches | Functions | Lines |
 | --- | --- | --- | --- | --- |

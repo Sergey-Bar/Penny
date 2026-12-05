@@ -71,7 +71,7 @@ Local engineering evidence on `release/v1.1.3-trust`:
 
 - SonarQube (local community server + scanner): **Quality Gate PASSED**, **0 open findings, 0 hotspots**, coverage 60.3%, duplication 4.6%. Real S3923/S7737/S6850/S2871 issues fixed; remaining false positives reviewed per rule/file in `sonar-project.properties`.
 - Final `qa:all` exits 0 on the candidate (typegen, typecheck, lint, format, encoding, knip, OpenAPI, test-focus, security gate, server coverage, component coverage).
-- Server coverage artifact: 96.30 statements / 90.96 branches / 96.71 functions / 97.68 lines (586 files, 5,676 tests; blocking floor 90/90/90/90).
+- Server coverage artifact: 96.30 statements / 90.96 branches / 96.71 functions / 97.68 lines (589 files, 5,687 tests; blocking floor 90/90/90/90).
 - Component report: 20.53 lines / 19.99 statements / 17.24 branches / 16.68 functions overall.
   Every named P0 component and hook is at or above 90/90 lines and branches, and their floors are
   ratcheted in `vitest.components-coverage.config.ts`.

@@ -86,7 +86,7 @@ export async function sendScheduledDigest(
     kind === "weekly" ? "🗓️ Weekly review" : "☀️ Today's action",
   );
   // Remember first: a failed send is not retried into a flood.
-  setWorkspaceSetting(workspaceId, kind === "weekly" ? SENT_WEEKLY : SENT_DAILY, israelToday());
+  setWorkspaceSetting(workspaceId, kind === "weekly" ? SENT_WEEKLY : SENT_DAILY, israelToday(now));
   const parts = splitMessage(`${header}\n\n${sections.join("\n\n")}`);
   for (const [index, part] of parts.entries()) {
     try {

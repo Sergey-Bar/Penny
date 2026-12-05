@@ -34,6 +34,7 @@ reliability evidence and release documentation.
 - Pip extracts a merchant after `at`/`with` with or without a space (`at Wolt`, `atWolt`), so
   spending and transaction tools receive the merchant filter.
 - Financy transactions whose category is an object use its `name` instead of dropping the category.
+- A scheduled digest stores the sent date of the scheduled instant, not the wall-clock date, so a replay or a fixed-date test cannot send the same card twice.
 - The backup list shows an error and retry instead of "no backups" when the list request fails;
   automatic backup settings show a loading and error/retry card instead of a blank region, and the
   folder is trimmed before it is saved. Budget goals show distinct loading and failure-with-retry
