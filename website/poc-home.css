@@ -1851,3 +1851,9 @@ html[dir="ltr"] .ch-2 .logo-track ul { padding-inline: 0 10px; animation-name: l
 /* Below the fold, the browser lays a section out only as it nears the screen: the long page paints and settles sooner on
    phones. `auto` keeps each section's last real height, so nothing jumps on the way back up. */
 main > section:nth-of-type(n+3) { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+
+/* The live demo is offline for now: the option stays visible but can't be pressed */
+.ch-1 .start-opt.is-off { background: var(--surface); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); cursor: not-allowed; opacity: 0.7; }
+.ch-1 .start-opt.is-off:hover { background: var(--surface); }
+.ch-1 .start-opt.is-off > span { white-space: nowrap; font-size: 14px; } /* one line: the label animates its width on hover, so wrapping would make it jump */
+@media (max-width: 560px) { .ch-1 .start-opt.is-off { flex: 0 0 auto; padding-inline: 12px; } .ch-1 .start-opt.is-off > span { font-size: 13.5px; } }

@@ -118,12 +118,15 @@ if (store(sessionStorage, HIDE) !== "1") {
   line.setAttribute("role", "status");
   const openBtn = el("button", { type: "button", className: "pip-link", textContent: T.custom });
   const hideBtn = el("button", { type: "button", className: "pip-link", textContent: T.hide });
-  const bubble = el("div", { className: "pip-bubble", hidden: true }, line, el("div", { className: "pip-row" }, ...(FIXED ? [hideBtn] : [openBtn, hideBtn])));
+  const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const bubbleX = el("button", { type: "button", className: "pip-close pip-bubble-x", innerHTML: X });
+  const bubble = el("div", { className: "pip-bubble", hidden: true }, bubbleX, line, el("div", { className: "pip-row" }, ...(FIXED ? [hideBtn] : [openBtn, hideBtn])));
 
   // The customizer: the same choices the app gives (name, colour, size, look, head shape).
   const heading = el("h2", { className: "pip-title", id: "pip-title" });
   const closeBtn = el("button", { type: "button", className: "pip-close", innerHTML: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>' });
   closeBtn.setAttribute("aria-label", T.close);
+  bubbleX.setAttribute("aria-label", T.close);
   const nameInput = el("input", { type: "text", maxLength: 24, placeholder: T.fallback, autocomplete: "off", name: "pip-name" });
   const swatches = el("div", { className: "pip-swatches" });
   swatches.setAttribute("role", "radiogroup");
@@ -273,6 +276,7 @@ if (store(sessionStorage, HIDE) !== "1") {
     nameInput.focus();
   });
   closeBtn.addEventListener("click", () => closePanel(true));
+  bubbleX.addEventListener("click", () => { closeBubble(); btn.focus(); });
   hideBtn.addEventListener("click", () => {
     store(sessionStorage, HIDE, "1");
     wrap.remove();

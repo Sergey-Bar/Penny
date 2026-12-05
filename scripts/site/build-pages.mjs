@@ -300,7 +300,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       pageHead.replace(/(<link rel="stylesheet" href="[^"]*assets\/site)/, `${preload}$1`) +
         `<script type="application/ld+json">${jsonLd(ld || pageLd(file, title, desc))}</script>\n` +
         `</head>\n<body>\n${bar}\n${NOTE}<main id="main">\n${body}</main>\n\n${foot}\n` +
-        `<script type="module" src="${t.up}assets/site-chrome.js?v=3"></script>\n<script type="module" src="${t.up}theme.js?v=0.5.0-29"></script>\n<script type="module" src="${t.up}site.js?v=0.5.0-71"></script>\n<script type="module" src="${t.up}os-lead.js"></script>\n</body>\n</html>\n`,
+        `<script type="module" src="${t.up}assets/site-chrome.js?v=3"></script>\n<script type="module" src="${t.up}theme.js?v=0.5.0-29"></script>\n<script type="module" src="${t.up}site.js?v=0.5.0-72"></script>\n<script type="module" src="${t.up}os-lead.js"></script>\n</body>\n</html>\n`,
     );
   };
   // ---- the other hand-written pages: the same top bar, footer and stylesheet as every other page ----
@@ -735,17 +735,39 @@ for (const [lang, t] of Object.entries(LANGS)) {
   // ---- frequently asked questions ----
   const fq = faqPage[lang];
   const faqItems = fq.topics.flatMap((topic) => topic.questions);
-  const topicNav = topics(fq.topics.map((topic) => [topic.id, topic.h]));
-  const faqGroups = fq.topics
-    .map(
-      (topic) =>
-        `  <section class="faq-topic" id="${topic.id}">\n    <div class="wrap faq-topic-wrap">\n      <div class="faq-topic-title"><h2>${topic.h}</h2><span>${String(topic.questions.length).padStart(2, "0")}</span></div>\n      <div class="faq">\n` +
-        topic.questions
-          .map(([q, a]) => `        <details><summary>${q}</summary><p>${a}</p></details>\n`)
-          .join("") +
-        `      </div>\n    </div>\n  </section>\n\n`,
-    )
-    .join("");
+  const fqIcon = {
+    chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/>',
+    book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z"/><path d="M8 7h7"/>',
+  };
+  const svg = (d) =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  // Two columns: who to ask on the side (sticky on desktop), every question in cards on the other.
+  const faqBody =
+    `  <section class="fq">\n    <div class="wrap fq-grid">\n      <aside class="fq-side">\n        <p class="fq-eyebrow">${fq.eyebrow}</p>\n        <h1>${fq.h1}</h1>\n        <p class="lead">${fq.lead}</p>\n        <ul class="fq-help">\n` +
+    fq.help
+      .map(
+        ([href, icon, h, sub]) =>
+          `          <li><a class="fq-help-card" href="${href}"${href.startsWith("http") ? ' rel="noopener"' : ""}><span class="fq-help-ico">${svg(fqIcon[icon])}</span><span><strong>${h}</strong><small>${sub}</small></span></a></li>\n`,
+      )
+      .join("") +
+    `        </ul>\n      </aside>\n      <div class="fq-main">\n` +
+    `        <label class="fq-search">${svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')}<span class="sr">${fq.search}</span><input type="search" placeholder="${fq.search}" data-faq-search autocomplete="off"></label>\n` +
+    `        <nav class="fq-topics" aria-label="${lang === "he" ? "נושאים" : "Topics"}">${fq.topics.map((x) => `<a href="#${x.id}">${x.h}</a>`).join("")}</nav>\n` +
+    fq.topics
+      .map(
+        (topic) =>
+          `        <section class="fq-group" id="${topic.id}">\n          <h2>${topic.h}</h2>\n          <div class="fq-list">\n` +
+          topic.questions
+            .map(
+              ([q, a]) =>
+                `            <details class="fq-item"><summary><span>${q}</span><span class="fq-pm" aria-hidden="true"></span></summary><p>${a}</p></details>\n`,
+            )
+            .join("") +
+          `          </div>\n        </section>\n`,
+      )
+      .join("") +
+    `        <p class="fq-empty" data-faq-empty hidden>${fq.empty}</p>\n      </div>\n    </div>\n  </section>\n\n`;
   shell({
     file: "faq.html",
     title: fq.title,
@@ -753,9 +775,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
     current: "faq.html",
     ld: faqLd("faq.html", faqItems),
     body:
-      pageHead("", fq.h1, fq.lead) +
-      topicNav +
-      faqGroups +
+      faqBody +
       endBand([
         ["guides.html", g.toGuides],
         ["help.html", g.toHelp],

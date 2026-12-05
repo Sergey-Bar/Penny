@@ -59,11 +59,16 @@ def table(cid, cap, head, rows, offer_cols=(), cls='', own_rows=0):
     return ('<div class="ox-table %s" role="region" tabindex="0" aria-labelledby="%s"><table><caption id="%s">%s</caption><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>'
             % (cls, cid, cid, cap, th, body))
 
-def card(kind, name, points, steps, terms, href, cta, badge_html, lang):
+def card(kind, name, points, steps, terms, href, cta, badge_html, lang, fit=None):
     """An offer in scan-first form: one line per benefit, the number first, then the terms, the date and the disclosure."""
     m = M[lang]
     pts = ''.join('<li>%s<span><b>%s</b> %s</span></li>' % (I[i], b, t) for i, b, t in points)
     ol = ('<ol class="ox-steps">%s</ol>' % ''.join('<li>%s</li>' % x for x in steps)) if steps else ''
+    # Who it suits and who it doesn't, from the same terms: the honest answer sells better than a bigger number.
+    if fit:
+        ol += '<div class="ox-fit">%s</div>' % ''.join(
+            '<div class="ox-fit-col %s"><p class="ox-fit-h">%s</p><ul>%s</ul></div>' % (c, h, ''.join('<li>%s</li>' % x for x in xs))
+            for c, h, xs in (('is-yes', m['fit_yes'], fit[0]), ('is-no', m['fit_no'], fit[1])))
     return ('<article class="ox-offer"><header class="ox-offer-head">%s<div><p class="ox-kind">%s</p><h3>%s</h3></div></header><ul class="ox-points">%s</ul>%s'
             '<p class="ox-terms"><b>%s</b> %s</p><div class="ox-offer-foot"><a class="btn btn-primary" rel="sponsored noopener" target="_blank" href="%s">%s</a>'
             '<p class="ox-fine"><span class="ox-tag">%s</span><span>%s</span></p></div></article>') % (badge_html, kind, name, pts, ol, m['terms'], terms, href, cta, m['aff'], m['asof'])
@@ -229,9 +234,9 @@ def platform_table(lang):
     return out
 
 T = {
- 'he': dict(nav='הטבות', title='הטבות הצטרפות והשוואות · Penny',
+ 'he': dict(nav='הטבות', title='הטבות הצטרפות לבנק ולחשבון מסחר, והשוואת עמלות 2026 · Penny',
    desc='הטבות הצטרפות ל-ONE ZERO, לפסגות טרייד, ל-IBI ול-RiseUp, עם השוואה קצרה וברורה: מסלולי הבנק ומחירי הבנקים, עמלות חשבונות המסחר, ופיצ׳רים של פלטפורמות ניהול הכסף.',
-   h1='הטבות הצטרפות', lead='ההטבה של כל גוף, והשוואה שלו מול המתחרים.',
+   h1='הטבות הצטרפות, בלי אותיות קטנות', lead='עד ₪1,150 על פתיחת חשבון בנק ועד ₪300 לחשבון מסחר. ליד כל הטבה כתוב מה מקבלים, מה צריך לעשות בשבילה, למי היא מתאימה ולמי פחות, ואיך היא עומדת מול המתחרים.',
    note='קישורי שותפים: אם תצטרפו דרכם, ייתכן שנקבל עמלה או הטבה. זו לא המלצה ולא ייעוץ פיננסי.',
    tabs=['בנק', 'חשבון מסחר', 'ניהול תזרים'], tabs_label='תחומים',
    bank=dict(kind='בנק דיגיטלי', name='ONE ZERO', desc='עד 1,150 ₪ ב-BUYME על פתיחת חשבון.',
@@ -247,9 +252,9 @@ T = {
    riseup=dict(kind='מעקב תזרים במנוי', name='RiseUp', desc='מעקב תזרים חודשי בוואטסאפ ובאפליקציה, עם ליווי של מומחי תזרים.', terms='ההנחה ניתנת למצטרפים חדשים דרך הקישור, לפי התנאים בדף ההצטרפות. אחריה המחיר הרגיל.', cta='להצטרפות ל-RiseUp',
      h='פלטפורמות לניהול תזרים: השוואה', cap='פלטפורמות לניהול כסף', crit='פיצ׳ר',
      src='לפי מה שכל מוצר מפרסם על עצמו באתר שלו או בחנות האפליקציות. "לא צוין" פירושו שלא מצאנו מידע, לא שהיכולת חסרה.')),
- 'en': dict(nav='Offers', title='Sign-up offers and comparisons · Penny',
+ 'en': dict(nav='Offers', title='Israeli bank and trading-account sign-up offers, with 2026 fee comparisons · Penny',
    desc='Sign-up offers for ONE ZERO, Psagot Trade, IBI and RiseUp, with comparisons of bank plans and fees, trading-account fees and money-platform features.',
-   h1='Sign-up offers', lead='What each provider offers, and how it compares with its competitors.',
+   h1='Sign-up offers, with the fine print up front', lead='Up to ₪1,150 for opening a bank account and up to ₪300 for a trading account. Next to each offer: what you get, what you need to do for it, who it suits and who it doesn’t, and how it compares.',
    note='Affiliate links: if you sign up through them, we may earn a commission or a benefit. This is not a recommendation or financial advice.',
    tabs=['Bank', 'Trading account', 'Cash flow'], tabs_label='Topics',
    bank=dict(kind='Digital bank', name='ONE ZERO', desc='Up to ₪1,150 in BUYME credit for opening an account.',
@@ -273,6 +278,14 @@ X = {
    bank_tldr=[('עד 1,150 ₪', 'ב-BUYME על פתיחת חשבון'), ('0 ₪', 'במסלול One, בהעברת 5,000 ₪ בחודש'), ('8.5 עד 30 ₪', 'בחודש על מסלול בבנקים האחרים')],
    bank_points=[('gift', 'עד 1,150 ₪', 'ב-BUYME'), ('card', '0 ₪', 'דמי כרטיס ועמלות מט״ח ב-One'), ('fee', '0 ₪', 'עמלות עו״ש ב-One, בהעברת 5,000 ₪ בחודש')],
    trade_tldr=[],
+   bank_fit=(['מעבירים לחשבון ₪5,000 בחודש או יותר, ואז One בחינם', 'משלמים או קונים במט״ח', 'מסתדרים עם בנק באפליקציה, בלי סניף'],
+             ['מעבירים פחות מ-₪5,000 בחודש: One עולה ₪49', 'לא תעבירו ₪500 תוך 90 יום: בלי זה אין הטבה']),
+   psagot_fit=(['מתכננים להפקיד ₪10,000 לפחות', 'רוצים פטור מדמי טיפול בלי הגבלת זמן'],
+               ['מפקידים פחות מ-₪10,000', 'עלולים לסגור את החשבון לפני 90 יום: המתנה מוחזרת']),
+   ibi_fit=(['מפקידים ₪15,000 לפחות ומשאירים את החשבון 90 יום', 'מצטרפים עד 31.12.2026'],
+            ['רוצים פטור קבוע: אחרי שנתיים דמי הטיפול ₪15 בחודש, בקיזוז עמלות מסחר']),
+   rise_fit=(['רוצים ליווי של אנשים ועדכונים בוואטסאפ', 'מנהלים את הכסף בזוג, בלי תוספת תשלום'],
+             ['לא רוצים מנוי: אחרי ההנחה המחיר ₪44 עד ₪55 בחודש', 'מעדיפים שנתוני החשבון לא יעברו לשירות חיצוני']),
    psagot_points=[('gift', '200 ₪', 'לחשבון המסחר'), ('fee', '0 ₪', 'דמי טיפול, ללא הגבלת זמן'), ('deposit', '10,000 ₪', 'הפקדה ראשונית מינימלית')],
    psagot_terms='המתנה ניתנת אחרי הפקדה של 10,000 ₪ לפחות ו-90 יום של פעילות. סגירת החשבון לפני כן מחזירה אותה. אין כפל מבצעים.',
    ibi_points=[('gift', '300 ₪', 'לחשבון המסחר'), ('fee', 'שנתיים', 'בלי דמי טיפול'), ('deposit', '15,000 ₪', 'הפקדה ראשונית מינימלית')],
@@ -284,6 +297,14 @@ X = {
  'en': dict(short='In short', lowest='Lowest in the row',
    bank_tldr=[('Up to ₪1,150', 'in BUYME credit for opening an account'), ('₪0', 'on the One plan, with ₪5,000 transferred a month'), ('₪8.5 to ₪30', 'a month for a track at the other banks')],
    bank_points=[('gift', 'Up to ₪1,150', 'in BUYME credit'), ('card', '₪0', 'card fee and foreign-currency fees on One'), ('fee', '₪0', 'account fees on One, with ₪5,000 transferred a month')],
+   bank_fit=(['You move ₪5,000 or more into the account a month, so One is free', 'You pay or buy in foreign currency', 'You are fine with an app-only bank, no branch'],
+             ['You move less than ₪5,000 a month: One costs ₪49', 'You won’t transfer ₪500 within 90 days: no transfer, no gift']),
+   psagot_fit=(['You plan to deposit at least ₪10,000', 'You want no account fee, with no time limit'],
+               ['You deposit less than ₪10,000', 'You might close the account within 90 days: the gift is taken back']),
+   ibi_fit=(['You deposit at least ₪15,000 and keep the account 90 days', 'You join by 31 December 2026'],
+            ['You want a permanent fee waiver: after two years the fee is ₪15 a month, offset by trading fees']),
+   rise_fit=(['You want guidance from people and updates on WhatsApp', 'You manage money as a couple, at no extra cost'],
+             ['You don’t want a subscription: after the discount it is ₪44 to ₪55 a month', 'You prefer your account data not to go to an outside service']),
    trade_tldr=[('₪200', 'gift at Psagot Trade'), ('₪300', 'gift at IBI Trade'), ('0.07% to 0.08%', 'to buy and sell in Israel, at all five')],
    psagot_points=[('gift', '₪200', 'into the trading account'), ('fee', '₪0', 'account fee, with no time limit'), ('deposit', '₪10,000', 'minimum first deposit')],
    psagot_terms='The gift is paid after a deposit of at least ₪10,000 and 90 days of activity. Closing the account before then returns it. Promotions cannot be combined.',
@@ -324,9 +345,9 @@ TILES = {
 # Words the offer cards, the hero and the foot of every page share.
 M = {
  'he': dict(terms='תנאים:', aff='קישור שותפים', asof='נבדק ב-1 בדצמבר 2026', disclose='גילוי נאות', sources='מקורות ותאריכי בדיקה',
-            compares='מה משווים כאן'),
+            compares='מה משווים כאן', fit_yes='מתאים לכם אם', fit_no='פחות מתאים אם', glance='RiseUp במבט אחד'),
  'en': dict(terms='Terms:', aff='Affiliate link', asof='Checked 1 December 2026', disclose='Disclosure', sources='Sources and dates',
-            compares='What this page compares'),
+            compares='What this page compares', fit_yes='A good fit if', fit_no='Less of a fit if', glance='RiseUp at a glance'),
 }
 
 def block(title, body, sub=''):
@@ -336,7 +357,7 @@ def block(title, body, sub=''):
 def hero(lang, h1, lead, extra='', crumbs=''):
     """The page head: what the page compares, when it was checked, and the affiliate disclosure, before anything else."""
     m = M[lang]
-    meta = '<p class="ox-meta"><span class="ox-chip ox-chip-date">%s</span><span class="ox-chip">%s</span></p>' % (META[lang][1], META[lang][0])
+    meta = '<p class="ox-meta"><span class="ox-chip ox-chip-date">%s</span></p>' % META[lang][1]  # the affiliate note is the box below, once
     disclose = '<p class="ox-disclose"><b>%s</b> %s</p>' % (m['disclose'], T[lang]['note'])
     return ('<div class="page-head ox-hero">\n    <div class="wrap">\n      %s<h1>%s</h1>\n      <p class="lead">%s</p>\n      %s\n      %s\n      %s\n    </div>\n  </div>\n'
             % (crumbs, h1, lead, meta, disclose, extra))
@@ -353,15 +374,15 @@ def sources(lang, srcs, current='benefits.html'):
     end = ('<section class="end-band"><div class="wrap"><div class="end-cta"><div><h2>%s</h2><p>%s</p></div><div class="cta">'
            '<a class="btn btn-primary btn-lg" href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">%s</a>'
            '<a class="btn btn-ghost btn-lg" href="%s">%s</a></div></div></div></section>') % (h2, p, dl, more[0], more[1])
-    return ('<section class="ox-sources" aria-labelledby="src-h"><div class="wrap"><h2 id="src-h">%s</h2>%s</div></section>\n  %s'
-            % (M[lang]['sources'], ''.join('<p>%s</p>' % q for q in srcs), end))
+    # The comparison links as one line, and the sources folded away: the facts stay one click from every table.
+    w = W[lang]
+    links = [('benefits.html', w['all'])] + [(f, v[4]) for f, v in TOPICS[lang].items()]
+    nav = '<nav class="ox-links" aria-label="%s"><span>%s</span>%s</nav>' % (w['more'], w['more'], ''.join('<a href="%s">%s</a>' % (f, n) for f, n in links if f != current))
+    return ('<section class="ox-sources"><div class="wrap">%s<details class="ox-src"><summary>%s · %s</summary>%s</details></div></section>' % (
+        nav, M[lang]['sources'], META[lang][1], ''.join('<p>%s</p>' % q for q in srcs)) + chr(10) + '  ' + end)
 
 def main(lang, up):
     t = T[lang]; x = X[lang]; he = lang == 'he'; b = t['bank']; tr = t['trade']; r = t['riseup']
-    mark = lambda v: I['yes'] + '<span class="sr">%s</span>' % ('כן' if he else 'Yes') if v else I['na'] + '<span class="sr">%s</span>' % ('לא' if he else 'No')
-    plans = ''.join('<li><h3>%s</h3><p class="ox-plan-price">%s</p><p>%s</p><p class="ox-plan-fit">%s</p></li>' % q for q in PLANS[lang])
-    matrix = table('cmp-plans', b['plans_cap'], [b['feature'], 'Zero', 'One', 'One+', 'One Business'],
-                   [[row[0] if he else row[1]] + [mark(v) for v in row[2:]] for row in PLAN_ROWS], cls='ox-marks')
     money = lambda v: '<b>%s ₪</b>' % v if he else '<b>₪%s</b>' % v
     img = lambda f: '<img class="row-logo" src="%sassets/logos/%s" alt="" width="24" height="24" loading="lazy" decoding="async">' % (up, f)
     oz = [('Zero', ('0 ₪', 'תשלום לפי שימוש'), ('לפי התעריפון', '')), ('One', ('0 ₪', 'בהעברת 5,000 ₪ בחודש, אחרת 49 ₪'), ('0 ₪', '')),
@@ -371,32 +392,41 @@ def main(lang, up):
               ('One+', ('₪0', 'With ₪10,000 transferred a month, otherwise ₪89'), ('₪0', '')), ('One Business', ('₪0', 'With ₪5,000 transferred a month, otherwise ₪49'), ('₪0', ''))]
     span = (lambda a, b_: ('%s ₪' % a if a == b_ else '%s עד %s ₪' % (a, b_))) if he else (lambda a, b_: ('₪%s' % a if a == b_ else '₪%s to ₪%s' % (a, b_)))
     track = ('מסלול בסיסי עד מורחב' if he else 'Basic to extended track')
-    rows = [[img('onezero.png') + 'ONE ZERO ' + n_, val(*price), val(*cardfee)] for n_, price, cardfee in oz]
-    rows += [[(img(q[0]) if q[0] else mono((q[1] if he else q[2])[0])) + (q[1] if he else q[2]), val(span(q[3], q[4]), track if q[3] != q[4] else ''), money(q[5])] for q in BANK_FEES[1:]]
-    rows.append([img('pepper.co.il.png') + ('פפר (לאומי)' if he else 'Pepper (Leumi)'), val('0 ₪' if he else '₪0', 'אין עמלות עו״ש בסיסיות' if he else 'No basic account fees'), val('לפי התעריפון' if he else 'Per the fee schedule')])
+    INF = float('inf')
+    oz_card = [INF, 0, 0, 0]  # Zero's card fee is per the fee schedule
+    keyed = [((0, oz_card[k]), [img('onezero.png') + 'ONE ZERO ' + n_, val(*price), val(*cardfee)]) for k, (n_, price, cardfee) in enumerate(oz)]
+    keyed += [((float(q[3]), float(q[5])), [(img(q[0]) if q[0] else mono((q[1] if he else q[2])[0])) + (q[1] if he else q[2]), val(span(q[3], q[4]), track if q[3] != q[4] else ''), money(q[5])]) for q in BANK_FEES[1:]]
+    keyed.append(((0, INF), [img('pepper.co.il.png') + ('פפר (לאומי)' if he else 'Pepper (Leumi)'), val('0 ₪' if he else '₪0', 'אין עמלות עו״ש בסיסיות' if he else 'No basic account fees'), val('לפי התעריפון' if he else 'Per the fee schedule')]))
+    keyed.sort(key=lambda kr: kr[0])  # cheapest first: monthly price, then card fee; stable, so ties keep the order above
+    rows = [r_ for _, r_ in keyed]
     fees = table('cmp-bank', b['fees_cap'], b['cols'], rows, cls='ox-providers', own_rows=4)
-    plan_list = '<ul class="ox-plans">%s</ul>' % plans
-    bank_card = card(b['kind'], b['name'], x['bank_points'], b['steps'], b['terms'], L['bank'], b['cta'], badge('', up, 'onezero.png'), lang)
-    bank = ('<div class="ox-split">%s%s</div>%s%s'
-            % (bank_card, block(b['plans_h'], plan_list), block(b['plans_more'], matrix), block(b['fees_h'], fees)))
+    # On the offers page each plan card lists what it includes, in place of a second table under the first
+    inc = lambda k: '<ul class="ox-plan-inc">%s</ul>' % ''.join('<li class="%s">%s</li>' % ('is-yes' if row[2 + k] else 'is-no', row[0] if he else row[1]) for row in PLAN_ROWS)
+    plan_cards = '<ul class="ox-plans ox-plans-inc">%s</ul>' % ''.join(
+        '<li><h3>%s</h3><p class="ox-plan-price">%s</p><p class="ox-plan-fit">%s</p>%s</li>' % (q[0], q[1], q[3], inc(k)) for k, q in enumerate(PLANS[lang]))
+    bank_card = card(b['kind'], b['name'], x['bank_points'], b['steps'], b['terms'], L['bank'], b['cta'], badge('', up, 'onezero.png'), lang, x['bank_fit'])
+    bank = ('<div class="ox-split">%s%s</div>%s'
+            % (bank_card, block(b['plans_h'], plan_cards), block(b['fees_h'], fees)))
 
     acc = ACCOUNTS[lang]
     low = '<i class="ox-best">%s</i>' % acc['low']
     trows = [[(img(logo) if logo else mono(short)) + name] + [val(c[0], c[1]) + (low if len(c) > 2 else '') for c in cells] for name, logo, short, cells in acc['rows']]
     trade_table = table('cmp-trading', tr['cap'], acc['cols'], trows, cls='ox-providers ox-wide')
     p, i = tr['psagot'], tr['ibi']
-    psagot_card = card(p['kind'], p['name'], x['psagot_points'], [], x['psagot_terms'], L['psagot'], p['cta'], badge('', up, 'psagot.co.il.png'), lang)
-    ibi_card = card(i['kind'], i['name'], x['ibi_points'], [], x['ibi_terms'], L['ibi'], i['cta'], badge('', up, 'ibi.co.il.png'), lang)
+    psagot_card = card(p['kind'], p['name'], x['psagot_points'], [], x['psagot_terms'], L['psagot'], p['cta'], badge('', up, 'psagot.co.il.png'), lang, x['psagot_fit'])
+    ibi_card = card(i['kind'], i['name'], x['ibi_points'], [], x['ibi_terms'], L['ibi'], i['cta'], badge('', up, 'ibi.co.il.png'), lang, x['ibi_fit'])
     trade = '<div class="ox-pair">%s%s</div>%s' % (psagot_card, ibi_card, block(x['trade_h'], trade_table))
 
     phead = [r['crit']] + [(img(PLAT_LOGO[n]) if n in PLAT_LOGO else mono(PLAT_BADGE[n])) + n for n in PLATFORMS]
     plat = platform_table(lang)
-    rise_card = card(r['kind'], r['name'], x['rise_points'], [], r['terms'], L['riseup'], r['cta'], badge('', up, 'riseup.co.il.png'), lang)
+    rise_card = card(r['kind'], r['name'], x['rise_points'], [], r['terms'], L['riseup'], r['cta'], badge('', up, 'riseup.co.il.png'), lang, x['rise_fit'])
     stand = [[rowhead('star', STAND[lang][0])] + ['<span class="plain">%s</span>' % b_ for a_, b_ in STAND[lang][1]]]
-    rise = '<div class="ox-pair ox-solo">%s</div>%s' % (rise_card, block(r['h'], table('cmp-riseup', r['cap'], phead, plat + stand, offer_cols=(0,), cls='ox-marks ox-wide')))
+    # The card next to RiseUp's key facts, like the bank tab, so it doesn't sit alone on half the width.
+    rise_glance = table('glance-riseup', r['cap'], [r['crit'], 'RiseUp'], [[q[0], q[1]] for q in plat], cls='ox-facts')
+    rise = '<div class="ox-split">%s%s</div>%s' % (rise_card, block(M[lang]['glance'], rise_glance), block(r['h'], table('cmp-riseup', r['cap'], phead, plat + stand, offer_cols=(0,), cls='ox-marks ox-wide')))
 
     P = dict(
-        bank_card=bank_card, plans=plan_list, matrix=matrix, fees=fees, bank_src=b['src'],
+        bank_card=bank_card, plans=plan_cards, fees=fees, bank_src=b['src'],
         psagot_card=psagot_card, ibi_card=ibi_card, accounts=trade_table, trade_src=x['trade_src'],
         houses=table('cmp-houses', tr['cap'], acc['cols'], trows[:6], cls='ox-providers ox-wide'),
         facts={n: table('facts-%s' % n, acc['cols'][0], [acc['cols'][0], acc['rows'][k][0]],
@@ -418,7 +448,7 @@ def main(lang, up):
         % (tab, up, logo, name, big, sub) for logo, name, big, sub, tab in TILES[lang])
     return ('<main id="main" class="ox-page">\n  %s'
             '  <section class="ox-band">\n    <div class="wrap">\n      <div class="ox-tabs" role="tablist" aria-label="%s">%s</div>\n      %s\n    </div>\n  </section>\n  %s\n  %s\n</main>'
-            % (hero(lang, t['h1'], t['lead'], tiles), t['tabs_label'], tabs, panels, related(lang, 'benefits.html'), sources(lang, srcs))), P
+            % (hero(lang, t['h1'], t['lead'], tiles), t['tabs_label'], tabs, panels, '', sources(lang, srcs))), P
 
 
 # ---------- topic pages ----------
@@ -469,31 +499,19 @@ W = {
 }
 
 ARROW = '<svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>'
-GLYPH = {'benefits.html': 'gift', 'bank-fees.html': 'fee', 'trading-accounts.html': 'chart', 'cashflow-apps.html': 'flow',
-         'one-zero.html': 'bank', 'psagot-trade.html': 'il', 'ibi-trade.html': 'globe', 'riseup.html': 'person'}
-
-def related(lang, current):
-    """Links between the offers page and its topic pages, so each is one click from the others: the homepage's card grid."""
-    w, t = W[lang], T[lang]
-    items = [('benefits.html', w['all'], t['lead'])] + [(f, v[4], v[2]) for f, v in TOPICS[lang].items()]
-    cards = ''.join('<a class="feat" href="%s"><div class="glyph" aria-hidden="true">%s</div><h3>%s</h3><p>%s</p></a>' % (f, I[GLYPH[f]], name, sub)
-                    for f, name, sub in items if f != current)
-    return ('<section id="related" class="ox-related" aria-labelledby="more-h"><div class="wrap"><div class="head"><h2 id="more-h">%s</h2></div><div class="feat-grid ox-grid">%s</div></div></section>'
-            % (w['more'], cards))
-
 def topic_body(lang, file, P):
     w, t, x = W[lang], T[lang], X[lang]
     go = lambda href, text: '<p class="ox-more"><a class="more" href="%s"><span>%s</span>%s</a></p>' % (href, text, ARROW)
     pair = lambda *cards: '<div class="ox-pair%s">%s</div>' % (' ox-solo' if len(cards) == 1 else '', ''.join(cards))
     if file == 'bank-fees.html':
-        return (block(t['bank']['fees_cap'], P['fees']) + block(t['bank']['plans_h'], P['plans']) + block(t['bank']['plans_more'], P['matrix'])
+        return (block(t['bank']['fees_cap'], P['fees']) + block(t['bank']['plans_h'], P['plans'])
                 + block(w['offer'], pair(P['bank_card']))), [P['bank_src']], x['bank_tldr']
     if file == 'trading-accounts.html':
         return block(x['trade_h'], P['accounts']) + block(w['offers'], pair(P['psagot_card'], P['ibi_card'])), [P['trade_src']], []
     if file == 'cashflow-apps.html':
         return block(t['riseup']['h'], P['platforms']) + block(w['offer'], pair(P['rise_card'])), [P['rise_src']], []
     if file == 'one-zero.html':
-        return (block(w['offer'], pair(P['bank_card'])) + block(w['plans'], P['plans']) + block(t['bank']['plans_more'], P['matrix'] + go('bank-fees.html', w['full_bank']))), [P['bank_src']], x['bank_tldr']
+        return (block(w['offer'], pair(P['bank_card'])) + block(w['plans'], P['plans'] + go('bank-fees.html', w['full_bank']))), [P['bank_src']], x['bank_tldr']
     if file in ('psagot-trade.html', 'ibi-trade.html'):
         n = file.split('-')[0]
         return (block(w['offer'], pair(P[n + '_card'])) + block(w['glance'], P['facts'][n]) + block(w['houses'], P['houses'] + go('trading-accounts.html', w['full_trade']))), [P['trade_src']], \
@@ -507,7 +525,7 @@ def topic_main(lang, file, P):
     crumbs = '<nav class="crumbs" aria-label="%s"><a href="benefits.html">%s</a><span aria-hidden="true">/</span><span aria-current="page">%s</span></nav>\n      ' % (w['crumbs'], t['nav'], label)
     return ('<main id="main" class="ox-page">\n  %s'
             '  <section class="ox-band ox-topic">\n    <div class="wrap">\n      %s%s\n    </div>\n  </section>\n  %s\n  %s\n</main>'
-            % (hero(lang, h1, lead, stats(figures) if figures else '', crumbs), '<p class="ox-intro">%s</p>' % intro if intro else '', body, related(lang, file), sources(lang, srcs, file)))
+            % (hero(lang, h1, lead, stats(figures) if figures else '', crumbs), '<p class="ox-intro">%s</p>' % intro if intro else '', body, '', sources(lang, srcs, file)))
 
 N_ = r'(\d(?:[\d,.]*\d)?)'  # an amount never ends in its separator
 def shekel_first(s):
@@ -551,6 +569,10 @@ def write_page(lang, d, file, title, desc, main_html, crumb=None):
             {'@type': 'ListItem', 'position': 1, 'name': T[lang]['nav'], 'item': ORIGIN + d + 'benefits.html'},
             {'@type': 'ListItem', 'position': 2, 'name': crumb, 'item': url}]})
     s = s.replace('</body>', '<script type="application/ld+json">%s</script>\n</body>' % json.dumps(ld, ensure_ascii=False).replace('<', '\\u003c'))
+    # "One+" is Latin with a trailing "+": in a right-to-left line the "+" jumps to the front, so isolate it (body text only, never inside a tag)
+    head, body = s.split('<body', 1)
+    body = re.sub(r'(?<!<bdi>)(?:‎\+One|One\+)(?![^<>]*>)', '<bdi>One+</bdi>', body)
+    s = head + '<body' + body
     open(d + file, 'w', encoding='utf-8', newline='\n').write(s)
     body = s[s.index('<main id="main"'):s.index('</main>')]
     assert 'Penny' not in body, 'product name leaked into the content of ' + d + file
