@@ -4245,3 +4245,4 @@ div.fx-sub:not(.spread) > p { max-width: 68ch; margin: 0 0 28px; color: var(--in
 .page-hero .phone { width: min(100%, 360px); aspect-ratio: 9 / 18; padding: 8px; border-radius: 48px; background: var(--surface); box-shadow: var(--shadow-2), 0 0 0 1px var(--line); }
 .page-hero .phone-screen { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 40px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
 .page-hero :is(.phone-island, .phone-home) { display: none; }
+html[dir="ltr"] .page-hero .chat-back svg { scale: 1 1; } /* in English the back arrow points left */
