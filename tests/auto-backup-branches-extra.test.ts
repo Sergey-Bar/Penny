@@ -1,3 +1,4 @@
+import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -71,7 +72,13 @@ import { isBackendActive } from "@/server/lib/backend-mode";
 import { logError } from "@/server/lib/log";
 import { setGlobalSetting } from "@/server/db/queries/settings";
 
-const ENV_DIR = path.resolve("C:/tmp/penny-env-backups");
+const TEST_ROOT = path.join(os.tmpdir(), "penny-auto-backup-tests");
+const ENV_DIR = path.join(TEST_ROOT, "env-backups");
+const BACKUP_DIR = path.join(TEST_ROOT, "backup");
+const CHOSEN_DIR = path.join(TEST_ROOT, "chosen");
+const PATCHED_DIR = path.join(TEST_ROOT, "patched");
+const PREVIOUS_DIR = path.join(TEST_ROOT, "previous");
+const SAVED_DIR = path.join(TEST_ROOT, "saved");
 const KEY = "auto_backup";
 const SECRET = "auto_backup_secret";
 
@@ -79,7 +86,7 @@ const saveConfig = (value: Record<string, unknown>) => {
   h.store.set(KEY, JSON.stringify(value));
 };
 
-const successConfig = () => saveConfig({ enabled: true, dir: "C:/backup", frequency: "daily" });
+const successConfig = () => saveConfig({ enabled: true, dir: BACKUP_DIR, frequency: "daily" });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -171,9 +178,9 @@ describe("getAutoBackupConfig", () => {
     saveConfig({
       enabled: true,
       frequency: "monthly",
-      dir: "C:/saved",
+      dir: SAVED_DIR,
       lastAt: "2024-01-01T00:00:00.000Z",
-      lastFile: "C:/saved/file",
+      lastFile: path.join(SAVED_DIR, "file"),
       status: "error",
       error: "boom",
       errorAt: "2024-01-02T00:00:00.000Z",
@@ -182,7 +189,7 @@ describe("getAutoBackupConfig", () => {
     expect(getAutoBackupConfig()).toMatchObject({
       enabled: true,
       frequency: "daily",
-      dir: "C:/saved",
+      dir: SAVED_DIR,
       hasPassphrase: true,
       status: "error",
       error: "boom",
@@ -193,7 +200,7 @@ describe("getAutoBackupConfig", () => {
 
   it("lets an absolute environment folder win over the saved folder", () => {
     process.env.PENNY_BACKUP_DIR = ENV_DIR;
-    saveConfig({ dir: "C:/saved" });
+    saveConfig({ dir: SAVED_DIR });
     expect(getAutoBackupConfig().dir).toBe(path.resolve(ENV_DIR));
   });
 });
@@ -225,10 +232,10 @@ describe("updateAutoBackupConfig", () => {
   it("validates and saves a folder and normalises the frequency", () => {
     const c = updateAutoBackupConfig({
       passphrase: "long-enough",
-      dir: "C:/chosen",
+      dir: CHOSEN_DIR,
       frequency: "weekly",
     });
-    expect(c.dir).toBe(path.resolve("C:/chosen"));
+    expect(c.dir).toBe(CHOSEN_DIR);
     expect(c.frequency).toBe("weekly");
     expect(updateAutoBackupConfig({ frequency: "yearly" }).frequency).toBe("daily");
     expect(() => updateAutoBackupConfig({ dir: "not-absolute" })).toThrow("notAbsolute");
@@ -237,15 +244,15 @@ describe("updateAutoBackupConfig", () => {
 
   it("keeps a folder patched while the environment variable points elsewhere", () => {
     process.env.PENNY_BACKUP_DIR = ENV_DIR;
-    updateAutoBackupConfig({ passphrase: "long-enough", dir: "C:/patched" });
-    expect(JSON.parse(h.store.get(KEY) ?? "{}").dir).toBe(path.resolve("C:/patched"));
+    updateAutoBackupConfig({ passphrase: "long-enough", dir: PATCHED_DIR });
+    expect(JSON.parse(h.store.get(KEY) ?? "{}").dir).toBe(PATCHED_DIR);
   });
 
   it("does not copy the environment folder into saved settings", () => {
     process.env.PENNY_BACKUP_DIR = ENV_DIR;
-    saveConfig({ dir: "C:/previous" });
+    saveConfig({ dir: PREVIOUS_DIR });
     updateAutoBackupConfig({ passphrase: "long-enough", dir: ENV_DIR });
-    expect(JSON.parse(h.store.get(KEY) ?? "{}").dir).toBe("C:/previous");
+    expect(JSON.parse(h.store.get(KEY) ?? "{}").dir).toBe(PREVIOUS_DIR);
   });
 
   it("handles no previous stored config while the environment folder is active", () => {
@@ -312,7 +319,7 @@ describe("runAutoBackup", () => {
     });
     const c = runAutoBackup();
     expect(c.status).toBe("ok");
-    const root = path.resolve("C:/backup");
+    const root = BACKUP_DIR;
     const file = path.join(root, h.backup.fileName);
     expect(h.fs.mkdirSync).toHaveBeenCalledWith(root, { recursive: true, mode: 0o700 });
     expect(h.fs.writeFileSync).toHaveBeenCalledWith(`${file}.tmp`, h.backup.bytes, {
@@ -326,7 +333,7 @@ describe("runAutoBackup", () => {
   it("prunes older backups after a successful write", () => {
     successConfig();
     h.store.set(SECRET, JSON.stringify({ e: "e", i: "i", t: "t" }));
-    const root = path.resolve("C:/backup");
+    const root = BACKUP_DIR;
     h.fs.readdirSync.mockReturnValue([
       "penny-backup-2024-01-08-00-00.pennybak",
       "penny-backup-2024-01-01-00-00.pennybak",
@@ -413,7 +420,7 @@ describe("initAutoBackupSchedule", () => {
 
   it("does nothing when disabled or already fresh", async () => {
     vi.useFakeTimers();
-    saveConfig({ enabled: false, dir: "C:/backup" });
+    saveConfig({ enabled: false, dir: BACKUP_DIR });
     h.store.set(SECRET, JSON.stringify({ e: "e", i: "i", t: "t" }));
     initAutoBackupSchedule();
     await vi.advanceTimersByTimeAsync(60_000);
@@ -421,7 +428,7 @@ describe("initAutoBackupSchedule", () => {
 
     saveConfig({
       enabled: true,
-      dir: "C:/backup",
+      dir: BACKUP_DIR,
       status: "ok",
       lastAt: new Date().toISOString(),
     });
