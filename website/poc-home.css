@@ -377,7 +377,7 @@ footer a { color: var(--ink-2); text-decoration: none; transition: color 160ms v
 .foot-brand p { max-width: 22rem; margin: 14px 0 10px; line-height: 1.55; }
 .foot-brand > a:last-child { display: inline-flex; align-items: center; min-height: 32px; font-weight: 500; }
 .foot-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 24px; }
-:is(.foot-cols, .foot-compare) h2 { margin: 0 0 12px; color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.4; letter-spacing: 0; }
+:is(.foot-cols, .foot-compare) h2, .foot-col > summary { margin: 0 0 12px; color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.4; letter-spacing: 0; }
 .foot-cols ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .foot-cols a { display: inline-flex; align-items: center; min-height: 34px; }
 /* Columns are accordions only on a phone (poc-home.js folds them there); wider, the heading is just a heading. */
@@ -401,8 +401,8 @@ footer a { color: var(--ink-2); text-decoration: none; transition: color 160ms v
   footer .wrap { gap: 28px; }
   .foot-cols { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--line); }
   .foot-col { border-bottom: 1px solid var(--line); }
-  .foot-col > summary { min-height: 52px; }
-  .foot-col > summary h2 { margin: 0; font-size: 15px; }
+  .foot-col > summary { min-height: 52px; margin: 0; font-size: 15px; }
+  
   .foot-col > summary::after { content: ""; width: 7px; height: 7px; margin-inline-end: 6px; border: solid var(--ink-2); border-width: 0 1.5px 1.5px 0; translate: 0 -2px; rotate: 45deg; transition: rotate 240ms var(--ease); }
   .foot-col[open] > summary::after { rotate: 225deg; translate: 0 2px; }
   .foot-col ul { padding-bottom: 12px; }
@@ -1403,6 +1403,7 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
 .ch-4 .hood[open] > summary::after { rotate: 225deg; translate: 0 4px; }
 @media (hover: hover) { .ch-4 .hood > summary:hover .hood-title { color: var(--brand-fg); } }
 .ch-4 .hood > .tech { padding-block: clamp(16px, 2vw, 32px) clamp(72px, 9vw, 128px); }
+@media (max-width: 640px) { .ch-4 .hood > .tech { padding-bottom: 128px; } } /* room for the floating stack under the last text */
 .ch-4 .tech { --step-gap: clamp(48px, 6vw, 80px); --lit: var(--brand); }
 .ch-4 .tech .wrap { counter-reset: tech-step; }
 .ch-4 .tech-h { counter-increment: tech-step; position: relative; margin: var(--step-gap) 0 16px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 20px; }

@@ -13,6 +13,13 @@ const TYPES: Record<string, string> = {
 let server: Server;
 let origin = "";
 // Every test resolves relative URLs against the server started in beforeAll.
+// A 1x1 png for the hotlinked contributor avatars.
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+// Hermetic by default: no live GitHub. Tests that need GitHub data register their own routes after this one, and the last registered wins.
+test.beforeEach(async ({ page }) => {
+  await page.route("https://api.github.com/**", (route) => route.abort());
+  await page.route("https://avatars.githubusercontent.com/**", (route) => route.fulfill({ contentType: "image/png", body: PNG }));
+});
 test.use({ baseURL: async ({}, provide) => provide(origin) });
 
 test.beforeAll(async () => {

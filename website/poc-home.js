@@ -391,7 +391,7 @@ export function createMotionToggle(frame, { story, settle = () => {}, onPlay, on
     reduced.addEventListener("change", apply);
     new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ["class"] });
     apply();
-    return { hold, release, stop: () => hold("user") };
+    return { hold, release };
   }
 
   let run = null;
@@ -1158,6 +1158,10 @@ async function initDownload(dialog) {
   const rows = os ? [...dialog.querySelectorAll(`.download-option[data-os="${os}"]`)] : [];
   let row = rows[0];
   if (!row) return;
+  // Watching starts before the async architecture lookup below, so a sheet opened meanwhile is not missed.
+  let onOpen = null;
+  const sized = new MutationObserver(() => { if (dialog.open) onOpen?.(); });
+  sized.observe(dialog, { attributes: true, attributeFilter: ["open"] });
   if (os === "mac") {
     const arch = await navigator.userAgentData?.getHighEntropyValues?.(["architecture"]).then((v) => v.architecture, () => null);
     const intel = arch === "x86" && rows.find((r) => r.href.endsWith("-x64.dmg"));
@@ -1174,13 +1178,13 @@ async function initDownload(dialog) {
   row.append(Object.assign(document.createElement("span"), { className: "download-cta", textContent: `הורדה ל-${name}` }));
   row.nextElementSibling?.before(Object.assign(document.createElement("p"), { className: "download-others", textContent: "מערכות אחרות" }));
   // The size asks GitHub, so only once the sheet is first opened: a visit that never opens it makes no call.
-  const sized = new MutationObserver(async () => {
-    if (!dialog.open) return;
+  onOpen = async () => {
     sized.disconnect();
+    onOpen = null;
     const size = await releaseSize(version, row.href.split("/").pop());
     if (size) meta.textContent += ` · ${Math.round(size / 1048576)} MB`;
-  });
-  sized.observe(dialog, { attributes: true, attributeFilter: ["open"] });
+  };
+  if (dialog.open) onOpen();
 }
 
 /** The size of one file of a release, from GitHub, cached for the visit. null when GitHub cannot say: no size beats a wrong one. */
@@ -1210,7 +1214,7 @@ async function releaseSize(tag, file) {
  */
 const FLOATING = ".pip-btn, .back-to-top:not([hidden])";
 // Page controls, and the device pictures (a floating button on the phone's frame read as part of it).
-const UNDER = "main :is(a, button, summary, input, select, [tabindex], .phone), footer a";
+const UNDER = "main :is(a, button, summary, input, select, [tabindex], .phone, .test-tiers li, figcaption), footer a";
 export function floatingCollides() {
   const boxes = [...document.querySelectorAll(FLOATING)].map((el) => el.getBoundingClientRect()).filter((r) => r.width);
   if (!boxes.length) return false;
@@ -1291,8 +1295,9 @@ function initFooter(cols) {
   const sync = () => cols.forEach((d) => {
     d.open = !narrow.matches;
     const summary = d.querySelector(":scope > summary");
-    if (narrow.matches) summary?.removeAttribute("tabindex");
-    else summary?.setAttribute("tabindex", "-1");
+    // Wide, the summary is the column's heading; on a phone it is the accordion button.
+    if (narrow.matches) { summary?.removeAttribute("tabindex"); summary?.removeAttribute("role"); }
+    else { summary?.setAttribute("tabindex", "-1"); summary?.setAttribute("role", "heading"); }
   });
   for (const d of cols) {
     const summary = d.querySelector(":scope > summary");

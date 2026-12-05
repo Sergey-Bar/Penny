@@ -53,7 +53,7 @@ const PHONE = {
 
 // The demo guard, before any write and any shot: the server must report demo mode and the pinned day.
 const guard = async () => {
-  const diag = await fetch(`${BASE}/api/diagnostics`).then((r) => (r.ok ? r.json() : null), () => null);
+  const diag = await fetch(`${BASE}/api/diagnostics`, { signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.json() : null), () => null);
   if (diag?.app?.demo !== true) throw new Error(`${BASE} is not the demo (or not running). Start it: PENNY_DEMO_NOW=${DAY} npm run demo`);
   if (!String(diag.generatedAt).startsWith(DAY)) throw new Error(`The demo's today is ${diag.generatedAt}, not ${DAY}: restart it with PENNY_DEMO_NOW=${DAY}.`);
 };

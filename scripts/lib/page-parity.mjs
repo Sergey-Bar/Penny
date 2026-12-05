@@ -15,7 +15,7 @@ export function extractStructure(html) {
   const all = [...doc.querySelectorAll("*")];
   const attr = (sel, name) => uniq([...doc.querySelectorAll(sel)].map((e) => e.getAttribute(name)).filter(Boolean));
   return {
-    headings: uniq([...doc.querySelectorAll("h1,h2,h3,h4")].map((e) => norm(e.textContent)).filter(Boolean)),
+    headings: uniq([...doc.querySelectorAll("h1,h2,h3,h4,[role=heading]")].map((e) => norm(e.textContent)).filter(Boolean)),
     hrefs: attr("[href]", "href"),
     ids: attr("[id]", "id"),
     dialogs: attr("dialog[id]", "id"),
