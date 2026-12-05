@@ -1788,3 +1788,33 @@ html { scroll-padding-block-end: calc(var(--float-inset) + var(--float-size) + 8
 }
 html.motion-off { scroll-behavior: auto; }
 html.motion-off *, html.motion-off *::before, html.motion-off *::after, html.motion-off dialog::backdrop { animation: none !important; transition: none !important; }
+
+/* English (left to right): the page above is drawn for Hebrew. Only what a direction moves is turned here; html[dir]
+   never matches the Hebrew page, so it renders as before. Arrows point forwards, things grow from the inline start,
+   and what slides travels the other way. */
+html[dir="ltr"] svg.arw, html[dir="ltr"] .download-option[data-os="linux"] .download-go svg { scale: -1 1; }
+html[dir="ltr"] .scroll-cue svg.arw { scale: none; } /* turned to point down, which no direction changes */
+html[dir="ltr"] .more > span { background-position: 0 100%; }
+@media (hover: hover) {
+  html[dir="ltr"] :is(.more, .coverage-methods a):hover svg.arw { translate: 2px 0; }
+  html[dir="ltr"] .download-option[data-os="linux"]:hover .download-go { translate: 2px 0; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  html[dir="ltr"].js:not(.motion-off) .ch-1 .start-cta:is(:hover, :focus-within, .is-open):not(.is-closed) .start-go { translate: calc(var(--half) * -1) 0; }
+  html[dir="ltr"].js:not(.motion-off) .ch-1 .start-options { translate: calc((var(--half) + 28px) * -1) 0; }
+  html[dir="ltr"].js:not(.motion-off) .ch-1 .start-cta:is(:hover, :focus-within, .is-open):not(.is-closed) .start-options { translate: calc(var(--half) * -1) 0; }
+  html[dir="ltr"].js:not(.motion-off) .ch-1 .start-cta:is(:hover, :focus-within, .is-open):not(.is-closed) .start-go .arw { translate: 3px 0; }
+}
+html[dir="ltr"] .ch-2 .tabs::before, html[dir="ltr"] .ch-2 .tour-progress { translate: calc(var(--tab-i) * (100% + 4px)) 0; }
+html[dir="ltr"] :is(.ch-2 .tour-progress i, .ch-2 .ingest-progress i), html[dir="ltr"] .ch-3 .plan-bars i::before { transform-origin: left; }
+html[dir="ltr"] .scroll-progress { transform-origin: left center; }
+html[dir="ltr"] .ch-2 .product-tour > .panel[hidden] { translate: 24px 0; }
+html[dir="ltr"] .ch-2 .product-tour > .panel[hidden]:has(~ .panel:not([hidden])) { translate: -24px 0; }
+html[dir="ltr"] .ch-2 .logo-track ul { padding-inline: 0 10px; animation-name: logo-drift-ltr; }
+@keyframes logo-drift-ltr { to { translate: -50% 0; } }
+/* The English portfolio screenshot is the Hebrew one mirrored: its net-worth half sits at the other side. */
+@media (max-width: 540px) { html[dir="ltr"] [data-shot-focus="investments"] .crop { --cx: 304 !important; } }
+/* English tab names are longer than the Hebrew ones: on a phone they take a size that fits each quarter of the bar. */
+@media (max-width: 420px) { html[dir="ltr"] .chapter .product-tour [role="tab"] { padding-inline: 2px; font-size: 12.5px; letter-spacing: -0.01em; } }
+@media (max-width: 370px) { html[dir="ltr"] .chapter .product-tour [role="tab"] { font-size: 12px; } }
+@media (max-width: 340px) { html[dir="ltr"] .chapter .product-tour [role="tab"] { font-size: 11px; } }

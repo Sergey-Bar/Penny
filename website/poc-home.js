@@ -3,6 +3,9 @@
 const root = document.documentElement;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const NS = "http://www.w3.org/2000/svg";
+// One file for both pages: Hebrew (right to left) and en/ (left to right). Words and drawn directions follow the page.
+const he = root.lang.startsWith("he");
+const rtl = root.dir === "rtl";
 
 /** True when motion should stay still: reduced motion, or the site's own motion switch. */
 export function prefersCalm() {
@@ -48,7 +51,7 @@ function initVaultLabel(hub) {
   if (!label) return;
   const name = label.cloneNode();
   name.setAttribute("class", "hub-vault-label");
-  name.textContent = "הכספת";
+  name.textContent = he ? "הכספת" : "The vault";
   label.after(name);
   hub.classList.add("has-vault-label");
 }
@@ -333,7 +336,7 @@ export function createMotionToggle(frame, { story, settle = () => {}, onPlay, on
   const box = Object.assign(document.createElement("div"), { className: "motion-ctrl" });
   box.dataset.motionKey = key;
   const pause = Object.assign(document.createElement("button"), { type: "button", className: "motion-toggle" });
-  pause.setAttribute("aria-label", "השהיית ההדגמה"); // the label stays put: "pressed" says the demo is paused
+  pause.setAttribute("aria-label", he ? "השהיית ההדגמה" : "Pause the demo"); // the label stays put: "pressed" says the demo is paused
   const holds = new Set(); // why the demo is held: "user", "offscreen", "hidden", "hover"
   const paint = () => {
     const paused = holds.has("user");
@@ -376,7 +379,7 @@ export function createMotionToggle(frame, { story, settle = () => {}, onPlay, on
 
   let run = null;
   const restart = Object.assign(document.createElement("button"), { type: "button", className: "motion-restart", innerHTML: RESTART_ICON });
-  restart.setAttribute("aria-label", "הפעלה מחדש של ההדגמה");
+  restart.setAttribute("aria-label", he ? "הפעלה מחדש של ההדגמה" : "Restart the demo");
   box.prepend(restart);
   const setPlaying = (on) => {
     pause.hidden = !on;
@@ -474,8 +477,9 @@ function drawInputRail(story) {
   const w = box.width;
   const mid = (el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2 - box.top; };
   const to = mid(engine);
-  // The rail sits between the columns: on this RTL page the sources are at its right (x = w), the engine at its left.
-  const curves = rows.map((row) => { const y = mid(row).toFixed(1); return `M${w.toFixed(1)} ${y} C${(w * 0.48).toFixed(1)} ${y} ${(w * 0.5).toFixed(1)} ${to.toFixed(1)} 0 ${to.toFixed(1)}`; });
+  // The rail sits between the columns: the sources at its inline start (x = w on the Hebrew page, mirrored on en/).
+  const x = (v) => (rtl ? v : w - v).toFixed(1);
+  const curves = rows.map((row) => { const y = mid(row).toFixed(1); return `M${x(w)} ${y} C${x(w * 0.48)} ${y} ${x(w * 0.5)} ${to.toFixed(1)} ${x(0)} ${to.toFixed(1)}`; });
   svg.setAttribute("viewBox", `0 0 ${w.toFixed(1)} ${box.height.toFixed(1)}`);
   for (const g of svg.querySelectorAll(".ingest-flow-tracks, .ingest-flow-streaks")) {
     g.replaceChildren(...curves.map((d) => {
@@ -621,10 +625,10 @@ export function initLogoWall(root) {
  * bar); forecast = opening balance − card bill, drawn at 150₪ per unit below y=18 (₪24,680); savings = its three parts.
  */
 export const PLAN_MONTHS = [
-  { month: "ינואר", bars: [74, 92, 48, 62], nums: [520, 18833, 790, 360, 250, 180], line: [18, 96, 57] },
-  { month: "פברואר", bars: [58, 92, 41, 47], nums: [840, 20830, 730, 360, 250, 120], line: [14.9, 124, 43.7] },
-  { month: "מרץ", bars: [86, 92, 57, 71], nums: [280, 18140, 840, 410, 250, 180], line: [20.8, 82, 61.6] },
-  { month: "אפריל", bars: [66, 92, 52, 55], nums: [680, 19690, 750, 380, 190, 180], line: [16.5, 108, 51.3] },
+  { month: he ? "ינואר" : "January", bars: [74, 92, 48, 62], nums: [520, 18833, 790, 360, 250, 180], line: [18, 96, 57] },
+  { month: he ? "פברואר" : "February", bars: [58, 92, 41, 47], nums: [840, 20830, 730, 360, 250, 120], line: [14.9, 124, 43.7] },
+  { month: he ? "מרץ" : "March", bars: [86, 92, 57, 71], nums: [280, 18140, 840, 410, 250, 180], line: [20.8, 82, 61.6] },
+  { month: he ? "אפריל" : "April", bars: [66, 92, 52, 55], nums: [680, 19690, 750, 380, 190, 180], line: [16.5, 108, 51.3] },
 ];
 /** The forecast line: flat at y0, the card bill falls at x1 down to y1, flat again to the end. */
 export const planLine = ([y0, x1, y1]) => `M2 ${y0} H${x1} C${x1 + 20} ${y0} ${x1 + 24} ${y1} ${x1 + 49} ${y1} H238`;
@@ -859,7 +863,9 @@ function initPrivacy(map) {
     if (!box.width || getComputedStyle(wires).display === "none") return;
     // The lanes end on the computer itself: its screen's outer edge, ports spread down the middle of the screen.
     const dev = (device.querySelector(".desk-display") ?? device).getBoundingClientRect();
-    const w = dev.left - box.left; // this RTL page: the computer sits at the wires' inline start, on their right
+    // The computer sits at the wires' inline start: on their right on the Hebrew page, on their left on en/.
+    const w = rtl ? dev.left - box.left : box.right - dev.right;
+    const x = (v) => (rtl ? v : box.width - v).toFixed(1);
     const mid = dev.top + dev.height / 2 - box.top;
     const gap = Math.min(18, (dev.height * 0.7) / transfers.length);
     svg.setAttribute("viewBox", `0 0 ${box.width.toFixed(1)} ${box.height.toFixed(1)}`);
@@ -871,15 +877,15 @@ function initPrivacy(map) {
       const y = (r.top + r.height / 2 - box.top).toFixed(1);
       const port = (mid + (k - (transfers.length - 1) / 2) * gap).toFixed(1);
       const dir = row.dataset.direction;
-      // From the services (x = 0) to the computer's edge (x = w).
+      // From the services (x = 0) to the computer's edge (x = w), mirrored on en/.
       const path = document.createElementNS(NS, "path");
-      path.setAttribute("d", `M0 ${y} C${(w * 0.55).toFixed(1)} ${y} ${(w * 0.45).toFixed(1)} ${port} ${w.toFixed(1)} ${port}`);
+      path.setAttribute("d", `M${x(0)} ${y} C${x(w * 0.55)} ${y} ${x(w * 0.45)} ${port} ${x(w)} ${port}`);
       path.setAttribute("pathLength", "100");
       path.setAttribute("class", `lane lane-${dir}`);
       path.style.setProperty("--k", k);
       const dot = document.createElementNS(NS, "circle");
       dot.setAttribute("class", `lane-port lane-port-${dir}`);
-      dot.setAttribute("cx", w.toFixed(1));
+      dot.setAttribute("cx", x(w));
       dot.setAttribute("cy", port);
       dot.setAttribute("r", "3");
       lanes.push({ path, dot, dir, lock: dir === "out" && row.closest(".privacy-service") === backup });
@@ -1019,7 +1025,7 @@ function initPeople(list) {
     });
     if (people.length - cap >= 2) { // a "+1" tile would hide one face to say so: then everyone shows
       const more = people.length - cap;
-      list.insertAdjacentHTML("beforeend", `<li class="people-more"><a href="${all}" aria-label="ועוד ${more} תורמים בגיטהאב" data-name="ועוד ${more}"><bdi dir="ltr">+${more}</bdi></a></li>`);
+      list.insertAdjacentHTML("beforeend", `<li class="people-more"><a href="${all}" aria-label="${he ? `ועוד ${more} תורמים בגיטהאב` : `${more} more contributors on GitHub`}" data-name="${he ? `ועוד ${more}` : `${more} more`}"><bdi dir="ltr">+${more}</bdi></a></li>`);
     }
     observer.observe(list, { childList: true });
   };
@@ -1187,10 +1193,10 @@ async function initDownload(dialog) {
   const version = dialog.querySelector(".download-ver")?.textContent.trim();
   const copy = row.querySelector(".download-copy");
   const meta = Object.assign(document.createElement("span"), { className: "download-meta", dir: "ltr", textContent: [version, row.dataset.arch].filter(Boolean).join(" · ") });
-  copy.prepend(Object.assign(document.createElement("span"), { className: "download-rec", textContent: "מתאים למחשב שלכם" }));
+  copy.prepend(Object.assign(document.createElement("span"), { className: "download-rec", textContent: he ? "מתאים למחשב שלכם" : "Right for your computer" }));
   copy.append(meta);
-  row.append(Object.assign(document.createElement("span"), { className: "download-cta", textContent: `הורדה ל-${name}` }));
-  row.nextElementSibling?.before(Object.assign(document.createElement("p"), { className: "download-others", textContent: "מערכות אחרות" }));
+  row.append(Object.assign(document.createElement("span"), { className: "download-cta", textContent: he ? `הורדה ל-${name}` : `Download for ${name}` }));
+  row.nextElementSibling?.before(Object.assign(document.createElement("p"), { className: "download-others", textContent: he ? "מערכות אחרות" : "Other systems" }));
   // The size asks GitHub, so only once the sheet is first opened: a visit that never opens it makes no call.
   onOpen = async () => {
     sized.disconnect();
@@ -1267,10 +1273,10 @@ function initFloating() {
   queue();
 }
 
-/** The dark twin of a product screenshot (assets/shots/he/dark/<name>.webp), or null for any other image. */
+/** The dark twin of a product screenshot (assets/shots/<he|en>/dark/<name>.webp), or null for any other image. */
 export const darkShot = (url) => {
-  const m = /(?:^|\/)(?:assets\/shots\/he|demo\/he)\/([\w-]+\.webp)$/.exec(url ?? "");
-  return m ? `assets/shots/he/dark/${m[1]}` : null;
+  const m = /^((?:\.\.\/)?)(?:assets\/shots|demo)\/(he|en)\/([\w-]+\.webp)$/.exec(url ?? "");
+  return m ? `${m[1]}assets/shots/${m[2]}/dark/${m[3]}` : null;
 };
 
 /**

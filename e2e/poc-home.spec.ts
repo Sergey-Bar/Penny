@@ -802,7 +802,8 @@ test("nav is minimal", async ({ page, context }) => {
   await expect(page.locator(".nav-links > li > a, .nav-links > li > details > summary")).toHaveText(["פיצ'רים", "הטבות", "שאלות נפוצות", "מדריכים"]);
   await expect(page.locator(".nav-links details:has(> summary:text-is('שאלות נפוצות')) a")).toHaveText(["איך זה עובד", "איך מתקינים", "כל השאלות"]);
   const hrefs = await page.locator("[href]").evaluateAll((els) => els.map((a) => a.getAttribute("href")));
-  for (const href of original) expect(hrefs, `nav link ${href}`).toContain(href);
+  // English is the POC's own twin, en/poc-home.html, where the index links en/.
+  for (const href of original.map((h) => (h === "en/" ? "en/poc-home.html" : h))) expect(hrefs, `nav link ${href}`).toContain(href);
   for (const hook of ["[data-theme-control]", "[data-lang-control]"]) expect(await page.locator(`header ${hook}`).count(), hook).toBeGreaterThan(0);
 });
 
