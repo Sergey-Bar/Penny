@@ -254,7 +254,8 @@ function parseInsurance(entry: unknown, index: number): PensionReportInsurance |
     return `insurance ${index + 1} must be an object`;
   const name = text(o.name, 80);
   if (!name) return `insurance ${index + 1}: name is required`;
-  const provider = text(o.insurer ?? o.provider, 60);
+  // An extractor may emit insurer: "" while provider holds the name; an empty string must fall through.
+  const provider = text(o.insurer, 60) || text(o.provider, 60);
   if (!provider) return `insurance ${index + 1}: insurer is required`;
   const premium = optNum(o.premium ?? o.monthlyPremium);
   if (premium == null) return `insurance ${index + 1}: premium is required`;

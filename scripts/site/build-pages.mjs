@@ -22,7 +22,7 @@ const features = (
     fs
       .readdirSync(CONTENT)
       .filter((f) => /^features-.*\.mjs$/.test(f))
-      .sort()
+      .sort((a, b) => a.localeCompare(b))
       .map(load),
   )
 ).flat();

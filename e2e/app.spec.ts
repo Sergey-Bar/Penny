@@ -41,6 +41,19 @@ test.describe("core screens", () => {
   });
 });
 
+test.describe("security", () => {
+  test("the first-paint theme script is allowed by the CSP", async ({ page }) => {
+    const violations: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error" && message.text().includes("Content Security Policy"))
+        violations.push(message.text());
+    });
+    await page.goto("/today");
+    await page.getByRole("heading", { level: 1 }).waitFor();
+    expect(violations).toEqual([]);
+  });
+});
+
 test.describe("navigation", () => {
   test("the sidebar reaches the calculators hub through Analytics", async ({ page, isMobile }) => {
     test.skip(isMobile, "the phone layout uses the bottom dock");

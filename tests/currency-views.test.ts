@@ -6,15 +6,19 @@ import Database from "better-sqlite3";
 
 const MIGRATIONS = path.join(process.cwd(), "src/server/db/migrations");
 
+function applyMigrations(db: Database.Database, upTo = "999") {
+  for (const file of fs
+    .readdirSync(MIGRATIONS)
+    .filter((name) => name.endsWith(".sql") && name <= upTo)
+    .sort())
+    db.exec(fs.readFileSync(path.join(MIGRATIONS, file), "utf8"));
+}
+
 function migratedDb() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "penny-currency-views-"));
   const db = new Database(path.join(dir, "penny.db"));
   db.pragma("foreign_keys = ON");
-  for (const file of fs
-    .readdirSync(MIGRATIONS)
-    .filter((name) => name.endsWith(".sql"))
-    .sort())
-    db.exec(fs.readFileSync(path.join(MIGRATIONS, file), "utf8"));
+  applyMigrations(db);
   db.prepare(
     "INSERT INTO sync_runs (workspace_id, provider, started_at, status, scrape_from_date) VALUES (1, 'file', '2026-11-01', 'completed', '2026-11-01')",
   ).run();
@@ -54,6 +58,39 @@ describe("currency-guarded spending views", () => {
         .prepare("SELECT cash_amount AS amount FROM v_cash_rows ORDER BY transaction_id")
         .all();
       expect(cash).toEqual([{ amount: -10 }, { amount: -20 }]);
+    } finally {
+      db.close();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps the guarded views when 108 runs after 062 and 101", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "penny-currency-views-order-"));
+    const db = new Database(path.join(dir, "penny.db"));
+    try {
+      applyMigrations(db, "107");
+      db.exec(fs.readFileSync(path.join(MIGRATIONS, "108_currency_views.sql"), "utf8"));
+
+      const ordered = db
+        .prepare(
+          "SELECT name, sql FROM sqlite_master WHERE type = 'view' AND name IN ('v_spend_rows','v_cash_rows') ORDER BY name",
+        )
+        .all();
+
+      const freshDir = fs.mkdtempSync(path.join(os.tmpdir(), "penny-currency-views-fresh-"));
+      const fresh = new Database(path.join(freshDir, "penny.db"));
+      try {
+        applyMigrations(fresh);
+        const expected = fresh
+          .prepare(
+            "SELECT name, sql FROM sqlite_master WHERE type = 'view' AND name IN ('v_spend_rows','v_cash_rows') ORDER BY name",
+          )
+          .all();
+        expect(ordered).toEqual(expected);
+      } finally {
+        fresh.close();
+        fs.rmSync(freshDir, { recursive: true, force: true });
+      }
     } finally {
       db.close();
       fs.rmSync(dir, { recursive: true, force: true });

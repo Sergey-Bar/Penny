@@ -92,7 +92,7 @@ function charges(workspaceId: number, today: Date): InsuranceCharge[] {
        FROM transactions t
        LEFT JOIN categories c ON c.id = t.category_id
        LEFT JOIN categories p ON p.id = c.parent_id
-       WHERE t.workspace_id = ? AND t.is_excluded = 0 AND t.kind = 'expense'
+       WHERE t.workspace_id = ? AND t.is_excluded = 0 AND t.deleted_at IS NULL AND t.kind = 'expense'
          AND substr(t.date, 1, 10) >= ? AND substr(t.date, 1, 10) <= ?
          AND (
            c.name LIKE '%ביטוח%' OR p.name LIKE '%ביטוח%'

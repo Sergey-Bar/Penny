@@ -38,7 +38,7 @@ describe("metrics connection", () => {
     closeDb();
     const observer = new Database(dbPath(dataDir()));
     try {
-      observer.prepare("SELECT 1").get();
+      expect(observer.prepare("SELECT 1").get()).toEqual({ "1": 1 });
     } finally {
       observer.close();
     }

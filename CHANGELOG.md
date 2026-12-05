@@ -4,20 +4,86 @@ All notable changes to Penny. Versions follow [Semantic Versioning](https://semv
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [1.1.3] - 2026-12-04
+
+Trust release. No new user-facing features: the work is money correctness, security posture,
+reliability evidence and release documentation.
+
+### Fixed
+
+- Refunds reduce the category they belong to instead of becoming income; internal transfers, loan
+  drawdowns/repayments, installments, VAT and business shares use signed values everywhere.
+- Migration 108 guards the spend and cash views: a legacy foreign-currency row is excluded until it
+  is converted, instead of being summed as if it were shekels.
+- A missing FX rate fails the save with a user-visible warning rather than storing a silent zero.
+- Account balances keep the newest `as_of`; an older import can no longer overwrite a newer balance.
+- A second pension connection for the same fund no longer doubles the asset.
+- Import undo restores the previous balance and leaves no receipt files behind.
+- Soft-deleted transactions are excluded from the month summary, the transaction summary, the
+  needs-review counts, goal contributions, vacation actuals and insurance premiums, so trashing a
+  row immediately changes the totals, inbox badges and goal/insurance figures.
+- The Appearance toggle that hides the markets section now saves: `investments-markets` was missing
+  from the server preference allowlist and every read/write was rejected with 400.
+- The first-paint theme script carries the CSP nonce, so a saved dark/midnight theme is applied
+  before hydration instead of after a flash, and the console no longer reports a CSP violation.
+- The markets card shows one inline error with retry instead of also firing a duplicate toast.
+- Receipt matching compares the unrounded candidate score, so two near-perfect matches no longer
+  keep the worse one just because both display as 1.00.
+- Pip extracts a merchant after `at`/`with` with or without a space (`at Wolt`, `atWolt`), so
+  spending and transaction tools receive the merchant filter.
+- Financy transactions whose category is an object use its `name` instead of dropping the category.
+- The backup list shows an error and retry instead of "no backups" when the list request fails;
+  automatic backup settings show a loading and error/retry card instead of a blank region, and the
+  folder is trimmed before it is saved. Budget goals show distinct loading and failure-with-retry
+  states instead of reusing the empty-list copy for both.
+- A pension extractor that emits `insurer: ""` falls back to `provider`; the 12-month gentle-mode
+  cutoff no longer rolls a leap day into March; a JSON `null`/primitive error body is kept as
+  error details instead of being discarded.
+- The 2027 tax pack stays `status: "stale"` until the official withholding tables are published.
+  The business screen now shows the stale badge and the checked date, and the date is never
+  presented as current.
+- A sync error is redacted again at the database boundary, so an echoed password cannot reach
+  `sync_runs.error_message` even if a caller forgets to sanitize it.
+- The app-lock session cookie is `Secure` when TLS terminates at Tailscale Serve or Cloudflare,
+  not only when the Next.js request URL is HTTPS.
+- Stability fixes from the 2026-12 audit: import classification edges (majority sign, trailing
+  minus, description-aware dedupe, `kindSource`), folder/inbox/sheet import containment, LAN and
+  remote authorization boundaries, server-side bank provider resolution, uploads served as
+  attachments and a minimal environment for CLI agents.
+
 ### Changed
 
 - Rewrote the importer date parser and the merchant tokenizer as character/token scans, removing the
   parsed-format regexes that dominated Stryker survivors. Added boundary tables for every supported
   date, serial, merchant suffix and alias shape, plus dedupe, validation and classification edges.
-- Full mutation score is now **92.78% covered / 92.48% total** (2,338 killed/timeout, 182 survived,
-  8 no-coverage) and the Stryker gate is raised to `break: 90` (low 88, high 90). No mutator or file
-  was disabled; `money.ts` (88.6) and `sync-schedule.ts` (88.3) are the remaining sub-90 tails.
+- Full mutation score is now **93.18% covered / 92.88% total** (2,317 killed, 32 timeout, 172
+  survived, 8 no-coverage) and the Stryker gate stays at `break: 90` (low 88, high 90). No mutator
+  or file was disabled. The two former tails now pass on their own: `money.ts` 94.29 and
+  `sync-schedule.ts` 90.91.
 
 ### Security
 
 - Forced `tar@8.0.5` for the Electron build toolchain and `minimatch@11.0.10` for the affected
-  9.x/10.x copies, clearing the 18 development-only Dependabot alerts. `npm audit` now reports only
-  the unreachable extract-zip production chain; `qa:all` and a full Windows `desktop:build` pass.
+  9.x/10.x copies, clearing the 18 development-only Dependabot alerts. `npm audit --omit=dev`
+  reports 0 High/Critical; the remaining moderate `glob`/`rimraf` advisories are in the
+  puppeteer-extra temp-profile cleanup used by the custom pension scrapers and are accepted in
+  `docs/qa/security-findings.md` with a 2027-03-01 expiry. `security:gate`, `qa:all` and a full
+  Windows `desktop:build` pass.
+- Recorded the plaintext-SQLite risk as accepted with OS full-disk encryption as the compensating
+  control, owner, expiry 2027-06-01 and a re-test command. SQLCipher and the OS keychain remain a
+  separate hardening epic. The UI says the database is readable to anyone who can read the data
+  folder; it does not claim the database is encrypted at rest.
+
+### Database and rollback
+
+- New migrations: 106 (`description_source`), 107 (duplicate-index cleanup), 108 (currency-guarded
+  spend/cash views), 109 (`vat_deductible`).
+- No destructive data change. To roll back, stop the app, restore the pre-upgrade backup taken by
+  the updater (or `scripts/backup.mjs`), then run the previous image/tag. Migration 108 only
+  recreates two views; 106-109 add columns/indexes and are safe to leave in place if a code-only
+  rollback is used.
 
 ## [1.1.2] - 2026-12-02
 

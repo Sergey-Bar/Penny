@@ -240,6 +240,13 @@ describe("pip briefing handler", () => {
 });
 
 describe("sync handlers", () => {
+  it("refuses a sync job with no workspace", async () => {
+    await expect(run("sync.run", {}, false, null)).rejects.toMatchObject({
+      code: "workspace_missing",
+      noRetry: true,
+    });
+  });
+
   it("skips a provider in cooldown and refuses a busy lock", async () => {
     mocks.isProviderCoolingDown.mockReturnValue(true);
     const cooled = await run("sync.run", { credentialId: 3 });
@@ -277,8 +284,60 @@ describe("sync handlers", () => {
     });
   });
 
-  it("runs post-process and saves its steps", async () => {
+  it("falls back to a generic non-retryable failure and forwards orchestration events", async () => {
+    mocks.syncWorkspace.mockImplementationOnce(
+      async (
+        _workspaceId: number,
+        _credentialId: number | undefined,
+        emit: (event: string, data: unknown) => void,
+      ) => {
+        emit("provider-progress", { stage: "start" });
+        return {
+          providers: [{ ok: false, retryable: false }],
+          postProcessJobs: [],
+          added: 0,
+          updated: 0,
+        };
+      },
+    );
+    const failing = context("sync.run", {});
+    await expect(registry.getJobHandler("sync.run")!.run(failing.ctx)).rejects.toMatchObject({
+      code: "sync_failed",
+      noRetry: true,
+      message: "Sync failed",
+    });
+    expect(failing.emitted).toContainEqual(["provider-progress", { stage: "start" }]);
+    expect(failing.emitted).not.toContainEqual(["provider-skipped", expect.anything()]);
+  });
+
+  it("keeps the sync when Telegram feedback fails", async () => {
+    mocks.sendSpendFeedback.mockRejectedValueOnce("telegram down");
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const result = await run("sync.run", {});
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(result.saved[0]).toHaveProperty("syncRunIds");
+    expect(error).toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it("keeps the sync when Telegram feedback fails with an Error", async () => {
+    mocks.sendSpendFeedback.mockRejectedValueOnce(new Error("telegram down"));
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const result = await run("sync.run", {});
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(result.saved[0]).toHaveProperty("syncRunIds");
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("sync.alerts_failed"));
+    error.mockRestore();
+  });
+
+  it("runs post-process and saves its steps with and without a sync run id", async () => {
     const result = await run("sync.post_process", { syncRunId: 7 });
     expect(result.saved[0]).toMatchObject({ stepsDone: ["a"], counts: { a: 1 } });
+
+    const withoutRun = await run("sync.post_process", {});
+    expect(withoutRun.saved[0]).toMatchObject({ stepsDone: ["a"], counts: { a: 1 } });
+    expect(mocks.runPostProcess).toHaveBeenLastCalledWith(
+      expect.objectContaining({ syncRunId: null }),
+    );
   });
 });

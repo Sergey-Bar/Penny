@@ -57,7 +57,12 @@ Trade-offs: the lock is per server, not
 per browser; an in-page fetch after idle expiry gets 401 until the next navigation shows the lock screen.
 A LAN self-hoster who adds a host to `PENNY_ALLOWED_HOSTS` should turn the lock on. Phone access
 (Settings -> Privacy & security) needs the lock by design and is plain HTTP: the PIN, the login and
-the session cookie cross the Wi-Fi unencrypted.
+the session cookie cross the Wi-Fi unencrypted. A plain-HTTP LAN unlock is refused with
+`403 insecure_unlock`; loopback and a configured remote host reached over TLS are allowed.
+For remote use, terminate TLS in front of Penny (Tailscale Serve, Cloudflare Tunnel or a reverse
+proxy with a certificate) instead of exposing port 41234 directly. The proxy must send
+`X-Forwarded-Proto: https`; the unlock route uses it to keep the session cookie `Secure`, and the
+proxy is the only component allowed to set the Tailscale identity headers.
 
 ## 2. XSS and browser hardening (`next.config.ts`)
 

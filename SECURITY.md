@@ -307,7 +307,10 @@ defense.
 - **OS keychain integration** for the encryption key (macOS Keychain
   via `node-keytar`, etc.).
 - **Whole-DB encryption** with SQLCipher instead of just the credential
-  columns. Hides transaction data from anyone with disk access.
+  columns. Hides transaction data from anyone with disk access. This is a
+  separate hardening epic; v1.1.3 records the plaintext-ledger risk as
+  accepted with OS full-disk encryption and an expiry of 2027-06-01, and
+  does not claim the database is encrypted at rest.
 - **Per-credential key wrapping** (KEK/DEK pattern) so a compromised
   key only exposes one credential at a time.
 - **Audit log** of every API mutation with timestamps.
