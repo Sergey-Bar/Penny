@@ -15,7 +15,7 @@
 <script src="../lang.js?v=2"></script>
 <link rel="preload" as="image" href="../demo/en/budget.webp" imagesrcset="../demo/en/budget.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: light)">
 <link rel="preload" as="image" href="../assets/shots/en/dark/budget.webp" imagesrcset="../assets/shots/en/dark/budget.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="../assets/site.bundle.css?v=fd9f9bdc">
+<link rel="stylesheet" href="../assets/site.bundle.css?v=c17d5e46">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/feature-budgeting.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/feature-budgeting.html">
@@ -89,7 +89,7 @@
     </div>
   </div>
 
-  <section class="step tint step-cards">
+  <section class="step step-cards tint">
     <div class="wrap">
       <div class="cards cards-2">
         <div class="card">
@@ -98,18 +98,18 @@
           <p>You don't have to start from a blank page: build the budget from your own average in one click, then adjust where you want.</p>
         </div>
         <div class="card">
-          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h.01"/></svg></div>
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 14l4-5"/></svg></div>
           <h2>Pace through the month</h2>
           <p>For each category you see not only what is left, but whether your spending pace fits the days remaining in the month.</p>
         </div>
         <div class="card">
-          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h.01"/></svg></div>
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5h.01M17.5 14.5h.01"/></svg></div>
           <h2>Envelopes, a table and 50/30/20</h2>
           <p>The same budget in several views, whichever suits you.</p>
         <ul class="ticks"><li>Envelopes: how much of your income already has a job</li><li>50/30/20: needs, wants and savings</li><li>A table, and detail per category</li></ul>
         </div>
         <div class="card">
-          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h.01"/></svg></div>
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></div>
           <h2>Trackers for a period</h2>
           <p>Want to keep an eye on one thing? Set a tracker for a period, such as eating out until the end of the month.</p>
         </div>
@@ -127,14 +127,14 @@
     </div>
   </section>
 
-  <section id="know">
+  <section class="tint" id="know">
     <div class="wrap narrow">
       <h2>Good to know</h2>
       <ul class="ticks"><li>After every sync, the Telegram bot tells you about new expenses and what is left in each one's budget.</li><li>A planned expense (a trip, a device, a repair) is written once, joins the forecast and matches itself to the real charge.</li><li>A transaction that is partly work gets a business percentage, and personal reports show only the household's share.</li></ul>
     </div>
   </section>
 
-  <section id="faq" class="tint">
+  <section id="faq">
     <div class="wrap narrow">
       <h2>Questions and answers</h2>
       <div class="faq">
@@ -146,7 +146,7 @@
     </div>
   </section>
 
-  <section id="related">
+  <section class="tint" id="related">
     <div class="wrap">
       <div class="head">
         <h2>Related features</h2>
@@ -155,6 +155,13 @@
         <a class="feat" href="feature-forecasts-insights.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></div><h3>Forecasts and insights</h3><p>What will be left, and what is on its way.</p></a>
         <a class="feat" href="feature-transactions-rules.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div><h3>Transactions and rules</h3><p>Every shekel in one list, sorted the way you taught it.</p></a>
         <a class="feat" href="feature-telegram-bot.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"/></svg></div><h3>Telegram bot</h3><p>A private bot that answers only your own chat.</p></a>
+      </div>
+      <div class="fx-end">
+        <div>
+          <h2>All of your household's money, in one place.</h2>
+          <p>Free and open source, on your own computer. Download, connect a first account and see the picture.</p>
+        </div>
+        <div class="cta"><a class="btn btn-primary btn-lg" href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">Download</a><a class="btn btn-ghost btn-lg" href="features.html">All features</a></div>
       </div>
     </div>
   </section>

@@ -14,7 +14,7 @@
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="../lang.js?v=2"></script>
 <link rel="preload" as="image" href="../demo/en/insurance.webp" imagesrcset="../demo/en/insurance.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: light)">
-<link rel="stylesheet" href="../assets/site.bundle.css?v=fd9f9bdc">
+<link rel="stylesheet" href="../assets/site.bundle.css?v=c17d5e46">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/feature-insurance-family-document.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/feature-insurance-family-document.html">
@@ -88,7 +88,7 @@
     </div>
   </div>
 
-  <section class="step tint step-cards">
+  <section class="step step-cards tint">
     <div class="wrap">
       <div class="cards cards-3">
         <div class="card">
@@ -97,22 +97,22 @@
           <p>For each policy you see what it covers, the excess, when it renews and who the agent is, and you can attach its documents.</p>
         </div>
         <div class="card">
-          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z"/></svg></div>
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div>
           <h2>What you actually paid</h2>
           <p>Payments leaving your bank and card are matched to their policy, so you see what was really paid for each one in the last year, not just the premium written in the policy.</p>
         </div>
         <div class="card">
-          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z"/></svg></div>
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></div>
           <h2>A double-insurance check</h2>
           <p>Penny flags policies that look like they overlap, so you can check whether you are paying twice for the same cover. Overlapping insurance also counts in "Money on the table".</p>
         </div>
         <div class="card">
-          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z"/></svg></div>
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9.5 14.5 12 12l2.5 2.5"/></svg></div>
           <h2>Insurance from your pension report</h2>
           <p>When you import your agent's report, each policy in it lands in the insurance list. <a href="feature-pension-savings.html">More on pension and savings</a>.</p>
         </div>
         <div class="card">
-          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z"/></svg></div>
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg></div>
           <h2>A family document</h2>
           <p>One document for the day someone else needs to find everything.</p>
         </div>
@@ -127,7 +127,7 @@
     </div>
   </section>
 
-  <section id="faq" class="tint">
+  <section class="tint" id="faq">
     <div class="wrap narrow">
       <h2>Questions and answers</h2>
       <div class="faq">
@@ -148,6 +148,13 @@
         <a class="feat" href="feature-pension-savings.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></div><h3>Pension and savings</h3><p>Pension, study funds and provident funds, next to everyday money.</p></a>
         <a class="feat" href="feature-money-on-the-table.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14.500 9.200a6 6 0 1 1-5.300 5.300"/></svg></div><h3>Money on the table</h3><p>One yearly figure for everything you could save.</p></a>
         <a class="feat" href="feature-net-worth-goals.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div><h3>Net worth and goals</h3><p>Where the household stands, and where it&#x27;s heading.</p></a>
+      </div>
+      <div class="fx-end">
+        <div>
+          <h2>All of your household's money, in one place.</h2>
+          <p>Free and open source, on your own computer. Download, connect a first account and see the picture.</p>
+        </div>
+        <div class="cta"><a class="btn btn-primary btn-lg" href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">Download</a><a class="btn btn-ghost btn-lg" href="features.html">All features</a></div>
       </div>
     </div>
   </section>

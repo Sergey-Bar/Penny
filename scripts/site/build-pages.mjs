@@ -31,6 +31,7 @@ const guides = await load("guides.mjs");
 const compare = await load("compare.mjs");
 const help = await load("help.mjs");
 const faqPage = await load("faq.mjs");
+const featureIcon = await load("feature-icons.mjs");
 
 const LANGS = {
   he: {
@@ -144,7 +145,7 @@ const bundleCss = () => {
   const imp = /^@layer base, legacy;\n/m; // the legacy sheet goes right after the layer order, where the @import was
   if (!imp.test(own)) throw new Error("build-pages: site.css lost its layer order");
   const legacy = lf("styles.css").replace(/url\("assets\//g, 'url("');
-  return own.replace(imp, (m) => `${m}@layer legacy {\n${legacy}\n}\n`);
+  return own.replace(imp, (m) => `${m}@layer legacy {\n${legacy}\n}\n`) + lf("assets/site-features.css");
 };
 const bundle = bundleCss();
 fs.writeFileSync(path.join(SITE, "assets/site.bundle.css"), bundle);
@@ -309,16 +310,16 @@ for (const [lang, t] of Object.entries(LANGS)) {
           const band = `step${k % 2 ? "" : " tint"}`;
           if (b.cards?.length > 1) {
             const cols = b.cards.length % 3 === 0 || b.cards.length > 4 ? 3 : 2;
-            const mark =
+            const mark = (i) =>
               icon && !numbered
-                ? `<div class="glyph" aria-hidden="true">${icon}</div>\n          `
+                ? `<div class="glyph" aria-hidden="true">${typeof icon === "function" ? icon(i) : icon}</div>\n          `
                 : "";
             return (
               `  <section class="${band} step-cards">\n    <div class="wrap">\n      <div class="cards cards-${cols}">\n` +
               b.cards
                 .map(
                   ([s, i]) =>
-                    `        <div class="card">\n          ${mark}${num(i)}<h2>${s.h}</h2>\n          <p>${s.p}</p>${ticks(s)}\n        </div>\n`,
+                    `        <div class="card">\n          ${mark(i)}${num(i)}<h2>${s.h}</h2>\n          <p>${s.p}</p>${ticks(s)}\n        </div>\n`,
                 )
                 .join("") +
               `      </div>\n    </div>\n  </section>\n`
@@ -401,9 +402,32 @@ for (const [lang, t] of Object.entries(LANGS)) {
     if (!card) throw new Error(`build-pages: no card f-${p.id} in ${t.dir}features.html`);
     const file = featureFile(p);
     const cta = `      <div class="cta">${dlBtn}</div>\n`;
+    // The hero shows the first section's picture: its screenshot, else a block that stands beside text (the Telegram chat,
+    // the privacy ledger), else the feature at a glance (its card's line and ticks from features.html).
     const [first, ...rest] = c.sections;
-    const heroShot = first.shot && !first.embed ? shotTag(first) : "";
-    const sections = heroShot ? [{ ...first, shot: undefined }, ...rest] : c.sections;
+    const sideEmbed = first.embed && !INLINE.has(first.embed);
+    const ticks = grab(feat, new RegExp(`id="f-${p.id}">.*?<ul class="ticks">(.*?)</ul>`), `ticks f-${p.id}`)[1];
+    const heroVisual = first.shot
+      ? shotTag(first)
+      : sideEmbed
+        ? EMBED[first.embed]()
+        : `<div class="fx-glance"><div class="glyph" aria-hidden="true">${card.icon}</div><p>${card.blurb}</p><ul class="ticks">${ticks}</ul></div>`;
+    const sections = [{ ...first, shot: undefined, embed: sideEmbed ? undefined : first.embed }, ...rest];
+    // One divider system: bands after the hero alternate tint and plain, whatever mix of bands the page has.
+    let band = 0;
+    const alternate = (html) =>
+      html.replace(/<section([^>]*)>/g, (m, attrs) => {
+        const cls = (attrs.match(/class="([^"]*)"/)?.[1] ?? "").split(" ").filter((x) => x && x !== "tint");
+        if (band++ % 2 === 0) cls.push("tint");
+        const rest = attrs.replace(/\s*class="[^"]*"/, "");
+        return `<section${cls.length ? ` class="${cls.join(" ")}"` : ""}${rest}>`;
+      });
+    const fx = {
+      he: ["כל הכסף של הבית, במקום אחד.", "חינם וקוד פתוח, על המחשב שלכם. מורידים, מחברים חשבון ראשון ורואים את התמונה.", "לכל הפיצ'רים"],
+      en: ["All of your household's money, in one place.", "Free and open source, on your own computer. Download, connect a first account and see the picture.", "All features"],
+    }[lang];
+    const end = `      <div class="fx-end">\n        <div>\n          <h2>${fx[0]}</h2>\n          <p>${fx[1]}</p>\n        </div>\n        <div class="cta">${dlBtn.replace("btn btn-primary", "btn btn-primary btn-lg")}<a class="btn btn-ghost btn-lg" href="features.html">${fx[2]}</a></div>\n      </div>\n`;
+    const related = featureCards(t.related, p.related, p.slug).replace(/    <\/div>\n  <\/section>\n\n$/, `${end}    </div>\n  </section>\n\n`);
     shell({
       file,
       title: card.title,
@@ -411,11 +435,8 @@ for (const [lang, t] of Object.entries(LANGS)) {
       current: "features",
       ld: faqLd(file, c.faq),
       body:
-        pageHead(crumbs("features.html", t.features, card.title), c.h1, c.intro, cta, heroShot) +
-        steps(sections, false, card.icon) +
-        know(c.know) +
-        faq(c.faq) +
-        featureCards(t.related, p.related, p.slug),
+        pageHead(crumbs("features.html", t.features, card.title), c.h1, c.intro, cta, heroVisual) +
+        alternate(steps(sections, false, (i) => featureIcon(p.slug, i) ?? card.icon) + know(c.know) + faq(c.faq) + related),
     });
   }
 
