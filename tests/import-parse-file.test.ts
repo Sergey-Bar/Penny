@@ -40,4 +40,50 @@ describe("parseImportFile reads", () => {
     expect(result.rows.total).toBe(2);
     expect(result.rows.page.map((row) => row.description)).toEqual(["שופרסל", "משכורת"]);
   });
+
+  it("parses the synthetic OFX fixture including comma decimals, duplicates, and skips malformed rows", async () => {
+    const fixturePath = path.resolve(process.cwd(), "tests/fixtures/synthetic-statement.ofx");
+    const result = await parseImportFile(1, {
+      path: fixturePath,
+      fileName: "synthetic-statement.ofx",
+      size: fs.statSync(fixturePath).size,
+    });
+
+    // Draft amounts are the raw cell strings from readImportSource (String(txn.amount)).
+    expect(result.rows.total).toBe(4);
+    expect(
+      result.rows.page.map((row) => ({
+        date: row.date,
+        description: row.description,
+        amount: Number(row.amount),
+        identifier: row.identifier,
+      })),
+    ).toEqual([
+      {
+        date: "2026-03-01",
+        description: "Synthetic Corner Bakery · Morning pastry",
+        amount: -12.5,
+        identifier: "SYNTH-001",
+      },
+      {
+        date: "2026-03-05",
+        description: "Synthetic Payroll",
+        amount: 100,
+        identifier: "SYNTH-002",
+      },
+      {
+        date: "2026-03-10",
+        description: "Synthetic Bookshop",
+        amount: -45,
+        identifier: "SYNTH-003",
+      },
+      {
+        date: "2026-03-10",
+        description: "Synthetic Bookshop",
+        amount: -45,
+        identifier: "SYNTH-003",
+      },
+    ]);
+    expect(result.rows.page.map((row) => row.identifier)).not.toContain("SYNTH-BAD");
+  });
 });
