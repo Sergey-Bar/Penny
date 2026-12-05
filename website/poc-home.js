@@ -3,6 +3,9 @@
 const root = document.documentElement;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const NS = "http://www.w3.org/2000/svg";
+// One file for both pages: Hebrew (right to left) and en/ (left to right). Words and drawn directions follow the page.
+const he = root.lang.startsWith("he");
+const rtl = root.dir === "rtl";
 
 /** True when motion should stay still: reduced motion, or the site's own motion switch. */
 export function prefersCalm() {
@@ -48,37 +51,17 @@ function initVaultLabel(hub) {
   if (!label) return;
   const name = label.cloneNode();
   name.setAttribute("class", "hub-vault-label");
-  name.textContent = "הכספת";
+  name.textContent = he ? "הכספת" : "The vault";
   label.after(name);
   hub.classList.add("has-vault-label");
 }
 
 /**
- * The hero's month (demo figures that add up, the way the money really moves). The vault's figures start the month
- * before these movements and end on the board's own figures (net worth ₪80,000, budget left ₪5,700, 72% used), which
- * are also what reduced motion, motion off and settle() show.
- * - income raises cash and net worth; the pension line is the employer's deposit, which is income too;
- * - spending lowers cash and net worth, and uses up the budget;
- * - the loan payment moves cash from the banks to the loan: cash and debt both fall by it, net worth does not change.
+ * The vault's board: its final figures (hub-live.js's first sample and its budget) are what reduced motion, motion off
+ * and settle() show. While the islands' data arrives the figures ease up to them from a little below, nothing more.
  */
-export const MAP_FLOWS = [
-  { kind: "income", id: "banks", value: 12400 }, // salary into the bank accounts
-  { kind: "income", id: "business", value: 4600 }, // a client's payment
-  { kind: "expense", id: "budgets", value: -3180 }, // the month's spending, against the budget
-  { kind: "income", id: "pension", value: 1850 }, // the employer's pension deposit
-  { kind: "transfer", id: "banks", to: "loans", value: -2400 }, // the loan payment: banks → loan, debt down by as much
-];
-export const MAP_END = { worth: 80000, left: 5700, budget: 20357 }; // hub-live.js's first sample and its budget
-/** What a movement does to net worth: a transfer between the household's own accounts and debts changes nothing. */
-export const worthChange = (f) => (f.kind === "transfer" ? 0 : f.value);
-/**
- * The vault before the month's movements, so that they land exactly on MAP_END:
- * worth 80,000 − (12,400 + 4,600 − 3,180 + 1,850 + 0) = 64,330; budget left 5,700 + 3,180 = 8,880 (56% used).
- */
-export const mapStart = (flows = MAP_FLOWS) => ({
-  worth: MAP_END.worth - flows.reduce((sum, f) => sum + worthChange(f), 0),
-  left: MAP_END.left - flows.filter((f) => f.kind === "expense").reduce((sum, f) => sum + f.value, 0),
-});
+export const MAP_END = { worth: 80000, left: 5700, budget: 20357 };
+export const MAP_FROM = { worth: 76000, left: 7300 }; // 64% of the budget used, rising to 72%
 export const usedPct = (left) => (1 - left / MAP_END.budget) * 100;
 /**
  * The part of a route (island → centre, in the map's ground plane) that shows between its island and the vault's
@@ -98,14 +81,12 @@ export function openStretch(route) {
   }
   return end > start ? [start, end] : [0, length];
 }
-const shekels = (v) => `${v < 0 ? "−" : ""}₪${numbers.format(Math.abs(Math.round(v)))}`;
-export const signed = (v) => `${v < 0 ? "−" : "+"}₪${numbers.format(Math.abs(Math.round(v)))}`;
+const shekels = (v) => `₪${numbers.format(Math.round(v))}`;
 
 /**
- * The map's story, once (after the landing): one signed amount tag per movement travels its island's hairline, into
- * the vault for income ("+₪12,400", ok colour) and out of it for an expense ("−₪3,180", alert colour). The vault's
- * figures count with each one: net worth as income lands or an expense leaves, budget left and its ring with the
- * spending. hub-live.js's own cycling is held for good on this page (.is-motion-paused).
+ * The map's story, once (after the landing): a small data packet travels each island's hairline into the vault, in
+ * turn, as in #privacy; each arrival eases the board's figures a step closer to their final values. No amounts ride
+ * on the lines. hub-live.js's own cycling is held for good on this page (.is-motion-paused).
  */
 function initMapFlow(hub) {
   const svg = hub.querySelector(".hub-scene svg");
@@ -115,101 +96,54 @@ function initMapFlow(hub) {
   const ring = svg?.querySelector(".ring");
   if (!worth || !left || !used || !ring) return;
   hub.classList.add("is-motion-paused");
-  const paintLeft = (v) => {
-    left.textContent = shekels(v);
-    used.textContent = `${Math.round(usedPct(v))}%`;
-    ring.setAttribute("stroke-dasharray", `${usedPct(v).toFixed(2)} 100`);
+  const paint = (p) => { // p: 0 = MAP_FROM, 1 = MAP_END
+    const l = MAP_FROM.left + (MAP_END.left - MAP_FROM.left) * p;
+    worth.textContent = shekels(MAP_FROM.worth + (MAP_END.worth - MAP_FROM.worth) * p);
+    left.textContent = shekels(l);
+    used.textContent = `${Math.round(usedPct(l))}%`;
+    ring.setAttribute("stroke-dasharray", `${usedPct(l).toFixed(2)} 100`);
   };
-  const settle = () => {
-    worth.textContent = shekels(MAP_END.worth);
-    worth.classList.remove("is-up", "is-down");
-    paintLeft(MAP_END.left);
-  };
-  settle();
-  const routes = new Map([...svg.querySelectorAll(".hub-route .link")].map((p) => [p.dataset.routeFor, p]));
-  const flows = MAP_FLOWS.filter((f) => routes.has(f.id) && (!f.to || routes.has(f.to)));
-  if (flows.length !== MAP_FLOWS.length || prefersCalm()) return;
+  paint(1);
+  const routes = [...svg.querySelectorAll(".hub-route .link[data-route-for]")];
+  if (!routes.length || prefersCalm()) return;
   const lane = document.createElementNS(NS, "g");
   lane.setAttribute("class", "map-flow");
-  svg.append(lane); // above the islands: a tag never slips under a tile
+  svg.append(lane); // above the islands: a packet never slips under a tile
   const scene = hub.querySelector(".hub-scene");
-  // A tag drawn in CSS pixels: the group is scaled by the map's own scale, so it reads the same at every width.
-  const makeTag = (value, kind) => {
-    const g = document.createElementNS(NS, "g");
-    g.setAttribute("class", `map-tag ${kind === "transfer" ? "is-move" : value < 0 ? "is-out" : "is-in"}`);
-    const pill = document.createElementNS(NS, "rect");
-    const text = document.createElementNS(NS, "text");
-    text.setAttribute("direction", "ltr"); // the sign stays in front of the shekel sign
-    text.setAttribute("text-anchor", "middle");
-    text.setAttribute("y", "4.6");
-    text.textContent = signed(value);
-    g.append(pill, text);
-    lane.append(g);
-    const w = Math.ceil(text.getComputedTextLength()) + 16;
-    Object.entries({ x: -w / 2, y: -12, width: w, height: 24, rx: 12 }).forEach(([k, v]) => pill.setAttribute(k, v));
-    g.half = w / 2;
-    return g;
-  };
-  const wrap = hub.querySelector(".hub-scene-wrap");
-  createMotionToggle(wrap, {
+  createMotionToggle(hub.querySelector(".hub-scene-wrap"), {
     key: "financial-map",
     async story({ wait, tween }) {
       lane.replaceChildren();
-      const start = mapStart(flows);
-      let net = start.worth;
-      let budgetLeft = start.left;
-      worth.textContent = shekels(net);
-      paintLeft(budgetLeft);
+      let p = 0;
+      let turn = 0; // the latest arrival owns the board, so two counts never fight over it
+      paint(p);
       await wait(1300); // the board lands first
-      let turn = 0; // the latest movement owns the vault's figure, so two counts never fight over it
-      const count = async (value) => {
-        const was = net;
-        net += value;
-        const mine = ++turn;
-        worth.classList.toggle("is-up", value > 0);
-        worth.classList.toggle("is-down", value < 0);
-        await tween(600, (e) => { if (mine === turn) worth.textContent = shekels(was + value * e); });
-        if (mine === turn) worth.classList.remove("is-up", "is-down");
-      };
-      const k = () => 1380 / (scene.offsetWidth || 1380);
-      // One leg of a tag's trip along an island's hairline: into the vault (inward) or out to the island.
-      const leg = (tag, id, inward, ms, fade) => {
-        const route = routes.get(id);
+      const s = (1380 / (scene.offsetWidth || 1380)).toFixed(3); // drawn in CSS px: the same size at every width
+      await Promise.all(routes.map(async (route, i) => {
+        await wait(i * 450);
+        const g = document.createElementNS(NS, "g");
+        g.setAttribute("class", "map-packet");
+        g.dataset.from = route.dataset.routeFor;
+        g.innerHTML = '<circle r="4"/>';
+        lane.append(g);
         const [a, b] = openStretch(route);
-        const [from, to] = inward ? [a, b] : [b, a];
-        const s = k();
-        return tween(ms, (e) => {
-          const pt = route.getPointAtLength(from + (to - from) * e);
-          const edge = 690 - (tag.half + 4) * s; // on a phone a tag near an outer island stays inside the map
-          const x = Math.max(-edge, Math.min(edge, pt.x));
-          tag.setAttribute("transform", `translate(${x.toFixed(1)} ${pt.y.toFixed(1)}) scale(${s.toFixed(3)})`);
-          tag.style.opacity = Math.min(1, fade.in ? e * 12 : 1, fade.out ? (1 - e) * 8 : 1).toFixed(2);
+        await tween(1100, (e) => {
+          const pt = route.getPointAtLength(a + (b - a) * e);
+          g.setAttribute("transform", `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)}) scale(${s})`);
+          g.style.opacity = Math.min(1, e * 10, (1 - e) * 10).toFixed(2);
         });
-      };
-      await Promise.all(flows.map(async ({ kind, id, to, value }, i) => {
-        await wait(i * 650);
-        const tag = makeTag(value, kind);
-        if (kind === "transfer") {
-          // Out of the banks and on to the loan, through the vault: net worth stays as it is.
-          await leg(tag, id, true, 1000, { in: true });
-          await leg(tag, to, false, 1000, { out: true });
-        } else if (kind === "income") {
-          await leg(tag, id, true, 1500, { in: true, out: true });
-          await count(value);
-        } else {
-          const spend = count(value); // the money leaves the vault as the tag sets off
-          const was = budgetLeft;
-          budgetLeft += value;
-          tween(600, (e) => paintLeft(was + value * e));
-          await leg(tag, id, false, 1500, { in: true, out: true });
-          await spend;
-        }
-        tag.remove();
+        g.remove();
+        const was = p;
+        p += 1 / routes.length;
+        const to = p;
+        const mine = ++turn;
+        await tween(500, (e) => { if (mine === turn) paint(was + (to - was) * e); });
       }));
+      paint(1);
     },
     settle() {
       lane.replaceChildren();
-      settle();
+      paint(1);
     },
   });
 }
@@ -402,7 +336,7 @@ export function createMotionToggle(frame, { story, settle = () => {}, onPlay, on
   const box = Object.assign(document.createElement("div"), { className: "motion-ctrl" });
   box.dataset.motionKey = key;
   const pause = Object.assign(document.createElement("button"), { type: "button", className: "motion-toggle" });
-  pause.setAttribute("aria-label", "השהיית ההדגמה"); // the label stays put: "pressed" says the demo is paused
+  pause.setAttribute("aria-label", he ? "השהיית ההדגמה" : "Pause the demo"); // the label stays put: "pressed" says the demo is paused
   const holds = new Set(); // why the demo is held: "user", "offscreen", "hidden", "hover"
   const paint = () => {
     const paused = holds.has("user");
@@ -445,7 +379,7 @@ export function createMotionToggle(frame, { story, settle = () => {}, onPlay, on
 
   let run = null;
   const restart = Object.assign(document.createElement("button"), { type: "button", className: "motion-restart", innerHTML: RESTART_ICON });
-  restart.setAttribute("aria-label", "הפעלה מחדש של ההדגמה");
+  restart.setAttribute("aria-label", he ? "הפעלה מחדש של ההדגמה" : "Restart the demo");
   box.prepend(restart);
   const setPlaying = (on) => {
     pause.hidden = !on;
@@ -543,8 +477,9 @@ function drawInputRail(story) {
   const w = box.width;
   const mid = (el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2 - box.top; };
   const to = mid(engine);
-  // The rail sits between the columns: on this RTL page the sources are at its right (x = w), the engine at its left.
-  const curves = rows.map((row) => { const y = mid(row).toFixed(1); return `M${w.toFixed(1)} ${y} C${(w * 0.48).toFixed(1)} ${y} ${(w * 0.5).toFixed(1)} ${to.toFixed(1)} 0 ${to.toFixed(1)}`; });
+  // The rail sits between the columns: the sources at its inline start (x = w on the Hebrew page, mirrored on en/).
+  const x = (v) => (rtl ? v : w - v).toFixed(1);
+  const curves = rows.map((row) => { const y = mid(row).toFixed(1); return `M${x(w)} ${y} C${x(w * 0.48)} ${y} ${x(w * 0.5)} ${to.toFixed(1)} ${x(0)} ${to.toFixed(1)}`; });
   svg.setAttribute("viewBox", `0 0 ${w.toFixed(1)} ${box.height.toFixed(1)}`);
   for (const g of svg.querySelectorAll(".ingest-flow-tracks, .ingest-flow-streaks")) {
     g.replaceChildren(...curves.map((d) => {
@@ -690,10 +625,10 @@ export function initLogoWall(root) {
  * bar); forecast = opening balance − card bill, drawn at 150₪ per unit below y=18 (₪24,680); savings = its three parts.
  */
 export const PLAN_MONTHS = [
-  { month: "ינואר", bars: [74, 92, 48, 62], nums: [520, 18833, 790, 360, 250, 180], line: [18, 96, 57] },
-  { month: "פברואר", bars: [58, 92, 41, 47], nums: [840, 20830, 730, 360, 250, 120], line: [14.9, 124, 43.7] },
-  { month: "מרץ", bars: [86, 92, 57, 71], nums: [280, 18140, 840, 410, 250, 180], line: [20.8, 82, 61.6] },
-  { month: "אפריל", bars: [66, 92, 52, 55], nums: [680, 19690, 750, 380, 190, 180], line: [16.5, 108, 51.3] },
+  { month: he ? "ינואר" : "January", bars: [74, 92, 48, 62], nums: [520, 18833, 790, 360, 250, 180], line: [18, 96, 57] },
+  { month: he ? "פברואר" : "February", bars: [58, 92, 41, 47], nums: [840, 20830, 730, 360, 250, 120], line: [14.9, 124, 43.7] },
+  { month: he ? "מרץ" : "March", bars: [86, 92, 57, 71], nums: [280, 18140, 840, 410, 250, 180], line: [20.8, 82, 61.6] },
+  { month: he ? "אפריל" : "April", bars: [66, 92, 52, 55], nums: [680, 19690, 750, 380, 190, 180], line: [16.5, 108, 51.3] },
 ];
 /** The forecast line: flat at y0, the card bill falls at x1 down to y1, flat again to the end. */
 export const planLine = ([y0, x1, y1]) => `M2 ${y0} H${x1} C${x1 + 20} ${y0} ${x1 + 24} ${y1} ${x1 + 49} ${y1} H238`;
@@ -928,7 +863,9 @@ function initPrivacy(map) {
     if (!box.width || getComputedStyle(wires).display === "none") return;
     // The lanes end on the computer itself: its screen's outer edge, ports spread down the middle of the screen.
     const dev = (device.querySelector(".desk-display") ?? device).getBoundingClientRect();
-    const w = dev.left - box.left; // this RTL page: the computer sits at the wires' inline start, on their right
+    // The computer sits at the wires' inline start: on their right on the Hebrew page, on their left on en/.
+    const w = rtl ? dev.left - box.left : box.right - dev.right;
+    const x = (v) => (rtl ? v : box.width - v).toFixed(1);
     const mid = dev.top + dev.height / 2 - box.top;
     const gap = Math.min(18, (dev.height * 0.7) / transfers.length);
     svg.setAttribute("viewBox", `0 0 ${box.width.toFixed(1)} ${box.height.toFixed(1)}`);
@@ -940,15 +877,15 @@ function initPrivacy(map) {
       const y = (r.top + r.height / 2 - box.top).toFixed(1);
       const port = (mid + (k - (transfers.length - 1) / 2) * gap).toFixed(1);
       const dir = row.dataset.direction;
-      // From the services (x = 0) to the computer's edge (x = w).
+      // From the services (x = 0) to the computer's edge (x = w), mirrored on en/.
       const path = document.createElementNS(NS, "path");
-      path.setAttribute("d", `M0 ${y} C${(w * 0.55).toFixed(1)} ${y} ${(w * 0.45).toFixed(1)} ${port} ${w.toFixed(1)} ${port}`);
+      path.setAttribute("d", `M${x(0)} ${y} C${x(w * 0.55)} ${y} ${x(w * 0.45)} ${port} ${x(w)} ${port}`);
       path.setAttribute("pathLength", "100");
       path.setAttribute("class", `lane lane-${dir}`);
       path.style.setProperty("--k", k);
       const dot = document.createElementNS(NS, "circle");
       dot.setAttribute("class", `lane-port lane-port-${dir}`);
-      dot.setAttribute("cx", w.toFixed(1));
+      dot.setAttribute("cx", x(w));
       dot.setAttribute("cy", port);
       dot.setAttribute("r", "3");
       lanes.push({ path, dot, dir, lock: dir === "out" && row.closest(".privacy-service") === backup });
@@ -1088,7 +1025,7 @@ function initPeople(list) {
     });
     if (people.length - cap >= 2) { // a "+1" tile would hide one face to say so: then everyone shows
       const more = people.length - cap;
-      list.insertAdjacentHTML("beforeend", `<li class="people-more"><a href="${all}" aria-label="ועוד ${more} תורמים בגיטהאב" data-name="ועוד ${more}"><bdi dir="ltr">+${more}</bdi></a></li>`);
+      list.insertAdjacentHTML("beforeend", `<li class="people-more"><a href="${all}" aria-label="${he ? `ועוד ${more} תורמים בגיטהאב` : `${more} more contributors on GitHub`}" data-name="${he ? `ועוד ${more}` : `${more} more`}"><bdi dir="ltr">+${more}</bdi></a></li>`);
     }
     observer.observe(list, { childList: true });
   };
@@ -1201,12 +1138,17 @@ function initStartCta(cta) {
   const go = cta?.querySelector(".start-go");
   if (!go) return;
   const fine = matchMedia("(hover: hover) and (pointer: fine)");
+  // The button moves aside by half the options' live width (an option widens to its words), so the group stays centred.
+  const options = cta.querySelector(".start-options");
+  if (options && "ResizeObserver" in window) new ResizeObserver(() => { if (options.offsetWidth) cta.style.setProperty("--half", `${options.offsetWidth / 2}px`); }).observe(options);
   const sync = () => go.setAttribute("aria-expanded", String(!cta.classList.contains("is-closed")
     && (cta.classList.contains("is-open") || (fine.matches && cta.matches(":hover, :focus-within")))));
   go.addEventListener("click", () => {
     cta.classList.remove("is-closed");
     cta.classList.toggle("is-open");
     sync();
+    // On touch the button gives way to the options: the focus goes on to the first of them.
+    if (!fine.matches && cta.classList.contains("is-open")) cta.querySelector(".start-opt")?.focus();
   });
   cta.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
@@ -1251,10 +1193,10 @@ async function initDownload(dialog) {
   const version = dialog.querySelector(".download-ver")?.textContent.trim();
   const copy = row.querySelector(".download-copy");
   const meta = Object.assign(document.createElement("span"), { className: "download-meta", dir: "ltr", textContent: [version, row.dataset.arch].filter(Boolean).join(" · ") });
-  copy.prepend(Object.assign(document.createElement("span"), { className: "download-rec", textContent: "מתאים למחשב שלכם" }));
+  copy.prepend(Object.assign(document.createElement("span"), { className: "download-rec", textContent: he ? "מתאים למחשב שלכם" : "Right for your computer" }));
   copy.append(meta);
-  row.append(Object.assign(document.createElement("span"), { className: "download-cta", textContent: `הורדה ל-${name}` }));
-  row.nextElementSibling?.before(Object.assign(document.createElement("p"), { className: "download-others", textContent: "מערכות אחרות" }));
+  row.append(Object.assign(document.createElement("span"), { className: "download-cta", textContent: he ? `הורדה ל-${name}` : `Download for ${name}` }));
+  row.nextElementSibling?.before(Object.assign(document.createElement("p"), { className: "download-others", textContent: he ? "מערכות אחרות" : "Other systems" }));
   // The size asks GitHub, so only once the sheet is first opened: a visit that never opens it makes no call.
   onOpen = async () => {
     sized.disconnect();
@@ -1331,10 +1273,10 @@ function initFloating() {
   queue();
 }
 
-/** The dark twin of a product screenshot (assets/shots/he/dark/<name>.webp), or null for any other image. */
+/** The dark twin of a product screenshot (assets/shots/<he|en>/dark/<name>.webp), or null for any other image. */
 export const darkShot = (url) => {
-  const m = /(?:^|\/)(?:assets\/shots\/he|demo\/he)\/([\w-]+\.webp)$/.exec(url ?? "");
-  return m ? `assets/shots/he/dark/${m[1]}` : null;
+  const m = /^((?:\.\.\/)?)(?:assets\/shots|demo)\/(he|en)\/([\w-]+\.webp)$/.exec(url ?? "");
+  return m ? `${m[1]}assets/shots/${m[2]}/dark/${m[3]}` : null;
 };
 
 /**

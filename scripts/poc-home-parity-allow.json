@@ -106,5 +106,6 @@
   { "kind": "sentence", "value": "ארומהארומה", "reason": "#how stage 1 (Task 9 fix round 1, 2026-12-05): the user asked for just the business name with its logo, so the raw bank descriptor and the amount left the input rows; stage 3 keeps the amounts" },
   { "kind": "sentence", "value": "021", "reason": "#how stage 1 (Task 9 fix round 1, 2026-12-05): the user asked for just the business name with its logo, so the raw bank descriptor and the amount left the input rows; stage 3 keeps the amounts" },
   { "kind": "sentence", "value": "נטפליקסNETFLIX.COM", "reason": "#how stage 1 (Task 9 fix round 1, 2026-12-05): the user asked for just the business name with its logo, so the raw bank descriptor and the amount left the input rows; stage 3 keeps the amounts" },
-  { "kind": "sentence", "value": "בזקבזק", "reason": "#how stage 1 (Task 9 fix round 1, 2026-12-05): the user asked for just the business name with its logo, so the raw bank descriptor and the amount left the input rows; stage 3 keeps the amounts" }
+  { "kind": "sentence", "value": "בזקבזק", "reason": "#how stage 1 (Task 9 fix round 1, 2026-12-05): the user asked for just the business name with its logo, so the raw bank descriptor and the amount left the input rows; stage 3 keeps the amounts" },
+  { "kind": "href", "value": "en/", "reason": "The language switch links the two POC pages: English is en/poc-home.html, the POC twin of en/." }
 ]

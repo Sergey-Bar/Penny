@@ -460,27 +460,29 @@ dd { margin: 0; }
 /* With JS and motion: one button. */
 @media (prefers-reduced-motion: no-preference) {
   html.js:not(.motion-off) .ch-1 .start-go { display: inline-flex; gap: 10px; }
-  /* A mouse: hovering or focusing the button opens two round icon options beside it, at its inline end. They are
-     positioned out of flow, so nothing moves; each widens to its words on its own hover or focus. Escape folds them
+  /* A mouse: hovering or focusing the button opens two round icon options at its inline end, sliding out from behind
+     it while the button moves aside by half their width, so the group stays centred on the page. Only translate and
+     opacity change: nothing else moves. Each option widens to its words on its own hover or focus. Escape folds them
      (.is-closed, poc-home.js) until the pointer or the focus leaves. */
   @media (hover: hover) and (pointer: fine) {
-    html.js:not(.motion-off) .ch-1 .start-cta { position: relative; width: fit-content; margin-inline: auto; }
-    html.js:not(.motion-off) .ch-1 .start-options { position: absolute; inset-block: 0; inset-inline-start: 100%; width: max-content; flex-wrap: nowrap; align-items: center; gap: 8px; padding-inline-start: 10px; opacity: 0; visibility: hidden; translate: 10px 0; transition: opacity 240ms var(--ease), translate 420ms var(--ease), visibility 0s linear 240ms; }
-    html.js:not(.motion-off) .ch-1 .start-cta:is(:hover, :focus-within, .is-open):not(.is-closed) .start-options { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s; }
+    html.js:not(.motion-off) .ch-1 .start-cta { --half: 57px; position: relative; width: fit-content; margin-inline: auto; } /* half of 10 + 48 + 8 + 48; JS keeps it live */
+    html.js:not(.motion-off) .ch-1 .start-go { position: relative; z-index: 1; transition: translate 420ms var(--ease), background-color 160ms var(--ease), box-shadow 160ms var(--ease), transform 120ms var(--ease); }
+    html.js:not(.motion-off) .ch-1 .start-cta:is(:hover, :focus-within, .is-open):not(.is-closed) .start-go { translate: var(--half) 0; }
+    html.js:not(.motion-off) .ch-1 .start-options { position: absolute; inset-block: 0; inset-inline-start: 100%; width: max-content; flex-wrap: nowrap; align-items: center; gap: 8px; padding-inline-start: 10px; opacity: 0; visibility: hidden; translate: calc(var(--half) + 28px) 0; transition: opacity 240ms var(--ease), translate 420ms var(--ease), visibility 0s linear 240ms; }
+    html.js:not(.motion-off) .ch-1 .start-cta:is(:hover, :focus-within, .is-open):not(.is-closed) .start-options { opacity: 1; visibility: visible; translate: var(--half) 0; transition-delay: 0s; }
     html.js:not(.motion-off) .ch-1 .start-cta:is(:hover, :focus-within, .is-open):not(.is-closed) .start-go .arw { translate: -3px 0; }
     html.js:not(.motion-off) .ch-1 .start-opt { display: grid; grid-template-columns: 20px 0fr; gap: 0; min-height: 48px; min-width: 48px; padding-inline: 14px; font-size: 15px; transition: grid-template-columns 320ms var(--ease), gap 320ms var(--ease), background-color 160ms var(--ease), box-shadow 160ms var(--ease); }
     html.js:not(.motion-off) .ch-1 .start-opt:is(:hover, :focus-visible) { grid-template-columns: 20px 1fr; gap: 8px; }
   }
-  /* Touch: the first tap opens the two options inline, words shown; beside the button when they fit, else just below. */
+  /* Touch: the first tap turns the button into the two options, with their words, in the same row and height. */
   @media not ((hover: hover) and (pointer: fine)) {
     html.js:not(.motion-off) .ch-1 .start-options { display: none; }
-    html.js:not(.motion-off) .ch-1 .start-cta.is-open .start-options { display: flex; animation: start-open 360ms var(--ease); }
-    html.js:not(.motion-off) .ch-1 .start-cta.is-open .start-go .arw { rotate: -90deg; }
-    html.js:not(.motion-off) .ch-1 .start-go .arw { transition: rotate 360ms var(--ease); }
+    html.js:not(.motion-off) .ch-1 .start-cta.is-open .start-go { display: none; }
+    html.js:not(.motion-off) .ch-1 .start-cta.is-open .start-options { display: flex; animation: start-open 280ms var(--ease); }
   }
 }
-@keyframes start-open { from { opacity: 0; translate: 0 -6px; } }
-@media (max-width: 560px) { .ch-1 .start-go { min-height: 48px; padding-inline: 24px; font-size: 16px; } }
+@keyframes start-open { from { opacity: 0; scale: 0.97; } }
+@media (max-width: 560px) { .ch-1 .start-go { min-height: 46px; padding-inline: 24px; font-size: 16px; } } /* the options' row height */
 
 /* The project facts: one quiet pill under the buttons. */
 .hero-stats { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; margin: 28px 0 0; padding: 5px; list-style: none; border-radius: 24px; background: color-mix(in srgb, var(--surface) 72%, transparent); box-shadow: var(--shadow-1); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--ink-2); font-size: 14px; line-height: 1.2; }
@@ -581,9 +583,6 @@ html.js .hero-board.map-failed .hub-wrap { display: none; }
 .ch-1 .hub .island-label { fill: var(--ink); font: 600 17px "Rubik", system-ui, sans-serif; }
 .ch-1 .hub .t-lbl { fill: var(--ink-3); font: 500 11px "Rubik", system-ui, sans-serif; }
 .ch-1 .hub .t-val { fill: var(--ink); font: 700 21px "Rubik", system-ui, sans-serif; letter-spacing: -0.02em; }
-.ch-1 .hub .t-val-a { transition: fill 350ms var(--ease); }
-.ch-1 .hub .t-val-a.is-up { fill: var(--ok); }
-.ch-1 .hub .t-val-a.is-down { fill: var(--alert); }
 .ch-1 .hub .t-area { fill: color-mix(in srgb, var(--brand) 16%, transparent); }
 .ch-1 .hub .t-line { fill: none; stroke: var(--brand); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
 .ch-1 .hub .t-point { fill: var(--brand); stroke: var(--n-top); stroke-width: 1.5; }
@@ -591,13 +590,9 @@ html.js .hero-board.map-failed .hub-wrap { display: none; }
 .ch-1 .hub .ring { fill: none; stroke: var(--brand); stroke-width: 6; stroke-linecap: round; }
 .ch-1 .hub :is(.hub-source-label, .hub-vault-label) { fill: var(--ink); font: 600 14.5px "Rubik", system-ui, sans-serif; }
 .ch-1 .hub.has-vault-label .hub-source-label { display: none; }
-/* poc-home.js: the month's movements, as signed amount tags travelling the hairlines (drawn in CSS px, scaled by JS). */
-.ch-1 .hub .map-tag { pointer-events: none; }
-.ch-1 .hub .map-tag rect { fill: color-mix(in srgb, var(--tag) 9%, var(--surface)); stroke: color-mix(in srgb, var(--tag) 34%, transparent); stroke-width: 1; }
-.ch-1 .hub .map-tag text { fill: var(--tag); font: 600 13px "Rubik", system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
-.ch-1 .hub .map-tag.is-in { --tag: var(--ok); }
-.ch-1 .hub .map-tag.is-out { --tag: var(--alert); }
-.ch-1 .hub .map-tag.is-move { --tag: var(--ink-2); } /* a transfer between the household's own accounts: neither gain nor loss */
+/* poc-home.js: data packets travel each island hairline into the vault (drawn in CSS px, scaled by JS), as in #privacy. */
+.ch-1 .hub .map-packet { pointer-events: none; }
+.ch-1 .hub .map-packet circle { fill: var(--brand); stroke: var(--surface); stroke-width: 1.5; }
 .ch-1 .hub .hub-source-detail { fill: var(--ink-2); font: 500 11px "Rubik", system-ui, sans-serif; }
 /* Routes are crisp hairlines; the chosen one turns solid brand. No looping traffic on the map. */
 .ch-1 .hub .link { fill: none; stroke: light-dark(rgb(14 13 18 / 22%), rgb(255 255 255 / 20%)); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; transition: stroke 400ms var(--ease), stroke-width 400ms var(--ease); }
@@ -1793,3 +1788,33 @@ html { scroll-padding-block-end: calc(var(--float-inset) + var(--float-size) + 8
 }
 html.motion-off { scroll-behavior: auto; }
 html.motion-off *, html.motion-off *::before, html.motion-off *::after, html.motion-off dialog::backdrop { animation: none !important; transition: none !important; }
+
+/* English (left to right): the page above is drawn for Hebrew. Only what a direction moves is turned here; html[dir]
+   never matches the Hebrew page, so it renders as before. Arrows point forwards, things grow from the inline start,
+   and what slides travels the other way. */
+html[dir="ltr"] svg.arw, html[dir="ltr"] .download-option[data-os="linux"] .download-go svg { scale: -1 1; }
+html[dir="ltr"] .scroll-cue svg.arw { scale: none; } /* turned to point down, which no direction changes */
+html[dir="ltr"] .more > span { background-position: 0 100%; }
+@media (hover: hover) {
+  html[dir="ltr"] :is(.more, .coverage-methods a):hover svg.arw { translate: 2px 0; }
+  html[dir="ltr"] .download-option[data-os="linux"]:hover .download-go { translate: 2px 0; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  html[dir="ltr"].js:not(.motion-off) .ch-1 .start-cta:is(:hover, :focus-within, .is-open):not(.is-closed) .start-go { translate: calc(var(--half) * -1) 0; }
+  html[dir="ltr"].js:not(.motion-off) .ch-1 .start-options { translate: calc((var(--half) + 28px) * -1) 0; }
+  html[dir="ltr"].js:not(.motion-off) .ch-1 .start-cta:is(:hover, :focus-within, .is-open):not(.is-closed) .start-options { translate: calc(var(--half) * -1) 0; }
+  html[dir="ltr"].js:not(.motion-off) .ch-1 .start-cta:is(:hover, :focus-within, .is-open):not(.is-closed) .start-go .arw { translate: 3px 0; }
+}
+html[dir="ltr"] .ch-2 .tabs::before, html[dir="ltr"] .ch-2 .tour-progress { translate: calc(var(--tab-i) * (100% + 4px)) 0; }
+html[dir="ltr"] :is(.ch-2 .tour-progress i, .ch-2 .ingest-progress i), html[dir="ltr"] .ch-3 .plan-bars i::before { transform-origin: left; }
+html[dir="ltr"] .scroll-progress { transform-origin: left center; }
+html[dir="ltr"] .ch-2 .product-tour > .panel[hidden] { translate: 24px 0; }
+html[dir="ltr"] .ch-2 .product-tour > .panel[hidden]:has(~ .panel:not([hidden])) { translate: -24px 0; }
+html[dir="ltr"] .ch-2 .logo-track ul { padding-inline: 0 10px; animation-name: logo-drift-ltr; }
+@keyframes logo-drift-ltr { to { translate: -50% 0; } }
+/* The English portfolio screenshot is the Hebrew one mirrored: its net-worth half sits at the other side. */
+@media (max-width: 540px) { html[dir="ltr"] [data-shot-focus="investments"] .crop { --cx: 304 !important; } }
+/* English tab names are longer than the Hebrew ones: on a phone they take a size that fits each quarter of the bar. */
+@media (max-width: 420px) { html[dir="ltr"] .chapter .product-tour [role="tab"] { padding-inline: 2px; font-size: 12.5px; letter-spacing: -0.01em; } }
+@media (max-width: 370px) { html[dir="ltr"] .chapter .product-tour [role="tab"] { font-size: 12px; } }
+@media (max-width: 340px) { html[dir="ltr"] .chapter .product-tour [role="tab"] { font-size: 11px; } }

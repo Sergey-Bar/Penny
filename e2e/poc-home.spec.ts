@@ -331,69 +331,47 @@ const mapFigures = (scene: import("@playwright/test").Locator) => scene.evaluate
   worth: s.querySelector(".t-val-a")!.textContent, left: s.querySelector(".t-val-b")!.textContent, used: s.querySelector(".t-val-c")!.textContent,
 }));
 
-test("the hero map: signed income, expense and transfer tags travel the hairlines once, and the vault lands on its own figures", async ({ page }) => {
+test("the hero map: data packets travel each hairline into the vault once, with no amounts, and the board lands on its own figures", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/poc-home.html");
   const scene = page.locator(".hub-scene");
   // The islands show their names only: no amount under any of them.
   await expect(scene.locator(".island-sum")).toHaveCount(0);
   for (const label of await scene.locator(".island-label").allTextContents()) expect(label).not.toMatch(/\d/);
-  // Under way: every movement shows as a signed tag; income, spending and the loan transfer each in their own colour,
-  // each readable on its own pill (4.5:1 at least).
-  const tags = new Set<string>();
-  const colours = new Set<string>();
-  let lowest = Infinity;
-  const seen = Date.now();
-  while (Date.now() - seen < 10_000 && tags.size < 5) {
-    for (const t of await scene.locator(".map-tag").evaluateAll((els) => els.map((g) => [g.textContent, g.getAttribute("class"), getComputedStyle(g.querySelector("text")!).fill, getComputedStyle(g.querySelector("rect")!).fill]))) {
-      tags.add(t[0]!);
-      colours.add(`${t[1]} ${t[2]}`);
-      lowest = Math.min(lowest, contrast(t[2]!, t[3]!));
-    }
-    await page.waitForTimeout(50);
+  // Under way: plain packets, no words or amounts, each moving towards the vault (the map's centre, 0 0).
+  const routes = await scene.locator(".hub-route .link[data-route-for]").count();
+  const seen = new Map<string, number[]>(); // island → its packet's distances from the centre, in order
+  let most = 0;
+  const started = Date.now();
+  while (Date.now() - started < 10_000) {
+    const now = await scene.locator(".map-flow").evaluate((lane) => ({ text: lane.textContent, at: [...lane.querySelectorAll(".map-packet")].map((g) => { const m = (g as SVGGElement).transform.baseVal.consolidate()?.matrix; return [(g as SVGGElement).dataset.from!, m ? Math.hypot(m.e, m.f) : NaN] as const; }) }));
+    expect(now.text).toBe("");
+    most = Math.max(most, now.at.length);
+    for (const [from, d] of now.at) seen.set(from, [...(seen.get(from) ?? []), d]);
+    if (most && !now.at.length) break;
+    await page.waitForTimeout(40);
   }
-  expect([...tags].sort()).toEqual(["+₪1,850", "+₪12,400", "+₪4,600", "−₪2,400", "−₪3,180"].sort());
-  expect([...colours].map((c) => c.split(" ")[1]).sort()).toEqual(["is-in", "is-move", "is-out"]);
-  expect(new Set([...colours].map((c) => c.replace(/^map-tag /, ""))).size).toBe(3); // ok for income, alert for spending, quiet for the transfer
-  expect(lowest).toBeGreaterThanOrEqual(4.5);
+  expect(routes).toBeGreaterThan(1);
+  expect(most).toBeGreaterThan(1); // staggered: several on their way at once
+  expect(most).toBeLessThanOrEqual(routes);
+  expect(seen.size).toBe(routes); // one from every island
+  for (const [from, ds] of seen) { const d = ds.filter(Number.isFinite); expect(d.at(-1)!, from).toBeLessThan(d[0]); } // inward
   await expect(page.locator(".hub-scene-wrap .motion-toggle")).toBeHidden({ timeout: 15_000 });
-  await expect(scene.locator(".map-tag")).toHaveCount(0);
+  await expect(scene.locator(".map-packet")).toHaveCount(0);
   expect(await mapFigures(scene)).toEqual(MAP_END);
-  // Restart replays the month from its start figures.
+  // Restart: the figures begin a little below and ease up to the same final values as the data arrives.
   await page.locator(".hub-scene-wrap .motion-restart").click();
-  await expect.poll(() => mapFigures(scene).then((f) => f.worth)).toBe("₪64,330");
+  await expect.poll(() => mapFigures(scene).then((f) => f.worth)).toBe("₪76,000");
+  await expect(scene.locator(".map-packet").first()).toBeAttached({ timeout: 5000 });
   await expect.poll(() => mapFigures(scene), { timeout: 15_000 }).toEqual(MAP_END);
 });
-
-// The arithmetic, on the page's own data: income and spending change net worth, the loan payment (banks → loan) does
-// not, the spending alone uses the budget; start + movements = the board's figures.
-test("the hero map's movements add up: start + movements = final", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/poc-home.html");
-  const m = await page.evaluate(async (url) => {
-    const { MAP_FLOWS, MAP_END, mapStart, worthChange, usedPct } = await import(url); // the page's own module instance
-    return { flows: MAP_FLOWS, end: MAP_END, start: mapStart(), changes: MAP_FLOWS.map(worthChange), used: [usedPct(mapStart().left), usedPct(MAP_END.left)].map(Math.round) };
-  }, "/poc-home.js");
-  type Flow = { kind: string; id: string; to?: string; value: number };
-  const flows = m.flows as Flow[];
-  expect(flows.find((f) => f.kind === "transfer")).toMatchObject({ id: "banks", to: "loans" });
-  expect(m.changes).toEqual(flows.map((f) => (f.kind === "transfer" ? 0 : f.value)));
-  for (const f of flows) expect(f.kind === "income" ? f.value > 0 : f.value < 0, `${f.kind} ${f.id}`).toBe(true);
-  expect(m.start.worth + m.changes.reduce((a: number, b: number) => a + b, 0)).toBe(m.end.worth);
-  expect(m.end.worth).toBe(80000);
-  expect(m.start.worth).toBe(64330);
-  expect(m.start.left + flows.filter((f) => f.kind === "expense").reduce((a, f) => a + f.value, 0)).toBe(m.end.left);
-  expect(m.end.left).toBe(5700);
-  expect(m.used).toEqual([56, 72]);
-});
-
 test("the hero map rests on its final figures under reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/poc-home.html");
   const scene = page.locator(".hub-scene");
   await expect(scene.locator(".t-val-a")).toHaveText(MAP_END.worth);
   expect(await mapFigures(scene)).toEqual(MAP_END);
-  await expect(scene.locator(".map-tag, .island-sum")).toHaveCount(0);
+  await expect(scene.locator(".map-packet, .island-sum")).toHaveCount(0);
 });
 
 test("the hero map's restart sits inside the map frame's top start corner", async ({ browser }) => {
@@ -511,7 +489,7 @@ async function openHeroDownload(page: import("@playwright/test").Page) {
   await page.locator(".ch-1 .opt-download").click();
 }
 
-test("the hero's call to action: hover opens two icon options without moving anything", async ({ page }) => {
+test("the hero's call to action: hover opens two icon options and the whole group stays centred", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/poc-home.html");
   const cta = page.locator(".ch-1 .start-cta");
@@ -522,7 +500,16 @@ test("the hero's call to action: hover opens two icon options without moving any
   await expect(go).toHaveAttribute("aria-expanded", "false");
   await expect(demo).toBeHidden();
   await expect(download).toBeHidden();
-  const rest = await page.evaluate(() => { const g = document.querySelector(".start-go")!.getBoundingClientRect(); return { go: { left: g.left, top: g.top + scrollY }, stats: document.querySelector(".hero-stats")!.getBoundingClientRect().top + scrollY }; });
+  // The visible group (the button, plus the options once open) against the hero's centre line, in page coordinates.
+  const measure = () => page.evaluate(() => {
+    const go = document.querySelector(".ch-1 .start-go")!.getBoundingClientRect();
+    const shown = getComputedStyle(document.querySelector(".ch-1 .start-options")!).visibility === "visible";
+    const boxes = [go, ...(shown ? [...document.querySelectorAll(".ch-1 .start-opt")].map((e) => e.getBoundingClientRect()) : [])];
+    const hero = document.querySelector(".ch-1 .hero-stats")!.getBoundingClientRect();
+    return { boxes: boxes.length, go: { top: go.top + scrollY, height: go.height }, stats: hero.top + scrollY, mid: (Math.min(...boxes.map((r) => r.left)) + Math.max(...boxes.map((r) => r.right))) / 2, centre: innerWidth / 2 };
+  });
+  const rest = await measure();
+  expect(Math.abs(rest.mid - rest.centre)).toBeLessThanOrEqual(2);
   await go.hover();
   await expect(demo).toBeVisible();
   await expect(download).toBeVisible();
@@ -538,9 +525,9 @@ test("the hero's call to action: hover opens two icon options without moving any
   await download.hover();
   await expect.poll(() => width(download)).toBeGreaterThan(100);
   await expect(download.locator("span")).toBeVisible();
-  // Nothing moved: the button and the line under it are where they were on the page.
-  const open = await page.evaluate(() => { const g = document.querySelector(".start-go")!.getBoundingClientRect(); return { go: { left: g.left, top: g.top + scrollY }, stats: document.querySelector(".hero-stats")!.getBoundingClientRect().top + scrollY }; });
-  expect(open.go.left).toBeCloseTo(rest.go.left, 0);
+  // Open, the whole group (button and options) is centred; the row height and the line under it did not move.
+  await expect.poll(async () => { const o = await measure(); return o.boxes === 3 && Math.abs(o.mid - o.centre) <= 2; }).toBe(true);
+  const open = await measure();
   expect(open.go.top).toBeCloseTo(rest.go.top, 0);
   expect(open.stats).toBeCloseTo(rest.stats, 0);
   await download.click();
@@ -570,7 +557,7 @@ test("the hero's call to action by keyboard: Tab reaches both options, Escape fo
 });
 
 for (const colorScheme of ["light", "dark"] as const) {
-  test(`the phone hero: one tap opens the two options with their words, and the stats pill is one card (${colorScheme})`, async ({ browser }) => {
+  test(`the phone hero: one tap turns the button into the two options in its own row, and the stats pill is one card (${colorScheme})`, async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, locale: "he-IL", colorScheme });
     const page = await context.newPage();
     await page.route("https://api.github.com/**", (route) => route.abort());
@@ -581,10 +568,17 @@ for (const colorScheme of ["light", "dark"] as const) {
     const goBox = (await go.boundingBox())!;
     expect(goBox.height).toBeGreaterThanOrEqual(44);
     expect(goBox.height).toBeLessThanOrEqual(48);
+    const goTop = goBox.y + (await page.evaluate(() => scrollY));
     await go.tap();
     await expect(go).toHaveAttribute("aria-expanded", "true");
+    // The button gives way to the options in the same row; the focus moves on to the first of them.
+    await expect(go).toBeHidden();
+    await expect(page.locator(".ch-1 .opt-demo")).toBeFocused();
+    await expect.poll(() => page.locator(".ch-1 .start-options").evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
     const opts = await page.locator(".ch-1 .start-opt").evaluateAll((els) => els.map((e) => ({ r: e.getBoundingClientRect().toJSON(), label: e.querySelector("span")!.getBoundingClientRect().width })));
     expect(opts).toHaveLength(2);
+    const scrolled = await page.evaluate(() => scrollY);
+    for (const o of opts) { expect(Math.abs(o.r.top + scrolled - goTop)).toBeLessThanOrEqual(2); expect(Math.abs(o.r.height - goBox.height)).toBeLessThanOrEqual(2); }
     expect(Math.abs(opts[0].r.top - opts[1].r.top)).toBeLessThanOrEqual(1); // one compact row
     expect(Math.abs(opts[0].r.width - opts[1].r.width)).toBeLessThanOrEqual(1);
     for (const o of opts) {
@@ -808,7 +802,8 @@ test("nav is minimal", async ({ page, context }) => {
   await expect(page.locator(".nav-links > li > a, .nav-links > li > details > summary")).toHaveText(["פיצ'רים", "הטבות", "שאלות נפוצות", "מדריכים"]);
   await expect(page.locator(".nav-links details:has(> summary:text-is('שאלות נפוצות')) a")).toHaveText(["איך זה עובד", "איך מתקינים", "כל השאלות"]);
   const hrefs = await page.locator("[href]").evaluateAll((els) => els.map((a) => a.getAttribute("href")));
-  for (const href of original) expect(hrefs, `nav link ${href}`).toContain(href);
+  // English is the POC's own twin, en/poc-home.html, where the index links en/.
+  for (const href of original.map((h) => (h === "en/" ? "en/poc-home.html" : h))) expect(hrefs, `nav link ${href}`).toContain(href);
   for (const hook of ["[data-theme-control]", "[data-lang-control]"]) expect(await page.locator(`header ${hook}`).count(), hook).toBeGreaterThan(0);
 });
 
