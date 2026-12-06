@@ -70,8 +70,9 @@ describe("person loan queries", () => {
     expect(repo.personLoanSummary(1)).toEqual({ lent: 6_500, borrowed: 0, net: 6_500 });
     expect(repo.listPersonLoans(1)[0].events).toHaveLength(1);
 
-    expect(repo.deletePersonLoanEvent(1, eventId)).toBe(true);
-    expect(repo.deletePersonLoanEvent(1, eventId)).toBe(false);
+    const savedEventId = eventId as number;
+    expect(repo.deletePersonLoanEvent(1, savedEventId)).toBe(true);
+    expect(repo.deletePersonLoanEvent(1, savedEventId)).toBe(false);
     expect(repo.deletePersonLoan(1, id)).toBe(true);
     expect(repo.deletePersonLoan(1, id)).toBe(false);
     expect(repo.listPersonLoans(1)).toEqual([]);
