@@ -649,6 +649,7 @@
     "nothingToCategorize": "לכל התנועות כבר יש קטגוריה.",
     "categorizationFailed": "הסיווג לא הושלם. בדקו את הגדרות ספק ה־AI ונסו שוב.",
     "aiCategorizationIssue": "הסיווג האוטומטי לא הושלם",
+    "providerWarning": "הסנכרון הושלם עם אזהרה",
     "checkDevTerminal": "בדקו בטרמינל שרת הפיתוח את הפרטים המלאים.",
     "pageTitle": "תקציב",
     "youHavePaydayPrefix": "נשארו",
@@ -2140,6 +2141,7 @@
     "categorizing": "בסיווג…",
     "working": "בעבודה…",
     "complete": "הסנכרון הושלם: {added} חדשות, {updated} עודכנו, {categorized} סווגו",
+    "providerWarning": "הסנכרון הושלם עם אזהרה",
     "failed": "הסנכרון לא הושלם. נסו לסנכרן שוב."
   },
   "syncDialog": {

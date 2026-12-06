@@ -649,6 +649,7 @@
     "nothingToCategorize": "Every transaction already has a category.",
     "categorizationFailed": "Categorization did not finish. Check your AI provider settings and try again.",
     "aiCategorizationIssue": "Automatic categorization incomplete",
+    "providerWarning": "Sync completed with a warning",
     "checkDevTerminal": "Check the dev server terminal for full details.",
     "pageTitle": "Budget",
     "youHavePaydayPrefix": "You have",
@@ -2140,6 +2141,7 @@
     "categorizing": "Categorizing…",
     "working": "Working…",
     "complete": "Sync complete: {added} new, {updated} updated, {categorized} categorized",
+    "providerWarning": "Sync completed with a warning",
     "failed": "Sync did not finish. Try syncing again."
   },
   "syncDialog": {

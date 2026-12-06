@@ -106,6 +106,7 @@ export function SyncButton({ onComplete, autoStart = false, showLabel = true }: 
         const added = (event.data.added as number) ?? 0;
         const updated = (event.data.updated as number) ?? 0;
         const errorMessage = event.data.errorMessage as string | undefined;
+        const warning = event.data.warning as string | undefined;
         awaitingOtpRef.current.delete(provider);
         setRows((prev) => {
           const idx = prev.findIndex(
@@ -128,6 +129,13 @@ export function SyncButton({ onComplete, autoStart = false, showLabel = true }: 
         });
         if (!ok && errorMessage) {
           toast.error(`${provider}: ${errorText(errorMessage).message}`, {
+            duration: 8000,
+            closeButton: true,
+          });
+        }
+        if (warning) {
+          toast.warning(t("providerWarning"), {
+            description: warning,
             duration: 8000,
             closeButton: true,
           });

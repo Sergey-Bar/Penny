@@ -55,8 +55,16 @@ export function useBankSync() {
           }));
           const ok = event.data.ok as boolean | undefined;
           const errorMessage = event.data.errorMessage as string | undefined;
+          const warning = event.data.warning as string | undefined;
           if (ok === false && errorMessage) {
             toast.error(errorMessage, { duration: Infinity, closeButton: true });
+          }
+          if (warning) {
+            toast.warning(t("providerWarning"), {
+              description: warning,
+              duration: 8000,
+              closeButton: true,
+            });
           }
           void queryClient.invalidateQueries({ queryKey: ["integrations"] });
           void queryClient.invalidateQueries({ queryKey: ["assets"] });
