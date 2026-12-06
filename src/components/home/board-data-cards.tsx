@@ -327,7 +327,9 @@ export function BudgetTile({ data }: { data: HomePayload }) {
             <p className="text-footnote text-muted-foreground" data-money>
               {t("ofBudget", { amount: shekels(Math.round(m.budget), locale) })}
             </p>
-            <p className={`mt-1.5 text-footnote ${over ? "text-expense" : "text-muted-foreground"}`}>
+            <p
+              className={`mt-1.5 text-footnote ${over ? "text-expense" : "text-muted-foreground"}`}
+            >
               {over
                 ? t("budgetOver", { amount: shekels(Math.round(m.spent - m.budget), locale) })
                 : t("budgetPace", {
