@@ -208,11 +208,18 @@ const BUNDLE_V = crypto.createHash("sha1").update(bundle).digest("hex").slice(0,
 const syncPhoneMenu = (h) => {
   const index = grab(h, /<div class="feat-index">[\s\S]*?<\/ul><\/div><\/div>/, "feature menu")[0];
   const [, label] = grab(h, /<details class="mega"><summary[^>]*>([^<]*)</, "feature menu label");
-  const [, allHref, allText] = grab(h, /<a class="mega-all[^"]*" href="([^"]+)"><span>(.*?)<\/span>/, "all features");
+  const [, allHref, allText] = grab(
+    h,
+    /<a class="mega-all[^"]*" href="([^"]+)"><span>(.*?)<\/span>/,
+    "all features",
+  );
   const item = `<li><details class="menu-feat"><summary>${label}</summary>${index}<a class="menu-feat-all" href="${allHref}">${allText}</a></details></li>`;
   return h.replace(/<nav class="mobile-menu"[\s\S]*?<\/nav>/, (menu) =>
     menu
-      .replace(/<li>(?:<a href="features\.html"[^>]*>[^<]*<\/a>|<details class="menu-feat">[\s\S]*?<\/details>)<\/li>/, item)
+      .replace(
+        /<li>(?:<a href="features\.html"[^>]*>[^<]*<\/a>|<details class="menu-feat">[\s\S]*?<\/details>)<\/li>/,
+        item,
+      )
       .replace(/\s*<li><a href="\.\/#(?:telegram|ai)">[^<]*<\/a><\/li>/g, ""),
   );
 };
@@ -256,9 +263,15 @@ for (const [lang, t] of Object.entries(LANGS)) {
   );
   // The homepage wears the same top bar (its language links point at the homepages), so it cannot drift from the rest.
   {
-    const bar = chrome.replace(/href="([^"]*?)features\.html" hreflang/g, (_, up) => `href="${up || "./"}" hreflang`);
+    const bar = chrome.replace(
+      /href="([^"]*?)features\.html" hreflang/g,
+      (_, up) => `href="${up || "./"}" hreflang`,
+    );
     const h = read(t.dir + "index.html");
-    write(t.dir + "index.html", h.replace(/<a class="skip"[\s\S]*?<\/header>\n/, () => bar));
+    write(
+      t.dir + "index.html",
+      h.replace(/<a class="skip"[\s\S]*?<\/header>\n/, () => bar),
+    );
   }
   // The footer and the download sheet after it. [data-download-open] opens the sheet; without JS it is the install page.
   const FOOTER =
