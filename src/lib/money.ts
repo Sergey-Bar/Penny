@@ -157,15 +157,12 @@ export function foreignAmount(
 ): string | null {
   if (!currency || !/^[A-Z]{3}$/.test(currency) || currency === "ILS" || !Number.isFinite(amount))
     return null;
-  try {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 2,
-    }).format(amount);
-  } catch {
-    return null;
-  }
+  // The regex above guarantees a well-formed three-letter code, so Intl cannot throw here.
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 2,
+  }).format(amount);
 }
 
 /** ₪ amount; the LTR isolate keeps the sign in front inside Hebrew text. */
