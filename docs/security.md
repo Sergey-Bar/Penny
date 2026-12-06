@@ -56,13 +56,18 @@ every wrap in it. The PRF output passes through the browser and the server's mem
 Trade-offs: the lock is per server, not
 per browser; an in-page fetch after idle expiry gets 401 until the next navigation shows the lock screen.
 A LAN self-hoster who adds a host to `PENNY_ALLOWED_HOSTS` should turn the lock on. Phone access
-(Settings -> Privacy & security) needs the lock by design and is plain HTTP: the PIN, the login and
-the session cookie cross the Wi-Fi unencrypted. A plain-HTTP LAN unlock is refused with
-`403 insecure_unlock`; loopback and a configured remote host reached over TLS are allowed.
-For remote use, terminate TLS in front of Penny (Tailscale Serve, Cloudflare Tunnel or a reverse
-proxy with a certificate) instead of exposing port 41234 directly. The proxy must send
-`X-Forwarded-Proto: https`; the unlock route uses it to keep the session cookie `Secure`, and the
-proxy is the only component allowed to set the Tailscale identity headers.
+(Settings -> Privacy & security) needs the lock by design; a phone that opens Penny over plain
+HTTP on the LAN cannot unlock: the unlock route returns `403 insecure_unlock`, so the passphrase
+never crosses the Wi-Fi. Unlock on the machine itself over loopback, then use the phone only through
+one of the TLS edges below.
+For remote use, terminate TLS at **Tailscale Serve or Cloudflare Access** instead of exposing port
+41234 directly. Those two edges send both `X-Forwarded-Proto: https` and their own marker
+(`tailscale-headers-info` or `cf-access-jwt-assertion`); only that combination is trusted for
+unlock and for the `Secure` session cookie. A generic certificate reverse proxy or Cloudflare
+quick tunnel has no marker and is deliberately refused for unlock; use it only after unlocking
+locally, or move the edge to Tailscale/Cloudflare named. The proxy is the only component allowed
+to set the Tailscale identity headers. Loopback is trusted by host; bind Penny to `127.0.0.1`
+when LAN access is off so a LAN client cannot forge that host.
 
 ## 2. XSS and browser hardening (`next.config.ts`)
 

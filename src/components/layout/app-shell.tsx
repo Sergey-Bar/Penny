@@ -49,9 +49,9 @@ export function PersistentShell({ children }: { children: ReactNode }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   if (FRAMELESS.some((p) => pathname === p || pathname.startsWith(p + "/"))) return <>{children}</>;
-  const inHub = NAVIGATION_GROUPS.find((g) => g.key === "analytics")!.items.some((i) =>
-    i.match(pathname),
-  );
+  const inHub =
+    NAVIGATION_GROUPS.find((g) => g.key === "insights")?.items.some((i) => i.match(pathname)) ??
+    false;
   // Settings animate inside their own frame (see SettingsFrame), so the frame itself is not re-keyed per section.
   const key = pathname.startsWith("/settings") ? "/settings" : pathname;
   return (
@@ -136,7 +136,7 @@ export function PageHeader({
       ? tRoot(settingsItem.labelKey)
       : tSettings(settingsItem.labelKey)
     : pathname === "/" || pathname === "/focus"
-      ? tNavGroups("groups.dashboard")
+      ? tNavGroups("groups.home")
       : page
         ? tNavGroups(`pages.${page.key}`)
         : title;

@@ -499,7 +499,16 @@ describe("saveImport row rules and provider branches", () => {
       rows: [row(noPrevious.id, { description: "Balance row" })],
       balance: { value: 500, asOf: "2024-06-01" },
     });
-    expect(getImportBatch(1, first.batchId)).toMatchObject({ balanceValue: null, balanceAsOf: "" });
+    expect(getImportBatch(1, first.batchId)).toMatchObject({
+      balanceValue: null,
+      balanceAsOf: JSON.stringify({
+        hadPrevious: false,
+        asOf: null,
+        source: null,
+        wroteAsOf: "2024-06-01",
+        wroteSource: "file",
+      }),
+    });
 
     const withPrevious = account();
     getDb()
@@ -518,7 +527,13 @@ describe("saveImport row rules and provider branches", () => {
     });
     const batch = getImportBatch(1, second.batchId);
     expect(batch?.balanceValue).toBe(800);
-    expect(JSON.parse(batch!.balanceAsOf!)).toEqual({ asOf: "2024-01-01", source: "manual" });
+    expect(JSON.parse(batch!.balanceAsOf!)).toEqual({
+      hadPrevious: true,
+      asOf: "2024-01-01",
+      source: "manual",
+      wroteAsOf: "2024-06-02",
+      wroteSource: "file",
+    });
     expect(
       getDb()
         .prepare("SELECT balance FROM account_balances WHERE account_id = ?")

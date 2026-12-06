@@ -67,7 +67,7 @@ export default async function HelpPage() {
             <ImportGuide />
           </div>
           <Link
-            href="/settings/bank#import"
+            href="/settings/connections?tab=import"
             className={`${buttonVariants({ variant: "ghost" })} mt-4`}
           >
             {t("importCta")}

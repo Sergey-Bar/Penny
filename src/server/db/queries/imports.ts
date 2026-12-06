@@ -4,6 +4,7 @@ import { getDb } from "@/server/db";
 import { processFileCleanup, receiptPath, type Receipt } from "@/server/db/queries/receipts";
 import { incrementMerchantHits, recordMerchantCategory } from "@/server/lib/merchant-memory";
 import { normalizeMerchant } from "@/lib/merchant-normalize";
+import { logEvent } from "@/server/lib/log";
 import type { ImportReasonCode } from "@/lib/import/types";
 
 export type ImportOrigin = "upload" | "paste" | "folder" | "text" | "document" | "sheet";
@@ -461,29 +462,89 @@ function forgetBatchMerchantMemory(
   return removed;
 }
 
-/** Undo the balance the batch wrote: restore the previous value, or remove the row it created. */
-function restoreBatchBalance(workspaceId: number, batch: ImportBatch, database = getDb()): void {
+interface BatchBalanceMeta {
+  hadPrevious?: boolean;
+  asOf?: string | null;
+  source?: string | null;
+  wroteAsOf?: string | null;
+  wroteSource?: string;
+}
+
+/**
+ * Undo the balance the batch wrote: restore the previous value, or remove the row it created.
+ * Returns false (and leaves the balance alone) when a newer sync or import has already replaced it:
+ * an undo of old rows must not silently roll a fresh balance back.
+ */
+function restoreBatchBalance(workspaceId: number, batch: ImportBatch, database = getDb()): boolean {
   const db = database;
-  if (batch.balanceAsOf == null || batch.accountId == null) return;
-  let previous: { balance: number; asOf: string | null; source: string } | null = null;
-  if (batch.balanceAsOf !== "") {
-    try {
-      const meta = JSON.parse(batch.balanceAsOf) as {
-        asOf?: string | null;
-        source?: string;
-      };
-      previous = {
-        balance: batch.balanceValue ?? 0,
-        asOf: meta.asOf ?? null,
-        source: meta.source ?? "file",
-      };
-    } catch {
-      // An older batch stored a plain date; the value is still enough to restore.
-      /* v8 ignore next -- legacy batches written before the JSON metadata format */
-      previous = { balance: batch.balanceValue ?? 0, asOf: batch.balanceAsOf, source: "file" };
-    }
+  if (batch.balanceAsOf == null || batch.accountId == null) return true;
+
+  let meta: BatchBalanceMeta | null = null;
+  try {
+    meta = JSON.parse(batch.balanceAsOf) as BatchBalanceMeta;
+  } catch {
+    // An older batch stored a plain date; the value is still enough to restore.
+    /* v8 ignore next -- legacy batches written before the JSON metadata format */
+    meta = { hadPrevious: true, asOf: batch.balanceAsOf, source: "file" };
   }
-  if (previous) {
+  /* v8 ignore next -- a JSON null can only come from a hand-edited row */
+  if (!meta) meta = { hadPrevious: true, asOf: batch.balanceAsOf, source: "file" };
+
+  const current = db
+    .prepare(
+      `SELECT balance, as_of AS asOf, source FROM account_balances
+       WHERE workspace_id = ? AND account_id = ?
+       ORDER BY COALESCE(as_of, updated_at) DESC LIMIT 1`,
+    )
+    .get(workspaceId, batch.accountId) as
+    { balance: number; asOf: string | null; source: string } | undefined;
+
+  if (!current) {
+    // A later action removed the row. There is no newer value to protect, so put the previous
+    // balance back; with no previous value there is nothing to restore.
+    if (meta.hadPrevious !== false && batch.balanceValue != null) {
+      const account = db
+        .prepare("SELECT provider, number FROM accounts WHERE workspace_id = ? AND id = ?")
+        .get(workspaceId, batch.accountId) as { provider: string; number: string } | undefined;
+      if (account)
+        db.prepare(
+          `INSERT INTO account_balances
+             (workspace_id, provider, account_number, balance, account_id, source, as_of, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'))`,
+        ).run(
+          workspaceId,
+          account.provider,
+          account.number,
+          batch.balanceValue,
+          batch.accountId,
+          meta.source ?? "file",
+          meta.asOf ?? null,
+        );
+    }
+    return true;
+  }
+
+  const expectedAsOf = meta.wroteAsOf;
+  const expectedSource = meta.wroteSource ?? "file";
+  const stillOwnsBalance =
+    expectedAsOf !== undefined
+      ? current.asOf === expectedAsOf && current.source === expectedSource
+      : current.source === expectedSource;
+  if (!stillOwnsBalance) {
+    logEvent("imports.balance_kept", {
+      workspaceId,
+      batchId: batch.id,
+      reason: "newer_balance",
+    });
+    return false;
+  }
+
+  if (meta.hadPrevious !== false && batch.balanceValue != null) {
+    const previous = {
+      balance: batch.balanceValue,
+      asOf: meta.asOf ?? null,
+      source: meta.source ?? "file",
+    };
     const updated = db
       .prepare(
         `UPDATE account_balances SET balance = ?, source = ?, as_of = ?, updated_at = datetime('now')
@@ -509,12 +570,14 @@ function restoreBatchBalance(workspaceId: number, batch: ImportBatch, database =
           previous.asOf,
         );
     }
-    return;
+    return true;
   }
-  // The batch created the first balance; remove it unless a later action already changed it.
+
+  // The batch created the first balance; remove it now that we know no newer value replaced it.
   db.prepare(
     "DELETE FROM account_balances WHERE workspace_id = ? AND account_id = ? AND source = 'file'",
   ).run(workspaceId, batch.accountId);
+  return true;
 }
 
 export interface DeleteBatchResult {
@@ -522,6 +585,8 @@ export interface DeleteBatchResult {
   keptAdopted: number;
   batches: number[];
   groupId: string | null;
+  /** Set when a newer balance was kept instead of being rolled back by this undo. */
+  balanceWarning: string | null;
 }
 
 /** Undo one batch or one chunk. `group` removes every chunk of a large file together. */
@@ -533,7 +598,14 @@ export function deleteImportBatch(
   const db = getDb();
   const result = db.transaction(() => {
     const batch = getImportBatch(workspaceId, batchId);
-    if (!batch) return { removed: 0, keptAdopted: 0, batches: [], groupId: null };
+    if (!batch)
+      return {
+        removed: 0,
+        keptAdopted: 0,
+        batches: [],
+        groupId: null,
+        balanceWarning: null,
+      };
     const batches =
       options.group && batch.groupId
         ? (
@@ -570,13 +642,24 @@ export function deleteImportBatch(
       .filter((row): row is ImportBatch => row != null)
       /* v8 ignore next -- only a multi-chunk file has more than one batch to order */
       .sort((a, b) => b.id - a.id);
+    let keptNewerBalance = false;
     for (const row of batchRows) {
-      if (row.status !== "undone") restoreBatchBalance(workspaceId, row, db);
+      if (row.status !== "undone" && !restoreBatchBalance(workspaceId, row, db)) {
+        keptNewerBalance = true;
+      }
     }
     db.prepare(
       `UPDATE import_batches SET status = 'undone', updated_at = datetime('now') WHERE workspace_id = ? AND id IN (${placeholders})`,
     ).run(workspaceId, ...batches);
-    return { removed: ids.length, keptAdopted: adopted, batches, groupId: batch.groupId ?? null };
+    return {
+      removed: ids.length,
+      keptAdopted: adopted,
+      batches,
+      groupId: batch.groupId ?? null,
+      balanceWarning: keptNewerBalance
+        ? "A newer synced balance was kept; the imported rows were still undone."
+        : null,
+    };
   })();
   processFileCleanup();
   return result;

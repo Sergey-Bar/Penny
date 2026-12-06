@@ -27,7 +27,7 @@ test.describe("backup and restore", () => {
   });
 
   async function downloadBackup(page: import("@playwright/test").Page, target: string) {
-    await page.goto("/settings/bank");
+    await page.goto("/settings/data#backup");
     await page.locator("#backup-passphrase").fill(PASSPHRASE);
     const downloadPromise = page.waitForEvent("download");
     await page.getByRole("button", { name: "Download backup" }).click();

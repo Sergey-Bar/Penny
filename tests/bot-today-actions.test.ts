@@ -25,6 +25,7 @@ vi.mock("@/server/coach/digest", () => ({
 }));
 
 let today: typeof import("@/server/bot/today");
+let botConfig: typeof import("@/server/bot/config");
 
 beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-bot-today-"));
@@ -32,6 +33,7 @@ beforeAll(async () => {
   const { runMigrations } = await import("@/server/db/migrate");
   runMigrations(db.getDb());
   today = await import("@/server/bot/today");
+  botConfig = await import("@/server/bot/config");
 });
 
 describe("insight callbacks", () => {
@@ -42,5 +44,17 @@ describe("insight callbacks", () => {
     expect((await today.insightCallback(1, "i1:z:0"))?.text).toContain("פג תוקף");
     expect((await today.insightCallback(1, "i1:d:1"))?.text).toContain("פג תוקף");
     expect(await today.insightCallback(1, "other:1")).toBeNull();
+  });
+
+  it("keeps the hide-amounts setting when an insight is acted on", async () => {
+    botConfig.setHideAmounts(true);
+    try {
+      const result = await today.insightCallback(1, "i1:s:0");
+      expect(result?.text).toContain("Move cash");
+      expect(result?.text).not.toContain("₪100");
+    } finally {
+      botConfig.setHideAmounts(false);
+    }
+    expect((await today.insightCallback(1, "i1:s:0"))?.text).toContain("₪100");
   });
 });

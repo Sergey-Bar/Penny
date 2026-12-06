@@ -47,6 +47,40 @@ const eslintConfig = defineConfig([
           message:
             "Use fetchJSON() from src/lib/api.ts (or apiFetch() for a stream/download) so the workspace and profile headers are sent.",
         },
+        {
+          // fetch(`/api/${id}`): a template literal is not a literal value, so the rule above missed it.
+          selector:
+            "CallExpression[callee.name='fetch'][arguments.0.type='TemplateLiteral'][arguments.0.quasis.0.value.cooked=/^\\/api/]",
+          message:
+            "Use fetchJSON() from src/lib/api.ts (or apiFetch() for a stream/download) so the workspace and profile headers are sent.",
+        },
+        {
+          // fetch("/api/" + id): the left side alone is enough to know this is an app call.
+          selector:
+            "CallExpression[callee.name='fetch'][arguments.0.type='BinaryExpression'][arguments.0.left.value=/^\\/api/]",
+          message:
+            "Use fetchJSON() from src/lib/api.ts (or apiFetch() for a stream/download) so the workspace and profile headers are sent.",
+        },
+      ],
+    },
+  },
+  // UI code has no legitimate reason to call the global fetch: a variable URL could hide an /api call.
+  {
+    files: ["src/components/**/*.{ts,tsx}", "src/hooks/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "CallExpression[callee.property.name='slice'][arguments.0.value=0][arguments.1.value=10][callee.object.callee.property.name='toISOString']",
+          message:
+            "Use israelToday() for the current day, israelDay(value) for a stored instant, or utcDay(date) for a date built in UTC (src/lib/dates.ts).",
+        },
+        {
+          selector: "CallExpression[callee.name='fetch']",
+          message:
+            "Use fetchJSON() from src/lib/api.ts (or apiFetch() for a stream/download); a variable URL could bypass the workspace headers.",
+        },
       ],
     },
   },

@@ -15,7 +15,6 @@ import {
   Car,
   MessageCircleQuestion,
   ScrollText,
-  Zap,
   ListChecks,
   Target,
   Focus,
@@ -33,6 +32,7 @@ import {
   Table2,
   LineChart,
   Sparkles,
+  Wand2,
 } from "lucide-react";
 
 const item = (href: string, key: string, Icon: typeof Wallet) => ({
@@ -44,34 +44,18 @@ const item = (href: string, key: string, Icon: typeof Wallet) => ({
 });
 
 /**
- * Labels live in messages under navGroups.groups / navGroups.pages. Shared information architecture for desktop and the mobile menu.
- * Each group has its own icon, and no two pages share one.
- * Focus (the calm one-page home), Dashboard, then Accounts, Transactions, Planning, Analytics, in their order. A group with one page shows as a plain link.
+ * Six hubs and one home. Home has a saved view switch (Today, Focus, Detailed); Settings stays
+ * outside the six and lives behind the gear. Labels live in messages under navGroups.
+ * Every other page is reachable through its hub, search, or the generated /more index.
  */
 export const NAVIGATION_GROUPS = [
   {
-    key: "today",
-    Icon: Sparkles,
+    key: "home",
+    Icon: LayoutDashboard,
     items: [
       item("/today", "today", Sparkles),
-      item("/inbox", "inbox", Inbox),
-      item("/calendar", "calendar", CalendarDays),
-    ],
-  },
-  { key: "focus", Icon: Focus, items: [item("/focus", "focus", Focus)] },
-  { key: "dashboard", Icon: LayoutDashboard, items: [item("/", "home", LayoutDashboard)] },
-  // The core pages first; Penny's own pages follow at the end of each group.
-  {
-    key: "accounts",
-    Icon: Layers,
-    items: [
-      item("/accounts", "accounts", Wallet),
-      item("/loans", "loans", HandCoins),
-      item("/investments", "investments", TrendingUp),
-      item("/ventures", "ventures", Rocket),
-      item("/car", "car", Car),
-      item("/insurance", "insurance", ShieldCheck),
-      item("/business", "business", Building2),
+      item("/focus", "focus", Focus),
+      item("/", "home", LayoutDashboard),
     ],
   },
   {
@@ -79,40 +63,76 @@ export const NAVIGATION_GROUPS = [
     Icon: CreditCard,
     items: [
       item("/transactions", "transactions", CreditCard),
+      item("/reviews", "reviews", ListChecks),
       item("/groups", "groups", Group),
       item("/optimizations", "optimizations", Wrench),
-      item("/settings/rules", "rules", Zap),
-      item("/reviews", "reviews", ListChecks),
+      item("/recurring", "recurring", Repeat),
     ],
   },
   {
-    key: "planning",
-    Icon: CalendarClock,
+    key: "budget",
+    Icon: Calculator,
     items: [
       item("/budget", "budget", Calculator),
-      item("/journey", "journey", Flag),
-      item("/trackers", "trackers", Target),
-      item("/recurring", "recurring", Repeat),
       item("/planned", "planned", CalendarDays),
-      item("/life", "life", Milestone),
+      item("/trackers", "trackers", Target),
+      item("/calendar", "calendar", CalendarDays),
     ],
   },
-  // Settings sit behind the gear in the sidebar footer; Help closes the settings menu.
-  // A hub: one link in the side menu; its pages have their own menu card beside them.
   {
-    key: "analytics",
+    key: "plan",
+    Icon: Flag,
+    items: [
+      item("/journey", "journey", Flag),
+      item("/life", "life", Milestone),
+      item("/fi", "fi", Flame),
+      item("/inbox", "inbox", Inbox),
+    ],
+  },
+  {
+    key: "wealth",
+    Icon: Layers,
+    items: [
+      item("/accounts", "accounts", Wallet),
+      item("/investments", "investments", TrendingUp),
+      item("/loans", "loans", HandCoins),
+      item("/ventures", "ventures", Rocket),
+      item("/car", "car", Car),
+      item("/insurance", "insurance", ShieldCheck),
+      item("/business", "business", Building2),
+    ],
+  },
+  {
+    key: "insights",
     Icon: ChartColumn,
-    hub: true,
     items: [
       item("/overview", "overview", PieChart),
+      item("/reports", "reports", ChartColumn),
       item("/pivot", "pivot", Table2),
       item("/net-worth", "netWorth", LineChart),
-      item("/fi", "fi", Flame),
       item("/recap", "recap", ScrollText),
       item("/wellbeing", "wellbeing", HeartPulse),
       item("/ask", "ask", MessageCircleQuestion),
-      item("/calculators", "calculators", SquareFunction),
-      item("/learn", "learn", GraduationCap),
+      item("/markets", "markets", CalendarClock),
     ],
   },
+];
+
+/** Pages that are not hub rows but must still be reachable from search and /more. */
+const EXTRA_NAV_PAGES = [
+  item("/calculators", "calculators", SquareFunction),
+  item("/learn", "learn", GraduationCap),
+  item("/trash", "trash", Wrench),
+  item("/reconciliation", "reconciliation", ListChecks),
+  item("/accounts/portfolios", "portfolios", Layers),
+  item("/settings/connections?tab=import", "import", Wand2),
+  item("/help", "help", MessageCircleQuestion),
+];
+
+/** One generated index for /more, the command palette and the route-list test. */
+export const ALL_NAV_PAGES = [
+  ...NAVIGATION_GROUPS.flatMap((group) =>
+    group.items.map((entry) => ({ ...entry, group: group.key })),
+  ),
+  ...EXTRA_NAV_PAGES.map((entry) => ({ ...entry, group: "more" })),
 ];

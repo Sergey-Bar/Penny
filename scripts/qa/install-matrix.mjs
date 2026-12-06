@@ -98,8 +98,12 @@ function checkDocker() {
 }
 
 function checkUpgrade() {
-  step("a 001-105 database upgrades with 106 and keeps a backup path", () => {
-    vitest(["tests/description-source-migration.test.ts", "tests/migrate-core.test.ts"]);
+  step("a 001-109 database upgrades with 110 and keeps a backup path", () => {
+    vitest([
+      "tests/description-source-migration.test.ts",
+      "tests/migrate-core.test.ts",
+      "tests/upgrade-v1.2.test.ts",
+    ]);
   });
 }
 

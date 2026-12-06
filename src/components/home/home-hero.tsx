@@ -243,11 +243,11 @@ export function HomeHero({
               <Plus className="size-4" aria-hidden />
               {tShell("addTransaction")}
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => router.push("/settings/data")}>
+            <DropdownMenuItem onClick={() => router.push("/settings/connections?tab=import")}>
               <FileUp className="size-4" aria-hidden />
               {tTop("importFile")}
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => router.push("/settings/bank")}>
+            <DropdownMenuItem onClick={() => router.push("/settings/connections?tab=add")}>
               <Landmark className="size-4" aria-hidden />
               {tTop("connectBank")}
             </DropdownMenuItem>
@@ -265,7 +265,7 @@ export function HomeHero({
         />
         <HeroAction
           label={t("heroSync")}
-          href="/settings/bank?sync=1"
+          href="/settings/connections?sync=1"
           icon={<RefreshCw className="size-5" strokeWidth={2.2} aria-hidden />}
         />
         <HeroAction

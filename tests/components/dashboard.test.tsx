@@ -196,7 +196,7 @@ describe("Dashboard", () => {
     expect(await screen.findByText("dataState.title")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /dataState.connect/ })).toHaveAttribute(
       "href",
-      "/settings/bank",
+      "/settings/connections",
     );
   });
 

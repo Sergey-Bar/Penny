@@ -253,9 +253,14 @@ export function saveImport(input: SaveImportInput): SaveImportResult {
       clientToken: input.clientToken,
       postCommitStatus: "pending",
       balanceAsOf: input.balance
-        ? previousBalance
-          ? JSON.stringify({ asOf: previousBalance.asOf, source: previousBalance.source })
-          : ""
+        ? JSON.stringify({
+            hadPrevious: Boolean(previousBalance),
+            asOf: previousBalance?.asOf ?? null,
+            source: previousBalance?.source ?? null,
+            // What this batch actually writes, so undo can refuse to overwrite a newer sync.
+            wroteAsOf: input.balance.asOf,
+            wroteSource: "file",
+          })
         : null,
       balanceValue: previousBalance?.balance ?? null,
     });

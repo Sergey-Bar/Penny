@@ -136,7 +136,7 @@ describe("classifyKind", () => {
     ).toMatchObject({ kind: "expense", confidence: 0.35, needsReview: true });
   });
 
-  it("marks a card bill as a transfer only when a card account explains it", () => {
+  it("keeps a positive card bill as a refund even when a card account explains it", () => {
     expect(
       classifyKind({
         ...base,
@@ -144,9 +144,9 @@ describe("classifyKind", () => {
         description: "תשלום כרטיס אשראי",
         hasCardCoverage: true,
       }),
-    ).toMatchObject({ kind: "transfer", kindSource: "pattern" });
+    ).toMatchObject({ kind: "expense", refund: true, kindSource: "pattern" });
     expect(classifyKind({ ...base, rawSigned: 5, description: "תשלום כרטיס אשראי" })).toMatchObject(
-      { kind: "expense", needsReview: true, transferSuggested: true },
+      { kind: "expense", refund: true, needsReview: true, transferSuggested: true },
     );
   });
 });

@@ -5,7 +5,7 @@ const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const net = require("node:net");
 const path = require("node:path");
-const { downloadUpdate } = require("./update.cjs");
+const { downloadUpdate, shouldCheckForUpdates } = require("./update.cjs");
 const { isAppUrl, isSafeExternal } = require("./navigation.cjs");
 
 // The data folder is named after the product.
@@ -222,13 +222,14 @@ function runInstaller(relaunch) {
 /** Windows only: fetch a newer release in the background, then ask to restart (or install on quit). Off with PENNY_UPDATE_CHECK=0. */
 let appUrl = null;
 async function checkForUpdate() {
-  if (
-    process.platform !== "win32" ||
-    !app.isPackaged ||
-    pendingUpdate ||
-    process.env.PENNY_UPDATE_CHECK === "0"
-  )
-    return;
+  const gate = {
+    platform: process.platform,
+    packaged: app.isPackaged,
+    pending: Boolean(pendingUpdate),
+    envDisabled: process.env.PENNY_UPDATE_CHECK === "0",
+  };
+  // Only the platform/packaging/environment part is known before the setting is read.
+  if (!shouldCheckForUpdates({ ...gate, setting: { enabled: true } })) return;
   try {
     // The Settings > Privacy switch lives in the app's database. A locked app (401) cannot read it,
     // so a null answer must be treated as "off" instead of quietly downloading an update.
@@ -238,7 +239,7 @@ async function checkForUpdate() {
         (r) => (r.ok ? r.json() : null),
         () => null,
       ));
-    if (!setting || setting.enabled === false) return;
+    if (!shouldCheckForUpdates({ ...gate, setting })) return;
     const found = await downloadUpdate({
       repo: process.env.PENNY_UPDATE_REPO || "Sergey-Bar/Penny",
       current: app.getVersion(),

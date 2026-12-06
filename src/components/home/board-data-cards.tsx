@@ -8,7 +8,7 @@ import { MerchantMark } from "@/components/transactions/merchant-mark";
 import { merchantMark } from "@/lib/merchant-mark";
 import { motionReduced } from "@/lib/a11y-prefs";
 import { Sparkline } from "@/components/ui/sparkline";
-import { shekels } from "@/lib/money";
+import { formatMoney, shekels } from "@/lib/money";
 import { Delta, Tile, useCategoryName, useMoney } from "./board-tile";
 import { CardError } from "./card-shell";
 import type { HomePayload } from "@/lib/types";
@@ -30,11 +30,7 @@ export function LatestTransactions({ data }: { data: HomePayload }) {
   const locale = useLocale();
   const rows = (data.recentTransactions ?? []).slice(0, 6);
   const fmt = (n: number, cur: string | null) =>
-    new Intl.NumberFormat(locale, {
-      style: "currency",
-      currency: cur || "ILS",
-      maximumFractionDigits: 2,
-    }).format(n);
+    formatMoney(n, { locale, currency: cur || "ILS", digits: 2 });
   return (
     <Tile title={t("latest")} href="/transactions">
       {rows.length === 0 ? (

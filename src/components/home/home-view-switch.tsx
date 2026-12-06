@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Focus, LayoutDashboard } from "lucide-react";
+import { Focus, LayoutDashboard, Sparkles } from "lucide-react";
 import { rememberHomeView, type HomeView } from "@/lib/home-view";
 
 /**
@@ -12,14 +12,15 @@ import { rememberHomeView, type HomeView } from "@/lib/home-view";
 export function HomeViewSwitch({ current }: { current: HomeView }) {
   const t = useTranslations("navGroups");
   const views = [
+    { view: "today" as const, href: "/today", label: t("views.today"), Icon: Sparkles },
     { view: "focus" as const, href: "/focus", label: t("views.focus"), Icon: Focus },
     { view: "detailed" as const, href: "/", label: t("views.full"), Icon: LayoutDashboard },
   ];
   return (
     <div
       role="group"
-      aria-label={t("groups.dashboard")}
-      className="ms-auto grid w-full max-w-60 grid-cols-2 gap-1 rounded-full bg-[var(--segmented)] p-1 md:hidden"
+      aria-label={t("groups.home")}
+      className="ms-auto grid w-full max-w-72 grid-cols-3 gap-1 rounded-full bg-[var(--segmented)] p-1 md:hidden"
     >
       {views.map(({ view, href, label, Icon }) => (
         <Link

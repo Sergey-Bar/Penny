@@ -29,7 +29,10 @@ export function SectionTabs() {
     return pathname.startsWith(path) && (!query || query === `tab=${tab}`);
   };
   const section = SECTIONS.find((s) => s.some((x) => pathname.startsWith(x.href.split("?")[0])));
-  const group = NAVIGATION_GROUPS.find((group) => group.items.some((item) => item.match(pathname)));
+  // Home has its own view switch in the header; showing the group here duplicates it on phones.
+  const group = NAVIGATION_GROUPS.find(
+    (group) => group.key !== "home" && group.items.some((item) => item.match(pathname)),
+  );
   // An area's own tabs everywhere; its menu group's pages only on phones, since wider screens show them in the side menu.
   const links = section
     ? section.map((x) => ({ href: x.href, label: t(x.key), active: isActive(x.href) }))

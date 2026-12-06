@@ -3,27 +3,21 @@
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { getSummary } from "@/lib/api";
-import { shekels } from "@/lib/money";
+import { Money } from "@/components/ui/money";
 import { israelToday } from "@/lib/dates";
+import { calendarMonthRange } from "@/lib/finance-period";
 import { SettingCard } from "@/components/settings/section-shell";
+import { QueryState } from "@/components/ui/data-state";
 import { ResponsiveContainer, Sankey, Tooltip } from "recharts";
 import { cashFlowSankey } from "@/lib/sankey";
-
-function currentMonthRange(): { from: string; to: string } {
-  const today = israelToday();
-  const [year, month] = today.split("-").map(Number);
-  const from = `${year}-${String(month).padStart(2, "0")}-01`;
-  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
-  return { from, to: `${year}-${String(month).padStart(2, "0")}-${String(last).padStart(2, "0")}` };
-}
 
 export function CashFlowReport() {
   const t = useTranslations("reports");
   const locale = useLocale();
-  const range = currentMonthRange();
+  const range = calendarMonthRange(israelToday());
   const q = useQuery({
     queryKey: ["report-cash-flow", range.from],
-    queryFn: () => getSummary({ ...range, months: 12 }),
+    queryFn: () => getSummary({ from: range.from, to: range.to, months: 12 }),
   });
   const income = q.data?.income ?? 0;
   const spend = q.data?.periodTotal ?? 0;
@@ -56,23 +50,24 @@ export function CashFlowReport() {
     <div className="space-y-5">
       <SettingCard title={t("cashFlow")}>
         <p className="mb-4 text-sm text-muted-foreground">{t("cashFlowDesc")}</p>
-        {q.isError ? (
-          <p role="alert" className="text-sm">
-            {t("noData")}
-          </p>
-        ) : !q.data ? (
-          <p role="status" className="text-sm text-muted-foreground">
-            {t("noData")}
-          </p>
-        ) : (
+        <QueryState
+          loading={q.isLoading}
+          error={q.isError}
+          empty={!q.data}
+          onRetry={() => void q.refetch()}
+        >
           <dl className="grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-border p-3">
               <dt className="text-xs text-muted-foreground">{t("income")}</dt>
-              <dd className="mt-1 text-lg font-semibold tabular-nums">{shekels(income, locale)}</dd>
+              <dd className="mt-1 text-lg font-semibold tabular-nums">
+                <Money value={income} locale={locale} />
+              </dd>
             </div>
             <div className="rounded-xl border border-border p-3">
               <dt className="text-xs text-muted-foreground">{t("spend")}</dt>
-              <dd className="mt-1 text-lg font-semibold tabular-nums">{shekels(spend, locale)}</dd>
+              <dd className="mt-1 text-lg font-semibold tabular-nums">
+                <Money value={spend} locale={locale} />
+              </dd>
             </div>
             <div className="rounded-xl border border-border p-3">
               <dt className="text-xs text-muted-foreground">{t("savingsRate")}</dt>
@@ -81,7 +76,7 @@ export function CashFlowReport() {
               </dd>
             </div>
           </dl>
-        )}
+        </QueryState>
       </SettingCard>
       {sankeyData.links.length > 0 && (
         <SettingCard title={t("cashFlow")}>
@@ -101,9 +96,12 @@ export function CashFlowReport() {
         </SettingCard>
       )}
       <SettingCard title={t("trends")}>
-        {(q.data?.monthlySpend ?? []).length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("noData")}</p>
-        ) : (
+        <QueryState
+          loading={q.isLoading}
+          error={q.isError}
+          empty={(q.data?.monthlySpend ?? []).length === 0}
+          onRetry={() => void q.refetch()}
+        >
           <table className="w-full text-sm">
             <thead>
               <tr className="text-xs text-muted-foreground">
@@ -112,15 +110,17 @@ export function CashFlowReport() {
               </tr>
             </thead>
             <tbody>
-              {q.data!.monthlySpend.map((month) => (
+              {(q.data?.monthlySpend ?? []).map((month) => (
                 <tr key={month.month} className="border-t border-border">
                   <td className="py-2 tabular-nums">{month.month}</td>
-                  <td className="py-2 text-end tabular-nums">{shekels(month.amount, locale)}</td>
+                  <td className="py-2 text-end tabular-nums">
+                    <Money value={month.amount} locale={locale} />
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
-        )}
+        </QueryState>
       </SettingCard>
     </div>
   );

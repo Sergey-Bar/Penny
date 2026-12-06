@@ -2,8 +2,9 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { shekels } from "@/lib/money";
+import { Money } from "@/components/ui/money";
 import { SettingCard } from "@/components/settings/section-shell";
+import { QueryState } from "@/components/ui/data-state";
 import { fetchJSON } from "@/lib/api";
 
 interface Report {
@@ -38,17 +39,12 @@ export function NetWorthReport({ mode }: { mode: "drivers" | "contributions" }) 
         <p className="mb-4 text-sm text-muted-foreground">
           {mode === "drivers" ? t("netWorthDriversDesc") : t("contributionsDesc")}
         </p>
-        {q.isError ? (
-          <p role="alert" className="text-sm">
-            {t("noData")}
-          </p>
-        ) : !q.data ? (
-          <p role="status" className="text-sm text-muted-foreground">
-            {t("noData")}
-          </p>
-        ) : rows.length === 0 ? (
-          <p className="py-6 text-center text-sm text-muted-foreground">{t("noData")}</p>
-        ) : (
+        <QueryState
+          loading={q.isLoading}
+          error={q.isError}
+          empty={rows.length === 0}
+          onRetry={() => void q.refetch()}
+        >
           <div className="overflow-x-auto">
             <table className="w-full min-w-[540px] text-sm">
               <thead>
@@ -66,13 +62,19 @@ export function NetWorthReport({ mode }: { mode: "drivers" | "contributions" }) 
                 {withCumulative.map((row) => (
                   <tr key={row.month} className="border-t border-border">
                     <td className="py-2 tabular-nums">{row.month}</td>
-                    <td className="py-2 text-end tabular-nums">{shekels(row.change, locale)}</td>
-                    <td className="py-2 text-end tabular-nums">{shekels(row.saved, locale)}</td>
-                    <td className="py-2 text-end tabular-nums">{shekels(row.market, locale)}</td>
+                    <td className="py-2 text-end tabular-nums">
+                      <Money value={row.change} locale={locale} />
+                    </td>
+                    <td className="py-2 text-end tabular-nums">
+                      <Money value={row.saved} locale={locale} />
+                    </td>
+                    <td className="py-2 text-end tabular-nums">
+                      <Money value={row.market} locale={locale} />
+                    </td>
                     {mode === "contributions" && (
                       <td className="py-2 text-end tabular-nums">
-                        {shekels(row.cumulativeSaved, locale)} /{" "}
-                        {shekels(row.cumulativeMarket, locale)}
+                        <Money value={row.cumulativeSaved} locale={locale} /> /{" "}
+                        <Money value={row.cumulativeMarket} locale={locale} />
                       </td>
                     )}
                   </tr>
@@ -80,10 +82,13 @@ export function NetWorthReport({ mode }: { mode: "drivers" | "contributions" }) 
               </tbody>
             </table>
           </div>
-        )}
+        </QueryState>
         {latest != null && (
           <p className="mt-4 text-sm">
-            {t("netWorth")}: <strong className="tabular-nums">{shekels(latest, locale)}</strong>
+            {t("netWorth")}:{" "}
+            <strong className="tabular-nums">
+              <Money value={latest} locale={locale} />
+            </strong>
           </p>
         )}
       </SettingCard>

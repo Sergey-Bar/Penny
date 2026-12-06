@@ -16,8 +16,11 @@ describe("tax pack", () => {
     expect(getTaxPack(2026)?.checkedAt).toBe(IL.checkedOn);
   });
 
-  it("returns null for a year without a reviewed pack", () => {
-    expect(getTaxPack(2031)).toBeNull();
+  it("falls back to the newest reviewed pack instead of leaving a year without figures", () => {
+    const stale = getTaxPack(2027);
+    expect(stale).toMatchObject({ year: 2027, status: "stale", vatRate: 0.18 });
+    expect(stale.checkedAt).toBe("2026-12-04");
+    expect(getTaxPack(2031)).toMatchObject({ year: 2027, status: "stale" });
   });
 
   it("carries a 2027 pack marked stale until the withholding tables are official", () => {

@@ -349,7 +349,12 @@ describe("import undo branches", () => {
       origin: "upload",
       groupId: "g",
       chunkIndex: 0,
-      balanceAsOf: JSON.stringify({ asOf: "2025-12-01", source: "file" }),
+      balanceAsOf: JSON.stringify({
+        asOf: "2025-12-01",
+        source: "file",
+        wroteAsOf: "2026-01-15",
+        wroteSource: "file",
+      }),
       balanceValue: 123,
     });
     const batchTwo = imports.createImportBatch({
@@ -363,9 +368,9 @@ describe("import undo branches", () => {
       balanceValue: null,
     });
     db.prepare(
-      `INSERT INTO account_balances (workspace_id, provider, account_number, balance, account_id, source)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-    ).run(ws, "hapoalim", "1111", 999, firstAccount, "sync");
+      `INSERT INTO account_balances (workspace_id, provider, account_number, balance, account_id, source, as_of)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    ).run(ws, "hapoalim", "1111", 999, firstAccount, "file", "2026-01-15");
     db.prepare(
       `INSERT INTO account_balances (workspace_id, provider, account_number, balance, account_id, source)
        VALUES (?, ?, ?, ?, ?, ?)`,
@@ -511,11 +516,11 @@ describe("import undo branches", () => {
     });
     db.prepare(
       `INSERT INTO account_balances (workspace_id, provider, account_number, balance, account_id, source)
-       VALUES (?, ?, ?, ?, ?, 'sync')`,
+       VALUES (?, ?, ?, ?, ?, 'file')`,
     ).run(ws, "hapoalim", "4444", 7, legacyAccount);
     db.prepare(
       `INSERT INTO account_balances (workspace_id, provider, account_number, balance, account_id, source)
-       VALUES (?, ?, ?, ?, ?, 'sync')`,
+       VALUES (?, ?, ?, ?, ?, 'file')`,
     ).run(ws, "hapoalim", "5555", 9, emptyMetaAccount);
 
     imports.deleteImportBatch(ws, insertBatch);
@@ -530,10 +535,9 @@ describe("import undo branches", () => {
       .prepare("SELECT balance, source, as_of FROM account_balances WHERE account_id = ?")
       .get(legacyAccount) as { balance: number; source: string; as_of: string };
     expect(legacy).toEqual({ balance: 77, source: "file", as_of: "2024-05-01" });
-    const emptyMeta = db
-      .prepare("SELECT balance, source, as_of FROM account_balances WHERE account_id = ?")
-      .get(emptyMetaAccount) as { balance: number; source: string; as_of: string | null };
-    expect(emptyMeta).toEqual({ balance: 0, source: "file", as_of: null });
+    expect(
+      db.prepare("SELECT 1 FROM account_balances WHERE account_id = ?").get(emptyMetaAccount),
+    ).toBeUndefined();
   });
 
   it("skips restoring already-undone batches and returns early without a balance snapshot", () => {
@@ -587,6 +591,7 @@ describe("import undo branches", () => {
       keptAdopted: 0,
       batches: [],
       groupId: null,
+      balanceWarning: null,
     });
     const batch = imports.createImportBatch({
       workspaceId: ws,

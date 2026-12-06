@@ -181,7 +181,7 @@ describe("classifyKind card sign conventions", () => {
 });
 
 describe("classifyKind bank edge branches", () => {
-  it("turns a positive card bill into a transfer only with coverage", () => {
+  it("keeps a positive card bill as a refund whether or not a card explains it", () => {
     expect(
       classifyKind(
         input({
@@ -191,10 +191,15 @@ describe("classifyKind bank edge branches", () => {
           hasCardCoverage: true,
         }),
       ),
-    ).toMatchObject({ kind: "transfer" });
+    ).toMatchObject({ kind: "expense", refund: true, needsReview: false });
     expect(
       classifyKind(input({ description: "חיוב כרטיס ויזה 1234", rawSigned: 400, amount: 400 })),
-    ).toMatchObject({ kind: "expense", needsReview: true, transferSuggested: true });
+    ).toMatchObject({
+      kind: "expense",
+      refund: true,
+      needsReview: true,
+      transferSuggested: true,
+    });
   });
 
   it("leaves a positive transfer-like row for review without a pair", () => {

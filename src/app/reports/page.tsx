@@ -4,9 +4,11 @@ import { BarChart3, Calculator, Coins, Landmark, PieChart, TrendingUp } from "lu
 import { AppShell, PageHeader } from "@/components/layout/app-shell";
 import { SettingCard } from "@/components/settings/section-shell";
 
+import { requireOnboardingComplete } from "@/server/lib/active-workspace";
 export const dynamic = "force-dynamic";
 
 export default async function ReportsPage() {
+  await requireOnboardingComplete();
   const t = await getTranslations("reports");
   const links = [
     { href: "/reports/trends", title: t("trends"), description: t("trendsDesc"), Icon: TrendingUp },

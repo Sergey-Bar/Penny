@@ -2,13 +2,15 @@ import "server-only";
 
 import { getWorkspaceSetting, setWorkspaceSetting } from "@/server/db/queries/settings";
 
-type FeatureFlag = "autopilot_inbox" | "autopilot_coach" | "business_mode" | "doc_ai";
+type FeatureFlag =
+  "autopilot_inbox" | "autopilot_coach" | "business_mode" | "doc_ai" | "onboarding_v2";
 
 const ENV: Record<FeatureFlag, string> = {
   autopilot_inbox: "PENNY_FLAG_INBOX",
   autopilot_coach: "PENNY_FLAG_COACH",
   business_mode: "PENNY_FLAG_BUSINESS",
   doc_ai: "PENNY_FLAG_DOC_AI",
+  onboarding_v2: "PENNY_ONBOARDING_V2",
 };
 
 /** Autopilot's Today landing is opt-in; the existing dashboard stays the default home. */
@@ -23,8 +25,9 @@ export function isFeatureEnabled(workspaceId: number, flag: FeatureFlag): boolea
   const env = process.env[ENV[flag]];
   if (env === "1" || env === "true") return true;
   if (env === "0" || env === "false") return false;
-  // Beta default: the document inbox and coach are visible, business and cloud documents are opt-in.
-  return flag === "autopilot_inbox" || flag === "autopilot_coach";
+  // Beta default: the new onboarding, document inbox and coach are visible; business and cloud
+  // documents are opt-in. `PENNY_ONBOARDING_V2=0` keeps the old wizard for support.
+  return flag === "onboarding_v2" || flag === "autopilot_inbox" || flag === "autopilot_coach";
 }
 
 export function setFeatureEnabled(workspaceId: number, flag: FeatureFlag, enabled: boolean): void {

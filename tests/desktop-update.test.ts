@@ -1,12 +1,43 @@
 import { describe, expect, it, vi } from "vitest";
 import { createRequire } from "node:module";
 
-const { isNewer, checksumFor } = createRequire(import.meta.url)("../desktop/update.cjs") as {
+const { isNewer, checksumFor, shouldCheckForUpdates } = createRequire(import.meta.url)(
+  "../desktop/update.cjs",
+) as {
   isNewer: (a: string, b: string) => boolean;
   checksumFor: (listing: string, file: string) => string | null;
+  shouldCheckForUpdates: (state: {
+    platform: string;
+    packaged: boolean;
+    pending: boolean;
+    envDisabled: boolean;
+    setting: { enabled?: boolean } | null;
+  }) => boolean;
 };
 
 describe("desktop self-update", () => {
+  const allowed = {
+    platform: "win32",
+    packaged: true,
+    pending: false,
+    envDisabled: false,
+    setting: { enabled: true },
+  };
+
+  it("never downloads while the app is locked and the setting cannot be read", () => {
+    // A locked app answers 401: the fetch helper resolves to null, and that must mean "off".
+    expect(shouldCheckForUpdates({ ...allowed, setting: null })).toBe(false);
+    expect(shouldCheckForUpdates({ ...allowed, setting: { enabled: false } })).toBe(false);
+    expect(shouldCheckForUpdates({ ...allowed, setting: { enabled: true } })).toBe(true);
+  });
+
+  it("stays off where the shell cannot update itself", () => {
+    expect(shouldCheckForUpdates({ ...allowed, platform: "darwin" })).toBe(false);
+    expect(shouldCheckForUpdates({ ...allowed, packaged: false })).toBe(false);
+    expect(shouldCheckForUpdates({ ...allowed, pending: true })).toBe(false);
+    expect(shouldCheckForUpdates({ ...allowed, envDisabled: true })).toBe(false);
+  });
+
   it("offers only a newer, final release", () => {
     expect(isNewer("1.10.0", "1.9.3")).toBe(true);
     expect(isNewer("1.2.3", "1.2.3")).toBe(false);

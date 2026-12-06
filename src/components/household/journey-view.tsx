@@ -11,16 +11,12 @@ import { CustomGoals } from "./custom-goals";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { getAssets, getFi, getPlan, getRecap } from "@/lib/api";
+import { formatMoney } from "@/lib/money";
 import { useHousehold } from "@/hooks/use-household";
 import { detectMilestones, sortNewestFirst, type Milestone } from "@/lib/milestones";
 import { lastCompleteMonth, shiftMonth } from "@/lib/recap";
 
-const ils = (n: number, locale: string) =>
-  new Intl.NumberFormat(locale === "he" ? "he-IL" : "en-IL", {
-    style: "currency",
-    currency: "ILS",
-    maximumFractionDigits: 0,
-  }).format(n);
+const ils = (n: number, locale: string) => formatMoney(n, { locale });
 
 // shortcut: one recap call per month for the last 12; move to a server endpoint if more history is needed.
 const MONTHS = 12;

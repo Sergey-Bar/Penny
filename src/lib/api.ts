@@ -290,12 +290,41 @@ export function deleteWorkspace(id: number) {
   });
 }
 
+export function getOnboarding() {
+  return fetchJSON<{
+    workspaceId: number;
+    enabled: boolean;
+    progress: import("./onboarding").OnboardingProgressData;
+    checklist: import("./onboarding").OnboardingChecklistItem[];
+  }>("/api/setup/onboarding");
+}
+
 /** Where first-run onboarding stands (resume point), or "complete". */
-export function saveOnboardingStep(step: import("./onboarding").OnboardingStep | "complete") {
-  return fetchJSON<{ success: boolean }>("/api/setup/onboarding", {
+export function saveOnboardingStep(
+  step: import("./onboarding").OnboardingStep | "complete",
+  options?: {
+    status?: import("./onboarding").OnboardingStepStatus;
+    answers?: Record<string, unknown>;
+  },
+) {
+  return fetchJSON<{
+    success: boolean;
+    progress: import("./onboarding").OnboardingProgressData;
+  }>("/api/setup/onboarding", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ step }),
+    body: JSON.stringify({ step, ...options }),
+  });
+}
+
+export function resetOnboarding() {
+  return fetchJSON<{
+    success: boolean;
+    progress: import("./onboarding").OnboardingProgressData;
+  }>("/api/setup/onboarding", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ reset: true }),
   });
 }
 
@@ -575,19 +604,23 @@ export function deleteExcludedMerchantRule(id: number) {
 }
 
 export function getSummary(params: {
-  from: string;
-  to: string;
+  /** Omit both endpoints for the calendar month containing today. */
+  from?: string;
+  to?: string;
+  /** "budget" opts a labelled budget screen into the workspace period; default is calendar. */
+  basis?: "calendar" | "budget";
   months?: number;
   /** Household member id or "shared": that member's spend only. */
   owner?: string;
 }) {
-  const searchParams = new URLSearchParams({
-    from: params.from,
-    to: params.to,
-  });
+  const searchParams = new URLSearchParams();
+  if (params.from) searchParams.set("from", params.from);
+  if (params.to) searchParams.set("to", params.to);
+  if (params.basis) searchParams.set("basis", params.basis);
   if (params.months) searchParams.set("months", String(params.months));
   if (params.owner) searchParams.set("owner", params.owner);
-  return fetchJSON<DashboardSummary>(`/api/summary?${searchParams}`);
+  const query = searchParams.size ? `?${searchParams}` : "";
+  return fetchJSON<DashboardSummary>(`/api/summary${query}`);
 }
 
 export function getOverview(period: string, offset: number) {

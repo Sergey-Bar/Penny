@@ -223,7 +223,20 @@ describe("document extraction model parsing branches", () => {
       grossIncome: null,
       taxWithheld: null,
     });
-    expect(noPack.warnings).toContain("no_tax_pack_for_year");
+    expect(noPack.warnings).toContain("tax_pack_stale");
+
+    ai.completeAI.mockResolvedValueOnce(
+      reply({ confidence: 0.8, tax: { year: 2027, form: "106" } }),
+    );
+    const stale2027 = await extractDocument({
+      kind: "tax_form",
+      name: "106.txt",
+      mime: "text/plain",
+      bytes: bytes("form text"),
+      consent: true,
+    });
+    expect(stale2027.warnings).toContain("tax_pack_stale");
+    expect(stale2027.warnings).not.toContain("tax_pack_found");
 
     ai.completeAI.mockResolvedValueOnce(reply({ confidence: 0.8, tax: null }));
     const missing = await extractDocument({

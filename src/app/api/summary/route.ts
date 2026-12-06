@@ -21,19 +21,14 @@ import { ownerScopeFromParam } from "@/server/lib/account-owners";
 import { runWithOwner } from "@/server/lib/owner-scope";
 import { computeStatus, daysUntil, nextPayday, pacePhrase } from "@/server/lib/pace";
 import {
-  budgetMonthByKey,
-  budgetMonthRange,
+  budgetPeriodRange,
   elapsedPercent,
+  resolvePeriod,
   shiftBudgetMonthKey,
 } from "@/lib/finance-period";
 import { israelToday } from "@/server/lib/date-utils";
 import { cashBetween } from "@/server/finance/facts";
 import type { BudgetSource, CategoryWithData } from "@/lib/types";
-
-function parseISODate(s: string): Date {
-  const [y, m, d] = s.split("-").map(Number);
-  return new Date(y, (m ?? 1) - 1, d ?? 1);
-}
 
 /** ?owner= scopes the spend figures to one household member; budgets stay the household's. */
 export const GET = handle("summary", async (request: Request) => {
@@ -50,38 +45,47 @@ async function summary(request: Request) {
   const startDay = getPlan(workspaceId).monthStartDay;
   const todayIso = israelToday();
 
-  // The household month starts on the plan's monthStartDay, not on the 1st. `from` still chooses
-  // which month, so the dashboard's picker keeps working while the dates follow the plan.
-  const requested = searchParams.get("from");
-  const requestedKey =
-    requested && /^\d{4}-\d{2}-\d{2}$/.test(requested) ? requested.slice(0, 7) : null;
-  const key = requestedKey ?? budgetMonthRange(startDay, todayIso).key;
-  const range = budgetMonthByKey(startDay, key);
-  const from = range.from;
-  const to = range.to;
+  // Calendar month is the default "this month" everywhere. A budget screen opts into the workspace
+  // budget period explicitly with basis=budget, so a card charged on the 10th cannot silently move
+  // the month under a screen that says "December".
+  const period = resolvePeriod({
+    from: searchParams.get("from"),
+    to: searchParams.get("to"),
+    basis: searchParams.get("basis"),
+    monthStartDay: startDay,
+    now: todayIso,
+  });
+  const from = period.from;
+  const to = period.to;
   // Synced dates carry a time, so the range ends at the close of its last day.
   const toEnd = `${to}T23:59:59`;
   const monthsRaw = Number(searchParams.get("months") ?? "12");
   const months = Number.isFinite(monthsRaw) ? Math.min(Math.max(Math.trunc(monthsRaw), 1), 36) : 12;
 
-  const fromDate = parseISODate(from);
-  const monthLabel = fromDate.toLocaleDateString("en-US", { month: "long" });
+  const monthLabel = period.label;
   const today = new Date(`${todayIso}T12:00:00`);
   const timeElapsedPercent = elapsedPercent(todayIso, from, to);
 
   const payday = nextPayday(today, startDay);
   const daysUntilPayday = Math.max(0, daysUntil(payday));
 
-  const previous = budgetMonthByKey(startDay, shiftBudgetMonthKey(key, -1));
-  const prevFrom = previous.from;
-  const prevTo = previous.to;
+  // Category rows compare spend and budget over the same workspace period. The top-line totals
+  // still follow the requested calendar range, so Home and reports keep their contract.
+  const budgetRange =
+    period.basis === "budget" ? { key: period.key, from, to } : budgetPeriodRange(startDay, from);
+  const budgetToEnd = `${budgetRange.to}T23:59:59`;
+  const previousBudget = budgetPeriodRange(startDay, shiftBudgetMonthKey(budgetRange.key, -1));
 
   const categories = getAllCategories(workspaceId, "expense");
-  const currentSpend = getCategorySpendInRange(workspaceId, from, toEnd);
-  const prevSpend = getCategorySpendInRange(workspaceId, prevFrom, prevTo);
-  const topMerchants = getTopMerchantPerCategory(workspaceId, from, toEnd);
+  const currentSpend = getCategorySpendInRange(workspaceId, budgetRange.from, budgetToEnd);
+  const prevSpend = getCategorySpendInRange(
+    workspaceId,
+    previousBudget.from,
+    `${previousBudget.to}T23:59:59`,
+  );
+  const topMerchants = getTopMerchantPerCategory(workspaceId, budgetRange.from, budgetToEnd);
   // Base plus carry-in plus moves for this household month, never the raw default.
-  const effectiveBudgets = getEffectiveBudgets(workspaceId, range, startDay);
+  const effectiveBudgets = getEffectiveBudgets(workspaceId, budgetRange, startDay);
   const needsReviewCounts = getNeedsReviewCountByCategory(workspaceId, from, toEnd);
   const needsReviewMap = new Map(needsReviewCounts.map((r) => [r.categoryId, r.count]));
 
@@ -296,6 +300,9 @@ async function summary(request: Request) {
   });
 
   return NextResponse.json({
+    // The resolved contract: which dates and which basis produced the totals.
+    range: { from, to, key: period.key, basis: period.basis, label: period.label },
+    budgetRange: { from: budgetRange.from, to: budgetRange.to, key: budgetRange.key },
     periodTotal,
     transactionCount,
     monthlySpend: getMonthlySummary(workspaceId, months),
@@ -304,7 +311,7 @@ async function summary(request: Request) {
     // New fields for the budgets dashboard:
     categoriesWithData,
     // Spending with no category never reaches a category card; the budget screen shows it as its own row.
-    uncategorized: getUncategorizedSpend(workspaceId, from, toEnd),
+    uncategorized: getUncategorizedSpend(workspaceId, budgetRange.from, budgetToEnd),
     totalBudget,
     budgetedSpent,
     income: cashBetween(workspaceId, from, toEnd).income,

@@ -2,11 +2,15 @@ import { describe, it, expect } from "vitest";
 import {
   budgetMonthByKey,
   budgetMonthRange,
+  budgetPeriodRange,
+  calendarMonthRange,
   carryAmount,
   daysLeft,
   effectiveBudget,
   elapsedPercent,
+  isISODate,
   isRolloverRule,
+  resolvePeriod,
   shiftBudgetMonthKey,
 } from "@/lib/finance-period";
 
@@ -101,5 +105,102 @@ describe("effectiveBudget", () => {
     expect(effectiveBudget(1000, 0, -200)).toBe(800);
     expect(effectiveBudget(100, 0, -200)).toBe(0);
     expect(effectiveBudget(99.99, 0.01)).toBe(100);
+  });
+});
+
+describe("calendarMonthRange", () => {
+  it("returns the calendar month containing the day", () => {
+    expect(calendarMonthRange("2026-12-03")).toEqual({
+      key: "2026-12",
+      from: "2026-12-01",
+      to: "2026-12-31",
+    });
+    expect(calendarMonthRange("2024-02-10")).toEqual({
+      key: "2024-02",
+      from: "2024-02-01",
+      to: "2024-02-29",
+    });
+  });
+});
+
+describe("budgetPeriodRange", () => {
+  it("accepts a day or a month key and follows the workspace start day", () => {
+    expect(budgetPeriodRange(10, "2026-12-03")).toEqual({
+      key: "2026-11",
+      from: "2026-11-10",
+      to: "2026-12-09",
+    });
+    expect(budgetPeriodRange(10, "2026-12-10")).toEqual({
+      key: "2026-12",
+      from: "2026-12-10",
+      to: "2027-01-09",
+    });
+    expect(budgetPeriodRange(10, "2026-12")).toEqual({
+      key: "2026-12",
+      from: "2026-12-10",
+      to: "2027-01-09",
+    });
+  });
+});
+
+describe("resolvePeriod", () => {
+  it("honours explicit calendar dates and sorts a reversed range", () => {
+    expect(resolvePeriod({ from: "2026-12-01", to: "2026-12-31" })).toMatchObject({
+      from: "2026-12-01",
+      to: "2026-12-31",
+      basis: "calendar",
+      key: "2026-12",
+      label: "December",
+    });
+    expect(resolvePeriod({ from: "2026-12-31", to: "2026-12-01" }).from).toBe("2026-12-01");
+  });
+
+  it("fills the missing side of a one-ended range from the calendar month", () => {
+    expect(resolvePeriod({ from: "2026-12-03" })).toMatchObject({
+      from: "2026-12-03",
+      to: "2026-12-31",
+    });
+    expect(resolvePeriod({ to: "2026-12-03" })).toMatchObject({
+      from: "2026-12-01",
+      to: "2026-12-03",
+    });
+  });
+
+  it("falls back to the calendar month for missing or invalid dates", () => {
+    expect(resolvePeriod({ now: "2026-12-06" })).toMatchObject({
+      from: "2026-12-01",
+      to: "2026-12-31",
+      basis: "calendar",
+    });
+    expect(resolvePeriod({ from: "zzz", to: "2026-02-30", now: "2026-12-06" })).toMatchObject({
+      from: "2026-12-01",
+      to: "2026-12-31",
+    });
+  });
+
+  it("labels a cross-month range and only uses the budget period when asked", () => {
+    expect(resolvePeriod({ from: "2026-12-15", to: "2027-01-10" }).label).toBe(
+      "December - January",
+    );
+    expect(
+      resolvePeriod({
+        from: "2026-12-03",
+        basis: "budget",
+        monthStartDay: 10,
+      }),
+    ).toMatchObject({
+      from: "2026-11-10",
+      to: "2026-12-09",
+      basis: "budget",
+      key: "2026-11",
+      label: "November",
+    });
+  });
+
+  it("validates real dates only", () => {
+    expect(isISODate("2026-02-28")).toBe(true);
+    expect(isISODate("2026-02-29")).toBe(false);
+    expect(isISODate("2024-02-29")).toBe(true);
+    expect(isISODate("2026-2-1")).toBe(false);
   });
 });

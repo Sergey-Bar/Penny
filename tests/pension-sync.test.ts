@@ -120,6 +120,40 @@ describe("replacePensionAssets", () => {
     expect(assets().map((a) => [a.note, a.value])).toEqual([["pension:excellence:a", 120]]);
   });
 
+  it("collapses two legacy key shapes into the canonical asset", () => {
+    holder.db
+      .prepare(
+        `INSERT INTO assets (workspace_id, name, type, manual_value, note) VALUES
+         (1, 'legacy connection', 'pension', 80, 'pension:7:a'),
+         (1, 'legacy fund', 'pension', 90, 'pension:excellence:a')`,
+      )
+      .run();
+    replacePensionAssets(holder.db, 1, 7, [account("a", 120)]);
+    expect(assets().map((a) => [a.note, a.value])).toEqual([["pension:excellence:a", 120]]);
+  });
+
+  it("never zeroes or deletes a sibling connection's assets", () => {
+    holder.db
+      .prepare(
+        `INSERT INTO pension_connections (id, workspace_id, fund_id, credentials_encrypted, iv, auth_tag)
+         VALUES (8, 1, 'excellence', x'00', x'00', x'00')`,
+      )
+      .run();
+    replacePensionAssets(holder.db, 1, 8, [account("a", 200)]);
+    replacePensionAssets(holder.db, 1, 7, [account("a", 120)]);
+    expect(assets().map((a) => [a.note, a.value])).toEqual([
+      ["pension:excellence:7:a", 120],
+      ["pension:excellence:8:a", 200],
+    ]);
+
+    // A product removed from connection 7 must still be stale for connection 7, while 8 keeps its own.
+    replacePensionAssets(holder.db, 1, 7, [account("b", 50)]);
+    expect(assets().map((a) => [a.note, a.value])).toEqual([
+      ["pension:excellence:7:b", 50],
+      ["pension:excellence:8:a", 200],
+    ]);
+  });
+
   it("keeps a listed product that came without a balance", () => {
     replacePensionAssets(holder.db, 1, 7, [account("a", 100)]);
     replacePensionAssets(holder.db, 1, 7, [{ ...account("a", 0), balance: undefined }]);

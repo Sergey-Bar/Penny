@@ -464,7 +464,26 @@ export function replacePensionAssets(
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?)`,
   );
   const prefix = `pension:${keyScope}:`;
-  const legacyPrefix = conn?.fund_id ? assetKey(connectionId, "") : null;
+  // Older syncs used the connection id, then the fund id, before the fund:connection scope.
+  const fundPrefix = conn?.fund_id ? assetKey(conn.fund_id, "") : null;
+  const legacyPrefixes = conn?.fund_id
+    ? [...new Set([assetKey(connectionId, ""), assetKey(conn.fund_id, "")])].filter(
+        (candidate) => candidate !== prefix,
+      )
+    : [];
+  // A fund-level key has no connection segment. With siblings it belongs to none of them until we
+  // can prove the account is not already scoped to a sibling.
+  const siblingIds = conn?.fund_id
+    ? (db
+        .prepare(
+          "SELECT id FROM pension_connections WHERE workspace_id = ? AND fund_id = ? AND id <> ?",
+        )
+        .all(workspaceId, conn.fund_id, connectionId) as { id: number }[])
+    : [];
+  const siblingOwns = (account: string) =>
+    siblingIds.some((sibling) =>
+      find.get(workspaceId, `pension:${conn!.fund_id}:${sibling.id}:${account}`),
+    );
   const stale = db.prepare(
     `SELECT id, note, EXISTS (SELECT 1 FROM asset_snapshots s WHERE s.asset_id = assets.id) AS hasHistory
      FROM assets WHERE workspace_id = ? AND substr(note, 1, ?) = ?`,
@@ -487,9 +506,12 @@ export function replacePensionAssets(
       const existing =
         (find.get(workspaceId, key) as { id: number } | undefined) ??
         (conn?.fund_id
-          ? ((find.get(workspaceId, assetKey(connectionId, a.accountNumber)) ??
-              find.get(workspaceId, assetKey(conn.fund_id, a.accountNumber))) as
-              { id: number } | undefined)
+          ? ((find.get(workspaceId, assetKey(connectionId, a.accountNumber)) as
+              { id: number } | undefined) ??
+            (!siblingOwns(a.accountNumber)
+              ? (find.get(workspaceId, assetKey(conn.fund_id, a.accountNumber)) as
+                  { id: number } | undefined)
+              : undefined))
           : undefined);
       if (existing) {
         update.run(
@@ -529,13 +551,23 @@ export function replacePensionAssets(
         note: string;
         hasHistory: number;
       }[]),
-      ...(legacyPrefix
-        ? (stale.all(workspaceId, legacyPrefix.length, legacyPrefix) as {
+      ...legacyPrefixes.flatMap((legacyPrefix) =>
+        (
+          stale.all(workspaceId, legacyPrefix.length, legacyPrefix) as {
             id: number;
             note: string;
             hasHistory: number;
-          }[])
-        : []),
+          }[]
+        ).filter((o) => {
+          if (!fundPrefix || !o.note.startsWith(fundPrefix)) return true;
+          // Current-scoped keys have their own stale pass; never touch a sibling-scoped key.
+          if (o.note.startsWith(prefix)) return false;
+          const rest = o.note.slice(fundPrefix.length);
+          if (rest.includes(":")) return false;
+          // A plain fund-level key is ambiguous once a sibling owns that account.
+          return !siblingOwns(rest);
+        }),
+      ),
     ];
     for (const o of old) {
       if (keep.has(o.note)) continue;
