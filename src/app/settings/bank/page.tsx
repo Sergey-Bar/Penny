@@ -33,6 +33,7 @@ import { formatLastSync } from "@/lib/formatters";
 import type { Integration } from "@/lib/types";
 import { InvestmentHouses } from "@/components/settings/investment-houses";
 import { OpenBankingCard } from "@/components/settings/open-banking-card";
+import { FinancyCard } from "@/components/settings/financy-card";
 
 interface SheetState {
   open: boolean;
@@ -66,8 +67,11 @@ export default function BankSettingsPage() {
     queryFn: listIntegrations,
   });
   const openBanking = integrations.find((i) => i.provider === "openBanking") ?? null;
-  // Each tab owns its own connections; an open banking account is not a scraped one.
-  const scraped = integrations.filter((i) => i.provider !== "openBanking");
+  const financy = integrations.find((i) => i.provider === "financy") ?? null;
+  // Each tab owns its own connections; neither API connector is a scraped one.
+  const scraped = integrations.filter(
+    (i) => i.provider !== "openBanking" && i.provider !== "financy",
+  );
   const { start, stateFor } = useBankSync();
   const [sheet, setSheet] = useState<SheetState>({
     open: false,
@@ -83,7 +87,9 @@ export default function BankSettingsPage() {
   }, [integrations]);
 
   // Open banking has its own tab, so it never shows up as a bank to scrape.
-  const availableToAdd = BANK_PROVIDERS.filter((b) => b.enabled && b.id !== "openBanking");
+  const availableToAdd = BANK_PROVIDERS.filter(
+    (b) => b.enabled && b.id !== "openBanking" && b.id !== "financy",
+  );
 
   const sheetIntegration: Integration | null =
     sheet.mode === "edit" && sheet.credentialId != null
@@ -128,17 +134,48 @@ export default function BankSettingsPage() {
         </div>
 
         {mode === "openBanking" ? (
-          <OpenBankingCard
-            connected={openBanking}
-            onOpen={() =>
-              setSheet({
-                open: true,
-                mode: "edit",
-                providerId: "openBanking",
-                credentialId: openBanking?.id ?? null,
-              })
-            }
-          />
+          <>
+            <FinancyCard
+              connected={financy}
+              onConnect={() =>
+                setSheet({
+                  open: true,
+                  mode: "add",
+                  providerId: "financy",
+                  credentialId: null,
+                })
+              }
+              onOpen={() =>
+                setSheet({
+                  open: true,
+                  mode: "edit",
+                  providerId: "financy",
+                  credentialId: financy?.id ?? null,
+                })
+              }
+            />
+            <details className="mx-4 rounded-2xl border border-border bg-card px-4 py-3">
+              <summary className="cursor-pointer text-footnote font-medium text-primary">
+                {t("advancedCustomOpenBanking")}
+              </summary>
+              <p className="mt-2 text-caption text-pretty text-muted-foreground">
+                {t("advancedCustomHint")}
+              </p>
+              <div className="mt-3">
+                <OpenBankingCard
+                  connected={openBanking}
+                  onOpen={() =>
+                    setSheet({
+                      open: true,
+                      mode: "edit",
+                      providerId: "openBanking",
+                      credentialId: openBanking?.id ?? null,
+                    })
+                  }
+                />
+              </div>
+            </details>
+          </>
         ) : mode === "manual" ? (
           <ManualImport />
         ) : (

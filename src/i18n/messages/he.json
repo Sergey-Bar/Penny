@@ -1123,6 +1123,8 @@
       "manualSelected": "התנועות ייכנסו לחשבון: {name}",
       "manualOtherGroup": "מוסד אחר",
       "modeOpenBankingHint": "החיבור הרשמי: בלי סיסמה לבנק, אישור מחדש אחת לתקופה, והנתונים מגיעים ישירות מה-API.",
+    "advancedCustomOpenBanking": "מתקדם: נקודת קצה מותאמת לפתיחת חשבון",
+    "advancedCustomHint": "רק למי שקיבל כתובת XS2A וטוקן ישירות מהבנק. רוב המשתמשים צריכים את Financy למעלה.",
       "modeAutoHint": "סוכן מקומי נכנס לאתר הבנק פעם ביום ומביא את התנועות. הסיסמה נשמרת מוצפנת במחשב שלכם בלבד.",
       "modeManualHint": "מורידים דוח מהבנק או מחברת האשראי ומעלים אותו כאן. מתאים למי שלא רוצה לחבר סיסמה."
     },
@@ -1533,6 +1535,18 @@
       "saveFailed": "שמירת החיבור נכשלה",
       "connectedTitle": "בנקאות פתוחה מחוברת",
       "connectedHint": "הנתונים מגיעים מה-API של הבנק, לא מדפדפן.",
+      "manage": "ניהול"
+    },
+    "financy": {
+      "title": "Financy / Open-Finance.ai",
+      "description": "הדרך הנתמכת לפתיחת חשבון: Financy מחזיקה את החיבורים וההרשאות מול הבנקים, ו-Penny קוראת משם קריאה בלבד.",
+      "point1": "קריאה בלבד: Penny לא יכולה להעביר כסף או לשנות דבר בחשבון.",
+      "point2": "נדרש מסלול בתשלום אצל Financy. פרטי החיבור הם client ID ו-client secret מהחשבון שלכם.",
+      "point3": "יוצרים את החיבורים בבנק אצל Financy, לא כאן. Penny רק קוראת אותם.",
+      "connect": "חיבור Financy",
+      "providerSite": "פתיחת חשבון Financy",
+      "connectedTitle": "Financy מחובר",
+      "connectedHint": "החשבונות והתנועות מגיעים מ-Financy בקריאה בלבד.",
       "manage": "ניהול"
     },
     "tagsAdmin": {

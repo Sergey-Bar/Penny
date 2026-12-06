@@ -1123,6 +1123,8 @@
       "manualSelected": "Rows will go to the account: {name}",
       "manualOtherGroup": "Another institution",
       "modeOpenBankingHint": "The official way: no bank password, re-approval every so often, data straight from the API.",
+    "advancedCustomOpenBanking": "Advanced: custom open-banking endpoint",
+    "advancedCustomHint": "Only if your bank gave you an XS2A URL and token directly. Most people want Financy above.",
       "modeAutoHint": "A local agent signs in to the bank once a day and brings the transactions. The password stays encrypted on your computer.",
       "modeManualHint": "Download a statement from the bank or card company and upload it here. For anyone who would rather not share a password."
     },
@@ -1533,6 +1535,18 @@
       "saveFailed": "Saving the connection failed",
       "connectedTitle": "Open banking connected",
       "connectedHint": "Data comes from the bank's API, not a browser.",
+      "manage": "Manage"
+    },
+    "financy": {
+      "title": "Financy / Open-Finance.ai",
+      "description": "The supported way to connect an account: Financy holds the bank connections and consents, and Penny only reads from it.",
+      "point1": "Read-only: Penny cannot move money or change anything at the bank.",
+      "point2": "A paid Financy plan is required. The connection details are the client ID and client secret from your account.",
+      "point3": "Create the bank connections in Financy, not here. Penny only reads them.",
+      "connect": "Connect Financy",
+      "providerSite": "Open a Financy account",
+      "connectedTitle": "Financy connected",
+      "connectedHint": "Accounts and transactions come from Financy, read-only.",
       "manage": "Manage"
     },
     "tagsAdmin": {
