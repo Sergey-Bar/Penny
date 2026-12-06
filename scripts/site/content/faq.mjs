@@ -3,7 +3,6 @@ const faq = {
     title: "שאלות נפוצות",
     desc: "תשובות ברורות על פרטיות, חיבור חשבונות, שימוש יומיומי והתקנה.",
     h1: "שאלות,<br>ותשובות.",
-    eyebrow: "שאלות נפוצות",
     search: "חפשו שאלה, למשל: Mac, גיבוי, בנק",
     empty: "לא מצאנו שאלה כזאת. נסו מילה אחרת, או שאלו בקהילה.",
     help: [
@@ -161,7 +160,6 @@ const faq = {
     title: "Frequently asked questions",
     desc: "Clear answers about privacy, account connections, using Penny and getting started.",
     h1: "Questions,<br>answered.",
-    eyebrow: "FAQ",
     search: "Search a question, e.g. Mac, backup, bank",
     empty: "No question matches that. Try another word, or ask the community.",
     help: [

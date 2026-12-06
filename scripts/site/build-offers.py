@@ -98,6 +98,9 @@ PLAN_ROWS = [  # (he, en, Zero, One, One+, One Business)
  ('ייעוץ פנסיוני', 'Pension advice', 0, 1, 1, 1),
  ('תובנות מותאמות אישית', 'Personalised insights', 0, 1, 1, 1),
 ]
+# What each plan is, in a word: the tables name a plan by it rather than by the bank's name, which the logo already gives.
+PLAN_KIND = {'he': ['בסיסי', 'מורחב', 'פרימיום', 'עסקי'], 'en': ['basic', 'extended', 'premium', 'business']}
+plan_label = lambda lang, k, name: '<bdi>%s</bdi> (%s)' % (name, PLAN_KIND[lang][k])
 PLANS = {
  'he': [('Zero', 'תשלום לפי שימוש', 'בלי עמלות עו״ש עיקריות ובלי דמי ניהול ומשמרת. מחויבים רק על מה שמשתמשים.', 'למי שרוצה חשבון בלי תשלום חודשי קבוע.'),
         ('One', 'חינם בהעברת 5,000 ₪ בחודש, אחרת 49 ₪', 'בלי עמלות עו״ש ודמי כרטיס, כרטיס וחשבון בלי עמלות מט״ח, ופיקדונות בריבית.', 'למי שמעביר לחשבון 5,000 ₪ בחודש, ומשלם או קונה במט״ח.'),
@@ -526,17 +529,24 @@ def main(lang, up):
     span = (lambda a, b_: ('%s ₪' % a if a == b_ else '%s עד %s ₪' % (a, b_))) if he else (lambda a, b_: ('₪%s' % a if a == b_ else '₪%s to ₪%s' % (a, b_)))
     track = ('מסלול בסיסי עד מורחב' if he else 'Basic to extended track')
     INF = float('inf')
-    oz_card = [INF, 0, 0, 0]  # Zero's card fee is per the fee schedule
-    keyed = [((0, oz_card[k]), [img('onezero.png') + 'ONE ZERO ' + n_, val(*price), val(*cardfee)]) for k, (n_, price, cardfee) in enumerate(oz)]
+    oz_card = [0, 0, 0, 0]  # the plans keep their own order, Zero (pay as you go) first
+    keyed = [((0, oz_card[k]), [img('onezero.png') + plan_label(lang, k, n_), val(*price), val(*cardfee)]) for k, (n_, price, cardfee) in enumerate(oz)]
     keyed += [((float(q[3]), float(q[5])), [(img(q[0]) if q[0] else mono((q[1] if he else q[2])[0])) + (q[1] if he else q[2]), val(span(q[3], q[4]), track if q[3] != q[4] else ''), money(q[5])]) for q in BANK_FEES[1:]]
     keyed.append(((0, INF), [img('pepper.co.il.png') + ('פפר (לאומי)' if he else 'Pepper (Leumi)'), val('0 ₪' if he else '₪0', 'אין עמלות עו״ש בסיסיות' if he else 'No basic account fees'), val('לפי התעריפון' if he else 'Per the fee schedule')]))
     keyed.sort(key=lambda kr: kr[0])  # cheapest first: monthly price, then card fee; stable, so ties keep the order above
     rows = [r_ for _, r_ in keyed]
     fees = table('cmp-bank', b['fees_cap'], b['cols'], rows, cls='ox-providers', own_rows=4)
     # On the offers page each plan card lists what it includes, in place of a second table under the first
-    inc = lambda k: '<ul class="ox-plan-inc">%s</ul>' % ''.join('<li class="%s">%s</li>' % ('is-yes' if row[2 + k] else 'is-no', row[0] if he else row[1]) for row in PLAN_ROWS)
-    plan_cards = '<ul class="ox-plans ox-plans-inc">%s</ul>' % ''.join(
-        '<li><h3>%s</h3><p class="ox-plan-price">%s</p><p class="ox-plan-fit">%s</p>%s</li>' % (q[0], q[1], q[3], inc(k)) for k, q in enumerate(PLANS[lang]))
+    # The plans side by side: price, who it suits, then only the rows where they differ; what all four include is one line.
+    feat = lambda row: row[0] if he else row[1]
+    same = [feat(r_) for r_ in PLAN_ROWS if all(r_[2:])]
+    diff = [r_ for r_ in PLAN_ROWS if not all(r_[2:])]
+    phead_ = [b['feature']] + ['<bdi>%s</bdi><small class="ox-plan-kind">%s</small>' % (q[0], PLAN_KIND[lang][k]) for k, q in enumerate(PLANS[lang])]
+    prow = [('מחיר חודשי' if he else 'Monthly price')] + [val(*price) for _, price, _ in oz]
+    frow = [('מתאים ל' if he else 'Suits')] + ['<span class="plain">%s</span>' % q[3] for q in PLANS[lang]]
+    mrows = [[feat(r_)] + [I['yes'] + '<span class="sr">%s</span>' % ('כן' if he else 'Yes') if r_[2 + k] else I['na'] + '<span class="sr">%s</span>' % ('לא' if he else 'No') for k in range(4)] for r_ in diff]
+    plan_cards = (table('cmp-plans', b['plans_cap'], phead_, [prow, frow] + mrows, cls='ox-marks ox-plan-table')
+                  + '<p class="ox-plan-all"><b>%s</b> %s</p>' % ('בכל ארבעת המסלולים:' if he else 'All four plans:', ', '.join(same) + '.'))
     bank_card = card(b['kind'], b['name'], x['bank_points'], b['steps'], b['terms'], L['bank'], b['cta'], badge('', up, 'onezero.png'), lang, x['bank_fit'])
     pt = PITCH[lang]
     bank_pitch = promo('bank-promo-h', pt['bank_h'], pt['bank_lead'], pt['bank_side'],
@@ -555,7 +565,8 @@ def main(lang, up):
     ibi_card = card(i['kind'], i['name'], x['ibi_points'], [], x['ibi_terms'], L['ibi'], i['cta'], badge('', up, 'ibi.co.il.png'), lang, x['ibi_fit'])
     mt = tr['meitav']
     meitav_card = card(mt['kind'], mt['name'], x['meitav_points'], [], x['meitav_terms'], L['meitav'], mt['cta'], badge('', up, 'meitav.png'), lang, x['meitav_fit'])
-    acts = go(L['psagot'], p['cta'], lang) + go(L['ibi'], i['cta'], lang, 'btn btn-ghost btn-lg') + go(L['meitav'], mt['cta'], lang, 'btn btn-ghost btn-lg')
+    # Three equal choices: none of the three is marked as the recommended one.
+    acts = ''.join(go(L[k], c, lang, 'btn btn-ghost btn-lg') for k, c in (('psagot', p['cta']), ('ibi', i['cta']), ('meitav', mt['cta'])))
     trade_pitch = promo('trade-promo-h', pt['trade_h'], pt['trade_lead'], pt['trade_side'], pt['trade_rows'], acts, pt['trade_proof'])
     trade = '%s<div class="ox-pair ox-trio ox-after">%s%s%s</div>%s' % (trade_pitch, psagot_card, ibi_card, meitav_card, block(x['trade_h'], trade_table))
 

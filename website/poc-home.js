@@ -1184,15 +1184,16 @@ async function initDownload(dialog) {
   sized.observe(dialog, { attributes: true, attributeFilter: ["open"] });
   if (os === "mac") {
     const arch = await navigator.userAgentData?.getHighEntropyValues?.(["architecture"]).then((v) => v.architecture, () => null);
-    const intel = arch === "x86" && rows.find((r) => r.href.endsWith("-x64.dmg"));
+    const intel = arch === "x86" && rows.find((r) => r.dataset.downloadFile === "mac-x64");
     if (intel) row.before((row = intel));
   }
   // The file for this machine becomes the large card: what it is, its version, arch and (once GitHub answers) size.
   row.classList.add("is-recommended");
   const name = row.querySelector("b").firstChild.textContent.trim();
-  const version = dialog.querySelector(".download-ver")?.textContent.trim();
+  // site.js fills the version label and the file links from the latest release, so read them when the sheet opens.
+  const version = () => dialog.querySelector(".download-ver")?.textContent.trim().match(/^v\d.*/)?.[0];
   const copy = row.querySelector(".download-copy");
-  const meta = Object.assign(document.createElement("span"), { className: "download-meta", dir: "ltr", textContent: [version, row.dataset.arch].filter(Boolean).join(" · ") });
+  const meta = Object.assign(document.createElement("span"), { className: "download-meta", dir: "ltr", textContent: [version(), row.dataset.arch].filter(Boolean).join(" · ") });
   copy.prepend(Object.assign(document.createElement("span"), { className: "download-rec", textContent: he ? "מתאים למחשב שלכם" : "Right for your computer" }));
   copy.append(meta);
   row.append(Object.assign(document.createElement("span"), { className: "download-cta", textContent: he ? `הורדה ל-${name}` : `Download for ${name}` }));
@@ -1201,7 +1202,9 @@ async function initDownload(dialog) {
   onOpen = async () => {
     sized.disconnect();
     onOpen = null;
-    const size = await releaseSize(version, row.href.split("/").pop());
+    const tag = version();
+    meta.textContent = [tag, row.dataset.arch].filter(Boolean).join(" · ");
+    const size = await releaseSize(tag, row.href.split("/").pop());
     if (size) meta.textContent += ` · ${Math.round(size / 1048576)} MB`;
   };
   if (dialog.open) onOpen();
@@ -1223,54 +1226,6 @@ async function releaseSize(tag, file) {
   } catch {
     return null;
   }
-}
-
-/**
- * The floating stack (accessibility, Pip, back to top; stacked in CSS) sits in the inline-end margin. Where the margin
- * is too narrow to hold it, a link, button or field of the page can scroll under it: then Pip and back to top step aside
- * (.float-tucked on <html>) until that spot has scrolled past, so they never cover a call to action or a pause control.
- * The accessibility button never hides. Under 1344px, where the side margin cannot hold it and it would rest on a call
- * to action, it is docked in the bar beside the language and appearance icons instead.
- */
-const FLOATING = ".pip-btn, .back-to-top:not([hidden])";
-// Page controls, and the device pictures (a floating button on the phone's frame read as part of it).
-const UNDER = "main :is(a, button, summary, input, select, [tabindex], .phone, .test-tiers li, figcaption), footer a";
-export function floatingCollides() {
-  const boxes = [...document.querySelectorAll(FLOATING)].map((el) => el.getBoundingClientRect()).filter((r) => r.width);
-  if (!boxes.length) return false;
-  const bar = document.querySelector(".nav")?.getBoundingClientRect().bottom ?? 0; // what scrolled under the bar is hidden
-  const top = Math.min(...boxes.map((r) => r.top)) - 4;
-  for (const el of document.querySelectorAll(UNDER)) {
-    const c = el.getBoundingClientRect();
-    if (!c.width || c.bottom < top || c.bottom <= bar) continue; // cheap reject: above the stack
-    if (boxes.some((r) => c.left < r.right + 4 && r.left - 4 < c.right && c.top < r.bottom + 4 && r.top - 4 < c.bottom) && el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) !== false) return true;
-  }
-  return false;
-}
-function initFloating() {
-  const a11y = document.querySelector(".a11y-trigger");
-  const slot = document.querySelector(".nav-end");
-  const narrow = matchMedia("(max-width: 1343px)");
-  const dock = () => {
-    if (!a11y || !slot) return;
-    if (narrow.matches) slot.prepend(a11y);
-    else if (a11y.parentElement !== document.body) document.body.append(a11y);
-  };
-  dock();
-  narrow.addEventListener("change", dock);
-  let frame = 0;
-  const check = () => {
-    frame = 0;
-    root.classList.toggle("float-tucked", floatingCollides());
-  };
-  const queue = () => { if (!frame) frame = requestAnimationFrame(check); };
-  for (const ev of ["scroll", "resize"]) addEventListener(ev, queue, { passive: true });
-  // Pip arrives (in <body>) when the page is idle, and back to top appears after the first screen: both join the check.
-  const watch = new MutationObserver(queue);
-  watch.observe(document.body, { childList: true });
-  const top = document.querySelector(".back-to-top");
-  if (top) watch.observe(top, { attributes: true, attributeFilter: ["hidden"] });
-  queue();
 }
 
 /** The dark twin of a product screenshot (assets/shots/<he|en>/dark/<name>.webp), or null for any other image. */
@@ -1367,5 +1322,4 @@ run(initPan, document.querySelector(".ch-3 #one-place .stories"));
 run(initCompare, document.querySelector(".ch-4 .compare-callout"));
 run(initDownload, document.getElementById("download-dialog"));
 run(initStartCta, document.querySelector(".ch-1 .start-cta"));
-run(initFloating);
 run(initFooter, [...document.querySelectorAll("footer .foot-col")]);

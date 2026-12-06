@@ -925,8 +925,8 @@ test("reduced motion shows final states and no toggles", async ({ page }) => {
   await expect(page.locator("#privacy .lane-packet, #privacy .row-packet")).toHaveCount(0);
 });
 
-// The floating stack (accessibility, Pip, back to top) never rests on a call to action or a pause control. Pip and back
-// to top step aside where they would; the accessibility button never hides (under 1344px it is docked in the bar).
+// The floating stack (Pip, back to top) never rests on a call to action or a pause control: they step aside where they
+// would. The accessibility button lives in the top bar on every page and every width, and never hides.
 const FLOATING = [".a11y-trigger", ".pip-btn", ".back-to-top"]; // checked against main's controls, so a docked button in the bar counts too
 const floatingBoxes = (page: import("@playwright/test").Page) =>
   page.evaluate((sels) => {
@@ -959,7 +959,7 @@ const floatingBoxes = (page: import("@playwright/test").Page) =>
 const overlap = (a: { x: number; y: number; w: number; h: number }, b: typeof a) =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
-// 1024 is in the range (641-1343px) where the side margin is too narrow for the stack: there the accessibility button is docked in the bar.
+// 1024 is in the range (641-1343px) where the side margin is too narrow for the stack.
 for (const width of [1440, 1024, 375]) {
   test(`floating buttons never overlap (${width})`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -980,23 +980,16 @@ for (const width of [1440, 1024, 375]) {
           expect(overlap(f, t), `${where}: ${f.name} on ${t.name}`).toBe(false);
       return floating.length;
     };
-    // The first screen: the accessibility button always shows, clear of every CTA. At 1440 Pip shows beside it in the
-    // side margin (back to top waits for the first scroll); at 375 the map's chips fill the bottom corners, so Pip steps aside.
-    // On a phone (640px and below) the button lives in the menu sheet instead, so only Pip and back to top float.
-    const phone = width <= 640;
-    const a11y = page.locator(".a11y-trigger");
-    if (phone) {
-      await expect(a11y).toBeHidden();
-      await expect(page.locator(".mobile-menu .menu-a11y")).toHaveCount(1);
-    } else {
-      await expect(a11y).toBeVisible();
-      expect(
-        await a11y.evaluate((el) => {
-          const r = el.getBoundingClientRect();
-          return r.top >= 0 && r.bottom <= innerHeight && getComputedStyle(el).opacity === "1";
-        }),
-      ).toBe(true);
-    }
+    // The first screen: the accessibility button shows in the bar, clear of every CTA. At 1440 Pip shows in the side
+    // margin (back to top waits for the first scroll); at 375 the map's chips fill the bottom corners, so Pip steps aside.
+    const a11y = page.locator(".nav .a11y-trigger");
+    await expect(a11y).toBeVisible();
+    expect(
+      await a11y.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top >= 0 && r.bottom <= innerHeight && getComputedStyle(el).opacity === "1";
+      }),
+    ).toBe(true);
     const first = await check("first viewport");
     if (width === 1440) expect(first).toBe(2);
     // Down the page, back to top joins; wherever the stack would sit on a control, it steps aside.
@@ -1006,17 +999,16 @@ for (const width of [1440, 1024, 375]) {
       await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), y);
       await page.waitForTimeout(120);
       most = Math.max(most, await check(`scrollY ${y}`));
-      if (phone) continue;
       await expect(a11y, `accessibility button at scrollY ${y}`).toBeVisible();
       expect(await a11y.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
     }
-    expect(most, "the whole stack shows somewhere down the page").toBe(phone ? 2 : 3);
+    expect(most, "the whole stack shows somewhere down the page").toBe(3);
   });
 }
 
-// Phone, as on the subpages: the menu sheet is modal, it carries the accessibility panel, and the footer's folded
+// Phone, as on the subpages: the menu sheet is modal, the accessibility button stays in the bar, and the footer's folded
 // summaries are plain buttons (aria-level only goes with role="heading", which comes back on widening).
-test("phone: modal menu with the accessibility item, footer headings only when wide", async ({
+test("phone: modal menu, accessibility in the bar, footer headings only when wide", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
@@ -1031,9 +1023,10 @@ test("phone: modal menu with the accessibility item, footer headings only when w
       document.querySelector("footer")!.inert,
     ]),
   ).toEqual([true, true]);
-  await page.locator(".mobile-menu .menu-a11y").click();
-  await expect(page.locator("#site-a11y-panel")).toBeVisible();
+  await page.locator(".menu-btn").click(); // closes the sheet
   expect(await page.evaluate(() => document.querySelector("main")!.inert)).toBe(false);
+  await page.locator(".nav .a11y-trigger").click();
+  await expect(page.locator("#site-a11y-panel")).toBeVisible();
   await page.setViewportSize({ width: 1024, height: 812 });
   await expect(summary).toHaveAttribute("role", "heading");
   await expect(summary).toHaveAttribute("aria-level", "2");
@@ -1175,13 +1168,31 @@ test("wide footer columns stay open: their headings are not tab stops and do not
 });
 
 test("the download sheet leads with this machine's file as a large card", async ({ page }) => {
+  // site.js reads the latest release for the version and the file links; the size comes from that release's tag.
+  const dl = "https://github.com/Sergey-Bar/Penny/releases/download/v1.2.0/";
+  await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases/latest", (r) =>
+    r.fulfill({
+      json: {
+        tag_name: "v1.2.0",
+        assets: [
+          "Penny-Setup-1.2.0.exe",
+          "Penny-1.2.0-arm64.dmg",
+          "Penny-1.2.0-x64.dmg",
+          "SHA256SUMS.txt",
+        ].map((name) => ({
+          name,
+          browser_download_url: dl + name,
+        })),
+      },
+    }),
+  );
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases/tags/**", (r) =>
     r.fulfill({
       json: {
         assets: [
-          { name: "Penny-Setup-1.1.3.exe", size: 94371840 },
-          { name: "Penny-1.1.3-arm64.dmg", size: 120586240 },
-          { name: "Penny-1.1.3-x64.dmg", size: 125829120 },
+          { name: "Penny-Setup-1.2.0.exe", size: 94371840 },
+          { name: "Penny-1.2.0-arm64.dmg", size: 120586240 },
+          { name: "Penny-1.2.0-x64.dmg", size: 125829120 },
         ],
       },
     }),
@@ -1204,7 +1215,7 @@ test("the download sheet leads with this machine's file as a large card", async 
   await expect(card).toHaveCount(1);
   await expect(card).toHaveAttribute("data-os", "win");
   await expect(card.locator(".download-cta")).toHaveText("הורדה ל-Windows");
-  await expect(card.locator(".download-meta")).toHaveText("v1.1.3 · x64 · 90 MB");
+  await expect(card.locator(".download-meta")).toHaveText("v1.2.0 · x64 · 90 MB");
   await expect(dialog.locator(".download-others")).toHaveText("מערכות אחרות");
   await expect(dialog.locator('.download-foot a[href$="/SHA256SUMS.txt"]')).toHaveCount(1);
   await expect(
@@ -1273,7 +1284,7 @@ test("a malformed address hash does not stop the page", async ({ page }) => {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.setViewportSize({ width: 1024, height: 900 });
   await page.goto("/#%E0%A4%A");
-  // The parts that start last still ran: the accessibility button is docked in the bar, and the download sheet opens.
+  // The parts that start last still ran: the accessibility button is in the bar, and the download sheet opens.
   await expect(page.locator(".nav .a11y-trigger")).toBeVisible();
   await openHeroDownload(page);
   await expect(page.locator("#download-dialog")).toBeVisible();

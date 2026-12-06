@@ -7,7 +7,7 @@
 .ox-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; }
 .ox-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding-inline: 12px; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--shadow-1); color: var(--ink-2); font-size: 13.5px; font-weight: 500; }
 .ox-chip-date { color: var(--ink); }
-.ox-chip-date::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+.ox-chip-date::before { content: none; }
 .ox-disclose { max-inline-size: 68ch; margin: 0; padding: 12px 16px; border-radius: 12px; background: color-mix(in srgb, var(--gold) 8%, var(--surface)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 35%, transparent); color: var(--ink-2); font-size: 14.5px; line-height: 1.55; }
 .ox-disclose b { color: var(--ink); font-weight: 600; }
 
@@ -31,14 +31,14 @@
 .ox-block-head { margin-bottom: 18px; }
 .ox-block-head h2 { margin: 0; font-size: clamp(22px, 2.3vw, 30px); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
 .ox-block-head p { max-inline-size: 68ch; margin: 8px 0 0; color: var(--ink-2); }
-.ox-intro { max-inline-size: 68ch; margin: 0; color: var(--ink-2); font-size: clamp(17px, 1.3vw, 19px); line-height: 1.6; }
+.ox-intro { max-inline-size: min(68ch, 36em); margin: 0; color: var(--ink-2); font-size: clamp(17px, 1.3vw, 19px); line-height: 1.6; }
 .ox-intro + .ox-block { margin-top: 32px; }
 .ox-topic > .wrap > .ox-block:first-child { margin-top: 0; }
 .ox-more { margin: 16px 0 0; color: var(--brand-fg); font-weight: 600; }
 
 .ox-tabs { position: sticky; top: calc(var(--nav-h) + 8px); z-index: 6; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 0 0 clamp(28px, 3.5vw, 40px); padding: 4px; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--shadow-1); }
 .ox-tabs [role="tab"] { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding-inline: 12px; border: 0; border-radius: var(--r-pill); background: none; color: var(--ink-2); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background-color 160ms var(--ease), color 160ms var(--ease); }
-.ox-tabs [role="tab"]:hover { color: var(--ink); }
+@media (hover: hover) { .ox-tabs [role="tab"]:not([aria-selected="true"]):hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); } } /* the selected tab keeps its own colours */
 .ox-tabs [aria-selected="true"] { background: var(--ink); color: var(--canvas); }
 .ox-tabs [role="tab"]:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .ox-tabs svg { width: 18px; height: 18px; flex: none; }
@@ -78,14 +78,6 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 .ox-tag { padding: 2px 10px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--gold) 14%, transparent); color: var(--ink); font-weight: 600; }
 
 /* ONE ZERO's four plans. */
-.ox-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
-.ox-plans li { padding: 22px; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); }
-.ox-plans h3 { margin: 0 0 6px; color: var(--ink); font-size: 19px; font-weight: 700; }
-.ox-plans p { margin: 8px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
-.ox-plans .ox-plan-price { margin-top: 0; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-.ox-plans .ox-plan-fit { padding-top: 10px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 14px; }
-.ox-band:not(:has(.ox-split)) .ox-plans { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@media (max-width: 1100px) { .ox-band:not(:has(.ox-split)) .ox-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------- comparison tables: hairline rows, tabular figures, a head row that sticks under the top bar ---------- */
 /* overflow: clip (not auto) keeps the rounded corners without making a scroller, so the head can stick to the page. */
@@ -109,17 +101,23 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 .ox-wide tbody th:has(.row-logo) { white-space: normal; min-inline-size: 11em; } /* long names (Altshuler Shaham Trade) wrap instead of spilling into the next column */
 /* The provider the page is about, and the offer column: a quiet tint, not a "winner" mark. */
 /* The lowest figure in a column, only where the data marks it. */
-.ox-best { display: inline-block; margin-top: 6px; padding: 1px 8px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--ok) 12%, transparent); color: var(--ok); font-size: 12px; font-style: normal; font-weight: 600; }
+.ox-best { display: inline-block; margin-top: 6px; padding: 1px 8px; border-radius: var(--r-pill); background: var(--brand-soft); color: var(--brand-fg); font-size: 12px; font-style: normal; font-weight: 600; }
 .ox-crit { display: inline-flex; align-items: flex-start; gap: 10px; }
 .ox-crit svg { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--brand-fg); }
 .ox-mark { width: 20px; height: 20px; vertical-align: middle; }
-.ox-mark.yes { color: var(--ok); }
+.ox-mark.yes { color: var(--ink); }
 .ox-mark:is(.no, .na) { color: var(--ink-3); }
 .ox-table td .ox-mark + small { display: inline; margin-inline-start: 6px; }
 .ox-marks td, .ox-marks thead th:not(:first-child) { text-align: center; }
 .ox-marks td .ox-mark + small { display: block; margin: 2px 0 0; }
 .ox-marks td .ox-mark { display: block; margin-inline: auto; }
 .ox-marks tbody th { inline-size: 26%; }
+/* The ONE ZERO plans: the plan's name, and under it what kind of plan it is. */
+.ox-plan-table thead th bdi { display: block; color: var(--ink); font-size: 16px; font-weight: 700; }
+.ox-plan-kind { display: block; margin-top: 2px; color: var(--ink-3); font-size: 13px; font-weight: 500; }
+.ox-plan-table td .plain { display: block; color: var(--ink-2); font-size: 13.5px; text-align: center; }
+.ox-plan-all { margin: 14px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
+.ox-plan-all b { color: var(--ink); }
 .ox-wide table { table-layout: fixed; }
 .ox-wide tbody th { inline-size: 18%; }
 .ox-facts { max-inline-size: 760px; }
@@ -148,6 +146,8 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
   .ox-marks td b { font-size: 14px; }
   .ox-marks td :is(small, b, .plain) { font-size: 12px; text-align: center; overflow-wrap: anywhere; }
   .ox-marks td .ox-mark + small { margin: 0; }
+  .ox-plan-table tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* four plans read as two by two */
+  .ox-plan-table td { padding: 12px 10px; }
   .ox-table td > .sr { grid-column: auto; }
   .ox-table tbody tr:hover :is(th, td) { background: none; }
   .ox-split, .ox-pair { grid-template-columns: minmax(0, 1fr); }
@@ -157,7 +157,6 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
   .ox-tiles { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
   .ox-tiles button { padding: 16px; }
   .ox-tile-brand { font-size: 13px; }
-  .ox-plans, .ox-band:not(:has(.ox-split)) .ox-plans { grid-template-columns: minmax(0, 1fr); }
   .ox-tabs { top: calc(var(--nav-h) + 4px); }
   .ox-tabs [role="tab"] { gap: 6px; padding-inline: 6px; font-size: 14px; }
   .ox-tabs svg { display: none; }
@@ -176,12 +175,12 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 .ox-fit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .ox-fit-col { padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 4%, transparent); }
 .ox-fit-h { margin: 0 0 8px; font-size: 13.5px; font-weight: 700; }
-.ox-fit-col.is-yes .ox-fit-h { color: var(--ok); }
+.ox-fit-col.is-yes .ox-fit-h { color: var(--ink); }
 .ox-fit-col.is-no .ox-fit-h { color: var(--ink-2); }
 .ox-fit ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .ox-fit li { position: relative; padding-inline-start: 20px; color: var(--ink-2); font-size: 14px; line-height: 1.5; }
-.ox-fit li::before { position: absolute; inset-inline-start: 0; font-weight: 700; }
-.ox-fit-col.is-yes li::before { content: "✓"; color: var(--ok); }
+.ox-fit li::before { position: absolute; inset-inline-start: 0; inset-block-start: 0.4em; width: 13px; height: 13px; }
+.ox-fit-col.is-yes li::before { content: ""; background: var(--brand-fg); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat; }
 .ox-fit-col.is-no li::before { content: "–"; color: var(--ink-2); }
 .ox-split .ox-fit, .ox-pair .ox-fit { grid-template-columns: minmax(0, 1fr); }
 
@@ -198,15 +197,6 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 .ox-src p { margin: 8px 0 0; font-size: 13.5px; }
 
 /* Plan cards with what each includes (offers page, bank tab) */
-.ox-plans-inc li { display: flex; flex-direction: column; }
-.ox-plans-inc .ox-plan-fit { margin-top: 8px; padding-top: 0; border-top: 0; }
-.ox-plan-inc { display: grid; gap: 7px; margin: 14px 0 0; padding: 14px 0 0; border-top: 1px solid var(--line); list-style: none; }
-.ox-plans .ox-plan-inc li { position: relative; padding: 0; padding-inline-start: 22px; border-radius: 0; background: none; box-shadow: none; font-size: 13.5px; line-height: 1.45; }
-.ox-plan-inc li::before { position: absolute; inset-inline-start: 0; font-weight: 700; }
-.ox-plan-inc .is-yes { color: var(--ink); }
-.ox-plan-inc .is-yes::before { content: "✓"; color: var(--ok); }
-.ox-plan-inc .is-no { color: var(--ink-3); }
-.ox-plan-inc .is-no::before { content: "–"; }
 
 /* ---------- RiseUp tab (build-offers.py rise_*): the promise and the month-by-month price, the vouchers that pay for it,
    the offer card beside how it works, what is included, the trust facts, then the comparison ---------- */
@@ -233,7 +223,7 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
   display: grid; grid-template-rows: var(--cut) auto; border-radius: 20px; background: var(--surface); box-shadow: 0 2px 6px light-dark(rgb(14 13 18 / 8%), rgb(0 0 0 / 35%)); -webkit-mask: var(--notch); mask: var(--notch); transition: translate 240ms var(--ease); }
 @media (hover: hover) { .ox-voucher:hover { translate: 0 -3px; } }
 .ox-voucher-pct { display: flex; align-items: center; gap: 8px; margin: 0; padding-inline: 22px; border-bottom: 2px dashed var(--line); }
-.ox-voucher-pct b { color: var(--ok); font-size: clamp(42px, 4.4vw, 56px); font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.ox-voucher-pct b { color: var(--ink); font-size: clamp(42px, 4.4vw, 56px); font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .ox-voucher-pct span { color: var(--ink-2); font-size: 15px; font-weight: 600; }
 .ox-voucher-store { display: grid; gap: 2px; margin: 0; padding: 16px 22px 20px; }
 .ox-voucher-store b { color: var(--ink); font-size: 18px; font-weight: 700; }
@@ -302,8 +292,8 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 /* Shared by every tab's pitch (build-offers.py promo, save_strip): button row, the gain highlighted, the referral code chip. */
 .ox-acts { display: flex; flex-wrap: wrap; gap: 10px; }
 .ox-pair.ox-after { margin-top: clamp(40px, 5vw, 64px); }
-.ox-save li.is-win { background: color-mix(in srgb, var(--ok) 12%, transparent); }
-.ox-save li.is-win b { color: var(--ok); }
+.ox-save li.is-win { background: var(--brand-soft); }
+.ox-save li.is-win b { color: var(--brand-fg); }
 .ox-price b .ox-code { letter-spacing: 0.04em; white-space: nowrap; }
 .ox-copy { vertical-align: middle; min-height: 32px; margin-inline-start: 8px; padding-inline: 12px; border: 0; border-radius: var(--r-pill); background: var(--brand-soft); color: var(--brand-fg); font: inherit; font-size: 13.5px; font-weight: 600; letter-spacing: 0; cursor: pointer; }
 @media (hover: hover) { .ox-copy:hover { background: color-mix(in srgb, var(--brand) 22%, transparent); } }
