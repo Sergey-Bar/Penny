@@ -16,6 +16,32 @@ const schema = z.object({
   locale: z.enum(["he", "en"]).default("he"),
 });
 
+function disclosure(workspaceId: number) {
+  const provider = pipProviderName();
+  const consent = listConsent(workspaceId);
+  const providerAllowed =
+    provider == null
+      ? false
+      : provider === "ollama" || hasConsent(workspaceId, provider, ["minimized_facts"]);
+  return {
+    provider,
+    consent,
+    willSendFacts: providerAllowed,
+    sendsRawRows: false,
+    redaction: {
+      accounts: "masked_to_last_4",
+      transactions: "aggregated_or_top_rows",
+      credentials: "never",
+    },
+  };
+}
+
+export const GET = handle("pip/what-sees", async (request: Request) => {
+  const workspaceId = getWorkspaceIdFromRequest(request);
+  if (!isPipEnabled(workspaceId)) throw new ApiError("Pip is disabled", 409, "pip_disabled");
+  return NextResponse.json(disclosure(workspaceId));
+});
+
 export const POST = handle("pip/what-sees", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   if (!isPipEnabled(workspaceId)) throw new ApiError("Pip is disabled", 409, "pip_disabled");
@@ -29,13 +55,8 @@ export const POST = handle("pip/what-sees", async (request: Request) => {
     history: [],
     categoryNames: categories,
   });
-  const provider = pipProviderName();
-  const consent = listConsent(workspaceId);
-  const providerAllowed =
-    provider == null
-      ? false
-      : provider === "ollama" || hasConsent(workspaceId, provider, ["minimized_facts"]);
   return NextResponse.json({
+    ...disclosure(workspaceId),
     tools: plans.map((plan) => {
       const tool = PIP_TOOL_MAP.get(plan.name);
       return {
@@ -45,14 +66,5 @@ export const POST = handle("pip/what-sees", async (request: Request) => {
         arguments: plan.args,
       };
     }),
-    provider,
-    consent,
-    willSendFacts: providerAllowed,
-    sendsRawRows: false,
-    redaction: {
-      accounts: "masked_to_last_4",
-      transactions: "aggregated_or_top_rows",
-      credentials: "never",
-    },
   });
 });

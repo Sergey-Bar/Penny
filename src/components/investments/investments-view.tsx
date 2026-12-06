@@ -11,7 +11,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { FileUp, Pencil, Plus, RotateCw, Trash2 } from "lucide-react";
-import { fmt, shekels } from "@/lib/money";
+import { fmt, formatMoney, shekels } from "@/lib/money";
 import { createAssets, deleteAsset, getAssetHistory, getAssets, updateAsset } from "@/lib/api";
 import { ProviderHistoryCard } from "./provider-history-card";
 import { CardShell } from "@/components/home/card-shell";
@@ -24,6 +24,7 @@ import { AssetDialog } from "./asset-dialog";
 import { ImportDialog } from "./import-dialog";
 import { InvestmentsExtras } from "./investments-extras";
 import { KidsInvestments } from "./kids-investments";
+import { PensionCards } from "./pension-cards";
 import { MarketsView, useShowMarkets } from "@/components/markets/markets-view";
 import type { Asset, AssetsPayload } from "@/lib/types";
 
@@ -221,6 +222,8 @@ function Body({
           parts={groupBy(owned, (a) => currencyName(a.currency, locale))}
         />
       </div>
+
+      <PensionCards holdings={data.pension ?? []} />
 
       {owed.length > 0 && (
         <HoldingsList title={t("liabilitiesTitle")} assets={owed} onEdit={onEdit} />
@@ -580,13 +583,5 @@ function currencyName(code: string, locale: string): string {
 }
 
 function formatNativeAmount(amount: number, currency: string, locale: string): string {
-  try {
-    return new Intl.NumberFormat(locale, {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 2,
-    }).format(amount);
-  } catch {
-    return `${amount.toFixed(2)} ${currency}`;
-  }
+  return formatMoney(amount, { currency, locale });
 }

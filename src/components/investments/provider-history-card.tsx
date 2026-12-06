@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { CardShell } from "@/components/home/card-shell";
-import { compactShekels, shekels } from "@/lib/money";
+import { compactShekels, formatMoney, shekels } from "@/lib/money";
 import type { AssetSnapshotPoint, ProviderSnapshotPoint } from "@/lib/api";
 import type { Asset } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -29,15 +29,7 @@ function formatPointTime(dateStr: string, locale: string) {
 }
 
 function formatNative(amount: number, currency: string, locale: string) {
-  try {
-    return new Intl.NumberFormat(locale, {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 2,
-    }).format(amount);
-  } catch {
-    return `${amount.toFixed(2)} ${currency}`;
-  }
+  return formatMoney(amount, { currency, locale });
 }
 
 export function ProviderHistoryCard({
@@ -171,7 +163,7 @@ export function ProviderHistoryCard({
           )}
 
           <div dir="ltr" className="relative flex w-full items-stretch gap-2">
-            <div className="flex flex-col justify-between py-1 text-[10px] tabular-nums text-muted-foreground">
+            <div className="flex flex-col justify-between py-1 text-caption tabular-nums text-muted-foreground">
               <span>{compactShekels(max, locale)}</span>
               <span>{compactShekels((min + max) / 2, locale)}</span>
               <span>{compactShekels(min, locale)}</span>
@@ -222,7 +214,7 @@ export function ProviderHistoryCard({
                         x={cx}
                         y={Math.max(12, cy - 8)}
                         textAnchor="middle"
-                        className="fill-foreground text-[10px] font-medium tabular-nums"
+                        className="fill-foreground text-caption font-medium tabular-nums"
                       >
                         {compactShekels(p.valueIls, locale)}
                       </text>

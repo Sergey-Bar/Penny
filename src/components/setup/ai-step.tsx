@@ -266,7 +266,7 @@ function ProviderRow({
           <span className="text-sm font-bold tracking-tight">{t(provider.titleKey)}</span>
           {provider.recommended && (
             <span
-              className="rounded-full px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.06em] text-white"
+              className="rounded-full px-1.5 py-0.5 text-caption font-bold uppercase tracking-[0.06em] text-white"
               style={{ background: tint.mid }}
             >
               {t("aiRecommendedBadge")}
@@ -413,7 +413,7 @@ function OllamaConfig({
           id="ollama-url"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
-          className="font-mono text-[12px]"
+          className="font-mono text-caption"
         />
       </div>
 
@@ -436,7 +436,7 @@ function OllamaConfig({
               <div className="flex items-baseline justify-between gap-1">
                 <span className="truncate text-xs font-bold tracking-tight">{m.name}</span>
                 {m.recommended && (
-                  <span className="rounded-full bg-primary/10 px-1 py-0 text-[8px] font-bold uppercase tracking-wider text-primary">
+                  <span className="rounded-full bg-primary/10 px-1 py-0 text-caption font-bold uppercase tracking-wider text-primary">
                     {t("aiRecShort")}
                   </span>
                 )}
@@ -468,7 +468,7 @@ function OllamaConfig({
 function ManualNote() {
   const t = useTranslations("setup");
   return (
-    <div className="rounded-xl bg-card/60 p-4 text-[12px] leading-relaxed text-muted-foreground">
+    <div className="rounded-xl bg-card/60 p-4 text-caption leading-relaxed text-muted-foreground">
       {t("aiManualNoteBefore")}{" "}
       <span className="text-foreground">{t("aiManualNoteUncategorized")}</span>
       {t("aiManualNoteAfter")}{" "}
@@ -501,7 +501,7 @@ function OllamaPullCTA({
 
   if (installed) {
     return (
-      <div className="flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 text-[12px] font-medium text-primary">
+      <div className="flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 text-caption font-medium text-primary">
         {t("aiOllamaInstalledReady", { model })}
       </div>
     );
@@ -512,7 +512,7 @@ function OllamaPullCTA({
       pullState.total > 0 ? Math.round((pullState.completed / pullState.total) * 100) : 0;
     return (
       <div className="space-y-2 rounded-lg border border-border bg-background/50 p-2.5">
-        <div className="flex items-center justify-between text-[12px]">
+        <div className="flex items-center justify-between text-caption">
           <span className="font-medium">
             {pullState.status === "starting" ? t("aiOllamaStartingDownload") : pullState.status}
           </span>

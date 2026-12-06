@@ -32,12 +32,14 @@ import {
   LIFE_EVENTS,
   MEMBER_ROLES,
   MONEY_STYLES,
+  RELATIONSHIP_STATUSES,
   newId,
   shouldSuggestGentle,
   type IncomeShape,
   type LifeEventType,
   type MemberRole,
   type MoneyStyle,
+  type RelationshipStatus,
 } from "@/lib/household";
 
 export function HouseholdSettings() {
@@ -58,6 +60,7 @@ export function HouseholdSettings() {
           <ProfilesCard />
           <MembersCard />
           <MoneyShapeCard />
+          <FamilyStatusCard />
           <GentleModeCard />
           <LifeEventsCard />
           <SettingCard>
@@ -165,6 +168,35 @@ function MembersCard() {
               </>
             }
           >
+            {m.role === "child" && (
+              <Select
+                value={m.allowanceRecipientId ?? "none"}
+                onValueChange={(v) =>
+                  save({
+                    members: household.members.map((x) =>
+                      x.id === m.id ? { ...x, allowanceRecipientId: v === "none" ? null : v } : x,
+                    ),
+                  })
+                }
+              >
+                <SelectTrigger
+                  className="w-44"
+                  aria-label={t("allowanceRecipient", { name: m.name })}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">{t("allowanceRecipientNone")}</SelectItem>
+                  {household.members
+                    .filter((x) => x.id !== m.id)
+                    .map((x) => (
+                      <SelectItem key={x.id} value={x.id}>
+                        {x.name}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+            )}
             <Button
               size="icon"
               variant="ghost"
@@ -263,6 +295,46 @@ function MoneyShapeCard() {
               ))}
             </SelectContent>
           </Select>
+        </SettingRow>
+      </SettingList>
+    </SettingCard>
+  );
+}
+
+function FamilyStatusCard() {
+  const t = useTranslations("household");
+  const { household, save } = useHousehold();
+  return (
+    <SettingCard title={t("familyTitle")} description={t("familyDescription")}>
+      <SettingList>
+        <SettingRow label={t("relationshipStatus")} htmlFor="relationship-status">
+          <Select
+            value={household.relationshipStatus ?? ""}
+            onValueChange={(v) => v && save({ relationshipStatus: v as RelationshipStatus })}
+          >
+            <SelectTrigger id="relationship-status" className="w-52">
+              <SelectValue placeholder={t("choose")}>
+                {household.relationshipStatus
+                  ? t(`status.${household.relationshipStatus}`)
+                  : undefined}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {RELATIONSHIP_STATUSES.map((s) => (
+                <SelectItem key={s} value={s}>
+                  {t(`status.${s}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </SettingRow>
+        <SettingRow label={t("aliyahDate")} hint={t("aliyahHint")} htmlFor="aliyah-date">
+          <Input
+            id="aliyah-date"
+            type="date"
+            value={household.aliyahDate ?? ""}
+            onChange={(e) => save({ aliyahDate: e.target.value || null })}
+          />
         </SettingRow>
       </SettingList>
     </SettingCard>

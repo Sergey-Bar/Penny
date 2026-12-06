@@ -32,7 +32,7 @@ import {
 } from "lucide-react";
 import { CardShell } from "@/components/home/card-shell";
 import { NumberField, numberError } from "@/components/ui/number-field";
-import { shekels } from "@/lib/money";
+import { formatNumber, shekels } from "@/lib/money";
 import { IL } from "@/lib/il-defaults";
 import {
   inflation,
@@ -604,7 +604,7 @@ export function CalculatorView({ slug }: { slug: CalcSlug }) {
           pDep: BENCHMARK_FEES.pension.deposit,
           pBal: BENCHMARK_FEES.pension.balance,
           gBal: BENCHMARK_FEES.study_fund.balance,
-          exempt: IL.severanceExemptPerYear.toLocaleString(locale),
+          exempt: formatNumber(IL.severanceExemptPerYear, locale),
         })}
       </p>
       <div className="mt-5 grid grid-cols-1 gap-4 min-[22rem]:grid-cols-2 md:grid-cols-3">

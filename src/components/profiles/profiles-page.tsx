@@ -132,7 +132,7 @@ export function ProfilesPage() {
                     </span>
                   ) : null}
                 </span>
-                <span className="max-w-full truncate text-[15px] font-medium">{nameOf(p)}</span>
+                <span className="max-w-full truncate text-footnote font-medium">{nameOf(p)}</span>
               </button>
             </li>
           ))}
@@ -149,7 +149,7 @@ export function ProfilesPage() {
               >
                 <Plus className="size-7" />
               </span>
-              <span className="text-[15px] font-medium text-muted-foreground group-hover:text-foreground">
+              <span className="text-footnote font-medium text-muted-foreground group-hover:text-foreground">
                 {t("add")}
               </span>
             </button>

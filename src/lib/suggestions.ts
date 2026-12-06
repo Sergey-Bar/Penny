@@ -42,7 +42,18 @@ export type Suggestion =
     }
   | { key: string; type: "spike"; category: string; current: number; avg: number; pct: number }
   | { key: string; type: "emergency"; months: number; target: number }
-  | { key: string; type: "idle"; amount: number; buffer: number };
+  | { key: string; type: "idle"; amount: number; buffer: number }
+  | {
+      key: string;
+      type: "pensionGap";
+      name: string;
+      member: string | null;
+      expectedMonth: string;
+      lastDeposit: string | null;
+      monthsMissing: number | null;
+      thresholdMonths: number;
+      regularDeposit: number | null;
+    };
 
 type PolicyGuess =
   "health" | "life" | "disability" | "long_term_care" | "home" | "car" | "travel" | "other";

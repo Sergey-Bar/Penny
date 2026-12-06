@@ -2,6 +2,7 @@
 
 import { AlertTriangle, CheckCircle2, FileUp, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { formatNumber, shekels } from "@/lib/money";
 import type { ImportSummary } from "@/lib/import/types";
 
 interface Props {
@@ -28,8 +29,7 @@ interface Props {
   onCancel: () => void;
 }
 
-const money = (n: number) =>
-  `${n < 0 ? "-" : ""}₪${Math.abs(n).toLocaleString("he-IL", { maximumFractionDigits: 0 })}`;
+const money = (n: number) => shekels(n, "he");
 
 /** The one place that says what will happen if the user presses save. */
 export function SummaryBar({
@@ -92,7 +92,7 @@ export function SummaryBar({
 function Cell({ label, value }: { label: string; value: number }) {
   return (
     <div>
-      <div className="text-body font-semibold tabular-nums">{value.toLocaleString("he-IL")}</div>
+      <div className="text-body font-semibold tabular-nums">{formatNumber(value, "he")}</div>
       <div className="text-caption text-muted-foreground">{label}</div>
     </div>
   );

@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { ExternalLink } from "lucide-react";
@@ -8,6 +10,8 @@ import { useHousehold } from "@/hooks/use-household";
 import { getLifeProgress, saveLifeProgress } from "@/lib/api";
 import { LIFE_STAGES, relevantStages, type L, type LifeStage } from "@/lib/life-stages";
 import { LifeHero } from "@/components/ui/page-hero";
+import { PensionDivisionCard } from "./pension-division-card";
+import { AliyahTimelineCard } from "./aliyah-timeline-card";
 import { cn } from "@/lib/utils";
 
 type Progress = Record<string, string[]>;
@@ -37,18 +41,29 @@ export function LifeStages() {
     },
   });
 
-  const nowIds = relevantStages(household).slice(0, 3);
+  const relevant = relevantStages(household);
+  const nowIds = relevant.slice(0, 3);
   const now = nowIds.map((id) => LIFE_STAGES.find((s) => s.id === id)!);
-  const others = LIFE_STAGES.filter((s) => !nowIds.includes(s.id));
+  const others = LIFE_STAGES.filter(
+    (s) => !nowIds.includes(s.id) && (s.id !== "commonLaw" || relevant.includes("commonLaw")),
+  );
+  const adults = household.members.filter((m) => m.role === "me" || m.role === "partner");
+  const [memberForStage, setMemberForStage] = useState<Record<string, string>>({});
+  const progressKey = (stage: LifeStage) => {
+    if (stage.id !== "commonLaw") return stage.id;
+    const memberId = memberForStage[stage.id] ?? adults[0]?.id;
+    return memberId ? `${stage.id}:${memberId}` : stage.id;
+  };
 
-  function toggle(stage: string, item: string, done: boolean) {
-    const cur = progress[stage] ?? [];
-    save.mutate({ ...progress, [stage]: done ? [...cur, item] : cur.filter((i) => i !== item) });
+  function toggle(key: string, item: string, done: boolean) {
+    const cur = progress[key] ?? [];
+    save.mutate({ ...progress, [key]: done ? [...cur, item] : cur.filter((i) => i !== item) });
   }
 
   // Every stage card is always open: no folding.
   const row = (s: LifeStage) => {
-    const done = (progress[s.id] ?? []).length;
+    const key = progressKey(s);
+    const done = (progress[key] ?? []).length;
     return (
       <li
         key={s.id}
@@ -78,9 +93,25 @@ export function LifeStages() {
         </div>
         <div className="space-y-4 border-t border-border/60 px-5 py-4">
           <p className="text-footnote text-pretty text-muted-foreground">{tx(s.intro)}</p>
+          {s.id === "commonLaw" && adults.length > 0 && (
+            <label className="block space-y-1.5 text-sm font-medium">
+              {t("chooseMember")}
+              <select
+                className="min-h-11 w-full rounded-md border bg-background px-3 font-normal"
+                value={memberForStage[s.id] ?? adults[0].id}
+                onChange={(e) => setMemberForStage({ ...memberForStage, [s.id]: e.target.value })}
+              >
+                {adults.map((member) => (
+                  <option key={member.id} value={member.id}>
+                    {member.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <ul className="-mx-2">
             {s.items.map((i) => {
-              const checked = (progress[s.id] ?? []).includes(i.id);
+              const checked = (progress[key] ?? []).includes(i.id);
               return (
                 <li key={i.id}>
                   <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl px-2 py-2.5 transition-[background-color] duration-150 hover:bg-accent has-focus-visible:outline-2 has-focus-visible:outline-ring">
@@ -88,12 +119,35 @@ export function LifeStages() {
                       type="checkbox"
                       className="mt-0.5 size-5 shrink-0 accent-[var(--primary)] focus-visible:outline-none"
                       checked={checked}
-                      onChange={(e) => toggle(s.id, i.id, e.target.checked)}
+                      onChange={(e) => toggle(key, i.id, e.target.checked)}
                     />
-                    <span
-                      className={cn("text-pretty", checked && "text-muted-foreground line-through")}
-                    >
-                      {tx(i.text)}
+                    <span className="min-w-0 text-pretty">
+                      <span className={cn(checked && "text-muted-foreground line-through")}>
+                        {tx(i.text)}
+                      </span>
+                      {(i.url || i.href) && (
+                        <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption">
+                          {i.url && (
+                            <a
+                              href={i.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 font-medium text-primary underline-offset-2 hover:underline"
+                            >
+                              {t("itemSource", { year: i.year ?? "" })}
+                              <ExternalLink className="size-3" aria-hidden />
+                            </a>
+                          )}
+                          {i.href && (
+                            <Link
+                              href={i.href}
+                              className="font-medium text-primary underline-offset-2 hover:underline"
+                            >
+                              {t("openFamilyDocument")}
+                            </Link>
+                          )}
+                        </span>
+                      )}
                     </span>
                   </label>
                 </li>
@@ -129,6 +183,7 @@ export function LifeStages() {
               <p className="text-caption text-muted-foreground">{t("linksNote")}</p>
             </div>
           )}
+          {s.id === "divorce" && <PensionDivisionCard />}
           <p className="rounded-xl bg-muted/60 px-4 py-3 text-footnote text-pretty text-muted-foreground">
             {t(s.gentle ? "footerGentle" : "footer")}
           </p>
@@ -139,6 +194,7 @@ export function LifeStages() {
 
   return (
     <div className="space-y-8">
+      <AliyahTimelineCard />
       <LifeHero
         loading={loading || isPending}
         error={isError}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { foreignAmount } from "@/lib/foreign-amount";
+import { foreignAmount } from "@/lib/money";
 
 describe("foreignAmount", () => {
   it("formats a foreign charge in its own currency", () => {

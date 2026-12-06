@@ -112,6 +112,7 @@ export function GlobalOtpDialog() {
         <form onSubmit={(e) => void submit(e)} className="mt-3 space-y-3">
           <Input
             autoFocus
+            aria-label={t("placeholder")}
             dir="ltr"
             inputMode="numeric"
             placeholder={t("placeholder")}

@@ -1,6 +1,6 @@
 "use client";
 
-import { foreignAmount } from "@/lib/foreign-amount";
+import { foreignAmount } from "@/lib/money";
 import { MerchantMark } from "@/components/transactions/merchant-mark";
 import { Forward, Back } from "@/components/ui/dir-chevron";
 import { useId, useState, type ReactNode } from "react";
@@ -51,7 +51,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { signedShekels } from "@/lib/money";
+import { formatNumber, signedShekels } from "@/lib/money";
 import { groupByWeek, localToday, weekRelation } from "@/lib/weeks";
 import { InfoTip } from "@/components/ui/info-tip";
 import {
@@ -474,7 +474,7 @@ export function TransactionsTable({
                 onSearchChange(e.target.value);
                 onPageChange(0);
               }}
-              className="h-9 w-[280px] max-w-full rounded-full ps-4 max-sm:h-11 max-sm:min-w-0 max-sm:flex-1"
+              className="h-9 w-70 max-w-full rounded-full ps-4 max-sm:h-11 max-sm:min-w-0 max-sm:flex-1"
             />
             <button
               type="button"
@@ -517,7 +517,7 @@ export function TransactionsTable({
                   label={t("filterAccount")}
                   icon={Wallet}
                   displayValue={accountDisplayValue}
-                  triggerClassName="w-[200px]"
+                  triggerClassName="w-50"
                   selectAllLabel={t("filterSelectAll")}
                   clearLabel={t("filterClearSelection")}
                   onSelectAll={() => onAccountFilterChange(allAccountIds)}
@@ -743,7 +743,7 @@ export function TransactionsTable({
               aria-live="polite"
             >
               <bdi className="font-semibold tabular-nums text-foreground">
-                {total.toLocaleString(locale === "he" ? "he-IL" : "en-US")}
+                {formatNumber(total, locale)}
               </bdi>{" "}
               {t("countChip")}
             </p>
@@ -762,7 +762,7 @@ export function TransactionsTable({
               <Table className="lg:[&_td:first-child]:ps-4 lg:[&_th:first-child]:ps-4 lg:[&_td:last-child]:pe-4 lg:[&_th:last-child]:pe-4">
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-[36px] max-lg:px-0.5 lg:w-[52px]">
+                    <TableHead className="w-9 max-lg:px-0.5 lg:w-13">
                       <label className="tap-target inline-grid size-[36px] cursor-pointer place-items-center">
                         <input
                           className="size-4"
@@ -787,21 +787,19 @@ export function TransactionsTable({
                       sortAscLabel={t("sortAsc")}
                       sortDescLabel={t("sortDesc")}
                     />
-                    <TableHead className="hidden w-[200px] xl:table-cell">
-                      {t("headerTags")}
-                    </TableHead>
+                    <TableHead className="hidden w-50 xl:table-cell">{t("headerTags")}</TableHead>
                     <SortableTableHead
                       label={t("headerAmount")}
                       field="charged_amount"
                       activeField={sortField}
                       activeOrder={sortOrder}
                       onSort={onSortChange}
-                      className="hidden lg:table-cell lg:w-[120px]"
+                      className="hidden lg:table-cell lg:w-30"
                       align="end"
                       sortAscLabel={t("sortAsc")}
                       sortDescLabel={t("sortDesc")}
                     />
-                    <TableHead className="w-9 lg:w-[48px]" />
+                    <TableHead className="w-9 lg:w-12" />
                   </TableRow>
                 </TableHeader>
                 {weeks.map((week) => {
@@ -955,7 +953,7 @@ export function TransactionsTable({
                                     {onEdit ? (
                                       <button
                                         type="button"
-                                        className="min-h-11 text-start text-[15px] font-medium hover:underline focus-visible:outline-2 focus-visible:outline-ring lg:min-h-0"
+                                        className="min-h-11 text-start text-footnote font-medium hover:underline focus-visible:outline-2 focus-visible:outline-ring lg:min-h-0"
                                         aria-label={tManual("editRow", { name: txn.description })}
                                         onClick={() => onEdit(txn)}
                                       >

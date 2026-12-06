@@ -20,6 +20,8 @@ export interface ProjectedPayment {
   date: string;
   /** YYYY-MM */
   month: string;
+  /** First billing month of the plan, YYYY-MM; separates two plans with the same merchant and total. */
+  startMonth: string;
   amount: number;
   /** Which payment of the plan this is, e.g. 4 of 12. */
   number: number;
@@ -55,6 +57,7 @@ export function projectInstallments(txns: InstallmentTxn[], today: string): Proj
         account: t.account,
         date,
         month: date.slice(0, 7),
+        startMonth: addMonths(t.date, -(t.number - 1)).slice(0, 7),
         amount: Math.abs(t.amount),
         number: t.number + k,
         total: t.total,
@@ -80,7 +83,7 @@ export function openInstallments(payments: ProjectedPayment[], today: string) {
   const byMonth = new Map<string, number>();
   const horizon = addMonths(today, 12).slice(0, 7);
   for (const p of payments) {
-    const key = [p.account, p.merchant, p.amount, p.total].join("|");
+    const key = [p.account, p.merchant, p.amount, p.total, p.startMonth].join("|");
     const plan = plans.get(key) ?? {
       merchant: p.merchant,
       account: p.account,

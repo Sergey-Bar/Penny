@@ -34,7 +34,7 @@ export function ProviderBadge({ color, name, domain, size = 44, radius = 12 }: P
         width: size,
         height: size,
         borderRadius: radius,
-        background: showImage ? "#ffffff" : color,
+        background: showImage ? "var(--card)" : color,
         border: showImage ? "1px solid var(--border)" : "none",
       }}
     >

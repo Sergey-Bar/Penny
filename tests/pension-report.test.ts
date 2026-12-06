@@ -14,12 +14,14 @@ import {
   reportAssetName,
   reportAssetType,
   reportDetails,
+  studyFundLiquidityDate,
 } from "@/lib/pension-report";
 
 const example = () =>
   JSON.parse(readFileSync("public/pension-report.example.json", "utf8")) as Draft;
 interface Draft {
   asOf: string;
+  member?: string;
   summary: Record<string, unknown>;
   products: Record<string, unknown>[];
   insurance: Record<string, unknown>[];
@@ -80,6 +82,30 @@ describe("pension report parsing", () => {
       expectedAnnuity: 2100,
       status: "active",
     });
+  });
+
+  it("keeps an optional liquidity date and points the details at the member and report", () => {
+    const report = parsePensionReport(
+      edit((r) => {
+        r.member = "Dana";
+        r.products[0].liquidityDate = "2032-06-30";
+      }),
+    );
+    if (typeof report === "string") throw new Error(report);
+    expect(report.products[0].liquidityDate).toBe("2032-06-30");
+    expect(reportDetails(report.products[0], report.asOf, report.member, 9)).toMatchObject({
+      member: "Dana",
+      reportId: 9,
+      liquidityDate: "2032-06-30",
+      regularDeposit: 2_900,
+    });
+  });
+
+  it("uses a report product's liquidity date or six years from its first deposit", () => {
+    const study = parsed().products[1];
+    expect(studyFundLiquidityDate(study)).toBe("2025-01-01");
+    expect(studyFundLiquidityDate({ ...study, liquidityDate: "2030-04-01" })).toBe("2030-04-01");
+    expect(studyFundLiquidityDate(parsed().products[0])).toBeNull();
   });
 
   it("refuses a report whose products do not add up to its own total", () => {
@@ -410,6 +436,15 @@ describe("pension report import", () => {
       liquid: 0,
     });
     expect(String(asset.note)).toContain("pension-report:מגדל:000111222");
+
+    const stored = holder.db.prepare("SELECT details FROM assets WHERE type = 'pension'").get() as {
+      details: string;
+    };
+    expect(JSON.parse(stored.details)).toMatchObject({
+      member: "בן/בת זוג 1",
+      reportId: result.reportId,
+      reportAsOf: "2026-06-30",
+    });
 
     const policy = holder.db
       .prepare(

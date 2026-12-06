@@ -951,6 +951,18 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/person-loans": {
+    "methods": ["GET", "POST", "PATCH", "DELETE"],
+    "roles": {
+      "GET": ["admin", "viewer", "editor"],
+      "POST": ["admin", "editor"],
+      "PATCH": ["admin", "editor"],
+      "DELETE": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/periodic": {
     "methods": ["GET", "POST", "PUT", "DELETE"],
     "roles": {
@@ -1023,10 +1035,11 @@
     "rateLimit": null
   },
   "/api/pip/memory": {
-    "methods": ["GET", "POST", "DELETE"],
+    "methods": ["GET", "POST", "PUT", "DELETE"],
     "roles": {
       "GET": ["admin", "viewer", "editor"],
       "POST": ["admin", "editor"],
+      "PUT": ["admin", "editor"],
       "DELETE": ["admin", "editor"]
     },
     "workspaceScoped": true,
@@ -1073,8 +1086,9 @@
     "rateLimit": null
   },
   "/api/pip/what-sees": {
-    "methods": ["POST"],
+    "methods": ["GET", "POST"],
     "roles": {
+      "GET": ["admin", "viewer", "editor"],
       "POST": ["admin", "editor"]
     },
     "workspaceScoped": true,

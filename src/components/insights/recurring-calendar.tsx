@@ -5,7 +5,7 @@ import { AlertTriangle, TrendingUp } from "lucide-react";
 import { CardShell } from "@/components/home/card-shell";
 import type { InsightsPayload } from "@/lib/api";
 import { addDays, chargesBetween, monthDay, nthCharge, sizeTier } from "@/lib/balance-forecast";
-import { shekels } from "@/lib/money";
+import { formatCompactNumber, shekels } from "@/lib/money";
 
 interface Item {
   name: string;
@@ -67,7 +67,7 @@ export function RecurringCalendar({ data, today }: { data: InsightsPayload; toda
     timeZone: "UTC",
   });
   const money = (n: number) => shekels(Math.round(n), locale);
-  const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
+  const compact = (n: number) => formatCompactNumber(n, locale);
   const flagText = (f?: Item["flag"]) =>
     f === "late" ? t("late") : f === "up" ? t("pricierUp") : "";
 
@@ -150,7 +150,7 @@ export function RecurringCalendar({ data, today }: { data: InsightsPayload; toda
                     </span>
                     {/* Phones: a compact figure (1.3K) fits the narrow day; the full amount is in the day's label. */}
                     <span className="block tabular-nums text-muted-foreground">
-                      <bdi className="sm:hidden">{compact.format(Math.round(it.amount))}</bdi>
+                      <bdi className="sm:hidden">{compact(Math.round(it.amount))}</bdi>
                       <bdi className="max-sm:hidden">{money(it.amount)}</bdi>
                     </span>
                     {it.flag && (

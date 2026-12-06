@@ -103,7 +103,7 @@ export function BudgetTable({
   const sum = (rows: CategoryWithData[], f: (c: CategoryWithData) => number) =>
     rows.reduce((s, c) => s + f(c), 0);
   const all = groups.flatMap((g) => g.rows);
-  const label = "text-[11px] font-semibold uppercase tracking-wide text-muted-foreground";
+  const label = "text-caption font-semibold uppercase tracking-wide text-muted-foreground";
   const avail = (n: number) => (
     <bdi
       className={`rounded-md px-1.5 py-0.5 tabular-nums ${n < 0 ? "bg-expense/15 text-expense" : "bg-status-on-track/15 text-status-on-track"}`}
@@ -244,7 +244,7 @@ export function BudgetTable({
                           <AssignedCell c={c} money={money} />
                           {!!c.carryIn && Math.round(c.carryIn) !== 0 && (
                             <div
-                              className={`text-[11px] tabular-nums ${c.carryIn < 0 ? "text-expense" : "text-muted-foreground"}`}
+                              className={`text-caption tabular-nums ${c.carryIn < 0 ? "text-expense" : "text-muted-foreground"}`}
                             >
                               {t("carried", { amount: money(c.carryIn) })}
                             </div>

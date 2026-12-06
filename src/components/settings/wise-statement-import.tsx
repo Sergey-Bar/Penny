@@ -65,6 +65,8 @@ export function WiseStatementImport({ credentialId }: { credentialId: number }) 
           type="file"
           accept=".csv,.xlsx,text/csv"
           className="hidden"
+          aria-hidden
+          tabIndex={-1}
           onChange={(e) => void onFile(e.target.files?.[0])}
         />
         <Button variant="outline" size="sm" disabled={busy} onClick={() => input.current?.click()}>

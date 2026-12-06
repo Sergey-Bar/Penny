@@ -1,6 +1,7 @@
 "use client";
 
 import { Forward, Back } from "@/components/ui/dir-chevron";
+import { formatNumber } from "@/lib/money";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -195,7 +196,7 @@ export function BudgetsStep({ onComplete, onBack }: BudgetsStepProps) {
         </span>
         {total > 0 && (
           <span className="font-bold tabular-nums text-foreground">
-            {t("budgetsTotal", { total: total.toLocaleString(locale) })}
+            {t("budgetsTotal", { total: formatNumber(total, locale) })}
           </span>
         )}
       </div>

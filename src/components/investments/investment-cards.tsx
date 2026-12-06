@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { TrendingDown, TrendingUp } from "lucide-react";
 import { assetProviderKey } from "@/lib/account-groups";
 import { getAssets } from "@/lib/api";
-import { shekels } from "@/lib/money";
+import { formatPercent, shekels } from "@/lib/money";
 import type { AssetType } from "@/lib/types";
 
 const INVESTMENT_TYPES = new Set<AssetType>([
@@ -37,11 +37,7 @@ export function InvestmentCards() {
     .sort((a, b) => (b.valueIls ?? 0) - (a.valueIls ?? 0));
   if (holdings.length === 0) return null;
   const money = (n: number) => shekels(Math.round(n), locale);
-  const pct = new Intl.NumberFormat(locale, {
-    style: "percent",
-    maximumFractionDigits: 2,
-    signDisplay: "always",
-  });
+  const pct = (ratio: number) => formatPercent(ratio * 100, locale, 2, "always");
   return (
     <ul
       aria-label={t("holdingsCards")}
@@ -82,7 +78,7 @@ export function InvestmentCards() {
                 >
                   <Trend className="size-3.5" aria-hidden />
                   <bdi data-money>{money(a.gainIls)}</bdi>
-                  <bdi className="text-xs">({pct.format(a.gainIls / cost)})</bdi>
+                  <bdi className="text-xs">({pct(a.gainIls / cost)})</bdi>
                 </span>
               ) : null}
               {cost != null && (

@@ -32,6 +32,29 @@ describe("simulateTrack", () => {
     expect(shock.firstPayment).toBeCloseTo(base.firstPayment);
   });
 
+  it("keeps a prime-linked track finite across a rate change and repays the principal", () => {
+    const r = simulateTrack({ kind: "prime", share: 1, ratePct: -0.5, years: 20 }, 100_000, {
+      ...env,
+      primeShock: 3,
+    });
+    expect(Number.isFinite(r.firstPayment)).toBe(true);
+    expect(Number.isFinite(r.maxPayment)).toBe(true);
+    expect(Number.isFinite(r.totalPaid)).toBe(true);
+    expect(r.maxPayment).toBeGreaterThan(r.firstPayment);
+    expect(r.totalPaid).toBeGreaterThan(r.principal);
+    expect(r.cost).toBeGreaterThan(0);
+  });
+
+  it("a zero-rate prime track repays exactly the principal", () => {
+    const r = simulateTrack({ kind: "prime", share: 1, ratePct: 0, years: 10 }, 100_000, {
+      ...env,
+      primePct: 0,
+    });
+    expect(r.firstPayment).toBeCloseTo(100_000 / 120, 2);
+    expect(r.totalPaid).toBeCloseTo(r.principal, 0);
+    expect(r.cost).toBeCloseTo(0, 0);
+  });
+
   it("grows a linked track's payment with inflation", () => {
     const r = simulateTrack({ kind: "fixedLinked", share: 1, ratePct: 3, years: 20 }, 100_000, {
       ...env,

@@ -37,7 +37,7 @@ export function VenturesView() {
       new Date(`${d}T12:00:00`),
     );
   const s = ventureSummary(deals);
-  const label = "text-[11px] font-semibold uppercase tracking-wide text-muted-foreground";
+  const label = "text-caption font-semibold uppercase tracking-wide text-muted-foreground";
 
   function save(next: Venture[]) {
     qc.setQueryData(["preference", "ventures"], next);
@@ -231,7 +231,7 @@ export function VenturesView() {
                     )}
                   </button>
                   <span
-                    className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${STATUS_TONE[d.status]}`}
+                    className={`rounded-md px-2 py-0.5 text-caption font-semibold ${STATUS_TONE[d.status]}`}
                   >
                     {t(`status_${d.status}`)}
                   </span>

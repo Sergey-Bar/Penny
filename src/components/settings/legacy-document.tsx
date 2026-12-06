@@ -232,29 +232,31 @@ export function LegacyDocument() {
               {s.rows.length === 0 ? (
                 <p className="empty">{t("nothingHere")}</p>
               ) : (
-                <table>
-                  <tbody>
-                    {s.rows.map((r, i) => (
-                      <tr key={i}>
-                        <td>
-                          <div>{r.title}</div>
-                          <div className="sub">{rowSub(r, t)}</div>
-                        </td>
-                        <td className="num">
-                          {r.amount != null && <div>{money(r.amount)}</div>}
-                          {r.saved != null && (
-                            <div className="sub">{t("saved", { amount: money(r.saved) })}</div>
-                          )}
-                          {r.monthly != null && (
-                            <div className={r.amount != null ? "sub" : undefined}>
-                              {t("perMonth", { amount: money(r.monthly) })}
-                            </div>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <div className="overflow-x-auto">
+                  <table>
+                    <tbody>
+                      {s.rows.map((r, i) => (
+                        <tr key={i}>
+                          <td>
+                            <div>{r.title}</div>
+                            <div className="sub">{rowSub(r, t)}</div>
+                          </td>
+                          <td className="num">
+                            {r.amount != null && <div>{money(r.amount)}</div>}
+                            {r.saved != null && (
+                              <div className="sub">{t("saved", { amount: money(r.saved) })}</div>
+                            )}
+                            {r.monthly != null && (
+                              <div className={r.amount != null ? "sub" : undefined}>
+                                {t("perMonth", { amount: money(r.monthly) })}
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </section>
           ))}

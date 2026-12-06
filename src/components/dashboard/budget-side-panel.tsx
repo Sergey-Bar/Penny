@@ -177,7 +177,7 @@ export function BudgetSidePanel({ summary, month }: { summary: DashboardSummary;
               {months.map((m) => (
                 <span
                   key={m.month}
-                  className="flex-1 text-center text-[10px] text-muted-foreground"
+                  className="flex-1 text-center text-caption text-muted-foreground"
                 >
                   {monthLabel(m.month)}
                 </span>

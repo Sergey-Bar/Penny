@@ -17,8 +17,10 @@ export interface AggregatorDescriptor {
   status: AggregatorStatus;
   /** Usable in 1.0 but not yet out of beta. */
   beta: boolean;
-  /** Why it is not available, shown verbatim in settings. */
+  /** Why it is not available, shown verbatim in docs. */
   note?: string;
+  /** Translation key under settings.aggregators.notes for the UI copy. */
+  noteKey?: string;
   docsUrl?: string;
   endpoints?: string[];
   rateLimit?: { perHour?: number; perDay?: number };
@@ -39,6 +41,7 @@ export const AGGREGATOR_REGISTRY: readonly AggregatorDescriptor[] = [
     docsUrl: "https://docs-financy.open-finance.ai/docs/getting-started",
     endpoints: ["/v2/connections", "/v2/data/accounts", "/v2/data/transactions"],
     note: "Read-only. Connections are created in Financy; a paid plan is required.",
+    noteKey: "financy",
   },
   {
     id: "moneytor",
@@ -57,6 +60,7 @@ export const AGGREGATOR_REGISTRY: readonly AggregatorDescriptor[] = [
     rateLimit: { perHour: 30, perDay: 300 },
     tokenLifetimeDays: 180,
     note: "Premium API token; one token per workspace.",
+    noteKey: "moneytor",
   },
   {
     id: "shavve",
@@ -68,6 +72,7 @@ export const AGGREGATOR_REGISTRY: readonly AggregatorDescriptor[] = [
     docsUrl: "https://www.shavve.io/en/ai-assistant",
     endpoints: ["get_net_worth", "get_transactions", "get_recurring", "get_forecast"],
     note: "Read-only MCP tools. Summary-only until the provider exposes raw accounts.",
+    noteKey: "shavve",
   },
   {
     id: "paypal",
@@ -80,6 +85,7 @@ export const AGGREGATOR_REGISTRY: readonly AggregatorDescriptor[] = [
     endpoints: ["/v1/oauth2/token", "/v1/reporting/transactions", "/v1/reporting/balances"],
     tokenLifetimeDays: 1,
     note: "Read-only Transaction Search and Balances.",
+    noteKey: "paypal",
   },
   {
     id: "ibkr",
@@ -91,6 +97,7 @@ export const AGGREGATOR_REGISTRY: readonly AggregatorDescriptor[] = [
     docsUrl: "https://www.interactivebrokers.com/en/trading/flex-queries.php",
     endpoints: ["FlexWebService/SendRequest", "FlexWebService/GetStatement"],
     note: "Flex token and query only; no password.",
+    noteKey: "ibkr",
   },
   {
     id: "crypto",
@@ -102,6 +109,7 @@ export const AGGREGATOR_REGISTRY: readonly AggregatorDescriptor[] = [
     docsUrl: "https://docs.cdp.coinbase.com/",
     endpoints: ["Coinbase", "Binance", "Kraken"],
     note: "Read-only keys only. A key with withdrawal permission is rejected.",
+    noteKey: "crypto",
   },
   {
     id: "feezback",
@@ -112,6 +120,7 @@ export const AGGREGATOR_REGISTRY: readonly AggregatorDescriptor[] = [
     beta: true,
     docsUrl: "https://docs.feezback.com/docs/introduction-to-open-banking-data",
     note: "B2B aggregator; a partnership and licence are required.",
+    noteKey: "feezback",
   },
   {
     id: "finanda",
@@ -122,6 +131,7 @@ export const AGGREGATOR_REGISTRY: readonly AggregatorDescriptor[] = [
     beta: true,
     docsUrl: "https://docs.finanda.com",
     note: "B2B aggregator; a partnership and licence are required.",
+    noteKey: "finanda",
   },
   {
     id: "riseup",
@@ -133,6 +143,7 @@ export const AGGREGATOR_REGISTRY: readonly AggregatorDescriptor[] = [
     importOnly: true,
     docsUrl: "https://www.letsriseup.com/riseup-data-connectivity-aggregation",
     note: "No personal API found; export/import now, direct connection only by B2B contract.",
+    noteKey: "riseup",
   },
   {
     id: "familybiz",
@@ -144,6 +155,7 @@ export const AGGREGATOR_REGISTRY: readonly AggregatorDescriptor[] = [
     importOnly: true,
     docsUrl: "https://www.familybiz.co.il/",
     note: "No personal API found; export/import now, direct connection only by B2B contract.",
+    noteKey: "familybiz",
   },
 ] as const;
 

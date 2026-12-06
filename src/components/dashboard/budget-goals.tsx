@@ -7,9 +7,20 @@ import { toast } from "sonner";
 import { Target } from "lucide-react";
 import { shekels } from "@/lib/money";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { SettingCard } from "@/components/settings/section-shell";
 import { fetchJSON } from "@/lib/api";
+import { translateCategoryName } from "@/lib/i18n-data";
 
 interface Line {
   categoryId: number;
@@ -38,6 +49,7 @@ function GoalRow({
   onSaved: () => Promise<void>;
 }) {
   const t = useTranslations("budgetGoals");
+  const tCat = useTranslations("categoriesSeeded");
   const locale = useLocale();
   const [amount, setAmount] = useState(line.goalAmount?.toString() ?? "");
   const [due, setDue] = useState(line.goalDue ?? "");
@@ -68,7 +80,50 @@ function GoalRow({
   return (
     <li className="flex flex-wrap items-end gap-2 py-3">
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-medium">{line.name}</div>
+        <Dialog>
+          <DialogTrigger
+            render={
+              <button
+                type="button"
+                aria-label={t("openGoal", { name: translateCategoryName(line.name, tCat) })}
+                className="max-w-full truncate text-start text-sm font-medium underline-offset-4 hover:underline focus-visible:underline"
+              />
+            }
+          >
+            {translateCategoryName(line.name, tCat)}
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{translateCategoryName(line.name, tCat)}</DialogTitle>
+              <DialogDescription>{t("description")}</DialogDescription>
+            </DialogHeader>
+            <label className="text-xs text-muted-foreground">
+              {t("goal")}
+              <Input
+                className="mt-1"
+                inputMode="numeric"
+                value={amount}
+                onChange={(event) => setAmount(event.target.value)}
+              />
+            </label>
+            <label className="text-xs text-muted-foreground">
+              {t("due")}
+              <Input
+                className="mt-1"
+                type="date"
+                value={due}
+                onChange={(event) => setDue(event.target.value)}
+              />
+            </label>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => void save()} disabled={saving}>
+                <Target className="size-4" aria-hidden />
+                {t("save")}
+              </Button>
+              <DialogClose render={<Button variant="ghost">{t("cancel")}</Button>} />
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
         <div className="text-xs text-muted-foreground">
           {t("base")} {shekels(line.base, locale)}
         </div>

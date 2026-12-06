@@ -37,8 +37,8 @@ export default async function AggregatorsSettingsPage() {
                         )}
                       </div>
                       <div className="text-xs text-muted-foreground">
-                        {provider.kind} · {provider.auth}
-                        {provider.note ? ` · ${provider.note}` : ""}
+                        {t(`kinds.${provider.kind}`)} · {t(`authKinds.${provider.auth}`)}
+                        {provider.noteKey ? ` · ${t(`notes.${provider.noteKey}`)}` : ""}
                       </div>
                     </div>
                     {provider.docsUrl && (

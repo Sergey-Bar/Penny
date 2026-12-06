@@ -1106,6 +1106,8 @@ export interface AssetInput {
 export interface Asset extends AssetInput {
   id: number;
   isLiability: boolean;
+  /** Raw pension-report JSON for pension, provident and study-fund rows. */
+  details?: string | null;
   /** "bank" = a synced account balance, updated automatically and not editable. */
   source?: "bank";
   /** For synced balances: the bank or card company id, so the name can be shown in the user's language. */
@@ -1126,6 +1128,10 @@ export interface Asset extends AssetInput {
 
 export interface AssetsPayload {
   assets: Asset[];
+  /** Pension, provident and study-fund rows, already parsed for the pension views. */
+  pension?: import("./pension-overview").PensionHolding[];
+  /** Outstanding private loans with family and friends; separate from the assets list. */
+  privateLoans?: import("./person-loans").PersonLoanTotals;
   totals: {
     assets: number;
     liquid: number;
