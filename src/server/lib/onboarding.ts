@@ -36,9 +36,9 @@ export function onboardingStep(workspaceId = firstWorkspaceId()): OnboardingStep
   // Never started: only a brand-new install goes through it; people who already have data are never pushed in.
   const row = getDb()
     .prepare(
-      "SELECT EXISTS(SELECT 1 FROM bank_credentials) OR EXISTS(SELECT 1 FROM transactions) AS has",
+      "SELECT EXISTS(SELECT 1 FROM bank_credentials WHERE workspace_id = ?) OR EXISTS(SELECT 1 FROM transactions WHERE workspace_id = ?) AS has",
     )
-    .get() as { has: number };
+    .get(workspaceId, workspaceId) as { has: number };
   return row.has ? null : "welcome";
 }
 

@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import {
+  ONBOARDING_STEPS,
+  OPTIONAL_ONBOARDING_STEPS,
+  isOnboardingStep,
+  nextOnboardingStep,
+  phaseFor,
+} from "@/lib/onboarding";
+
+describe("onboarding journey model", () => {
+  it("maps every step to exactly one phase", () => {
+    for (const step of ONBOARDING_STEPS) {
+      expect(["firstValue", "protect", "depth", "ready"]).toContain(phaseFor(step));
+    }
+    expect(phaseFor("welcome")).toBe("firstValue");
+    expect(phaseFor("lock")).toBe("protect");
+    expect(phaseFor("target")).toBe("depth");
+    expect(phaseFor("done")).toBe("ready");
+  });
+
+  it("advances in order and stays on the last step", () => {
+    for (let i = 0; i < ONBOARDING_STEPS.length - 1; i++) {
+      expect(nextOnboardingStep(ONBOARDING_STEPS[i])).toBe(ONBOARDING_STEPS[i + 1]);
+    }
+    expect(nextOnboardingStep("done")).toBe("done");
+  });
+
+  it("only accepts real steps and keeps every non-welcome step optional", () => {
+    expect(isOnboardingStep("lock")).toBe(true);
+    expect(isOnboardingStep("budgets")).toBe(false);
+    expect(isOnboardingStep(null)).toBe(false);
+    expect(OPTIONAL_ONBOARDING_STEPS).not.toContain("welcome");
+    expect(OPTIONAL_ONBOARDING_STEPS).toContain("lock");
+  });
+});

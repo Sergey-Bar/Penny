@@ -112,12 +112,26 @@ describe("per-workspace onboarding progress", () => {
   });
 
   it("keeps the legacy wizard available when the flag is off", async () => {
-    const { setWorkspaceSetting, setGlobalSetting } = await import("@/server/db/queries/settings");
-    const { onboardingStep } = await import("@/server/lib/onboarding");
+    const { setWorkspaceSetting, setGlobalSetting, getGlobalSetting } = await import(
+      "@/server/db/queries/settings"
+    );
+    const { onboardingStep, setOnboardingStep: setLegacyStep } = await import(
+      "@/server/lib/onboarding"
+    );
     setWorkspaceSetting(ws2, "flag_onboarding_v2", "false");
     setGlobalSetting("onboarding_step", "ai");
     expect(onboardingStep(ws2)).toBe("ai");
+    setLegacyStep("connect", ws2);
+    expect(getGlobalSetting("onboarding_step")).toBe("connect");
+    setLegacyStep("complete", ws2);
+    expect(getGlobalSetting("onboarding_step")).toBe("complete");
+    // No stored step and no data: the legacy path still starts at welcome.
+    setGlobalSetting("onboarding_step", "");
+    expect(onboardingStep(ws2)).toBe("welcome");
+    // The default workspace argument is exercised too.
+    expect(onboardingStep()).toBeTypeOf("string");
     setWorkspaceSetting(ws2, "flag_onboarding_v2", "true");
+    setLegacyStep("profile", ws2);
     const { setOnboardingStep } = await import("@/server/db/queries/onboarding");
     setOnboardingStep(ws2, "connect", "active");
     expect(onboardingStep(ws2)).toBe("connect");
