@@ -20,7 +20,7 @@ const GROUPS = ["israel", "world", "fx", "commodities"] as const;
 import { formatNumber, formatPercent } from "@/lib/money";
 
 const pct = (n: number | null, locale: string) =>
-  n == null ? "â€”" : formatPercent(n * 100, locale, 1, "always");
+  n == null ? "—" : formatPercent(n * 100, locale, 1, "always");
 const tone = (n: number | null) =>
   n == null ? "text-muted-foreground" : n >= 0 ? "text-status-on-track" : "text-status-over";
 

@@ -25,7 +25,7 @@ export function PensionCards({ holdings }: { holdings: PensionHolding[] }) {
   );
 }
 
-export function StudyFundLiquidityCard({ holdings }: { holdings: PensionHolding[] }) {
+function StudyFundLiquidityCard({ holdings }: { holdings: PensionHolding[] }) {
   const t = useTranslations("investments.liquidity");
   const locale = useLocale();
   const funds = studyFundLiquidityEvents(holdings);
@@ -65,7 +65,7 @@ export function StudyFundLiquidityCard({ holdings }: { holdings: PensionHolding[
   );
 }
 
-export function InactiveFundsCard({ holdings }: { holdings: PensionHolding[] }) {
+function InactiveFundsCard({ holdings }: { holdings: PensionHolding[] }) {
   const t = useTranslations("investments.inactiveFunds");
   const locale = useLocale();
   const funds = inactivePensionFunds(holdings);

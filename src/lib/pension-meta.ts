@@ -22,20 +22,6 @@ export interface PensionMeta {
   provider: string | null;
 }
 
-export const EMPTY_PENSION_META: PensionMeta = {
-  member: null,
-  status: "active",
-  joinDate: null,
-  lastDeposit: null,
-  regularDeposit: null,
-  feeDeposit: null,
-  feeBalance: null,
-  liquidityDate: null,
-  reportAsOf: null,
-  reportId: null,
-  provider: null,
-};
-
 const text = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
 
 /** A real calendar day written YYYY-MM-DD (or the scrapers' DD.MM.YYYY), or null. */

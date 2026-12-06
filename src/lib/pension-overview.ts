@@ -15,8 +15,8 @@ import {
   type PensionStatus,
 } from "./pension-meta";
 
-export const PENSION_ASSET_TYPES = ["pension", "provident", "study_fund"] as const;
-export type PensionAssetType = (typeof PENSION_ASSET_TYPES)[number];
+const PENSION_ASSET_TYPES = ["pension", "provident", "study_fund"] as const;
+type PensionAssetType = (typeof PENSION_ASSET_TYPES)[number];
 
 export interface PensionSnapshot {
   date: string;
@@ -57,7 +57,7 @@ export interface PensionHolding {
   reportId: string | null;
 }
 
-export function isPensionAssetType(type: string): type is PensionAssetType {
+function isPensionAssetType(type: string): type is PensionAssetType {
   return (PENSION_ASSET_TYPES as readonly string[]).includes(type);
 }
 
