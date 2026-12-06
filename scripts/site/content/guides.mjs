@@ -858,6 +858,322 @@ const pages = [
       ],
     },
   },
+  {
+    slug: "install-step-by-step",
+    group: "start",
+    level: "start",
+    related: ["anywhere", "privacy", "banks"],
+    he: {
+      title: "התקנה צעד אחר צעד",
+      time: "כ-5 דקות",
+      needs: ["מחשב Windows או Mac, או לינוקס עם Docker", "Chrome או Edge מותקן"],
+      h1: "איך מתקינים ב-Windows, ב-Mac או ב-Docker.",
+      desc: "הורדה, התקנה ופתיחה ראשונה בכל מערכת, מה עושים עם אזהרת אפליקציה לא חתומה, ואיך מעדכנים בלי לאבד נתונים.",
+      intro:
+        "בסוף המדריך האפליקציה פתוחה אצלכם וההיכרות הראשונה מתחילה. ב-Windows וב-Mac לא צריך טרמינל.",
+      sections: [
+        {
+          h: "Windows: מורידים ומריצים",
+          p: `מורידים את קובץ ההתקנה מ<a href="install.html">דף ההורדה</a> ומריצים אותו. לא צריך Node.js או שום דבר אחר. אם SmartScreen מזהיר על אפליקציה לא חתומה, לוחצים <b>מידע נוסף</b> ואז <b>הפעל בכל זאת</b>.`,
+        },
+        {
+          h: "Mac: גוררים ל-Applications",
+          p: "מורידים את קובץ ה-dmg שמתאים למעבד. לא בטוחים איזה? בתפריט התפוח, <b>אודות ה-Mac</b>, כתוב איזה שבב יש לכם. פותחים את הקובץ וגוררים את האפליקציה ל-Applications.",
+          list: [
+            "בפתיחה הראשונה macOS חוסם אפליקציה לא חתומה: נכנסים ל<b>הגדרות המערכת ← פרטיות ואבטחה</b> ולוחצים <b>לפתוח בכל זאת</b>",
+            "אם macOS אומר שהאפליקציה פגומה, מריצים בטרמינל <code>xattr -cr /Applications/Penny.app</code> ופותחים שוב",
+          ],
+        },
+        {
+          h: "לינוקס, שרת ביתי או נאס: Docker",
+          p: `פקודה אחת בטרמינל בודקת ש-Docker מותקן ורץ, מורידה את הגרסה האחרונה ומפעילה אותה. כשהיא מוכנה נפתחת הכתובת <code>http://127.0.0.1:41234</code>. את הפקודה המדויקת מעתיקים מ<a href="install.html">דף ההתקנה</a>.`,
+        },
+        {
+          h: "עוברים את ההיכרות",
+          p: "בפתיחה הראשונה היכרות קצרה מלווה אתכם: פרופיל, בנק או קובץ, יעד חודשי ותקציבים. אפשר לדלג על כל שלב ולחזור אליו אחר כך מההגדרות.",
+        },
+        {
+          h: "מעדכנים בלי לאבד נתונים",
+          p: "ב-Windows העדכון יורד לבד ומבקש הפעלה מחדש. ב-Mac מופיע באנר, ומריצים את קובץ ההתקנה החדש מעל הישן. ב-Docker מריצים שוב את אותה פקודה, והנתונים והמפתח מגובים לפני העדכון.",
+        },
+      ],
+      know: [
+        "הנתונים נשמרים ב-Windows בתיקייה ‎%APPDATA%\\Penny\\data, ב-Mac בתיקייה ‎~/Library/Application Support/Penny/data, וב-Docker ב-volume בשם penny-data.",
+        {
+          kind: "tip",
+          text: "אחרי ההתקנה כדאי להגדיר גיבוי אוטומטי מוצפן, כך שגם מחשב שמתקלקל לא לוקח איתו את הנתונים.",
+        },
+      ],
+      faq: [
+        [
+          "למה מופיעה אזהרה על אפליקציה לא חתומה?",
+          "האפליקציה עדיין לא חתומה בתעודת מפתח. הקוד פתוח לבדיקה ב-GitHub, והאזהרה מופיעה רק בפתיחה הראשונה.",
+        ],
+        [
+          "אפשר להתקין על כמה מחשבים?",
+          `כן, אבל לכל מחשב יש נתונים משלו. כדי להעביר נתונים בין מחשבים משתמשים ב<a href="guide-backup-and-move-computers.html">גיבוי ושחזור</a>.`,
+        ],
+      ],
+    },
+    en: {
+      title: "Install step by step",
+      time: "About 5 minutes",
+      needs: ["A Windows or Mac computer, or Linux with Docker", "Chrome or Edge installed"],
+      h1: "How to install on Windows, Mac or Docker.",
+      desc: "Download, install and first launch on every system, what to do about the unsigned-app warning, and how to update without losing data.",
+      intro:
+        "By the end of this guide Penny is open and the first-run tour has started. On Windows and Mac you never need a terminal.",
+      sections: [
+        {
+          h: "Windows: download and run",
+          p: `Download the installer from the <a href="install.html">download page</a> and run it. No Node.js or anything else needed. If SmartScreen warns about an unsigned app, click <b>More info</b>, then <b>Run anyway</b>.`,
+        },
+        {
+          h: "Mac: drag to Applications",
+          p: "Download the dmg that matches your chip. Not sure which? The Apple menu, <b>About This Mac</b>, tells you. Open the file and drag the app to Applications.",
+          list: [
+            "On first launch macOS blocks an unsigned app: open <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>",
+            "If macOS says the app is damaged, run <code>xattr -cr /Applications/Penny.app</code> in Terminal and open it again",
+          ],
+        },
+        {
+          h: "Linux, home server or NAS: Docker",
+          p: `One terminal command checks Docker is installed and running, downloads the latest version and starts it. When it is ready, <code>http://127.0.0.1:41234</code> opens. Copy the exact command from the <a href="install.html">install page</a>.`,
+        },
+        {
+          h: "Go through the tour",
+          p: "On first launch a short tour sets up your profile, a bank or file, a monthly goal and budgets. You can skip any step and come back to it from Settings.",
+        },
+        {
+          h: "Update without losing data",
+          p: "On Windows the update downloads itself and asks to restart. On Mac a banner appears and you run the new installer over the old one. On Docker you rerun the same command, and your data and key are backed up before the update.",
+        },
+      ],
+      know: [
+        "Data lives in %APPDATA%\\Penny\\data on Windows, ~/Library/Application Support/Penny/data on Mac, and a volume named penny-data on Docker.",
+        {
+          kind: "tip",
+          text: "After installing, set up an encrypted automatic backup, so a broken computer doesn't take your data with it.",
+        },
+      ],
+      faq: [
+        [
+          "Why is there an unsigned-app warning?",
+          "The app isn't signed with a developer certificate yet. The code is open to inspect on GitHub, and the warning only shows on first launch.",
+        ],
+        [
+          "Can I install it on several computers?",
+          `Yes, but each computer has its own data. To move data between them use <a href="guide-backup-and-move-computers.html">backup and restore</a>.`,
+        ],
+      ],
+    },
+  },
+  {
+    slug: "choose-an-ai-provider",
+    group: "daily",
+    level: "mid",
+    related: ["ai", "privacy", "transactions"],
+    he: {
+      title: "בחירת ספק AI",
+      time: "כ-10 דקות",
+      needs: ["האפליקציה מותקנת", "מפתח API של Claude או OpenAI, או Ollama מותקן, אם בוחרים בהם"],
+      h1: "איך בוחרים AI שמסווג תנועות ועונה על שאלות, או עובדים בלי AI.",
+      desc: "ההבדל בין מודל מקומי ב-Ollama, ספק בענן עם מפתח משלכם, וכלי CLI. מה יוצא מהמחשב בכל אפשרות, ואיפה מגדירים.",
+      intro:
+        "AI הוא תוספת, לא חובה. האפליקציה עובדת מלא גם בלעדיו. המדריך עוזר לבחור לפי מה שחשוב לכם: פרטיות, איכות או עלות.",
+      sections: [
+        {
+          h: "מחליטים מה חשוב לכם",
+          p: "שלוש דרכים, ואפשר לשנות בכל רגע:",
+          list: [
+            "<b>בלי AI:</b> כללים וסיווג ידני. שום דבר לא יוצא מהמחשב",
+            "<b>Ollama (מקומי):</b> מודל שרץ במחשב שלכם. פרטי לגמרי, איטי יותר במחשב חלש",
+            "<b>ספק בענן עם מפתח API:</b> Claude או OpenAI. התשובות טובות יותר, והתעריף לפי הספק",
+          ],
+        },
+        {
+          h: "נכנסים להגדרות",
+          p: "פותחים <b>הגדרות ← ספק AI</b>. שם בוחרים את הספק ורואים את המצב שלו.",
+        },
+        {
+          h: "Ollama: מתקינים ומחברים",
+          p: "מתקינים את Ollama מהאתר שלו ומפעילים אותו. האפליקציה מזהה אותו לבד ומציגה <b>Ollama רץ על</b> והכתובת. אם הוא לא זוהה, בודקים את <b>כתובת Ollama</b> בכרטיס <b>הגדרות Ollama</b>.",
+        },
+        {
+          h: "ספק בענן: מדביקים מפתח",
+          p: "יוצרים מפתח API אצל הספק ומדביקים אותו. המפתח נשמר מוצפן ב-AES-256-GCM במחשב שלכם, ונשלח רק לספק שבחרתם.",
+        },
+        {
+          h: "בודקים שזה עובד",
+          p: `מסווגים כמה תנועות או שואלים שאלה על ההוצאות. אם התוצאה לא מדויקת, מוסיפים <a href="feature-transactions-rules.html">כללים</a>, והם קודמים ל-AI.`,
+        },
+      ],
+      know: [
+        {
+          kind: "warn",
+          text: "עם ספק בענן, תיאורי התנועות שנשלחים לסיווג עוברים לספק. אם זה לא מתאים לכם, בחרו Ollama או עבדו בלי AI.",
+        },
+        "שימוש בספק בענן מחויב לפי התעריף של הספק, ולא דרכנו.",
+      ],
+      faq: [
+        [
+          "איזה ספק הכי מדויק?",
+          "ספקי ענן בדרך כלל מדויקים יותר, ו-Ollama תלוי במודל ובמחשב. כללים קבועים מדויקים בכל מצב.",
+        ],
+        ["אפשר להחליף ספק בהמשך?", "כן, בכל רגע מאותו מסך. הנתונים לא משתנים."],
+      ],
+    },
+    en: {
+      title: "Choose an AI provider",
+      time: "About 10 minutes",
+      needs: [
+        "Penny installed",
+        "A Claude or OpenAI API key, or Ollama installed, if you pick them",
+      ],
+      h1: "How to pick an AI that sorts transactions and answers questions, or skip AI.",
+      desc: "The difference between a local Ollama model, a cloud provider with your own key and CLI tools. What leaves your computer with each, and where to set it up.",
+      intro:
+        "AI is an extra, not a requirement. Penny works fully without it. This guide helps you choose by what matters to you: privacy, quality or cost.",
+      sections: [
+        {
+          h: "Decide what matters to you",
+          p: "Three ways, and you can switch any time:",
+          list: [
+            "<b>No AI:</b> rules and manual categories. Nothing leaves your computer",
+            "<b>Ollama (Local):</b> a model running on your computer. Fully private, slower on a weak machine",
+            "<b>Cloud provider with an API key:</b> Claude or OpenAI. Better answers, billed at the provider's rate",
+          ],
+        },
+        {
+          h: "Open Settings",
+          p: "Go to <b>Settings → AI provider</b>. Pick the provider there and see its status.",
+        },
+        {
+          h: "Ollama: install and connect",
+          p: "Install Ollama from its website and start it. Penny detects it and shows <b>Ollama running on</b> with the address. If it isn't detected, check the <b>Ollama URL</b> in the <b>Ollama configuration</b> card.",
+        },
+        {
+          h: "Cloud provider: paste a key",
+          p: "Create an API key with the provider and paste it. The key is stored encrypted with AES-256-GCM on your computer, and sent only to the provider you chose.",
+        },
+        {
+          h: "Check it works",
+          p: `Categorize a few transactions or ask a question about your spending. If results are off, add <a href="feature-transactions-rules.html">rules</a>; they run before AI.`,
+        },
+      ],
+      know: [
+        {
+          kind: "warn",
+          text: "With a cloud provider, the transaction descriptions sent for categorizing go to that provider. If that doesn't suit you, pick Ollama or skip AI.",
+        },
+        "Cloud usage is billed by the provider at its rate, not through us.",
+      ],
+      faq: [
+        [
+          "Which provider is most accurate?",
+          "Cloud providers are usually more accurate; Ollama depends on the model and the computer. Fixed rules are accurate either way.",
+        ],
+        [
+          "Can I switch providers later?",
+          "Yes, any time from the same screen. Your data doesn't change.",
+        ],
+      ],
+    },
+  },
+  {
+    slug: "lock-the-app-and-use-your-phone",
+    group: "keep",
+    level: "mid",
+    related: ["privacy", "anywhere", "household"],
+    he: {
+      title: "נעילה וגישה מהטלפון",
+      time: "כ-10 דקות",
+      needs: ["האפליקציה מותקנת", "טלפון ומחשב באותה רשת ביתית"],
+      h1: "איך נועלים את האפליקציה ופותחים אותה מהטלפון בבית.",
+      desc: "סיסמה לאפליקציה, נעילה אחרי חוסר פעילות, הסתרת סכומים על המסך, ופתיחה מהטלפון ברשת הביתית בלבד.",
+      intro:
+        "אחרי המדריך האפליקציה ננעלת כשלא משתמשים בה, ואפשר לבדוק את המצב מהטלפון בסלון בלי להעלות שום דבר לענן.",
+      sections: [
+        {
+          h: "מפעילים נעילה",
+          p: "נכנסים ל<b>הגדרות ← פרטיות ואבטחה</b>, לכרטיס <b>נעילת האפליקציה</b>, ובוחרים סיסמה של לפחות 8 תווים: סיסמה, או קוד של 8 ספרות ומעלה. כשהאפליקציה נעולה, מפתח ההצפנה לא נשמר על הדיסק בלי הסיסמה.",
+        },
+        {
+          h: "קובעים מתי לנעול",
+          p: "באותו כרטיס בוחרים <b>נעילה אחרי חוסר פעילות</b>, כך שמחשב שנשאר פתוח לא חושף את הנתונים.",
+        },
+        {
+          h: "מסתירים סכומים כשמישהו לידכם",
+          p: "<b>מצב פרטיות</b> מסתיר סכומים על המסך. מפעילים אותו מאותו עמוד או בקיצור המקלדת שמוצג שם.",
+        },
+        {
+          h: "פותחים גישה מהטלפון",
+          p: "בכרטיס <b>גישה מהטלפון ברשת הביתית</b> מפעילים את הגישה במפורש. היא דורשת נעילה פעילה, ועובדת רק כשהטלפון מחובר לאותה רשת ביתית.",
+        },
+      ],
+      know: [
+        { kind: "warn", text: "אל תפתחו את הפורט לאינטרנט בנתב. הגישה מיועדת לרשת הביתית בלבד." },
+        {
+          kind: "tip",
+          text: `מחוץ לבית, <a href="guide-connect-the-telegram-bot.html">בוט הטלגרם</a> שולח סיכומים והתראות.`,
+        },
+      ],
+      faq: [
+        [
+          "שכחתי את הסיסמה. מה עושים?",
+          `משחזרים מ<a href="guide-backup-and-move-computers.html">גיבוי מוצפן</a>. בלי הסיסמה אי אפשר לפתוח את מפתח ההצפנה, וזו בדיוק ההגנה.`,
+        ],
+        ["יש אפליקציה בחנות?", "לא. פותחים את האפליקציה בדפדפן של הטלפון, ברשת הביתית."],
+      ],
+    },
+    en: {
+      title: "Lock the app and use your phone",
+      time: "About 10 minutes",
+      needs: ["Penny installed", "Phone and computer on the same home network"],
+      h1: "How to lock Penny and open it from your phone at home.",
+      desc: "An app passphrase, lock after idle, hiding amounts on screen, and opening it from your phone on your home network only.",
+      intro:
+        "After this guide Penny locks when you're not using it, and you can check things from your phone on the couch without uploading anything to a cloud.",
+      sections: [
+        {
+          h: "Turn on the lock",
+          p: "Go to <b>Settings → Privacy &amp; security</b>, the <b>App lock</b> card, and pick a passphrase of at least 8 characters: a passphrase, or a PIN of 8 or more digits. While locked, the encryption key isn't kept on disk without it.",
+        },
+        {
+          h: "Choose when to lock",
+          p: "In the same card choose <b>Lock after idle</b>, so a computer left open doesn't expose your data.",
+        },
+        {
+          h: "Hide amounts when someone's nearby",
+          p: "<b>Privacy mode</b> hides amounts on screen. Turn it on from the same page or with the keyboard shortcut shown there.",
+        },
+        {
+          h: "Turn on phone access",
+          p: "In the <b>Phone access on your home network</b> card, turn access on explicitly. It needs the lock on, and works only while the phone is on the same home network.",
+        },
+      ],
+      know: [
+        {
+          kind: "warn",
+          text: "Don't open the port to the internet on your router. Access is meant for the home network only.",
+        },
+        {
+          kind: "tip",
+          text: `Away from home, the <a href="guide-connect-the-telegram-bot.html">Telegram bot</a> sends summaries and alerts.`,
+        },
+      ],
+      faq: [
+        [
+          "I forgot the passphrase. What now?",
+          `Restore from an <a href="guide-backup-and-move-computers.html">encrypted backup</a>. Without the passphrase the encryption key can't be opened; that is the protection.`,
+        ],
+        [
+          "Is there an app in the store?",
+          "No. Open Penny in your phone's browser, on your home network.",
+        ],
+      ],
+    },
+  },
 ];
 
 export default pages;
