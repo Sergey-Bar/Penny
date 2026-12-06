@@ -1168,6 +1168,24 @@ test("wide footer columns stay open: their headings are not tab stops and do not
 });
 
 test("the download sheet leads with this machine's file as a large card", async ({ page }) => {
+  // site.js reads the latest release for the version and the file links; the size comes from that release's tag.
+  const dl = "https://github.com/Sergey-Bar/Penny/releases/download/v1.2.0/";
+  await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases/latest", (r) =>
+    r.fulfill({
+      json: {
+        tag_name: "v1.2.0",
+        assets: [
+          "Penny-Setup-1.2.0.exe",
+          "Penny-1.2.0-arm64.dmg",
+          "Penny-1.2.0-x64.dmg",
+          "SHA256SUMS.txt",
+        ].map((name) => ({
+          name,
+          browser_download_url: dl + name,
+        })),
+      },
+    }),
+  );
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases/tags/**", (r) =>
     r.fulfill({
       json: {

@@ -175,6 +175,47 @@ if (downloadDialog) {
     option.addEventListener("click", () => setTimeout(() => downloadDialog.close(), 120));
 }
 
+// Downloads follow the latest published release. The markup carries stable fallbacks (the releases
+// page); this fills the exact asset URLs and the version from one cached API call, so a release does
+// not require a website edit. GitHub allows 60 anonymous calls an hour, hence the session cache.
+const RELEASE_KEY = "penny.latest-release";
+const latestRelease = async () => {
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(RELEASE_KEY) || "null");
+    if (cached && Date.now() - cached.at < 3_600_000) return cached.release;
+  } catch {}
+  const r = await fetch("https://api.github.com/repos/Sergey-Bar/Penny/releases/latest", {
+    headers: { Accept: "application/vnd.github+json" },
+  });
+  if (!r.ok) throw new Error(String(r.status));
+  const release = await r.json();
+  try {
+    sessionStorage.setItem(RELEASE_KEY, JSON.stringify({ at: Date.now(), release }));
+  } catch {}
+  return release;
+};
+const downloadFiles = [...document.querySelectorAll("[data-download-file]")];
+const versionLabels = [...document.querySelectorAll("[data-release-version]")];
+if (downloadFiles.length || versionLabels.length) {
+  latestRelease()
+    .then((release) => {
+      const v = String(release.tag_name || "").replace(/^v/, "");
+      const asset = (name) => release.assets?.find((a) => a.name === name)?.browser_download_url;
+      const files = {
+        win: asset(`Penny-Setup-${v}.exe`),
+        "mac-arm64": asset(`Penny-${v}-arm64.dmg`),
+        "mac-x64": asset(`Penny-${v}-x64.dmg`),
+        checksums: asset("SHA256SUMS.txt"),
+      };
+      for (const el of versionLabels) if (release.tag_name) el.textContent = release.tag_name;
+      for (const link of downloadFiles) {
+        const href = files[link.dataset.downloadFile];
+        if (href) link.href = href;
+      }
+    })
+    .catch(() => {}); // stable fallback beats a wrong asset
+}
+
 // Site-wide accessibility controls. The menu is a non-modal dialog so visitors can
 // keep their place and continue browsing while settings are applied immediately.
 const a11yKey = "penny.site.a11y";

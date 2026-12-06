@@ -112,17 +112,18 @@ before this work and is not part of the remediation.
 
 | Gate                                | Status    | Evidence |
 | ----------------------------------- | --------- | -------- |
-| Baseline captured on base SHA       | verifying | `docs/qa/p0-baseline-v1.2.md` records v1.1.3 and the v1.2.0 candidate |
-| Independent code review + hygiene   | verifying | `docs/qa/code-review-v1.2.md`; all code-level blocking findings fixed |
-| `npm run qa:all` on release commit  | verifying | full gate passes on the working tree; no commit yet |
+| Baseline captured on base SHA       | closed    | `docs/qa/p0-baseline-v1.2.md` records v1.1.3 and the v1.2.0 candidate |
+| Independent code review + hygiene   | closed    | `docs/qa/code-review-v1.2.md`; all code-level blocking findings fixed |
+| `npm run qa:all` on release commit  | closed    | tag `v1.2.0` gate exit 0 |
 | P0 e2e chain + three nightlies      | verifying | P0 52/52 three consecutive runs; rest 76; nightly routes 105; calendar nights external |
-| Restore drill                       | verifying | `restore:drill` 1,000 transactions, 108 migrations, key+files restored |
-| Security gate + ZAP                 | verifying | gate pass; ZAP baseline 0 FAIL / 2 reviewed WARN on the built container |
-| Visual gate (81/81)                 | verifying | 81/81 passed after intentional baseline update for the new IA |
-| Install matrix / Docker             | verifying | 5/5 scopes; image built, healthy, volume persisted across restart |
+| Restore drill                       | closed    | `restore:drill` 1,000 transactions, 108 migrations, key+files restored |
+| Security gate + ZAP                 | closed    | gate pass; ZAP baseline 0 FAIL / 2 reviewed WARN on the built container |
+| Visual gate (81/81)                 | closed    | 81/81 passed after intentional baseline update for the new IA |
+| Install matrix / Docker             | closed    | 5/5 scopes; image built, healthy, volume persisted across restart |
 | 5-user onboarding study             | n/a       | needs human participants; not substitutable |
 | 20-task usability panel             | n/a       | automated panel in `docs/qa/usability-panel-v1.2.md`; human panel external |
 | Design review 9+/10                 | verifying | internal 9.0/10 in `docs/qa/design-review-v1.2.md`; external sign-off external |
+| Release published                   | closed    | https://github.com/Sergey-Bar/Penny/releases/tag/v1.2.0 on `1857b0b4` |
 
 ## Evidence comment template
 

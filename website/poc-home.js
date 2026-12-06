@@ -1184,15 +1184,16 @@ async function initDownload(dialog) {
   sized.observe(dialog, { attributes: true, attributeFilter: ["open"] });
   if (os === "mac") {
     const arch = await navigator.userAgentData?.getHighEntropyValues?.(["architecture"]).then((v) => v.architecture, () => null);
-    const intel = arch === "x86" && rows.find((r) => r.href.endsWith("-x64.dmg"));
+    const intel = arch === "x86" && rows.find((r) => r.dataset.downloadFile === "mac-x64");
     if (intel) row.before((row = intel));
   }
   // The file for this machine becomes the large card: what it is, its version, arch and (once GitHub answers) size.
   row.classList.add("is-recommended");
   const name = row.querySelector("b").firstChild.textContent.trim();
-  const version = dialog.querySelector(".download-ver")?.textContent.trim();
+  // site.js fills the version label and the file links from the latest release, so read them when the sheet opens.
+  const version = () => dialog.querySelector(".download-ver")?.textContent.trim().match(/^v\d.*/)?.[0];
   const copy = row.querySelector(".download-copy");
-  const meta = Object.assign(document.createElement("span"), { className: "download-meta", dir: "ltr", textContent: [version, row.dataset.arch].filter(Boolean).join(" · ") });
+  const meta = Object.assign(document.createElement("span"), { className: "download-meta", dir: "ltr", textContent: [version(), row.dataset.arch].filter(Boolean).join(" · ") });
   copy.prepend(Object.assign(document.createElement("span"), { className: "download-rec", textContent: he ? "מתאים למחשב שלכם" : "Right for your computer" }));
   copy.append(meta);
   row.append(Object.assign(document.createElement("span"), { className: "download-cta", textContent: he ? `הורדה ל-${name}` : `Download for ${name}` }));
@@ -1201,7 +1202,9 @@ async function initDownload(dialog) {
   onOpen = async () => {
     sized.disconnect();
     onOpen = null;
-    const size = await releaseSize(version, row.href.split("/").pop());
+    const tag = version();
+    meta.textContent = [tag, row.dataset.arch].filter(Boolean).join(" · ");
+    const size = await releaseSize(tag, row.href.split("/").pop());
     if (size) meta.textContent += ` · ${Math.round(size / 1048576)} MB`;
   };
   if (dialog.open) onOpen();

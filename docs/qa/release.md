@@ -101,7 +101,32 @@ SHA256SUMS, SBOM, source archives and SLSA attestation (installer checksum verif
 Still not executed: external penetration test and the destructive Windows VM install scenarios
 (Task Scheduler/hosts/update rollback), which need an isolated Windows VM. The plaintext-database
 risk remains accepted with the documented compensating controls and 2027-06-01 expiry.
+## v1.2.0 (2026-12-06)
 
-## v1.2.0 candidate (2026-12-06)
+- Branch `release/v1.2.0-p0`; code review and ledger in `docs/qa/code-review-v1.2.md` and
+  `docs/qa/p0-remediation-ledger.md`.
+- Final gate on the clean candidate: `qa:all` exit 0, 5,757 tests, 96.18/90.83/96.61/97.57 server
+  coverage, 278 components.
+- E2E: P0 52/52 three consecutive runs, rest 76/76, nightly routes 105, Linux visual 81/81 in the
+  pinned v1.64.1 image.
+- Upgrade: v1.1.3 -> 110 simulation, backup + FK check + legacy step mapping, and install-matrix
+  upgrade scope.
+- Docker image builds with `PENNY_RUN_TESTS=0`, starts healthy and persists a volume; ZAP baseline
+  0 FAIL / 2 reviewed WARN.
+- 21 P0 issues closed with commit evidence; human studies, external pentest and the documented
+  loopback Host residual remain external.
+- Published: https://github.com/Sergey-Bar/Penny/releases/tag/v1.2.0 on `1857b0b4`.
+- The website v1.2.0 download/changelog update is PR #418; future releases use stable
+  `releases/latest` links and the release workflow's CHANGELOG-derived notes.
 
-- Branch elease/v1.2.0-p0; code review and ledger in docs/qa/code-review-v1.2.md and docs/qa/p0-remediation-ledger.md.- Final gate on the clean candidate: qa:all exit 0, 5,748 tests, 96.17/90.82/96.61/97.57 server coverage, 278 components.- E2E: P0 52/52 three consecutive runs, rest 76/74, nightly routes 105, Linux visual 81/81 in the pinned v1.64.1 image.- Upgrade: v1.1.3 -> 110 simulation, backup + FK check + legacy step mapping, and install-matrix upgrade scope.- Docker image builds with PENNY_RUN_TESTS=0, starts healthy and persists a volume; ZAP baseline 0 FAIL / 2 reviewed WARN.- 21 P0 issues closed with commit evidence; human studies, external pentest and the documented loopback Host residual remain external.
+### Release contract (enforced)
+
+- `npm run check:release` fails if `package.json`, `package-lock.json`, `sonar-project.properties`,
+  `ROADMAP.md` and the `CHANGELOG.md` section disagree.
+- It also fails if the website contains a versioned `releases/download/v...` URL, a hardcoded
+  `download-ver`, `softwareVersion` or a versioned installer name.
+- `site.js` resolves the latest release version and asset names at runtime; downloads update without
+  a website edit. The release workflow extracts the GitHub release body from `CHANGELOG.md`, so no
+  second notes file can go stale.
+- `AGENTS.md` carries the same contract for every AI. If a release detail is missed, fix the
+  automation, not just the generated HTML.

@@ -1,0 +1,79 @@
+// Release contract: the package version, CHANGELOG, lockfile, roadmap and website downloads must
+// agree before a tag can ship. `--notes` prints the exact CHANGELOG section the release workflow
+// publishes, so there is no second notes file to drift.
+import fs from "node:fs";
+import path from "node:path";
+import process from "node:process";
+
+const root = process.cwd();
+const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+const version = String(pkg.version);
+const errors = [];
+const fail = (message) => errors.push(message);
+
+const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const changelog = fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
+const heading = new RegExp(`^## \\[${escape(version)}\\] - \\d{4}-\\d{2}-\\d{2}$`, "m");
+if (!heading.test(changelog)) {
+  fail(`CHANGELOG.md has no "## [${version}] - YYYY-MM-DD" section`);
+}
+const start = changelog.search(heading);
+let section = "";
+if (start >= 0) {
+  const rest = changelog.slice(start);
+  const next = rest.slice(1).search(/^## \[/m);
+  section = (next >= 0 ? rest.slice(0, next + 1) : rest).trimEnd();
+  const body = section.split("\n").slice(1).join("\n").trim();
+  if (!body) fail(`CHANGELOG.md section for ${version} is empty`);
+}
+
+const lock = JSON.parse(fs.readFileSync(path.join(root, "package-lock.json"), "utf8"));
+if (lock.version !== version || lock.packages?.[""]?.version !== version) {
+  fail(`package-lock.json is not at ${version}; run npm install --package-lock-only`);
+}
+const sonar = fs.readFileSync(path.join(root, "sonar-project.properties"), "utf8");
+if (!sonar.includes(`sonar.projectVersion=${version}`)) {
+  fail(`sonar-project.properties is not at ${version}`);
+}
+const roadmap = fs.readFileSync(path.join(root, "ROADMAP.md"), "utf8");
+const roadmapVersion = /^\*\*Version:\*\* `([^`]+)`/m.exec(roadmap)?.[1];
+if (roadmapVersion && roadmapVersion !== version) {
+  fail(`ROADMAP.md says ${roadmapVersion}, package says ${version}`);
+}
+
+const websiteFiles = [];
+const walk = (dir) => {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) walk(file);
+    else if (entry.name.endsWith(".html")) websiteFiles.push(file);
+  }
+};
+walk(path.join(root, "website"));
+let stableDownloads = 0;
+for (const file of websiteFiles) {
+  const html = fs.readFileSync(file, "utf8");
+  if (/releases\/download\/v\d/.test(html))
+    fail(`${path.relative(root, file)} uses a versioned release URL; use releases/latest`);
+  if (/<bdi class="download-ver"[^>]*>\s*v\d/.test(html))
+    fail(`${path.relative(root, file)} hardcodes the download version`);
+  if (/"softwareVersion"\s*:/.test(html))
+    fail(`${path.relative(root, file)} hardcodes softwareVersion in JSON-LD`);
+  if (/Penny-Setup-\d+\.\d+\.\d+\.exe/.test(html))
+    fail(`${path.relative(root, file)} names a versioned installer in copy`);
+  stableDownloads += (html.match(/data-download-file=/g) ?? []).length;
+}
+if (stableDownloads === 0) fail("website has no data-download-file links");
+if (!websiteFiles.some((file) => fs.readFileSync(file, "utf8").includes("data-release-version")))
+  fail("website has no data-release-version label");
+
+if (errors.length) {
+  for (const error of errors) console.error(`release: ${error}`);
+  process.exit(1);
+}
+
+if (process.argv.includes("--notes")) {
+  process.stdout.write(`${section}\n`);
+} else {
+  console.log(`release contract ok: v${version}, ${stableDownloads} stable download links`);
+}

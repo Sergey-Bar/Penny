@@ -7,3 +7,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Release contract (mandatory for every AI)
+
+- A version is not releasable until `npm run check:release` passes. Every `package.json` bump needs a matching `## [x.y.z] - YYYY-MM-DD` entry in `CHANGELOG.md`; the release notes are generated from that section, not a second file.
+- Website download links must stay stable: use `data-download-file` plus `https://github.com/Sergey-Bar/Penny/releases/latest`, never a versioned `releases/download/v...` URL or a hardcoded `download-ver`/`softwareVersion`. `site.js` resolves the latest asset names at runtime.
+- `ROADMAP.md`, `sonar-project.properties` and `package-lock.json` must match `package.json`; `check:release` enforces them.
+- The release workflow runs `check:release` in the gate, derives the GitHub release body from `CHANGELOG.md`, and is the only publisher. Do not hand-edit release notes or download URLs.
+- If a release or download detail is missed, fix the automation, not just the generated HTML.
