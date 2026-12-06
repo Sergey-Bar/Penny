@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // P0: a phone opens Penny over plain http://<lan-ip>:41234. That origin is not a secure context,
-// so crypto.randomUUID is missing. Before v1.1.1 every mutation threw before fetch; this spec
+// so crypto.randomUUID is missing. Before v1.1.3 every mutation threw before fetch; this spec
 // removes randomUUID (and reports isSecureContext=false) to reproduce the LAN phone and proves a
 // manual transaction still reaches the server.
 const DESCRIPTION = "QA LAN HTTP 2468";
