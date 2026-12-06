@@ -31,9 +31,9 @@ describe("person loan queries", () => {
       { id, person: "Dana", principal: 10_000, events: [] },
     ]);
 
-    expect(
-      repo.updatePersonLoan(1, id, { ...input, principal: 9_000, note: "no interest" }),
-    ).toBe(true);
+    expect(repo.updatePersonLoan(1, id, { ...input, principal: 9_000, note: "no interest" })).toBe(
+      true,
+    );
     expect(repo.listPersonLoans(1)[0]).toMatchObject({ principal: 9_000, note: "no interest" });
     expect(repo.updatePersonLoan(1, 999_999, input)).toBe(false);
 

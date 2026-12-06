@@ -107,9 +107,7 @@ beforeAll(async () => {
     },
   ]);
   db.getDb()
-    .prepare(
-      "UPDATE assets SET details = ? WHERE workspace_id = 1 AND name = 'Pension'",
-    )
+    .prepare("UPDATE assets SET details = ? WHERE workspace_id = 1 AND name = 'Pension'")
     .run(JSON.stringify({ status: "active", lastDeposit: "2026-09-01", regularDeposit: 1_000 }));
   db.getDb()
     .prepare("INSERT INTO dismissed_suggestions (workspace_id, key) VALUES (1, 'payday:10')")
