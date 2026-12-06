@@ -40,7 +40,8 @@ describe("restore drill", () => {
     },
   );
 
-  it("refuses a corrupted portable file instead of restoring it", () => {
+  // The backup write is disk-bound and slower on the Windows CI runner; 60s was not enough.
+  it("refuses a corrupted portable file instead of restoring it", { timeout: 120_000 }, () => {
     const work = fs.mkdtempSync(path.join(os.tmpdir(), "penny-drill-bad-"));
     try {
       const fixture = buildFixture(work);

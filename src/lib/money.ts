@@ -174,7 +174,7 @@ export function shekels(n: number, locale: string): string {
 
 /**
  * Rounds a money value to agorot without float drift: Math.round(1.005 * 100) is 100, not 101,
- * because 1.005 is really 1.00499999â€¦ â€” so half-up rounding silently loses a cent.
+ * because 1.005 is really 1.00499999… — so half-up rounding silently loses a cent.
  */
 export const roundCents = (n: number): number => {
   if (!Number.isFinite(n)) return 0;
