@@ -46,12 +46,28 @@ describe("relevantStages", () => {
     expect(ids).toEqual(["divorce", "freelance", "home"]);
   });
   it("every stage has 4–8 items and https links", () => {
-    expect(LIFE_STAGES).toHaveLength(17);
+    expect(LIFE_STAGES).toHaveLength(18);
     for (const s of LIFE_STAGES) {
       expect(s.items.length).toBeGreaterThanOrEqual(4);
       expect(s.items.length).toBeLessThanOrEqual(8);
       for (const l of s.links) expect(l.url).toMatch(/^https:\/\//);
+      for (const item of s.items) {
+        if (item.url) expect(item.url).toMatch(/^https:\/\//);
+        if (item.href) expect(item.href.startsWith("/")).toBe(true);
+      }
     }
+  });
+
+  it("shows the common-law checklist only for common-law partners", () => {
+    expect(relevantStages(h({ relationshipStatus: "commonLaw" }), today)).toContain("commonLaw");
+    expect(relevantStages(h({ relationshipStatus: "married" }), today)).not.toContain("commonLaw");
+    const stage = LIFE_STAGES.find((s) => s.id === "commonLaw")!;
+    expect(stage.items.map((i) => i.id)).toEqual([
+      "commonLaw-1",
+      "commonLaw-2",
+      "commonLaw-3",
+      "commonLaw-4",
+    ]);
   });
 });
 
@@ -61,6 +77,20 @@ describe("parseProgress", () => {
       birth: ["birth-1"],
     });
     expect(parseProgress(null)).toEqual({});
+  });
+
+  it("loads old stage keys and new per-member keys", () => {
+    expect(
+      parseProgress({
+        estate: ["estate-1"],
+        "commonLaw:m1": ["commonLaw-1", "commonLaw-4", "nope"],
+        "commonLaw:bad:id": ["commonLaw-1"],
+        "commonLaw:m2": "bad",
+      }),
+    ).toEqual({
+      estate: ["estate-1"],
+      "commonLaw:m1": ["commonLaw-1", "commonLaw-4"],
+    });
   });
 });
 

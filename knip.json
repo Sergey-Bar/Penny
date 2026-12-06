@@ -33,6 +33,9 @@
       "exports",
       "types"
     ],
+    "src/server/db/queries/planned.ts": [
+      "exports"
+    ],
     "src/server/sync/orchestrator.ts": [
       "exports",
       "types"

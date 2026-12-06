@@ -38,7 +38,7 @@ export function AccountsOverview() {
   );
   const vehicles = groups.find((g) => g.key === "vehicles")?.total ?? 0;
   const banks = home.data?.bankHealth ?? [];
-  const label = "text-[11px] font-semibold uppercase tracking-wide text-muted-foreground";
+  const label = "text-caption font-semibold uppercase tracking-wide text-muted-foreground";
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap justify-end gap-2">
@@ -54,7 +54,7 @@ export function AccountsOverview() {
       <section aria-label={t("netWorth")} className="home-hero text-start">
         <div className="flex flex-wrap items-end gap-x-12 gap-y-4">
           <div className="min-w-0">
-            <p className="text-[15px] font-medium text-muted-foreground">{t("netWorth")}</p>
+            <p className="text-footnote font-medium text-muted-foreground">{t("netWorth")}</p>
             <p
               className="text-5xl leading-none font-semibold tracking-tight tabular-nums sm:text-6xl"
               data-money
@@ -74,7 +74,7 @@ export function AccountsOverview() {
               .filter(([, v]) => v !== 0)
               .map(([k, v, c]) => (
                 <div key={k}>
-                  <dt className="text-[13px] text-muted-foreground">{k}</dt>
+                  <dt className="text-footnote text-muted-foreground">{k}</dt>
                   <dd className={`text-lg font-semibold tabular-nums ${c}`} data-money>
                     <bdi>{money(v)}</bdi>
                   </dd>

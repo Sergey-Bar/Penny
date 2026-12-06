@@ -64,7 +64,7 @@ export function SidebarAccounts({ onNavigate }: { onNavigate: () => void }) {
       <div className="mb-1 flex items-center justify-between px-2">
         <h2
           id="sidebar-accounts"
-          className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
+          className="text-caption font-semibold uppercase tracking-wide text-muted-foreground"
         >
           {t("title")}
         </h2>
@@ -127,7 +127,7 @@ export function SidebarAccounts({ onNavigate }: { onNavigate: () => void }) {
                       <Link
                         href={`/accounts/${a.id}`}
                         onClick={onNavigate}
-                        className="flex min-h-8 items-center gap-2 rounded-md ps-8 pe-2 text-[13px] text-muted-foreground hover:bg-sidebar-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                        className="flex min-h-8 items-center gap-2 rounded-md ps-8 pe-2 text-footnote text-muted-foreground hover:bg-sidebar-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                       >
                         {(() => {
                           const Icon = TYPE_ICON[a.type];
@@ -162,7 +162,7 @@ export function SidebarAccounts({ onNavigate }: { onNavigate: () => void }) {
                 return (
                   <li key={`provider:${entry.providerKey}`}>
                     <details className="group/prov">
-                      <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-md ps-6 pe-2 text-[13px] text-muted-foreground hover:bg-sidebar-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+                      <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-md ps-6 pe-2 text-footnote text-muted-foreground hover:bg-sidebar-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
                         <ChevronDown
                           className="size-3 shrink-0 text-muted-foreground transition-transform -rotate-90 rtl:rotate-90 group-open/prov:rotate-0 motion-reduce:transition-none"
                           aria-hidden
@@ -194,7 +194,7 @@ export function SidebarAccounts({ onNavigate }: { onNavigate: () => void }) {
                               <Link
                                 href={`/accounts/${a.id}`}
                                 onClick={onNavigate}
-                                className="flex min-h-7 items-center gap-2 rounded-md ps-12 pe-2 text-[12px] text-muted-foreground hover:bg-sidebar-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                                className="flex min-h-7 items-center gap-2 rounded-md ps-12 pe-2 text-caption text-muted-foreground hover:bg-sidebar-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                               >
                                 {(() => {
                                   const Icon = TYPE_ICON[a.type];

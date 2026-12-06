@@ -10,6 +10,7 @@ import {
   ArrowLeftRight,
   BadgePercent,
   CalendarDays,
+  CalendarClock,
   Check,
   Clock,
   Copy,
@@ -38,7 +39,7 @@ import {
   snoozeSuggestion,
 } from "@/lib/api";
 import { translateCategoryName } from "@/lib/i18n-data";
-import { shekels } from "@/lib/money";
+import { formatNumber, formatPercent, shekels } from "@/lib/money";
 import { gentleKey } from "@/lib/gentle";
 import { useGentle } from "@/hooks/use-gentle";
 import type { Suggestion } from "@/lib/suggestions";
@@ -64,6 +65,7 @@ const ICONS: Record<Suggestion["type"], typeof Shield> = {
   spike: Flame,
   emergency: LifeBuoy,
   idle: PiggyBank,
+  pensionGap: CalendarClock,
 };
 /** Suggestions that only inform: confirming just clears them. */
 const INFO: Suggestion["type"][] = [
@@ -224,15 +226,23 @@ export function SuggestionsCard({
         });
       case "emergency":
         return t(g("emergency"), {
-          months: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(s.months),
+          months: formatNumber(s.months, locale, 1),
           target: shekels(s.target, locale),
         });
       case "idle":
         return t(g("idle"), { amount: shekels(s.amount, locale) });
+      case "pensionGap":
+        return t(g(s.monthsMissing == null ? "pensionGapMissing" : "pensionGap"), {
+          name: s.name,
+          member: s.member ?? "",
+          expectedMonth: s.expectedMonth,
+          lastDeposit: s.lastDeposit ?? "",
+          months: s.monthsMissing ?? 0,
+        });
       case "fxMarkup":
         return t(g("fxMarkup"), {
           amount: shekels(s.total, locale),
-          pct: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(s.avgPct),
+          pct: formatPercent(s.avgPct, locale, 1),
           count: s.count,
         });
     }
@@ -259,6 +269,16 @@ export function SuggestionsCard({
                     {tEvidence("source")}:{" "}
                     {insight.evidence[0]?.formula ?? insight.evidence[0]?.label}
                   </p>
+                )}
+                {s.type === "pensionGap" && (
+                  <a
+                    href="https://gemelnet.cma.gov.il"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-0.5 inline-block text-caption font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    {t("pensionGapSource")}
+                  </a>
                 )}
               </div>
               <div className="flex shrink-0 gap-1">

@@ -19,6 +19,13 @@ export const INCOME_SHAPES = [
   "none",
 ] as const;
 export const MONEY_STYLES = ["joint", "mixed", "separate"] as const;
+export const RELATIONSHIP_STATUSES = [
+  "married",
+  "commonLaw",
+  "single",
+  "divorced",
+  "widowed",
+] as const;
 export const LIFE_EVENTS = [
   "birth",
   "firstJob",
@@ -41,6 +48,7 @@ export const HARD_EVENTS: readonly LifeEventType[] = ["jobLoss", "divorce", "ill
 export type MemberRole = (typeof MEMBER_ROLES)[number];
 export type IncomeShape = (typeof INCOME_SHAPES)[number];
 export type MoneyStyle = (typeof MONEY_STYLES)[number];
+export type RelationshipStatus = (typeof RELATIONSHIP_STATUSES)[number];
 export type LifeEventType = (typeof LIFE_EVENTS)[number];
 
 export interface HouseholdMember {
@@ -48,6 +56,8 @@ export interface HouseholdMember {
   name: string;
   role: MemberRole;
   birthYear: number | null;
+  /** Child only: the household member who receives the child allowance. */
+  allowanceRecipientId?: string | null;
 }
 interface LifeEvent {
   id: string;
@@ -59,6 +69,10 @@ export interface Household {
   members: HouseholdMember[];
   incomeShape: IncomeShape | null;
   moneyStyle: MoneyStyle | null;
+  /** Married, common-law, single (one parent), divorced/separated or widowed. */
+  relationshipStatus: RelationshipStatus | null;
+  /** Date of aliyah, YYYY-MM-DD, for the time-limited absorption benefits timeline. */
+  aliyahDate: string | null;
   gentleMode: boolean;
   gentleSuggestionDismissed: boolean;
   /** The Home prompt for the 3-minute welcome was dismissed or completed. */
@@ -70,6 +84,8 @@ export const EMPTY_HOUSEHOLD: Household = {
   members: [],
   incomeShape: null,
   moneyStyle: null,
+  relationshipStatus: null,
+  aliyahDate: null,
   gentleMode: false,
   gentleSuggestionDismissed: false,
   welcomeDismissed: false,
@@ -100,6 +116,14 @@ function date(v: unknown): string {
   if (typeof v !== "string" || !DATE_RE.test(v)) throw new Error("invalid date");
   return v;
 }
+function optionalDate(v: unknown): string | null {
+  return v == null || v === "" ? null : date(v);
+}
+function optionalId(v: unknown): string | null {
+  if (v == null || v === "") return null;
+  if (typeof v !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(v)) throw new Error("invalid id");
+  return v;
+}
 
 // Validates untrusted input (request body or stored JSON); throws on bad shape.
 export function parseHousehold(raw: unknown): Household {
@@ -110,9 +134,13 @@ export function parseHousehold(raw: unknown): Household {
       name: str(m.name),
       role: oneOf(MEMBER_ROLES, m.role),
       birthYear: m.birthYear == null ? null : Math.round(amount(m.birthYear)),
+      allowanceRecipientId: optionalId(m.allowanceRecipientId),
     })),
     incomeShape: o.incomeShape == null ? null : oneOf(INCOME_SHAPES, o.incomeShape),
     moneyStyle: o.moneyStyle == null ? null : oneOf(MONEY_STYLES, o.moneyStyle),
+    relationshipStatus:
+      o.relationshipStatus == null ? null : oneOf(RELATIONSHIP_STATUSES, o.relationshipStatus),
+    aliyahDate: optionalDate(o.aliyahDate),
     gentleMode: o.gentleMode === true,
     gentleSuggestionDismissed: o.gentleSuggestionDismissed === true,
     welcomeDismissed: o.welcomeDismissed === true,
@@ -122,6 +150,11 @@ export function parseHousehold(raw: unknown): Household {
       date: date(e.date),
     })),
   };
+}
+
+/** Stable shape for storage; the parser already drops unknown fields. */
+export function serializeHousehold(h: Household): string {
+  return JSON.stringify(parseHousehold(h));
 }
 
 export function shouldSuggestGentle(h: Household): boolean {

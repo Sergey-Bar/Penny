@@ -1,6 +1,7 @@
 "use client";
 
 import { CATEGORY_COLORS } from "@/components/settings/new-category-dialog";
+import { formatNumber } from "@/lib/money";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useMessages, useTranslations } from "next-intl";
@@ -351,13 +352,13 @@ function BudgetSection({ category, data }: { category: Category; data: CategoryW
             {data ? (
               <p className="text-xs text-muted-foreground">
                 {td("spentThisMonth", {
-                  amount: Math.round(data.spent).toLocaleString("en-IL"),
+                  amount: formatNumber(Math.round(data.spent), "en"),
                 })}
                 {data.vsTypical && data.vsTypical.typical > 0 ? (
                   <>
                     {" "}
                     {td("typical", {
-                      amount: Math.round(data.vsTypical.typical).toLocaleString("en-IL"),
+                      amount: formatNumber(Math.round(data.vsTypical.typical), "en"),
                     })}
                   </>
                 ) : null}

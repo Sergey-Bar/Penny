@@ -3,14 +3,24 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getSuggestions } from "@/lib/api";
+import { getAssets, getSuggestions } from "@/lib/api";
 import { useLocale, useTranslations } from "next-intl";
 import { CardShell } from "@/components/home/card-shell";
 import { NumberField, numberError } from "@/components/ui/number-field";
 import { Segmented } from "@/components/ui/segmented";
-import { shekels } from "@/lib/money";
+import { formatNumber, shekels } from "@/lib/money";
+import { israelToday } from "@/lib/dates";
 import { IL } from "@/lib/il-defaults";
-import { creditCheck, depositPlan, type CreditAnswers } from "@/lib/tax-benefits";
+import { reportedYearToDateDeposit } from "@/lib/pension-overview";
+import {
+  CREDIT_STRUCTURES,
+  creditCheck,
+  depositCeilingProgress,
+  depositPlan,
+  FORM_135_URL,
+  type CreditAnswers,
+  type CreditStructure,
+} from "@/lib/tax-benefits";
 
 /** Empty, negative or junk input counts as 0. */
 const num = (raw: string) => {
@@ -130,12 +140,19 @@ export function CreditPointsChecker() {
   const locale = useLocale();
   const m = (x: number) => shekels(x, locale);
   const [sex, setSex] = useState<CreditAnswers["sex"]>("woman");
+  const [structure, setStructure] = useState<CreditStructure>("married");
   const [kids, setKids] = useState<string[]>(AGE_BANDS.map(() => "0"));
+  const [disabledChild, setDisabledChild] = useState("0");
+  const [institutionCost, setInstitutionCost] = useState("0");
   const [degree, setDegree] = useState<CreditAnswers["degree"]>("none");
   const [service, setService] = useState<CreditAnswers["service"]>("none");
   const [aliyah, setAliyah] = useState(0);
   const [flags, setFlags] = useState({
-    singleParent: false,
+    sharedCustody: false,
+    paysChildSupport: false,
+    remarried: false,
+    paysExSpouseSupport: false,
+    institutionalizedRelative: false,
     changedJobs: false,
     qualifyingTown: false,
   });
@@ -157,19 +174,24 @@ export function CreditPointsChecker() {
     setMoney({ ...money, donations: String(detected) });
   }
 
+  const totalKids = kids.reduce((sum, value) => sum + num(value), 0);
   const r = creditCheck({
     sex,
     children: kids.map(num),
+    structure,
+    singleParent: false,
+    ...flags,
+    disabledChild: num(disabledChild),
+    institutionAnnualCost: num(institutionCost),
     degree,
     service,
     aliyahYear: aliyah,
-    ...flags,
     monthlyGross: num(money.gross),
     donations: num(money.donations),
     lifeInsurance: num(money.lifeInsurance),
     privatePension: num(money.privatePension),
   });
-  const pts = (x: number) => x.toLocaleString(locale, { maximumFractionDigits: 2 });
+  const pts = (x: number) => formatNumber(x, locale, 2);
   const flag = (k: keyof typeof flags) => (
     <Check
       id={`cp-${k}`}
@@ -205,6 +227,15 @@ export function CreditPointsChecker() {
               { value: "man", label: t("man") },
             ]}
           />
+          <Segmented
+            label={t("q_structure")}
+            value={structure}
+            onChange={setStructure}
+            options={CREDIT_STRUCTURES.map((value) => ({
+              value,
+              label: t(`structure_${value}`),
+            }))}
+          />
           <div className="grid grid-cols-1 gap-4 min-[22rem]:grid-cols-2">
             {moneyField("gross")}
           </div>
@@ -226,7 +257,34 @@ export function CreditPointsChecker() {
               />
             ))}
           </div>
-          {flag("singleParent")}
+          {totalKids > 0 && (
+            <div className="grid grid-cols-1 gap-4 min-[22rem]:grid-cols-2">
+              <Field
+                id="cp-disabled-child"
+                label={t("q_disabledChild")}
+                value={disabledChild}
+                unit=""
+                set={setDisabledChild}
+              />
+            </div>
+          )}
+          {structure === "divorced" && (
+            <>
+              {flag("sharedCustody")}
+              {flag("paysChildSupport")}
+              {flag("remarried")}
+              {flags.remarried && flag("paysExSpouseSupport")}
+            </>
+          )}
+          {flag("institutionalizedRelative")}
+          {flags.institutionalizedRelative && (
+            <Field
+              id="cp-institution-cost"
+              label={t("f_institutionCost")}
+              value={institutionCost}
+              set={setInstitutionCost}
+            />
+          )}
         </section>
 
         <section className={group} aria-labelledby="cp-life">
@@ -295,6 +353,47 @@ export function CreditPointsChecker() {
             [t("r_pointValue"), m(IL.creditPointMonthly * 12)],
           ]}
         />
+        {r.lines.length > 0 && (
+          <div className="mt-4">
+            <h3 className="text-footnote font-semibold">{t("creditLinesTitle")}</h3>
+            <ul className="mt-2 space-y-1.5 text-footnote">
+              {r.lines.map((line) => (
+                <li key={line.id} className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="font-medium">{t(`line_${line.id}`)}</span>
+                  <span className="tabular-nums">
+                    {line.points > 0
+                      ? t("linePoints", { points: pts(line.points), amount: m(line.amount) })
+                      : m(line.amount)}
+                  </span>
+                  <span className="text-muted-foreground">
+                    {t("lineSource", { year: line.year, date: line.checkedOn })}
+                  </span>
+                  <a
+                    href={line.source}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    {t("sourceLink")}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <p className="mt-4 text-footnote">
+          <a
+            href={FORM_135_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-primary underline-offset-4 hover:underline"
+          >
+            {t("form135")}
+          </a>
+        </p>
+        <p className="mt-2 text-caption text-muted-foreground">
+          {t("estimateNote", { year: IL.year })}
+        </p>
       </Result>
 
       {r.checks.length > 0 && (
@@ -350,6 +449,42 @@ export function DepositOptimizer() {
     />
   );
 
+  const pensionData = useQuery({ queryKey: ["assets"], queryFn: getAssets }).data;
+  const today = israelToday();
+  const holdings = pensionData?.pension ?? [];
+  const provident = holdings.find((h) => h.type === "provident");
+  const studyFund = holdings.find((h) => h.type === "study_fund");
+  const [ytd, setYtd] = useState<{ invest?: string; study?: string }>({});
+  const investYtd =
+    ytd.invest ?? String(reportedYearToDateDeposit(provident?.regularDeposit ?? null, today));
+  const studyYtd =
+    ytd.study ?? String(reportedYearToDateDeposit(studyFund?.regularDeposit ?? null, today));
+  const yearEnd = `${IL.depositCeilings.year}-12-31`;
+  const ceilingRows = [
+    {
+      key: "invest" as const,
+      label: t("dp_investProvident"),
+      value: investYtd,
+      set: (value: string) => setYtd((cur) => ({ ...cur, invest: value })),
+      progress: depositCeilingProgress({
+        product: "investmentProvident",
+        ytdDeposits: num(investYtd),
+        yearEnd,
+      }),
+    },
+    {
+      key: "study" as const,
+      label: selfEmployed ? t("dp_studySelfEmployed") : t("dp_studyEmployee"),
+      value: studyYtd,
+      set: (value: string) => setYtd((cur) => ({ ...cur, study: value })),
+      progress: depositCeilingProgress({
+        product: selfEmployed ? "studyFundSelfEmployed" : "studyFundEmployee",
+        ytdDeposits: num(studyYtd),
+        yearEnd,
+      }),
+    },
+  ];
+
   return (
     <CardShell>
       <p className="text-footnote text-pretty text-muted-foreground">{t(`dpIntro_${kind}`)}</p>
@@ -369,6 +504,56 @@ export function DepositOptimizer() {
           {field("study")}
         </div>
       </div>
+
+      <section
+        className="mt-6 space-y-4 border-t border-border/60 pt-5"
+        aria-labelledby="dp-ceilings"
+      >
+        <h2 id="dp-ceilings" className="text-headline font-semibold">
+          {t("dp_ceilings")}
+        </h2>
+        <p className="text-footnote text-pretty text-muted-foreground">
+          {t("dp_ceilingsHint", { year: IL.depositCeilings.year })}
+        </p>
+        {ceilingRows.map((row) => (
+          <div key={row.key} className="space-y-2">
+            <h3 className="text-footnote font-semibold">{row.label}</h3>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field id={`dp-ytd-${row.key}`} label={t("dp_ytd")} value={row.value} set={row.set} />
+              <div className="rounded-xl bg-muted/60 px-4 py-3 text-footnote tabular-nums">
+                {t(row.progress.crossed ? "dp_crossed" : "dp_room", {
+                  remaining: m(row.progress.remaining),
+                  over: m(row.progress.over),
+                  ceiling: m(row.progress.ceiling),
+                })}
+              </div>
+            </div>
+            <Rows
+              rows={[
+                [t("dp_ceiling"), m(row.progress.ceiling)],
+                [t("dp_remaining"), m(row.progress.remaining)],
+                [t("dp_over"), m(row.progress.over)],
+                [t("dp_yearEnd"), row.progress.yearEnd],
+              ]}
+            />
+            <p className="text-caption text-pretty text-muted-foreground">
+              {t("dp_sourceNote", {
+                year: row.progress.year,
+                date: row.progress.checkedOn,
+              })}{" "}
+              <a
+                href={row.progress.source}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-primary underline-offset-4 hover:underline"
+              >
+                {t("dp_source")}
+              </a>
+            </p>
+          </div>
+        ))}
+      </section>
+
       <Result>
         <p className="text-title font-semibold text-pretty tabular-nums">
           {r.missed > 0.5 ? t("dpHead", { amount: m(r.missed) }) : t("dpFull")}

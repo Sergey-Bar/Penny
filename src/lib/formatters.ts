@@ -1,21 +1,13 @@
 import type { Locale } from "@/i18n/routing";
-import { formatMoney } from "./money";
 
-function bcp47(locale: Locale | "en-IL" | "he-IL" | undefined): string {
+function bcp47(locale: string | undefined): string {
   if (!locale) return "en-IL";
   if (locale === "he") return "he-IL";
   if (locale === "en") return "en-IL";
   return locale;
 }
 
-/** Legacy two-decimal formatter: the sign is drawn by the caller, so the magnitude is formatted. */
-export function formatCurrency(amount: number, currency = "ILS", locale?: Locale): string {
-  return formatMoney(Math.abs(amount), {
-    locale: bcp47(locale),
-    currency,
-    digits: 2,
-  }).replace(/[\u2066\u2069]/g, "");
-}
+export { formatCurrency } from "./money";
 
 export function formatDate(isoDate: string): string {
   const d = new Date(isoDate);
@@ -102,6 +94,16 @@ export function formatLastSync(
   if (wk < 5) return labels.week(wk);
   const mo = Math.floor(day / 30);
   return labels.monthAgo(mo);
+}
+
+/** Local date and time; date-only call sites should keep using `formatDate`. */
+export function formatDateTime(
+  value: Date | string,
+  locale?: string,
+  options?: Intl.DateTimeFormatOptions,
+): string {
+  const date = typeof value === "string" ? new Date(value) : value;
+  return date.toLocaleString(bcp47(locale), options);
 }
 
 export function formatJerusalemTimeOfDay(iso: string, locale?: Locale): string {

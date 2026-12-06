@@ -35,6 +35,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { IconButton } from "@/components/ui/icon-button";
 import { InfoTip } from "@/components/ui/info-tip";
 import { translateCategoryName } from "@/lib/i18n-data";
+import { formatNumber, shekels } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { PeriodKind } from "@/lib/period";
 import type { CostType, OverviewPayload } from "@/lib/types";
@@ -46,10 +47,7 @@ const COST_COLORS: Record<CostType, string> = {
   unplanned: "var(--chart-5)",
 };
 
-const fmt = (n: number, locale: string) =>
-  Math.round(n).toLocaleString(locale === "he" ? "he-IL" : "en-US");
-// LTR isolate keeps the sign in front of the amount inside Hebrew text.
-const shekels = (n: number, locale: string) => `⁦${n < 0 ? "−" : ""}₪${fmt(Math.abs(n), locale)}⁩`;
+const fmt = (n: number, locale: string) => formatNumber(Math.round(n), locale);
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 
 export function OverviewView() {

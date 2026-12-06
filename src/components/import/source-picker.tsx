@@ -97,6 +97,7 @@ export function SourcePicker({ busy, labels, onFile, onPaste, onDocument }: Prop
       ) : (
         <div className="space-y-2">
           <textarea
+            aria-label={labels.pastePlaceholder}
             value={text}
             onChange={(event) => setText(event.target.value)}
             placeholder={labels.pastePlaceholder}

@@ -333,7 +333,11 @@ function PayEarly() {
           onChange={(n) => set({ returnPct: n })}
         />
       </div>
-      <div className="mt-5 grid gap-4 sm:grid-cols-3" aria-live="polite">
+      <div
+        className="mt-5 grid gap-4 sm:grid-cols-3"
+        aria-label={t("early.summary")}
+        aria-live="polite"
+      >
         <Stat label={t("early.fee")} value={money(fee)} sub={t("early.feeSub")} />
         <Stat
           label={t("early.prepay")}

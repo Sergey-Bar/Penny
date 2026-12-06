@@ -105,7 +105,7 @@ export function NotificationsBell() {
           <span
             aria-hidden
             data-testid="alert-badge"
-            className="absolute -end-1 -top-1 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-4 text-primary-foreground tabular-nums"
+            className="absolute -end-1 -top-1 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-caption font-semibold leading-4 text-primary-foreground tabular-nums"
           >
             {fresh.length > 9 ? "9+" : fresh.length}
           </span>

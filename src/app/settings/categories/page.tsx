@@ -170,7 +170,7 @@ export default function CategoriesSettingsPage() {
             {orphans.length > 0 ? (
               <GroupBlock
                 title={t("ungrouped")}
-                color="#9ca3af"
+                color="var(--muted-foreground)"
                 onSelect={setOpenId}
                 dataById={dataByCategoryId}
                 startOpen

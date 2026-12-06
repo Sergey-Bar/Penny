@@ -376,10 +376,7 @@ export function matchPlanned(
   return { matched, ambiguous };
 }
 
-/**
- * Planned spend between two dates, for the forecast and the budget.
- * @unfinished added in 6a643de (2026-11-21) and not wired in yet; kept for the owner to decide
- */
+/** Planned spend between two dates, for the forecast and the budget. */
 export function plannedSpendBetween(
   workspaceId: number,
   today: string,

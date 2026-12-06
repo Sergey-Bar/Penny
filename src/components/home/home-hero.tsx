@@ -63,7 +63,7 @@ function HeroAction({
           </span>
         ) : null}
       </span>
-      <span className="text-[13px] font-medium">{label}</span>
+      <span className="text-footnote font-medium">{label}</span>
     </>
   );
   const cls =
@@ -207,7 +207,7 @@ export function HomeHero({
           <p className="py-12 text-sm text-muted-foreground">{t("noBalance")}</p>
         ) : (
           <>
-            <p className="mt-6 text-[15px] font-medium text-muted-foreground">
+            <p className="mt-6 text-footnote font-medium text-muted-foreground">
               {t("balance")} · {t("today")}
             </p>
             <p
@@ -236,7 +236,7 @@ export function HomeHero({
             <span className="hero-circle is-primary">
               <Plus className="size-[22px]" strokeWidth={2.4} aria-hidden />
             </span>
-            <span className="text-[13px] font-medium">{t("heroAdd")}</span>
+            <span className="text-footnote font-medium">{t("heroAdd")}</span>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="center" className="min-w-56 bg-popover">
             <DropdownMenuItem onClick={() => router.push("/transactions?add=1")}>
@@ -284,7 +284,7 @@ export function HomeHero({
         >
           {/* The forecast as one line. A dotted rule marks today's balance, so "above or below where I am now" reads
               at a glance; months run along the bottom; where it ends is said in words above the line. */}
-          <p className="flex items-baseline justify-between gap-3 px-5 pt-4 text-[13px] text-muted-foreground">
+          <p className="flex items-baseline justify-between gap-3 px-5 pt-4 text-footnote text-muted-foreground">
             <span>{t("heroAhead")}</span>
             <span data-money>
               {t("heroEnd", {

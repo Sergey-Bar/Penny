@@ -18,6 +18,12 @@ interface LifeLink {
 interface LifeItem {
   id: string;
   text: L;
+  /** Official source for this item; rendered next to it. */
+  url?: string;
+  /** Internal page with the document or tool for this item. */
+  href?: string;
+  year?: number;
+  checkedOn?: string;
 }
 export interface LifeStage {
   id: string;
@@ -192,6 +198,69 @@ export const LIFE_STAGES: LifeStage[] = [
       ["לעדכן מוטבים בפנסיה ובביטוחים", "Update beneficiaries on pension and insurance"],
     ]),
     links: [SWIFTNESS],
+  },
+  {
+    id: "commonLaw",
+    keyItem: "commonLaw-1",
+    title: { he: "בני זוג ללא נישואין", en: "Common-law partners" },
+    intro: {
+      he: "בלי נישואין, הזכויות תלויות במסמכים. ארבע בדיקות קטנות מונעות אי-ודאות.",
+      en: "Without marriage, rights depend on documents. Four small checks remove doubt.",
+    },
+    items: [
+      {
+        id: "commonLaw-1",
+        text: {
+          he: "לוודא שבן/בת הזוג רשומים כמוטבים בכל מוצרי הפנסיה",
+          en: "Make sure the partner is named as beneficiary on every pension product",
+        },
+        url: "https://www.kolzchut.org.il/he/%D7%99%D7%A8%D7%95%D7%A9%D7%94_%D7%A9%D7%9C_%D7%99%D7%93%D7%95%D7%A2/%D7%94_%D7%91%D7%A6%D7%99%D7%91%D7%95%D7%A8",
+        year: 2026,
+        checkedOn: CHECKED,
+      },
+      {
+        id: "commonLaw-2",
+        text: {
+          he: "לוודא שבן/בת הזוג רשומים כמוטבים בכל פוליסות הביטוח",
+          en: "Make sure the partner is named as beneficiary on every insurance policy",
+        },
+        url: "https://www.kolzchut.org.il/he/%D7%99%D7%A8%D7%95%D7%A9%D7%94_%D7%A9%D7%9C_%D7%99%D7%93%D7%95%D7%A2/%D7%94_%D7%91%D7%A6%D7%99%D7%91%D7%95%D7%A8",
+        year: 2026,
+        checkedOn: CHECKED,
+      },
+      {
+        id: "commonLaw-3",
+        text: {
+          he: "לכתוב צוואה או לעדכן קיימת",
+          en: "Write a will or update an existing one",
+        },
+        url: `https://www.kolzchut.org.il/he/${encodeURIComponent("צוואה")}`,
+        year: 2026,
+        checkedOn: CHECKED,
+      },
+      {
+        id: "commonLaw-4",
+        text: {
+          he: "לשמור הסכם חיים משותפים במסמך המשפחה",
+          en: "Store a cohabitation agreement in the family document",
+        },
+        url: "https://www.kolzchut.org.il/he/%D7%94%D7%A1%D7%9B%D7%9D_%D7%9C%D7%97%D7%99%D7%99%D7%9D_%D7%9E%D7%A9%D7%95%D7%AA%D7%A4%D7%99%D7%9D_%D7%91%D7%99%D7%9F_%D7%99%D7%93%D7%95%D7%A2%D7%99%D7%9D_%D7%91%D7%A6%D7%99%D7%91%D7%95%D7%A8",
+        href: "/settings/legacy",
+        year: 2026,
+        checkedOn: CHECKED,
+      },
+    ],
+    links: [
+      kz(
+        { he: "ירושה של ידוע/ה בציבור", en: "Inheritance for a common-law partner" },
+        "ירושה_של_ידוע/ה_בציבור",
+      ),
+      kz(
+        { he: "הסכם חיים משותפים", en: "Cohabitation agreement" },
+        "הסכם_לחיים_משותפים_בין_ידועים_בציבור",
+      ),
+      kz({ he: "צוואה", en: "Will" }, "צוואה"),
+    ],
   },
   {
     id: "home",
@@ -457,6 +526,7 @@ const PRIORITY = [
   "couple",
   "movingIn",
   "kids",
+  "commonLaw",
   "estate",
 ];
 const RECENT_MONTHS = 24;
@@ -482,6 +552,7 @@ export function relevantStages(h: Household, today = new Date()): string[] {
   }
   if (h.incomeShape === "freelancer" || h.incomeShape === "mixed") ids.add("freelance");
   if (h.incomeShape === "pension") ids.add("retirement");
+  if (h.relationshipStatus === "commonLaw") ids.add("commonLaw");
   return PRIORITY.filter((id) => ids.has(id));
 }
 
@@ -520,15 +591,22 @@ export function currentStage(
   };
 }
 
-/** Validates stored checklist progress: { stageId: itemId[] }, known ids only. */
+/**
+ * Validates stored checklist progress: `{ stageId: itemId[] }` and per-member
+ * `{ "stageId:memberId": itemId[] }`. Old stage-only keys keep working.
+ */
 export function parseProgress(raw: unknown): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   if (!raw || typeof raw !== "object") return out;
-  for (const s of LIFE_STAGES) {
-    const v = (raw as Record<string, unknown>)[s.id];
-    if (!Array.isArray(v)) continue;
-    const done = s.items.map((i) => i.id).filter((id) => v.includes(id));
-    if (done.length) out[s.id] = done;
+  const byId = new Map(LIFE_STAGES.map((stage) => [stage.id, stage]));
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    const [stageId, memberId, ...rest] = key.split(":");
+    if (rest.length > 0) continue;
+    if (memberId !== undefined && !/^[A-Za-z0-9_-]{1,40}$/.test(memberId)) continue;
+    const stage = byId.get(stageId);
+    if (!stage || !Array.isArray(value)) continue;
+    const done = stage.items.map((item) => item.id).filter((id) => value.includes(id));
+    if (done.length) out[key] = done;
   }
   return out;
 }

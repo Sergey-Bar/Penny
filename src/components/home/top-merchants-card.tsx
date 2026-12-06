@@ -1,8 +1,8 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { CardShell } from "./card-shell";
-import { formatCurrency } from "@/lib/formatters";
+import { Money } from "@/components/ui/money";
 import type { HomeTopMerchant } from "@/lib/types";
 
 interface Props {
@@ -11,6 +11,7 @@ interface Props {
 
 export function TopMerchantsCard({ items }: Props) {
   const t = useTranslations("home");
+  const locale = useLocale();
   if (items.length === 0) {
     return (
       <CardShell label={t("topMerchants")}>
@@ -32,7 +33,7 @@ export function TopMerchantsCard({ items }: Props) {
             <li key={`${m.name}-${i}`} className="space-y-1">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="truncate text-sm font-medium">{m.name}</span>
-                <span className="shrink-0 tabular-nums text-sm">{formatCurrency(m.total)}</span>
+                <Money className="shrink-0 text-sm" value={m.total} locale={locale} />
               </div>
               <div className="flex items-center gap-2">
                 <div className="h-1 flex-1 overflow-hidden rounded-full bg-muted">

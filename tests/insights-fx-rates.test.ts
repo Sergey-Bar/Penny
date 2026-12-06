@@ -56,6 +56,19 @@ describe("dailyRates", () => {
     expect(fetchExternalMock).toHaveBeenCalledTimes(2);
   });
 
+  it("retries an empty payload instead of caching it for the day", async () => {
+    fetchExternalMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        chart: { result: [{ timestamp: [], indicators: { quote: [{ close: [] }] } }] },
+      }),
+    });
+    const { dailyRates } = await import("@/server/insights/fx-rates");
+    await expect(dailyRates(["AUD"], "2026-01-15")).resolves.toEqual({ AUD: [] });
+    await expect(dailyRates(["AUD"], "2026-01-15")).resolves.toEqual({ AUD: [] });
+    expect(fetchExternalMock).toHaveBeenCalledTimes(2);
+  });
+
   it("caches the first successful read after a failure", async () => {
     fetchExternalMock.mockResolvedValueOnce({ ok: false, status: 503 }).mockResolvedValueOnce({
       ok: true,

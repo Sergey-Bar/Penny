@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { IL } from "@/lib/il-defaults";
 import {
   creditCheck,
   depositPlan,
@@ -39,6 +40,12 @@ describe("creditCheck", () => {
     expect(r.checks).toEqual([]);
   });
 
+  it("keeps the 2026 mother's 13-17 point explicit", () => {
+    expect(IL.year).toBe(2026);
+    expect(IL.creditPointRules.childWoman[4]).toBe(2);
+    expect(IL.creditPointRules.childMan[4]).toBe(1);
+  });
+
   it("children by age: mother vs father", () => {
     const kids = [1, 1, 0, 0, 2, 0];
     expect(creditCheck({ ...base, children: kids }).likely).toBe(2.75 + 2.5 + 4.5 + 4);
@@ -67,6 +74,99 @@ describe("creditCheck", () => {
       aliyahYear: 2,
     });
     expect(r.refund).toBe(0); // 2.75 points already wipe out tax on ₪6,000
+  });
+});
+
+describe("family-structure credit points", () => {
+  const kids = [0, 0, 0, 0, 1, 0];
+
+  it("divorced/separated parent gets one point, never cumulative with the single-parent point", () => {
+    const r = creditCheck({
+      ...base,
+      structure: "divorced",
+      singleParent: true,
+      children: kids,
+    });
+    expect(r.extra).toBe(1);
+    expect(r.lines.map((line) => line.id)).toEqual(["divorcedParent"]);
+  });
+
+  it("one parent gets both child-point columns plus one point", () => {
+    const r = creditCheck({ ...base, structure: "single", children: kids });
+    expect(r.likely).toBe(2.75 + 2 + 1);
+    expect(r.extra).toBe(1);
+    expect(r.lines.map((line) => line.id)).toEqual(["soleParent"]);
+  });
+
+  it("remarried payer of support to a former spouse gets one point", () => {
+    const r = creditCheck({
+      ...base,
+      structure: "divorced",
+      remarried: true,
+      paysExSpouseSupport: true,
+    });
+    expect(r.extra).toBe(2);
+    expect(r.lines.map((line) => line.id)).toEqual(["divorcedParent", "exSpouseSupport"]);
+  });
+
+  it("a disabled child adds two points per child", () => {
+    const r = creditCheck({ ...base, children: kids, disabledChild: 2 });
+    expect(r.extra).toBe(4);
+    expect(r.lines.find((line) => line.id === "disabledChild")?.points).toBe(4);
+  });
+
+  it("father in shared custody gets the extra point only when paying support", () => {
+    const withSupport = creditCheck({
+      ...base,
+      sex: "man",
+      structure: "divorced",
+      sharedCustody: true,
+      paysChildSupport: true,
+      children: kids,
+    });
+    expect(withSupport.extra).toBe(2);
+    const without = creditCheck({
+      ...base,
+      sex: "man",
+      structure: "divorced",
+      sharedCustody: true,
+      paysChildSupport: false,
+      children: kids,
+    });
+    expect(without.extra).toBe(1);
+  });
+
+  it("relative in an institution replaces disabled-child points with the section 44 credit", () => {
+    const r = creditCheck({
+      ...base,
+      children: kids,
+      disabledChild: 3,
+      institutionalizedRelative: true,
+      institutionAnnualCost: 42_500,
+      monthlyGross: 15_000,
+    });
+    expect(r.extra).toBe(0);
+    expect(r.lines.map((line) => line.id)).toEqual(["institutionRelative"]);
+    // 35% × (42,500 − 12.5% × 180,000) = 7,000
+    expect(r.lines[0].amount).toBeCloseTo(7_000, 5);
+  });
+
+  it("every new line carries a year and an official source", () => {
+    const r = creditCheck({
+      ...base,
+      structure: "divorced",
+      sharedCustody: true,
+      paysChildSupport: true,
+      remarried: true,
+      paysExSpouseSupport: true,
+      children: kids,
+      disabledChild: 1,
+    });
+    expect(r.lines.length).toBeGreaterThan(0);
+    for (const line of r.lines) {
+      expect(line.year).toBe(2026);
+      expect(line.source).toMatch(/^https:\/\//);
+    }
   });
 });
 

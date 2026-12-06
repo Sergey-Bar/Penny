@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { FileText, ShieldAlert, Trash2, Upload, Wand2, Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { CardShell } from "@/components/home/card-shell";
+import { Button } from "@/components/ui/button";
 import {
   deleteInboxDocument,
   getInbox,
@@ -36,6 +37,7 @@ export function InboxView() {
   const qc = useQueryClient();
   const inbox = useQuery({ queryKey: ["inbox"], queryFn: () => getInbox() });
   const [file, setFile] = useState<File | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const [kind, setKind] = useState<DocumentKind>("statement");
   const [consent, setConsent] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
@@ -66,15 +68,28 @@ export function InboxView() {
       <div className="space-y-4 xl:col-span-1">
         <CardShell label={t("upload")} className="h-auto">
           <div className="space-y-3">
-            <label className="block space-y-1.5 text-sm font-medium">
-              {t("choose")}
-              <input
-                type="file"
-                accept=".pdf,.csv,.xlsx,.xls,.ofx,.qif,.json,image/*"
-                onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-                className="block w-full text-sm text-muted-foreground file:me-3 file:rounded-lg file:border-0 file:bg-muted file:px-3 file:py-2 file:text-sm file:font-medium"
-              />
-            </label>
+            <div className="space-y-1.5 text-sm font-medium">
+              <span>{t("choose")}</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  ref={fileInput}
+                  id="inbox-file"
+                  type="file"
+                  accept=".pdf,.csv,.xlsx,.xls,.ofx,.qif,.json,image/*"
+                  onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+                  className="sr-only"
+                  aria-hidden
+                  tabIndex={-1}
+                />
+                <Button type="button" variant="outline" onClick={() => fileInput.current?.click()}>
+                  <Upload className="size-4" aria-hidden />
+                  {t("chooseFile")}
+                </Button>
+                <span className="text-caption font-normal text-muted-foreground">
+                  {file ? file.name : t("noFileChosen")}
+                </span>
+              </div>
+            </div>
             <label className="block space-y-1.5 text-sm font-medium">
               {t("kind")}
               <select
@@ -313,7 +328,7 @@ function ReviewPanel({ id }: { id: number }) {
                 <p className="text-sm font-medium">
                   {t("transactions", { count: extraction.transactions.length })}
                 </p>
-                <div className="max-h-64 overflow-auto rounded-xl border border-border">
+                <div className="max-h-64 overflow-x-auto overflow-y-auto rounded-xl border border-border">
                   <table className="w-full text-caption">
                     <thead className="bg-muted/60 text-muted-foreground">
                       <tr>

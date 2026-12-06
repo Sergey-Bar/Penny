@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ImportWorkbench } from "@/components/import/import-workbench";
@@ -615,12 +615,13 @@ describe("ImportWorkbench", () => {
     expect(screen.getByText("importV2.reasons.amountZero")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "importV2.summary.save" })).toBeDisabled();
 
-    const amounts = screen.getAllByLabelText("importV2.mapping.fields.amount");
+    const grid = within(screen.getByRole("table"));
+    const amounts = grid.getAllByLabelText("importV2.mapping.fields.amount");
     await user.clear(amounts[2]!);
     await user.type(amounts[2]!, "5");
-    await user.click(screen.getAllByLabelText("importV2.grid.include")[0]!);
-    await user.click(screen.getAllByRole("button", { name: "importV2.grid.remove" })[2]!);
-    expect(screen.getAllByLabelText("importV2.mapping.fields.amount")).toHaveLength(2);
+    await user.click(grid.getAllByLabelText("importV2.grid.include")[0]!);
+    await user.click(grid.getAllByRole("button", { name: "importV2.grid.remove" })[2]!);
+    expect(grid.getAllByLabelText("importV2.mapping.fields.amount")).toHaveLength(2);
   });
 
   it("surfaces a preview failure and lets the mapping be cancelled", async () => {
@@ -652,7 +653,9 @@ describe("ImportWorkbench", () => {
     await pasteStatement(user);
 
     expect(await screen.findByDisplayValue("Taxi")).toBeInTheDocument();
-    expect(screen.getAllByLabelText("importV2.mapping.fields.description")).toHaveLength(2);
+    expect(
+      within(screen.getByRole("table")).getAllByLabelText("importV2.mapping.fields.description"),
+    ).toHaveLength(2);
   });
 
   it("stops loading when a parse page comes back empty", async () => {
@@ -667,7 +670,9 @@ describe("ImportWorkbench", () => {
     await pasteStatement(user);
 
     expect(await screen.findByDisplayValue("Coffee")).toBeInTheDocument();
-    expect(screen.getAllByLabelText("importV2.mapping.fields.description")).toHaveLength(1);
+    expect(
+      within(screen.getByRole("table")).getAllByLabelText("importV2.mapping.fields.description"),
+    ).toHaveLength(1);
   });
 
   it("pre-fills the new account from a parse account hint", async () => {

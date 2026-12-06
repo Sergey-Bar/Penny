@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { MAX_IMPORT_ROWS } from "@/lib/file-import";
+import { formatDateTime } from "@/lib/formatters";
 
 const FOLDER_ERRORS = ["pdf", "xlsNotSupported", "noHeader", "noRows", "unknownWorkspace"] as const;
 
@@ -50,7 +51,7 @@ export function FolderImportCard() {
   });
 
   if (!data) return null;
-  const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(locale) : t("never"));
+  const when = (iso: string | null) => (iso ? formatDateTime(iso, locale) : t("never"));
   // Known codes from the folder scan are translated; anything else is raw text, shown as is.
   const errorText = (code: string) =>
     code === "tooMany"

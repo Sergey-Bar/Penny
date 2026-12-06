@@ -9,13 +9,15 @@ import { LIABILITY_TYPES, type AssetInput, type AssetType } from "@/lib/types";
 export interface AssetRow extends AssetInput {
   id: number;
   isLiability: boolean;
+  /** Raw pension-report JSON; read by the shared pension model, never edited from the asset form. */
+  details: string | null;
 }
 
 const COLUMNS = `id, name, type, currency, symbol, quantity, manual_value as manualValue,
   cost_basis as costBasis, liquid, is_liability as isLiability, note, fee_deposit as feeDeposit,
   fee_balance as feeBalance, monthly_deposit as monthlyDeposit, interest_rate as interestRate, monthly_payment as monthlyPayment,
   fund_id as fundId, fund_source as fundSource, city, street, rooms, size_m2 as sizeM2,
-  purchase_price as purchasePrice, purchase_month as purchaseMonth, cost_fx as costFx`;
+  purchase_price as purchasePrice, purchase_month as purchaseMonth, cost_fx as costFx, details`;
 
 const isLiabilityType = (t: AssetType) => (LIABILITY_TYPES as readonly string[]).includes(t);
 

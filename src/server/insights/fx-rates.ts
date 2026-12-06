@@ -41,7 +41,7 @@ export async function dailyRates(currencies: string[], today: string): Promise<D
         if (hit?.day === today) return void (out[c] = hit.closes);
         // Cache only a successful read: a failed provider must be retried on the next request, not silenced for the day.
         const closes = await fetchDaily(c).catch(() => null);
-        if (closes) cache.set(c, { day: today, closes });
+        if (closes?.length) cache.set(c, { day: today, closes });
         out[c] = closes ?? hit?.closes ?? [];
       }),
   );

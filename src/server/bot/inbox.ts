@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Context } from "grammy";
+import { formatCurrency } from "@/lib/money";
 import { getBotConfig } from "./config";
 import {
   createInbox,
@@ -95,17 +96,15 @@ export function inboxCard(detail: InboxDetail, hide: boolean): string {
       lines.push(
         txt(
           locale,
-          `${extraction.transactions.length} תנועות · נטו ${hide ? HIDDEN : `₪${Math.round(total).toLocaleString("he-IL")}`}`,
-          `${extraction.transactions.length} transactions · net ${hide ? HIDDEN : `₪${Math.round(total).toLocaleString("en-US")}`}`,
+          `${extraction.transactions.length} תנועות · נטו ${hide ? HIDDEN : formatCurrency(total, "ILS", locale, 0)}`,
+          `${extraction.transactions.length} transactions · net ${hide ? HIDDEN : formatCurrency(total, "ILS", locale, 0)}`,
         ),
       );
     }
     if (extraction.receipt) {
       lines.push(
         `${esc(extraction.receipt.merchant)} · ${botDate(extraction.receipt.date, locale)} · ${
-          hide
-            ? HIDDEN
-            : `₪${Math.round(extraction.receipt.amount).toLocaleString(locale === "he" ? "he-IL" : "en-US")}`
+          hide ? HIDDEN : formatCurrency(extraction.receipt.amount, "ILS", locale, 0)
         }`,
       );
       if (extraction.receipt.transactionId != null)
@@ -115,8 +114,8 @@ export function inboxCard(detail: InboxDetail, hide: boolean): string {
       lines.push(
         txt(
           locale,
-          `${extraction.pension.products.length} מוצרים · סה״כ ${hide ? HIDDEN : `₪${Math.round(extraction.pension.totalSavings).toLocaleString("he-IL")}`}`,
-          `${extraction.pension.products.length} products · total ${hide ? HIDDEN : `₪${Math.round(extraction.pension.totalSavings).toLocaleString("en-US")}`}`,
+          `${extraction.pension.products.length} מוצרים · סה״כ ${hide ? HIDDEN : formatCurrency(extraction.pension.totalSavings, "ILS", locale, 0)}`,
+          `${extraction.pension.products.length} products · total ${hide ? HIDDEN : formatCurrency(extraction.pension.totalSavings, "ILS", locale, 0)}`,
         ),
       );
     if (extraction.insurancePolicy)
@@ -124,7 +123,7 @@ export function inboxCard(detail: InboxDetail, hide: boolean): string {
         `${esc(extraction.insurancePolicy.name)} · ${txt(locale, "פרמיה", "premium")} ${
           hide
             ? HIDDEN
-            : `₪${Math.round(extraction.insurancePolicy.monthlyPremium).toLocaleString(locale === "he" ? "he-IL" : "en-US")}`
+            : formatCurrency(extraction.insurancePolicy.monthlyPremium, "ILS", locale, 0)
         }`,
       );
     if (extraction.taxForm)

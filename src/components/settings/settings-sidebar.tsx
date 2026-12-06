@@ -363,7 +363,7 @@ function SettingsNavList({ compact }: { compact: boolean }) {
         <div key={group.titleKey}>
           <p
             className={cn(
-              "mb-1 px-2.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground",
+              "mb-1 px-2.5 text-caption font-semibold uppercase tracking-wide text-muted-foreground",
               compact && "sr-only",
             )}
           >
@@ -441,7 +441,7 @@ export function SettingsIndex() {
       </label>
       {visibleGroups.map((group) => (
         <div key={group.titleKey} className="pb-2">
-          <h2 className="px-4 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+          <h2 className="px-4 pb-1 pt-3 text-caption font-semibold uppercase tracking-wide text-muted-foreground">
             {tSidebar(group.titleKey)}
           </h2>
           <ul>{group.items.map(row)}</ul>

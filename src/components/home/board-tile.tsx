@@ -25,7 +25,7 @@ export function Tile({
       className={`flex min-w-0 flex-col rounded-[26px] border border-border bg-card p-5 sm:p-6 ${className}`}
     >
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="text-[17px] font-semibold">{title}</h2>
+        <h2 className="text-headline font-semibold">{title}</h2>
         {href && (
           <Link
             href={href}

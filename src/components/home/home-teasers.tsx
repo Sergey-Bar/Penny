@@ -43,7 +43,7 @@ export function WelcomePrompt({ variant = "card" }: { variant?: "card" | "pip" }
         href="/welcome"
         className="mt-1 block max-w-28 rounded-2xl rounded-bl-sm border border-border/60 bg-card/95 px-2 py-1 text-center shadow-sm transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
       >
-        <span className="line-clamp-2 block text-[11px] font-medium leading-tight">
+        <span className="line-clamp-2 block text-caption font-medium leading-tight">
           {t("prompt")}
         </span>
       </Link>

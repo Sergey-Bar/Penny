@@ -165,7 +165,7 @@ export function ConnectionsHub({ initialTab = "connected" }: { initialTab?: Tab 
                         <InstitutionTile
                           key={integration.id}
                           label={integration.label}
-                          color={info?.color ?? "#64748b"}
+                          color={info?.color ?? "var(--muted-foreground)"}
                           domain={info?.domain ?? ""}
                           labelFor={t("openDetails", { name: integration.label })}
                           onClick={() => openEdit(integration)}

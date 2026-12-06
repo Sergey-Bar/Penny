@@ -168,7 +168,7 @@ export function Dashboard() {
                   const used = summary.totalBudget > 0 ? spent / summary.totalBudget : null;
                   const stat = (key: string, value: number, tone = "") => (
                     <div className="min-w-0">
-                      <dt className="text-[13px] text-muted-foreground">{t(key)}</dt>
+                      <dt className="text-footnote text-muted-foreground">{t(key)}</dt>
                       <dd className={`text-lg font-semibold tabular-nums ${tone}`}>
                         <bdi data-money>{shekels(Math.round(value), locale)}</bdi>
                       </dd>
@@ -244,7 +244,7 @@ export function Dashboard() {
                             </div>
                           )}
                           <div className="min-w-0">
-                            <p className="text-[15px] font-medium text-muted-foreground">
+                            <p className="text-footnote font-medium text-muted-foreground">
                               {t("stripLeft")}
                             </p>
                             <p

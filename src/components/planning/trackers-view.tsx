@@ -108,7 +108,7 @@ export function TrackersView() {
             );
           }}
         >
-          <h2 className="text-[15px] font-semibold">{t("new")}</h2>
+          <h2 className="text-footnote font-semibold">{t("new")}</h2>
           <label className="block space-y-1.5 text-sm font-medium">
             {t("name")}
             <Input
@@ -323,7 +323,7 @@ export function TrackersView() {
                           >
                             {ready ? `${pct}%` : "..."}
                           </bdi>
-                          <span className="rounded-md bg-muted px-1.5 py-0.5 text-[11px]">
+                          <span className="rounded-md bg-muted px-1.5 py-0.5 text-caption">
                             {chip}
                           </span>
                         </span>

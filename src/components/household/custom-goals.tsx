@@ -350,7 +350,7 @@ export function CustomGoals() {
             .filter(([, list]) => list.length > 0)
             .map(([section, list]) => (
               <section key={section} aria-label={t(section)} className="mb-4 last:mb-0">
-                <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <h3 className="mb-2 text-caption font-semibold uppercase tracking-wide text-muted-foreground">
                   {t(section)} · {list.length}
                 </h3>
                 <ul className="space-y-3">

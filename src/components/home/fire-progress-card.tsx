@@ -43,12 +43,12 @@ export function FireProgress() {
             </svg>
             <div className="absolute inset-0 grid place-content-center text-center">
               <bdi className="text-2xl font-semibold tabular-nums">{pct.toFixed(1)}%</bdi>
-              <span className="text-[11px] uppercase text-muted-foreground">{t("toFire")}</span>
+              <span className="text-caption uppercase text-muted-foreground">{t("toFire")}</span>
             </div>
           </div>
           <dl className="min-w-40 flex-1 space-y-2 text-sm">
             <div>
-              <dt className="flex items-center gap-1 text-[11px] uppercase text-primary">
+              <dt className="flex items-center gap-1 text-caption uppercase text-primary">
                 <Flame className="size-3" aria-hidden />
                 {t("timeToFire")}
               </dt>

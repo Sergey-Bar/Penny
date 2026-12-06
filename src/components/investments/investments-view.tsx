@@ -24,6 +24,7 @@ import { AssetDialog } from "./asset-dialog";
 import { ImportDialog } from "./import-dialog";
 import { InvestmentsExtras } from "./investments-extras";
 import { KidsInvestments } from "./kids-investments";
+import { PensionCards } from "./pension-cards";
 import { MarketsView, useShowMarkets } from "@/components/markets/markets-view";
 import type { Asset, AssetsPayload } from "@/lib/types";
 
@@ -221,6 +222,8 @@ function Body({
           parts={groupBy(owned, (a) => currencyName(a.currency, locale))}
         />
       </div>
+
+      <PensionCards holdings={data.pension ?? []} />
 
       {owed.length > 0 && (
         <HoldingsList title={t("liabilitiesTitle")} assets={owed} onEdit={onEdit} />

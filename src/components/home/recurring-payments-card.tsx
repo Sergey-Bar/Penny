@@ -45,7 +45,7 @@ export function RecurringPayments() {
           <p className="text-xs text-muted-foreground">
             {t("activePerMonth", { n: items.length })}
           </p>
-          <p className="mt-4 text-[11px] uppercase text-muted-foreground">{t("upcoming")}</p>
+          <p className="mt-4 text-caption uppercase text-muted-foreground">{t("upcoming")}</p>
           <ul className="mt-1">
             {items.slice(0, 5).map((s) => (
               <li
