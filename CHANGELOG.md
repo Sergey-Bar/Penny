@@ -6,6 +6,70 @@ All notable changes to Penny. Versions follow [Semantic Versioning](https://semv
 
 Nothing yet.
 
+## [1.2.0] - 2026-12-06
+
+P0 remediation, the six-hub information architecture and the guided onboarding. The first release
+with the calendar-month contract, the Connections hub and the per-workspace onboarding journey.
+
+### Added
+
+- **Six hubs and one Home.** Home has Today, Focus and Detailed views; Transactions, Budget, Plan,
+  Wealth and Insights replace the old menu groups. Every page is mapped in `docs/roadmap/NAV-MAP.md`;
+  `/more` is a searchable index and every old URL redirects to its new home.
+- **Connections hub** at `/settings/connections`: Connected, Add a source and Import a file in one
+  place, with sync, connected pension/investment management and no dead provider cards.
+- **Guided onboarding v2:** migration 110, per-workspace progress, resume, phases, optional steps,
+  a real Ready checklist, reset, deep links and a home checklist. The fake import animation is gone.
+- **Settings** is six groups of at most five rows, with search, a Connections attention dot and the
+  same index on mobile.
+- **Shared UI primitives:** `QueryState`/`EmptyState` for loading/empty/error, one `formatMoney` and
+  the `<Money>` component, and one design-token source plus `check:tokens`.
+- **Version 1.2.0** metadata, OpenAPI refresh and a Linux visual baseline update.
+
+### Changed
+
+- Calendar month is the default for "this month" on Home, Transactions, Reports and `/api/summary`;
+  budget screens request `basis=budget` and show the explicit period dates. Category spend, previous
+  spend and uncategorized rows now use the same budget period as their budget.
+- The dashboard budget picker selects a household budget period, not a calendar month.
+- Imports: a positive-majority bank export stays income; a card header wins over debit/credit columns;
+  a three-character credential is redacted as a standalone token.
+- The sync undo guard compares the writer that actually changed the balance, not a fixed file flag.
+
+### Fixed
+
+- #406 summary totals moved with `monthStartDay`; #316 net-worth history ignored `months`; #317 a
+  second pension connection could double or delete assets; #318 undo restored an older balance over
+  a newer sync; #319 a positive card bill with coverage became a transfer.
+- #271–#280 audit fixes are verified: FX/ILS, legacy and card signs, lease expiry, fetchJSON bypasses,
+  2027 tax pack, self-employed NI, proxy body cap, desktop update while locked, pension sandbox.
+- #313, #315, #332, #333: LAN e2e, Docker build, Docker rollback and the real PENNYBK2 restore drill.
+- #387, #397: Connections hub/redirects and the six-hub route map + redirect e2e.
+- 2027 documents now say "stale pack", not "checked"; XLSX row cap handles empty sheets; previous
+  period includes end-of-day rows; reset-before-first-read works; document undo surfaces the kept
+  balance warning; a lost sync lease is logged.
+- ZAP 10019/10031 are narrowly registered with an expiry; the address/Host residual is documented.
+
+### Security
+
+- A forged `X-Forwarded-Proto` no longer makes a LAN request look HTTPS, including the Next 16 URL
+  scheme. Only Tailscale Serve or Cloudflare Access markers are trusted for remote unlock.
+- The loopback Host trust remains a documented residual: bind to loopback when LAN access is off.
+
+### Database and upgrade
+
+- Migration 110 adds `onboarding_progress` and a local-only `onboarding_events` journal.
+- `tests/upgrade-v1.2.test.ts` upgrades a real 001–109 database: data and plan survive, FK check is
+  empty, a `*-migration.db` backup is created, legacy steps map without false completion, and a
+  second workspace does not inherit the old global key. The install-matrix upgrade scope runs it.
+
+### Verification
+
+- `npm run qa:all` exit 0; 5,757 tests; 96.18 / 90.83 / 96.61 / 97.57 server coverage; 278 components.
+- P0 e2e 52/52 three consecutive runs; rest 76/76; nightly routes 105; Linux visual 81/81.
+- Docker image builds with `PENNY_RUN_TESTS=0`, starts healthy and persists a volume; ZAP baseline
+  0 FAIL / 2 reviewed WARN. Release: https://github.com/Sergey-Bar/Penny/releases/tag/v1.2.0
+
 ## [1.1.3] - 2026-12-04
 
 Trust release. No new user-facing features: the work is money correctness, security posture,
