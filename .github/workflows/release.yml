@@ -31,6 +31,7 @@ jobs:
       - run: npm ci --ignore-scripts
         env:
           PUPPETEER_SKIP_DOWNLOAD: "1"
+      - run: npm run check:release
       - run: npx playwright install --with-deps chromium
       - run: npm run qa:all
       - run: npm run e2e
@@ -185,10 +186,12 @@ jobs:
       # Nothing between the signature and the upload may change an installer.
       - name: Check the installers against the signed list
         run: cd out && sha256sum -c SHA256SUMS.txt
+      - name: Release notes come from CHANGELOG
+        run: node scripts/release/check.mjs --notes > "$RUNNER_TEMP/release-notes.md"
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" out/* --title "Penny $GITHUB_REF_NAME" --notes-file .github/release-notes.md --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" out/* --title "Penny $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/release-notes.md"
 
   # The public demo image is built once per release and pulled by the Render service.
   demo-image:
