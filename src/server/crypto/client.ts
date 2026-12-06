@@ -200,6 +200,8 @@ const KRAKEN_ALIASES: Record<string, string> = {
   XXRP: "XRP",
   XXLM: "XLM",
   XXMR: "XMR",
+  // Kraken still reports Nano under its pre-2021 ticker; Binance and the market use XNO.
+  NANO: "XNO",
   ZUSD: "USD",
   ZEUR: "EUR",
   ZGBP: "GBP",
