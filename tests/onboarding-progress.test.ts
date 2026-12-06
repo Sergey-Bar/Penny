@@ -112,12 +112,10 @@ describe("per-workspace onboarding progress", () => {
   });
 
   it("keeps the legacy wizard available when the flag is off", async () => {
-    const { setWorkspaceSetting, setGlobalSetting, getGlobalSetting } = await import(
-      "@/server/db/queries/settings"
-    );
-    const { onboardingStep, setOnboardingStep: setLegacyStep } = await import(
-      "@/server/lib/onboarding"
-    );
+    const { setWorkspaceSetting, setGlobalSetting, getGlobalSetting } =
+      await import("@/server/db/queries/settings");
+    const { onboardingStep, setOnboardingStep: setLegacyStep } =
+      await import("@/server/lib/onboarding");
     setWorkspaceSetting(ws2, "flag_onboarding_v2", "false");
     setGlobalSetting("onboarding_step", "ai");
     expect(onboardingStep(ws2)).toBe("ai");
