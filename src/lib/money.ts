@@ -90,10 +90,7 @@ export function formatMoney(n: number, options: MoneyFormatOptions = {}): string
 }
 
 /** Short form for tiles: 48.7K, 2.7M, with the same sign/currency/privacy rules. */
-export function formatMoneyCompact(
-  n: number,
-  options: Omit<MoneyFormatOptions, "compact"> = {},
-): string {
+function formatMoneyCompact(n: number, options: Omit<MoneyFormatOptions, "compact"> = {}): string {
   return formatMoney(n, { ...options, compact: true });
 }
 
