@@ -128,7 +128,7 @@ export function NetWorthView() {
         )}
       </section>
       <section aria-labelledby="nw-parts" className="rounded-2xl border border-border bg-card p-5">
-        <h2 id="nw-parts" className="mb-3 text-[15px] font-semibold">
+        <h2 id="nw-parts" className="mb-3 text-footnote font-semibold">
           {t("parts")}
         </h2>
         <ul className="space-y-3">

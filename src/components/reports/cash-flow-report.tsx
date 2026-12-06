@@ -8,6 +8,7 @@ import { israelToday } from "@/lib/dates";
 import { SettingCard } from "@/components/settings/section-shell";
 import { ResponsiveContainer, Sankey, Tooltip } from "recharts";
 import { cashFlowSankey } from "@/lib/sankey";
+import { CHART_PALETTE } from "@/lib/chart-palettes";
 
 function currentMonthRange(): { from: string; to: string } {
   const today = israelToday();
@@ -35,16 +36,7 @@ export function CashFlowReport() {
       amount: category.amount,
     })),
   );
-  const palette = [
-    "#3b82f6",
-    "#ef4444",
-    "#f97316",
-    "#22c55e",
-    "#a855f7",
-    "#eab308",
-    "#14b8a6",
-    "#ec4899",
-  ];
+  const palette = CHART_PALETTE;
   const sankeyData = {
     nodes: sankey.nodes.map((node, index) => ({
       name: node.name === "income" ? t("income") : node.name === "saved" ? t("saved") : node.name,
@@ -105,22 +97,22 @@ export function CashFlowReport() {
           <p className="text-sm text-muted-foreground">{t("noData")}</p>
         ) : (
           <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-xs text-muted-foreground">
-                <th className="py-2 text-start font-medium">{t("month")}</th>
-                <th className="py-2 text-end font-medium">{t("amount")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {q.data!.monthlySpend.map((month) => (
-                <tr key={month.month} className="border-t border-border">
-                  <td className="py-2 tabular-nums">{month.month}</td>
-                  <td className="py-2 text-end tabular-nums">{shekels(month.amount, locale)}</td>
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-xs text-muted-foreground">
+                  <th className="py-2 text-start font-medium">{t("month")}</th>
+                  <th className="py-2 text-end font-medium">{t("amount")}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {q.data!.monthlySpend.map((month) => (
+                  <tr key={month.month} className="border-t border-border">
+                    <td className="py-2 tabular-nums">{month.month}</td>
+                    <td className="py-2 text-end tabular-nums">{shekels(month.amount, locale)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </SettingCard>

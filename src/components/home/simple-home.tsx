@@ -456,7 +456,7 @@ export function SimpleHome({
                           className="h-full rounded-full transition-[width] duration-500 ease-out"
                           style={{
                             width: `${spentPct}%`,
-                            background: `linear-gradient(90deg, ${RING.spending}, #ffb38a)`,
+                            background: `linear-gradient(90deg, ${RING.spending}, var(--status-heads-up))`,
                           }}
                         />
                       </div>

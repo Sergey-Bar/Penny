@@ -203,7 +203,7 @@ export function BusinessReportView() {
                     <span className="flex min-w-0 items-center gap-2">
                       <span
                         className="size-2.5 shrink-0 rounded-full"
-                        style={{ backgroundColor: c.color ?? "#B5B3AC" }}
+                        style={{ backgroundColor: c.color ?? "var(--muted-foreground)" }}
                         aria-hidden
                       />
                       <span className="truncate">

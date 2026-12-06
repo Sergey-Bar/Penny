@@ -16,10 +16,7 @@ function sourceFiles(dir: string): string[] {
  * Money formatting lives in one module. Dates are the only allowed `.toLocaleString` caller,
  * and only through the date helper; `Intl.NumberFormat` has no exceptions.
  */
-export function inlineFormattingViolations(
-  file: string,
-  source: string,
-): string[] {
+export function inlineFormattingViolations(file: string, source: string): string[] {
   const path = relative(ROOT, file).split(sep).join("/");
   if (path === "lib/money.ts") return [];
   const violations: string[] = [];
@@ -40,10 +37,16 @@ describe("money formatting guard", () => {
 
   it("would catch a new inline formatter", () => {
     expect(
-      inlineFormattingViolations(join(ROOT, "components/example.tsx"), "const x = new Intl.NumberFormat('he').format(1);"),
+      inlineFormattingViolations(
+        join(ROOT, "components/example.tsx"),
+        "const x = new Intl.NumberFormat('he').format(1);",
+      ),
     ).toEqual(["components/example.tsx: Intl.NumberFormat"]);
     expect(
-      inlineFormattingViolations(join(ROOT, "components/example.tsx"), "amount.toLocaleString('he')"),
+      inlineFormattingViolations(
+        join(ROOT, "components/example.tsx"),
+        "amount.toLocaleString('he')",
+      ),
     ).toEqual(["components/example.tsx: toLocaleString"]);
   });
 });

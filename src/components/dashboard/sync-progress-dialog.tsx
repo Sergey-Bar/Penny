@@ -158,7 +158,7 @@ function ProviderRowView({
 }) {
   const info = BANK_PROVIDERS.find((b) => b.id === row.provider);
   const label = info?.name ?? row.provider;
-  const color = info?.color ?? "#888";
+  const color = info?.color ?? "var(--muted-foreground)";
   const isInteractive2fa = row.status === "awaiting-otp";
   const errorText = useSyncErrorText();
   const t = useTranslations("syncDialog");

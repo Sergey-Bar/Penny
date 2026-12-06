@@ -287,7 +287,7 @@ function AccountTransactions({ asset }: { asset: Asset }) {
       className="rounded-2xl border border-border bg-card p-5"
     >
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="text-[15px] font-semibold">{t("transactions")}</h2>
+        <h2 className="text-footnote font-semibold">{t("transactions")}</h2>
         {asset.accountNumber && (
           <Link href="/transactions" className="text-sm text-primary hover:underline">
             {t("allTransactions")}
@@ -337,7 +337,7 @@ function AccountTransactions({ asset }: { asset: Asset }) {
                     locale={locale}
                   />
                 </bdi>
-                <span className="block text-[11px] text-muted-foreground">
+                <span className="block text-caption text-muted-foreground">
                   {new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(
                     new Date(r.date),
                   )}

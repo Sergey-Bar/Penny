@@ -104,9 +104,7 @@ export function inboxCard(detail: InboxDetail, hide: boolean): string {
     if (extraction.receipt) {
       lines.push(
         `${esc(extraction.receipt.merchant)} · ${botDate(extraction.receipt.date, locale)} · ${
-          hide
-            ? HIDDEN
-            : formatCurrency(extraction.receipt.amount, "ILS", locale, 0)
+          hide ? HIDDEN : formatCurrency(extraction.receipt.amount, "ILS", locale, 0)
         }`,
       );
       if (extraction.receipt.transactionId != null)

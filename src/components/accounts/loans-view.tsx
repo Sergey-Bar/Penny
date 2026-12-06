@@ -10,10 +10,10 @@ import { getAssets } from "@/lib/api";
 import { debtPayoff } from "@/lib/plan";
 import { monthsFrom, weightedRate } from "@/lib/loans";
 import { shekels } from "@/lib/money";
+import { LOAN_COLORS as COLORS } from "@/lib/chart-palettes";
 import { CardError, CardSkeleton } from "@/components/home/card-shell";
 
 const LOAN_TYPES = new Set(["mortgage", "loan", "other_liability"]);
-const COLORS = ["#a78bfa", "#f59e0b", "#22c55e", "#3b82f6", "#ef4444", "#14b8a6"];
 
 /** Loans: what is owed, what it costs a month, and when each loan ends. */
 export function LoansView() {
@@ -78,7 +78,7 @@ export function LoansView() {
   const interest = known.reduce((s, l) => s + l.payoff!.interest, 0);
   const lastMonths =
     known.length === loans.length ? Math.max(...known.map((l) => l.payoff!.months)) : null;
-  const label = "text-[11px] font-semibold uppercase tracking-wide text-muted-foreground";
+  const label = "text-caption font-semibold uppercase tracking-wide text-muted-foreground";
   const originalTotal = loans.reduce((s, l) => s + (l.original ?? 0), 0);
   const totalWithOriginal = loans.reduce((s, l) => s + (l.original ? l.balance : 0), 0);
 

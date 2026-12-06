@@ -787,9 +787,7 @@ export function TransactionsTable({
                       sortAscLabel={t("sortAsc")}
                       sortDescLabel={t("sortDesc")}
                     />
-                    <TableHead className="hidden w-50 xl:table-cell">
-                      {t("headerTags")}
-                    </TableHead>
+                    <TableHead className="hidden w-50 xl:table-cell">{t("headerTags")}</TableHead>
                     <SortableTableHead
                       label={t("headerAmount")}
                       field="charged_amount"
@@ -955,7 +953,7 @@ export function TransactionsTable({
                                     {onEdit ? (
                                       <button
                                         type="button"
-                                        className="min-h-11 text-start text-[15px] font-medium hover:underline focus-visible:outline-2 focus-visible:outline-ring lg:min-h-0"
+                                        className="min-h-11 text-start text-footnote font-medium hover:underline focus-visible:outline-2 focus-visible:outline-ring lg:min-h-0"
                                         aria-label={tManual("editRow", { name: txn.description })}
                                         onClick={() => onEdit(txn)}
                                       >

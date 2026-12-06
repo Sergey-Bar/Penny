@@ -303,7 +303,7 @@ export function TransactionsPage() {
                 ] as const
               ).map(([label, value, tone]) => (
                 <div key={label}>
-                  <dt className="text-[13px] text-muted-foreground">{label}</dt>
+                  <dt className="text-footnote text-muted-foreground">{label}</dt>
                   <dd>
                     <bdi
                       data-money

@@ -100,7 +100,7 @@ export function TopBar() {
               <DropdownMenuItem onClick={() => router.push("/transactions?add=1")}>
                 <Plus className="size-4" aria-hidden />
                 <span className="flex-1">{tShell("addTransaction")}</span>
-                <kbd dir="ltr" className="text-[11px] text-muted-foreground">
+                <kbd dir="ltr" className="text-caption text-muted-foreground">
                   N
                 </kbd>
               </DropdownMenuItem>

@@ -90,7 +90,7 @@ export function HeatMap({
                       "%, var(--card))",
                   }}
                 >
-                  <span className="truncate text-[11px] leading-4 text-foreground/85">
+                  <span className="truncate text-caption leading-4 text-foreground/85">
                     {l.title}
                   </span>
                   <bdi className="truncate text-xs font-semibold tabular-nums">
@@ -140,7 +140,7 @@ export function TrackPicker({
           (compact ? (
             <span
               aria-hidden
-              className="absolute -end-0.5 -top-0.5 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] leading-4 text-primary-foreground tabular-nums"
+              className="absolute -end-0.5 -top-0.5 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-caption leading-4 text-primary-foreground tabular-nums"
             >
               {count}
             </span>
@@ -503,7 +503,7 @@ export function WeeksList({ weeks }: { weeks: Week[] }) {
                 <span className="flex min-w-0 items-center gap-1.5 text-sm font-medium">
                   {t("week", { n: i + 1 })}
                   {w.current && (
-                    <span className="rounded-full bg-primary px-2 py-px text-[11px] font-semibold text-primary-foreground">
+                    <span className="rounded-full bg-primary px-2 py-px text-caption font-semibold text-primary-foreground">
                       {t("thisWeek")}
                     </span>
                   )}

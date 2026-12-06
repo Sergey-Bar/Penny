@@ -214,7 +214,7 @@ function ImportProgress() {
                   : s.state === "active"
                     ? "rgba(232, 175, 90, 0.35)"
                     : "var(--muted)",
-              color: s.state === "done" ? "#fff" : "#7a5a12",
+              color: s.state === "done" ? "var(--primary-foreground)" : "var(--foreground)",
             }}
           >
             <AnimatePresence mode="wait">

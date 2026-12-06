@@ -268,7 +268,7 @@ function Subscriptions({ data, money }: { data: InsightsPayload; money: (n: numb
                 aria-label={title as string}
                 className="mb-3 last:mb-0"
               >
-                <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <h3 className="mb-1 text-caption font-semibold uppercase tracking-wide text-muted-foreground">
                   {title as string} ({(list as typeof rows).length})
                 </h3>
                 <ul className="-mx-2 row-grid">

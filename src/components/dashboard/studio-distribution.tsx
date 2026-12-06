@@ -37,7 +37,7 @@ export function StudioDistribution({
           {
             key: "uncategorized",
             name: c.noCategory,
-            color: "#94a3b8",
+            color: "var(--muted-foreground)",
             spent: uncategorized.spent,
             href: "/transactions?review=1",
           },

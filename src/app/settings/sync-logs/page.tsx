@@ -144,7 +144,7 @@ export default function SyncLogsPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-medium">{providerLabel(entry)}</span>
-                    <span className="rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">
+                    <span className="rounded bg-muted px-1.5 py-0.5 text-caption text-muted-foreground">
                       {entry.kind === "investment" ? t("kindInvestment") : t("kindBank")}
                     </span>
                     {statusBadge(entry.status)}

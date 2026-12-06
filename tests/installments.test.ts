@@ -93,10 +93,7 @@ describe("openInstallments", () => {
       number,
       total: 12,
     });
-    const out = openInstallments(
-      [payment(2, "2026-09"), payment(6, "2026-05")],
-      "2026-11-04",
-    );
+    const out = openInstallments([payment(2, "2026-09"), payment(6, "2026-05")], "2026-11-04");
     expect(out.plans).toHaveLength(2);
     expect(out.plans.map((p) => p.paid).sort((a, b) => a - b)).toEqual([1, 5]);
   });

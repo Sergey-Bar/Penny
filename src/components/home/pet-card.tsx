@@ -12,6 +12,7 @@ import { pipGuru, pipInsights, type PipInput, type PipTone } from "@/lib/pip-coa
 import { usePlan } from "@/hooks/use-plan";
 import { useA11y } from "@/components/a11y/a11y-menu";
 import { useGentle } from "@/hooks/use-gentle";
+import { DEFAULT_PET_COLOR } from "@/lib/chart-palettes";
 import { shekels } from "@/lib/money";
 import { PIP_EVENT, pip, type PipReaction } from "@/lib/pip-bus";
 import {
@@ -408,7 +409,7 @@ function PipCoach({ onNavigate }: { onNavigate: () => void }) {
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-semibold">{t("title")}</h3>
         {res.data && (
-          <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium tabular-nums">
+          <span className="rounded-full bg-muted px-2 py-0.5 text-caption font-medium tabular-nums">
             {t("score", { score: res.data.score })} · {t(`band_${res.data.band}`)}
           </span>
         )}
@@ -512,7 +513,7 @@ export function PetCustomizer() {
           <label className="inline-flex min-h-11 items-center gap-2 text-footnote">
             <input
               type="color"
-              value={draft.color || "#0a84ff"}
+              value={draft.color || DEFAULT_PET_COLOR}
               onChange={(e) => setDraft({ ...draft, color: e.target.value })}
               onBlur={() => {
                 if (draft.color !== plan.pet.color) save(draft);
@@ -617,7 +618,7 @@ export function PipPicker({
           <label className="inline-flex min-h-11 items-center gap-2 text-footnote">
             <input
               type="color"
-              value={value.color || "#0a84ff"}
+              value={value.color || DEFAULT_PET_COLOR}
               onChange={(e) => onChange({ ...value, color: e.target.value })}
               className="size-11 cursor-pointer rounded-full border border-border bg-transparent"
             />

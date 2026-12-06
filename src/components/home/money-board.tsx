@@ -241,7 +241,7 @@ export function MoneyBoard() {
       className="grid min-w-0 gap-4 rounded-[26px] border border-border bg-card p-5 sm:p-6 md:col-span-2 lg:col-span-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center"
     >
       <div className="min-w-0">
-        <h2 className="text-[17px] font-semibold">{tBoard("mapTile")}</h2>
+        <h2 className="text-headline font-semibold">{tBoard("mapTile")}</h2>
         <svg
           viewBox="-290 -175 580 365"
           className="mx-auto mt-2 block w-full max-w-[560px]"
@@ -277,7 +277,7 @@ export function MoneyBoard() {
       <div className="min-w-0">
         {net?.value != null && (
           <div className="mb-3 border-b border-border pb-3">
-            <p className="text-[13px] text-muted-foreground">{t("area.netWorth")}</p>
+            <p className="text-footnote text-muted-foreground">{t("area.netWorth")}</p>
             <p
               className="text-[2rem] leading-tight font-semibold tracking-tight tabular-nums"
               data-money
@@ -305,7 +305,7 @@ export function MoneyBoard() {
                 />
                 <span className="min-w-0 flex-1 leading-tight font-medium">{lot.name}</span>
                 {lot.invite ? (
-                  <span className="flex items-center gap-1 text-[13px] text-primary">
+                  <span className="flex items-center gap-1 text-footnote text-primary">
                     <Plus className="size-3.5" aria-hidden />
                     {tBoard("mapAdd")}
                   </span>

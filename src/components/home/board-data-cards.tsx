@@ -7,6 +7,7 @@ import { CategoryIcon } from "@/components/ui/category-icon";
 import { MerchantMark } from "@/components/transactions/merchant-mark";
 import { merchantMark } from "@/lib/merchant-mark";
 import { motionReduced } from "@/lib/a11y-prefs";
+import { CHART_PALETTE } from "@/lib/chart-palettes";
 import { Sparkline } from "@/components/ui/sparkline";
 import { shekels } from "@/lib/money";
 import { Money } from "@/components/ui/money";
@@ -14,16 +15,7 @@ import { Delta, Tile, useCategoryName, useMoney } from "./board-tile";
 import { CardError } from "./card-shell";
 import type { HomePayload } from "@/lib/types";
 
-const PALETTE = [
-  "#ef4444",
-  "#f97316",
-  "#22c55e",
-  "#3b82f6",
-  "#a855f7",
-  "#eab308",
-  "#14b8a6",
-  "#ec4899",
-];
+const PALETTE = CHART_PALETTE;
 
 export function LatestTransactions({ data }: { data: HomePayload }) {
   const cat = useCategoryName();
@@ -54,11 +46,11 @@ export function LatestTransactions({ data }: { data: HomePayload }) {
                 )}
                 <span className="min-w-0 flex-1">
                   <span className="flex min-w-0 items-center gap-1.5">
-                    <span className="truncate text-[15px] font-medium" title={r.description}>
+                    <span className="truncate text-footnote font-medium" title={r.description}>
                       {r.description}
                     </span>
                   </span>
-                  <span className="block truncate text-[13px] text-muted-foreground">
+                  <span className="block truncate text-footnote text-muted-foreground">
                     {r.categoryName ? cat(r.categoryName) : t("uncategorized")}
                     {" · "}
                     {new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(
@@ -68,7 +60,7 @@ export function LatestTransactions({ data }: { data: HomePayload }) {
                 </span>
                 {/* Spending is plain; only money coming in takes a colour (and its plus sign). */}
                 <Money
-                  className={`text-[15px] font-medium ${r.kind === "income" ? "text-status-on-track" : ""}`}
+                  className={`text-footnote font-medium ${r.kind === "income" ? "text-status-on-track" : ""}`}
                   value={r.kind === "expense" ? -Math.abs(r.chargedAmount) : r.chargedAmount}
                   currency={r.chargedCurrency ?? "ILS"}
                   locale={locale}
@@ -106,11 +98,11 @@ export function CashFlow({ data }: { data: HomePayload }) {
               {money(flow.net)}
             </bdi>
           </p>
-          <p className="text-[13px] text-muted-foreground">{t("thisMonth")}</p>
+          <p className="text-footnote text-muted-foreground">{t("thisMonth")}</p>
         </div>
         {delta != null ? <Delta value={-delta} suffix={t("vsPrevious")} /> : null}
       </div>
-      <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted-foreground">
+      <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-footnote text-muted-foreground">
         {[
           [t("income"), money(flow.income)],
           [t("expenses"), money(flow.expenses)],
@@ -126,7 +118,7 @@ export function CashFlow({ data }: { data: HomePayload }) {
       </dl>
       {trend.length > 1 && (
         <>
-          <p className="mt-5 text-[13px] text-muted-foreground">{t("previousMonths")}</p>
+          <p className="mt-5 text-footnote text-muted-foreground">{t("previousMonths")}</p>
           <div className="mt-1 h-28" dir="ltr" role="img" aria-label={t("spendTrend")}>
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart
@@ -328,10 +320,12 @@ export function BudgetTile({ data }: { data: HomePayload }) {
             >
               <bdi>{shekels(Math.round(m.spent), locale)}</bdi>
             </p>
-            <p className="text-[13px] text-muted-foreground" data-money>
+            <p className="text-footnote text-muted-foreground" data-money>
               {t("ofBudget", { amount: shekels(Math.round(m.budget), locale) })}
             </p>
-            <p className={`mt-1.5 text-[13px] ${over ? "text-expense" : "text-muted-foreground"}`}>
+            <p
+              className={`mt-1.5 text-footnote ${over ? "text-expense" : "text-muted-foreground"}`}
+            >
               {over
                 ? t("budgetOver", { amount: shekels(Math.round(m.spent - m.budget), locale) })
                 : t("budgetPace", {

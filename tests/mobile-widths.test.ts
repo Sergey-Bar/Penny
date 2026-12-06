@@ -36,7 +36,10 @@ describe("mobile widths", () => {
       fixedWidthViolations(join(ROOT, "components/example.tsx"), '<div className="w-[240px]" />'),
     ).toEqual(["components/example.tsx: w-[240px]"]);
     expect(
-      fixedWidthViolations(join(ROOT, "components/example.tsx"), '<div className="max-w-[240px]" />'),
+      fixedWidthViolations(
+        join(ROOT, "components/example.tsx"),
+        '<div className="max-w-[240px]" />',
+      ),
     ).toEqual([]);
   });
 });

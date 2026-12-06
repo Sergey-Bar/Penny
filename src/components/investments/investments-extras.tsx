@@ -312,26 +312,26 @@ function LoanDetails({
       <details className="mt-1.5">
         <summary className="cursor-pointer text-caption text-primary">{t("schedule")}</summary>
         <div className="overflow-x-auto">
-        <table className="mt-2 w-full text-caption tabular-nums">
-          <thead className="text-muted-foreground">
-            <tr>
-              <th className="py-1 text-start font-normal">{t("year")}</th>
-              <th className="py-1 text-end font-normal">{t("interest")}</th>
-              <th className="py-1 text-end font-normal">{t("principal")}</th>
-              <th className="py-1 text-end font-normal">{t("balance")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.year} className="border-t border-border">
-                <td className="py-1">{r.year}</td>
-                <td className="py-1 text-end">{shekels(r.interest, locale)}</td>
-                <td className="py-1 text-end">{shekels(r.principal, locale)}</td>
-                <td className="py-1 text-end">{shekels(r.balance, locale)}</td>
+          <table className="mt-2 w-full text-caption tabular-nums">
+            <thead className="text-muted-foreground">
+              <tr>
+                <th className="py-1 text-start font-normal">{t("year")}</th>
+                <th className="py-1 text-end font-normal">{t("interest")}</th>
+                <th className="py-1 text-end font-normal">{t("principal")}</th>
+                <th className="py-1 text-end font-normal">{t("balance")}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.year} className="border-t border-border">
+                  <td className="py-1">{r.year}</td>
+                  <td className="py-1 text-end">{shekels(r.interest, locale)}</td>
+                  <td className="py-1 text-end">{shekels(r.principal, locale)}</td>
+                  <td className="py-1 text-end">{shekels(r.balance, locale)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </details>
     </>
@@ -391,11 +391,11 @@ function AllocationTarget({ assets, plan }: { assets: Asset[]; plan: FinancialPl
                   min="0"
                   max="100"
                   dir="ltr"
-                  className="pr-7"
+                  className="pe-7"
                   value={target[c]}
                   onChange={(e) => setTarget({ ...target, [c]: Number(e.target.value) || 0 })}
                 />
-                <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-caption text-muted-foreground">
+                <span className="pointer-events-none absolute inset-y-0 end-2.5 flex items-center text-caption text-muted-foreground">
                   %
                 </span>
               </div>
