@@ -381,4 +381,24 @@ addEventListener(
 paintProgress();
 
 // Pip, the app's pet: fetched only once the page is idle, so it never competes with the content.
-(window.requestIdleCallback || setTimeout)(() => import(new URL("assets/pip.js?v=9", import.meta.url)).catch(() => {}));
+(window.requestIdleCallback || setTimeout)(() => import(new URL("assets/pip.js?v=10", import.meta.url)).catch(() => {}));
+
+// FAQ search: hides questions (and whole topics) that don't contain every word typed.
+const faqSearch = document.querySelector("[data-faq-search]");
+faqSearch?.addEventListener("input", () => {
+  const words = faqSearch.value.toLowerCase().split(/\s+/).filter(Boolean);
+  let any = false;
+  for (const group of document.querySelectorAll(".fq-group")) {
+    let shown = 0;
+    for (const item of group.querySelectorAll(".fq-item")) {
+      const text = item.textContent.toLowerCase();
+      const hit = words.every((w) => text.includes(w));
+      item.hidden = !hit;
+      if (hit) shown++;
+      if (words.length && hit) item.open = true;
+    }
+    group.hidden = !shown;
+    any ||= shown > 0;
+  }
+  document.querySelector("[data-faq-empty]").hidden = any;
+});
