@@ -6,9 +6,11 @@ import { VolatileHoldings } from "@/components/fi/volatile-holdings";
 import { InvestmentCards } from "@/components/investments/investment-cards";
 import { ProviderFilterBar } from "@/components/investments/provider-filter-bar";
 
+import { requireOnboardingComplete } from "@/server/lib/active-workspace";
 export const dynamic = "force-dynamic";
 
 export default async function Page() {
+  await requireOnboardingComplete();
   const t = await getTranslations("investments");
   return (
     <AppShell>

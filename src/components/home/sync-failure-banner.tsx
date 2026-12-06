@@ -102,7 +102,7 @@ export function SyncFailureBanner({ items, className }: Props) {
         size="icon-sm"
         nativeButton={false}
         className="self-start sm:self-auto"
-        render={<Link href="/settings/bank" />}
+        render={<Link href="/settings/connections" />}
       >
         <Plug className="size-3.5" aria-hidden />
       </IconButton>

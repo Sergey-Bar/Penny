@@ -35,7 +35,10 @@ export interface NetWorthReport {
 export function netWorthReport(workspaceId: number, today: string, months = 12): NetWorthReport {
   const [year, month] = today.split("-").map(Number);
   const from = utcDay(new Date(Date.UTC(year, month - 1 - (months - 1), 1)));
-  const history = netWorthHistory(workspaceId).map(({ date, netWorth }) => ({ date, netWorth }));
+  // `months` bounds the report window; an old snapshot from before it must not leak into the chart.
+  const history = netWorthHistory(workspaceId)
+    .filter(({ date }) => date >= from && date <= today)
+    .map(({ date, netWorth }) => ({ date, netWorth }));
   return {
     history,
     drivers: netWorthDrivers(history, savedByMonth(workspaceId, from, today)).slice(-months),

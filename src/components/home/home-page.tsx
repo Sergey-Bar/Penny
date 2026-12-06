@@ -19,6 +19,7 @@ import { PersonalGrid } from "./personal-grid";
 import { ScenarioCard } from "./scenario-card";
 import { GoalFocus } from "./goal-focus";
 import { WelcomePrompt } from "./home-teasers";
+import { SetupChecklist } from "./setup-checklist";
 import { CategoryScroll } from "./category-scroll";
 import { HistoricalTrendCard } from "./historical-trend-card";
 import { RecentTransactionsCard } from "./recent-transactions-card";
@@ -169,6 +170,7 @@ export function HomePage({ focus = false }: { focus?: boolean } = {}) {
               <MoneyMap />
             </>
           )}
+          <SetupChecklist />
           <WelcomePrompt />
           {!simple && (
             <Link href="/?view=detail" className={linkClass}>
@@ -217,6 +219,7 @@ export function HomePage({ focus = false }: { focus?: boolean } = {}) {
           <SuggestionsTipsCard />
           <HealthCard />
           <MonthCelebration />
+          <SetupChecklist />
           <WelcomePrompt />
           <PersonalGrid
             render={(id) => {

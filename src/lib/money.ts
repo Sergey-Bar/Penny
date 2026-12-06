@@ -5,14 +5,105 @@ export function fmt(n: number, locale: string, digits = 0): string {
   });
 }
 
+const SHEKEL = "\u20AA";
+const LTR_ISOLATE = "\u2066";
+const POP_DIRECTIONAL_ISOLATE = "\u2069";
+const MINUS = "\u2212";
+const BULLETS = "\u2022\u2022\u2022";
+
+function bcp47(locale: string): string {
+  if (locale === "he" || locale === "he-IL") return "he-IL";
+  if (locale === "en" || locale === "en-IL") return "en-IL";
+  return locale || "en-IL";
+}
+
+function currencySymbol(currency: string, locale: string): string {
+  if (currency === "ILS") return SHEKEL;
+  try {
+    const parts = new Intl.NumberFormat(bcp47(locale), {
+      style: "currency",
+      currency,
+      currencyDisplay: "narrowSymbol",
+    }).formatToParts(0);
+    return parts.find((part) => part.type === "currency")!.value;
+  } catch {
+    return currency;
+  }
+}
+
+export interface MoneyFormatOptions {
+  locale: string;
+  /** ISO 4217 code. Default ILS. */
+  currency?: string;
+  /** Fixed fraction digits. Default 0 for ILS and 2 for other currencies. */
+  digits?: number;
+  /** "auto" shows only a minus; "always" also shows a plus on income. */
+  sign?: "auto" | "always";
+  /** Hides the number but keeps the sign and currency (screenshots, shared screens). */
+  privacy?: boolean;
+  /** 48.7K / 2.7M instead of the full amount. */
+  compact?: boolean;
+}
+
+/**
+ * The one money formatter. ILS keeps the LTR isolate that stops the sign jumping inside Hebrew
+ * text; other currencies use Intl's currency symbol and grouping. Privacy and sign are options,
+ * not ad-hoc string concatenation at the call site.
+ */
+export function formatMoney(n: number, options: MoneyFormatOptions): string {
+  const currency = (options.currency ?? "ILS").toUpperCase();
+  const locale = bcp47(options.locale);
+  const sign = n < 0 ? MINUS : options.sign === "always" && n > 0 ? "+" : "";
+  const abs = Math.abs(n);
+  const digits = options.digits ?? (currency === "ILS" ? 0 : 2);
+
+  if (options.privacy) {
+    return `${LTR_ISOLATE}${sign}${currencySymbol(currency, locale)}${BULLETS}${POP_DIRECTIONAL_ISOLATE}`;
+  }
+
+  if (options.compact) {
+    const compact = new Intl.NumberFormat(locale, {
+      notation: "compact",
+      maximumFractionDigits: 1,
+    })
+      .format(abs)
+      .replace(/[\u200e\u200f]/g, "");
+    return `${LTR_ISOLATE}${sign}${currencySymbol(currency, locale)}${compact}${POP_DIRECTIONAL_ISOLATE}`;
+  }
+
+  if (currency === "ILS") {
+    return `${LTR_ISOLATE}${sign}${SHEKEL}${fmt(abs, options.locale, digits)}${POP_DIRECTIONAL_ISOLATE}`;
+  }
+
+  try {
+    const formatted = new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency,
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    }).format(abs);
+    return `${LTR_ISOLATE}${sign}${formatted.replace(/[\u200e\u200f]/g, "")}${POP_DIRECTIONAL_ISOLATE}`;
+  } catch {
+    return `${LTR_ISOLATE}${sign}${currency}${fmt(abs, options.locale, digits)}${POP_DIRECTIONAL_ISOLATE}`;
+  }
+}
+
+/** Short form for tiles: 48.7K, 2.7M, with the same sign/currency/privacy rules. */
+export function formatMoneyCompact(
+  n: number,
+  options: Omit<MoneyFormatOptions, "compact">,
+): string {
+  return formatMoney(n, { ...options, compact: true });
+}
+
 /** ₪ amount; the LTR isolate keeps the sign in front inside Hebrew text. */
 export function shekels(n: number, locale: string): string {
-  return `⁦${n < 0 ? "−" : ""}₪${fmt(Math.abs(n), locale)}⁩`;
+  return formatMoney(n, { locale });
 }
 
 /**
  * Rounds a money value to agorot without float drift: Math.round(1.005 * 100) is 100, not 101,
- * because 1.005 is really 1.00499999… — so half-up rounding silently loses a cent.
+ * because 1.005 is really 1.00499999..., so half-up rounding silently loses a cent.
  */
 export const roundCents = (n: number): number => {
   if (!Number.isFinite(n)) return 0;
@@ -38,21 +129,13 @@ export function roundSums<T extends object>(input: T | T[], ...keys: (keyof T)[]
 }
 
 /**
- * Short ₪ amount (48.7K, 2.7M) in the same shape as `shekels`: sign, ₪, number, kept LTR inside
- * Hebrew text. Compact suffixes are Latin (K/M/B) in both locales, so the locale only changes
- * invisible direction marks, which are stripped below.
+ * Short ₪ amount (48.7K, 2.7M), kept here for callers that have not moved to formatMoneyCompact.
  */
 export function compactShekels(n: number, locale: string): string {
-  const formatted = new Intl.NumberFormat(locale === "he" ? "he-IL" : "en-US", {
-    notation: "compact",
-    maximumFractionDigits: 1,
-  })
-    .format(Math.abs(n))
-    .replace(/[\u200e\u200f]/g, "");
-  return `⁦${n < 0 ? "−" : ""}₪${formatted}⁩`;
+  return formatMoneyCompact(n, { locale });
 }
 
 /** Like shekels, with "+" on positive amounts too (income, money left). */
 export function signedShekels(n: number, locale: string, digits = 0): string {
-  return `⁦${n > 0 ? "+" : n < 0 ? "−" : ""}₪${fmt(Math.abs(n), locale, digits)}⁩`;
+  return formatMoney(n, { locale, digits, sign: "always" });
 }

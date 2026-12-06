@@ -386,7 +386,10 @@ export function SyncLine({ run }: { run: Run }) {
   if (!run) return null;
   if (run.failed) {
     return (
-      <Link href="/settings/bank" className="flex items-center gap-1 text-[var(--status-over)]">
+      <Link
+        href="/settings/connections"
+        className="flex items-center gap-1 text-[var(--status-over)]"
+      >
         <AlertCircle className="h-3.5 w-3.5" aria-hidden />
         {t("syncFailed")}
       </Link>

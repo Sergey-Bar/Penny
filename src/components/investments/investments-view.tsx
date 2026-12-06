@@ -11,7 +11,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { FileUp, Pencil, Plus, RotateCw, Trash2 } from "lucide-react";
-import { fmt, shekels } from "@/lib/money";
+import { fmt, formatMoney, shekels } from "@/lib/money";
 import { createAssets, deleteAsset, getAssetHistory, getAssets, updateAsset } from "@/lib/api";
 import { ProviderHistoryCard } from "./provider-history-card";
 import { CardShell } from "@/components/home/card-shell";
@@ -580,13 +580,5 @@ function currencyName(code: string, locale: string): string {
 }
 
 function formatNativeAmount(amount: number, currency: string, locale: string): string {
-  try {
-    return new Intl.NumberFormat(locale, {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 2,
-    }).format(amount);
-  } catch {
-    return `${amount.toFixed(2)} ${currency}`;
-  }
+  return formatMoney(amount, { locale, currency, digits: 2 }).replace(/[\u2066\u2069]/g, "");
 }

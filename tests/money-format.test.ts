@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { compactShekels, fmt, roundCents, roundSums, shekels, signedShekels } from "@/lib/money";
+import {
+  compactShekels,
+  fmt,
+  formatMoney,
+  formatMoneyCompact,
+  roundCents,
+  roundSums,
+  shekels,
+  signedShekels,
+} from "@/lib/money";
 
 // Every ₪ string is wrapped in a left-to-right isolate so the sign stays in front inside Hebrew text.
 // Built from code points: bidi controls written into source are a Trojan Source risk, and Prettier unescapes "\u…".
@@ -79,6 +88,56 @@ describe("compactShekels", () => {
 
   it("shows zero without a sign", () => {
     expect(compactShekels(0, "he")).toBe(iso("₪0"));
+  });
+});
+
+describe("formatMoney", () => {
+  it("is the same implementation the legacy helpers use", () => {
+    expect(formatMoney(1234, { locale: "en" })).toBe(shekels(1234, "en"));
+    expect(formatMoney(-1234, { locale: "he" })).toBe(shekels(-1234, "he"));
+    expect(formatMoney(12.5, { locale: "he", digits: 2, sign: "always" })).toBe(
+      signedShekels(12.5, "he", 2),
+    );
+    expect(formatMoneyCompact(1500, { locale: "en" })).toBe(compactShekels(1500, "en"));
+  });
+
+  it("formats foreign currencies and fixed digits", () => {
+    expect(formatMoney(12.5, { locale: "en-US", currency: "USD", digits: 2 })).toBe(iso("$12.50"));
+    expect(formatMoney(-12.5, { locale: "en-US", currency: "USD", digits: 2 })).toBe(
+      iso("\u2212$12.50"),
+    );
+  });
+
+  it("keeps the sign and currency only when the amount is private", () => {
+    const hidden = formatMoney(-1234, { locale: "en", privacy: true });
+    expect(hidden).toBe(iso("\u2212\u20AA\u2022\u2022\u2022"));
+    expect(hidden).not.toMatch(/\d/);
+  });
+
+  it("marks income when asked and never marks zero", () => {
+    expect(formatMoney(500, { locale: "en", sign: "always" })).toBe(iso("+\u20AA500"));
+    expect(formatMoney(0, { locale: "en", sign: "always" })).toBe(iso("\u20AA0"));
+  });
+
+  it("handles privacy, compact and unknown currencies without leaking a number", () => {
+    expect(formatMoney(12.5, { locale: "en-US", currency: "USD", privacy: true })).toBe(
+      iso("$" + "\u2022\u2022\u2022"),
+    );
+    expect(formatMoney(1500, { locale: "en-US", currency: "USD", compact: true })).toBe(
+      iso("$1.5K"),
+    );
+    // An unknown code is shown literally; a malformed code falls back instead of throwing.
+    expect(formatMoney(12.5, { locale: "en", currency: "ZZZ", digits: 2 })).toBe(
+      iso("ZZZ\u00a012.50"),
+    );
+    expect(formatMoney(12.5, { locale: "en", currency: "US", digits: 2 })).toBe(iso("US12.50"));
+    expect(formatMoney(5, { locale: "en", currency: "ils" })).toBe(iso("\u20AA5"));
+    // A malformed code in a private cell takes the symbol-fallback path.
+    expect(formatMoney(5, { locale: "en", currency: "US", privacy: true })).toBe(
+      iso("US" + "\u2022\u2022\u2022"),
+    );
+    // An empty locale falls back to the app's English-Israel default.
+    expect(formatMoney(5, { locale: "" })).toBe(iso("\u20AA5"));
   });
 });
 

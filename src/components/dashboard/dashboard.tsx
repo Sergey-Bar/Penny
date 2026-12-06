@@ -3,15 +3,15 @@
 import { useHousehold } from "@/hooks/use-household";
 import { BudgetSidePanel } from "./budget-side-panel";
 import { BudgetTable } from "./budget-table";
-import { useState, useCallback, useSyncExternalStore } from "react";
+import { useState, useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { MonthNav, monthKey } from "@/components/ui/month-nav";
 import { shekels } from "@/lib/money";
 import { DataState } from "@/components/ui/data-state";
-import { getSummary, getTransactions, listIntegrations, getBudgetMoves } from "@/lib/api";
+import { getPlan, getSummary, getTransactions, listIntegrations, getBudgetMoves } from "@/lib/api";
 import { IncomeSmoothingCard } from "./income-smoothing-card";
-import { getMonthRange } from "@/lib/formatters";
+import { budgetPeriodRange } from "@/lib/finance-period";
 import { PageHeader } from "@/components/layout/app-shell";
 import { StudioDistribution } from "./studio-distribution";
 import { StudioJourney } from "./studio-journey";
@@ -66,20 +66,37 @@ export function Dashboard() {
     }
   }, []);
 
-  const { from, to } = getMonthRange(selectedDate);
+  // Budgets are kept by the household period (10th-to-9th by default), not the calendar month.
+  // Ask for the period explicitly so the category spend and its budget cover the same dates.
+  const plan = useQuery({ queryKey: ["plan"], queryFn: getPlan });
+  const startDay = plan.data?.plan?.monthStartDay ?? 1;
+  const periodInitialised = useRef(false);
+  useEffect(() => {
+    if (periodInitialised.current || !plan.isSuccess) return;
+    periodInitialised.current = true;
+    const current = budgetPeriodRange(startDay, new Date()).key;
+    setSelectedDate(new Date(`${current}-01T12:00:00`));
+  }, [plan.isSuccess, startDay]);
+
+  const selectedKey = monthKey(selectedDate);
+  const cashDay = String(Math.max(1, Math.min(28, startDay))).padStart(2, "0");
+  const budgetPeriod = budgetPeriodRange(startDay, `${selectedKey}-${cashDay}`);
+  const from = budgetPeriod.from;
+  const to = budgetPeriod.to;
 
   // "view as member": spend figures for one household member; budgets stay the household's.
   const { household } = useHousehold();
   const [owner, setOwner] = useState("");
   const tOwner = useTranslations("ownerFilter");
   const summaryQuery = useQuery({
-    queryKey: ["summary", from, to, owner],
-    queryFn: () => getSummary({ from, to, owner: owner || undefined }),
+    queryKey: ["summary", from, to, "budget", owner],
+    queryFn: () => getSummary({ from, to, basis: "budget", owner: owner || undefined }),
     // Keeps the overview (and its month picker) on screen while the next month loads.
     placeholderData: keepPreviousData,
   });
 
-  const month = from.slice(0, 7);
+  const month = budgetPeriod.key;
+  const currentBudgetKey = budgetPeriodRange(startDay, new Date()).key;
   const moves = useQuery({
     queryKey: ["budget-moves", month],
     queryFn: () => getBudgetMoves(month),
@@ -185,6 +202,17 @@ export function Dashboard() {
                           )}
                           onChange={(m) => setSelectedDate(new Date(`${m}-01T12:00:00`))}
                         />
+                        <span className="text-xs text-muted-foreground" dir="ltr">
+                          {new Date(`${from}T12:00:00`).toLocaleDateString(locale, {
+                            day: "numeric",
+                            month: "short",
+                          })}{" "}
+                          -{" "}
+                          {new Date(`${to}T12:00:00`).toLocaleDateString(locale, {
+                            day: "numeric",
+                            month: "short",
+                          })}
+                        </span>
                       </div>
                       <div className="mt-5 flex flex-wrap items-center gap-x-8 gap-y-5">
                         <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-3">
@@ -309,7 +337,7 @@ export function Dashboard() {
                   {summary && preferences.showJourney && (
                     <StudioJourney data={summary} month={month} />
                   )}
-                  {from === getMonthRange(new Date()).from && <IncomeSmoothingCard />}
+                  {month === currentBudgetKey && <IncomeSmoothingCard />}
                   <PeriodicCard />
                   <AINotConnectedBanner />
                 </>

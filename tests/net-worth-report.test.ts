@@ -83,6 +83,30 @@ describe("net worth report", () => {
     ]);
   });
 
+  it("honours the months argument instead of returning every snapshot ever recorded", () => {
+    const asset = Number(
+      holder.db
+        .prepare(
+          "INSERT INTO assets (workspace_id, name, type, currency, symbol, quantity, manual_value) VALUES (1, 'Old', 'stock', 'ILS', 'AAA', 1, 100)",
+        )
+        .run().lastInsertRowid,
+    );
+    const snap = (date: string, value: number) =>
+      holder.db
+        .prepare("INSERT INTO asset_snapshots (asset_id, date, value_ils) VALUES (?, ?, ?)")
+        .run(asset, date, value);
+    snap("2025-12-31", 100);
+    snap("2026-01-31", 200);
+    snap("2026-02-28", 300);
+
+    expect(netWorthReport(1, "2026-03-15", 12).history).toHaveLength(3);
+    expect(netWorthReport(1, "2026-03-15", 3).history).toEqual([
+      { date: "2026-01-31", netWorth: 200 },
+      { date: "2026-02-28", netWorth: 300 },
+    ]);
+    expect(netWorthReport(1, "2026-03-15", 3).drivers).toHaveLength(1);
+  });
+
   it("returns an empty report for a workspace with no assets", () => {
     expect(netWorthReport(1, "2026-03-15", 3)).toEqual({ history: [], drivers: [] });
   });

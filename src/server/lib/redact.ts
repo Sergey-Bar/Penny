@@ -24,9 +24,26 @@ export function redact(text: string): string {
  */
 export function redactKnownSecrets(text: string, secrets: string[]): string {
   let out = text;
+  const seen = new Set<string>();
   for (const secret of secrets) {
-    if (secret.length < 4) continue; // too short to replace safely without mangling the text
-    out = out.split(secret).join("[redacted]");
+    if (!secret || seen.has(secret)) continue;
+    seen.add(secret);
+    if (secret.length >= 4) {
+      out = out.split(secret).join("[redacted]");
+      continue;
+    }
+    // A short credential is still a credential, but replacing it inside ordinary words would
+    // mangle the message. Only a standalone token is safe; a one-character secret would match
+    // common letters, so it is masked only when it is the whole value.
+    if (secret.length === 1) {
+      if (out === secret) out = "[redacted]";
+      continue;
+    }
+    const escaped = secret.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    out = out.replace(
+      new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "gu"),
+      "[redacted]",
+    );
   }
   return out;
 }

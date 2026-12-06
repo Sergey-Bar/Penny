@@ -1,11 +1,11 @@
-# Security findings register - v1.1.3
+# Security findings register - v1.2.0
 
 One row per finding, from every source. A finding may be fixed, mitigated or accepted, but never
 silently suppressed in `.trivyignore`, `security/zap/rules.tsv`, an npm audit flag or a GitHub
 alert. An accepted risk needs an owner, expiry, evidence that the path is not reachable in the
 product, and a re-test command.
 
-Last reviewed: 2026-12-04.
+Last reviewed: 2026-12-06.
 
 ## Export before the release gate
 
@@ -38,6 +38,8 @@ in `qa/reports/` (ignored) or reference the GitHub URL.
 | npm audit (dev)           | node-tar advisory set                                     | High     | `tar@7.5.23` via `electron-builder`/`app-builder-lib` and `@electron/rebuild` -> `node-gyp`                    | No: packaging and native rebuild only, on a maintainer machine or CI                  | **Fixed** by the `tar@8.0.5` override; `npm audit` has no tar finding, `desktop:build` and `qa:all` pass              | Fixed              | Build owner    | -          |
 | Trivy image               | full scan: 139 HIGH/CRITICAL (135 High, 4 Critical) + 4 node High | High/Critical | Runtime image | No fix exists yet for the remaining findings | `trivy image --ignore-unfixed` returns **0** after the Dockerfile upgrades `libcups2` and `zlib1g`; all remaining are `will_not_fix`/`fix_deferred` | Accept (documented) | Ops owner | 2027-03-01 |
 | ZAP baseline              | 10044, 10049, 10055, 90004, 2, 100001                    | Medium   | Local scan target                                                                                              | Expected behaviour, each documented in `docs/qa/scorecard.md`                        | 2026-12-02 Docker run: 0 FAIL / 0 WARN / 67 PASS, 10049 IGNORE; the `-c` misuse was fixed to `-configfile`         | Closed             | Security owner | 2027-03-01 |
+| ZAP baseline              | 10019 `/welcome` Content-Type                             | Low      | 307 redirect on `/welcome`                                                                                      | No body exists on a redirect, so an absent Content-Type is correct                    | Reviewed 2026-12-06 on the built container; re-test `zap-baseline.py` against `/welcome`                                  | Accept (documented) | Security owner | 2027-03-01 |
+| ZAP baseline              | 10031 query-param reflection                              | Medium   | `/settings/connections?tab=…`, `/setup?step=…`                                                                  | React escapes both values into attributes; ZAP cannot prove context                    | Reviewed 2026-12-06; targeted URL regex in `security/zap/rules.tsv`; re-test the two routes and inspect the rendered DOM | Accept (documented) | Security owner | 2027-03-01 |
 | ZAP API (safe baseline)   | no findings                                               | -        | OpenAPI surface                                                                                                | -                                                                                    | 2026-12-02 Docker run with `-S`: 0 FAIL / 0 WARN / 120 PASS; active scan remains out of scope for v1.1.1             | Closed             | Security owner | -          |
 | ZAP active scan           | not scheduled in v1.1.1                                   | Medium   | Web surface                                                                                                    | Unknown until run                                                                    | `security-dynamic.yml` API job now uses `-S`; schedule an active scan before the next major                          | Accept (documented) | Security owner | 2027-03-01 |
 | GitHub Dependabot         | 18 alerts (all `tar`/`minimatch`), cleared by the overrides | High/Med | `package-lock.json`, dependency scope **development**                                                          | No: build/packaging tools only, never shipped to a user                              | `tar@8.0.5`, `minimatch@11.0.10`; GitHub closes after the dependency-graph rescan of the fixed lockfile              | Fixed              | Build owner    | -          |

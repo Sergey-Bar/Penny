@@ -12,7 +12,7 @@ import { deleteAsset, getAssets, getTransactions } from "@/lib/api";
 import { accountLabel, translateCategoryName } from "@/lib/i18n-data";
 import { ACCOUNT_GROUPS, accountGroupOf, type AccountGroupKey } from "@/lib/account-groups";
 import { storePreference } from "@/lib/preference-sync";
-import { shekels } from "@/lib/money";
+import { formatMoney, shekels } from "@/lib/money";
 import { useSidebarAccountsPref } from "@/components/layout/sidebar-accounts";
 import { AssetDialog } from "@/components/investments/asset-dialog";
 import { CardError, CardSkeleton } from "@/components/home/card-shell";
@@ -208,7 +208,7 @@ export function AccountDetail({ id }: { id: number }) {
                 {t("updated")}: {date(asset.updatedAt)}
               </p>
               <Link
-                href="/settings/bank"
+                href="/settings/connections"
                 className="inline-flex min-h-11 items-center rounded-lg bg-primary/15 px-4 font-medium text-primary hover:bg-primary/25 focus-visible:outline-2 focus-visible:outline-ring"
               >
                 {t("manageConnection")}
@@ -280,11 +280,7 @@ function AccountTransactions({ asset }: { asset: Asset }) {
     enabled: !!asset.accountNumber,
   });
   const fmt = (n: number, cur: string | null) =>
-    new Intl.NumberFormat(locale, {
-      style: "currency",
-      currency: cur || "ILS",
-      maximumFractionDigits: 2,
-    }).format(n);
+    formatMoney(n, { locale, currency: cur || "ILS", digits: 2 });
   return (
     <section
       aria-label={t("transactions")}

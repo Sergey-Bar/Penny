@@ -11,7 +11,6 @@ import { Input } from "@/components/ui/input";
 import { AvatarEditor, type AvatarDraft } from "@/components/profiles/avatar-editor";
 import { PetFace } from "@/components/home/pet-card";
 import { useProfiles } from "@/components/layout/workspace-switcher";
-import { NAV } from "@/components/layout/app-sidebar";
 import { StatementImportCard } from "@/components/settings/statement-import-card";
 import { saveProfile } from "@/lib/api";
 import { BankStep } from "./bank-step";
@@ -141,9 +140,11 @@ export function ProfileStep({
 /** Connect data: the automatic bank connection (the existing bank step) or a file import (the existing import card). */
 export function ConnectStep({
   onComplete,
+  onSkip,
   onBack,
 }: {
   onComplete: () => void;
+  onSkip?: () => void;
   onBack?: () => void;
 }) {
   const t = useTranslations("onboarding");
@@ -206,42 +207,8 @@ export function ConnectStep({
         ))}
       </div>
       <StepFooter onBack={onBack}>
-        <Button variant="ghost" size="lg" onClick={onComplete}>
+        <Button variant="ghost" size="lg" onClick={onSkip ?? onComplete}>
           {t("later")}
-        </Button>
-      </StepFooter>
-    </div>
-  );
-}
-
-/** A short tour of the main areas, named exactly as in the menu. */
-export function TourStep({ onComplete, onBack }: { onComplete: () => void; onBack: () => void }) {
-  const t = useTranslations("onboarding");
-  const tNav = useTranslations("nav");
-  return (
-    <div className="mx-auto w-full max-w-[520px] space-y-6">
-      <header className="space-y-2">
-        <div className={eyebrow}>{t("stepTour")}</div>
-        <h1 className={title}>{t("tourTitle")}</h1>
-        <p className="text-sm text-muted-foreground">{t("tourBody")}</p>
-      </header>
-      <ol className="space-y-3">
-        {NAV.map(({ href, labelKey, Icon }) => (
-          <li key={href} className="flex items-start gap-4 rounded-2xl bg-card p-4 shadow-sm">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-              <Icon className="size-5" aria-hidden />
-            </span>
-            <span className="space-y-0.5">
-              <span className="block font-semibold">{tNav(labelKey)}</span>
-              <span className="block text-sm text-muted-foreground">{t(`tour_${labelKey}`)}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-      <p className="rounded-2xl bg-muted/60 p-4 text-sm">{t("tourSearch")}</p>
-      <StepFooter onBack={onBack}>
-        <Button size="lg" onClick={onComplete}>
-          {t("next")} <Forward />
         </Button>
       </StepFooter>
     </div>

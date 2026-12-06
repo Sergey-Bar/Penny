@@ -104,11 +104,11 @@ export function TopBar() {
                   N
                 </kbd>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => router.push("/settings/data")}>
+              <DropdownMenuItem onClick={() => router.push("/settings/connections?tab=import")}>
                 <FileUp className="size-4" aria-hidden />
                 {t("importFile")}
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => router.push("/settings/bank")}>
+              <DropdownMenuItem onClick={() => router.push("/settings/connections?tab=add")}>
                 <Landmark className="size-4" aria-hidden />
                 {t("connectBank")}
               </DropdownMenuItem>

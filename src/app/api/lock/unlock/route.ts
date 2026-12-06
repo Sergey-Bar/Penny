@@ -12,7 +12,7 @@ import {
   type CheckResult,
 } from "@/server/lib/app-lock";
 import { relyingParty, unlockOptions, verifyAssertion } from "@/server/lib/passkeys";
-import { getRemoteAccess, isRemoteHost } from "@/server/remote-access/config";
+import { requestIsHttps } from "@/server/lib/trusted-proxy";
 import { withSession } from "../session-cookie";
 
 export const dynamic = "force-dynamic";
@@ -25,19 +25,13 @@ function hostOf(request: Request): string {
   return raw.startsWith("[") ? raw.slice(0, raw.indexOf("]") + 1) : raw.split(":")[0];
 }
 
-/** TLS terminates at the reverse proxy (Cloudflare/Tailscale), which marks the hop as https. */
-function forwardedHttps(request: Request): boolean {
-  return request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase() === "https";
-}
-
 /**
  * A plain-HTTP address on the home network exposes the passphrase to anyone on the Wi-Fi. Unlocking
- * over loopback is fine, and so is a configured remote host reached through its TLS edge.
+ * over loopback is fine, and so is a configured remote host reached through its TLS edge. A bare
+ * `X-Forwarded-Proto` is not evidence: a direct LAN request can forge it.
  */
 function unlockAddressSafe(request: Request): boolean {
-  if (forwardedHttps(request)) return true;
-  if (LOOPBACK_HOSTS.has(hostOf(request))) return true;
-  return isRemoteHost(request.headers.get("host"), getRemoteAccess().host);
+  return LOOPBACK_HOSTS.has(hostOf(request)) || requestIsHttps(request);
 }
 
 /** Loopback failures and remote/LAN failures must not share the lockout counter. */

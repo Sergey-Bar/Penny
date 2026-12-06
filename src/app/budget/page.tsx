@@ -5,9 +5,11 @@ import { Dashboard } from "@/components/dashboard/dashboard";
 import { BudgetHistoryCard } from "@/components/dashboard/budget-history-card";
 import { ContextTips } from "@/components/tips/tips";
 
+import { requireOnboardingComplete } from "@/server/lib/active-workspace";
 export const dynamic = "force-dynamic";
 
 export default async function BudgetPage() {
+  await requireOnboardingComplete();
   const t = await getTranslations("budgetGoals");
   return (
     <AppShell>

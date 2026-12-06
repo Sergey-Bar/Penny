@@ -34,25 +34,36 @@ export async function connectIbkr(
   );
   try {
     const statement = await client.fetchStatement();
+    const from = utcDay(startDate);
+    const cashRows = statement.cash.filter((cash) => !cash.date || cash.date >= from);
+    const positionCurrencies = statement.positions
+      .map((position) => position.currency.trim().toUpperCase())
+      .filter(Boolean);
+    const cashCurrencies = cashRows
+      .map((cash) => cash.currency.trim().toUpperCase())
+      .filter(Boolean);
+    // The Flex statement does not name the account's base currency; infer it instead of forcing ILS.
+    const currencyCounts = new Map<string, number>();
+    for (const code of [...positionCurrencies, ...cashCurrencies]) {
+      currencyCounts.set(code, (currencyCounts.get(code) ?? 0) + 1);
+    }
+    const accountCurrency =
+      [...currencyCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "ILS";
     const linked = linkExternalAccount({
       workspaceId,
       source: "ibkr",
       externalAccountId: credentials.queryId ?? "flex",
       institution: "Interactive Brokers",
-      currency: "ILS",
+      currency: accountCurrency,
       maskedNumber: "IBKR",
       label: "Interactive Brokers",
       kind: "other",
     });
     const accountNumber = linked.account.number;
-    const from = utcDay(startDate);
-    const cashRows = statement.cash.filter((cash) => !cash.date || cash.date >= from);
+    const today = options.today ?? israelToday();
     const rates =
       options.rates ??
-      (await dailyRates(
-        [...new Set(cashRows.map((cash) => cash.currency))],
-        options.today ?? israelToday(),
-      ));
+      (await dailyRates([...new Set([...cashCurrencies, ...positionCurrencies])], today));
     const transactions: ScrapedTransaction[] = cashRows.map((cash, index) => {
       const currency = cash.currency.toUpperCase();
       return {
@@ -70,19 +81,24 @@ export async function connectIbkr(
       };
     });
 
-    const securities: ScrapedSecurity[] = statement.positions.map((position) => ({
-      accountNumber,
-      equityNumber: `${position.symbol}-${position.currency}`,
-      name: position.description || position.symbol,
-      type: "stock",
-      currency: position.currency,
-      symbol: position.symbol || null,
-      quantity: position.quantity,
-      value: position.value,
-      valueIls: position.currency === "ILS" ? position.value : null,
-      costBasis: null,
-      details: { assetClass: position.assetClass, price: position.price },
-    }));
+    const securities: ScrapedSecurity[] = statement.positions.map((position) => {
+      const code = position.currency.trim().toUpperCase() || "ILS";
+      return {
+        accountNumber,
+        equityNumber: `${position.symbol}-${code}`,
+        name: position.description || position.symbol,
+        type: "stock",
+        currency: code,
+        symbol: position.symbol || null,
+        quantity: position.quantity,
+        value: position.value,
+        // A foreign position needs an ILS value for net worth; a missing rate stays null, never 0.
+        valueIls:
+          code === "ILS" ? position.value : convertToIls(position.value, code, rates, today),
+        costBasis: null,
+        details: { assetClass: position.assetClass, price: position.price },
+      };
+    });
 
     return {
       success: true,

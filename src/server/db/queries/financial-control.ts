@@ -96,7 +96,7 @@ export function controlPayload(ws: number, month = israelToday().slice(0, 7)): C
       severity: "missing",
       title: "חיבורים ללא תנועות",
       detail: "בדקו שהחשבון חובר וסונכרן, או ייבאו דוח.",
-      href: "/settings/bank",
+      href: "/settings/connections",
       count: missing,
     });
   const stale = count(
@@ -108,7 +108,7 @@ export function controlPayload(ws: number, month = israelToday().slice(0, 7)): C
       severity: "missing",
       title: "יתרות שלא עודכנו ביומיים האחרונים",
       detail: "סכום פנוי ותחזיות עשויים להשתנות אחרי סנכרון.",
-      href: "/settings/bank",
+      href: "/settings/connections",
       count: stale,
     });
   const refunds = count(

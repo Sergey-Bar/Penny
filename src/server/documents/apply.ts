@@ -204,12 +204,18 @@ function applyTax(extraction: DocumentExtraction, edits: ApproveEdits): Record<s
   const tax = { ...extraction.taxForm, ...edits.taxForm };
   if (!tax.year) throw new ApiError("this document has no tax year", 422, "badTaxForm");
   const pack = getTaxPack(tax.year);
+  const sameYear = pack.year === tax.year && pack.status === "current";
   return {
     taxForm: tax,
-    taxPack: pack ? { year: pack.year, checkedAt: pack.checkedAt, sources: pack.sources } : null,
-    note: pack
+    taxPack: {
+      year: pack.year,
+      checkedAt: pack.checkedAt,
+      status: pack.status,
+      sources: pack.sources,
+    },
+    note: sameYear
       ? "Checked against the year pack; nothing was filed."
-      : "No year pack for this year.",
+      : `No ${tax.year} pack yet; the last reviewed ${pack.year} figures are shown. Nothing was filed.`,
   };
 }
 
@@ -223,7 +229,10 @@ export function undoInbox(workspaceId: number, id: number): InboxApplyResult {
   const receiptId = Number(created.receiptId);
   if (Number.isInteger(receiptId) && receiptId > 0) deleteReceipt(workspaceId, receiptId);
   const batchId = Number(created.batchId);
-  if (Number.isInteger(batchId) && batchId > 0) deleteImportBatch(workspaceId, batchId);
+  if (Number.isInteger(batchId) && batchId > 0) {
+    const undone = deleteImportBatch(workspaceId, batchId);
+    if (undone.balanceWarning) created.balanceWarning = undone.balanceWarning;
+  }
   reopenInbox(workspaceId, id);
   writeAudit({
     workspaceId,

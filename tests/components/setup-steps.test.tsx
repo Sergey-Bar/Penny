@@ -6,7 +6,7 @@ import { A11yProvider } from "@/components/a11y/a11y-menu";
 import { AIStep } from "@/components/setup/ai-step";
 import { BudgetsStep } from "@/components/setup/budgets-step";
 import { CompleteStep } from "@/components/setup/complete-step";
-import { ConnectStep, IntroStep, TourStep } from "@/components/setup/onboarding-steps";
+import { ConnectStep, IntroStep } from "@/components/setup/onboarding-steps";
 import { MonthlyTargetStep } from "@/components/setup/monthly-target-step";
 import { TwoFactorSection } from "@/components/setup/two-factor-section";
 import { WorkspaceNameStep } from "@/components/setup/workspace-name-step";
@@ -326,7 +326,7 @@ describe("setup wizard steps", () => {
     expect(await screen.findByText("setup.completeTitle")).toBeInTheDocument();
     expect(screen.getByText("setup.completeConnections")).toBeInTheDocument();
     expect(await screen.findByText("setup.aiSummaryClaude")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "setup.completeOpenBudgets" }));
+    await user.click(screen.getByRole("button", { name: "setup.completeFinish" }));
 
     expect(onFinish).toHaveBeenCalled();
   });
@@ -389,12 +389,10 @@ describe("setup wizard steps", () => {
     expect(onResetToken).toHaveBeenCalled();
   });
 
-  it("moves through the intro and tour steps", async () => {
+  it("moves past the intro step", async () => {
     const introDone = vi.fn();
-    const tourDone = vi.fn();
-    const tourBack = vi.fn();
     const user = userEvent.setup();
-    const { rerender } = renderWithQuery(
+    renderWithQuery(
       <A11yProvider>
         <IntroStep onComplete={introDone} />
       </A11yProvider>,
@@ -402,16 +400,6 @@ describe("setup wizard steps", () => {
 
     await user.click(screen.getByRole("button", { name: /onboarding\.introStart/ }));
     expect(introDone).toHaveBeenCalled();
-
-    rerender(
-      <A11yProvider>
-        <TourStep onComplete={tourDone} onBack={tourBack} />
-      </A11yProvider>,
-    );
-    await user.click(screen.getByRole("button", { name: /onboarding\.next/ }));
-    expect(tourDone).toHaveBeenCalled();
-    await user.click(screen.getByRole("button", { name: /onboarding\.back/ }));
-    expect(tourBack).toHaveBeenCalled();
   });
 
   it("lets the connect step defer data setup", async () => {

@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
@@ -13,14 +12,6 @@ import { translateProviderName } from "@/lib/i18n-data";
 
 interface CompleteStepProps {
   onFinish: () => void;
-}
-
-type StepState = "todo" | "active" | "done";
-
-interface ImportStep {
-  id: string;
-  label: string;
-  state: StepState;
 }
 
 export function CompleteStep({ onFinish }: CompleteStepProps) {
@@ -147,12 +138,16 @@ export function CompleteStep({ onFinish }: CompleteStepProps) {
         </div>
       </motion.div>
 
-      <ImportProgress />
+      <ImportProgress
+        sources={integrations.length}
+        target={settings?.monthlyTarget ?? null}
+        ai={settings?.aiProvider ?? "none"}
+      />
 
       <div className="flex justify-center">
         <IconButton
           showLabel
-          label={t("completeOpenBudgets")}
+          label={t("completeFinish")}
           variant="default"
           size="icon-lg"
           onClick={onFinish}
@@ -164,99 +159,56 @@ export function CompleteStep({ onFinish }: CompleteStepProps) {
   );
 }
 
-function ImportProgress() {
+function ImportProgress({
+  sources,
+  target,
+  ai,
+}: {
+  sources: number;
+  target: number | null;
+  ai: string;
+}) {
   const t = useTranslations("setup");
-  const [steps, setSteps] = useState<ImportStep[]>([
-    { id: "connect", label: t("completeImportConnecting"), state: "active" },
-    { id: "fetch", label: t("completeImportFetch"), state: "todo" },
-    { id: "cat", label: t("completeImportCategorize"), state: "todo" },
-    { id: "budgets", label: t("completeImportBudgets"), state: "todo" },
-  ]);
-
-  useEffect(() => {
-    let i = 0;
-    const id = setInterval(() => {
-      i++;
-      setSteps((prev) =>
-        prev.map((s, idx) => {
-          if (idx < i) return { ...s, state: "done" };
-          if (idx === i) return { ...s, state: "active" };
-          return { ...s, state: "todo" };
-        }),
-      );
-      if (i >= 4) clearInterval(id);
-    }, 850);
-    return () => clearInterval(id);
-  }, []);
-
+  const items = [
+    {
+      id: "connect",
+      label: t("completeImportConnecting"),
+      done: sources > 0,
+    },
+    {
+      id: "budgets",
+      label: t("completeImportBudgets"),
+      done: target != null && target > 0,
+    },
+    {
+      id: "ai",
+      label: t("completeAi"),
+      done: ai !== "none",
+    },
+  ];
   return (
-    <motion.div
-      initial={{ y: 12, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ delay: 0.4 }}
-      className="rounded-2xl bg-card p-4 text-start"
-    >
-      {steps.map((s, i) => (
+    <div className="rounded-2xl bg-card p-4 text-start">
+      {items.map((item, i) => (
         <div
-          key={s.id}
+          key={item.id}
           className={`flex items-center gap-3 py-2 ${i > 0 ? "border-t border-border/40" : ""}`}
         >
-          <motion.div
-            animate={s.state === "active" ? { scale: [1, 1.06, 1] } : { scale: 1 }}
-            transition={
-              s.state === "active" ? { duration: 1.2, repeat: Infinity } : { duration: 0.2 }
-            }
-            className="flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold"
-            style={{
-              background:
-                s.state === "done"
-                  ? "var(--primary)"
-                  : s.state === "active"
-                    ? "rgba(232, 175, 90, 0.35)"
-                    : "var(--muted)",
-              color: s.state === "done" ? "#fff" : "#7a5a12",
-            }}
-          >
-            <AnimatePresence mode="wait">
-              {s.state === "done" && (
-                <motion.span
-                  key="done"
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  exit={{ scale: 0 }}
-                >
-                  ✓
-                </motion.span>
-              )}
-              {s.state === "active" && (
-                <motion.span
-                  key="active"
-                  animate={{ rotate: 360 }}
-                  transition={{ repeat: Infinity, duration: 1.2, ease: "linear" }}
-                >
-                  ⟳
-                </motion.span>
-              )}
-            </AnimatePresence>
-          </motion.div>
           <span
-            className={`text-sm ${
-              s.state === "todo"
-                ? "text-muted-foreground"
-                : s.state === "active"
-                  ? "font-medium"
-                  : ""
+            aria-hidden
+            className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold ${
+              item.done ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
             }`}
           >
-            {s.label}
+            {item.done ? "+" : "-"}
           </span>
-          {s.state === "active" && (
-            <span className="ms-auto font-mono text-xs text-muted-foreground">
-              {t("completeWorking")}
-            </span>
-          )}
+          <span className={item.done ? "text-sm" : "text-sm text-muted-foreground"}>
+            {item.label}
+          </span>
+          <span className="ms-auto text-xs text-muted-foreground">
+            {item.done ? t("completeReady") : t("completeOptional")}
+          </span>
         </div>
       ))}
-    </motion.div>
+    </div>
   );
 }

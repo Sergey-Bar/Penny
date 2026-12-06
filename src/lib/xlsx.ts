@@ -19,6 +19,8 @@ const decodeXml = (s: string) =>
 /** 200MB uncompressed or a 100:1 ratio means a zip bomb, not a statement. */
 const MAX_UNCOMPRESSED = 200 * 1024 * 1024;
 const MAX_RATIO = 100;
+/** A statement with more rows than this is a data dump (or a crafted sheet), not an import. */
+const MAX_ROWS = 200_000;
 
 interface ZipEntry {
   compressed: number;
@@ -58,6 +60,8 @@ async function readBoundedStream(
 export interface XlsxLimits {
   maxUncompressed?: number;
   maxRatio?: number;
+  /** Rows per workbook, including empty rows. Default 200,000. */
+  maxRows?: number;
 }
 
 async function unzip(bytes: Uint8Array, limits: XlsxLimits = {}): Promise<Map<string, ZipEntry>> {
@@ -210,9 +214,11 @@ export function* elements(xml: string, tag: string): Generator<{ attrs: string; 
 
 const textRuns = (xml: string) => [...elements(xml, "t")].map((t) => t.inner ?? "").join("");
 
-async function readSheet(xml: string, shared: string[]): Promise<string[][]> {
+async function readSheet(xml: string, shared: string[], maxRows = MAX_ROWS): Promise<string[][]> {
   const rows: string[][] = [];
+  let seen = 0;
   for (const rowEl of elements(xml, "row")) {
+    if (++seen > maxRows) throw new Error("tooManyRows");
     const row: string[] = [];
     for (const c of elements(rowEl.inner ?? "", "c")) {
       const attrs = c.attrs;
@@ -252,10 +258,15 @@ export async function readXlsxWorkbook(
     shared.push(decodeXml(textRuns(ph === -1 ? body : body.slice(0, ph))));
   }
   const entries = await sheetIndex(files);
+  const maxRows = limits.maxRows ?? MAX_ROWS;
   const sheets: WorkbookSheet[] = [];
+  let remaining = maxRows;
   for (const entry of entries) {
     const xml = await files.get(entry.file)!.load();
-    sheets.push({ name: entry.name, hidden: entry.hidden, rows: await readSheet(xml, shared) });
+    const rows = await readSheet(xml, shared, remaining);
+    remaining -= rows.length;
+    if (remaining < 0) throw new Error("tooManyRows");
+    sheets.push({ name: entry.name, hidden: entry.hidden, rows });
   }
   if (sheets.length === 0) throw new Error("no worksheet");
   return { sheets, date1904 };

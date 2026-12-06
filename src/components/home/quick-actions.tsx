@@ -18,7 +18,7 @@ export function QuickActions() {
         <Plus className="size-4" aria-hidden />
         {t("add")}
       </Link>
-      <Link href="/settings/bank?mode=manual" className="quick-chip press">
+      <Link href="/settings/connections?tab=import" className="quick-chip press">
         <FileUp className="size-4" aria-hidden />
         {t("import")}
       </Link>

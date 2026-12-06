@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { getCurrencies } from "@/lib/api";
+import { formatMoney } from "@/lib/money";
 import { SettingCard, SettingList, SettingRow } from "@/components/settings/section-shell";
 
 /** Currencies: the base currency, then every currency in use with today's rate in shekels. */
@@ -18,12 +19,7 @@ export function CurrenciesList() {
       return code;
     }
   };
-  const rate = (n: number) =>
-    new Intl.NumberFormat(locale, {
-      style: "currency",
-      currency: "ILS",
-      maximumFractionDigits: 4,
-    }).format(n);
+  const rate = (n: number) => formatMoney(n, { locale, currency: "ILS", digits: 4 });
   const others = (q.data?.currencies ?? []).filter((c) => c.currency !== "ILS");
   return (
     <>
