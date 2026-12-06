@@ -1622,7 +1622,8 @@
       "empty": "Nothing remembered yet.",
       "whatPipSees": "What Pip sees",
       "saved": "Saved.",
-      "deleted": "Deleted."
+      "deleted": "Deleted.",
+      "disabled": "Pip is off in this environment."
     },
     "payees": {
       "title": "Payees",

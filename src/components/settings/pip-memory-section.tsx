@@ -33,6 +33,11 @@ interface Consent {
 const KINDS = ["goal", "preference", "constraint", "decision", "life-event"];
 const PROVIDERS = ["claude", "openai", "ollama", "codex", "gemini", "opencode", "kilo"];
 
+async function loadEnabled(): Promise<boolean> {
+  const data = await fetchJSON<{ enabled?: boolean }>("/api/pip/status");
+  return data.enabled === true;
+}
+
 async function loadMemory(): Promise<MemoryRow[]> {
   const data = await fetchJSON<{ memory?: MemoryRow[] }>("/api/pip/memory");
   return data.memory ?? [];
@@ -46,8 +51,17 @@ async function loadConsent(): Promise<Consent[]> {
 export function PipMemorySection() {
   const t = useTranslations("settings.pip");
   const qc = useQueryClient();
-  const memory = useQuery({ queryKey: ["pip-memory"], queryFn: loadMemory });
-  const consent = useQuery({ queryKey: ["pip-consent"], queryFn: loadConsent });
+  const status = useQuery({ queryKey: ["pip-status"], queryFn: loadEnabled });
+  const memory = useQuery({
+    queryKey: ["pip-memory"],
+    queryFn: loadMemory,
+    enabled: status.data === true,
+  });
+  const consent = useQuery({
+    queryKey: ["pip-consent"],
+    queryFn: loadConsent,
+    enabled: status.data === true,
+  });
   const [kind, setKind] = useState(KINDS[0]);
   const [key, setKey] = useState("");
   const [value, setValue] = useState("");
@@ -112,6 +126,14 @@ export function PipMemorySection() {
   }
 
   const byProvider = new Map((consent.data ?? []).map((row) => [row.provider, row]));
+  if (!status.data) {
+    return (
+      <p className="text-sm text-muted-foreground" role="status">
+        {status.isError ? t("disabled") : t("empty")}
+      </p>
+    );
+  }
+
   return (
     <div className="space-y-5">
       <SettingCard title={t("memory")}>

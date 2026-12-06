@@ -767,7 +767,8 @@ export function getFi() {
 }
 
 export function getMarkets() {
-  return fetchJSON<MarketsPayload>(`/api/markets`);
+  // The page sends no Referer (Referrer-Policy: no-referrer), but the proxy origin-checks this GET; send it same-origin only.
+  return fetchJSON<MarketsPayload>(`/api/markets`, { referrerPolicy: "same-origin" });
 }
 
 /**

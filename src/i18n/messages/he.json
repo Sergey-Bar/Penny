@@ -1622,7 +1622,8 @@
       "empty": "עוד לא נשמר דבר.",
       "whatPipSees": "מה Pip רואה",
       "saved": "נשמר.",
-      "deleted": "נמחק."
+      "deleted": "נמחק.",
+      "disabled": "Pip כבוי בסביבה הזו."
     },
     "payees": {
       "title": "בתי עסק",

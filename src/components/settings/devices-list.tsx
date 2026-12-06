@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { MonitorSmartphone, ShieldOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SettingCard } from "@/components/settings/section-shell";
-import { fetchJSON } from "@/lib/api";
+import { fetchJSON, getAccess } from "@/lib/api";
 
 interface Session {
   id: string;
@@ -19,6 +19,9 @@ interface Session {
 }
 
 async function loadSessions(): Promise<Session[]> {
+  // Access can be off (the default): sessions then do not exist, and asking for them is a 401.
+  const access = await getAccess();
+  if (!access.enabled || !access.user) return [];
   const data = await fetchJSON<{ sessions?: Session[] }>("/api/access/sessions");
   return data.sessions ?? [];
 }
