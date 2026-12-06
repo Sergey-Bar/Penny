@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { WORKSPACE_COOKIE, WORKSPACE_COOKIE_MAX_AGE } from "./workspace-cookie";
 
 // Tiny custom store. Persists the active workspace id to localStorage and
 // exposes a non-React getter so non-component code (e.g. fetchJSON) can
@@ -9,6 +10,9 @@ import { useSyncExternalStore } from "react";
 const STORAGE_KEY = "penny.activeWorkspaceId";
 
 let memValue: number | null = readFromStorage();
+if (typeof document !== "undefined" && memValue) {
+  document.cookie = `${WORKSPACE_COOKIE}=${memValue}; path=/; max-age=${WORKSPACE_COOKIE_MAX_AGE}; samesite=lax`;
+}
 const listeners = new Set<() => void>();
 
 function readFromStorage(): number | null {
@@ -41,6 +45,14 @@ export function setActiveWorkspaceId(value: number | null): void {
   if (memValue === value) return;
   memValue = value;
   writeToStorage(value);
+  // The cookie lets a server page resume the right workspace before the client store hydrates.
+  if (typeof document !== "undefined") {
+    if (value == null) {
+      document.cookie = `${WORKSPACE_COOKIE}=; path=/; max-age=0; samesite=lax`;
+    } else {
+      document.cookie = `${WORKSPACE_COOKIE}=${value}; path=/; max-age=${WORKSPACE_COOKIE_MAX_AGE}; samesite=lax`;
+    }
+  }
   for (const fn of listeners) fn();
 }
 

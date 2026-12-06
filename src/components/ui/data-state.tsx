@@ -2,9 +2,112 @@
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Forward } from "@/components/ui/dir-chevron";
+import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useId, type ReactNode } from "react";
 import { Wallet } from "lucide-react";
+
+export interface EmptyStateProps {
+  title: ReactNode;
+  description?: ReactNode;
+  action?: ReactNode;
+  icon?: ReactNode;
+  /** "status" for an empty result, "alert" for a failure. */
+  role?: "status" | "alert";
+  className?: string;
+}
+
+/** One inline empty/failure block: title, optional hint, optional action, correct live role. */
+export function EmptyState({
+  title,
+  description,
+  action,
+  icon,
+  role = "status",
+  className,
+}: EmptyStateProps) {
+  const id = useId();
+  return (
+    <div
+      role={role}
+      aria-labelledby={id}
+      className={`flex flex-col items-center rounded-xl border border-dashed border-border px-5 py-8 text-center ${className ?? ""}`}
+    >
+      <span className="mb-3 text-muted-foreground" aria-hidden>
+        {icon ?? <Wallet className="size-6" />}
+      </span>
+      <p id={id} className="text-sm font-medium">
+        {title}
+      </p>
+      {description && <p className="mt-1 max-w-md text-sm text-muted-foreground">{description}</p>}
+      {action && <div className="mt-4">{action}</div>}
+    </div>
+  );
+}
+
+export interface QueryStateProps {
+  loading?: boolean;
+  error?: boolean;
+  empty?: boolean;
+  emptyState?: ReactNode;
+  errorState?: ReactNode;
+  onRetry?: () => void;
+  /** Drop the border/padding when the caller already provides a card. */
+  bare?: boolean;
+  children: ReactNode;
+}
+
+/**
+ * The one loading/empty/error branch for a query. Loading is a skeleton, error is an alert with a
+ * retry, empty is a labelled status, and only a ready result renders children.
+ */
+export function QueryState({
+  loading = false,
+  error = false,
+  empty = false,
+  emptyState,
+  errorState,
+  onRetry,
+  bare = false,
+  children,
+}: QueryStateProps) {
+  const t = useTranslations("dataState");
+  const className = bare ? "" : "rounded-xl border border-border bg-card p-4";
+  if (loading)
+    return (
+      <div role="status" aria-busy="true" aria-label={t("loading")} className="space-y-2">
+        <Skeleton className="h-8 w-full" />
+        <Skeleton className="h-8 w-5/6" />
+        <Skeleton className="h-8 w-4/6" />
+      </div>
+    );
+  if (error)
+    return (
+      errorState ?? (
+        <EmptyState
+          role="alert"
+          title={t("error")}
+          description={t("errorHint")}
+          action={
+            onRetry ? (
+              <Button size="sm" onClick={onRetry}>
+                {t("retry")}
+              </Button>
+            ) : undefined
+          }
+          className={className}
+        />
+      )
+    );
+  if (empty)
+    return (
+      emptyState ?? (
+        <EmptyState title={t("periodTitle")} description={t("periodHint")} className={className} />
+      )
+    );
+  return <>{children}</>;
+}
 export function DataState({
   error = false,
   loading = false,
@@ -38,7 +141,10 @@ export function DataState({
       ) : (
         !loading &&
         !error && (
-          <Link href="/settings/bank" className={buttonVariants({ size: "lg", className: "mt-6" })}>
+          <Link
+            href="/settings/connections"
+            className={buttonVariants({ size: "lg", className: "mt-6" })}
+          >
             {t("connect")}
             <Forward />
           </Link>

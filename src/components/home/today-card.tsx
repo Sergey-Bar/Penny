@@ -92,8 +92,8 @@ export function NextStep({
   });
   const actions = {
     cash: { href: "/overview?tab=ahead", label: t("reviewBills"), hint: t("reviewBillsHint") },
-    connect: { href: "/settings/bank", label: t("connect"), hint: t("connectHint") },
-    sync: { href: "/settings/bank", label: t("manageBanks"), hint: t("syncHint") },
+    connect: { href: "/settings/connections?tab=add", label: t("connect"), hint: t("connectHint") },
+    sync: { href: "/settings/connections?sync=1", label: t("manageBanks"), hint: t("syncHint") },
     review: { href: "/transactions", label: t("reviewAction"), hint: t(g("reviewHint")) },
     suggestions: {
       href: "/more#suggestions",

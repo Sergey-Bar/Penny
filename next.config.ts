@@ -77,6 +77,22 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    // Old hubs that became one page. A bookmarked /welcome opens the household step, not a survey
+    // that no longer exists; the other aliases keep every pre-v1.2 link working.
+    return [
+      { source: "/settings/bank", destination: "/settings/connections", permanent: false },
+      {
+        source: "/settings/aggregators",
+        destination: "/settings/connections?tab=add",
+        permanent: false,
+      },
+      { source: "/welcome", destination: "/setup?step=profile", permanent: false },
+      { source: "/subscriptions", destination: "/recurring", permanent: false },
+      { source: "/insights", destination: "/overview?tab=ahead", permanent: false },
+      { source: "/rules", destination: "/settings/rules", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

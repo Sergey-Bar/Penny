@@ -12,6 +12,7 @@ export const CORE_ROUTES = [
   "/insurance",
   "/settings",
   "/settings/privacy",
+  "/settings/connections",
   // Screens outside the main shell: first-run welcome, the wizard (force re-opens it), and the lock.
   "/welcome",
   "/setup?force=1",

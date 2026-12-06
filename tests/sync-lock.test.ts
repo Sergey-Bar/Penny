@@ -71,6 +71,21 @@ describe("sync lock", () => {
     expect(tryAcquireSync("manual")).not.toBeNull();
   });
 
+  it("survives a six-minute scrape and refuses a second process", () => {
+    vi.useFakeTimers();
+    const lease = tryAcquireSync("manual")!;
+    // The lease is five minutes; the holder renews every 30 seconds.
+    vi.advanceTimersByTime(6 * 60_000);
+    expect(isSyncRunning()).toBe(true);
+    expect(tryAcquireSync("manual")).toBeNull();
+    const row = getDb()
+      .prepare("SELECT expires_at FROM runtime_locks WHERE name = 'sync'")
+      .get() as { expires_at: string };
+    expect(row.expires_at > sqlTime(Date.now())).toBe(true);
+    lease();
+    expect(isSyncRunning()).toBe(false);
+  });
+
   it("reports a live lease and heartbeats it", () => {
     const lease = tryAcquireSync("manual", 60)!;
     expect(lease.heartbeat()).toBe(true);
@@ -78,6 +93,22 @@ describe("sync lock", () => {
       .prepare("SELECT expires_at FROM runtime_locks WHERE name = 'sync'")
       .get() as { expires_at: string };
     expect(row.expires_at >= sqlTimeAfter(30)).toBe(true);
+  });
+
+  it("never lets a zero or fractional TTL shorten the lease", () => {
+    const zero = tryAcquireSync("manual", 0)!;
+    let row = getDb().prepare("SELECT expires_at FROM runtime_locks WHERE name = 'sync'").get() as {
+      expires_at: string;
+    };
+    expect(row.expires_at >= sqlTime(Date.now() + 50_000)).toBe(true);
+    zero();
+
+    const fractional = tryAcquireCredentialSync(8, "manual", 0.9)!;
+    row = getDb()
+      .prepare("SELECT expires_at FROM runtime_locks WHERE name = 'sync:credential:8'")
+      .get() as { expires_at: string };
+    expect(row.expires_at >= sqlTime(Date.now() + 50_000)).toBe(true);
+    fractional();
   });
 
   it("carries a recognisable name for callers that cannot import the class", () => {

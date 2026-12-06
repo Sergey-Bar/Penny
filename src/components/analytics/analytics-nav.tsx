@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { NAVIGATION_GROUPS } from "@/components/layout/navigation-groups";
+import { ALL_NAV_PAGES, NAVIGATION_GROUPS } from "@/components/layout/navigation-groups";
 
 // Reports first, then the tools that answer a question.
 const TOOLS = new Set(["ask", "calculators", "learn"]);
@@ -14,14 +14,16 @@ export function AnalyticsNav() {
   const pathname = usePathname();
   const t = useTranslations("navGroups");
   const tHub = useTranslations("analyticsHub");
-  const items = NAVIGATION_GROUPS.find((g) => g.key === "analytics")!.items;
+  const insights = NAVIGATION_GROUPS.find((g) => g.key === "insights")?.items ?? [];
+  const tools = ALL_NAV_PAGES.filter((page) => page.key === "calculators" || page.key === "learn");
+  const items = [...insights, ...tools];
   const sections = [
     { key: "reports", items: items.filter((i) => !TOOLS.has(i.key)) },
     { key: "tools", items: items.filter((i) => TOOLS.has(i.key)) },
   ];
   return (
     <nav
-      aria-label={t("groups.analytics")}
+      aria-label={t("groups.insights")}
       className="sticky top-20 hidden w-56 shrink-0 self-start rounded-2xl border border-border bg-card p-2 shadow-sm md:block"
     >
       {sections.map((s, n) => (

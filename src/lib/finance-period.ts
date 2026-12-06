@@ -15,6 +15,130 @@ export interface BudgetMonth {
 const clampDay = (day: number) => Math.max(1, Math.min(28, Math.trunc(Number(day)) || 1));
 const pad = (n: number) => String(n).padStart(2, "0");
 
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** True only for a real calendar date, so 2026-02-30 is rejected. */
+export function isISODate(value: unknown): value is string {
+  if (typeof value !== "string" || !ISO_DATE.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const instant = new Date(Date.UTC(year, month - 1, day));
+  return (
+    instant.getUTCFullYear() === year &&
+    instant.getUTCMonth() === month - 1 &&
+    instant.getUTCDate() === day
+  );
+}
+
+function isoDayInZone(date: Date, timeZone = "Asia/Jerusalem"): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+}
+
+function dayOf(value: string | Date, timeZone?: string): string {
+  if (value instanceof Date) return isoDayInZone(value, timeZone);
+  return isISODate(value) ? value : isoDayInZone(new Date(), timeZone);
+}
+
+function lastDayOfMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+/**
+ * The calendar month containing `now`, in the household's time zone. This is the default meaning of
+ * "this month" on transactions, the dashboard, reports and `/api/summary`.
+ */
+export function calendarMonthRange(now: string | Date, timeZone?: string): BudgetMonth {
+  const iso = dayOf(now, timeZone);
+  const [year, month] = iso.split("-").map(Number);
+  const key = `${year}-${pad(month)}`;
+  return { key, from: `${key}-01`, to: `${key}-${pad(lastDayOfMonth(year, month))}` };
+}
+
+/**
+ * The workspace budget period containing `anchor`. `anchor` may be an ISO day or a YYYY-MM key.
+ * Budget screens pass this explicitly; every other screen uses `calendarMonthRange`.
+ */
+export function budgetPeriodRange(startDay: number, anchor: string | Date): BudgetMonth {
+  if (typeof anchor === "string" && /^\d{4}-\d{2}$/.test(anchor)) {
+    return budgetMonthByKey(startDay, anchor);
+  }
+  return budgetMonthRange(startDay, dayOf(anchor));
+}
+
+type PeriodBasis = "calendar" | "budget";
+
+export interface ResolvedPeriod extends BudgetMonth {
+  basis: PeriodBasis;
+  /** A short label for the range; the caller localizes the month names where it can. */
+  label: string;
+}
+
+export interface ResolvePeriodInput {
+  from?: string | null;
+  to?: string | null;
+  basis?: string | null;
+  monthStartDay?: number;
+  now?: string | Date;
+  timeZone?: string;
+}
+
+const monthName = (iso: string) => {
+  const [year, month] = iso.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString("en-US", {
+    month: "long",
+    timeZone: "UTC",
+  });
+};
+
+/**
+ * One contract for every "this month" caller. Explicit from/to are honoured as given (a reversed
+ * range is sorted); with only one endpoint the range is that calendar month side. With neither, the
+ * current calendar month is used. `basis: "budget"` opts a budget screen into the workspace period.
+ */
+export function resolvePeriod(input: ResolvePeriodInput = {}): ResolvedPeriod {
+  const now = input.now ?? new Date();
+  const nowIso = dayOf(now, input.timeZone);
+  const basis: PeriodBasis = input.basis === "budget" ? "budget" : "calendar";
+  const from = isISODate(input.from) ? input.from : null;
+  const to = isISODate(input.to) ? input.to : null;
+
+  if (basis === "budget") {
+    const range = budgetPeriodRange(input.monthStartDay ?? 1, from ?? nowIso);
+    return { ...range, basis, label: monthName(range.from) };
+  }
+
+  let resolvedFrom: string;
+  let resolvedTo: string;
+  if (from && to) {
+    resolvedFrom = from <= to ? from : to;
+    resolvedTo = from <= to ? to : from;
+  } else if (from) {
+    const month = calendarMonthRange(from);
+    resolvedFrom = from;
+    resolvedTo = month.to;
+  } else if (to) {
+    const month = calendarMonthRange(to);
+    resolvedFrom = month.from;
+    resolvedTo = to;
+  } else {
+    const month = calendarMonthRange(nowIso);
+    resolvedFrom = month.from;
+    resolvedTo = month.to;
+  }
+
+  const firstMonth = resolvedFrom.slice(0, 7);
+  const lastMonth = resolvedTo.slice(0, 7);
+  const label =
+    firstMonth === lastMonth
+      ? monthName(resolvedFrom)
+      : `${monthName(resolvedFrom)} - ${monthName(resolvedTo)}`;
+  return { key: firstMonth, from: resolvedFrom, to: resolvedTo, basis, label };
+}
+
 export function shiftBudgetMonthKey(key: string, offset: number): string {
   const [year, month] = key.split("-").map(Number);
   const index = year * 12 + (month - 1) + offset;

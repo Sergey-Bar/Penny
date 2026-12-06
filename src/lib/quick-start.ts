@@ -16,7 +16,7 @@ const QUICK_START = [
   {
     group: "start",
     tasks: [
-      { id: "connect", href: "/settings/bank" },
+      { id: "connect", href: "/settings/connections?tab=add" },
       { id: "budget", href: "/budget" },
     ],
   },

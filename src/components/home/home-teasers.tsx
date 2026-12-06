@@ -1,6 +1,7 @@
 "use client";
 
 import { israelToday } from "@/lib/dates";
+import { formatMoney } from "@/lib/money";
 import { Forward } from "@/components/ui/dir-chevron";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
@@ -15,12 +16,7 @@ import { usePlan } from "@/hooks/use-plan";
 
 const monthStart = () => israelToday().slice(0, 8) + "01";
 const today = () => israelToday();
-const ils = (n: number) =>
-  new Intl.NumberFormat("he-IL", {
-    style: "currency",
-    currency: "ILS",
-    maximumFractionDigits: 0,
-  }).format(n);
+const ils = (n: number) => formatMoney(n, { locale: "he" });
 
 const card =
   "flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card px-5 py-4 transition-colors duration-150 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";

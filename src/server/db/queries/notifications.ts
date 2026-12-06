@@ -33,7 +33,7 @@ export function listNotifications(workspaceId: number): AppNotification[] {
             kind: "syncFailed",
             at: r.at,
             provider: r.provider,
-            href: "/settings/bank",
+            href: "/settings/connections",
           }
         : {
             key: `sync-${r.id}`,

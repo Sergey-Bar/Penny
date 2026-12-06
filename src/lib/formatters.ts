@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/routing";
+import { formatMoney } from "./money";
 
 function bcp47(locale: Locale | "en-IL" | "he-IL" | undefined): string {
   if (!locale) return "en-IL";
@@ -7,19 +8,13 @@ function bcp47(locale: Locale | "en-IL" | "he-IL" | undefined): string {
   return locale;
 }
 
+/** Legacy two-decimal formatter: the sign is drawn by the caller, so the magnitude is formatted. */
 export function formatCurrency(amount: number, currency = "ILS", locale?: Locale): string {
-  const bcp = bcp47(locale);
-  if (currency === "ILS") {
-    return `₪${Math.abs(amount).toLocaleString(bcp, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })}`;
-  }
-  return new Intl.NumberFormat(bcp, {
-    style: "currency",
+  return formatMoney(Math.abs(amount), {
+    locale: bcp47(locale),
     currency,
-    minimumFractionDigits: 2,
-  }).format(Math.abs(amount));
+    digits: 2,
+  }).replace(/[\u2066\u2069]/g, "");
 }
 
 export function formatDate(isoDate: string): string {

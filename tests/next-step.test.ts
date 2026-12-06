@@ -43,7 +43,7 @@ describe("nextStep", () => {
   it("connect and sync", () => {
     expect(nextStep(base({ today: "connect" }))).toMatchObject({
       kind: "connect",
-      href: "/settings/bank",
+      href: "/settings/connections?tab=add",
       dismissible: false,
     });
     expect(nextStep(base({ today: "sync" }))?.kind).toBe("sync");

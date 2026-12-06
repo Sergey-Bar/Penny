@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import {
   SlidersHorizontal,
   Palette,
-  Landmark,
+  Cable,
   Send,
   Sparkles,
   Layers,
@@ -27,8 +27,11 @@ import {
   ScrollText,
   MonitorSmartphone,
   Brain,
-  Network,
+  Database,
+  Search,
 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { listIntegrations } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
@@ -44,10 +47,16 @@ interface NavGroup {
 }
 
 export const SETTINGS_GROUPS: NavGroup[] = [
-  // Personal: how the app looks and behaves for you.
+  // Six groups, at most five rows each: the same shape on desktop, mobile and search.
   {
-    titleKey: "groupPersonal",
+    titleKey: "groupGeneral",
     items: [
+      {
+        href: "/settings/general",
+        labelKey: "general",
+        Icon: SlidersHorizontal,
+        match: (p) => p.startsWith("/settings/general"),
+      },
       {
         href: "/settings/appearance",
         labelKey: "appearance",
@@ -61,10 +70,10 @@ export const SETTINGS_GROUPS: NavGroup[] = [
         match: (p) => p.startsWith("/settings/language"),
       },
       {
-        href: "/settings/general",
-        labelKey: "general",
-        Icon: SlidersHorizontal,
-        match: (p) => p.startsWith("/settings/general"),
+        href: "/settings/accessibility",
+        labelKey: "a11y.nav",
+        Icon: Accessibility,
+        match: (p) => p.startsWith("/settings/accessibility"),
       },
       {
         href: "/settings/privacy",
@@ -72,17 +81,10 @@ export const SETTINGS_GROUPS: NavGroup[] = [
         Icon: Lock,
         match: (p) => p.startsWith("/settings/privacy"),
       },
-      {
-        href: "/settings/accessibility",
-        labelKey: "a11y.nav",
-        Icon: Accessibility,
-        match: (p) => p.startsWith("/settings/accessibility"),
-      },
     ],
   },
-  // Workspace: the household data and its connections.
   {
-    titleKey: "groupWorkspace",
+    titleKey: "groupMoney",
     items: [
       {
         href: "/settings/currencies",
@@ -114,35 +116,22 @@ export const SETTINGS_GROUPS: NavGroup[] = [
         Icon: Layers,
         match: (p) => p.startsWith("/settings/account-groups"),
       },
+    ],
+  },
+  {
+    titleKey: "groupConnections",
+    items: [
+      {
+        href: "/settings/connections",
+        labelKey: "connections",
+        Icon: Cable,
+        match: (p) => p.startsWith("/settings/connections"),
+      },
       {
         href: "/settings/rules",
         labelKey: "rules",
         Icon: ListFilter,
         match: (p) => p.startsWith("/settings/rules"),
-      },
-      {
-        href: "/settings/bank",
-        labelKey: "bank",
-        Icon: Landmark,
-        match: (p) => p.startsWith("/settings/bank") || p.startsWith("/settings/data"),
-      },
-      {
-        href: "/settings/aggregators",
-        labelKey: "aggregators",
-        Icon: Network,
-        match: (p) => p.startsWith("/settings/aggregators"),
-      },
-      {
-        href: "/settings/pip",
-        labelKey: "pip",
-        Icon: Brain,
-        match: (p) => p.startsWith("/settings/pip"),
-      },
-      {
-        href: "/settings/devices",
-        labelKey: "devices",
-        Icon: MonitorSmartphone,
-        match: (p) => p.startsWith("/settings/devices"),
       },
       {
         href: "/settings/sync-logs",
@@ -151,10 +140,27 @@ export const SETTINGS_GROUPS: NavGroup[] = [
         match: (p) => p.startsWith("/settings/sync-logs"),
       },
       {
+        href: "/settings/legacy",
+        labelKey: "legacy.nav",
+        Icon: HeartHandshake,
+        match: (p) => p.startsWith("/settings/legacy"),
+      },
+    ],
+  },
+  {
+    titleKey: "groupAi",
+    items: [
+      {
         href: "/settings/ai",
         labelKey: "ai",
         Icon: Sparkles,
         match: (p) => p.startsWith("/settings/ai"),
+      },
+      {
+        href: "/settings/pip",
+        labelKey: "pip",
+        Icon: Brain,
+        match: (p) => p.startsWith("/settings/pip"),
       },
       {
         href: "/settings/telegram",
@@ -162,6 +168,11 @@ export const SETTINGS_GROUPS: NavGroup[] = [
         Icon: Send,
         match: (p) => p.startsWith("/settings/telegram"),
       },
+    ],
+  },
+  {
+    titleKey: "groupAccess",
+    items: [
       {
         href: "/settings/household",
         labelKey: "household",
@@ -169,10 +180,21 @@ export const SETTINGS_GROUPS: NavGroup[] = [
         match: (p) => p.startsWith("/settings/household"),
       },
       {
-        href: "/settings/legacy",
-        labelKey: "legacy.nav",
-        Icon: HeartHandshake,
-        match: (p) => p.startsWith("/settings/legacy"),
+        href: "/settings/devices",
+        labelKey: "devices",
+        Icon: MonitorSmartphone,
+        match: (p) => p.startsWith("/settings/devices"),
+      },
+    ],
+  },
+  {
+    titleKey: "groupData",
+    items: [
+      {
+        href: "/settings/data",
+        labelKey: "data",
+        Icon: Database,
+        match: (p) => p.startsWith("/settings/data"),
       },
     ],
   },
@@ -255,14 +277,42 @@ function useItemLabel() {
     item.labelKey.includes(".") ? tRoot(item.labelKey) : tSidebar(item.labelKey);
 }
 
-/** The menu card beside a section page: two titled groups, then Help under a line. Compact shows icons only. */
+function useNeedsConnection(): boolean {
+  const integrations = useQuery({
+    queryKey: ["integrations"],
+    queryFn: listIntegrations,
+    staleTime: 60_000,
+  });
+  return integrations.isSuccess && integrations.data.length === 0;
+}
+
+function matches(item: NavItem, label: string, query: string): boolean {
+  if (!query) return true;
+  const needle = query.toLocaleLowerCase();
+  return (
+    label.toLocaleLowerCase().includes(needle) ||
+    item.href.toLocaleLowerCase().includes(needle) ||
+    item.labelKey.toLocaleLowerCase().includes(needle)
+  );
+}
+
+/** The menu card beside a section page: six titled groups, then Help under a line. */
 function SettingsNavList({ compact }: { compact: boolean }) {
   const pathname = usePathname();
   const tSidebar = useTranslations("settings.sidebar");
   const label = useItemLabel();
+  const needsConnection = useNeedsConnection();
+  const [query, setQuery] = useState("");
+  const visibleGroups = SETTINGS_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => matches(item, label(item), query)),
+  })).filter((group) => group.items.length > 0);
+  const helpVisible = matches(SETTINGS_HELP, label(SETTINGS_HELP), query);
+
   const row = (item: NavItem) => {
     const active = item.match(pathname);
     const text = label(item);
+    const needsAttention = item.href === "/settings/connections" && needsConnection;
     return (
       <li key={item.href}>
         <Link
@@ -278,13 +328,38 @@ function SettingsNavList({ compact }: { compact: boolean }) {
         >
           <item.Icon className="size-4 shrink-0" aria-hidden />
           <span className={cn("truncate", compact && "sr-only")}>{text}</span>
+          {needsAttention && (
+            <>
+              <span
+                className="ms-auto size-2 shrink-0 rounded-full bg-[var(--status-heads-up)]"
+                aria-hidden
+              />
+              <span className="sr-only">{tSidebar("needsAttention")}</span>
+            </>
+          )}
         </Link>
       </li>
     );
   };
   return (
     <div className="flex flex-col gap-3">
-      {SETTINGS_GROUPS.map((group) => (
+      {!compact && (
+        <label className="relative block">
+          <span className="sr-only">{tSidebar("search")}</span>
+          <Search
+            className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={tSidebar("search")}
+            className="min-h-9 w-full rounded-lg border border-border bg-background ps-8 pe-2 text-footnote outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+        </label>
+      )}
+      {visibleGroups.map((group) => (
         <div key={group.titleKey}>
           <p
             className={cn(
@@ -297,36 +372,74 @@ function SettingsNavList({ compact }: { compact: boolean }) {
           <ul className="flex flex-col gap-0.5">{group.items.map(row)}</ul>
         </div>
       ))}
-      <ul className="border-t border-border pt-2">{row(SETTINGS_HELP)}</ul>
+      {query && visibleGroups.length === 0 && !helpVisible && (
+        <p role="status" className="px-2.5 py-3 text-footnote text-muted-foreground">
+          {tSidebar("noResults")}
+        </p>
+      )}
+      {helpVisible && <ul className="border-t border-border pt-2">{row(SETTINGS_HELP)}</ul>}
     </div>
   );
 }
 
-/** /settings: every section as a row (icon, name, chevron) in two groups, then Help. */
+/** /settings: every section as a row (icon, name, chevron) in six groups, then Help. */
 export function SettingsIndex() {
   const tSidebar = useTranslations("settings.sidebar");
   const label = useItemLabel();
-  const row = (item: NavItem) => (
-    <li key={item.href}>
-      <Link
-        href={item.href}
-        className="flex min-h-12 items-center gap-3 px-4 text-sm hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-      >
-        <item.Icon className="size-[18px] shrink-0 text-muted-foreground" aria-hidden />
-        <span className="flex-1 truncate">{label(item)}</span>
-        <ChevronRight
-          className="size-4 shrink-0 text-muted-foreground rtl:rotate-180"
-          aria-hidden
-        />
-      </Link>
-    </li>
-  );
+  const needsConnection = useNeedsConnection();
+  const [query, setQuery] = useState("");
+  const visibleGroups = SETTINGS_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => matches(item, label(item), query)),
+  })).filter((group) => group.items.length > 0);
+  const helpVisible = matches(SETTINGS_HELP, label(SETTINGS_HELP), query);
+  const row = (item: NavItem) => {
+    const needsAttention = item.href === "/settings/connections" && needsConnection;
+    return (
+      <li key={item.href}>
+        <Link
+          href={item.href}
+          className="flex min-h-12 items-center gap-3 px-4 text-sm hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+        >
+          <item.Icon className="size-[18px] shrink-0 text-muted-foreground" aria-hidden />
+          <span className="flex-1 truncate">{label(item)}</span>
+          {needsAttention && (
+            <>
+              <span
+                className="size-2 shrink-0 rounded-full bg-[var(--status-heads-up)]"
+                aria-hidden
+              />
+              <span className="sr-only">{tSidebar("needsAttention")}</span>
+            </>
+          )}
+          <ChevronRight
+            className="size-4 shrink-0 text-muted-foreground rtl:rotate-180"
+            aria-hidden
+          />
+        </Link>
+      </li>
+    );
+  };
   return (
     <nav
       aria-label={tSidebar("title")}
       className="overflow-hidden rounded-2xl border border-border bg-card py-2 shadow-sm"
     >
-      {SETTINGS_GROUPS.map((group) => (
+      <label className="relative block px-4 py-2">
+        <span className="sr-only">{tSidebar("search")}</span>
+        <Search
+          className="pointer-events-none absolute start-7 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden
+        />
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={tSidebar("search")}
+          className="min-h-10 w-full rounded-lg border border-border bg-background ps-8 pe-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
+      </label>
+      {visibleGroups.map((group) => (
         <div key={group.titleKey} className="pb-2">
           <h2 className="px-4 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
             {tSidebar(group.titleKey)}
@@ -334,7 +447,12 @@ export function SettingsIndex() {
           <ul>{group.items.map(row)}</ul>
         </div>
       ))}
-      <ul className="border-t border-border pt-2">{row(SETTINGS_HELP)}</ul>
+      {query && visibleGroups.length === 0 && !helpVisible && (
+        <p role="status" className="px-4 py-6 text-center text-sm text-muted-foreground">
+          {tSidebar("noResults")}
+        </p>
+      )}
+      {helpVisible && <ul className="border-t border-border pt-2">{row(SETTINGS_HELP)}</ul>}
     </nav>
   );
 }

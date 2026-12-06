@@ -10,6 +10,7 @@ let previewImport: typeof import("@/server/lib/import/preview").previewImport;
 let saveImport: typeof import("@/server/lib/import/save").saveImport;
 let deleteImportBatch: typeof import("@/server/db/queries/imports").deleteImportBatch;
 let getImportBatch: typeof import("@/server/db/queries/imports").getImportBatch;
+let saveAccountBalances: typeof import("@/server/db/queries/assets").saveAccountBalances;
 let normalizeImportRow: typeof import("@/lib/import/normalize").normalizeImportRow;
 
 beforeAll(async () => {
@@ -19,6 +20,7 @@ beforeAll(async () => {
   ({ previewImport } = await import("@/server/lib/import/preview"));
   ({ saveImport } = await import("@/server/lib/import/save"));
   ({ deleteImportBatch, getImportBatch } = await import("@/server/db/queries/imports"));
+  ({ saveAccountBalances } = await import("@/server/db/queries/assets"));
   ({ normalizeImportRow } = await import("@/lib/import/normalize"));
 });
 
@@ -582,6 +584,43 @@ describe("import balance undo", () => {
         )
         .get(account.id),
     ).toEqual({ n: 0 });
+  });
+
+  it("keeps a newer synced balance instead of rolling it back", () => {
+    const account = resolveAccount(1, {
+      provider: "leumi",
+      kind: "bank",
+      number: "7003",
+      label: "Leumi 7003",
+      create: true,
+    })!.account;
+    const db = getDb();
+    db.prepare(
+      `INSERT INTO account_balances
+         (workspace_id, provider, account_number, balance, account_id, source, as_of)
+       VALUES (1, 'leumi', '7003', 1000, ?, 'manual', '2026-01-01')`,
+    ).run(account.id);
+    const saved = saveImport({
+      workspaceId: 1,
+      accountId: account.id,
+      origin: "upload",
+      rows: rowsFor(account.id).slice(0, 1),
+      balance: { value: 900, asOf: "2026-05-31" },
+    });
+
+    // Use the production sync writer, not a hand-written source column.
+    saveAccountBalances(1, "leumi", [{ accountNumber: "7003", balance: 1234 }]);
+
+    const undone = deleteImportBatch(1, saved.batchId);
+    expect(undone.removed).toBe(1);
+    expect(undone.balanceWarning).toContain("newer synced balance");
+    expect(
+      db
+        .prepare(
+          "SELECT balance, source FROM account_balances WHERE workspace_id = 1 AND account_id = ?",
+        )
+        .get(account.id),
+    ).toEqual({ balance: 1234, source: "sync" });
   });
 
   it("puts the previous balance back even if a later action removed the row", () => {

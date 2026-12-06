@@ -68,11 +68,11 @@ export function MobileDock() {
                 <Plus className="size-4" aria-hidden />
                 {tShell("addTransaction")}
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => router.push("/settings/data")}>
+              <DropdownMenuItem onClick={() => router.push("/settings/connections?tab=import")}>
                 <FileUp className="size-4" aria-hidden />
                 {tTop("importFile")}
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => router.push("/settings/bank")}>
+              <DropdownMenuItem onClick={() => router.push("/settings/connections?tab=add")}>
                 <Landmark className="size-4" aria-hidden />
                 {tTop("connectBank")}
               </DropdownMenuItem>

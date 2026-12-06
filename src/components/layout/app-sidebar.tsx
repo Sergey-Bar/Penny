@@ -23,6 +23,7 @@ import {
   LayoutGrid,
   Calculator,
   BookOpen,
+  Sparkles,
   Settings as SettingsIcon,
 } from "lucide-react";
 import {
@@ -220,10 +221,16 @@ export function AppSidebar() {
           const compact = state === "collapsed" && !isMobile;
           const GroupIcon = group.Icon;
           const panelId = `navigation-group-${index}`;
-          // Focus and the full dashboard are two views of one home: a single split control, not two menu rows.
-          if (group.key === "focus") return null;
-          if (group.key === "dashboard") {
+          // Today, Focus and the detailed dashboard are three views of one home: a split control,
+          // not three menu rows.
+          if (group.key === "home") {
             const views = [
+              {
+                href: "/today",
+                label: tNavGroups("views.today"),
+                Icon: Sparkles,
+                view: "today" as const,
+              },
               {
                 href: "/focus",
                 label: tNavGroups("views.focus"),
@@ -239,7 +246,7 @@ export function AppSidebar() {
             ];
             const current = views.find((v) => v.href === pathname);
             if (compact) {
-              const v = current ?? views[1];
+              const v = current ?? views[2];
               return (
                 <SidebarGroup key={group.key} className="py-1">
                   <SidebarMenu>
@@ -252,11 +259,11 @@ export function AppSidebar() {
                             aria-current={current ? "page" : undefined}
                           >
                             <v.Icon aria-hidden />
-                            <span>{tNavGroups("groups.dashboard")}</span>
+                            <span>{tNavGroups("groups.home")}</span>
                           </Link>
                         }
                         isActive={!!current}
-                        tooltip={tNavGroups("groups.dashboard")}
+                        tooltip={tNavGroups("groups.home")}
                       />
                     </SidebarMenuItem>
                   </SidebarMenu>
@@ -266,12 +273,12 @@ export function AppSidebar() {
             return (
               <SidebarGroup key={group.key} className="py-1">
                 <p id="home-views" className="sr-only">
-                  {tNavGroups("groups.dashboard")}
+                  {tNavGroups("groups.home")}
                 </p>
                 <div
                   role="group"
                   aria-labelledby="home-views"
-                  className="grid grid-cols-2 gap-1 rounded-xl bg-sidebar-accent p-1"
+                  className="grid grid-cols-3 gap-1 rounded-xl bg-sidebar-accent p-1"
                 >
                   {views.map((v) => {
                     const on = v.href === pathname;
@@ -285,7 +292,7 @@ export function AppSidebar() {
                           setOpenMobile(false);
                         }}
                         aria-current={on ? "page" : undefined}
-                        className={`flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-medium transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none ${on ? "bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/8%),0_1px_6px_-2px_rgb(0_0_0/10%)]" : "text-muted-foreground hover:text-foreground"}`}
+                        className={`flex min-h-9 items-center justify-center gap-1 rounded-lg px-1.5 text-xs font-medium transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none ${on ? "bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/8%),0_1px_6px_-2px_rgb(0_0_0/10%)]" : "text-muted-foreground hover:text-foreground"}`}
                       >
                         <v.Icon className="size-4 shrink-0" aria-hidden />
                         <span className="truncate">{v.label}</span>

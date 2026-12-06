@@ -143,7 +143,7 @@ function statementFromText(
     amount: number;
   }[] = [];
   const lineRe =
-    /(?:^|\n)\s*(?:(\d{4}-\d{2}-\d{2})|(\d{1,2})[./](\d{1,2})[./](\d{2,4}))\s+(.{2,120}?)\s+(-?[\d,]+(?:\.\d{1,2})?-?)\s*(?:₪|ש"ח|ILS)?\s*(?=\n|$)/g;
+    /(?:^|\n)\s*(?:(\d{4}-\d{2}-\d{2})|(\d{1,2})[./-](\d{1,2})[./-](\d{2,4}))\s+(.{2,120}?)\s+((?:\(-?[\d,]+(?:\.\d{1,2})?\)-?)|-?[\d,]+(?:\.\d{1,2})?-?)\s*(?:₪|ש"ח|ILS)?\s*(?=\n|$)/g;
   for (const match of text.matchAll(lineRe)) {
     let date = match[1] ?? "";
     if (!date) {
@@ -537,7 +537,9 @@ export async function extractDocument(input: ExtractInput): Promise<DocumentExtr
         grossIncome: tax.grossIncome ?? null,
         taxWithheld: tax.taxWithheld ?? null,
       };
-      extraction.warnings.push(pack ? "tax_pack_found" : "no_tax_pack_for_year");
+      extraction.warnings.push(
+        pack.year === tax.year && pack.status === "current" ? "tax_pack_found" : "tax_pack_stale",
+      );
     }
   }
 

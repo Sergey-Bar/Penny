@@ -21,7 +21,7 @@ export function BankHealthCard({ items }: Props) {
       <div id="bank-health" className="contents">
         <CardShell
           label={t("bankConnections")}
-          action={<CardAction href="/settings/bank">{t("manage")}</CardAction>}
+          action={<CardAction href="/settings/connections">{t("manage")}</CardAction>}
         >
           <div className="flex flex-1 items-center justify-center py-6 text-sm text-muted-foreground">
             {t("noBanksConnectedYet")}
@@ -35,7 +35,7 @@ export function BankHealthCard({ items }: Props) {
     <div id="bank-health" className="contents">
       <CardShell
         label={t("bankConnections")}
-        action={<CardAction href="/settings/bank">{t("manage")}</CardAction>}
+        action={<CardAction href="/settings/connections">{t("manage")}</CardAction>}
       >
         <ul className="flex flex-1 flex-col gap-3">
           {items.map((item) => (
@@ -62,7 +62,7 @@ function Row({ item }: { item: HomeBankHealthItem }) {
 
   return (
     <Link
-      href="/settings/bank"
+      href="/settings/connections"
       className="flex items-center justify-between rounded-xl px-2 py-1.5 transition-colors hover:bg-accent/40"
     >
       <div className="flex min-w-0 items-center gap-2.5">

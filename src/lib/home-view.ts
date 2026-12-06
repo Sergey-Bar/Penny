@@ -1,9 +1,11 @@
 /** Which home opens at "/": Focus unless the person chose the detailed dashboard. Remembered in a cookie so the server can decide before anything is drawn. */
 export const HOME_VIEW_COOKIE = "home_view";
-export type HomeView = "focus" | "detailed";
+export type HomeView = "today" | "focus" | "detailed";
 
 export function homeViewFrom(cookie: string | null | undefined): HomeView {
-  return cookie === "detailed" ? "detailed" : "focus";
+  if (cookie === "detailed") return "detailed";
+  if (cookie === "today") return "today";
+  return "focus";
 }
 
 /** Called from the Focus / Detailed switch. A year, like the other interface preferences. */

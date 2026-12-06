@@ -1,0 +1,139 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+let db: ReturnType<typeof import("@/server/db").getDb>;
+let ws1: number;
+let ws2: number;
+
+beforeAll(async () => {
+  process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-onboarding-"));
+  db = (await import("@/server/db")).getDb();
+  const { runMigrations } = await import("@/server/db/migrate");
+  runMigrations(db);
+  ws1 = (db.prepare("SELECT id FROM workspaces ORDER BY id LIMIT 1").get() as { id: number }).id;
+  const { createWorkspace } = await import("@/server/db/queries/workspaces");
+  ws2 = createWorkspace("Second").id;
+});
+
+describe("per-workspace onboarding progress", () => {
+  it("migrates the legacy global step once and resumes each workspace separately", async () => {
+    const { setGlobalSetting } = await import("@/server/db/queries/settings");
+    const { getOnboardingProgress } = await import("@/server/db/queries/onboarding");
+    setGlobalSetting("onboarding_step", "connect");
+
+    const first = getOnboardingProgress(ws1);
+    expect(first.currentStep).toBe("connect");
+    expect(first.statuses.welcome).toBe("done");
+    expect(first.statuses.profile).toBe("done");
+    expect(first.statuses.connect).toBe("active");
+    // The old flow did not include the protective steps; never claim they were completed.
+    expect(first.statuses.lock).toBe("skipped");
+    expect(first.statuses.backup).toBe("skipped");
+    expect(first.statuses.remote).toBe("skipped");
+
+    // The legacy key is gone, so a second workspace starts at welcome instead of inheriting it.
+    const second = getOnboardingProgress(ws2);
+    expect(second.currentStep).toBe("welcome");
+    expect(second.statuses.welcome).toBe("active");
+  });
+
+  it("advances, skips, completes and resets without losing the workspace", async () => {
+    const { getOnboardingProgress, setOnboardingStep, onboardingChecklist, resetOnboarding } =
+      await import("@/server/db/queries/onboarding");
+
+    setOnboardingStep(ws1, "connect", "done");
+    expect(getOnboardingProgress(ws1).currentStep).toBe("review");
+
+    setOnboardingStep(ws1, "review", "skipped");
+    expect(getOnboardingProgress(ws1).currentStep).toBe("lock");
+    expect(getOnboardingProgress(ws1).statuses.review).toBe("skipped");
+    expect(onboardingChecklist(ws1).some((item) => item.step === "lock")).toBe(true);
+
+    const completed = setOnboardingStep(ws1, "complete");
+    expect(completed.completedAt).toBeTruthy();
+    expect(completed.currentStep).toBe("done");
+
+    const reset = resetOnboarding(ws1);
+    expect(reset.currentStep).toBe("welcome");
+    expect(reset.completedAt).toBeNull();
+  });
+
+  it("keeps skipped optional steps on the home checklist", async () => {
+    const { createWorkspace } = await import("@/server/db/queries/workspaces");
+    const { setOnboardingStep, onboardingChecklist } =
+      await import("@/server/db/queries/onboarding");
+    const fresh = createWorkspace("Skipped checklist");
+    setOnboardingStep(fresh.id, "lock", "skipped");
+    expect(onboardingChecklist(fresh.id)).toContainEqual({ step: "lock", status: "skipped" });
+  });
+
+  it("resets to welcome even before the first progress read", async () => {
+    const { createWorkspace } = await import("@/server/db/queries/workspaces");
+    const { insertCashExpense } = await import("@/server/db/queries/transactions");
+    const { resetOnboarding } = await import("@/server/db/queries/onboarding");
+    const fresh = createWorkspace("Reset before read");
+    insertCashExpense(fresh.id, -5, "existing", "2026-12-01", null);
+    const reset = resetOnboarding(fresh.id);
+    expect(reset.currentStep).toBe("welcome");
+    expect(reset.completedAt).toBeNull();
+  });
+
+  it("serves and validates the workspace-scoped API", async () => {
+    const { GET, PUT } = await import("@/app/api/setup/onboarding/route");
+    const headers = { "x-workspace-id": String(ws2), "content-type": "application/json" };
+    const got = await GET(new Request("http://127.0.0.1/api/setup/onboarding", { headers }));
+    expect(got.status).toBe(200);
+    expect(await got.json()).toMatchObject({ workspaceId: ws2, enabled: true });
+
+    const bad = await PUT(
+      new Request("http://127.0.0.1/api/setup/onboarding", {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({ step: "nope" }),
+      }),
+    );
+    expect(bad.status).toBe(400);
+
+    const saved = await PUT(
+      new Request("http://127.0.0.1/api/setup/onboarding", {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({ step: "profile", status: "done", answers: { household: "couple" } }),
+      }),
+    );
+    expect(saved.status).toBe(200);
+    expect((await saved.json()).progress).toMatchObject({
+      workspaceId: ws2,
+      currentStep: "connect",
+      answers: { household: "couple" },
+    });
+  });
+
+  it("keeps the legacy wizard available when the flag is off", async () => {
+    const { setWorkspaceSetting, setGlobalSetting, getGlobalSetting } = await import(
+      "@/server/db/queries/settings"
+    );
+    const { onboardingStep, setOnboardingStep: setLegacyStep } = await import(
+      "@/server/lib/onboarding"
+    );
+    setWorkspaceSetting(ws2, "flag_onboarding_v2", "false");
+    setGlobalSetting("onboarding_step", "ai");
+    expect(onboardingStep(ws2)).toBe("ai");
+    setLegacyStep("connect", ws2);
+    expect(getGlobalSetting("onboarding_step")).toBe("connect");
+    setLegacyStep("complete", ws2);
+    expect(getGlobalSetting("onboarding_step")).toBe("complete");
+    // No stored step and no data: the legacy path still starts at welcome.
+    setGlobalSetting("onboarding_step", "");
+    expect(onboardingStep(ws2)).toBe("welcome");
+    // The default workspace argument is exercised too.
+    expect(onboardingStep()).toBeTypeOf("string");
+    setWorkspaceSetting(ws2, "flag_onboarding_v2", "true");
+    setLegacyStep("profile", ws2);
+    const { setOnboardingStep } = await import("@/server/db/queries/onboarding");
+    setOnboardingStep(ws2, "connect", "active");
+    expect(onboardingStep(ws2)).toBe("connect");
+  });
+});

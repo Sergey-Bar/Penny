@@ -158,7 +158,10 @@ export function WorkspaceSwitcher({
             {workspaces.length > 1 && <DropdownMenuSeparator />}
             {sync && (
               <>
-                <DropdownMenuItem onClick={() => router.push("/settings/bank")} className="gap-2">
+                <DropdownMenuItem
+                  onClick={() => router.push("/settings/connections")}
+                  className="gap-2"
+                >
                   <RefreshCw className={`size-4 ${sync.busy ? "motion-safe:animate-spin" : ""}`} />
                   <span className="flex-1">{sync.label}</span>
                   <span aria-hidden className={`size-2 shrink-0 rounded-full ${sync.dot}`} />
