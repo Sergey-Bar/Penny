@@ -23,11 +23,7 @@ if (start >= 0) {
   const rest = changelog.slice(start);
   const next = rest.slice(1).search(/^## \[/m);
   section = (next >= 0 ? rest.slice(0, next + 1) : rest).trimEnd();
-  const body = section
-    .split("\n")
-    .slice(1)
-    .join("\n")
-    .trim();
+  const body = section.split("\n").slice(1).join("\n").trim();
   if (!body) fail(`CHANGELOG.md section for ${version} is empty`);
 }
 
