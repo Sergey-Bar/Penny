@@ -407,7 +407,11 @@ export function PipPanel({ onClose, page = false }: { onClose?: () => void; page
 
   if (!status) {
     return (
-      <div className={cn(page ? "mx-auto w-full max-w-3xl" : "w-full", "p-5")} role="status">
+      <div
+        className={cn(page ? "mx-auto w-full max-w-3xl" : "w-full", "p-5")}
+        role="status"
+        aria-label={t("loading")}
+      >
         <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" aria-hidden />
       </div>
     );

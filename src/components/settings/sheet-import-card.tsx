@@ -783,6 +783,7 @@ export function SheetImportCard({ defaultAccount = "" }: { defaultAccount?: stri
                         <td className="px-1 py-1 align-top">
                           <Input
                             id={`sheet-cell-${index}-date`}
+                            aria-label={t("column_date")}
                             value={draft.date}
                             onChange={(e) => patch(index, "date", e.target.value)}
                             onKeyDown={(e) => onCellKeyDown(e, index, "date")}
@@ -795,6 +796,7 @@ export function SheetImportCard({ defaultAccount = "" }: { defaultAccount?: stri
                         <td className="px-1 py-1 align-top">
                           <Input
                             id={`sheet-cell-${index}-description`}
+                            aria-label={t("column_description")}
                             value={draft.description}
                             onChange={(e) => patch(index, "description", e.target.value)}
                             onKeyDown={(e) => onCellKeyDown(e, index, "description")}
@@ -815,6 +817,7 @@ export function SheetImportCard({ defaultAccount = "" }: { defaultAccount?: stri
                         <td className="px-1 py-1 align-top">
                           <Input
                             id={`sheet-cell-${index}-amount`}
+                            aria-label={t("column_amount")}
                             value={draft.amount}
                             onChange={(e) => patch(index, "amount", e.target.value)}
                             onKeyDown={(e) => onCellKeyDown(e, index, "amount")}
@@ -905,6 +908,7 @@ export function SheetImportCard({ defaultAccount = "" }: { defaultAccount?: stri
                             <td className="px-1 py-1 align-top">
                               <Input
                                 id={`sheet-cell-${index}-tags`}
+                                aria-label={t("column_tags")}
                                 value={draft.tags}
                                 onChange={(e) => patch(index, "tags", e.target.value)}
                                 onKeyDown={(e) => onCellKeyDown(e, index, "tags")}
@@ -948,6 +952,7 @@ export function SheetImportCard({ defaultAccount = "" }: { defaultAccount?: stri
                             <td className="px-1 py-1 align-top">
                               <Input
                                 id={`sheet-cell-${index}-business`}
+                                aria-label={t("column_business")}
                                 value={draft.business}
                                 onChange={(e) => patch(index, "business", e.target.value)}
                                 onKeyDown={(e) => onCellKeyDown(e, index, "business")}
@@ -960,6 +965,7 @@ export function SheetImportCard({ defaultAccount = "" }: { defaultAccount?: stri
                             <td className="px-1 py-1 align-top">
                               <Input
                                 id={`sheet-cell-${index}-memo`}
+                                aria-label={t("column_memo")}
                                 value={draft.memo}
                                 onChange={(e) => patch(index, "memo", e.target.value)}
                                 onKeyDown={(e) => onCellKeyDown(e, index, "memo")}

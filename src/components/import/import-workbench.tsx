@@ -819,8 +819,9 @@ export function ImportWorkbench({ defaultAccountLabel }: { defaultAccountLabel?:
               <div className="grid gap-3 sm:grid-cols-3">
                 {parse.sheets.length > 1 && (
                   <div className="space-y-1.5">
-                    <Label>{t("mapping.sheet")}</Label>
+                    <Label htmlFor="import-sheet">{t("mapping.sheet")}</Label>
                     <select
+                      id="import-sheet"
                       value={parse.sheetName}
                       onChange={(event) =>
                         reparse({ sheetName: event.target.value, mapping: null })
@@ -850,8 +851,9 @@ export function ImportWorkbench({ defaultAccountLabel }: { defaultAccountLabel?:
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>{t("mapping.dateOrder")}</Label>
+                  <Label htmlFor="import-date-order">{t("mapping.dateOrder")}</Label>
                   <select
+                    id="import-date-order"
                     value={dateOrder}
                     onChange={(event) => setDateOrder(event.target.value as "dmy" | "mdy" | "ymd")}
                     className="h-9 w-full rounded-md border border-input bg-background px-2 text-footnote"
@@ -862,8 +864,9 @@ export function ImportWorkbench({ defaultAccountLabel }: { defaultAccountLabel?:
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label>{t("mapping.sign")}</Label>
+                  <Label htmlFor="import-sign">{t("mapping.sign")}</Label>
                   <select
+                    id="import-sign"
                     value={signConvention}
                     onChange={(event) => setSignConvention(event.target.value as SignConvention)}
                     className="h-9 w-full rounded-md border border-input bg-background px-2 text-footnote"
@@ -876,9 +879,10 @@ export function ImportWorkbench({ defaultAccountLabel }: { defaultAccountLabel?:
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label>{t("mapping.account")}</Label>
+                  <Label htmlFor="import-account">{t("mapping.account")}</Label>
                   <div className="flex gap-1">
                     <select
+                      id="import-account"
                       value={effectiveAccountId ?? ""}
                       onChange={(event) =>
                         setAccountId(event.target.value ? Number(event.target.value) : null)
@@ -908,6 +912,7 @@ export function ImportWorkbench({ defaultAccountLabel }: { defaultAccountLabel?:
               {(accounts.length === 0 || showNewAccount) && (
                 <div className="grid gap-2 rounded-lg border border-dashed p-2 sm:grid-cols-4">
                   <Input
+                    aria-label={t("mapping.accountLabel")}
                     placeholder={t("mapping.accountLabel")}
                     value={newAccount.label}
                     onChange={(event) =>
@@ -916,6 +921,7 @@ export function ImportWorkbench({ defaultAccountLabel }: { defaultAccountLabel?:
                     className="h-9"
                   />
                   <Input
+                    aria-label={t("mapping.accountNumber")}
                     placeholder={t("mapping.accountNumber")}
                     value={newAccount.number}
                     onChange={(event) =>
@@ -925,6 +931,7 @@ export function ImportWorkbench({ defaultAccountLabel }: { defaultAccountLabel?:
                     dir="ltr"
                   />
                   <select
+                    aria-label={t("mapping.fields.kind")}
                     value={newAccount.kind}
                     onChange={(event) =>
                       setNewAccount((current) => ({
@@ -953,8 +960,9 @@ export function ImportWorkbench({ defaultAccountLabel }: { defaultAccountLabel?:
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {MAPPING_FIELDS.map((field) => (
                   <div key={field.key} className="space-y-1.5">
-                    <Label>{t(`mapping.fields.${field.label}`)}</Label>
+                    <Label htmlFor={`map-${field.key}`}>{t(`mapping.fields.${field.label}`)}</Label>
                     <select
+                      id={`map-${field.key}`}
                       value={mapping[field.key] == null ? "" : String(mapping[field.key])}
                       onChange={(event) => {
                         const value = event.target.value === "" ? null : Number(event.target.value);

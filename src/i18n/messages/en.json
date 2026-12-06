@@ -5441,6 +5441,7 @@
       "warnLtvBuyer": "The loan is {ltv}% of the property value. For a {buyer}, the Bank of Israel allows up to {max}%.",
       "early": {
         "title": "Paying early",
+        "summary": "Repayment vs investment comparison",
         "hint": "What the early-repayment fee may be, and which is better: paying down now or investing the same amount.",
         "amount": "Amount to repay, ₪",
         "rate": "Your track rate, %",
