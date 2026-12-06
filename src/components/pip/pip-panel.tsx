@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ConsentPreview } from "./consent-preview";
 import { apiFetch, fetchJSON } from "@/lib/api";
 import { randomId } from "@/lib/random-id";
 import { getActiveProfileIdSync, getActiveWorkspaceIdSync } from "@/lib/workspace-store";
@@ -462,6 +463,7 @@ export function PipPanel({ onClose, page = false }: { onClose?: () => void; page
           <p className="mt-1 text-muted-foreground">
             {t("consentBody", { provider: status.provider ?? "" })}
           </p>
+          <ConsentPreview className="mt-2" />
           <div className="mt-2 flex items-center gap-2">
             <Button size="sm" onClick={() => void setProviderConsent(true)}>
               {t("allow")}

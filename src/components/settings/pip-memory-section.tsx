@@ -4,11 +4,11 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SettingCard } from "@/components/settings/section-shell";
-import { PIP_PROVIDER_SCOPES } from "@/lib/pip";
+import { ConsentPreview } from "@/components/pip/consent-preview";
 import { fetchJSON } from "@/lib/api";
 
 interface MemoryRow {
@@ -30,12 +30,36 @@ interface Consent {
   updatedAt: string;
 }
 
-const KINDS = ["goal", "preference", "constraint", "decision", "life-event"];
-const PROVIDERS = ["claude", "openai", "ollama", "codex", "gemini", "opencode", "kilo"];
+interface PipStatus {
+  enabled: boolean;
+  provider: string | null;
+  scopes: string[];
+  consent: Consent[];
+}
 
-async function loadEnabled(): Promise<boolean> {
-  const data = await fetchJSON<{ enabled?: boolean }>("/api/pip/status");
-  return data.enabled === true;
+const KINDS = ["goal", "preference", "constraint", "decision", "life-event"] as const;
+
+function describeValue(value: unknown): string {
+  if (value == null) return "";
+  if (typeof value === "string") return value;
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  if (Array.isArray(value)) return value.map(describeValue).filter(Boolean).join(", ");
+  if (typeof value === "object") {
+    return Object.entries(value as Record<string, unknown>)
+      .map(([key, child]) => `${key}: ${describeValue(child)}`)
+      .join(" · ");
+  }
+  return "";
+}
+
+async function loadStatus(): Promise<PipStatus> {
+  const data = await fetchJSON<Partial<PipStatus>>("/api/pip/status");
+  return {
+    enabled: data.enabled === true,
+    provider: data.provider ?? null,
+    scopes: data.scopes ?? [],
+    consent: data.consent ?? [],
+  };
 }
 
 async function loadMemory(): Promise<MemoryRow[]> {
@@ -43,31 +67,38 @@ async function loadMemory(): Promise<MemoryRow[]> {
   return data.memory ?? [];
 }
 
-async function loadConsent(): Promise<Consent[]> {
-  const data = await fetchJSON<{ consent?: Consent[] }>("/api/pip/consent");
-  return data.consent ?? [];
-}
-
 export function PipMemorySection() {
   const t = useTranslations("settings.pip");
   const qc = useQueryClient();
-  const status = useQuery({ queryKey: ["pip-status"], queryFn: loadEnabled });
+  const status = useQuery({ queryKey: ["pip-status"], queryFn: loadStatus });
   const memory = useQuery({
     queryKey: ["pip-memory"],
     queryFn: loadMemory,
-    enabled: status.data === true,
+    enabled: status.data?.enabled === true,
   });
-  const consent = useQuery({
-    queryKey: ["pip-consent"],
-    queryFn: loadConsent,
-    enabled: status.data === true,
-  });
-  const [kind, setKind] = useState(KINDS[0]);
+  const [kind, setKind] = useState<string>(KINDS[0]);
   const [key, setKey] = useState("");
   const [value, setValue] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
+  const [editingId, setEditingId] = useState<number | null>(null);
 
-  async function add() {
+  function resetForm() {
+    setEditingId(null);
+    setKind(KINDS[0]);
+    setKey("");
+    setValue("");
+    setExpiresAt("");
+  }
+
+  function beginEdit(row: MemoryRow) {
+    setEditingId(row.id);
+    setKind(KINDS.includes(row.kind as (typeof KINDS)[number]) ? row.kind : KINDS[0]);
+    setKey(row.key);
+    setValue(typeof row.value === "string" ? row.value : JSON.stringify(row.value ?? ""));
+    setExpiresAt(row.expiresAt?.slice(0, 10) ?? "");
+  }
+
+  async function save() {
     if (!key.trim()) return;
     let parsed: unknown = value;
     try {
@@ -75,11 +106,13 @@ export function PipMemorySection() {
     } catch {
       // A plain string is a valid memory value; JSON is only a convenience.
     }
+    const editing = editingId != null;
     try {
       await fetchJSON("/api/pip/memory", {
-        method: "POST",
+        method: editingId == null ? "POST" : "PUT",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
+          ...(editingId == null ? {} : { id: editingId }),
           kind,
           key: key.trim(),
           value: parsed,
@@ -88,13 +121,11 @@ export function PipMemorySection() {
         }),
       });
     } catch {
-      return toast.error(t("add"));
+      return toast.error(editing ? t("save") : t("add"));
     }
-    setKey("");
-    setValue("");
-    setExpiresAt("");
+    resetForm();
     await qc.invalidateQueries({ queryKey: ["pip-memory"] });
-    toast.success(t("saved"));
+    toast.success(editing ? t("updated") : t("saved"));
   }
 
   async function remove(id: number) {
@@ -121,11 +152,10 @@ export function PipMemorySection() {
     } catch {
       return toast.error(t("save"));
     }
-    await qc.invalidateQueries({ queryKey: ["pip-consent"] });
-    toast.success(t("saved"));
+    await qc.invalidateQueries({ queryKey: ["pip-status"] });
+    toast.success(granted ? t("saved") : t("deleted"));
   }
 
-  const byProvider = new Map((consent.data ?? []).map((row) => [row.provider, row]));
   if (!status.data) {
     return (
       <p className="text-sm text-muted-foreground" role="status">
@@ -134,9 +164,12 @@ export function PipMemorySection() {
     );
   }
 
+  const activeProvider = status.data.provider;
+  const activeConsent = status.data.consent.find((row) => row.provider === activeProvider);
+
   return (
     <div className="space-y-5">
-      <SettingCard title={t("memory")}>
+      <SettingCard title={t("memoryTitle")}>
         <p className="mb-3 text-sm text-muted-foreground">{t("memoryHint")}</p>
         {memory.isError ? (
           <p role="alert" className="text-sm">
@@ -147,24 +180,41 @@ export function PipMemorySection() {
         ) : (
           <ul className="mb-4 divide-y divide-border">
             {memory.data.map((row) => (
-              <li key={row.id} className="flex items-center gap-3 py-2">
+              <li key={row.id} className="flex items-start gap-3 py-2">
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-medium">
-                    {row.kind} · {row.key}
+                  <div className="text-sm font-medium text-pretty">
+                    {t(`kinds.${row.kind}`)}: {row.key}
                   </div>
-                  <div className="truncate text-xs text-muted-foreground">
-                    {JSON.stringify(row.value)}
+                  <div className="text-xs text-pretty text-muted-foreground">
+                    {describeValue(row.value)}
                     {row.expiresAt ? ` · ${t("expires")} ${row.expiresAt.slice(0, 10)}` : ""}
                   </div>
+                  <details className="mt-1 text-caption text-muted-foreground">
+                    <summary className="cursor-pointer">{t("details")}</summary>
+                    <p className="mt-1">
+                      {t("confidenceValue", { value: Math.round(row.confidence * 100) })} ·{" "}
+                      {t("sourceValue", { value: row.source })}
+                    </p>
+                  </details>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => remove(row.id)}
-                  aria-label={t("delete")}
-                >
-                  <Trash2 className="size-4" aria-hidden />
-                </Button>
+                <div className="flex shrink-0 items-center">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => beginEdit(row)}
+                    aria-label={t("edit")}
+                  >
+                    <Pencil className="size-4" aria-hidden />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => remove(row.id)}
+                    aria-label={t("delete")}
+                  >
+                    <Trash2 className="size-4" aria-hidden />
+                  </Button>
+                </div>
               </li>
             ))}
           </ul>
@@ -179,14 +229,19 @@ export function PipMemorySection() {
             >
               {KINDS.map((option) => (
                 <option key={option} value={option}>
-                  {option}
+                  {t(`kinds.${option}`)}
                 </option>
               ))}
             </select>
           </label>
           <label className="text-xs text-muted-foreground">
             {t("key")}
-            <Input className="mt-1" value={key} onChange={(event) => setKey(event.target.value)} />
+            <Input
+              className="mt-1"
+              value={key}
+              onChange={(event) => setKey(event.target.value)}
+              placeholder={t("keyPlaceholder")}
+            />
           </label>
           <label className="text-xs text-muted-foreground sm:col-span-2">
             {t("value")}
@@ -194,6 +249,7 @@ export function PipMemorySection() {
               className="mt-1"
               value={value}
               onChange={(event) => setValue(event.target.value)}
+              placeholder={t("valuePlaceholder")}
             />
           </label>
           <label className="text-xs text-muted-foreground">
@@ -205,59 +261,63 @@ export function PipMemorySection() {
               onChange={(event) => setExpiresAt(event.target.value)}
             />
           </label>
-          <div className="flex items-end">
-            <Button onClick={add} disabled={!key.trim()}>
-              <Plus className="size-4" aria-hidden />
-              {t("add")}
+          <div className="flex items-end gap-2">
+            <Button onClick={save} disabled={!key.trim()}>
+              {editingId == null ? (
+                <Plus className="size-4" aria-hidden />
+              ) : (
+                <Pencil className="size-4" aria-hidden />
+              )}
+              {editingId == null ? t("add") : t("saveEdit")}
             </Button>
+            {editingId != null && (
+              <Button variant="ghost" onClick={resetForm}>
+                <X className="size-4" aria-hidden />
+                {t("cancel")}
+              </Button>
+            )}
           </div>
         </div>
       </SettingCard>
 
-      <SettingCard title={t("consent")}>
-        <p className="mb-3 text-sm text-muted-foreground">{t("consentHint")}</p>
-        <ul className="divide-y divide-border">
-          {PROVIDERS.map((provider) => {
-            const row = byProvider.get(provider);
-            return (
-              <li key={provider} className="flex flex-wrap items-center gap-3 py-3">
-                <div className="min-w-0 flex-1">
-                  <div className="text-sm font-medium">{provider}</div>
-                  <div className="mt-1 flex flex-wrap gap-2">
-                    {PIP_PROVIDER_SCOPES.map((scope) => {
-                      const checked = row?.scopes.includes(scope) ?? false;
-                      return (
-                        <label key={scope} className="flex items-center gap-1 text-xs">
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={(event) => {
-                              const scopes = new Set(row?.scopes ?? []);
-                              if (event.target.checked) scopes.add(scope);
-                              else scopes.delete(scope);
-                              void setConsent(provider, [...scopes], row?.granted ?? false);
-                            }}
-                          />
-                          {scope}
-                        </label>
-                      );
-                    })}
-                  </div>
-                </div>
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={row?.granted ?? false}
-                    onChange={(event) =>
-                      void setConsent(provider, row?.scopes ?? [], event.target.checked)
-                    }
-                  />
-                  {t("granted")}
-                </label>
-              </li>
-            );
-          })}
-        </ul>
+      <SettingCard title={t("consentTitle")}>
+        {!activeProvider ? (
+          <p className="px-4 pb-4 text-sm text-muted-foreground">{t("noProvider")}</p>
+        ) : activeProvider === "ollama" ? (
+          <div className="space-y-3 px-4 pb-4">
+            <p className="text-sm text-muted-foreground">{t("localNoConsent")}</p>
+            <ConsentPreview />
+          </div>
+        ) : (
+          <div className="space-y-3 px-4 pb-4">
+            <p className="text-sm text-pretty text-muted-foreground">
+              {t("activeProvider", { provider: activeProvider })}
+            </p>
+            <label className="flex items-center gap-2 text-sm font-medium">
+              <input
+                type="checkbox"
+                checked={activeConsent?.granted ?? false}
+                onChange={(event) =>
+                  void setConsent(
+                    activeProvider,
+                    activeConsent?.scopes ?? status.data.scopes,
+                    event.target.checked,
+                  )
+                }
+              />
+              {t("allowCloud", { provider: activeProvider })}
+            </label>
+            <p className="text-caption text-muted-foreground">{t("scopesLabel")}</p>
+            <ul className="flex flex-wrap gap-2 text-caption">
+              {(activeConsent?.scopes ?? status.data.scopes).map((scope) => (
+                <li key={scope} className="rounded-full bg-muted px-2 py-0.5">
+                  {t(`scope_${scope}`)}
+                </li>
+              ))}
+            </ul>
+            <ConsentPreview />
+          </div>
+        )}
       </SettingCard>
     </div>
   );

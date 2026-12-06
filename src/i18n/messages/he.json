@@ -1619,6 +1619,7 @@
     "pip": {
       "title": "זיכרון והסכמה של Pip",
       "description": "מה Pip זוכר, מה מותר לשלוח לספק, ואיך למחוק.",
+      "memoryTitle": "מה Pip זוכר עליכם",
       "memory": "זיכרון",
       "memoryHint": "עובדות ש-Pip שומר בין שיחות. עובדות שפג תוקפן נעלמות לבד.",
       "add": "הוספה",
@@ -1637,7 +1638,32 @@
       "whatPipSees": "מה Pip רואה",
       "saved": "נשמר.",
       "deleted": "נמחק.",
-      "disabled": "Pip כבוי בסביבה הזו."
+      "updated": "הזיכרון עודכן.",
+      "disabled": "Pip כבוי בסביבה הזו.",
+      "details": "פרטים",
+      "confidenceValue": "{value}% ודאות",
+      "sourceValue": "מקור: {value}",
+      "edit": "עריכה",
+      "cancel": "ביטול",
+      "saveEdit": "שמירת שינויים",
+      "keyPlaceholder": "למשל קרן חירום",
+      "valuePlaceholder": "למשל 30,000 עד יוני 2027",
+      "kinds": {
+        "goal": "מטרה",
+        "preference": "העדפה",
+        "constraint": "אילוץ",
+        "decision": "החלטה",
+        "life-event": "אירוע חיים"
+      },
+      "consentTitle": "מה Pip רשאי לשתף עם מודל ענן",
+      "noProvider": "לא נבחר ספק AI. Pip לא שולח דבר לשום מקום.",
+      "localNoConsent": "Ollama מקומי לא דורש הסכמה; הנתונים נשארים במחשב.",
+      "activeProvider": "הספק הפעיל הוא {provider}. אפשר לשנות אותו בהגדרות AI.",
+      "allowCloud": "אישור שליחת עובדות מצומצמות ל-{provider}",
+      "scopesLabel": "מה נכלל בהרשאה",
+      "scope_minimized_facts": "עובדות מסוכמות",
+      "scope_tool_results": "תוצאות כלים",
+      "scope_conversation_summary": "תקציר שיחה"
     },
     "payees": {
       "title": "בתי עסק",
@@ -7211,6 +7237,15 @@
     "notHelpful": "לא עזר",
     "briefing": "התדריך היומי",
     "briefingEmpty": "אין עדיין תדריך.",
+    "consent": {
+      "title": "מה בדיוק נשלח",
+      "local": "Ollama מקומי — הנתונים נשארים במחשב שלכם.",
+      "willSend": "יישלחו עובדות מצומצמות בלבד: קטגוריות, סיכומים וכלים שנבחרו לשאלה.",
+      "willNotSend": "עד שלא תאשרו, שום דבר לא נשלח לספק.",
+      "accounts_masked_to_last_4": "מספרי חשבונות ממוסכים לספרות האחרונות בלבד.",
+      "transactions_aggregated_or_top_rows": "תנועות מסוכמות או שורות בודדות שנבחרו, לא כל הדף.",
+      "credentials_never": "סיסמאות, טוקנים ופרטי התחברות לא נשלחים לעולם."
+    },
     "consentTitle": "הסכמה לספק AI",
     "consentBody": "Pip יכול לשלוח סט מצומצם של עובדות ל-{provider}. מספרי חשבון, סיסמאות ותנועות גולמיות לא נשלחים.",
     "allow": "לאשר",

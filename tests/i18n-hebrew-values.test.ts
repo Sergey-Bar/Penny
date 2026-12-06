@@ -68,6 +68,7 @@ const ALLOWED_KEYS = new Set([
   "settings.ai.providerKiloTitle",
   "settings.bankDetail.wiseImportHint",
   "settings.data.exportWorkspace",
+  "settings.financy.title",
   "settings.privacy.lanRestartManual",
   "settings.privacy.quickAddAndroidSteps",
   "settings.privacy.quickAddIphoneSteps",

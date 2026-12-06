@@ -213,6 +213,28 @@ describe("Pip repository memory branches", () => {
       null,
     );
 
+    const updated = repo.updateMemory({
+      workspaceId: 1,
+      profileId,
+      id: saved.id,
+      kind: "goal",
+      key: "emergency_fund",
+      value: { target: 50_000, by: "2027-06" },
+      expiresAt: null,
+    });
+    expect(updated?.value).toEqual({ target: 50_000, by: "2027-06" });
+    expect(
+      repo.updateMemory({
+        workspaceId: 1,
+        profileId,
+        id: 999_999,
+        kind: "goal",
+        key: "missing",
+        value: null,
+        expiresAt: null,
+      }),
+    ).toBeNull();
+
     expect(repo.deleteMemory(1, null, saved.id)).toBe(false);
     expect(repo.deleteMemory(1, profileId, saved.id)).toBe(true);
   });

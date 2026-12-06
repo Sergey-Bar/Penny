@@ -478,6 +478,40 @@ export function addMemory(input: {
   return memoryFrom(row);
 }
 
+export function updateMemory(input: {
+  workspaceId: number;
+  profileId: number | null;
+  id: number;
+  kind: string;
+  key: string;
+  value: unknown;
+  expiresAt: string | null;
+}): MemoryRow | null {
+  const result = getDb()
+    .prepare(
+      `UPDATE pip_memory
+       SET kind = ?, key = ?, value_json = ?, expires_at = ?, updated_at = datetime('now')
+       WHERE id = ? AND workspace_id = ? AND (profile_id = ? OR profile_id IS NULL)`,
+    )
+    .run(
+      input.kind,
+      input.key.slice(0, 80),
+      JSON.stringify(input.value),
+      input.expiresAt,
+      input.id,
+      input.workspaceId,
+      input.profileId,
+    );
+  if (result.changes === 0) return null;
+  const row = getDb()
+    .prepare(
+      `SELECT id, kind, key, value_json, source, confidence, expires_at, created_at, updated_at
+       FROM pip_memory WHERE id = ? AND workspace_id = ?`,
+    )
+    .get(input.id, input.workspaceId) as Parameters<typeof memoryFrom>[0] | undefined;
+  return row ? memoryFrom(row) : null;
+}
+
 export function deleteMemory(workspaceId: number, profileId: number | null, id: number): boolean {
   return (
     getDb()

@@ -1619,6 +1619,7 @@
     "pip": {
       "title": "Pip memory & consent",
       "description": "What Pip remembers, what it may send to a provider, and how to delete it.",
+      "memoryTitle": "What Pip remembers about you",
       "memory": "Memory",
       "memoryHint": "Facts Pip keeps between conversations. Expired facts disappear automatically.",
       "add": "Add",
@@ -1637,7 +1638,32 @@
       "whatPipSees": "What Pip sees",
       "saved": "Saved.",
       "deleted": "Deleted.",
-      "disabled": "Pip is off in this environment."
+      "updated": "Memory updated.",
+      "disabled": "Pip is off in this environment.",
+      "details": "Details",
+      "confidenceValue": "{value}% confidence",
+      "sourceValue": "Source: {value}",
+      "edit": "Edit",
+      "cancel": "Cancel",
+      "saveEdit": "Save changes",
+      "keyPlaceholder": "e.g. emergency fund",
+      "valuePlaceholder": "e.g. 30,000 by June 2027",
+      "kinds": {
+        "goal": "Goal",
+        "preference": "Preference",
+        "constraint": "Constraint",
+        "decision": "Decision",
+        "life-event": "Life event"
+      },
+      "consentTitle": "What Pip may share with a cloud model",
+      "noProvider": "No AI provider is selected. Pip sends nothing anywhere.",
+      "localNoConsent": "Local Ollama needs no consent; the data stays on this computer.",
+      "activeProvider": "The active provider is {provider}. You can change it in AI settings.",
+      "allowCloud": "Allow sending minimized facts to {provider}",
+      "scopesLabel": "What the permission covers",
+      "scope_minimized_facts": "Minimized facts",
+      "scope_tool_results": "Tool results",
+      "scope_conversation_summary": "Conversation summary"
     },
     "payees": {
       "title": "Payees",
@@ -7211,6 +7237,15 @@
     "notHelpful": "Not helpful",
     "briefing": "Today's briefing",
     "briefingEmpty": "No briefing yet.",
+    "consent": {
+      "title": "Exactly what is sent",
+      "local": "Local Ollama — the data stays on this computer.",
+      "willSend": "Only minimized facts are sent: categories, summaries and the tools chosen for the question.",
+      "willNotSend": "Nothing is sent to the provider until you allow it.",
+      "accounts_masked_to_last_4": "Account numbers are masked to the last digits.",
+      "transactions_aggregated_or_top_rows": "Transactions are aggregated or limited to selected rows, never the whole statement.",
+      "credentials_never": "Passwords, tokens and connection details are never sent."
+    },
     "consentTitle": "AI provider consent",
     "consentBody": "Pip can send a minimized set of facts to {provider}. Account numbers, credentials and raw rows are never sent.",
     "allow": "Allow",
