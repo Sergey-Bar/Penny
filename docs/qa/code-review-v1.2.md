@@ -69,9 +69,9 @@ runs the current migration set. It asserts:
 | Gate | Result |
 | ---- | ------ |
 | `npm run qa:all` | exit 0 (typegen, typecheck, lint, format, encoding, tokens, knip, OpenAPI, test-focus, security, coverage, components) |
-| Unit / coverage | 5,748 tests; 96.17 statements / 90.82 branches / 96.61 functions / 97.57 lines |
+| Unit / coverage | 5,757 tests; 96.18 statements / 90.83 branches / 96.61 functions / 97.57 lines |
 | Components | 278 passed |
-| E2E P0 | 39 passed / 23 skipped, three consecutive runs, 0 failed |
+| E2E P0 | 52 passed / 24 skipped, three consecutive runs, 0 failed |
 | E2E rest | 74 passed / 267 skipped, 0 failed |
 | Nightly routes | 105 desktop routes passed |
 | Visual | 81/81 in the pinned Linux Playwright image |

@@ -91,7 +91,7 @@ before this work and is not part of the remediation.
 | `npm run security:gate`              | pass (allowlist, signatures, critical audit)                  |
 | `npm run test:unit`                  | 5,743 passed, 1 skipped                                        |
 | `npm run test:components`            | 278 passed                                                    |
-| `npm run test:coverage`              | pass; 96.17/90.82/96.61/97.57                                 |
+| `npm run test:coverage`              | pass; 96.18/90.83/96.61/97.57                                 |
 | `npm run test:coverage:components`   | pass; 278 component tests                                     |
 | `npx vitest run tests/money-format*` | `src/lib/money.ts` 100/100/100/100                            |
 | `npx vitest run tests/sync-lock*`    | `src/server/sync/lock.ts` 100/100/100/100                     |
@@ -99,7 +99,7 @@ before this work and is not part of the remediation.
 | `npx vitest run tests/onboarding-progress.test.ts` | migration, isolation, API, flag fallback         |
 | `npx vitest run tests/aggregator-registry.test.ts` | every provider has a read mode and action        |
 | `npx playwright test e2e/onboarding.spec.ts e2e/lan-http.spec.ts` | 6 passed; onboarding resume/permanent and LAN manual entry |
-| `npm run e2e:p0` x3                  | 39 passed / 23 skipped each, 0 failed                         |
+| `npm run e2e:p0` x3                  | 52 passed / 24 skipped each, 0 failed                         |
 | `npm run e2e:rest`                   | 74 passed / 265 skipped, 0 failed                             |
 | `PENNY_ROUTE_TIER=full` routes       | 105 desktop routes passed                                     |
 | `npm run visual`                     | 81/81 passed after intentional baseline update                |
@@ -115,7 +115,7 @@ before this work and is not part of the remediation.
 | Baseline captured on base SHA       | verifying | `docs/qa/p0-baseline-v1.2.md` records v1.1.3 and the v1.2.0 candidate |
 | Independent code review + hygiene   | verifying | `docs/qa/code-review-v1.2.md`; all code-level blocking findings fixed |
 | `npm run qa:all` on release commit  | verifying | full gate passes on the working tree; no commit yet |
-| P0 e2e chain + three nightlies      | verifying | P0 39/39 three consecutive runs; rest 74; nightly routes 105; calendar nights external |
+| P0 e2e chain + three nightlies      | verifying | P0 52/52 three consecutive runs; rest 76; nightly routes 105; calendar nights external |
 | Restore drill                       | verifying | `restore:drill` 1,000 transactions, 108 migrations, key+files restored |
 | Security gate + ZAP                 | verifying | gate pass; ZAP baseline 0 FAIL / 2 reviewed WARN on the built container |
 | Visual gate (81/81)                 | verifying | 81/81 passed after intentional baseline update for the new IA |

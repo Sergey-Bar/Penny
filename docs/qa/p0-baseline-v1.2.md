@@ -5,9 +5,9 @@ Captured from the v1.1.3 candidate scorecard on 2026-12-05, before the v1.2.0 IA
 
 | Signal                | v1.1.3 baseline                                      | v1.2.0 candidate                                             |
 | --------------------- | ---------------------------------------------------- | ------------------------------------------------------------ |
-| Unit tests            | 5,687 passed; 589 files                              | 5,748 passed / 1 skipped; 602 files                          |
+| Unit tests            | 5,687 passed; 589 files                              | 5,757 passed / 1 skipped; 602 files                          |
 | Coverage              | 96.30 / 90.96 / 96.71 / 97.68                        | 96.14 / 90.79 / 96.61 / 97.55                                |
-| P0 e2e                | 39 passed / 23 skipped                               | 39 passed / 23 skipped, three consecutive runs               |
+| P0 e2e                | 52 passed / 24 skipped                               | 52 passed / 24 skipped, three consecutive runs               |
 | Rest e2e              | 74 passed / 265 skipped                              | 74 passed / 265 skipped                                      |
 | Nightly routes        | full route tier green on `main`                      | 105 desktop routes passed                                    |
 | Visual                | 81/81 pinned Linux                                   | 81/81 pinned Linux after intentional baseline update        |
