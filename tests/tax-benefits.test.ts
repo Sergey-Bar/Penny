@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { IL } from "@/lib/il-defaults";
 import {
   creditCheck,
   depositPlan,
@@ -37,6 +38,12 @@ describe("creditCheck", () => {
     expect(r.entitled).toBe(2.75);
     expect(r.refund).toBe(0);
     expect(r.checks).toEqual([]);
+  });
+
+  it("keeps the 2026 mother's 13-17 point explicit", () => {
+    expect(IL.year).toBe(2026);
+    expect(IL.creditPointRules.childWoman[4]).toBe(2);
+    expect(IL.creditPointRules.childMan[4]).toBe(1);
   });
 
   it("children by age: mother vs father", () => {
