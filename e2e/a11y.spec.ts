@@ -77,4 +77,50 @@ test.describe("keyboard contract", () => {
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
   });
+
+  test("a goal opens from the keyboard, edits and returns focus on Escape", async ({ page }) => {
+    const base = `http://127.0.0.1:${process.env.PENNY_E2E_PORT ?? 3100}`;
+    const categories = await page.request.get(`${base}/api/categories?kind=expense&leavesOnly=1`);
+    const list = (await categories.json()) as { id: number }[];
+    expect(list.length).toBeGreaterThan(0);
+    const seeded = await page.request.put(`${base}/api/budgets`, {
+      headers: { origin: base },
+      data: { categoryId: list[0].id, amount: 500 },
+    });
+    expect(seeded.ok(), await seeded.text()).toBe(true);
+
+    await page.goto("/budget/goals");
+    await page.getByRole("heading", { level: 1 }).waitFor();
+    const trigger = page.getByRole("button", { name: /עריכת היעד של/ }).first();
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+
+    await page.keyboard.press("Tab");
+    await page.keyboard.type("600");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(1);
+  });
+
+  test("the add-transaction dialog returns focus to its trigger", async ({ page }) => {
+    await page.goto("/transactions");
+    await page.getByRole("heading", { level: 1 }).waitFor();
+    const trigger = page.getByRole("button", { name: "הוספת תנועה" });
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
 });

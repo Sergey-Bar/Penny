@@ -38,6 +38,26 @@ describe("goalsFit", () => {
     expect(goalsFit([trip], -500, today)[0].slipMonths).toBeNull();
   });
 
+  it("zero monthly saving returns an explicit null reach, not NaN", () => {
+    const [fit] = goalsFit([car], 0, today);
+    expect(fit).toMatchObject({ allocated: 0, reach: null, slipMonths: null });
+    expect(Number.isFinite(fit.need)).toBe(true);
+    expect(Number.isFinite(fit.allocated)).toBe(true);
+  });
+
+  it("a target at or below the current amount is already reached and skipped", () => {
+    const reached = { ...car, savedAmount: car.targetAmount };
+    expect(goalsFit([reached], 1000, today)).toEqual([]);
+  });
+
+  it("a negative monthly amount is treated as zero and stays finite", () => {
+    const [fit] = goalsFit([car], -1000, today);
+    expect(fit.allocated).toBe(0);
+    expect(fit.reach).toBeNull();
+    expect(fit.slipMonths).toBeNull();
+    expect(Number.isNaN(fit.need)).toBe(false);
+  });
+
   it("skips reached and undated goals", () => {
     const done = { id: 3, targetAmount: 100, savedAmount: 100, targetDate: "2026-05" };
     const undated = { ...car, id: 4, dated: false };

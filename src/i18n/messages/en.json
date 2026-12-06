@@ -774,6 +774,8 @@
     "empty": "Everything reconciles."
   },
   "budgetGoals": {
+    "openGoal": "Edit the goal for {name}",
+    "cancel": "Cancel",
     "title": "Budget line goals",
     "description": "Optional sinking-fund target for a budget line: how much it should reach and when. It does not change the monthly amount.",
     "base": "Monthly",
