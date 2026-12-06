@@ -175,6 +175,33 @@ describe("BudgetGoals", () => {
     await waitFor(() => expect(save).toBeEnabled());
   });
 
+  it("edits a goal in the keyboard dialog and saves from it", async () => {
+    const fetchMock = goalsFetch(payload);
+    vi.spyOn(toast, "success").mockImplementation(() => "id");
+    const user = userEvent.setup();
+    renderWithQuery(<BudgetGoals />);
+
+    await screen.findByText("Food");
+    await user.click(screen.getAllByRole("button", { name: "budgetGoals.openGoal" })[0]);
+
+    const dialog = screen.getByRole("dialog");
+    const goal = within(dialog).getByLabelText("budgetGoals.goal");
+    const due = within(dialog).getByLabelText("budgetGoals.due");
+    expect(goal).toHaveValue("900");
+    await user.clear(goal);
+    await user.type(goal, "750");
+    await user.clear(due);
+    await user.type(due, "2026-12-20");
+    await user.click(within(dialog).getByRole("button", { name: "budgetGoals.save" }));
+
+    await waitFor(() => expect(patchBodies(fetchMock)).toHaveLength(1));
+    expect(patchBodies(fetchMock)[0]).toMatchObject({
+      categoryId: 1,
+      goalAmount: 750,
+      goalDue: "2026-12-20",
+    });
+  });
+
   it("has no serious or critical axe violations in the empty state", async () => {
     stubFetch(() => jsonResponse({ view: { period: { key: "2026-12" } }, lines: [] }));
     const { container } = renderWithQuery(<BudgetGoals />);

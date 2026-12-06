@@ -62,6 +62,18 @@ describe("document extraction branches", () => {
     expect(result.transactions?.[0]).toMatchObject({ date: "2026-11-01", amount: 42 });
   });
 
+  it("drops an impossible statement date and keeps the valid line", async () => {
+    const result = await extractDocument({
+      kind: "statement",
+      name: "statement.txt",
+      mime: "text/plain",
+      bytes: bytes("31/02/2026 Bad -42\n01/11/2026 Shop -42"),
+      consent: false,
+    });
+    expect(result.transactions).toHaveLength(1);
+    expect(result.transactions?.[0]).toMatchObject({ date: "2026-11-01", amount: 42 });
+  });
+
   it("reads dated statement lines from text", async () => {
     const result = await extractDocument({
       kind: "statement",

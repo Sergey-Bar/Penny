@@ -84,13 +84,15 @@ export function SideRail() {
               {total > 0 && (
                 <span
                   data-testid="alert-badge"
-                  className="absolute -end-1 -top-1 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-4 text-primary-foreground tabular-nums"
+                  className="absolute -end-1 -top-1 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-caption font-semibold leading-4 text-primary-foreground tabular-nums"
                 >
                   {total > 9 ? "9+" : total}
                 </span>
               )}
             </span>
-            <span className="text-[11px] font-medium [writing-mode:vertical-rl]">{t("title")}</span>
+            <span className="text-caption font-medium [writing-mode:vertical-rl]">
+              {t("title")}
+            </span>
             <span className="sr-only">{total ? t("openCount", { count: total }) : t("open")}</span>
           </button>
         </div>

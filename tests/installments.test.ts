@@ -82,6 +82,22 @@ describe("openInstallments", () => {
     expect(out.total).toBe(35 * 100);
   });
 
+  it("keeps two plans with the same amount and total apart by first-payment month", () => {
+    const payment = (number: number, startMonth: string) => ({
+      merchant: "ikea",
+      account: "1",
+      date: "2026-11-10",
+      month: "2026-11",
+      startMonth,
+      amount: 100,
+      number,
+      total: 12,
+    });
+    const out = openInstallments([payment(2, "2026-09"), payment(6, "2026-05")], "2026-11-04");
+    expect(out.plans).toHaveLength(2);
+    expect(out.plans.map((p) => p.paid).sort((a, b) => a - b)).toEqual([1, 5]);
+  });
+
   it("treats a first payment an agora apart as the same plan", () => {
     const base = { merchant: "KSP", account: "4580", total: 3 };
     const out = projectInstallments(

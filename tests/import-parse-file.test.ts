@@ -3,6 +3,7 @@ import fs from "node:fs";
 import fsp from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { findRepeated } from "@/lib/import/dedupe";
 
 let parseImportFile: typeof import("@/server/lib/import/parse").parseImportFile;
 
@@ -39,6 +40,40 @@ describe("parseImportFile reads", () => {
     });
     expect(result.rows.total).toBe(2);
     expect(result.rows.page.map((row) => row.description)).toEqual(["שופרסל", "משכורת"]);
+  });
+
+  it("parses the synthetic Israeli CSV fixture and detects the repeated refund", async () => {
+    // Synthetic only: invented merchant names, amounts and reference numbers.
+    const fixturePath = path.resolve(process.cwd(), "tests/fixtures/synthetic-israeli-bank.csv");
+    const result = await parseImportFile(1, {
+      path: fixturePath,
+      fileName: "synthetic-israeli-bank.csv",
+      size: fs.statSync(fixturePath).size,
+    });
+
+    expect(
+      result.rows.page.map((row) => ({
+        date: row.date,
+        description: row.description,
+        amount: Number(row.amount),
+        kind: row.kind,
+      })),
+    ).toEqual([
+      { date: "01/03/2026", description: "סופרמרקט סינתטי", amount: -150.5, kind: "expense" },
+      { date: "13/03/2026", description: "משכורת סינתטית", amount: 12000, kind: "income" },
+      { date: "25/03/2026", description: "החזר סינתטי", amount: 45, kind: "refund" },
+      { date: "25/03/2026", description: "החזר סינתטי", amount: 45, kind: "refund" },
+    ]);
+    expect(result.dateOrder).toBe("dmy");
+    const repeated = findRepeated(
+      result.rows.page.map((row) => ({
+        accountId: 1,
+        date: row.date,
+        description: row.description,
+        signedAmount: Number(row.amount),
+      })),
+    );
+    expect(repeated).toEqual([false, false, false, true]);
   });
 
   it("parses the synthetic OFX fixture including comma decimals, duplicates, and skips malformed rows", async () => {

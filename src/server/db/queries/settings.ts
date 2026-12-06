@@ -5,7 +5,12 @@ import { getWorkspace, updateWorkspace } from "./workspaces";
 import { updateProfile } from "./profiles";
 import { normalizeOllamaUrl, OLLAMA_URL_ERROR } from "@/lib/url-guard";
 import type { AppSettings } from "@/lib/types";
-import { EMPTY_HOUSEHOLD, parseHousehold, type Household } from "@/lib/household";
+import {
+  EMPTY_HOUSEHOLD,
+  parseHousehold,
+  serializeHousehold,
+  type Household,
+} from "@/lib/household";
 
 // Global settings live in the `settings` table and apply to every workspace.
 // Currently: ai_provider, ai_ollama_url, ai_ollama_model, plus the encrypted
@@ -225,11 +230,7 @@ export function updateAppSettings(
       else if (name) updateWorkspace(workspaceId, name);
     }
     if (settings.household !== undefined) {
-      setWorkspaceSetting(
-        workspaceId,
-        "household",
-        JSON.stringify(parseHousehold(settings.household)),
-      );
+      setWorkspaceSetting(workspaceId, "household", serializeHousehold(settings.household));
     }
   });
   update();

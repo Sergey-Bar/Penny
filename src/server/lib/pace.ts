@@ -1,4 +1,5 @@
 import "server-only";
+import { formatCurrency } from "@/lib/money";
 import { israelNoon } from "./date-utils";
 
 export type BudgetStatus = "plenty-left" | "on-track" | "heads-up" | "over";
@@ -107,5 +108,5 @@ export function pacePhrase(
 }
 
 function formatILS(amount: number): string {
-  return `₪${Math.round(amount).toLocaleString("en-IL")}`;
+  return formatCurrency(amount, "ILS", undefined, 0);
 }

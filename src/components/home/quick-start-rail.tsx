@@ -115,7 +115,7 @@ export function QuickStartRail() {
         />
         <span className="relative grid place-items-center">
           {ring}
-          <span className="absolute text-[11px] font-semibold tabular-nums">{q.remaining}</span>
+          <span className="absolute text-caption font-semibold tabular-nums">{q.remaining}</span>
         </span>
         <span className="font-medium xl:[writing-mode:vertical-rl]">{t("title")}</span>
       </button>

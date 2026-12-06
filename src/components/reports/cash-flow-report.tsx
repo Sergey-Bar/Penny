@@ -10,6 +10,7 @@ import { SettingCard } from "@/components/settings/section-shell";
 import { QueryState } from "@/components/ui/data-state";
 import { ResponsiveContainer, Sankey, Tooltip } from "recharts";
 import { cashFlowSankey } from "@/lib/sankey";
+import { CHART_PALETTE } from "@/lib/chart-palettes";
 
 export function CashFlowReport() {
   const t = useTranslations("reports");
@@ -29,16 +30,7 @@ export function CashFlowReport() {
       amount: category.amount,
     })),
   );
-  const palette = [
-    "#3b82f6",
-    "#ef4444",
-    "#f97316",
-    "#22c55e",
-    "#a855f7",
-    "#eab308",
-    "#14b8a6",
-    "#ec4899",
-  ];
+  const palette = CHART_PALETTE;
   const sankeyData = {
     nodes: sankey.nodes.map((node, index) => ({
       name: node.name === "income" ? t("income") : node.name === "saved" ? t("saved") : node.name,

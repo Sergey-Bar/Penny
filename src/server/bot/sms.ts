@@ -1,6 +1,7 @@
 import "server-only";
 
 import crypto from "crypto";
+import { formatCurrency } from "@/lib/money";
 import { getDb } from "../db/index";
 import { createCapturedCharge } from "../db/queries/manual-transactions";
 import { categorizeLocally } from "../sync/categorize-local";
@@ -17,7 +18,7 @@ declare global {
 const proposals = () => (globalThis.__pennySmsProposals ??= new Map());
 
 const fmt = (c: CapturedCharge) =>
-  `${c.description}\n₪${c.amount.toLocaleString("he-IL", { minimumFractionDigits: 2 })} · ${c.date}${c.last4 ? ` · כרטיס ${c.last4}` : ""}`;
+  `${c.description}\n${formatCurrency(c.amount, "ILS", undefined, 2)} · ${c.date}${c.last4 ? ` · כרטיס ${c.last4}` : ""}`;
 
 /** A pasted or forwarded card-charge text → a card asking to save it; null when the text is not one. */
 export function smsCard(text: string, today: string): Card | null {

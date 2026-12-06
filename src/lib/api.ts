@@ -800,7 +800,8 @@ export function getFi() {
 }
 
 export function getMarkets() {
-  return fetchJSON<MarketsPayload>(`/api/markets`);
+  // The page sends no Referer (Referrer-Policy: no-referrer), but the proxy origin-checks this GET; send it same-origin only.
+  return fetchJSON<MarketsPayload>(`/api/markets`, { referrerPolicy: "same-origin" });
 }
 
 /**
@@ -2067,6 +2068,49 @@ export function addSettlement(counterpart: string, date: string, amount: number)
 
 export function undoSettlement(id: number) {
   return fetchJSON<unknown>(`/api/transactions/settle?id=${id}`, { method: "DELETE" });
+}
+
+export function getPersonLoans() {
+  return fetchJSON<{
+    loans: import("./person-loans").PersonLoan[];
+    totals: import("./person-loans").PersonLoanTotals;
+  }>("/api/person-loans");
+}
+
+export function addPersonLoan(loan: import("./person-loans").PersonLoanInput) {
+  return fetchJSON<{
+    loans: import("./person-loans").PersonLoan[];
+    totals: import("./person-loans").PersonLoanTotals;
+  }>("/api/person-loans", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ loan }),
+  });
+}
+
+export function addPersonLoanEvent(event: import("./person-loans").PersonLoanEventInput) {
+  return fetchJSON<{
+    loans: import("./person-loans").PersonLoan[];
+    totals: import("./person-loans").PersonLoanTotals;
+  }>("/api/person-loans", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ event }),
+  });
+}
+
+export function deletePersonLoan(id: number) {
+  return fetchJSON<{
+    loans: import("./person-loans").PersonLoan[];
+    totals: import("./person-loans").PersonLoanTotals;
+  }>(`/api/person-loans?id=${id}`, { method: "DELETE" });
+}
+
+export function deletePersonLoanEvent(id: number) {
+  return fetchJSON<{
+    loans: import("./person-loans").PersonLoan[];
+    totals: import("./person-loans").PersonLoanTotals;
+  }>(`/api/person-loans?eventId=${id}`, { method: "DELETE" });
 }
 
 export function getChildReport(member: string, month: string) {

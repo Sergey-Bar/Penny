@@ -89,7 +89,26 @@ beforeAll(async () => {
       interestRate: null,
       monthlyPayment: null,
     },
+    {
+      name: "Pension",
+      type: "pension",
+      currency: "ILS",
+      symbol: null,
+      quantity: null,
+      manualValue: 50_000,
+      costBasis: null,
+      liquid: false,
+      note: null,
+      feeDeposit: null,
+      feeBalance: null,
+      monthlyDeposit: 1_000,
+      interestRate: null,
+      monthlyPayment: null,
+    },
   ]);
+  db.getDb()
+    .prepare("UPDATE assets SET details = ? WHERE workspace_id = 1 AND name = 'Pension'")
+    .run(JSON.stringify({ status: "active", lastDeposit: "2026-09-01", regularDeposit: 1_000 }));
   db.getDb()
     .prepare("INSERT INTO dismissed_suggestions (workspace_id, key) VALUES (1, 'payday:10')")
     .run();
@@ -101,6 +120,7 @@ describe("suggestion feed", () => {
     expect(Array.isArray(payload.suggestions)).toBe(true);
     expect(payload.coverage.score).toBeGreaterThan(0);
     expect(payload.suggestions.length).toBeGreaterThan(0);
+    expect(payload.suggestions.some((suggestion) => suggestion.type === "pensionGap")).toBe(true);
     expect(payload.dismissed).toContain("payday:10");
   });
 });

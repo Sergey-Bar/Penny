@@ -1,27 +1,51 @@
 // Per-child spending summary and investments (pure, unit-tested).
+import { IL } from "./il-defaults";
 import { projectBalance } from "./plan";
 
+type CostHome = "own" | "other";
 export interface ChildRow {
   date: string;
   amount: number;
   category: string | null;
+  /** "own" = this household; "other" = amounts the other parent logged. */
+  home?: CostHome;
 }
 export interface ChildSummary {
   month: number;
   year: number;
   top: { category: string | null; total: number }[];
 }
+interface HomeCostTotal {
+  month: number;
+  year: number;
+}
+export interface ChildCostByHome {
+  own: HomeCostTotal;
+  other: HomeCostTotal;
+  total: HomeCostTotal;
+  /** True when at least one row came from the other home. */
+  hasOther: boolean;
+}
 
-/** Spent this month (`month` = YYYY-MM) and this year, plus the year's top 3 categories. Refunds reduce totals. */
-export function childSummary(rows: ChildRow[], month: string): ChildSummary {
+function sumRows(rows: ChildRow[], month: string): HomeCostTotal {
   const year = month.slice(0, 4);
   let m = 0;
   let y = 0;
-  const cats = new Map<string | null, number>();
   for (const r of rows) {
     if (!r.date.startsWith(year)) continue;
     y -= r.amount;
     if (r.date.startsWith(month)) m -= r.amount;
+  }
+  return { month: m, year: y };
+}
+
+/** Spent this month (`month` = YYYY-MM) and this year, plus the year's top 3 categories. Refunds reduce totals. */
+export function childSummary(rows: ChildRow[], month: string): ChildSummary {
+  const { month: m, year: y } = sumRows(rows, month);
+  const yearKey = month.slice(0, 4);
+  const cats = new Map<string | null, number>();
+  for (const r of rows) {
+    if (!r.date.startsWith(yearKey)) continue;
     cats.set(r.category, (cats.get(r.category) ?? 0) - r.amount);
   }
   const top = [...cats]
@@ -32,12 +56,37 @@ export function childSummary(rows: ChildRow[], month: string): ChildSummary {
   return { month: m, year: y, top };
 }
 
+/** Splits a child's costs into this household and the other home, keeping each source visible. */
+export function childCostByHome(rows: ChildRow[], month: string): ChildCostByHome {
+  const own = sumRows(
+    rows.filter((r) => (r.home ?? "own") === "own"),
+    month,
+  );
+  const other = sumRows(
+    rows.filter((r) => r.home === "other"),
+    month,
+  );
+  return {
+    own,
+    other,
+    total: { month: own.month + other.month, year: own.year + other.year },
+    hasOther: rows.some((r) => r.home === "other"),
+  };
+}
+
 // ---- Investments for a child ----
 
 /** The state's monthly deposit per child (savings for every child); the parent may add the same again. */
-export const STATE_MONTHLY_PER_CHILD = 57;
+export const STATE_MONTHLY_PER_CHILD = IL.childSavings.stateMonthly;
 export const KID_TRACKS = ["low", "medium", "high", "halacha", "bank"] as const;
 export type KidTrack = (typeof KID_TRACKS)[number];
+
+export interface OtherHomeCost {
+  /** YYYY-MM-DD. */
+  date: string;
+  amount: number;
+  category: string | null;
+}
 
 export interface KidPlan {
   /** Household member id (role "child"). */
@@ -53,6 +102,8 @@ export interface KidPlan {
   returnPct: number;
   /** Holdings from the assets list set aside for this child. */
   assetIds: number[];
+  /** Costs the other parent logged; entered by hand, never synced or inferred. */
+  otherHomeCosts: OtherHomeCost[];
 }
 
 /**
@@ -86,6 +137,27 @@ const num = (v: unknown, max: number) => {
   const n = Number(v);
   return Number.isFinite(n) && n >= 0 && n <= max ? n : 0;
 };
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function parseOtherHomeCosts(raw: unknown): OtherHomeCost[] {
+  return (Array.isArray(raw) ? raw : [])
+    .filter(
+      (c): c is Record<string, unknown> =>
+        !!c &&
+        typeof c === "object" &&
+        typeof c.date === "string" &&
+        DATE_RE.test(c.date) &&
+        Number.isFinite(Number(c.amount)) &&
+        Number(c.amount) >= 0,
+    )
+    .slice(0, 100)
+    .map((c) => ({
+      date: String(c.date),
+      amount: Math.min(1e8, Number(c.amount)),
+      category:
+        typeof c.category === "string" && c.category.trim() ? c.category.trim().slice(0, 80) : null,
+    }));
+}
 
 /** Validate kid plans from the client or storage. */
 export function parseKids(raw: unknown): KidPlan[] {
@@ -108,5 +180,6 @@ export function parseKids(raw: unknown): KidPlan[] {
       assetIds: (Array.isArray(k.assetIds) ? k.assetIds : [])
         .filter((n): n is number => Number.isInteger(n))
         .slice(0, 50),
+      otherHomeCosts: parseOtherHomeCosts(k.otherHomeCosts),
     }));
 }

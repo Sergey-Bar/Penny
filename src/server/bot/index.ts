@@ -1,6 +1,7 @@
 import "server-only";
 
 import { Bot, InputFile, type Context } from "grammy";
+import { formatCurrency } from "@/lib/money";
 import {
   handleCommand,
   splitMessage,
@@ -355,7 +356,7 @@ async function sendBillReminders(): Promise<void> {
   const when = (d: number) => (d === 0 ? "היום" : d === 1 ? "מחר" : `בעוד ${d} ימים`);
   const lines = send.map(
     (b) =>
-      `• ${b.name}${hide ? "" : ` · ₪${Math.round(b.amount).toLocaleString("he-IL")}`} · ${when(b.daysLeft)}`,
+      `• ${b.name}${hide ? "" : ` · ${formatCurrency(b.amount, "ILS", "he", 0)}`} · ${when(b.daysLeft)}`,
   );
   await bot.api.sendMessage(chatId, `🔔 חיובים קרובים\n\n${lines.join("\n")}`);
 }

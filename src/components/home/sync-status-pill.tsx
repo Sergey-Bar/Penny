@@ -6,6 +6,7 @@ import { RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatLastSync, formatJerusalemTimeOfDay } from "@/lib/formatters";
+import { formatUnit } from "@/lib/money";
 import { translateProviderName, useFormatterLabels } from "@/lib/i18n-data";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { ActivitySnapshot, HomeBankHealthItem } from "@/lib/types";
@@ -199,7 +200,7 @@ export function SyncStatusPill({
         : mins < 1440
           ? [Math.round(mins / 60), "hour"]
           : [Math.round(mins / 1440), "day"];
-    return new Intl.NumberFormat(locale, { style: "unit", unit, unitDisplay: "narrow" }).format(n);
+    return formatUnit(n, unit, locale);
   };
 
   const nextText = nextScheduledSync

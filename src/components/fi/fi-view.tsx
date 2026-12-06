@@ -637,34 +637,36 @@ function Bridge({
         </div>
         <div>
           <h3 className="text-footnote font-semibold">{t("rateTitle")}</h3>
-          <table className="mt-1 w-full text-footnote tabular-nums">
-            <thead className="sr-only">
-              <tr>
-                <th>{t("rateCol")}</th>
-                <th>{t("rateYearsCol")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {table.map((r) => (
-                <tr
-                  key={r.rate}
-                  className={cn(r === closest && "font-semibold text-primary")}
-                  aria-current={r === closest || undefined}
-                >
-                  <td className="py-0.5">
-                    <bdi dir="ltr">{Math.round(r.rate * 100)}%</bdi>
-                  </td>
-                  <td className="py-0.5 text-end">
-                    {r.years == null
-                      ? t("never")
-                      : r.years === 0
-                        ? t("already")
-                        : t("years", { years: fmt(r.years, locale, 1) })}
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="mt-1 w-full text-footnote tabular-nums">
+              <thead className="sr-only">
+                <tr>
+                  <th>{t("rateCol")}</th>
+                  <th>{t("rateYearsCol")}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {table.map((r) => (
+                  <tr
+                    key={r.rate}
+                    className={cn(r === closest && "font-semibold text-primary")}
+                    aria-current={r === closest || undefined}
+                  >
+                    <td className="py-0.5">
+                      <bdi dir="ltr">{Math.round(r.rate * 100)}%</bdi>
+                    </td>
+                    <td className="py-0.5 text-end">
+                      {r.years == null
+                        ? t("never")
+                        : r.years === 0
+                          ? t("already")
+                          : t("years", { years: fmt(r.years, locale, 1) })}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
       <p className="mt-4 text-caption text-pretty text-muted-foreground">

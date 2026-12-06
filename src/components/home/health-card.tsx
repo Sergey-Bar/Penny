@@ -76,7 +76,7 @@ export function HealthCard({ details = true }: { details?: boolean }) {
             <text
               x="50"
               y="50"
-              className="rotate-90 fill-foreground text-[30px] font-semibold tabular-nums"
+              className="rotate-90 fill-foreground text-3xl font-semibold tabular-nums"
               style={{ transformOrigin: "50px 50px" }}
               textAnchor="middle"
               dominantBaseline="central"

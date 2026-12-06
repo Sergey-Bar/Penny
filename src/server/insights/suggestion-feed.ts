@@ -22,6 +22,8 @@ import { selectInsights, suggestionToInsight } from "@/lib/insight-evidence";
 import { coverageScore } from "@/lib/coverage";
 import { listInsightState } from "@/server/db/queries/insight-state";
 import { isInsightSuppressed } from "@/lib/insight-lifecycle";
+import { loadPensionHoldings } from "@/server/pension/holdings";
+import { pensionDepositGap } from "@/lib/pension-overview";
 
 export interface SuggestionFeed {
   suggestions: import("@/lib/suggestions").Suggestion[];
@@ -178,17 +180,37 @@ export async function buildSuggestionFeed(
     ? banks.reduce((s, a) => s + (a.isLiability ? -1 : 1) * (a.valueIls ?? 0), 0)
     : undefined;
 
-  const suggestions: Suggestion[] = buildSuggestions(txns, {
-    today,
-    known,
-    monthStartDay: getPlan(ws).monthStartDay,
-    priceChanges,
-    ruleCandidates,
-    fxMarkup: fx,
-    taxYears,
-    liquid,
-    checking,
-  }).filter((s) => !dismissed.has(s.key) && !isInsightSuppressed(insightState.get(s.key), today));
+  const pensionGaps: Suggestion[] = loadPensionHoldings(ws).flatMap((fund) => {
+    const gap = pensionDepositGap(fund, today);
+    if (!gap) return [];
+    return [
+      {
+        key: `pensionGap:${gap.assetId}:${gap.expectedMonth}`,
+        type: "pensionGap",
+        name: gap.name,
+        member: gap.member,
+        expectedMonth: gap.expectedMonth,
+        lastDeposit: gap.lastDeposit,
+        monthsMissing: gap.monthsMissing,
+        thresholdMonths: gap.thresholdMonths,
+        regularDeposit: gap.regularDeposit,
+      },
+    ];
+  });
+  const suggestions: Suggestion[] = [
+    ...pensionGaps,
+    ...buildSuggestions(txns, {
+      today,
+      known,
+      monthStartDay: getPlan(ws).monthStartDay,
+      priceChanges,
+      ruleCandidates,
+      fxMarkup: fx,
+      taxYears,
+      liquid,
+      checking,
+    }),
+  ].filter((s) => !dismissed.has(s.key) && !isInsightSuppressed(insightState.get(s.key), today));
   const insights = selectInsights(
     suggestions
       .map((suggestion) => suggestionToInsight(suggestion, today))

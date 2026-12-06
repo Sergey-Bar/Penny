@@ -83,7 +83,7 @@ export function GroupsTable() {
       <th
         scope="col"
         aria-sort={on ? (sort.desc ? "descending" : "ascending") : "none"}
-        className={`px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground ${className}`}
+        className={`px-4 py-2.5 text-caption font-semibold uppercase tracking-wide text-muted-foreground ${className}`}
       >
         <button
           type="button"

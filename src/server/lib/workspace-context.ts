@@ -1,5 +1,6 @@
 import "server-only";
 
+import { ApiError } from "./api-error";
 import { accessEnabled, currentUser, membership, defaultWorkspace } from "./user-access";
 import { getDb } from "../db";
 
@@ -12,7 +13,7 @@ export function hasWorkspaceHeader(req: Request): boolean {
 export function getWorkspaceIdFromRequest(req: Request): number {
   if (accessEnabled()) {
     const user = currentUser(req);
-    if (!user) throw new Error("Authentication required");
+    if (!user) throw new ApiError("Authentication required", 401, "unauthorized");
     const raw = req.headers.get(HEADER),
       id = !raw ? defaultWorkspace(user) : Number(raw);
     if (
@@ -21,7 +22,7 @@ export function getWorkspaceIdFromRequest(req: Request): number {
       !membership(user, id) ||
       !getDb().prepare("SELECT 1 FROM workspaces WHERE id=?").get(id)
     )
-      throw new Error("Workspace access denied");
+      throw new ApiError("Workspace access denied", 403, "forbidden");
     return id;
   }
   const header = req.headers.get(HEADER);

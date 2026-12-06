@@ -6,6 +6,7 @@
  * instead of quietly imported. Pure functions, so they can be tested without a database.
  */
 import { POLICY_KINDS, type InsurancePolicy } from "./types";
+import { studyFundLiquidityDate as studyFundLiquidityDateFromHolding } from "./pension-overview";
 
 const PENSION_PRODUCT_TYPES = ["pension", "keren_hishtalmut", "kupat_gemel"] as const;
 type PensionProductType = (typeof PENSION_PRODUCT_TYPES)[number];
@@ -34,6 +35,8 @@ export interface PensionProduct {
   status: "active" | "inactive";
   joinDate: string | null;
   lastDeposit: string | null;
+  /** The fund's own liquidity date, when the report prints one. */
+  liquidityDate: string | null;
   regularDeposit: number | null;
   insuredSalary: number | null;
   /** Expected monthly pension at retirement, in today's terms. */
@@ -123,14 +126,23 @@ export function reportAssetName(p: PensionProduct): string {
 }
 
 /** What the report adds beyond the asset columns: tracks, components, cover, expected annuity. */
-export function reportDetails(p: PensionProduct, asOf: string): Record<string, unknown> {
+export function reportDetails(
+  p: PensionProduct,
+  asOf: string,
+  member = "",
+  reportId: number | null = null,
+): Record<string, unknown> {
   return {
     provider: p.provider,
     policyNumber: p.policyNumber,
+    member: member || null,
+    reportId,
     status: p.status,
     joinDate: p.joinDate,
     employer: p.employer,
     lastDeposit: p.lastDeposit,
+    liquidityDate: p.liquidityDate,
+    regularDeposit: p.regularDeposit,
     insuredSalary: p.insuredSalary,
     expectedAnnuity: p.expectedAnnuity,
     expectedAnnuityWithDeposits: p.expectedAnnuityWithDeposits,
@@ -223,6 +235,7 @@ function parseProduct(entry: unknown, index: number): PensionProduct | string {
     status,
     joinDate: isReportDate(p.joinDate) ? p.joinDate : null,
     lastDeposit: isReportDate(p.lastDeposit) ? p.lastDeposit : null,
+    liquidityDate: isReportDate(p.liquidityDate) ? p.liquidityDate : null,
     regularDeposit: status === "active" ? (optNum(p.regularDeposit) ?? null) : null,
     insuredSalary: optNum(p.insuredSalary) ?? null,
     expectedAnnuity: optNum(p.expectedAnnuity) ?? null,
@@ -344,4 +357,27 @@ export function parsePensionReport(raw: unknown): PensionReport | string {
     products,
     insurance,
   };
+}
+
+/**
+ * Liquidity date for a report product: the report's own date wins, otherwise six years from
+ * the first deposit (or the report date when the first deposit is unknown).
+ */
+export function studyFundLiquidityDate(
+  product: Pick<PensionProduct, "type" | "liquidityDate" | "joinDate" | "lastDeposit"> & {
+    reportAsOf?: string | null;
+  },
+): string | null {
+  return studyFundLiquidityDateFromHolding({
+    type:
+      product.type === "keren_hishtalmut"
+        ? "study_fund"
+        : product.type === "kupat_gemel"
+          ? "provident"
+          : "pension",
+    liquidityDate: product.liquidityDate,
+    joinDate: product.joinDate,
+    reportAsOf: product.reportAsOf ?? null,
+    lastDeposit: product.lastDeposit,
+  });
 }

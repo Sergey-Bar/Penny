@@ -1,5 +1,6 @@
 import "server-only";
 
+import { formatCurrency } from "@/lib/money";
 import { loadInsights } from "../insights/data";
 import { forecastCards } from "../insights/forecast";
 import { computeCashAhead } from "../insights/cash-ahead";
@@ -35,7 +36,7 @@ export function buildSnapshot(ws: number, today: string): Snapshot {
   };
 }
 
-const showMoney = (n: number) => `₪${Math.round(Math.abs(n)).toLocaleString("he-IL")}`;
+const showMoney = (n: number) => formatCurrency(Math.abs(n), "ILS", undefined, 0);
 const day = (iso: string) =>
   new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long", timeZone: "UTC" }).format(
     new Date(`${iso.slice(0, 10)}T12:00:00Z`),

@@ -17,18 +17,17 @@ import { cn } from "@/lib/utils";
 import type { MarketsPayload, Quote } from "@/lib/types";
 
 const GROUPS = ["israel", "world", "fx", "commodities"] as const;
-const pct = (n: number | null) =>
-  n == null ? "—" : `${n >= 0 ? "+" : "−"}${(Math.abs(n) * 100).toFixed(1)}%`;
+import { formatNumber, formatPercent } from "@/lib/money";
+
+const pct = (n: number | null, locale: string) =>
+  n == null ? "—" : formatPercent(n * 100, locale, 1, "always");
 const tone = (n: number | null) =>
   n == null ? "text-muted-foreground" : n >= 0 ? "text-status-on-track" : "text-status-over";
 
 /** Indices and rates are plain numbers; commodities and crypto are priced in dollars. */
 function price(q: Quote, group: string, locale: string) {
   const digits = q.price < 20 ? 3 : q.price < 1000 ? 2 : 0;
-  const n = q.price.toLocaleString(locale === "he" ? "he-IL" : "en-US", {
-    maximumFractionDigits: digits,
-    minimumFractionDigits: digits,
-  });
+  const n = formatNumber(q.price, locale, digits);
   return group === "commodities" && q.currency === "USD" ? `$${n}` : n;
 }
 
@@ -208,7 +207,7 @@ function Tile({
             className={cn("text-footnote font-semibold tabular-nums", tone(q?.changeDay ?? null))}
             dir="ltr"
           >
-            {pct(q?.changeDay ?? null)}
+            {pct(q?.changeDay ?? null, locale)}
           </span>
           {onRemove && (
             <button
@@ -241,13 +240,13 @@ function Tile({
             <div>
               <dt className="text-muted-foreground">{t("ytd")}</dt>
               <dd className={cn("font-semibold tabular-nums", tone(q.changeYtd))} dir="ltr">
-                {pct(q.changeYtd)}
+                {pct(q.changeYtd, locale)}
               </dd>
             </div>
             <div>
               <dt className="text-muted-foreground">{t("twelveMonths")}</dt>
               <dd className={cn("font-semibold tabular-nums", tone(q.change12m))} dir="ltr">
-                {pct(q.change12m)}
+                {pct(q.change12m, locale)}
               </dd>
             </div>
           </dl>
@@ -288,7 +287,7 @@ export function MarketStrip() {
             {price(i.quote!, i.group, locale)}
           </span>
           <span className={cn("tabular-nums", tone(i.quote!.changeDay))} dir="ltr">
-            {pct(i.quote!.changeDay)}
+            {pct(i.quote!.changeDay, locale)}
           </span>
         </span>
       ))}

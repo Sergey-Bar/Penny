@@ -11,12 +11,10 @@ import { CustomGoals } from "./custom-goals";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { getAssets, getFi, getPlan, getRecap } from "@/lib/api";
-import { formatMoney } from "@/lib/money";
 import { useHousehold } from "@/hooks/use-household";
 import { detectMilestones, sortNewestFirst, type Milestone } from "@/lib/milestones";
+import { shekels } from "@/lib/money";
 import { lastCompleteMonth, shiftMonth } from "@/lib/recap";
-
-const ils = (n: number, locale: string) => formatMoney(n, { locale });
 
 // shortcut: one recap call per month for the last 12; move to a server endpoint if more history is needed.
 const MONTHS = 12;
@@ -78,7 +76,7 @@ export function JourneyView() {
   function milestoneTitle(m: Milestone): string {
     switch (m.kind) {
       case "netWorth":
-        return t("netWorthTitle", { amount: ils(m.amount, locale) });
+        return t("netWorthTitle", { amount: shekels(m.amount, locale) });
       case "debtPaid":
         return t("debtPaidTitle", { name: m.name });
       case "goalReached":

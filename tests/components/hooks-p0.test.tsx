@@ -25,6 +25,8 @@ const household: Household = {
   members: [],
   incomeShape: null,
   moneyStyle: null,
+  relationshipStatus: null,
+  aliyahDate: null,
   gentleMode: false,
   gentleSuggestionDismissed: false,
   welcomeDismissed: true,

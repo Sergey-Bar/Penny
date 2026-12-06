@@ -27,22 +27,10 @@ import { createCategory, getCategories } from "@/lib/api";
 import { translateCategoryName } from "@/lib/i18n-data";
 import { cn } from "@/lib/utils";
 import { childColor, familySwatches } from "@/lib/category-colors";
+import { CATEGORY_COLORS } from "@/lib/chart-palettes";
 import type { Category, CategoryKind } from "@/lib/types";
 
-export const CATEGORY_COLORS = [
-  "#81B482",
-  "#E89B80",
-  "#65AFD2",
-  "#DCB87A",
-  "#E499A4",
-  "#75BCA3",
-  "#94A0DD",
-  "#AB9DDB",
-  "#D5A4D7",
-  "#E5D080",
-  "#A57B5B",
-  "#A2AAC2",
-];
+export { CATEGORY_COLORS };
 const NO_GROUP = "none";
 
 export function NewCategoryDialog({

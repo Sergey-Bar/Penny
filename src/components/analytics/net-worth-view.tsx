@@ -7,7 +7,7 @@ import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "rec
 import { getAssets } from "@/lib/api";
 import { groupAccounts } from "@/lib/account-groups";
 import { accountLabel } from "@/lib/i18n-data";
-import { shekels, signedShekels } from "@/lib/money";
+import { formatCompactNumber, shekels, signedShekels } from "@/lib/money";
 import { motionReduced } from "@/lib/a11y-prefs";
 import { Segmented } from "@/components/ui/segmented";
 import { DataState } from "@/components/ui/data-state";
@@ -26,7 +26,7 @@ export function NetWorthView() {
   const q = useQuery({ queryKey: ["assets"], queryFn: getAssets });
   if (q.isError) return <DataState error onRetry={() => void q.refetch()} />;
   if (!q.data) return <DataState loading />;
-  const { totals, history, assets } = q.data;
+  const { totals, history, assets, privateLoans } = q.data;
   const since = new Date();
   since.setMonth(since.getMonth() - RANGES[range]);
   const points = Number.isFinite(RANGES[range])
@@ -97,12 +97,7 @@ export function NetWorthView() {
                   minTickGap={40}
                 />
                 <YAxis
-                  tickFormatter={(v: number) =>
-                    new Intl.NumberFormat(locale, {
-                      notation: "compact",
-                      maximumFractionDigits: 1,
-                    }).format(v)
-                  }
+                  tickFormatter={(v: number) => formatCompactNumber(v, locale)}
                   tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
                   axisLine={false}
                   tickLine={false}
@@ -133,7 +128,7 @@ export function NetWorthView() {
         )}
       </section>
       <section aria-labelledby="nw-parts" className="rounded-2xl border border-border bg-card p-5">
-        <h2 id="nw-parts" className="mb-3 text-[15px] font-semibold">
+        <h2 id="nw-parts" className="mb-3 text-footnote font-semibold">
           {t("parts")}
         </h2>
         <ul className="space-y-3">
@@ -161,6 +156,20 @@ export function NetWorthView() {
             );
           })}
         </ul>
+        {privateLoans && privateLoans.net !== 0 && (
+          <div className="mt-4 rounded-xl bg-muted/50 px-3 py-2 text-sm">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-muted-foreground">{t("privateLoans")}</span>
+              <bdi
+                data-money
+                className={`tabular-nums ${privateLoans.net < 0 ? "text-expense" : "font-medium"}`}
+              >
+                {signedShekels(privateLoans.net, locale)}
+              </bdi>
+            </div>
+            <p className="mt-1 text-caption text-muted-foreground">{t("privateLoansHint")}</p>
+          </div>
+        )}
         <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-border pt-4 text-sm">
           <div>
             <dt className="text-muted-foreground">{t("assets")}</dt>

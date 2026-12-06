@@ -1,5 +1,6 @@
 import "server-only";
 
+import { formatCurrency } from "@/lib/money";
 import { loadInsights } from "../insights/data";
 import { forecastCards } from "../insights/forecast";
 import { getLastSyncRun } from "../db/queries/sync-runs";
@@ -28,7 +29,7 @@ export interface BotDeps {
   isSyncRunning?: () => boolean;
 }
 
-const showMoney = (n: number) => `₪${Math.round(n).toLocaleString("en-US")}`;
+const showMoney = (n: number) => formatCurrency(n, "ILS", undefined, 0);
 export const HIDDEN_AMOUNT = "•••";
 
 /** Reply-keyboard labels; tapping one sends its text, mapped back to a command. */

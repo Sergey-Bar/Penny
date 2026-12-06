@@ -17,7 +17,7 @@ import {
   likelyRights,
   FOUND_KINDS,
   LOST_MONEY_LINKS,
-  RIGHT_LINKS,
+  RIGHT_INFO,
   type FoundKind,
   type RightsAnswers,
 } from "@/lib/life-tools";
@@ -227,14 +227,33 @@ export function RightsChecker() {
     lostJob: false,
     singleParent: false,
     disability: false,
+    relationshipStatus: "single",
+    childAges: [6],
+    disabledChild: false,
   });
+  const [youngest, setYoungest] = useState(6);
   const set = (patch: Partial<RightsAnswers>) => setA({ ...a, ...patch });
   const rights = likelyRights(a);
-  const flags = ["worked", "age55", "renting", "lostJob", "singleParent", "disability"] as const;
+  const flags = ["worked", "age55", "renting", "lostJob", "disability", "disabledChild"] as const;
+  const structures = ["married", "commonLaw", "single", "divorced", "widowed"] as const;
   return (
     <div className="space-y-6">
       <Panel id="rt-q" title={t("qTitle")} hint={t("intro")}>
-        <div className="grid grid-cols-1 gap-4 min-[22rem]:grid-cols-3">
+        <Segmented
+          label={t("structure")}
+          value={a.relationshipStatus ?? "single"}
+          onChange={(value) =>
+            set({
+              relationshipStatus: value,
+              singleParent: ["single", "divorced", "widowed"].includes(value),
+            })
+          }
+          options={structures.map((value) => ({
+            value,
+            label: t(`structure_${value}`),
+          }))}
+        />
+        <div className="mt-3 grid grid-cols-1 gap-4 min-[22rem]:grid-cols-3">
           <NumField
             id="rt-income"
             label={t("income")}
@@ -247,7 +266,15 @@ export function RightsChecker() {
             label={t("kids")}
             value={a.kids}
             max={15}
-            onChange={(n) => set({ kids: n })}
+            onChange={(n) =>
+              set({
+                kids: n,
+                childAges: n > 0 ? [youngest] : [],
+                singleParent: ["single", "divorced", "widowed"].includes(
+                  a.relationshipStatus ?? "",
+                ),
+              })
+            }
           />
           <NumField
             id="rt-reserve"
@@ -256,10 +283,20 @@ export function RightsChecker() {
             max={366}
             onChange={(n) => set({ reserveDays: n })}
           />
+          <NumField
+            id="rt-youngest"
+            label={t("youngestAge")}
+            value={youngest}
+            max={18}
+            onChange={(n) => {
+              setYoungest(n);
+              set({ childAges: a.kids > 0 ? [n] : [] });
+            }}
+          />
         </div>
         <div className="mt-3 grid gap-x-6 sm:grid-cols-2">
           {flags.map((k) => (
-            <Check key={k} checked={a[k]} onChange={(v) => set({ [k]: v })}>
+            <Check key={k} checked={a[k] === true} onChange={(v) => set({ [k]: v })}>
               {t(`q_${k}`)}
             </Check>
           ))}
@@ -271,17 +308,21 @@ export function RightsChecker() {
           <p className="text-sm text-muted-foreground">{t("none")}</p>
         ) : (
           <ul className="divide-y divide-border/60" aria-live="polite">
-            {rights.map((r) => (
-              <li key={r} className="py-3">
-                <p className="font-semibold">{t(`r_${r}`)}</p>
-                <p className="text-footnote text-pretty text-muted-foreground">{t(`r_${r}_why`)}</p>
-                {RIGHT_LINKS[r] ? (
-                  <OutLink href={RIGHT_LINKS[r]}>{t("official")}</OutLink>
-                ) : (
-                  <p className="mt-1 text-footnote">{t("localAuthority")}</p>
-                )}
-              </li>
-            ))}
+            {rights.map((r) => {
+              const info = RIGHT_INFO[r];
+              return (
+                <li key={r} className="py-3">
+                  <p className="font-semibold">{t(`r_${r}`)}</p>
+                  <p className="text-footnote text-pretty text-muted-foreground">
+                    {t(`r_${r}_why`)}
+                  </p>
+                  <p className="mt-1 text-caption text-muted-foreground">
+                    {t("checkAuthority", { year: info.year, date: info.checkedOn })}
+                  </p>
+                  <OutLink href={info.link}>{t("official")}</OutLink>
+                </li>
+              );
+            })}
           </ul>
         )}
         <p className="mt-4 text-footnote text-muted-foreground">{t("estimate")}</p>

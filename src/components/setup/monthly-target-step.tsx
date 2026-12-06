@@ -46,7 +46,7 @@ export function MonthlyTargetStep({ onComplete, onSkip, onBack }: MonthlyTargetS
         <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-background text-muted-foreground">
           <Info className="h-3 w-3" />
         </div>
-        <p className="text-[12px] leading-relaxed text-muted-foreground">
+        <p className="text-caption leading-relaxed text-muted-foreground">
           {t("targetInfoBefore")}{" "}
           <strong className="text-foreground">{t("targetInfoPaceMeter")}</strong>
           {t("targetInfoAfter")}
