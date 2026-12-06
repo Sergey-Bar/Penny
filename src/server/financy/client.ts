@@ -346,7 +346,7 @@ function mapTransaction(row: Record<string, unknown>): FinancyTransaction | null
     chargedAmount: number(charged.amount) ?? (currency === "ILS" ? amount : null),
     chargedCurrency: text(charged.currency)?.toUpperCase() ?? (currency === "ILS" ? "ILS" : null),
     markupFee: number(row.markupFee),
-    category: text(row.category ?? asRecord(row.category).name),
+    category: text(row.category) ?? text(asRecord(row.category).name),
     changedCategory: text(row.changedCategory),
     merchant: text(row.merchantName ?? row.merchant),
     installmentNumber: number(installments.number),

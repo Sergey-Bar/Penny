@@ -136,7 +136,7 @@ export const DELETE = handle("import", async (request: Request) => {
   }
   // History rows identify their sync run as `sync-<id>`; a bare number is still accepted.
   const legacy = /^(?:sync-)?(\d+)$/.exec(ref);
-  const batch = legacy ? Number(legacy[1]) : NaN;
+  const batch = legacy ? Number(legacy[1]) : Number.NaN;
   if (!Number.isInteger(batch) || batch <= 0) return bad("invalid batch");
   return NextResponse.json({ removed: deleteFileImport(workspaceId, batch) });
 });

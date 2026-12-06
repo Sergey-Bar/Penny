@@ -53,6 +53,21 @@ describe("encryption key location", () => {
     },
   );
 
+  it("cannot read a copied database's credentials without its key file", async () => {
+    const first = await freshEncryption();
+    const sealed = first.encrypt("bank-password");
+    expect(first.decrypt(sealed)).toBe("bank-password");
+
+    // A copy of penny.db on a machine that never had .encryption-key gets a fresh key, so the
+    // copied credential ciphertext does not open. (A copied disk with the key is the accepted risk.)
+    dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "penny-data-copy-"));
+    process.env.PENNY_DATA_DIR = dataDir;
+    globalThis.__pennyDataKey = undefined;
+    const copy = await freshEncryption();
+    expect(() => copy.decrypt(sealed)).toThrow();
+    expect(fs.existsSync(path.join(dataDir, ".encryption-key"))).toBe(true);
+  });
+
   it("adopts a key left in ./data by an older version, so saved credentials still decrypt", async () => {
     const legacyKey = "ab".repeat(32);
     fs.mkdirSync(path.join(cwd, "data"));

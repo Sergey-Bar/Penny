@@ -66,7 +66,26 @@ export function AutoBackupCard() {
   const [dir, setDir] = useState<string | null>(null);
   const [pass, setPass] = useState("");
   const c = q.data;
-  if (!c) return null;
+  if (!c) {
+    return (
+      <SettingCard title={t("autoTitle")} description={t("autoDescription")}>
+        {q.isError ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <p role="alert" className="text-sm text-destructive">
+              {t("autoLoadFailed")}
+            </p>
+            <Button variant="ghost" size="sm" onClick={() => void q.refetch()}>
+              {t("retry")}
+            </Button>
+          </div>
+        ) : (
+          <p role="status" className="text-footnote text-muted-foreground">
+            {t("autoLoading")}
+          </p>
+        )}
+      </SettingCard>
+    );
+  }
   const last = c.lastAt
     ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(
         new Date(c.lastAt),
@@ -155,7 +174,9 @@ export function AutoBackupCard() {
             dir="ltr"
             value={dir ?? c.dir}
             onChange={(e) => setDir(e.target.value)}
-            onBlur={() => dir !== null && dir.trim() !== c.dir && update.mutate({ dir, secret })}
+            onBlur={() =>
+              dir !== null && dir.trim() !== c.dir && update.mutate({ dir: dir.trim(), secret })
+            }
             aria-describedby="auto-backup-dir-hint"
           />
           <p id="auto-backup-dir-hint" className="text-footnote text-muted-foreground">

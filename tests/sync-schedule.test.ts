@@ -87,6 +87,28 @@ describe("withDeadline", () => {
       "boom",
     );
   });
+
+  it("does not run the fallback after the work has already settled", async () => {
+    vi.useFakeTimers();
+    try {
+      const late = vi.fn(() => "late");
+      await expect(withDeadline(Promise.resolve("done"), 1_000, late)).resolves.toBe("done");
+      await expect(withDeadline(Promise.reject(new Error("boom")), 1_000, late)).rejects.toThrow(
+        "boom",
+      );
+      vi.advanceTimersByTime(2_000);
+      expect(late).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("computes the slot across a month and year boundary", () => {
+    // 31 December 2026, 23:30 Israel time: the next 06:00 is 1 January 2027.
+    const newYear = new Date(Date.UTC(2026, 11, 31, 21, 30));
+    expect(msUntilNextSlot("06:00", newYear)).toBe(6.5 * HOUR);
+    expect(lastSlotMs("06:00", newYear)).toBe(Date.UTC(2026, 11, 31, 4, 0));
+  });
 });
 
 const runs = vi.hoisted(() => ({

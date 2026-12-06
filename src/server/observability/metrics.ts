@@ -41,7 +41,7 @@ function normalizeValue(value: string | number | boolean): string {
 
 function normalizeLabels(labels: MetricLabels = {}): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const key of Object.keys(labels).sort()) {
+  for (const key of Object.keys(labels).sort((a, b) => a.localeCompare(b))) {
     const value = labels[key];
     if (value === undefined) continue;
     out[key.slice(0, 40)] = normalizeValue(value);

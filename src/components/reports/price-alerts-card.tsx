@@ -80,7 +80,7 @@ export function PriceAlertsCard() {
               <Bell className="size-4 text-muted-foreground" aria-hidden />
               <span className="font-medium">{alert.symbol}</span>
               <span className="flex-1 text-muted-foreground">
-                {alert.direction === "above" ? "=" : "="} {shekels(alert.price, locale)}
+                {alert.direction === "above" ? "\u2191" : "\u2193"} {shekels(alert.price, locale)}
                 {!alert.active && <span className="ms-2 text-xs">{t("triggered")}</span>}
               </span>
               <Button

@@ -198,6 +198,20 @@ test files), `npx tsc --noEmit`, `npm run lint`, `npm run format:check` and `npm
 - Coverage: `npx vitest run --coverage` passes the ratcheted floors (76/67/74/78).
 - Static gates: `npm run lint`, `npm run format:check`, `npm run knip`, `npx tsc --noEmit`.
 
+## v1.1.3 audit follow-ups (2026-12-04)
+
+These review items were checked for the trust release. None is a money or security blocker; each is
+either fixed in this release or explicitly deferred with an owner and a target.
+
+| Item | State | Evidence / decision | Owner | Target |
+| --- | --- | --- | --- | --- |
+| #74 design tokens | Deferred | `docs/roadmap/ENGINEERING.md` lists "Design tokens and component system" as Partial under E7. No token rewrite in a patch release; current Tailwind/component conventions stay. | Web/UI | 1.2.0 (E7) |
+| #75 brand strings in `he.json` | Deferred | The Hebrew copy still mixes "Penny" where a product name is intended; `npm run check:encoding` is green and no string is mojibake. A copy pass belongs with the i18n review, not a reliability patch. | Copy/i18n | 1.2.0 |
+| #77 dynamic dashboard cards | Deferred | `docs/product-structure-2026-12.md` decision C: no route deletion or Home rewrite in v1.1.3. Card visibility/reorder exists; a dynamic card registry is part of the one-Home decision. | Web/UI | 1.2.0 (E7) |
+| #78 dependency cleanup | Resolved | `tar@8.0.5` and `minimatch@11.0.10` overrides clear the 18 development alerts. `npm audit --omit=dev` leaves only the unreachable `extract-zip` chain, accepted in `docs/qa/security-findings.md` with an owner and 2027-03-01 expiry. | Build/Security | Closed |
+| #299 component split | Deferred | `docs/product-structure-2026-12.md` cites #299 for the dashboard/Home component split. It needs route-level work and a visual baseline refresh; v1.1.3 freezes features. | Web/UI | 1.2.0 (E7) |
+| Legacy import adapter (`src/lib/file-import.ts`, folder/inbox/sheet) | Contained, not removed | v1.1.3 keeps it as a contained adapter with tests for the majority sign, trailing minus (`120.00-`), refunds, description-aware dedupe and `kindSource: "default"` (`tests/file-import.test.ts`, `tests/documents-extract*.test.ts`, `tests/folder-import*.test.ts`, `tests/sheet-import*.test.ts`). A file that cannot be parsed goes to the inbox, not the ledger with a guessed sign. No new format was added. Removing the second engine is a separate epic. | Import | 1.2.0 |
+
 ## Post-review fixes
 
 An independent review of the uncommitted release diff found and fixed 15 additional issues:

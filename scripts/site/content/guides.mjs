@@ -4,23 +4,27 @@ const DOCS = "https://github.com/Sergey-Bar/Penny/blob/main/docs";
 const pages = [
   {
     slug: "connect-your-first-bank",
+    group: "start",
+    level: "start",
     related: ["banks", "import", "privacy"],
     he: {
       title: "חיבור בנק ראשון",
+      time: "כ-10 דקות",
+      needs: ["האפליקציה מותקנת במחשב", "פרטי הכניסה לאתר הבנק", "Chrome או Edge במחשב"],
       h1: "איך מחברים בנק ראשון ורואים את התנועות.",
       desc: "מהתקנה ועד סנכרון אוטומטי ראשון: בחירת בנק או חברת אשראי, הזנת פרטי הכניסה, קוד חד-פעמי, וסנכרון יומי. ומה עושים כשהחיבור לא עובד.",
       intro:
-        "בסוף המדריך הזה התנועות והיתרות של חשבון אחד יופיעו ב-Penny ויתעדכנו לבד פעם ביום. זה לוקח כמה דקות, ואפשר לעצור בכל שלב ולייבא קובץ במקום.",
+        "בסוף המדריך הזה התנועות והיתרות של חשבון אחד יופיעו אצלכם ויתעדכנו לבד פעם ביום. זה לוקח כמה דקות, ואפשר לעצור בכל שלב ולייבא קובץ במקום.",
       sections: [
         {
-          h: "מתקינים ופותחים את Penny",
+          h: "מתקינים ופותחים את האפליקציה",
           p: `אם עוד לא התקנתם, מתחילים ב<a href="install.html">דף ההתקנה</a>. בפתיחה הראשונה היכרות קצרה מלווה אתכם, ואחד השלבים שלה הוא <b>איך הנתונים יגיעו?</b>`,
         },
         {
           h: "מכינים את החשבון בבנק",
-          p: "סנכרון מאתר הבנק משתמש בפרטי החשבון שלכם. Penny יכולה לבקש קוד חד־פעמי בחיבורים נתמכים, והדרך משתנה בין בנקים.",
+          p: "סנכרון מאתר הבנק משתמש בפרטי החשבון שלכם. האפליקציה יכולה לבקש קוד חד־פעמי בחיבורים נתמכים, והדרך משתנה בין בנקים.",
           list: [
-            "אל תכבו אימות דו-שלבי כדי לחבר את Penny",
+            "אל תכבו אימות דו-שלבי כדי לחבר את הבנק",
             "בדקו אם החשבון זמין דרך בנקאות פתוחה, או ייבאו קובץ תנועות במקום",
             "מוודאים ש-Chrome או Edge מותקן במחשב. הסנכרון משתמש בו",
           ],
@@ -49,9 +53,15 @@ const pages = [
         },
       ],
       know: [
-        "סנכרון הבנקים בבטא, והוא אינו שירות רשמי של הבנק. משיכת נתונים אוטומטית מאתר הבנק עלולה להפר את תנאי השימוש שלו.",
+        {
+          kind: "warn",
+          text: "סנכרון הבנקים בבטא, והוא אינו שירות רשמי של הבנק. משיכת נתונים אוטומטית מאתר הבנק עלולה להפר את תנאי השימוש שלו.",
+        },
         "לבנק ששולח קוד חד-פעמי בסנכרון הראשון נשמר אסימון אימות, כך שבסנכרונים הבאים לא צריך קוד חדש.",
-        "אם הבנק מציע בנקאות פתוחה, אפשר לבחור בה בצורת החיבור: בלי סיסמה לבנק, עם אישור מחדש אחת לתקופה.",
+        {
+          kind: "tip",
+          text: "אם הבנק מציע בנקאות פתוחה, אפשר לבחור בה בצורת החיבור: בלי סיסמה לבנק, עם אישור מחדש אחת לתקופה.",
+        },
       ],
       faq: [
         [
@@ -63,21 +73,27 @@ const pages = [
           "מייבאים את קובצי התנועות שלו. כל קובץ עם עמודות תאריך, תיאור וסכום מתאים.",
         ],
         [
-          "חייבים לחבר סיסמה כדי להשתמש ב-Penny?",
+          "חייבים לחבר סיסמה כדי להשתמש באפליקציה?",
           "לא. ייבוא קובץ עובד בלי סיסמאות ובלי גישה לחשבון, ואפשר לשלב בין השניים.",
         ],
       ],
     },
     en: {
       title: "Connect your first bank",
+      time: "About 10 minutes",
+      needs: [
+        "Penny installed on your computer",
+        "Sign-in details for your bank's website",
+        "Chrome or Edge on the computer",
+      ],
       h1: "How to connect your first bank and see your transactions.",
       desc: "From install to a first automatic sync: picking a bank or card company, entering your sign-in details, the one-time code, and daily sync. And what to do when a connection doesn't work.",
       intro:
-        "By the end of this guide, one account's transactions and balances will show in Penny and refresh on their own once a day. It takes a few minutes, and at any step you can stop and import a file instead.",
+        "By the end of this guide, one account's transactions and balances will show in Penny and refresh automatically once a day. It takes a few minutes, and at any step you can stop and import a file instead.",
       sections: [
         {
           h: "Install and open Penny",
-          p: `If you haven't installed it yet, start on the <a href="install.html">install page</a>. On first open a short onboarding walks you through, and one of its steps is <b>How should your data arrive?</b>`,
+          p: `If you haven't installed it yet, start on the <a href="install.html">install page</a>. The first time you open it, a short onboarding walks you through setup. One of its steps is <b>How should your data arrive?</b>`,
         },
         {
           h: "Get the bank account ready",
@@ -104,17 +120,23 @@ const pages = [
         },
         {
           h: "Let it run every day",
-          p: "From now on transactions update on their own once a day, while the computer is on. For an update right now, press <b>Sync all</b> on the <b>Accounts & import</b> page.",
+          p: "From now on transactions update automatically once a day, while the computer is on. For an update right now, press <b>Sync all</b> on the <b>Accounts & import</b> page.",
         },
         {
           h: "If the connection doesn't work, import a file",
-          p: `A bank can change its website and break a connection until it is fixed. Meanwhile download an Excel or CSV file from the bank's site and import it, and no data is lost. <a href="feature-import-files.html">How importing works</a>.`,
+          p: `A bank can change its website and break a connection until it is fixed. In the meantime, download an Excel or CSV file from the bank's site and import it, so no data is lost. <a href="feature-import-files.html">How importing works</a>.`,
         },
       ],
       know: [
-        "Bank sync is in beta and is not an official bank service. Pulling data automatically from a bank's site may violate its terms of service.",
+        {
+          kind: "warn",
+          text: "Bank sync is in beta and is not an official bank service. Pulling data automatically from a bank's site may violate its terms of service.",
+        },
         "For a bank that sends a one-time code on the first sync, a long-term token is saved, so later syncs don't need a fresh code.",
-        "If your bank offers open banking, you can pick it as the way to connect: no bank password, with re-approval every so often.",
+        {
+          kind: "tip",
+          text: "If your bank offers open banking, you can pick it as the way to connect: no bank password, though you need to re-approve access from time to time.",
+        },
       ],
       faq: [
         [
@@ -126,7 +148,7 @@ const pages = [
           "Import its statement files. Any file with date, description and amount columns works.",
         ],
         [
-          "Do I have to connect a password to use Penny?",
+          "Do I have to give Penny my bank password?",
           "No. Importing a file works with no passwords and no access to the account, and you can mix the two.",
         ],
       ],
@@ -134,13 +156,17 @@ const pages = [
   },
   {
     slug: "move-from-excel-or-another-app",
+    group: "start",
+    level: "start",
     related: ["import", "transactions", "budgets"],
     he: {
       title: "מעבר מ-Excel או מאפליקציה אחרת",
+      time: "כ-20 דקות",
+      needs: ["קובץ CSV או Excel, או טבלה להדבקה", "עמודות תאריך, תיאור וסכום"],
       h1: "איך עוברים מ-Excel או מאפליקציה אחרת בלי לאבד היסטוריה.",
-      desc: "מייצאים את התנועות לקובץ, מייבאים אותו או מדביקים את הטבלה לגיליון החכם, משייכים עמודות, נותנים ל-Penny לזהות כפילויות ולהציע קטגוריות, ושומרים. אפשר לבטל.",
+      desc: "מייצאים את התנועות לקובץ, מייבאים אותו או מדביקים את הטבלה לגיליון החכם, משייכים עמודות, מאשרים את הכפילויות והקטגוריות שמוצעות לכם, ושומרים. אפשר לבטל.",
       intro:
-        "ההיסטוריה שלכם לא צריכה להישאר מאחור. כל טבלה עם תאריך, תיאור וסכום יכולה להיכנס ל-Penny, מקובץ או בהדבקה, ואפשר לבדוק כל שורה לפני השמירה.",
+        "ההיסטוריה שלכם לא צריכה להישאר מאחור. כל טבלה עם תאריך, תיאור וסכום יכולה להיכנס, מקובץ או בהדבקה, ואפשר לבדוק כל שורה לפני השמירה.",
       sections: [
         {
           h: "מייצאים את התנועות מהמקום הישן",
@@ -201,6 +227,8 @@ const pages = [
     },
     en: {
       title: "Move from Excel or another app",
+      time: "About 20 minutes",
+      needs: ["A CSV or Excel file, or a table to paste", "Date, description and amount columns"],
       h1: "How to move from Excel or another app without losing your history.",
       desc: "Export your transactions to a file, import it or paste the table into the smart sheet, map the columns, let Penny spot duplicates and suggest categories, and save. You can undo.",
       intro:
@@ -223,7 +251,7 @@ const pages = [
           h: "Option B: paste into the smart sheet",
           p: "In <b>Smart sheet import</b>, copy a whole table from Excel or Google Sheets, paste it as it is and press <b>Load rows</b>. Every cell can be fixed in the sheet itself.",
           list: [
-            "A header row is detected on its own. Without one, <b>Column mapping</b> opens",
+            "A header row is detected automatically. Without one, <b>Column mapping</b> opens",
             "Choose a <b>Default account</b> and the <b>Date order</b>",
             "Set whether a positive amount is an expense or income",
           ],
@@ -266,13 +294,17 @@ const pages = [
   },
   {
     slug: "monthly-family-budget",
+    group: "daily",
+    level: "mid",
     related: ["budgets", "forecasts", "telegram"],
     he: {
       title: "תקציב חודשי למשפחה",
+      time: "כ-15 דקות",
+      needs: ["חודש מלא אחד של תנועות לפחות"],
       h1: "איך בונים תקציב חודשי למשפחה, ונשארים בו.",
       desc: "בונים תקציב מהממוצע שלכם בלחיצה, עוקבים אחרי קצב ההוצאה, בודקים שכל שקל קיבל תפקיד, מוסיפים מעקב לתקופה, ומסכמים את החודש.",
       intro:
-        "תקציב טוב מתחיל ממה שאתם באמת מוציאים, לא ממה שהייתם רוצים להוציא. Penny בונה אותו מההיסטוריה שלכם, ואז מראה במהלך החודש אם אתם בקצב.",
+        "תקציב טוב מתחיל ממה שאתם באמת מוציאים, לא ממה שהייתם רוצים להוציא. בונים אותו מההיסטוריה שלכם, ואז תראו במהלך החודש אם אתם בקצב.",
       sections: [
         {
           h: "מוודאים שיש היסטוריה",
@@ -330,6 +362,8 @@ const pages = [
     },
     en: {
       title: "A monthly family budget",
+      time: "About 15 minutes",
+      needs: ["At least one full month of transactions"],
       h1: "How to build a monthly family budget, and stay in it.",
       desc: "Build a budget from your own average in one click, follow your spending pace, check that every shekel has a job, add a tracker for a period, and recap the month.",
       intro:
@@ -347,7 +381,7 @@ const pages = [
         },
         {
           h: "Set a monthly target",
-          p: "In the General settings, set your planned spending for the month. The Budget page uses it to compare your spending pace. Without a target, the comparison is hidden.",
+          p: "In General settings, set your planned spending for the month. The Budget page uses it to compare your spending pace. Without a target, the comparison is hidden.",
         },
         {
           h: "Read the pace",
@@ -360,11 +394,11 @@ const pages = [
         },
         {
           h: "Add a tracker for one thing",
-          p: "Under <b>Trackers</b> press <b>New tracker</b> and give it a name, from and to dates, a limit in shekels and categories. Eating out until month end, say, or a holiday or a renovation.",
+          p: "Under <b>Trackers</b> press <b>New tracker</b> and give it a name, from and to dates, a limit in shekels and categories. For example: eating out until the end of the month, a holiday or a renovation.",
         },
         {
           h: "Recap the month",
-          p: `The <b>Period recap</b> shows the month in a few cards: how much was set aside, and how spending compares with the month before. If you've connected the <a href="feature-telegram-bot.html">Telegram bot</a>, you also get the new expenses after every sync, with what is left in each one's budget.`,
+          p: `The <b>Period recap</b> shows the month in a few cards: how much was set aside, and how spending compares with the month before. If you've connected the <a href="feature-telegram-bot.html">Telegram bot</a>, you also get the new expenses after every sync, with what is left in each category's budget.`,
           shot: "assets/shots/recap",
           alt: "Period recap: how much was set aside this month, and spending against the month before",
         },
@@ -392,21 +426,25 @@ const pages = [
   },
   {
     slug: "import-your-pension-report",
+    group: "keep",
+    level: "adv",
     related: ["pension", "table", "insurance"],
     he: {
       title: "ייבוא דוח הפנסיה",
+      time: "כ-20 דקות",
+      needs: ["הדוח התקופתי מהסוכן או מהיועץ", "כלי שממיר אותו לקובץ JSON"],
       h1: "איך מייבאים את דוח הפנסיה מהסוכן ובודקים את דמי הניהול.",
       desc: "ממירים את הדוח התקופתי של הסוכן לקובץ JSON, מייבאים אותו, ורואים כל מוצר בנכסים, כל פוליסה בביטוחים, ואת דמי הניהול שלכם מול השוק.",
       intro:
-        "הדוח התקופתי שהסוכן או היועץ שולח מכיל את כל החיסכון לטווח ארוך במקום אחד. ייבוא אחד מכניס אותו ל-Penny, ומשם רואים מה שווה כל מוצר וכמה אתם משלמים עליו.",
+        "הדוח התקופתי שהסוכן או היועץ שולח מכיל את כל החיסכון לטווח ארוך במקום אחד. ייבוא אחד מכניס אותו, ומשם רואים מה שווה כל מוצר וכמה אתם משלמים עליו.",
       sections: [
         {
           h: "משיגים את הדוח התקופתי",
-          p: "מבקשים מסוכן הביטוח או מהיועץ את הדוח התקופתי: פנסיה, קרן השתלמות, קופת גמל והביטוחים שבהם. זה דוח שונה מדוח המסלקה: Penny מייבאת דוח סוכן כ-JSON ולא קוראת ישירות את דוח המסלקה.",
+          p: "מבקשים מסוכן הביטוח או מהיועץ את הדוח התקופתי: פנסיה, קרן השתלמות, קופת גמל והביטוחים שבהם. זה דוח שונה מדוח המסלקה: מייבאים דוח סוכן כ-JSON, ולא ישירות את דוח המסלקה.",
         },
         {
           h: "ממירים אותו ל-JSON",
-          p: `Penny לא קוראת את קובץ ה-PDF עצמו. צריך להוציא ממנו את הנתונים לקובץ JSON במבנה של קובץ הדוגמה. כל כלי שמפיק את המבנה הזה מתאים. <a href="${DOCS}/pension-report.md">המבנה המלא</a>.`,
+          p: `את קובץ ה-PDF עצמו אי אפשר לייבא. צריך להוציא ממנו את הנתונים לקובץ JSON במבנה של קובץ הדוגמה. כל כלי שמפיק את המבנה הזה מתאים. <a href="${DOCS}/pension-report.md">המבנה המלא</a>.`,
           list: [
             "תאריך הדוח, בצורה YYYY-MM-DD",
             "סך החיסכון, מתוך הסיכום של הדוח עצמו",
@@ -437,7 +475,7 @@ const pages = [
       ],
       know: [
         "הייבוא נבדק מול הסיכום של הדוח עצמו: אם סכום המוצרים לא מתאים לסך החיסכון, הקובץ נדחה ושום דבר לא נכנס.",
-        "Penny לא מייבאת ישירות דוח מהמסלקה הפנסיונית. אפשר לייבא דוח סוכן כקובץ JSON; יש מדריך נפרד לקריאת דוח המסלקה.",
+        "אי אפשר לייבא ישירות דוח מהמסלקה הפנסיונית. אפשר לייבא דוח סוכן כקובץ JSON; יש מדריך נפרד לקריאת דוח המסלקה.",
         "ההשוואה לשוק היא הערכה, לא ייעוץ פנסיוני.",
         "הקובץ נקרא ונשמר על המחשב שלכם, ושום דבר ממנו לא יוצא החוצה.",
       ],
@@ -458,6 +496,11 @@ const pages = [
     },
     en: {
       title: "Import your pension report",
+      time: "About 20 minutes",
+      needs: [
+        "The periodic report from your agent or advisor",
+        "A tool that turns it into a JSON file",
+      ],
       h1: "How to import your agent's pension report and check your fees.",
       desc: "Turn your agent's periodic report into a JSON file, import it, and see each product in assets, each policy in insurance, and your management fees against the market.",
       intro:
@@ -489,7 +532,7 @@ const pages = [
         },
         {
           h: "Check your fees against the market",
-          p: "<b>Money on the table</b> lists management fees that are above what is usual in the market, with the yearly amount and the next step. Once you've dealt with one, press <b>Done it</b> and the saving counts.",
+          p: "<b>Money on the table</b> lists management fees that are above what is typical in the market, with the yearly amount and the next step. Once you've dealt with one, press <b>Done it</b> and the saving counts.",
           shot: "demo/savings",
           alt: "Money on the table: high fees on a pension and a study fund, each with a yearly amount",
         },
@@ -515,17 +558,21 @@ const pages = [
         ],
         [
           "What if I import the same report twice?",
-          "It is updated, not duplicated. The same report is recognised by its date, member and source.",
+          "It is updated, not duplicated. The same report is recognized by its date, member and source.",
         ],
       ],
     },
   },
   {
     slug: "backup-and-move-computers",
+    group: "keep",
+    level: "start",
     related: ["privacy", "anywhere", "household"],
     he: {
       title: "גיבוי ומעבר למחשב חדש",
-      h1: "איך מגבים את Penny ועוברים למחשב חדש.",
+      time: "כ-10 דקות",
+      needs: ["סיסמת גיבוי של 8 תווים לפחות", "תיקייה שהענן מסנכרן, לגיבוי האוטומטי"],
+      h1: "איך מגבים את הנתונים ועוברים למחשב חדש.",
       desc: "יוצרים קובץ גיבוי מוצפן, מפעילים גיבוי אוטומטי לתיקייה שהענן שלכם מסנכרן, ומשחזרים הכול במחשב חדש, כולל הגישה לחשבונות הבנק.",
       intro:
         "כל הנתונים שלכם נמצאים על מחשב אחד, אז הגיבוי הוא באחריותכם. קובץ גיבוי אחד מכיל הכול, נפתח רק עם הסיסמה שלכם, ומספיק כדי לשחזר במחשב אחר.",
@@ -549,7 +596,7 @@ const pages = [
           ],
         },
         {
-          h: "מתקינים את Penny במחשב החדש",
+          h: "מתקינים את האפליקציה במחשב החדש",
           p: `מתקינים כרגיל לפי <a href="install.html">דף ההתקנה</a>, ומביאים את קובץ הגיבוי האחרון, מהתיקייה שבענן או על דיסק נייד.`,
         },
         {
@@ -565,9 +612,15 @@ const pages = [
         },
       ],
       know: [
-        "השחזור מחליף את כל הנתונים הקיימים. לפני כן נשמר עותק שלהם בתיקיית backups, וצריך לאשר במפורש.",
+        {
+          kind: "warn",
+          text: "השחזור מחליף את כל הנתונים הקיימים. לפני כן נשמר עותק שלהם בתיקיית backups, וצריך לאשר במפורש.",
+        },
         "הגיבוי האוטומטי לא רץ כשהאפליקציה נעולה. הוא מתבצע אחרי שפותחים אותה.",
-        "ייצוא ה-CSV של התנועות אינו מוצפן: מי שמקבל את הקובץ יכול לקרוא הכול. לשמירת עותק משתמשים בגיבוי המוצפן.",
+        {
+          kind: "warn",
+          text: "ייצוא ה-CSV של התנועות אינו מוצפן: מי שמקבל את הקובץ יכול לקרוא הכול. לשמירת עותק משתמשים בגיבוי המוצפן.",
+        },
         `בהתקנה מקוד המקור אפשר גם להעתיק את תיקיית data למחשב החדש. <a href="${DOCS}/install.md">הפרטים במדריך ההתקנה</a>.`,
       ],
       faq: [
@@ -587,6 +640,11 @@ const pages = [
     },
     en: {
       title: "Back up and move computers",
+      time: "About 10 minutes",
+      needs: [
+        "A backup passphrase of at least 8 characters",
+        "A folder your cloud syncs, for automatic backup",
+      ],
       h1: "How to back up Penny and move to a new computer.",
       desc: "Create an encrypted backup file, turn on automatic backup to a folder your cloud syncs, and restore everything on a new computer, including access to your bank accounts.",
       intro:
@@ -602,7 +660,7 @@ const pages = [
         },
         {
           h: "Turn on automatic backup",
-          p: "On the same page, under <b>Automatic cloud backup</b>, an encrypted copy of all your data is saved by itself into a folder you choose.",
+          p: "On the same page, under <b>Automatic cloud backup</b>, an encrypted copy of all your data is saved automatically to a folder you choose.",
           list: [
             "First save a <b>Backup passphrase</b>",
             "In <b>Backup folder</b>, type the full path of a folder that Google Drive, OneDrive, Dropbox or iCloud syncs",
@@ -627,9 +685,15 @@ const pages = [
         },
       ],
       know: [
-        "Restoring replaces all current data. A copy of it is saved in the backups folder first, and you have to confirm explicitly.",
+        {
+          kind: "warn",
+          text: "Restoring replaces all current data. A copy of it is saved in the backups folder first, and you have to confirm explicitly.",
+        },
         "Automatic backup doesn't run while the app is locked. It runs once you unlock it.",
-        "The CSV export of transactions is not encrypted: anyone who gets the file can read everything. To keep a copy, use the encrypted backup.",
+        {
+          kind: "warn",
+          text: "The CSV export of transactions is not encrypted: anyone who gets the file can read everything. To keep a copy, use the encrypted backup.",
+        },
         `On a source install you can also copy the data folder to the new computer. <a href="${DOCS}/install.md">Details in the install guide</a>.`,
       ],
       faq: [
@@ -650,17 +714,21 @@ const pages = [
   },
   {
     slug: "connect-the-telegram-bot",
+    group: "daily",
+    level: "start",
     related: ["telegram", "budgets", "privacy"],
     he: {
       title: "חיבור בוט הטלגרם",
+      time: "כ-5 דקות",
+      needs: ["חשבון טלגרם", "מחשב שהאפליקציה פועלת בו"],
       h1: "איך מחברים את בוט הטלגרם ומקבלים עדכונים לטלפון.",
-      desc: "יוצרים בוט פרטי בטלגרם, מדביקים את הטוקן ב-Penny, מחברים את הצ׳אט בלחיצה על Start, ומקבלים סיכומים, תזכורות והתראות. אפשר להסתיר סכומים.",
+      desc: "יוצרים בוט פרטי בטלגרם, מדביקים את הטוקן באפליקציה, מחברים את הצ׳אט בלחיצה על Start, ומקבלים סיכומים, תזכורות והתראות. אפשר להסתיר סכומים.",
       intro:
-        "הבוט הוא שלכם: אתם יוצרים אותו בטלגרם, והוא מדבר רק עם Penny שעל המחשב שלכם ורק עם הצ׳אט שלכם. ההגדרה לוקחת כמה דקות.",
+        "הבוט הוא שלכם: אתם יוצרים אותו בטלגרם, והוא מדבר רק עם האפליקציה שעל המחשב שלכם ורק עם הצ׳אט שלכם. ההגדרה לוקחת כמה דקות.",
       sections: [
         {
           h: "פותחים את הגדרות הטלגרם",
-          p: "ב-Penny נכנסים ל<b>הגדרות ← טלגרם</b>. ההגדרה שם מחולקת לשני שלבים: יוצרים בוט, ואז מחברים את הצ׳אט.",
+          p: "באפליקציה נכנסים ל<b>הגדרות ← טלגרם</b>. ההגדרה שם מחולקת לשני שלבים: יוצרים בוט, ואז מחברים את הצ׳אט.",
         },
         {
           h: "יוצרים בוט אצל BotFather",
@@ -670,14 +738,15 @@ const pages = [
             "בוחרים שם ושם משתמש לבוט",
             "מעתיקים את הטוקן שהוא שולח",
           ],
+          cmd: "/newbot",
         },
         {
-          h: "מדביקים את הטוקן ב-Penny",
-          p: "חוזרים ל-Penny, מדביקים את הטוקן בשדה <b>טוקן הבוט</b> ולוחצים <b>חיבור</b>. הטוקן נשמר מוצפן במחשב הזה בלבד. אם טלגרם לא מאשרת אותו, בודקים שהעתקתם אותו במלואו ושיש חיבור לאינטרנט.",
+          h: "מדביקים את הטוקן באפליקציה",
+          p: "חוזרים לאפליקציה, מדביקים את הטוקן בשדה <b>טוקן הבוט</b> ולוחצים <b>חיבור</b>. הטוקן נשמר מוצפן במחשב הזה בלבד. אם טלגרם לא מאשרת אותו, בודקים שהעתקתם אותו במלואו ושיש חיבור לאינטרנט.",
         },
         {
           h: "מחברים את הצ׳אט",
-          p: "ב<b>שלב 2: מחברים את הצ׳אט</b> לוחצים על הכפתור שפותח את הבוט בטלגרם, ושם לוחצים <b>Start</b>. זה מחבר את הצ׳אט שלכם, ורק אותו. ב-Penny מופיע שהבוט מחובר.",
+          p: "ב<b>שלב 2: מחברים את הצ׳אט</b> לוחצים על הכפתור שפותח את הבוט בטלגרם, ושם לוחצים <b>Start</b>. זה מחבר את הצ׳אט שלכם, ורק אותו. באפליקציה מופיע שהבוט מחובר.",
         },
         {
           h: "מבקשים תמונת מצב ראשונה",
@@ -699,18 +768,18 @@ const pages = [
         },
       ],
       know: [
-        "הבוט פועל כשהמחשב עם Penny דולק, ושותק כשהאפליקציה נעולה.",
+        "הבוט פועל כשהמחשב עם האפליקציה דולק, ושותק כשהאפליקציה נעולה.",
         "הסיכומים וההתראות עוברים דרך טלגרם. זה אחד הדברים היחידים שיוצאים מהמחשב, ורק כי חיברתם את הבוט.",
         "כדי להפסיק, לוחצים <b>ניתוק הבוט</b> באותו עמוד בהגדרות.",
       ],
       faq: [
         [
           "למה צריך ליצור בוט משלי?",
-          "כי אין שרת של Penny באמצע. הבוט שייך לכם, והטוקן שלו נשמר מוצפן במחשב שלכם בלבד.",
+          "כי אין שרת שלנו באמצע. הבוט שייך לכם, והטוקן שלו נשמר מוצפן במחשב שלכם בלבד.",
         ],
         [
           "מישהו אחר יכול לדבר עם הבוט שלי?",
-          "הבוט מחובר לצ׳אט אחד, זה שלחצתם בו Start מתוך Penny, ועונה רק לו.",
+          "הבוט מחובר לצ׳אט אחד, זה שלחצתם בו Start מתוך האפליקציה, ועונה רק לו.",
         ],
         [
           "מה עוד אפשר לעשות מהצ׳אט?",
@@ -720,6 +789,8 @@ const pages = [
     },
     en: {
       title: "Connect the Telegram bot",
+      time: "About 5 minutes",
+      needs: ["A Telegram account", "The computer that runs Penny"],
       h1: "How to connect the Telegram bot and get updates on your phone.",
       desc: "Create a private bot in Telegram, paste its token into Penny, link your chat by pressing Start, and get summaries, reminders and alerts. Amounts can be hidden.",
       intro:
@@ -737,6 +808,7 @@ const pages = [
             "Pick a name and a username for the bot",
             "Copy the token it sends",
           ],
+          cmd: "/newbot",
         },
         {
           h: "Paste the token into Penny",
@@ -759,7 +831,7 @@ const pages = [
           p: "From now on the bot sends, on its own:",
           list: [
             "A summary on Sunday, Tuesday and Thursday mornings",
-            "New expenses after every sync, with what is left in each one's budget",
+            "New expenses after every sync, with what is left in each category's budget",
             "A reminder before upcoming charges",
             "An alert when a bank connection starts failing, and when it recovers",
           ],
@@ -781,7 +853,323 @@ const pages = [
         ],
         [
           "What else can I do from the chat?",
-          `Categorise new transactions, forward the bot an SMS about a card charge so it saves it, and ask for a sync. <a href="feature-telegram-bot.html">Everything the bot does</a>.`,
+          `Categorize new transactions, forward the bot an SMS about a card charge so it saves it, and ask for a sync. <a href="feature-telegram-bot.html">Everything the bot does</a>.`,
+        ],
+      ],
+    },
+  },
+  {
+    slug: "install-step-by-step",
+    group: "start",
+    level: "start",
+    related: ["anywhere", "privacy", "banks"],
+    he: {
+      title: "התקנה צעד אחר צעד",
+      time: "כ-5 דקות",
+      needs: ["מחשב Windows או Mac, או לינוקס עם Docker", "Chrome או Edge מותקן"],
+      h1: "איך מתקינים ב-Windows, ב-Mac או ב-Docker.",
+      desc: "הורדה, התקנה ופתיחה ראשונה בכל מערכת, מה עושים עם אזהרת אפליקציה לא חתומה, ואיך מעדכנים בלי לאבד נתונים.",
+      intro:
+        "בסוף המדריך האפליקציה פתוחה אצלכם וההיכרות הראשונה מתחילה. ב-Windows וב-Mac לא צריך טרמינל.",
+      sections: [
+        {
+          h: "Windows: מורידים ומריצים",
+          p: `מורידים את קובץ ההתקנה מ<a href="install.html">דף ההורדה</a> ומריצים אותו. לא צריך Node.js או שום דבר אחר. אם SmartScreen מזהיר על אפליקציה לא חתומה, לוחצים <b>מידע נוסף</b> ואז <b>הפעל בכל זאת</b>.`,
+        },
+        {
+          h: "Mac: גוררים ל-Applications",
+          p: "מורידים את קובץ ה-dmg שמתאים למעבד. לא בטוחים איזה? בתפריט התפוח, <b>אודות ה-Mac</b>, כתוב איזה שבב יש לכם. פותחים את הקובץ וגוררים את האפליקציה ל-Applications.",
+          list: [
+            "בפתיחה הראשונה macOS חוסם אפליקציה לא חתומה: נכנסים ל<b>הגדרות המערכת ← פרטיות ואבטחה</b> ולוחצים <b>לפתוח בכל זאת</b>",
+            "אם macOS אומר שהאפליקציה פגומה, מריצים בטרמינל <code>xattr -cr /Applications/Penny.app</code> ופותחים שוב",
+          ],
+        },
+        {
+          h: "לינוקס, שרת ביתי או נאס: Docker",
+          p: `פקודה אחת בטרמינל בודקת ש-Docker מותקן ורץ, מורידה את הגרסה האחרונה ומפעילה אותה. כשהיא מוכנה נפתחת הכתובת <code>http://127.0.0.1:41234</code>. את הפקודה המדויקת מעתיקים מ<a href="install.html">דף ההתקנה</a>.`,
+        },
+        {
+          h: "עוברים את ההיכרות",
+          p: "בפתיחה הראשונה היכרות קצרה מלווה אתכם: פרופיל, בנק או קובץ, יעד חודשי ותקציבים. אפשר לדלג על כל שלב ולחזור אליו אחר כך מההגדרות.",
+        },
+        {
+          h: "מעדכנים בלי לאבד נתונים",
+          p: "ב-Windows העדכון יורד לבד ומבקש הפעלה מחדש. ב-Mac מופיע באנר, ומריצים את קובץ ההתקנה החדש מעל הישן. ב-Docker מריצים שוב את אותה פקודה, והנתונים והמפתח מגובים לפני העדכון.",
+        },
+      ],
+      know: [
+        "הנתונים נשמרים ב-Windows בתיקייה ‎%APPDATA%\\Penny\\data, ב-Mac בתיקייה ‎~/Library/Application Support/Penny/data, וב-Docker ב-volume בשם penny-data.",
+        {
+          kind: "tip",
+          text: "אחרי ההתקנה כדאי להגדיר גיבוי אוטומטי מוצפן, כך שגם מחשב שמתקלקל לא לוקח איתו את הנתונים.",
+        },
+      ],
+      faq: [
+        [
+          "למה מופיעה אזהרה על אפליקציה לא חתומה?",
+          "האפליקציה עדיין לא חתומה בתעודת מפתח. הקוד פתוח לבדיקה ב-GitHub, והאזהרה מופיעה רק בפתיחה הראשונה.",
+        ],
+        [
+          "אפשר להתקין על כמה מחשבים?",
+          `כן, אבל לכל מחשב יש נתונים משלו. כדי להעביר נתונים בין מחשבים משתמשים ב<a href="guide-backup-and-move-computers.html">גיבוי ושחזור</a>.`,
+        ],
+      ],
+    },
+    en: {
+      title: "Install step by step",
+      time: "About 5 minutes",
+      needs: ["A Windows or Mac computer, or Linux with Docker", "Chrome or Edge installed"],
+      h1: "How to install on Windows, Mac or Docker.",
+      desc: "Download, install and first launch on every system, what to do about the unsigned-app warning, and how to update without losing data.",
+      intro:
+        "By the end of this guide Penny is open and the first-run tour has started. On Windows and Mac you never need a terminal.",
+      sections: [
+        {
+          h: "Windows: download and run",
+          p: `Download the installer from the <a href="install.html">download page</a> and run it. No Node.js or anything else needed. If SmartScreen warns about an unsigned app, click <b>More info</b>, then <b>Run anyway</b>.`,
+        },
+        {
+          h: "Mac: drag to Applications",
+          p: "Download the dmg that matches your chip. Not sure which? The Apple menu, <b>About This Mac</b>, tells you. Open the file and drag the app to Applications.",
+          list: [
+            "On first launch macOS blocks an unsigned app: open <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>",
+            "If macOS says the app is damaged, run <code>xattr -cr /Applications/Penny.app</code> in Terminal and open it again",
+          ],
+        },
+        {
+          h: "Linux, home server or NAS: Docker",
+          p: `One terminal command checks Docker is installed and running, downloads the latest version and starts it. When it is ready, <code>http://127.0.0.1:41234</code> opens. Copy the exact command from the <a href="install.html">install page</a>.`,
+        },
+        {
+          h: "Go through the tour",
+          p: "On first launch a short tour sets up your profile, a bank or file, a monthly goal and budgets. You can skip any step and come back to it from Settings.",
+        },
+        {
+          h: "Update without losing data",
+          p: "On Windows the update downloads itself and asks to restart. On Mac a banner appears and you run the new installer over the old one. On Docker you rerun the same command, and your data and key are backed up before the update.",
+        },
+      ],
+      know: [
+        "Data lives in %APPDATA%\\Penny\\data on Windows, ~/Library/Application Support/Penny/data on Mac, and a volume named penny-data on Docker.",
+        {
+          kind: "tip",
+          text: "After installing, set up an encrypted automatic backup, so a broken computer doesn't take your data with it.",
+        },
+      ],
+      faq: [
+        [
+          "Why is there an unsigned-app warning?",
+          "The app isn't signed with a developer certificate yet. The code is open to inspect on GitHub, and the warning only shows on first launch.",
+        ],
+        [
+          "Can I install it on several computers?",
+          `Yes, but each computer has its own data. To move data between them use <a href="guide-backup-and-move-computers.html">backup and restore</a>.`,
+        ],
+      ],
+    },
+  },
+  {
+    slug: "choose-an-ai-provider",
+    group: "daily",
+    level: "mid",
+    related: ["ai", "privacy", "transactions"],
+    he: {
+      title: "בחירת ספק AI",
+      time: "כ-10 דקות",
+      needs: ["האפליקציה מותקנת", "מפתח API של Claude או OpenAI, או Ollama מותקן, אם בוחרים בהם"],
+      h1: "איך בוחרים AI שמסווג תנועות ועונה על שאלות, או עובדים בלי AI.",
+      desc: "ההבדל בין מודל מקומי ב-Ollama, ספק בענן עם מפתח משלכם, וכלי CLI. מה יוצא מהמחשב בכל אפשרות, ואיפה מגדירים.",
+      intro:
+        "AI הוא תוספת, לא חובה. האפליקציה עובדת מלא גם בלעדיו. המדריך עוזר לבחור לפי מה שחשוב לכם: פרטיות, איכות או עלות.",
+      sections: [
+        {
+          h: "מחליטים מה חשוב לכם",
+          p: "שלוש דרכים, ואפשר לשנות בכל רגע:",
+          list: [
+            "<b>בלי AI:</b> כללים וסיווג ידני. שום דבר לא יוצא מהמחשב",
+            "<b>Ollama (מקומי):</b> מודל שרץ במחשב שלכם. פרטי לגמרי, איטי יותר במחשב חלש",
+            "<b>ספק בענן עם מפתח API:</b> Claude או OpenAI. התשובות טובות יותר, והתעריף לפי הספק",
+          ],
+        },
+        {
+          h: "נכנסים להגדרות",
+          p: "פותחים <b>הגדרות ← ספק AI</b>. שם בוחרים את הספק ורואים את המצב שלו.",
+        },
+        {
+          h: "Ollama: מתקינים ומחברים",
+          p: "מתקינים את Ollama מהאתר שלו ומפעילים אותו. האפליקציה מזהה אותו לבד ומציגה <b>Ollama רץ על</b> והכתובת. אם הוא לא זוהה, בודקים את <b>כתובת Ollama</b> בכרטיס <b>הגדרות Ollama</b>.",
+        },
+        {
+          h: "ספק בענן: מדביקים מפתח",
+          p: "יוצרים מפתח API אצל הספק ומדביקים אותו. המפתח נשמר מוצפן ב-AES-256-GCM במחשב שלכם, ונשלח רק לספק שבחרתם.",
+        },
+        {
+          h: "בודקים שזה עובד",
+          p: `מסווגים כמה תנועות או שואלים שאלה על ההוצאות. אם התוצאה לא מדויקת, מוסיפים <a href="feature-transactions-rules.html">כללים</a>, והם קודמים ל-AI.`,
+        },
+      ],
+      know: [
+        {
+          kind: "warn",
+          text: "עם ספק בענן, תיאורי התנועות שנשלחים לסיווג עוברים לספק. אם זה לא מתאים לכם, בחרו Ollama או עבדו בלי AI.",
+        },
+        "שימוש בספק בענן מחויב לפי התעריף של הספק, ולא דרכנו.",
+      ],
+      faq: [
+        [
+          "איזה ספק הכי מדויק?",
+          "ספקי ענן בדרך כלל מדויקים יותר, ו-Ollama תלוי במודל ובמחשב. כללים קבועים מדויקים בכל מצב.",
+        ],
+        ["אפשר להחליף ספק בהמשך?", "כן, בכל רגע מאותו מסך. הנתונים לא משתנים."],
+      ],
+    },
+    en: {
+      title: "Choose an AI provider",
+      time: "About 10 minutes",
+      needs: [
+        "Penny installed",
+        "A Claude or OpenAI API key, or Ollama installed, if you pick them",
+      ],
+      h1: "How to pick an AI that sorts transactions and answers questions, or skip AI.",
+      desc: "The difference between a local Ollama model, a cloud provider with your own key and CLI tools. What leaves your computer with each, and where to set it up.",
+      intro:
+        "AI is an extra, not a requirement. Penny works fully without it. This guide helps you choose by what matters to you: privacy, quality or cost.",
+      sections: [
+        {
+          h: "Decide what matters to you",
+          p: "Three ways, and you can switch any time:",
+          list: [
+            "<b>No AI:</b> rules and manual categories. Nothing leaves your computer",
+            "<b>Ollama (Local):</b> a model running on your computer. Fully private, slower on a weak machine",
+            "<b>Cloud provider with an API key:</b> Claude or OpenAI. Better answers, billed at the provider's rate",
+          ],
+        },
+        {
+          h: "Open Settings",
+          p: "Go to <b>Settings → AI provider</b>. Pick the provider there and see its status.",
+        },
+        {
+          h: "Ollama: install and connect",
+          p: "Install Ollama from its website and start it. Penny detects it and shows <b>Ollama running on</b> with the address. If it isn't detected, check the <b>Ollama URL</b> in the <b>Ollama configuration</b> card.",
+        },
+        {
+          h: "Cloud provider: paste a key",
+          p: "Create an API key with the provider and paste it. The key is stored encrypted with AES-256-GCM on your computer, and sent only to the provider you chose.",
+        },
+        {
+          h: "Check it works",
+          p: `Categorize a few transactions or ask a question about your spending. If results are off, add <a href="feature-transactions-rules.html">rules</a>; they run before AI.`,
+        },
+      ],
+      know: [
+        {
+          kind: "warn",
+          text: "With a cloud provider, the transaction descriptions sent for categorizing go to that provider. If that doesn't suit you, pick Ollama or skip AI.",
+        },
+        "Cloud usage is billed by the provider at its rate, not through us.",
+      ],
+      faq: [
+        [
+          "Which provider is most accurate?",
+          "Cloud providers are usually more accurate; Ollama depends on the model and the computer. Fixed rules are accurate either way.",
+        ],
+        [
+          "Can I switch providers later?",
+          "Yes, any time from the same screen. Your data doesn't change.",
+        ],
+      ],
+    },
+  },
+  {
+    slug: "lock-the-app-and-use-your-phone",
+    group: "keep",
+    level: "mid",
+    related: ["privacy", "anywhere", "household"],
+    he: {
+      title: "נעילה וגישה מהטלפון",
+      time: "כ-10 דקות",
+      needs: ["האפליקציה מותקנת", "טלפון ומחשב באותה רשת ביתית"],
+      h1: "איך נועלים את האפליקציה ופותחים אותה מהטלפון בבית.",
+      desc: "סיסמה לאפליקציה, נעילה אחרי חוסר פעילות, הסתרת סכומים על המסך, ופתיחה מהטלפון ברשת הביתית בלבד.",
+      intro:
+        "אחרי המדריך האפליקציה ננעלת כשלא משתמשים בה, ואפשר לבדוק את המצב מהטלפון בסלון בלי להעלות שום דבר לענן.",
+      sections: [
+        {
+          h: "מפעילים נעילה",
+          p: "נכנסים ל<b>הגדרות ← פרטיות ואבטחה</b>, לכרטיס <b>נעילת האפליקציה</b>, ובוחרים סיסמה של לפחות 8 תווים: סיסמה, או קוד של 8 ספרות ומעלה. כשהאפליקציה נעולה, מפתח ההצפנה לא נשמר על הדיסק בלי הסיסמה.",
+        },
+        {
+          h: "קובעים מתי לנעול",
+          p: "באותו כרטיס בוחרים <b>נעילה אחרי חוסר פעילות</b>, כך שמחשב שנשאר פתוח לא חושף את הנתונים.",
+        },
+        {
+          h: "מסתירים סכומים כשמישהו לידכם",
+          p: "<b>מצב פרטיות</b> מסתיר סכומים על המסך. מפעילים אותו מאותו עמוד או בקיצור המקלדת שמוצג שם.",
+        },
+        {
+          h: "פותחים גישה מהטלפון",
+          p: "בכרטיס <b>גישה מהטלפון ברשת הביתית</b> מפעילים את הגישה במפורש. היא דורשת נעילה פעילה, ועובדת רק כשהטלפון מחובר לאותה רשת ביתית.",
+        },
+      ],
+      know: [
+        { kind: "warn", text: "אל תפתחו את הפורט לאינטרנט בנתב. הגישה מיועדת לרשת הביתית בלבד." },
+        {
+          kind: "tip",
+          text: `מחוץ לבית, <a href="guide-connect-the-telegram-bot.html">בוט הטלגרם</a> שולח סיכומים והתראות.`,
+        },
+      ],
+      faq: [
+        [
+          "שכחתי את הסיסמה. מה עושים?",
+          `משחזרים מ<a href="guide-backup-and-move-computers.html">גיבוי מוצפן</a>. בלי הסיסמה אי אפשר לפתוח את מפתח ההצפנה, וזו בדיוק ההגנה.`,
+        ],
+        ["יש אפליקציה בחנות?", "לא. פותחים את האפליקציה בדפדפן של הטלפון, ברשת הביתית."],
+      ],
+    },
+    en: {
+      title: "Lock the app and use your phone",
+      time: "About 10 minutes",
+      needs: ["Penny installed", "Phone and computer on the same home network"],
+      h1: "How to lock Penny and open it from your phone at home.",
+      desc: "An app passphrase, lock after idle, hiding amounts on screen, and opening it from your phone on your home network only.",
+      intro:
+        "After this guide Penny locks when you're not using it, and you can check things from your phone on the couch without uploading anything to a cloud.",
+      sections: [
+        {
+          h: "Turn on the lock",
+          p: "Go to <b>Settings → Privacy &amp; security</b>, the <b>App lock</b> card, and pick a passphrase of at least 8 characters: a passphrase, or a PIN of 8 or more digits. While locked, the encryption key isn't kept on disk without it.",
+        },
+        {
+          h: "Choose when to lock",
+          p: "In the same card choose <b>Lock after idle</b>, so a computer left open doesn't expose your data.",
+        },
+        {
+          h: "Hide amounts when someone's nearby",
+          p: "<b>Privacy mode</b> hides amounts on screen. Turn it on from the same page or with the keyboard shortcut shown there.",
+        },
+        {
+          h: "Turn on phone access",
+          p: "In the <b>Phone access on your home network</b> card, turn access on explicitly. It needs the lock on, and works only while the phone is on the same home network.",
+        },
+      ],
+      know: [
+        {
+          kind: "warn",
+          text: "Don't open the port to the internet on your router. Access is meant for the home network only.",
+        },
+        {
+          kind: "tip",
+          text: `Away from home, the <a href="guide-connect-the-telegram-bot.html">Telegram bot</a> sends summaries and alerts.`,
+        },
+      ],
+      faq: [
+        [
+          "I forgot the passphrase. What now?",
+          `Restore from an <a href="guide-backup-and-move-computers.html">encrypted backup</a>. Without the passphrase the encryption key can't be opened; that is the protection.`,
+        ],
+        [
+          "Is there an app in the store?",
+          "No. Open Penny in your phone's browser, on your home network.",
         ],
       ],
     },

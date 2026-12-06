@@ -8,7 +8,7 @@ const pages = [
     related: ["transactions", "import", "privacy"],
     he: {
       h1: "AI אם רוצים, בתנאים שלכם.",
-      desc: "AI לבחירתכם ב-Penny: Ollama מקומי, Claude או OpenAI עם מפתח API, ארבעה סוכני CLI נתמכים או בלי AI בכלל. מסווג תנועות ועונה על שאלות; שרת MCP נפרד וזמין לקריאה בלבד.",
+      desc: "AI לבחירתכם: Ollama מקומי, Claude או OpenAI עם מפתח API, ארבעה סוכני CLI נתמכים או בלי AI בכלל. מסווג תנועות ועונה על שאלות; שרת MCP נפרד וזמין לקריאה בלבד.",
       intro:
         "הכול עובד גם בלי AI. כשמפעילים אותו, הוא מסווג את התנועות שהכללים ומילון בתי העסק לא מכירים, ועונה על שאלות על הכסף בשפה רגילה. אתם בוחרים איפה הוא רץ.",
       sections: [
@@ -33,7 +33,7 @@ const pages = [
         },
         {
           h: "קורא דפי חשבון",
-          p: `מדביקים טקסט של דף חשבון, קבלה או הודעה. ב-PDF Penny מחלצת מקומית שכבת טקסט ושולחת אותה ל-AI; קריאת תמונה זמינה רק ב-Claude או OpenAI, ו-PDF סרוק ללא שכבת טקסט אינו נתמך. <a href="feature-import-files.html">עוד על ייבוא</a>.`,
+          p: `מדביקים טקסט של דף חשבון, קבלה או הודעה. ב-PDF שכבת הטקסט מחולצת מקומית ונשלחת ל-AI; קריאת תמונה זמינה רק ב-Claude או OpenAI, ו-PDF סרוק ללא שכבת טקסט אינו נתמך. <a href="feature-import-files.html">עוד על ייבוא</a>.`,
         },
         {
           h: "שרת MCP לסוכני AI",
@@ -52,7 +52,7 @@ const pages = [
       ],
       faq: [
         [
-          "חייבים AI כדי להשתמש ב-Penny?",
+          "חייבים AI כדי להשתמש באפליקציה?",
           "לא. הסיווג עובד גם בלעדיו, לפי מה שלימדתם ולפי מילון בתי העסק, וכל שאר האפליקציה לא תלויה בו.",
         ],
         [
@@ -61,7 +61,7 @@ const pages = [
         ],
         [
           "איך מחברים סוכן AI ב-MCP?",
-          `מפעילים את Penny ומוסיפים את שרת ה-MCP לסוכן שלכם. <a href="${GH}/blob/main/docs/mcp.md">ההוראות המלאות ורשימת הכלים</a>.`,
+          `מפעילים את האפליקציה ומוסיפים את שרת ה-MCP לסוכן שלכם. <a href="${GH}/blob/main/docs/mcp.md">ההוראות המלאות ורשימת הכלים</a>.`,
         ],
         [
           "סוכן AI יכול לשנות לי נתונים?",
@@ -73,7 +73,7 @@ const pages = [
       h1: "AI if you want it, on your terms.",
       desc: "AI on your terms in Penny: local Ollama, Claude or OpenAI with your API key, four supported CLI agents, or no AI at all. It sorts transactions and answers questions; the separate MCP server is read-only.",
       intro:
-        "Everything works without AI. Turn it on and it sorts the transactions your rules and the merchant dictionary don't know, and answers questions about your money in plain words. You choose where it runs.",
+        "Everything works without AI. Turn it on and it sorts the transactions your rules and the merchant dictionary don't know, and answers questions about your money in plain language. You choose where it runs.",
       sections: [
         {
           h: "Seven AI options. You choose.",
@@ -88,11 +88,11 @@ const pages = [
         },
         {
           h: "It sorts only what is left",
-          p: "A new transaction gets its category first from what you corrected before for that merchant, then from a built-in dictionary of about 200 Israeli merchants. AI, if you chose one, sees only what is left.",
+          p: "A new transaction gets its category first from your past corrections for that merchant, then from a built-in dictionary of about 200 Israeli merchants. AI, if you chose one, sees only what is left.",
         },
         {
           h: "Ask your money",
-          p: 'Ask a question in plain words, such as "how much did we spend on food last month?", and get an answer from your own data.',
+          p: 'Ask a question in plain language, such as "how much did we spend on food last month?", and get an answer from your own data.',
         },
         {
           h: "It reads statements",
@@ -102,7 +102,7 @@ const pages = [
           h: "An MCP server for AI assistants",
           p: "Claude, ChatGPT or any MCP client can ask about the household's money: where the month went, which subscriptions got more expensive and what is coming up before payday.",
           list: [
-            "Read-only: no tool writes, categorises, syncs or deletes",
+            "Read-only: no tool writes, categorizes, syncs or deletes",
             "Local: it talks only to the app on your computer",
             "It never sees the lock PIN or a bank login",
           ],
@@ -142,7 +142,7 @@ const pages = [
       h1: "כל הפוליסות, והמסמך שמישהו יצטרך יום אחד.",
       desc: "כל הביטוחים של הבית במקום אחד: כיסוי, השתתפות עצמית, תאריך חידוש וסוכן, כמה באמת שילמתם, בדיקת ביטוח כפול, ומסמך למשפחה.",
       intro:
-        "ביטוחים מפוזרים בין חברות, סוכנים וחיובים בבנק. Penny מרכזת אותם ברשימה אחת, מראה כמה הם באמת עולים, ומכינה מסמך למי שיצטרך למצוא הכול.",
+        "ביטוחים מפוזרים בין חברות, סוכנים וחיובים בבנק. כאן הם נאספים לרשימה אחת: תראו כמה הם באמת עולים, ותקבלו מסמך למי שיצטרך למצוא הכול.",
       sections: [
         {
           h: "כל הפוליסות ברשימה אחת",
@@ -156,7 +156,7 @@ const pages = [
         },
         {
           h: "בדיקת ביטוח כפול",
-          p: 'Penny מסמנת פוליסות שנראות חופפות, כדי שתבדקו אם אתם משלמים פעמיים על אותו כיסוי. ביטוחים חופפים נספרים גם ב"כסף על השולחן".',
+          p: 'פוליסות שנראות חופפות מסומנות, כדי שתבדקו אם אתם משלמים פעמיים על אותו כיסוי. ביטוחים חופפים נספרים גם ב"כסף על השולחן".',
         },
         {
           h: "הביטוחים שבדוח הפנסיה",
@@ -178,12 +178,12 @@ const pages = [
           "ידנית במסך הביטוחים, או בייבוא דוח הסוכן, שמכניס את הפוליסות שבו.",
         ],
         [
-          "איך Penny יודעת כמה שילמתי?",
+          "איך יודעים כמה שילמתי?",
           "היא מתאימה חיובים מהבנק ומהכרטיס לפוליסה שלהם, וסוכמת את מה ששולם בשנה האחרונה.",
         ],
         [
           "מה זה ביטוח כפול?",
-          "שתי פוליסות שמכסות את אותו דבר, למשל שני ביטוחי בריאות. Penny מסמנת מקרים כאלה כדי שתבדקו אותם.",
+          "שתי פוליסות שמכסות את אותו דבר, למשל שני ביטוחי בריאות. מקרים כאלה מסומנים כדי שתבדקו אותם.",
         ],
         [
           "למה צריך מסמך למשפחה?",
@@ -193,13 +193,13 @@ const pages = [
     },
     en: {
       h1: "Every policy, and the document someone will need one day.",
-      desc: "All the household's insurance in one place: coverage, excess, renewal date and agent, what you actually paid, a double-insurance check, and a family document.",
+      desc: "All the household's insurance in one place: coverage, deductible, renewal date and agent, what you actually paid, a double-insurance check, and a family document.",
       intro:
         "Insurance is scattered across companies, agents and bank charges. Penny gathers it into one list, shows what it really costs, and prepares a document for whoever will need to find everything.",
       sections: [
         {
           h: "Every policy in one list",
-          p: "For each policy you see what it covers, the excess, when it renews and who the agent is, and you can attach its documents.",
+          p: "For each policy you see what it covers, the deductible, when it renews and who the agent is, and you can attach its documents.",
           shot: "demo/insurance",
           alt: "The insurance screen: monthly premium, paid in the last year, and policies with their renewal dates",
         },
@@ -369,7 +369,7 @@ const pages = [
             "Forgotten money (Har HaKesef) and a benefits check",
             "Bank fees against the basic track",
             "Debt payoff and loan cost",
-            "A knowledge centre of short guides, and a daily tip",
+            "A knowledge center of short guides, and a daily tip",
           ],
         },
       ],
@@ -456,7 +456,7 @@ const pages = [
         ],
         [
           "אני עצמאי. אפשר להפריד הוצאות עסק?",
-          "מסמנים אחוז עסקי בתנועה. הסכום המלא נשאר בתזרים, הדוחות האישיים מציגים את החלק של הבית, והדוח העסקי את השאר. Penny אינה תוכנת הנהלת חשבונות.",
+          "מסמנים אחוז עסקי בתנועה. הסכום המלא נשאר בתזרים, הדוחות האישיים מציגים את החלק של הבית, והדוח העסקי את השאר. זו לא תוכנת הנהלת חשבונות.",
         ],
         [
           "מי זה פיפ?",
@@ -466,7 +466,7 @@ const pages = [
     },
     en: {
       h1: "One household, and everyone gets their own screen.",
-      desc: "Profiles for everyone at home on the same household, splitting with people, a business share and report, a monthly recap, a coach called Pip, and an accessibility menu saved per profile.",
+      desc: "Profiles for everyone at home in the same household, splitting expenses with others, a business share and report, a monthly recap, a coach called Pip, and an accessibility menu saved per profile.",
       intro:
         "A household's money belongs to several people. Everyone sees the same accounts and the same budget, and each person arranges their own screen the way that suits them.",
       sections: [
@@ -475,7 +475,7 @@ const pages = [
           p: 'Pick a profile on the "who\'s using?" screen. Each has its own picture, its own home layout and its own accessibility choices, and the data is shared by all.',
         },
         {
-          h: "Splitting with people",
+          h: "Splitting expenses with others",
           p: 'Mark who owes you part of an expense and see what each person owes. When they pay, "paid it all back" takes one tap.',
         },
         {
@@ -502,7 +502,7 @@ const pages = [
         },
       ],
       know: [
-        "Profiles are for people in the same home and see the same data. For separation with sign-in and permissions there are workspaces.",
+        "Profiles are for people in the same home and see the same data. For separate sign-ins and permissions, use workspaces.",
         "The app is in Hebrew and English, with a full right-to-left layout.",
         "The accessibility statement explains what has been checked, known limits, and our WCAG 2.2 AA target.",
       ],
@@ -532,7 +532,7 @@ const pages = [
     related: ["privacy", "telegram", "household"],
     he: {
       h1: "רצה איפה שנוח לכם.",
-      desc: "Penny כאפליקציה ל-Windows ול-Mac, כשירות ברקע, ב-Docker על שרת ביתי או נאס, ובטלפון ברשת הביתית או דרך Tailscale. מחוץ לבית, בוט הטלגרם מעדכן.",
+      desc: "אפשר להריץ כאפליקציה ל-Windows ול-Mac, כשירות ברקע, ב-Docker על שרת ביתי או נאס, ובטלפון ברשת הביתית או דרך Tailscale. מחוץ לבית, בוט הטלגרם מעדכן.",
       intro:
         "אפליקציה למחשב לרוב הבתים, קונטיינר למחשב שתמיד דולק, והטלפון שלכם ברשת הביתית או ב-tailnet פרטי. בכל המקרים הנתונים נשארים אצלכם.",
       sections: [
@@ -548,7 +548,7 @@ const pages = [
           h: "Docker, שרת ביתי או נאס",
           p: "פקודה אחת ב-Windows, ב-Mac או בלינוקס.",
           list: [
-            "Penny, הסקרייפרים ו-Chromium בקונטיינר, מבודדים מהמחשב",
+            "האפליקציה, הסקרייפרים ו-Chromium בקונטיינר, מבודדים מהמחשב",
             "עדכון מגבה קודם, וחוזר לגרסה הקודמת אם החדשה לא תקינה",
             "על מחשב שתמיד דולק נכנסים לפי הכתובת שלו, שרשומה ב-PENNY_ALLOWED_HOSTS, עם נעילה",
             "לינוקס תמיד-דלוק עם Tailscale Serve: גישה מרחוק פרטית בלי דומיין ובלי פורט ציבורי",
@@ -556,7 +556,7 @@ const pages = [
         },
         {
           h: "הטלפון, בבית וב-tailnet",
-          p: "מפעילים גישה מהטלפון מאחורי הנעילה, פותחים את Penny ברשת הביתית או דרך Tailscale, ומוסיפים אותה למסך הבית.",
+          p: "מפעילים גישה מהטלפון מאחורי הנעילה, פותחים את האפליקציה ברשת הביתית או דרך Tailscale, ומוסיפים אותה למסך הבית.",
         },
         {
           h: "מחוץ לבית",
@@ -572,12 +572,12 @@ const pages = [
       faq: [
         [
           "יש אפליקציה לטלפון?",
-          "אין אפליקציה בחנות, אבל אפשר לפתוח את Penny מהטלפון ברשת הביתית או ב-tailnet פרטי של Tailscale (בהפעלה מפורשת ועם נעילה) ולהתקין אותה למסך הבית. מחוץ לבית, בוט הטלגרם מעדכן אתכם.",
+          "אין אפליקציה בחנות, אבל אפשר לפתוח את האפליקציה מהטלפון ברשת הביתית או ב-tailnet פרטי של Tailscale (בהפעלה מפורשת ועם נעילה) ולהתקין אותה למסך הבית. מחוץ לבית, בוט הטלגרם מעדכן אתכם.",
         ],
         ["צריך להבין במחשבים?", "לא. ב-Windows וב-Mac מורידים קובץ התקנה ומפעילים, בלי טרמינל."],
         [
           "מה עדיף, אפליקציה או Docker?",
-          "לרוב הבתים, האפליקציה. Docker מתאים ללינוקס, לשרת ביתי או לנאס, ולמי שרוצה את Penny מבודדת מהמחשב.",
+          "לרוב הבתים, האפליקציה. Docker מתאים ללינוקס, לשרת ביתי או לנאס, ולמי שרוצה את האפליקציה מבודדת מהמחשב.",
         ],
         [
           "המחשב חייב להיות דולק כל הזמן?",
@@ -615,7 +615,7 @@ const pages = [
         },
         {
           h: "Away from home",
-          p: `The Telegram bot is your window out, and an always-on home server can be reached privately through Tailscale Serve. <a href="feature-telegram-bot.html">More on the bot</a>.`,
+          p: `The Telegram bot keeps you posted, and an always-on home server can be reached privately through Tailscale Serve. <a href="feature-telegram-bot.html">More on the bot</a>.`,
         },
       ],
       know: [

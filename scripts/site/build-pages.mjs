@@ -6,6 +6,7 @@
 // The top bar, footer, icons and card texts are taken from features.html, so that page stays the one place they are
 // edited by hand. Also points the menus, the footer and the cards at every feature page that exists.
 // Safe to run again:  npm run site:build
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -22,7 +23,7 @@ const features = (
     fs
       .readdirSync(CONTENT)
       .filter((f) => /^features-.*\.mjs$/.test(f))
-      .sort()
+      .sort((a, b) => a.localeCompare(b))
       .map(load),
   )
 ).flat();
@@ -30,6 +31,7 @@ const guides = await load("guides.mjs");
 const compare = await load("compare.mjs");
 const help = await load("help.mjs");
 const faqPage = await load("faq.mjs");
+const featureIcon = await load("feature-icons.mjs");
 
 const LANGS = {
   he: {
@@ -45,6 +47,7 @@ const LANGS = {
     related: "פיצ'רים קשורים",
     used: "הפיצ'רים שבמדריך",
     more: "לדף המלא",
+    download: "הורדה",
     moreGuides: "לכל המדריכים",
     feature: "יכולת",
     fullTable: "לטבלת ההשוואה המלאה, מול כל המוצרים",
@@ -53,6 +56,29 @@ const LANGS = {
     comparisonTable: "טבלת השוואה",
     jumpToComparison: "לטבלת ההשוואה",
     vs: "מול",
+    gx: {
+      onPage: "בעמוד הזה",
+      time: "זמן",
+      level: "רמה",
+      needs: "מה צריך",
+      levels: { start: "מתחילים", mid: "בינוני", adv: "מתקדם" },
+      callout: { note: "הערה", tip: "טיפ", warn: "שימו לב" },
+      copy: "העתקה",
+      next: "המדריך הבא",
+      read: "לקריאת המדריך",
+      groups: {
+        start: ["מתחילים", "החיבור הראשון, והמעבר מהכלי הקודם."],
+        daily: ["שימוש שוטף", "תקציב לחודש ועדכונים לטלפון."],
+        keep: ["חיסכון וגיבוי", "החיסכון לטווח ארוך, והנתונים שלכם שמורים."],
+      },
+      stuck: [
+        "לא מצאתם את מה שחיפשתם?",
+        "יש מדריכים צעד אחר צעד, שאלות נפוצות, ומסמכים מלאים בגיטהאב.",
+      ],
+      toGuides: "למדריכים",
+      toHelp: "לעזרה ומשאבים",
+      toFaq: "לשאלות הנפוצות",
+    },
     guidesIndex: {
       title: "מדריכים",
       desc: "מדריכים צעד אחר צעד ל-Penny: חיבור בנק ראשון, מעבר מ-Excel, תקציב משפחתי, דוח הפנסיה, גיבוי וחיבור בוט הטלגרם.",
@@ -73,6 +99,7 @@ const LANGS = {
     related: "Related features",
     used: "Features used in this guide",
     more: "Full page",
+    download: "Download",
     moreGuides: "All guides",
     feature: "Capability",
     fullTable: "The full comparison table, against every product",
@@ -81,6 +108,29 @@ const LANGS = {
     comparisonTable: "Comparison table",
     jumpToComparison: "View the comparison table",
     vs: "vs",
+    gx: {
+      onPage: "On this page",
+      time: "Time",
+      level: "Level",
+      needs: "You need",
+      levels: { start: "Beginner", mid: "Intermediate", adv: "Advanced" },
+      callout: { note: "Note", tip: "Tip", warn: "Warning" },
+      copy: "Copy",
+      next: "Next guide",
+      read: "Read the guide",
+      groups: {
+        start: ["Getting started", "Your first connection, and the move from your old tool."],
+        daily: ["Everyday", "A budget for the month and updates on your phone."],
+        keep: ["Savings and backup", "Long-term savings, and keeping your data safe."],
+      },
+      stuck: [
+        "Didn't find what you were looking for?",
+        "There are step-by-step guides, common questions, and full docs on GitHub.",
+      ],
+      toGuides: "Browse the guides",
+      toHelp: "Help and resources",
+      toFaq: "Common questions",
+    },
     guidesIndex: {
       title: "Step-by-step guides",
       desc: "Step-by-step guides to Penny: your first bank, moving from Excel, a family budget, the pension report, backup and the Telegram bot.",
@@ -131,6 +181,26 @@ const clip = (text, max = 165) => {
 const featureFile = (p) => `feature-${p.slug}.html`;
 const featureById = Object.fromEntries(features.map((p) => [p.id, p]));
 const built = [];
+const { darkShot } = await import(pathToFileURL(path.join(SITE, "assets/site-chrome.js")).href);
+
+// ---- one render-blocking stylesheet instead of a chain: styles.css goes in the `legacy` layer (as site.css's @import did),
+// then site.css, so the cascade is the same. Its relative url()s were relative to website/; the bundle sits in assets/. ----
+const bundleCss = () => {
+  const lf = (f) => fs.readFileSync(path.join(SITE, f), "utf8").replace(/\r\n/g, "\n");
+  const own = lf("assets/site.css");
+  const imp = /^@layer base, legacy;\n/m; // the legacy sheet goes right after the layer order, where the @import was
+  if (!imp.test(own)) throw new Error("build-pages: site.css lost its layer order");
+  const legacy = lf("styles.css").replace(/url\("assets\//g, 'url("');
+  return (
+    own.replace(imp, (m) => `${m}@layer legacy {\n${legacy}\n}\n`) +
+    lf("assets/site-features.css") +
+    lf("assets/site-offers.css") +
+    lf("assets/site-guides.css")
+  );
+};
+const bundle = bundleCss();
+fs.writeFileSync(path.join(SITE, "assets/site.bundle.css"), bundle);
+const BUNDLE_V = crypto.createHash("sha1").update(bundle).digest("hex").slice(0, 8);
 
 for (const [lang, t] of Object.entries(LANGS)) {
   // ---- point menus, footers and cards at the feature pages that exist ----
@@ -168,12 +238,13 @@ for (const [lang, t] of Object.entries(LANGS)) {
     / aria-current="page"/g,
     "",
   );
-  const footer = grab(feat, /<footer>[\s\S]*?<\/footer>\n/, "footer")[0];
-  const dlBtn = grab(
-    chrome,
-    /<a class="btn btn-primary cta-btn"[^>]*data-dl[^>]*>[^<]*<\/a>/,
-    "download button",
-  )[0].replace(" cta-btn", "");
+  // The footer and the download sheet after it. [data-download-open] opens the sheet; without JS it is the install page.
+  const FOOTER =
+    /<footer>[\s\S]*?<\/footer>\n(?:<dialog class="download-dialog"[\s\S]*?<\/dialog>\n)?/;
+  const footer = grab(feat, FOOTER, "footer")[0];
+  if (!footer.includes("download-dialog"))
+    throw new Error("build-pages: no download sheet after the footer");
+  const dlBtn = `<a class="btn btn-primary" href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">${t.download}</a>`;
   const cards = Object.fromEntries(
     [
       ...feat.matchAll(
@@ -198,6 +269,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       .replace(/(<meta property="og:description" content=")[^"]*/, `$1${clip(plain(desc))}`)
       .replace(/Penny\/((?:en\/)?)features\.html"/g, `Penny/$1${file}"`);
     let bar = chrome.replace(/features\.html" hreflang/g, `${file}" hreflang`);
+    const foot = footer.replace(/features\.html" hreflang/g, `${file}" hreflang`);
     if (current === "features") bar = bar.replace("<summary>", '<summary aria-current="page">');
     else if (current)
       bar = bar.replaceAll(
@@ -205,18 +277,73 @@ for (const [lang, t] of Object.entries(LANGS)) {
         `<li><a href="${current}" aria-current="page">`,
       );
     built.push(file);
+    // The hero screenshot is the page's LCP: fetch it with the stylesheet, not after the layout. Its dark twin has its own
+    // preload, so each visitor fetches one (a manual theme choice that differs from the system's costs one extra fetch).
+    const hero = body.match(/page-hero">[\s\S]*?<img src="([^"]+)"/)?.[1];
+    const preload = hero
+      ? [
+          [hero, "light"],
+          [darkShot(hero), "dark"],
+        ]
+          .filter(([u]) => u)
+          .map(
+            ([
+              u,
+              scheme,
+            ]) => `<link rel="preload" as="image" href="${u}" imagesrcset="${u} 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: ${scheme})">
+`,
+          )
+          .join("")
+      : "";
     write(
       t.dir + file,
-      pageHead +
+      pageHead.replace(/(<link rel="stylesheet" href="[^"]*assets\/site)/, `${preload}$1`) +
         `<script type="application/ld+json">${jsonLd(ld || pageLd(file, title, desc))}</script>\n` +
-        `</head>\n<body>\n${bar}\n${NOTE}<main id="main">\n${body}</main>\n\n${footer}\n` +
-        `<script type="module" src="${t.up}theme.js?v=0.5.0-29"></script>\n<script type="module" src="${t.up}site.js?v=0.5.0-70"></script>\n<script type="module" src="${t.up}os-lead.js"></script>\n</body>\n</html>\n`,
+        `</head>\n<body>\n${bar}\n${NOTE}<main id="main">\n${body}</main>\n\n${foot}\n` +
+        `<script type="module" src="${t.up}assets/site-chrome.js?v=3"></script>\n<script type="module" src="${t.up}theme.js?v=0.5.0-29"></script>\n<script type="module" src="${t.up}site.js?v=0.5.0-72"></script>\n<script type="module" src="${t.up}os-lead.js"></script>\n</body>\n</html>\n`,
     );
   };
+  // ---- the other hand-written pages: the same top bar, footer and stylesheet as every other page ----
+  for (const name of ["install.html", "privacy.html", "terms.html"]) {
+    const swap = (s) => s.replace(/features\.html" hreflang/g, `${name}" hreflang`);
+    let h = read(t.dir + name)
+      .replace(
+        /(?:<a class="skip"[^\n]*\n\n?)?<header class="nav">[\s\S]*?<\/header>\n/,
+        swap(chrome),
+      )
+      .replace(
+        /<link rel="stylesheet" href="((?:\.\.\/)?)styles\.css\?v=[^"]*">/,
+        '<link rel="stylesheet" href="$1assets/site.css?v=1">',
+      )
+      .replace(/assets\/fonts\/assistant-/g, "assets/fonts/rubik-")
+      .replace(/<link rel="icon"[^>]*>/, grab(head, /<link rel="icon"[^>]*>/, "favicon")[0]);
+    // The saved language pick (and Auto) must hold on every page, these included.
+    if (!h.includes("lang.js"))
+      h = h.replace(/<link rel="stylesheet"/, `<script src="${t.up}lang.js?v=2"></script>\n$&`);
+    h = h.includes("<footer>")
+      ? h.replace(FOOTER, swap(footer))
+      : h.replace(/<\/main>\n\n?/, `</main>\n\n${swap(footer)}\n`);
+    // The install page ends like the guides hub: where to go when something is still unclear.
+    if (name === "install.html" && !h.includes('class="end-band"'))
+      h = h.replace(
+        /\n<\/main>/,
+        `\n  <section class="end-band">\n    <div class="wrap">\n      <div class="end-cta">\n        <div>\n          <h2>${t.gx.stuck[0]}</h2>\n          <p>${t.gx.stuck[1]}</p>\n        </div>\n        <div class="cta"><a class="btn btn-primary btn-lg" href="faq.html">${t.gx.toFaq}</a><a class="btn btn-ghost btn-lg" href="help.html">${t.gx.toHelp}</a></div>\n      </div>\n    </div>\n  </section>\n</main>`,
+      );
+    if (!h.includes("assets/site-chrome.js"))
+      h = h.replace(
+        /<script type="module" src="((?:\.\.\/)?)theme\.js/,
+        '<script type="module" src="$1assets/site-chrome.js?v=3"></script>\n$&',
+      );
+    write(t.dir + name, h);
+  }
+
   const crumbs = (parentHref, parent, here) =>
     `      <nav class="crumbs" aria-label="${t.crumbs}"><a href="${parentHref}">${parent}</a><span aria-hidden="true">/</span><span aria-current="page">${here}</span></nav>\n`;
-  const pageHead = (crumb, h1, lead, cta = "") =>
-    `  <div class="page-head">\n    <div class="wrap">\n${crumb}      <h1>${h1}</h1>\n      <p class="lead">${lead}</p>\n${cta}    </div>\n  </div>\n\n`;
+  // A feature page's head stands beside its first screenshot (`shot`), like the homepage's hero.
+  const pageHead = (crumb, h1, lead, cta = "", shot = "") =>
+    shot
+      ? `  <div class="page-head page-hero">\n    <div class="wrap">\n      <div class="hero-copy">\n${crumb}      <h1>${h1}</h1>\n      <p class="lead">${lead}</p>\n${cta}      </div>\n      ${shot.replace(' loading="lazy"', ' fetchpriority="high"')}\n    </div>\n  </div>\n\n`
+      : `  <div class="page-head">\n    <div class="wrap">\n${crumb}      <h1>${h1}</h1>\n      <p class="lead">${lead}</p>\n${cta}    </div>\n  </div>\n\n`;
   const shotTag = (s) => {
     const src = `${t.up}${path.posix.dirname(s.shot)}/${lang}/${path.posix.basename(s.shot)}.webp`;
     if (
@@ -227,27 +354,57 @@ for (const [lang, t] of Object.entries(LANGS)) {
       throw new Error(`build-pages: no screenshot ${s.shot} for ${lang}`);
     return `<a class="shot" href="${src}"><img src="${src}" width="1440" height="900" alt="${s.alt ?? ""}" loading="lazy" decoding="async"></a>`;
   };
-  const steps = (sections, numbered = false) => {
+  // The sections, in order. One with a picture is a full-width band beside it; a run of text-only sections is one band of
+  // cards (2 or 3 across), so short sections read as a set instead of a tall stack of near-empty bands.
+  // `icon` marks each card (the feature's own glyph); `numbered` puts the step number there instead (guides).
+  const steps = (sections, numbered = false, icon = "") => {
     let flip = false;
+    const num = (i) =>
+      numbered
+        ? `<span class="num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>\n        `
+        : "";
+    const ticks = (s) =>
+      s.list
+        ? `\n        <ul class="ticks">${s.list.map((x) => `<li>${x}</li>`).join("")}</ul>`
+        : "";
+    const blocks = [];
+    sections.forEach((s, i) => {
+      const isCard = !s.shot && !s.embed;
+      if (isCard && blocks.at(-1)?.cards) blocks.at(-1).cards.push([s, i]);
+      else blocks.push(isCard ? { cards: [[s, i]] } : { one: [s, i] });
+    });
     return (
-      sections
-        .map((s, i) => {
+      blocks
+        .map((b, k) => {
+          const band = `step${k % 2 ? "" : " tint"}`;
+          if (b.cards?.length > 1) {
+            const cols = b.cards.length % 3 === 0 || b.cards.length > 4 ? 3 : 2;
+            const mark = (i) =>
+              icon && !numbered
+                ? `<div class="glyph" aria-hidden="true">${typeof icon === "function" ? icon(i) : icon}</div>\n          `
+                : "";
+            return (
+              `  <section class="${band} step-cards">\n    <div class="wrap">\n      <div class="cards cards-${cols}">\n` +
+              b.cards
+                .map(
+                  ([s, i]) =>
+                    `        <div class="card">\n          ${mark(i)}${num(i)}<h2>${s.h}</h2>\n          <p>${s.p}</p>${ticks(s)}\n        </div>\n`,
+                )
+                .join("") +
+              `      </div>\n    </div>\n  </section>\n`
+            );
+          }
+          const [s, i] = b.one ?? b.cards[0];
           const inline = s.embed && INLINE.has(s.embed) ? "\n        " + EMBED[s.embed]() : "";
           const visual =
             s.embed && !INLINE.has(s.embed) ? EMBED[s.embed]() : s.shot ? shotTag(s) : "";
           const copy =
-            `<div class="copy">\n        ` +
-            (numbered
-              ? `<span class="num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>\n        `
-              : "") +
-            `<h2>${s.h}</h2>\n        <p>${s.p}</p>` +
-            (s.list
-              ? `\n        <ul class="ticks">${s.list.map((x) => `<li>${x}</li>`).join("")}</ul>`
-              : "") +
+            `<div class="copy">\n        ${num(i)}<h2>${s.h}</h2>\n        <p>${s.p}</p>` +
+            ticks(s) +
             inline +
             `\n      </div>`;
           const cls = visual ? `wrap spread${(flip = !flip) ? "" : " flip"}` : "wrap narrow";
-          return `  <section class="step${i % 2 ? "" : " tint"}">\n    <div class="${cls}">\n      ${copy}${visual ? "\n      " + visual : ""}\n    </div>\n  </section>\n`;
+          return `  <section class="${band}">\n    <div class="${cls}">\n      ${copy}${visual ? "\n      " + visual : ""}\n    </div>\n  </section>\n`;
         })
         .join("\n") + "\n"
     );
@@ -307,6 +464,22 @@ for (const [lang, t] of Object.entries(LANGS)) {
       .join("") +
     `      </div>\n`;
 
+  // The shared ending: download, or see every feature. Feature and comparison pages close with it.
+  const fx = {
+    he: [
+      "כל הכסף של הבית, במקום אחד.",
+      "חינם וקוד פתוח, על המחשב שלכם. מורידים, מחברים חשבון ראשון ורואים את התמונה.",
+      "לכל הפיצ'רים",
+    ],
+    en: [
+      "All of your household's money, in one place.",
+      "Free and open source, on your own computer. Download it, connect your first account and see the full picture.",
+      "All features",
+    ],
+  }[lang];
+  const endCta = `      <div class="end-cta">\n        <div>\n          <h2>${fx[0]}</h2>\n          <p>${fx[1]}</p>\n        </div>\n        <div class="cta">${dlBtn.replace("btn btn-primary", "btn btn-primary btn-lg")}<a class="btn btn-ghost btn-lg" href="features.html">${fx[2]}</a></div>\n      </div>\n`;
+  const endBandDl = `  <section class="end-band">\n    <div class="wrap">\n${endCta}    </div>\n  </section>\n\n`;
+
   // ---- feature pages ----
   for (const p of features) {
     const c = p[lang];
@@ -314,6 +487,39 @@ for (const [lang, t] of Object.entries(LANGS)) {
     if (!card) throw new Error(`build-pages: no card f-${p.id} in ${t.dir}features.html`);
     const file = featureFile(p);
     const cta = `      <div class="cta">${dlBtn}</div>\n`;
+    // The hero shows the first section's picture: its screenshot, else a block that stands beside text (the Telegram chat,
+    // the privacy ledger), else the feature at a glance (its card's line and ticks from features.html).
+    const [first, ...rest] = c.sections;
+    const sideEmbed = first.embed && !INLINE.has(first.embed);
+    const ticks = grab(
+      feat,
+      new RegExp(`id="f-${p.id}">.*?<ul class="ticks">(.*?)</ul>`),
+      `ticks f-${p.id}`,
+    )[1];
+    const heroVisual = first.shot
+      ? shotTag(first)
+      : sideEmbed
+        ? EMBED[first.embed]()
+        : `<div class="fx-glance"><div class="glyph" aria-hidden="true">${card.icon}</div><p>${card.blurb}</p><ul class="ticks">${ticks}</ul></div>`;
+    const sections = [
+      { ...first, shot: undefined, embed: sideEmbed ? undefined : first.embed },
+      ...rest,
+    ];
+    // One divider system: bands after the hero alternate tint and plain, whatever mix of bands the page has.
+    let band = 0;
+    const alternate = (html) =>
+      html.replace(/<section([^>]*)>/g, (m, attrs) => {
+        const cls = (attrs.match(/class="([^"]*)"/)?.[1] ?? "")
+          .split(" ")
+          .filter((x) => x && x !== "tint");
+        if (band++ % 2 === 0) cls.push("tint");
+        const rest = attrs.replace(/\s*class="[^"]*"/, "");
+        return `<section${cls.length ? ` class="${cls.join(" ")}"` : ""}${rest}>`;
+      });
+    const related = featureCards(t.related, p.related, p.slug).replace(
+      /    <\/div>\n  <\/section>\n\n$/,
+      `${endCta}    </div>\n  </section>\n\n`,
+    );
     shell({
       file,
       title: card.title,
@@ -321,18 +527,58 @@ for (const [lang, t] of Object.entries(LANGS)) {
       current: "features",
       ld: faqLd(file, c.faq),
       body:
-        pageHead(crumbs("features.html", t.features, card.title), c.h1, c.intro, cta) +
-        steps(c.sections) +
-        know(c.know) +
-        faq(c.faq) +
-        featureCards(t.related, p.related, p.slug),
+        pageHead(crumbs("features.html", t.features, card.title), c.h1, c.intro, cta, heroVisual) +
+        alternate(
+          steps(sections, false, (i) => featureIcon(p.slug, i) ?? card.icon) +
+            know(c.know) +
+            faq(c.faq) +
+            related,
+        ),
     });
   }
 
-  // ---- guides ----
-  for (const p of guides) {
+  // ---- guides: an article with a contents list, numbered steps, callouts and a way on (site-guides.css, prefix gx-) ----
+  const g = t.gx;
+  const ARW = `<svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>`;
+  const more = (href, text, cls = "more") =>
+    `<a class="${cls}" href="${href}"><span>${text}</span>${ARW}</a>`;
+  const gMeta = (p) =>
+    `      <dl class="gx-meta">\n        <div><dt>${g.time}</dt><dd>${p[lang].time}</dd></div>\n        <div><dt>${g.level}</dt><dd>${g.levels[p.level]}</dd></div>\n` +
+    `        <div class="gx-needs"><dt>${g.needs}</dt><dd><ul>${p[lang].needs.map((x) => `<li>${x}</li>`).join("")}</ul></dd></div>\n      </dl>\n`;
+  const callout = (x) => {
+    const { kind = "note", text } = typeof x === "string" ? { text: x } : x;
+    if (!g.callout[kind]) throw new Error(`build-pages: unknown callout kind ${kind}`);
+    return `        <div class="gx-callout gx-${kind}"><p><b>${g.callout[kind]}</b> ${text}</p></div>\n`;
+  };
+  const gStep = (s, i) =>
+    `        <li class="gx-step" id="step-${i + 1}">\n          <span class="gx-n" aria-hidden="true">${i + 1}</span>\n          <h2>${s.h}</h2>\n          <p>${s.p}</p>` +
+    (s.list
+      ? `\n          <ul class="ticks">${s.list.map((x) => `<li>${x}</li>`).join("")}</ul>`
+      : "") +
+    (s.cmd
+      ? `\n          <div class="cmd gx-cmd"><pre tabindex="0" dir="ltr">${s.cmd}</pre><button class="copy-btn" type="button" data-copy hidden>${g.copy}</button></div>`
+      : "") +
+    (s.shot ? `\n          <figure class="gx-shot">${shotTag(s)}</figure>` : "") +
+    `\n        </li>\n`;
+  // The guides in the hub's order (by group); the numbers and "next guide" follow it.
+  const order = Object.keys(g.groups).flatMap((id) => guides.filter((p) => p.group === id));
+  const guideCard = (p, hx = "h3") =>
+    `        <a class="feat gx-card" href="guide-${p.slug}.html"><span class="gx-card-n" aria-hidden="true">${String(order.indexOf(p) + 1).padStart(2, "0")}</span><${hx}>${p[lang].h1}</${hx}><p>${p[lang].desc}</p><span class="gx-card-meta">${p[lang].time} · ${g.levels[p.level]}</span><span class="more"><span>${g.read}</span>${ARW}</span></a>\n`;
+  const endBand = (links) =>
+    `  <section class="end-band">\n    <div class="wrap">\n      <div class="end-cta">\n        <div>\n          <h2>${g.stuck[0]}</h2>\n          <p>${g.stuck[1]}</p>\n        </div>\n        <div class="cta">${links.map(([href, text], k) => `<a class="btn btn-lg ${k ? "btn-ghost" : "btn-primary"}" href="${href}">${text}</a>`).join("")}</div>\n      </div>\n    </div>\n  </section>\n\n`;
+  const topics = (items) =>
+    `  <nav class="faq-topics gx-topics" aria-label="${lang === "he" ? "נושאים" : "Topics"}">\n    ${items.map(([id, h]) => `<a href="#${id}">${h}</a>`).join("\n    ")}\n  </nav>\n\n`;
+  guides.forEach((p) => {
     const c = p[lang];
+    if (!c.time || !c.needs?.length || !g.levels[p.level] || !g.groups[p.group])
+      throw new Error(`build-pages: guide ${p.slug} needs time, needs, level and group`);
     const file = `guide-${p.slug}.html`;
+    const next = order[(order.indexOf(p) + 1) % order.length];
+    const toc = [
+      ...c.sections.map((s, i) => [`step-${i + 1}`, s.h]),
+      ...(c.know?.length ? [["know", t.know]] : []),
+      ...(c.faq?.length ? [["faq", t.faq]] : []),
+    ];
     shell({
       file,
       title: c.title,
@@ -340,13 +586,30 @@ for (const [lang, t] of Object.entries(LANGS)) {
       current: "guides.html",
       ld: faqLd(file, c.faq),
       body:
-        pageHead(crumbs("guides.html", t.guides, c.title), c.h1, c.intro) +
-        steps(c.sections, true) +
-        know(c.know) +
-        faq(c.faq) +
-        featureCards(t.used, p.related, p.slug),
+        pageHead(crumbs("guides.html", t.guides, c.title), c.h1, c.intro, gMeta(p)) +
+        `  <div class="wrap gx-article">\n    <details class="gx-toc" open data-gx-toc>\n      <summary>${g.onPage}</summary>\n      <ol>\n` +
+        toc.map(([id, h]) => `        <li><a href="#${id}">${h}</a></li>\n`).join("") +
+        `      </ol>\n    </details>\n    <div class="gx-body">\n      <ol class="gx-steps">\n` +
+        c.sections.map(gStep).join("") +
+        `      </ol>\n` +
+        (c.know?.length
+          ? `      <section id="know" class="gx-know">\n        <h2>${t.know}</h2>\n${c.know.map(callout).join("")}      </section>\n`
+          : "") +
+        (c.faq?.length
+          ? `      <section id="faq" class="gx-faq">\n        <h2>${t.faq}</h2>\n        <div class="faq">\n` +
+            c.faq
+              .map(([q, a]) => `          <details><summary>${q}</summary><p>${a}</p></details>\n`)
+              .join("") +
+            `        </div>\n      </section>\n`
+          : "") +
+        `    </div>\n  </div>\n\n` +
+        `  <section class="gx-next-band">\n    <div class="wrap">\n      <p class="gx-kicker">${g.next}</p>\n      <div class="gx-next">\n` +
+        guideCard(next, "h2") +
+        `      </div>\n      <p class="gx-all">${more("guides.html", t.moreGuides)}</p>\n    </div>\n  </section>\n\n` +
+        featureCards(t.used, p.related, p.slug) +
+        `<script type="module" src="${t.up}assets/site-guides.js?v=1"></script>\n`,
     });
-  }
+  });
   const gi = t.guidesIndex;
   shell({
     file: "guides.html",
@@ -355,9 +618,22 @@ for (const [lang, t] of Object.entries(LANGS)) {
     current: "guides.html",
     body:
       pageHead("", gi.h1, gi.lead) +
-      `  <section class="tint">\n    <div class="wrap">\n` +
-      linkCards(guides.map((p) => [`guide-${p.slug}.html`, p[lang].h1, p[lang].desc])) +
-      `    </div>\n  </section>\n\n`,
+      topics(Object.entries(g.groups).map(([id, [h]]) => [id, h])) +
+      Object.entries(g.groups)
+        .map(
+          ([id, [h, lead]]) =>
+            `  <section class="gx-group" id="${id}">\n    <div class="wrap">\n      <div class="gx-group-head">\n        <h2>${h}</h2>\n        <p>${lead}</p>\n      </div>\n      <div class="gx-cards">\n` +
+            order
+              .filter((p) => p.group === id)
+              .map((p) => guideCard(p))
+              .join("") +
+            `      </div>\n    </div>\n  </section>\n\n`,
+        )
+        .join("") +
+      endBand([
+        ["faq.html", g.toFaq],
+        ["help.html", g.toHelp],
+      ]),
   });
 
   // ---- comparisons: Penny's column and one other, cut from the table on the home page ----
@@ -401,7 +677,8 @@ for (const [lang, t] of Object.entries(LANGS)) {
           )
           .join("") +
         `</tbody></table></div>\n      ${sources}\n      <div class="choose"><div><h2>${c.usTitle}</h2><p>${c.us}</p></div><div><h2>${c.themTitle}</h2><p>${c.them}</p></div></div>\n` +
-        `      <p class="map-more"><a class="btn btn-ghost" href="compare.html#compare">${t.fullTable}</a></p>\n      <p class="more-links">${t.otherCompare}: ${others.join("")}</p>\n    </div>\n  </section>\n\n`,
+        `      <p class="map-more"><a class="btn btn-ghost" href="compare.html#compare">${t.fullTable}</a></p>\n      <p class="more-links">${t.otherCompare}: ${others.join("")}</p>\n    </div>\n  </section>\n\n` +
+        endBandDl,
     });
   }
   const ci = compare.index[lang];
@@ -427,10 +704,11 @@ for (const [lang, t] of Object.entries(LANGS)) {
       ) +
       `    </div>\n  </section>\n\n` +
       partial.replace(/<h2>.*?<\/h2>/, `<h2>${t.comparisonTable}</h2>`) +
-      "\n",
+      "\n" +
+      endBandDl,
   });
 
-  // ---- help ----
+  // ---- help: the groups, with the same in-page topic links as the FAQ ----
   const hp = help[lang];
   shell({
     file: "help.html",
@@ -439,37 +717,69 @@ for (const [lang, t] of Object.entries(LANGS)) {
     current: null,
     body:
       pageHead("", hp.h1, hp.lead) +
+      topics(hp.groups.map((x) => [x.id, x.h])) +
       hp.groups
         .map(
-          (g, i) =>
-            `  <section${i % 2 ? "" : ' class="tint"'}>\n    <div class="wrap">\n      <div class="head">\n        <h2>${g.h}</h2>\n        <p>${g.p}</p>\n      </div>\n` +
-            linkCards(g.links, "h3") +
+          (x) =>
+            `  <section class="gx-group" id="${x.id}">\n    <div class="wrap">\n      <div class="gx-group-head">\n        <h2>${x.h}</h2>\n        <p>${x.p}</p>\n      </div>\n` +
+            linkCards(x.links, "h3").replace('class="feat-grid"', 'class="feat-grid gx-cards"') +
             `    </div>\n  </section>\n\n`,
         )
-        .join(""),
+        .join("") +
+      endBand([
+        ["faq.html", g.toFaq],
+        ["guides.html", g.toGuides],
+      ]),
   });
 
   // ---- frequently asked questions ----
   const fq = faqPage[lang];
   const faqItems = fq.topics.flatMap((topic) => topic.questions);
-  const topicNav = `  <nav class="faq-topics" aria-label="${lang === "he" ? "נושאים" : "Topics"}">\n    ${fq.topics.map((topic) => `<a href="#${topic.id}">${topic.h}</a>`).join("\n    ")}\n  </nav>\n\n`;
-  const faqGroups = fq.topics
-    .map(
-      (topic) =>
-        `  <section class="faq-topic" id="${topic.id}">\n    <div class="wrap faq-topic-wrap">\n      <div class="faq-topic-title"><h2>${topic.h}</h2><span>${String(topic.questions.length).padStart(2, "0")}</span></div>\n      <div class="faq">\n` +
-        topic.questions
-          .map(([q, a]) => `        <details><summary>${q}</summary><p>${a}</p></details>\n`)
-          .join("") +
-        `      </div>\n    </div>\n  </section>\n\n`,
-    )
-    .join("");
+  const fqIcon = {
+    chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/>',
+    book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z"/><path d="M8 7h7"/>',
+  };
+  const svg = (d) =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  // Two columns: who to ask on the side (sticky on desktop), every question in cards on the other.
+  const faqBody =
+    `  <section class="fq">\n    <div class="wrap fq-grid">\n      <aside class="fq-side">\n        <p class="fq-eyebrow">${fq.eyebrow}</p>\n        <h1>${fq.h1}</h1>\n        <p class="lead">${fq.lead}</p>\n        <ul class="fq-help">\n` +
+    fq.help
+      .map(
+        ([href, icon, h, sub]) =>
+          `          <li><a class="fq-help-card" href="${href}"${href.startsWith("http") ? ' rel="noopener"' : ""}><span class="fq-help-ico">${svg(fqIcon[icon])}</span><span><strong>${h}</strong><small>${sub}</small></span></a></li>\n`,
+      )
+      .join("") +
+    `        </ul>\n      </aside>\n      <div class="fq-main">\n` +
+    `        <label class="fq-search">${svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')}<span class="sr">${fq.search}</span><input type="search" placeholder="${fq.search}" data-faq-search autocomplete="off"></label>\n` +
+    `        <nav class="fq-topics" aria-label="${lang === "he" ? "נושאים" : "Topics"}">${fq.topics.map((x) => `<a href="#${x.id}">${x.h}</a>`).join("")}</nav>\n` +
+    fq.topics
+      .map(
+        (topic) =>
+          `        <section class="fq-group" id="${topic.id}">\n          <h2>${topic.h}</h2>\n          <div class="fq-list">\n` +
+          topic.questions
+            .map(
+              ([q, a]) =>
+                `            <details class="fq-item"><summary><span>${q}</span><span class="fq-pm" aria-hidden="true"></span></summary><p>${a}</p></details>\n`,
+            )
+            .join("") +
+          `          </div>\n        </section>\n`,
+      )
+      .join("") +
+    `        <p class="fq-empty" data-faq-empty hidden>${fq.empty}</p>\n      </div>\n    </div>\n  </section>\n\n`;
   shell({
     file: "faq.html",
     title: fq.title,
     desc: fq.desc,
     current: "faq.html",
     ld: faqLd("faq.html", faqItems),
-    body: pageHead("", fq.h1, fq.lead) + topicNav + faqGroups,
+    body:
+      faqBody +
+      endBand([
+        ["guides.html", g.toGuides],
+        ["help.html", g.toHelp],
+      ]),
   });
 }
 
@@ -483,6 +793,17 @@ for (const file of new Set(built))
     map = map.replace("</urlset>", entry + "</urlset>");
   }
 write("sitemap.xml", map);
+
+// ---- every page that links the design layer links the bundle, with a content hash ----
+for (const dir of ["", "en/"])
+  for (const f of fs.readdirSync(path.join(SITE, dir)).filter((x) => x.endsWith(".html"))) {
+    const h = read(dir + f);
+    const out = h.replace(
+      /assets\/site(?:\.bundle)?\.css\?v=[^"]*/,
+      `assets/site.bundle.css?v=${BUNDLE_V}`,
+    );
+    if (out !== h) write(dir + f, out);
+  }
 console.log(
   `Built ${new Set(built).size} pages in 2 languages: ${features.length} features, ${guides.length} guides, ${compare.pages.length} comparisons, help and FAQ.`,
 );

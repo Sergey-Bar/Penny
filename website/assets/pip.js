@@ -24,6 +24,11 @@ const LOOKS = [
   ["1601", "טבע", "Nature"], ["1701", "דוגמאות וטכנולוגיה", "Patterns and tech"],
 ];
 const HEX = /^#[0-9a-f]{6}$/i;
+// A page can ask for a fixed, quieter Pip (<body data-pip-fixed>): 70% of the size, in the colour the page's CSS gives
+// .pip-pet (so it follows the theme), without the customizer or any saved look, and still until first opened.
+const FIXED = document.body.hasAttribute("data-pip-fixed");
+const SCALE = FIXED ? 0.7 : 1;
+const narrow = matchMedia("(max-width: 640px)");
 
 const store = (area, key, value) => {
   try {
@@ -81,13 +86,20 @@ if (store(sessionStorage, HIDE) !== "1") {
         ],
       };
 
-  let pet = load();
+  let pet = FIXED ? { name: "", color: "", size: "m", skin: "", roundness: null } : load();
   const name = () => pet.name || T.fallback;
-  const still = () => root.classList.contains("motion-off") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let awake = !FIXED;
+  const still = () => !awake || root.classList.contains("motion-off") || matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Pip's own blue unless another colour is picked: it reads on the light page and on the dark one.
   // A fixed value, not a CSS variable: the face paints its colour as an SVG fill, and the home page turns --link to ink.
   const BLUE = "#2f6bff";
-  const ink = () => BLUE;
+  // A computed colour ("rgb(r, g, b)" or "color(srgb r g b)") as #rrggbb, the form the face takes.
+  const toHex = (c) => {
+    const n = (c.match(/[\d.]+/g) ?? []).map(Number);
+    const rgb = c.startsWith("color(") ? n.slice(0, 3).map((v) => v * 255) : n.slice(0, 3);
+    return "#" + rgb.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+  };
+  const ink = () => (FIXED ? toHex(getComputedStyle(wrap).color) : BLUE);
   const el = (tag, props, ...kids) => {
     const node = Object.assign(document.createElement(tag), props);
     node.append(...kids);
@@ -106,12 +118,15 @@ if (store(sessionStorage, HIDE) !== "1") {
   line.setAttribute("role", "status");
   const openBtn = el("button", { type: "button", className: "pip-link", textContent: T.custom });
   const hideBtn = el("button", { type: "button", className: "pip-link", textContent: T.hide });
-  const bubble = el("div", { className: "pip-bubble", hidden: true }, line, el("div", { className: "pip-row" }, openBtn, hideBtn));
+  const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const bubbleX = el("button", { type: "button", className: "pip-close pip-bubble-x", innerHTML: X });
+  const bubble = el("div", { className: "pip-bubble", hidden: true }, bubbleX, line, el("div", { className: "pip-row" }, ...(FIXED ? [hideBtn] : [openBtn, hideBtn])));
 
   // The customizer: the same choices the app gives (name, colour, size, look, head shape).
   const heading = el("h2", { className: "pip-title", id: "pip-title" });
   const closeBtn = el("button", { type: "button", className: "pip-close", innerHTML: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>' });
   closeBtn.setAttribute("aria-label", T.close);
+  bubbleX.setAttribute("aria-label", T.close);
   const nameInput = el("input", { type: "text", maxLength: 24, placeholder: T.fallback, autocomplete: "off", name: "pip-name" });
   const swatches = el("div", { className: "pip-swatches" });
   swatches.setAttribute("role", "radiogroup");
@@ -154,7 +169,7 @@ if (store(sessionStorage, HIDE) !== "1") {
   );
   panel.setAttribute("role", "dialog");
   panel.setAttribute("aria-labelledby", "pip-title");
-  wrap.append(panel, bubble, btn);
+  wrap.append(...(FIXED ? [] : [panel]), bubble, btn);
   document.body.append(wrap);
 
   // A look's shade closest to the chosen colour, so the colour still matters under a skin.
@@ -179,7 +194,7 @@ if (store(sessionStorage, HIDE) !== "1") {
   let skinJob = 0;
   /** Puts the saved choices on the face and into the controls. */
   function apply() {
-    const px = innerWidth < 560 ? PHONE[pet.size] : SIZES[pet.size]; // a phone has less room, so every size is a step smaller
+    const px = Math.round((narrow.matches ? 40 : innerWidth < 560 ? PHONE[pet.size] : SIZES[pet.size]) * SCALE); // up to 640px Pip is one compact corner bubble // a phone has less room, so every size is a step smaller
     const color = pet.color || ink();
     wrap.style.setProperty("--pip", px + "px");
     face.setAttribute("size", String(px));
@@ -215,6 +230,7 @@ if (store(sessionStorage, HIDE) !== "1") {
   // Reactions: play one, then settle back.
   let settle;
   const react = (action, ms = 2600) => {
+    if (!awake) return;
     void face.play?.(action);
     clearTimeout(settle);
     settle = setTimeout(() => void face.play?.("idle"), ms);
@@ -227,6 +243,7 @@ if (store(sessionStorage, HIDE) !== "1") {
     apply();
   });
   apply();
+  narrow.addEventListener("change", apply);
 
   let n = 0;
   let timer;
@@ -241,6 +258,10 @@ if (store(sessionStorage, HIDE) !== "1") {
   };
   btn.addEventListener("click", () => {
     if (!panel.hidden) return closePanel();
+    if (!awake) {
+      awake = true;
+      apply();
+    }
     react("love");
     const lines = T.lines(name());
     line.textContent = lines[n++ % lines.length];
@@ -255,6 +276,7 @@ if (store(sessionStorage, HIDE) !== "1") {
     nameInput.focus();
   });
   closeBtn.addEventListener("click", () => closePanel(true));
+  bubbleX.addEventListener("click", () => { closeBubble(); btn.focus(); });
   hideBtn.addEventListener("click", () => {
     store(sessionStorage, HIDE, "1");
     wrap.remove();

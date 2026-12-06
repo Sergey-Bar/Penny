@@ -207,9 +207,14 @@ export async function fetchJSON<T>(url: string, init?: RequestInit): Promise<T> 
     let code: string | undefined;
     let details: unknown;
     try {
-      const parsed = JSON.parse(text) as { code?: unknown };
-      if (typeof parsed.code === "string") code = parsed.code;
+      const parsed = JSON.parse(text) as unknown;
       details = parsed;
+      // A null or primitive body is still a JSON answer; keep it as details instead of
+      // throwing while reading .code inside this try and losing both.
+      if (parsed && typeof parsed === "object" && "code" in parsed) {
+        const parsedCode = (parsed as { code?: unknown }).code;
+        if (typeof parsedCode === "string") code = parsedCode;
+      }
     } catch {
       // Not JSON; the friendly message handles the text.
     }

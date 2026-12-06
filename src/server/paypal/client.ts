@@ -54,7 +54,7 @@ const num = (value: unknown): number => {
 
 function retryAfterMs(response: Response): number | undefined {
   const raw = response.headers.get("retry-after");
-  const seconds = raw ? Number(raw) : NaN;
+  const seconds = raw ? Number(raw) : Number.NaN;
   return Number.isFinite(seconds) && seconds >= 0 ? seconds * 1000 : undefined;
 }
 

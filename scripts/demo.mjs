@@ -23,6 +23,10 @@ const PORT = requestedPort && requestedPort !== "0" ? requestedPort : "3000";
 const keep = process.argv.includes("--keep");
 const resetOnly = process.argv.includes("--reset-only");
 const readOnly = process.argv.includes("--read-only");
+// PENNY_DEMO_NOW=YYYY-MM-DD pins the demo's "today" (scripts/demo-clock.cjs), e.g. for scripts/capture-site-shots.mjs.
+const pinned = /^\d{4}-\d{2}-\d{2}$/.test(process.env.PENNY_DEMO_NOW ?? "")
+  ? process.env.PENNY_DEMO_NOW
+  : null;
 
 function clearDemoData() {
   if (!fs.existsSync(DEMO_DATA)) return;
@@ -58,7 +62,12 @@ console.log(`
   banking, three investment houses and five months of history. Every
   connection screen is filled in, but sync and AI are off: nothing leaves this app.
   Nothing here is real and no bank login is needed.
-  ${readOnly ? "Read-only: you can browse and preview, but nothing is saved." : "Changes are kept between runs."}
+  ${
+    pinned
+      ? `Today is pinned to ${pinned} (PENNY_DEMO_NOW).
+  `
+      : ""
+  }${readOnly ? "Read-only: you can browse and preview, but nothing is saved." : "Changes are kept between runs."}
   Press Ctrl+C to stop.
 `);
 
@@ -69,6 +78,13 @@ const child = spawn(process.execPath, [nextBin, "dev", "-H", "127.0.0.1", "-p", 
     ...process.env,
     PENNY_DATA_DIR: DEMO_DATA,
     PENNY_DEMO: "1",
+    ...(pinned
+      ? {
+          PENNY_DEMO_NOW: pinned,
+          NODE_OPTIONS:
+            `${process.env.NODE_OPTIONS ?? ""} --require "${path.join(ROOT, "scripts", "demo-clock.cjs").replaceAll("\\", "/")}"`.trim(),
+        }
+      : {}),
     ...(readOnly ? { PENNY_DEMO_READONLY: "1" } : {}),
   },
 });

@@ -1,12 +1,14 @@
-export const fmt = (n: number, locale: string, digits = 0) =>
-  n.toLocaleString(locale === "he" ? "he-IL" : "en-US", {
+export function fmt(n: number, locale: string, digits = 0): string {
+  return n.toLocaleString(locale === "he" ? "he-IL" : "en-US", {
     maximumFractionDigits: digits,
     minimumFractionDigits: digits,
   });
+}
 
 /** ₪ amount; the LTR isolate keeps the sign in front inside Hebrew text. */
-export const shekels = (n: number, locale: string) =>
-  `⁦${n < 0 ? "−" : ""}₪${fmt(Math.abs(n), locale)}⁩`;
+export function shekels(n: number, locale: string): string {
+  return `⁦${n < 0 ? "−" : ""}₪${fmt(Math.abs(n), locale)}⁩`;
+}
 
 /**
  * Rounds a money value to agorot without float drift: Math.round(1.005 * 100) is 100, not 101,
@@ -35,10 +37,22 @@ export function roundSums<T extends object>(input: T | T[], ...keys: (keyof T)[]
   return input;
 }
 
-/** Short ₪ amount (48.7K, 2.7M) in the same shape as `shekels`: sign, ₪, number, kept LTR inside Hebrew text. */
-export const compactShekels = (n: number, locale: string) =>
-  `⁦${n < 0 ? "−" : ""}₪${new Intl.NumberFormat(locale === "he" ? "he-IL" : "en-US", { notation: "compact", maximumFractionDigits: 1 }).format(Math.abs(n)).replace(/[\u200e\u200f]/g, "")}⁩`;
+/**
+ * Short ₪ amount (48.7K, 2.7M) in the same shape as `shekels`: sign, ₪, number, kept LTR inside
+ * Hebrew text. Compact suffixes are Latin (K/M/B) in both locales, so the locale only changes
+ * invisible direction marks, which are stripped below.
+ */
+export function compactShekels(n: number, locale: string): string {
+  const formatted = new Intl.NumberFormat(locale === "he" ? "he-IL" : "en-US", {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  })
+    .format(Math.abs(n))
+    .replace(/[\u200e\u200f]/g, "");
+  return `⁦${n < 0 ? "−" : ""}₪${formatted}⁩`;
+}
 
 /** Like shekels, with "+" on positive amounts too (income, money left). */
-export const signedShekels = (n: number, locale: string, digits = 0) =>
-  `⁦${n > 0 ? "+" : n < 0 ? "−" : ""}₪${fmt(Math.abs(n), locale, digits)}⁩`;
+export function signedShekels(n: number, locale: string, digits = 0): string {
+  return `⁦${n > 0 ? "+" : n < 0 ? "−" : ""}₪${fmt(Math.abs(n), locale, digits)}⁩`;
+}
