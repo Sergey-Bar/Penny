@@ -53,6 +53,9 @@ for (const list of document.querySelectorAll('[role="tablist"]')) {
   };
   addEventListener("hashchange", openFromHash);
   openFromHash();
+  // A shared link to a tab lands on that tab's content, not on the page head above it.
+  const landed = tabs.find((x) => x.dataset.tabHash && `#${x.dataset.tabHash}` === location.hash);
+  if (landed) document.getElementById(landed.getAttribute("aria-controls")).scrollIntoView({ block: "start" });
 }
 
 // A control elsewhere on the page can open a tab (the offer tiles do).
@@ -69,7 +72,7 @@ for (const btn of document.querySelectorAll("[data-copy]")) {
   const label = btn.textContent;
   btn.setAttribute("aria-live", "polite"); // so "Copied" is read out
   btn.addEventListener("click", async () => {
-    const text = btn.parentElement.querySelector("pre").textContent.trim();
+    const text = btn.dataset.copy || btn.parentElement.querySelector("pre").textContent.trim(); // a code on the button itself, or the command next to it
     try {
       await navigator.clipboard.writeText(text);
       btn.textContent = he ? "הועתק" : "Copied";

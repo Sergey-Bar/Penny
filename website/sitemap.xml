@@ -576,4 +576,14 @@
     <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/guide-lock-the-app-and-use-your-phone.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/guide-lock-the-app-and-use-your-phone.html"/>
   </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/meitav-trade.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/meitav-trade.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/meitav-trade.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/meitav-trade.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/meitav-trade.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/meitav-trade.html"/>
+  </url>
 </urlset>
