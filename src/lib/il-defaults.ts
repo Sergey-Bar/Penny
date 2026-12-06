@@ -77,6 +77,33 @@ export const IL = {
     service: { full: 2, short: 1 },
     aliyahByYear: [1, 3, 2.5, 1.5, 0.5],
     singleParent: 1,
+    /** Divorced/separated parent raising or supporting children: one point, never more than one. */
+    divorcedParent: 1,
+    /** "One parent" (the other parent died or is unknown): one point plus both child-point columns. */
+    soleParent: 1,
+    /** Remarried person (or their spouse) paying support to a former spouse: one point. */
+    exSpouseSupport: 1,
+    /** A child with a disability: 2 points, under section 45. */
+    disabledChild: 2,
+    /** Father in shared custody where the support/raising condition is met. */
+    sharedCustody: 1,
+    /** Section 44 alternative: 35% of institutional payments above 12.5% of taxable income. */
+    institutionCreditRate: 0.35,
+    institutionIncomeShare: 0.125,
+    year: 2026,
+    checkedOn: "2026-12-06",
+    sources: {
+      divorcedParent:
+        "https://www.kolzchut.org.il/he/%D7%A0%D7%A7%D7%95%D7%93%D7%95%D7%AA_%D7%96%D7%99%D7%9B%D7%95%D7%99_%D7%9E%D7%9E%D7%A1_%D7%94%D7%9B%D7%A0%D7%A1%D7%94_%D7%9C%D7%94%D7%95%D7%A8%D7%94_%D7%92%D7%A8%D7%95%D7%A9_%D7%90%D7%95_%D7%A4%D7%A8%D7%95%D7%93_%D7%A2%D7%91%D7%95%D7%A8_%D7%92%D7%99%D7%93%D7%95%D7%9C_%D7%99%D7%9C%D7%93%D7%99%D7%95",
+      soleParent:
+        "https://www.kolzchut.org.il/he/%D7%A0%D7%A7%D7%95%D7%93%D7%95%D7%AA_%D7%96%D7%99%D7%9B%D7%95%D7%99_%D7%9E%D7%9E%D7%A1_%D7%94%D7%9B%D7%A0%D7%A1%D7%94_%D7%9C%22%D7%94%D7%95%D7%A8%D7%94_%D7%90%D7%97%D7%93%22_%D7%A2%D7%91%D7%95%D7%A8_%D7%92%D7%99%D7%93%D7%95%D7%9C_%D7%99%D7%9C%D7%93%D7%99%D7%95",
+      exSpouseSupport:
+        "https://www.kolzchut.org.il/he/%D7%A0%D7%A7%D7%95%D7%93%D7%95%D7%AA_%D7%96%D7%99%D7%9B%D7%95%D7%99_%D7%9E%D7%9E%D7%A1_%D7%94%D7%9B%D7%A0%D7%A1%D7%94_%D7%91%D7%92%D7%99%D7%9F_%D7%AA%D7%A9%D7%9C%D7%95%D7%9D_%D7%9E%D7%96%D7%95%D7%A0%D7%95%D7%AA_%D7%9C%D7%91%D7%9F_%D7%96%D7%95%D7%92_%D7%9C%D7%A9%D7%A2%D7%91%D7%A8",
+      disabledChild: "https://www.gov.il/he/service/itc-request-for-tax-credits-disabled-relative",
+      sharedCustody:
+        "https://www.kolzchut.org.il/he/%D7%A0%D7%A7%D7%95%D7%93%D7%95%D7%AA_%D7%96%D7%99%D7%9B%D7%95%D7%99_%D7%9E%D7%9E%D7%A1_%D7%94%D7%9B%D7%A0%D7%A1%D7%94_%D7%9C%D7%94%D7%95%D7%A8%D7%94_%D7%92%D7%A8%D7%95%D7%A9_%D7%90%D7%95_%D7%A4%D7%A8%D7%95%D7%93_%D7%A2%D7%91%D7%95%D7%A8_%D7%92%D7%99%D7%93%D7%95%D7%9C_%D7%99%D7%9C%D7%93%D7%99%D7%95",
+      institutionRelative: "https://www.gov.il/he/service/itc116",
+    },
   },
   /** Donations (§46): 35% credit above ₪207/year, up to 30% of taxable income. 2026. https://www.kolzchut.org.il/he/זיכוי_ממס_הכנסה_בשל_תרומה_(סעיף_46) */
   donationCredit: { rate: 0.35, min: 207, maxShareOfIncome: 0.3 },

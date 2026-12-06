@@ -13,10 +13,13 @@ import { israelToday } from "@/lib/dates";
 import { IL } from "@/lib/il-defaults";
 import { reportedYearToDateDeposit } from "@/lib/pension-overview";
 import {
+  CREDIT_STRUCTURES,
   creditCheck,
   depositCeilingProgress,
   depositPlan,
+  FORM_135_URL,
   type CreditAnswers,
+  type CreditStructure,
 } from "@/lib/tax-benefits";
 
 /** Empty, negative or junk input counts as 0. */
@@ -137,12 +140,19 @@ export function CreditPointsChecker() {
   const locale = useLocale();
   const m = (x: number) => shekels(x, locale);
   const [sex, setSex] = useState<CreditAnswers["sex"]>("woman");
+  const [structure, setStructure] = useState<CreditStructure>("married");
   const [kids, setKids] = useState<string[]>(AGE_BANDS.map(() => "0"));
+  const [disabledChild, setDisabledChild] = useState("0");
+  const [institutionCost, setInstitutionCost] = useState("0");
   const [degree, setDegree] = useState<CreditAnswers["degree"]>("none");
   const [service, setService] = useState<CreditAnswers["service"]>("none");
   const [aliyah, setAliyah] = useState(0);
   const [flags, setFlags] = useState({
-    singleParent: false,
+    sharedCustody: false,
+    paysChildSupport: false,
+    remarried: false,
+    paysExSpouseSupport: false,
+    institutionalizedRelative: false,
     changedJobs: false,
     qualifyingTown: false,
   });
@@ -164,13 +174,18 @@ export function CreditPointsChecker() {
     setMoney({ ...money, donations: String(detected) });
   }
 
+  const totalKids = kids.reduce((sum, value) => sum + num(value), 0);
   const r = creditCheck({
     sex,
     children: kids.map(num),
+    structure,
+    singleParent: false,
+    ...flags,
+    disabledChild: num(disabledChild),
+    institutionAnnualCost: num(institutionCost),
     degree,
     service,
     aliyahYear: aliyah,
-    ...flags,
     monthlyGross: num(money.gross),
     donations: num(money.donations),
     lifeInsurance: num(money.lifeInsurance),
@@ -212,6 +227,15 @@ export function CreditPointsChecker() {
               { value: "man", label: t("man") },
             ]}
           />
+          <Segmented
+            label={t("q_structure")}
+            value={structure}
+            onChange={setStructure}
+            options={CREDIT_STRUCTURES.map((value) => ({
+              value,
+              label: t(`structure_${value}`),
+            }))}
+          />
           <div className="grid grid-cols-1 gap-4 min-[22rem]:grid-cols-2">
             {moneyField("gross")}
           </div>
@@ -233,7 +257,34 @@ export function CreditPointsChecker() {
               />
             ))}
           </div>
-          {flag("singleParent")}
+          {totalKids > 0 && (
+            <div className="grid grid-cols-1 gap-4 min-[22rem]:grid-cols-2">
+              <Field
+                id="cp-disabled-child"
+                label={t("q_disabledChild")}
+                value={disabledChild}
+                unit=""
+                set={setDisabledChild}
+              />
+            </div>
+          )}
+          {structure === "divorced" && (
+            <>
+              {flag("sharedCustody")}
+              {flag("paysChildSupport")}
+              {flag("remarried")}
+              {flags.remarried && flag("paysExSpouseSupport")}
+            </>
+          )}
+          {flag("institutionalizedRelative")}
+          {flags.institutionalizedRelative && (
+            <Field
+              id="cp-institution-cost"
+              label={t("f_institutionCost")}
+              value={institutionCost}
+              set={setInstitutionCost}
+            />
+          )}
         </section>
 
         <section className={group} aria-labelledby="cp-life">
@@ -302,6 +353,47 @@ export function CreditPointsChecker() {
             [t("r_pointValue"), m(IL.creditPointMonthly * 12)],
           ]}
         />
+        {r.lines.length > 0 && (
+          <div className="mt-4">
+            <h3 className="text-footnote font-semibold">{t("creditLinesTitle")}</h3>
+            <ul className="mt-2 space-y-1.5 text-footnote">
+              {r.lines.map((line) => (
+                <li key={line.id} className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="font-medium">{t(`line_${line.id}`)}</span>
+                  <span className="tabular-nums">
+                    {line.points > 0
+                      ? t("linePoints", { points: pts(line.points), amount: m(line.amount) })
+                      : m(line.amount)}
+                  </span>
+                  <span className="text-muted-foreground">
+                    {t("lineSource", { year: line.year, date: line.checkedOn })}
+                  </span>
+                  <a
+                    href={line.source}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    {t("sourceLink")}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <p className="mt-4 text-footnote">
+          <a
+            href={FORM_135_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-primary underline-offset-4 hover:underline"
+          >
+            {t("form135")}
+          </a>
+        </p>
+        <p className="mt-2 text-caption text-muted-foreground">
+          {t("estimateNote", { year: IL.year })}
+        </p>
       </Result>
 
       {r.checks.length > 0 && (

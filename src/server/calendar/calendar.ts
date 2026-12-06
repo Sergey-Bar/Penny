@@ -12,6 +12,8 @@ import { businessDeadlines } from "../business/vat";
 import { getTaxPack } from "../tax/packs";
 import { loadPensionHoldings } from "../pension/holdings";
 import { studyFundLiquidityDate } from "@/lib/pension-overview";
+import { getAppSettings } from "../db/queries/settings";
+import { aliyahTimeline } from "@/lib/aliyah-timeline";
 
 interface ReminderRow {
   id: number;
@@ -159,6 +161,23 @@ export function getCalendar(
       confidence: 1,
       asOf: fund.reportAsOf ?? today,
     });
+  }
+
+  const settings = getAppSettings(workspaceId);
+  if (settings.household.aliyahDate) {
+    for (const item of aliyahTimeline(settings.household.aliyahDate, today)) {
+      events.push({
+        id: `aliyah:${item.id}`,
+        date: item.lastDay,
+        title: settings.language === "en" ? item.label.en : item.label.he,
+        kind: "deadline",
+        source: "aliyah",
+        amount: null,
+        href: "/life",
+        confidence: 1,
+        asOf: today,
+      });
+    }
   }
 
   const reminders = getDb()

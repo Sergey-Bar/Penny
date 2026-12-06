@@ -951,6 +951,18 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/person-loans": {
+    "methods": ["GET", "POST", "PATCH", "DELETE"],
+    "roles": {
+      "GET": ["admin", "viewer", "editor"],
+      "POST": ["admin", "editor"],
+      "PATCH": ["admin", "editor"],
+      "DELETE": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/periodic": {
     "methods": ["GET", "POST", "PUT", "DELETE"],
     "roles": {

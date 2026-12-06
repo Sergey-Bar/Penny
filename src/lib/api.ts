@@ -2037,6 +2037,49 @@ export function undoSettlement(id: number) {
   return fetchJSON<unknown>(`/api/transactions/settle?id=${id}`, { method: "DELETE" });
 }
 
+export function getPersonLoans() {
+  return fetchJSON<{
+    loans: import("./person-loans").PersonLoan[];
+    totals: import("./person-loans").PersonLoanTotals;
+  }>("/api/person-loans");
+}
+
+export function addPersonLoan(loan: import("./person-loans").PersonLoanInput) {
+  return fetchJSON<{
+    loans: import("./person-loans").PersonLoan[];
+    totals: import("./person-loans").PersonLoanTotals;
+  }>("/api/person-loans", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ loan }),
+  });
+}
+
+export function addPersonLoanEvent(event: import("./person-loans").PersonLoanEventInput) {
+  return fetchJSON<{
+    loans: import("./person-loans").PersonLoan[];
+    totals: import("./person-loans").PersonLoanTotals;
+  }>("/api/person-loans", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ event }),
+  });
+}
+
+export function deletePersonLoan(id: number) {
+  return fetchJSON<{
+    loans: import("./person-loans").PersonLoan[];
+    totals: import("./person-loans").PersonLoanTotals;
+  }>(`/api/person-loans?id=${id}`, { method: "DELETE" });
+}
+
+export function deletePersonLoanEvent(id: number) {
+  return fetchJSON<{
+    loans: import("./person-loans").PersonLoan[];
+    totals: import("./person-loans").PersonLoanTotals;
+  }>(`/api/person-loans?eventId=${id}`, { method: "DELETE" });
+}
+
 export function getChildReport(member: string, month: string) {
   return fetchJSON<{
     child: import("./household").HouseholdMember;

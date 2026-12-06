@@ -1130,6 +1130,8 @@ export interface AssetsPayload {
   assets: Asset[];
   /** Pension, provident and study-fund rows, already parsed for the pension views. */
   pension?: import("./pension-overview").PensionHolding[];
+  /** Outstanding private loans with family and friends; separate from the assets list. */
+  privateLoans?: import("./person-loans").PersonLoanTotals;
   totals: {
     assets: number;
     liquid: number;

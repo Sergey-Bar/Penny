@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { parseHousehold } from "@/lib/household";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -10,6 +11,7 @@ let plan: typeof import("@/server/db/queries/plan");
 let planned: typeof import("@/server/db/queries/planned");
 let insurance: typeof import("@/server/db/queries/insurance");
 let assets: typeof import("@/server/db/queries/assets");
+let settings: typeof import("@/server/db/queries/settings");
 
 beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-cal-"));
@@ -23,6 +25,7 @@ beforeAll(async () => {
   planned = await import("@/server/db/queries/planned");
   insurance = await import("@/server/db/queries/insurance");
   assets = await import("@/server/db/queries/assets");
+  settings = await import("@/server/db/queries/settings");
 });
 
 describe("calendar with a database", () => {
@@ -119,6 +122,17 @@ describe("calendar with a database", () => {
       amount: 42_000,
       href: "/investments",
     });
+  });
+
+  it("puts aliyah benefit end dates on the calendar", () => {
+    settings.updateAppSettings(1, {
+      household: parseHousehold({ aliyahDate: "2024-01-15" }),
+    });
+    const events = calendar.getCalendar(1, "2024-01-01", "2032-12-31", "2026-01-01");
+    const aliyah = events.find((event) => event.source === "aliyah");
+    expect(aliyah).toMatchObject({ date: "2025-01-14", href: "/life" });
+    expect(events.some((event) => event.id === "aliyah:creditYear3")).toBe(true);
+    settings.updateAppSettings(1, { household: parseHousehold({}) });
   });
 
   it("rejects invalid reminders", () => {

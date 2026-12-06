@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseTrip, perPersonNight, tripMonthly, tripNights, tripTotal } from "@/lib/trip";
-import { kidProjection, parseKids, STATE_MONTHLY_PER_CHILD } from "@/lib/kids";
+import { childCostByHome, kidProjection, parseKids, STATE_MONTHLY_PER_CHILD } from "@/lib/kids";
 
 const trip = parseTrip({
   start: "2027-08-01",
@@ -81,7 +81,43 @@ describe("kid projection", () => {
         extraMonthly: 0,
         returnPct: 15,
         assetIds: [1],
+        otherHomeCosts: [],
       },
     ]);
+    expect(
+      parseKids([
+        {
+          memberId: "a",
+          otherHomeCosts: [
+            { date: "2026-02-03", amount: 120, category: "Clothes" },
+            { date: "bad", amount: 50 },
+            { date: "2026-02-04", amount: -3 },
+          ],
+        },
+      ])[0].otherHomeCosts,
+    ).toEqual([{ date: "2026-02-03", amount: 120, category: "Clothes" }]);
+  });
+});
+
+describe("child costs across two homes", () => {
+  it("sums this household and the other home, keeping each source and refunds", () => {
+    const summary = childCostByHome(
+      [
+        { date: "2026-02-01", amount: -100, category: "School", home: "own" },
+        { date: "2026-02-02", amount: 20, category: "School", home: "own" },
+        { date: "2026-02-03", amount: -80, category: "Clothes", home: "other" },
+        { date: "2025-12-31", amount: -999, category: "Old", home: "own" },
+      ],
+      "2026-02",
+    );
+    expect(summary).toMatchObject({
+      own: { month: 80, year: 80 },
+      other: { month: 80, year: 80 },
+      total: { month: 160, year: 160 },
+      hasOther: true,
+    });
+    expect(
+      childCostByHome([{ date: "2026-02-01", amount: 10, category: null }], "2026-02").hasOther,
+    ).toBe(false);
   });
 });

@@ -26,7 +26,7 @@ export function NetWorthView() {
   const q = useQuery({ queryKey: ["assets"], queryFn: getAssets });
   if (q.isError) return <DataState error onRetry={() => void q.refetch()} />;
   if (!q.data) return <DataState loading />;
-  const { totals, history, assets } = q.data;
+  const { totals, history, assets, privateLoans } = q.data;
   const since = new Date();
   since.setMonth(since.getMonth() - RANGES[range]);
   const points = Number.isFinite(RANGES[range])
@@ -156,6 +156,20 @@ export function NetWorthView() {
             );
           })}
         </ul>
+        {privateLoans && privateLoans.net !== 0 && (
+          <div className="mt-4 rounded-xl bg-muted/50 px-3 py-2 text-sm">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-muted-foreground">{t("privateLoans")}</span>
+              <bdi
+                data-money
+                className={`tabular-nums ${privateLoans.net < 0 ? "text-expense" : "font-medium"}`}
+              >
+                {signedShekels(privateLoans.net, locale)}
+              </bdi>
+            </div>
+            <p className="mt-1 text-caption text-muted-foreground">{t("privateLoansHint")}</p>
+          </div>
+        )}
         <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-border pt-4 text-sm">
           <div>
             <dt className="text-muted-foreground">{t("assets")}</dt>

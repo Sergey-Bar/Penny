@@ -9,6 +9,7 @@ import { assetProviderKey } from "@/lib/account-groups";
 import { getAssets, getPlan, savePlan } from "@/lib/api";
 import { useHousehold } from "@/hooks/use-household";
 import { shekels } from "@/lib/money";
+import { israelToday } from "@/lib/dates";
 import { IL } from "@/lib/il-defaults";
 import {
   KID_TRACKS,
@@ -16,9 +17,12 @@ import {
   STATE_MONTHLY_PER_CHILD,
   type KidPlan,
   type KidTrack,
+  type OtherHomeCost,
 } from "@/lib/kids";
 import { CardShell } from "@/components/home/card-shell";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { NumberField } from "@/components/ui/number-field";
 
 const blank = (memberId: string): KidPlan => ({
@@ -29,6 +33,7 @@ const blank = (memberId: string): KidPlan => ({
   extraMonthly: 0,
   returnPct: 4,
   assetIds: [],
+  otherHomeCosts: [],
 });
 
 /** Savings for every child plus the parents' own investments, per child, projected to 18 and 21. */
@@ -82,6 +87,10 @@ export function KidsInvestments() {
             const age = c.birthYear ? year - c.birthYear : null;
             const p = age == null ? null : kidProjection(k, holdings, age);
             const e = editing?.memberId === c.id ? editing : null;
+            const recipient = household.members.find((m) => m.id === c.allowanceRecipientId)?.name;
+            const otherHomeYear = k.otherHomeCosts
+              .filter((cost) => cost.date.startsWith(String(year)))
+              .reduce((sum, cost) => sum + cost.amount, 0);
             return (
               <li key={c.id} className="rounded-xl bg-muted/50 p-4">
                 <p className="font-semibold">
@@ -103,6 +112,16 @@ export function KidsInvestments() {
                     amount: shekels(holdings, locale),
                     monthly: shekels(k.extraMonthly, locale),
                   })}
+                </p>
+                <p className="text-footnote text-muted-foreground">
+                  {t("otherHomeLine", {
+                    amount: shekels(otherHomeYear, locale),
+                    year,
+                  })}{" "}
+                  ·{" "}
+                  {recipient
+                    ? t("allowanceRecipient", { name: recipient })
+                    : t("allowanceRecipientUnknown")}
                 </p>
                 {p ? (
                   <p className="mt-2 text-footnote font-medium">
@@ -212,6 +231,104 @@ export function KidsInvestments() {
                         ))}
                       </fieldset>
                     )}
+                    <fieldset className="space-y-2 text-sm">
+                      <legend className="font-semibold">{t("otherHomeCosts")}</legend>
+                      <p className="text-footnote text-muted-foreground">{t("otherHomeHint")}</p>
+                      {e.otherHomeCosts.map((cost, index) => (
+                        <div
+                          key={`${cost.date}-${index}`}
+                          className="grid gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]"
+                        >
+                          <div className="space-y-1">
+                            <Label htmlFor={`kid-${c.id}-other-${index}-date`}>
+                              {t("otherHomeDate")}
+                            </Label>
+                            <Input
+                              id={`kid-${c.id}-other-${index}-date`}
+                              type="date"
+                              value={cost.date}
+                              onChange={(ev) =>
+                                setEditing({
+                                  ...e,
+                                  otherHomeCosts: e.otherHomeCosts.map((x, i) =>
+                                    i === index ? { ...x, date: ev.target.value } : x,
+                                  ),
+                                })
+                              }
+                            />
+                          </div>
+                          <NumberField
+                            id={`kid-${c.id}-other-${index}-amount`}
+                            label={t("otherHomeAmount")}
+                            unit="₪"
+                            value={cost.amount}
+                            onChange={(v) =>
+                              setEditing({
+                                ...e,
+                                otherHomeCosts: e.otherHomeCosts.map((x, i) =>
+                                  i === index ? { ...x, amount: Math.max(0, Number(v) || 0) } : x,
+                                ),
+                              })
+                            }
+                          />
+                          <div className="space-y-1">
+                            <Label htmlFor={`kid-${c.id}-other-${index}-category`}>
+                              {t("otherHomeCategory")}
+                            </Label>
+                            <Input
+                              id={`kid-${c.id}-other-${index}-category`}
+                              value={cost.category ?? ""}
+                              onChange={(ev) =>
+                                setEditing({
+                                  ...e,
+                                  otherHomeCosts: e.otherHomeCosts.map((x, i) =>
+                                    i === index
+                                      ? {
+                                          ...x,
+                                          category: ev.target.value.trim() || null,
+                                        }
+                                      : x,
+                                  ),
+                                })
+                              }
+                            />
+                          </div>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            aria-label={t("removeOtherHome", { index: index + 1 })}
+                            onClick={() =>
+                              setEditing({
+                                ...e,
+                                otherHomeCosts: e.otherHomeCosts.filter((_, i) => i !== index),
+                              })
+                            }
+                          >
+                            {t("remove")}
+                          </Button>
+                        </div>
+                      ))}
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          setEditing({
+                            ...e,
+                            otherHomeCosts: [
+                              ...e.otherHomeCosts,
+                              {
+                                date: israelToday(),
+                                amount: 0,
+                                category: null,
+                              } satisfies OtherHomeCost,
+                            ],
+                          })
+                        }
+                      >
+                        {t("addOtherHome")}
+                      </Button>
+                    </fieldset>
                     <div className="flex gap-2">
                       <Button type="submit">{t("save")}</Button>
                       <Button type="button" variant="ghost" onClick={() => setEditing(null)}>

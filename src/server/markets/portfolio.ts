@@ -22,6 +22,7 @@ import { indexRevaluation } from "@/lib/property";
 import { loadDwellingIndex } from "./property";
 import { lastChange } from "@/lib/holdings";
 import { buildPensionHoldings } from "@/lib/pension-overview";
+import { personLoanSummary } from "../db/queries/person-loans";
 
 /** Tax-sheltered or taxed differently: no deferred capital gains tax. */
 const UNTAXED: AssetType[] = [
@@ -176,12 +177,15 @@ export async function getAssetsPayload(workspaceId: number): Promise<AssetsPaylo
     ),
   );
 
-  const netWorth = total - liabilities - deferredTax;
+  // Private loans are a separate line: money lent to people is an asset, money borrowed is a liability.
+  const privateLoans = personLoanSummary(workspaceId);
+  const netWorth = total - liabilities - deferredTax + privateLoans.net;
   saveDailyNetWorth(workspaceId, israelToday(), netWorth);
 
   return {
     assets,
     pension: buildPensionHoldings(assets, snaps, israelToday()),
+    privateLoans,
     totals: {
       assets: total,
       liquid,

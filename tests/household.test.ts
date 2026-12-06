@@ -60,14 +60,50 @@ describe("parseHousehold validation details", () => {
     });
 
     expect(household).toEqual({
-      members: [{ id: "m1", name: "Dana", role: "partner", birthYear: 1986 }],
+      members: [
+        {
+          id: "m1",
+          name: "Dana",
+          role: "partner",
+          birthYear: 1986,
+          allowanceRecipientId: null,
+        },
+      ],
       incomeShape: "freelancer",
       moneyStyle: "joint",
+      relationshipStatus: null,
+      aliyahDate: null,
       gentleMode: true,
       gentleSuggestionDismissed: true,
       welcomeDismissed: true,
       events: [{ id: "e1", type: "movedIn", date: "2026-02-03" }],
     });
+  });
+
+  it("loads old JSON and the new household fields", () => {
+    const old = parseHousehold({ members: [{ id: "m1", name: "Dana", role: "me" }] });
+    expect(old.relationshipStatus).toBeNull();
+    expect(old.aliyahDate).toBeNull();
+    expect(old.members[0].allowanceRecipientId).toBeNull();
+
+    const current = parseHousehold({
+      relationshipStatus: "commonLaw",
+      aliyahDate: "2024-01-15",
+      members: [
+        { id: "m1", name: "Dana", role: "me" },
+        { id: "c1", name: "Noa", role: "child", allowanceRecipientId: "m1" },
+      ],
+    });
+    expect(current.relationshipStatus).toBe("commonLaw");
+    expect(current.aliyahDate).toBe("2024-01-15");
+    expect(current.members[1].allowanceRecipientId).toBe("m1");
+    expect(() => parseHousehold({ aliyahDate: "15/01/2024" })).toThrow();
+    expect(() => parseHousehold({ relationshipStatus: "engaged" })).toThrow();
+    expect(() =>
+      parseHousehold({
+        members: [{ id: "c", name: "Noa", role: "child", allowanceRecipientId: 3 }],
+      }),
+    ).toThrow();
   });
 
   it("treats non-true booleans as false and accepts a member without a birth year", () => {
