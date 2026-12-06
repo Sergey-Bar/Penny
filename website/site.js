@@ -53,6 +53,9 @@ for (const list of document.querySelectorAll('[role="tablist"]')) {
   };
   addEventListener("hashchange", openFromHash);
   openFromHash();
+  // A shared link to a tab lands on that tab's content, not on the page head above it.
+  const landed = tabs.find((x) => x.dataset.tabHash && `#${x.dataset.tabHash}` === location.hash);
+  if (landed) document.getElementById(landed.getAttribute("aria-controls")).scrollIntoView({ block: "start" });
 }
 
 // A control elsewhere on the page can open a tab (the offer tiles do).
@@ -69,7 +72,7 @@ for (const btn of document.querySelectorAll("[data-copy]")) {
   const label = btn.textContent;
   btn.setAttribute("aria-live", "polite"); // so "Copied" is read out
   btn.addEventListener("click", async () => {
-    const text = btn.parentElement.querySelector("pre").textContent.trim();
+    const text = btn.dataset.copy || btn.parentElement.querySelector("pre").textContent.trim(); // a code on the button itself, or the command next to it
     try {
       await navigator.clipboard.writeText(text);
       btn.textContent = he ? "הועתק" : "Copied";
@@ -381,4 +384,24 @@ addEventListener(
 paintProgress();
 
 // Pip, the app's pet: fetched only once the page is idle, so it never competes with the content.
-(window.requestIdleCallback || setTimeout)(() => import(new URL("assets/pip.js?v=9", import.meta.url)).catch(() => {}));
+(window.requestIdleCallback || setTimeout)(() => import(new URL("assets/pip.js?v=10", import.meta.url)).catch(() => {}));
+
+// FAQ search: hides questions (and whole topics) that don't contain every word typed.
+const faqSearch = document.querySelector("[data-faq-search]");
+faqSearch?.addEventListener("input", () => {
+  const words = faqSearch.value.toLowerCase().split(/\s+/).filter(Boolean);
+  let any = false;
+  for (const group of document.querySelectorAll(".fq-group")) {
+    let shown = 0;
+    for (const item of group.querySelectorAll(".fq-item")) {
+      const text = item.textContent.toLowerCase();
+      const hit = words.every((w) => text.includes(w));
+      item.hidden = !hit;
+      if (hit) shown++;
+      if (words.length && hit) item.open = true;
+    }
+    group.hidden = !shown;
+    any ||= shown > 0;
+  }
+  document.querySelector("[data-faq-empty]").hidden = any;
+});

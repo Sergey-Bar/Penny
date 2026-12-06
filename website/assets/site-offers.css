@@ -8,7 +8,7 @@
 .ox-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding-inline: 12px; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--shadow-1); color: var(--ink-2); font-size: 13.5px; font-weight: 500; }
 .ox-chip-date { color: var(--ink); }
 .ox-chip-date::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
-.ox-disclose { max-inline-size: 68ch; margin: 0; padding: 12px 16px; border-inline-start: 3px solid var(--gold); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-1); color: var(--ink-2); font-size: 14.5px; line-height: 1.55; }
+.ox-disclose { max-inline-size: 68ch; margin: 0; padding: 12px 16px; border-radius: 12px; background: color-mix(in srgb, var(--gold) 8%, var(--surface)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 35%, transparent); color: var(--ink-2); font-size: 14.5px; line-height: 1.55; }
 .ox-disclose b { color: var(--ink); font-weight: 600; }
 
 /* Key figures under the hero (topic pages), and the four offer tiles (benefits). */
@@ -104,8 +104,9 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 .ox-table tbody tr:hover :is(th, td) { background: color-mix(in srgb, var(--brand) 4%, var(--surface)); }
 .ox-table .row-logo { inline-size: 28px; block-size: 28px; margin-inline-end: 10px; padding: 2px; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
 .ox-table .row-logo.mono { font-size: 11px; box-shadow: none; }
-.ox-table thead .row-logo { display: block; margin: 0 0 8px; }
+.ox-table thead .row-logo { display: block; margin: 0 auto 8px; } /* centred over the name, which the header centres */
 .ox-table tbody th:has(.row-logo) { white-space: nowrap; }
+.ox-wide tbody th:has(.row-logo) { white-space: normal; min-inline-size: 11em; } /* long names (Altshuler Shaham Trade) wrap instead of spilling into the next column */
 /* The provider the page is about, and the offer column: a quiet tint, not a "winner" mark. */
 /* The lowest figure in a column, only where the data marks it. */
 .ox-best { display: inline-block; margin-top: 6px; padding: 1px 8px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--ok) 12%, transparent); color: var(--ok); font-size: 12px; font-style: normal; font-weight: 600; }
@@ -134,7 +135,7 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
   .ox-table tbody th { padding: 14px 16px; border-bottom: 1px solid var(--line); font-size: 16px; white-space: normal; }
   .ox-table tbody tr:last-child th { border-bottom: 1px solid var(--line); }
   .ox-table td { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 2px 12px; align-items: baseline; padding: 10px 16px; text-align: start !important; }
-  .ox-table td::before { content: attr(data-label); color: var(--ink-3); font-size: 13.5px; font-weight: 500; line-height: 1.4; }
+  .ox-table td::before { content: attr(data-label); color: var(--ink-3); font-size: 13.5px; font-weight: 500; line-height: 1.4; unicode-bidi: plaintext; }
   .ox-table td > * { grid-column: 2; }
   .ox-table td b { font-size: 15.5px; }
   .ox-table td .ox-best { justify-self: start; }
@@ -170,3 +171,147 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 .ox-sources { padding-block: clamp(48px, 6vw, 88px); border-top: 1px solid var(--line); }
 .ox-sources h2 { margin: 0 0 14px; font-size: clamp(20px, 2vw, 24px); font-weight: 700; letter-spacing: -0.015em; }
 .ox-sources p { max-inline-size: 68ch; margin: 0 0 12px; color: var(--ink-2); font-size: 14.5px; line-height: 1.65; }
+
+/* Who an offer suits, and who it doesn't (build-offers.py card) */
+.ox-fit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.ox-fit-col { padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.ox-fit-h { margin: 0 0 8px; font-size: 13.5px; font-weight: 700; }
+.ox-fit-col.is-yes .ox-fit-h { color: var(--ok); }
+.ox-fit-col.is-no .ox-fit-h { color: var(--ink-2); }
+.ox-fit ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ox-fit li { position: relative; padding-inline-start: 20px; color: var(--ink-2); font-size: 14px; line-height: 1.5; }
+.ox-fit li::before { position: absolute; inset-inline-start: 0; font-weight: 700; }
+.ox-fit-col.is-yes li::before { content: "✓"; color: var(--ok); }
+.ox-fit-col.is-no li::before { content: "–"; color: var(--ink-2); }
+.ox-split .ox-fit, .ox-pair .ox-fit { grid-template-columns: minmax(0, 1fr); }
+
+/* After the tables: the other comparisons as one line of links, the sources folded into one quiet line (build-offers.py sources) */
+.ox-sources { padding-block: clamp(28px, 4vw, 44px); }
+.ox-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 18px; }
+.ox-links span { margin-inline-end: 4px; color: var(--ink-2); font-size: 14px; font-weight: 600; }
+.ox-links a { display: inline-flex; align-items: center; min-height: 34px; padding-inline: 14px; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--shadow-1); color: var(--ink); font-size: 14px; text-decoration: none; }
+@media (hover: hover) { .ox-links a:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent); } }
+.ox-src summary { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; cursor: pointer; color: var(--ink-2); font-size: 13.5px; list-style: none; }
+.ox-src summary::-webkit-details-marker { display: none; }
+.ox-src summary::after { content: "+"; font-weight: 700; }
+.ox-src[open] summary::after { content: "–"; }
+.ox-src p { margin: 8px 0 0; font-size: 13.5px; }
+
+/* Plan cards with what each includes (offers page, bank tab) */
+.ox-plans-inc li { display: flex; flex-direction: column; }
+.ox-plans-inc .ox-plan-fit { margin-top: 8px; padding-top: 0; border-top: 0; }
+.ox-plan-inc { display: grid; gap: 7px; margin: 14px 0 0; padding: 14px 0 0; border-top: 1px solid var(--line); list-style: none; }
+.ox-plans .ox-plan-inc li { position: relative; padding: 0; padding-inline-start: 22px; border-radius: 0; background: none; box-shadow: none; font-size: 13.5px; line-height: 1.45; }
+.ox-plan-inc li::before { position: absolute; inset-inline-start: 0; font-weight: 700; }
+.ox-plan-inc .is-yes { color: var(--ink); }
+.ox-plan-inc .is-yes::before { content: "✓"; color: var(--ok); }
+.ox-plan-inc .is-no { color: var(--ink-3); }
+.ox-plan-inc .is-no::before { content: "–"; }
+
+/* ---------- RiseUp tab (build-offers.py rise_*): the promise and the month-by-month price, the vouchers that pay for it,
+   the offer card beside how it works, what is included, the trust facts, then the comparison ---------- */
+.ox-block + .ox-split, .ox-split + .ox-block { margin-top: clamp(40px, 5vw, 64px); }
+.ox-act { margin: 20px 0 0; }
+
+.ox-promo { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: "copy price" "act price"; gap: 24px clamp(28px, 5vw, 72px); align-items: start; padding: clamp(26px, 4vw, 52px); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-2); }
+.ox-promo-copy { grid-area: copy; }
+.ox-promo h2 { margin: 0 0 16px; color: var(--ink); font-size: clamp(30px, 3.8vw, 48px); font-weight: 800; line-height: 1.08; letter-spacing: -0.03em; text-wrap: balance; }
+.ox-promo-copy p { max-inline-size: 48ch; margin: 0; color: var(--ink-2); font-size: clamp(16px, 1.3vw, 18px); line-height: 1.6; text-wrap: pretty; }
+.ox-promo-act { grid-area: act; align-self: end; display: grid; justify-items: start; gap: 12px; }
+.ox-proof { margin: 0; color: var(--ink-3); font-size: 13.5px; line-height: 1.5; }
+.ox-price { grid-area: price; }
+.ox-price h3 { margin: 0 0 6px; color: var(--ink-2); font-size: 14px; font-weight: 600; }
+.ox-price ol { margin: 0; padding: 0; list-style: none; }
+.ox-price li { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); grid-template-areas: "when value" "when note"; column-gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); }
+.ox-price-when { grid-area: when; padding-top: 8px; color: var(--ink-2); font-size: 14.5px; font-weight: 600; }
+.ox-price b { grid-area: value; color: var(--ink); font-size: clamp(26px, 2.6vw, 34px); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ox-price-note { grid-area: note; color: var(--ink-3); font-size: 14px; }
+
+/* Vouchers as tickets: the discount on top, a perforated line at a fixed height with the notches on it, the chain under it. */
+.ox-vouchers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.ox-voucher { --cut: 96px; --notch: radial-gradient(circle 10px at 0 var(--cut), transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 10px at 100% var(--cut), transparent 98%, #000) right / 51% 100% no-repeat;
+  display: grid; grid-template-rows: var(--cut) auto; border-radius: 20px; background: var(--surface); box-shadow: 0 2px 6px light-dark(rgb(14 13 18 / 8%), rgb(0 0 0 / 35%)); -webkit-mask: var(--notch); mask: var(--notch); transition: translate 240ms var(--ease); }
+@media (hover: hover) { .ox-voucher:hover { translate: 0 -3px; } }
+.ox-voucher-pct { display: flex; align-items: center; gap: 8px; margin: 0; padding-inline: 22px; border-bottom: 2px dashed var(--line); }
+.ox-voucher-pct b { color: var(--ok); font-size: clamp(42px, 4.4vw, 56px); font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.ox-voucher-pct span { color: var(--ink-2); font-size: 15px; font-weight: 600; }
+.ox-voucher-store { display: grid; gap: 2px; margin: 0; padding: 16px 22px 20px; }
+.ox-voucher-store b { color: var(--ink); font-size: 18px; font-weight: 700; }
+.ox-voucher-store span { color: var(--ink-3); font-size: 13.5px; }
+.ox-voucher.is-top { background: color-mix(in srgb, var(--brand) 82%, #000); }
+.ox-voucher.is-top :is(b, span) { color: #fff; }
+.ox-voucher.is-top .ox-voucher-pct { border-bottom-color: rgb(255 255 255 / 40%); }
+
+/* What a voucher is worth: three figures read in order, the middle one is the saving. */
+.ox-save { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
+.ox-save li { position: relative; display: grid; gap: 4px; padding: 18px 20px; border-radius: 16px; background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.ox-save li + li::before { content: ""; position: absolute; inset-inline-start: -12px; top: 50%; width: 12px; height: 2px; background: var(--line-strong); }
+.ox-save b { color: var(--ink); font-size: clamp(22px, 2.2vw, 28px); font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ox-save span { color: var(--ink-2); font-size: 14px; line-height: 1.45; }
+.ox-save-note { max-inline-size: 70ch; margin: 12px 0 0; color: var(--ink-2); font-size: 14px; line-height: 1.55; }
+
+/* How it works: one numbered line, the numbers joined by a hairline. */
+.ox-how { margin: 0; padding: 0; list-style: none; counter-reset: how; }
+.ox-how li { counter-increment: how; position: relative; padding-block: 0 22px; padding-inline-start: 48px; }
+.ox-how li::before { content: counter(how); position: absolute; inset-inline-start: 0; top: 0; display: grid; place-items: center; inline-size: 32px; block-size: 32px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line-strong); color: var(--ink); font-size: 14px; font-weight: 700; }
+.ox-how li:not(:last-child)::after { content: ""; position: absolute; inset-inline-start: 15px; top: 38px; bottom: 6px; width: 2px; background: var(--line); }
+.ox-how h3 { margin: 4px 0 4px; color: var(--ink); font-size: 17px; font-weight: 700; }
+.ox-how p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
+
+/* What the subscription includes: four that matter, as a list, the rest in one line. */
+.ox-feats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 56px); margin: 0; padding: 0; list-style: none; }
+.ox-feats li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; align-items: start; padding: 20px 0; border-top: 1px solid var(--line); }
+.ox-feats svg { box-sizing: content-box; width: 20px; height: 20px; padding: 10px; border-radius: 12px; background: var(--brand-soft); color: var(--brand-fg); }
+.ox-feats h3 { margin: 2px 0 4px; color: var(--ink); font-size: 17px; font-weight: 700; }
+.ox-feats p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
+.ox-feats-more { margin: 8px 0 0; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 15px; }
+
+/* Trust: four facts in one ruled strip. */
+.ox-trust { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border-radius: 16px; box-shadow: 0 0 0 1px var(--line); }
+.ox-trust li { display: flex; align-items: flex-start; gap: 12px; padding: 18px 20px; }
+.ox-trust li + li { border-inline-start: 1px solid var(--line); }
+.ox-trust svg { flex: none; width: 20px; height: 20px; margin-top: 2px; color: var(--ink-2); }
+.ox-trust span { display: grid; color: var(--ink-2); font-size: 14px; line-height: 1.45; }
+.ox-trust b { color: var(--ink); font-size: 15px; font-weight: 700; }
+
+@media (max-width: 960px) {
+  .ox-promo { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "price" "act"; }
+  .ox-vouchers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ox-trust { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ox-trust li:nth-child(odd) { border-inline-start: 0; }
+  .ox-trust li:nth-child(n + 3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 640px) {
+  .ox-promo-act .btn, .ox-act .btn { inline-size: 100%; }
+  .ox-price li { grid-template-columns: minmax(0, 1fr); grid-template-areas: "when" "value" "note"; row-gap: 2px; }
+  .ox-price-when { padding-top: 0; font-size: 13.5px; }
+  .ox-voucher { --cut: 80px; }
+  .ox-voucher-pct { padding-inline: 16px; }
+  .ox-voucher-store { padding: 14px 16px 16px; }
+  .ox-save, .ox-feats, .ox-trust { grid-template-columns: minmax(0, 1fr); }
+  .ox-save li { padding: 14px 16px; }
+  .ox-save li + li::before { display: none; }
+  .ox-trust li + li { border-inline-start: 0; border-top: 1px solid var(--line); }
+}
+@media (prefers-reduced-motion: reduce) { .ox-voucher { transition: none; } }
+
+/* Sticky table heads clear the sticky tab bar (64px nav + 8px gap + 52px tabs + 8px). */
+.ox-panel .ox-table thead th { top: calc(var(--nav-h) + 68px); }
+.ox-panel { scroll-margin-top: calc(var(--nav-h) + 76px); }
+
+/* Shared by every tab's pitch (build-offers.py promo, save_strip): button row, the gain highlighted, the referral code chip. */
+.ox-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.ox-pair.ox-after { margin-top: clamp(40px, 5vw, 64px); }
+.ox-save li.is-win { background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.ox-save li.is-win b { color: var(--ok); }
+.ox-price b .ox-code { letter-spacing: 0.04em; white-space: nowrap; }
+.ox-copy { vertical-align: middle; min-height: 32px; margin-inline-start: 8px; padding-inline: 12px; border: 0; border-radius: var(--r-pill); background: var(--brand-soft); color: var(--brand-fg); font: inherit; font-size: 13.5px; font-weight: 600; letter-spacing: 0; cursor: pointer; }
+@media (hover: hover) { .ox-copy:hover { background: color-mix(in srgb, var(--brand) 22%, transparent); } }
+.ox-copy:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (max-width: 640px) { .ox-acts .btn { inline-size: 100%; } }
+
+/* Three trading offers side by side; five offer tiles in the hero (the odd last one spans the row on phones). */
+.ox-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ox-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .ox-trio { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 960px) { .ox-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ox-tiles li:last-child:nth-child(odd) { grid-column: 1 / -1; } }

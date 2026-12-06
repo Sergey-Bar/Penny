@@ -317,7 +317,7 @@ test("nav is minimal and keeps every link of the English index header", async ({
 
 test("the download sheet leads with this machine's file, in English", async ({ page }) => {
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases/tags/**", (r) =>
-    r.fulfill({ json: { assets: [{ name: "Penny-Setup-1.1.1.exe", size: 94371840 }] } }),
+    r.fulfill({ json: { assets: [{ name: "Penny-Setup-1.1.3.exe", size: 94371840 }] } }),
   );
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "userAgentData", { get: () => undefined });
@@ -333,7 +333,7 @@ test("the download sheet leads with this machine's file, in English", async ({ p
   await expect(card).toHaveAttribute("data-os", "win");
   await expect(card.locator(".download-rec")).toHaveText("Right for your computer");
   await expect(card.locator(".download-cta")).toHaveText("Download for Windows");
-  await expect(card.locator(".download-meta")).toHaveText("v1.1.1 · x64 · 90 MB");
+  await expect(card.locator(".download-meta")).toHaveText("v1.1.3 · x64 · 90 MB");
   await expect(dialog.locator(".download-others")).toHaveText("Other systems");
 });
 

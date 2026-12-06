@@ -72,7 +72,7 @@ Local engineering evidence on `release/v1.1.3-trust`:
 - SonarQube (local community server + scanner): **Quality Gate PASSED**, **0 open findings, 0 hotspots**, coverage 60.3%, duplication 4.6%. Real S3923/S7737/S6850/S2871 issues fixed; remaining false positives reviewed per rule/file in `sonar-project.properties`.
 - Final `qa:all` exits 0 on the candidate (typegen, typecheck, lint, format, encoding, knip, OpenAPI, test-focus, security gate, server coverage, component coverage).
 - Server coverage artifact: 96.30 statements / 90.96 branches / 96.71 functions / 97.68 lines (589 files, 5,687 tests; blocking floor 90/90/90/90).
-- Component report: 20.53 lines / 19.99 statements / 17.24 branches / 16.68 functions overall.
+- Component report: 20.64 lines / 20.09 statements / 17.34 branches / 16.77 functions overall.
   Every named P0 component and hook is at or above 90/90 lines and branches, and their floors are
   ratcheted in `vitest.components-coverage.config.ts`.
 - Mutation is green at 92.88 total / 93.18 covered with `break: 90`; no suppression.
@@ -92,7 +92,16 @@ Local engineering evidence on `release/v1.1.3-trust`:
 - Targeted suites added for currency views, 2027 stale fallback, redaction, LAN/TLS unlock and
   copied-database key behavior.
 
-Still release-owner evidence, not engineering code: three consecutive nightly runs, flake below 1%,
-external penetration test, ZAP active scan, SonarQube first scan, pinned-Linux performance/visual/
-install runs, signed tag, checksums, SBOM, provenance and the plaintext-database risk acceptance.
-No gate is waived; the tag is not created by the implementation agent.
+Release executed: signed tag v1.1.3 on main (03e0ead5), Release workflow green, published release
+https://github.com/Sergey-Bar/Penny/releases/tag/v1.1.3 with Windows/macOS installers, signed
+SHA256SUMS, SBOM, source archives and SLSA attestation (installer checksum verified and
+`gh attestation verify` exits 0). Three manual nightly workflow runs on main are green:
+47581773354, 47583522359, 47585102911. The calendar nightly cadence continues to accrue.
+
+Still not executed: external penetration test and the destructive Windows VM install scenarios
+(Task Scheduler/hosts/update rollback), which need an isolated Windows VM. The plaintext-database
+risk remains accepted with the documented compensating controls and 2027-06-01 expiry.
+
+## v1.2.0 candidate (2026-12-06)
+
+- Branch elease/v1.2.0-p0; code review and ledger in docs/qa/code-review-v1.2.md and docs/qa/p0-remediation-ledger.md.- Final gate on the clean candidate: qa:all exit 0, 5,748 tests, 96.17/90.82/96.61/97.57 server coverage, 278 components.- E2E: P0 39/39 three consecutive runs, rest 74/74, nightly routes 105, Linux visual 81/81 in the pinned v1.64.1 image.- Upgrade: v1.1.3 -> 110 simulation, backup + FK check + legacy step mapping, and install-matrix upgrade scope.- Docker image builds with PENNY_RUN_TESTS=0, starts healthy and persists a volume; ZAP baseline 0 FAIL / 2 reviewed WARN.- 21 P0 issues closed with commit evidence; human studies, external pentest and the documented loopback Host residual remain external.

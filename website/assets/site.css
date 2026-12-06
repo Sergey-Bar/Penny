@@ -603,3 +603,45 @@ dialog form { margin: 0; }
 .download-option:hover { transform: none; }
 .download-icon { background: none; }
 .download-foot span { margin-inline-start: 0; }
+
+/* ---- FAQ: help cards on the side, questions in cards (build-pages.mjs) ---- */
+.fq { padding-block: clamp(40px, 6vw, 88px); }
+.fq-grid { display: grid; grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.6fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
+.fq-side { position: sticky; inset-block-start: 96px; }
+.fq-eyebrow { margin: 0 0 10px; color: var(--brand-fg); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.fq-side h1 { margin: 0 0 14px; font-size: clamp(36px, 4.6vw, 56px); font-weight: 750; line-height: 1.04; letter-spacing: -0.035em; }
+.fq-side .lead { margin: 0 0 26px; color: var(--ink-2); }
+.fq-help { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.fq-help-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease); }
+.fq-help-card strong { display: block; font-size: 15.5px; }
+.fq-help-card small { display: block; color: var(--ink-2); font-size: 13.5px; }
+.fq-help-ico { display: grid; place-items: center; flex: none; inline-size: 40px; block-size: 40px; border-radius: 12px; background: var(--brand-soft); color: var(--brand-fg); }
+.fq-help-ico svg { inline-size: 20px; block-size: 20px; }
+@media (hover: hover) { .fq-help-card:hover { border-color: var(--brand-fg); box-shadow: 0 0 0 3px var(--brand-soft); } }
+.fq-search { display: flex; align-items: center; gap: 10px; padding: 0 16px; min-height: 54px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink-2); }
+.fq-search:focus-within { border-color: var(--brand-fg); box-shadow: 0 0 0 3px var(--brand-soft); }
+.fq-search svg { inline-size: 20px; block-size: 20px; flex: none; }
+.fq-search input { flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; outline: none; }
+.fq-topics { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 8px; }
+.fq-topics a { display: inline-flex; align-items: center; min-height: 36px; padding-inline: 14px; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--shadow-1); color: var(--ink-2); font-size: 14px; text-decoration: none; }
+.fq-topics a:hover { color: var(--ink); }
+.fq-group { padding-block-start: 28px; scroll-margin-block-start: 96px; }
+.fq-group h2 { margin: 0 0 12px; font-size: clamp(20px, 2vw, 24px); font-weight: 700; letter-spacing: -0.02em; }
+.fq-list { padding-inline: clamp(16px, 2.4vw, 24px); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+.fq-item + .fq-item { border-top: 1px solid var(--line); }
+.fq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding-block: 14px; cursor: pointer; list-style: none; font-size: 16.5px; font-weight: 600; line-height: 1.4; }
+.fq-item summary::-webkit-details-marker { display: none; }
+.fq-pm { position: relative; flex: none; inline-size: 30px; block-size: 30px; border: 1px solid var(--line); border-radius: 50%; transition: background 160ms var(--ease), rotate 200ms var(--ease); }
+.fq-pm::before, .fq-pm::after { content: ""; position: absolute; inset: 50% auto auto 50%; inline-size: 11px; block-size: 1.6px; border-radius: 2px; background: currentColor; translate: -50% -50%; }
+.fq-pm::after { rotate: 90deg; }
+.fq-item[open] .fq-pm { rotate: 45deg; background: var(--brand-soft); color: var(--brand-fg); border-color: transparent; }
+@media (hover: hover) { .fq-item summary:hover .fq-pm { background: var(--brand-soft); } }
+.fq-item p { max-width: 68ch; margin: 0 0 20px; color: var(--ink-2); line-height: 1.7; }
+.fq-empty { margin: 24px 0 0; color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { .fq-pm { transition: none; } }
+@media (max-width: 860px) { .fq-grid { grid-template-columns: minmax(0, 1fr); } .fq-side { position: static; } }
+
+/* Pip's bubble gets its own X, so it closes without hiding Pip (pip.js) */
+.pip-bubble { position: relative; }
+.pip-bubble-x { position: absolute; inset-block-start: 4px; inset-inline-end: 4px; inline-size: 32px; block-size: 32px; color: var(--ink-2); }
+.pip-bubble .pip-line { padding-inline-end: 26px; }
