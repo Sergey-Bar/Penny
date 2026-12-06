@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SettingCard } from "@/components/settings/section-shell";
 import { fetchJSON } from "@/lib/api";
+import { translateCategoryName } from "@/lib/i18n-data";
 
 interface Line {
   categoryId: number;
@@ -38,6 +39,7 @@ function GoalRow({
   onSaved: () => Promise<void>;
 }) {
   const t = useTranslations("budgetGoals");
+  const tCat = useTranslations("categoriesSeeded");
   const locale = useLocale();
   const [amount, setAmount] = useState(line.goalAmount?.toString() ?? "");
   const [due, setDue] = useState(line.goalDue ?? "");
@@ -68,7 +70,7 @@ function GoalRow({
   return (
     <li className="flex flex-wrap items-end gap-2 py-3">
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-medium">{line.name}</div>
+        <div className="truncate text-sm font-medium">{translateCategoryName(line.name, tCat)}</div>
         <div className="text-xs text-muted-foreground">
           {t("base")} {shekels(line.base, locale)}
         </div>

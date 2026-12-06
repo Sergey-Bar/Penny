@@ -37,6 +37,13 @@ export function CalendarView() {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["calendar"] }),
     onError: (error: Error) => toast.error(error.message || t("failed")),
   });
+  const sourceLabel = (source: string) => {
+    try {
+      return t(`sources.${source}`);
+    } catch {
+      return source;
+    }
+  };
 
   const events = calendar.data?.events ?? [];
   const byMonth = new Map<string, typeof events>();
@@ -75,7 +82,7 @@ export function CalendarView() {
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-medium">{event.title}</p>
                           <p className="text-caption text-muted-foreground">
-                            {t(`kinds.${event.kind}`)} · {event.source}
+                            {t(`kinds.${event.kind}`)} · {sourceLabel(event.source)}
                             {event.endDate ? ` · ${t("until", { date: event.endDate })}` : ""}
                           </p>
                         </div>

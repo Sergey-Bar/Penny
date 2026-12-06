@@ -6,10 +6,12 @@
     "complete": "All domains covered"
   },
   "inbox": {
-    "title": "Inbox",
+    "title": "Documents",
     "subtitle": "Every document in one place, before it becomes data.",
     "upload": "Upload a document",
     "choose": "Choose a file",
+    "chooseFile": "Choose file",
+    "noFileChosen": "No file chosen",
     "chooseFirst": "Choose a file first",
     "kind": "Document type",
     "note": "The file is stored locally. Extraction and review are next; no transactions are created yet.",
@@ -122,6 +124,17 @@
       "goal": "Goal",
       "planned": "Planned",
       "custom": "Reminder"
+    },
+    "sources": {
+      "periodic": "Recurring charge",
+      "planned": "Plan",
+      "insurance": "Insurance",
+      "insurance_end": "Insurance end",
+      "tax_pack": "Tax",
+      "business": "Business",
+      "goal": "Goal",
+      "calendar_reminders": "Reminder",
+      "pension_liquidity": "Study fund liquidity"
     }
   },
   "notificationSettings": {
@@ -1550,7 +1563,32 @@
       "beta": "Beta",
       "docs": "API docs",
       "contact": "Contact",
-      "empty": "No providers in this group."
+      "empty": "No providers in this group.",
+      "kinds": {
+        "bank": "Bank",
+        "broker": "Broker",
+        "crypto": "Crypto",
+        "payments": "Payments"
+      },
+      "authKinds": {
+        "oauth": "OAuth",
+        "jwt": "JWT",
+        "api_key": "API key",
+        "mcp": "MCP",
+        "none": "None"
+      },
+      "notes": {
+        "financy": "Read-only. Connections are created in Financy; a paid plan is required.",
+        "moneytor": "Premium API token; one token per workspace.",
+        "shavve": "Read-only MCP tools. Summary-only until the provider exposes raw accounts.",
+        "paypal": "Read-only Transaction Search and Balances.",
+        "ibkr": "Flex token and query only; no password.",
+        "crypto": "Read-only keys only. A key with withdrawal permission is rejected.",
+        "feezback": "B2B aggregator; a partnership and licence are required.",
+        "finanda": "B2B aggregator; a partnership and licence are required.",
+        "riseup": "No personal API found; export/import now, direct connection only by B2B contract.",
+        "familybiz": "No personal API found; export/import now, direct connection only by B2B contract."
+      }
     },
     "devices": {
       "title": "Devices & sessions",
@@ -3557,7 +3595,7 @@
       "note_xlsx": "All sheets and sections (domestic and abroad) are read.",
       "note_xls": "Only .xls files that are really HTML tables or xlsx (what most banks download). Old binary xls: re-save as xlsx or CSV.",
       "columns": "Columns are detected from headers: date, description / merchant, and amount — or debit and credit. You can fix them manually in file import. PDF is not supported.",
-      "limits": "Up to {max} rows per file. Dates: dd/mm/yyyy, yyyy-mm-dd or an Excel date.",
+      "limits": "Up to {max} rows per file. Dates: 31/12/2026, 2026-12-31 or an Excel date.",
       "duplicates": "A transaction already saved for the same account name (same date, amount and description) is skipped, so overlapping files are safe. You can undo a whole import right after saving.",
       "privacy": "The file is read only on this computer and sent nowhere. We never see passwords.",
       "folder": "Auto-import: put the file in the folder chosen in Settings → Data and it is picked up on the next scan (every 5 minutes by default)."
