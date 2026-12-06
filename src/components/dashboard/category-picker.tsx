@@ -198,7 +198,7 @@ export function CategoryPicker({
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className="flex w-[360px] flex-col gap-2 overflow-hidden p-2"
+        className="flex w-90 flex-col gap-2 overflow-hidden p-2"
         onKeyDown={categoryListKeyDown}
       >
         <CategoryBrowserHeader browser={browser} listId={listId} />

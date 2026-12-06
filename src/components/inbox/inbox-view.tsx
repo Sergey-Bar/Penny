@@ -313,7 +313,7 @@ function ReviewPanel({ id }: { id: number }) {
                 <p className="text-sm font-medium">
                   {t("transactions", { count: extraction.transactions.length })}
                 </p>
-                <div className="max-h-64 overflow-auto rounded-xl border border-border">
+                <div className="max-h-64 overflow-x-auto overflow-y-auto rounded-xl border border-border">
                   <table className="w-full text-caption">
                     <thead className="bg-muted/60 text-muted-foreground">
                       <tr>

@@ -104,6 +104,7 @@ export function CashFlowReport() {
         {(q.data?.monthlySpend ?? []).length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("noData")}</p>
         ) : (
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-xs text-muted-foreground">
@@ -120,6 +121,7 @@ export function CashFlowReport() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </SettingCard>
     </div>

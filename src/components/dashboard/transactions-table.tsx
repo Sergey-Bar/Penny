@@ -474,7 +474,7 @@ export function TransactionsTable({
                 onSearchChange(e.target.value);
                 onPageChange(0);
               }}
-              className="h-9 w-[280px] max-w-full rounded-full ps-4 max-sm:h-11 max-sm:min-w-0 max-sm:flex-1"
+              className="h-9 w-70 max-w-full rounded-full ps-4 max-sm:h-11 max-sm:min-w-0 max-sm:flex-1"
             />
             <button
               type="button"
@@ -517,7 +517,7 @@ export function TransactionsTable({
                   label={t("filterAccount")}
                   icon={Wallet}
                   displayValue={accountDisplayValue}
-                  triggerClassName="w-[200px]"
+                  triggerClassName="w-50"
                   selectAllLabel={t("filterSelectAll")}
                   clearLabel={t("filterClearSelection")}
                   onSelectAll={() => onAccountFilterChange(allAccountIds)}
@@ -762,7 +762,7 @@ export function TransactionsTable({
               <Table className="lg:[&_td:first-child]:ps-4 lg:[&_th:first-child]:ps-4 lg:[&_td:last-child]:pe-4 lg:[&_th:last-child]:pe-4">
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-[36px] max-lg:px-0.5 lg:w-[52px]">
+                    <TableHead className="w-9 max-lg:px-0.5 lg:w-13">
                       <label className="tap-target inline-grid size-[36px] cursor-pointer place-items-center">
                         <input
                           className="size-4"
@@ -787,7 +787,7 @@ export function TransactionsTable({
                       sortAscLabel={t("sortAsc")}
                       sortDescLabel={t("sortDesc")}
                     />
-                    <TableHead className="hidden w-[200px] xl:table-cell">
+                    <TableHead className="hidden w-50 xl:table-cell">
                       {t("headerTags")}
                     </TableHead>
                     <SortableTableHead
@@ -796,12 +796,12 @@ export function TransactionsTable({
                       activeField={sortField}
                       activeOrder={sortOrder}
                       onSort={onSortChange}
-                      className="hidden lg:table-cell lg:w-[120px]"
+                      className="hidden lg:table-cell lg:w-30"
                       align="end"
                       sortAscLabel={t("sortAsc")}
                       sortDescLabel={t("sortDesc")}
                     />
-                    <TableHead className="w-9 lg:w-[48px]" />
+                    <TableHead className="w-9 lg:w-12" />
                   </TableRow>
                 </TableHeader>
                 {weeks.map((week) => {

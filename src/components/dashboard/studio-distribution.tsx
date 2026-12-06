@@ -97,24 +97,26 @@ export function StudioDistribution({
             </div>
           )}
           {chart === "table" ? (
-            <table className="studio-table">
-              <thead>
-                <tr>
-                  <th>{c.category}</th>
-                  <th>{c.amount}</th>
-                  <th>{c.share}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.key}>
-                    <th scope="row">{row.name}</th>
-                    <td data-money>{shekels(row.spent, locale)}</td>
-                    <td data-money>{Math.round((row.spent / total) * 100)}%</td>
+            <div className="overflow-x-auto">
+              <table className="studio-table">
+                <thead>
+                  <tr>
+                    <th>{c.category}</th>
+                    <th>{c.amount}</th>
+                    <th>{c.share}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {rows.map((row) => (
+                    <tr key={row.key}>
+                      <th scope="row">{row.name}</th>
+                      <td data-money>{shekels(row.spent, locale)}</td>
+                      <td data-money>{Math.round((row.spent / total) * 100)}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ) : (
             <ul className={`studio-bars ${chart === "donut" ? "studio-legend" : ""}`}>
               {rows.map((row) => {

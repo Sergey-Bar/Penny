@@ -311,6 +311,7 @@ function LoanDetails({
       )}
       <details className="mt-1.5">
         <summary className="cursor-pointer text-caption text-primary">{t("schedule")}</summary>
+        <div className="overflow-x-auto">
         <table className="mt-2 w-full text-caption tabular-nums">
           <thead className="text-muted-foreground">
             <tr>
@@ -331,6 +332,7 @@ function LoanDetails({
             ))}
           </tbody>
         </table>
+        </div>
       </details>
     </>
   );

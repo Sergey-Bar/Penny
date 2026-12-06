@@ -232,6 +232,7 @@ export function LegacyDocument() {
               {s.rows.length === 0 ? (
                 <p className="empty">{t("nothingHere")}</p>
               ) : (
+                <div className="overflow-x-auto">
                 <table>
                   <tbody>
                     {s.rows.map((r, i) => (
@@ -255,6 +256,7 @@ export function LegacyDocument() {
                     ))}
                   </tbody>
                 </table>
+                </div>
               )}
             </section>
           ))}

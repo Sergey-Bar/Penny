@@ -637,6 +637,7 @@ function Bridge({
         </div>
         <div>
           <h3 className="text-footnote font-semibold">{t("rateTitle")}</h3>
+          <div className="overflow-x-auto">
           <table className="mt-1 w-full text-footnote tabular-nums">
             <thead className="sr-only">
               <tr>
@@ -665,6 +666,7 @@ function Bridge({
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       </div>
       <p className="mt-4 text-caption text-pretty text-muted-foreground">

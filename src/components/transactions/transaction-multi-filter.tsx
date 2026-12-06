@@ -61,7 +61,7 @@ export function TransactionMultiFilter({
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        className="flex w-[360px] flex-col overflow-hidden p-0"
+        className="flex w-90 flex-col overflow-hidden p-0"
         onKeyDown={onListKeyDown}
       >
         {header ? (
