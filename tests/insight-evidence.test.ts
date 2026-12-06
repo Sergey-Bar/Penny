@@ -322,3 +322,43 @@ describe("selectInsights quality filtering", () => {
     expect(selectInsights([fee, duplicateRow, emergency, leak, payday])).toHaveLength(3);
   });
 });
+
+describe("pension deposit gap evidence", () => {
+  it("maps a gap with a last deposit and one without", () => {
+    const withLast = suggestionToInsight(
+      {
+        key: "pensionGap:1",
+        type: "pensionGap",
+        name: "??? ?????",
+        member: null,
+        expectedMonth: "2026-11",
+        lastDeposit: "2026-08",
+        monthsMissing: 3,
+        thresholdMonths: 2,
+        regularDeposit: 1_000,
+      },
+      today,
+    );
+    expect(withLast.domain).toBe("pension");
+    expect(withLast.impactKind).toBe("admin");
+    expect(withLast.evidence[0].formula).toContain("2026-08");
+    expect(withLast.why).toContain("3");
+
+    const without = suggestionToInsight(
+      {
+        key: "pensionGap:2",
+        type: "pensionGap",
+        name: "??? ???",
+        member: null,
+        expectedMonth: "2026-11",
+        lastDeposit: null,
+        monthsMissing: null,
+        thresholdMonths: 2,
+        regularDeposit: null,
+      },
+      today,
+    );
+    expect(without.why).toContain("לא נמצאה");
+    expect(without.evidence[0].formula).toContain("לא נרשמה");
+  });
+});
