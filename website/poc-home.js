@@ -1226,11 +1226,10 @@ async function releaseSize(tag, file) {
 }
 
 /**
- * The floating stack (accessibility, Pip, back to top; stacked in CSS) sits in the inline-end margin. Where the margin
+ * The floating stack (Pip, back to top; stacked in CSS) sits in the inline-end margin. Where the margin
  * is too narrow to hold it, a link, button or field of the page can scroll under it: then Pip and back to top step aside
  * (.float-tucked on <html>) until that spot has scrolled past, so they never cover a call to action or a pause control.
- * The accessibility button never hides. Under 1344px, where the side margin cannot hold it and it would rest on a call
- * to action, it is docked in the bar beside the language and appearance icons instead.
+ * The accessibility button is not in the stack: site.js puts it in the top bar on every page.
  */
 const FLOATING = ".pip-btn, .back-to-top:not([hidden])";
 // Page controls, and the device pictures (a floating button on the phone's frame read as part of it).
@@ -1248,16 +1247,6 @@ export function floatingCollides() {
   return false;
 }
 function initFloating() {
-  const a11y = document.querySelector(".a11y-trigger");
-  const slot = document.querySelector(".nav-end");
-  const narrow = matchMedia("(max-width: 1343px)");
-  const dock = () => {
-    if (!a11y || !slot) return;
-    if (narrow.matches) slot.prepend(a11y);
-    else if (a11y.parentElement !== document.body) document.body.append(a11y);
-  };
-  dock();
-  narrow.addEventListener("change", dock);
   let frame = 0;
   const check = () => {
     frame = 0;

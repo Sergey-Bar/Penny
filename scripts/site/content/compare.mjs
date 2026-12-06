@@ -130,6 +130,7 @@ const text = (p, lang) => {
       ? `Penny מול ${name}: מחיר, איך מתחברים לבנק, איפה הנתונים, תקציב, פנסיה וביטוחים, AI ואפליקציה לטלפון.`
       : `Penny vs ${name}: price, how each connects to your bank, where your data lives, budgeting, pension and insurance, AI and a phone app.`,
     intro: `${p.what[lang]} ${TAIL[lang]}`,
+    card: p.what[lang], // the hub card: what the other product is
     usTitle: he ? "מתי לבחור ב-Penny" : "When to choose Penny",
     us: (p.us ?? US)[lang],
     themTitle: he ? `מתי לבחור ב-${name}` : `When to choose ${name}`,

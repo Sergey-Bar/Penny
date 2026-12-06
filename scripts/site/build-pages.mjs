@@ -193,6 +193,7 @@ const bundleCss = () => {
   const legacy = lf("styles.css").replace(/url\("assets\//g, 'url("');
   return (
     own.replace(imp, (m) => `${m}@layer legacy {\n${legacy}\n}\n`) +
+    lf("assets/site-shell.css") + // the top bar, accessibility menu and floating stack, shared with the homepage
     lf("assets/site-features.css") +
     lf("assets/site-offers.css") +
     lf("assets/site-guides.css")
@@ -300,7 +301,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       pageHead.replace(/(<link rel="stylesheet" href="[^"]*assets\/site)/, `${preload}$1`) +
         `<script type="application/ld+json">${jsonLd(ld || pageLd(file, title, desc))}</script>\n` +
         `</head>\n<body>\n${bar}\n${NOTE}<main id="main">\n${body}</main>\n\n${foot}\n` +
-        `<script type="module" src="${t.up}assets/site-chrome.js?v=3"></script>\n<script type="module" src="${t.up}theme.js?v=0.5.0-29"></script>\n<script type="module" src="${t.up}site.js?v=0.5.0-74"></script>\n<script type="module" src="${t.up}os-lead.js"></script>\n</body>\n</html>\n`,
+        `<script type="module" src="${t.up}assets/site-chrome.js?v=3"></script>\n<script type="module" src="${t.up}theme.js?v=0.5.0-29"></script>\n<script type="module" src="${t.up}site.js?v=0.5.0-75"></script>\n<script type="module" src="${t.up}os-lead.js"></script>\n</body>\n</html>\n`,
     );
   };
   // ---- the other hand-written pages: the same top bar, footer and stylesheet as every other page ----
@@ -699,7 +700,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
         compare.pages.map((p) => [
           `compare-${p.slug}.html`,
           `Penny ${t.vs} ${p.column[lang]}`,
-          p[lang].desc,
+          p[lang].card, // what the other product is: each card says something different
         ]),
       ) +
       `    </div>\n  </section>\n\n` +
@@ -744,7 +745,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   // Two columns: who to ask on the side (sticky on desktop), every question in cards on the other.
   const faqBody =
-    `  <section class="fq">\n    <div class="wrap fq-grid">\n      <aside class="fq-side">\n        <p class="fq-eyebrow">${fq.eyebrow}</p>\n        <h1>${fq.h1}</h1>\n        <p class="lead">${fq.lead}</p>\n        <ul class="fq-help">\n` +
+    `  <section class="fq">\n    <div class="wrap fq-grid">\n      <aside class="fq-side">\n        <h1>${fq.h1}</h1>\n        <p class="lead">${fq.lead}</p>\n        <ul class="fq-help">\n` +
     fq.help
       .map(
         ([href, icon, h, sub]) =>

@@ -77,3 +77,5 @@ div.fx-sub:not(.spread) > p { max-width: 68ch; margin: 0 0 28px; color: var(--in
 .page-hero .phone-screen { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 40px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
 .page-hero :is(.phone-island, .phone-home) { display: none; }
 html[dir="ltr"] .page-hero .chat-back svg { scale: 1 1; } /* in English the back arrow points left */
+/* The hub's island chips: room above and below the label when a "soon" tag makes it two lines. */
+.hub-chips .chip { padding-block: 6px; }

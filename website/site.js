@@ -259,30 +259,22 @@ panel.innerHTML = `<div class="a11y-panel-head"><h2 id="site-a11y-title">${acces
   <fieldset class="a11y-group"><legend>${accessibilityText.size}</legend><div class="a11y-choice-row">${textScales.map((scale) => `<label><input type="radio" name="site-a11y-size" data-a11y="textScale" value="${scale}"><span>${scale}%</span></label>`).join("")}</div></fieldset>
   <fieldset class="a11y-group"><legend>${accessibilityText.contrast}</legend><div class="a11y-choice-row a11y-contrast-choices"><label><input type="radio" name="site-a11y-contrast" data-a11y="contrast" value="off"><span>${accessibilityText.standard}</span></label><label><input type="radio" name="site-a11y-contrast" data-a11y="contrast" value="light"><span>${accessibilityText.contrastLight}</span></label><label><input type="radio" name="site-a11y-contrast" data-a11y="contrast" value="dark"><span>${accessibilityText.contrastDark}</span></label></div></fieldset>
   <div class="a11y-toggle-list">${a11yToggles.map((key) => `<label class="a11y-option"><input type="checkbox" data-a11y="${key}"><span>${accessibilityText[key]}</span></label>`).join("")}</div><button type="button" class="a11y-reset" data-a11y-reset>${accessibilityText.reset}</button>`;
-document.body.append(a11yButton, panel);
-// On a phone the floating trigger is hidden (site.css) and the same panel opens from the mobile menu sheet.
-const a11yItem = document.createElement("button");
-a11yItem.type = "button";
-a11yItem.className = "menu-a11y";
-a11yItem.setAttribute("aria-haspopup", "dialog");
-a11yItem.setAttribute("aria-controls", "site-a11y-panel");
-a11yItem.innerHTML = `${a11yButton.innerHTML}<span>${accessibilityText.open}</span>`;
-a11yItem.addEventListener("click", () => {
-  if (menuBtn.getAttribute("aria-expanded") === "true") menuBtn.click(); // closes the sheet
-  setA11yOpen(true);
-});
-menu?.append(a11yItem);
+// The button sits in the top bar of every page, just before the language menu (assets/site-shell.css styles it there).
+const navEnd = document.querySelector(".nav-end");
+if (navEnd) navEnd.prepend(a11yButton);
+else document.body.append(a11yButton);
+document.body.append(panel);
 const setA11yOpen = (open, restoreFocus = false) => {
   panel.hidden = !open;
   a11yButton.setAttribute("aria-expanded", String(open));
   a11yButton.setAttribute("aria-label", open ? accessibilityText.close : accessibilityText.open);
   if (open) panel.querySelector("button:not(:disabled)")?.focus();
-  else if (restoreFocus) (getComputedStyle(a11yButton).display === "none" && menuBtn ? menuBtn : a11yButton).focus();
+  else if (restoreFocus) a11yButton.focus();
 };
 a11yButton.addEventListener("click", () => setA11yOpen(panel.hidden));
 panel.querySelector(".a11y-close").addEventListener("click", () => setA11yOpen(false, true));
 document.addEventListener("click", (event) => {
-  if (!panel.hidden && !panel.contains(event.target) && !event.target.closest(".a11y-trigger, .menu-a11y")) setA11yOpen(false);
+  if (!panel.hidden && !panel.contains(event.target) && !event.target.closest(".a11y-trigger")) setA11yOpen(false);
 });
 document.addEventListener("keydown", (event) => {
   if (event.altKey && event.key.toLowerCase() === "a" && !/input|textarea|select/i.test(event.target.tagName)) {
