@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // P0: a phone opens Penny over plain http://<lan-ip>:41234. That origin is not a secure context,
-// so crypto.randomUUID is missing. Before v1.1.1 every mutation threw before fetch; this spec
+// so crypto.randomUUID is missing. Before v1.1.3 every mutation threw before fetch; this spec
 // removes randomUUID (and reports isSecureContext=false) to reproduce the LAN phone and proves a
 // manual transaction still reaches the server.
 const DESCRIPTION = "QA LAN HTTP 2468";
@@ -34,9 +34,18 @@ test.describe("LAN phone over HTTP", () => {
     });
   });
 
+  test("@p0 the transactions page has its own visible H1 without ?add=1", async ({ page }) => {
+    await page.goto("/transactions");
+    await expect(page.getByRole("heading", { level: 1, name: "Transactions" })).toBeVisible();
+  });
+
   test("@p0 manual transaction saves without crypto.randomUUID", async ({ page, request }) => {
     await page.goto("/transactions?add=1");
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // With the add sheet open the page heading may be aria-hidden; the sheet title is the
+    // deterministic landmark, so assert that instead.
+    const sheet = page.getByRole("dialog");
+    await expect(sheet).toBeVisible();
+    await expect(sheet).toContainText("Add transaction");
 
     await page.locator("#mt-amount").fill("42.50");
     await page.locator("#mt-desc").fill(DESCRIPTION);
