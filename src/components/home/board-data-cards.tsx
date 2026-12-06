@@ -9,6 +9,7 @@ import { merchantMark } from "@/lib/merchant-mark";
 import { motionReduced } from "@/lib/a11y-prefs";
 import { Sparkline } from "@/components/ui/sparkline";
 import { shekels } from "@/lib/money";
+import { Money } from "@/components/ui/money";
 import { Delta, Tile, useCategoryName, useMoney } from "./board-tile";
 import { CardError } from "./card-shell";
 import type { HomePayload } from "@/lib/types";
@@ -29,12 +30,6 @@ export function LatestTransactions({ data }: { data: HomePayload }) {
   const t = useTranslations("board");
   const locale = useLocale();
   const rows = (data.recentTransactions ?? []).slice(0, 6);
-  const fmt = (n: number, cur: string | null) =>
-    new Intl.NumberFormat(locale, {
-      style: "currency",
-      currency: cur || "ILS",
-      maximumFractionDigits: 2,
-    }).format(n);
   return (
     <Tile title={t("latest")} href="/transactions">
       {rows.length === 0 ? (
@@ -72,16 +67,13 @@ export function LatestTransactions({ data }: { data: HomePayload }) {
                   </span>
                 </span>
                 {/* Spending is plain; only money coming in takes a colour (and its plus sign). */}
-                <bdi
-                  data-money
-                  className={`text-[15px] font-medium tabular-nums ${r.kind === "income" ? "text-status-on-track" : ""}`}
-                >
-                  {r.kind === "income" ? "+" : ""}
-                  {fmt(
-                    r.kind === "expense" ? -Math.abs(r.chargedAmount) : r.chargedAmount,
-                    r.chargedCurrency,
-                  )}
-                </bdi>
+                <Money
+                  className={`text-[15px] font-medium ${r.kind === "income" ? "text-status-on-track" : ""}`}
+                  value={r.kind === "expense" ? -Math.abs(r.chargedAmount) : r.chargedAmount}
+                  currency={r.chargedCurrency ?? "ILS"}
+                  locale={locale}
+                  sign="always"
+                />
               </Link>
             </li>
           ))}

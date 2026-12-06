@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Briefcase, Download } from "lucide-react";
 import { getBusinessReport } from "@/lib/api";
 import { taxReserve } from "@/lib/business";
-import { shekels } from "@/lib/money";
+import { formatNumber, shekels } from "@/lib/money";
 import { translateCategoryName } from "@/lib/i18n-data";
 
 const today = () => israelToday();
@@ -95,7 +95,7 @@ export function BusinessReportView() {
               { label: t("expenses"), value: money(data.expenses) },
               { label: t("income"), value: money(data.income) },
               { label: t("net"), value: money(data.net) },
-              { label: t("rows"), value: data.businessTransactions.toLocaleString(locale) },
+              { label: t("rows"), value: formatNumber(data.businessTransactions, locale) },
             ].map((card) => (
               <div key={card.label} className="rounded-2xl border border-border bg-card p-4">
                 <div className="text-caption text-muted-foreground">{card.label}</div>

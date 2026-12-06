@@ -1,5 +1,6 @@
 import "server-only";
 
+import { formatCurrency } from "@/lib/money";
 import { getGlobalSetting } from "../db/queries/settings";
 
 export type BotLocale = "he" | "en";
@@ -22,7 +23,7 @@ export const HIDDEN = "•••";
 
 export function botMoney(value: number, hide: boolean, locale: BotLocale = botLocale()): string {
   if (hide) return HIDDEN;
-  return `₪${Math.round(value).toLocaleString(locale === "he" ? "he-IL" : "en-US")}`;
+  return formatCurrency(value, "ILS", locale, 0);
 }
 
 export function botDate(value: string, locale: BotLocale = botLocale()): string {

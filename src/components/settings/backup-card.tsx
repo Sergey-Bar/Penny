@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getLockStatus } from "@/components/settings/app-lock-card";
 import { apiFetch, fetchJSON } from "@/lib/api";
+import { formatDateTime } from "@/lib/formatters";
 
 interface BackupFile {
   name: string;
@@ -225,7 +226,7 @@ export function BackupCard() {
                 <li key={b.name} dir="ltr" className="flex flex-wrap items-center gap-2">
                   <span className="font-medium text-foreground">{b.name}</span>
                   <span>{(b.size / 1024 / 1024).toFixed(1)} MB</span>
-                  <span>{new Date(b.at).toLocaleString(locale)}</span>
+                  <span>{formatDateTime(b.at, locale)}</span>
                 </li>
               ))}
             </ul>

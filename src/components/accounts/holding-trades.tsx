@@ -8,6 +8,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { addTrade, deleteTrade, getTrades } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { formatMoney, formatNumber } from "@/lib/money";
 import type { Asset } from "@/lib/types";
 
 const today = () =>
@@ -54,13 +55,8 @@ export function HoldingTrades({ asset }: { asset: Asset }) {
     onError: () => toast.error(t("failed")),
   });
   const cur = asset.currency;
-  const money = (n: number) =>
-    new Intl.NumberFormat(locale, {
-      style: "currency",
-      currency: cur,
-      maximumFractionDigits: 2,
-    }).format(n);
-  const num = (n: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 6 }).format(n);
+  const money = (n: number) => formatMoney(n, { currency: cur, locale });
+  const num = (n: number) => formatNumber(n, locale, 6);
   const date = (d: string) =>
     new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" }).format(
       new Date(`${d}T12:00:00`),

@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { X } from "lucide-react";
 import { getOwners } from "@/lib/api";
+import { shekels } from "@/lib/money";
 import { useHousehold } from "@/hooks/use-household";
 import { homeTeasers, type HomeTeaser } from "@/lib/home-layout";
 import { shouldShowWelcome } from "@/lib/household";
@@ -15,12 +16,7 @@ import { usePlan } from "@/hooks/use-plan";
 
 const monthStart = () => israelToday().slice(0, 8) + "01";
 const today = () => israelToday();
-const ils = (n: number) =>
-  new Intl.NumberFormat("he-IL", {
-    style: "currency",
-    currency: "ILS",
-    maximumFractionDigits: 0,
-  }).format(n);
+const ils = (n: number) => shekels(n, "he");
 
 const card =
   "flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card px-5 py-4 transition-colors duration-150 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";

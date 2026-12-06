@@ -4,6 +4,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { formatNumber } from "@/lib/money";
 import { FileUp, Upload } from "lucide-react";
 import { fetchJSON, importStatement, listStatementImports, undoStatementImport } from "@/lib/api";
 import { loadPreference, storePreference } from "@/lib/preference-sync";
@@ -338,7 +339,7 @@ export function StatementImportCard({ defaultAccount = "" }: { defaultAccount?: 
             <div className="grid grid-cols-3 gap-2 rounded-xl bg-muted/30 px-3 py-2.5 text-center">
               <div>
                 <div className="text-body font-semibold tabular-nums">
-                  {rows.length.toLocaleString("he-IL")}
+                  {formatNumber(rows.length, "he")}
                 </div>
                 <div className="text-caption text-muted-foreground">{t("statsRows")}</div>
               </div>
@@ -350,7 +351,7 @@ export function StatementImportCard({ defaultAccount = "" }: { defaultAccount?: 
               </div>
               <div>
                 <div className="text-body font-semibold tabular-nums" dir="ltr">
-                  ₪{Math.round(expensesTotal).toLocaleString("he-IL")}
+                  ₪{formatNumber(Math.round(expensesTotal), "he")}
                 </div>
                 <div className="text-caption text-muted-foreground">{t("statsExpenses")}</div>
               </div>
@@ -434,7 +435,7 @@ export function StatementImportCard({ defaultAccount = "" }: { defaultAccount?: 
                       </td>
                       <td className="max-w-56 truncate px-3 py-1.5">{r.description}</td>
                       <td className="whitespace-nowrap px-3 py-1.5 text-end tabular-nums" dir="ltr">
-                        {r.amount.toLocaleString("he-IL", { minimumFractionDigits: 2 })}
+                        {formatNumber(r.amount, "he", 2)}
                       </td>
                     </tr>
                   ))}

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { CardShell } from "@/components/home/card-shell";
-import { compactShekels, shekels } from "@/lib/money";
+import { compactShekels, formatMoney, shekels } from "@/lib/money";
 import type { AssetSnapshotPoint, ProviderSnapshotPoint } from "@/lib/api";
 import type { Asset } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -29,15 +29,7 @@ function formatPointTime(dateStr: string, locale: string) {
 }
 
 function formatNative(amount: number, currency: string, locale: string) {
-  try {
-    return new Intl.NumberFormat(locale, {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 2,
-    }).format(amount);
-  } catch {
-    return `${amount.toFixed(2)} ${currency}`;
-  }
+  return formatMoney(amount, { currency, locale });
 }
 
 export function ProviderHistoryCard({

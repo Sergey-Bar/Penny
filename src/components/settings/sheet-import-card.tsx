@@ -10,6 +10,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { formatNumber } from "@/lib/money";
 import {
   ClipboardPaste,
   Copy,
@@ -996,19 +997,19 @@ export function SheetImportCard({ defaultAccount = "" }: { defaultAccount?: stri
             <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted/30 px-3 py-2.5 text-center sm:grid-cols-4">
               <div>
                 <div className="text-body font-semibold tabular-nums">
-                  {ready.toLocaleString("he-IL")}
+                  {formatNumber(ready, "he")}
                 </div>
                 <div className="text-caption text-muted-foreground">{t("statsRows")}</div>
               </div>
               <div>
                 <div className="text-body font-semibold tabular-nums" dir="ltr">
-                  ₪{summary.expenses.toLocaleString("he-IL")}
+                  ₪{formatNumber(summary.expenses, "he")}
                 </div>
                 <div className="text-caption text-muted-foreground">{t("statsExpenses")}</div>
               </div>
               <div>
                 <div className="text-body font-semibold tabular-nums" dir="ltr">
-                  ₪{summary.income.toLocaleString("he-IL")}
+                  ₪{formatNumber(summary.income, "he")}
                 </div>
                 <div className="text-caption text-muted-foreground">{t("statsIncome")}</div>
               </div>
@@ -1025,7 +1026,7 @@ export function SheetImportCard({ defaultAccount = "" }: { defaultAccount?: stri
                 {summary.byAccount.map((a) => (
                   <li key={a.account}>
                     {accountOptions.find(([id]) => id === a.account)?.[1] ?? a.account}: {a.count} ·
-                    ₪{a.net.toLocaleString("he-IL")}
+                    ₪{formatNumber(a.net, "he")}
                   </li>
                 ))}
               </ul>

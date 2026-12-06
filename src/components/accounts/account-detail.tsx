@@ -13,6 +13,7 @@ import { accountLabel, translateCategoryName } from "@/lib/i18n-data";
 import { ACCOUNT_GROUPS, accountGroupOf, type AccountGroupKey } from "@/lib/account-groups";
 import { storePreference } from "@/lib/preference-sync";
 import { shekels } from "@/lib/money";
+import { Money } from "@/components/ui/money";
 import { useSidebarAccountsPref } from "@/components/layout/sidebar-accounts";
 import { AssetDialog } from "@/components/investments/asset-dialog";
 import { CardError, CardSkeleton } from "@/components/home/card-shell";
@@ -279,12 +280,7 @@ function AccountTransactions({ asset }: { asset: Asset }) {
       getTransactions({ account: asset.accountNumber, limit: 30, sort: "date", order: "desc" }),
     enabled: !!asset.accountNumber,
   });
-  const fmt = (n: number, cur: string | null) =>
-    new Intl.NumberFormat(locale, {
-      style: "currency",
-      currency: cur || "ILS",
-      maximumFractionDigits: 2,
-    }).format(n);
+
   return (
     <section
       aria-label={t("transactions")}
@@ -335,7 +331,11 @@ function AccountTransactions({ asset }: { asset: Asset }) {
                   data-money
                   className={`block text-sm font-semibold tabular-nums ${r.kind === "income" ? "text-status-on-track" : r.kind === "expense" ? "text-expense" : ""}`}
                 >
-                  {fmt(r.chargedAmount, r.chargedCurrency)}
+                  <Money
+                    value={r.chargedAmount}
+                    currency={r.chargedCurrency ?? "ILS"}
+                    locale={locale}
+                  />
                 </bdi>
                 <span className="block text-[11px] text-muted-foreground">
                   {new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(

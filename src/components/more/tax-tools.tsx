@@ -8,7 +8,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { CardShell } from "@/components/home/card-shell";
 import { NumberField, numberError } from "@/components/ui/number-field";
 import { Segmented } from "@/components/ui/segmented";
-import { shekels } from "@/lib/money";
+import { formatNumber, shekels } from "@/lib/money";
 import { IL } from "@/lib/il-defaults";
 import { creditCheck, depositPlan, type CreditAnswers } from "@/lib/tax-benefits";
 
@@ -169,7 +169,7 @@ export function CreditPointsChecker() {
     lifeInsurance: num(money.lifeInsurance),
     privatePension: num(money.privatePension),
   });
-  const pts = (x: number) => x.toLocaleString(locale, { maximumFractionDigits: 2 });
+  const pts = (x: number) => formatNumber(x, locale, 2);
   const flag = (k: keyof typeof flags) => (
     <Check
       id={`cp-${k}`}

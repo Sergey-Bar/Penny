@@ -1,6 +1,6 @@
 "use client";
 
-import { foreignAmount } from "@/lib/foreign-amount";
+import { foreignAmount } from "@/lib/money";
 import { MerchantMark } from "@/components/transactions/merchant-mark";
 import { Forward, Back } from "@/components/ui/dir-chevron";
 import { useId, useState, type ReactNode } from "react";
@@ -51,7 +51,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { signedShekels } from "@/lib/money";
+import { formatNumber, signedShekels } from "@/lib/money";
 import { groupByWeek, localToday, weekRelation } from "@/lib/weeks";
 import { InfoTip } from "@/components/ui/info-tip";
 import {
@@ -743,7 +743,7 @@ export function TransactionsTable({
               aria-live="polite"
             >
               <bdi className="font-semibold tabular-nums text-foreground">
-                {total.toLocaleString(locale === "he" ? "he-IL" : "en-US")}
+                {formatNumber(total, locale)}
               </bdi>{" "}
               {t("countChip")}
             </p>

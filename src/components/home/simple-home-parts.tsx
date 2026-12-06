@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { formatDateTime } from "@/lib/formatters";
 import { shekels } from "@/lib/money";
 import { getTransactions } from "@/lib/api";
 import type { Week } from "@/lib/simple-cashflow";
@@ -397,7 +398,7 @@ export function SyncLine({ run }: { run: Run }) {
   return (
     <span>
       {t("updated", {
-        when: at.toLocaleString(locale, {
+        when: formatDateTime(at, locale, {
           day: "numeric",
           month: "numeric",
           hour: "2-digit",

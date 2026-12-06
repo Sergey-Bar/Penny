@@ -7,7 +7,7 @@ import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "rec
 import { getAssets } from "@/lib/api";
 import { groupAccounts } from "@/lib/account-groups";
 import { accountLabel } from "@/lib/i18n-data";
-import { shekels, signedShekels } from "@/lib/money";
+import { formatCompactNumber, shekels, signedShekels } from "@/lib/money";
 import { motionReduced } from "@/lib/a11y-prefs";
 import { Segmented } from "@/components/ui/segmented";
 import { DataState } from "@/components/ui/data-state";
@@ -97,12 +97,7 @@ export function NetWorthView() {
                   minTickGap={40}
                 />
                 <YAxis
-                  tickFormatter={(v: number) =>
-                    new Intl.NumberFormat(locale, {
-                      notation: "compact",
-                      maximumFractionDigits: 1,
-                    }).format(v)
-                  }
+                  tickFormatter={(v: number) => formatCompactNumber(v, locale)}
                   tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
                   axisLine={false}
                   tickLine={false}

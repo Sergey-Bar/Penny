@@ -38,7 +38,7 @@ import {
   snoozeSuggestion,
 } from "@/lib/api";
 import { translateCategoryName } from "@/lib/i18n-data";
-import { shekels } from "@/lib/money";
+import { formatNumber, formatPercent, shekels } from "@/lib/money";
 import { gentleKey } from "@/lib/gentle";
 import { useGentle } from "@/hooks/use-gentle";
 import type { Suggestion } from "@/lib/suggestions";
@@ -224,7 +224,7 @@ export function SuggestionsCard({
         });
       case "emergency":
         return t(g("emergency"), {
-          months: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(s.months),
+          months: formatNumber(s.months, locale, 1),
           target: shekels(s.target, locale),
         });
       case "idle":
@@ -232,7 +232,7 @@ export function SuggestionsCard({
       case "fxMarkup":
         return t(g("fxMarkup"), {
           amount: shekels(s.total, locale),
-          pct: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(s.avgPct),
+          pct: formatPercent(s.avgPct, locale, 1),
           count: s.count,
         });
     }
