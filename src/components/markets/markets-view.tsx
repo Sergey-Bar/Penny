@@ -47,6 +47,7 @@ export function MarketsView() {
     queryKey: ["markets"],
     queryFn: getMarkets,
     refetchInterval: 15 * 60 * 1000,
+    meta: { silentError: true },
   });
 
   if (query.isError) {
@@ -269,6 +270,7 @@ export function MarketStrip() {
     queryKey: ["markets"],
     queryFn: getMarkets,
     refetchInterval: 15 * 60 * 1000,
+    meta: { silentError: true },
   });
   const items =
     query.data?.items.filter((i) => ["ta125", "sp500", "usdils"].includes(i.key) && i.quote) ?? [];

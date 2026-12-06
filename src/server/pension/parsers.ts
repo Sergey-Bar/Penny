@@ -95,7 +95,7 @@ export interface PhoenixCard {
 
 const percent = (text: string, label: string) => {
   const m = new RegExp(`${label}\\s*([\\d.]+)\\s*%`).exec(text);
-  const n = m ? Number.parseFloat(m[1]) : NaN;
+  const n = m ? Number.parseFloat(m[1]) : Number.NaN;
   return Number.isFinite(n) ? n : null;
 };
 

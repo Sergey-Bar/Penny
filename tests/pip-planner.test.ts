@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { planTools } from "@/server/pip/planner";
 import { runPlannerEval } from "@/server/pip/eval";
-import { previousBudgetPeriod } from "@/server/pip/facts";
+import { currentBudgetPeriod, previousBudgetPeriod } from "@/server/pip/facts";
+import { addDays } from "@/lib/balance-forecast";
 
 const categories = [
   "Groceries",
@@ -101,6 +102,175 @@ describe("Pip planner", () => {
       expect(names).not.toContain("memory.write");
       expect(names).not.toContain("memory.delete");
     }
+  });
+
+  it("plans the requested spending window in both languages", () => {
+    const current = currentBudgetPeriod(1, today);
+    const summary = (q: string, locale: "he" | "en" = "en") =>
+      plan(q, locale).find((tool) => tool.name === "spending.summary");
+
+    expect(summary("Show spending for the last 3 months")?.args).toMatchObject({
+      from: addDays(current.to, -90),
+      to: current.to,
+    });
+    expect(summary("הוצאות ב-3 חודשים", "he")?.args).toMatchObject({
+      from: addDays(current.to, -90),
+      to: current.to,
+    });
+    expect(summary("Show spending for the last 30 days")?.args).toMatchObject({
+      from: addDays(today, -29),
+      to: today,
+    });
+    expect(summary("הוצאות ב-30 ימים", "he")?.args).toMatchObject({
+      from: addDays(today, -29),
+      to: today,
+    });
+    expect(summary("Show spending this year")?.args).toMatchObject({
+      from: `${today.slice(0, 4)}-01-01`,
+      to: today,
+    });
+    expect(summary("הוצאות השנה", "he")?.args).toMatchObject({
+      from: `${today.slice(0, 4)}-01-01`,
+      to: today,
+    });
+  });
+
+  it("covers every calculator's input requirement and default", () => {
+    const calc = (q: string) => plan(q).find((tool) => tool.name === "calculator.run");
+
+    expect(calc("net salary 12,000")?.args).toMatchObject({ name: "gross_net", gross: 12000 });
+    expect(calc("gross")).toBeUndefined();
+
+    expect(calc("emergency fund 15,000")?.args).toMatchObject({
+      name: "emergency_fund",
+      monthlyExpenses: 15000,
+      months: 6,
+    });
+    expect(calc("emergency")).toBeUndefined();
+
+    expect(calc("mortgage 900000")?.args).toMatchObject({
+      name: "mortgage_payment",
+      amount: 900000,
+      annualRatePct: 4.5,
+      years: 25,
+    });
+    expect(calc("mortgage 900000 at 5% for 20 years")?.args).toMatchObject({
+      annualRatePct: 5,
+      years: 20,
+    });
+    expect(calc("mortgage")).toBeUndefined();
+
+    expect(calc("loan 50000")?.args).toMatchObject({
+      name: "loan_payoff",
+      amount: 50000,
+      annualRatePct: 6,
+      years: 5,
+    });
+    expect(calc("loan 50000 at 7% for 3 years")?.args).toMatchObject({
+      annualRatePct: 7,
+      years: 3,
+    });
+    expect(calc("loan")).toBeUndefined();
+
+    expect(calc("retirement with 10,000")?.args).toMatchObject({
+      name: "retirement_gap",
+      monthlySpend: 10000,
+    });
+    expect(calc("retirement monthly spend")?.args).toMatchObject({ monthlySpend: 12000 });
+    expect(calc("retirement")).toBeUndefined();
+
+    expect(calc("save for a target of 50,000 in 3 years at 4%")?.args).toMatchObject({
+      name: "savings_goal",
+      target: 50000,
+      months: 36,
+      annualReturnPct: 4,
+    });
+    expect(calc("save for a target")).toBeUndefined();
+    expect(calc("save for a target 50,000")?.args).toMatchObject({
+      months: 36,
+      annualReturnPct: 4,
+    });
+
+    expect(calc("save 1,000 monthly for 10 years at 6%")?.args).toMatchObject({
+      name: "compound",
+      initial: 1000,
+      monthly: 1000,
+      years: 10,
+      annualReturnPct: 6,
+    });
+    expect(calc("save for 5 years at 6%")?.args).toMatchObject({
+      name: "compound",
+      initial: 0,
+      monthly: 0,
+      years: 5,
+      annualReturnPct: 6,
+    });
+    expect(calc("save monthly")?.args).toMatchObject({ initial: 0, monthly: 0 });
+    expect(calc("save")?.args).toMatchObject({
+      initial: 0,
+      monthly: 0,
+      years: 10,
+      annualReturnPct: 6,
+    });
+
+    expect(calc("net 1,500")?.args).toMatchObject({ name: "gross_net", gross: 1500 });
+    expect(calc("net")).toBeUndefined();
+  });
+
+  it("ignores non-positive, oversized and secondary numbers when extracting", () => {
+    const calc = (q: string) => plan(q).find((tool) => tool.name === "calculator.run");
+
+    expect(calc("loan 0")).toBeUndefined();
+    expect(calc("loan 90,000 and 100")?.args).toMatchObject({ amount: 90000 });
+    expect(calc(`loan 1,000 at ${"9".repeat(400)}%`)?.args).toMatchObject({
+      amount: 1000,
+      annualRatePct: 6,
+    });
+    expect(calc(`loan 1,000 for ${"9".repeat(400)} years`)?.args).toMatchObject({
+      amount: 1000,
+      years: 5,
+    });
+  });
+
+  it("plans retirement, category and rule tools", () => {
+    const retirement = plan("retirement").map((tool) => tool.name);
+    expect(retirement).toContain("pension.summary");
+    expect(retirement).toContain("netWorth.summary");
+    expect(retirement).toContain("cash.toPayday");
+    expect(plan("categories").map((tool) => tool.name)).toContain("categories.list");
+    expect(plan("rules").map((tool) => tool.name)).toContain("rules.list");
+  });
+
+  it("passes category and merchant filters to spending and transaction tools", () => {
+    const why = plan("Why did Groceries rise atWolt?").find(
+      (tool) => tool.name === "spending.summary",
+    );
+    expect(why?.args).toMatchObject({
+      category: "Groceries",
+      merchant: "Wolt",
+      compareToPrevious: true,
+    });
+
+    const spaced = plan("Why did Groceries rise at Wolt?").find(
+      (tool) => tool.name === "spending.summary",
+    );
+    expect(spaced?.args).toMatchObject({ category: "Groceries", merchant: "Wolt" });
+
+    const search = plan("עסקאות לשופרסל", "he").find((tool) => tool.name === "transactions.search");
+    expect(search?.args).toMatchObject({ query: "שופרסל" });
+
+    const scoped = plan("עסקאות Groceries לשופרסל", "he").find(
+      (tool) => tool.name === "transactions.search",
+    );
+    expect(scoped?.args).toMatchObject({ category: "Groceries", query: "שופרסל" });
+  });
+
+  it("caps the plan at six tools when a calculator is prepended", () => {
+    const tools = plan(
+      "loan 1,000 transactions categories rules pension insurance income planned fees",
+    );
+    expect(tools.length).toBeLessThanOrEqual(6);
+    expect(tools[0].name).toBe("calculator.run");
   });
 
   it("passes the built-in golden planner suite", () => {

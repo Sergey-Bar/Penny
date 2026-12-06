@@ -86,6 +86,34 @@ describe("connector sync adapters", () => {
     expect(result).toMatchObject({ success: false });
   });
 
+  it("fails a Moneytor save with a user-visible warning when the FX rate is missing", async () => {
+    handler = (url) => {
+      if (url.includes("/api/v1/assets"))
+        return json({
+          assets: [{ id: "m1", kind: "bank", name: "Checking", currency: "ILS", value: 100 }],
+        });
+      if (url.includes("/api/v1/transactions"))
+        return json({
+          transactions: [
+            {
+              id: "mt-eur",
+              assetId: "m1",
+              date: "2026-05-02",
+              description: "Shop EUR",
+              amount: -10,
+              currency: "EUR",
+            },
+          ],
+        });
+      return json({});
+    };
+    const result = await connectMoneytor(1, { apiToken: "t" }, new Date("2026-05-01"), fetchImpl, {
+      rates: usdRates,
+    });
+    expect(result.success).toBe(false);
+    expect(result.errorMessage).toMatch(/No EUR.*ILS rate/);
+  });
+
   it("syncs Moneytor assets and transactions", async () => {
     handler = (url) => {
       if (url.includes("/api/v1/assets"))

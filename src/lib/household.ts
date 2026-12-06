@@ -135,7 +135,12 @@ export function shouldSuggestGentle(h: Household): boolean {
 /** Gentle mode is on, or a hard event happened in the last 12 months (undated counts). */
 export function isGentle(h: Household, today = new Date()): boolean {
   const cutoff = new Date(today);
+  // Subtract a year without letting setMonth normalize 29 February (or a 31st) into the next
+  // month. Keep the day when it exists, otherwise clamp to the last day of the target month.
+  const day = cutoff.getDate();
+  cutoff.setDate(1);
   cutoff.setMonth(cutoff.getMonth() - 12);
+  cutoff.setDate(Math.min(day, new Date(cutoff.getFullYear(), cutoff.getMonth() + 1, 0).getDate()));
   return (
     h.gentleMode ||
     h.events.some((e) => HARD_EVENTS.includes(e.type) && (!e.date || new Date(e.date) >= cutoff))

@@ -39,7 +39,7 @@
 
 ## 3. Current state
 
-**Version:** `1.1.2` (2026-12-02).
+**Version:** `1.1.3` (2026-12-04).
 
 **Already strong:**
 - 18 Israeli banks and card companies, file import, OFX, smart sheets.
@@ -259,6 +259,64 @@ The product map says what a household needs. The engineering map says how to mak
 | E16 | Architecture and local connector SDK | P2 |
 
 **MVP OP in one line:** install in under 5 minutes, work offline, lose no data, meet p95 budgets at 36k rows, keep secrets out of disk, pass accessibility, keep 0 flaky P0, and ship a signed reversible release. No microservices, no cloud database, no licence.
+
+---
+
+## 7.7 Parity check against open-source self-hosted finance apps (2026-12)
+
+Checked against a leading open-source, self-hosted budget app (no names, per the language rule). Penny already matches it on: manual and synced accounts, CSV/OFX/PDF/text import, AI categorization, rules, splits, tags, payees, receipts, refunds, reconciliation, trash, recurring and planned items, budget rollover, goals linked to accounts, trackers, pivot, dashboard studio, multi-currency, portfolios, watchlist and price alerts, private investments, FIRE, loans, vehicles, real estate, household sharing, PWA, export, backup, Docker and MCP.
+
+Penny is ahead on: 18 Israeli banks and cards, pension and study funds, Israeli tax and rights, insurance, life stages, local AI, app lock and 127.0.0.1-only.
+
+**Gaps worth closing:**
+
+| ID | Gap | Israeli adaptation | Priority | Release |
+|---|---|---|---|---|
+| P1 | Flexible budget periods: weekly, custom, by payday | Salary on the 1st/10th, card billing day 2/10/15, "ready to assign" amount | P1 | v1.4 |
+| P2 | Out-of-wallet transfers | Money to a child's account, a parent or an untracked account counts once, not as spending | P1 | v1.4 |
+| P3 | Manual FX rate per currency and custom currencies | Bank-of-Israel representative rate as default, override for a real conversion rate | P2 | v1.4 |
+| P4 | More import formats: YNAB, Wallet, QIF and full QFX | Migration path for people coming from other apps, Hebrew column mapping | P1 | v1.3 |
+| P5 | Phone capture: iOS Shortcuts and Android share to quick-add | Card SMS and wallet taps over the LAN or Telegram, never through a cloud | P1 | v1.4 |
+| P6 | Transaction groups | One renovation, one wedding, one trip across many cards and months | P2 | v1.4 |
+| P7 | Weekly digest | Telegram or Pip, local model, "what changed this week", off by default | P1 | v1.4 |
+| P8 | Goal pace and feasibility | Median of last 6 months, required monthly amount, what-if, ahead/behind status | P2 | v1.4 |
+| P9 | MCP write scope (draft only) | Opt-in per tool, user confirms every change in the app, read-only stays the default | P3 | idea |
+
+**Not copied:** hosted cloud plans, paid seats, third-party analytics, foreign bank aggregators.
+
+---
+
+## 7.8 December 2026 product pass
+
+25 issue drafts with full plans: [ISSUES-2026-12.md](docs/roadmap/ISSUES-2026-12.md).
+
+| ID | Issue | Priority | Release |
+|---|---|---|---|
+| [I1](https://github.com/Sergey-Bar/Penny/issues/384) | Hands-on parity audit (7.7 was built from public pages only) | P1 | v1.3 |
+| [I2](https://github.com/Sergey-Bar/Penny/issues/385) | MCP write tools behind a feature flag, off by default, audited and undoable | P2 | v1.4 |
+| [I3](https://github.com/Sergey-Bar/Penny/issues/386) | Import from other finance apps (YNAB, Wallet, QIF, QFX, CSV presets) | P1 | v1.3 |
+| [I4](https://github.com/Sergey-Bar/Penny/issues/387) | One Connections hub: merge "Accounts and import" with "Connection providers" | P0 | v1.2 |
+| [I5](https://github.com/Sergey-Bar/Penny/issues/388) | Open banking goes through Financy / Open-Finance.ai | P1 | v1.2 |
+| [I6](https://github.com/Sergey-Bar/Penny/issues/389) | Every connection provider can read (API) or import (file) | P1 | v1.3 |
+| [I7](https://github.com/Sergey-Bar/Penny/issues/390) | Pip memory and consent: keep, explain in plain words, simplify | P1 | v1.2 |
+| [I8](https://github.com/Sergey-Bar/Penny/issues/391) | Settings 10/10: 6 groups, search, one card template | P0 | v1.2 |
+| [I9](https://github.com/Sergey-Bar/Penny/issues/392) | Premium fintech design system shared by app and website | P0 | v1.2-v1.4 |
+| [I10](https://github.com/Sergey-Bar/Penny/issues/393) | Every currency: ISO 4217, crypto, metals, custom, selectable base | P1 | v1.3 |
+| [I11](https://github.com/Sergey-Bar/Penny/issues/394) | Every AI provider kind: OpenAI-compatible, Gemini, Bedrock, Vertex | P1 | v1.3 |
+| [I12](https://github.com/Sergey-Bar/Penny/issues/395) | Tailscale setup UI shared with Telegram ("Remote access and bots") | P1 | v1.2 |
+| [I13](https://github.com/Sergey-Bar/Penny/issues/396) | Child issues for P1-P9 in 7.7 | P1 | v1.3-v1.4 |
+| [I14](https://github.com/Sergey-Bar/Penny/issues/397) | Navigation: 6 hubs, one home, no hidden pages | P0 | v1.2 |
+| [I15](https://github.com/Sergey-Bar/Penny/issues/398) | Shared loading, empty and error states | P0 | v1.2 |
+| [I16](https://github.com/Sergey-Bar/Penny/issues/399) | Mobile layout: tables and fixed widths | P1 | v1.2 |
+| [I17](https://github.com/Sergey-Bar/Penny/issues/400) | One money formatter everywhere | P0 | v1.2 |
+| [I18](https://github.com/Sergey-Bar/Penny/issues/401) | Theme hygiene: colours, text sizes, RTL | P1 | v1.2 |
+| [I19](https://github.com/Sergey-Bar/Penny/issues/402) | Split the four largest components | P2 | v1.3 |
+| [I20](https://github.com/Sergey-Bar/Penny/issues/403) | Accessibility: icon buttons, inputs, status colours | P1 | v1.2 |
+| [I21](https://github.com/Sergey-Bar/Penny/issues/404) | Perceived speed: content fades in late | P1 | v1.2 |
+| [I22](https://github.com/Sergey-Bar/Penny/issues/405) | Transactions on mobile: fewer layers before the first row | P1 | v1.2 |
+| [I23](https://github.com/Sergey-Bar/Penny/issues/406) | Bug: the same month shows different totals on different screens | P0 | v1.2 |
+| [I24](https://github.com/Sergey-Bar/Penny/issues/407) | Untranslated and English text in the Hebrew UI | P1 | v1.2 |
+| [I25](https://github.com/Sergey-Bar/Penny/issues/408) | Console errors on page load | P2 | v1.2 |
 
 ---
 

@@ -496,12 +496,14 @@ function finishExistingBatch(
   return resultFromBatch(existing.id, existing.groupId, batch);
 }
 
+const EMPTY_COUNTS = { added: 0, duplicates: 0, skipped: 0, errors: 0, adopted: 0 };
+
 function resultFromBatch(
   batchId: number,
   groupId: string | null,
   batch: { added: number; duplicates: number; skipped: number; errors: number } | null,
   rows: SaveImportResult["rows"] = [],
-  counts = { added: 0, duplicates: 0, skipped: 0, errors: 0, adopted: 0 },
+  counts = EMPTY_COUNTS,
 ): SaveImportResult {
   return {
     importId: batchId,

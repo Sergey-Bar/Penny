@@ -171,10 +171,20 @@ export function BusinessAutopilot() {
         <CardShell label={t("vatTitle")} className="h-auto">
           {estimate ? (
             <div className="space-y-2 text-sm">
-              <div className="flex items-center gap-2 text-caption text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
                 <Percent className="size-4" aria-hidden />
-                {t("rate", { rate: Math.round(estimate.rate * 100) })} · {estimate.source.year}
+                <span>
+                  {t("rate", { rate: Math.round(estimate.rate * 100) })} · {estimate.source.year}
+                </span>
+                {estimate.source.status === "stale" && (
+                  <span className="rounded-full bg-amber-500/15 px-2 py-0.5 font-medium text-amber-700 dark:text-amber-300">
+                    {t("stale")}
+                  </span>
+                )}
               </div>
+              <p className="text-caption text-muted-foreground">
+                {t("checkedAt", { date: estimate.source.checkedAt })}
+              </p>
               <p className="flex items-center justify-between gap-2">
                 <span>{t("outputVat")}</span>
                 <span className="tabular-nums">{money(estimate.output.vat)}</span>
@@ -213,6 +223,11 @@ export function BusinessAutopilot() {
                     <span className="block text-caption text-muted-foreground">
                       {deadline.date} · {deadline.year} · {deadline.source}
                     </span>
+                    {deadline.status === "stale" && (
+                      <span className="mt-1 inline-block rounded-full bg-amber-500/15 px-2 py-0.5 text-caption font-medium text-amber-700 dark:text-amber-300">
+                        {t("stale")}
+                      </span>
+                    )}
                   </span>
                 </li>
               ))}

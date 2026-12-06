@@ -7,7 +7,10 @@ export function withSession(
   request: Request,
   token: string | null,
 ): NextResponse {
-  const secure = new URL(request.url).protocol === "https:";
+  // TLS may terminate at a reverse proxy (Tailscale Serve/Cloudflare), where the hop to Next is
+  // plain HTTP. The forwarded protocol keeps the session cookie Secure for a remote unlock.
+  const forwarded = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
+  const secure = new URL(request.url).protocol === "https:" || forwarded === "https";
   res.cookies.set(SESSION_COOKIE, token ?? "", {
     httpOnly: true,
     sameSite: "strict",

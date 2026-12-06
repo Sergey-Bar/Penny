@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="lang.js?v=2"></script>
-<link rel="stylesheet" href="assets/site.bundle.css?v=5e99dd32">
+<link rel="stylesheet" href="assets/site.bundle.css?v=2b25af0c">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/faq.html">
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/faq.html">
@@ -29,7 +29,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: כל הכסף של הבית, במחשב שלכם">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/faq.html","mainEntity":[{"@type":"Question","name":"זה בטוח לתת לאפליקציה את הסיסמה לבנק?","acceptedAnswer":{"@type":"Answer","text":"הסיסמה נשמרת רק במחשב שלכם, מוצפנת ב-AES-256-GCM, ונשלחת רק לאתר הבנק בזמן הסנכרון. אין שרת שלנו שהיא עוברת דרכו. אפשר להפעיל נעילת אפליקציה עם סיסמה; כשהיא נעולה, מפתח ההצפנה לא נשמר על הדיסק בלי הסיסמה. הקוד פתוח לבדיקה."}},{"@type":"Question","name":"לאן הנתונים שלי הולכים?","acceptedAnswer":{"@type":"Answer","text":"התנועות, התקציבים והיתרות נשמרים במסד נתונים במחשב שלכם. מידע יוצא רק לפי חיבורים שתבחרו להפעיל, למשל בנקאות פתוחה, AI בענן או טלגרם. תרשים הפרטיות מפרט מה עובר בכל חיבור."}},{"@type":"Question","name":"מה קורה אם המחשב מתקלקל?","acceptedAnswer":{"@type":"Answer","text":"אפשר להגדיר גיבוי אוטומטי מוצפן לתיקייה שמסונכרנת עם Google Drive, OneDrive, Dropbox או iCloud. הגיבוי נפתח רק עם סיסמת הגיבוי שלכם, ואפשר לשחזר ממנו את הנתונים ואת חיבורי החשבונות."}},{"@type":"Question","name":"מותר לסנכרן נתונים מאתר הבנק?","acceptedAnswer":{"@type":"Answer","text":"משיכת נתונים מאתר הבנק עלולה להיות כפופה לתנאי השימוש שלו. האפליקציה מיועדת לשימוש אישי בחשבונות שלכם, במחשב שלכם, ולא להפעלה כשירות עבור אחרים."}},{"@type":"Question","name":"זה עובד עם הבנק שלי?","acceptedAnswer":{"@type":"Answer","text":"סנכרון אוטומטי זמין ל-18 בנקים וחברות אשראי בישראל, וגם דרך בנקאות פתוחה. יתרות פנסיה והשקעות מסתנכרנות מאלטשולר שחם, הפניקס, אקסלנס טרייד, כלל, הראל, מיטב, מנורה ומגדל. אפשר גם לייבא קובץ CSV או Excel, או להדביק טבלה."}},{"@type":"Question","name":"צריך לכבות אימות דו־שלבי כדי לחבר בנק?","acceptedAnswer":{"@type":"Answer","text":"לא. יש תמיכה בקוד חד־פעמי בחלק מהחיבורים, והדרך משתנה בין בנקים. אם הסנכרון לא מסתדר עם מנגנון האימות של הבנק, השאירו אותו פעיל והשתמשו בבנקאות פתוחה כשהחשבון נתמך, או ייבאו תנועות מקובץ CSV או Excel."}},{"@type":"Question","name":"כמה זה עולה?","acceptedAnswer":{"@type":"Answer","text":"זה חינם וקוד פתוח ברישיון MIT, בלי מנוי ובלי פרסומות. שימוש ב-AI בענן, אם תבחרו בו, עשוי להיות מחויב בנפרד לפי התעריף של הספק או של כלי ה-AI."}},{"@type":"Question","name":"יש אפליקציה לטלפון?","acceptedAnswer":{"@type":"Answer","text":"אין אפליקציה בחנות. אפשר לפתוח את האפליקציה בטלפון דרך הרשת הביתית, לאחר שמפעילים את הגישה במפורש ומגדירים נעילה. מחוץ לבית, בוט הטלגרם יכול לשלוח עדכונים."}},{"@type":"Question","name":"צריך להבין במחשבים?","acceptedAnswer":{"@type":"Answer","text":"לא. ב-Windows וב-Mac מורידים קובץ התקנה ומפעילים אותו, בלי טרמינל. למערכות אחרות יש הוראות התקנה נפרדות."}},{"@type":"Question","name":"מה בוט הטלגרם עושה?","acceptedAnswer":{"@type":"Answer","text":"הוא שולח סיכום בימי ראשון, שלישי וחמישי בבוקר, עדכון על הוצאות חדשות אחרי סנכרון, תזכורות לפני חיובים והתראה כשחיבור לבנק מפסיק לעבוד. אפשר גם לבקש תמונת מצב, לסווג תנועות, לשמור הודעת SMS על חיוב או להפעיל סנכרון. הבוט עונה רק לצ'אט שהוגדר."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/faq.html","mainEntity":[{"@type":"Question","name":"מה צריך לפני שמתחילים?","acceptedAnswer":{"@type":"Answer","text":"מחשב Windows או Mac, או לינוקס עם Docker, ודפדפן Chrome או Edge מותקן, כי הסנכרון עם הבנק משתמש בו. צריך גם דרך לחבר חשבון: בנק נתמך, בנקאות פתוחה או קובץ תנועות."}},{"@type":"Question","name":"איך מתקינים ב-Windows?","acceptedAnswer":{"@type":"Answer","text":"מורידים את קובץ ההתקנה ומריצים אותו. לא צריך Node.js או שום דבר אחר. בפתיחה הראשונה היכרות קצרה מלווה אתכם: פרופיל, בנק או קובץ, יעד חודשי ותקציבים. לדף ההורדה."}},{"@type":"Question","name":"איך מתקינים ב-Mac?","acceptedAnswer":{"@type":"Answer","text":"מורידים את קובץ ה-dmg שמתאים למעבד (Apple silicon או Intel), פותחים וגוררים את האפליקציה ל-Applications. בפתיחה הראשונה נכנסים להגדרות המערכת, פרטיות ואבטחה, ולוחצים לפתוח בכל זאת."}},{"@type":"Question","name":"יש גרסה ללינוקס, לשרת ביתי או לנאס?","acceptedAnswer":{"@type":"Answer","text":"כן, דרך Docker. פקודה אחת בטרמינל בודקת ש-Docker רץ, מורידה את הגרסה האחרונה ומפעילה אותה בכתובת http://127.0.0.1:41234. הפקודות המלאות בדף ההתקנה."}},{"@type":"Question","name":"איך מעדכנים, והנתונים נשמרים?","acceptedAnswer":{"@type":"Answer","text":"ב-Windows העדכון יורד לבד ומבקש הפעלה מחדש. ב-Mac מופיע באנר, ומריצים את קובץ ההתקנה החדש מעל הישן. ב-Docker מריצים שוב את אותה פקודה. בכל המקרים הנתונים נשארים."}},{"@type":"Question","name":"איפה הנתונים נשמרים במחשב?","acceptedAnswer":{"@type":"Answer","text":"ב-Windows בתיקייה ‎%APPDATA%\\Penny\\data, ב-Mac בתיקייה ‎~/Library/Application Support/Penny/data, וב-Docker ב-volume בשם penny-data."}},{"@type":"Question","name":"Windows מזהיר שהאפליקציה לא חתומה. מה עושים?","acceptedAnswer":{"@type":"Answer","text":"זו אזהרת SmartScreen הרגילה לאפליקציה שאינה חתומה. לוחצים מידע נוסף ואז הפעל בכל זאת."}},{"@type":"Question","name":"macOS אומר שהאפליקציה פגומה. מה עושים?","acceptedAnswer":{"@type":"Answer","text":"מריצים בטרמינל את הפקודה xattr -cr /Applications/Penny.app ופותחים שוב."}},{"@type":"Question","name":"הסנכרון עם הבנק נכשל. מה בודקים?","acceptedAnswer":{"@type":"Answer","text":"בודקים ש-Chrome או Edge מותקנים, שהסיסמה עדכנית ושהזנתם את הקוד החד־פעמי אם התבקש. אם הבנק שינה את מנגנון האימות, השתמשו בבנקאות פתוחה או ייבאו קובץ תנועות. המדריך לחיבור בנק."}},{"@type":"Question","name":"עברתי מחשב. איך מעבירים את הנתונים?","acceptedAnswer":{"@type":"Answer","text":"יוצרים גיבוי מוצפן במחשב הישן ומשחזרים אותו בחדש, עם הנתונים וחיבורי החשבונות. המדריך לגיבוי ולמעבר מחשב."}},{"@type":"Question","name":"זה בטוח לתת לאפליקציה את הסיסמה לבנק?","acceptedAnswer":{"@type":"Answer","text":"הסיסמה נשמרת רק במחשב שלכם, מוצפנת ב-AES-256-GCM, ונשלחת רק לאתר הבנק בזמן הסנכרון. אין שרת שלנו שהיא עוברת דרכו. אפשר להפעיל נעילת אפליקציה עם סיסמה; כשהיא נעולה, מפתח ההצפנה לא נשמר על הדיסק בלי הסיסמה. הקוד פתוח לבדיקה."}},{"@type":"Question","name":"לאן הנתונים שלי הולכים?","acceptedAnswer":{"@type":"Answer","text":"התנועות, התקציבים והיתרות נשמרים במסד נתונים במחשב שלכם. מידע יוצא רק לפי חיבורים שתבחרו להפעיל, למשל בנקאות פתוחה, AI בענן או טלגרם. תרשים הפרטיות מפרט מה עובר בכל חיבור."}},{"@type":"Question","name":"מה קורה אם המחשב מתקלקל?","acceptedAnswer":{"@type":"Answer","text":"אפשר להגדיר גיבוי אוטומטי מוצפן לתיקייה שמסונכרנת עם Google Drive, OneDrive, Dropbox או iCloud. הגיבוי נפתח רק עם סיסמת הגיבוי שלכם, ואפשר לשחזר ממנו את הנתונים ואת חיבורי החשבונות."}},{"@type":"Question","name":"מותר לסנכרן נתונים מאתר הבנק?","acceptedAnswer":{"@type":"Answer","text":"משיכת נתונים מאתר הבנק עלולה להיות כפופה לתנאי השימוש שלו. האפליקציה מיועדת לשימוש אישי בחשבונות שלכם, במחשב שלכם, ולא להפעלה כשירות עבור אחרים."}},{"@type":"Question","name":"זה עובד עם הבנק שלי?","acceptedAnswer":{"@type":"Answer","text":"סנכרון אוטומטי זמין ל-18 בנקים וחברות אשראי בישראל, וגם דרך בנקאות פתוחה. יתרות פנסיה והשקעות מסתנכרנות מאלטשולר שחם, הפניקס, אקסלנס טרייד, כלל, הראל, מיטב, מנורה ומגדל. אפשר גם לייבא קובץ CSV או Excel, או להדביק טבלה."}},{"@type":"Question","name":"צריך לכבות אימות דו־שלבי כדי לחבר בנק?","acceptedAnswer":{"@type":"Answer","text":"לא. יש תמיכה בקוד חד־פעמי בחלק מהחיבורים, והדרך משתנה בין בנקים. אם הסנכרון לא מסתדר עם מנגנון האימות של הבנק, השאירו אותו פעיל והשתמשו בבנקאות פתוחה כשהחשבון נתמך, או ייבאו תנועות מקובץ CSV או Excel."}},{"@type":"Question","name":"אפשר לייבא נתונים מאקסל או מאפליקציה אחרת?","acceptedAnswer":{"@type":"Answer","text":"כן. מייבאים דפי חשבון בקובצי CSV ו-Excel, מדביקים טבלה לגיליון חכם, או מגדירים תיקייה שמייבאת קבצים לבד. המדריך למעבר מאקסל מסביר צעד אחר צעד."}},{"@type":"Question","name":"כמה זה עולה?","acceptedAnswer":{"@type":"Answer","text":"זה חינם וקוד פתוח ברישיון MIT, בלי מנוי ובלי פרסומות. שימוש ב-AI בענן, אם תבחרו בו, עשוי להיות מחויב בנפרד לפי התעריף של הספק או של כלי ה-AI."}},{"@type":"Question","name":"יש אפליקציה לטלפון?","acceptedAnswer":{"@type":"Answer","text":"אין אפליקציה בחנות. אפשר לפתוח את האפליקציה בטלפון דרך הרשת הביתית, לאחר שמפעילים את הגישה במפורש ומגדירים נעילה. מחוץ לבית, בוט הטלגרם יכול לשלוח עדכונים."}},{"@type":"Question","name":"צריך להבין במחשבים?","acceptedAnswer":{"@type":"Answer","text":"לא. ב-Windows וב-Mac מורידים קובץ התקנה ומפעילים אותו, בלי טרמינל. למערכות אחרות יש הוראות התקנה נפרדות."}},{"@type":"Question","name":"במה זה שונה מ-RiseUp ומאפליקציות ניהול כסף אחרות?","acceptedAnswer":{"@type":"Answer","text":"הנתונים נשארים במחשב שלכם ולא בשרת של חברה, אין מנוי ואין פרסומות, והקוד פתוח לבדיקה. ההשוואות מפרטות את ההבדלים מול כל אפליקציה."}},{"@type":"Question","name":"אפשר לנהל את הכסף של כל המשפחה ביחד?","acceptedAnswer":{"@type":"Answer","text":"כן. לכל בן בית יש פרופיל משלו על אותו משק בית, ואפשר לראות תמונה משותפת או אישית. עוד על פרופילים."}},{"@type":"Question","name":"חייבים להשתמש ב-AI?","acceptedAnswer":{"@type":"Answer","text":"לא. אפשר לעבוד בלי AI בכלל, להריץ מודל מקומי עם Ollama כך ששום דבר לא יוצא מהמחשב, או לחבר Claude או OpenAI עם מפתח API משלכם."}},{"@type":"Question","name":"מה בוט הטלגרם עושה?","acceptedAnswer":{"@type":"Answer","text":"הוא שולח סיכום בימי ראשון, שלישי וחמישי בבוקר, עדכון על הוצאות חדשות אחרי סנכרון, תזכורות לפני חיובים והתראה כשחיבור לבנק מפסיק לעבוד. אפשר גם לבקש תמונת מצב, לסווג תנועות, לשמור הודעת SMS על חיוב או להפעיל סנכרון. הבוט עונה רק לצ'אט שהוגדר."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -42,7 +42,7 @@
         <ul class="nav-links">
           <li><details class="mega"><summary>פיצ'רים<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="mega-pop"><div class="feat-index"><div><strong>מעקב אחרי הכסף</strong><ul><li><a href="feature-bank-sync.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg>סנכרון בנקים וכרטיסים</a></li><li><a href="feature-import-files.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.500l2.500 2.500 2.500-2.500"/></svg>קבצים וייבוא</a></li><li><a href="feature-transactions-rules.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>תנועות וכללים</a></li></ul></div><div><strong>תכנון וניתוח</strong><ul><li><a href="feature-budgeting.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h.01"/></svg>תקציב ומעקבים</a></li><li><a href="feature-forecasts-insights.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>תחזיות ותובנות</a></li><li><a href="feature-money-on-the-table.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14.500 9.200a6 6 0 1 1-5.300 5.300"/></svg>כסף על השולחן</a></li><li><a href="feature-pension-savings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>פנסיה וחיסכון</a></li><li><a href="feature-investments-markets.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M11 20V4M17 20v-7M2 20h20"/></svg>השקעות ושווקים</a></li><li><a href="feature-net-worth-goals.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>שווי נקי ויעדים</a></li><li><a href="feature-insurance-family-document.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z"/></svg>ביטוחים ומסמך למשפחה</a></li><li><a href="feature-israeli-money-tools.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/></svg>כלים לכסף בישראל</a></li></ul></div><div><strong>AI, משפחה והנתונים שלכם</strong><ul><li><a href="feature-ai-mcp.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.800 4.700L17.500 10.500l-4.700 1.800L11 17l-1.800-4.700L4.500 10.500l4.700-1.800zM19 15v4M17 17h4"/></svg>AI ו-MCP</a></li><li><a href="feature-telegram-bot.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"/></svg>בוט טלגרם</a></li><li><a href="feature-household-profiles.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.600a3.500 3.500 0 0 1 0 6.800M18 14.200a6.500 6.500 0 0 1 3.500 5.800"/></svg>משק הבית והפרופילים</a></li><li><a href="feature-privacy-security.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>פרטיות ואבטחה</a></li><li><a href="feature-desktop-docker-phone.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>מחשב, Docker וטלפון</a></li></ul></div></div><a class="mega-all more" href="features.html"><span>לכל הפיצ'רים</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></a></div></details></li>
           <li><a href="benefits.html">הטבות</a></li>
-          <li><details class="mega mega-mini"><summary>שאלות נפוצות<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="mega-pop"><ul><li><a href="./#how">איך זה עובד</a></li><li><a href="install.html">איך מתקינים</a></li><li><a href="faq.html" aria-current="page">כל השאלות</a></li></ul></div></details></li>
+          <li><a href="faq.html" aria-current="page">שאלות נפוצות</a></li>
           <li><a href="guides.html">מדריכים</a></li>
         </ul>
       </nav>
@@ -76,58 +76,76 @@
 
 <!-- Generated by scripts/site/build-pages.mjs from scripts/site/content. Edit those, not this file. -->
 <main id="main">
-  <div class="page-head">
-    <div class="wrap">
-      <h1>שאלות נפוצות.</h1>
-      <p class="lead">תשובות קצרות על חיבור חשבונות, פרטיות, עלויות והשימוש היומיומי.</p>
-    </div>
-  </div>
-
-  <nav class="faq-topics gx-topics" aria-label="נושאים">
-    <a href="#privacy">פרטיות ואבטחה</a>
-    <a href="#accounts">חיבור חשבונות</a>
-    <a href="#using-penny">שימוש ועלות</a>
-    <a href="#telegram">בוט הטלגרם</a>
-  </nav>
-
-  <section class="faq-topic" id="privacy">
-    <div class="wrap faq-topic-wrap">
-      <div class="faq-topic-title"><h2>פרטיות ואבטחה</h2><span>04</span></div>
-      <div class="faq">
-        <details><summary>זה בטוח לתת לאפליקציה את הסיסמה לבנק?</summary><p>הסיסמה נשמרת רק במחשב שלכם, מוצפנת ב-AES-256-GCM, ונשלחת רק לאתר הבנק בזמן הסנכרון. אין שרת שלנו שהיא עוברת דרכו. אפשר להפעיל נעילת אפליקציה עם סיסמה; כשהיא נעולה, מפתח ההצפנה לא נשמר על הדיסק בלי הסיסמה. הקוד פתוח לבדיקה.</p></details>
-        <details><summary>לאן הנתונים שלי הולכים?</summary><p>התנועות, התקציבים והיתרות נשמרים במסד נתונים במחשב שלכם. מידע יוצא רק לפי חיבורים שתבחרו להפעיל, למשל בנקאות פתוחה, AI בענן או טלגרם. <a href="privacy.html">תרשים הפרטיות</a> מפרט מה עובר בכל חיבור.</p></details>
-        <details><summary>מה קורה אם המחשב מתקלקל?</summary><p>אפשר להגדיר גיבוי אוטומטי מוצפן לתיקייה שמסונכרנת עם Google Drive, ‏OneDrive, ‏Dropbox או iCloud. הגיבוי נפתח רק עם סיסמת הגיבוי שלכם, ואפשר לשחזר ממנו את הנתונים ואת חיבורי החשבונות.</p></details>
-        <details><summary>מותר לסנכרן נתונים מאתר הבנק?</summary><p>משיכת נתונים מאתר הבנק עלולה להיות כפופה לתנאי השימוש שלו. האפליקציה מיועדת לשימוש אישי בחשבונות שלכם, במחשב שלכם, ולא להפעלה כשירות עבור אחרים.</p></details>
-      </div>
-    </div>
-  </section>
-
-  <section class="faq-topic" id="accounts">
-    <div class="wrap faq-topic-wrap">
-      <div class="faq-topic-title"><h2>חיבור חשבונות</h2><span>02</span></div>
-      <div class="faq">
-        <details><summary>זה עובד עם הבנק שלי?</summary><p>סנכרון אוטומטי זמין ל-18 בנקים וחברות אשראי בישראל, וגם דרך בנקאות פתוחה. יתרות פנסיה והשקעות מסתנכרנות מאלטשולר שחם, הפניקס, אקסלנס טרייד, כלל, הראל, מיטב, מנורה ומגדל. אפשר גם לייבא קובץ CSV או Excel, או להדביק טבלה.</p></details>
-        <details><summary>צריך לכבות אימות דו־שלבי כדי לחבר בנק?</summary><p>לא. יש תמיכה בקוד חד־פעמי בחלק מהחיבורים, והדרך משתנה בין בנקים. אם הסנכרון לא מסתדר עם מנגנון האימות של הבנק, השאירו אותו פעיל והשתמשו בבנקאות פתוחה כשהחשבון נתמך, או ייבאו תנועות מקובץ CSV או Excel.</p></details>
-      </div>
-    </div>
-  </section>
-
-  <section class="faq-topic" id="using-penny">
-    <div class="wrap faq-topic-wrap">
-      <div class="faq-topic-title"><h2>שימוש ועלות</h2><span>03</span></div>
-      <div class="faq">
-        <details><summary>כמה זה עולה?</summary><p>זה חינם וקוד פתוח ברישיון MIT, בלי מנוי ובלי פרסומות. שימוש ב-AI בענן, אם תבחרו בו, עשוי להיות מחויב בנפרד לפי התעריף של הספק או של כלי ה-AI.</p></details>
-        <details><summary>יש אפליקציה לטלפון?</summary><p>אין אפליקציה בחנות. אפשר לפתוח את האפליקציה בטלפון דרך הרשת הביתית, לאחר שמפעילים את הגישה במפורש ומגדירים נעילה. מחוץ לבית, בוט הטלגרם יכול לשלוח עדכונים.</p></details>
-        <details><summary>צריך להבין במחשבים?</summary><p>לא. ב-Windows וב-Mac מורידים קובץ התקנה ומפעילים אותו, בלי טרמינל. למערכות אחרות יש הוראות התקנה נפרדות.</p></details>
-      </div>
-    </div>
-  </section>
-
-  <section class="faq-topic" id="telegram">
-    <div class="wrap faq-topic-wrap">
-      <div class="faq-topic-title"><h2>בוט הטלגרם</h2><span>01</span></div>
-      <div class="faq">
-        <details><summary>מה בוט הטלגרם עושה?</summary><p>הוא שולח סיכום בימי ראשון, שלישי וחמישי בבוקר, עדכון על הוצאות חדשות אחרי סנכרון, תזכורות לפני חיובים והתראה כשחיבור לבנק מפסיק לעבוד. אפשר גם לבקש תמונת מצב, לסווג תנועות, לשמור הודעת SMS על חיוב או להפעיל סנכרון. הבוט עונה רק לצ'אט שהוגדר.</p></details>
+  <section class="fq">
+    <div class="wrap fq-grid">
+      <aside class="fq-side">
+        <p class="fq-eyebrow">שאלות נפוצות</p>
+        <h1>שאלות,<br>ותשובות.</h1>
+        <p class="lead">תשובות קצרות על התקנה, חיבור חשבונות, פרטיות, עלויות, תקלות והשימוש היומיומי.</p>
+        <ul class="fq-help">
+          <li><a class="fq-help-card" href="https://github.com/Sergey-Bar/Penny/discussions" rel="noopener"><span class="fq-help-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg></span><span><strong>שאלו את הקהילה</strong><small>שאלות וטיפים ב-GitHub Discussions</small></span></a></li>
+          <li><a class="fq-help-card" href="https://github.com/Sergey-Bar/Penny/issues/new/choose" rel="noopener"><span class="fq-help-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg></span><span><strong>בקשת פיצ'ר או דיווח על באג</strong><small>פותחים issue ועוקבים אחרי הטיפול</small></span></a></li>
+          <li><a class="fq-help-card" href="guides.html"><span class="fq-help-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z"/><path d="M8 7h7"/></svg></span><span><strong>מדריכים צעד אחר צעד</strong><small>מהחיבור הראשון לבנק ועד גיבוי</small></span></a></li>
+        </ul>
+      </aside>
+      <div class="fq-main">
+        <label class="fq-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr">חפשו שאלה, למשל: Mac, גיבוי, בנק</span><input type="search" placeholder="חפשו שאלה, למשל: Mac, גיבוי, בנק" data-faq-search autocomplete="off"></label>
+        <nav class="fq-topics" aria-label="נושאים"><a href="#install">התקנה ועדכון</a><a href="#troubleshooting">תקלות ופתרונות</a><a href="#privacy">פרטיות ואבטחה</a><a href="#accounts">חיבור חשבונות</a><a href="#using-penny">שימוש ועלות</a><a href="#telegram">בוט הטלגרם</a></nav>
+        <section class="fq-group" id="install">
+          <h2>התקנה ועדכון</h2>
+          <div class="fq-list">
+            <details class="fq-item"><summary><span>מה צריך לפני שמתחילים?</span><span class="fq-pm" aria-hidden="true"></span></summary><p>מחשב Windows או Mac, או לינוקס עם Docker, ודפדפן Chrome או Edge מותקן, כי הסנכרון עם הבנק משתמש בו. צריך גם דרך לחבר חשבון: בנק נתמך, בנקאות פתוחה או קובץ תנועות.</p></details>
+            <details class="fq-item"><summary><span>איך מתקינים ב-Windows?</span><span class="fq-pm" aria-hidden="true"></span></summary><p>מורידים את קובץ ההתקנה ומריצים אותו. לא צריך Node.js או שום דבר אחר. בפתיחה הראשונה היכרות קצרה מלווה אתכם: פרופיל, בנק או קובץ, יעד חודשי ותקציבים. <a href="install.html">לדף ההורדה</a>.</p></details>
+            <details class="fq-item"><summary><span>איך מתקינים ב-Mac?</span><span class="fq-pm" aria-hidden="true"></span></summary><p>מורידים את קובץ ה-dmg שמתאים למעבד (Apple silicon או Intel), פותחים וגוררים את האפליקציה ל-Applications. בפתיחה הראשונה נכנסים להגדרות המערכת, פרטיות ואבטחה, ולוחצים לפתוח בכל זאת.</p></details>
+            <details class="fq-item"><summary><span>יש גרסה ללינוקס, לשרת ביתי או לנאס?</span><span class="fq-pm" aria-hidden="true"></span></summary><p>כן, דרך Docker. פקודה אחת בטרמינל בודקת ש-Docker רץ, מורידה את הגרסה האחרונה ומפעילה אותה בכתובת http://127.0.0.1:41234. הפקודות המלאות ב<a href="install.html">דף ההתקנה</a>.</p></details>
+            <details class="fq-item"><summary><span>איך מעדכנים, והנתונים נשמרים?</span><span class="fq-pm" aria-hidden="true"></span></summary><p>ב-Windows העדכון יורד לבד ומבקש הפעלה מחדש. ב-Mac מופיע באנר, ומריצים את קובץ ההתקנה החדש מעל הישן. ב-Docker מריצים שוב את אותה פקודה. בכל המקרים הנתונים נשארים.</p></details>
+            <details class="fq-item"><summary><span>איפה הנתונים נשמרים במחשב?</span><span class="fq-pm" aria-hidden="true"></span></summary><p>ב-Windows בתיקייה ‎%APPDATA%\Penny\data, ב-Mac בתיקייה ‎~/Library/Application Support/Penny/data, וב-Docker ב-volume בשם penny-data.</p></details>
+          </div>
+        </section>
+        <section class="fq-group" id="troubleshooting">
+          <h2>תקלות ופתרונות</h2>
+          <div class="fq-list">
+            <details class="fq-item"><summary><span>Windows מזהיר שהאפליקציה לא חתומה. מה עושים?</span><span class="fq-pm" aria-hidden="true"></span></summary><p>זו אזהרת SmartScreen הרגילה לאפליקציה שאינה חתומה. לוחצים מידע נוסף ואז הפעל בכל זאת.</p></details>
+            <details class="fq-item"><summary><span>macOS אומר שהאפליקציה פגומה. מה עושים?</span><span class="fq-pm" aria-hidden="true"></span></summary><p>מריצים בטרמינל את הפקודה xattr -cr /Applications/Penny.app ופותחים שוב.</p></details>
+            <details class="fq-item"><summary><span>הסנכרון עם הבנק נכשל. מה בודקים?</span><span class="fq-pm" aria-hidden="true"></span></summary><p>בודקים ש-Chrome או Edge מותקנים, שהסיסמה עדכנית ושהזנתם את הקוד החד־פעמי אם התבקש. אם הבנק שינה את מנגנון האימות, השתמשו בבנקאות פתוחה או ייבאו קובץ תנועות. <a href="guide-connect-your-first-bank.html">המדריך לחיבור בנק</a>.</p></details>
+            <details class="fq-item"><summary><span>עברתי מחשב. איך מעבירים את הנתונים?</span><span class="fq-pm" aria-hidden="true"></span></summary><p>יוצרים גיבוי מוצפן במחשב הישן ומשחזרים אותו בחדש, עם הנתונים וחיבורי החשבונות. <a href="guide-backup-and-move-computers.html">המדריך לגיבוי ולמעבר מחשב</a>.</p></details>
+          </div>
+        </section>
+        <section class="fq-group" id="privacy">
+          <h2>פרטיות ואבטחה</h2>
+          <div class="fq-list">
+            <details class="fq-item"><summary><span>זה בטוח לתת לאפליקציה את הסיסמה לבנק?</span><span class="fq-pm" aria-hidden="true"></span></summary><p>הסיסמה נשמרת רק במחשב שלכם, מוצפנת ב-AES-256-GCM, ונשלחת רק לאתר הבנק בזמן הסנכרון. אין שרת שלנו שהיא עוברת דרכו. אפשר להפעיל נעילת אפליקציה עם סיסמה; כשהיא נעולה, מפתח ההצפנה לא נשמר על הדיסק בלי הסיסמה. הקוד פתוח לבדיקה.</p></details>
+            <details class="fq-item"><summary><span>לאן הנתונים שלי הולכים?</span><span class="fq-pm" aria-hidden="true"></span></summary><p>התנועות, התקציבים והיתרות נשמרים במסד נתונים במחשב שלכם. מידע יוצא רק לפי חיבורים שתבחרו להפעיל, למשל בנקאות פתוחה, AI בענן או טלגרם. <a href="privacy.html">תרשים הפרטיות</a> מפרט מה עובר בכל חיבור.</p></details>
+            <details class="fq-item"><summary><span>מה קורה אם המחשב מתקלקל?</span><span class="fq-pm" aria-hidden="true"></span></summary><p>אפשר להגדיר גיבוי אוטומטי מוצפן לתיקייה שמסונכרנת עם Google Drive, ‏OneDrive, ‏Dropbox או iCloud. הגיבוי נפתח רק עם סיסמת הגיבוי שלכם, ואפשר לשחזר ממנו את הנתונים ואת חיבורי החשבונות.</p></details>
+            <details class="fq-item"><summary><span>מותר לסנכרן נתונים מאתר הבנק?</span><span class="fq-pm" aria-hidden="true"></span></summary><p>משיכת נתונים מאתר הבנק עלולה להיות כפופה לתנאי השימוש שלו. האפליקציה מיועדת לשימוש אישי בחשבונות שלכם, במחשב שלכם, ולא להפעלה כשירות עבור אחרים.</p></details>
+          </div>
+        </section>
+        <section class="fq-group" id="accounts">
+          <h2>חיבור חשבונות</h2>
+          <div class="fq-list">
+            <details class="fq-item"><summary><span>זה עובד עם הבנק שלי?</span><span class="fq-pm" aria-hidden="true"></span></summary><p>סנכרון אוטומטי זמין ל-18 בנקים וחברות אשראי בישראל, וגם דרך בנקאות פתוחה. יתרות פנסיה והשקעות מסתנכרנות מאלטשולר שחם, הפניקס, אקסלנס טרייד, כלל, הראל, מיטב, מנורה ומגדל. אפשר גם לייבא קובץ CSV או Excel, או להדביק טבלה.</p></details>
+            <details class="fq-item"><summary><span>צריך לכבות אימות דו־שלבי כדי לחבר בנק?</span><span class="fq-pm" aria-hidden="true"></span></summary><p>לא. יש תמיכה בקוד חד־פעמי בחלק מהחיבורים, והדרך משתנה בין בנקים. אם הסנכרון לא מסתדר עם מנגנון האימות של הבנק, השאירו אותו פעיל והשתמשו בבנקאות פתוחה כשהחשבון נתמך, או ייבאו תנועות מקובץ CSV או Excel.</p></details>
+            <details class="fq-item"><summary><span>אפשר לייבא נתונים מאקסל או מאפליקציה אחרת?</span><span class="fq-pm" aria-hidden="true"></span></summary><p>כן. מייבאים דפי חשבון בקובצי CSV ו-Excel, מדביקים טבלה לגיליון חכם, או מגדירים תיקייה שמייבאת קבצים לבד. <a href="guide-move-from-excel-or-another-app.html">המדריך למעבר מאקסל</a> מסביר צעד אחר צעד.</p></details>
+          </div>
+        </section>
+        <section class="fq-group" id="using-penny">
+          <h2>שימוש ועלות</h2>
+          <div class="fq-list">
+            <details class="fq-item"><summary><span>כמה זה עולה?</span><span class="fq-pm" aria-hidden="true"></span></summary><p>זה חינם וקוד פתוח ברישיון MIT, בלי מנוי ובלי פרסומות. שימוש ב-AI בענן, אם תבחרו בו, עשוי להיות מחויב בנפרד לפי התעריף של הספק או של כלי ה-AI.</p></details>
+            <details class="fq-item"><summary><span>יש אפליקציה לטלפון?</span><span class="fq-pm" aria-hidden="true"></span></summary><p>אין אפליקציה בחנות. אפשר לפתוח את האפליקציה בטלפון דרך הרשת הביתית, לאחר שמפעילים את הגישה במפורש ומגדירים נעילה. מחוץ לבית, בוט הטלגרם יכול לשלוח עדכונים.</p></details>
+            <details class="fq-item"><summary><span>צריך להבין במחשבים?</span><span class="fq-pm" aria-hidden="true"></span></summary><p>לא. ב-Windows וב-Mac מורידים קובץ התקנה ומפעילים אותו, בלי טרמינל. למערכות אחרות יש הוראות התקנה נפרדות.</p></details>
+            <details class="fq-item"><summary><span>במה זה שונה מ-RiseUp ומאפליקציות ניהול כסף אחרות?</span><span class="fq-pm" aria-hidden="true"></span></summary><p>הנתונים נשארים במחשב שלכם ולא בשרת של חברה, אין מנוי ואין פרסומות, והקוד פתוח לבדיקה. <a href="compare.html">ההשוואות</a> מפרטות את ההבדלים מול כל אפליקציה.</p></details>
+            <details class="fq-item"><summary><span>אפשר לנהל את הכסף של כל המשפחה ביחד?</span><span class="fq-pm" aria-hidden="true"></span></summary><p>כן. לכל בן בית יש פרופיל משלו על אותו משק בית, ואפשר לראות תמונה משותפת או אישית. <a href="feature-household-profiles.html">עוד על פרופילים</a>.</p></details>
+            <details class="fq-item"><summary><span>חייבים להשתמש ב-AI?</span><span class="fq-pm" aria-hidden="true"></span></summary><p>לא. אפשר לעבוד בלי AI בכלל, להריץ מודל מקומי עם Ollama כך ששום דבר לא יוצא מהמחשב, או לחבר Claude או OpenAI עם מפתח API משלכם.</p></details>
+          </div>
+        </section>
+        <section class="fq-group" id="telegram">
+          <h2>בוט הטלגרם</h2>
+          <div class="fq-list">
+            <details class="fq-item"><summary><span>מה בוט הטלגרם עושה?</span><span class="fq-pm" aria-hidden="true"></span></summary><p>הוא שולח סיכום בימי ראשון, שלישי וחמישי בבוקר, עדכון על הוצאות חדשות אחרי סנכרון, תזכורות לפני חיובים והתראה כשחיבור לבנק מפסיק לעבוד. אפשר גם לבקש תמונת מצב, לסווג תנועות, לשמור הודעת SMS על חיוב או להפעיל סנכרון. הבוט עונה רק לצ'אט שהוגדר.</p></details>
+          </div>
+        </section>
+        <p class="fq-empty" data-faq-empty hidden>לא מצאנו שאלה כזאת. נסו מילה אחרת, או שאלו בקהילה.</p>
       </div>
     </div>
   </section>
@@ -167,7 +185,7 @@
 
 <script type="module" src="assets/site-chrome.js?v=3"></script>
 <script type="module" src="theme.js?v=0.5.0-29"></script>
-<script type="module" src="site.js?v=0.5.0-71"></script>
+<script type="module" src="site.js?v=0.5.0-72"></script>
 <script type="module" src="os-lead.js"></script>
 </body>
 </html>

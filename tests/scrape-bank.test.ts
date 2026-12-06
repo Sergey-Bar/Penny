@@ -48,4 +48,30 @@ describe("scrapeBank failure handling", () => {
     await scrapeBank(1, "isracard", {}, new Date("2026-08-01"));
     expect(scrape).toHaveBeenCalledTimes(1);
   });
+
+  it("removes a password the bank echoes from the result and the log", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      scrape.mockResolvedValue({
+        success: false,
+        errorType: "INVALID_PASSWORD",
+        errorMessage: "login failed for 12345678/Summer2024!",
+      });
+      const r = await scrapeBank(
+        1,
+        "isracard",
+        {
+          username: "12345678",
+          password: "Summer2024!",
+        },
+        new Date("2026-08-01"),
+      );
+      expect(r.success).toBe(false);
+      expect(r.errorMessage).not.toContain("Summer2024!");
+      expect(r.errorMessage).not.toContain("12345678");
+      expect(errors.mock.calls.flat().join(" ")).not.toContain("Summer2024!");
+    } finally {
+      errors.mockRestore();
+    }
+  });
 });

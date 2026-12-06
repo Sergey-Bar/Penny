@@ -127,3 +127,198 @@ describe("selectInsights", () => {
     expect(selected[0].impactIls).toBe(900);
   });
 });
+
+describe("suggestionToInsight coverage of every suggestion type", () => {
+  it("maps policies, debts and portfolios as admin follow-ups", () => {
+    const policy = suggestionToInsight(
+      {
+        key: "policy:harel",
+        type: "policy",
+        name: "Harel",
+        policyKind: "health",
+        monthly: 100.4,
+      } satisfies Suggestion,
+      today,
+    );
+    expect(policy).toMatchObject({
+      domain: "insurance",
+      impactKind: "admin",
+      urgency: 3,
+      qualityScore: 4,
+    });
+    expect(policy.impactIls).toBe(1205);
+    expect(policy.evidence[0]).toMatchObject({ kind: "policy", href: "/insurance" });
+
+    const mortgage = suggestionToInsight(
+      { key: "debt:home", type: "debt", name: "Home", debtType: "mortgage", monthly: 1000 },
+      today,
+    );
+    expect(mortgage).toMatchObject({ domain: "debt", impactKind: "admin", urgency: 3 });
+    expect(mortgage.impactIls).toBe(12_000);
+    expect(mortgage.title).toContain("משכנתא");
+    expect(mortgage.evidence[0].kind).toBe("asset");
+
+    const loan = suggestionToInsight(
+      { key: "debt:car", type: "debt", name: "Car", debtType: "loan", monthly: 500 },
+      today,
+    );
+    expect(loan.title).toContain("הלוואה");
+    expect(loan.title).not.toBe(mortgage.title);
+
+    const portfolio = suggestionToInsight(
+      { key: "portfolio:broker", type: "portfolio", name: "Broker", monthly: 250 },
+      today,
+    );
+    expect(portfolio).toMatchObject({ domain: "portfolio", impactKind: "admin" });
+    expect(portfolio.impactIls).toBe(3000);
+    expect(portfolio.action.href).toBe("/investments");
+  });
+
+  it("maps fees, interest, fx and fx markup with their yearly impact", () => {
+    const interest = suggestionToInsight(
+      { key: "interest:2026", type: "interest", yearly: 300 },
+      today,
+    );
+    expect(interest).toMatchObject({
+      domain: "debt",
+      impactKind: "avoid_cost",
+      urgency: 5,
+      qualityScore: 5,
+    });
+    expect(interest.impactIls).toBe(600);
+
+    const fx = suggestionToInsight({ key: "fx:2026", type: "fx", yearly: 150 }, today);
+    expect(fx).toMatchObject({ domain: "fees", impactKind: "avoid_cost", urgency: 3 });
+    expect(fx.impactIls).toBe(150);
+    expect(fx.qualityScore).toBe(5);
+
+    const markup = suggestionToInsight(
+      { key: "fxMarkup:2026", type: "fxMarkup", total: 123.45, avgPct: 2.5, count: 4 },
+      today,
+    );
+    expect(markup).toMatchObject({ domain: "fees", impactKind: "avoid_cost", urgency: 4 });
+    expect(markup.impactIls).toBe(123);
+    expect(markup.evidence[0].formula).toBe("123 ₪");
+  });
+
+  it("maps a subscription price rise to the yearly difference", () => {
+    const price = suggestionToInsight(
+      { key: "price:netflix:120", type: "price", name: "Netflix", from: 100, to: 120 },
+      today,
+    );
+
+    expect(price).toMatchObject({ domain: "subscriptions", impactKind: "avoid_cost", urgency: 4 });
+    expect(price.impactIls).toBe(240);
+    expect(price.qualityScore).toBe(5);
+    expect(price.evidence[0].formula).toBe("100 → 120 ₪");
+  });
+
+  it("maps payday, rule, leak, spike and idle suggestions", () => {
+    const payday = suggestionToInsight({ key: "payday:10", type: "payday", day: 10 }, today);
+    expect(payday).toMatchObject({ domain: "cashflow", impactKind: "admin", urgency: 2 });
+    expect(payday.impactIls).toBeNull();
+    expect(payday.qualityScore).toBe(4);
+    expect(payday.evidence[0].formula).toBe("יום 10");
+
+    const rule = suggestionToInsight(
+      {
+        key: "rule:shop:3",
+        type: "rule",
+        merchant: "Shop",
+        categoryId: 3,
+        categoryName: "Food",
+        count: 4,
+      },
+      today,
+    );
+    expect(rule).toMatchObject({ domain: "data", impactKind: "admin", urgency: 2 });
+    expect(rule.evidence[0].formula).toBe("4 תיקונים");
+
+    const leak = suggestionToInsight(
+      { key: "leak:2026-11:coffee", type: "leak", name: "Coffee", count: 7, monthly: 45.6 },
+      today,
+    );
+    expect(leak).toMatchObject({ domain: "cashflow", impactKind: "save", urgency: 2 });
+    expect(leak.impactIls).toBe(547);
+    expect(leak.qualityScore).toBe(3);
+
+    const spike = suggestionToInsight(
+      {
+        key: "spike:2026-11:Food",
+        type: "spike",
+        category: "Food",
+        current: 300,
+        avg: 100,
+        pct: 200,
+      },
+      today,
+    );
+    expect(spike).toMatchObject({ domain: "cashflow", impactKind: "avoid_cost" });
+    expect(spike.impactIls).toBe(600);
+    expect(spike.evidence[0].formula).toBe("300 ₪ מול 100 ₪");
+
+    const idle = suggestionToInsight(
+      { key: "idle:2026-11", type: "idle", amount: 10_000, buffer: 3000 },
+      today,
+    );
+    expect(idle).toMatchObject({ domain: "savings", impactKind: "growth", urgency: 2 });
+    expect(idle.impactIls).toBe(400);
+    expect(idle.evidence[0].kind).toBe("account");
+  });
+
+  it("uses the gap wording for a tax refund caused by missing salary months", () => {
+    const gap = suggestionToInsight(
+      {
+        key: "taxRefund:2025",
+        type: "taxRefund",
+        year: 2025,
+        reason: "gap",
+        payers: 1,
+        months: 6,
+      },
+      today,
+    );
+
+    expect(gap.evidence[0].formula).toBe("6 חודשים");
+    expect(gap.why).toContain("6");
+    expect(gap.impactIls).toBe(3000);
+    expect(gap.qualityScore).toBe(3);
+  });
+
+  it("throws for an unknown suggestion type instead of silently dropping it", () => {
+    expect(() =>
+      suggestionToInsight({ key: "mystery", type: "mystery" } as unknown as Suggestion, today),
+    ).toThrow(/Unhandled suggestion type/);
+  });
+});
+
+describe("selectInsights quality filtering", () => {
+  it("honors minQuality and the default limit", () => {
+    const fee = suggestionToInsight(
+      { key: "fees:2026", type: "fees", yearly: 240, count: 4 },
+      today,
+    );
+    const duplicateRow = suggestionToInsight(
+      {
+        key: "duplicate:2026-11-20:Shop:120",
+        type: "duplicate",
+        name: "Shop",
+        amount: 120,
+        date: "2026-11-20",
+      },
+      today,
+    );
+    const emergency = suggestionToInsight(
+      { key: "emergency:2026-11", type: "emergency", months: 1.5, target: 30_000 },
+      today,
+    );
+    const leak = suggestionToInsight(
+      { key: "leak:2026-11:coffee", type: "leak", name: "Coffee", count: 7, monthly: 45.6 },
+      today,
+    );
+    const payday = suggestionToInsight({ key: "payday:10", type: "payday", day: 10 }, today);
+
+    expect(selectInsights([{ ...duplicateRow, qualityScore: 1 }], { minQuality: 3 })).toEqual([]);
+    expect(selectInsights([fee, duplicateRow, emergency, leak, payday])).toHaveLength(3);
+  });
+});

@@ -75,13 +75,12 @@ export default defineConfig({
       // Floors that lock in the current suite. They sit just under the measured numbers:
       // raise them when coverage rises, never lower them to green a build.
       thresholds: {
-        // Measured on 2026-12-02 after the install/manual-entry pass (`vitest run --coverage`):
-        // 87.47 / 77.03 / 88.75 / 90.03. The floors are those values rounded down, so the line
-        // target (90) is now enforced. The branch target (85) is still tracked in
-        // docs/qa/scorecard.md; the remaining gap is the browser scrapers and the Telegram bot.
-        statements: 87,
-        branches: 77,
-        functions: 88,
+        // Measured on the v1.1.3 candidate after the branch-coverage pass:
+        // 96.28 statements / 90.91 branches / 96.71 functions / 97.68 lines. The floors are the
+        // 90/90 target, now enforced on every metric; raise them only after a measured run.
+        statements: 90,
+        branches: 90,
+        functions: 90,
         lines: 90,
         // The core that must not lose money or data gets its own floor per file, set to the
         // measured value rounded down (a ratchet). The target is 90 lines / 85 branches.
@@ -90,7 +89,7 @@ export default defineConfig({
         "src/lib/money-contract.ts": { statements: 100, branches: 100, functions: 100, lines: 100 },
         "src/lib/merchant-normalize.ts": {
           statements: 100,
-          branches: 83,
+          branches: 99,
           functions: 100,
           lines: 100,
         },
@@ -106,21 +105,21 @@ export default defineConfig({
           lines: 100,
         },
         "src/server/sync/categorize-local.ts": {
-          statements: 96,
-          branches: 93,
+          statements: 100,
+          branches: 100,
           functions: 100,
           lines: 100,
         },
         "src/server/sync/lock.ts": { statements: 100, branches: 100, functions: 100, lines: 100 },
         "src/server/sync/orchestrator.ts": {
-          statements: 96,
-          branches: 88,
+          statements: 99,
+          branches: 91,
           functions: 100,
-          lines: 97,
+          lines: 100,
         },
         "src/server/sync/otp-bridge.ts": {
           statements: 100,
-          branches: 92,
+          branches: 93,
           functions: 100,
           lines: 100,
         },

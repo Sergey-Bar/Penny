@@ -34,6 +34,43 @@ describe("POST /api/lock/unlock over a network", () => {
     expect(proxied.status).toBe(401);
   });
 
+  it("does not let forwarding headers disguise a plain-HTTP LAN address", async () => {
+    const { POST } = await import("@/app/api/lock/unlock/route");
+    const spoofedHost = await POST(
+      unlock("192.168.1.20:41234", { "x-forwarded-host": "penny.example.com" }),
+    );
+    expect(spoofedHost.status).toBe(403);
+    expect(await spoofedHost.json()).toMatchObject({ error: "insecure_unlock" });
+  });
+
+  it("marks the session cookie Secure when TLS terminates at a proxy", async () => {
+    const { NextResponse } = await import("next/server");
+    const { SESSION_COOKIE } = await import("@/server/lib/app-lock");
+    const { withSession } = await import("@/app/api/lock/session-cookie");
+
+    const proxied = withSession(
+      NextResponse.json({ ok: true }),
+      new Request("http://192.168.1.20:41234/api/lock/unlock", {
+        headers: { "x-forwarded-proto": "https" },
+      }),
+      "token",
+    );
+    const cookie = proxied.cookies.get(SESSION_COOKIE);
+    expect(cookie).toMatchObject({
+      value: "token",
+      httpOnly: true,
+      sameSite: "strict",
+      secure: true,
+    });
+
+    const plain = withSession(
+      NextResponse.json({ ok: true }),
+      new Request("http://127.0.0.1:41234/api/lock/unlock"),
+      "token",
+    );
+    expect(plain.cookies.get(SESSION_COOKIE)?.secure).toBe(false);
+  });
+
   it("allows the configured remote host even on the internal hop", async () => {
     const previous = process.env.PENNY_REMOTE_ACCESS;
     const previousHost = process.env.PENNY_REMOTE_HOST;

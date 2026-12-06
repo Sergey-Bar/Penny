@@ -60,13 +60,17 @@ export function matchReceipt(
     ) as { id: number; date: string; description: string; amount: number }[];
 
   let best: ReceiptCandidate | null = null;
+  let bestRaw = 0;
   for (const row of rows) {
     const amountScore = 1 - Math.min(1, Math.abs(row.amount - receipt.amount) / receipt.amount);
     const dateScore = 1 - Math.min(1, Math.abs(dayValue(row.date) - target) / (4 * DAY));
     const nameScore = merchantScore(receipt.merchant, row.description);
     const score = amountScore * 0.35 + dateScore * 0.25 + nameScore * 0.4;
     if (score < 0.9) continue;
-    if (!best || score > best.score) {
+    // Compare the unrounded score: two near-perfect candidates both display as 1.00, and
+    // comparing against the rounded value would keep the worse one.
+    if (!best || score > bestRaw) {
+      bestRaw = score;
       best = {
         transactionId: row.id,
         score: Math.round(score * 100) / 100,

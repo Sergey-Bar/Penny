@@ -1,0 +1,127 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  state: {
+    demo: false,
+    cached: undefined as { payload: string; fetchedAt: number } | undefined,
+    failed: false,
+    response: undefined as
+      { ok: boolean; status: number; json: () => Promise<unknown> } | undefined,
+    inserts: [] as unknown[][],
+    markFailed: [] as string[],
+  },
+}));
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/server/demo/mode", () => ({ isDemoMode: () => mocks.state.demo }));
+vi.mock("@/server/lib/fetch-external", () => ({
+  fetchExternal: async () => {
+    if (!mocks.state.response) throw new Error("network");
+    return mocks.state.response;
+  },
+}));
+vi.mock("@/server/lib/fetch-backoff", () => ({
+  recentlyFailed: () => mocks.state.failed,
+  markFailed: (key: string) => {
+    mocks.state.markFailed.push(key);
+  },
+}));
+vi.mock("@/server/db/index", () => ({
+  getDb: () => ({
+    prepare: (_sql: string) => ({
+      get: () => mocks.state.cached,
+      run: (...params: unknown[]) => {
+        mocks.state.inserts.push(params);
+        return { changes: 1 };
+      },
+    }),
+  }),
+}));
+
+import { loadDwellingIndex } from "@/server/markets/property";
+
+const points = [
+  { month: "2026-01", value: 110 },
+  { month: "2026-02", value: 111 },
+];
+
+beforeEach(() => {
+  mocks.state.demo = false;
+  mocks.state.cached = undefined;
+  mocks.state.failed = false;
+  mocks.state.response = undefined;
+  mocks.state.inserts = [];
+  mocks.state.markFailed = [];
+});
+
+describe("loadDwellingIndex", () => {
+  it("returns an empty series in demo mode without touching the cache", async () => {
+    mocks.state.demo = true;
+    expect(await loadDwellingIndex()).toEqual([]);
+  });
+
+  it("returns a fresh cached series without a request", async () => {
+    mocks.state.cached = { payload: JSON.stringify(points), fetchedAt: Date.now() };
+    expect(await loadDwellingIndex()).toEqual(points);
+  });
+
+  it("falls back to a stale cache while the source is backed off", async () => {
+    mocks.state.cached = { payload: JSON.stringify(points), fetchedAt: 0 };
+    mocks.state.failed = true;
+    expect(await loadDwellingIndex()).toEqual(points);
+  });
+
+  it("returns empty when backed off and nothing is cached", async () => {
+    mocks.state.failed = true;
+    expect(await loadDwellingIndex()).toEqual([]);
+  });
+
+  it("parses a successful response, drops zero values and caches the series", async () => {
+    mocks.state.response = {
+      ok: true,
+      status: 200,
+      json: async () => ({
+        month: [
+          {
+            date: [
+              { year: 2026, month: 1, currBase: { value: 110 } },
+              { year: 2026, month: 2, currBase: { value: 0 } },
+              { year: 2026, month: 3, currBase: { value: 112 } },
+            ],
+          },
+        ],
+      }),
+    };
+    expect(await loadDwellingIndex()).toEqual([
+      { month: "2026-01", value: 110 },
+      { month: "2026-03", value: 112 },
+    ]);
+    expect(mocks.state.inserts).toHaveLength(1);
+  });
+
+  it("marks a non-OK response failed and returns a stale cache", async () => {
+    mocks.state.cached = { payload: JSON.stringify(points), fetchedAt: 0 };
+    mocks.state.response = { ok: false, status: 503, json: async () => ({}) };
+    expect(await loadDwellingIndex()).toEqual(points);
+    expect(mocks.state.markFailed).toEqual(["cbs-dwelling"]);
+  });
+
+  it("marks an empty series failed and returns empty without a cache", async () => {
+    mocks.state.response = { ok: true, status: 200, json: async () => ({ month: [] }) };
+    expect(await loadDwellingIndex()).toEqual([]);
+    expect(mocks.state.markFailed).toEqual(["cbs-dwelling"]);
+  });
+
+  it("marks a malformed body failed and returns a stale cache", async () => {
+    mocks.state.cached = { payload: JSON.stringify(points), fetchedAt: 0 };
+    mocks.state.response = {
+      ok: true,
+      status: 200,
+      json: async () => {
+        throw new Error("bad json");
+      },
+    };
+    expect(await loadDwellingIndex()).toEqual(points);
+    expect(mocks.state.markFailed).toEqual(["cbs-dwelling"]);
+  });
+});

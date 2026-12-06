@@ -978,6 +978,7 @@ export function getTransactionsSummary(
     "date <= ?",
     "status = 'completed'",
     "is_excluded = 0",
+    "deleted_at IS NULL",
   ];
   const baseValues: (string | number)[] = [workspaceId, from, to];
   const summaryCredentialIds =
@@ -1084,14 +1085,16 @@ export function getNeedsReviewCountByCategory(
 ): NeedsReviewCount[] {
   return getDb()
     .prepare(
-      `SELECT category_id as categoryId, COUNT(DISTINCT id) as count
-       FROM category_transactions
-       WHERE workspace_id = ? AND date >= ? AND date <= ?
-         AND status = 'completed'
-         AND kind = 'expense'
-         AND needs_review = 1
-         AND category_id IS NOT NULL
-       GROUP BY category_id`,
+      `SELECT c.category_id as categoryId, COUNT(DISTINCT c.id) as count
+       FROM category_transactions c
+       JOIN transactions t ON t.id = c.id
+       WHERE c.workspace_id = ? AND c.date >= ? AND c.date <= ?
+         AND c.status = 'completed'
+         AND c.kind = 'expense'
+         AND c.needs_review = 1
+         AND c.category_id IS NOT NULL
+         AND t.deleted_at IS NULL
+       GROUP BY c.category_id`,
     )
     .all(workspaceId, from, to) as NeedsReviewCount[];
 }

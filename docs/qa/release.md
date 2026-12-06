@@ -64,3 +64,40 @@ Only then does the desktop matrix build:
 - The database migration must be backward compatible for one version, or the release notes must
   say the rollback needs a backup restore.
 - After a rollback, open a `needs-repro` issue with the failing gate and the log.
+
+## v1.1.3 candidate record (2026-12-04)
+
+Local engineering evidence on `release/v1.1.3-trust`:
+
+- SonarQube (local community server + scanner): **Quality Gate PASSED**, **0 open findings, 0 hotspots**, coverage 60.3%, duplication 4.6%. Real S3923/S7737/S6850/S2871 issues fixed; remaining false positives reviewed per rule/file in `sonar-project.properties`.
+- Final `qa:all` exits 0 on the candidate (typegen, typecheck, lint, format, encoding, knip, OpenAPI, test-focus, security gate, server coverage, component coverage).
+- Server coverage artifact: 96.30 statements / 90.96 branches / 96.71 functions / 97.68 lines (589 files, 5,687 tests; blocking floor 90/90/90/90).
+- Component report: 20.64 lines / 20.09 statements / 17.34 branches / 16.77 functions overall.
+  Every named P0 component and hook is at or above 90/90 lines and branches, and their floors are
+  ratcheted in `vitest.components-coverage.config.ts`.
+- Mutation is green at 92.88 total / 93.18 covered with `break: 90`; no suppression.
+  `money.ts` 94.29 and `sync-schedule.ts` 90.91 now pass on their own.
+- Visual: `npm run visual` 81/81 passed on the candidate inside the pinned Playwright Linux image (no baseline updates).
+- E2E on the candidate (local Windows Chrome, `PENNY_E2E_FAIL_ON_FLAKY=1`): `e2e:p0` 39 passed /
+  23 skipped, 0 failed; `e2e:rest` 74 passed / 265 skipped, 0 failed; `test:a11y` 31 passed.
+- `qa:chaos` 4 files / 6 tests green; `restore:drill` restored 1,000 transactions and 107
+  migrations from a real PENNYBK2 backup in 311ms with key and files.
+- Docker install scenario: `docker compose build`, clean `up`, `/api/health` ok, marker survived `down`/`up`, then `down -v` removed the isolated volume/network. Evidence: `qa/reports/install-docker-live.json`.
+- Install matrix (local harness): source contracts 89 tests, docker compose config, upgrade 11 tests, uninstall 9 tests, failure 4 tests - all scopes pass. CycloneDX SBOM generated at `qa/reports/sbom-v1.1.3.cdx.json` (546 KB).
+- ZAP active/full scan on the candidate: 0 FAIL, 1 WARN (HTTP Only Site for the loopback HTTP target), 142 PASS; report at `qa/reports/zap-active.html`.
+- Pinned-Linux volume (native ext4, 36,000 rows): load p95 4-32ms with 0 errors; soak 600s / 57,330 requests / 0 errors / p95 136ms / p99 153ms; `check:perf` within budget.
+- `security:gate` exits 0: `npm audit --omit=dev` reports 0 High/Critical and 6 moderate
+  `glob`/`rimraf` advisories in the puppeteer-extra temp-profile cleanup, accepted in
+  `docs/qa/security-findings.md` with a 2027-03-01 expiry.
+- Targeted suites added for currency views, 2027 stale fallback, redaction, LAN/TLS unlock and
+  copied-database key behavior.
+
+Release executed: signed tag v1.1.3 on main (03e0ead5), Release workflow green, published release
+https://github.com/Sergey-Bar/Penny/releases/tag/v1.1.3 with Windows/macOS installers, signed
+SHA256SUMS, SBOM, source archives and SLSA attestation (installer checksum verified and
+`gh attestation verify` exits 0). Three manual nightly workflow runs on main are green:
+47581773354, 47583522359, 47585102911. The calendar nightly cadence continues to accrue.
+
+Still not executed: external penetration test and the destructive Windows VM install scenarios
+(Task Scheduler/hosts/update rollback), which need an isolated Windows VM. The plaintext-database
+risk remains accepted with the documented compensating controls and 2027-06-01 expiry.

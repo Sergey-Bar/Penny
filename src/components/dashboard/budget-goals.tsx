@@ -108,12 +108,17 @@ export function BudgetGoals() {
     <SettingCard title={t("title")}>
       <p className="mb-4 text-sm text-muted-foreground">{t("description")}</p>
       {q.isError ? (
-        <p role="alert" className="text-sm">
-          {t("empty")}
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p role="alert" className="text-sm text-destructive">
+            {t("loadFailed")}
+          </p>
+          <Button variant="ghost" size="sm" onClick={() => void q.refetch()}>
+            {t("retry")}
+          </Button>
+        </div>
       ) : !q.data ? (
         <p role="status" className="text-sm text-muted-foreground">
-          {t("empty")}
+          {t("loading")}
         </p>
       ) : q.data.lines.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">{t("empty")}</p>

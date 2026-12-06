@@ -3459,6 +3459,48 @@ dialog form { margin: 0; }
 .download-option:hover { transform: none; }
 .download-icon { background: none; }
 .download-foot span { margin-inline-start: 0; }
+
+/* ---- FAQ: help cards on the side, questions in cards (build-pages.mjs) ---- */
+.fq { padding-block: clamp(40px, 6vw, 88px); }
+.fq-grid { display: grid; grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.6fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
+.fq-side { position: sticky; inset-block-start: 96px; }
+.fq-eyebrow { margin: 0 0 10px; color: var(--brand-fg); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.fq-side h1 { margin: 0 0 14px; font-size: clamp(36px, 4.6vw, 56px); font-weight: 750; line-height: 1.04; letter-spacing: -0.035em; }
+.fq-side .lead { margin: 0 0 26px; color: var(--ink-2); }
+.fq-help { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.fq-help-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease); }
+.fq-help-card strong { display: block; font-size: 15.5px; }
+.fq-help-card small { display: block; color: var(--ink-2); font-size: 13.5px; }
+.fq-help-ico { display: grid; place-items: center; flex: none; inline-size: 40px; block-size: 40px; border-radius: 12px; background: var(--brand-soft); color: var(--brand-fg); }
+.fq-help-ico svg { inline-size: 20px; block-size: 20px; }
+@media (hover: hover) { .fq-help-card:hover { border-color: var(--brand-fg); box-shadow: 0 0 0 3px var(--brand-soft); } }
+.fq-search { display: flex; align-items: center; gap: 10px; padding: 0 16px; min-height: 54px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink-2); }
+.fq-search:focus-within { border-color: var(--brand-fg); box-shadow: 0 0 0 3px var(--brand-soft); }
+.fq-search svg { inline-size: 20px; block-size: 20px; flex: none; }
+.fq-search input { flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; outline: none; }
+.fq-topics { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 8px; }
+.fq-topics a { display: inline-flex; align-items: center; min-height: 36px; padding-inline: 14px; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--shadow-1); color: var(--ink-2); font-size: 14px; text-decoration: none; }
+.fq-topics a:hover { color: var(--ink); }
+.fq-group { padding-block-start: 28px; scroll-margin-block-start: 96px; }
+.fq-group h2 { margin: 0 0 12px; font-size: clamp(20px, 2vw, 24px); font-weight: 700; letter-spacing: -0.02em; }
+.fq-list { padding-inline: clamp(16px, 2.4vw, 24px); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+.fq-item + .fq-item { border-top: 1px solid var(--line); }
+.fq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding-block: 14px; cursor: pointer; list-style: none; font-size: 16.5px; font-weight: 600; line-height: 1.4; }
+.fq-item summary::-webkit-details-marker { display: none; }
+.fq-pm { position: relative; flex: none; inline-size: 30px; block-size: 30px; border: 1px solid var(--line); border-radius: 50%; transition: background 160ms var(--ease), rotate 200ms var(--ease); }
+.fq-pm::before, .fq-pm::after { content: ""; position: absolute; inset: 50% auto auto 50%; inline-size: 11px; block-size: 1.6px; border-radius: 2px; background: currentColor; translate: -50% -50%; }
+.fq-pm::after { rotate: 90deg; }
+.fq-item[open] .fq-pm { rotate: 45deg; background: var(--brand-soft); color: var(--brand-fg); border-color: transparent; }
+@media (hover: hover) { .fq-item summary:hover .fq-pm { background: var(--brand-soft); } }
+.fq-item p { max-width: 68ch; margin: 0 0 20px; color: var(--ink-2); line-height: 1.7; }
+.fq-empty { margin: 24px 0 0; color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { .fq-pm { transition: none; } }
+@media (max-width: 860px) { .fq-grid { grid-template-columns: minmax(0, 1fr); } .fq-side { position: static; } }
+
+/* Pip's bubble gets its own X, so it closes without hiding Pip (pip.js) */
+.pip-bubble { position: relative; }
+.pip-bubble-x { position: absolute; inset-block-start: 4px; inset-inline-end: 4px; inline-size: 32px; block-size: 32px; color: var(--ink-2); }
+.pip-bubble .pip-line { padding-inline-end: 26px; }
 /* Features: the hub (features.html) and every feature-*.html. Bundled after site.css by build-pages.mjs; prefix fx-. */
 
 /* ---------- feature pages ---------- */
@@ -3644,7 +3686,7 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 .ox-table tbody tr:hover :is(th, td) { background: color-mix(in srgb, var(--brand) 4%, var(--surface)); }
 .ox-table .row-logo { inline-size: 28px; block-size: 28px; margin-inline-end: 10px; padding: 2px; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
 .ox-table .row-logo.mono { font-size: 11px; box-shadow: none; }
-.ox-table thead .row-logo { display: block; margin: 0 0 8px; }
+.ox-table thead .row-logo { display: block; margin: 0 auto 8px; } /* centred over the name, which the header centres */
 .ox-table tbody th:has(.row-logo) { white-space: nowrap; }
 /* The provider the page is about, and the offer column: a quiet tint, not a "winner" mark. */
 /* The lowest figure in a column, only where the data marks it. */
@@ -3674,7 +3716,7 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
   .ox-table tbody th { padding: 14px 16px; border-bottom: 1px solid var(--line); font-size: 16px; white-space: normal; }
   .ox-table tbody tr:last-child th { border-bottom: 1px solid var(--line); }
   .ox-table td { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 2px 12px; align-items: baseline; padding: 10px 16px; text-align: start !important; }
-  .ox-table td::before { content: attr(data-label); color: var(--ink-3); font-size: 13.5px; font-weight: 500; line-height: 1.4; }
+  .ox-table td::before { content: attr(data-label); color: var(--ink-3); font-size: 13.5px; font-weight: 500; line-height: 1.4; unicode-bidi: plaintext; }
   .ox-table td > * { grid-column: 2; }
   .ox-table td b { font-size: 15.5px; }
   .ox-table td .ox-best { justify-self: start; }
@@ -3710,6 +3752,42 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 .ox-sources { padding-block: clamp(48px, 6vw, 88px); border-top: 1px solid var(--line); }
 .ox-sources h2 { margin: 0 0 14px; font-size: clamp(20px, 2vw, 24px); font-weight: 700; letter-spacing: -0.015em; }
 .ox-sources p { max-inline-size: 68ch; margin: 0 0 12px; color: var(--ink-2); font-size: 14.5px; line-height: 1.65; }
+
+/* Who an offer suits, and who it doesn't (build-offers.py card) */
+.ox-fit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ox-fit-col { padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.ox-fit-h { margin: 0 0 8px; font-size: 13.5px; font-weight: 700; }
+.ox-fit-col.is-yes .ox-fit-h { color: var(--ok); }
+.ox-fit-col.is-no .ox-fit-h { color: var(--ink-2); }
+.ox-fit ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ox-fit li { position: relative; padding-inline-start: 20px; color: var(--ink-2); font-size: 14px; line-height: 1.5; }
+.ox-fit li::before { position: absolute; inset-inline-start: 0; font-weight: 700; }
+.ox-fit-col.is-yes li::before { content: "✓"; color: var(--ok); }
+.ox-fit-col.is-no li::before { content: "–"; color: var(--ink-2); }
+.ox-split .ox-fit, .ox-pair .ox-fit { grid-template-columns: minmax(0, 1fr); }
+
+/* After the tables: the other comparisons as one line of links, the sources folded into one quiet line (build-offers.py sources) */
+.ox-sources { padding-block: clamp(28px, 4vw, 44px); }
+.ox-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 18px; }
+.ox-links span { margin-inline-end: 4px; color: var(--ink-2); font-size: 14px; font-weight: 600; }
+.ox-links a { display: inline-flex; align-items: center; min-height: 34px; padding-inline: 14px; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--shadow-1); color: var(--ink); font-size: 14px; text-decoration: none; }
+@media (hover: hover) { .ox-links a:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent); } }
+.ox-src summary { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; cursor: pointer; color: var(--ink-2); font-size: 13.5px; list-style: none; }
+.ox-src summary::-webkit-details-marker { display: none; }
+.ox-src summary::after { content: "+"; font-weight: 700; }
+.ox-src[open] summary::after { content: "–"; }
+.ox-src p { margin: 8px 0 0; font-size: 13.5px; }
+
+/* Plan cards with what each includes (offers page, bank tab) */
+.ox-plans-inc li { display: flex; flex-direction: column; }
+.ox-plans-inc .ox-plan-fit { margin-top: 8px; padding-top: 0; border-top: 0; }
+.ox-plan-inc { display: grid; gap: 7px; margin: 14px 0 0; padding: 14px 0 0; border-top: 1px solid var(--line); list-style: none; }
+.ox-plans .ox-plan-inc li { position: relative; padding: 0; padding-inline-start: 22px; border-radius: 0; background: none; box-shadow: none; font-size: 13.5px; line-height: 1.45; }
+.ox-plan-inc li::before { position: absolute; inset-inline-start: 0; font-weight: 700; }
+.ox-plan-inc .is-yes { color: var(--ink); }
+.ox-plan-inc .is-yes::before { content: "✓"; color: var(--ok); }
+.ox-plan-inc .is-no { color: var(--ink-3); }
+.ox-plan-inc .is-no::before { content: "–"; }
 
 /* ==========================================================================================================
    Guides, help and FAQ (prefix gx-). Appended to site.bundle.css by scripts/site/build-pages.mjs, after site.css.
