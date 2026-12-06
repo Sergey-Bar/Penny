@@ -106,6 +106,17 @@ html:not(.js) :is(.pref-menu:has(.theme), .menu-pref-theme) { display: none; }
   .mobile-menu ul { margin: 0; padding: 0; list-style: none; }
   .mobile-menu .menu-main a { display: flex; align-items: center; min-height: 52px; padding-inline: 14px; border-radius: 14px; color: var(--ink); font-size: 21px; font-weight: 600; letter-spacing: -0.015em; text-decoration: none; }
   /* Download: the one call to action of the sheet, full width under the main places. */
+  /* Features: a disclosure with the desktop menu's groups (build-pages.mjs copies them), Telegram, AI and MCP included. */
+  .menu-feat > summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding-inline: 14px; border-radius: 14px; color: var(--ink); font-size: 21px; font-weight: 600; letter-spacing: -0.015em; list-style: none; cursor: pointer; }
+  .menu-feat > summary::-webkit-details-marker { display: none; }
+  .menu-feat > summary::after { content: ""; width: 8px; height: 8px; margin-inline-end: 4px; border: solid var(--ink-3); border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -2px; transition: rotate 200ms var(--ease), translate 200ms var(--ease); }
+  .menu-feat[open] > summary::after { rotate: -135deg; translate: 0 2px; }
+  .menu-feat > summary:active { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+  .menu-feat .feat-index { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; padding: 6px 4px 4px; }
+  .menu-feat .feat-index strong { margin-block-end: 4px; }
+  .mobile-menu .menu-feat .feat-index a { min-height: 44px; padding: 4px 10px; font-size: 15px; font-weight: 500; letter-spacing: normal; }
+  .menu-feat .feat-index a svg { padding: 6px; }
+  .mobile-menu .menu-main .menu-feat-all { display: flex; align-items: center; min-height: 44px; margin: 2px 4px 6px; padding-inline: 10px; border-radius: 12px; color: var(--brand-fg); font-size: 15px; font-weight: 600; letter-spacing: normal; text-decoration: none; }
   .mobile-menu .menu-download { display: flex; align-items: center; justify-content: center; min-height: 48px; margin: 6px 4px 0; border-radius: var(--r-pill); background: var(--brand); color: var(--brand-ink); font-size: 16px; font-weight: 600; text-decoration: none; }
   .mobile-menu .menu-download:active { background: var(--brand-press); }
   .mobile-menu .menu-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 6px 4px 0; padding-top: 10px; border-top: 1px solid var(--line); }
@@ -119,12 +130,13 @@ html:not(.js) :is(.pref-menu:has(.theme), .menu-pref-theme) { display: none; }
   .mobile-menu .theme svg { width: 17px; height: 17px; vertical-align: 0; }
   .mobile-menu :is(.lang-switch [aria-current], .theme [aria-pressed="true"]) { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1); }
 }
-@media (max-width: 380px) { .mobile-menu .menu-main a { font-size: 19px; } }
+@media (max-width: 380px) { .mobile-menu .menu-main a, .menu-feat > summary { font-size: 19px; } }
+@media (max-width: 560px) { .menu-feat .feat-index { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- floating: Pip and back to top; the accessibility menu opens from the bar ----------
    site.js puts the accessibility button in the bar on every page, beside the language and appearance menus. The stack in
    the inline-end corner is Pip, then back to top above it (it appears after the first screen). Where the margin is narrow,
-   site-chrome.js / poc-home.js step them aside (.float-tucked) while a page control is under them. */
+   site.js steps them aside (.float-tucked) while a page control is under them. */
 :root { --float-inset: 20px; --float-size: 44px; }
 @media (max-width: 640px) { :root { --float-inset: 12px; --float-size: 42px; } }
 html { scroll-padding-block-end: calc(var(--float-inset) + var(--float-size) + 8px); }
@@ -178,7 +190,11 @@ html { scroll-padding-block-end: calc(var(--float-inset) + var(--float-size) + 8
 .pip-btn boop-face { display: block; }
 .pip-pet button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .pip-bubble { position: absolute; z-index: 1; inset-block-end: 0; inset-inline-end: calc(100% + 10px); width: max-content; max-width: min(18rem, 100vw - var(--float-size) - 2 * var(--float-inset) - 18px); padding: 12px 14px; border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-2); animation: pop-in 220ms var(--ease); }
-.pip-line { margin: 0 0 8px; color: var(--ink); font-size: 14.5px; line-height: 1.55; }
+.pip-line { margin: 0 0 8px; padding-inline-end: 28px; color: var(--ink); font-size: 14.5px; line-height: 1.55; }
+/* The bubble's X closes the line; "hide" below it hides Pip for the visit. */
+.pip-bubble-x { position: absolute; inset-block-start: 6px; inset-inline-end: 6px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ink-3); cursor: pointer; }
+.pip-bubble-x svg { width: 16px; height: 16px; vertical-align: 0; }
+@media (hover: hover) { .pip-bubble-x:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); } }
 .pip-row { display: flex; gap: 16px; }
 .pip-link { min-height: 28px; padding: 0; border: 0; background: none; color: var(--ink-2); font-size: 13.5px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 @media (hover: hover) { .pip-link:hover { color: var(--ink); } }

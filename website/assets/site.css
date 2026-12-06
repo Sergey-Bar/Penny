@@ -521,7 +521,3 @@ dialog form { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .fq-pm { transition: none; } }
 @media (max-width: 860px) { .fq-grid { grid-template-columns: minmax(0, 1fr); } .fq-side { position: static; } }
 
-/* Pip's bubble gets its own X, so it closes without hiding Pip (pip.js) */
-.pip-bubble { position: relative; }
-.pip-bubble-x { position: absolute; inset-block-start: 4px; inset-inline-end: 4px; inline-size: 32px; block-size: 32px; color: var(--ink-2); }
-.pip-bubble .pip-line { padding-inline-end: 26px; }

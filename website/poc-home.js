@@ -1225,43 +1225,6 @@ async function releaseSize(tag, file) {
   }
 }
 
-/**
- * The floating stack (Pip, back to top; stacked in CSS) sits in the inline-end margin. Where the margin
- * is too narrow to hold it, a link, button or field of the page can scroll under it: then Pip and back to top step aside
- * (.float-tucked on <html>) until that spot has scrolled past, so they never cover a call to action or a pause control.
- * The accessibility button is not in the stack: site.js puts it in the top bar on every page.
- */
-const FLOATING = ".pip-btn, .back-to-top:not([hidden])";
-// Page controls, and the device pictures (a floating button on the phone's frame read as part of it).
-const UNDER = "main :is(a, button, summary, input, select, [tabindex], .phone, .test-tiers li, figcaption), footer a";
-export function floatingCollides() {
-  const boxes = [...document.querySelectorAll(FLOATING)].map((el) => el.getBoundingClientRect()).filter((r) => r.width);
-  if (!boxes.length) return false;
-  const bar = document.querySelector(".nav")?.getBoundingClientRect().bottom ?? 0; // what scrolled under the bar is hidden
-  const top = Math.min(...boxes.map((r) => r.top)) - 4;
-  for (const el of document.querySelectorAll(UNDER)) {
-    const c = el.getBoundingClientRect();
-    if (!c.width || c.bottom < top || c.bottom <= bar) continue; // cheap reject: above the stack
-    if (boxes.some((r) => c.left < r.right + 4 && r.left - 4 < c.right && c.top < r.bottom + 4 && r.top - 4 < c.bottom) && el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) !== false) return true;
-  }
-  return false;
-}
-function initFloating() {
-  let frame = 0;
-  const check = () => {
-    frame = 0;
-    root.classList.toggle("float-tucked", floatingCollides());
-  };
-  const queue = () => { if (!frame) frame = requestAnimationFrame(check); };
-  for (const ev of ["scroll", "resize"]) addEventListener(ev, queue, { passive: true });
-  // Pip arrives (in <body>) when the page is idle, and back to top appears after the first screen: both join the check.
-  const watch = new MutationObserver(queue);
-  watch.observe(document.body, { childList: true });
-  const top = document.querySelector(".back-to-top");
-  if (top) watch.observe(top, { attributes: true, attributeFilter: ["hidden"] });
-  queue();
-}
-
 /** The dark twin of a product screenshot (assets/shots/<he|en>/dark/<name>.webp), or null for any other image. */
 export const darkShot = (url) => {
   const m = /^((?:\.\.\/)?)(?:assets\/shots|demo)\/(he|en)\/([\w-]+\.webp)$/.exec(url ?? "");
@@ -1356,5 +1319,4 @@ run(initPan, document.querySelector(".ch-3 #one-place .stories"));
 run(initCompare, document.querySelector(".ch-4 .compare-callout"));
 run(initDownload, document.getElementById("download-dialog"));
 run(initStartCta, document.querySelector(".ch-1 .start-cta"));
-run(initFloating);
 run(initFooter, [...document.querySelectorAll("footer .foot-col")]);

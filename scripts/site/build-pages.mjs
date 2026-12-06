@@ -203,6 +203,20 @@ const bundle = bundleCss();
 fs.writeFileSync(path.join(SITE, "assets/site.bundle.css"), bundle);
 const BUNDLE_V = crypto.createHash("sha1").update(bundle).digest("hex").slice(0, 8);
 
+// The phone menu lists the features the way the desktop menu does (Telegram, AI and MCP included), copied from that menu so
+// the two never drift; the home-page section links it once had for them are gone.
+const syncPhoneMenu = (h) => {
+  const index = grab(h, /<div class="feat-index">[\s\S]*?<\/ul><\/div><\/div>/, "feature menu")[0];
+  const [, label] = grab(h, /<details class="mega"><summary[^>]*>([^<]*)</, "feature menu label");
+  const [, allHref, allText] = grab(h, /<a class="mega-all[^"]*" href="([^"]+)"><span>(.*?)<\/span>/, "all features");
+  const item = `<li><details class="menu-feat"><summary>${label}</summary>${index}<a class="menu-feat-all" href="${allHref}">${allText}</a></details></li>`;
+  return h.replace(/<nav class="mobile-menu"[\s\S]*?<\/nav>/, (menu) =>
+    menu
+      .replace(/<li>(?:<a href="features\.html"[^>]*>[^<]*<\/a>|<details class="menu-feat">[\s\S]*?<\/details>)<\/li>/, item)
+      .replace(/\s*<li><a href="\.\/#(?:telegram|ai)">[^<]*<\/a><\/li>/g, ""),
+  );
+};
+
 for (const [lang, t] of Object.entries(LANGS)) {
   // ---- point menus, footers and cards at the feature pages that exist ----
   for (const name of ["index.html", "features.html", "install.html"]) {
@@ -228,6 +242,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
           ),
         );
     }
+    if (name === "features.html") h = syncPhoneMenu(h);
     write(t.dir + name, h);
   }
 
@@ -239,6 +254,12 @@ for (const [lang, t] of Object.entries(LANGS)) {
     / aria-current="page"/g,
     "",
   );
+  // The homepage wears the same top bar (its language links point at the homepages), so it cannot drift from the rest.
+  {
+    const bar = chrome.replace(/href="([^"]*?)features\.html" hreflang/g, (_, up) => `href="${up || "./"}" hreflang`);
+    const h = read(t.dir + "index.html");
+    write(t.dir + "index.html", h.replace(/<a class="skip"[\s\S]*?<\/header>\n/, () => bar));
+  }
   // The footer and the download sheet after it. [data-download-open] opens the sheet; without JS it is the install page.
   const FOOTER =
     /<footer>[\s\S]*?<\/footer>\n(?:<dialog class="download-dialog"[\s\S]*?<\/dialog>\n)?/;
@@ -301,7 +322,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       pageHead.replace(/(<link rel="stylesheet" href="[^"]*assets\/site)/, `${preload}$1`) +
         `<script type="application/ld+json">${jsonLd(ld || pageLd(file, title, desc))}</script>\n` +
         `</head>\n<body>\n${bar}\n${NOTE}<main id="main">\n${body}</main>\n\n${foot}\n` +
-        `<script type="module" src="${t.up}assets/site-chrome.js?v=3"></script>\n<script type="module" src="${t.up}theme.js?v=0.5.0-29"></script>\n<script type="module" src="${t.up}site.js?v=0.5.0-75"></script>\n<script type="module" src="${t.up}os-lead.js"></script>\n</body>\n</html>\n`,
+        `<script type="module" src="${t.up}assets/site-chrome.js?v=4"></script>\n<script type="module" src="${t.up}theme.js?v=0.5.0-29"></script>\n<script type="module" src="${t.up}site.js?v=0.5.0-76"></script>\n<script type="module" src="${t.up}os-lead.js"></script>\n</body>\n</html>\n`,
     );
   };
   // ---- the other hand-written pages: the same top bar, footer and stylesheet as every other page ----
@@ -333,7 +354,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
     if (!h.includes("assets/site-chrome.js"))
       h = h.replace(
         /<script type="module" src="((?:\.\.\/)?)theme\.js/,
-        '<script type="module" src="$1assets/site-chrome.js?v=3"></script>\n$&',
+        '<script type="module" src="$1assets/site-chrome.js?v=4"></script>\n$&',
       );
     write(t.dir + name, h);
   }
