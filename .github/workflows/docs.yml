@@ -30,6 +30,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Release contract
+        run: npm run check:release
+
       # The generated pages (build-pages, then build-offers) are committed. Rebuild them and fail when they drift from
       # scripts/site/content, so a source edit cannot ship a stale site.
       - name: Check generated pages are current
