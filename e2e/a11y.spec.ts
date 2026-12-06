@@ -124,3 +124,23 @@ test.describe("keyboard contract", () => {
     await expect(trigger).toBeFocused();
   });
 });
+
+test.describe("RTL and LTR on the five main screens", () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  for (const locale of ["he", "en"] as const) {
+    test(`${locale} keeps the five screens inside the viewport`, async ({ page, context }) => {
+      const base = `http://127.0.0.1:${process.env.PENNY_E2E_PORT ?? 3100}`;
+      await context.addCookies([{ name: "NEXT_LOCALE", value: locale, url: base }]);
+      for (const route of ["/", "/transactions", "/budget", "/investments", "/calculators"]) {
+        await page.goto(route);
+        await page.getByRole("heading", { level: 1 }).waitFor();
+        await expect(page.locator("html")).toHaveAttribute("dir", locale === "he" ? "rtl" : "ltr");
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow, `${locale} ${route} sideways overflow`).toBeLessThanOrEqual(1);
+      }
+    });
+  }
+});
