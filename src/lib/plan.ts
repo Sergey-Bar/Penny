@@ -183,10 +183,10 @@ export function keepHomeStyle(raw: unknown, stored: HomeStyle): HomeStyle {
   return pick(HOME_STYLES, (raw as { homeStyle?: unknown } | null)?.homeStyle) ?? stored;
 }
 
-export const SITUATIONS = ["student", "employee", "selfEmployed", "family", "retired"] as const;
-export const GOALS = ["control", "save", "overdraft", "invest"] as const;
-export const CONFIDENCE = ["beginner", "intermediate", "advanced"] as const;
-export const DETAIL = ["simple", "standard", "detailed"] as const;
+const SITUATIONS = ["student", "employee", "selfEmployed", "family", "retired"] as const;
+const GOALS = ["control", "save", "overdraft", "invest"] as const;
+const CONFIDENCE = ["beginner", "intermediate", "advanced"] as const;
+const DETAIL = ["simple", "standard", "detailed"] as const;
 
 export interface UserProfile {
   situation: (typeof SITUATIONS)[number] | null;

@@ -22,7 +22,7 @@ test.describe("text import", () => {
   });
 
   test("@p0 paste, preview, save, verify and undo", async ({ page, request }) => {
-    await page.goto("/settings/bank?mode=manual");
+    await page.goto("/settings/connections?tab=import");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
     const paste = page.getByLabel("Paste your rows here");

@@ -1353,8 +1353,9 @@
     "rateLimit": null
   },
   "/api/setup/onboarding": {
-    "methods": ["PUT"],
+    "methods": ["GET", "PUT"],
     "roles": {
+      "GET": ["admin"],
       "PUT": ["admin"]
     },
     "workspaceScoped": true,

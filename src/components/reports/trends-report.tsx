@@ -3,25 +3,19 @@
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { getSummary } from "@/lib/api";
-import { shekels } from "@/lib/money";
+import { Money } from "@/components/ui/money";
 import { israelToday } from "@/lib/dates";
+import { calendarMonthRange } from "@/lib/finance-period";
 import { SettingCard } from "@/components/settings/section-shell";
-
-function currentMonthRange(): { from: string; to: string } {
-  const today = israelToday();
-  const [year, month] = today.split("-").map(Number);
-  const from = `${year}-${String(month).padStart(2, "0")}-01`;
-  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
-  return { from, to: `${year}-${String(month).padStart(2, "0")}-${String(last).padStart(2, "0")}` };
-}
+import { QueryState } from "@/components/ui/data-state";
 
 export function TrendsReport() {
   const t = useTranslations("reports");
   const locale = useLocale();
-  const range = currentMonthRange();
+  const range = calendarMonthRange(israelToday());
   const q = useQuery({
     queryKey: ["report-trends", range.from],
-    queryFn: () => getSummary({ ...range, months: 24 }),
+    queryFn: () => getSummary({ from: range.from, to: range.to, months: 24 }),
   });
   const months = q.data?.monthlySpend ?? [];
   const byMonth = new Map(months.map((month) => [month.month, month.amount]));
@@ -42,17 +36,12 @@ export function TrendsReport() {
     <div className="space-y-5">
       <SettingCard title={t("trends")}>
         <p className="mb-4 text-sm text-muted-foreground">{t("trendsDesc")}</p>
-        {q.isError ? (
-          <p role="alert" className="text-sm">
-            {t("noData")}
-          </p>
-        ) : !q.data ? (
-          <p role="status" className="text-sm text-muted-foreground">
-            {t("noData")}
-          </p>
-        ) : months.length === 0 ? (
-          <p className="py-6 text-center text-sm text-muted-foreground">{t("noData")}</p>
-        ) : (
+        <QueryState
+          loading={q.isLoading}
+          error={q.isError}
+          empty={months.length === 0}
+          onRetry={() => void q.refetch()}
+        >
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-sm">
               <thead>
@@ -67,17 +56,21 @@ export function TrendsReport() {
                 {rows.map((row) => (
                   <tr key={row.month} className="border-t border-border">
                     <td className="py-2 tabular-nums">{row.month}</td>
-                    <td className="py-2 text-end tabular-nums">{shekels(row.amount, locale)}</td>
                     <td className="py-2 text-end tabular-nums">
-                      {row.yoy == null ? "—" : shekels(row.yoy, locale)}
+                      <Money value={row.amount} locale={locale} />
                     </td>
-                    <td className="py-2 text-end tabular-nums">{shekels(row.running, locale)}</td>
+                    <td className="py-2 text-end tabular-nums">
+                      {row.yoy == null ? "—" : <Money value={row.yoy} locale={locale} />}
+                    </td>
+                    <td className="py-2 text-end tabular-nums">
+                      <Money value={row.running} locale={locale} />
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        )}
+        </QueryState>
       </SettingCard>
       <SettingCard title={t("category")}>
         {(q.data?.categoryBreakdown ?? []).length === 0 ? (
@@ -92,7 +85,9 @@ export function TrendsReport() {
                   aria-hidden
                 />
                 <span className="min-w-0 flex-1 truncate">{category.name}</span>
-                <span className="tabular-nums">{shekels(category.amount, locale)}</span>
+                <span className="tabular-nums">
+                  <Money value={category.amount} locale={locale} />
+                </span>
               </li>
             ))}
           </ul>

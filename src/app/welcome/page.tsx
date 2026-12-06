@@ -1,17 +1,9 @@
-import { getTranslations } from "next-intl/server";
-import { AppShell, PageHeader } from "@/components/layout/app-shell";
-import { WelcomeFlow } from "@/components/household/welcome-flow";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
-export default async function Page() {
-  const t = await getTranslations("welcome");
-  return (
-    <AppShell>
-      <PageHeader title={t("title")} meta={t("subtitle")} />
-      <div className="mx-auto w-full max-w-[1920px] px-4 pb-8 pt-3 md:px-6 lg:px-8">
-        <WelcomeFlow />
-      </div>
-    </AppShell>
-  );
+/**
+ * The separate six-question survey is now part of the household step. Old links land in the
+ * journey; the answers still exist as optional profile enrichment under Household.
+ */
+export default function WelcomeRedirect() {
+  redirect("/setup?step=profile");
 }

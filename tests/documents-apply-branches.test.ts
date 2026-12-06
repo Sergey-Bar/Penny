@@ -218,8 +218,17 @@ describe("document apply branches", () => {
       base({ kind: "tax_form", taxForm: { year: 1900, form: "106" } }),
     );
     const created = apply.approveInbox(1, unknown).created;
-    expect(created.taxPack).toBeNull();
-    expect(created.note).toBe("No year pack for this year.");
+    expect(created.taxPack).toMatchObject({ year: 2027, status: "stale" });
+    expect(created.note).toContain("No 1900 pack yet");
+
+    const stale2027 = inbox(
+      1,
+      "tax_form",
+      base({ kind: "tax_form", taxForm: { year: 2027, form: "106" } }),
+    );
+    const stale = apply.approveInbox(1, stale2027).created;
+    expect(stale.taxPack).toMatchObject({ year: 2027, status: "stale" });
+    expect(stale.note).toContain("No 2027 pack yet");
   });
 
   it("refuses a document with nothing to apply", () => {

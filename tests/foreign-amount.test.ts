@@ -3,7 +3,7 @@ import { foreignAmount } from "@/lib/money";
 
 describe("foreignAmount", () => {
   it("formats a foreign charge in its own currency", () => {
-    expect(foreignAmount(-12.5, "USD", "en")).toBe("-$12.50");
+    expect(foreignAmount(-12.5, "USD", "en")).toBe("\u2212$12.50");
     expect(foreignAmount(30, "EUR", "en")).toBe("€30.00");
   });
   it("is null for shekels and bad codes", () => {

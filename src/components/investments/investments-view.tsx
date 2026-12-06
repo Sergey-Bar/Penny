@@ -583,5 +583,5 @@ function currencyName(code: string, locale: string): string {
 }
 
 function formatNativeAmount(amount: number, currency: string, locale: string): string {
-  return formatMoney(amount, { currency, locale });
+  return formatMoney(amount, { locale, currency, digits: 2 }).replace(/[\u2066\u2069]/g, "");
 }

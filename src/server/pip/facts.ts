@@ -16,7 +16,7 @@ import { getBankHealth } from "@/server/db/queries/home";
 import { latestSyncStartMs } from "@/server/db/queries/sync-runs";
 import { budgetMonthRange } from "@/lib/finance-period";
 import { israelToday } from "@/server/lib/date-utils";
-import { formatCurrency, roundCents } from "@/lib/money";
+import { formatMoney, roundCents } from "@/lib/money";
 import type { PipLocale, PipMoney } from "@/lib/pip";
 
 export interface PipFactPeriod {
@@ -31,7 +31,7 @@ export function money(amount: number, locale: PipLocale): PipMoney {
     amount: value,
     minor: Math.round(value * 100),
     currency: "ILS",
-    formatted: formatCurrency(value, "ILS", locale, 0),
+    formatted: formatMoney(value, { locale }).replace(/[\u2066\u2069]/g, ""),
   };
 }
 

@@ -33,8 +33,8 @@ export default function CategoriesSettingsPage() {
     queryFn: () => getCategories(),
   });
   const { data: summary } = useQuery({
-    queryKey: ["summary", from, to],
-    queryFn: () => getSummary({ from, to }),
+    queryKey: ["summary", from, to, "budget"],
+    queryFn: () => getSummary({ from, to, basis: "budget" }),
   });
 
   const [search, setSearch] = useState("");

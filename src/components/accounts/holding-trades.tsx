@@ -6,9 +6,9 @@ import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
 import { addTrade, deleteTrade, getTrades } from "@/lib/api";
+import { formatMoney, formatNumber } from "@/lib/money";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { formatMoney, formatNumber } from "@/lib/money";
 import type { Asset } from "@/lib/types";
 
 const today = () =>
@@ -55,7 +55,7 @@ export function HoldingTrades({ asset }: { asset: Asset }) {
     onError: () => toast.error(t("failed")),
   });
   const cur = asset.currency;
-  const money = (n: number) => formatMoney(n, { currency: cur, locale });
+  const money = (n: number) => formatMoney(n, { locale, currency: cur, digits: 2 });
   const num = (n: number) => formatNumber(n, locale, 6);
   const date = (d: string) =>
     new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" }).format(

@@ -359,6 +359,29 @@ export interface StatementImport {
   signAssumed: boolean;
 }
 
+const CARD_HEADER =
+  /(?:\bcard\b|credit\s*card|visa|mastercard|amex|diners|כרטיס|ויזה|אשראי|ישראכרט)/i;
+const BANK_HEADER =
+  /(?:\bbalance\b|\bdebit\b|\bcredit\b|account|reference|branch|יתרה|חובה|זכות|חשבון|אסמכתא|סניף)/i;
+
+/**
+ * A positive-majority file is not a card statement by itself: a bank export with a balance column
+ * or debit/credit columns is still a bank. Only the header (and the column map) may overrule the
+ * sign, and the sign remains the fallback when the header says nothing.
+ */
+function inferStatementSource(
+  header: string[],
+  map: ImportMap,
+  positiveIsExpense: boolean,
+): "bank" | "card" {
+  const text = header.join(" | ");
+  // A card export can also have debit/credit columns; its own header wins before the bank shortcut.
+  if (CARD_HEADER.test(text)) return "card";
+  if (map.debit != null && map.credit != null) return "bank";
+  if (BANK_HEADER.test(text)) return "bank";
+  return positiveIsExpense ? "card" : "bank";
+}
+
 /** File → transactions with the auto-detected columns (the unattended folder import). Throws "noHeader". */
 export async function statementRows(bytes: Uint8Array, name: string): Promise<StatementImport> {
   const table = await readStatementTable(bytes, name);
@@ -369,11 +392,15 @@ export async function statementRows(bytes: Uint8Array, name: string): Promise<St
   const dates = map.date == null ? [] : body.map((r) => r[map.date!] ?? "");
   const amounts = scanAmounts(body, map);
   const positiveIsExpense = inferPositiveIsExpense(amounts);
-  const { rows, skipped } = buildImportRows(body, map, positiveIsExpense, detectDateOrder(dates));
+  const source = inferStatementSource(table[h], map, positiveIsExpense);
+  // A bank export with a balance and only positive amounts is income, not a card charge. Flip
+  // positives only when the header says card; a signed bank file keeps its own signs.
+  const flip = source === "card" && positiveIsExpense;
+  const { rows, skipped } = buildImportRows(body, map, flip, detectDateOrder(dates));
   return {
     rows,
     skipped,
-    source: positiveIsExpense ? "card" : "bank",
-    signAssumed: map.amount != null && positiveIsExpense && !amounts.some((n) => n < 0),
+    source,
+    signAssumed: map.amount != null && flip && !amounts.some((n) => n < 0),
   };
 }

@@ -45,6 +45,10 @@ const invocations: Record<string, () => unknown> = {
   renameWorkspace: () => api.renameWorkspace(1, "Home"),
   deleteWorkspace: () => api.deleteWorkspace(1),
   saveOnboardingStep: () => api.saveOnboardingStep("welcome"),
+  saveOnboardingStepWithOptions: () =>
+    api.saveOnboardingStep("profile", { status: "skipped", answers: { household: "couple" } }),
+  getOnboarding: () => api.getOnboarding(),
+  resetOnboarding: () => api.resetOnboarding(),
   saveBankCredentials: () => api.saveBankCredentials("leumi", { username: "u" }),
   updateIntegrationSettings: () =>
     api.updateIntegrationSettings(1, { requiresManualTwoFactor: true }),

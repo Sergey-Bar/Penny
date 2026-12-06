@@ -2,9 +2,11 @@ import { getTranslations } from "next-intl/server";
 import { AppShell, PageHeader } from "@/components/layout/app-shell";
 import { AccountsOverview } from "@/components/accounts/accounts-overview";
 
+import { requireOnboardingComplete } from "@/server/lib/active-workspace";
 export const dynamic = "force-dynamic";
 
 export default async function Page() {
+  await requireOnboardingComplete();
   const t = await getTranslations("accountsView");
   return (
     <AppShell>

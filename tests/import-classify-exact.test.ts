@@ -200,6 +200,23 @@ describe("classifyKind exact result", () => {
       }),
     ],
     [
+      "positive card bill with coverage stays a refund",
+      input({
+        description: "זיכוי כרטיס ויזה 1234",
+        rawSigned: 200,
+        amount: 200,
+        hasCardCoverage: true,
+      }),
+      exact({
+        kind: "expense",
+        refund: true,
+        kindSource: "pattern",
+        confidence: 0.8,
+        transferSuggested: true,
+        reasons: [{ code: "cardBillSuggested" }],
+      }),
+    ],
+    [
       "positive refund word",
       input({ description: "זיכוי רכישה", rawSigned: 45, amount: 45 }),
       exact({

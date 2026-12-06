@@ -3,20 +3,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { NAVIGATION_GROUPS } from "./navigation-groups";
+import { ALL_NAV_PAGES } from "./navigation-groups";
 import { useStudio } from "@/components/studio-provider";
 import {
   EyeOff,
-  HandHeart,
-  HeartHandshake,
-  LifeBuoy,
-  Milestone,
   MessageCircleQuestion,
   Moon,
   RefreshCw,
   Search,
   Settings2,
-  Sparkles,
   Sun,
   Zap,
 } from "lucide-react";
@@ -41,7 +36,7 @@ export const OPEN_COMMAND_PALETTE = "penny:open-command-palette";
 /** Desktop: the search grows in place in the top bar instead of floating at the bottom. */
 export const OPEN_INLINE_SEARCH = "penny:open-inline-search";
 
-const SETTINGS = ["general", "appearance", "bank", "ai", "categories", "rules"] as const;
+const SETTINGS = ["general", "appearance", "connections", "ai", "categories", "rules"] as const;
 
 /** The search field: type to jump to a page, setting or action, or ask a question. Results open right above it. */
 export function CommandPalette({
@@ -56,10 +51,7 @@ export function CommandPalette({
   const t = useTranslations("palette");
   const tNavGroups = useTranslations("navGroups");
   const tSettings = useTranslations("settings.sidebar");
-  const tRecap = useTranslations("recap");
   const tAsk = useTranslations("ask");
-  const tLife = useTranslations("life");
-  const tWell = useTranslations("wellbeing");
   const router = useRouter();
   const { preferences, save, resolvedStudioTheme } = useStudio();
   const resolvedTheme = resolvedStudioTheme === "midnight" ? "dark" : "light";
@@ -113,39 +105,20 @@ export function CommandPalette({
   const commands = useMemo<Command[]>(() => {
     const go = (href: string) => () => router.push(href);
     return [
-      ...NAVIGATION_GROUPS.flatMap((group) =>
-        group.items.map((p) => ({
-          id: p.href,
-          label: tNavGroups(`pages.${p.key}`),
-          hint: tNavGroups(`groups.${group.key}`),
-          Icon: p.Icon,
-          run: go(p.href),
-        })),
-      ),
-      { id: "recap", label: tRecap("palette"), hint: t("page"), Icon: Sparkles, run: go("/recap") },
-      {
-        id: "ask-page",
-        label: tAsk("title"),
-        hint: t("page"),
-        Icon: MessageCircleQuestion,
-        run: go("/ask"),
-      },
-      { id: "life", label: tLife("title"), hint: t("page"), Icon: Milestone, run: go("/life") },
-      {
-        id: "wellbeing",
-        label: tWell("palette"),
-        hint: t("page"),
-        Icon: HeartHandshake,
-        run: go("/wellbeing"),
-      },
-      { id: "help", label: t("help"), hint: t("page"), Icon: LifeBuoy, run: go("/help") },
-      { id: "welcome", label: t("welcome"), hint: t("page"), Icon: HandHeart, run: go("/welcome") },
+      // One route list feeds the sidebar, /more and search; a page cannot be missing from one of them.
+      ...ALL_NAV_PAGES.map((p) => ({
+        id: p.href,
+        label: tNavGroups(`pages.${p.key}`),
+        hint: tNavGroups(`groups.${p.group}`),
+        Icon: p.Icon,
+        run: go(p.href),
+      })),
       {
         id: "sync",
         label: t("sync"),
         hint: t("action"),
         Icon: RefreshCw,
-        run: go("/settings/bank?sync=1"),
+        run: go("/settings/connections?sync=1"),
       },
       ...SETTINGS.map((s) => ({
         id: `settings-${s}`,
@@ -188,10 +161,6 @@ export function CommandPalette({
     t,
     tNavGroups,
     tSettings,
-    tRecap,
-    tAsk,
-    tLife,
-    tWell,
     resolvedTheme,
     preferences,
     save,

@@ -279,7 +279,10 @@ export function FinancialControl() {
                 </ul>
               </div>
             )}
-            <Link href="/settings/bank" className="inline-block min-h-11 text-primary underline">
+            <Link
+              href="/settings/connections"
+              className="inline-block min-h-11 text-primary underline"
+            >
               {tr("reviewAccountsAndSync")}
             </Link>
           </>
@@ -861,7 +864,11 @@ export function FinancialControl() {
             <p className="text-sm text-muted-foreground">{tr("skipAndComeBack")}</p>
             <ol className="space-y-3">
               {[
-                { id: "connect", title: tr("connectAnAccountOr"), href: "/settings/bank" },
+                {
+                  id: "connect",
+                  title: tr("connectAnAccountOr"),
+                  href: "/settings/connections?tab=add",
+                },
                 { id: "check", title: tr("checkDataQuality"), href: "/control" },
                 { id: "goal", title: tr("chooseAMeaningfulGoal"), href: "/journey" },
                 { id: "action", title: tr("firstReviewAndOne"), href: "/transactions" },

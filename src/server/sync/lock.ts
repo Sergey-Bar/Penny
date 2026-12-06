@@ -3,6 +3,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { getDb } from "@/server/db";
 import { acquireLock, heartbeatLock, isLockHeld, releaseLock } from "@/server/jobs/locks";
+import { logEvent } from "@/server/lib/log";
 
 export type SyncLockKind = "manual" | "scheduled";
 
@@ -15,6 +16,7 @@ export interface SyncLease {
 const LOCK_NAME = "sync";
 const CREDENTIAL_PREFIX = "sync:credential:";
 const TTL_SECONDS = 300;
+const MIN_TTL_SECONDS = 60;
 
 export class SyncBusyError extends Error {
   constructor() {
@@ -33,9 +35,25 @@ function credentialLockName(credentialId: number): string {
  * a sync that is still writing.
  */
 function autoHeartbeat(name: string, owner: string, ttlSeconds: number): () => void {
-  const timer = setInterval(() => heartbeatLock(name, owner, ttlSeconds), 30_000);
-  timer.unref?.();
+  const timer = setInterval(() => {
+    try {
+      if (!heartbeatLock(name, owner, ttlSeconds)) {
+        // The lease was taken over or expired. The sync cannot be cancelled from this timer, but
+        // ops must see that it may now be writing without the lock.
+        logEvent("sync.lock_lost", { lock: name });
+      }
+    } catch {
+      // A transient database lock must not take the process down; the next tick retries, and the
+      // lease stays valid until its (five-minute) expiry if every retry fails.
+    }
+  }, 30_000);
+  timer.unref();
   return () => clearInterval(timer);
+}
+
+/** A caller cannot shrink the lease below the heartbeat grace period and let a second process in. */
+function leaseTtl(ttlSeconds: number): number {
+  return Math.max(MIN_TTL_SECONDS, Math.trunc(ttlSeconds) || TTL_SECONDS);
 }
 
 function hasLiveCredentialLock(): boolean {
@@ -54,10 +72,12 @@ export function isSyncRunning(): boolean {
 /** Returns a leased handle, or null when another process/route already holds the sync mutex. */
 export function tryAcquireSync(kind: SyncLockKind, ttlSeconds = TTL_SECONDS): SyncLease | null {
   if (isSyncRunning()) return null;
+  const ttl = leaseTtl(ttlSeconds);
   const owner = `sync:${kind}:${process.pid}:${randomUUID()}`;
-  if (!acquireLock(LOCK_NAME, owner, ttlSeconds, { kind, pid: process.pid })) return null;
+  /* v8 ignore next -- another process can take the lock between isSyncRunning and here */
+  if (!acquireLock(LOCK_NAME, owner, ttl, { kind, pid: process.pid })) return null;
   let released = false;
-  const stopHeartbeat = autoHeartbeat(LOCK_NAME, owner, ttlSeconds);
+  const stopHeartbeat = autoHeartbeat(LOCK_NAME, owner, ttl);
   const lease = (() => {
     if (released) return;
     released = true;
@@ -65,7 +85,7 @@ export function tryAcquireSync(kind: SyncLockKind, ttlSeconds = TTL_SECONDS): Sy
     releaseLock(LOCK_NAME, owner);
   }) as SyncLease;
   lease.owner = owner;
-  lease.heartbeat = () => heartbeatLock(LOCK_NAME, owner, ttlSeconds);
+  lease.heartbeat = () => heartbeatLock(LOCK_NAME, owner, ttl);
   return lease;
 }
 
@@ -79,11 +99,12 @@ export function tryAcquireCredentialSync(
   ttlSeconds = TTL_SECONDS,
 ): SyncLease | null {
   if (isLockHeld(LOCK_NAME)) return null;
+  const ttl = leaseTtl(ttlSeconds);
   const name = credentialLockName(credentialId);
   const owner = `${name}:${kind}:${process.pid}:${randomUUID()}`;
-  if (!acquireLock(name, owner, ttlSeconds, { kind, credentialId, pid: process.pid })) return null;
+  if (!acquireLock(name, owner, ttl, { kind, credentialId, pid: process.pid })) return null;
   let released = false;
-  const stopHeartbeat = autoHeartbeat(name, owner, ttlSeconds);
+  const stopHeartbeat = autoHeartbeat(name, owner, ttl);
   const lease = (() => {
     if (released) return;
     released = true;
@@ -91,6 +112,6 @@ export function tryAcquireCredentialSync(
     releaseLock(name, owner);
   }) as SyncLease;
   lease.owner = owner;
-  lease.heartbeat = () => heartbeatLock(name, owner, ttlSeconds);
+  lease.heartbeat = () => heartbeatLock(name, owner, ttl);
   return lease;
 }

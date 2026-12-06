@@ -12,15 +12,27 @@ import { MonthlyTargetStep } from "@/components/setup/monthly-target-step";
 import { BudgetsStep } from "@/components/setup/budgets-step";
 import { CompleteStep } from "@/components/setup/complete-step";
 import { WorkspaceNameStep } from "@/components/setup/workspace-name-step";
-import { ConnectStep, IntroStep, ProfileStep, TourStep } from "@/components/setup/onboarding-steps";
+import { ConnectStep, IntroStep, ProfileStep } from "@/components/setup/onboarding-steps";
+import {
+  BackupStep,
+  InvestmentsStep,
+  LockStep,
+  RemoteStep,
+  ReviewStep,
+} from "@/components/setup/journey-steps";
 import { createWorkspace, saveOnboardingStep } from "@/lib/api";
-import { ONBOARDING_STEPS, type OnboardingStep } from "@/lib/onboarding";
+import {
+  ONBOARDING_STEPS,
+  isOnboardingStep,
+  phaseFor,
+  type OnboardingStep,
+} from "@/lib/onboarding";
 import { setActiveWorkspaceId } from "@/lib/workspace-store";
 import { useQueryClient } from "@tanstack/react-query";
 
 export type SetupMode = "first-run" | "new-workspace";
 
-type WizardStep = OnboardingStep | "name";
+type WizardStep = OnboardingStep | "name" | "budgets";
 
 const NEW_WORKSPACE_STEPS: readonly WizardStep[] = ["name", "connect", "target", "budgets", "done"];
 
@@ -81,10 +93,11 @@ export function SetupWizard({
   }
 
   async function handleFinish() {
-    if (firstRun) await saveOnboardingStep("complete").catch(() => {});
+    // A brand-new workspace must also be marked complete, or Home sends it into first-run setup.
+    await saveOnboardingStep("complete").catch(() => {});
     const banks = queryClient.getQueryData<unknown[]>(["integrations"])?.length ?? 0;
     void queryClient.invalidateQueries();
-    router.push(banks ? "/settings/bank?sync=1" : "/");
+    router.push(banks ? "/settings/connections" : "/");
   }
 
   async function skip() {
@@ -92,15 +105,27 @@ export function SetupWizard({
     router.push("/");
   }
 
+  /** Skipping one optional step records "skipped" and moves on; it never pretends the step was done. */
+  async function skipStep() {
+    if (firstRun && isOnboardingStep(step)) {
+      await saveOnboardingStep(step, { status: "skipped" }).catch(() => {});
+    }
+    next();
+  }
+
   const labels: Record<WizardStep, string> = {
     name: t("stepName"),
     welcome: tOn("stepWelcome"),
     profile: tOn("stepProfile"),
     connect: t("stepConnect"),
+    review: tOn("stepReview"),
+    lock: tOn("stepLock"),
+    backup: tOn("stepBackup"),
+    remote: tOn("stepRemote"),
     target: t("stepTarget"),
     budgets: t("stepBudgets"),
     ai: t("stepAi"),
-    tour: tOn("stepTour"),
+    investments: tOn("stepInvestments"),
     done: t("stepDone"),
   };
 
@@ -142,28 +167,43 @@ export function SetupWizard({
                 if (def !== "exit") focusHeading();
               }}
             >
+              {firstRun && step !== "name" && (
+                <p className="mb-4 text-center text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                  {tOn(`phase_${phaseFor(step as OnboardingStep)}`)}
+                </p>
+              )}
               {step === "name" && (
                 <WorkspaceNameStep onComplete={handleNameSubmit} submitting={creating} />
               )}
               {step === "welcome" && <IntroStep onComplete={next} />}
               {step === "profile" && <ProfileStep onComplete={next} onBack={back} />}
               {step === "connect" && (
-                <ConnectStep onComplete={next} onBack={firstRun ? back : undefined} />
+                <ConnectStep
+                  onComplete={next}
+                  onSkip={firstRun ? skipStep : undefined}
+                  onBack={firstRun ? back : undefined}
+                />
               )}
-              {step === "target" && <MonthlyTargetStep onComplete={next} onBack={back} />}
+              {step === "review" && <ReviewStep onComplete={next} onBack={back} />}
+              {step === "lock" && <LockStep onComplete={next} onBack={back} />}
+              {step === "backup" && <BackupStep onComplete={next} onBack={back} />}
+              {step === "remote" && <RemoteStep onComplete={next} onBack={back} />}
+              {step === "target" && (
+                <MonthlyTargetStep onComplete={next} onSkip={skipStep} onBack={back} />
+              )}
               {step === "budgets" && <BudgetsStep onComplete={next} onBack={back} />}
               {step === "ai" && (
                 <>
                   <AIStep onComplete={next} onBack={back} />
                   {/* Optional: moving on keeps whatever AI setting is there now. */}
                   <div className="mt-4 flex justify-center">
-                    <Button variant="ghost" size="lg" onClick={next}>
+                    <Button variant="ghost" size="lg" onClick={skipStep}>
                       {tOn("later")}
                     </Button>
                   </div>
                 </>
               )}
-              {step === "tour" && <TourStep onComplete={next} onBack={back} />}
+              {step === "investments" && <InvestmentsStep onComplete={next} onBack={back} />}
               {step === "done" && <CompleteStep onFinish={handleFinish} />}
             </motion.div>
           </AnimatePresence>

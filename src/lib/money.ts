@@ -90,7 +90,10 @@ export function formatMoney(n: number, options: MoneyFormatOptions = {}): string
 }
 
 /** Short form for tiles: 48.7K, 2.7M, with the same sign/currency/privacy rules. */
-function formatMoneyCompact(n: number, options: Omit<MoneyFormatOptions, "compact"> = {}): string {
+export function formatMoneyCompact(
+  n: number,
+  options: Omit<MoneyFormatOptions, "compact"> = {},
+): string {
   return formatMoney(n, { ...options, compact: true });
 }
 
@@ -158,21 +161,20 @@ export function foreignAmount(
   if (!currency || !/^[A-Z]{3}$/.test(currency) || currency === "ILS" || !Number.isFinite(amount))
     return null;
   // The regex above guarantees a well-formed three-letter code, so Intl cannot throw here.
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 2,
-  }).format(amount);
+  return formatMoney(amount, { locale: "en-US", currency, digits: 2 }).replace(
+    /[\u2066\u2069]/g,
+    "",
+  );
 }
 
-/** ₪ amount; the LTR isolate keeps the sign in front inside Hebrew text. */
+/** â‚ª amount; the LTR isolate keeps the sign in front inside Hebrew text. */
 export function shekels(n: number, locale: string): string {
   return formatMoney(n, { locale });
 }
 
 /**
  * Rounds a money value to agorot without float drift: Math.round(1.005 * 100) is 100, not 101,
- * because 1.005 is really 1.00499999… — so half-up rounding silently loses a cent.
+ * because 1.005 is really 1.00499999â€¦ â€” so half-up rounding silently loses a cent.
  */
 export const roundCents = (n: number): number => {
   if (!Number.isFinite(n)) return 0;
@@ -197,7 +199,7 @@ export function roundSums<T extends object>(input: T | T[], ...keys: (keyof T)[]
   return input;
 }
 
-/** Short ₪ amount (48.7K, 2.7M), kept for callers that have not moved to formatMoneyCompact. */
+/** Short â‚ª amount (48.7K, 2.7M), kept for callers that have not moved to formatMoneyCompact. */
 export function compactShekels(n: number, locale: string): string {
   return formatMoneyCompact(n, { locale });
 }

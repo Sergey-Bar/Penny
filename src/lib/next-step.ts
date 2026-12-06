@@ -52,9 +52,14 @@ export function nextStep(i: NextStepInput): Step | null {
   const { today, month, stage, stageItemId, alloc, dismissed } = i;
   if (today === "loading" || today === "error") return null;
   if (today === "connect")
-    return { key: "connect", kind: "connect", href: "/settings/bank", dismissible: false };
+    return {
+      key: "connect",
+      kind: "connect",
+      href: "/settings/connections?tab=add",
+      dismissible: false,
+    };
   if (today === "sync")
-    return { key: "sync", kind: "sync", href: "/settings/bank", dismissible: false };
+    return { key: "sync", kind: "sync", href: "/settings/connections?sync=1", dismissible: false };
   if (today === "cash") return { key: "cash", kind: "cash", href: AHEAD, dismissible: false };
 
   const m = alloc?.monthly;

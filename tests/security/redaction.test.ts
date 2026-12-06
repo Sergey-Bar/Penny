@@ -59,8 +59,8 @@ describe("redact", () => {
     expect(redactKnownSecrets("login failed for 1234/Passw0rd!", ["Passw0rd!"])).toBe(
       "login failed for 1234/[redacted]",
     );
-    // Too short to replace without mangling unrelated text.
-    expect(redactKnownSecrets("abc abc", ["abc"])).toBe("abc abc");
+    // A three-character credential is still a credential; standalone tokens are replaced.
+    expect(redactKnownSecrets("abc abc", ["abc"])).toBe("[redacted] [redacted]");
   });
 
   it("drops stack traces from an error", () => {

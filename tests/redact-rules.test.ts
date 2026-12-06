@@ -22,11 +22,16 @@ it("each rule replaces exactly what it names", () => {
   );
 });
 
-it("known secrets are replaced verbatim, but never ones too short to replace safely", () => {
+it("known secrets are replaced verbatim, including three-character credentials", () => {
   expect(redactKnownSecrets("login failed for 1234/Passw0rd", ["Passw0rd", "1234"])).toBe(
     "login failed for [redacted]/[redacted]",
   );
-  expect(redactKnownSecrets("a 123 b", ["123"])).toBe("a 123 b");
+  expect(redactKnownSecrets("password was abc, try again", ["abc"])).toBe(
+    "password was [redacted], try again",
+  );
+  // A short secret is not replaced inside an ordinary word.
+  expect(redactKnownSecrets("abcdef abc", ["abc"])).toBe("abcdef [redacted]");
+  expect(redactKnownSecrets("abc", ["a"])).toBe("abc");
 });
 
 it("phone access lists only private IPv4 addresses of this machine", async () => {

@@ -291,7 +291,7 @@ describe("connector sync adapters", () => {
   it("syncs IBKR cash and positions", async () => {
     const xml = `<FlexQueryResponse><FlexStatements><FlexStatement>
 <Trades></Trades><Positions><Position><symbol>AAPL</symbol><position>1</position><markPrice>100</markPrice><positionValue>100</positionValue><currency>USD</currency></Position></Positions>
-<CashTransactions><CashTransaction><dateTime>20260502</dateTime><amount>50</amount><currency>USD</currency><type>Dividend</type></CashTransaction></CashTransactions>
+<CashTransactions><CashTransaction><dateTime>20260502</dateTime><amount>50</amount><currency>usd</currency><type>Dividend</type></CashTransaction></CashTransactions>
 </FlexStatement></FlexStatements></FlexQueryResponse>`;
     handler = (url) =>
       url.includes("/SendRequest")
@@ -306,6 +306,11 @@ describe("connector sync adapters", () => {
     );
     expect(result.success).toBe(true);
     expect(result.securities).toHaveLength(1);
+    expect(result.securities?.[0]).toMatchObject({
+      currency: "USD",
+      value: 100,
+      valueIls: 400,
+    });
     expect(result.accounts[0].transactions[0]).toMatchObject({
       originalAmount: 50,
       originalCurrency: "USD",

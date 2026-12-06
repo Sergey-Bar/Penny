@@ -150,6 +150,16 @@ export interface CategoryWithData {
 }
 
 export interface DashboardSummary {
+  /** The resolved period that produced the totals. Older servers may omit it. */
+  range?: {
+    from: string;
+    to: string;
+    key: string;
+    basis: "calendar" | "budget";
+    label: string;
+  };
+  /** The workspace budget period used for category budgets. */
+  budgetRange?: { from: string; to: string; key: string };
   periodTotal: number;
   transactionCount: number;
   monthlySpend: MonthlySummary[];

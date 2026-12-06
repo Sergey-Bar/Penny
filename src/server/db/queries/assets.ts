@@ -218,18 +218,23 @@ export function saveAccountBalances(
   const removeUnlinked = db.prepare(
     "DELETE FROM account_balances WHERE workspace_id = ? AND provider = ? AND account_number = ? AND account_id IS NULL",
   );
+  // Stamp the writer so undoing an older file import cannot roll a newer synced balance back.
   const upsertLinked = db.prepare(
-    `INSERT INTO account_balances (workspace_id, provider, account_number, account_id, balance, drift, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, datetime('now'))
+    `INSERT INTO account_balances
+       (workspace_id, provider, account_number, account_id, balance, drift, source, as_of, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, 'sync', ?, datetime('now'))
      ON CONFLICT(workspace_id, account_id) WHERE account_id IS NOT NULL DO UPDATE SET
        provider = excluded.provider, account_number = excluded.account_number,
-       balance = excluded.balance, drift = excluded.drift, updated_at = excluded.updated_at`,
+       balance = excluded.balance, drift = excluded.drift,
+       source = 'sync', as_of = excluded.as_of, updated_at = excluded.updated_at`,
   );
   const upsertLegacy = db.prepare(
-    `INSERT INTO account_balances (workspace_id, provider, account_number, balance, drift, updated_at)
-     VALUES (?, ?, ?, ?, ?, datetime('now'))
+    `INSERT INTO account_balances
+       (workspace_id, provider, account_number, balance, drift, source, as_of, updated_at)
+     VALUES (?, ?, ?, ?, ?, 'sync', ?, datetime('now'))
      ON CONFLICT(workspace_id, provider, account_number) WHERE account_id IS NULL DO UPDATE SET
-       balance = excluded.balance, drift = excluded.drift, updated_at = excluded.updated_at`,
+       balance = excluded.balance, drift = excluded.drift,
+       source = 'sync', as_of = excluded.as_of, updated_at = excluded.updated_at`,
   );
   const today = israelDay(new Date().toISOString());
   db.transaction(() => {
@@ -259,9 +264,17 @@ export function saveAccountBalances(
       // A second sync the same day can't re-check (no clean day boundary), so it keeps the day's finding.
       const drift = checked ?? (prevDay === today ? (prev?.drift ?? null) : null);
       if (accountId == null) {
-        upsertLegacy.run(workspaceId, provider, a.accountNumber, a.balance, drift);
+        upsertLegacy.run(workspaceId, provider, a.accountNumber, a.balance, drift, today);
       } else {
-        upsertLinked.run(workspaceId, provider, a.accountNumber, accountId, a.balance, drift);
+        upsertLinked.run(
+          workspaceId,
+          provider,
+          a.accountNumber,
+          accountId,
+          a.balance,
+          drift,
+          today,
+        );
         // The current bank balance replaces the unlinked value, including manually entered values.
         removeUnlinked.run(workspaceId, provider, a.accountNumber);
       }

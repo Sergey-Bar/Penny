@@ -1,5 +1,6 @@
 import { IL } from "./il-defaults";
 import { monthDate } from "./dates";
+import pack2027 from "./tax-packs/2027.json";
 
 export type VatFrequency = "monthly" | "bi_monthly";
 
@@ -19,9 +20,33 @@ export interface TaxPack {
   notes: string[];
 }
 
+/**
+ * A year without its own reviewed figures falls back to the newest reviewed pack instead of making
+ * every 2027 document say "No year pack". The stale badge tells the user to check before filing.
+ */
+function stalePack(): TaxPack {
+  const source = (index: number) => pack2027.sources[index]?.url ?? pack2027.sources[0]?.url ?? "";
+  return {
+    year: pack2027.year,
+    checkedAt: pack2027.checkedAt,
+    status: "stale",
+    vatRate: pack2027.vatRate,
+    vatDueDay: pack2027.vatDueDay,
+    creditPointMonthly: pack2027.creditPointValue,
+    capitalGainsTax: pack2027.capitalGainsTax,
+    sources: {
+      vat: source(0),
+      incomeTax: source(1),
+      // Credit-point values come from the Tax Authority, not the National Insurance page.
+      creditPoints: source(0),
+    },
+    notes: pack2027.notes,
+  };
+}
+
 /** The dated figures already used by the calculators, exposed with provenance for the calendar. */
-export function getTaxPack(year: number = IL.year): TaxPack | null {
-  if (year !== IL.year) return null;
+export function getTaxPack(year: number = IL.year): TaxPack {
+  if (year !== IL.year) return stalePack();
   return {
     year: IL.year,
     checkedAt: "2026-11",

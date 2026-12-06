@@ -23,6 +23,7 @@ import {
 } from "@/components/settings/section-shell";
 import { StarBanner } from "@/components/settings/star-banner";
 import { InstallAppCard } from "@/components/settings/install-app-card";
+import { RestartOnboardingCard } from "@/components/settings/restart-onboarding-card";
 import { DataState } from "@/components/ui/data-state";
 import { getOwners, getSettings, getSummary, updateSettings } from "@/lib/api";
 import { loadPreference, storePreference } from "@/lib/preference-sync";
@@ -102,6 +103,7 @@ export default function GeneralSettingsPage() {
           <BillRemindersCard settings={settings} />
           <InstallAppCard />
           <NotificationChannelsCard settings={settings} />
+          <RestartOnboardingCard />
         </>
       ) : isError ? (
         <DataState error onRetry={() => void refetch()} />

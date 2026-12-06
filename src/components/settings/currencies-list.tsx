@@ -19,7 +19,7 @@ export function CurrenciesList() {
       return code;
     }
   };
-  const rate = (n: number) => formatMoney(n, { locale, digits: 4 });
+  const rate = (n: number) => formatMoney(n, { locale, currency: "ILS", digits: 4 });
   const others = (q.data?.currencies ?? []).filter((c) => c.currency !== "ILS");
   return (
     <>

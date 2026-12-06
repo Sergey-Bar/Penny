@@ -668,14 +668,16 @@ export function ImportWorkbench({ defaultAccountLabel }: { defaultAccountLabel?:
   const undo = async (batchId: number, groupId?: string | null) => {
     try {
       const result = groupId
-        ? await requestJson<{ removed: number }>(
+        ? await requestJson<{ removed: number; balanceWarning?: string | null }>(
             `/api/import/group/${encodeURIComponent(groupId)}?confirm=1`,
             { method: "DELETE" },
           )
-        : await requestJson<{ removed: number }>(`/api/import/batch/${batchId}?confirm=1`, {
-            method: "DELETE",
-          });
+        : await requestJson<{ removed: number; balanceWarning?: string | null }>(
+            `/api/import/batch/${batchId}?confirm=1`,
+            { method: "DELETE" },
+          );
       toast.success(t("undoneToast", { count: result.removed }));
+      if (result.balanceWarning) toast.warning(t("balanceKept"));
       for (const key of ["transactions", "summary", "home", "import-v2-batches"])
         void queryClient.invalidateQueries({ queryKey: [key] });
       setSaved(null);

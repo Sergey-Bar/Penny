@@ -172,21 +172,15 @@ export function classifyKind(input: ClassifyInput): ClassifyResult {
       });
     }
     if (isCardBill(description)) {
-      if (hasCardCoverage) {
-        return result({
-          kind: "transfer",
-          kindSource: "pattern",
-          confidence: 0.9,
-          reasons: [{ code: "cardBillTransfer" }],
-        });
-      }
-      // A positive card bill without a matching card statement is money coming back, not a charge.
+      // A positive card bill is money coming back whether or not the card statement is present.
+      // Coverage only tells us where the original charge lives; it must never turn a refund into a
+      // transfer and silently drop it from spending.
       return result({
         kind: "expense",
         refund: true,
         kindSource: "pattern",
-        confidence: 0.55,
-        needsReview: true,
+        confidence: hasCardCoverage ? 0.8 : 0.55,
+        needsReview: !hasCardCoverage,
         transferSuggested: true,
         reasons: [{ code: "cardBillSuggested" }],
       });

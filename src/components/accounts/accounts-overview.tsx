@@ -263,7 +263,7 @@ export function AccountsOverview() {
               {t("connections")}
             </h2>
             <Link
-              href="/settings/bank"
+              href="/settings/connections?tab=add"
               className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-selection px-3 text-sm font-medium text-foreground hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
             >
               <Link2 className="size-4" aria-hidden />

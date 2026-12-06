@@ -186,5 +186,5 @@ export async function insightCallback(
     return { text: txt(locale, "פג תוקף. פתחו את היום.", "Expired. Open Today.") };
   }
   const next = await buildCoachDigest(workspaceId, israelToday());
-  return todayCard(next, false);
+  return todayCard(next, getHideAmounts());
 }

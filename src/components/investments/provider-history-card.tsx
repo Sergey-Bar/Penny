@@ -29,7 +29,7 @@ function formatPointTime(dateStr: string, locale: string) {
 }
 
 function formatNative(amount: number, currency: string, locale: string) {
-  return formatMoney(amount, { currency, locale });
+  return formatMoney(amount, { locale, currency, digits: 2 }).replace(/[\u2066\u2069]/g, "");
 }
 
 export function ProviderHistoryCard({

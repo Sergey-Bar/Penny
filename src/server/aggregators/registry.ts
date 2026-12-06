@@ -15,6 +15,8 @@ export interface AggregatorDescriptor {
   kind: AggregatorKind;
   auth: AggregatorAuth;
   status: AggregatorStatus;
+  /** How Penny reads it: a personal API, an imported file, or both. */
+  readMode: "api" | "file" | "both";
   /** Usable in 1.0 but not yet out of beta. */
   beta: boolean;
   /** Why it is not available, shown verbatim in docs. */
@@ -37,6 +39,7 @@ export const AGGREGATOR_REGISTRY: readonly AggregatorDescriptor[] = [
     kind: "bank",
     auth: "oauth",
     status: "available",
+    readMode: "api",
     beta: true,
     docsUrl: "https://docs-financy.open-finance.ai/docs/getting-started",
     endpoints: ["/v2/connections", "/v2/data/accounts", "/v2/data/transactions"],
@@ -49,6 +52,7 @@ export const AGGREGATOR_REGISTRY: readonly AggregatorDescriptor[] = [
     kind: "bank",
     auth: "jwt",
     status: "available",
+    readMode: "api",
     beta: true,
     docsUrl: "https://app.moneytor.co.il/docs",
     endpoints: [
@@ -68,6 +72,7 @@ export const AGGREGATOR_REGISTRY: readonly AggregatorDescriptor[] = [
     kind: "bank",
     auth: "mcp",
     status: "available",
+    readMode: "api",
     beta: true,
     docsUrl: "https://www.shavve.io/en/ai-assistant",
     endpoints: ["get_net_worth", "get_transactions", "get_recurring", "get_forecast"],
@@ -80,6 +85,7 @@ export const AGGREGATOR_REGISTRY: readonly AggregatorDescriptor[] = [
     kind: "payments",
     auth: "oauth",
     status: "available",
+    readMode: "api",
     beta: true,
     docsUrl: "https://developer.paypal.com/api/rest/",
     endpoints: ["/v1/oauth2/token", "/v1/reporting/transactions", "/v1/reporting/balances"],
@@ -93,6 +99,7 @@ export const AGGREGATOR_REGISTRY: readonly AggregatorDescriptor[] = [
     kind: "broker",
     auth: "api_key",
     status: "available",
+    readMode: "api",
     beta: true,
     docsUrl: "https://www.interactivebrokers.com/en/trading/flex-queries.php",
     endpoints: ["FlexWebService/SendRequest", "FlexWebService/GetStatement"],
@@ -105,6 +112,7 @@ export const AGGREGATOR_REGISTRY: readonly AggregatorDescriptor[] = [
     kind: "crypto",
     auth: "api_key",
     status: "available",
+    readMode: "api",
     beta: true,
     docsUrl: "https://docs.cdp.coinbase.com/",
     endpoints: ["Coinbase", "Binance", "Kraken"],
@@ -117,6 +125,7 @@ export const AGGREGATOR_REGISTRY: readonly AggregatorDescriptor[] = [
     kind: "bank",
     auth: "oauth",
     status: "partnership",
+    readMode: "api",
     beta: true,
     docsUrl: "https://docs.feezback.com/docs/introduction-to-open-banking-data",
     note: "B2B aggregator; a partnership and licence are required.",
@@ -128,6 +137,7 @@ export const AGGREGATOR_REGISTRY: readonly AggregatorDescriptor[] = [
     kind: "bank",
     auth: "oauth",
     status: "partnership",
+    readMode: "api",
     beta: true,
     docsUrl: "https://docs.finanda.com",
     note: "B2B aggregator; a partnership and licence are required.",
@@ -139,6 +149,7 @@ export const AGGREGATOR_REGISTRY: readonly AggregatorDescriptor[] = [
     kind: "bank",
     auth: "none",
     status: "partnership",
+    readMode: "file",
     beta: true,
     importOnly: true,
     docsUrl: "https://www.letsriseup.com/riseup-data-connectivity-aggregation",
@@ -151,6 +162,7 @@ export const AGGREGATOR_REGISTRY: readonly AggregatorDescriptor[] = [
     kind: "bank",
     auth: "none",
     status: "partnership",
+    readMode: "file",
     beta: true,
     importOnly: true,
     docsUrl: "https://www.familybiz.co.il/",

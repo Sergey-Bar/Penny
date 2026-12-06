@@ -138,6 +138,19 @@ describe("readXlsx", () => {
     expect(performance.now() - t).toBeLessThan(2_000);
   });
 
+  it("rejects a workbook with more rows than the limit", async () => {
+    const many = Array.from(
+      { length: 6 },
+      (_, i) => `<row r="${i + 1}"><c r="A${i + 1}" t="inlineStr"><is><t>${i}</t></is></c></row>`,
+    ).join("");
+    const bytes = await zip(
+      { "xl/worksheets/sheet1.xml": `<worksheet><sheetData>${many}</sheetData></worksheet>` },
+      [],
+    );
+    await expect(readXlsx(bytes, { maxRows: 5 })).rejects.toThrow("tooManyRows");
+    expect(await readXlsx(bytes, { maxRows: 6 })).toHaveLength(6);
+  });
+
   it("rejects non-zip input", async () => {
     await expect(readXlsx(new TextEncoder().encode("a,b\n1,2"))).rejects.toThrow();
   });

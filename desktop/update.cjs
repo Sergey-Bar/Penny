@@ -20,6 +20,15 @@ function signatureValid(listing, signatureB64, publicKey = UPDATE_PUBLIC_KEY) {
   }
 }
 
+/**
+ * The update gate, in one pure place. A locked app answers 401 and the setting fetch yields null:
+ * that must mean "off", never a background download the user did not enable.
+ */
+function shouldCheckForUpdates({ platform, packaged, pending, envDisabled, setting }) {
+  if (platform !== "win32" || !packaged || pending || envDisabled) return false;
+  return setting != null && setting.enabled !== false;
+}
+
 /** True when version a is newer than b ("1.10.0" > "1.9.3"); pre-release tags are never offered. */
 function isNewer(a, b) {
   if (!/^\d+\.\d+\.\d+$/.test(a)) return false;
@@ -77,4 +86,4 @@ async function downloadUpdate({ repo, current, dir, log = () => {} }) {
   return { file, version };
 }
 
-module.exports = { isNewer, checksumFor, signatureValid, downloadUpdate };
+module.exports = { shouldCheckForUpdates, isNewer, checksumFor, signatureValid, downloadUpdate };

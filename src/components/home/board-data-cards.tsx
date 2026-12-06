@@ -9,8 +9,7 @@ import { merchantMark } from "@/lib/merchant-mark";
 import { motionReduced } from "@/lib/a11y-prefs";
 import { CHART_PALETTE } from "@/lib/chart-palettes";
 import { Sparkline } from "@/components/ui/sparkline";
-import { shekels } from "@/lib/money";
-import { Money } from "@/components/ui/money";
+import { formatMoney, shekels } from "@/lib/money";
 import { Delta, Tile, useCategoryName, useMoney } from "./board-tile";
 import { CardError } from "./card-shell";
 import type { HomePayload } from "@/lib/types";
@@ -22,6 +21,8 @@ export function LatestTransactions({ data }: { data: HomePayload }) {
   const t = useTranslations("board");
   const locale = useLocale();
   const rows = (data.recentTransactions ?? []).slice(0, 6);
+  const fmt = (n: number, cur: string | null) =>
+    formatMoney(n, { locale, currency: cur || "ILS", digits: 2 });
   return (
     <Tile title={t("latest")} href="/transactions">
       {rows.length === 0 ? (
@@ -59,13 +60,16 @@ export function LatestTransactions({ data }: { data: HomePayload }) {
                   </span>
                 </span>
                 {/* Spending is plain; only money coming in takes a colour (and its plus sign). */}
-                <Money
-                  className={`text-footnote font-medium ${r.kind === "income" ? "text-status-on-track" : ""}`}
-                  value={r.kind === "expense" ? -Math.abs(r.chargedAmount) : r.chargedAmount}
-                  currency={r.chargedCurrency ?? "ILS"}
-                  locale={locale}
-                  sign="always"
-                />
+                <bdi
+                  data-money
+                  className={`text-footnote font-medium tabular-nums ${r.kind === "income" ? "text-status-on-track" : ""}`}
+                >
+                  {r.kind === "income" ? "+" : ""}
+                  {fmt(
+                    r.kind === "expense" ? -Math.abs(r.chargedAmount) : r.chargedAmount,
+                    r.chargedCurrency,
+                  )}
+                </bdi>
               </Link>
             </li>
           ))}
@@ -323,9 +327,7 @@ export function BudgetTile({ data }: { data: HomePayload }) {
             <p className="text-footnote text-muted-foreground" data-money>
               {t("ofBudget", { amount: shekels(Math.round(m.budget), locale) })}
             </p>
-            <p
-              className={`mt-1.5 text-footnote ${over ? "text-expense" : "text-muted-foreground"}`}
-            >
+            <p className={`mt-1.5 text-footnote ${over ? "text-expense" : "text-muted-foreground"}`}>
               {over
                 ? t("budgetOver", { amount: shekels(Math.round(m.spent - m.budget), locale) })
                 : t("budgetPace", {

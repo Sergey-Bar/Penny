@@ -122,7 +122,7 @@ export function buildBriefing(input: {
         ? `החיבור ל-${syncIssue.provider} ${syncIssue.status === "error" ? "נכשל" : "לא עודכן"}.`
         : `The ${syncIssue.provider} connection ${syncIssue.status === "error" ? "failed" : "is stale"}.`,
       evidence: evidence("sync", syncIssue.provider, sync.asOf),
-      action: { href: "/settings/bank", label: he ? "לבדוק חיבורים" : "Review connections" },
+      action: { href: "/settings/connections", label: he ? "לבדוק חיבורים" : "Review connections" },
     });
   const attention = getNeedsAttentionCounts(workspaceId);
   if (attention.uncategorized > 0)

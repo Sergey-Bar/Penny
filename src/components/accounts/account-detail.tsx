@@ -12,8 +12,7 @@ import { deleteAsset, getAssets, getTransactions } from "@/lib/api";
 import { accountLabel, translateCategoryName } from "@/lib/i18n-data";
 import { ACCOUNT_GROUPS, accountGroupOf, type AccountGroupKey } from "@/lib/account-groups";
 import { storePreference } from "@/lib/preference-sync";
-import { shekels } from "@/lib/money";
-import { Money } from "@/components/ui/money";
+import { formatMoney, shekels } from "@/lib/money";
 import { useSidebarAccountsPref } from "@/components/layout/sidebar-accounts";
 import { AssetDialog } from "@/components/investments/asset-dialog";
 import { CardError, CardSkeleton } from "@/components/home/card-shell";
@@ -209,7 +208,7 @@ export function AccountDetail({ id }: { id: number }) {
                 {t("updated")}: {date(asset.updatedAt)}
               </p>
               <Link
-                href="/settings/bank"
+                href="/settings/connections"
                 className="inline-flex min-h-11 items-center rounded-lg bg-primary/15 px-4 font-medium text-primary hover:bg-primary/25 focus-visible:outline-2 focus-visible:outline-ring"
               >
                 {t("manageConnection")}
@@ -280,7 +279,8 @@ function AccountTransactions({ asset }: { asset: Asset }) {
       getTransactions({ account: asset.accountNumber, limit: 30, sort: "date", order: "desc" }),
     enabled: !!asset.accountNumber,
   });
-
+  const fmt = (n: number, cur: string | null) =>
+    formatMoney(n, { locale, currency: cur || "ILS", digits: 2 });
   return (
     <section
       aria-label={t("transactions")}
@@ -331,11 +331,7 @@ function AccountTransactions({ asset }: { asset: Asset }) {
                   data-money
                   className={`block text-sm font-semibold tabular-nums ${r.kind === "income" ? "text-status-on-track" : r.kind === "expense" ? "text-expense" : ""}`}
                 >
-                  <Money
-                    value={r.chargedAmount}
-                    currency={r.chargedCurrency ?? "ILS"}
-                    locale={locale}
-                  />
+                  {fmt(r.chargedAmount, r.chargedCurrency)}
                 </bdi>
                 <span className="block text-caption text-muted-foreground">
                   {new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(

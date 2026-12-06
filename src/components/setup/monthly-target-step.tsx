@@ -10,10 +10,11 @@ import { updateSettings } from "@/lib/api";
 
 interface MonthlyTargetStepProps {
   onComplete: () => void;
+  onSkip?: () => void;
   onBack: () => void;
 }
 
-export function MonthlyTargetStep({ onComplete, onBack }: MonthlyTargetStepProps) {
+export function MonthlyTargetStep({ onComplete, onSkip, onBack }: MonthlyTargetStepProps) {
   const t = useTranslations("setup");
   const [value, setValue] = useState("");
   const [saving, setSaving] = useState(false);
@@ -21,11 +22,11 @@ export function MonthlyTargetStep({ onComplete, onBack }: MonthlyTargetStepProps
   const parsed = value.trim() === "" ? null : Number(value);
   const valid = parsed == null || (Number.isFinite(parsed) && parsed >= 0);
 
-  async function save(target: number | null) {
+  async function save(target: number | null, skipped = false) {
     setSaving(true);
     try {
       await updateSettings({ monthlyTarget: target });
-      onComplete();
+      (skipped ? (onSkip ?? onComplete) : onComplete)();
     } finally {
       setSaving(false);
     }
@@ -100,7 +101,7 @@ export function MonthlyTargetStep({ onComplete, onBack }: MonthlyTargetStepProps
       <div className="flex justify-center pt-1">
         <button
           type="button"
-          onClick={() => save(null)}
+          onClick={() => save(null, true)}
           disabled={saving}
           className="text-xs text-muted-foreground underline decoration-muted-foreground/30 underline-offset-4 transition-colors hover:text-foreground"
         >

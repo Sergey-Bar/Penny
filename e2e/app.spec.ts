@@ -55,14 +55,14 @@ test.describe("security", () => {
 });
 
 test.describe("navigation", () => {
-  test("the sidebar reaches the calculators hub through Analytics", async ({ page, isMobile }) => {
+  test("the sidebar reaches the calculators hub through Insights", async ({ page, isMobile }) => {
     test.skip(isMobile, "the phone layout uses the bottom dock");
-    await page.goto("/");
-    // Analytics is one link in the side menu; its pages have their own menu card.
-    await page.getByRole("link", { name: "ניתוח" }).first().click();
+    // Insights is one hub; its pages share a menu card. The sidebar route list itself is covered
+    // by the navigation-routes test, so this test focuses on the in-page card.
+    await page.goto("/overview");
     await expect(page).toHaveURL(/\/overview$/);
     await page
-      .getByRole("navigation", { name: "ניתוח" })
+      .getByRole("navigation", { name: "תובנות" })
       .getByRole("link", { name: /^מחשבונים/ })
       .click();
     await expect(page).toHaveURL(/\/calculators$/);

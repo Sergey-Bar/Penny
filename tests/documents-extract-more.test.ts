@@ -110,6 +110,27 @@ describe("document extraction branches", () => {
     expect(result.transactions?.[2]).toMatchObject({ amount: 120, kind: "income" });
   });
 
+  it("accepts dd-mm-yyyy dates and a parenthesised negative refund", async () => {
+    const result = await extractDocument({
+      kind: "statement",
+      name: "card.txt",
+      mime: "text/plain",
+      bytes: bytes("03-11-2026 Refund (120.00)\n04-11-2026 Shop 40\n05-11-2026 Cafe 50"),
+      consent: false,
+    });
+    expect(result.transactions).toHaveLength(3);
+    expect(result.transactions?.[0]).toMatchObject({
+      date: "2026-11-03",
+      amount: 120,
+      kind: "income",
+    });
+    expect(result.transactions?.[1]).toMatchObject({
+      date: "2026-11-04",
+      amount: 40,
+      kind: "expense",
+    });
+  });
+
   it("asks for consent for a kind that needs AI, but not for other", async () => {
     const needs = await extractDocument({
       kind: "insurance_policy",
