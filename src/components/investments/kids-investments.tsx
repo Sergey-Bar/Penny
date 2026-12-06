@@ -9,6 +9,7 @@ import { assetProviderKey } from "@/lib/account-groups";
 import { getAssets, getPlan, savePlan } from "@/lib/api";
 import { useHousehold } from "@/hooks/use-household";
 import { shekels } from "@/lib/money";
+import { IL } from "@/lib/il-defaults";
 import {
   KID_TRACKS,
   kidProjection,
@@ -114,6 +115,20 @@ export function KidsInvestments() {
                 ) : (
                   <p className="mt-2 text-footnote text-muted-foreground">{t("needBirthYear")}</p>
                 )}
+                <p className="mt-2 text-caption text-pretty text-muted-foreground">
+                  {t("stateSource", {
+                    year: IL.childSavings.year,
+                    amount: shekels(IL.childSavings.stateMonthly, locale),
+                  })}{" "}
+                  <a
+                    href={IL.childSavings.source}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    {t("sourceLink")}
+                  </a>
+                </p>
                 {e ? (
                   <form
                     className="mt-3 space-y-3"

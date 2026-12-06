@@ -8,6 +8,7 @@ import { useHousehold } from "@/hooks/use-household";
 import { getLifeProgress, saveLifeProgress } from "@/lib/api";
 import { LIFE_STAGES, relevantStages, type L, type LifeStage } from "@/lib/life-stages";
 import { LifeHero } from "@/components/ui/page-hero";
+import { PensionDivisionCard } from "./pension-division-card";
 import { cn } from "@/lib/utils";
 
 type Progress = Record<string, string[]>;
@@ -129,6 +130,7 @@ export function LifeStages() {
               <p className="text-caption text-muted-foreground">{t("linksNote")}</p>
             </div>
           )}
+          {s.id === "divorce" && <PensionDivisionCard />}
           <p className="rounded-xl bg-muted/60 px-4 py-3 text-footnote text-pretty text-muted-foreground">
             {t(s.gentle ? "footerGentle" : "footer")}
           </p>

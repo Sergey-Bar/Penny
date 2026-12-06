@@ -570,6 +570,44 @@ export function suggestionToInsight(s: Suggestion, today: string): InsightDraft 
         whatWouldChange: "אם המזומן מיועד להוצאה קרובה — סמן כלא רלוונטי.",
       };
     }
+    case "pensionGap": {
+      const confidence = 0.9;
+      return {
+        id: `insight:${s.key}`,
+        dedupeKey: s.key,
+        domain: "pension",
+        title: `הפקדה חסרה או מאוחרת: ${s.name}`,
+        why:
+          s.monthsMissing == null
+            ? "לא נמצאה הפקדה אחרונה בקרן פעילה עם הפקדה קבועה."
+            : `ההפקדה האחרונה הייתה לפני ${s.monthsMissing} חודשים, בעוד שהקרן פעילה ומפקידה כל חודש.`,
+        evidence: [
+          {
+            kind: "asset",
+            id: s.key,
+            label: s.name,
+            asOf: s.lastDeposit ?? s.expectedMonth,
+            href: "/investments",
+            formula: s.lastDeposit
+              ? `הפקדה אחרונה: ${s.lastDeposit} · צפויה: ${s.expectedMonth}`
+              : `לא נרשמה הפקדה · צפויה: ${s.expectedMonth}`,
+            confidence,
+          },
+        ],
+        impactIls: null,
+        impactKind: "admin",
+        urgency: 4,
+        confidence,
+        effortClass: "S",
+        prerequisites: ["דוח תנועות מהקרן או מהמעסיק"],
+        action: review("/investments", "לבדוק את ההפקדה"),
+        alternatives: [review("/calculators/lost-money", "לבדוק זכויות")],
+        tradeoffs: ["ייתכן שההפקדה שולמה באיחור או שאין חובה להפקיד בחודש מסוים"],
+        expiresAt: null,
+        qualityScore: qualityOf(confidence),
+        whatWouldChange: "אם נמצאה ההפקדה או שהקרן אינה פעילה — הפריט לא רלוונטי.",
+      };
+    }
     default:
       return assertNever(s);
   }

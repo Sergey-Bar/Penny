@@ -9,6 +9,7 @@ let periodic: typeof import("@/server/db/queries/periodic");
 let plan: typeof import("@/server/db/queries/plan");
 let planned: typeof import("@/server/db/queries/planned");
 let insurance: typeof import("@/server/db/queries/insurance");
+let assets: typeof import("@/server/db/queries/assets");
 
 beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-cal-"));
@@ -21,6 +22,7 @@ beforeAll(async () => {
   plan = await import("@/server/db/queries/plan");
   planned = await import("@/server/db/queries/planned");
   insurance = await import("@/server/db/queries/insurance");
+  assets = await import("@/server/db/queries/assets");
 });
 
 describe("calendar with a database", () => {
@@ -87,6 +89,36 @@ describe("calendar with a database", () => {
         .getCalendar(1, "2026-01-01", "2026-12-31", "2026-01-01")
         .some((event) => event.source === "calendar_reminders" && event.sourceId === id),
     ).toBe(false);
+  });
+
+  it("puts each study fund's liquidity date on the calendar with its amount", () => {
+    assets.createAssets(1, [
+      {
+        name: "Study fund",
+        type: "study_fund",
+        currency: "ILS",
+        symbol: null,
+        quantity: null,
+        manualValue: 42_000,
+        costBasis: null,
+        liquid: false,
+        note: null,
+        feeDeposit: null,
+        feeBalance: null,
+        monthlyDeposit: null,
+        interestRate: null,
+        monthlyPayment: null,
+        purchaseMonth: "2020-01",
+      },
+    ]);
+    const events = calendar.getCalendar(1, "2026-01-01", "2026-12-31", "2026-01-01");
+    const liquidity = events.find((event) => event.source === "pension_liquidity");
+    expect(liquidity).toMatchObject({
+      date: "2026-01-01",
+      title: "Study fund",
+      amount: 42_000,
+      href: "/investments",
+    });
   });
 
   it("rejects invalid reminders", () => {

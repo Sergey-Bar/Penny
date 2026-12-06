@@ -21,6 +21,7 @@ import { compareFund } from "@/lib/funds";
 import { indexRevaluation } from "@/lib/property";
 import { loadDwellingIndex } from "./property";
 import { lastChange } from "@/lib/holdings";
+import { buildPensionHoldings } from "@/lib/pension-overview";
 
 /** Tax-sheltered or taxed differently: no deferred capital gains tax. */
 const UNTAXED: AssetType[] = [
@@ -180,6 +181,7 @@ export async function getAssetsPayload(workspaceId: number): Promise<AssetsPaylo
 
   return {
     assets,
+    pension: buildPensionHoldings(assets, snaps, israelToday()),
     totals: {
       assets: total,
       liquid,

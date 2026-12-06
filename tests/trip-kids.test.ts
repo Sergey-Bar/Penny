@@ -41,6 +41,22 @@ describe("kid projection", () => {
     expect(p.parent21).toBeCloseTo(2000 + 100 * 72);
     expect(p.at21).toBeCloseTo(p.state21 + p.parent21);
   });
+  it("uses the dated state deposit with and without the parent top-up", () => {
+    expect(STATE_MONTHLY_PER_CHILD).toBe(58);
+    const on = kidProjection(
+      { stateValue: 0, doubling: true, extraMonthly: 0, returnPct: 0 },
+      0,
+      17,
+    );
+    const off = kidProjection(
+      { stateValue: 0, doubling: false, extraMonthly: 0, returnPct: 0 },
+      0,
+      17,
+    );
+    expect(on.state18).toBeCloseTo(58 * 2 * 12);
+    expect(off.state18).toBeCloseTo(58 * 12);
+    expect(on.state18 - off.state18).toBeCloseTo(58 * 12);
+  });
   it("compounds and stops at adulthood", () => {
     const p = kidProjection(
       { stateValue: 10000, doubling: false, extraMonthly: 0, returnPct: 5 },

@@ -154,3 +154,84 @@ export function lossOffset(gains: number, losses: number) {
     carryForward: Math.max(0, losses - gains),
   };
 }
+
+// ── 2026 deposit ceilings ─────────────────────────────────────────────────────────────────────
+
+export type DepositCeilingProduct =
+  "investmentProvident" | "studyFundEmployee" | "studyFundSelfEmployed";
+
+export interface DepositCeiling {
+  amount: number;
+  source: string;
+  label: "annual" | "monthlySalary";
+}
+
+/** The official 2026 ceiling for one product, with its source. */
+export function depositCeilingFor(product: DepositCeilingProduct): DepositCeiling {
+  const c = IL.depositCeilings;
+  switch (product) {
+    case "investmentProvident":
+      return {
+        amount: c.investmentProvidentAnnual,
+        source: c.sources.investmentProvident,
+        label: "annual",
+      };
+    case "studyFundEmployee":
+      return {
+        // The salary ceiling is ₪15,712/month; employee + employer deposits are exempt up to 10% of it.
+        amount: Math.round(c.studyFundEmployeeSalaryMonthly * 0.1 * 12),
+        source: c.sources.studyFundEmployee,
+        label: "annual",
+      };
+    case "studyFundSelfEmployed":
+      return {
+        amount: c.studyFundSelfEmployedAnnual,
+        source: c.sources.studyFundSelfEmployed,
+        label: "annual",
+      };
+  }
+}
+
+export interface DepositCeilingProgress {
+  product: DepositCeilingProduct;
+  year: number;
+  checkedOn: string;
+  ceiling: number;
+  ytdDeposits: number;
+  remaining: number;
+  over: number;
+  percent: number;
+  crossed: boolean;
+  yearEnd: string;
+  source: string;
+  label: DepositCeiling["label"];
+}
+
+/**
+ * Year-to-date deposits against a tax ceiling. Crossing the ceiling is not an error:
+ * the excess simply loses the benefit, so the tracker reports both the room left and the excess.
+ */
+export function depositCeilingProgress(input: {
+  product: DepositCeilingProduct;
+  ytdDeposits: number;
+  ceiling?: number;
+  yearEnd: string;
+}): DepositCeilingProgress {
+  const official = depositCeilingFor(input.product);
+  const ceiling = Math.max(0, input.ceiling ?? official.amount);
+  const ytdDeposits = Number.isFinite(input.ytdDeposits) ? Math.max(0, input.ytdDeposits) : 0;
+  return {
+    product: input.product,
+    year: IL.depositCeilings.year,
+    checkedOn: IL.depositCeilings.checkedOn,
+    ceiling,
+    ytdDeposits,
+    remaining: Math.max(0, ceiling - ytdDeposits),
+    over: Math.max(0, ytdDeposits - ceiling),
+    percent: ceiling > 0 ? Math.min(100, (ytdDeposits / ceiling) * 100) : 0,
+    crossed: ytdDeposits > ceiling,
+    yearEnd: input.yearEnd,
+    source: official.source,
+    label: official.label,
+  };
+}

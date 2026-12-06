@@ -49,6 +49,29 @@ export function importPensionReport(
   let policiesCreated = 0;
 
   const reportId = db.transaction(() => {
+    // The report header comes first, so every product's details can point at its report id.
+    const saved = db
+      .prepare(
+        `INSERT INTO pension_reports (workspace_id, as_of, member, source, file_name, issued_at, total_savings, products, summary)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(workspace_id, as_of, member, source) DO UPDATE SET
+           file_name = excluded.file_name, issued_at = excluded.issued_at, total_savings = excluded.total_savings,
+           products = excluded.products, summary = excluded.summary, imported_at = datetime('now')
+         RETURNING id`,
+      )
+      .get(
+        workspaceId,
+        report.asOf,
+        report.member,
+        report.source,
+        report.file,
+        report.issuedAt,
+        report.totalSavings,
+        report.products.length,
+        JSON.stringify({ ...report.summary, agent: report.agent }),
+      ) as { id: number };
+    const reportId = saved.id;
+
     const findAsset = db.prepare(`SELECT id FROM assets WHERE workspace_id = ? AND note = ?`);
     const insertAsset = db.prepare(
       `INSERT INTO assets (workspace_id, name, type, currency, manual_value, liquid, is_liability, note,
@@ -66,7 +89,7 @@ export function importPensionReport(
 
     for (const p of report.products) {
       const key = reportAssetKey(p);
-      const details = JSON.stringify(reportDetails(p, report.asOf));
+      const details = JSON.stringify(reportDetails(p, report.asOf, report.member, reportId));
       const existing = findAsset.get(workspaceId, key) as { id: number } | undefined;
       let id: number;
       if (existing) {
@@ -169,27 +192,7 @@ export function importPensionReport(
       }
     }
 
-    const saved = db
-      .prepare(
-        `INSERT INTO pension_reports (workspace_id, as_of, member, source, file_name, issued_at, total_savings, products, summary)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-         ON CONFLICT(workspace_id, as_of, member, source) DO UPDATE SET
-           file_name = excluded.file_name, issued_at = excluded.issued_at, total_savings = excluded.total_savings,
-           products = excluded.products, summary = excluded.summary, imported_at = datetime('now')
-         RETURNING id`,
-      )
-      .get(
-        workspaceId,
-        report.asOf,
-        report.member,
-        report.source,
-        report.file,
-        report.issuedAt,
-        report.totalSavings,
-        report.products.length,
-        JSON.stringify({ ...report.summary, agent: report.agent }),
-      ) as { id: number };
-    return saved.id;
+    return reportId;
   })();
 
   return {

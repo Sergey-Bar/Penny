@@ -1,4 +1,5 @@
 // Per-child spending summary and investments (pure, unit-tested).
+import { IL } from "./il-defaults";
 import { projectBalance } from "./plan";
 
 export interface ChildRow {
@@ -35,7 +36,7 @@ export function childSummary(rows: ChildRow[], month: string): ChildSummary {
 // ---- Investments for a child ----
 
 /** The state's monthly deposit per child (savings for every child); the parent may add the same again. */
-export const STATE_MONTHLY_PER_CHILD = 57;
+export const STATE_MONTHLY_PER_CHILD = IL.childSavings.stateMonthly;
 export const KID_TRACKS = ["low", "medium", "high", "halacha", "bank"] as const;
 export type KidTrack = (typeof KID_TRACKS)[number];
 

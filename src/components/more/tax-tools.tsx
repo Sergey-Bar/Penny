@@ -3,14 +3,21 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getSuggestions } from "@/lib/api";
+import { getAssets, getSuggestions } from "@/lib/api";
 import { useLocale, useTranslations } from "next-intl";
 import { CardShell } from "@/components/home/card-shell";
 import { NumberField, numberError } from "@/components/ui/number-field";
 import { Segmented } from "@/components/ui/segmented";
 import { formatNumber, shekels } from "@/lib/money";
+import { israelToday } from "@/lib/dates";
 import { IL } from "@/lib/il-defaults";
-import { creditCheck, depositPlan, type CreditAnswers } from "@/lib/tax-benefits";
+import { reportedYearToDateDeposit } from "@/lib/pension-overview";
+import {
+  creditCheck,
+  depositCeilingProgress,
+  depositPlan,
+  type CreditAnswers,
+} from "@/lib/tax-benefits";
 
 /** Empty, negative or junk input counts as 0. */
 const num = (raw: string) => {
@@ -350,6 +357,42 @@ export function DepositOptimizer() {
     />
   );
 
+  const pensionData = useQuery({ queryKey: ["assets"], queryFn: getAssets }).data;
+  const today = israelToday();
+  const holdings = pensionData?.pension ?? [];
+  const provident = holdings.find((h) => h.type === "provident");
+  const studyFund = holdings.find((h) => h.type === "study_fund");
+  const [ytd, setYtd] = useState<{ invest?: string; study?: string }>({});
+  const investYtd =
+    ytd.invest ?? String(reportedYearToDateDeposit(provident?.regularDeposit ?? null, today));
+  const studyYtd =
+    ytd.study ?? String(reportedYearToDateDeposit(studyFund?.regularDeposit ?? null, today));
+  const yearEnd = `${IL.depositCeilings.year}-12-31`;
+  const ceilingRows = [
+    {
+      key: "invest" as const,
+      label: t("dp_investProvident"),
+      value: investYtd,
+      set: (value: string) => setYtd((cur) => ({ ...cur, invest: value })),
+      progress: depositCeilingProgress({
+        product: "investmentProvident",
+        ytdDeposits: num(investYtd),
+        yearEnd,
+      }),
+    },
+    {
+      key: "study" as const,
+      label: selfEmployed ? t("dp_studySelfEmployed") : t("dp_studyEmployee"),
+      value: studyYtd,
+      set: (value: string) => setYtd((cur) => ({ ...cur, study: value })),
+      progress: depositCeilingProgress({
+        product: selfEmployed ? "studyFundSelfEmployed" : "studyFundEmployee",
+        ytdDeposits: num(studyYtd),
+        yearEnd,
+      }),
+    },
+  ];
+
   return (
     <CardShell>
       <p className="text-footnote text-pretty text-muted-foreground">{t(`dpIntro_${kind}`)}</p>
@@ -369,6 +412,56 @@ export function DepositOptimizer() {
           {field("study")}
         </div>
       </div>
+
+      <section
+        className="mt-6 space-y-4 border-t border-border/60 pt-5"
+        aria-labelledby="dp-ceilings"
+      >
+        <h2 id="dp-ceilings" className="text-headline font-semibold">
+          {t("dp_ceilings")}
+        </h2>
+        <p className="text-footnote text-pretty text-muted-foreground">
+          {t("dp_ceilingsHint", { year: IL.depositCeilings.year })}
+        </p>
+        {ceilingRows.map((row) => (
+          <div key={row.key} className="space-y-2">
+            <h3 className="text-footnote font-semibold">{row.label}</h3>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field id={`dp-ytd-${row.key}`} label={t("dp_ytd")} value={row.value} set={row.set} />
+              <div className="rounded-xl bg-muted/60 px-4 py-3 text-footnote tabular-nums">
+                {t(row.progress.crossed ? "dp_crossed" : "dp_room", {
+                  remaining: m(row.progress.remaining),
+                  over: m(row.progress.over),
+                  ceiling: m(row.progress.ceiling),
+                })}
+              </div>
+            </div>
+            <Rows
+              rows={[
+                [t("dp_ceiling"), m(row.progress.ceiling)],
+                [t("dp_remaining"), m(row.progress.remaining)],
+                [t("dp_over"), m(row.progress.over)],
+                [t("dp_yearEnd"), row.progress.yearEnd],
+              ]}
+            />
+            <p className="text-caption text-pretty text-muted-foreground">
+              {t("dp_sourceNote", {
+                year: row.progress.year,
+                date: row.progress.checkedOn,
+              })}{" "}
+              <a
+                href={row.progress.source}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-primary underline-offset-4 hover:underline"
+              >
+                {t("dp_source")}
+              </a>
+            </p>
+          </div>
+        ))}
+      </section>
+
       <Result>
         <p className="text-title font-semibold text-pretty tabular-nums">
           {r.missed > 0.5 ? t("dpHead", { amount: m(r.missed) }) : t("dpFull")}

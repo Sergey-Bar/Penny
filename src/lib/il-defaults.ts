@@ -13,6 +13,26 @@ export const IL = {
   studyFundSalaryCeiling: 15_712,
   /** A study fund is free to withdraw, tax-free, six years after the first deposit (three at retirement age). Income Tax Ordinance §3(e1). https://www.kolzchut.org.il/he/קרן_השתלמות */
   studyFundLiquidYears: 6,
+  /** Study-fund liquidity rule, with its own source and checked date. */
+  studyFundLiquidity: {
+    years: 6,
+    source:
+      "https://www.kolzchut.org.il/he/%D7%A7%D7%A8%D7%9F_%D7%94%D7%A9%D7%AA%D7%9C%D7%9E%D7%95%D7%AA",
+    checkedOn: "2026-12-06",
+  },
+  /**
+   * Savings for every child: the state deposits ₪58 a month from 1 Jan 2026 and a parent may
+   * match it from the child allowance; the account is released at 18 and 21.
+   * https://www.btl.gov.il/benefits/children/HisahoLayeled/Pages/default.aspx
+   */
+  childSavings: {
+    year: 2026,
+    stateMonthly: 58,
+    parentMatchMonthly: 58,
+    releaseAges: [18, 21],
+    checkedOn: "2026-12-06",
+    source: "https://www.btl.gov.il/benefits/children/HisahoLayeled/Pages/default.aspx",
+  },
   /** Value of one tax credit point, per month. 2026, frozen (₪2,904/year). https://www.kolzchut.org.il/he/נקודות_זיכוי_ממס_הכנסה */
   creditPointMonthly: 242,
   /** Tax on real capital gains for an individual (Ordinance §91); 30% for a substantial shareholder. */
@@ -74,6 +94,28 @@ export const IL = {
     studyIncomeCap: 293_397,
     studyDeductPct: 0.045,
     studyGainsFreeCap: 20_566,
+  },
+  /**
+   * 2026 deposit ceilings for the tracker. Every amount is for one person and one tax year.
+   * The Tax Authority's January 2026 deductions booklet and its study-fund guide are the
+   * primary sources; the investment-provident ceiling is set by the Gemel supervision law.
+   */
+  depositCeilings: {
+    year: 2026,
+    checkedOn: "2026-12-06",
+    /** Investment provident fund (קופת גמל להשקעה), all accounts per person. */
+    investmentProvidentAnnual: 83_641,
+    /** Salaried study fund: the salary from which deposits stay tax-exempt. */
+    studyFundEmployeeSalaryMonthly: 15_712,
+    /** Self-employed study fund: tax-free deposit for capital-gains purposes. */
+    studyFundSelfEmployedAnnual: 20_566,
+    sources: {
+      investmentProvident:
+        "https://www.gov.il/BlobFolder/guide/economic-plan/he/EconomicPlan_EconomicPlan_2026_budget-2026-changes-file-12.pdf",
+      studyFundEmployee:
+        "https://www.gov.il/BlobFolder/generalpage/income-tax-monthly-deductions-booklet/he/generalInformation_income-tax-monthly-deductions-booklet_monthly-deductions-booklet-2026.pdf",
+      studyFundSelfEmployed: "https://www.gov.il/he/pages/study-fund-guide",
+    },
   },
   /** Credit for employee pension deposits: 35% of up to 7% of salary, salary capped (ITA, 2025 figure). */
   pensionCredit: { rate: 0.35, ofSalary: 0.07, salaryCeiling: 9_700 },

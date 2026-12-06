@@ -10,6 +10,8 @@ import { renewalDay } from "@/lib/insurance";
 import { israelToday } from "@/lib/dates";
 import { businessDeadlines } from "../business/vat";
 import { getTaxPack } from "../tax/packs";
+import { loadPensionHoldings } from "../pension/holdings";
+import { studyFundLiquidityDate } from "@/lib/pension-overview";
 
 interface ReminderRow {
   id: number;
@@ -139,6 +141,23 @@ export function getCalendar(
       href: "/household",
       confidence: 1,
       asOf: today,
+    });
+  }
+
+  for (const fund of loadPensionHoldings(workspaceId)) {
+    const date = studyFundLiquidityDate(fund);
+    if (!date) continue;
+    events.push({
+      id: `pension-liquidity:${fund.assetId}`,
+      date,
+      title: fund.name,
+      kind: "renewal",
+      source: "pension_liquidity",
+      sourceId: fund.assetId,
+      amount: fund.balance,
+      href: "/investments",
+      confidence: 1,
+      asOf: fund.reportAsOf ?? today,
     });
   }
 
