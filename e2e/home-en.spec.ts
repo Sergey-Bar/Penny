@@ -112,7 +112,7 @@ for (const width of [375, 1440]) {
   });
 }
 
-const MOTION_SECTIONS = ["#how", "#automation", "#one-place", "#plan", "#telegram", "#privacy"];
+const MOTION_SECTIONS = ["#how", "#automation", "#one-place", "#plan", "#privacy"];
 test("reduced motion shows final states and no toggles", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(PAGE);
@@ -128,8 +128,6 @@ test("reduced motion shows final states and no toggles", async ({ page }) => {
     "₪18,833",
     "₪790",
   ]);
-  for (const el of await page.locator("#telegram .chat-body > :is(.day, .msg, .chat-typing)").all())
-    await expect(el).toBeVisible();
   await expect(page.locator("#privacy .lane-packet, #privacy .row-packet")).toHaveCount(0);
   // The hero: both options as plain links, with their words.
   await expect(page.locator(".ch-1 .start-go")).toBeHidden();

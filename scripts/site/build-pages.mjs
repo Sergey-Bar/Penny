@@ -255,7 +255,6 @@ for (const [lang, t] of Object.entries(LANGS)) {
 
   // ---- pieces borrowed from the hand-written pages ----
   const feat = read(t.dir + "features.html");
-  const home = read(t.dir + "index.html");
   const head = feat.slice(0, feat.indexOf("</head>"));
   const chrome = grab(feat, /<a class="skip"[\s\S]*?<\/header>\n/, "top bar")[0].replace(
     / aria-current="page"/g,
@@ -290,8 +289,14 @@ for (const [lang, t] of Object.entries(LANGS)) {
   const EMBED = {
     banks: () => grab(feat, /<ul class="chips"[\s\S]*?<\/ul>/, "bank chips")[0],
     houses: () => grab(feat, /<ul class="houses"[\s\S]*?<\/ul>/, "pension houses")[0],
-    chat: () => grab(home, /<figure class="chat"[\s\S]*?<\/figure>/, "telegram chat")[0],
-    ledger: () => grab(home, /<ul class="ledger">[\s\S]*?<\/ul>/, "privacy ledger")[0],
+    // The home page no longer shows the chat, so its markup lives in content/telegram-chat.<lang>.partial.
+    chat: () =>
+      fs
+        .readFileSync(path.join(CONTENT, `telegram-chat.${lang}.partial`), "utf8")
+        .replace(/\r\n/g, "\n")
+        .trim(),
+    ledger: () =>
+      grab(read(t.dir + "index.html"), /<ul class="ledger">[\s\S]*?<\/ul>/, "privacy ledger")[0],
   };
   const INLINE = new Set(["banks", "houses"]); // these sit under the text; the others stand beside it
 
