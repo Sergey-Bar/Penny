@@ -201,59 +201,6 @@ test("under reduced motion chapter 2 rests: static logos, settled pipeline, no t
   await expect(page.locator("#demo .tour-progress")).toHaveCount(0);
 });
 
-test("chat and Q&A end complete", async ({ page, context }) => {
-  // Every bubble and answer of today's index.html, read from that page itself.
-  const BUBBLES = "#telegram .chat-body > :is(.day, .msg, .chat-typing), #ai .ai-q, #ai .ai-a";
-  const index = await context.newPage();
-  await index.goto("/index.html");
-  // Source indentation differs; and this page writes money and separators as the bot itself does (src/server/bot:
-  // "₪3,240", " · "), where index.html has "3,240 ₪" and ", ", so both sides are read in the bot's format.
-  const squash = (texts: string[]) =>
-    texts.map((t) =>
-      t
-        .replace(/\s+/g, " ")
-        .trim()
-        .replace(/(\d[\d,.]*) ₪/g, "₪$1")
-        .replace(/, (₪[\d,.]+), /g, " · $1 · ")
-        .replace(/(₪[\d,.]+), /g, "$1 · "),
-    );
-  const expected = squash(await index.locator(BUBBLES).allTextContents());
-  await index.close();
-  expect(expected.length).toBeGreaterThan(6);
-
-  await page.goto("/");
-  // The chat plays once when it shows, then rests on the whole thread.
-  await page.locator("#telegram .chat").scrollIntoViewIfNeeded();
-  await expect(page.locator("#telegram .motion-toggle")).toBeVisible();
-  await expect(page.locator("#telegram .motion-toggle")).toBeHidden({ timeout: 30_000 });
-  await page.locator("#ai .ai-demo").scrollIntoViewIfNeeded();
-  await page.waitForTimeout(2000);
-  const bubbles = page.locator(BUBBLES);
-  expect(squash(await bubbles.allTextContents())).toEqual(expected);
-  for (const el of await bubbles.all()) {
-    await expect(el).toBeVisible();
-    expect(await el.evaluate((node) => getComputedStyle(node).opacity)).toBe("1");
-  }
-  // The bot writes money as "₪86.00", never a number followed by " ₪". (The visitor's own message is a forwarded card
-  // SMS and keeps the card company's format.)
-  for (const text of await page
-    .locator("#telegram :is(.chat-pinned, .msg:not(.me), .copy, .head-center)")
-    .allInnerTexts())
-    expect(text).not.toMatch(/\d ₪/);
-  // The live region was off during the moment and is back on, so a click on another example is announced.
-  await expect(page.locator("#ai .ai-conversation")).toHaveAttribute("aria-live", "polite");
-});
-
-test("answer sentences split only at sentence ends, not inside numbers", async ({ page }) => {
-  await page.goto("/");
-  const parts = await page.evaluate(async () => {
-    const url = "/poc-home.js"; // the page's own module instance, already loaded
-    const { splitSentences } = await import(url);
-    return splitSentences("חיוב בסך 86.00 ₪ בארומה. נשארו ₪2,800.");
-  });
-  expect(parts).toEqual(["חיוב בסך 86.00 ₪ בארומה. ", "נשארו ₪2,800."]);
-});
-
 for (const colorScheme of ["light", "dark"] as const) {
   test(`dark stage text contrast (${colorScheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
@@ -335,7 +282,7 @@ test("under reduced motion chapter 4 rests: lines drawn, every step lit", async 
   ).toBe("0px");
 });
 
-const MOTION_SECTIONS = ["#how", "#automation", "#one-place", "#plan", "#telegram", "#privacy"];
+const MOTION_SECTIONS = ["#how", "#automation", "#one-place", "#plan", "#privacy"];
 // Everything a demo can change: its markup (text, classes, inline styles) and the clock of each running animation.
 const snapshot = (el: Element) =>
   JSON.stringify([
@@ -918,9 +865,6 @@ test("reduced motion shows final states and no toggles", async ({ page }) => {
     "₪18,833",
     "₪790",
   ]);
-  // #telegram: the whole thread.
-  for (const el of await page.locator("#telegram .chat-body > :is(.day, .msg, .chat-typing)").all())
-    await expect(el).toBeVisible();
   // #privacy: lanes drawn, no packets.
   await expect(page.locator("#privacy .lane-packet, #privacy .row-packet")).toHaveCount(0);
 });

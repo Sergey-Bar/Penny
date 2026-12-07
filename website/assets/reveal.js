@@ -58,7 +58,7 @@ if (hero && "IntersectionObserver" in window) {
 
 // Pause the decorative data and chat motion while their sections are off screen.
 if ("IntersectionObserver" in window) {
-  for (const section of document.querySelectorAll("#privacy, #telegram")) {
+  for (const section of document.querySelectorAll("#privacy")) {
     new IntersectionObserver(([entry]) => section.classList.toggle("is-quiet", !entry.isIntersecting)).observe(section);
   }
 }

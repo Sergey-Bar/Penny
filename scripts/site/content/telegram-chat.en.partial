@@ -1,0 +1,27 @@
+<figure class="chat" aria-label="An example Telegram chat with the bot">
+              <div class="phone"><div class="phone-screen">
+              <div class="chat-status" aria-hidden="true"><span class="chat-time">9:41</span><span class="phone-island"></span><span class="chat-status-icons"><svg viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"><path d="M1.500 4.300a9.300 9.300 0 0 1 13 0M4.100 7a5.600 5.600 0 0 1 7.800 0"/><circle cx="8" cy="10" r="1.300" fill="currentColor" stroke="none"/></svg><svg class="chat-battery" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.500" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="18" height="9" rx="2" fill="currentColor"/><path d="M25 4.500v4c.8-.3 1.500-1.100 1.500-2s-.7-1.700-1.500-2z" fill="currentColor" opacity=".45"/></svg></span></div>
+              <div class="chat-top"><span class="chat-back" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span><div class="chat-title"><b>Penny <span class="chat-bot">BOT</span></b><small>online</small></div><svg class="avatar" viewBox="0 -4 240 220" aria-hidden="true" focusable="false"><circle cx="120" cy="12" r="15"/><rect x="26" y="35" width="188" height="170" rx="72"/><ellipse cx="86" cy="126" rx="27" ry="29"/><ellipse cx="154" cy="126" rx="27" ry="29"/></svg></div>
+              <div class="chat-pinned" aria-hidden="true"><span class="chat-pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/></svg></span><span><b>Penny</b> · Daily summary and charge alerts</span></div>
+              <div class="chat-body">
+                <span class="day">Sunday</span>
+                <p class="msg">🗓️ <b>Mid-month summary</b>
+  🟢 ₪3,240 free until Dec 10, about ₪210 a day.
+  This month's spending: ₪11,870
+  Next card bill: ₪6,412 on Dec 10<time>09:00</time></p>
+                <p class="msg">💳 <b>New expense</b>
+  • ₪412 Shufersal
+     🟢 Food: ₪1,180 left this month<time>13:42</time></p>
+                <p class="msg me">Charge of ₪86.00 at Aroma, card ending 4321<time>16:05</time></p>
+                <div class="msg">💳 <b>Save this transaction?</b>
+  Aroma
+  ₪86.00, card 4321<div class="kbd" style="grid-template-columns:1fr 1fr"><span>✓ Save</span><span>✕ Ignore</span></div><time>16:05</time></div>
+                <div class="msg">🔔 <b>Upcoming charges</b>
+  • Netflix, ₪55, tomorrow<div class="kbd"><span>💰 Status</span><span>📊 Month</span><span>📅 Bills</span><span>🔁 Subs</span><span>🏷 Sort</span><span>⟳ Sync</span></div><time>18:30</time></div>
+                            <div class="chat-typing" aria-hidden="true"><span>Penny</span><i></i><i></i><i></i></div>
+  </div>
+              <div class="chat-compose" aria-hidden="true"><span class="compose-attach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 6"/></svg></span><span class="compose-field">Message</span><span class="compose-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></span><span class="compose-send"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M3 11.3L21 3l-8.3 18-2.1-8.6z"/></svg></span></div>
+              <span class="phone-home" aria-hidden="true"></span>
+              </div></div>
+              <figcaption class="demo-tag">Sample data</figcaption>
+            </figure>
