@@ -12,6 +12,7 @@ import { getAppSettings } from "@/server/db/queries/settings";
 import type { CategoryMapping } from "@/server/ai/types";
 import type { CategoryKind } from "@/lib/types";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 
 /**
  * Preview mode: run AI categorization with proposal-enabled prompt, split by
@@ -19,6 +20,8 @@ import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
  */
 export const POST = handle("categorize/preview", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
+  const demoBlocked = demoWorkspaceBlockedResponse(workspaceId);
+  if (demoBlocked) return demoBlocked;
   const settings = getAppSettings(workspaceId);
 
   const aiProvider = createAIProvider();

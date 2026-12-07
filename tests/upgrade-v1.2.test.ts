@@ -74,7 +74,7 @@ describe("v1.1.3 -> v1.2.0 upgrade", () => {
     // Old mid-flow steps map onto the new journey instead of restarting the person.
     setGlobalSetting("onboarding_step", "budgets");
     const fourth = createWorkspace("Old budgets step");
-    expect(getOnboardingProgress(fourth.id).currentStep).toBe("target");
+    expect(getOnboardingProgress(fourth.id).currentStep).toBe("essentials");
     setGlobalSetting("onboarding_step", "tour");
     const fifth = createWorkspace("Old tour step");
     expect(getOnboardingProgress(fifth.id).currentStep).toBe("done");

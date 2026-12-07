@@ -4,6 +4,7 @@ import { getDb } from "../index";
 import { getWorkspace, updateWorkspace } from "./workspaces";
 import { updateProfile } from "./profiles";
 import { normalizeOllamaUrl, OLLAMA_URL_ERROR } from "@/lib/url-guard";
+import { recommendedSetupVersion } from "@/lib/recommended-setup";
 import type { AppSettings } from "@/lib/types";
 import {
   EMPTY_HOUSEHOLD,
@@ -93,6 +94,9 @@ export function getAppSettings(workspaceId: number, profileName?: string): AppSe
     displayName:
       profileName && profileName !== "Default" ? profileName : profileDisplayName(workspaceId),
     household: readHousehold(workspaceId),
+    recommendedSetupVersion: recommendedSetupVersion(
+      getWorkspaceSetting(workspaceId, "recommended_setup_version"),
+    ),
   };
 }
 
@@ -231,6 +235,18 @@ export function updateAppSettings(
     }
     if (settings.household !== undefined) {
       setWorkspaceSetting(workspaceId, "household", serializeHousehold(settings.household));
+    }
+    if (settings.recommendedSetupVersion !== undefined) {
+      if (
+        !Number.isInteger(settings.recommendedSetupVersion) ||
+        settings.recommendedSetupVersion < 0
+      )
+        throw new Error("recommendedSetupVersion must be a non-negative integer");
+      setWorkspaceSetting(
+        workspaceId,
+        "recommended_setup_version",
+        String(settings.recommendedSetupVersion),
+      );
     }
   });
   update();

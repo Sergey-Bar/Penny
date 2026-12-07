@@ -9,14 +9,25 @@ import { enqueueWorkspaceEnablement } from "@/server/jobs/schedule";
 import { initJobWorker } from "@/server/jobs/worker";
 
 import { errorResponse, handle, readJson } from "@/server/lib/api-error";
+import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
+import { isDemoWorkspace } from "@/server/demo/workspace";
 
 export const PATCH = handle(
   "workspaces/[id]",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+    const demoBlocked = demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
+    if (demoBlocked) return demoBlocked;
     const { id } = await params;
     const numericId = Number(id);
     if (!Number.isInteger(numericId) || numericId <= 0) {
       return NextResponse.json({ error: "invalid id" }, { status: 400 });
+    }
+    if (isDemoWorkspace(numericId)) {
+      return NextResponse.json(
+        { error: "The demo workspace cannot be changed here" },
+        { status: 403 },
+      );
     }
 
     let body: unknown;
@@ -82,7 +93,9 @@ export const PATCH = handle(
 
 export const DELETE = handle(
   "workspaces/[id]",
-  async (_request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+    const demoBlocked = demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
+    if (demoBlocked) return demoBlocked;
     const { id } = await params;
     const numericId = Number(id);
     if (!Number.isInteger(numericId) || numericId <= 0) {

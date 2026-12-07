@@ -8,6 +8,8 @@ import {
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import { lockReauth } from "@/server/lib/lock-reauth";
+import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 
 export const dynamic = "force-dynamic";
 /** A validation key ("notAbsolute") or a malformed body answers 400; disk and database trouble (it carries a code) goes to handle(). */
@@ -17,12 +19,16 @@ const fail = (e: unknown) => {
 };
 
 /** Settings and last result; never the passphrase. */
-export const GET = handle("backup/auto", async () => {
+export const GET = handle("backup/auto", async (request: Request) => {
+  const demoBlocked = demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
+  if (demoBlocked) return demoBlocked;
   return NextResponse.json(getAutoBackupConfig());
 });
 
 /** { enabled?, frequency?, dir?, passphrase?, secret? } */
 export const PATCH = handle("backup/auto", async (request: Request) => {
+  const demoBlocked = demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
+  if (demoBlocked) return demoBlocked;
   try {
     const body = await readJson(request);
     // A backup holds the raw key, so choosing its passphrase or folder asks for the lock passphrase, like a download.
@@ -38,6 +44,8 @@ export const PATCH = handle("backup/auto", async (request: Request) => {
 
 /** { action: "run" } backs up now; { action: "open" } opens the folder. */
 export const POST = handle("backup/auto", async (request: Request) => {
+  const demoBlocked = demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
+  if (demoBlocked) return demoBlocked;
   const body = (await request.json().catch(() => ({}))) as { action?: unknown };
   if (body.action === "run") return NextResponse.json(runAutoBackup());
   if (body.action === "open") {

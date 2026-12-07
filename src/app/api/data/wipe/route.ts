@@ -9,6 +9,8 @@ import { dataDir } from "@/server/lib/data-dir";
 import { closeDb } from "@/server/db";
 import { LAN_FLAG } from "@/server/lib/lan-access";
 import { withSession } from "../../lock/session-cookie";
+import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +27,8 @@ const WIPED_DIRS = ["backups", "policies", "receipts", "inbox", "import", "logs"
  * saved elsewhere are theirs to delete.
  */
 export const POST = handle("data/wipe", async (request: Request) => {
+  const demoBlocked = demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
+  if (demoBlocked) return demoBlocked;
   const body = (await request.json().catch(() => null)) as {
     confirm?: unknown;
     secret?: unknown;

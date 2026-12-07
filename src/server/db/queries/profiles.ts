@@ -14,10 +14,11 @@ type Row = {
   avatar_color: string | null;
   avatar_pet: string | null;
   avatar_photo: string | null;
+  workspace_is_demo: number;
   created_at: string;
 };
 const COLS =
-  "id, workspace_id, name, avatar_emoji, avatar_color, avatar_pet, avatar_photo, created_at";
+  "p.id, p.workspace_id, p.name, p.avatar_emoji, p.avatar_color, p.avatar_pet, p.avatar_photo, (SELECT w.is_demo FROM workspaces w WHERE w.id = p.workspace_id) AS workspace_is_demo, p.created_at";
 const map = (r: Row): Profile => ({
   id: r.id,
   workspaceId: r.workspace_id,
@@ -26,6 +27,7 @@ const map = (r: Row): Profile => ({
   avatarColor: r.avatar_color,
   avatarPet: readPip(r.avatar_pet),
   avatarPhoto: r.avatar_photo,
+  workspaceIsDemo: r.workspace_is_demo === 1,
   createdAt: r.created_at,
 });
 
@@ -48,11 +50,11 @@ function cleanName(name: string): string {
 
 /** Profiles of every household; in practice one household. Workspaces without profiles stay hidden. */
 export function listProfiles(): Profile[] {
-  return (getDb().prepare(`SELECT ${COLS} FROM profiles ORDER BY id`).all() as Row[]).map(map);
+  return (getDb().prepare(`SELECT ${COLS} FROM profiles p ORDER BY p.id`).all() as Row[]).map(map);
 }
 
 export function getProfile(id: number): Profile | null {
-  const row = getDb().prepare(`SELECT ${COLS} FROM profiles WHERE id = ?`).get(id) as
+  const row = getDb().prepare(`SELECT ${COLS} FROM profiles p WHERE p.id = ?`).get(id) as
     Row | undefined;
   return row ? map(row) : null;
 }
@@ -60,20 +62,24 @@ export function getProfile(id: number): Profile | null {
 /** The household new profiles join: the one existing profiles share (lowest workspace as a fallback). */
 export function householdId(): number {
   const row = getDb()
-    .prepare("SELECT workspace_id AS id FROM profiles ORDER BY id LIMIT 1")
+    .prepare("SELECT workspace_id AS id FROM profiles p ORDER BY p.id LIMIT 1")
     .get() as { id: number } | undefined;
   return (
     row?.id ?? (getDb().prepare("SELECT MIN(id) AS id FROM workspaces").get() as { id: number }).id
   );
 }
 
-export function createProfile(name: string, avatar: AvatarInput = {}): Profile {
+export function createProfile(
+  name: string,
+  avatar: AvatarInput = {},
+  workspaceId: number = householdId(),
+): Profile {
   const result = getDb()
     .prepare(
       "INSERT INTO profiles (workspace_id, name, avatar_emoji, avatar_color, avatar_pet, avatar_photo) VALUES (?, ?, ?, ?, ?, ?)",
     )
     .run(
-      householdId(),
+      workspaceId,
       cleanName(name),
       avatar.avatarEmoji ?? null,
       avatar.avatarColor ?? null,

@@ -62,10 +62,14 @@ export function homeTileOrder(saved: unknown): HomeTileId[] {
   return [...valid, ...HOME_TILES.filter((id) => !seen.has(id))];
 }
 
-/** Only an explicit wide/full is stored; every other tile keeps one column. */
+/** The map is the board's centrepiece; every other tile keeps one column until someone chooses otherwise. */
+const DEFAULT_WIDTH: Partial<Record<HomeTileId, HomeTileWidth>> = { map: "wide" };
+
+/** A saved choice always wins; only the fallback for an unset tile changed. */
 export function homeTileWidth(saved: unknown, id: HomeTileId): HomeTileWidth {
+  const fallback = DEFAULT_WIDTH[id] ?? "normal";
   const raw = (saved as HomeBoardPrefs | null | undefined)?.width;
-  if (!raw || typeof raw !== "object") return "normal";
+  if (!raw || typeof raw !== "object") return fallback;
   const value = (raw as Record<string, unknown>)[id];
-  return value === "wide" || value === "full" ? value : "normal";
+  return value === "wide" || value === "full" || value === "normal" ? value : fallback;
 }

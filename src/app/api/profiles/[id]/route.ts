@@ -9,10 +9,13 @@ async function profileId({ params }: Ctx) {
 }
 
 import { errorResponse, handle } from "@/server/lib/api-error";
+import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 
 export const PATCH = handle("profiles/[id]", async (request: Request, ctx: Ctx) => {
   const id = await profileId(ctx);
   if (!id) return NextResponse.json({ error: "not found" }, { status: 404 });
+  if (getProfile(id)?.workspaceId !== getWorkspaceIdFromRequest(request))
+    return NextResponse.json({ error: "not found" }, { status: 404 });
   const body = (await request.json().catch(() => null)) as { name?: unknown } | null;
   const name = typeof body?.name === "string" ? body.name : "";
   if (!name.trim()) return NextResponse.json({ error: "name is required" }, { status: 400 });
@@ -25,9 +28,11 @@ export const PATCH = handle("profiles/[id]", async (request: Request, ctx: Ctx) 
   }
 });
 
-export const DELETE = handle("profiles/[id]", async (_request: Request, ctx: Ctx) => {
+export const DELETE = handle("profiles/[id]", async (request: Request, ctx: Ctx) => {
   const id = await profileId(ctx);
   if (!id) return NextResponse.json({ error: "not found" }, { status: 404 });
+  if (getProfile(id)?.workspaceId !== getWorkspaceIdFromRequest(request))
+    return NextResponse.json({ error: "not found" }, { status: 404 });
   try {
     deleteProfile(id);
     return NextResponse.json({ success: true });

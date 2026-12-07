@@ -24,11 +24,14 @@ import {
 import { CommandPalette, OPEN_INLINE_SEARCH } from "./command-palette";
 import { NotificationsBell } from "./notifications-bell";
 import { cn } from "@/lib/utils";
+import { useDemoState } from "@/lib/demo";
 
 /** The row above every page on wide screens: add a transaction (and its siblings) on the start; sync, alerts and settings on the end. */
 export function TopBar() {
   const t = useTranslations("topBar");
   const tShell = useTranslations("shell");
+  const demo = useDemoState();
+  const demoActive = demo.data?.active === true;
   const router = useRouter();
   // Home has its own Add and Sync under the balance, so the bar does not repeat them there.
   const onHome = usePathname() === "/";
@@ -86,7 +89,7 @@ export function TopBar() {
           )}
         </div>
         {/* One +: add a transaction, or bring money in some other way. N still adds a transaction directly. */}
-        {!onHome && (
+        {!onHome && !demoActive && (
           <DropdownMenu>
             <DropdownMenuTrigger
               aria-label={t("addMenu")}
@@ -119,7 +122,7 @@ export function TopBar() {
             </DropdownMenuContent>
           </DropdownMenu>
         )}
-        {!onHome && (
+        {!onHome && !demoActive && (
           <SyncButton onComplete={() => queryClient.invalidateQueries()} showLabel={false} />
         )}
         {/* The bell is for what happened; advice and alerts live with Pip in the side rail. */}

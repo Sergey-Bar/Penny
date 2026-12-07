@@ -130,3 +130,34 @@ risk remains accepted with the documented compensating controls and 2027-06-01 e
   second notes file can go stale.
 - `AGENTS.md` carries the same contract for every AI. If a release detail is missed, fix the
   automation, not just the generated HTML.
+
+## v1.3.0 candidate (2026-12-07)
+
+Local engineering evidence on the premium 1.3.0 worktree:
+
+- Final `qa:all` exit 0: typegen, typecheck, lint, format, encoding, tokens, release contract,
+  knip, OpenAPI drift, test focus, security gate, server coverage and component coverage.
+- Server suite: **5,950 passed / 1 skipped** across 638 files; coverage
+  **96.36 statements / 91.03 branches / 96.86 functions / 97.80 lines**.
+  Component suite: **307 passed** across 43 files.
+- `security:gate` exit 0: trusted registry signatures and attestations; `npm audit --omit=dev`
+  has 0 High/Critical and the same 6 accepted moderate `glob`/`rimraf` advisories from the
+  puppeteer-extra temp-profile cleanup (expiry 2027-03-01).
+- E2E on local Windows Chrome, no retries: `e2e:p0` **58 passed / 24 skipped**, `e2e:rest`
+  **80 passed / 267 skipped** (a11y light+dark included), onboarding **4/4**, desktop smoke
+  **36/36**. Visual: **81/81 passed** in `mcr.microsoft.com/playwright:v1.64.1-noble`
+  with `PENNY_E2E_CHANNEL=chromium`; the seven changed home/accounts/investments baselines were
+  regenerated in that image and the comparison is clean.
+- Reliability: `qa:chaos` 4 files / 6 tests green; `restore:drill` restored **1,000
+  transactions / 110 migrations** with key and files in 3.56s.
+- Performance: after seeding **36,000 rows** and matching the baseline (1 connection, 10s),
+  p95 was home 3ms / transactions 3ms / budgets 2ms / overview 4ms / summary 7ms, 0 errors;
+  `check:perf` green against `qa/perf-baseline.json`.
+- PR diff coverage: **96-100% on every changed executable file**, threshold 90%; overall new
+  tests cover the demo client, guard, legacy onboarding rows and recommended-version validation.
+- Code review: full six-track review completed; all 16 findings fixed, including gallery
+  rendering, in-place demo reset, strict workspace ids, demo guards and last-real-workspace guard.
+- Remaining remote/owner gates: ZAP baseline/active, SonarQube scan, install matrix and three
+  consecutive nightly runs.
+
+Release decision: the tag and GitHub Release are created only after the remote gates report green.

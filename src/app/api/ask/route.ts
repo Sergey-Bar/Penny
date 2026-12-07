@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { getDb } from "@/server/db";
 import { getPlan } from "@/server/db/queries/plan";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 import { israelToday } from "@/server/lib/date-utils";
 import { loadInsights } from "@/server/insights/data";
 import { isActive } from "@/server/insights/recurring";
@@ -31,6 +32,8 @@ export const POST = handle("ask", async (request: Request) => {
   if (!question) return NextResponse.json({ error: "question required" }, { status: 400 });
 
   const ws = getWorkspaceIdFromRequest(request);
+  const demoBlocked = demoWorkspaceBlockedResponse(ws);
+  if (demoBlocked) return demoBlocked;
   const locale = await getLocale();
   const t = await getTranslations("ask");
   const tCat = (name: string) => (locale === "he" ? HE_CATS : EN_CATS)[name] ?? name;

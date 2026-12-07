@@ -29,6 +29,16 @@ describe("checkForUpdate", () => {
       url: "https://github.com/Sergey-Bar/Penny/releases/tag/v0.2.0",
     });
   });
+  it("returns null when the running version and the release are equal", async () => {
+    expect(
+      await checkForUpdate({
+        repo: "Sergey-Bar/Penny",
+        current: "1.2.0",
+        fetchFn: github("v1.2.0"),
+      }),
+    ).toBeNull();
+  });
+
   it("returns null when up to date, unknown, or GitHub fails", async () => {
     expect(
       await checkForUpdate({

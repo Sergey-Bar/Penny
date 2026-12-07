@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { Forward } from "@/components/ui/dir-chevron";
 import { Send } from "lucide-react";
 import { fetchJSON } from "@/lib/api";
+import { useDemoState } from "@/lib/demo";
 import {
   SectionShell,
   SettingCard,
@@ -42,6 +43,7 @@ const call = (method: string, body?: unknown): Promise<Status> =>
 export function TelegramSettings() {
   const t = useTranslations("telegram");
   const qc = useQueryClient();
+  const demo = useDemoState();
   const [token, setToken] = useState("");
   const status = useQuery({
     queryKey: ["telegram"],
@@ -70,6 +72,8 @@ export function TelegramSettings() {
       call("PATCH", { digest: { ...s!.digest, ...patch } }),
     onSuccess: (d) => qc.setQueryData(["telegram"], d),
   });
+
+  if (demo.data?.active) return null;
 
   return (
     <SectionShell title={t("title")} description={t("description")} icon={<Send aria-hidden />}>

@@ -11,12 +11,18 @@ import {
 import { restartBot } from "@/server/bot";
 import { getDigestSettings, setDigestSettings } from "@/server/bot/digest";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
-import { demoBlockedResponse } from "@/server/demo/guard";
+import { demoBlockedResponse, demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 
 export const dynamic = "force-dynamic";
 
+/** The demo keeps every Telegram key and message local. */
+const demoBlockedFor = (request: Request) =>
+  demoBlockedResponse() ?? demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
+
 /** Never returns the token itself. */
 export const GET = handle("telegram", async (request: Request) => {
+  const blocked = demoBlockedFor(request);
+  if (blocked) return blocked;
   const workspaceId = getWorkspaceIdFromRequest(request);
   const { token, chatId, username, code } = getBotConfig();
   return NextResponse.json({
@@ -31,7 +37,7 @@ export const GET = handle("telegram", async (request: Request) => {
 
 export const POST = handle("telegram", async (request: Request) => {
   // Verifying a bot calls api.telegram.org; the demo keeps every key and message local.
-  const blocked = demoBlockedResponse();
+  const blocked = demoBlockedFor(request);
   if (blocked) return blocked;
 
   const { token } = (await request.json().catch(() => ({}))) as { token?: unknown };
@@ -52,12 +58,16 @@ export const POST = handle("telegram", async (request: Request) => {
 });
 
 export const DELETE = handle("telegram", async (request: Request) => {
+  const blocked = demoBlockedFor(request);
+  if (blocked) return blocked;
   clearBot();
   await restartBot();
   return GET(request);
 });
 
 export const PATCH = handle("telegram", async (request: Request) => {
+  const blocked = demoBlockedFor(request);
+  if (blocked) return blocked;
   const workspaceId = getWorkspaceIdFromRequest(request);
   const body = (await request.json().catch(() => ({}))) as {
     hideAmounts?: unknown;

@@ -4,7 +4,8 @@ import { getGlobalSetting, setGlobalSetting } from "@/server/db/queries/settings
 import { encrypt } from "@/server/lib/encryption";
 import { normalizeOllamaUrl, OLLAMA_URL_ERROR } from "@/lib/url-guard";
 import { CLI_AGENTS } from "@/server/ai/cli-agent";
-import { demoBlockedResponse } from "@/server/demo/guard";
+import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { demoBlockedResponse, demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 import { z } from "zod";
 
 const AI_PROVIDERS = ["claude", "openai", "ollama", "none", ...Object.keys(CLI_AGENTS)] as const;
@@ -22,6 +23,8 @@ export const POST = handle("setup/ai", async (request: Request) => {
   // No AI provider in the demo: the first call would otherwise reach a model host.
   const blocked = demoBlockedResponse();
   if (blocked) return blocked;
+  const demoBlocked = demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
+  if (demoBlocked) return demoBlocked;
 
   const raw = (await request.json().catch(() => null)) as unknown;
   const parsed = aiConfigSchema.safeParse(raw);

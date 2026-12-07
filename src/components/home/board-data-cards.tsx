@@ -51,9 +51,9 @@ export function LatestTransactions({ data }: { data: HomePayload }) {
                       {r.description}
                     </span>
                   </span>
-                  <span className="block truncate text-footnote text-muted-foreground">
+                  <span className="hidden truncate text-footnote text-muted-foreground @xs:block">
                     {r.categoryName ? cat(r.categoryName) : t("uncategorized")}
-                    {" · "}
+                    {" Â· "}
                     {new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(
                       new Date(r.date),
                     )}
@@ -62,7 +62,7 @@ export function LatestTransactions({ data }: { data: HomePayload }) {
                 {/* Spending is plain; only money coming in takes a colour (and its plus sign). */}
                 <bdi
                   data-money
-                  className={`text-footnote font-medium tabular-nums ${r.kind === "income" ? "text-status-on-track" : ""}`}
+                  className={`shrink-0 whitespace-nowrap text-footnote font-medium tabular-nums ${r.kind === "income" ? "text-status-on-track" : ""}`}
                 >
                   {r.kind === "income" ? "+" : ""}
                   {fmt(

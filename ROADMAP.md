@@ -1,6 +1,6 @@
-# Roadmap 2027
+﻿# Roadmap 2027
 
-**Status:** living document · **Updated:** 2026-12-02 · **Version:** 1.0
+**Status:** living document · **Updated:** 2026-12-07 · **Version:** 1.1
 **Managed repo:** `Sergey-Bar/Penny` · **Example fork:** `IsraelShok/Penny`
 
 > **One line:** Penny already connects banks, budgets, tracks pensions and answers money questions. The next step is to turn it from a place that shows numbers into a place that helps a household decide, with a community that can build it with us.
@@ -39,7 +39,7 @@
 
 ## 3. Current state
 
-**Version:** `1.2.0` (2026-12-06).
+**Version:** `1.3.0` (2026-12-07).
 
 **Already strong:**
 - 18 Israeli banks and card companies, file import, OFX, smart sheets.

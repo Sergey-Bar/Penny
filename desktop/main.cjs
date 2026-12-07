@@ -61,9 +61,7 @@ function findBrowser() {
 function freePort(preferred = 0, host = "127.0.0.1", required = false) {
   return new Promise((resolve, reject) => {
     const s = net.createServer();
-    s.once("error", (e) =>
-      preferred && !required ? resolve(freePort(0, host)) : reject(e),
-    );
+    s.once("error", (e) => (preferred && !required ? resolve(freePort(0, host)) : reject(e)));
     s.listen(preferred, host, () => {
       const { port } = s.address();
       s.close(() => resolve(port));
@@ -204,7 +202,23 @@ async function start() {
     dialog.showErrorBox("Penny", "Penny did not start in time. Try opening it again.");
     return app.quit();
   }
+  await warnOnVersionMismatch(url);
   await win.loadURL(url);
+}
+
+/** The shell and the bundled server must report the same build; a mismatch explains a wrong update banner. */
+async function warnOnVersionMismatch(url) {
+  try {
+    const health = await fetch(`${url}/api/health`).then((r) => (r.ok ? r.json() : null));
+    const serverVersion = typeof health?.version === "string" ? health.version : null;
+    if (serverVersion && serverVersion !== app.getVersion()) {
+      console.warn(
+        `[desktop] version mismatch: shell ${app.getVersion()}, server ${serverVersion}`,
+      );
+    }
+  } catch (err) {
+    console.warn("[desktop] could not read the server version", err && err.message);
+  }
 }
 
 const he = () => app.getLocale().startsWith("he");

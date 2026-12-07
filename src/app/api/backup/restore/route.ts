@@ -4,6 +4,8 @@ import { NextResponse } from "next/server";
 import { applyBackup, MIN_PASSPHRASE } from "@/server/lib/portable-backup";
 import { lockReauth } from "@/server/lib/lock-reauth";
 import { readBoundedFormData } from "@/server/lib/import/request";
+import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 
 const MAX_BACKUP_BYTES = 128 * 1024 * 1024;
 
@@ -13,6 +15,8 @@ const MAX_BACKUP_BYTES = 128 * 1024 * 1024;
  * to data/backups first, so this is undoable.
  */
 export const POST = handle("backup/restore", async (request: Request) => {
+  const demoBlocked = demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
+  if (demoBlocked) return demoBlocked;
   const form = await readBoundedFormData(request, MAX_BACKUP_BYTES);
   const file = form.get("file");
   const passphrase =

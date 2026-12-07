@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -191,7 +191,7 @@ describe("setup wizard steps", () => {
     const fetchMock = setupFetch();
     const onComplete = vi.fn();
     const user = userEvent.setup();
-    renderWithQuery(<MonthlyTargetStep onComplete={onComplete} onBack={vi.fn()} />);
+    renderWithQuery(<MonthlyTargetStep onComplete={onComplete} />);
 
     const input = screen.getByLabelText("setup.targetLabel");
     await user.type(input, "-5");
@@ -211,7 +211,7 @@ describe("setup wizard steps", () => {
     const fetchMock = setupFetch();
     const onComplete = vi.fn();
     const user = userEvent.setup();
-    renderWithQuery(<MonthlyTargetStep onComplete={onComplete} onBack={vi.fn()} />);
+    renderWithQuery(<MonthlyTargetStep onComplete={onComplete} />);
 
     await user.click(screen.getByRole("button", { name: "setup.targetSkip" }));
 
@@ -224,7 +224,7 @@ describe("setup wizard steps", () => {
     const fetchMock = setupFetch({ categoriesGate: gate.promise });
     const onComplete = vi.fn();
     const user = userEvent.setup();
-    const { container } = renderWithQuery(<BudgetsStep onComplete={onComplete} onBack={vi.fn()} />);
+    const { container } = renderWithQuery(<BudgetsStep onComplete={onComplete} />);
 
     expect(container.querySelectorAll(".animate-pulse")).toHaveLength(18);
     gate.resolve(jsonResponse(categories));
@@ -249,7 +249,7 @@ describe("setup wizard steps", () => {
     const fetchMock = setupFetch();
     const onComplete = vi.fn();
     const user = userEvent.setup();
-    renderWithQuery(<BudgetsStep onComplete={onComplete} onBack={vi.fn()} />);
+    renderWithQuery(<BudgetsStep onComplete={onComplete} />);
 
     await screen.findByText("Living");
     await user.click(screen.getByRole("button", { name: "setup.budgetsSkip" }));
@@ -317,28 +317,31 @@ describe("setup wizard steps", () => {
     });
   });
 
-  it("summarizes the connected bank and AI choice, then finishes", async () => {
+  it("summarizes what is really configured, then finishes", async () => {
     setupFetch();
     const onFinish = vi.fn();
-    const user = userEvent.setup();
     renderWithQuery(<CompleteStep onFinish={onFinish} />);
 
     expect(await screen.findByText("setup.completeTitle")).toBeInTheDocument();
     expect(screen.getByText("setup.completeConnections")).toBeInTheDocument();
-    expect(await screen.findByText("setup.aiSummaryClaude")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "setup.completeFinish" }));
+    expect(await screen.findByText("setup.completeHousehold")).toBeInTheDocument();
+    expect(screen.getByText("setup.completeRecommended")).toBeInTheDocument();
+    expect(screen.getByText("setup.completeProtection")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "setup.completeFinish" }));
 
-    expect(onFinish).toHaveBeenCalled();
+    await waitFor(() => expect(onFinish).toHaveBeenCalled());
   });
 
-  it("names the configured Ollama model on the complete step", async () => {
+  it("keeps the summary honest when no AI or household is configured", async () => {
     setupFetch({
       integrations: [],
       settings: { aiProvider: "ollama", ollamaModel: "llama3.2:3b" },
     });
     renderWithQuery(<CompleteStep onFinish={vi.fn()} />);
 
-    expect(await screen.findByText("setup.aiSummaryOllama")).toBeInTheDocument();
+    expect(await screen.findByText("setup.completeNotSet")).toBeInTheDocument();
+    expect(screen.getByText("setup.completeNoSources")).toBeInTheDocument();
+    expect(screen.queryByText(/aiSummary/)).not.toBeInTheDocument();
   });
 
   it("toggles manual 2FA and disables it for a programmatic bank", async () => {

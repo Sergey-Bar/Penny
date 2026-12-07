@@ -75,7 +75,14 @@ export function useProfiles() {
     queryFn: listProfiles,
     staleTime: 60_000,
   });
-  const profiles = useMemo(() => query.data ?? [], [query.data]);
+  const workspaceId = getActiveWorkspaceIdSync();
+  const profiles = useMemo(
+    () =>
+      workspaceId == null
+        ? (query.data ?? [])
+        : (query.data ?? []).filter((profile) => profile.workspaceId === workspaceId),
+    [query.data, workspaceId],
+  );
   const active = profiles.find((p) => p.id === activeId);
   useEffect(() => {
     // Also moves a browser still pointed at a hidden (pre-profiles) workspace back to the household.

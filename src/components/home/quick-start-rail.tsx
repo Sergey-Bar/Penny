@@ -9,6 +9,7 @@ import { Check, ChevronDown, ChevronLeft, ChevronRight, Circle, X } from "lucide
 import { getAssets, getHome, getPlan, getTagReport } from "@/lib/api";
 import { loadPreference, storePreference } from "@/lib/preference-sync";
 import { quickStart, type QuickStartTaskId } from "@/lib/quick-start";
+import { useDemoState } from "@/lib/demo";
 
 const OPEN_KEY = "penny.quick-start.open";
 const DISMISSED = "quick-start-dismissed";
@@ -19,6 +20,7 @@ const listOf = (v: unknown) =>
 /** Quick start beside the dashboard: setup tasks that tick themselves from real data. */
 export function QuickStartRail() {
   const t = useTranslations("quickStart");
+  const demo = useDemoState();
   const qc = useQueryClient();
   const home = useQuery({ queryKey: ["home"], queryFn: () => getHome() });
   const plan = useQuery({ queryKey: ["plan"], queryFn: getPlan });
@@ -52,7 +54,7 @@ export function QuickStartRail() {
   const open = openOverride ?? stored !== "0";
   const marked = listOf(activation.data);
 
-  if (!activation.isFetched || marked.includes(DISMISSED)) return null;
+  if (demo.data?.active || !activation.isFetched || marked.includes(DISMISSED)) return null;
   const q = quickStart({
     bankConnected: (home.data?.bankHealth ?? []).some(
       (b) => b.status === "ok" || b.status === "stale",

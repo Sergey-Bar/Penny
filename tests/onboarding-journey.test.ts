@@ -4,17 +4,19 @@ import {
   OPTIONAL_ONBOARDING_STEPS,
   isOnboardingStep,
   nextOnboardingStep,
+  normalizeOnboardingStep,
   phaseFor,
 } from "@/lib/onboarding";
 
 describe("onboarding journey model", () => {
   it("maps every step to exactly one phase", () => {
     for (const step of ONBOARDING_STEPS) {
-      expect(["firstValue", "protect", "depth", "ready"]).toContain(phaseFor(step));
+      expect(["firstValue", "setup", "ready"]).toContain(phaseFor(step));
     }
     expect(phaseFor("welcome")).toBe("firstValue");
-    expect(phaseFor("lock")).toBe("protect");
-    expect(phaseFor("target")).toBe("depth");
+    expect(phaseFor("household")).toBe("firstValue");
+    expect(phaseFor("essentials")).toBe("setup");
+    expect(phaseFor("protect")).toBe("setup");
     expect(phaseFor("done")).toBe("ready");
   });
 
@@ -26,10 +28,13 @@ describe("onboarding journey model", () => {
   });
 
   it("only accepts real steps and keeps every non-welcome step optional", () => {
-    expect(isOnboardingStep("lock")).toBe(true);
+    expect(isOnboardingStep("lock")).toBe(false);
+    expect(normalizeOnboardingStep("lock")).toBe("protect");
+    expect(normalizeOnboardingStep("target")).toBe("essentials");
+    expect(normalizeOnboardingStep("lock", true)).toBe("done");
     expect(isOnboardingStep("budgets")).toBe(false);
     expect(isOnboardingStep(null)).toBe(false);
     expect(OPTIONAL_ONBOARDING_STEPS).not.toContain("welcome");
-    expect(OPTIONAL_ONBOARDING_STEPS).toContain("lock");
+    expect(OPTIONAL_ONBOARDING_STEPS).toContain("protect");
   });
 });

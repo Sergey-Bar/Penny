@@ -213,7 +213,7 @@ describe("import v2 routes", () => {
         body: JSON.stringify({ accountId: 1, rows: [] }),
       }),
     );
-    // The header is ignored when that workspace does not exist; the account check still rejects it.
-    expect([400, 500]).toContain(response.status);
+    // An explicit unknown workspace is rejected instead of silently falling back to the real one.
+    expect(response.status).toBe(403);
   });
 });

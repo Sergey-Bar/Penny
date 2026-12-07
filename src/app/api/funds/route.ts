@@ -2,7 +2,8 @@ import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { loadFunds } from "@/server/markets/funds";
 import { searchFunds } from "@/lib/funds";
-import { demoBlockedResponse } from "@/server/demo/guard";
+import { demoBlockedResponse, demoWorkspaceBlockedResponse } from "@/server/demo/guard";
+import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,8 @@ export const GET = handle("funds", async (request: Request) => {
   // The fund list comes from the Finance Ministry's site; the demo does not fetch it.
   const blocked = demoBlockedResponse();
   if (blocked) return blocked;
+  const demoBlocked = demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
+  if (demoBlocked) return demoBlocked;
 
   const params = new URL(request.url).searchParams;
   const source = params.get("source");

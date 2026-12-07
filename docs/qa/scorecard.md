@@ -3,7 +3,7 @@
 Each row is green only when the evidence exists on `main`. This file is the honest snapshot, not
 a target list. Update it with the measured value and the run, not with a claim.
 
-Last updated: 2026-12-06 (v1.2.0 candidate).
+Last updated: 2026-12-07 (v1.3.0 candidate).
 
 | #   | Dimension             | Target                                                                  | Status  | Evidence                                                                                                                                                                                                                                                                          | Remaining work                                                                                                                                                    |
 | --- | --------------------- | ----------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -18,6 +18,22 @@ Last updated: 2026-12-06 (v1.2.0 candidate).
 | 9   | Contributor readiness | Docs, templates, CODEOWNERS, required checks, good-first issues | Green   | Live `main-protection` ruleset + classic protection: PR, no required approval while sole maintainer, required checks + up-to-date branch, linear history, no force push/deletion; `release-tags` ruleset; Actions selected/SHA-pinned; fork PR approval; CodeQL and dependency review ran on fork PRs 2026-12-03; `docs/qa/p0-flows.md`, flaky template, `CODEOWNERS` | Turn on 1 approval + CODEOWNERS when a second maintainer exists; `dependency-review` stays advisory |
 | 10  | Operations            | One `qa:all`, artifacts, SBOM, provenance, release gate                 | Green   | `package.json` and `sonar-project.properties` at 1.2.0; `release.yml` gate and attestation; `docs/qa/release.md` records the candidate. v1.2.0 candidate local evidence: **final `qa:all` exit 0** (typegen, typecheck, lint, format, encoding, tokens, knip, OpenAPI, test-focus, security, coverage, components); 5,757 tests; P0 39 passed x3 / rest 76 passed / nightly routes 105 passed; restore drill 108 migrations; visual 81/81; install matrix 5/5 plus a live 3.19GB Docker build, health, volume persistence across stop/start and cleanup; ZAP baseline 0 FAIL / 2 reviewed WARN; internal design and automated task panel documented in `docs/qa/design-review-v1.2.md` and `docs/qa/usability-panel-v1.2.md`. | Destructive Windows VM install scenarios and the external pentest remain; archived tag/release evidence is at https://github.com/Sergey-Bar/Penny/releases/tag/v1.1.3. |
 | 11  | Static analysis (SonarQube) | Quality Gate green, 0 open findings, 0 hotspots to review        | Green   | Local SonarQube community + scanner on the candidate: **Quality Gate PASSED**, **0 open findings, 0 hotspots**, coverage 60.3%, duplication 4.6%. Real S3923/S7737/S6850/S2871 bugs were fixed; the remaining false positives are reviewed per rule/file in `sonar-project.properties` with the rationale comment, not a global suppression. `qa/reports/sonar-summary.json` records the scan; the final scan returned 0 issues. | Re-run the same pinned scanner on the tag and keep `sonar` required. The self-hosted server/token remains a release-owner action. |
+
+## v1.3.0 candidate delta (2026-12-07)
+
+- Coverage: 5,950 passed / 1 skipped; server **96.36/91.03/96.86/97.80**; components **307 passed**.
+- E2E local Windows Chrome: P0 **58 passed / 24 skipped**, rest **80 passed / 267 skipped**
+  (a11y light+dark 0 serious/critical), onboarding 4/4, desktop smoke 36/36. No retries.
+- Visual: **81/81 passed** in `mcr.microsoft.com/playwright:v1.64.1-noble` with
+  `PENNY_E2E_CHANNEL=chromium`; seven home/accounts/investments baselines regenerated.
+- Reliability: chaos 6/6; restore drill 1,000 transactions / 110 migrations in 3.56s.
+- Performance: 36k rows, 1 connection, 10s: p95 2-7ms across the five read endpoints, 0 errors;
+  `check:perf` green. Windows without the matching seed/connection profile was discarded.
+- PR diff coverage: every changed executable file 90.9–100%, threshold 90%.
+- Security: `security:gate` green, 0 High/Critical; the 6 moderate glob/rimraf advisories remain
+  accepted with the existing 2027-03-01 expiry.
+- Pending remote/owner gates for this candidate: ZAP baseline/active, SonarQube scan, install
+  matrix and three consecutive nightly runs.
 
 ## Security exceptions
 

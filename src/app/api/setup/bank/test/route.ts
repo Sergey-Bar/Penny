@@ -10,7 +10,7 @@ import { connectOpenBanking } from "@/server/open-banking/client";
 import { connectWise } from "@/server/wise/client";
 import { BANK_PROVIDERS, type BankProvider } from "@/lib/types";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
-import { demoBlockedResponse } from "@/server/demo/guard";
+import { demoBlockedResponse, demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 import { tryAcquireSync } from "@/server/sync/lock";
 
 export const POST = handle("setup/bank/test", async (request: Request) => {
@@ -18,6 +18,8 @@ export const POST = handle("setup/bank/test", async (request: Request) => {
   if (blocked) return blocked;
 
   const workspaceId = getWorkspaceIdFromRequest(request);
+  const demoBlocked = demoWorkspaceBlockedResponse(workspaceId);
+  if (demoBlocked) return demoBlocked;
   const body = (await readJson(request)) as {
     provider?: unknown;
     credentialId?: unknown;

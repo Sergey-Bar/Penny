@@ -7,7 +7,7 @@ import {
   setOnboardingStep as setProgressStep,
 } from "@/server/db/queries/onboarding";
 import { isFeatureEnabled } from "@/server/lib/feature-flags";
-import { isOnboardingStep, type OnboardingStep } from "@/lib/onboarding";
+import { normalizeOnboardingStep, type OnboardingStep } from "@/lib/onboarding";
 
 const KEY = "onboarding_step";
 
@@ -32,7 +32,8 @@ export function onboardingStep(workspaceId = firstWorkspaceId()): OnboardingStep
 
   const stored = getGlobalSetting(KEY);
   if (stored === "complete") return null;
-  if (isOnboardingStep(stored)) return stored;
+  const normalized = normalizeOnboardingStep(stored);
+  if (normalized) return normalized;
   // Never started: only a brand-new install goes through it; people who already have data are never pushed in.
   const row = getDb()
     .prepare(

@@ -10,11 +10,12 @@ import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { FileUp, Pencil, Plus, RotateCw, Trash2 } from "lucide-react";
+import { FileUp, Pencil, Plus, RotateCw, Trash2, TrendingUp } from "lucide-react";
 import { fmt, formatMoney, shekels } from "@/lib/money";
 import { createAssets, deleteAsset, getAssetHistory, getAssets, updateAsset } from "@/lib/api";
 import { ProviderHistoryCard } from "./provider-history-card";
 import { CardShell } from "@/components/home/card-shell";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -70,30 +71,25 @@ export function InvestmentsView() {
           <Skeleton className="h-64 rounded-2xl md:col-span-3" />
         </div>
       ) : query.data.assets.length === 0 ? (
-        <CardShell>
-          <div className="mx-auto max-w-md py-8 text-center">
-            <h2 className="text-title font-semibold">{t("emptyTitle")}</h2>
-            <p className="mt-2 text-footnote text-pretty text-muted-foreground">{t("emptyBody")}</p>
-            <div className="mt-5 flex flex-wrap justify-center gap-2">
-              <IconButton
-                showLabel
-                label={t("addAsset")}
-                variant="default"
-                onClick={() => setEditing("new")}
-              >
-                <Plus className="size-4" aria-hidden />
-              </IconButton>
-              <IconButton
-                showLabel
-                label={t("importCsv")}
-                variant="outline"
-                onClick={() => setImporting(true)}
-              >
-                <FileUp className="size-4" aria-hidden />
-              </IconButton>
-            </div>
-          </div>
-        </CardShell>
+        <EmptyState
+          illustration={
+            <span className="grid size-16 place-items-center rounded-3xl bg-primary/12 text-primary">
+              <TrendingUp className="size-7" aria-hidden />
+            </span>
+          }
+          title={t("emptyTitle")}
+          body={t("emptyBody")}
+          action={
+            <Button variant="default" size="lg" onClick={() => setEditing("new")}>
+              <Plus aria-hidden /> {t("addAsset")}
+            </Button>
+          }
+          secondary={
+            <Button variant="outline" size="lg" onClick={() => setImporting(true)}>
+              <FileUp aria-hidden /> {t("importCsv")}
+            </Button>
+          }
+        />
       ) : (
         <Body
           data={query.data}
