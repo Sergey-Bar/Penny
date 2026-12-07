@@ -2,6 +2,7 @@ import { handle, ApiError, readValidatedJson } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 import { isPipEnabled } from "@/server/lib/pip-mode";
 import { currentRequestId } from "@/server/lib/request-context";
 import { logError } from "@/server/lib/log";
@@ -24,6 +25,8 @@ function localeOf(value: "he" | "en" | undefined): PipLocale {
 
 export const POST = handle("pip/chat", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
+  const demoBlocked = demoWorkspaceBlockedResponse(workspaceId);
+  if (demoBlocked) return demoBlocked;
   if (!isPipEnabled(workspaceId)) throw new ApiError("Pip is disabled", 409, "pip_disabled");
   const body = await readValidatedJson(request, schema);
   const locale = localeOf(body.locale);

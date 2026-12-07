@@ -22,6 +22,8 @@ import {
   SettingRow,
 } from "@/components/settings/section-shell";
 import { StarBanner } from "@/components/settings/star-banner";
+import { AboutCard } from "@/components/settings/about-card";
+import { RecommendedSetupCard } from "@/components/settings/recommended-setup-card";
 import { InstallAppCard } from "@/components/settings/install-app-card";
 import { RestartOnboardingCard } from "@/components/settings/restart-onboarding-card";
 import { DataState } from "@/components/ui/data-state";
@@ -93,12 +95,14 @@ export default function GeneralSettingsPage() {
     >
       {settings ? (
         <>
+          <RecommendedSetupCard />
           <MonthlyTargetCard
             key={`target:${settings.monthlyTarget ?? "null"}`}
             initialTarget={settings.monthlyTarget}
             typicalMonthly={summary?.typicalMonthly ?? null}
           />
           <SyncCard key={`time:${settings.autoSyncTime}`} settings={settings} />
+          <AboutCard />
           <TransactionDefaultsCard />
           <BillRemindersCard settings={settings} />
           <InstallAppCard />

@@ -46,7 +46,7 @@ test.describe("first-run onboarding", () => {
     await page.goto("/");
     await expect(page).toHaveURL(/\/setup$/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "Set a monthly spending target",
+      "A professional starting point",
     );
   });
 

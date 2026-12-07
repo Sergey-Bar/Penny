@@ -2,7 +2,8 @@ import { logError } from "@/server/lib/log";
 import { handle } from "@/server/lib/api-error";
 import { ensureOllamaRunning, pullOllamaModel } from "@/server/ai/ollama-manager";
 import { getGlobalSetting } from "@/server/db/queries/settings";
-import { demoBlockedResponse } from "@/server/demo/guard";
+import { demoBlockedResponse, demoWorkspaceBlockedResponse } from "@/server/demo/guard";
+import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 
 function sseEvent(event: string, data: Record<string, unknown>): string {
   return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
@@ -11,6 +12,8 @@ function sseEvent(event: string, data: Record<string, unknown>): string {
 export const POST = handle("ai/ollama/pull", async (request: Request) => {
   const blocked = demoBlockedResponse();
   if (blocked) return blocked;
+  const demoBlocked = demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
+  if (demoBlocked) return demoBlocked;
 
   const body = (await request.json().catch(() => ({}))) as {
     model?: string;

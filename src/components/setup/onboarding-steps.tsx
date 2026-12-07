@@ -18,20 +18,8 @@ import { BankStep } from "./bank-step";
 const eyebrow = "text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground";
 const title = "font-semibold text-4xl leading-[1.08] tracking-tight text-balance";
 
-function StepFooter({ onBack, children }: { onBack?: () => void; children: React.ReactNode }) {
-  const t = useTranslations("onboarding");
-  return (
-    <footer className="flex items-center justify-between gap-3 pt-2">
-      {onBack ? (
-        <Button variant="outline" size="lg" onClick={onBack}>
-          <Back /> {t("back")}
-        </Button>
-      ) : (
-        <span />
-      )}
-      {children}
-    </footer>
-  );
+function StepFooter({ children }: { children: React.ReactNode }) {
+  return <footer className="flex items-center justify-end gap-3 pt-2">{children}</footer>;
 }
 
 /** Welcome: what the app does, in three lines. */
@@ -66,13 +54,7 @@ export function IntroStep({ onComplete }: { onComplete: () => void }) {
 }
 
 /** Your profile: a name and your picture (a photo, or your initial on a colour). */
-export function ProfileStep({
-  onComplete,
-  onBack,
-}: {
-  onComplete: () => void;
-  onBack: () => void;
-}) {
+export function ProfileStep({ onComplete }: { onComplete: () => void }) {
   const t = useTranslations("onboarding");
   const tp = useTranslations("profiles");
   const qc = useQueryClient();
@@ -82,11 +64,16 @@ export function ProfileStep({
   if (!draft && !isPending)
     setDraft({
       name: active && active.name !== "Default" ? active.name : "",
-      avatar: { color: active?.avatarColor ?? null, photo: active?.avatarPhoto ?? null },
+      avatar: {
+        emoji: active?.avatarEmoji ?? null,
+        color: active?.avatarColor ?? null,
+        photo: active?.avatarPhoto ?? null,
+      },
     });
   const save = useMutation({
     mutationFn: (d: { name: string; avatar: AvatarDraft }) =>
       saveProfile(active?.id ?? null, d.name.trim(), {
+        avatarEmoji: d.avatar.emoji,
         avatarColor: d.avatar.color,
         avatarPhoto: d.avatar.photo,
       }),
@@ -128,7 +115,7 @@ export function ProfileStep({
           className="h-11"
         />
       </label>
-      <StepFooter onBack={onBack}>
+      <StepFooter>
         <Button type="submit" size="lg" disabled={!draft.name.trim() || save.isPending}>
           {t("next")} <Forward />
         </Button>
@@ -141,11 +128,9 @@ export function ProfileStep({
 export function ConnectStep({
   onComplete,
   onSkip,
-  onBack,
 }: {
   onComplete: () => void;
   onSkip?: () => void;
-  onBack?: () => void;
 }) {
   const t = useTranslations("onboarding");
   const tSetup = useTranslations("setup");
@@ -206,7 +191,7 @@ export function ConnectStep({
           </button>
         ))}
       </div>
-      <StepFooter onBack={onBack}>
+      <StepFooter>
         <Button variant="ghost" size="lg" onClick={onSkip ?? onComplete}>
           {t("later")}
         </Button>

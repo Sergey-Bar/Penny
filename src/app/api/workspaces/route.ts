@@ -4,6 +4,8 @@ import { accessEnabled, currentUser, membership } from "@/server/lib/user-access
 import { parseAvatar } from "@/lib/profile-avatar";
 
 import { errorResponse, handle, readJson } from "@/server/lib/api-error";
+import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 
 export const GET = handle("workspaces", async (request: Request) => {
   const user = currentUser(request);
@@ -13,6 +15,8 @@ export const GET = handle("workspaces", async (request: Request) => {
 });
 
 export const POST = handle("workspaces", async (request: Request) => {
+  const demoBlocked = demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
+  if (demoBlocked) return demoBlocked;
   let body: unknown;
   try {
     body = await readJson(request);

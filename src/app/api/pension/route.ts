@@ -11,7 +11,7 @@ import {
 import { deliverOtp } from "@/server/sync/otp-bridge";
 import { otpKey } from "@/server/pension/sync";
 import { isPensionFund, LOGIN_FIELDS } from "@/lib/pension";
-import { demoBlockedResponse } from "@/server/demo/guard";
+import { demoBlockedResponse, demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +42,8 @@ export const POST = handle("pension", async (request: Request) => {
   if (blocked) return blocked;
 
   const ws = getWorkspaceIdFromRequest(request);
+  const demoBlocked = demoWorkspaceBlockedResponse(ws);
+  if (demoBlocked) return demoBlocked;
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body) return bad("invalid JSON");
 

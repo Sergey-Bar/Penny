@@ -192,7 +192,7 @@ export function DashboardBoard({
         </fieldset>
       )}
       {/* Dense packing: a wide tile never leaves a hole beside it. */}
-      <div className="grid grid-flow-row-dense gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-flow-row-dense grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
         <HomeHero
           showBalance={!hidden.includes("balance")}
           owner={owner}
@@ -212,7 +212,7 @@ export function DashboardBoard({
               (id !== "members" || household.members.length >= 2),
           )
           .map((id) => (
-            <div key={id} className={widthClass(homeTileWidth(prefs, id))}>
+            <div key={id} data-tile={id} className={widthClass(homeTileWidth(prefs, id))}>
               {tiles[id].node}
             </div>
           ))}

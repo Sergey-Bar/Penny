@@ -34,6 +34,7 @@ import {
 import { OllamaModelStatus } from "./ollama-model-status";
 import { SectionShell, SettingCard } from "./section-shell";
 import { toast } from "sonner";
+import { useDemoState } from "@/lib/demo";
 
 /** "none" has no row: no connected provider means manual categorization. */
 type ProviderId = Exclude<AppSettings["aiProvider"], "none">;
@@ -63,6 +64,7 @@ function ollamaModelDescription(
 export function AISection() {
   const t = useTranslations("settings.ai");
   const tCommon = useTranslations("common");
+  const demo = useDemoState();
   const [open, setOpen] = useState<ProviderId | null>(null);
   const { data: settings } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
   const { data: keyStatus } = useQuery({ queryKey: ["ai-key-status"], queryFn: getAIKeyStatus });
@@ -88,6 +90,8 @@ export function AISection() {
       </SectionShell>
     );
   }
+
+  if (demo.data?.active) return null;
 
   const status = (id: ProviderId): { text: string; ok: boolean } => {
     const checking = { text: t("statusChecking"), ok: false };

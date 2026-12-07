@@ -17,6 +17,7 @@ import { InvestmentHouses } from "@/components/settings/investment-houses";
 import { BankDetailSheet } from "@/components/settings/bank-detail-sheet";
 import { SyncActions } from "@/components/layout/sidebar-sync";
 import { listIntegrations } from "@/lib/api";
+import { useDemoState } from "@/lib/demo";
 import { BANK_PROVIDERS } from "@/lib/types";
 import { formatLastSync } from "@/lib/formatters";
 import { translateProviderName, useFormatterLabels } from "@/lib/i18n-data";
@@ -46,6 +47,8 @@ export function ConnectionsHub({ initialTab = "connected" }: { initialTab?: Tab 
   const tBanks = useTranslations("banks");
   const labels = useFormatterLabels();
   const locale = useLocale();
+  const demo = useDemoState();
+  const demoActive = demo.data?.active === true;
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -104,15 +107,21 @@ export function ConnectionsHub({ initialTab = "connected" }: { initialTab?: Tab 
           value={tab}
           onChange={changeTab}
           variant="track"
-          options={[
-            { value: "connected", label: tConnections("tabConnected") },
-            { value: "add", label: tConnections("tabAdd") },
-            { value: "import", label: tConnections("tabImport") },
-          ]}
+          options={
+            demoActive
+              ? [{ value: "connected", label: tConnections("tabConnected") }]
+              : [
+                  { value: "connected", label: tConnections("tabConnected") },
+                  { value: "add", label: tConnections("tabAdd") },
+                  { value: "import", label: tConnections("tabImport") },
+                ]
+          }
         />
-        <Button variant="outline" size="sm" render={<Link href="/settings/data" />}>
-          {tConnections("dataLink")}
-        </Button>
+        {!demoActive && (
+          <Button variant="outline" size="sm" render={<Link href="/settings/data" />}>
+            {tConnections("dataLink")}
+          </Button>
+        )}
       </div>
 
       {tab === "connected" && (
@@ -134,19 +143,23 @@ export function ConnectionsHub({ initialTab = "connected" }: { initialTab?: Tab 
               <Landmark className="mx-auto mb-3 size-6 text-muted-foreground" aria-hidden />
               <p className="text-sm font-medium">{tConnections("emptyTitle")}</p>
               <p className="mt-1 text-sm text-muted-foreground">{t("noneConnectedPrompt")}</p>
-              <Button className="mt-4" onClick={() => changeTab("add")}>
-                <Plus className="size-4" aria-hidden />
-                {tConnections("tabAdd")}
-              </Button>
+              {!demoActive && (
+                <Button className="mt-4" onClick={() => changeTab("add")}>
+                  <Plus className="size-4" aria-hidden />
+                  {tConnections("tabAdd")}
+                </Button>
+              )}
             </div>
           ) : (
             <>
-              <div className="flex items-center justify-end">
-                <Suspense fallback={null}>
-                  {/* One sync action for every connected source; ?sync=1 starts it immediately. */}
-                  <SyncActions />
-                </Suspense>
-              </div>
+              {!demoActive && (
+                <div className="flex items-center justify-end">
+                  <Suspense fallback={null}>
+                    {/* One sync action for every connected source; ?sync=1 starts it immediately. */}
+                    <SyncActions />
+                  </Suspense>
+                </div>
+              )}
               {openBanking && (
                 <OpenBankingCard connected={openBanking} onOpen={() => openEdit(openBanking)} />
               )}

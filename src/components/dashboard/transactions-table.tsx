@@ -36,6 +36,7 @@ import {
   useCategoryBrowser,
 } from "@/components/dashboard/category-picker";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   MoreHorizontal,
   HelpCircle,
@@ -49,6 +50,7 @@ import {
   Plus,
   ArrowUpDown,
   SlidersHorizontal,
+  ReceiptText,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { formatNumber, signedShekels } from "@/lib/money";
@@ -615,11 +617,18 @@ export function TransactionsTable({
             ))}
           </div>
         ) : transactions.length === 0 ? (
-          <div className="py-12 text-center text-sm text-muted-foreground">
-            {search || categoryFilter.length > 0 || accountFilter.length > 0
-              ? t("emptyWithFilters")
-              : t("emptyNoData")}
-          </div>
+          <EmptyState
+            illustration={
+              <span className="grid size-14 place-items-center rounded-2xl bg-muted text-muted-foreground">
+                <ReceiptText className="size-6" aria-hidden />
+              </span>
+            }
+            title={
+              search || categoryFilter.length > 0 || accountFilter.length > 0
+                ? t("emptyWithFilters")
+                : t("emptyNoData")
+            }
+          />
         ) : (
           <>
             {/* Bulk tools appear only once something is selected (or there is an edit to undo). */}

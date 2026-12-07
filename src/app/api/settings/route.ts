@@ -4,6 +4,8 @@ import { getAppSettings, updateAppSettings } from "@/server/db/queries/settings"
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { profileFromRequest } from "@/server/db/queries/profiles";
 import { LOCALE_COOKIE } from "@/i18n/routing";
+import { isDemoWorkspace } from "@/server/demo/workspace";
+import { DEMO_BLOCKED_MESSAGE } from "@/server/demo/mode";
 
 export const GET = handle("settings", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
@@ -17,6 +19,19 @@ export const PUT = handle("settings", async (request: Request) => {
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return NextResponse.json({ error: "invalid body" }, { status: 400 });
+  }
+  if (isDemoWorkspace(workspaceId)) {
+    const globalFields = [
+      "aiProvider",
+      "ollamaUrl",
+      "ollamaModel",
+      "autoSyncEnabled",
+      "autoSyncTime",
+      "language",
+    ];
+    if (globalFields.some((key) => (body as Record<string, unknown>)[key] !== undefined)) {
+      return NextResponse.json({ error: DEMO_BLOCKED_MESSAGE }, { status: 403 });
+    }
   }
   try {
     const updated = updateAppSettings(workspaceId, body, profileFromRequest(request, workspaceId));

@@ -4,10 +4,12 @@ import { NextResponse } from "next/server";
 import { redact } from "@/server/lib/redact";
 import { runAllWorkspaces, syncWorkspace, type WorkspaceSummary } from "@/server/sync/orchestrator";
 import { getWorkspaceIdFromRequest, hasWorkspaceHeader } from "@/server/lib/workspace-context";
+import { activeWorkspaceId } from "@/server/lib/active-workspace";
 import { cancelOtpRequest } from "@/server/sync/otp-bridge";
 import { markSyncEnd, markSyncStart } from "@/server/sync/activity";
 import { tryAcquireCredentialSync, tryAcquireSync } from "@/server/sync/lock";
 import { DEMO_BLOCKED_MESSAGE, isDemoMode } from "@/server/demo/mode";
+import { isDemoWorkspace } from "@/server/demo/workspace";
 import { getBackendMode } from "@/server/lib/backend-mode";
 import { executeLeasedJob } from "@/server/jobs/worker";
 import type { JobRow } from "@/server/jobs/types";
@@ -30,6 +32,17 @@ function sseEvent(event: string, data: Record<string, unknown>): string {
 export const POST = handle("sync", async (request: Request) => {
   // The demo's credentials are placeholders, so a real scrape would only produce a login error.
   if (isDemoMode()) {
+    return new Response(sseEvent("error", { message: DEMO_BLOCKED_MESSAGE }), {
+      headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" },
+    });
+  }
+
+  // The in-app demo has placeholder credentials; a sync there would only reach a real bank.
+  // Even without the header, the session's active workspace still decides whether this is a demo.
+  const activeWorkspace = hasWorkspaceHeader(request)
+    ? getWorkspaceIdFromRequest(request)
+    : await activeWorkspaceId();
+  if (isDemoWorkspace(activeWorkspace)) {
     return new Response(sseEvent("error", { message: DEMO_BLOCKED_MESSAGE }), {
       headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" },
     });

@@ -22,6 +22,8 @@ import {
 } from "@/server/lib/app-lock";
 import { registrationOptions, relyingParty, verifyRegistration } from "@/server/lib/passkeys";
 import { withSession } from "./session-cookie";
+import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +54,8 @@ const NEEDS_CURRENT = ["change", "disable", "recovery", "passkey-options", "pass
  * Change, disable, a new recovery code, passkey options and passkey removal need the current passphrase (or recovery code).
  */
 export const POST = handle("lock", async (request: Request) => {
+  const demoBlocked = demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
+  if (demoBlocked) return demoBlocked;
   const body = (await request.json().catch(() => ({}))) as Body;
   const idle = IDLE_CHOICES.find((m) => m === body.idleMinutes) ?? idleMinutes();
   const token = (await cookies()).get(SESSION_COOKIE)?.value;

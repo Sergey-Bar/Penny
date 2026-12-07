@@ -1,6 +1,6 @@
 "use client";
 
-import { Forward, Back } from "@/components/ui/dir-chevron";
+import { Forward } from "@/components/ui/dir-chevron";
 import { useState } from "react";
 import { Info } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -11,10 +11,9 @@ import { updateSettings } from "@/lib/api";
 interface MonthlyTargetStepProps {
   onComplete: () => void;
   onSkip?: () => void;
-  onBack: () => void;
 }
 
-export function MonthlyTargetStep({ onComplete, onSkip, onBack }: MonthlyTargetStepProps) {
+export function MonthlyTargetStep({ onComplete, onSkip }: MonthlyTargetStepProps) {
   const t = useTranslations("setup");
   const [value, setValue] = useState("");
   const [saving, setSaving] = useState(false);
@@ -77,16 +76,7 @@ export function MonthlyTargetStep({ onComplete, onSkip, onBack }: MonthlyTargetS
         <p className="text-xs text-muted-foreground">{t("targetChangeHint")}</p>
       </div>
 
-      <footer className="flex items-center justify-between pt-2">
-        <IconButton
-          showLabel
-          label={t("aiBackButton")}
-          variant="outline"
-          onClick={onBack}
-          disabled={saving}
-        >
-          <Back />
-        </IconButton>
+      <footer className="flex items-center justify-end pt-2">
         <IconButton
           showLabel
           label={saving ? t("aiSavingButton") : t("aiContinueButton")}

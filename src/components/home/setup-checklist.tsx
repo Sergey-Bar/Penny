@@ -11,14 +11,11 @@ import { OPTIONAL_ONBOARDING_STEPS, type OnboardingStep } from "@/lib/onboarding
 const LABEL: Record<OnboardingStep, string> = {
   welcome: "stepWelcome",
   profile: "stepProfile",
+  household: "stepHousehold",
   connect: "stepConnect",
   review: "stepReview",
-  lock: "stepLock",
-  backup: "stepBackup",
-  remote: "stepRemote",
-  target: "stepTarget",
-  ai: "stepAi",
-  investments: "stepInvestments",
+  essentials: "stepEssentials",
+  protect: "stepProtect",
   done: "stepDone",
 };
 

@@ -30,8 +30,10 @@ import { SyncFailureBanner } from "./sync-failure-banner";
 import { SimpleHome } from "./simple-home";
 import { MoneyMap } from "./money-map";
 import { QuickStartRail } from "./quick-start-rail";
+import { HomeZeroState } from "./home-zero-state";
 import { NextStep } from "./today-card";
 import { QuickActions } from "./quick-actions";
+import { useDemoState } from "@/lib/demo";
 import { HomeViewSwitch } from "./home-view-switch";
 import { usePlan } from "@/hooks/use-plan";
 import { CardError, CardSkeleton } from "./card-shell";
@@ -74,6 +76,7 @@ export function HomePage({ focus = false }: { focus?: boolean } = {}) {
   const [owner, setOwner] = useState("");
   // The month the board shows; "" is this month (and keeps the shared ["home"] key).
   const [boardMonth, setBoardMonth] = useState("");
+  const demo = useDemoState();
   const { data, isLoading, isError } = useQuery({
     queryKey: owner || boardMonth ? ["home", owner, boardMonth] : ["home"],
     queryFn: () => getHome(owner || undefined, boardMonth || undefined),
@@ -88,6 +91,15 @@ export function HomePage({ focus = false }: { focus?: boolean } = {}) {
   // Focus (/focus) is the one-page home; it is reached only from its own menu item.
   const simple = focus;
   const companion = plan.homeStyle === "companion";
+  // Nothing financial has arrived yet: show one intentional first-run card, not a wall of ₪0 tiles.
+  const noFinancialData =
+    !!data &&
+    !isLoading &&
+    !isError &&
+    (data.bankHealth?.length ?? 0) === 0 &&
+    (data.recentTransactions?.length ?? 0) === 0 &&
+    (!data.cashFlow ||
+      (data.cashFlow.income === 0 && data.cashFlow.expenses === 0 && data.cashFlow.net === 0));
   // Pip lives at the side (the rail on wide screens, the page header on phones), not inside Home's card.
   const nextStep = <NextStep home={data} homePending={isLoading} homeFailed={isError} />;
   const linkClass =
@@ -126,17 +138,24 @@ export function HomePage({ focus = false }: { focus?: boolean } = {}) {
           <SyncFailureBanner items={data?.bankHealth ?? null} />
           {/* The board, with Quick start beside it on wide screens and above it on narrow ones. */}
           <div className="flex flex-col gap-4 xl:flex-row-reverse xl:items-start">
-            <QuickStartRail />
+            {!demo.data?.active && <QuickStartRail />}
             <div className="min-w-0 flex-1">
-              <DashboardBoard
-                data={data}
-                isLoading={isLoading}
-                isError={isError}
-                owner={owner}
-                onOwnerChange={setOwner}
-                month={boardMonth}
-                onMonthChange={setBoardMonth}
-              />
+              {noFinancialData ? (
+                <div className="space-y-4">
+                  <HomeZeroState />
+                  <SetupChecklist />
+                </div>
+              ) : (
+                <DashboardBoard
+                  data={data}
+                  isLoading={isLoading}
+                  isError={isError}
+                  owner={owner}
+                  onOwnerChange={setOwner}
+                  month={boardMonth}
+                  onMonthChange={setBoardMonth}
+                />
+              )}
             </div>
           </div>
         </div>

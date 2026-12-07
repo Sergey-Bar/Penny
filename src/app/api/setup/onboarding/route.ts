@@ -1,7 +1,7 @@
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
-import { isOnboardingStep, type OnboardingStepStatus } from "@/lib/onboarding";
+import { normalizeOnboardingStep, type OnboardingStepStatus } from "@/lib/onboarding";
 import {
   getOnboardingProgress,
   onboardingChecklist,
@@ -39,9 +39,9 @@ export const PUT = handle("setup/onboarding", async (request: Request) => {
     return NextResponse.json({ success: true, progress });
   }
 
-  const step = body?.step;
-  if (step !== "complete" && !isOnboardingStep(step))
-    return NextResponse.json({ error: "invalid step" }, { status: 400 });
+  const rawStep = body?.step;
+  const step = rawStep === "complete" ? "complete" : normalizeOnboardingStep(rawStep);
+  if (!step) return NextResponse.json({ error: "invalid step" }, { status: 400 });
   const rawStatus = body?.status;
   const status = STATUSES.includes(rawStatus as OnboardingStepStatus)
     ? (rawStatus as OnboardingStepStatus)

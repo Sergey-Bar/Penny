@@ -10,9 +10,11 @@ import {
 } from "./check";
 import { isDemoMode } from "@/server/demo/mode";
 import { getGlobalSetting, setGlobalSetting } from "@/server/db/queries/settings";
+import { isNewer } from "@/lib/version";
 
 const SIX_HOURS = 6 * 60 * 60 * 1000;
-let cache: { at: number; info: UpdateInfo | null } | null = null;
+/** The version the cached answer was checked from, so a rebuilt app never reuses a stale answer. */
+let cache: { at: number; current: string; info: UpdateInfo | null } | null = null;
 
 /** Test hook: forget the six-hour memo so each case starts from a clean check. */
 export function resetUpdateCache(): void {
@@ -33,15 +35,26 @@ export async function latestUpdate(): Promise<
   (UpdateInfo & { install: InstallKind; howTo: string }) | null
 > {
   if (!updatesEnabled()) return null;
-  if (!cache || Date.now() - cache.at > SIX_HOURS) {
+  const current = pkg.version;
+  if (!cache || cache.current !== current || Date.now() - cache.at > SIX_HOURS) {
     cache = {
       at: Date.now(),
+      current,
       info: await checkForUpdate({
         repo: pennyEnv("UPDATE_REPO") || "Sergey-Bar/Penny",
-        current: pkg.version,
+        current,
       }),
     };
   }
+  const info = cache.info;
+  // Never trust a cached or server payload blindly: only a strictly newer, plain version is an update.
+  if (!info || info.latest === current || !isNewer(info.latest, current)) return null;
   const install = currentInstall();
-  return cache.info && { ...cache.info, install, howTo: HOW_TO_UPDATE[install] };
+  return {
+    current,
+    latest: info.latest,
+    url: info.url,
+    install,
+    howTo: HOW_TO_UPDATE[install],
+  };
 }

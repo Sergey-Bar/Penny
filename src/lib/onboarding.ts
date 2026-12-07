@@ -5,14 +5,11 @@
 export const ONBOARDING_STEPS = [
   "welcome",
   "profile",
+  "household",
   "connect",
   "review",
-  "lock",
-  "backup",
-  "remote",
-  "target",
-  "ai",
-  "investments",
+  "essentials",
+  "protect",
   "done",
 ] as const;
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
@@ -20,10 +17,34 @@ export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 export const isOnboardingStep = (v: unknown): v is OnboardingStep =>
   (ONBOARDING_STEPS as readonly unknown[]).includes(v);
 
+/** Old v1 keys and where their work lives in the eight-screen flow. */
+export const LEGACY_ONBOARDING_STEP_MAP: Record<string, OnboardingStep> = {
+  target: "essentials",
+  budgets: "essentials",
+  lock: "protect",
+  backup: "protect",
+  remote: "protect",
+  ai: "protect",
+  investments: "protect",
+};
+
+/**
+ * Deep links and stored progress may still carry a v1 key. Completed users keep their finish;
+ * everyone else continues at the equivalent new step. Unknown values return null.
+ */
+export function normalizeOnboardingStep(
+  value: unknown,
+  legacyComplete = false,
+): OnboardingStep | null {
+  if (isOnboardingStep(value)) return value;
+  const mapped = typeof value === "string" ? LEGACY_ONBOARDING_STEP_MAP[value] : undefined;
+  if (!mapped) return null;
+  return legacyComplete ? "done" : mapped;
+}
+
 const ONBOARDING_PHASES = [
-  { key: "firstValue", steps: ["welcome", "profile", "connect", "review"] },
-  { key: "protect", steps: ["lock", "backup", "remote"] },
-  { key: "depth", steps: ["target", "ai", "investments"] },
+  { key: "firstValue", steps: ["welcome", "profile", "household", "connect", "review"] },
+  { key: "setup", steps: ["essentials", "protect"] },
   { key: "ready", steps: ["done"] },
 ] as const satisfies readonly { key: string; steps: readonly OnboardingStep[] }[];
 
@@ -46,14 +67,11 @@ export interface OnboardingChecklistItem {
 
 /** Steps that do not block the app if skipped; the home checklist keeps them visible. */
 export const OPTIONAL_ONBOARDING_STEPS: readonly OnboardingStep[] = [
+  "household",
   "connect",
   "review",
-  "lock",
-  "backup",
-  "remote",
-  "target",
-  "ai",
-  "investments",
+  "essentials",
+  "protect",
 ];
 
 export function phaseFor(step: OnboardingStep): string {

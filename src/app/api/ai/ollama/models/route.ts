@@ -2,11 +2,14 @@ import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { ensureOllamaRunning, listOllamaModels } from "@/server/ai/ollama-manager";
 import { getGlobalSetting } from "@/server/db/queries/settings";
-import { demoBlockedResponse } from "@/server/demo/guard";
+import { demoBlockedResponse, demoWorkspaceBlockedResponse } from "@/server/demo/guard";
+import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 
 export const GET = handle("ai/ollama/models", async (request: Request) => {
   const blocked = demoBlockedResponse();
   if (blocked) return blocked;
+  const demoBlocked = demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
+  if (demoBlocked) return demoBlocked;
 
   const { searchParams } = new URL(request.url);
   const url =

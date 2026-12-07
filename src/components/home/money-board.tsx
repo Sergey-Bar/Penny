@@ -182,13 +182,13 @@ export function MoneyBoard() {
   // A failed load is not an empty household: say it failed instead of inviting people to add what they already have.
   if (assets.isError || health.isError || cash.isError)
     return (
-      <div className="md:col-span-2 lg:col-span-3">
+      <div>
         <CardError label={tBoard("mapTile")} />
       </div>
     );
   if (assets.isPending || health.isPending || cash.isPending || loading)
     return (
-      <div className="md:col-span-2 lg:col-span-3">
+      <div>
         <CardSkeleton label={tBoard("mapTile")} height={300} />
       </div>
     );
@@ -238,89 +238,91 @@ export function MoneyBoard() {
   return (
     <section
       aria-label={tBoard("mapTile")}
-      className="grid min-w-0 gap-4 rounded-[26px] border border-border bg-card p-5 sm:p-6 md:col-span-2 lg:col-span-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center"
+      className="@container rounded-[26px] border border-border bg-card p-5 sm:p-6"
     >
-      <div className="min-w-0">
-        <h2 className="text-headline font-semibold">{tBoard("mapTile")}</h2>
-        <svg
-          viewBox="-290 -175 580 365"
-          className="mx-auto mt-2 block w-full max-w-[560px]"
-          aria-hidden
-          focusable="false"
-        >
-          {/* the table the board sits on */}
-          <ellipse cx="0" cy="112" rx="280" ry="70" fill="var(--board-shadow)" />
-          <Box x={-E} y={-E} z={-10} w={E * 2} d={E * 2} h={10} color="var(--board-base)" />
-          {drawn.map((lot) => (
-            <g
-              key={lot.id}
-              onPointerEnter={() => setHover(lot.id)}
-              onPointerLeave={() => setHover(null)}
-              onClick={() => router.push(lot.href)}
-              style={{ cursor: "pointer" }}
-            >
-              <Lot lot={lot} on={hover === lot.id} />
-            </g>
-          ))}
-          {/* the centre: the mark, standing on a low plinth */}
-          <Box x={-34} y={-34} z={0} w={68} d={68} h={8} color="var(--board-lot)" />
-          <Box x={-18} y={-18} z={8} w={36} d={36} h={30} color="var(--brand)" />
-          <g
-            transform={`translate(${P(0, 0, 38).replace(",", " ")}) matrix(${C} ${S} ${-C} ${S} 0 0)`}
+      <div className="grid min-w-0 gap-4 @3xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] @3xl:items-center">
+        <div className="min-w-0">
+          <h2 className="text-headline font-semibold">{tBoard("mapTile")}</h2>
+          <svg
+            viewBox="-290 -175 580 365"
+            className="mx-auto mt-2 block max-h-[240px] w-full max-w-[560px] object-contain @3xl:max-h-none"
+            aria-hidden
+            focusable="false"
           >
-            <rect x="-9" y="-9" width="6" height="18" rx="3" fill="var(--on-brand)" />
-            <rect x="3" y="-9" width="6" height="18" rx="3" fill="var(--on-brand)" />
-          </g>
-        </svg>
-      </div>
-
-      <div className="min-w-0">
-        {net?.value != null && (
-          <div className="mb-3 border-b border-border pb-3">
-            <p className="text-footnote text-muted-foreground">{t("area.netWorth")}</p>
-            <p
-              className="text-[2rem] leading-tight font-semibold tracking-tight tabular-nums"
-              data-money
-              data-figure
-            >
-              <bdi>{shekels(Math.round(net.value), locale)}</bdi>
-            </p>
-          </div>
-        )}
-        <ul className="grid gap-x-6 sm:grid-cols-2">
-          {lots.map((lot) => (
-            <li key={lot.id}>
-              <Link
-                href={lot.href}
+            {/* the table the board sits on */}
+            <ellipse cx="0" cy="112" rx="280" ry="70" fill="var(--board-shadow)" />
+            <Box x={-E} y={-E} z={-10} w={E * 2} d={E * 2} h={10} color="var(--board-base)" />
+            {drawn.map((lot) => (
+              <g
+                key={lot.id}
                 onPointerEnter={() => setHover(lot.id)}
                 onPointerLeave={() => setHover(null)}
-                onFocus={() => setHover(lot.id)}
-                onBlur={() => setHover(null)}
-                className={`flex min-h-12 items-center gap-3 rounded-xl px-2 text-sm focus-visible:outline-2 focus-visible:outline-ring ${hover === lot.id ? "bg-hover" : ""}`}
+                onClick={() => router.push(lot.href)}
+                style={{ cursor: "pointer" }}
               >
-                <span
-                  aria-hidden
-                  className="h-5 w-1.5 shrink-0 rounded-full"
-                  style={{ background: lot.tone, opacity: lot.invite ? 0.4 : 1 }}
-                />
-                <span className="min-w-0 flex-1 leading-tight font-medium">{lot.name}</span>
-                {lot.invite ? (
-                  <span className="flex items-center gap-1 text-footnote text-primary">
-                    <Plus className="size-3.5" aria-hidden />
-                    {tBoard("mapAdd")}
-                  </span>
-                ) : lot.amount ? (
-                  <bdi
-                    data-money
-                    className={`font-medium tabular-nums ${lot.bad ? "text-expense" : ""}`}
-                  >
-                    {lot.amount}
-                  </bdi>
-                ) : null}
-              </Link>
-            </li>
-          ))}
-        </ul>
+                <Lot lot={lot} on={hover === lot.id} />
+              </g>
+            ))}
+            {/* the centre: the mark, standing on a low plinth */}
+            <Box x={-34} y={-34} z={0} w={68} d={68} h={8} color="var(--board-lot)" />
+            <Box x={-18} y={-18} z={8} w={36} d={36} h={30} color="var(--brand)" />
+            <g
+              transform={`translate(${P(0, 0, 38).replace(",", " ")}) matrix(${C} ${S} ${-C} ${S} 0 0)`}
+            >
+              <rect x="-9" y="-9" width="6" height="18" rx="3" fill="var(--on-brand)" />
+              <rect x="3" y="-9" width="6" height="18" rx="3" fill="var(--on-brand)" />
+            </g>
+          </svg>
+        </div>
+
+        <div className="min-w-0">
+          {net?.value != null && (
+            <div className="mb-3 border-b border-border pb-3">
+              <p className="text-footnote text-muted-foreground">{t("area.netWorth")}</p>
+              <p
+                className="text-[2rem] leading-tight font-semibold tracking-tight tabular-nums"
+                data-money
+                data-figure
+              >
+                <bdi>{shekels(Math.round(net.value), locale)}</bdi>
+              </p>
+            </div>
+          )}
+          <ul className="grid gap-x-6 @xl:grid-cols-2">
+            {lots.map((lot) => (
+              <li key={lot.id}>
+                <Link
+                  href={lot.href}
+                  onPointerEnter={() => setHover(lot.id)}
+                  onPointerLeave={() => setHover(null)}
+                  onFocus={() => setHover(lot.id)}
+                  onBlur={() => setHover(null)}
+                  className={`flex min-h-12 items-center gap-3 rounded-xl px-2 text-sm focus-visible:outline-2 focus-visible:outline-ring ${hover === lot.id ? "bg-hover" : ""}`}
+                >
+                  <span
+                    aria-hidden
+                    className="h-5 w-1.5 shrink-0 rounded-full"
+                    style={{ background: lot.tone, opacity: lot.invite ? 0.4 : 1 }}
+                  />
+                  <span className="min-w-0 flex-1 leading-tight font-medium">{lot.name}</span>
+                  {lot.invite ? (
+                    <span className="flex items-center gap-1 text-footnote text-primary">
+                      <Plus className="size-3.5" aria-hidden />
+                      {tBoard("mapAdd")}
+                    </span>
+                  ) : lot.amount ? (
+                    <bdi
+                      data-money
+                      className={`font-medium tabular-nums ${lot.bad ? "text-expense" : ""}`}
+                    >
+                      {lot.amount}
+                    </bdi>
+                  ) : null}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );

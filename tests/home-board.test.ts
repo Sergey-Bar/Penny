@@ -49,6 +49,8 @@ describe("dashboard order and width", () => {
     );
     expect(homeTileWidth({ width: { latest: "full" } }, "latest")).toBe("full");
     expect(homeTileWidth({ width: { fire: "huge" } }, "fire")).toBe("normal");
-    expect(homeTileWidth(null, "map")).toBe("normal");
+    expect(homeTileWidth(null, "map")).toBe("wide");
+    expect(homeTileWidth(null, "latest")).toBe("normal");
+    expect(homeTileWidth({ width: { map: "normal" } }, "map")).toBe("normal");
   });
 });

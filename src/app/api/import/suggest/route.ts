@@ -1,6 +1,7 @@
 import { ApiError, handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 import { getAppSettings } from "@/server/db/queries/settings";
 import { getAllCategories } from "@/server/db/queries/categories";
 import { createAIProvider } from "@/server/ai/factory";
@@ -44,6 +45,8 @@ interface SuggestRow {
  */
 export const POST = handle("import/suggest", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
+  const demoBlocked = demoWorkspaceBlockedResponse(workspaceId);
+  if (demoBlocked) return demoBlocked;
   requireImportEditor(request, workspaceId);
   const raw = await readBody<{ mode?: "memory" | "ai"; rows?: SuggestRow[] }>(request);
   const parsed = suggestSchema.safeParse(raw);

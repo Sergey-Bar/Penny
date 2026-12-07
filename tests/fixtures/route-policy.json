@@ -377,6 +377,25 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/demo": {
+    "methods": ["GET", "POST"],
+    "roles": {
+      "GET": ["admin"],
+      "POST": ["admin"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/demo/reset": {
+    "methods": ["POST"],
+    "roles": {
+      "POST": ["admin"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/alerts": {
     "methods": ["GET", "POST", "DELETE"],
     "roles": {
@@ -1357,6 +1376,15 @@
     "roles": {
       "GET": ["admin"],
       "PUT": ["admin"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/setup/recommended": {
+    "methods": ["POST"],
+    "roles": {
+      "POST": ["admin"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,

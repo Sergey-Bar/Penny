@@ -9,6 +9,8 @@ import {
   setRemoteAccess,
 } from "@/server/remote-access/config";
 import { lockReauth } from "@/server/lib/lock-reauth";
+import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +28,8 @@ export const GET = handle("remote-access", async () => {
 });
 
 export const PUT = handle("remote-access", async (request: Request) => {
+  const demoBlocked = demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
+  if (demoBlocked) return demoBlocked;
   const body = await readValidatedJson(request, schema);
   // Enabling remote access opens a second network path: re-ask for the lock passphrase.
   if (body.mode !== "off" && getRemoteAccess().mode === "off") {
@@ -44,6 +48,8 @@ export const PUT = handle("remote-access", async (request: Request) => {
   }
 });
 
-export const DELETE = handle("remote-access", async () => {
+export const DELETE = handle("remote-access", async (request: Request) => {
+  const demoBlocked = demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
+  if (demoBlocked) return demoBlocked;
   return NextResponse.json(disableRemoteAccess());
 });

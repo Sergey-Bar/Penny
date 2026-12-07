@@ -1,10 +1,12 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { avatarColorFor } from "@/lib/profile-avatar";
+import { avatarArtId, avatarColorFor } from "@/lib/profile-avatar";
 import type { Profile } from "@/lib/types";
+import { AvatarArt } from "./avatar-art";
 
 type AvatarLike = Pick<Profile, "id" | "name"> & {
+  avatarEmoji?: string | null;
   avatarColor?: string | null;
   avatarPhoto?: string | null;
 };
@@ -70,6 +72,7 @@ export function ProfileAvatar({
   px?: number;
 }) {
   const color = avatarColorFor(profile.id, profile.avatarColor);
+  const art = avatarArtId(profile.avatarEmoji);
   return (
     <span
       aria-hidden
@@ -90,6 +93,8 @@ export function ProfileAvatar({
         // A small data URL; next/image adds nothing here.
         // eslint-disable-next-line @next/next/no-img-element
         <img src={profile.avatarPhoto} alt="" className="size-full object-cover" />
+      ) : art ? (
+        <AvatarArt id={art} className="size-full" />
       ) : (
         <Face id={profile.id} />
       )}

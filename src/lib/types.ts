@@ -5,6 +5,8 @@ export interface Workspace {
   slug: string;
   avatarEmoji: string | null;
   avatarColor: string | null;
+  /** An isolated sample workspace; never touches the real household or any external service. */
+  isDemo: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -20,6 +22,8 @@ export interface Profile {
   avatarPet: import("./profile-avatar").ProfilePip | null;
   /** An uploaded picture (small JPEG data URL); null = the initial on avatarColor. */
   avatarPhoto: string | null;
+  /** True when this profile belongs to the isolated demo workspace. */
+  workspaceIsDemo: boolean;
   createdAt: string;
 }
 
@@ -356,6 +360,8 @@ export interface AppSettings {
   language: "en" | "he";
   displayName: string;
   household: Household;
+  /** The recommended-setup version this workspace has applied or dismissed; lower = show the one-time card. */
+  recommendedSetupVersion: number;
 }
 
 export type BankProvider =

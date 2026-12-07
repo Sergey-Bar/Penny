@@ -9,7 +9,10 @@ const sync = vi.hoisted(() => ({
 }));
 vi.mock("@/server/pension/sync", () => sync);
 vi.mock("@/server/lib/workspace-context", () => ({ getWorkspaceIdFromRequest: () => 1 }));
-vi.mock("@/server/demo/guard", () => ({ demoBlockedResponse: () => null }));
+vi.mock("@/server/demo/guard", () => ({
+  demoBlockedResponse: () => null,
+  demoWorkspaceBlockedResponse: () => null,
+}));
 
 import { POST } from "@/app/api/pension/route";
 

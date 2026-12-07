@@ -3,9 +3,13 @@ import { handle, domainMessage } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { createBackup, listBackups, MIN_PASSPHRASE } from "@/server/lib/portable-backup";
 import { lockReauth } from "@/server/lib/lock-reauth";
+import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 
 /** The encrypted backups already on disk. */
-export const GET = handle("backup", async () => {
+export const GET = handle("backup", async (request: Request) => {
+  const demoBlocked = demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
+  if (demoBlocked) return demoBlocked;
   return NextResponse.json({ backups: listBackups() });
 });
 
@@ -16,6 +20,8 @@ export const GET = handle("backup", async () => {
  * is asked again: a borrowed session must not be enough to take it.
  */
 export const POST = handle("backup", async (request: Request) => {
+  const demoBlocked = demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
+  if (demoBlocked) return demoBlocked;
   const body = ((await request.json().catch(() => null)) ?? {}) as {
     passphrase?: unknown;
     secret?: unknown;

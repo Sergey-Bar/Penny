@@ -1,6 +1,9 @@
 import "server-only";
 
 import { fetchExternal } from "@/server/lib/fetch-external";
+import { isNewer, parseVersion } from "@/lib/version";
+
+export { isNewer } from "@/lib/version";
 
 export interface UpdateInfo {
   /** Version this build runs, e.g. "0.2.0". */
@@ -14,20 +17,6 @@ export interface UpdateInfo {
 // GitHub owners are letters, digits and hyphens; repo names may also use dots and underscores.
 const OWNER = /^[A-Za-z0-9-]+$/;
 const NAME = /^[A-Za-z0-9._-]+$/;
-
-/** "v1.2.10" -> [1, 2, 10]; null for anything that is not a plain release version (pre-releases are skipped). */
-function parseVersion(v: string): number[] | null {
-  const m = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(v.trim());
-  return m ? m.slice(1).map(Number) : null;
-}
-
-export function isNewer(latest: string, current: string): boolean {
-  const a = parseVersion(latest),
-    b = parseVersion(current);
-  if (!a || !b) return false;
-  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
-  return false;
-}
 
 /**
  * Compares the running version with the newest GitHub release of the repo.

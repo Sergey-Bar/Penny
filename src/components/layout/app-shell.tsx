@@ -6,6 +6,7 @@ import { AppSidebar } from "./app-sidebar";
 import { PageWheelNav } from "./page-wheel-nav";
 import { AlertNotifier } from "./alert-notifier";
 import { UpdateBanner } from "./update-banner";
+import { DemoBanner } from "@/components/demo/demo-banner";
 import { BottomBar } from "./bottom-bar";
 import { TopBar } from "./top-bar";
 import { SideRail } from "./side-rail";
@@ -65,6 +66,7 @@ export function PersistentShell({ children }: { children: ReactNode }) {
       <AppSidebar />
       <SidebarInset id="main-content" tabIndex={-1} className="mobile-dock-content">
         <UpdateBanner />
+        <DemoBanner />
         <TopBar />
         {inHub ? (
           <div className="flex items-start gap-2 md:ps-6 lg:ps-8">

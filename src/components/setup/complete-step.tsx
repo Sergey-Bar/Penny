@@ -1,80 +1,104 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { Check } from "lucide-react";
-import { IconButton } from "@/components/ui/icon-button";
-import { listIntegrations, getSettings } from "@/lib/api";
-import { BANK_PROVIDERS } from "@/lib/types";
-import { ProviderBadge } from "./provider-badge";
+import { motion } from "framer-motion";
+import { ArrowUpLeft, Check, ShieldCheck } from "lucide-react";
+import { getSettings, getAutoBackup, listIntegrations } from "@/lib/api";
+import { getLockStatus } from "@/components/settings/app-lock-card";
 import { translateProviderName } from "@/lib/i18n-data";
+import { BANK_PROVIDERS } from "@/lib/types";
+import { RECOMMENDED_VERSION } from "@/lib/recommended-setup";
+import { ProviderBadge } from "./provider-badge";
 
 interface CompleteStepProps {
   onFinish: () => void;
 }
 
+/** The honest end of setup: what is actually configured, then one way into the dashboard. */
 export function CompleteStep({ onFinish }: CompleteStepProps) {
   const t = useTranslations("setup");
   const tBanks = useTranslations("banks");
-  const { data: integrations = [] } = useQuery({
-    queryKey: ["integrations"],
-    queryFn: listIntegrations,
-  });
-  const { data: settings } = useQuery({
-    queryKey: ["settings"],
-    queryFn: getSettings,
-  });
+  const integrations = useQuery({ queryKey: ["integrations"], queryFn: listIntegrations });
+  const settings = useQuery({ queryKey: ["settings"], queryFn: getSettings });
+  const lock = useQuery({ queryKey: ["lock"], queryFn: getLockStatus });
+  const backup = useQuery({ queryKey: ["auto-backup"], queryFn: getAutoBackup });
 
-  const aiLabel =
-    settings?.aiProvider === "claude"
-      ? t("aiSummaryClaude")
-      : settings?.aiProvider === "ollama"
-        ? t("aiSummaryOllama", {
-            model: settings?.ollamaModel ?? t("aiSummaryOllamaFallback"),
-          })
-        : t("aiSummaryManual");
+  const household = settings.data?.household;
+  const members = household?.members.length ?? 0;
+  const recommendationApplied =
+    (settings.data?.recommendedSetupVersion ?? 0) >= RECOMMENDED_VERSION;
+  const protectedNow = !!lock.data?.enabled || !!backup.data?.enabled;
+  const sources = integrations.data ?? [];
+
+  const householdValue =
+    members > 0
+      ? t("completeHouseholdValue", {
+          count: members,
+          status: household?.relationshipStatus
+            ? t(`relationship_${household.relationshipStatus}`)
+            : t("completeNotSet"),
+        })
+      : t("completeNotSet");
+
+  const rows = [
+    {
+      id: "household",
+      label: t("completeHousehold"),
+      value: householdValue,
+      done: members > 0,
+    },
+    {
+      id: "connections",
+      label: t("completeConnections", { count: sources.length }),
+      value:
+        sources.length > 0
+          ? t("completeSources", { count: sources.length })
+          : t("completeNoSources"),
+      done: sources.length > 0,
+    },
+    {
+      id: "recommended",
+      label: t("completeRecommended"),
+      value: recommendationApplied ? t("completeRecommendedValue") : t("completeOptional"),
+      done: recommendationApplied,
+    },
+    {
+      id: "protection",
+      label: t("completeProtection"),
+      value: protectedNow ? t("completeProtectionValue") : t("completeOptional"),
+      done: protectedNow,
+    },
+  ];
 
   return (
-    <div className="mx-auto w-full max-w-[520px] space-y-7 text-center">
+    <div className="mx-auto w-full max-w-[560px] space-y-7 text-center">
       <motion.div
         initial={{ scale: 0.6, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        transition={{
-          type: "spring",
-          damping: 14,
-          stiffness: 160,
-          delay: 0.05,
-        }}
-        className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-primary/15"
+        transition={{ type: "spring", damping: 14, stiffness: 160, delay: 0.05 }}
+        className="mx-auto flex size-24 items-center justify-center rounded-full bg-primary/15 ring-1 ring-primary/20 ring-inset"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element -- a fixed 48px local icon, nothing to optimise */}
-        <img
-          src="/icons/icon-192.png"
-          alt="Penny"
-          width={48}
-          height={48}
-          className="h-12 w-12 rounded-xl"
-        />
+        <ShieldCheck className="size-10 text-primary" aria-hidden />
       </motion.div>
 
       <div>
-        <div className="text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">
+        <div className="text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">
           {t("completeStep")}
         </div>
         <motion.h1
           initial={{ y: 8, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.15 }}
-          className="mt-2 font-semibold text-4xl leading-tight"
+          transition={{ delay: 0.12 }}
+          className="mt-2 text-4xl leading-tight font-semibold tracking-tight"
         >
           {t("completeTitle")}
         </motion.h1>
         <motion.p
           initial={{ y: 8, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.22 }}
-          className="mx-auto mt-2 max-w-md text-sm text-muted-foreground"
+          transition={{ delay: 0.18 }}
+          className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground"
         >
           {t("completeDescription")}
         </motion.p>
@@ -83,25 +107,40 @@ export function CompleteStep({ onFinish }: CompleteStepProps) {
       <motion.div
         initial={{ y: 12, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.3 }}
-        className="rounded-2xl bg-card p-5 text-start"
+        transition={{ delay: 0.24 }}
+        className="overflow-hidden rounded-2xl border border-border bg-card text-start"
       >
-        <div className="mb-3 text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">
+        <div className="border-b border-border px-5 py-3 text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
           {t("completeSummary")}
         </div>
-
-        <div className="border-t border-border/40 py-3">
-          <div className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            {t("completeConnections", { count: integrations.length })}
+        {rows.map((row) => (
+          <div
+            key={row.id}
+            className="flex items-start gap-3 border-b border-border/60 px-5 py-3.5 last:border-b-0"
+          >
+            <span
+              aria-hidden
+              className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-full ${
+                row.done ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+              }`}
+            >
+              {row.done ? <Check className="size-3.5" /> : <span className="text-xs">–</span>}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-medium">{row.label}</span>
+              <span className="mt-0.5 block text-footnote text-muted-foreground">{row.value}</span>
+            </span>
           </div>
-          <div className="flex flex-wrap gap-1.5">
-            {integrations.map((integ) => {
-              const info = BANK_PROVIDERS.find((b) => b.id === integ.provider);
+        ))}
+        {sources.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 px-5 py-3.5">
+            {sources.map((integration) => {
+              const info = BANK_PROVIDERS.find((bank) => bank.id === integration.provider);
               if (!info) return null;
               const name = translateProviderName(info.id, info.name, tBanks);
               return (
                 <span
-                  key={integ.provider}
+                  key={integration.id}
                   className="inline-flex items-center gap-1.5 rounded-full bg-muted py-0.5 ps-0.5 pe-2.5 text-xs"
                 >
                   <ProviderBadge
@@ -116,99 +155,19 @@ export function CompleteStep({ onFinish }: CompleteStepProps) {
               );
             })}
           </div>
-        </div>
-
-        <div className="grid grid-cols-[100px_1fr] items-center gap-3 border-t border-border/40 py-3">
-          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            {t("completeAi")}
-          </span>
-          <span className="text-sm font-medium">{aiLabel}</span>
-        </div>
-
-        <div className="grid grid-cols-[100px_1fr] items-center gap-3 border-t border-border/40 py-3">
-          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            {t("completeStorage")}
-          </span>
-          <span className="text-sm font-medium">
-            {t.rich("completeStorageValue", {
-              dbPath: "data/penny.db",
-              code: (chunks) => <code className="text-xs">{chunks}</code>,
-            })}
-          </span>
-        </div>
+        )}
       </motion.div>
 
-      <ImportProgress
-        sources={integrations.length}
-        target={settings?.monthlyTarget ?? null}
-        ai={settings?.aiProvider ?? "none"}
-      />
-
       <div className="flex justify-center">
-        <IconButton
-          showLabel
-          label={t("completeFinish")}
-          variant="default"
-          size="icon-lg"
+        <button
+          type="button"
           onClick={onFinish}
+          className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-7 text-sm font-semibold text-primary-foreground transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-ring"
         >
-          <Check className="size-4" aria-hidden />
-        </IconButton>
+          {t("completeFinish")}
+          <ArrowUpLeft className="size-4 rtl:rotate-90" aria-hidden />
+        </button>
       </div>
-    </div>
-  );
-}
-
-function ImportProgress({
-  sources,
-  target,
-  ai,
-}: {
-  sources: number;
-  target: number | null;
-  ai: string;
-}) {
-  const t = useTranslations("setup");
-  const items = [
-    {
-      id: "connect",
-      label: t("completeImportConnecting"),
-      done: sources > 0,
-    },
-    {
-      id: "budgets",
-      label: t("completeImportBudgets"),
-      done: target != null && target > 0,
-    },
-    {
-      id: "ai",
-      label: t("completeAi"),
-      done: ai !== "none",
-    },
-  ];
-  return (
-    <div className="rounded-2xl bg-card p-4 text-start">
-      {items.map((item, i) => (
-        <div
-          key={item.id}
-          className={`flex items-center gap-3 py-2 ${i > 0 ? "border-t border-border/40" : ""}`}
-        >
-          <span
-            aria-hidden
-            className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold ${
-              item.done ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
-            }`}
-          >
-            {item.done ? "+" : "-"}
-          </span>
-          <span className={item.done ? "text-sm" : "text-sm text-muted-foreground"}>
-            {item.label}
-          </span>
-          <span className="ms-auto text-xs text-muted-foreground">
-            {item.done ? t("completeReady") : t("completeOptional")}
-          </span>
-        </div>
-      ))}
     </div>
   );
 }

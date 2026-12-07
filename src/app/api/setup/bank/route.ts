@@ -8,7 +8,7 @@ import {
 } from "@/server/db/queries/bank-credentials";
 import { BANK_PROVIDERS } from "@/lib/types";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
-import { demoBlockedResponse } from "@/server/demo/guard";
+import { demoBlockedResponse, demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 
 export const POST = handle("setup/bank", async (request: Request) => {
   // The demo never stores a real bank login: its connections are seeded placeholders.
@@ -16,6 +16,8 @@ export const POST = handle("setup/bank", async (request: Request) => {
   if (blocked) return blocked;
 
   const workspaceId = getWorkspaceIdFromRequest(request);
+  const demoBlocked = demoWorkspaceBlockedResponse(workspaceId);
+  if (demoBlocked) return demoBlocked;
   const body = (await request.json().catch(() => null)) as {
     provider?: unknown;
     credentials?: unknown;

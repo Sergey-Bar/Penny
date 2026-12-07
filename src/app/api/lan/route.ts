@@ -4,6 +4,8 @@ import { isLockEnabled } from "@/server/lib/app-lock";
 import { lockReauth } from "@/server/lib/lock-reauth";
 import { isLanEnabled, lanAddresses, setLanEnabled } from "@/server/lib/lan-access";
 import { getRemoteAccess } from "@/server/remote-access/config";
+import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +29,8 @@ export const GET = handle("lan", async (request: Request) => {
 });
 
 export const POST = handle("lan", async (request: Request) => {
+  const demoBlocked = demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
+  if (demoBlocked) return demoBlocked;
   const body = ((await request.json().catch(() => ({}))) ?? {}) as {
     enabled?: unknown;
     action?: unknown;

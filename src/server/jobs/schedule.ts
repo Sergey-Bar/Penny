@@ -6,6 +6,7 @@ import { isPipEnabled } from "@/server/lib/pip-mode";
 import { israelToday } from "@/server/lib/date-utils";
 import { enqueueJob } from "./queue";
 import { logError, logEvent } from "@/server/lib/log";
+import { isDemoWorkspace } from "@/server/demo/workspace";
 
 const MINUTE_MS = 60_000;
 const BRIEFING_HOUR = 8;
@@ -34,9 +35,9 @@ export function enqueueScheduledJobs(now = Date.now()): number {
   if (!isBackendActive()) return 0;
   const day = israelToday();
   const hourBucket = new Date(now).toISOString().slice(0, 13);
-  const workspaces = getDb().prepare("SELECT id FROM workspaces ORDER BY id").all() as {
-    id: number;
-  }[];
+  const workspaces = getDb()
+    .prepare("SELECT id FROM workspaces WHERE is_demo = 0 ORDER BY id")
+    .all() as { id: number }[];
   let enqueued = 0;
   enqueued += enqueueJob({
     type: "backup.check",
@@ -86,6 +87,7 @@ export function enqueueScheduledJobs(now = Date.now()): number {
 
 /** Per-workspace one-offs enqueued when durable mode is switched on. */
 export function enqueueWorkspaceEnablement(workspaceId: number): void {
+  if (isDemoWorkspace(workspaceId)) return;
   const day = israelToday();
   enqueueJob({
     workspaceId,

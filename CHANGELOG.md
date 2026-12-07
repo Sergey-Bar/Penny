@@ -6,6 +6,47 @@ All notable changes to Penny. Versions follow [Semantic Versioning](https://semv
 
 Nothing yet.
 
+## [1.3.0] - 2026-12-07
+
+Premium foundation: a calmer first-run, a responsive home board, an in-app demo, a professional
+recommended setup and a 72-avatar gallery. No schema change beyond migration 111.
+
+### Added
+
+- **First-run Home** with one intentional zero state (connect, import or demo) instead of a wall of
+  zero tiles; Quick Start and the setup checklist stay visible.
+- **In-app demo workspace** (migration 111): isolated sample household beside the real one, an
+  always-visible demo banner with reset/exit, demo badges, and guards that keep sync, banks, AI,
+  Telegram, backups, locks, LAN, devices, updates and global settings away from demo rows.
+- **Recommended professional setup** in one source of truth, offered during onboarding and once in
+  Settings > General: risk profile, allocation, emergency cushion, retirement age, money month,
+  daily sync, bill reminders, quiet hours and alerts. Applying it never overwrites budgets, goals,
+  assets or learned data.
+- **Eight-step onboarding** (welcome, profile, household, connect, review, essentials, protect,
+  ready) with a two-pane journey shell, segmented progress, skip/back, household shape, the
+  professional preset and honest protection status. Legacy targets and current steps normalize.
+- **Avatar gallery** with 72 inline-SVG tiles in seven categories, hover preview, surprise-me,
+  photo upload and generated-face fallback. Avatar ids fit the existing field.
+
+### Changed
+
+- Home is one container-aware board: one column on a phone, two from `md`, three from `2xl`;
+  the map defaults to a wide tile and only an explicit saved choice overrides it.
+- Update checks expose `version.ts` to client and server, always return the full update shape,
+  reject equal/older/malformed payloads and cache by the running version.
+- Settings > General now owns About/Updates and the one-time recommended-setup card.
+- Profiles, profile creation and the "who is using?" screens follow the active workspace, so demo
+  profiles never leak into the real household.
+
+### Fixed
+
+- A valid update can no longer be hidden by a stale server-module cache, and a missing or malformed
+  update payload cannot render "how_undefined".
+- The demo seed no longer writes global language, AI or legacy onboarding when seeding the in-app
+  workspace; the desktop shell warns when its version differs from the server.
+- Home empty, loading and error states stay inside the active tile width instead of spanning a
+  column that no longer exists.
+
 ## [1.2.0] - 2026-12-06
 
 P0 remediation, the six-hub information architecture and the guided onboarding. The first release

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { createDeviceToken, listDeviceTokens, revokeDeviceToken } from "@/server/lib/device-tokens";
+import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,8 @@ export const GET = handle("device-tokens", async (request: Request) => {
 
 /** Creates a token; the response is the only time the token itself is shown. */
 export const POST = handle("device-tokens", async (request: Request) => {
+  const demoBlocked = demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
+  if (demoBlocked) return demoBlocked;
   const ws = getWorkspaceIdFromRequest(request);
   const body = (await request.json().catch(() => null)) as { name?: unknown } | null;
   if (typeof body?.name !== "string" || !body.name.trim())

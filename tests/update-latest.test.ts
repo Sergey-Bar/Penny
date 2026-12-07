@@ -6,6 +6,15 @@ const mocks = vi.hoisted(() => ({
   isDemoMode: vi.fn(),
   getGlobalSetting: vi.fn(),
   setGlobalSetting: vi.fn(),
+  buildVersion: "1.1.2",
+}));
+
+vi.mock("../package.json", () => ({
+  default: {
+    get version() {
+      return mocks.buildVersion;
+    },
+  },
 }));
 
 vi.mock("server-only", () => ({}));
@@ -31,6 +40,7 @@ import {
 
 beforeEach(() => {
   resetUpdateCache();
+  mocks.buildVersion = "1.1.2";
   mocks.checkForUpdate.mockReset().mockResolvedValue({
     current: "1.1.2",
     latest: "1.3.0",
@@ -100,5 +110,20 @@ describe("update settings", () => {
   it("returns null when the check finds no newer release", async () => {
     mocks.checkForUpdate.mockResolvedValue(null);
     await expect(latestUpdate()).resolves.toBeNull();
+  });
+
+  it("asks GitHub again when the running version changes, instead of reusing the old cache", async () => {
+    const first = await latestUpdate();
+    expect(first).toMatchObject({ current: "1.1.2", latest: "1.3.0" });
+    expect(mocks.checkForUpdate).toHaveBeenCalledTimes(1);
+
+    mocks.buildVersion = "1.2.0";
+    const second = await latestUpdate();
+    expect(second).toMatchObject({ current: "1.2.0", latest: "1.3.0" });
+    expect(mocks.checkForUpdate).toHaveBeenCalledTimes(2);
+    expect(mocks.checkForUpdate).toHaveBeenLastCalledWith({
+      repo: "Sergey-Bar/Penny",
+      current: "1.2.0",
+    });
   });
 });

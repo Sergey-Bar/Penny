@@ -1,5 +1,6 @@
 // Shared by the API (validation) and the /profiles UI (pickers).
 import { PET_COLORS, PET_SKINS } from "./pet";
+import { AVATAR_GALLERY } from "./avatar-gallery";
 // The app's own blues and a few calm companions; no violet since the palette changed.
 export const AVATAR_COLORS = [
   "#1657ff",
@@ -54,25 +55,17 @@ export const AVATAR_EMOJIS = [
 ] as const;
 
 /** Illustrated avatars, stored in avatarEmoji as "@<id>" so no schema change is needed. */
-export const AVATAR_ART = [
-  "fox",
-  "bear",
-  "cat",
-  "owl",
-  "frog",
-  "panda",
-  "robot",
-  "sun",
-  "ghost",
-  "bunny",
-  "alien",
-  "penguin",
-] as const;
-export type AvatarArtId = (typeof AVATAR_ART)[number];
+export const AVATAR_ART = AVATAR_GALLERY.map((item) => item.id) as readonly string[];
+export type AvatarArtId = string;
+
+const AVATAR_ART_IDS = new Set(AVATAR_ART);
+// 1.2.0 could store the longer "penguin" id; keep showing the same drawing in the new gallery.
+const LEGACY_ART_ALIASES: Record<string, AvatarArtId> = { penguin: "peng" };
 
 export function avatarArtId(avatarEmoji: string | null | undefined): AvatarArtId | null {
-  const id = avatarEmoji?.startsWith("@") ? avatarEmoji.slice(1) : null;
-  return (AVATAR_ART as readonly string[]).includes(id ?? "") ? (id as AvatarArtId) : null;
+  const raw = avatarEmoji?.startsWith("@") ? avatarEmoji.slice(1) : null;
+  const id = raw ? (LEGACY_ART_ALIASES[raw] ?? raw) : null;
+  return id && AVATAR_ART_IDS.has(id) ? id : null;
 }
 
 /** The seeded "Default" profile reads better as the viewer's own ("Me"). */

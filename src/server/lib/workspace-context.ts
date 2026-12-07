@@ -28,11 +28,13 @@ export function getWorkspaceIdFromRequest(req: Request): number {
   const header = req.headers.get(HEADER);
   if (header) {
     const id = Number(header);
-    if (Number.isInteger(id) && id > 0) {
-      const row = getDb().prepare("SELECT id FROM workspaces WHERE id = ?").get(id) as
-        { id: number } | undefined;
-      if (row) return row.id;
+    if (!Number.isInteger(id) || id <= 0) {
+      throw new ApiError("Workspace access denied", 403, "forbidden");
     }
+    const row = getDb().prepare("SELECT id FROM workspaces WHERE id = ?").get(id) as
+      { id: number } | undefined;
+    if (!row) throw new ApiError("Workspace access denied", 403, "forbidden");
+    return row.id;
   }
   const row = getDb().prepare("SELECT id FROM workspaces ORDER BY id LIMIT 1").get() as
     { id: number } | undefined;
@@ -42,8 +44,11 @@ export function getWorkspaceIdFromRequest(req: Request): number {
   return row.id;
 }
 
+/** Every real household; the demo is never included in background sync, jobs or digests. */
 export function listAllWorkspaceIds(): number[] {
-  return (getDb().prepare("SELECT id FROM workspaces ORDER BY id").all() as { id: number }[]).map(
-    (r) => r.id,
-  );
+  return (
+    getDb().prepare("SELECT id FROM workspaces WHERE is_demo = 0 ORDER BY id").all() as {
+      id: number;
+    }[]
+  ).map((r) => r.id);
 }

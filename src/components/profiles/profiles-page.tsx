@@ -57,7 +57,11 @@ export function ProfilesPage() {
 
   const save = useMutation({
     mutationFn: (d: Draft) =>
-      saveProfile(d.id, d.name, { avatarColor: d.avatar.color, avatarPhoto: d.avatar.photo }),
+      saveProfile(d.id, d.name, {
+        avatarEmoji: d.avatar.emoji,
+        avatarColor: d.avatar.color,
+        avatarPhoto: d.avatar.photo,
+      }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["profiles"] });
       void qc.invalidateQueries({ queryKey: ["settings"] });
@@ -82,8 +86,12 @@ export function ProfilesPage() {
     setConfirmDelete(false);
     setDraft(
       p
-        ? { id: p.id, name: nameOf(p), avatar: { color: p.avatarColor, photo: p.avatarPhoto } }
-        : { id: null, name: "", avatar: { color: null, photo: null } },
+        ? {
+            id: p.id,
+            name: nameOf(p),
+            avatar: { emoji: p.avatarEmoji, color: p.avatarColor, photo: p.avatarPhoto },
+          }
+        : { id: null, name: "", avatar: { emoji: null, color: null, photo: null } },
     );
   };
 

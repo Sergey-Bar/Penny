@@ -1,6 +1,6 @@
 "use client";
 
-import { Forward, Back } from "@/components/ui/dir-chevron";
+import { Forward } from "@/components/ui/dir-chevron";
 import { formatNumber } from "@/lib/money";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -61,10 +61,9 @@ const ICON_MAP: Record<string, LucideIcon> = {
 
 interface BudgetsStepProps {
   onComplete: () => void;
-  onBack: () => void;
 }
 
-export function BudgetsStep({ onComplete, onBack }: BudgetsStepProps) {
+export function BudgetsStep({ onComplete }: BudgetsStepProps) {
   const t = useTranslations("setup");
   const locale = useLocale();
   const { data: categories = [], isLoading } = useQuery({
@@ -201,16 +200,7 @@ export function BudgetsStep({ onComplete, onBack }: BudgetsStepProps) {
         )}
       </div>
 
-      <footer className="flex items-center justify-between pt-2">
-        <IconButton
-          showLabel
-          label={t("aiBackButton")}
-          variant="outline"
-          onClick={onBack}
-          disabled={saving}
-        >
-          <Back />
-        </IconButton>
+      <footer className="flex items-center justify-end pt-2">
         <IconButton
           showLabel
           label={saving ? t("aiSavingButton") : t("aiContinueButton")}

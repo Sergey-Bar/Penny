@@ -3,7 +3,7 @@ import { handle } from "@/server/lib/api-error";
 import { getBankCredentialMeta, getBankCredentials } from "@/server/db/queries/bank-credentials";
 import { createSyncRun, failSyncRun } from "@/server/db/queries/sync-runs";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
-import { demoBlockedResponse } from "@/server/demo/guard";
+import { demoBlockedResponse, demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 import { redactError } from "@/server/lib/redact";
 import { tryAcquireSync } from "@/server/sync/lock";
 import { storeScrapeResult } from "@/server/sync/orchestrator";
@@ -35,6 +35,8 @@ export const POST = handle(
     if (blocked) return blocked;
 
     const workspaceId = getWorkspaceIdFromRequest(request);
+    const demoBlocked = demoWorkspaceBlockedResponse(workspaceId);
+    if (demoBlocked) return demoBlocked;
     const credentialId = Number((await params).id);
     if (!Number.isInteger(credentialId) || credentialId <= 0) return fail("invalid id");
     const meta = getBankCredentialMeta(workspaceId, credentialId);
