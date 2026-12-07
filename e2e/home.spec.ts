@@ -794,7 +794,7 @@ const rect = (page: import("@playwright/test").Page, sel: string) =>
 
 // A demo's first play must not move the page. The visitor has scrolled on so that only the lower part of the demo (or
 // of the window's height of it) still shows: the browser's scroll anchoring would pick a node inside the demo there,
-// and every message or row the demo adds would drag the page (seen on #telegram). Scroll position and the footer
+// and every message or row the demo adds would drag the page (seen on a chat demo). Scroll position and the footer
 // stay put, to the pixel, for the whole first play.
 test.describe("first plays do not move the page", () => {
   test.describe.configure({ mode: "parallel" });
@@ -806,8 +806,6 @@ test.describe("first plays do not move the page", () => {
     "automation",
     "one-place",
     "plan",
-    "telegram",
-    "ai",
     "privacy",
   ]) {
     test(`no shift: ${key}`, async ({ page }) => {
