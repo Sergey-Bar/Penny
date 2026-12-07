@@ -137,8 +137,8 @@ Local engineering evidence on the premium 1.3.0 worktree:
 
 - Final `qa:all` exit 0: typegen, typecheck, lint, format, encoding, tokens, release contract,
   knip, OpenAPI drift, test focus, security gate, server coverage and component coverage.
-- Server suite: **5,945 passed / 1 skipped** across 637 files; coverage
-  **96.28 statements / 90.94 branches / 96.77 functions / 97.72 lines**.
+- Server suite: **5,950 passed / 1 skipped** across 638 files; coverage
+  **96.36 statements / 91.03 branches / 96.86 functions / 97.80 lines**.
   Component suite: **307 passed** across 43 files.
 - `security:gate` exit 0: trusted registry signatures and attestations; `npm audit --omit=dev`
   has 0 High/Critical and the same 6 accepted moderate `glob`/`rimraf` advisories from the
@@ -153,6 +153,8 @@ Local engineering evidence on the premium 1.3.0 worktree:
 - Performance: after seeding **36,000 rows** and matching the baseline (1 connection, 10s),
   p95 was home 3ms / transactions 3ms / budgets 2ms / overview 4ms / summary 7ms, 0 errors;
   `check:perf` green against `qa/perf-baseline.json`.
+- PR diff coverage: **96-100% on every changed executable file**, threshold 90%; overall new
+  tests cover the demo client, guard, legacy onboarding rows and recommended-version validation.
 - Code review: full six-track review completed; all 16 findings fixed, including gallery
   rendering, in-place demo reset, strict workspace ids, demo guards and last-real-workspace guard.
 - Remaining remote/owner gates: ZAP baseline/active, SonarQube scan, install matrix and three

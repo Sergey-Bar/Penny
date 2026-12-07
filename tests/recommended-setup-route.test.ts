@@ -119,6 +119,12 @@ describe("POST /api/setup/recommended", () => {
     expect(getAppSettings(ws).recommendedSetupVersion).toBe(0);
   });
 
+  it("rejects an invalid stored recommended version", () => {
+    expect(() => updateAppSettings(ws, { recommendedSetupVersion: -1 })).toThrow(
+      /non-negative integer/,
+    );
+  });
+
   it("does not use the createWorkspace helper as a hidden side effect", () => {
     expect(getWorkspace(ws)?.isDemo).toBe(false);
   });

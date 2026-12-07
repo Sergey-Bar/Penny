@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({ isDemoWorkspace: vi.fn() }));
+vi.mock("@/server/demo/workspace", () => ({ isDemoWorkspace: mocks.isDemoWorkspace }));
+
 import { DEMO_BLOCKED_MESSAGE, isDemoMode, isReadOnlyDemo } from "@/server/demo/mode";
-import { demoBlockedResponse } from "@/server/demo/guard";
+import { demoBlockedResponse, demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 
 describe("demo outbound guard", () => {
   afterEach(() => vi.unstubAllEnvs());
@@ -39,5 +43,17 @@ describe("read-only demo", () => {
     vi.stubEnv("PENNY_DEMO", "");
     vi.stubEnv("PENNY_DEMO_READONLY", "1");
     expect(isReadOnlyDemo()).toBe(false);
+  });
+});
+
+describe("in-app demo workspace guard", () => {
+  it("answers 403 for a demo workspace and stays out of the way otherwise", async () => {
+    mocks.isDemoWorkspace.mockReturnValue(true);
+    const res = demoWorkspaceBlockedResponse(7);
+    expect(res?.status).toBe(403);
+    expect(await res?.json()).toEqual({ error: DEMO_BLOCKED_MESSAGE });
+
+    mocks.isDemoWorkspace.mockReturnValue(false);
+    expect(demoWorkspaceBlockedResponse(1)).toBeNull();
   });
 });

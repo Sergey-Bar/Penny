@@ -21,7 +21,7 @@ Last updated: 2026-12-07 (v1.3.0 candidate).
 
 ## v1.3.0 candidate delta (2026-12-07)
 
-- Coverage: 5,945 passed / 1 skipped; server **96.28/90.94/96.77/97.72**; components **307 passed**.
+- Coverage: 5,950 passed / 1 skipped; server **96.36/91.03/96.86/97.80**; components **307 passed**.
 - E2E local Windows Chrome: P0 **58 passed / 24 skipped**, rest **80 passed / 267 skipped**
   (a11y light+dark 0 serious/critical), onboarding 4/4, desktop smoke 36/36. No retries.
 - Visual: **81/81 passed** in `mcr.microsoft.com/playwright:v1.64.1-noble` with
@@ -29,6 +29,7 @@ Last updated: 2026-12-07 (v1.3.0 candidate).
 - Reliability: chaos 6/6; restore drill 1,000 transactions / 110 migrations in 3.56s.
 - Performance: 36k rows, 1 connection, 10s: p95 2-7ms across the five read endpoints, 0 errors;
   `check:perf` green. Windows without the matching seed/connection profile was discarded.
+- PR diff coverage: every changed executable file 90.9–100%, threshold 90%.
 - Security: `security:gate` green, 0 High/Critical; the 6 moderate glob/rimraf advisories remain
   accepted with the existing 2027-03-01 expiry.
 - Pending remote/owner gates for this candidate: ZAP baseline/active, SonarQube scan, install

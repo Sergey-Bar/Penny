@@ -128,6 +128,62 @@ describe("per-workspace onboarding progress", () => {
     expect(JSON.parse(row.step_statuses)).toMatchObject({ essentials: "active" });
   });
 
+  it("normalizes stored legacy keys and statuses, including a failed protect combo", async () => {
+    const { createWorkspace } = await import("@/server/db/queries/workspaces");
+    const { getOnboardingProgress } = await import("@/server/db/queries/onboarding");
+
+    const done = createWorkspace("Legacy statuses done");
+    db.prepare(
+      "INSERT INTO onboarding_progress (workspace_id, version, current_step, step_statuses, answers) VALUES (?, 2, 'ai', ?, '{}')",
+    ).run(
+      done.id,
+      JSON.stringify({
+        welcome: "done",
+        profile: "done",
+        connect: "done",
+        essentials: "skipped",
+        target: "done",
+        protect: "skipped",
+        lock: "done",
+        backup: "done",
+        remote: "done",
+        mystery: "done",
+      }),
+    );
+    const completedProtect = getOnboardingProgress(done.id);
+    expect(completedProtect.currentStep).toBe("protect");
+    expect(completedProtect.statuses.essentials).toBe("done");
+    expect(completedProtect.statuses.protect).toBe("done");
+
+    const partial = createWorkspace("Legacy protect partial");
+    db.prepare(
+      "INSERT INTO onboarding_progress (workspace_id, version, current_step, step_statuses, answers) VALUES (?, 2, 'target', ?, '{}')",
+    ).run(
+      partial.id,
+      JSON.stringify({
+        welcome: "done",
+        profile: "done",
+        connect: "done",
+        target: "active",
+        lock: "done",
+        backup: "skipped",
+        remote: "pending",
+      }),
+    );
+    const partialProtect = getOnboardingProgress(partial.id);
+    expect(partialProtect.currentStep).toBe("essentials");
+    expect(partialProtect.statuses.essentials).toBe("active");
+    expect(partialProtect.statuses.protect).toBe("active");
+
+    const broken = createWorkspace("Broken statuses");
+    db.prepare(
+      "INSERT INTO onboarding_progress (workspace_id, version, current_step, step_statuses, answers) VALUES (?, 2, 'welcome', 'not-json', '{}')",
+    ).run(broken.id);
+    const fallback = getOnboardingProgress(broken.id);
+    expect(fallback.currentStep).toBe("welcome");
+    expect(fallback.statuses.household).toBe("skipped");
+  });
+
   it("keeps the legacy wizard available when the flag is off", async () => {
     const { setWorkspaceSetting, setGlobalSetting, getGlobalSetting } =
       await import("@/server/db/queries/settings");
