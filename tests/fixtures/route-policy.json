@@ -1900,5 +1900,24 @@
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
     "rateLimit": null
+  },
+  "/api/household/care-costs": {
+    "methods": ["GET", "POST"],
+    "roles": {
+      "GET": ["admin", "viewer", "editor"],
+      "POST": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/household/care-costs/[id]": {
+    "methods": ["DELETE"],
+    "roles": {
+      "DELETE": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
   }
 }

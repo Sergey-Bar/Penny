@@ -13,6 +13,7 @@ import { getResourceSnapshots, takeResourceSnapshot } from "@/lib/api";
 import { ExternalPaymentsCard } from "./external-payments-card";
 import { TwoHouseholdsCard } from "./two-households-card";
 import { ChildSupportCard } from "./child-support-card";
+import { CareCostsCard } from "./care-costs-card";
 
 export function HouseholdHub() {
   const t = useTranslations("householdHub");
@@ -139,6 +140,7 @@ export function HouseholdHub() {
 
       <ExternalPaymentsCard />
       <ChildSupportCard />
+      <CareCostsCard />
       <TwoHouseholdsCard />
     </div>
   );

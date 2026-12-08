@@ -2708,3 +2708,33 @@ export function addChildSupportPayment(id: number, input: Record<string, unknown
     body: JSON.stringify(input),
   });
 }
+
+export type CareCost = {
+  id: number;
+  person: string;
+  date: string;
+  category: string;
+  amount: number;
+  benefit: number;
+  outOfPocket: number;
+  notes: string | null;
+};
+export type CareSummary = {
+  total: number;
+  benefit: number;
+  outOfPocket: number;
+  byCategory: { category: string; total: number; outOfPocket: number }[];
+};
+export function getCareCosts() {
+  return fetchJSON<{ costs: CareCost[]; summary: CareSummary }>("/api/household/care-costs");
+}
+export function createCareCost(input: Record<string, unknown>) {
+  return fetchJSON<CareCost>("/api/household/care-costs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+}
+export function deleteCareCost(id: number) {
+  return fetchJSON<{ success: boolean }>(`/api/household/care-costs/${id}`, { method: "DELETE" });
+}

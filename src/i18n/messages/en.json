@@ -8302,6 +8302,27 @@
       "paymentAdded": "Payment recorded",
       "delete": "Delete",
       "indexNote": "The index is compounded annually from the start date. Verify the official CPI with the Tax Authority or a professional."
+    },
+    "care": {
+      "title": "Care costs and benefits",
+      "hint": "Record what care for a supported parent cost, what a benefit covered, and the out-of-pocket gap. It is a ledger, not a benefit decision.",
+      "person": "Person",
+      "date": "Date",
+      "category": "Category",
+      "categoryPlaceholder": "home care, medication, transport",
+      "amount": "Cost (₪)",
+      "benefit": "Benefit received (₪)",
+      "notes": "Notes",
+      "add": "Add cost",
+      "added": "Care cost added",
+      "deleted": "Care cost removed",
+      "invalid": "Check the values and try again.",
+      "empty": "No care costs recorded yet.",
+      "total": "Total cost",
+      "benefitTotal": "Benefits",
+      "outOfPocket": "Out of pocket",
+      "benefitShort": "benefit {value}",
+      "delete": "Delete"
     }
   },
   "roommates": {
