@@ -323,7 +323,7 @@ export function VaultView() {
                       {doc.tags.map((tag) => (
                         <li
                           key={tag}
-                          className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground"
+                          className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground"
                         >
                           {tag}
                         </li>
