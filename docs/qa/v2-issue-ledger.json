@@ -491,8 +491,8 @@
       "phase": 2,
       "wave": "2A-2F",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "One Home and one navigation graph; tests/product-structure, navigation-routes, search-tasks; commit 8e91a341."
     },
     {
       "number": 298,
@@ -500,8 +500,8 @@
       "phase": 2,
       "wave": "2A-2F",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Subscriptions redirect, budget goals link, calculator dispatch; tests/product-structure.test.ts; commit 8e91a341."
     },
     {
       "number": 299,
@@ -608,8 +608,8 @@
       "phase": 3,
       "wave": "3A-3C",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Clearing-house parser, mapping, duplicate identity and totals check; tests/pension-clearing.test.ts; unit 5,938 passed; commit 8e91a341."
     },
     {
       "number": 171,
@@ -617,8 +617,8 @@
       "phase": 3,
       "wave": "3A-3C",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Pension liquidity and household retirement income; net worth vs liquid separated; tests/retirement-income.test.ts; commit 8e91a341."
     },
     {
       "number": 173,
@@ -644,8 +644,8 @@
       "phase": 3,
       "wave": "3A-3C",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Six tax-form checklists with year/source and the tax screen; tests/tax-center-v2.test.ts; commit 8e91a341."
     },
     {
       "number": 178,
@@ -653,8 +653,8 @@
       "phase": 3,
       "wave": "3A-3C",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Monte Carlo p10/p50/p90 and assumptions verified; tests/fi.test.ts and retirement tests; commit 8e91a341."
     },
     {
       "number": 206,
@@ -833,8 +833,8 @@
       "phase": 4,
       "wave": "4A-4B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Payslip decoder, line explanations, month comparison and /payslip; tests/payslip-equity.test.ts; commit 8e91a341."
     },
     {
       "number": 204,
@@ -905,8 +905,8 @@
       "phase": 4,
       "wave": "4A-4B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Life events feed FI and calendar; tests/fi.test.ts, milestones.test.ts, calendar-db.test.ts; commit 8e91a341."
     },
     {
       "number": 177,
@@ -914,8 +914,8 @@
       "phase": 4,
       "wave": "4A-4B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Cover map by person and kind, gaps, cooling-off; tests/life-hub-alternatives.test.ts; commit 8e91a341."
     },
     {
       "number": 161,
@@ -1076,8 +1076,8 @@
       "phase": 6,
       "wave": "6",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "docs/roadmap/README.md is the tracked roadmap index; check:release; commit 8e91a341."
     },
     {
       "number": 225,
