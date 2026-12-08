@@ -2,13 +2,14 @@ import { describe, expect, it } from "vitest";
 import { homeViewFrom } from "@/lib/home-view";
 
 describe("homeViewFrom", () => {
-  it("opens Home on Focus unless the detailed dashboard was chosen", () => {
+  it("opens Home on Focus unless a saved view says otherwise", () => {
     expect(homeViewFrom(undefined)).toBe("focus");
     expect(homeViewFrom(null)).toBe("focus");
     expect(homeViewFrom("")).toBe("focus");
     expect(homeViewFrom("focus")).toBe("focus");
     expect(homeViewFrom("anything-else")).toBe("focus");
-    expect(homeViewFrom("detailed")).toBe("detailed");
+    expect(homeViewFrom("full")).toBe("full");
+    expect(homeViewFrom("detailed")).toBe("full");
   });
 });
 

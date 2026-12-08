@@ -91,7 +91,7 @@ export function HomePage({ focus = false }: { focus?: boolean } = {}) {
   // Focus (/focus) is the one-page home; it is reached only from its own menu item.
   const simple = focus;
   const companion = plan.homeStyle === "companion";
-  // Nothing financial has arrived yet: show one intentional first-run card, not a wall of ₪0 tiles.
+  // Nothing financial has arrived yet: show one intentional first-run card, not a wall of â‚ª0 tiles.
   const noFinancialData =
     !!data &&
     !isLoading &&
@@ -112,7 +112,7 @@ export function HomePage({ focus = false }: { focus?: boolean } = {}) {
         <PageHeader
           title={simple ? t("focusTitle") : t("pageTitle")}
           largeTitle={false}
-          titleSlot={<HomeViewSwitch current={simple ? "focus" : "detailed"} />}
+          titleSlot={<HomeViewSwitch current={simple ? "focus" : "full"} />}
         />
         <div className="mx-auto w-full max-w-[1920px] px-4 pb-8 pt-3 md:px-6 lg:px-8">
           <SyncFailureBanner items={data?.bankHealth ?? null} className="mb-4 md:mb-5 lg:mb-6" />
@@ -132,7 +132,7 @@ export function HomePage({ focus = false }: { focus?: boolean } = {}) {
         <PageHeader
           title={simple ? t("focusTitle") : t("pageTitle")}
           largeTitle={false}
-          titleSlot={<HomeViewSwitch current={simple ? "focus" : "detailed"} />}
+          titleSlot={<HomeViewSwitch current={simple ? "focus" : "full"} />}
         />
         <div className="mx-auto w-full max-w-[1920px] space-y-5 px-4 py-6 md:px-8">
           <SyncFailureBanner items={data?.bankHealth ?? null} />
@@ -170,7 +170,7 @@ export function HomePage({ focus = false }: { focus?: boolean } = {}) {
         <PageHeader
           title={simple ? t("focusTitle") : t("pageTitle")}
           largeTitle={false}
-          titleSlot={<HomeViewSwitch current={simple ? "focus" : "detailed"} />}
+          titleSlot={<HomeViewSwitch current={simple ? "focus" : "full"} />}
         />
         <div className="mx-auto w-full max-w-[1920px] px-4 pb-8 pt-3 md:px-6 lg:px-8">
           <SyncFailureBanner items={data?.bankHealth ?? null} className="mb-4 md:mb-5 lg:mb-6" />
@@ -207,7 +207,7 @@ export function HomePage({ focus = false }: { focus?: boolean } = {}) {
       <PageHeader
         title={simple ? t("focusTitle") : t("pageTitle")}
         largeTitle={false}
-        titleSlot={<HomeViewSwitch current={simple ? "focus" : "detailed"} />}
+        titleSlot={<HomeViewSwitch current={simple ? "focus" : "full"} />}
       />
       {/* The detail view of the Companion style always offers the way back. */}
       {companion && (

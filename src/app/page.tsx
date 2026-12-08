@@ -1,7 +1,9 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { AppShell } from "@/components/layout/app-shell";
+import { getTranslations } from "next-intl/server";
+import { AppShell, PageHeader } from "@/components/layout/app-shell";
 import { HomePage } from "@/components/home/home-page";
+import { TodayView } from "@/components/today/today-view";
 import { ProfileGate } from "@/components/profiles/profile-gate";
 import { onboardingStep } from "@/server/lib/onboarding";
 import { activeWorkspaceId } from "@/server/lib/active-workspace";
@@ -10,19 +12,29 @@ import { isAutopilotEnabled } from "@/server/lib/feature-flags";
 
 export const dynamic = "force-dynamic";
 
-export default async function Home() {
+/** The only Home. `?view=today|focus|full` selects the saved view; old /today and /focus redirect here. */
+export default async function Home({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   // A new install (or one that stopped half way) goes to first-run onboarding; it can be skipped from there.
   if (onboardingStep(await activeWorkspaceId())) redirect("/setup");
-  // Autopilot's Today is opt-in, so an existing install keeps its dashboard at the root.
-  if (isAutopilotEnabled()) redirect("/today");
-  // The saved home view decides between Today, Focus and the detailed dashboard.
-  const view = homeViewFrom((await cookies()).get(HOME_VIEW_COOKIE)?.value);
-  if (view === "today") redirect("/today");
-  if (view === "focus") redirect("/focus");
+  const params = await searchParams;
+  const remembered = (await cookies()).get(HOME_VIEW_COOKIE)?.value;
+  const view = homeViewFrom(params.view ?? remembered ?? (isAutopilotEnabled() ? "today" : null));
+  if (view === "today") {
+    const t = await getTranslations("today");
+    return (
+      <AppShell>
+        <ProfileGate />
+        <PageHeader title={t("title")} meta={t("subtitle")} largeTitle={false} />
+        <div className="mx-auto w-full max-w-[1920px] px-4 pb-8 pt-3 md:px-6 lg:px-8">
+          <TodayView />
+        </div>
+      </AppShell>
+    );
+  }
   return (
     <AppShell>
       <ProfileGate />
-      <HomePage />
+      <HomePage focus={view === "focus"} />
     </AppShell>
   );
 }
