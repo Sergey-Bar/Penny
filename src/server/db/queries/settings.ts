@@ -91,7 +91,7 @@ export function getAppSettings(workspaceId: number, profileName?: string): AppSe
     notifyDigest: getWorkspaceSetting(workspaceId, "notify_digest") !== "false",
     notifyDesktop: getWorkspaceSetting(workspaceId, "notify_desktop") !== "false",
     benefitPersonalization: getWorkspaceSetting(workspaceId, "benefit_personalization") !== "false",
-    language: storedLang === "en" ? "en" : "he",
+    language: storedLang === "en" ? "en" : storedLang === "ru" ? "ru" : "he",
     displayName:
       profileName && profileName !== "Default" ? profileName : profileDisplayName(workspaceId),
     household: readHousehold(workspaceId),

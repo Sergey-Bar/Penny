@@ -1014,6 +1014,8 @@
       "languageHebrew": "עברית",
       "languageEnglishDesc": "Left-to-right layout in English.",
       "languageHebrewDesc": "Right-to-left layout in Hebrew.",
+      "languageRussian": "Русский",
+      "languageRussianDesc": "Left-to-right interface in Russian.",
       "languageSaving": "Switching language…",
       "comfortTitle": "Comfort and focus",
       "comfortDescription": "Fewer moving parts, fewer things on screen.",

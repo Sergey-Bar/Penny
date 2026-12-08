@@ -361,7 +361,7 @@ export interface AppSettings {
   notifyDesktop: boolean;
   /** Local-only benefit matching in the Benefits tab; the general catalog stays available when off. */
   benefitPersonalization: boolean;
-  language: "en" | "he";
+  language: "en" | "he" | "ru";
   displayName: string;
   household: Household;
   /** The recommended-setup version this workspace has applied or dismissed; lower = show the one-time card. */
