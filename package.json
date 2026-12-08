@@ -103,7 +103,8 @@
     "test:money": "vitest run tests/money-contract-exact.test.ts tests/money-format-exact.test.ts tests/aggregate-consistency.test.ts",
     "test:integrity": "vitest run tests/migration-prefixes.test.ts tests/aggregate-consistency.test.ts tests/currency-views.test.ts tests/migrate-core.test.ts",
     "test:navigation": "vitest run tests/navigation-routes.test.ts tests/home-view.test.ts tests/desktop-navigation.test.ts",
-    "test:search-tasks": "vitest run tests/search-tasks.test.ts"
+    "test:search-tasks": "vitest run tests/search-tasks.test.ts",
+    "test:upgrade-v2": "vitest run tests/upgrade-v2.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.12.0",
