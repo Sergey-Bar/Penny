@@ -92,8 +92,10 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
   heatmap, portfolio analytics, card billing month, ISO currency list and AI provider presets.
 - Local connector contract v1 + reference connector + docs; MCP write-model with flag off by
   default, scoped tokens, draft approval and audit.
-- Evidence: `npm run test:unit` **5,938 passed / 1 skipped**; `npm run typecheck` green; targeted
-  lint and format green. Commit range `1161d5b3..85b86e4a`.
+- Evidence: `npm run qa:all` green on `2440cee8`: 5,970 unit tests passed / 1 skipped; 321
+  component tests passed; server coverage 95.92 / 90.11 / 96.64 / 97.44; component lines 22.03;
+  typecheck, lint, format, encoding, tokens, release, knip, OpenAPI, test-focus and security gate
+  green.
 
 ### Programme progress — 2026-12-08
 

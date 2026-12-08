@@ -23,7 +23,7 @@ Read the whole plan first. It wins over this note.
   accounts and assets.
 - Phase 5/6 partial: multi-currency ingestion, provider health/dead-letter, diagnostics, coverage
   and mutation gates, signed-tag release gate, ADRs/playbook; several epics still open.
-- Last green run: `npm run test:unit` — **5,938 passed / 1 skipped**; typecheck, lint, format,
+- Last green run: `npm run test:unit` — **5,970 passed / 1 skipped**; typecheck, lint, format,
   encoding, tokens, release, knip, OpenAPI, security gate, server and component coverage green.
 
 ## Remaining issues (61)
