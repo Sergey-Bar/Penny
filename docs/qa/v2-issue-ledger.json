@@ -383,8 +383,8 @@
       "phase": 1,
       "wave": "1A-1B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
     },
     {
       "number": 284,
@@ -392,8 +392,8 @@
       "phase": 1,
       "wave": "1A-1B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
     },
     {
       "number": 285,
@@ -401,8 +401,8 @@
       "phase": 1,
       "wave": "1A-1B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
     },
     {
       "number": 311,
@@ -428,8 +428,8 @@
       "phase": 1,
       "wave": "1A-1B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
     },
     {
       "number": 334,
@@ -437,8 +437,8 @@
       "phase": 1,
       "wave": "1A-1B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
     },
     {
       "number": 335,
@@ -446,8 +446,8 @@
       "phase": 1,
       "wave": "1A-1B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
     },
     {
       "number": 336,
@@ -455,8 +455,8 @@
       "phase": 1,
       "wave": "1A-1B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
     },
     {
       "number": 337,
@@ -464,8 +464,8 @@
       "phase": 1,
       "wave": "1A-1B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
     },
     {
       "number": 338,
@@ -473,8 +473,8 @@
       "phase": 1,
       "wave": "1A-1B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
     },
     {
       "number": 368,
@@ -482,8 +482,8 @@
       "phase": 1,
       "wave": "1A-1B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
     },
     {
       "number": 297,

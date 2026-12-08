@@ -35,8 +35,15 @@ describe("parseMoneyToMinor exact contract", () => {
     expect(parseMoneyToMinor(value)).toBe(minor);
   });
 
-  it.each([12, 12.3, 12.34, -12.34, 0, 0.1 + 0.2])("number %s", (value) => {
-    expect(parseMoneyToMinor(value)).toBe(Math.round(value * 100));
+  it.each([
+    [12, 1200],
+    [12.3, 1230],
+    [12.34, 1234],
+    [-12.34, -1234],
+    [0, 0],
+    [0.1 + 0.2, 30],
+  ])("number %s", (value, minor) => {
+    expect(parseMoneyToMinor(value)).toBe(minor);
   });
 
   it("normalises negative zero", () => {
