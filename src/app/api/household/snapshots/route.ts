@@ -12,8 +12,16 @@ export const GET = handle("household/snapshots", async (request: Request) => {
 });
 
 export const POST = handle("household/snapshots", async (request: Request) => {
-  const body = (await request.json().catch(() => null)) as { label?: unknown } | null;
-  const label = typeof body?.label === "string" ? body.label : null;
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "invalid JSON" }, { status: 400 });
+  }
+  const label =
+    body && typeof body === "object" && typeof (body as { label?: unknown }).label === "string"
+      ? (body as { label: string }).label
+      : null;
   return NextResponse.json(takeResourceSnapshot(getWorkspaceIdFromRequest(request), label), {
     status: 201,
   });
