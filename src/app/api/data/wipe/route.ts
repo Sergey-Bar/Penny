@@ -19,7 +19,7 @@ const WIPE_WORDS = ["מחיקה", "delete"];
 
 // Plain copies of the data that live beside the database: pre-migration and pre-restore snapshots,
 // insurance documents, receipts, and statements waiting in the import folder.
-const WIPED_DIRS = ["backups", "policies", "receipts", "inbox", "import", "logs"];
+const WIPED_DIRS = ["backups", "policies", "receipts", "vault", "inbox", "import", "logs"];
 
 /**
  * Deletes everything: the database (credentials, settings, AI keys, Telegram), the key or wrapped key,

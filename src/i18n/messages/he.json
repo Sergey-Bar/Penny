@@ -6846,7 +6846,8 @@
       "reconciliation": "התאמות",
       "portfolios": "תיקים",
       "import": "ייבוא קובץ",
-      "legacy": "ייבוא ישן"
+      "legacy": "ייבוא ישן",
+      "vault": "כספת"
     },
     "views": {
       "today": "היום",
@@ -8023,5 +8024,39 @@
     "exit": "יציאה",
     "resetFailed": "לא הצלחנו לאפס את ההדגמה. נסו שוב.",
     "exitFailed": "לא הצלחנו לחזור לבית האמיתי. נסו שוב."
+  },
+  "vault": {
+    "title": "כספת מסמכים",
+    "subtitle": "מסמכי הבית, מוצפנים ונשמרים עם הנתונים שלכם.",
+    "encryptedTitle": "מוצפן במנוחה",
+    "encryptedHint": "הקבצים מוצפנים במפתח של Penny ולא יוצאים מהמחשב הזה.",
+    "file": "קובץ",
+    "displayName": "שם לתצוגה",
+    "displayNamePlaceholder": "למשל חוזה שכירות",
+    "category": "קטגוריה",
+    "upload": "העלאה",
+    "uploading": "מעלה…",
+    "uploaded": "הקובץ נוסף לכספת",
+    "uploadFailed": "הקובץ לא נוסף. נסו שוב.",
+    "deleted": "הקובץ נמחק",
+    "deleteFailed": "הקובץ לא נמחק. נסו שוב.",
+    "delete": "מחיקה",
+    "confirmDelete": "מחיקה עכשיו",
+    "cancel": "ביטול",
+    "download": "הורדה",
+    "retry": "ניסיון נוסף",
+    "loadFailed": "לא ניתן לטעון את הכספת.",
+    "emptyTitle": "אין מסמכים עדיין",
+    "emptyHint": "הוסיפו חוזה, טופס מס, פוליסה או צילום תעודה. רק אתם יכולים לפתוח אותם.",
+    "categories": {
+      "identity": "זהות",
+      "tax": "מס",
+      "property": "נדל״ן",
+      "insurance": "ביטוח",
+      "pension": "פנסיה",
+      "contract": "חוזה",
+      "receipt": "קבלה",
+      "other": "אחר"
+    }
   }
 }

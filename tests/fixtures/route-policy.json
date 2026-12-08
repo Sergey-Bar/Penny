@@ -1235,6 +1235,26 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/vault": {
+    "methods": ["GET", "POST"],
+    "roles": {
+      "GET": ["admin", "viewer", "editor"],
+      "POST": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 42991616,
+    "rateLimit": null
+  },
+  "/api/vault/[id]": {
+    "methods": ["GET", "DELETE"],
+    "roles": {
+      "GET": ["admin", "viewer", "editor"],
+      "DELETE": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/reports/net-worth-drivers": {
     "methods": ["GET"],
     "roles": {

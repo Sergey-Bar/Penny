@@ -40,7 +40,7 @@ export interface BackupPayload {
 }
 
 /** The folders under the data folder whose files belong to rows in the database. */
-export const BACKUP_FILE_DIRS = ["policies", "receipts", "inbox"] as const;
+export const BACKUP_FILE_DIRS = ["policies", "receipts", "inbox", "vault"] as const;
 
 /** Every file in those folders, keyed by its path with forward slashes. */
 export function collectDataFiles(root: string): Record<string, string> {

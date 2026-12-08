@@ -32,9 +32,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "error"
-        ]
+        "required": ["error"]
       }
     },
     "parameters": {},
@@ -150,9 +148,7 @@
   "paths": {
     "/api/access": {
       "get": {
-        "tags": [
-          "access"
-        ],
+        "tags": ["access"],
         "operationId": "get_access",
         "summary": "GET /api/access",
         "security": [],
@@ -175,18 +171,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "anon"
-          ],
+          "roles": ["anon"],
           "workspaceScoped": false,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "access"
-        ],
+        "tags": ["access"],
         "operationId": "post_access",
         "summary": "POST /api/access",
         "security": [],
@@ -212,9 +204,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "anon"
-          ],
+          "roles": ["anon"],
           "workspaceScoped": false,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -234,9 +224,7 @@
     },
     "/api/access/sessions": {
       "get": {
-        "tags": [
-          "access"
-        ],
+        "tags": ["access"],
         "operationId": "get_access_sessions",
         "summary": "GET /api/access/sessions",
         "security": [
@@ -264,20 +252,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": false,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "delete": {
-        "tags": [
-          "access"
-        ],
+        "tags": ["access"],
         "operationId": "delete_access_sessions",
         "summary": "DELETE /api/access/sessions",
         "security": [
@@ -308,11 +290,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": false,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -332,9 +310,7 @@
     },
     "/api/activity": {
       "get": {
-        "tags": [
-          "activity"
-        ],
+        "tags": ["activity"],
         "operationId": "get_activity",
         "summary": "GET /api/activity",
         "security": [
@@ -372,9 +348,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -383,9 +357,7 @@
     },
     "/api/aggregators": {
       "get": {
-        "tags": [
-          "aggregators"
-        ],
+        "tags": ["aggregators"],
         "operationId": "get_aggregators",
         "summary": "GET /api/aggregators",
         "security": [
@@ -423,9 +395,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -434,9 +404,7 @@
     },
     "/api/ai/agents": {
       "get": {
-        "tags": [
-          "ai"
-        ],
+        "tags": ["ai"],
         "operationId": "get_ai_agents",
         "summary": "GET /api/ai/agents",
         "security": [
@@ -474,9 +442,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -485,9 +451,7 @@
     },
     "/api/ai/ollama/models": {
       "get": {
-        "tags": [
-          "ai"
-        ],
+        "tags": ["ai"],
         "operationId": "get_ai_ollama_models",
         "summary": "GET /api/ai/ollama/models",
         "security": [
@@ -525,9 +489,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -536,9 +498,7 @@
     },
     "/api/ai/ollama/pull": {
       "post": {
-        "tags": [
-          "ai"
-        ],
+        "tags": ["ai"],
         "operationId": "post_ai_ollama_pull",
         "summary": "POST /api/ai/ollama/pull",
         "security": [
@@ -579,9 +539,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -601,9 +559,7 @@
     },
     "/api/alerts": {
       "get": {
-        "tags": [
-          "alerts"
-        ],
+        "tags": ["alerts"],
         "operationId": "get_alerts",
         "summary": "GET /api/alerts",
         "security": [
@@ -641,20 +597,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "alerts"
-        ],
+        "tags": ["alerts"],
         "operationId": "post_alerts",
         "summary": "POST /api/alerts",
         "security": [
@@ -695,10 +645,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -716,9 +663,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "alerts"
-        ],
+        "tags": ["alerts"],
         "operationId": "delete_alerts",
         "summary": "DELETE /api/alerts",
         "security": [
@@ -759,10 +704,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -782,9 +724,7 @@
     },
     "/api/ask": {
       "post": {
-        "tags": [
-          "ask"
-        ],
+        "tags": ["ask"],
         "operationId": "post_ask",
         "summary": "POST /api/ask",
         "security": [
@@ -825,9 +765,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -847,9 +785,7 @@
     },
     "/api/assets": {
       "get": {
-        "tags": [
-          "assets"
-        ],
+        "tags": ["assets"],
         "operationId": "get_assets",
         "summary": "GET /api/assets",
         "security": [
@@ -887,20 +823,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "assets"
-        ],
+        "tags": ["assets"],
         "operationId": "post_assets",
         "summary": "POST /api/assets",
         "security": [
@@ -941,9 +871,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -963,9 +891,7 @@
     },
     "/api/assets/{id}": {
       "put": {
-        "tags": [
-          "assets"
-        ],
+        "tags": ["assets"],
         "operationId": "put_assets_id_",
         "summary": "PUT /api/assets/[id]",
         "security": [
@@ -1017,9 +943,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -1037,9 +961,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "assets"
-        ],
+        "tags": ["assets"],
         "operationId": "delete_assets_id_",
         "summary": "DELETE /api/assets/[id]",
         "security": [
@@ -1091,9 +1013,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -1113,9 +1033,7 @@
     },
     "/api/assets/{id}/trades": {
       "get": {
-        "tags": [
-          "assets"
-        ],
+        "tags": ["assets"],
         "operationId": "get_assets_id_trades",
         "summary": "GET /api/assets/[id]/trades",
         "security": [
@@ -1164,20 +1082,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "assets"
-        ],
+        "tags": ["assets"],
         "operationId": "post_assets_id_trades",
         "summary": "POST /api/assets/[id]/trades",
         "security": [
@@ -1229,9 +1141,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -1251,9 +1161,7 @@
     },
     "/api/assets/history": {
       "get": {
-        "tags": [
-          "assets"
-        ],
+        "tags": ["assets"],
         "operationId": "get_assets_history",
         "summary": "GET /api/assets/history",
         "security": [
@@ -1291,11 +1199,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -1304,9 +1208,7 @@
     },
     "/api/assets/trades/{tradeId}": {
       "delete": {
-        "tags": [
-          "assets"
-        ],
+        "tags": ["assets"],
         "operationId": "delete_assets_trades_tradeId_",
         "summary": "DELETE /api/assets/trades/[tradeId]",
         "security": [
@@ -1358,9 +1260,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -1380,9 +1280,7 @@
     },
     "/api/backup": {
       "get": {
-        "tags": [
-          "backup"
-        ],
+        "tags": ["backup"],
         "operationId": "get_backup",
         "summary": "GET /api/backup",
         "security": [
@@ -1420,18 +1318,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "backup"
-        ],
+        "tags": ["backup"],
         "operationId": "post_backup",
         "summary": "POST /api/backup",
         "security": [
@@ -1472,9 +1366,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -1494,9 +1386,7 @@
     },
     "/api/backup/auto": {
       "get": {
-        "tags": [
-          "backup"
-        ],
+        "tags": ["backup"],
         "operationId": "get_backup_auto",
         "summary": "GET /api/backup/auto",
         "security": [
@@ -1534,18 +1424,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "backup"
-        ],
+        "tags": ["backup"],
         "operationId": "post_backup_auto",
         "summary": "POST /api/backup/auto",
         "security": [
@@ -1586,9 +1472,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -1606,9 +1490,7 @@
         }
       },
       "patch": {
-        "tags": [
-          "backup"
-        ],
+        "tags": ["backup"],
         "operationId": "patch_backup_auto",
         "summary": "PATCH /api/backup/auto",
         "security": [
@@ -1649,9 +1531,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -1671,9 +1551,7 @@
     },
     "/api/backup/restore": {
       "post": {
-        "tags": [
-          "backup"
-        ],
+        "tags": ["backup"],
         "operationId": "post_backup_restore",
         "summary": "POST /api/backup/restore",
         "security": [
@@ -1714,9 +1592,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -1736,9 +1612,7 @@
     },
     "/api/balance-forecast": {
       "get": {
-        "tags": [
-          "balance-forecast"
-        ],
+        "tags": ["balance-forecast"],
         "operationId": "get_balance-forecast",
         "summary": "GET /api/balance-forecast",
         "security": [
@@ -1776,20 +1650,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "balance-forecast"
-        ],
+        "tags": ["balance-forecast"],
         "operationId": "post_balance-forecast",
         "summary": "POST /api/balance-forecast",
         "security": [
@@ -1830,9 +1698,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -1852,9 +1718,7 @@
     },
     "/api/budgets": {
       "get": {
-        "tags": [
-          "budgets"
-        ],
+        "tags": ["budgets"],
         "operationId": "get_budgets",
         "summary": "GET /api/budgets",
         "security": [
@@ -1892,20 +1756,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "put": {
-        "tags": [
-          "budgets"
-        ],
+        "tags": ["budgets"],
         "operationId": "put_budgets",
         "summary": "PUT /api/budgets",
         "security": [
@@ -1946,10 +1804,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -1969,9 +1824,7 @@
     },
     "/api/budgets/moves": {
       "get": {
-        "tags": [
-          "budgets"
-        ],
+        "tags": ["budgets"],
         "operationId": "get_budgets_moves",
         "summary": "GET /api/budgets/moves",
         "security": [
@@ -2009,20 +1862,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "budgets"
-        ],
+        "tags": ["budgets"],
         "operationId": "post_budgets_moves",
         "summary": "POST /api/budgets/moves",
         "security": [
@@ -2063,10 +1910,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -2084,9 +1928,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "budgets"
-        ],
+        "tags": ["budgets"],
         "operationId": "delete_budgets_moves",
         "summary": "DELETE /api/budgets/moves",
         "security": [
@@ -2127,10 +1969,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -2150,9 +1989,7 @@
     },
     "/api/budgets/period": {
       "get": {
-        "tags": [
-          "budgets"
-        ],
+        "tags": ["budgets"],
         "operationId": "get_budgets_period",
         "summary": "GET /api/budgets/period",
         "security": [
@@ -2190,20 +2027,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "patch": {
-        "tags": [
-          "budgets"
-        ],
+        "tags": ["budgets"],
         "operationId": "patch_budgets_period",
         "summary": "PATCH /api/budgets/period",
         "security": [
@@ -2244,10 +2075,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -2267,9 +2095,7 @@
     },
     "/api/budgets/smoothing": {
       "get": {
-        "tags": [
-          "budgets"
-        ],
+        "tags": ["budgets"],
         "operationId": "get_budgets_smoothing",
         "summary": "GET /api/budgets/smoothing",
         "security": [
@@ -2307,11 +2133,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -2320,9 +2142,7 @@
     },
     "/api/budgets/suggest": {
       "get": {
-        "tags": [
-          "budgets"
-        ],
+        "tags": ["budgets"],
         "operationId": "get_budgets_suggest",
         "summary": "GET /api/budgets/suggest",
         "security": [
@@ -2360,11 +2180,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -2373,9 +2189,7 @@
     },
     "/api/business": {
       "get": {
-        "tags": [
-          "business"
-        ],
+        "tags": ["business"],
         "operationId": "get_business",
         "summary": "GET /api/business",
         "security": [
@@ -2413,9 +2227,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -2424,9 +2236,7 @@
     },
     "/api/business/export": {
       "get": {
-        "tags": [
-          "business"
-        ],
+        "tags": ["business"],
         "operationId": "get_business_export",
         "summary": "GET /api/business/export",
         "security": [
@@ -2464,9 +2274,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -2475,9 +2283,7 @@
     },
     "/api/business/profile": {
       "get": {
-        "tags": [
-          "business"
-        ],
+        "tags": ["business"],
         "operationId": "get_business_profile",
         "summary": "GET /api/business/profile",
         "security": [
@@ -2515,20 +2321,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "business"
-        ],
+        "tags": ["business"],
         "operationId": "post_business_profile",
         "summary": "POST /api/business/profile",
         "security": [
@@ -2569,10 +2369,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -2592,9 +2389,7 @@
     },
     "/api/business/vat": {
       "get": {
-        "tags": [
-          "business"
-        ],
+        "tags": ["business"],
         "operationId": "get_business_vat",
         "summary": "GET /api/business/vat",
         "security": [
@@ -2632,11 +2427,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -2645,9 +2436,7 @@
     },
     "/api/calendar": {
       "get": {
-        "tags": [
-          "calendar"
-        ],
+        "tags": ["calendar"],
         "operationId": "get_calendar",
         "summary": "GET /api/calendar",
         "security": [
@@ -2685,20 +2474,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "calendar"
-        ],
+        "tags": ["calendar"],
         "operationId": "post_calendar",
         "summary": "POST /api/calendar",
         "security": [
@@ -2739,10 +2522,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -2760,9 +2540,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "calendar"
-        ],
+        "tags": ["calendar"],
         "operationId": "delete_calendar",
         "summary": "DELETE /api/calendar",
         "security": [
@@ -2803,10 +2581,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -2826,9 +2601,7 @@
     },
     "/api/cash-ahead": {
       "get": {
-        "tags": [
-          "cash-ahead"
-        ],
+        "tags": ["cash-ahead"],
         "operationId": "get_cash-ahead",
         "summary": "GET /api/cash-ahead",
         "security": [
@@ -2866,11 +2639,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -2879,9 +2648,7 @@
     },
     "/api/cashflow-health": {
       "get": {
-        "tags": [
-          "cashflow-health"
-        ],
+        "tags": ["cashflow-health"],
         "operationId": "get_cashflow-health",
         "summary": "GET /api/cashflow-health",
         "security": [
@@ -2919,9 +2686,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -2930,9 +2695,7 @@
     },
     "/api/categories": {
       "get": {
-        "tags": [
-          "categories"
-        ],
+        "tags": ["categories"],
         "operationId": "get_categories",
         "summary": "GET /api/categories",
         "security": [
@@ -2970,20 +2733,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "categories"
-        ],
+        "tags": ["categories"],
         "operationId": "post_categories",
         "summary": "POST /api/categories",
         "security": [
@@ -3024,10 +2781,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -3047,9 +2801,7 @@
     },
     "/api/categories/{id}": {
       "patch": {
-        "tags": [
-          "categories"
-        ],
+        "tags": ["categories"],
         "operationId": "patch_categories_id_",
         "summary": "PATCH /api/categories/[id]",
         "security": [
@@ -3101,10 +2853,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -3122,9 +2871,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "categories"
-        ],
+        "tags": ["categories"],
         "operationId": "delete_categories_id_",
         "summary": "DELETE /api/categories/[id]",
         "security": [
@@ -3176,10 +2923,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -3199,9 +2943,7 @@
     },
     "/api/categories/{id}/detail": {
       "get": {
-        "tags": [
-          "categories"
-        ],
+        "tags": ["categories"],
         "operationId": "get_categories_id_detail",
         "summary": "GET /api/categories/[id]/detail",
         "security": [
@@ -3250,11 +2992,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -3263,9 +3001,7 @@
     },
     "/api/categories/budget-modes": {
       "put": {
-        "tags": [
-          "categories"
-        ],
+        "tags": ["categories"],
         "operationId": "put_categories_budget-modes",
         "summary": "PUT /api/categories/budget-modes",
         "security": [
@@ -3306,10 +3042,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -3329,9 +3062,7 @@
     },
     "/api/categorize/apply": {
       "post": {
-        "tags": [
-          "categorize"
-        ],
+        "tags": ["categorize"],
         "operationId": "post_categorize_apply",
         "summary": "POST /api/categorize/apply",
         "security": [
@@ -3372,9 +3103,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -3394,9 +3123,7 @@
     },
     "/api/categorize/preview": {
       "post": {
-        "tags": [
-          "categorize"
-        ],
+        "tags": ["categorize"],
         "operationId": "post_categorize_preview",
         "summary": "POST /api/categorize/preview",
         "security": [
@@ -3437,9 +3164,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -3459,9 +3184,7 @@
     },
     "/api/control": {
       "get": {
-        "tags": [
-          "control"
-        ],
+        "tags": ["control"],
         "operationId": "get_control",
         "summary": "GET /api/control",
         "security": [
@@ -3499,20 +3222,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "control"
-        ],
+        "tags": ["control"],
         "operationId": "post_control",
         "summary": "POST /api/control",
         "security": [
@@ -3553,10 +3270,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -3576,9 +3290,7 @@
     },
     "/api/credit-scores": {
       "get": {
-        "tags": [
-          "credit-scores"
-        ],
+        "tags": ["credit-scores"],
         "operationId": "get_credit-scores",
         "summary": "GET /api/credit-scores",
         "security": [
@@ -3616,18 +3328,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "credit-scores"
-        ],
+        "tags": ["credit-scores"],
         "operationId": "post_credit-scores",
         "summary": "POST /api/credit-scores",
         "security": [
@@ -3668,9 +3376,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -3690,9 +3396,7 @@
     },
     "/api/credit-scores/{id}": {
       "delete": {
-        "tags": [
-          "credit-scores"
-        ],
+        "tags": ["credit-scores"],
         "operationId": "delete_credit-scores_id_",
         "summary": "DELETE /api/credit-scores/[id]",
         "security": [
@@ -3744,9 +3448,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -3766,9 +3468,7 @@
     },
     "/api/currencies": {
       "get": {
-        "tags": [
-          "currencies"
-        ],
+        "tags": ["currencies"],
         "operationId": "get_currencies",
         "summary": "GET /api/currencies",
         "security": [
@@ -3806,9 +3506,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -3817,9 +3515,7 @@
     },
     "/api/data/export": {
       "get": {
-        "tags": [
-          "data"
-        ],
+        "tags": ["data"],
         "operationId": "get_data_export",
         "summary": "GET /api/data/export",
         "security": [
@@ -3857,9 +3553,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -3868,9 +3562,7 @@
     },
     "/api/data/transactions": {
       "delete": {
-        "tags": [
-          "data"
-        ],
+        "tags": ["data"],
         "operationId": "delete_data_transactions",
         "summary": "DELETE /api/data/transactions",
         "security": [
@@ -3911,9 +3603,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -3933,9 +3623,7 @@
     },
     "/api/data/wipe": {
       "post": {
-        "tags": [
-          "data"
-        ],
+        "tags": ["data"],
         "operationId": "post_data_wipe",
         "summary": "POST /api/data/wipe",
         "security": [
@@ -3976,9 +3664,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -3998,9 +3684,7 @@
     },
     "/api/demo": {
       "get": {
-        "tags": [
-          "demo"
-        ],
+        "tags": ["demo"],
         "operationId": "get_demo",
         "summary": "GET /api/demo",
         "security": [
@@ -4038,18 +3722,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "demo"
-        ],
+        "tags": ["demo"],
         "operationId": "post_demo",
         "summary": "POST /api/demo",
         "security": [
@@ -4090,9 +3770,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -4112,9 +3790,7 @@
     },
     "/api/demo/reset": {
       "post": {
-        "tags": [
-          "demo"
-        ],
+        "tags": ["demo"],
         "operationId": "post_demo_reset",
         "summary": "POST /api/demo/reset",
         "security": [
@@ -4155,9 +3831,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -4177,9 +3851,7 @@
     },
     "/api/device-tokens": {
       "get": {
-        "tags": [
-          "device-tokens"
-        ],
+        "tags": ["device-tokens"],
         "operationId": "get_device-tokens",
         "summary": "GET /api/device-tokens",
         "security": [
@@ -4217,18 +3889,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "device-tokens"
-        ],
+        "tags": ["device-tokens"],
         "operationId": "post_device-tokens",
         "summary": "POST /api/device-tokens",
         "security": [
@@ -4269,9 +3937,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -4289,9 +3955,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "device-tokens"
-        ],
+        "tags": ["device-tokens"],
         "operationId": "delete_device-tokens",
         "summary": "DELETE /api/device-tokens",
         "security": [
@@ -4332,9 +3996,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -4354,9 +4016,7 @@
     },
     "/api/diagnostics": {
       "get": {
-        "tags": [
-          "diagnostics"
-        ],
+        "tags": ["diagnostics"],
         "operationId": "get_diagnostics",
         "summary": "GET /api/diagnostics",
         "security": [
@@ -4394,9 +4054,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -4405,9 +4063,7 @@
     },
     "/api/e2e/reset": {
       "post": {
-        "tags": [
-          "e2e"
-        ],
+        "tags": ["e2e"],
         "operationId": "post_e2e_reset",
         "summary": "POST /api/e2e/reset",
         "security": [
@@ -4438,9 +4094,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": false,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -4460,9 +4114,7 @@
     },
     "/api/excluded-merchants": {
       "get": {
-        "tags": [
-          "excluded-merchants"
-        ],
+        "tags": ["excluded-merchants"],
         "operationId": "get_excluded-merchants",
         "summary": "GET /api/excluded-merchants",
         "security": [
@@ -4500,9 +4152,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -4511,9 +4161,7 @@
     },
     "/api/excluded-merchants/{id}": {
       "delete": {
-        "tags": [
-          "excluded-merchants"
-        ],
+        "tags": ["excluded-merchants"],
         "operationId": "delete_excluded-merchants_id_",
         "summary": "DELETE /api/excluded-merchants/[id]",
         "security": [
@@ -4565,9 +4213,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -4587,9 +4233,7 @@
     },
     "/api/fi": {
       "get": {
-        "tags": [
-          "fi"
-        ],
+        "tags": ["fi"],
         "operationId": "get_fi",
         "summary": "GET /api/fi",
         "security": [
@@ -4627,11 +4271,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -4640,9 +4280,7 @@
     },
     "/api/flow-matches": {
       "get": {
-        "tags": [
-          "flow-matches"
-        ],
+        "tags": ["flow-matches"],
         "operationId": "get_flow-matches",
         "summary": "GET /api/flow-matches",
         "security": [
@@ -4680,9 +4318,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -4691,9 +4327,7 @@
     },
     "/api/flow-matches/{id}": {
       "delete": {
-        "tags": [
-          "flow-matches"
-        ],
+        "tags": ["flow-matches"],
         "operationId": "delete_flow-matches_id_",
         "summary": "DELETE /api/flow-matches/[id]",
         "security": [
@@ -4745,9 +4379,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -4767,9 +4399,7 @@
     },
     "/api/funds": {
       "get": {
-        "tags": [
-          "funds"
-        ],
+        "tags": ["funds"],
         "operationId": "get_funds",
         "summary": "GET /api/funds",
         "security": [
@@ -4807,9 +4437,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -4818,9 +4446,7 @@
     },
     "/api/health": {
       "get": {
-        "tags": [
-          "health"
-        ],
+        "tags": ["health"],
         "operationId": "get_health",
         "summary": "GET /api/health",
         "security": [],
@@ -4843,9 +4469,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "anon"
-          ],
+          "roles": ["anon"],
           "workspaceScoped": false,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -4854,9 +4478,7 @@
     },
     "/api/health/ready": {
       "get": {
-        "tags": [
-          "health"
-        ],
+        "tags": ["health"],
         "operationId": "get_health_ready",
         "summary": "GET /api/health/ready",
         "security": [],
@@ -4879,9 +4501,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "anon"
-          ],
+          "roles": ["anon"],
           "workspaceScoped": false,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -4890,9 +4510,7 @@
     },
     "/api/home": {
       "get": {
-        "tags": [
-          "home"
-        ],
+        "tags": ["home"],
         "operationId": "get_home",
         "summary": "GET /api/home",
         "security": [
@@ -4930,11 +4548,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -4943,9 +4557,7 @@
     },
     "/api/import": {
       "get": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "get_import",
         "summary": "GET /api/import",
         "security": [
@@ -4983,20 +4595,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "post_import",
         "summary": "POST /api/import",
         "security": [
@@ -5037,10 +4643,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
@@ -5058,9 +4661,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "delete_import",
         "summary": "DELETE /api/import",
         "security": [
@@ -5101,10 +4702,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
@@ -5124,9 +4722,7 @@
     },
     "/api/import/accounts": {
       "get": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "get_import_accounts",
         "summary": "GET /api/import/accounts",
         "security": [
@@ -5164,20 +4760,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "post_import_accounts",
         "summary": "POST /api/import/accounts",
         "security": [
@@ -5218,10 +4808,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
@@ -5241,9 +4828,7 @@
     },
     "/api/import/batch/{id}": {
       "get": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "get_import_batch_id_",
         "summary": "GET /api/import/batch/[id]",
         "security": [
@@ -5292,20 +4877,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
         }
       },
       "delete": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "delete_import_batch_id_",
         "summary": "DELETE /api/import/batch/[id]",
         "security": [
@@ -5357,10 +4936,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
@@ -5380,9 +4956,7 @@
     },
     "/api/import/batch/{id}/reclassify": {
       "post": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "post_import_batch_id_reclassify",
         "summary": "POST /api/import/batch/[id]/reclassify",
         "security": [
@@ -5434,10 +5008,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
@@ -5457,9 +5028,7 @@
     },
     "/api/import/batches": {
       "get": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "get_import_batches",
         "summary": "GET /api/import/batches",
         "security": [
@@ -5497,11 +5066,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
@@ -5510,9 +5075,7 @@
     },
     "/api/import/document": {
       "post": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "post_import_document",
         "summary": "POST /api/import/document",
         "security": [
@@ -5553,10 +5116,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
@@ -5567,9 +5127,7 @@
             "multipart/form-data": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "file"
-                ],
+                "required": ["file"],
                 "properties": {
                   "file": {
                     "type": "string",
@@ -5584,9 +5142,7 @@
     },
     "/api/import/flag": {
       "get": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "get_import_flag",
         "summary": "GET /api/import/flag",
         "security": [
@@ -5624,20 +5180,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
         }
       },
       "put": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "put_import_flag",
         "summary": "PUT /api/import/flag",
         "security": [
@@ -5678,10 +5228,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
@@ -5701,9 +5248,7 @@
     },
     "/api/import/folder": {
       "get": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "get_import_folder",
         "summary": "GET /api/import/folder",
         "security": [
@@ -5741,20 +5286,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "post_import_folder",
         "summary": "POST /api/import/folder",
         "security": [
@@ -5795,9 +5334,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
@@ -5815,9 +5352,7 @@
         }
       },
       "patch": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "patch_import_folder",
         "summary": "PATCH /api/import/folder",
         "security": [
@@ -5858,9 +5393,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
@@ -5880,9 +5413,7 @@
     },
     "/api/import/forget": {
       "post": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "post_import_forget",
         "summary": "POST /api/import/forget",
         "security": [
@@ -5923,10 +5454,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
@@ -5946,9 +5474,7 @@
     },
     "/api/import/group/{groupId}": {
       "get": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "get_import_group_groupId_",
         "summary": "GET /api/import/group/[groupId]",
         "security": [
@@ -5997,20 +5523,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
         }
       },
       "delete": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "delete_import_group_groupId_",
         "summary": "DELETE /api/import/group/[groupId]",
         "security": [
@@ -6062,10 +5582,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
@@ -6085,9 +5602,7 @@
     },
     "/api/import/inbox": {
       "post": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "post_import_inbox",
         "summary": "POST /api/import/inbox",
         "security": [
@@ -6128,10 +5643,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
@@ -6151,9 +5663,7 @@
     },
     "/api/import/parse": {
       "post": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "post_import_parse",
         "summary": "POST /api/import/parse",
         "security": [
@@ -6194,10 +5704,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
@@ -6217,9 +5724,7 @@
     },
     "/api/import/parse/{parseId}": {
       "get": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "get_import_parse_parseId_",
         "summary": "GET /api/import/parse/[parseId]",
         "security": [
@@ -6268,11 +5773,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
@@ -6281,9 +5782,7 @@
     },
     "/api/import/pending": {
       "get": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "get_import_pending",
         "summary": "GET /api/import/pending",
         "security": [
@@ -6321,11 +5820,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
@@ -6334,9 +5829,7 @@
     },
     "/api/import/pending/{id}": {
       "post": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "post_import_pending_id_",
         "summary": "POST /api/import/pending/[id]",
         "security": [
@@ -6388,10 +5881,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
@@ -6411,9 +5901,7 @@
     },
     "/api/import/preview": {
       "post": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "post_import_preview",
         "summary": "POST /api/import/preview",
         "security": [
@@ -6454,10 +5942,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
@@ -6477,9 +5962,7 @@
     },
     "/api/import/profiles": {
       "get": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "get_import_profiles",
         "summary": "GET /api/import/profiles",
         "security": [
@@ -6517,20 +6000,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
         }
       },
       "put": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "put_import_profiles",
         "summary": "PUT /api/import/profiles",
         "security": [
@@ -6571,10 +6048,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
@@ -6594,9 +6068,7 @@
     },
     "/api/import/save": {
       "post": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "post_import_save",
         "summary": "POST /api/import/save",
         "security": [
@@ -6637,10 +6109,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
@@ -6660,9 +6129,7 @@
     },
     "/api/import/sheet": {
       "get": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "get_import_sheet",
         "summary": "GET /api/import/sheet",
         "security": [
@@ -6700,20 +6167,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "post_import_sheet",
         "summary": "POST /api/import/sheet",
         "security": [
@@ -6754,10 +6215,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
@@ -6775,9 +6233,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "delete_import_sheet",
         "summary": "DELETE /api/import/sheet",
         "security": [
@@ -6818,10 +6274,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
@@ -6841,9 +6294,7 @@
     },
     "/api/import/sheet/suggest": {
       "post": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "post_import_sheet_suggest",
         "summary": "POST /api/import/sheet/suggest",
         "security": [
@@ -6884,10 +6335,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
@@ -6907,9 +6355,7 @@
     },
     "/api/import/suggest": {
       "post": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "post_import_suggest",
         "summary": "POST /api/import/suggest",
         "security": [
@@ -6950,10 +6396,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
@@ -6973,9 +6416,7 @@
     },
     "/api/import/text": {
       "post": {
-        "tags": [
-          "import"
-        ],
+        "tags": ["import"],
         "operationId": "post_import_text",
         "summary": "POST /api/import/text",
         "security": [
@@ -7016,10 +6457,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 16777216,
           "rateLimit": null
@@ -7039,9 +6477,7 @@
     },
     "/api/inbox": {
       "get": {
-        "tags": [
-          "inbox"
-        ],
+        "tags": ["inbox"],
         "operationId": "get_inbox",
         "summary": "GET /api/inbox",
         "security": [
@@ -7079,11 +6515,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -7092,9 +6524,7 @@
     },
     "/api/inbox/{id}": {
       "get": {
-        "tags": [
-          "inbox"
-        ],
+        "tags": ["inbox"],
         "operationId": "get_inbox_id_",
         "summary": "GET /api/inbox/[id]",
         "security": [
@@ -7143,20 +6573,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "patch": {
-        "tags": [
-          "inbox"
-        ],
+        "tags": ["inbox"],
         "operationId": "patch_inbox_id_",
         "summary": "PATCH /api/inbox/[id]",
         "security": [
@@ -7208,10 +6632,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -7229,9 +6650,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "inbox"
-        ],
+        "tags": ["inbox"],
         "operationId": "delete_inbox_id_",
         "summary": "DELETE /api/inbox/[id]",
         "security": [
@@ -7283,10 +6702,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -7306,9 +6722,7 @@
     },
     "/api/insights": {
       "get": {
-        "tags": [
-          "insights"
-        ],
+        "tags": ["insights"],
         "operationId": "get_insights",
         "summary": "GET /api/insights",
         "security": [
@@ -7346,11 +6760,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -7359,9 +6769,7 @@
     },
     "/api/insurance": {
       "get": {
-        "tags": [
-          "insurance"
-        ],
+        "tags": ["insurance"],
         "operationId": "get_insurance",
         "summary": "GET /api/insurance",
         "security": [
@@ -7399,20 +6807,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "insurance"
-        ],
+        "tags": ["insurance"],
         "operationId": "post_insurance",
         "summary": "POST /api/insurance",
         "security": [
@@ -7453,10 +6855,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -7476,9 +6875,7 @@
     },
     "/api/insurance/{id}": {
       "patch": {
-        "tags": [
-          "insurance"
-        ],
+        "tags": ["insurance"],
         "operationId": "patch_insurance_id_",
         "summary": "PATCH /api/insurance/[id]",
         "security": [
@@ -7530,10 +6927,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -7551,9 +6945,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "insurance"
-        ],
+        "tags": ["insurance"],
         "operationId": "delete_insurance_id_",
         "summary": "DELETE /api/insurance/[id]",
         "security": [
@@ -7605,10 +6997,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -7628,9 +7017,7 @@
     },
     "/api/insurance/{id}/documents": {
       "post": {
-        "tags": [
-          "insurance"
-        ],
+        "tags": ["insurance"],
         "operationId": "post_insurance_id_documents",
         "summary": "POST /api/insurance/[id]/documents",
         "security": [
@@ -7682,10 +7069,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -7705,9 +7089,7 @@
     },
     "/api/insurance/documents/{docId}": {
       "get": {
-        "tags": [
-          "insurance"
-        ],
+        "tags": ["insurance"],
         "operationId": "get_insurance_documents_docId_",
         "summary": "GET /api/insurance/documents/[docId]",
         "security": [
@@ -7756,20 +7138,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "patch": {
-        "tags": [
-          "insurance"
-        ],
+        "tags": ["insurance"],
         "operationId": "patch_insurance_documents_docId_",
         "summary": "PATCH /api/insurance/documents/[docId]",
         "security": [
@@ -7821,10 +7197,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -7842,9 +7215,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "insurance"
-        ],
+        "tags": ["insurance"],
         "operationId": "delete_insurance_documents_docId_",
         "summary": "DELETE /api/insurance/documents/[docId]",
         "security": [
@@ -7896,10 +7267,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -7919,9 +7287,7 @@
     },
     "/api/integrations": {
       "get": {
-        "tags": [
-          "integrations"
-        ],
+        "tags": ["integrations"],
         "operationId": "get_integrations",
         "summary": "GET /api/integrations",
         "security": [
@@ -7959,9 +7325,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -7970,9 +7334,7 @@
     },
     "/api/integrations/{id}": {
       "get": {
-        "tags": [
-          "integrations"
-        ],
+        "tags": ["integrations"],
         "operationId": "get_integrations_id_",
         "summary": "GET /api/integrations/[id]",
         "security": [
@@ -8021,18 +7383,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "patch": {
-        "tags": [
-          "integrations"
-        ],
+        "tags": ["integrations"],
         "operationId": "patch_integrations_id_",
         "summary": "PATCH /api/integrations/[id]",
         "security": [
@@ -8084,9 +7442,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -8104,9 +7460,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "integrations"
-        ],
+        "tags": ["integrations"],
         "operationId": "delete_integrations_id_",
         "summary": "DELETE /api/integrations/[id]",
         "security": [
@@ -8158,9 +7512,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -8180,9 +7532,7 @@
     },
     "/api/integrations/{id}/wise-statement": {
       "post": {
-        "tags": [
-          "integrations"
-        ],
+        "tags": ["integrations"],
         "operationId": "post_integrations_id_wise-statement",
         "summary": "POST /api/integrations/[id]/wise-statement",
         "security": [
@@ -8234,9 +7584,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -8247,9 +7595,7 @@
             "multipart/form-data": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "file"
-                ],
+                "required": ["file"],
                 "properties": {
                   "file": {
                     "type": "string",
@@ -8264,9 +7610,7 @@
     },
     "/api/lan": {
       "get": {
-        "tags": [
-          "lan"
-        ],
+        "tags": ["lan"],
         "operationId": "get_lan",
         "summary": "GET /api/lan",
         "security": [
@@ -8304,18 +7648,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "lan"
-        ],
+        "tags": ["lan"],
         "operationId": "post_lan",
         "summary": "POST /api/lan",
         "security": [
@@ -8356,9 +7696,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -8378,9 +7716,7 @@
     },
     "/api/legacy": {
       "get": {
-        "tags": [
-          "legacy"
-        ],
+        "tags": ["legacy"],
         "operationId": "get_legacy",
         "summary": "GET /api/legacy",
         "security": [
@@ -8418,18 +7754,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "put": {
-        "tags": [
-          "legacy"
-        ],
+        "tags": ["legacy"],
         "operationId": "put_legacy",
         "summary": "PUT /api/legacy",
         "security": [
@@ -8470,9 +7802,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -8492,9 +7822,7 @@
     },
     "/api/legacy/export": {
       "get": {
-        "tags": [
-          "legacy"
-        ],
+        "tags": ["legacy"],
         "operationId": "get_legacy_export",
         "summary": "GET /api/legacy/export",
         "security": [
@@ -8532,18 +7860,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "legacy"
-        ],
+        "tags": ["legacy"],
         "operationId": "post_legacy_export",
         "summary": "POST /api/legacy/export",
         "security": [
@@ -8584,9 +7908,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -8604,9 +7926,7 @@
         }
       },
       "patch": {
-        "tags": [
-          "legacy"
-        ],
+        "tags": ["legacy"],
         "operationId": "patch_legacy_export",
         "summary": "PATCH /api/legacy/export",
         "security": [
@@ -8647,9 +7967,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -8669,9 +7987,7 @@
     },
     "/api/life": {
       "get": {
-        "tags": [
-          "life"
-        ],
+        "tags": ["life"],
         "operationId": "get_life",
         "summary": "GET /api/life",
         "security": [
@@ -8709,18 +8025,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "put": {
-        "tags": [
-          "life"
-        ],
+        "tags": ["life"],
         "operationId": "put_life",
         "summary": "PUT /api/life",
         "security": [
@@ -8761,9 +8073,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -8783,9 +8093,7 @@
     },
     "/api/lock": {
       "get": {
-        "tags": [
-          "lock"
-        ],
+        "tags": ["lock"],
         "operationId": "get_lock",
         "summary": "GET /api/lock",
         "security": [
@@ -8823,18 +8131,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "lock"
-        ],
+        "tags": ["lock"],
         "operationId": "post_lock",
         "summary": "POST /api/lock",
         "security": [
@@ -8875,9 +8179,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -8897,9 +8199,7 @@
     },
     "/api/lock/unlock": {
       "post": {
-        "tags": [
-          "lock"
-        ],
+        "tags": ["lock"],
         "operationId": "post_lock_unlock",
         "summary": "POST /api/lock/unlock",
         "security": [],
@@ -8925,9 +8225,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "anon"
-          ],
+          "roles": ["anon"],
           "workspaceScoped": false,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -8947,9 +8245,7 @@
     },
     "/api/markets": {
       "get": {
-        "tags": [
-          "markets"
-        ],
+        "tags": ["markets"],
         "operationId": "get_markets",
         "summary": "GET /api/markets",
         "security": [
@@ -8987,9 +8283,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -8998,9 +8292,7 @@
     },
     "/api/markets/watchlist": {
       "get": {
-        "tags": [
-          "markets"
-        ],
+        "tags": ["markets"],
         "operationId": "get_markets_watchlist",
         "summary": "GET /api/markets/watchlist",
         "security": [
@@ -9038,18 +8330,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "markets"
-        ],
+        "tags": ["markets"],
         "operationId": "post_markets_watchlist",
         "summary": "POST /api/markets/watchlist",
         "security": [
@@ -9090,9 +8378,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -9110,9 +8396,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "markets"
-        ],
+        "tags": ["markets"],
         "operationId": "delete_markets_watchlist",
         "summary": "DELETE /api/markets/watchlist",
         "security": [
@@ -9153,9 +8437,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -9175,9 +8457,7 @@
     },
     "/api/notifications": {
       "get": {
-        "tags": [
-          "notifications"
-        ],
+        "tags": ["notifications"],
         "operationId": "get_notifications",
         "summary": "GET /api/notifications",
         "security": [
@@ -9215,11 +8495,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -9228,9 +8504,7 @@
     },
     "/api/ops/jobs/{id}/cancel": {
       "post": {
-        "tags": [
-          "ops"
-        ],
+        "tags": ["ops"],
         "operationId": "post_ops_jobs_id_cancel",
         "summary": "POST /api/ops/jobs/[id]/cancel",
         "security": [
@@ -9282,9 +8556,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -9304,9 +8576,7 @@
     },
     "/api/ops/jobs/{id}/retry": {
       "post": {
-        "tags": [
-          "ops"
-        ],
+        "tags": ["ops"],
         "operationId": "post_ops_jobs_id_retry",
         "summary": "POST /api/ops/jobs/[id]/retry",
         "security": [
@@ -9358,9 +8628,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -9380,9 +8648,7 @@
     },
     "/api/ops/metrics": {
       "get": {
-        "tags": [
-          "ops"
-        ],
+        "tags": ["ops"],
         "operationId": "get_ops_metrics",
         "summary": "GET /api/ops/metrics",
         "security": [
@@ -9420,9 +8686,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -9431,9 +8695,7 @@
     },
     "/api/ops/status": {
       "get": {
-        "tags": [
-          "ops"
-        ],
+        "tags": ["ops"],
         "operationId": "get_ops_status",
         "summary": "GET /api/ops/status",
         "security": [
@@ -9471,9 +8733,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -9482,9 +8742,7 @@
     },
     "/api/overdraft": {
       "get": {
-        "tags": [
-          "overdraft"
-        ],
+        "tags": ["overdraft"],
         "operationId": "get_overdraft",
         "summary": "GET /api/overdraft",
         "security": [
@@ -9522,9 +8780,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -9533,9 +8789,7 @@
     },
     "/api/overview": {
       "get": {
-        "tags": [
-          "overview"
-        ],
+        "tags": ["overview"],
         "operationId": "get_overview",
         "summary": "GET /api/overview",
         "security": [
@@ -9573,11 +8827,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -9586,9 +8836,7 @@
     },
     "/api/payees": {
       "get": {
-        "tags": [
-          "payees"
-        ],
+        "tags": ["payees"],
         "operationId": "get_payees",
         "summary": "GET /api/payees",
         "security": [
@@ -9626,20 +8874,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "payees"
-        ],
+        "tags": ["payees"],
         "operationId": "post_payees",
         "summary": "POST /api/payees",
         "security": [
@@ -9680,10 +8922,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -9703,9 +8942,7 @@
     },
     "/api/pension": {
       "get": {
-        "tags": [
-          "pension"
-        ],
+        "tags": ["pension"],
         "operationId": "get_pension",
         "summary": "GET /api/pension",
         "security": [
@@ -9743,18 +8980,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "pension"
-        ],
+        "tags": ["pension"],
         "operationId": "post_pension",
         "summary": "POST /api/pension",
         "security": [
@@ -9795,9 +9028,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -9815,9 +9046,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "pension"
-        ],
+        "tags": ["pension"],
         "operationId": "delete_pension",
         "summary": "DELETE /api/pension",
         "security": [
@@ -9858,9 +9087,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -9880,9 +9107,7 @@
     },
     "/api/pension/report": {
       "get": {
-        "tags": [
-          "pension"
-        ],
+        "tags": ["pension"],
         "operationId": "get_pension_report",
         "summary": "GET /api/pension/report",
         "security": [
@@ -9920,18 +9145,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "pension"
-        ],
+        "tags": ["pension"],
         "operationId": "post_pension_report",
         "summary": "POST /api/pension/report",
         "security": [
@@ -9972,9 +9193,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -9994,9 +9213,7 @@
     },
     "/api/periodic": {
       "get": {
-        "tags": [
-          "periodic"
-        ],
+        "tags": ["periodic"],
         "operationId": "get_periodic",
         "summary": "GET /api/periodic",
         "security": [
@@ -10034,20 +9251,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "periodic"
-        ],
+        "tags": ["periodic"],
         "operationId": "post_periodic",
         "summary": "POST /api/periodic",
         "security": [
@@ -10088,10 +9299,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -10109,9 +9317,7 @@
         }
       },
       "put": {
-        "tags": [
-          "periodic"
-        ],
+        "tags": ["periodic"],
         "operationId": "put_periodic",
         "summary": "PUT /api/periodic",
         "security": [
@@ -10152,10 +9358,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -10173,9 +9376,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "periodic"
-        ],
+        "tags": ["periodic"],
         "operationId": "delete_periodic",
         "summary": "DELETE /api/periodic",
         "security": [
@@ -10216,10 +9417,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -10239,9 +9437,7 @@
     },
     "/api/person-loans": {
       "get": {
-        "tags": [
-          "person-loans"
-        ],
+        "tags": ["person-loans"],
         "operationId": "get_person-loans",
         "summary": "GET /api/person-loans",
         "security": [
@@ -10279,20 +9475,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "person-loans"
-        ],
+        "tags": ["person-loans"],
         "operationId": "post_person-loans",
         "summary": "POST /api/person-loans",
         "security": [
@@ -10333,10 +9523,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -10354,9 +9541,7 @@
         }
       },
       "patch": {
-        "tags": [
-          "person-loans"
-        ],
+        "tags": ["person-loans"],
         "operationId": "patch_person-loans",
         "summary": "PATCH /api/person-loans",
         "security": [
@@ -10397,10 +9582,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -10418,9 +9600,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "person-loans"
-        ],
+        "tags": ["person-loans"],
         "operationId": "delete_person-loans",
         "summary": "DELETE /api/person-loans",
         "security": [
@@ -10461,10 +9641,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -10484,9 +9661,7 @@
     },
     "/api/pip/briefing": {
       "get": {
-        "tags": [
-          "pip"
-        ],
+        "tags": ["pip"],
         "operationId": "get_pip_briefing",
         "summary": "GET /api/pip/briefing",
         "security": [
@@ -10524,20 +9699,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "pip"
-        ],
+        "tags": ["pip"],
         "operationId": "post_pip_briefing",
         "summary": "POST /api/pip/briefing",
         "security": [
@@ -10578,10 +9747,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -10599,9 +9765,7 @@
         }
       },
       "put": {
-        "tags": [
-          "pip"
-        ],
+        "tags": ["pip"],
         "operationId": "put_pip_briefing",
         "summary": "PUT /api/pip/briefing",
         "security": [
@@ -10642,10 +9806,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -10665,9 +9826,7 @@
     },
     "/api/pip/chat": {
       "post": {
-        "tags": [
-          "pip"
-        ],
+        "tags": ["pip"],
         "operationId": "post_pip_chat",
         "summary": "POST /api/pip/chat",
         "security": [
@@ -10708,11 +9867,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -10732,9 +9887,7 @@
     },
     "/api/pip/consent": {
       "get": {
-        "tags": [
-          "pip"
-        ],
+        "tags": ["pip"],
         "operationId": "get_pip_consent",
         "summary": "GET /api/pip/consent",
         "security": [
@@ -10772,20 +9925,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "put": {
-        "tags": [
-          "pip"
-        ],
+        "tags": ["pip"],
         "operationId": "put_pip_consent",
         "summary": "PUT /api/pip/consent",
         "security": [
@@ -10826,10 +9973,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -10849,9 +9993,7 @@
     },
     "/api/pip/data": {
       "get": {
-        "tags": [
-          "pip"
-        ],
+        "tags": ["pip"],
         "operationId": "get_pip_data",
         "summary": "GET /api/pip/data",
         "security": [
@@ -10889,20 +10031,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "delete": {
-        "tags": [
-          "pip"
-        ],
+        "tags": ["pip"],
         "operationId": "delete_pip_data",
         "summary": "DELETE /api/pip/data",
         "security": [
@@ -10943,9 +10079,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -10965,9 +10099,7 @@
     },
     "/api/pip/eval": {
       "post": {
-        "tags": [
-          "pip"
-        ],
+        "tags": ["pip"],
         "operationId": "post_pip_eval",
         "summary": "POST /api/pip/eval",
         "security": [
@@ -11008,10 +10140,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -11031,9 +10160,7 @@
     },
     "/api/pip/kill": {
       "get": {
-        "tags": [
-          "pip"
-        ],
+        "tags": ["pip"],
         "operationId": "get_pip_kill",
         "summary": "GET /api/pip/kill",
         "security": [
@@ -11071,20 +10198,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "pip"
-        ],
+        "tags": ["pip"],
         "operationId": "post_pip_kill",
         "summary": "POST /api/pip/kill",
         "security": [
@@ -11125,10 +10246,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -11148,9 +10266,7 @@
     },
     "/api/pip/memory": {
       "get": {
-        "tags": [
-          "pip"
-        ],
+        "tags": ["pip"],
         "operationId": "get_pip_memory",
         "summary": "GET /api/pip/memory",
         "security": [
@@ -11188,20 +10304,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "pip"
-        ],
+        "tags": ["pip"],
         "operationId": "post_pip_memory",
         "summary": "POST /api/pip/memory",
         "security": [
@@ -11242,10 +10352,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -11263,9 +10370,7 @@
         }
       },
       "put": {
-        "tags": [
-          "pip"
-        ],
+        "tags": ["pip"],
         "operationId": "put_pip_memory",
         "summary": "PUT /api/pip/memory",
         "security": [
@@ -11306,10 +10411,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -11327,9 +10429,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "pip"
-        ],
+        "tags": ["pip"],
         "operationId": "delete_pip_memory",
         "summary": "DELETE /api/pip/memory",
         "security": [
@@ -11370,10 +10470,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -11393,9 +10490,7 @@
     },
     "/api/pip/status": {
       "get": {
-        "tags": [
-          "pip"
-        ],
+        "tags": ["pip"],
         "operationId": "get_pip_status",
         "summary": "GET /api/pip/status",
         "security": [
@@ -11433,11 +10528,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -11446,9 +10537,7 @@
     },
     "/api/pip/threads": {
       "get": {
-        "tags": [
-          "pip"
-        ],
+        "tags": ["pip"],
         "operationId": "get_pip_threads",
         "summary": "GET /api/pip/threads",
         "security": [
@@ -11486,20 +10575,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "pip"
-        ],
+        "tags": ["pip"],
         "operationId": "post_pip_threads",
         "summary": "POST /api/pip/threads",
         "security": [
@@ -11540,10 +10623,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -11563,9 +10643,7 @@
     },
     "/api/pip/threads/{id}": {
       "get": {
-        "tags": [
-          "pip"
-        ],
+        "tags": ["pip"],
         "operationId": "get_pip_threads_id_",
         "summary": "GET /api/pip/threads/[id]",
         "security": [
@@ -11614,20 +10692,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "delete": {
-        "tags": [
-          "pip"
-        ],
+        "tags": ["pip"],
         "operationId": "delete_pip_threads_id_",
         "summary": "DELETE /api/pip/threads/[id]",
         "security": [
@@ -11679,10 +10751,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -11702,9 +10771,7 @@
     },
     "/api/pip/threads/{id}/feedback": {
       "get": {
-        "tags": [
-          "pip"
-        ],
+        "tags": ["pip"],
         "operationId": "get_pip_threads_id_feedback",
         "summary": "GET /api/pip/threads/[id]/feedback",
         "security": [
@@ -11753,20 +10820,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "pip"
-        ],
+        "tags": ["pip"],
         "operationId": "post_pip_threads_id_feedback",
         "summary": "POST /api/pip/threads/[id]/feedback",
         "security": [
@@ -11818,10 +10879,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -11841,9 +10899,7 @@
     },
     "/api/pip/what-sees": {
       "get": {
-        "tags": [
-          "pip"
-        ],
+        "tags": ["pip"],
         "operationId": "get_pip_what-sees",
         "summary": "GET /api/pip/what-sees",
         "security": [
@@ -11881,20 +10937,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "pip"
-        ],
+        "tags": ["pip"],
         "operationId": "post_pip_what-sees",
         "summary": "POST /api/pip/what-sees",
         "security": [
@@ -11935,10 +10985,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -11958,9 +11005,7 @@
     },
     "/api/pivot": {
       "get": {
-        "tags": [
-          "pivot"
-        ],
+        "tags": ["pivot"],
         "operationId": "get_pivot",
         "summary": "GET /api/pivot",
         "security": [
@@ -11998,11 +11043,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -12011,9 +11052,7 @@
     },
     "/api/plan": {
       "get": {
-        "tags": [
-          "plan"
-        ],
+        "tags": ["plan"],
         "operationId": "get_plan",
         "summary": "GET /api/plan",
         "security": [
@@ -12051,20 +11090,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "plan"
-        ],
+        "tags": ["plan"],
         "operationId": "post_plan",
         "summary": "POST /api/plan",
         "security": [
@@ -12105,10 +11138,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -12126,9 +11156,7 @@
         }
       },
       "put": {
-        "tags": [
-          "plan"
-        ],
+        "tags": ["plan"],
         "operationId": "put_plan",
         "summary": "PUT /api/plan",
         "security": [
@@ -12169,10 +11197,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -12190,9 +11215,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "plan"
-        ],
+        "tags": ["plan"],
         "operationId": "delete_plan",
         "summary": "DELETE /api/plan",
         "security": [
@@ -12233,10 +11256,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -12256,9 +11276,7 @@
     },
     "/api/planned": {
       "get": {
-        "tags": [
-          "planned"
-        ],
+        "tags": ["planned"],
         "operationId": "get_planned",
         "summary": "GET /api/planned",
         "security": [
@@ -12296,20 +11314,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "planned"
-        ],
+        "tags": ["planned"],
         "operationId": "post_planned",
         "summary": "POST /api/planned",
         "security": [
@@ -12350,10 +11362,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -12373,9 +11382,7 @@
     },
     "/api/planned/{id}": {
       "patch": {
-        "tags": [
-          "planned"
-        ],
+        "tags": ["planned"],
         "operationId": "patch_planned_id_",
         "summary": "PATCH /api/planned/[id]",
         "security": [
@@ -12427,10 +11434,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -12448,9 +11452,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "planned"
-        ],
+        "tags": ["planned"],
         "operationId": "delete_planned_id_",
         "summary": "DELETE /api/planned/[id]",
         "security": [
@@ -12502,10 +11504,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -12525,9 +11524,7 @@
     },
     "/api/planned/act": {
       "post": {
-        "tags": [
-          "planned"
-        ],
+        "tags": ["planned"],
         "operationId": "post_planned_act",
         "summary": "POST /api/planned/act",
         "security": [
@@ -12568,10 +11565,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -12591,9 +11585,7 @@
     },
     "/api/preferences": {
       "get": {
-        "tags": [
-          "preferences"
-        ],
+        "tags": ["preferences"],
         "operationId": "get_preferences",
         "summary": "GET /api/preferences",
         "security": [
@@ -12631,20 +11623,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "put": {
-        "tags": [
-          "preferences"
-        ],
+        "tags": ["preferences"],
         "operationId": "put_preferences",
         "summary": "PUT /api/preferences",
         "security": [
@@ -12685,11 +11671,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -12709,9 +11691,7 @@
     },
     "/api/profiles": {
       "get": {
-        "tags": [
-          "profiles"
-        ],
+        "tags": ["profiles"],
         "operationId": "get_profiles",
         "summary": "GET /api/profiles",
         "security": [
@@ -12749,18 +11729,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "profiles"
-        ],
+        "tags": ["profiles"],
         "operationId": "post_profiles",
         "summary": "POST /api/profiles",
         "security": [
@@ -12801,9 +11777,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -12823,9 +11797,7 @@
     },
     "/api/profiles/{id}": {
       "patch": {
-        "tags": [
-          "profiles"
-        ],
+        "tags": ["profiles"],
         "operationId": "patch_profiles_id_",
         "summary": "PATCH /api/profiles/[id]",
         "security": [
@@ -12877,9 +11849,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -12897,9 +11867,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "profiles"
-        ],
+        "tags": ["profiles"],
         "operationId": "delete_profiles_id_",
         "summary": "DELETE /api/profiles/[id]",
         "security": [
@@ -12951,9 +11919,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -12973,9 +11939,7 @@
     },
     "/api/quick-add": {
       "post": {
-        "tags": [
-          "quick-add"
-        ],
+        "tags": ["quick-add"],
         "operationId": "post_quick-add",
         "summary": "POST /api/quick-add",
         "security": [
@@ -13008,9 +11972,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "device"
-          ],
+          "roles": ["device"],
           "workspaceScoped": false,
           "bodyLimitBytes": 1048576,
           "rateLimit": {
@@ -13033,9 +11995,7 @@
     },
     "/api/recap": {
       "get": {
-        "tags": [
-          "recap"
-        ],
+        "tags": ["recap"],
         "operationId": "get_recap",
         "summary": "GET /api/recap",
         "security": [
@@ -13073,11 +12033,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -13086,9 +12042,7 @@
     },
     "/api/receipts/{id}": {
       "get": {
-        "tags": [
-          "receipts"
-        ],
+        "tags": ["receipts"],
         "operationId": "get_receipts_id_",
         "summary": "GET /api/receipts/[id]",
         "security": [
@@ -13137,18 +12091,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "delete": {
-        "tags": [
-          "receipts"
-        ],
+        "tags": ["receipts"],
         "operationId": "delete_receipts_id_",
         "summary": "DELETE /api/receipts/[id]",
         "security": [
@@ -13200,9 +12150,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -13222,9 +12170,7 @@
     },
     "/api/reconciliation": {
       "get": {
-        "tags": [
-          "reconciliation"
-        ],
+        "tags": ["reconciliation"],
         "operationId": "get_reconciliation",
         "summary": "GET /api/reconciliation",
         "security": [
@@ -13262,20 +12208,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "reconciliation"
-        ],
+        "tags": ["reconciliation"],
         "operationId": "post_reconciliation",
         "summary": "POST /api/reconciliation",
         "security": [
@@ -13316,10 +12256,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -13339,9 +12276,7 @@
     },
     "/api/recurring/manual": {
       "get": {
-        "tags": [
-          "recurring"
-        ],
+        "tags": ["recurring"],
         "operationId": "get_recurring_manual",
         "summary": "GET /api/recurring/manual",
         "security": [
@@ -13379,18 +12314,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "recurring"
-        ],
+        "tags": ["recurring"],
         "operationId": "post_recurring_manual",
         "summary": "POST /api/recurring/manual",
         "security": [
@@ -13431,9 +12362,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -13453,9 +12382,7 @@
     },
     "/api/recurring/manual/{id}": {
       "get": {
-        "tags": [
-          "recurring"
-        ],
+        "tags": ["recurring"],
         "operationId": "get_recurring_manual_id_",
         "summary": "GET /api/recurring/manual/[id]",
         "security": [
@@ -13504,18 +12431,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "patch": {
-        "tags": [
-          "recurring"
-        ],
+        "tags": ["recurring"],
         "operationId": "patch_recurring_manual_id_",
         "summary": "PATCH /api/recurring/manual/[id]",
         "security": [
@@ -13567,9 +12490,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -13587,9 +12508,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "recurring"
-        ],
+        "tags": ["recurring"],
         "operationId": "delete_recurring_manual_id_",
         "summary": "DELETE /api/recurring/manual/[id]",
         "security": [
@@ -13641,9 +12560,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -13663,9 +12580,7 @@
     },
     "/api/remote-access": {
       "get": {
-        "tags": [
-          "remote-access"
-        ],
+        "tags": ["remote-access"],
         "operationId": "get_remote-access",
         "summary": "GET /api/remote-access",
         "security": [
@@ -13703,18 +12618,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "put": {
-        "tags": [
-          "remote-access"
-        ],
+        "tags": ["remote-access"],
         "operationId": "put_remote-access",
         "summary": "PUT /api/remote-access",
         "security": [
@@ -13755,9 +12666,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -13775,9 +12684,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "remote-access"
-        ],
+        "tags": ["remote-access"],
         "operationId": "delete_remote-access",
         "summary": "DELETE /api/remote-access",
         "security": [
@@ -13818,9 +12725,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -13840,9 +12745,7 @@
     },
     "/api/reports/net-worth-drivers": {
       "get": {
-        "tags": [
-          "reports"
-        ],
+        "tags": ["reports"],
         "operationId": "get_reports_net-worth-drivers",
         "summary": "GET /api/reports/net-worth-drivers",
         "security": [
@@ -13880,11 +12783,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -13893,9 +12792,7 @@
     },
     "/api/resilience": {
       "get": {
-        "tags": [
-          "resilience"
-        ],
+        "tags": ["resilience"],
         "operationId": "get_resilience",
         "summary": "GET /api/resilience",
         "security": [
@@ -13933,11 +12830,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -13946,9 +12839,7 @@
     },
     "/api/rules": {
       "get": {
-        "tags": [
-          "rules"
-        ],
+        "tags": ["rules"],
         "operationId": "get_rules",
         "summary": "GET /api/rules",
         "security": [
@@ -13986,18 +12877,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "rules"
-        ],
+        "tags": ["rules"],
         "operationId": "post_rules",
         "summary": "POST /api/rules",
         "security": [
@@ -14038,9 +12925,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -14060,9 +12945,7 @@
     },
     "/api/rules/{id}": {
       "delete": {
-        "tags": [
-          "rules"
-        ],
+        "tags": ["rules"],
         "operationId": "delete_rules_id_",
         "summary": "DELETE /api/rules/[id]",
         "security": [
@@ -14114,9 +12997,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -14136,9 +13017,7 @@
     },
     "/api/rules/preview": {
       "post": {
-        "tags": [
-          "rules"
-        ],
+        "tags": ["rules"],
         "operationId": "post_rules_preview",
         "summary": "POST /api/rules/preview",
         "security": [
@@ -14179,9 +13058,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -14201,9 +13078,7 @@
     },
     "/api/rules/undo": {
       "post": {
-        "tags": [
-          "rules"
-        ],
+        "tags": ["rules"],
         "operationId": "post_rules_undo",
         "summary": "POST /api/rules/undo",
         "security": [
@@ -14244,9 +13119,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -14266,9 +13139,7 @@
     },
     "/api/savings-done": {
       "get": {
-        "tags": [
-          "savings-done"
-        ],
+        "tags": ["savings-done"],
         "operationId": "get_savings-done",
         "summary": "GET /api/savings-done",
         "security": [
@@ -14306,18 +13177,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "savings-done"
-        ],
+        "tags": ["savings-done"],
         "operationId": "post_savings-done",
         "summary": "POST /api/savings-done",
         "security": [
@@ -14358,9 +13225,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -14380,9 +13245,7 @@
     },
     "/api/settings": {
       "get": {
-        "tags": [
-          "settings"
-        ],
+        "tags": ["settings"],
         "operationId": "get_settings",
         "summary": "GET /api/settings",
         "security": [
@@ -14420,18 +13283,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "put": {
-        "tags": [
-          "settings"
-        ],
+        "tags": ["settings"],
         "operationId": "put_settings",
         "summary": "PUT /api/settings",
         "security": [
@@ -14472,9 +13331,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -14494,9 +13351,7 @@
     },
     "/api/setup/ai": {
       "get": {
-        "tags": [
-          "setup"
-        ],
+        "tags": ["setup"],
         "operationId": "get_setup_ai",
         "summary": "GET /api/setup/ai",
         "security": [
@@ -14534,18 +13389,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "setup"
-        ],
+        "tags": ["setup"],
         "operationId": "post_setup_ai",
         "summary": "POST /api/setup/ai",
         "security": [
@@ -14586,9 +13437,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -14608,9 +13457,7 @@
     },
     "/api/setup/bank": {
       "post": {
-        "tags": [
-          "setup"
-        ],
+        "tags": ["setup"],
         "operationId": "post_setup_bank",
         "summary": "POST /api/setup/bank",
         "security": [
@@ -14651,9 +13498,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -14673,9 +13518,7 @@
     },
     "/api/setup/bank/test": {
       "post": {
-        "tags": [
-          "setup"
-        ],
+        "tags": ["setup"],
         "operationId": "post_setup_bank_test",
         "summary": "POST /api/setup/bank/test",
         "security": [
@@ -14716,9 +13559,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -14738,9 +13579,7 @@
     },
     "/api/setup/onboarding": {
       "get": {
-        "tags": [
-          "setup"
-        ],
+        "tags": ["setup"],
         "operationId": "get_setup_onboarding",
         "summary": "GET /api/setup/onboarding",
         "security": [
@@ -14778,18 +13617,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "put": {
-        "tags": [
-          "setup"
-        ],
+        "tags": ["setup"],
         "operationId": "put_setup_onboarding",
         "summary": "PUT /api/setup/onboarding",
         "security": [
@@ -14830,9 +13665,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -14852,9 +13685,7 @@
     },
     "/api/setup/recommended": {
       "post": {
-        "tags": [
-          "setup"
-        ],
+        "tags": ["setup"],
         "operationId": "post_setup_recommended",
         "summary": "POST /api/setup/recommended",
         "security": [
@@ -14895,9 +13726,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -14917,9 +13746,7 @@
     },
     "/api/setup/status": {
       "get": {
-        "tags": [
-          "setup"
-        ],
+        "tags": ["setup"],
         "operationId": "get_setup_status",
         "summary": "GET /api/setup/status",
         "security": [
@@ -14957,9 +13784,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -14968,9 +13793,7 @@
     },
     "/api/shares": {
       "get": {
-        "tags": [
-          "shares"
-        ],
+        "tags": ["shares"],
         "operationId": "get_shares",
         "summary": "GET /api/shares",
         "security": [
@@ -15008,18 +13831,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "shares"
-        ],
+        "tags": ["shares"],
         "operationId": "post_shares",
         "summary": "POST /api/shares",
         "security": [
@@ -15060,9 +13879,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -15082,9 +13899,7 @@
     },
     "/api/shares/{id}": {
       "patch": {
-        "tags": [
-          "shares"
-        ],
+        "tags": ["shares"],
         "operationId": "patch_shares_id_",
         "summary": "PATCH /api/shares/[id]",
         "security": [
@@ -15136,9 +13951,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -15156,9 +13969,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "shares"
-        ],
+        "tags": ["shares"],
         "operationId": "delete_shares_id_",
         "summary": "DELETE /api/shares/[id]",
         "security": [
@@ -15210,9 +14021,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -15232,9 +14041,7 @@
     },
     "/api/spend-change": {
       "get": {
-        "tags": [
-          "spend-change"
-        ],
+        "tags": ["spend-change"],
         "operationId": "get_spend-change",
         "summary": "GET /api/spend-change",
         "security": [
@@ -15272,9 +14079,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -15283,9 +14088,7 @@
     },
     "/api/suggestions": {
       "get": {
-        "tags": [
-          "suggestions"
-        ],
+        "tags": ["suggestions"],
         "operationId": "get_suggestions",
         "summary": "GET /api/suggestions",
         "security": [
@@ -15323,20 +14126,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "suggestions"
-        ],
+        "tags": ["suggestions"],
         "operationId": "post_suggestions",
         "summary": "POST /api/suggestions",
         "security": [
@@ -15377,9 +14174,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -15399,9 +14194,7 @@
     },
     "/api/summary": {
       "get": {
-        "tags": [
-          "summary"
-        ],
+        "tags": ["summary"],
         "operationId": "get_summary",
         "summary": "GET /api/summary",
         "security": [
@@ -15439,11 +14232,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -15452,9 +14241,7 @@
     },
     "/api/sync": {
       "post": {
-        "tags": [
-          "sync"
-        ],
+        "tags": ["sync"],
         "operationId": "post_sync",
         "summary": "POST /api/sync",
         "security": [
@@ -15495,9 +14282,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -15517,9 +14302,7 @@
     },
     "/api/sync/logs": {
       "get": {
-        "tags": [
-          "sync"
-        ],
+        "tags": ["sync"],
         "operationId": "get_sync_logs",
         "summary": "GET /api/sync/logs",
         "security": [
@@ -15557,18 +14340,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "delete": {
-        "tags": [
-          "sync"
-        ],
+        "tags": ["sync"],
         "operationId": "delete_sync_logs",
         "summary": "DELETE /api/sync/logs",
         "security": [
@@ -15609,9 +14388,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -15631,9 +14408,7 @@
     },
     "/api/sync/otp": {
       "get": {
-        "tags": [
-          "sync"
-        ],
+        "tags": ["sync"],
         "operationId": "get_sync_otp",
         "summary": "GET /api/sync/otp",
         "security": [
@@ -15671,18 +14446,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "sync"
-        ],
+        "tags": ["sync"],
         "operationId": "post_sync_otp",
         "summary": "POST /api/sync/otp",
         "security": [
@@ -15723,9 +14494,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -15745,9 +14514,7 @@
     },
     "/api/telegram": {
       "get": {
-        "tags": [
-          "telegram"
-        ],
+        "tags": ["telegram"],
         "operationId": "get_telegram",
         "summary": "GET /api/telegram",
         "security": [
@@ -15785,18 +14552,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "telegram"
-        ],
+        "tags": ["telegram"],
         "operationId": "post_telegram",
         "summary": "POST /api/telegram",
         "security": [
@@ -15837,9 +14600,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -15857,9 +14618,7 @@
         }
       },
       "patch": {
-        "tags": [
-          "telegram"
-        ],
+        "tags": ["telegram"],
         "operationId": "patch_telegram",
         "summary": "PATCH /api/telegram",
         "security": [
@@ -15900,9 +14659,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -15920,9 +14677,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "telegram"
-        ],
+        "tags": ["telegram"],
         "operationId": "delete_telegram",
         "summary": "DELETE /api/telegram",
         "security": [
@@ -15963,9 +14718,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -15985,9 +14738,7 @@
     },
     "/api/today": {
       "get": {
-        "tags": [
-          "today"
-        ],
+        "tags": ["today"],
         "operationId": "get_today",
         "summary": "GET /api/today",
         "security": [
@@ -16025,11 +14776,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -16038,9 +14785,7 @@
     },
     "/api/trackers/spend": {
       "get": {
-        "tags": [
-          "trackers"
-        ],
+        "tags": ["trackers"],
         "operationId": "get_trackers_spend",
         "summary": "GET /api/trackers/spend",
         "security": [
@@ -16078,11 +14823,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -16091,9 +14832,7 @@
     },
     "/api/transactions": {
       "get": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "get_transactions",
         "summary": "GET /api/transactions",
         "security": [
@@ -16131,11 +14870,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -16144,9 +14879,7 @@
     },
     "/api/transactions/{id}": {
       "put": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "put_transactions_id_",
         "summary": "PUT /api/transactions/[id]",
         "security": [
@@ -16198,10 +14931,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -16219,9 +14949,7 @@
         }
       },
       "patch": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "patch_transactions_id_",
         "summary": "PATCH /api/transactions/[id]",
         "security": [
@@ -16273,10 +15001,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -16296,9 +15021,7 @@
     },
     "/api/transactions/{id}/exclude": {
       "post": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "post_transactions_id_exclude",
         "summary": "POST /api/transactions/[id]/exclude",
         "security": [
@@ -16350,10 +15073,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -16373,9 +15093,7 @@
     },
     "/api/transactions/{id}/payback": {
       "get": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "get_transactions_id_payback",
         "summary": "GET /api/transactions/[id]/payback",
         "security": [
@@ -16424,20 +15142,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "post_transactions_id_payback",
         "summary": "POST /api/transactions/[id]/payback",
         "security": [
@@ -16489,10 +15201,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -16510,9 +15219,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "delete_transactions_id_payback",
         "summary": "DELETE /api/transactions/[id]/payback",
         "security": [
@@ -16564,10 +15271,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -16587,9 +15291,7 @@
     },
     "/api/transactions/{id}/receipts": {
       "get": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "get_transactions_id_receipts",
         "summary": "GET /api/transactions/[id]/receipts",
         "security": [
@@ -16638,20 +15340,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "post_transactions_id_receipts",
         "summary": "POST /api/transactions/[id]/receipts",
         "security": [
@@ -16703,10 +15399,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -16717,9 +15410,7 @@
             "multipart/form-data": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "file"
-                ],
+                "required": ["file"],
                 "properties": {
                   "file": {
                     "type": "string",
@@ -16734,9 +15425,7 @@
     },
     "/api/transactions/{id}/shares": {
       "get": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "get_transactions_id_shares",
         "summary": "GET /api/transactions/[id]/shares",
         "security": [
@@ -16785,20 +15474,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "post_transactions_id_shares",
         "summary": "POST /api/transactions/[id]/shares",
         "security": [
@@ -16850,10 +15533,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -16873,9 +15553,7 @@
     },
     "/api/transactions/cash": {
       "get": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "get_transactions_cash",
         "summary": "GET /api/transactions/cash",
         "security": [
@@ -16913,20 +15591,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "post_transactions_cash",
         "summary": "POST /api/transactions/cash",
         "security": [
@@ -16967,10 +15639,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -16988,9 +15657,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "delete_transactions_cash",
         "summary": "DELETE /api/transactions/cash",
         "security": [
@@ -17031,10 +15698,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -17054,9 +15718,7 @@
     },
     "/api/transactions/edit": {
       "post": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "post_transactions_edit",
         "summary": "POST /api/transactions/edit",
         "security": [
@@ -17097,10 +15759,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -17120,9 +15779,7 @@
     },
     "/api/transactions/generic": {
       "get": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "get_transactions_generic",
         "summary": "GET /api/transactions/generic",
         "security": [
@@ -17160,20 +15817,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "post_transactions_generic",
         "summary": "POST /api/transactions/generic",
         "security": [
@@ -17214,10 +15865,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -17237,9 +15885,7 @@
     },
     "/api/transactions/kids": {
       "get": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "get_transactions_kids",
         "summary": "GET /api/transactions/kids",
         "security": [
@@ -17277,11 +15923,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -17290,9 +15932,7 @@
     },
     "/api/transactions/manual": {
       "post": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "post_transactions_manual",
         "summary": "POST /api/transactions/manual",
         "security": [
@@ -17333,10 +15973,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -17354,9 +15991,7 @@
         }
       },
       "patch": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "patch_transactions_manual",
         "summary": "PATCH /api/transactions/manual",
         "security": [
@@ -17397,10 +16032,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -17418,9 +16050,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "delete_transactions_manual",
         "summary": "DELETE /api/transactions/manual",
         "security": [
@@ -17461,10 +16091,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -17484,9 +16111,7 @@
     },
     "/api/transactions/merchants": {
       "get": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "get_transactions_merchants",
         "summary": "GET /api/transactions/merchants",
         "security": [
@@ -17524,11 +16149,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -17537,9 +16158,7 @@
     },
     "/api/transactions/owners": {
       "get": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "get_transactions_owners",
         "summary": "GET /api/transactions/owners",
         "security": [
@@ -17577,20 +16196,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "put": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "put_transactions_owners",
         "summary": "PUT /api/transactions/owners",
         "security": [
@@ -17631,10 +16244,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -17654,9 +16264,7 @@
     },
     "/api/transactions/reconcile": {
       "get": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "get_transactions_reconcile",
         "summary": "GET /api/transactions/reconcile",
         "security": [
@@ -17694,20 +16302,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "post_transactions_reconcile",
         "summary": "POST /api/transactions/reconcile",
         "security": [
@@ -17748,10 +16350,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -17771,9 +16370,7 @@
     },
     "/api/transactions/settle": {
       "get": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "get_transactions_settle",
         "summary": "GET /api/transactions/settle",
         "security": [
@@ -17811,20 +16408,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "post_transactions_settle",
         "summary": "POST /api/transactions/settle",
         "security": [
@@ -17865,10 +16456,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -17886,9 +16474,7 @@
         }
       },
       "put": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "put_transactions_settle",
         "summary": "PUT /api/transactions/settle",
         "security": [
@@ -17929,10 +16515,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -17950,9 +16533,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "delete_transactions_settle",
         "summary": "DELETE /api/transactions/settle",
         "security": [
@@ -17993,10 +16574,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -18016,9 +16594,7 @@
     },
     "/api/transactions/summary": {
       "get": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "get_transactions_summary",
         "summary": "GET /api/transactions/summary",
         "security": [
@@ -18056,11 +16632,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -18069,9 +16641,7 @@
     },
     "/api/transactions/tags": {
       "get": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "get_transactions_tags",
         "summary": "GET /api/transactions/tags",
         "security": [
@@ -18109,20 +16679,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "patch": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "patch_transactions_tags",
         "summary": "PATCH /api/transactions/tags",
         "security": [
@@ -18163,10 +16727,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -18184,9 +16745,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "transactions"
-        ],
+        "tags": ["transactions"],
         "operationId": "delete_transactions_tags",
         "summary": "DELETE /api/transactions/tags",
         "security": [
@@ -18227,10 +16786,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -18250,9 +16806,7 @@
     },
     "/api/trash": {
       "get": {
-        "tags": [
-          "trash"
-        ],
+        "tags": ["trash"],
         "operationId": "get_trash",
         "summary": "GET /api/trash",
         "security": [
@@ -18290,20 +16844,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "trash"
-        ],
+        "tags": ["trash"],
         "operationId": "post_trash",
         "summary": "POST /api/trash",
         "security": [
@@ -18344,10 +16892,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "editor"
-          ],
+          "roles": ["admin", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -18367,9 +16912,7 @@
     },
     "/api/update": {
       "get": {
-        "tags": [
-          "update"
-        ],
+        "tags": ["update"],
         "operationId": "get_update",
         "summary": "GET /api/update",
         "security": [
@@ -18407,18 +16950,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "patch": {
-        "tags": [
-          "update"
-        ],
+        "tags": ["update"],
         "operationId": "patch_update",
         "summary": "PATCH /api/update",
         "security": [
@@ -18459,9 +16998,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -18479,11 +17016,243 @@
         }
       }
     },
+    "/api/vault": {
+      "get": {
+        "tags": ["vault"],
+        "operationId": "get_vault",
+        "summary": "GET /api/vault",
+        "security": [
+          {
+            "cookieAuth": [],
+            "workspaceHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-workspace-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Workspace the request acts on; defaults to the user's first workspace."
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Ok"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "x-penny-policy": {
+          "roles": ["admin", "viewer", "editor"],
+          "workspaceScoped": true,
+          "bodyLimitBytes": 42991616,
+          "rateLimit": null
+        }
+      },
+      "post": {
+        "tags": ["vault"],
+        "operationId": "post_vault",
+        "summary": "POST /api/vault",
+        "security": [
+          {
+            "cookieAuth": [],
+            "workspaceHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-workspace-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Workspace the request acts on; defaults to the user's first workspace."
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Ok"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "x-penny-policy": {
+          "roles": ["admin", "editor"],
+          "workspaceScoped": true,
+          "bodyLimitBytes": 42991616,
+          "rateLimit": null
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/vault/{id}": {
+      "get": {
+        "tags": ["vault"],
+        "operationId": "get_vault_id_",
+        "summary": "GET /api/vault/[id]",
+        "security": [
+          {
+            "cookieAuth": [],
+            "workspaceHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-workspace-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Workspace the request acts on; defaults to the user's first workspace."
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Ok"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "x-penny-policy": {
+          "roles": ["admin", "viewer", "editor"],
+          "workspaceScoped": true,
+          "bodyLimitBytes": 1048576,
+          "rateLimit": null
+        }
+      },
+      "delete": {
+        "tags": ["vault"],
+        "operationId": "delete_vault_id_",
+        "summary": "DELETE /api/vault/[id]",
+        "security": [
+          {
+            "cookieAuth": [],
+            "workspaceHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-workspace-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Workspace the request acts on; defaults to the user's first workspace."
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Ok"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "x-penny-policy": {
+          "roles": ["admin", "editor"],
+          "workspaceScoped": true,
+          "bodyLimitBytes": 1048576,
+          "rateLimit": null
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/wellbeing": {
       "get": {
-        "tags": [
-          "wellbeing"
-        ],
+        "tags": ["wellbeing"],
         "operationId": "get_wellbeing",
         "summary": "GET /api/wellbeing",
         "security": [
@@ -18521,20 +17290,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "wellbeing"
-        ],
+        "tags": ["wellbeing"],
         "operationId": "post_wellbeing",
         "summary": "POST /api/wellbeing",
         "security": [
@@ -18575,9 +17338,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -18597,9 +17358,7 @@
     },
     "/api/workspaces": {
       "get": {
-        "tags": [
-          "workspaces"
-        ],
+        "tags": ["workspaces"],
         "operationId": "get_workspaces",
         "summary": "GET /api/workspaces",
         "security": [
@@ -18627,20 +17386,14 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin",
-            "viewer",
-            "editor"
-          ],
+          "roles": ["admin", "viewer", "editor"],
           "workspaceScoped": false,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }
       },
       "post": {
-        "tags": [
-          "workspaces"
-        ],
+        "tags": ["workspaces"],
         "operationId": "post_workspaces",
         "summary": "POST /api/workspaces",
         "security": [
@@ -18671,9 +17424,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": false,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -18693,9 +17444,7 @@
     },
     "/api/workspaces/{id}": {
       "patch": {
-        "tags": [
-          "workspaces"
-        ],
+        "tags": ["workspaces"],
         "operationId": "patch_workspaces_id_",
         "summary": "PATCH /api/workspaces/[id]",
         "security": [
@@ -18747,9 +17496,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
@@ -18767,9 +17514,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "workspaces"
-        ],
+        "tags": ["workspaces"],
         "operationId": "delete_workspaces_id_",
         "summary": "DELETE /api/workspaces/[id]",
         "security": [
@@ -18821,9 +17566,7 @@
           }
         },
         "x-penny-policy": {
-          "roles": [
-            "admin"
-          ],
+          "roles": ["admin"],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null

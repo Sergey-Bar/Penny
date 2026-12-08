@@ -6846,7 +6846,8 @@
       "reconciliation": "Reconciliation",
       "portfolios": "Portfolios",
       "import": "Import a file",
-      "legacy": "Legacy import"
+      "legacy": "Legacy import",
+      "vault": "Vault"
     },
     "views": {
       "today": "Today",
@@ -8023,5 +8024,39 @@
     "exit": "Exit",
     "resetFailed": "We could not reset the demo. Try again.",
     "exitFailed": "We could not return to your real household. Try again."
+  },
+  "vault": {
+    "title": "Document vault",
+    "subtitle": "Household papers, encrypted and kept with your data.",
+    "encryptedTitle": "Encrypted at rest",
+    "encryptedHint": "Files are encrypted with your Penny key and never leave this computer.",
+    "file": "File",
+    "displayName": "Display name",
+    "displayNamePlaceholder": "e.g. Lease agreement",
+    "category": "Category",
+    "upload": "Upload",
+    "uploading": "Uploading…",
+    "uploaded": "File added to the vault",
+    "uploadFailed": "The file was not added. Try again.",
+    "deleted": "File deleted",
+    "deleteFailed": "The file was not deleted. Try again.",
+    "delete": "Delete",
+    "confirmDelete": "Delete now",
+    "cancel": "Cancel",
+    "download": "Download",
+    "retry": "Retry",
+    "loadFailed": "The vault could not load.",
+    "emptyTitle": "No documents yet",
+    "emptyHint": "Add a lease, a tax form, an insurance policy or an ID scan. Only you can open them.",
+    "categories": {
+      "identity": "Identity",
+      "tax": "Tax",
+      "property": "Property",
+      "insurance": "Insurance",
+      "pension": "Pension",
+      "contract": "Contract",
+      "receipt": "Receipt",
+      "other": "Other"
+    }
   }
 }

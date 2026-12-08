@@ -2472,3 +2472,27 @@ export function getManualRecurringCandidates(id: number) {
     candidates: { id: number; date: string; amount: number; description: string }[];
   }>(`/api/recurring/manual/${id}`);
 }
+
+export type VaultDocument = {
+  id: number;
+  name: string;
+  category:
+    "identity" | "tax" | "property" | "insurance" | "pension" | "contract" | "receipt" | "other";
+  mime: string;
+  size: number;
+  sha256: string;
+  createdAt: string;
+};
+export function getVaultDocuments() {
+  return fetchJSON<{ documents: VaultDocument[] }>("/api/vault");
+}
+export function uploadVaultDocument(file: File, category: string, name?: string) {
+  const form = new FormData();
+  form.set("file", file);
+  form.set("category", category);
+  if (name) form.set("name", name);
+  return fetchJSON<VaultDocument>("/api/vault", { method: "POST", body: form });
+}
+export function deleteVaultDocument(id: number) {
+  return fetchJSON<{ success: boolean }>(`/api/vault/${id}`, { method: "DELETE" });
+}
