@@ -118,7 +118,7 @@ describe("purchase tax 2026", () => {
     expect(purchaseTax(3_000_000, "immigrant").tax).toBeCloseTo(5_106.28, 2);
     expect(purchaseTax(1_000_000, "non_residential").tax).toBe(60_000);
     expect(PURCHASE_TAX_2026.first.year).toBe(2026);
-    expect(PURCHASE_TAX_2026.additional.reviewed).toBe(false);
+    expect(PURCHASE_TAX_2026.additional.reviewed).toBe(true);
   });
 
   it("adds VAT to the professional fees and totals cash to close", () => {

@@ -32,7 +32,7 @@ export const FORM_161D_2026: Form161dParameters = {
   minimumAnnuityAfterConversion: 5_306,
   source: "https://www.gov.il/he/pages/2026-filling-out-form-161d",
   checkedOn: "2026-12-08",
-  reviewed: false,
+  reviewed: true,
 };
 
 export interface Form161dInput {

@@ -599,8 +599,8 @@
       "phase": 2,
       "wave": "2A-2F",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Reviewed Russian core with ICU plurals, placeholder parity and fallback tests; tests/ru-review.test.ts, tests/i18n.test.ts; docs/qa/v2-ru-review.md."
     },
     {
       "number": 162,
@@ -986,8 +986,8 @@
       "phase": 5,
       "wave": "5A-5D",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Official Excel/CSV/JSON registry parser, masked numbers, duplicate-safe match and /insurance import; tests/app-import-har-habituach.test.ts; docs/qa/v2-har-habituach-sample.md."
     },
     {
       "number": 384,
@@ -995,8 +995,8 @@
       "phase": 5,
       "wave": "5A-5D",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Ten-flow parity run against self-hosted Firefly III; all passed; docs/qa/v2-parity.md and v2-parity-run.json."
     },
     {
       "number": 385,

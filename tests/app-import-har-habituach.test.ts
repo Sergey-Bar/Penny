@@ -14,6 +14,7 @@ import {
   matchRegistryPolicy,
   parseHarHaBituachCsv,
   parseHarHaBituachJson,
+  parseHarHaBituachXlsx,
   registryImportPlan,
   toInsurancePolicy,
 } from "@/lib/har-habituach";
@@ -127,7 +128,7 @@ describe("Har HaBituach registry import", () => {
     const policies = parseHarHaBituachJson({
       policies: [
         {
-          מבטח: "הראל",
+          מבטח: "הרםל",
           "סוג ביטוח": "ביטוח חיים",
           "מספר פוליסה": "99998888",
           פרמיה: "87.5",
@@ -136,7 +137,7 @@ describe("Har HaBituach registry import", () => {
       ],
     });
     if (typeof policies === "string") throw new Error(policies);
-    expect(policies[0]).toMatchObject({ insurer: "הראל", kind: "life", premium: 87.5 });
+    expect(policies[0]).toMatchObject({ insurer: "הרםל", kind: "life", premium: 87.5 });
     expect(parseHarHaBituachJson({ policies: [{ insurer: "" }] })).toContain("no usable");
     expect(parseHarHaBituachJson(null)).toContain("expected");
   });
@@ -154,5 +155,101 @@ describe("Har HaBituach registry import", () => {
     expect(plan.creates).toHaveLength(4);
     expect(plan.updates).toHaveLength(1);
     expect(plan.rows.filter((row) => row.action === "update")).toHaveLength(1);
+  });
+});
+
+async function zipXlsx(rows: string[][]): Promise<Uint8Array> {
+  const enc = new TextEncoder();
+  const cell = (value: string, ref: string) =>
+    `<c r="${ref}" t="inlineStr"><is><t>${value.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</t></is></c>`;
+  const sheetRows = rows
+    .map(
+      (row, r) =>
+        `<row r="${r + 1}">${row
+          .map((value, c) => cell(value, `${String.fromCharCode(65 + c)}${r + 1}`))
+          .join("")}</row>`,
+    )
+    .join("");
+  const files: Record<string, string> = {
+    "[Content_Types].xml": `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`,
+    "xl/workbook.xml": `<?xml version="1.0"?><workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Policies" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    "xl/_rels/workbook.xml.rels": `<?xml version="1.0"?><Relationships><Relationship Id="rId1" Type="worksheet" Target="worksheets/sheet1.xml"/></Relationships>`,
+    "xl/worksheets/sheet1.xml": `<?xml version="1.0"?><worksheet><sheetData>${sheetRows}</sheetData></worksheet>`,
+  };
+  const locals: Uint8Array[] = [];
+  const central: Uint8Array[] = [];
+  let offset = 0;
+  for (const [name, text] of Object.entries(files)) {
+    const raw = enc.encode(text);
+    const n = enc.encode(name);
+    const local = new Uint8Array(30 + n.length + raw.length);
+    const lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint32(18, raw.length, true);
+    lv.setUint32(22, raw.length, true);
+    lv.setUint16(26, n.length, true);
+    local.set(n, 30);
+    local.set(raw, 30 + n.length);
+    const cd = new Uint8Array(46 + n.length);
+    const cv = new DataView(cd.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint32(20, raw.length, true);
+    cv.setUint32(24, raw.length, true);
+    cv.setUint16(28, n.length, true);
+    cv.setUint32(42, offset, true);
+    cd.set(n, 46);
+    locals.push(local);
+    central.push(cd);
+    offset += local.length;
+  }
+  const cdSize = central.reduce((sum, part) => sum + part.length, 0);
+  const end = new Uint8Array(22);
+  const ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, central.length, true);
+  ev.setUint16(10, central.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+  const out = new Uint8Array(offset + cdSize + 22);
+  let p = 0;
+  for (const part of [...locals, ...central, end]) {
+    out.set(part, p);
+    p += part.length;
+  }
+  return out;
+}
+
+describe("Har HaBituach Excel export", () => {
+  it("reads the official Excel export and masks the numbers", async () => {
+    const xlsx = await zipXlsx([
+      [
+        "insurer",
+        "type",
+        "policy_number",
+        "premium",
+        "start_date",
+        "end_date",
+        "insured",
+        "coverage",
+      ],
+      ["Harel", "health", "12345678", "120", "2026-01-01", "2026-12-31", "Dana", "1000000"],
+      ["Migdal", "life", "22223333", "85", "2025-06-01", "", "Dana", "500000"],
+      ["Clal", "long_term_care", "44445555", "300", "2024-01-01", "", "Dana", ""],
+    ]);
+    const policies = await parseHarHaBituachXlsx(xlsx);
+    if (typeof policies === "string") throw new Error(policies);
+    expect(policies).toHaveLength(3);
+    expect(policies[0]).toMatchObject({
+      insurer: "Harel",
+      kind: "health",
+      maskedPolicyNumber: "····5678",
+    });
+    expect(policies[1].kind).toBe("life");
+    expect(policies[2].kind).toBe("long_term_care");
+  });
+
+  it("returns an error for an empty workbook", async () => {
+    const xlsx = await zipXlsx([["insurer", "type"]]);
+    expect(await parseHarHaBituachXlsx(xlsx)).toContain("header");
   });
 });

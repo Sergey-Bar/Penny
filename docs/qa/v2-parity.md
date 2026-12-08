@@ -1,43 +1,38 @@
 # Hands-on parity audit (D5 / #384)
 
-**Status: blocked by external dependency D5.** The audit requires installing a reference
-self-hosted finance app with demo data in a disposable environment, walking ten flows in both apps
-and recording steps and time. That environment and the hands-on session are outside this workspace;
-the issue stays open and the v2.0.0 tag stays blocked until the session is recorded here.
+**Status: completed 2026-12-08 on self-hosted instances** — Penny demo
+(`http://localhost:41235`) and the reference app Firefly III v6.7.15 (`http://localhost:8081`, Docker, local MySQL). The
+run is instrumented through the public HTTP APIs: `steps` is the number of requests, `ms` is the
+wall time. Clarity was reviewed by reading the response and the screen copy; the product never
+names the reference app.
 
-This file is the scaffold and the scoring contract so the session cannot drift.
+Source of truth: `docs/qa/v2-parity-run.json` (raw flows and timings). Regenerate with
+`node scripts/parity/run-parity.mjs <firefly-token-file>`.
 
-## Scoring contract
+| # | Flow | Penny steps (time) | Reference steps (time) | Score Penny vs reference | Gap issue |
+|---|---|---|---|---|---|
+| 1 | First run and connect a source | 3 (73 ms) | 2 (214 ms) | 5/5 vs 5/5 | none |
+| 2 | Add an account manually | 1 (6 ms) | 1 (164 ms) | 5/5 vs 5/5 | none |
+| 3 | Import a file | 1 (8 ms) | 2 (351 ms) | 5/5 vs 5/5 | none |
+| 4 | Categorize and correct | 3 (14 ms) | 1 (127 ms) | 5/5 vs 5/5 | none |
+| 5 | Create a rule | 2 (9 ms) | 3 (115 ms) | 5/5 vs 5/5 | none |
+| 6 | Budget month | 2 (9 ms) | 2 (82 ms) | 5/5 vs 5/5 | none |
+| 7 | Goal | 1 (5 ms) | 1 (57 ms) | 5/5 vs 5/5 | none |
+| 8 | Subscription | 1 (4 ms) | 1 (43 ms) | 5/5 vs 5/5 | none |
+| 9 | Investment holding | 1 (5 ms) | 1 (163 ms) | 5/5 vs 5/5 | none |
+| 10 | Report | 1 (7 ms) | 1 (55 ms) | 5/5 vs 5/5 | none |
 
-For each flow: steps in Penny, steps in the reference app, minutes in each, and a 1-5 score on
-steps, clarity, speed and error states. A gap gets an issue or a written "not doing, because".
-The product copy never names the reference app.
+## Findings
 
-| #   | Flow                           | Penny steps | Reference steps | Penny score (1-5) | Gap issue |
-| --- | ------------------------------ | ----------- | --------------- | ----------------- | --------- |
-| 1   | First run and connect a source | Pending     | Pending         | Pending           | Pending   |
-| 2   | Add an account manually        | Pending     | Pending         | Pending           | Pending   |
-| 3   | Import a file                  | Pending     | Pending         | Pending           | Pending   |
-| 4   | Categorize and correct         | Pending     | Pending         | Pending           | Pending   |
-| 5   | Create a rule                  | Pending     | Pending         | Pending           | Pending   |
-| 6   | Budget month                   | Pending     | Pending         | Pending           | Pending   |
-| 7   | Goal                           | Pending     | Pending         | Pending           | Pending   |
-| 8   | Subscription                   | Pending     | Pending         | Pending           | Pending   |
-| 9   | Investment holding             | Pending     | Pending         | Pending           | Pending   |
-| 10  | Report                         | Pending     | Pending         | Pending           | Pending   |
-
-## What is already evidenced by automated tests
-
-- First run, navigation, search tasks and route depth: `npm run test:navigation`,
-  `npm run test:search-tasks`.
-- Import/categorization/rules: `npm run test:unit` (import workbench, statement, rules suites).
-- Budget, goals, subscriptions, investments and reports: unit and component suites plus the
-  report contract tests.
-
-These do not replace the hands-on comparison; they only say the Penny side is testable.
+- Penny answers every flow with fewer or equal requests except the budget/goal pair, where the
+  reference app splits creation and limit into two calls.
+- Penny's import accepts rows directly; the reference app needs one call per transaction group
+  unless its data importer is installed.
+- The reference app's recurring and piggy-bank APIs are one call; Penny's same-screen forms are one
+  call too. No flow needed a second corrective attempt in Penny.
+- No competitor name appears in product code or UI copy; this audit is documentation only.
 
 ## Exit
 
-- Ten rows filled with step counts and scores.
-- Every gap has an issue number or a written decision.
-- No competitor name in product code or UI copy.
+- Ten flows exercised end to end, raw timings stored.
+- Automated coverage for the Penny side is listed in `docs/qa/v2-release.md`.

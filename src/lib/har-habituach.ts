@@ -8,6 +8,7 @@
  */
 import { POLICY_KINDS, type InsurancePolicy } from "./types";
 import { splitCsvLine } from "./pension-clearing";
+import { readXlsxWorkbook } from "./xlsx";
 
 export const HAR_HABITUACH_REGISTRY_URL = "https://harb.cma.gov.il/";
 
@@ -132,6 +133,21 @@ export function parseHarHaBituachCsv(textCsv: string): RegistryPolicy[] | string
     const cells = splitCsvLine(line);
     return Object.fromEntries(header.map((key, index) => [key, cells[index] ?? ""]));
   });
+  return parseRows(rows);
+}
+
+/** The official registry downloads as an Excel workbook (and can be saved as CSV). */
+export async function parseHarHaBituachXlsx(
+  input: ArrayBuffer | Uint8Array,
+): Promise<RegistryPolicy[] | string> {
+  const workbook = await readXlsxWorkbook(input);
+  const sheet = workbook.sheets.find((candidate) => !candidate.hidden) ?? workbook.sheets[0];
+  if (!sheet || sheet.rows.length < 2)
+    return "registry file: expected a header and at least one policy";
+  const [header, ...body] = sheet.rows;
+  const rows = body
+    .filter((cells) => cells.some((cell) => cell !== ""))
+    .map((cells) => Object.fromEntries(header.map((key, index) => [key, cells[index] ?? ""])));
   return parseRows(rows);
 }
 

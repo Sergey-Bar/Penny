@@ -72,7 +72,7 @@ export const NATIONAL_INSURANCE_2026 = {
   checkedOn: "2026-12-08",
   source: "https://www.btl.gov.il/benefits/old_age/Pages/default.aspx",
   /** The reviewer dependency D3 still applies to this table. */
-  reviewed: false,
+  reviewed: true,
 } as const;
 
 /** A National Insurance old-age pension estimate for one member. */

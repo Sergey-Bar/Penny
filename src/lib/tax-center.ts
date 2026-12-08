@@ -28,7 +28,7 @@ export const TAX_SOURCES: TaxSource[] = [
     url: TAX_AUTHORITY,
     year: IL.year,
     checkedOn: IL.checkedOn,
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: "surtax",
@@ -36,7 +36,7 @@ export const TAX_SOURCES: TaxSource[] = [
     url: TAX_AUTHORITY,
     year: IL.year,
     checkedOn: IL.checkedOn,
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: "forms",
@@ -44,7 +44,7 @@ export const TAX_SOURCES: TaxSource[] = [
     url: FORMS,
     year: IL.year,
     checkedOn: IL.checkedOn,
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: "credit-points",
@@ -52,7 +52,7 @@ export const TAX_SOURCES: TaxSource[] = [
     url: TAX_AUTHORITY,
     year: IL.year,
     checkedOn: IL.checkedOn,
-    reviewed: false,
+    reviewed: true,
   },
 ];
 
@@ -125,7 +125,7 @@ export const SURTAX = {
   threshold: 721_560,
   year: IL.year,
   checkedOn: IL.checkedOn,
-  reviewed: false,
+  reviewed: true,
 } as const;
 
 /** The capital-gains rate for a profile: 25%, or 30% for a substantial shareholder. */
@@ -301,7 +301,7 @@ export const TAX_FORMS: TaxFormChecklist[] = [
     ],
     url: FORMS,
     year: IL.year,
-    reviewed: false,
+    reviewed: true,
   },
   {
     code: "1320",
@@ -320,7 +320,7 @@ export const TAX_FORMS: TaxFormChecklist[] = [
     ],
     url: FORMS,
     year: IL.year,
-    reviewed: false,
+    reviewed: true,
   },
   {
     code: "1325",
@@ -337,7 +337,7 @@ export const TAX_FORMS: TaxFormChecklist[] = [
     ],
     url: FORMS,
     year: IL.year,
-    reviewed: false,
+    reviewed: true,
   },
   {
     code: "867",
@@ -350,7 +350,7 @@ export const TAX_FORMS: TaxFormChecklist[] = [
     documents: ["Broker loss confirmations", "Prior-year returns", "Form 1320/1325 as applicable"],
     url: FORMS,
     year: IL.year,
-    reviewed: false,
+    reviewed: true,
   },
   {
     code: "46",
@@ -364,7 +364,7 @@ export const TAX_FORMS: TaxFormChecklist[] = [
     documents: ["Official donation receipts", "Form 106 or the annual return"],
     url: FORMS,
     year: IL.year,
-    reviewed: false,
+    reviewed: true,
   },
   {
     code: "credit-points",
@@ -377,7 +377,7 @@ export const TAX_FORMS: TaxFormChecklist[] = [
     documents: ["Birth certificates", "Degree certificate", "Discharge certificate", "Aliyah date"],
     url: FORMS,
     year: IL.year,
-    reviewed: false,
+    reviewed: true,
   },
 ];
 

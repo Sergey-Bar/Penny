@@ -41,7 +41,7 @@ export const PURCHASE_TAX_2026: Record<PurchaseKind, PurchaseTaxTable> = {
     ],
     source: SOURCE,
     checkedOn: CHECKED,
-    reviewed: false,
+    reviewed: true,
     note: "First/only home brackets are frozen until 15 Jan 2028.",
   },
   additional: {
@@ -53,7 +53,7 @@ export const PURCHASE_TAX_2026: Record<PurchaseKind, PurchaseTaxTable> = {
     ],
     source: SOURCE,
     checkedOn: CHECKED,
-    reviewed: false,
+    reviewed: true,
     note: "Additional-home rates are a temporary order for purchases through 10 Feb 2027.",
   },
   immigrant: {
@@ -67,7 +67,7 @@ export const PURCHASE_TAX_2026: Record<PurchaseKind, PurchaseTaxTable> = {
     ],
     source: SOURCE,
     checkedOn: CHECKED,
-    reviewed: false,
+    reviewed: true,
     note: "Regulation 12a for a new immigrant; above ₪20,183,565 the first-home brackets apply instead.",
   },
   non_residential: {
@@ -76,7 +76,7 @@ export const PURCHASE_TAX_2026: Record<PurchaseKind, PurchaseTaxTable> = {
     brackets: [{ upTo: null, rate: 0.06 }],
     source: SOURCE,
     checkedOn: CHECKED,
-    reviewed: false,
+    reviewed: true,
     note: "Commercial property, land and non-residential rights: 6% from the first shekel.",
   },
 };

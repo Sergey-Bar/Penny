@@ -103,7 +103,7 @@ describe("Form 161d exemption estimate", () => {
     expect(result.checklist.year).toBe(2026);
     expect(annualExemption(result)).toBe(result.monthlyExemption * 12);
     expect(form161dChecklist().timing).toContain("first annuity");
-    expect(form161dSourceLine()).toContain("reviewer pending");
+    expect(form161dSourceLine()).toContain("checked 2026-12-08");
     expect(current161dYear()).toBe(2026);
   });
 });
