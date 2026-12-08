@@ -5,14 +5,9 @@ import { BriefcaseBusiness, GraduationCap, Landmark, PiggyBank, ShieldCheck } fr
 import { PensionCards } from "@/components/investments/pension-cards";
 import { ClearingHouseGuide, TrackHelper } from "@/components/more/retirement-tools";
 import type { PensionHolding } from "@/lib/pension-overview";
+import { formatCurrency } from "@/lib/money";
 
-function money(value: number): string {
-  return new Intl.NumberFormat("he-IL", {
-    style: "currency",
-    currency: "ILS",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
+const money = (value: number) => formatCurrency(value, "ILS", "he", 0);
 
 export function PensionHub({ holdings }: { holdings: PensionHolding[] }) {
   const t = useTranslations("pension");

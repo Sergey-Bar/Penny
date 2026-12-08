@@ -128,7 +128,9 @@ export function TaxCenterView() {
       </div>
 
       {data.isPending ? (
-        <div className="h-40 animate-pulse rounded-2xl bg-muted" role="status" aria-busy="true" />
+        <div className="h-40 animate-pulse rounded-2xl bg-muted" role="status" aria-busy="true">
+          <span className="sr-only">{t("loading")}</span>
+        </div>
       ) : data.isError ? (
         <div className="rounded-2xl border border-border bg-card p-6">
           <p className="text-sm text-destructive">{t("loadFailed")}</p>
@@ -149,6 +151,7 @@ export function TaxCenterView() {
           >
             <Field label={t("name")}>
               <Input
+                aria-label={t("name")}
                 required
                 value={lotForm.values.name}
                 onChange={(e) => lotForm.set("name", e.target.value)}
@@ -157,6 +160,7 @@ export function TaxCenterView() {
             </Field>
             <Field label={t("symbol")}>
               <Input
+                aria-label={t("symbol")}
                 value={lotForm.values.symbol}
                 onChange={(e) => lotForm.set("symbol", e.target.value)}
                 placeholder="AAPL"
@@ -164,6 +168,7 @@ export function TaxCenterView() {
             </Field>
             <Field label={t("acquiredAt")}>
               <Input
+                aria-label={t("acquiredAt")}
                 type="date"
                 required
                 value={lotForm.values.acquiredAt}
@@ -172,6 +177,7 @@ export function TaxCenterView() {
             </Field>
             <Field label={t("quantity")}>
               <Input
+                aria-label={t("quantity")}
                 type="number"
                 min="0"
                 step="any"
@@ -182,6 +188,7 @@ export function TaxCenterView() {
             </Field>
             <Field label={t("cost")}>
               <Input
+                aria-label={t("cost")}
                 type="number"
                 min="0"
                 step="any"
@@ -192,6 +199,7 @@ export function TaxCenterView() {
             </Field>
             <Field label={t("fees")}>
               <Input
+                aria-label={t("fees")}
                 type="number"
                 min="0"
                 step="any"
@@ -201,6 +209,7 @@ export function TaxCenterView() {
             </Field>
             <Field label={t("cpiFactor")}>
               <Input
+                aria-label={t("cpiFactor")}
                 type="number"
                 min="0"
                 step="any"
@@ -228,6 +237,7 @@ export function TaxCenterView() {
           >
             <Field label={t("name")}>
               <Input
+                aria-label={t("name")}
                 required
                 value={saleForm.values.name}
                 onChange={(e) => saleForm.set("name", e.target.value)}
@@ -236,6 +246,7 @@ export function TaxCenterView() {
             </Field>
             <Field label={t("soldAt")}>
               <Input
+                aria-label={t("soldAt")}
                 type="date"
                 required
                 value={saleForm.values.soldAt}
@@ -244,6 +255,7 @@ export function TaxCenterView() {
             </Field>
             <Field label={t("quantity")}>
               <Input
+                aria-label={t("quantity")}
                 type="number"
                 min="0"
                 step="any"
@@ -254,6 +266,7 @@ export function TaxCenterView() {
             </Field>
             <Field label={t("proceeds")}>
               <Input
+                aria-label={t("proceeds")}
                 type="number"
                 min="0"
                 step="any"
@@ -264,6 +277,7 @@ export function TaxCenterView() {
             </Field>
             <Field label={t("fees")}>
               <Input
+                aria-label={t("fees")}
                 type="number"
                 min="0"
                 step="any"
@@ -273,6 +287,7 @@ export function TaxCenterView() {
             </Field>
             <Field label={t("cpiFactor")}>
               <Input
+                aria-label={t("cpiFactor")}
                 type="number"
                 min="0"
                 step="any"
@@ -282,6 +297,7 @@ export function TaxCenterView() {
             </Field>
             <Field label={t("withholding")}>
               <Input
+                aria-label={t("withholding")}
                 type="number"
                 min="0"
                 max="100"
@@ -310,6 +326,7 @@ export function TaxCenterView() {
           >
             <Field label={t("name")}>
               <Input
+                aria-label={t("name")}
                 required
                 value={dividendForm.values.name}
                 onChange={(e) => dividendForm.set("name", e.target.value)}
@@ -317,6 +334,7 @@ export function TaxCenterView() {
             </Field>
             <Field label={t("paidAt")}>
               <Input
+                aria-label={t("paidAt")}
                 type="date"
                 required
                 value={dividendForm.values.paidAt}
@@ -325,6 +343,7 @@ export function TaxCenterView() {
             </Field>
             <Field label={t("gross")}>
               <Input
+                aria-label={t("gross")}
                 type="number"
                 min="0"
                 step="any"
@@ -335,6 +354,7 @@ export function TaxCenterView() {
             </Field>
             <Field label={t("taxWithheld")}>
               <Input
+                aria-label={t("taxWithheld")}
                 type="number"
                 min="0"
                 step="any"

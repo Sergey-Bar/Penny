@@ -8158,6 +8158,7 @@
     "check2": "Enter the official CPI factor for each sale date.",
     "check3": "Check the withholding rate and any surtax for your income level.",
     "check4": "Keep the broker confirmations and the official index printout.",
-    "sourceNote": "Figures and links are current as of 2026-12; verify on gov.il before filing. This is not advice."
+    "sourceNote": "Figures and links are current as of 2026-12; verify on gov.il before filing. This is not advice.",
+    "loading": "Loading…"
   }
 }
