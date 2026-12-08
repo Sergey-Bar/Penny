@@ -41,7 +41,7 @@ describe("dependency policy", () => {
     expect(pkg.allowScripts?.["better-sqlite3"]).toBe(false);
   });
 
-  it("keeps the critical-advisory gate wired for CI", () => {
-    expect(pkg.scripts["security:audit:gate"]).toContain("--audit-level=critical");
+  it("keeps the high-advisory gate wired for CI", () => {
+    expect(pkg.scripts["security:audit:gate"]).toContain("--audit-level=high");
   });
 });

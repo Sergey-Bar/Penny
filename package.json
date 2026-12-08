@@ -20,7 +20,7 @@
     "check:anonymity": "node scripts/check-anonymity.mjs",
     "check:anonymity:diff": "node scripts/check-anonymity.mjs --diff",
     "security:audit": "npm audit --omit=dev",
-    "security:audit:gate": "npm audit --omit=dev --audit-level=critical",
+    "security:audit:gate": "npm audit --omit=dev --audit-level=high",
     "security:deps": "node scripts/verify-dependencies.mjs",
     "security:deps:update": "node scripts/verify-dependencies.mjs --write",
     "security:signatures": "npm audit signatures --omit=dev",
@@ -94,7 +94,11 @@
     "e2e:full": "node scripts/qa/e2e-full.mjs",
     "test:a11y": "playwright test --project=a11y",
     "visual": "node scripts/qa/visual.mjs",
-    "visual:update": "node scripts/qa/visual.mjs --update-snapshots"
+    "visual:update": "node scripts/qa/visual.mjs --update-snapshots",
+    "test:2fa": "vitest run tests/two-factor.test.ts",
+    "test:db-encryption": "vitest run tests/db-encryption.test.ts",
+    "security:image": "docker build -t penny:scan . && trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 penny:scan",
+    "test:i18n": "vitest run tests/i18n.test.ts tests/i18n-hebrew-values.test.ts tests/i18n-glossary.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.12.0",

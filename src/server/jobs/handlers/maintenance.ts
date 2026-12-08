@@ -10,6 +10,7 @@ import { pruneIdempotencyKeys } from "@/server/lib/http/idempotency";
 import { pruneExpiredLocks } from "@/server/jobs/locks";
 import { logEvent } from "@/server/lib/log";
 import { prunePipRetention } from "@/server/pip/repository";
+import { pruneTwoFactorChallenges } from "@/server/lib/two-factor";
 
 const workspacePayload = z.object({
   workspaceId: z.number().int().positive().optional(),
@@ -31,6 +32,7 @@ export function registerMaintenanceJobHandlers(): void {
     retryDelaysMs: [15_000, 60_000, 300_000],
     payloadSchema: z.object({}),
     async run(context) {
+      pruneTwoFactorChallenges();
       const local = runHourlySnapshot();
       const config = getAutoBackupConfig();
       let portable: "ok" | "due" | "locked" | "disabled" | "error" = "disabled";

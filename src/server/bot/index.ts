@@ -144,6 +144,17 @@ export function startBot(): void {
     }
     const ws = listAllWorkspaceIds()[0];
     if (ctx.chat.id === chatId && ws !== undefined && cmdOf(text) === "/accountant") {
+      if (getHideAmounts()) {
+        await ctx.reply(
+          txt(
+            botLocale(),
+            "״הסתרת סכומים״ פעילה, ולכן קובץ רואה החשבון לא נשלח לטלגרם. אפשר להוריד אותו מהאפליקציה.",
+            "Hide amounts is on, so the accountant file is not sent to Telegram. Download it in the app instead.",
+          ),
+          { reply_markup: menuMarkup() },
+        );
+        return;
+      }
       try {
         const file = accountantFile(ws);
         await ctx.replyWithDocument(new InputFile(file.buffer, file.filename));
