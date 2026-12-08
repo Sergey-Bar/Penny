@@ -3372,6 +3372,51 @@
       "caringParent": "בני משפחה מטפלים",
       "retirement": "קצבת זקנה",
       "loss": "קצבת שאירים"
+    },
+    "structure": {
+      "title": "Household shape",
+      "description": "The shape decides which three checks Penny shows. It is not a legal status.",
+      "placeholder": "Choose a shape",
+      "names": {
+        "single": "Single",
+        "couple": "Couple",
+        "single_parent": "Single parent",
+        "family": "Family with children",
+        "multigen": "Multigenerational",
+        "roommates": "Roommates"
+      },
+      "checks": {
+        "single": {
+          "emergencyFund": "Build an emergency fund before investing.",
+          "pension": "Check that a pension is actually being deposited.",
+          "insurance": "Check health, disability and life cover."
+        },
+        "couple": {
+          "jointBudget": "Agree what is joint and what stays personal.",
+          "beneficiaries": "Update pension and insurance beneficiaries.",
+          "emergencyFund": "Keep an emergency fund in a joint view."
+        },
+        "single_parent": {
+          "childSupport": "Record child support and any arrears.",
+          "benefits": "Check the benefits you are entitled to.",
+          "guardianship": "Write who cares for the children if something happens."
+        },
+        "family": {
+          "educationFund": "Check the education fund and its liquidity date.",
+          "insurance": "Map cover for every family member.",
+          "will": "Write or refresh a will."
+        },
+        "multigen": {
+          "careCosts": "Track care costs and benefits for the supported parent.",
+          "powerOfAttorney": "Keep the continuing power of attorney where you can find it.",
+          "housing": "Check the housing and accessibility costs."
+        },
+        "roommates": {
+          "sharedBills": "Split shared bills and record who paid.",
+          "writtenAgreement": "Put the rent and deposit agreement in writing.",
+          "deposits": "Track deposits and what is returned."
+        }
+      }
     }
   },
   "ahead": {

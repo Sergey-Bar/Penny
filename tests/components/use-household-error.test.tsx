@@ -20,6 +20,7 @@ const household: Household = {
   incomeShape: null,
   moneyStyle: null,
   relationshipStatus: null,
+  structure: null,
   aliyahDate: null,
   gentleMode: false,
   gentleSuggestionDismissed: false,
