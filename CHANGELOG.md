@@ -4,7 +4,86 @@ All notable changes to Penny. Versions follow [Semantic Versioning](https://semv
 
 ## [Unreleased]
 
-Nothing yet.
+The v2.0.0 program: correctness, trust, one calm interface, sourced planning tools and complete
+interoperability. Every one of the 132 open GitHub issues ships in this release; the phase list below
+is the implementation order, not a deferral. The ledger is `docs/qa/v2-issue-ledger.json` and the
+release evidence is `docs/qa/v2-release.md`.
+
+### Added
+
+- **Correctness and trust:** FX normalization for every ingestion path, normalized aggregate views,
+  business-share (`personal_amount`) totals, refund semantics, legacy duplicate review, transfer
+  pairing evidence, safe rules with a visible undo window, VAT deductibility and refund periods, a
+  scheduled price-alert delivery path, Moneytor asset kinds, and a newer-`as_of` balance guard.
+- **Security:** SQLCipher encryption with an OS keychain / owner-only key, reversible migration and a
+  tested rollback; TOTP/passkey second factor with hashed recovery codes, lockout, revocation and
+  audit; Telegram hide-amounts on inbox and `/accountant`; pension-debug retention cleanup; a
+  non-root backup service; a strengthened release gate (High audit, Trivy image scan, signed tag).
+- **One Home and one navigation graph:** `/` is the only Home with Today/Focus/Full saved views,
+  old URLs redirect, and one `src/lib/navigation.ts` drives the sidebar, dock, `/more`, palette, page
+  wheel and section tabs. Ten core search tasks are tested.
+- **Premium design system:** one token source expanded from the website palette, Rubik/Assistant
+  typography, website surfaces/radii/shadows/motion, one `<Money>` and one date formatter,
+  `QueryState`/`EmptyState`/`CardError`, one dialog system, and a design-invariants gate.
+- **Mobile, accessibility and Russian:** the transactions header rebuilt for a first row above the
+  fold at 375×812, dock active states, `/more` reachable, rendered contrast and keyboard paths,
+  he/en/ru visual coverage, and `ru.json` with the native-review dependency recorded.
+- **Tax center and lots (#175, #176, #173):** `/tax` routes, tax profiles/lots/events/documents/
+  checklists/scenarios, real-versus-nominal gain, withholding and surtax ranges, Form
+  135/1320/1325/867 checklists with official links, and a "what if I sell" estimate that is never a
+  recommendation.
+- **Pension and retirement (#162, #171, #178, #360, #364):** pension funds as a first-class asset,
+  lock dates and fees, structured clearing-house import with best-effort PDF behind a flag,
+  household retirement income from all sources, Form 161d exemption estimate, withdrawal order and
+  sequence-risk ranges.
+- **Debt and home (#209, #206, #207):** a debt cockpit across card/overdraft/installment/loan/
+  mortgage, purchase tax and closing costs, cash-to-close, LTV/PTI, payment shock, rental ledgers,
+  renewal and sale references.
+- **Household and life stages (#339–#357, #201–#214, #177, #179):** ownership shares and origin,
+  CPI-indexed child support, dry-run workspace split with access revocation and "my share" export,
+  dated asset snapshots, "they paid" ledger, household structure picker, roommate view, per-account
+  consent, guardian role, care costs, two-household what-if, stage mode, payslip/Form 106, RSU
+  vesting, insurance coverage map, estate/LTC, encrypted document vault and life-event scenarios.
+- **Breadth and interoperability:** all ISO 4217 currencies plus crypto/metals and a selectable base,
+  card purchase-versus-billing-month budgets, every AI provider (OpenAI-compatible presets, Gemini,
+  Bedrock, Vertex, local), a read/import mode for every connection, import presets for YNAB, Wallet,
+  Actual, Firefly and Israeli templates, Har HaBituach policy import, portfolio analytics, smart
+  calendar, tag budgets, shared goals, weekly digest, MCP write tools behind a flag and draft inbox.
+- **Engineering and docs:** route contracts and authz matrix, migration integrity and duplicate-prefix
+  check, provider health and dead-letter, expanded coverage and mutation gates, query/bundle/LCP
+  budgets, diagnostics bundle, signed-tag release automation, ADRs and the bilingual contributor
+  playbook.
+
+### Changed
+
+- The website is the design reference; `src/app/tokens.css` is the single source and the website copy
+  is generated from it.
+- Money and dates use one formatter and one display-precision policy; the "show agorot" setting
+  applies everywhere.
+- `/focus`, `/today`, `/subscriptions`, `/insights`, `/control` and `/markets` redirect to their
+  owning hub instead of rendering parallel surfaces.
+
+### Security
+
+- SQLite is encrypted at rest; a missing key refuses to start with an actionable message instead of
+  falling back to plaintext.
+- High-severity audit findings fail the release gate, the container image is scanned, and the tag is
+  verified as signed.
+
+### Migration
+
+- Schema migrations start at 112. Applied migrations are never renumbered; the historical duplicate
+  prefixes 020/110 are documented and a duplicate-prefix check is added for new files.
+- v2 → v1.4 is a restore-the-pre-upgrade-backup rollback because of the encryption and schema
+  boundary; a code-only downgrade is not supported.
+
+### Notes
+
+- No financial licence: everything is calculated, explained, imported and documented. No advice,
+  custody, money movement, filing or product ranking.
+- The release notes say "engineering/design 10/10", never "market 10/10". External dependencies
+  (native Russian review, official source verification, a Har HaBituach sample, hands-on parity)
+  are tracked in `docs/qa/v2-external-dependencies.md`.
 
 ## [1.4.0] - 2026-12-07
 

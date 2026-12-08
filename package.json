@@ -31,6 +31,7 @@
     "check:openapi": "node scripts/generate-openapi.mjs --check",
     "check:openapi:break": "node scripts/check-openapi-break.mjs",
     "check:tokens": "node scripts/sync-tokens.mjs --check",
+    "check:issues": "node scripts/qa/check-issues.mjs",
     "check:release": "node scripts/release/check.mjs",
     "release:notes": "node scripts/release/check.mjs --notes",
     "sync:tokens": "node scripts/sync-tokens.mjs",

@@ -1,0 +1,1227 @@
+{
+  "release": "2.0.0",
+  "source": "C:/Users/User/.local/share/kilo/plans/1796688094640-penny-v2-premium-comprehensive.md",
+  "snapshot": "2026-12-08",
+  "total": 132,
+  "rules": {
+    "closure": "Each issue closes only with a comment containing root cause, fix, tests/commands and evidence.",
+    "coverage": "The ledger must cover every open GitHub issue exactly once.",
+    "releaseGate": "v2.0.0 cannot be tagged while any ledger issue is open."
+  },
+  "phases": {
+    "1": {
+      "name": "Correctness, money and trust",
+      "count": 50
+    },
+    "2": {
+      "name": "UX platform: one Home, one nav, one design language",
+      "count": 13
+    },
+    "3": {
+      "name": "Tax, pension, debt and home",
+      "count": 11
+    },
+    "4": {
+      "name": "Household, life stages, estate and vault",
+      "count": 24
+    },
+    "5": {
+      "name": "Breadth, interoperability and parity",
+      "count": 15
+    },
+    "6": {
+      "name": "Engineering epics, docs and repo closure",
+      "count": 19
+    }
+  },
+  "issues": [
+    {
+      "number": 281,
+      "title": "[Audit 17] זיווג העברות והלוואות בין סנכרונים (`src/server/finance/pairing.ts`)",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 283,
+      "title": "[Audit 19] הצעת תקציב אוטומטית מנופחת עד פי 3",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 286,
+      "title": "[Audit 22] תאריכי QIF",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 287,
+      "title": "[Audit 23] ייבוא sheet בלי טרנזקציה",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 288,
+      "title": "[Audit 24] בדיקת FK רצה אחרי commit",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 289,
+      "title": "[Audit 25] סל מחזור מת",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 290,
+      "title": "[Audit 26] מס רווחי הון נומינלי במקום ריאלי",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 291,
+      "title": "[Audit 27] סימני pending נקבעים בזמן קריאה",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 292,
+      "title": "[Audit 37] Pip לא עובד עם OpenAI",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 293,
+      "title": "[Audit 39] הסכמה ו-kill switch לא אחידים",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 294,
+      "title": "[Audit 40] ה-verifier מעביר סכומים מומצאים",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 295,
+      "title": "[Audit 41] אין timeout לקריאות Claude",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 296,
+      "title": "[Audit 42] סיווג AI כפול",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 302,
+      "title": "[Audit 48] אין בדיקת שלמות בהתקנת Docker",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 303,
+      "title": "[Audit 49] `RUN npm test` ב-`Dockerfile:22`",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 304,
+      "title": "[Audit 51] `cloudflared:latest`",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 305,
+      "title": "[Audit 52] גיבויים",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 306,
+      "title": "[Audit 53] CI בונה 3 פעמים",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 307,
+      "title": "[Audit 54] 6 ממצאי high ב-npm audit",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 308,
+      "title": "[Audit 55] \"רק בדיקת עדכונים פועלת כברירת מחדל\": לא נכון",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 309,
+      "title": "[Audit 56] \"מאזין רק על 127.0.0.1\": לא מדויק",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 310,
+      "title": "[Audit 57] האתר לא נבדק מול המקור",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 320,
+      "title": "[Audit 92] סקרייפר הראל מוחק מוצרים שלא נטענו",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 321,
+      "title": "[Audit 93] Cash-ahead: כל העברה יוצאת היום מסתירה את חיוב הכרטיס של היום",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 322,
+      "title": "[Audit 94] חיוב כרטיס של היום נעלם מתחזית החשבון",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 323,
+      "title": "[Audit 95] זיהוי חיובים חוזרים מפספס שני מנויים מאותו סוחר באותו יום",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 325,
+      "title": "[Audit 97] ה-briefing של Pip בפאנל לא מתרענן לעולם (במצב ברירת המחדל)",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 326,
+      "title": "[Audit 99] SMS בדולרים נשמר כשקלים",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 327,
+      "title": "[Audit 100] Job שמפיל את התהליך חוזר לנצח",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 328,
+      "title": "[Audit 101] קבצי קבלות נשארים על הדיסק אחרי מחיקה",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 329,
+      "title": "[Audit 102] Parse store בלי תקרה",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 330,
+      "title": "[Audit 103] Undo של ייבוא לא מדויק",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 331,
+      "title": "[Audit 104] מחשבון Pip לוקח את המספר הלא נכון מהשאלה",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 165,
+      "title": "[Epic] C3.1 · Free-to-spend card",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 167,
+      "title": "[Epic] C3.3 · Anomaly insights",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 172,
+      "title": "[Epic] C5.2 · Manual investments and commodities",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 183,
+      "title": "[Epic] C8.3 · Backup and restore verification",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 184,
+      "title": "[Epic] C8.4 · MCP and golden suite",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 282,
+      "title": "[Audit 18] מע\"מ (`src/server/business/vat.ts`)",
+      "phase": 1,
+      "wave": "1A-1B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 284,
+      "title": "[Audit 20] חוק ריק תופס את כל העסקאות, והחלה לאחור בלתי הפיכה",
+      "phase": 1,
+      "wave": "1A-1B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 285,
+      "title": "[Audit 21] ייבוא legacy זורק עסקאות אמיתיות ככפולות",
+      "phase": 1,
+      "wave": "1A-1B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 311,
+      "title": "[Audit 58] טסטים שמחקים את המימוש",
+      "phase": 1,
+      "wave": "1A-1B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 312,
+      "title": "[Audit 59] e2e",
+      "phase": 1,
+      "wave": "1A-1B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 324,
+      "title": "[Audit 96] התראות מחיר",
+      "phase": 1,
+      "wave": "1A-1B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 334,
+      "title": "[Audit 107] macOS: התקנה חוזרת משאירה שרת ישן על `.next` חדש",
+      "phase": 1,
+      "wave": "1A-1B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 335,
+      "title": "[Audit 108] Linux: ‏systemd חוסם גיבוי ל-`~/Documents`",
+      "phase": 1,
+      "wave": "1A-1B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 336,
+      "title": "[Audit 109] Linux: התקנה חוזרת בלי restart ובלי linger",
+      "phase": 1,
+      "wave": "1A-1B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 337,
+      "title": "[Audit 110] `npm run uninstall` מוחק את אפליקציית ה-Windows הנוכחית בלי לשאול",
+      "phase": 1,
+      "wave": "1A-1B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 338,
+      "title": "[Audit 111] `install-docker.ps1:128` דורס את הקוד לפני ה-backup",
+      "phase": 1,
+      "wave": "1A-1B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 368,
+      "title": "Add a second factor to multi-user sign-in",
+      "phase": 1,
+      "wave": "1A-1B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 297,
+      "title": "[Audit 43] מוצר מפוזר",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 298,
+      "title": "[Audit 44] עמודים כפולים ויתומים",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 299,
+      "title": "[Audit 45] God components",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 300,
+      "title": "[Audit 46] שגיאות מוצגות כ\"אין נתונים\"",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 301,
+      "title": "[Audit 47] 49 ביטויי `he ? \"…\" : \"…\"` עוקפים את next-intl",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 391,
+      "title": "[I8] Settings 10/10",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 392,
+      "title": "[I9] Premium fintech design system shared by app and website",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 398,
+      "title": "[I15] Shared loading, empty and error states",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 402,
+      "title": "[I19] Split the four largest components",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 404,
+      "title": "[I21] Perceived speed: page content fades in late",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 405,
+      "title": "[I22] Transactions on mobile: fewer layers before the first row",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 395,
+      "title": "[I12] Tailscale setup UI shared with Telegram (\"Remote access and bots\")",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 367,
+      "title": "Translate the interface into Russian",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 162,
+      "title": "[Epic] C2.2 · Pension clearing-house report parser",
+      "phase": 3,
+      "wave": "3A-3C",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 171,
+      "title": "[Epic] C5.1 · Pension as a first-class asset class",
+      "phase": 3,
+      "wave": "3A-3C",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 173,
+      "title": "[Epic] C5.3 · Dividends and share splits",
+      "phase": 3,
+      "wave": "3A-3C",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 175,
+      "title": "[Epic] C6.1 · Israeli tax center",
+      "phase": 3,
+      "wave": "3A-3C",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 176,
+      "title": "[Epic] C6.2 · Tax forms and refunds pack",
+      "phase": 3,
+      "wave": "3A-3C",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 178,
+      "title": "[Epic] C7.1 · Retirement planner with Monte Carlo",
+      "phase": 3,
+      "wave": "3A-3C",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 206,
+      "title": "[Epic] L6 · Home purchase and mortgage cockpit",
+      "phase": 3,
+      "wave": "3A-3C",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 207,
+      "title": "[Epic] L7 · Property investment, sale and renewal",
+      "phase": 3,
+      "wave": "3A-3C",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 209,
+      "title": "[Epic] L9 · Protection, debt and resilience",
+      "phase": 3,
+      "wave": "3A-3C",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 360,
+      "title": "Show household monthly retirement income from all sources",
+      "phase": 3,
+      "wave": "3A-3C",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 364,
+      "title": "Plan the pension tax exemption before the first annuity",
+      "phase": 3,
+      "wave": "3A-3C",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 339,
+      "title": "[Epic] L15 · Household structures and transitions",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 340,
+      "title": "Record ownership share and origin flags on every account and asset",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 341,
+      "title": "Index child support to the CPI and track arrears",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 342,
+      "title": "Split a workspace and revoke an ex-partner's access on separation",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 343,
+      "title": "Take a dated asset snapshot for resource balancing",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 345,
+      "title": "Log expenses the other party paid and split by category",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 346,
+      "title": "Pick a household structure and switch on its checklists",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 348,
+      "title": "Add a roommate view with shared bills only",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 350,
+      "title": "Share an account into the joint view with per-member consent",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 354,
+      "title": "Manage a parent's money under a continuing power of attorney",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 355,
+      "title": "Track care costs and benefits for a supported parent",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 357,
+      "title": "Model a two-household budget before separating",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 201,
+      "title": "[Epic] L1 · Child and teen money hub",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 202,
+      "title": "[Epic] L2 · Service and first career transition",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 203,
+      "title": "[Epic] L3 · Payslip and employee benefits decoder",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 204,
+      "title": "[Epic] L4 · Self-employed and equity cockpit",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 205,
+      "title": "[Epic] L5 · Couple and family formation",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 208,
+      "title": "[Epic] L8 · Full wealth and alternatives",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 211,
+      "title": "[Epic] L11 · Estate, late life and long-term care",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 212,
+      "title": "[Epic] L12 · Family document vault",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 213,
+      "title": "[Epic] L13 · Life-stage coaching and scenarios",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 214,
+      "title": "[Epic] L14 · Cash, FX and wallet 360",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 179,
+      "title": "[Epic] C7.2 · Life events and milestones",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 177,
+      "title": "[Epic] C6.3 · Insurance and rights in one place",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 161,
+      "title": "[Epic] C2.1 · Bank and card coverage",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 166,
+      "title": "[Epic] C3.2 · Smart calendar and heatmap",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 168,
+      "title": "[Epic] C4.1 · Tag-based budgeting and tag analysis",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 169,
+      "title": "[Epic] C4.2 · Rich budgeting: safe-to-spend, rollover and alerts",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 170,
+      "title": "[Epic] C4.3 · Shared goals and recurring payments in pace",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 174,
+      "title": "[Epic] C5.4 · Portfolio analytics",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 359,
+      "title": "Count card charges by purchase month or billing month",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 366,
+      "title": "Import the Har HaBituach policy export",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 384,
+      "title": "[I1] Hands-on parity audit against open-source self-hosted finance apps",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 385,
+      "title": "[I2] MCP write tools behind a feature flag",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 386,
+      "title": "[I3] Import from other finance apps",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 389,
+      "title": "[I6] Every connection provider can read or import",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 393,
+      "title": "[I10] Support every currency",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 394,
+      "title": "[I11] Connect every kind of AI provider",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 396,
+      "title": "[I13] Parity gaps P1-P9 from ROADMAP 7.7",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 158,
+      "title": "[Epic] C1.2 · Bilingual contributor playbook",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 159,
+      "title": "[Epic] C1.3 · Issue and project system",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 198,
+      "title": "[Roadmap] Penny 2027 - start here",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 225,
+      "title": "[Epic] E1 · Backend contracts and validation",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 226,
+      "title": "[Epic] E2 · Database, migrations and data integrity",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 227,
+      "title": "[Epic] E3 · Sync, import and connector reliability",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 228,
+      "title": "[Epic] E4 · Security, keys and process isolation",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 229,
+      "title": "[Epic] E5 · Performance and scale",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 230,
+      "title": "[Epic] E6 · Test pyramid and quality gates",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 231,
+      "title": "[Epic] E7 · Frontend foundation and design system",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 232,
+      "title": "[Epic] E8 · Frontend data, state and offline",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 233,
+      "title": "[Epic] E9 · Mobile, PWA and desktop",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 234,
+      "title": "[Epic] E10 · Observability, diagnostics and support",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 235,
+      "title": "[Epic] E11 · Release, supply chain and updates",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 236,
+      "title": "[Epic] E12 · Docs, ADRs and developer experience",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 237,
+      "title": "[Epic] E13 · UX polish, onboarding and error recovery",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 238,
+      "title": "[Epic] E14 · Accessibility and i18n",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 239,
+      "title": "[Epic] E15 · Import, export and interoperability",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    },
+    {
+      "number": 240,
+      "title": "[Epic] E16 · Architecture and local connector SDK",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "open",
+      "closure": null
+    }
+  ]
+}
