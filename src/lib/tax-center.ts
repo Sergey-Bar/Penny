@@ -183,7 +183,7 @@ export function estimateSale(profile: TaxProfile, sale: SaleInput): SaleEstimate
     assumptions: [
       `Real gain uses a CPI factor of ${cpiFactor}.`,
       `Capital-gains rate ${(rate * 100).toFixed(0)}%${profile.substantialShareholder ? " (substantial shareholder)" : ""}.`,
-      `Surtax ${(SURTAX.rate * 100).toFixed(0)}% above ₪${SURTAX.threshold.toLocaleString("en-US")} (${SURTAX.year}).`,
+      `Surtax ${(SURTAX.rate * 100).toFixed(0)}% above ₪${SURTAX.threshold} (${SURTAX.year}).`,
       "Estimate only. Credits, other income and the annual return can change the final liability.",
       "Penny does not file a return or represent you before the Tax Authority.",
     ],

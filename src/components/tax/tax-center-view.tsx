@@ -17,6 +17,8 @@ const FORMS = [
   { code: "1320", key: "form1320" },
   { code: "1325", key: "form1325" },
   { code: "867", key: "form867" },
+  { code: "46", key: "form46" },
+  { code: "credit", key: "formCredit" },
 ] as const;
 
 export function TaxCenterView() {
@@ -587,6 +589,9 @@ function Checklist({ t }: { t: ReturnType<typeof useTranslations<"tax">> }) {
           {FORMS.map((form) => (
             <li key={form.code} className="rounded-xl bg-muted p-3 text-sm">
               <span className="font-medium">{form.code}</span> — {t(form.key)}
+              <span className="block text-caption text-muted-foreground">
+                {t("formsYearSource", { year: 2026 })}
+              </span>
             </li>
           ))}
         </ul>

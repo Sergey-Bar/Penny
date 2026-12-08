@@ -122,17 +122,36 @@ function safeName(code: string): string {
   }
 }
 
+/** Common symbols; everything else is shown by its ISO code, exactly as a bank statement does. */
+const SYMBOLS: Record<string, string> = {
+  ILS: "₪",
+  USD: "$",
+  EUR: "€",
+  GBP: "£",
+  JPY: "¥",
+  CNY: "¥",
+  KRW: "₩",
+  INR: "₹",
+  RUB: "₽",
+  TRY: "₺",
+  BRL: "R$",
+  CAD: "C$",
+  AUD: "A$",
+  NZD: "NZ$",
+  CHF: "CHF",
+  THB: "฿",
+  VND: "₫",
+  PHP: "₱",
+  UAH: "₴",
+  NGN: "₦",
+  ZAR: "R",
+  MXN: "MX$",
+  SGD: "S$",
+  HKD: "HK$",
+};
+
 function safeSymbol(code: string): string {
-  try {
-    const parts = new Intl.NumberFormat("en", {
-      style: "currency",
-      currency: code,
-      currencyDisplay: "narrowSymbol",
-    }).formatToParts(0);
-    return parts.find((part) => part.type === "currency")?.value ?? code;
-  } catch {
-    return code;
-  }
+  return SYMBOLS[code] ?? code;
 }
 
 /** The full selectable list, alphabetical by code, with fiat first. */

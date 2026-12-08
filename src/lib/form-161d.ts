@@ -155,7 +155,7 @@ export function estimate161d(input: Form161dInput): Form161dEstimate {
       parameters.minimumAnnuityAfterConversion
   ) {
     warnings.push(
-      `A conversion must leave at least ₪${parameters.minimumAnnuityAfterConversion.toLocaleString("en-US")} a month of annuity.`,
+      `A conversion must leave at least ₪${parameters.minimumAnnuityAfterConversion} a month of annuity.`,
     );
   }
   return {

@@ -71,6 +71,30 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
 - Known invalid baseline: `qa/reports/load.json` was captured with 10 connections (451/460 ms p95).
   It must be replaced with the 36k rows / 1 connection / 10 s profile before v2 perf claims.
 
+### Domain engines and cockpits — 2026-12-08 (`85b86e4a`)
+
+- Pension clearing-house parser with product mapping (pension/provident/study fund/managers
+  insurance), masked policy numbers, duplicate identity and a mismatch check; the existing pension
+  upload falls back to it for the official export. Tests: `tests/pension-clearing.test.ts`.
+- Tax center engine: 2026 capital-gains rate, surtax parameter, real vs nominal gain, loss offset
+  and carry-forward, what-if sale, form checklists (135/867/1320/1325/46/credit points) with year
+  and source. Tests: `tests/tax-center-v2.test.ts`.
+- Pension liquidity and household retirement income from fund annuities, National Insurance and
+  other annuities; missing data stays missing; FI uses the computed figure only when at least one
+  source is known. Tests: `tests/retirement-income.test.ts`.
+- Form 161d estimate: ₪9,430 ceiling, 57.5%, ₪976,005 basket, 1.35 combination formula; tests
+  `tests/form-161d.test.ts`.
+- Debt cockpit (`/debt`) and housing cockpit (`/housing`) with purchase-tax brackets for 2026,
+  closing costs, LTV/PTI/stress test, ownership costs, rental yield and sale proceeds.
+- Payslip decoder (`/payslip`) with line explanations and month comparison.
+- Corporate actions (dividends, withholding, splits), household privacy/consent/separation dry-run,
+  managed-person POA report, tag budgets, safe-to-spend/rollover, shared/recurring goals, calendar
+  heatmap, portfolio analytics, card billing month, ISO currency list and AI provider presets.
+- Local connector contract v1 + reference connector + docs; MCP write-model with flag off by
+  default, scoped tokens, draft approval and audit.
+- Evidence: `npm run test:unit` **5,938 passed / 1 skipped**; `npm run typecheck` green; targeted
+  lint and format green. Commit range `1161d5b3..85b86e4a`.
+
 ### Programme progress — 2026-12-08
 
 - Phase 0: `release/v2.0.0` opened from `v1.4.0`; CHANGELOG scoped; QA artifacts and the 132-issue

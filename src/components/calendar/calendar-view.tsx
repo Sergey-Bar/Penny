@@ -10,6 +10,7 @@ import { CardShell } from "@/components/home/card-shell";
 import { addCalendarReminder, deleteCalendarReminder, getCalendar } from "@/lib/api";
 import { addDays, israelToday } from "@/lib/dates";
 import { shekels } from "@/lib/money";
+import { calendarHeatmap } from "@/lib/calendar-heatmap";
 
 const today = () => israelToday();
 
@@ -46,6 +47,7 @@ export function CalendarView() {
   };
 
   const events = calendar.data?.events ?? [];
+  const heatmap = calendarHeatmap(events, today(), addDays(today(), 120));
   const byMonth = new Map<string, typeof events>();
   for (const event of events) {
     const key = event.date.slice(0, 7);
@@ -70,6 +72,32 @@ export function CalendarView() {
             <p className="text-sm text-muted-foreground">{t("loading")}</p>
           ) : events.length ? (
             <div className="space-y-5">
+              <section aria-label={t("heatmapTitle")}>
+                <div className="mb-2 flex items-baseline justify-between gap-2">
+                  <h3 className="text-sm font-semibold">{t("heatmapTitle")}</h3>
+                  <p className="text-caption text-muted-foreground">{t("heatmapHint")}</p>
+                </div>
+                <div className="flex gap-1 overflow-x-auto pb-1">
+                  {heatmap.cells.map((cell) => (
+                    <span
+                      key={cell.date}
+                      title={`${cell.date} · ${cell.count} · ${shekels(cell.amount, locale)}`}
+                      aria-label={`${cell.date} · ${cell.count} · ${shekels(cell.amount, locale)}`}
+                      className={`h-6 w-3 shrink-0 rounded-sm ${
+                        cell.level === 0
+                          ? "bg-muted"
+                          : cell.level === 1
+                            ? "bg-primary/25"
+                            : cell.level === 2
+                              ? "bg-primary/45"
+                              : cell.level === 3
+                                ? "bg-primary/70"
+                                : "bg-primary"
+                      }`}
+                    />
+                  ))}
+                </div>
+              </section>
               {[...byMonth.entries()].map(([key, list]) => (
                 <section key={key} className="space-y-2">
                   <h3 className="text-sm font-semibold">{monthLabel(key)}</h3>

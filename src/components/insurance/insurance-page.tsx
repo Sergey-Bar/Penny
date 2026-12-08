@@ -47,7 +47,13 @@ import {
   setInsuranceDocumentKind,
   uploadInsuranceDocument,
 } from "@/lib/api";
-import { daysUntil, HAR_HABITUACH_URL, insuranceOverlaps, renewalDay } from "@/lib/insurance";
+import {
+  coverageMap,
+  daysUntil,
+  HAR_HABITUACH_URL,
+  insuranceOverlaps,
+  renewalDay,
+} from "@/lib/insurance";
 import { shekels } from "@/lib/money";
 import { formatDate } from "@/lib/formatters";
 import {
@@ -195,6 +201,7 @@ export function InsurancePage() {
   const active = data?.policies.filter((p) => !p.archived) ?? [];
   const archived = data?.policies.filter((p) => p.archived) ?? [];
   const overlaps = insuranceOverlaps(active);
+  const coverRows = coverageMap(active);
 
   return (
     <div className="space-y-5">
@@ -220,6 +227,31 @@ export function InsurancePage() {
             <Stat label={t("renewalsSoon")} value={String(data.totals.renewalsSoon)} />
             <Stat label={t("documentsCount")} value={String(data.totals.documents)} />
           </div>
+
+          {coverRows.length > 0 && (
+            <CardShell label={t("coverageTitle")}>
+              <ul className="row-grid">
+                {coverRows.map((row) => (
+                  <li
+                    key={`${row.who}-${row.kind}`}
+                    className="flex items-center justify-between gap-3 py-2.5"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate text-footnote font-medium">
+                        {row.who || t("household")} · {t(`policy_${row.kind}`)}
+                      </span>
+                      <span className="block truncate text-caption text-muted-foreground">
+                        {row.names.join(", ")}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-footnote tabular-nums">
+                      {shekels(row.monthly, locale)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </CardShell>
+          )}
 
           {overlaps.length > 0 && (
             <CardShell label={t("overlapTitle")}>
