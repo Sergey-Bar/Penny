@@ -245,8 +245,10 @@ export function whatIfSell(
 ): WhatIfSell {
   const now = estimateSale(profile, sale);
   const years = Math.max(0, later.years);
+  // A what-if may assume a negative return or deflation; do not coerce it to zero.
+  const signed = (value: number) => (Number.isFinite(value) ? Math.max(-100, value) / 100 : 0);
   const laterProceeds = round2(
-    positive(sale.proceedsIls) * (1 + positive(later.annualReturnPct) / 100) ** years,
+    positive(sale.proceedsIls) * (1 + signed(later.annualReturnPct)) ** years,
   );
   const laterProfile: TaxProfile = {
     ...profile,
@@ -255,7 +257,7 @@ export function whatIfSell(
   const laterEstimate = estimateSale(laterProfile, {
     ...sale,
     proceedsIls: laterProceeds,
-    cpiFactor: positive(sale.cpiFactor, 1) * (1 + positive(later.annualCpiPct) / 100) ** years,
+    cpiFactor: positive(sale.cpiFactor, 1) * (1 + signed(later.annualCpiPct)) ** years,
   });
   return {
     ...now,

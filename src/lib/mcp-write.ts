@@ -119,6 +119,8 @@ export function validateWriteArgs(tool: MCPToolName, args: Record<string, unknow
       if (!Number.isInteger(Number(args.transactionId))) return "transactionId is required";
       if (!Array.isArray(args.tags) || args.tags.length === 0) return "tags are required";
       return null;
+    default:
+      return "unknown write tool";
   }
 }
 
