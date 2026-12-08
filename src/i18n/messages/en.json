@@ -2784,7 +2784,17 @@
     "deletedName": "{name} deleted",
     "undo": "Undo",
     "marketsHint": "Indices, currencies and commodities · open when needed",
-    "answer": "Your net worth is {netWorth}, of which {liquid} is available for early retirement."
+    "answer": "Your net worth is {netWorth}, of which {liquid} is available for early retirement.",
+    "fieldOwnership": "Household share (%)",
+    "fieldOwnershipHint": "The rest belongs to another family member or a third party.",
+    "fieldOrigin": "How it was acquired",
+    "origin": {
+      "self": "Own purchase",
+      "joint": "Joint",
+      "gift": "Gift",
+      "inherited": "Inherited",
+      "other": "Other"
+    }
   },
   "markets": {
     "title": "Markets",

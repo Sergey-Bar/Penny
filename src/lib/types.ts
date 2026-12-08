@@ -1121,6 +1121,10 @@ export interface AssetInput {
   /** Fund in the Finance Ministry's public data, for pension / study / provident funds. */
   fundId?: number | null;
   fundSource?: FundSource | null;
+  /** 0–100. The rest belongs to another household member or a third party. */
+  ownershipSharePct?: number;
+  /** How the household came to own it: self, joint, gift, inherited or other. */
+  origin?: "self" | "joint" | "gift" | "inherited" | "other";
 }
 
 export interface Asset extends AssetInput {
@@ -1417,6 +1421,10 @@ export interface Account {
   currency: string;
   isManual: boolean;
   archived: boolean;
+  /** 0–100. The rest belongs to another household member or a third party. */
+  ownershipSharePct: number;
+  /** How the household came to own it: self, joint, gift, inherited or other. */
+  origin: "self" | "joint" | "gift" | "inherited" | "other";
   createdAt: string;
   updatedAt: string;
 }

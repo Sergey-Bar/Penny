@@ -1834,5 +1834,14 @@
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
     "rateLimit": null
+  },
+  "/api/accounts/[id]": {
+    "methods": ["PATCH"],
+    "roles": {
+      "PATCH": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
   }
 }

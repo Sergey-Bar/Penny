@@ -2784,7 +2784,17 @@
     "deletedName": "{name} נמחק",
     "undo": "ביטול המחיקה",
     "marketsHint": "מדדים, מטבעות וסחורות · לפתיחה לפי הצורך",
-    "answer": "השווי הנקי שלך {netWorth}, ומתוכו {liquid} זמינים לפרישה מוקדמת."
+    "answer": "השווי הנקי שלך {netWorth}, ומתוכו {liquid} זמינים לפרישה מוקדמת.",
+    "fieldOwnership": "חלק משק הבית (%)",
+    "fieldOwnershipHint": "היתר שייך לבן משפחה אחר או לצד שלישי.",
+    "fieldOrigin": "איך זה הגיע אליכם",
+    "origin": {
+      "self": "רכישה עצמית",
+      "joint": "משותף",
+      "gift": "מתנה",
+      "inherited": "ירושה",
+      "other": "אחר"
+    }
   },
   "markets": {
     "title": "שווקים",
