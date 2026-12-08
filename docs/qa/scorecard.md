@@ -3,7 +3,8 @@
 Each row is green only when the evidence exists on `main`. This file is the honest snapshot, not
 a target list. Update it with the measured value and the run, not with a claim.
 
-Last updated: 2026-12-07 (v1.3.0 candidate).
+Last updated: 2026-12-07. v1.3.0 is released on `main`; the v1.4.0 candidate evidence is in
+`docs/qa/release.md` (branch `feat/benefits-tab`) until it is tagged.
 
 | #   | Dimension             | Target                                                                  | Status  | Evidence                                                                                                                                                                                                                                                                          | Remaining work                                                                                                                                                    |
 | --- | --------------------- | ----------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |

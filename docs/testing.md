@@ -75,6 +75,20 @@ dates, parsers, allocation, dedupe, crypto and redaction are the priority: a reg
 costs data or money. Use `vi.setSystemTime` for dates (never `new Date()` in an assertion) and
 `fast-check` with a fixed seed for invariants.
 
+### Benefits
+
+- `tests/benefits-catalog.test.ts` validates the shared `data/benefits.json` (ids, HTTPS links,
+  dates, Hebrew/English/Russian strings, disclosure, expiry and stale rules).
+- `tests/benefit-match.test.ts` owns the pure matcher: thresholds, caps, eligibility, ranking,
+  one offer per opportunity, dismissal, no compensation effect and no advice copy.
+- `tests/suggestion-feed-benefits.test.ts` and `tests/benefits-route.test.ts` cover integration and
+  the `benefitMatches` API shape; `tests/benefits-site-sync.test.ts` keeps the generated website in
+  step with the catalogue.
+- `tests/components/benefits-hub.test.tsx` covers filters, disclosure, external-link safety,
+  empty/error states, review-only cards and Russian offer strings.
+- `e2e/benefits.spec.ts` checks the route, filters, disclosure, responsive layout and console.
+- After changing an offer, run `python scripts/site/build-offers.py website` and review the diff.
+
 ### L2 component
 
 Component tests render client components in happy-dom through

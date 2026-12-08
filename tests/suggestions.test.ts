@@ -57,6 +57,46 @@ describe("buildSuggestions", () => {
     expect(s).toContainEqual(expect.objectContaining({ type: "duplicate", amount: 250.4 }));
   });
 
+  it("separates trading commissions from bank fees", () => {
+    const s = buildSuggestions(
+      [
+        ...Array.from({ length: 6 }, (_, i) => t(`2026-0${i + 4}-01`, "עמלת קנייה", -100)),
+        ...Array.from({ length: 6 }, (_, i) => t(`2026-0${i + 4}-01`, "דמי ניהול חשבון", -20)),
+      ],
+      ctx,
+    );
+    expect(s).toContainEqual(expect.objectContaining({ type: "fees", yearly: 120, count: 6 }));
+    expect(s).toContainEqual(
+      expect.objectContaining({ type: "commissions", yearly: 600, count: 6 }),
+    );
+  });
+
+  it("treats only FX fees, not foreign purchases, as conversion costs", () => {
+    const purchases = buildSuggestions(
+      Array.from({ length: 6 }, (_, i) => t(`2026-0${i + 4}-01`, 'עסקה בחו"ל', -1000)),
+      ctx,
+    );
+    expect(purchases.some((suggestion) => suggestion.type === "fx")).toBe(false);
+
+    const fees = buildSuggestions(
+      Array.from({ length: 6 }, (_, i) => t(`2026-0${i + 4}-01`, "עמלת המרה", -50)),
+      ctx,
+    );
+    expect(fees).toContainEqual(expect.objectContaining({ type: "fx", yearly: 300 }));
+  });
+
+  it("keeps FX charges out of the bank-fee total", () => {
+    const s = buildSuggestions(
+      [
+        ...Array.from({ length: 6 }, (_, i) => t(`2026-0${i + 4}-01`, "עמלת המרה", -50)),
+        ...Array.from({ length: 6 }, (_, i) => t(`2026-0${i + 4}-01`, "דמי ניהול חשבון", -20)),
+      ],
+      ctx,
+    );
+    expect(s).toContainEqual(expect.objectContaining({ type: "fees", yearly: 120 }));
+    expect(s).toContainEqual(expect.objectContaining({ type: "fx", yearly: 300 }));
+  });
+
   it("suggests the salary day as the month start", () => {
     const salary = ["2026-07-10", "2026-08-10", "2026-09-09", "2026-10-10"].map((d) =>
       t(d, "משכורת", 18000, "income", "Salary"),

@@ -29,6 +29,8 @@ export function LanguageCard() {
     mutationFn: (next: Lang) => updateSettings({ language: next } as Partial<AppSettings>),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["settings"] });
+      // The suggestions feed carries localized benefit-match copy from the server.
+      void queryClient.invalidateQueries({ queryKey: ["suggestions"] });
       // No "saved" toast: it would show in the old language, and the whole app switching is the confirmation.
       router.refresh();
     },

@@ -655,6 +655,8 @@ export function getSuggestions() {
   return fetchJSON<{
     suggestions: import("./suggestions").Suggestion[];
     insights?: import("./insight-evidence").InsightDraft[];
+    benefitMatches?: import("./benefits").BenefitMatch[];
+    benefitPersonalization?: boolean;
     coverage?: import("./coverage").CoverageScore;
     dismissed: string[];
     stageHints: import("./stage-detect").StageHint[];

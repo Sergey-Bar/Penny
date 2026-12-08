@@ -8,6 +8,7 @@ Back to the [README](../README.en.md) ([בעברית](../README.md)). The docs a
 |---|---|
 | [install.md](install.md) | Desktop app, Docker, running from source, backups, uninstalling, troubleshooting |
 | [features.md](features.md) | Everything Penny does, in detail |
+| [BENEFITS.md](BENEFITS.md) | The Benefits tab, the shared partner catalogue and local matching rules |
 | [importing.md](importing.md) | Bringing in Excel and CSV files from your bank |
 | [pension-report.md](pension-report.md) | The pension report |
 | [property-data.md](property-data.md) | Property data |

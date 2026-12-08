@@ -1,0 +1,361 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-06",
+  "offers": [
+    {
+      "id": "onezero-bank",
+      "category": "bank",
+      "partner": "ONE ZERO",
+      "eligibility": {
+        "newCustomerOnly": true,
+        "minDeposit": 500,
+        "minMonthlyTransfer": 5000,
+        "minActivityDays": 90,
+        "requiresCode": "SBRARZA3",
+        "earlyClosurePenalty": false
+      },
+      "ctaUrl": "https://onezero.onelink.me/kAPm/nsavhvci",
+      "termsUrl": "https://www.onezerobank.com/plans",
+      "sourceUrl": "https://www.onezerobank.com/plans",
+      "validFrom": "2026-12-01",
+      "validUntil": null,
+      "lastVerified": "2026-12-01",
+      "affiliate": true,
+      "compensation": null,
+      "disclosure": {
+        "he": "קישור שותפים: אם תצטרפו דרכו, ייתכן שנקבל עמלה. זו לא המלצה ולא ייעוץ פיננסי.",
+        "en": "Affiliate link: if you join through it, we may receive a commission. This is not a recommendation or financial advice.",
+        "ru": "Партнёрская ссылка: если вы зарегистрируетесь по ней, мы можем получить комиссию. Это не рекомендация и не финансовый совет."
+      },
+      "translations": {
+        "he": {
+          "title": "ONE ZERO",
+          "summary": "עד 1,150 ₪ ב-BUYME על פתיחת חשבון, ובמסלול One בלי עמלות עו״ש, דמי כרטיס או עמלות מט״ח בהעברת 5,000 ₪ בחודש.",
+          "valueLabel": "עד 1,150 ₪",
+          "steps": [
+            "מורידים את האפליקציה ופותחים חשבון One או One+.",
+            "מזינים את קוד ההטבה SBRARZA3 במסך ניהול ההטבות.",
+            "מעבירים לחשבון 500 ₪ בתוך 90 יום."
+          ],
+          "terms": "ההטבה ניתנת ב-BUYME לאחר עמידה בתנאי המבצע. מסלול One חינם בהעברת 5,000 ₪ בחודש, אחרת 49 ₪; One+ חינם בהעברת 10,000 ₪, אחרת 89 ₪. התנאים כפופים לשינויים באתר הבנק.",
+          "eligibilityNote": "ללקוחות חדשים, לאחר פתיחת חשבון והעברת 500 ₪ בתוך 90 יום. בדקו את תנאי המבצע באתר הבנק."
+        },
+        "en": {
+          "title": "ONE ZERO",
+          "summary": "Up to ₪1,150 in BUYME credit for opening an account, and the One plan has no account, card or foreign-currency fees when ₪5,000 is transferred in each month.",
+          "valueLabel": "Up to ₪1,150",
+          "steps": [
+            "Download the app and open a One or One+ account.",
+            "Enter the offer code SBRARZA3 on the Manage benefits screen.",
+            "Transfer ₪500 into the account within 90 days."
+          ],
+          "terms": "The offer is paid in BUYME credit after the promotion conditions are met. One is free with ₪5,000 transferred in each month, otherwise ₪49; One+ is free with ₪10,000, otherwise ₪89. Terms may change on the bank's site.",
+          "eligibilityNote": "For new customers, after opening an account and transferring ₪500 within 90 days. Check the promotion terms on the bank's site."
+        },
+        "ru": {
+          "title": "ONE ZERO",
+          "summary": "До 1 150 ₪ в кредите BUYME за открытие счёта; на тарифе One нет комиссии за счёт, карту и валютные операции при переводе 5 000 ₪ в месяц.",
+          "valueLabel": "до 1 150 ₪",
+          "steps": [
+            "Скачайте приложение и откройте счёт One или One+.",
+            "Введите код SBRARZA3 на экране управления льготами.",
+            "Переведите 500 ₪ на счёт в течение 90 дней."
+          ],
+          "terms": "Льгота выплачивается кредитом BUYME после выполнения условий акции. Тариф One бесплатен при переводе 5 000 ₪ в месяц, иначе 49 ₪; One+ бесплатен при 10 000 ₪, иначе 89 ₪. Условия могут меняться на сайте банка.",
+          "eligibilityNote": "Для новых клиентов: открыть счёт и перевести 500 ₪ в течение 90 дней. Проверьте условия акции на сайте банка."
+        }
+      },
+      "match": {
+        "opportunityTypes": ["fees", "fx", "fxMarkup"],
+        "categories": ["bank"],
+        "maxSaving": 600,
+        "estimatedValue": 600
+      },
+      "sortValue": 10
+    },
+    {
+      "id": "psagot-trade",
+      "category": "trading",
+      "partner": "Psagot Trade",
+      "eligibility": {
+        "newCustomerOnly": true,
+        "minDeposit": 10000,
+        "minMonthlyTransfer": null,
+        "minActivityDays": 90,
+        "requiresCode": null,
+        "earlyClosurePenalty": true
+      },
+      "ctaUrl": "https://www.psagotrade.com/friendaffiliate/?account=150211915",
+      "termsUrl": "https://www.psagotrade.com/",
+      "sourceUrl": "https://www.psagotrade.com/friendaffiliate/?account=150211915",
+      "validFrom": "2026-12-01",
+      "validUntil": null,
+      "lastVerified": "2026-12-01",
+      "affiliate": true,
+      "compensation": null,
+      "disclosure": {
+        "he": "קישור שותפים: אם תצטרפו דרכו, ייתכן שנקבל עמלה. זו לא המלצה ולא ייעוץ פיננסי.",
+        "en": "Affiliate link: if you join through it, we may receive a commission. This is not a recommendation or financial advice.",
+        "ru": "Партнёрская ссылка: если вы зарегистрируетесь по ней, мы можем получить комиссию. Это не рекомендация и не финансовый совет."
+      },
+      "translations": {
+        "he": {
+          "title": "פסגות טרייד",
+          "summary": "200 ₪ לחשבון המסחר ופטור מדמי טיפול ללא הגבלת זמן, בהפקדה של 10,000 ₪ ובפעילות של 90 יום.",
+          "valueLabel": "200 ₪",
+          "steps": [
+            "פותחים חשבון מסחר דרך דף ההצטרפות.",
+            "מפקידים לפחות 10,000 ₪.",
+            "משאירים את החשבון פעיל 90 יום."
+          ],
+          "terms": "המתנה ניתנת לאחר הפקדה של 10,000 ₪ לפחות ו-90 יום של פעילות. סגירת החשבון לפני כן מחזירה את המתנה. אין כפל מבצעים.",
+          "eligibilityNote": "ללקוחות חדשים בלבד, בהפקדה של 10,000 ₪ ובפעילות של 90 יום. בדקו את התנאים בדף ההצטרפות."
+        },
+        "en": {
+          "title": "Psagot Trade",
+          "summary": "₪200 into the trading account and no account fee with no time limit, with a ₪10,000 deposit and 90 days of activity.",
+          "valueLabel": "₪200",
+          "steps": [
+            "Open a trading account through the sign-up page.",
+            "Deposit at least ₪10,000.",
+            "Keep the account active for 90 days."
+          ],
+          "terms": "The gift is paid after a deposit of at least ₪10,000 and 90 days of activity. Closing the account before then returns the gift. Promotions cannot be combined.",
+          "eligibilityNote": "New customers only, with a ₪10,000 deposit and 90 days of activity. Check the terms on the sign-up page."
+        },
+        "ru": {
+          "title": "Псагот Трейд",
+          "summary": "200 ₪ на торговый счёт и отсутствие абонентской платы без ограничения срока при депозите 10 000 ₪ и 90 днях активности.",
+          "valueLabel": "200 ₪",
+          "steps": [
+            "Откройте торговый счёт через страницу регистрации.",
+            "Внесите не менее 10 000 ₪.",
+            "Оставьте счёт активным на 90 дней."
+          ],
+          "terms": "Подарок выплачивается после депозита не менее 10 000 ₪ и 90 дней активности. При закрытии счёта раньше подарок возвращается. Акции не суммируются.",
+          "eligibilityNote": "Только для новых клиентов, при депозите 10 000 ₪ и 90 днях активности. Проверьте условия на странице регистрации."
+        }
+      },
+      "match": {
+        "opportunityTypes": ["commissions"],
+        "categories": ["trading"],
+        "maxSaving": 200,
+        "estimatedValue": 200
+      },
+      "sortValue": 20
+    },
+    {
+      "id": "ibi-trade",
+      "category": "trading",
+      "partner": "IBI Trade",
+      "eligibility": {
+        "newCustomerOnly": true,
+        "minDeposit": 15000,
+        "minMonthlyTransfer": null,
+        "minActivityDays": 90,
+        "requiresCode": null,
+        "earlyClosurePenalty": true
+      },
+      "ctaUrl": "https://cloud.mc.ibi.co.il/rc?c=C00015233",
+      "termsUrl": "https://www.ibi.co.il/",
+      "sourceUrl": "https://www.ibi.co.il/",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "lastVerified": "2026-12-01",
+      "affiliate": true,
+      "compensation": null,
+      "disclosure": {
+        "he": "קישור שותפים: אם תצטרפו דרכו, ייתכן שנקבל עמלה. זו לא המלצה ולא ייעוץ פיננסי.",
+        "en": "Affiliate link: if you join through it, we may receive a commission. This is not a recommendation or financial advice.",
+        "ru": "Партнёрская ссылка: если вы зарегистрируетесь по ней, мы можем получить комиссию. Это не рекомендация и не финансовый совет."
+      },
+      "translations": {
+        "he": {
+          "title": "IBI טרייד",
+          "summary": "300 ₪ לחשבון המסחר ושנתיים בלי דמי טיפול, בהפקדה של 15,000 ₪ ובשמירת החשבון 90 יום. עד 31.12.2026.",
+          "valueLabel": "300 ₪",
+          "steps": [
+            "מצטרפים דרך קישור ההפניה.",
+            "מפקידים לפחות 15,000 ₪.",
+            "משאירים את החשבון פתוח 90 יום."
+          ],
+          "terms": "ללקוחות חדשים, אחרי הפקדה של 15,000 ₪, כשהחשבון נשאר פתוח 90 יום. ההטבה בתוקף עד 31.12.2026. אחרי שנתיים דמי הטיפול 15 ₪ בחודש, מתקזזים מול עמלות המסחר.",
+          "eligibilityNote": "ללקוחות חדשים בלבד, בהפקדה של 15,000 ₪ ובשמירת החשבון 90 יום. בדקו את התנאים בתהליך ההצטרפות."
+        },
+        "en": {
+          "title": "IBI Trade",
+          "summary": "₪300 into the trading account and two years with no account fee, with a ₪15,000 deposit and the account kept open for 90 days. Until 31 December 2026.",
+          "valueLabel": "₪300",
+          "steps": [
+            "Join through the referral link.",
+            "Deposit at least ₪15,000.",
+            "Keep the account open for 90 days."
+          ],
+          "terms": "For new customers, after a ₪15,000 deposit, with the account kept open for 90 days. The offer is valid until 31 December 2026. After two years the account fee is ₪15 a month, offset by trading fees.",
+          "eligibilityNote": "New customers only, with a ₪15,000 deposit and the account kept open for 90 days. Check the terms during sign-up."
+        },
+        "ru": {
+          "title": "IBI Трейд",
+          "summary": "300 ₪ на торговый счёт и два года без абонентской платы при депозите 15 000 ₪ и счёте, открытом 90 дней. До 31.12.2026.",
+          "valueLabel": "300 ₪",
+          "steps": [
+            "Зарегистрируйтесь по реферальной ссылке.",
+            "Внесите не менее 15 000 ₪.",
+            "Оставьте счёт открытым на 90 дней."
+          ],
+          "terms": "Для новых клиентов, после депозита 15 000 ₪, при условии, что счёт остаётся открытым 90 дней. Акция действует до 31.12.2026. Через два года абонентская плата составит 15 ₪ в месяц и будет зачитываться против торговых комиссий.",
+          "eligibilityNote": "Только для новых клиентов, при депозите 15 000 ₪ и счёте, открытом 90 дней. Проверьте условия при регистрации."
+        }
+      },
+      "match": {
+        "opportunityTypes": ["commissions"],
+        "categories": ["trading"],
+        "maxSaving": 300,
+        "estimatedValue": 300
+      },
+      "sortValue": 30
+    },
+    {
+      "id": "meitav-trade",
+      "category": "trading",
+      "partner": "Meitav Trade",
+      "eligibility": {
+        "newCustomerOnly": true,
+        "minDeposit": 5000,
+        "minMonthlyTransfer": null,
+        "minActivityDays": 90,
+        "requiresCode": null,
+        "earlyClosurePenalty": true
+      },
+      "ctaUrl": "https://landing.meitav.co.il/he-IL/landing/trade/tradeleadsfreinds?utm_medium=A03A05DDBBA07FB071E5C2B3AF912852",
+      "termsUrl": "https://www.meitav.co.il/",
+      "sourceUrl": "https://landing.meitav.co.il/he-IL/landing/trade/tradeleadsfreinds?utm_medium=A03A05DDBBA07FB071E5C2B3AF912852",
+      "validFrom": "2026-12-01",
+      "validUntil": "2026-12-31",
+      "lastVerified": "2026-12-01",
+      "affiliate": true,
+      "compensation": null,
+      "disclosure": {
+        "he": "קישור שותפים: אם תצטרפו דרכו, ייתכן שנקבל עמלה. זו לא המלצה ולא ייעוץ פיננסי.",
+        "en": "Affiliate link: if you join through it, we may receive a commission. This is not a recommendation or financial advice.",
+        "ru": "Партнёрская ссылка: если вы зарегистрируетесь по ней, мы можем получить комиссию. Это не рекомендация и не финансовый совет."
+      },
+      "translations": {
+        "he": {
+          "title": "מיטב טרייד",
+          "summary": "100 ₪ לחשבון המסחר ושלוש שנים בלי דמי טיפול, בהפקדה של 5,000 ₪ שנשארים שלושה חודשים. עד 31.12.2026.",
+          "valueLabel": "100 ₪",
+          "steps": [
+            "פותחים חשבון מסחר דרך דף ההצטרפות.",
+            "מפקידים לפחות 5,000 ₪.",
+            "משאירים את הכסף בחשבון שלושה חודשים."
+          ],
+          "terms": "ללקוחות חדשים עד 31.12.2026, כש-5,000 ₪ נשארים בחשבון שלושה חודשים. אחרי שלוש שנים דמי הטיפול 15 ₪ בחודש. אין כפל מבצעים.",
+          "eligibilityNote": "ללקוחות חדשים בלבד, בהפקדה של 5,000 ₪ שנשארים שלושה חודשים. בדקו את התנאים בדף ההצטרפות."
+        },
+        "en": {
+          "title": "Meitav Trade",
+          "summary": "₪100 into the trading account and three years with no account fee, with ₪5,000 kept in the account for three months. Until 31 December 2026.",
+          "valueLabel": "₪100",
+          "steps": [
+            "Open a trading account through the sign-up page.",
+            "Deposit at least ₪5,000.",
+            "Keep the money in the account for three months."
+          ],
+          "terms": "For new customers until 31 December 2026, with ₪5,000 kept in the account for three months. After three years the account fee is ₪15 a month. Promotions cannot be combined.",
+          "eligibilityNote": "New customers only, with a ₪5,000 deposit kept for three months. Check the terms on the sign-up page."
+        },
+        "ru": {
+          "title": "Мейтав Трейд",
+          "summary": "100 ₪ на торговый счёт и три года без абонентской платы при депозите 5 000 ₪, которые остаются на счёте три месяца. До 31.12.2026.",
+          "valueLabel": "100 ₪",
+          "steps": [
+            "Откройте торговый счёт через страницу регистрации.",
+            "Внесите не менее 5 000 ₪.",
+            "Оставьте деньги на счёте на три месяца."
+          ],
+          "terms": "Для новых клиентов до 31.12.2026, при условии, что 5 000 ₪ остаются на счёте три месяца. Через три года абонентская плата составит 15 ₪ в месяц. Акции не суммируются.",
+          "eligibilityNote": "Только для новых клиентов, при депозите 5 000 ₪, которые остаются на три месяца. Проверьте условия на странице регистрации."
+        }
+      },
+      "match": {
+        "opportunityTypes": ["commissions"],
+        "categories": ["trading"],
+        "maxSaving": 100,
+        "estimatedValue": 100
+      },
+      "sortValue": 40
+    },
+    {
+      "id": "riseup-cashflow",
+      "category": "cashflow",
+      "partner": "RiseUp",
+      "eligibility": {
+        "newCustomerOnly": true,
+        "minDeposit": null,
+        "minMonthlyTransfer": null,
+        "minActivityDays": null,
+        "requiresCode": null,
+        "earlyClosurePenalty": false
+      },
+      "ctaUrl": "https://riseup-friends.link/cmr?icrc=i0Cefk-9g",
+      "termsUrl": "https://www.riseup.co.il/",
+      "sourceUrl": "https://www.riseup.co.il/",
+      "validFrom": "2026-12-06",
+      "validUntil": null,
+      "lastVerified": "2026-12-06",
+      "affiliate": true,
+      "compensation": null,
+      "disclosure": {
+        "he": "קישור שותפים: אם תצטרפו דרכו, ייתכן שנקבל עמלה. זו לא המלצה ולא ייעוץ פיננסי.",
+        "en": "Affiliate link: if you join through it, we may receive a commission. This is not a recommendation or financial advice.",
+        "ru": "Партнёрская ссылка: если вы зарегистрируетесь по ней, мы можем получить комиссию. Это не рекомендация и не финансовый совет."
+      },
+      "translations": {
+        "he": {
+          "title": "RiseUp",
+          "summary": "חודש ראשון חינם, 50% הנחה בחודשיים שאחריו ועד 7% הנחה בתווי קנייה בסופר.",
+          "valueLabel": "חודש חינם",
+          "steps": [
+            "נרשמים דרך הקישור ומקבלים חודש ראשון חינם.",
+            "מחברים חשבון בנק וכרטיסים בתהליך מאובטח.",
+            "קונים תווי קנייה בסופר בתוך האפליקציה."
+          ],
+          "terms": "ההנחה למצטרפים חדשים דרך הקישור, לפי תנאי דף ההצטרפות. אחריה המחיר הרגיל 44–55 ₪ בחודש, בלי התחייבות. זמינות התווים לפי המלאי באפליקציה.",
+          "eligibilityNote": "למצטרפים חדשים בלבד. בדקו את תנאי ההצטרפות ואת זמינות התווים באפליקציה."
+        },
+        "en": {
+          "title": "RiseUp",
+          "summary": "First month free, 50% off the two months after it, and up to 7% off supermarket vouchers.",
+          "valueLabel": "First month free",
+          "steps": [
+            "Join through the link and get the first month free.",
+            "Connect a bank account and cards through a secure process.",
+            "Buy supermarket vouchers inside the app."
+          ],
+          "terms": "The discount is for new members joining through the link, per the sign-up page terms. After it the regular price is ₪44–55 a month, with no commitment. Voucher availability depends on stock in the app.",
+          "eligibilityNote": "New members only. Check the sign-up terms and voucher availability in the app."
+        },
+        "ru": {
+          "title": "RiseUp",
+          "summary": "Первый месяц бесплатно, скидка 50% на два следующих месяца и до 7% на подарочные карты супермаркетов.",
+          "valueLabel": "первый месяц бесплатно",
+          "steps": [
+            "Зарегистрируйтесь по ссылке и получите первый месяц бесплатно.",
+            "Подключите банковский счёт и карты через защищённый процесс.",
+            "Покупайте подарочные карты супермаркетов в приложении."
+          ],
+          "terms": "Скидка для новых участников, зарегистрировавшихся по ссылке, согласно условиям страницы регистрации. После неё обычная цена 44–55 ₪ в месяц, без обязательств. Наличие карт зависит от запасов в приложении.",
+          "eligibilityNote": "Только для новых участников. Проверьте условия регистрации и наличие карт в приложении."
+        }
+      },
+      "match": {
+        "opportunityTypes": ["leak"],
+        "categories": ["Groceries", "Supermarket", "Food"],
+        "maxSaving": 500,
+        "estimatedValue": 300
+      },
+      "sortValue": 50
+    }
+  ]
+}

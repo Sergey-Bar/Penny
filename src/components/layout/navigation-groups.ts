@@ -33,6 +33,8 @@ import {
   LineChart,
   Sparkles,
   Wand2,
+  BadgePercent,
+  Gift,
 } from "lucide-react";
 
 const item = (href: string, key: string, Icon: typeof Wallet) => ({
@@ -44,8 +46,8 @@ const item = (href: string, key: string, Icon: typeof Wallet) => ({
 });
 
 /**
- * Six hubs and one home. Home has a saved view switch (Today, Focus, Detailed); Settings stays
- * outside the six and lives behind the gear. Labels live in messages under navGroups.
+ * Seven hubs and one home. Home has a saved view switch (Today, Focus, Detailed); Settings stays
+ * outside the seven and lives behind the gear. Labels live in messages under navGroups.
  * Every other page is reachable through its hub, search, or the generated /more index.
  */
 export const NAVIGATION_GROUPS = [
@@ -115,6 +117,11 @@ export const NAVIGATION_GROUPS = [
       item("/ask", "ask", MessageCircleQuestion),
       item("/markets", "markets", CalendarClock),
     ],
+  },
+  {
+    key: "benefits",
+    Icon: BadgePercent,
+    items: [item("/benefits", "benefits", Gift)],
   },
 ];
 

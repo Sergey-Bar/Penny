@@ -90,6 +90,7 @@ export function getAppSettings(workspaceId: number, profileName?: string): AppSe
     notifyTelegram: getWorkspaceSetting(workspaceId, "notify_telegram") !== "false",
     notifyDigest: getWorkspaceSetting(workspaceId, "notify_digest") !== "false",
     notifyDesktop: getWorkspaceSetting(workspaceId, "notify_desktop") !== "false",
+    benefitPersonalization: getWorkspaceSetting(workspaceId, "benefit_personalization") !== "false",
     language: storedLang === "en" ? "en" : "he",
     displayName:
       profileName && profileName !== "Default" ? profileName : profileDisplayName(workspaceId),
@@ -188,6 +189,7 @@ export function updateAppSettings(
       ["notify_telegram", settings.notifyTelegram],
       ["notify_digest", settings.notifyDigest],
       ["notify_desktop", settings.notifyDesktop],
+      ["benefit_personalization", settings.benefitPersonalization],
     ] as const) {
       if (value !== undefined) setWorkspaceSetting(workspaceId, key, value ? "true" : "false");
     }

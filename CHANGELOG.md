@@ -6,6 +6,58 @@ All notable changes to Penny. Versions follow [Semantic Versioning](https://semv
 
 Nothing yet.
 
+## [1.4.0] - 2026-12-07
+
+The Benefits tab: a small, approved partner catalogue with local, data-backed matching.
+
+### Added
+
+- **Benefits** at `/benefits`: a catalogue of five current partner offers (one bank, three trading
+  accounts, one everyday subscription), with values, eligibility, steps, terms, source links, the
+  last-checked date and a visible affiliate disclosure.
+- **Local matching.** A pure matcher in `src/lib/benefits.ts` reads existing suggestions,
+  transactions, assets, policies and settings. It caps every estimate at the offer's published
+  maximum, never sums overlapping offers, requires ₪100 of estimated annual impact and shows one
+  primary offer per opportunity. No AI, network or partner receives household data.
+- **Worth checking** findings for overdraft interest, fund management fees, overlapping insurance,
+  price rises, non-grocery subscription leaks and idle cash. These have an internal next step, not
+  an affiliate CTA.
+- **Trading commission detection** (`עמלת קנייה`, `עמלת מכירה`, `עמלת מסחר`, `commission`) as its
+  own suggestion, separate from bank fees.
+- **Personalized benefits** can be turned off in Settings → General; the general catalogue and its
+  terms remain available.
+- **Shared catalogue** in `data/benefits.json` (Hebrew, English and Russian offer copy) with a
+  validator for ids, HTTPS links, dates, translations and disclosures. The website offer pages now
+  read the same catalogue.
+- **Navigation:** a seventh Benefits hub in the sidebar, simple top bar, page wheel and `/more`;
+  the five-item phone dock is unchanged.
+
+### Changed
+
+- Suggestions for bank fees, FX, FX markup and trading commissions link to the matching Benefits
+  tab or to the relevant local review. Bank-fee totals no longer absorb FX charges or trading
+  commissions, so each suggestion measures its own leak.
+- The Benefits catalogue is sorted by estimated annual saving, then confidence, then fewer steps.
+  Affiliate compensation never affects inclusion, filtering or order.
+- Turning personalized matching off now explains the setting in For you and Worth checking and
+  links back to Settings, instead of asking for more data.
+- Multiple recurring price rises are combined into one Worth checking finding instead of showing
+  only the first.
+
+### Migration
+
+- No database migration. The `benefit_personalization` workspace setting defaults to on, so
+  existing households keep the new matching until they turn it off.
+
+### Notes
+
+- Affiliate links are labeled and open in a new tab with `rel="sponsored noopener noreferrer"`.
+  Referral codes are shown for manual copying and are never auto-filled.
+- IBI and Meitav offers in this catalogue carry a published end date of 2026-12-31 and are hidden
+  automatically after that date.
+- The Docker build context now includes `data/benefits.json`; the server bundles it, so Docker and
+  desktop builds do not depend on a runtime data file.
+
 ## [1.3.0] - 2026-12-07
 
 Premium foundation: a calmer first-run, a responsive home board, an in-app demo, a professional

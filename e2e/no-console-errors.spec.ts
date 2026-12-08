@@ -16,6 +16,7 @@ const ROUTES = [
   "/inbox",
   "/investments",
   "/markets",
+  "/benefits",
   "/settings",
   "/settings/general",
   "/settings/devices",

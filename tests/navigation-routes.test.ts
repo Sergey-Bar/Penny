@@ -56,10 +56,13 @@ const hrefFile = (href: string) => {
 };
 
 describe("navigation route list", () => {
-  it("has six hubs and at most 32 rows", () => {
-    expect(NAVIGATION_GROUPS).toHaveLength(6);
+  it("has seven hubs and at most 32 rows", () => {
+    expect(NAVIGATION_GROUPS).toHaveLength(7);
     expect(NAVIGATION_GROUPS.flatMap((group) => group.items).length).toBeLessThanOrEqual(32);
-    expect(new Set(NAVIGATION_GROUPS.map((group) => group.key)).size).toBe(6);
+    expect(new Set(NAVIGATION_GROUPS.map((group) => group.key)).size).toBe(7);
+    expect(
+      NAVIGATION_GROUPS.some((group) => group.items.some((entry) => entry.href === "/benefits")),
+    ).toBe(true);
   });
 
   it("every nav destination exists and no page is unreachable", () => {

@@ -53,6 +53,7 @@ const ICONS: Record<Suggestion["type"], typeof Shield> = {
   debt: Landmark,
   portfolio: LineChart,
   fees: BadgePercent,
+  commissions: TrendingUp,
   interest: AlertTriangle,
   fx: Globe,
   duplicate: Copy,
@@ -70,6 +71,7 @@ const ICONS: Record<Suggestion["type"], typeof Shield> = {
 /** Suggestions that only inform: confirming just clears them. */
 const INFO: Suggestion["type"][] = [
   "fees",
+  "commissions",
   "interest",
   "fx",
   "duplicate",
@@ -141,6 +143,7 @@ export function SuggestionsCard({
 
   const items = query.data?.suggestions ?? [];
   const insights = new Map((query.data?.insights ?? []).map((i) => [i.dedupeKey, i]));
+  const benefitMatches = query.data?.benefitMatches ?? [];
   const coverage = query.data?.coverage;
   const [showAll, setShowAll] = useState(false);
   const shown = showAll ? items.length : limit;
@@ -179,6 +182,8 @@ export function SuggestionsCard({
         return t(g("portfolio"), { name: s.name, amount: shekels(s.monthly, locale) });
       case "fees":
         return t(g("fees"), { amount: shekels(s.yearly, locale), count: s.count });
+      case "commissions":
+        return t(g("commissions"), { amount: shekels(s.yearly, locale), count: s.count });
       case "interest":
         return t(g("interest"), { amount: shekels(s.yearly, locale) });
       case "fx":
@@ -254,6 +259,7 @@ export function SuggestionsCard({
         {items.slice(0, shown).map((s) => {
           const Icon = ICONS[s.type];
           const insight = insights.get(s.key);
+          const benefit = benefitMatches.find((match) => match.opportunityType === s.type);
           return (
             <li key={s.key} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
               <span
@@ -279,6 +285,20 @@ export function SuggestionsCard({
                   >
                     {t("pensionGapSource")}
                   </a>
+                )}
+                {benefit && (
+                  <Link
+                    href={
+                      benefit.kind === "partnerOffer"
+                        ? benefit.stale || benefit.eligibility === "unlikely"
+                          ? "/benefits?filter=all"
+                          : "/benefits?filter=forYou"
+                        : benefit.actionHref
+                    }
+                    className="mt-0.5 inline-block text-caption font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    {benefit.kind === "partnerOffer" ? t("seeBenefits") : t("checkOptions")}
+                  </Link>
                 )}
               </div>
               <div className="flex shrink-0 gap-1">

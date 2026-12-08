@@ -289,4 +289,13 @@ describe("settings updates", () => {
       moneyStyle: "separate",
     });
   });
+
+  it("defaults benefit matching on and stores the off switch", () => {
+    expect(s.getAppSettings(ws).benefitPersonalization).toBe(true);
+    s.updateAppSettings(ws, { benefitPersonalization: false });
+    expect(s.getWorkspaceSetting(ws, "benefit_personalization")).toBe("false");
+    expect(s.getAppSettings(ws).benefitPersonalization).toBe(false);
+    s.updateAppSettings(ws, { benefitPersonalization: true });
+    expect(s.getAppSettings(ws).benefitPersonalization).toBe(true);
+  });
 });
