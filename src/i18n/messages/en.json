@@ -8192,6 +8192,25 @@
     "liquid": "Liquid",
     "locked": "Locked",
     "householdShare": "Household share",
-    "items": "{count} assets and liabilities copied"
+    "items": "{count} assets and liabilities copied",
+    "external": {
+      "title": "Expenses the other party paid",
+      "hint": "Keep the full amount, the payer and our share. The ledger totals what the household owes, split by category.",
+      "date": "Date",
+      "description": "Description",
+      "category": "Category",
+      "categoryPlaceholder": "housing, food, school",
+      "amount": "Amount (₪)",
+      "paidBy": "Paid by",
+      "share": "Our share %",
+      "add": "Add expense",
+      "added": "Expense added",
+      "deleted": "Expense removed",
+      "invalid": "Check the values and try again.",
+      "empty": "No expenses recorded yet.",
+      "totalPaid": "They paid",
+      "ourShare": "Our share",
+      "delete": "Delete"
+    }
   }
 }

@@ -10,6 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { formatCurrency } from "@/lib/money";
 import { getResourceSnapshots, takeResourceSnapshot } from "@/lib/api";
+import { ExternalPaymentsCard } from "./external-payments-card";
 
 export function HouseholdHub() {
   const t = useTranslations("householdHub");
@@ -127,6 +128,8 @@ export function HouseholdHub() {
           ))}
         </ul>
       )}
+
+      <ExternalPaymentsCard />
     </div>
   );
 }

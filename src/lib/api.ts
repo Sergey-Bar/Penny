@@ -2634,3 +2634,37 @@ export function takeResourceSnapshot(label?: string) {
     body: JSON.stringify({ label }),
   });
 }
+
+export type ExternalPayment = {
+  id: number;
+  date: string;
+  description: string;
+  category: string;
+  amount: number;
+  paidBy: string;
+  householdSharePct: number;
+  householdShare: number;
+  notes: string | null;
+};
+export type ExternalPaymentSummary = {
+  total: number;
+  householdShare: number;
+  byCategory: { category: string; total: number; householdShare: number }[];
+};
+export function getExternalPayments() {
+  return fetchJSON<{ payments: ExternalPayment[]; summary: ExternalPaymentSummary }>(
+    "/api/household/external-payments",
+  );
+}
+export function createExternalPayment(input: Record<string, unknown>) {
+  return fetchJSON<ExternalPayment>("/api/household/external-payments", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+}
+export function deleteExternalPayment(id: number) {
+  return fetchJSON<{ success: boolean }>(`/api/household/external-payments/${id}`, {
+    method: "DELETE",
+  });
+}
