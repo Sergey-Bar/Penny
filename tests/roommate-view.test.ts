@@ -44,6 +44,6 @@ describe("roommate view", () => {
       "Electricity",
       "Internet",
     ]);
-    expect(result.transactions.every((row) => row.tags.includes("shared"))).toBe(true);
+    expect(result.transactions.every((row) => row.tags?.includes("shared") === true)).toBe(true);
   });
 });
