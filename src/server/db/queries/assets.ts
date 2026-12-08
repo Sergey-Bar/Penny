@@ -219,22 +219,59 @@ export function saveAccountBalances(
     "DELETE FROM account_balances WHERE workspace_id = ? AND provider = ? AND account_number = ? AND account_id IS NULL",
   );
   // Stamp the writer so undoing an older file import cannot roll a newer synced balance back.
+  // The same newer-`as_of` rule as upsertAccountBalance: an older sync keeps the stored value.
   const upsertLinked = db.prepare(
     `INSERT INTO account_balances
        (workspace_id, provider, account_number, account_id, balance, drift, source, as_of, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, 'sync', ?, datetime('now'))
      ON CONFLICT(workspace_id, account_id) WHERE account_id IS NOT NULL DO UPDATE SET
        provider = excluded.provider, account_number = excluded.account_number,
-       balance = excluded.balance, drift = excluded.drift,
-       source = 'sync', as_of = excluded.as_of, updated_at = excluded.updated_at`,
+       balance = CASE
+         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of > excluded.as_of
+           THEN account_balances.balance
+         ELSE excluded.balance END,
+       drift = CASE
+         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of > excluded.as_of
+           THEN account_balances.drift
+         ELSE excluded.drift END,
+       source = CASE
+         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of > excluded.as_of
+           THEN account_balances.source
+         ELSE 'sync' END,
+       as_of = CASE
+         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of > excluded.as_of
+           THEN account_balances.as_of
+         ELSE excluded.as_of END,
+       updated_at = CASE
+         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of > excluded.as_of
+           THEN account_balances.updated_at
+         ELSE excluded.updated_at END`,
   );
   const upsertLegacy = db.prepare(
     `INSERT INTO account_balances
        (workspace_id, provider, account_number, balance, drift, source, as_of, updated_at)
      VALUES (?, ?, ?, ?, ?, 'sync', ?, datetime('now'))
      ON CONFLICT(workspace_id, provider, account_number) WHERE account_id IS NULL DO UPDATE SET
-       balance = excluded.balance, drift = excluded.drift,
-       source = 'sync', as_of = excluded.as_of, updated_at = excluded.updated_at`,
+       balance = CASE
+         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of > excluded.as_of
+           THEN account_balances.balance
+         ELSE excluded.balance END,
+       drift = CASE
+         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of > excluded.as_of
+           THEN account_balances.drift
+         ELSE excluded.drift END,
+       source = CASE
+         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of > excluded.as_of
+           THEN account_balances.source
+         ELSE 'sync' END,
+       as_of = CASE
+         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of > excluded.as_of
+           THEN account_balances.as_of
+         ELSE excluded.as_of END,
+       updated_at = CASE
+         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of > excluded.as_of
+           THEN account_balances.updated_at
+         ELSE excluded.updated_at END`,
   );
   const today = israelDay(new Date().toISOString());
   db.transaction(() => {

@@ -1,6 +1,6 @@
 import { handle, domainMessage } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
-import { applyRuleToPast, createRule, listRules } from "@/server/db/queries/rules";
+import { applyRuleToPastWithUndo, createRule, listRules } from "@/server/db/queries/rules";
 import { parseRuleBody } from "@/server/rules/parse";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 
@@ -19,8 +19,19 @@ export const POST = handle("rules", async (request: Request) => {
   }
   try {
     const id = createRule(workspaceId, rule);
-    const applied = body?.applyToPast === true ? applyRuleToPast(workspaceId, rule) : 0;
-    return NextResponse.json({ id, applied }, { status: 201 });
+    const applied =
+      body?.applyToPast === true
+        ? applyRuleToPastWithUndo(workspaceId, rule)
+        : { applied: 0, undoToken: null };
+    return NextResponse.json(
+      {
+        id,
+        applied: applied.applied,
+        undoToken: applied.undoToken,
+        undoExpiresInHours: applied.undoToken ? 24 : 0,
+      },
+      { status: 201 },
+    );
   } catch (err) {
     const error = domainMessage(err);
     if (error == null) throw err;

@@ -1213,6 +1213,14 @@ export function updateCategorySpendingType(
   });
 }
 
+export function updateCategoryVatDeductible(categoryId: number, vatDeductible: boolean) {
+  return fetchJSON<{ success: boolean }>(`/api/categories/${categoryId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ vatDeductible }),
+  });
+}
+
 export function createCategory(input: {
   name: string;
   kind: CategoryKindFilter;
@@ -1582,10 +1590,18 @@ export function previewRule(rule: Omit<Rule, "id">) {
 }
 
 export function createRuleWithPast(rule: Omit<Rule, "id">, applyToPast: boolean) {
-  return fetchJSON<{ id: number; applied: number }>("/api/rules", {
+  return fetchJSON<{ id: number; applied: number; undoToken: string | null }>("/api/rules", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ ...rule, applyToPast }),
+  });
+}
+
+export function undoRuleApplication(token: string) {
+  return fetchJSON<{ ok: true }>("/api/rules/undo", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token }),
   });
 }
 
@@ -1841,8 +1857,9 @@ export async function importStatement(
   dryRun = false,
   source: ImportSource = "bank",
   fileName?: string,
+  currency?: string,
 ) {
-  const payload = { account, rows, dryRun, source, fileName };
+  const payload = { account, rows, dryRun, source, fileName, currency };
   type Result = {
     ready: number;
     duplicates: number;

@@ -81,7 +81,7 @@ export function accountsFact(workspaceId: number, locale: PipLocale): AccountsFa
               COUNT(*) AS transactionCount,
               SUM(CASE WHEN installment_total IS NOT NULL AND installment_total > 1 THEN 1 ELSE 0 END) AS installments
        FROM transactions
-       WHERE workspace_id = ? AND is_excluded = 0
+       WHERE workspace_id = ? AND is_excluded = 0 AND deleted_at IS NULL
        GROUP BY provider, account_number
        ORDER BY provider, account_number`,
     )
@@ -154,9 +154,8 @@ export function spendingFact(
   merchant?: string,
 ): SpendingFact {
   const filter = category ? " AND (c.name LIKE ? OR p.name LIKE ?)" : "";
-  const merchantFilter = merchant ? " AND lower(t.description) LIKE ?" : "";
-  // v_spend_rows has no description column; the merchant filter joins the base transaction.
-  const viewMerchantFilter = merchant ? " AND lower(tx.description) LIKE ?" : "";
+  // v_spend_rows now carries the description; use the view for every spend total.
+  const viewMerchantFilter = merchant ? " AND lower(t.description) LIKE ?" : "";
   const filterParams = category ? [`%${category}%`, `%${category}%`] : [];
   const merchantParams = merchant ? [`%${merchant.toLowerCase()}%`] : [];
   const catRows = getDb()
@@ -176,15 +175,14 @@ export function spendingFact(
   const merchantRows = getDb()
     .prepare(
       `SELECT COALESCE(NULLIF(t.merchant_key, ''), t.description) AS merchant,
-              SUM(-t.charged_amount) AS amount, COUNT(*) AS count
-       FROM transactions t
+              SUM(t.spend) AS amount, COUNT(DISTINCT t.transaction_id) AS count
+       FROM v_spend_rows t
        LEFT JOIN categories c ON c.id = t.category_id
        LEFT JOIN categories p ON p.id = c.parent_id
-       WHERE t.workspace_id = ? AND t.status = 'completed' AND t.is_excluded = 0
-         AND t.kind = 'expense' AND t.date >= ? AND t.date <= ?${filter}${merchantFilter}
+       WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ?${filter}
        GROUP BY merchant ORDER BY amount DESC LIMIT 10`,
     )
-    .all(workspaceId, from, to, ...filterParams, ...merchantParams) as {
+    .all(workspaceId, from, to, ...filterParams) as {
     merchant: string;
     amount: number;
     count: number;
@@ -193,18 +191,25 @@ export function spendingFact(
   const count = (
     getDb()
       .prepare(
-        `SELECT COUNT(*) AS n FROM transactions t
+        `SELECT COUNT(DISTINCT t.transaction_id) AS n FROM v_spend_rows t
          LEFT JOIN categories c ON c.id = t.category_id
          LEFT JOIN categories p ON p.id = c.parent_id
-         WHERE t.workspace_id = ? AND t.status = 'completed' AND t.is_excluded = 0
-           AND t.date >= ? AND t.date <= ?${filter}${merchantFilter}`,
+         WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ?${filter}${viewMerchantFilter}`,
       )
       .get(workspaceId, from, to, ...filterParams, ...merchantParams) as { n: number }
   ).n;
   const scope = category ?? merchant ?? null;
-  const total = scope
-    ? catRows.reduce((sum, row) => sum + row.amount, 0)
-    : Math.max(0, totals.spend);
+  const spendTotal = (
+    getDb()
+      .prepare(
+        `SELECT COALESCE(SUM(t.spend), 0) AS total FROM v_spend_rows t
+         LEFT JOIN categories c ON c.id = t.category_id
+         LEFT JOIN categories p ON p.id = c.parent_id
+         WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ?${filter}${viewMerchantFilter}`,
+      )
+      .get(workspaceId, from, to, ...filterParams, ...merchantParams) as { total: number }
+  ).total;
+  const total = Math.max(0, spendTotal);
   return {
     asOf: new Date().toISOString(),
     period: { from, to, label },
@@ -248,10 +253,9 @@ export function incomeFact(workspaceId: number, locale: PipLocale): IncomeFact {
   const sourceRows = getDb()
     .prepare(
       `SELECT COALESCE(NULLIF(t.merchant_key, ''), c.name, t.description) AS source_name,
-              SUM(t.charged_amount) AS amount, COUNT(*) AS count
-       FROM transactions t LEFT JOIN categories c ON c.id = t.category_id
-       WHERE t.workspace_id = ? AND t.status = 'completed' AND t.is_excluded = 0
-         AND t.kind = 'income' AND t.date >= date('now', '-12 months')
+              SUM(t.personal_amount) AS amount, COUNT(*) AS count
+       FROM v_income_rows t LEFT JOIN categories c ON c.id = t.category_id
+       WHERE t.workspace_id = ? AND t.date >= date('now', '-12 months')
        GROUP BY source_name ORDER BY amount DESC LIMIT 10`,
     )
     .all(workspaceId) as { source_name: string; amount: number; count: number }[];

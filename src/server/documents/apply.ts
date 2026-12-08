@@ -32,7 +32,11 @@ export interface ApproveEdits {
 }
 
 const signedAmount = (row: ProposedTransaction) =>
-  row.kind === "expense" ? -Math.abs(row.amount) : Math.abs(row.amount);
+  row.refund
+    ? Math.abs(row.amount)
+    : row.kind === "expense"
+      ? -Math.abs(row.amount)
+      : Math.abs(row.amount);
 
 function normalizedRows(
   rows: ProposedTransaction[],
@@ -45,9 +49,9 @@ function normalizedRows(
     processedDate: row.date,
     description: row.description.slice(0, 200),
     amount: Math.abs(row.amount),
-    kind: row.kind,
+    kind: row.refund ? "expense" : row.kind,
     signedAmount: signedAmount(row),
-    refund: false,
+    refund: row.refund === true,
     accountId,
     categoryId: null,
     categorySource: "none",
@@ -61,9 +65,9 @@ function normalizedRows(
     installmentTotal: null,
     identifier: null,
     balance: null,
-    kindSource: "default",
+    kindSource: row.refund ? "user" : "default",
     confidence: row.confidence ?? confidence,
-    reasons: [],
+    reasons: row.refund ? [{ code: "refundSuggested", detail: "document" }] : [],
   }));
 }
 

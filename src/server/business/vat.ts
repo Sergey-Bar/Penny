@@ -27,7 +27,22 @@ export interface VatEstimate {
   payable: number;
   carryForward: number;
   note: string;
+  /** Osek patur turnover check against the official annual ceiling. */
+  patur: {
+    year: number;
+    ceiling: number | null;
+    turnover: number;
+    overCeiling: boolean;
+    source: { url: string; checkedAt: string };
+  } | null;
 }
+
+/** Osek patur annual turnover ceiling, from the official 2026 publication. */
+const PATUR_CEILING: Record<number, number> = { 2026: 122_833 };
+const PATUR_SOURCE = {
+  url: "https://www.gov.il/he/service/request-open-exempt-dealer-via-internet",
+  checkedAt: "2026-12-08",
+};
 
 export interface BusinessDeadline extends TaxPackDeadline {
   source: string;
@@ -127,6 +142,15 @@ export function estimateVat(
   const year = Number(to.slice(0, 4));
   const pack = packOf(year);
   const report = getBusinessReport(workspaceId, from, to);
+  const ytd = getBusinessReport(workspaceId, `${year}-01-01`, to);
+  const ceiling = PATUR_CEILING[year] ?? null;
+  const patur = {
+    year,
+    ceiling,
+    turnover: roundCents(Math.max(0, ytd.income)),
+    overCeiling: ceiling != null && roundCents(Math.max(0, ytd.income)) > ceiling,
+    source: PATUR_SOURCE,
+  };
   const empty: VatLine = { net: 0, vat: 0, gross: 0 };
   // An osek patur does not charge VAT and cannot claim input VAT.
   if (!profile.vatRegistered) {
@@ -146,7 +170,10 @@ export function estimateVat(
       input: { ...empty },
       payable: 0,
       carryForward: 0,
-      note: "Not VAT registered (osek patur): no output or input VAT is reported.",
+      note: patur.overCeiling
+        ? `Not VAT registered (osek patur), but the year-to-date business turnover is above the official ${year} ceiling. Check registration with a professional before continuing.`
+        : "Not VAT registered (osek patur): no output or input VAT is reported.",
+      patur,
     };
   }
   const deductible = deductibleCategories(workspaceId);
@@ -177,6 +204,7 @@ export function estimateVat(
     payable,
     carryForward,
     note: "An estimate from the business share of tagged transactions. It is not a VAT report and nothing is filed.",
+    patur,
   };
 }
 

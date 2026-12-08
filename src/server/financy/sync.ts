@@ -2,6 +2,9 @@ import "server-only";
 
 import { israelToday } from "@/server/lib/date-utils";
 import { utcDay } from "@/lib/dates";
+import { convertToIls } from "@/lib/fx-convert";
+import type { DailyRates } from "@/lib/fx-markup";
+import { dailyRates } from "@/server/insights/fx-rates";
 import { linkExternalAccount } from "@/server/lib/external-identity";
 import { redact } from "@/server/lib/redact";
 import type { ScrapeResult, ScrapedAccount, ScrapedTransaction } from "@/server/scrapers/types";
@@ -12,11 +15,28 @@ import {
   type FinancyTransaction,
 } from "./client";
 
-export function mapFinancyTransaction(txn: FinancyTransaction): ScrapedTransaction {
+export function mapFinancyTransaction(
+  txn: FinancyTransaction,
+  rates?: DailyRates,
+): ScrapedTransaction {
   const original = txn.currency.toUpperCase();
-  const chargedCurrency = (
+  const reportedCurrency = (
     txn.chargedCurrency ?? (original === "ILS" ? "ILS" : original)
   ).toUpperCase();
+  const reportedAmount = txn.chargedAmount ?? txn.amount;
+  // Prefer the issuer's ILS conversion. Without one, convert with the daily close; when even that
+  // is missing, keep the real currency so no screen can count foreign units as shekels.
+  let chargedAmount = reportedAmount;
+  let chargedCurrency = reportedCurrency;
+  if (reportedCurrency !== "ILS") {
+    const converted = rates
+      ? convertToIls(reportedAmount, reportedCurrency, rates, txn.date.slice(0, 10))
+      : null;
+    if (converted != null) {
+      chargedAmount = converted;
+      chargedCurrency = "ILS";
+    }
+  }
   return {
     type: "normal",
     identifier: txn.externalId,
@@ -24,9 +44,7 @@ export function mapFinancyTransaction(txn: FinancyTransaction): ScrapedTransacti
     processedDate: txn.processedDate ?? txn.date,
     originalAmount: txn.amount,
     originalCurrency: original,
-    // Financy may report the issuer's ILS conversion. Without one, keep the original amount and let
-    // the daily FX layer convert it; never invent a rate here.
-    chargedAmount: txn.chargedAmount ?? txn.amount,
+    chargedAmount,
     chargedCurrency,
     description: txn.description,
     memo: txn.memo ?? txn.merchant ?? undefined,
@@ -92,6 +110,25 @@ export async function connectFinancy(
 
     const from = utcDay(startDate);
     const to = israelToday();
+    const rawByAccount = new Map<string, FinancyTransaction[]>();
+    const currencies = new Set<string>();
+    for (const account of accounts) {
+      currencies.add(account.currency.toUpperCase());
+      const transactions = await client.listTransactions({
+        from,
+        to,
+        accountId: account.externalAccountId,
+        connectionId: account.connectionId,
+      });
+      const own = transactions.filter((txn) => txn.externalAccountId === account.externalAccountId);
+      for (const txn of own) {
+        currencies.add(txn.currency.toUpperCase());
+        if (txn.chargedCurrency) currencies.add(txn.chargedCurrency.toUpperCase());
+      }
+      rawByAccount.set(account.externalAccountId, own);
+    }
+    const rates = await dailyRates([...currencies], to);
+    const warnings: string[] = [];
     const scraped: ScrapedAccount[] = [];
     for (const account of accounts) {
       const linked = linkExternalAccount({
@@ -105,24 +142,30 @@ export async function connectFinancy(
         label: account.label,
         kind: account.kind,
       });
-      const transactions = await client.listTransactions({
-        from,
-        to,
-        accountId: account.externalAccountId,
-        connectionId: account.connectionId,
-      });
+      const code = account.currency.toUpperCase();
+      const balance =
+        account.balance == null
+          ? undefined
+          : (convertToIls(account.balance, code, rates, to) ?? undefined);
+      if (account.balance != null && balance == null) {
+        warnings.push(`No ${code}→ILS rate for the ${account.label} balance.`);
+      }
       scraped.push({
         accountNumber: linked.account.number,
-        balance: account.balance ?? undefined,
-        transactions: transactions
-          .filter((txn) => txn.externalAccountId === account.externalAccountId)
-          .map(mapFinancyTransaction),
+        balance,
+        transactions: (rawByAccount.get(account.externalAccountId) ?? []).map((txn) =>
+          mapFinancyTransaction(txn, rates),
+        ),
       });
     }
 
     const total = scraped.reduce((sum, account) => sum + account.transactions.length, 0);
     console.log(`[financy] success: ${scraped.length} account(s), ${total} transaction(s)`);
-    return { success: true, accounts: scraped };
+    return {
+      success: true,
+      accounts: scraped,
+      ...(warnings.length > 0 ? { warning: warnings.join(" ") } : {}),
+    };
   } catch (error) {
     if (error instanceof FinancyError) {
       console.error("[financy] failed:", error.message);

@@ -89,15 +89,30 @@ export function StatementImportCard({ defaultAccount = "" }: { defaultAccount?: 
     queryFn: async () =>
       (
         await fetchJSON<{
-          accounts?: { accountNumber: string; label: string | null; provider: string }[];
+          accounts?: {
+            accountNumber: string;
+            label: string | null;
+            provider: string;
+            currency?: string | null;
+          }[];
         }>("/api/transactions/owners")
       ).accounts ?? [],
   });
+  const statementCurrency = accounts.data?.find(
+    (a) => a.accountNumber === deferredAccount,
+  )?.currency;
 
   const check = useQuery({
-    queryKey: ["file-import-check", deferredAccount, rows],
+    queryKey: ["file-import-check", deferredAccount, rows, statementCurrency],
     queryFn: () =>
-      importStatement(deferredAccount, rows, true, positiveIsExpense ? "card" : "bank"),
+      importStatement(
+        deferredAccount,
+        rows,
+        true,
+        positiveIsExpense ? "card" : "bank",
+        undefined,
+        statementCurrency ?? undefined,
+      ),
     enabled: !!deferredAccount && rows.length > 0 && !tooMany,
   });
 
@@ -125,6 +140,7 @@ export function StatementImportCard({ defaultAccount = "" }: { defaultAccount?: 
         false,
         positiveIsExpense ? "card" : "bank",
         fileName || undefined,
+        statementCurrency ?? undefined,
       ),
     onSuccess: (res) => {
       const refresh = () => {

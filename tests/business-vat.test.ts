@@ -130,6 +130,20 @@ describe("osek patur", () => {
     expect(estimate.payable).toBe(0);
     expect(estimate.carryForward).toBe(0);
   });
+
+  it("compares the year-to-date turnover with the official 2026 ceiling", () => {
+    setBusinessProfile(1, { mode: "osek_patur", vatRegistered: false });
+    txn({ date: "2026-02-05", amount: 130_000, categoryId: null, kind: "income" });
+    const estimate = estimateVat(1, { today: "2026-03-10" });
+    expect(estimate.patur).toMatchObject({
+      year: 2026,
+      ceiling: 122_833,
+      turnover: 130_000,
+      overCeiling: true,
+    });
+    expect(estimate.patur?.source.url).toMatch(/gov\.il/);
+    expect(estimate.note).toMatch(/above the official 2026 ceiling/);
+  });
 });
 
 describe("2027 tax pack fallback", () => {

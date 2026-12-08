@@ -1,7 +1,7 @@
 import "server-only";
 
 import { Bot, InputFile, type Context } from "grammy";
-import { formatCurrency } from "@/lib/money";
+import { formatCurrency, formatNumber } from "@/lib/money";
 import {
   handleCommand,
   splitMessage,
@@ -466,6 +466,38 @@ export async function sendPipBriefing(workspaceId: number, text: string): Promis
     return false;
   const parts = splitMessage(text);
   for (const part of parts) await bot.api.sendMessage(chatId, part);
+  return true;
+}
+
+/**
+ * Sends triggered price alerts to the linked Telegram chat. Silent when the bot is off, the app is
+ * locked or quiet hours are on; the boolean lets the caller record delivery only when it happened.
+ */
+export async function sendPriceAlerts(
+  workspaceId: number,
+  alerts: { symbol: string; direction: "above" | "below"; price: number }[],
+): Promise<boolean> {
+  const { chatId } = getBotConfig();
+  const bot = globalThis.__pennyBot;
+  if (!bot || !chatId || isKeyLocked() || alerts.length === 0) return false;
+  if (workspaceId <= 0) return false;
+  const app = getAppSettings(workspaceId);
+  if (
+    inQuietHours(new Date(), {
+      enabled: app.notifyQuietEnabled,
+      start: app.notifyQuietStart,
+      end: app.notifyQuietEnd,
+    })
+  )
+    return false;
+  const hide = getHideAmounts();
+  const lines = alerts.map((alert) => {
+    const side = alert.direction === "above" ? "מעל" : "מתחת ל";
+    const threshold = hide ? "" : ` ${formatNumber(alert.price, "he")}`;
+    return hide ? `• ${alert.symbol} · ${side}` : `• ${alert.symbol} · ${side}${threshold}`;
+  });
+  const text = `🔔 התראת מחיר\n\n${lines.join("\n")}`;
+  for (const part of splitMessage(text)) await bot.api.sendMessage(chatId, part);
   return true;
 }
 

@@ -3,7 +3,7 @@ import "server-only";
 import { getDb } from "../db/index";
 import { getAllCategories } from "../db/queries/categories";
 import { getUncategorizedIdsByKind, updateTransactionCategory } from "../db/queries/transactions";
-import { createRule, applyRuleToPast } from "../db/queries/rules";
+import { createRule, applyRuleToPastWithUndo, undoRuleApplication } from "../db/queries/rules";
 import { moneyFor } from "./snapshot";
 
 /** Callback data: c:s:<offset> show, c:a:<tx>:<cat>:<offset> assign, c:m:<tx>:<offset> all categories, c:r:<tx>:<cat>:<offset> rule. */
@@ -82,6 +82,15 @@ export function categorizeAction(ws: number, data: string, hide = false): Card |
 
   if (kind === "s") return categorizeCard(ws, num(a) || 0, hide);
 
+  if (kind === "u") {
+    try {
+      undoRuleApplication(ws, a ?? "");
+      return categorizeCard(ws, 0, hide, "✓ בוטל הסיווג ההיסטורי של הכלל.");
+    } catch {
+      return categorizeCard(ws, 0, hide, "חלון הביטול (24 שעות) פג או שכבר נוצל.");
+    }
+  }
+
   const tx = getTx(ws, num(a));
   if (!tx) return categorizeCard(ws, 0, hide, "העסקה כבר לא קיימת.");
   const categories = getAllCategories(ws, "expense", { leavesOnly: true });
@@ -130,13 +139,19 @@ export function categorizeAction(ws: number, data: string, hide = false): Card |
       categoryId: cat.id,
     };
     createRule(ws, rule);
-    const more = applyRuleToPast(ws, rule);
-    return categorizeCard(
+    const { applied: more, undoToken } = applyRuleToPastWithUndo(ws, rule);
+    const card = categorizeCard(
       ws,
       offset,
       hide,
       `📌 נוצר כלל: ${escape(tx.description)} ← ${escape(cat.name)}${more ? ` (סווגו עוד ${more})` : ""}`,
     );
+    if (undoToken) {
+      card.markup.inline_keyboard.unshift([
+        { text: "↩ בטל סיווג היסטורי", callback_data: `${CAT_PREFIX}u:${undoToken}` },
+      ]);
+    }
+    return card;
   }
   return null;
 }

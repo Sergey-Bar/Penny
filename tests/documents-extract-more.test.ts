@@ -107,7 +107,11 @@ describe("document extraction branches", () => {
       consent: false,
     });
     expect(result.transactions).toHaveLength(3);
-    expect(result.transactions?.[2]).toMatchObject({ amount: 120, kind: "income" });
+    expect(result.transactions?.[2]).toMatchObject({
+      amount: 120,
+      kind: "expense",
+      refund: true,
+    });
   });
 
   it("accepts dd-mm-yyyy dates and a parenthesised negative refund", async () => {
@@ -122,7 +126,8 @@ describe("document extraction branches", () => {
     expect(result.transactions?.[0]).toMatchObject({
       date: "2026-11-03",
       amount: 120,
-      kind: "income",
+      kind: "expense",
+      refund: true,
     });
     expect(result.transactions?.[1]).toMatchObject({
       date: "2026-11-04",

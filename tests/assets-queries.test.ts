@@ -155,6 +155,16 @@ describe("account balances", () => {
     expect(rows[0]).toMatchObject({ provider: "leumi", balance: 125 });
   });
 
+  it("keeps a newer stored balance when an older sync arrives", () => {
+    db.prepare(
+      `INSERT INTO account_balances (workspace_id, provider, account_number, balance, as_of, updated_at)
+       VALUES (?, 'leumi', '112', 400, '2099-01-01', datetime('now'))`,
+    ).run(ws);
+    a.saveAccountBalances(ws, "leumi", [{ accountNumber: "112", balance: 300 }], "2026-01-01");
+    const row = a.listAccountBalances(ws).find((r) => r.accountNumber === "112");
+    expect(row).toMatchObject({ balance: 400 });
+  });
+
   it("skips a sync row with no balance and keeps the previous one", () => {
     a.saveAccountBalances(
       ws,

@@ -39,6 +39,7 @@ import {
   getCategories,
   setCategoryParent,
   updateCategorySpendingType,
+  updateCategoryVatDeductible,
   updateBudget,
   updateCategoryBudgetMode,
   updateCategoryDescription,
@@ -388,6 +389,14 @@ function SpendingTypeSection({ category }: { category: Category }) {
     },
     onError: () => toast.error(td("spendingTypeSaveFailed")),
   });
+  const vatMutation = useMutation({
+    mutationFn: (next: boolean) => updateCategoryVatDeductible(category.id, next),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["categories"] });
+      toast.success(td("vatSaved"));
+    },
+    onError: () => toast.error(td("vatSaveFailed")),
+  });
 
   return (
     <section>
@@ -431,6 +440,21 @@ function SpendingTypeSection({ category }: { category: Category }) {
             </SelectContent>
           </Select>
         </div>
+        {category.kind === "expense" ? (
+          <div className="flex items-start justify-between gap-4 sm:col-span-2">
+            <div className="min-w-0 flex-1 space-y-1">
+              <Label htmlFor={`vat-${category.id}`} className="text-sm font-medium">
+                {td("vatDeductible")}
+              </Label>
+              <p className="text-xs text-muted-foreground">{td("vatDeductibleHint")}</p>
+            </div>
+            <Switch
+              id={`vat-${category.id}`}
+              checked={category.vatDeductible !== false}
+              onCheckedChange={(next) => vatMutation.mutate(next)}
+            />
+          </div>
+        ) : null}
       </div>
     </section>
   );

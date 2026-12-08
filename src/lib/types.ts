@@ -82,6 +82,8 @@ export interface Category {
   description: string | null;
   needType: NeedType;
   costType: CostType;
+  /** Input VAT on this expense category is claimable in the business report. */
+  vatDeductible?: boolean;
 }
 
 /** 50/30/20 bucket and how predictable the cost is (only expense leaves use them). */

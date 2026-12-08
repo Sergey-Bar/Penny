@@ -1323,6 +1323,15 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/rules/undo": {
+    "methods": ["POST"],
+    "roles": {
+      "POST": ["admin"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/savings-done": {
     "methods": ["GET", "POST"],
     "roles": {

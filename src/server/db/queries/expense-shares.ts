@@ -34,7 +34,10 @@ export function addShare(
   const db = getDb();
   const tx = db
     .prepare(
-      "SELECT charged_amount as amount, description, date FROM transactions WHERE workspace_id = ? AND id = ? AND charged_amount < 0",
+      `SELECT personal_amount as amount, description, date FROM transactions
+       WHERE workspace_id = ? AND id = ? AND charged_amount < 0
+         AND deleted_at IS NULL
+         AND UPPER(COALESCE(charged_currency, original_currency, 'ILS')) = 'ILS'`,
     )
     .get(workspaceId, transactionId) as
     { amount: number; description: string; date: string } | undefined;

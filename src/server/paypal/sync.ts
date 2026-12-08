@@ -61,6 +61,7 @@ export async function connectPayPal(
     fetchImpl,
   );
   try {
+    const today = options.today ?? israelToday();
     const balances = await client.balances();
     const transactions = await client.transactions(utcDay(startDate), israelToday());
     if (balances.length === 0 && transactions.length === 0)
@@ -73,10 +74,16 @@ export async function connectPayPal(
     const rates =
       options.rates ??
       (await dailyRates(
-        [...new Set(transactions.map((txn) => txn.currency))],
-        options.today ?? israelToday(),
+        [
+          ...new Set([
+            ...transactions.map((txn) => txn.currency.toUpperCase()),
+            ...balances.map((balance) => balance.currency.toUpperCase()),
+          ]),
+        ],
+        today,
       ));
 
+    const warnings: string[] = [];
     const accounts = new Map<string, ScrapedAccount>();
     for (const balance of balances) {
       const linked = linkExternalAccount({
@@ -89,9 +96,18 @@ export async function connectPayPal(
         label: `PayPal ${balance.currency}`,
         kind: "bank",
       });
+      const balanceIls =
+        balance.currency.toUpperCase() === "ILS"
+          ? balance.available
+          : convertToIls(balance.available, balance.currency, rates, today);
+      if (balanceIls == null) {
+        warnings.push(
+          `No ${balance.currency.toUpperCase()}→ILS rate for the PayPal ${balance.currency} balance.`,
+        );
+      }
       accounts.set(balance.currency, {
         accountNumber: linked.account.number,
-        balance: balance.available,
+        balance: balanceIls ?? undefined,
         transactions: [],
       });
     }
@@ -113,7 +129,11 @@ export async function connectPayPal(
       }
       account.transactions.push(mapPayPalTransaction(txn, rates));
     }
-    return { success: true, accounts: [...accounts.values()] };
+    return {
+      success: true,
+      accounts: [...accounts.values()],
+      ...(warnings.length > 0 ? { warning: warnings.join(" ") } : {}),
+    };
   } catch (error) {
     if (error instanceof PayPalError) {
       console.error("[paypal] failed:", error.message);
