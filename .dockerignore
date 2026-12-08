@@ -1,5 +1,7 @@
-# Never send local data, secrets or build output into the image.
-data
+# Never send local data, secrets or build output into the image. The shared benefits catalog is
+# source, not local data, and the server bundles it at build time.
+data/*
+!data/benefits.json
 backups
 .env
 .env.*

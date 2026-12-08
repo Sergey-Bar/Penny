@@ -22,6 +22,7 @@ test("@p0 the table screens do not scroll the page sideways at 375px", async ({ 
     "/settings/legacy",
     "/fi",
     "/inbox",
+    "/benefits",
   ]) {
     await page.goto(path);
     await page.getByRole("heading", { level: 1 }).waitFor();

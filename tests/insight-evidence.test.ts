@@ -46,6 +46,23 @@ describe("suggestionToInsight", () => {
     expect(insight.action.href).toBe("/calculators/bank-fees");
   });
 
+  it("maps trading commissions to a review insight", () => {
+    const suggestion = {
+      key: "commissions:2026",
+      type: "commissions",
+      yearly: 300,
+      count: 5,
+    } satisfies Suggestion;
+
+    const insight = suggestionToInsight(suggestion, today);
+
+    expect(insight.domain).toBe("fees");
+    expect(insight.impactIls).toBe(300);
+    expect(insight.impactKind).toBe("save");
+    expect(insight.action.href).toBe("/investments");
+    expect(insight.evidence[0].formula).toContain("300");
+  });
+
   it("marks a thin emergency fund as a high-urgency risk", () => {
     const suggestion = {
       key: "emergency:2026-11",

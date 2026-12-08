@@ -131,7 +131,41 @@ risk remains accepted with the documented compensating controls and 2027-06-01 e
 - `AGENTS.md` carries the same contract for every AI. If a release detail is missed, fix the
   automation, not just the generated HTML.
 
-## v1.3.0 candidate (2026-12-07)
+## v1.4.0 candidate (2026-12-07)
+
+Local engineering evidence on `feat/benefits-tab` (Benefits tab and shared partner catalogue):
+
+- `npm run qa:all` exit 0: 6,023 unit tests, server coverage 96.26/90.80/96.89/97.73, component
+  coverage 22.93 lines with 321 tests. `check:release` passes at v1.4.0 with 414 stable download
+  links; diff coverage 92.7% on `src/lib/benefits.ts` and 100% on the other changed server files.
+- Merged `origin/main` (`15a1df0f`, the released v1.3.0 premium foundation) into the release
+  branch. Conflicts in the changelog, release notes, scorecard and messages were resolved by hand;
+  the generated website was regenerated, never hand-edited.
+- Upgrade: there is **no migration diff** against v1.3.0. A v1.3.0 database opens without a data
+  migration; `benefit_personalization` defaults to on and the general catalogue stays available.
+- Full-route E2E on local Windows Chrome with `PENNY_E2E_FAIL_ON_FLAKY=1` after the merge: 240
+  passed, 0 flaky, 203 skipped (visual and nightly mobile). A11y 39/39 including `/benefits` in
+  light and dark. The benefits spec covers the privacy toggle and its restored state.
+- Manual UI review on desktop and 390px mobile, Hebrew RTL and English LTR, light and dark:
+  For you, All, Worth checking, personalization off, expanded terms, and the Settings card.
+  Fixed during the review: mobile filters clipped (now wrap to two rows), sub-24px targets,
+  details summary affordance, a zero card-fee split, ISO dates in evidence, and an empty match
+  panel (now a two-column saving/evidence layout). No horizontal overflow, one H1 per page, and
+  the dock clears the last article at the bottom.
+- Docker image `penny:v1.4.0-final` built from a clean context, healthy, `/api/health` reports
+  1.4.0. The `.dockerignore` includes `data/benefits.json`; the server bundles it, so standalone
+  has no runtime file dependency. Load on a native Linux Docker volume: `/api/home` 44ms,
+  transactions 67ms, budgets 31ms, overview 451ms, summary 460ms, 0 errors. The absolute 500ms
+  budget passes; `check:perf` still flags environment regressions against the bare-metal Linux
+  baseline (47ms -> 451/460ms). The release runner must rerun it; this is not a code-regression
+  signal.
+- Restore drill green: 1,000 transactions, 110 migrations, key and files restored in 3.1s.
+- `qa:chaos` 6/6. Desktop installer built locally at v1.4.0 (unsigned; CI signs).
+- Still external: visual comparison in the pinned Linux image, three consecutive green nightlies,
+  the CI perf run, ZAP/Sonar, and the signed tag. A tag must be on `main`; this branch is based on
+  the released 1.3.0 and must fast-forward `main` before tagging 1.4.0.
+
+## v1.3.0 (2026-12-07)
 
 Local engineering evidence on the premium 1.3.0 worktree:
 

@@ -15,3 +15,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - `ROADMAP.md`, `sonar-project.properties` and `package-lock.json` must match `package.json`; `check:release` enforces them.
 - The release workflow runs `check:release` in the gate, derives the GitHub release body from `CHANGELOG.md`, and is the only publisher. Do not hand-edit release notes or download URLs.
 - If a release or download detail is missed, fix the automation, not just the generated HTML.
+
+## Benefits contract
+
+- `data/benefits.json` is the single source of truth for offer ids, partners, values, links, eligibility, dates, translations and disclosures. Never hardcode those in a component or in the website builder.
+- Matching is pure and local (`src/lib/benefits.ts`): no AI, no network, no household data to partners. Keep the ₪100 threshold, the 90-day stale rule, the "never infer new customer" rule and the one-primary-offer-per-opportunity rule.
+- Affiliate disclosure is required. `compensation` is display-only and must never affect inclusion, filtering or order.
+- When an offer changes: update the catalogue, run `python scripts/site/build-offers.py website`, review the generated diff, and run the benefits tests in `docs/BENEFITS.md`.
+- The general catalogue stays available when personalized matching is off in Settings.

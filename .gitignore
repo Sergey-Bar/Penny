@@ -34,8 +34,9 @@ yarn-error.log*
 .env*
 !.env.example
 
-# local data (sqlite db, encryption key)
-/data/
+# local data (sqlite db, encryption key); the shared benefits catalog is tracked
+/data/*
+!/data/benefits.json
 
 # demo household (made-up data, safe to delete)
 /demo-data/

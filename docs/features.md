@@ -25,6 +25,7 @@ It is a poor fit if you want a fully hosted multi-tenant service, or bookkeeping
 - **Transactions** grouped by week, with category colours, search, filters, bulk edit, splits and tags. Add cash or manual transactions in a quick, amount-first sheet.
 - **Budgets** with pacing, a 50/30/20 view, a table, an envelope view (how much of your income already has a job) and per-category detail.
 - **Money on the table.** One yearly figure for everything you could save: fees, overdraft interest, FX markup, fund fees above the market, overlapping insurance, idle cash and the donation tax credit (section 46). Each with its next step; what you mark done counts as saved.
+- **Benefits.** A small approved catalogue of partner offers with values, eligibility, terms and the date each one was checked. For you shows only matches backed by the household's own data, capped and never summed; Worth checking lists local pension, insurance, overdraft and subscription findings. Affiliate links are disclosed, compensation never ranks, and personalized matching can be turned off in Settings. Details: [BENEFITS.md](BENEFITS.md).
 - **Why spending changed.** This month against the same days last month or last year, per merchant: price, volume, new, gone or one-off.
 - **Splitting with people.** Mark who owes you part of an expense and see what each person owes, with "paid it all back" in one tap.
 - **Category families.** Groups and subcategories share a colour family; pick categories by colour, A-Z or group, and create your own.

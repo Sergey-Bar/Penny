@@ -107,6 +107,7 @@ export default function GeneralSettingsPage() {
           <BillRemindersCard settings={settings} />
           <InstallAppCard />
           <NotificationChannelsCard settings={settings} />
+          <BenefitsPersonalizationCard settings={settings} />
           <RestartOnboardingCard />
         </>
       ) : isError ? (
@@ -333,6 +334,30 @@ function NotificationChannelsCard({ settings }: { settings: AppSettings }) {
       {row(t("channelTelegram"), t("channelTelegramHint"), "notifyTelegram")}
       {row(t("channelDigest"), t("channelDigestHint"), "notifyDigest")}
       {row(t("channelDesktop"), t("channelDesktopHint"), "notifyDesktop")}
+    </SettingCard>
+  );
+}
+
+/** Turns the local-only benefit matching on or off; the general catalog stays available either way. */
+function BenefitsPersonalizationCard({ settings }: { settings: AppSettings }) {
+  const t = useTranslations("settings.general");
+  const mutation = useAutosave(["suggestions"]);
+  return (
+    <SettingCard title={t("benefitsTitle")} description={t("benefitsDescription")}>
+      <SettingList>
+        <SettingRow
+          label={t("benefitsPersonalized")}
+          htmlFor="benefits-personalized-toggle"
+          hint={t("benefitsPersonalizedHint")}
+        >
+          <Switch
+            id="benefits-personalized-toggle"
+            checked={settings.benefitPersonalization}
+            disabled={mutation.isPending}
+            onCheckedChange={(value) => mutation.mutate({ benefitPersonalization: value })}
+          />
+        </SettingRow>
+      </SettingList>
     </SettingCard>
   );
 }

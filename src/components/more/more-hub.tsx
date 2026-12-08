@@ -10,7 +10,16 @@ import { Calculator, ChevronLeft, LayoutDashboard, LifeBuoy, Search, Sparkles } 
 import { DailyTip } from "@/components/tips/tips";
 import { ALL_NAV_PAGES } from "@/components/layout/navigation-groups";
 
-const GROUP_ORDER = ["home", "transactions", "budget", "plan", "wealth", "insights", "more"];
+const GROUP_ORDER = [
+  "home",
+  "transactions",
+  "budget",
+  "plan",
+  "wealth",
+  "insights",
+  "benefits",
+  "more",
+];
 
 const SHORTCUTS = [
   { href: "/recap", key: "recap", Icon: Sparkles },

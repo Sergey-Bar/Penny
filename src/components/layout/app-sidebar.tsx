@@ -25,6 +25,7 @@ import {
   BookOpen,
   Sparkles,
   Settings as SettingsIcon,
+  BadgePercent,
 } from "lucide-react";
 import {
   Sidebar,
@@ -70,6 +71,12 @@ export const NAV: NavDef[] = [
     labelKey: "future",
     Icon: Flag,
     match: (p: string) => ["/investments", "/fi", "/journey", "/life"].some((r) => p.startsWith(r)),
+  },
+  {
+    href: "/benefits",
+    labelKey: "benefits",
+    Icon: BadgePercent,
+    match: (p: string) => p.startsWith("/benefits"),
   },
   {
     href: "/more",

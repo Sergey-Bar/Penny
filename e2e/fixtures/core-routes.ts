@@ -10,6 +10,7 @@ export const CORE_ROUTES = [
   "/net-worth",
   "/investments",
   "/insurance",
+  "/benefits",
   "/settings",
   "/settings/privacy",
   "/settings/connections",

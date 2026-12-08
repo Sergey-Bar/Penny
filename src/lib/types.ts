@@ -357,6 +357,8 @@ export interface AppSettings {
   notifyDigest: boolean;
   /** Browser/desktop alerts in the bell. */
   notifyDesktop: boolean;
+  /** Local-only benefit matching in the Benefits tab; the general catalog stays available when off. */
+  benefitPersonalization: boolean;
   language: "en" | "he";
   displayName: string;
   household: Household;

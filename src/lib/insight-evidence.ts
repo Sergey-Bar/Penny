@@ -218,6 +218,37 @@ export function suggestionToInsight(s: Suggestion, today: string): InsightDraft 
         whatWouldChange: "אם העמלות נמוכות מהתעריף או שהחשבון פטור — סמן כלא רלוונטי.",
       };
     }
+    case "commissions": {
+      const confidence = 0.8;
+      return {
+        id: `insight:${s.key}`,
+        dedupeKey: s.key,
+        domain: "fees",
+        title: "עמלות מסחר בשנה האחרונה",
+        why: `נמצאו ${s.count} חיובי עמלת מסחר ב-12 החודשים האחרונים.`,
+        evidence: [
+          transactionEvidence(
+            s.key,
+            "עמלות מסחר",
+            today,
+            `${Math.round(s.yearly)} ₪ בשנה`,
+            confidence,
+          ),
+        ],
+        impactIls: Math.round(s.yearly),
+        impactKind: "save",
+        urgency: 4,
+        confidence,
+        effortClass: "M",
+        prerequisites: ["פירוט עמלות המסחר מבית ההשקעות"],
+        action: review("/investments", "לבדוק את החשבון"),
+        alternatives: [review("/transactions", "לפתוח תנועות")],
+        tradeoffs: ["ייתכן שהעמלות משתלמות בהיקף הפעילות הנוכחי"],
+        expiresAt: null,
+        qualityScore: qualityOf(confidence),
+        whatWouldChange: "אם העמלות נמוכות מהתעריף או שהחשבון פטור — סמן כלא רלוונטי.",
+      };
+    }
     case "interest": {
       const confidence = 0.85;
       return {

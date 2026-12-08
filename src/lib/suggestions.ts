@@ -17,6 +17,7 @@ export type Suggestion =
   | { key: string; type: "debt"; name: string; debtType: "mortgage" | "loan"; monthly: number }
   | { key: string; type: "portfolio"; name: string; monthly: number }
   | { key: string; type: "fees"; yearly: number; count: number }
+  | { key: string; type: "commissions"; yearly: number; count: number }
   | { key: string; type: "interest"; yearly: number }
   | { key: string; type: "fx"; yearly: number }
   | { key: string; type: "duplicate"; name: string; amount: number; date: string }
@@ -74,8 +75,11 @@ const LOAN = /הלוואה|הלוואת|החזר הלו|loan/i;
 const BROKER =
   /אקסלנס|מיטב|פסגות|אי\.?בי\.?אי|ibi|אינטראקטיב|interactive|בלינק|blink|excellence|meitav|psagot/i;
 const BANK_FEE = /עמלת|עמלה|דמי ניהול חשבון|דמי כרטיס|דמי טיפול|commission/i;
+const COMMISSION = /עמלת קנייה|עמלת מכירה|עמלת מסחר|commission/i;
 const OVERDRAFT = /ריבית חובה|ריבית על יתרת חובה|ריבית בגין|ריבית משיכת יתר/i;
-const FX_FEE = /עמלת המרה|עמלת מט"ח|עמלת חו"ל|עסקה בחו"ל|foreign transaction/i;
+const FX_FEE = /עמלת המרה|עמלת מט"ח|עמלת חו"ל|עמלת עסקה בחו"ל|foreign transaction fee/i;
+// Trading commissions and FX charges are their own suggestions; account fees must not include them.
+const NON_ACCOUNT_FEE = /עמלת קנייה|עמלת מכירה|עמלת מסחר|עמלת המרה|עמלת מט"ח|עמלת חו"ל|commission/i;
 
 const LEAK_MAX = 60;
 const LEAK_MIN_COUNT = 6;
@@ -103,9 +107,12 @@ function recurringBy(txns: SuggestionTxn[], match: RegExp, minMonths = 2) {
 }
 
 /** Sum of matching money-out over the last 12 months, scaled to a year from the months seen. */
-function yearlySum(txns: SuggestionTxn[], match: RegExp, today: string) {
+function yearlySum(txns: SuggestionTxn[], match: RegExp, today: string, exclude?: RegExp) {
   const since = `${Number(today.slice(0, 4)) - 1}${today.slice(4)}`;
-  const rows = txns.filter((t) => t.amount < 0 && t.date > since && match.test(t.description));
+  const rows = txns.filter(
+    (t) =>
+      t.amount < 0 && t.date > since && match.test(t.description) && !exclude?.test(t.description),
+  );
   return { total: rows.reduce((s, t) => s - t.amount, 0), count: rows.length };
 }
 
@@ -175,6 +182,7 @@ function impact(s: Suggestion): number {
     case "interest":
       return s.yearly * 2; // debt interest compounds: first in line
     case "fees":
+    case "commissions":
     case "fx":
       return s.yearly;
     case "fxMarkup":
@@ -291,9 +299,18 @@ function rawSuggestions(txns: SuggestionTxn[], ctx: SuggestionContext): Suggesti
   }
 
   const year = ctx.today.slice(0, 4);
-  const fees = yearlySum(txns, BANK_FEE, ctx.today);
+  // Trading commissions and FX charges are their own leaks, so they do not inflate bank fees.
+  const fees = yearlySum(txns, BANK_FEE, ctx.today, NON_ACCOUNT_FEE);
   if (fees.total >= 60)
     out.push({ key: `fees:${year}`, type: "fees", yearly: fees.total, count: fees.count });
+  const commissions = yearlySum(txns, COMMISSION, ctx.today);
+  if (commissions.total >= 60)
+    out.push({
+      key: `commissions:${year}`,
+      type: "commissions",
+      yearly: commissions.total,
+      count: commissions.count,
+    });
   const interest = yearlySum(txns, OVERDRAFT, ctx.today);
   if (interest.total > 0)
     out.push({ key: `interest:${year}`, type: "interest", yearly: interest.total });

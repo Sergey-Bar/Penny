@@ -4,6 +4,12 @@ The offers page compares affiliate offers; each topic page answers one search (b
 cash-flow apps, and one page per provider). None of them names the site's own product in its content."""
 import re, sys, os, html, json
 site = sys.argv[1]
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+with open(os.path.join(ROOT, 'data', 'benefits.json'), encoding='utf-8') as catalog_file:
+    CATALOG = json.load(catalog_file)['offers']
+CATALOG_BY_ID = {offer['id']: offer for offer in CATALOG}
+# The five offers this page renders; a new catalog id must be added here deliberately.
+SITE_OFFER_IDS = ['onezero-bank', 'psagot-trade', 'ibi-trade', 'meitav-trade', 'riseup-cashflow']
 os.chdir(site)
 ORIGIN = 'https://sergey-bar.github.io/Penny/'
 L = {'bank': 'https://onezero.onelink.me/kAPm/nsavhvci', 'riseup': 'https://riseup-friends.link/cmr?icrc=i0Cefk-9g',
@@ -63,9 +69,17 @@ def table(cid, cap, head, rows, offer_cols=(), cls='', own_rows=0):
     return ('<div class="ox-table %s" role="region" tabindex="0" aria-labelledby="%s"><table><caption id="%s">%s</caption><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>'
             % (cls, cid, cid, cap, th, body))
 
+def checked_for(lang, href):
+    """The per-offer last-verified date, so a shared header date cannot overstate freshness."""
+    for offer in CATALOG:
+        if offer['ctaUrl'] == html.unescape(href):
+            return ('נבדק ב-%s' if lang == 'he' else 'Checked %s') % offer['lastVerified']
+    return M[lang]['asof']
+
 def card(kind, name, points, steps, terms, href, cta, badge_html, lang, fit=None):
     """An offer in scan-first form: one line per benefit, the number first, then the terms, the date and the disclosure."""
     m = M[lang]
+    asof = checked_for(lang, href)
     pts = ''.join('<li>%s<span><b>%s</b> %s</span></li>' % (I[i], b, t) for i, b, t in points)
     ol = ('<ol class="ox-steps">%s</ol>' % ''.join('<li>%s</li>' % x for x in steps)) if steps else ''
     # Who it suits. The conditions that limit it stay in the terms line under it.
@@ -73,7 +87,7 @@ def card(kind, name, points, steps, terms, href, cta, badge_html, lang, fit=None
         ol += '<div class="ox-fit"><div class="ox-fit-col is-yes"><p class="ox-fit-h">%s</p><ul>%s</ul></div></div>' % (m['fit_yes'], ''.join('<li>%s</li>' % x for x in fit[0]))
     return ('<article class="ox-offer"><header class="ox-offer-head">%s<div><p class="ox-kind">%s</p><h3>%s</h3></div></header><ul class="ox-points">%s</ul>%s'
             '<p class="ox-terms"><b>%s</b> %s</p><div class="ox-offer-foot"><a class="btn btn-primary" rel="sponsored noopener" target="_blank" href="%s">%s<span class="sr"> %s</span></a>'
-            '<p class="ox-fine"><span class="ox-tag">%s</span><span>%s</span></p></div></article>') % (badge_html, kind, name, pts, ol, m['terms'], terms, href, cta, m['newtab'], m['aff'], m['asof'])
+            '<p class="ox-fine"><span class="ox-tag">%s</span><span>%s</span></p></div></article>') % (badge_html, kind, name, pts, ol, m['terms'], terms, href, cta, m['newtab'], m['aff'], asof)
 
 def mono(text):
     return '<span class="row-logo mono" aria-hidden="true">%s</span>' % text
@@ -427,9 +441,65 @@ PITCH = {
 }
 assert max(float(q[4]) + float(q[5]) for q in BANK_FEES[1:]) * 12 < 600  # "up to about ₪600 a year" in fees (track + card)
 
+def apply_catalog():
+    """Reads the shared data/benefits.json for ids, links, values, eligibility and dates.
+
+    Long-form editorial copy stays in this file, but every core field the app also shows comes
+    from the catalog. compensation is deliberately never read: it cannot affect order or copy.
+    """
+    global CODE
+    assert set(CATALOG_BY_ID) == set(SITE_OFFER_IDS), 'benefits.json ids and SITE_OFFER_IDS differ'
+    for offer in CATALOG:
+        assert offer['ctaUrl'].startswith('https://'), offer['id']
+        assert offer['termsUrl'].startswith('https://'), offer['id']
+        assert offer['sourceUrl'].startswith('https://'), offer['id']
+        assert offer['validFrom'] <= offer['lastVerified'], offer['id']
+        if offer['validUntil']:
+            assert offer['lastVerified'] <= offer['validUntil'], offer['id']
+        for lang in ('he', 'en', 'ru'):
+            tr = offer['translations'][lang]
+            for field in ('title', 'summary', 'valueLabel', 'terms', 'eligibilityNote'):
+                assert tr.get(field), '%s %s %s' % (offer['id'], lang, field)
+            assert tr.get('steps'), '%s %s steps' % (offer['id'], lang)
+    L.update({
+        'bank': html.escape(CATALOG_BY_ID['onezero-bank']['ctaUrl'], quote=True),
+        'psagot': html.escape(CATALOG_BY_ID['psagot-trade']['ctaUrl'], quote=True),
+        'ibi': html.escape(CATALOG_BY_ID['ibi-trade']['ctaUrl'], quote=True),
+        'meitav': html.escape(CATALOG_BY_ID['meitav-trade']['ctaUrl'], quote=True),
+        'riseup': html.escape(CATALOG_BY_ID['riseup-cashflow']['ctaUrl'], quote=True),
+    })
+    CODE = CATALOG_BY_ID['onezero-bank']['eligibility']['requiresCode'] or CODE
+    def catalog_text(value):
+        """The catalogue is plain text; escape only HTML-significant characters."""
+        return html.escape(str(value), quote=False)
+    for lang in ('he', 'en'):
+        t = T[lang]
+        bank = CATALOG_BY_ID['onezero-bank']['translations'][lang]
+        t['bank'].update(name=catalog_text(bank['title']), desc=catalog_text(bank['summary']),
+                         steps=[catalog_text(step) for step in bank['steps']],
+                         terms=catalog_text(bank['terms']))
+        for slot, offer_id in (('psagot', 'psagot-trade'), ('ibi', 'ibi-trade'),
+                               ('meitav', 'meitav-trade')):
+            tr = CATALOG_BY_ID[offer_id]['translations'][lang]
+            t['trade'][slot].update(name=catalog_text(tr['title']), desc=catalog_text(tr['summary']),
+                                    terms=catalog_text(tr['terms']))
+        rise = CATALOG_BY_ID['riseup-cashflow']['translations'][lang]
+        t['riseup'].update(name=catalog_text(rise['title']), desc=catalog_text(rise['summary']),
+                           terms=catalog_text(rise['terms']))
+        for index, offer_id in enumerate(SITE_OFFER_IDS):
+            logo, _, _, _, tab = TILES[lang][index]
+            tr = CATALOG_BY_ID[offer_id]['translations'][lang]
+            TILES[lang][index] = (logo, catalog_text(tr['title']), catalog_text(tr['valueLabel']),
+                                  catalog_text(tr['summary']), tab)
+    checked = max(offer['lastVerified'] for offer in CATALOG)
+    for lang in ('he', 'en'):
+        META[lang] = (META[lang][0], ('עודכן ב-%s' if lang == 'he' else 'Updated %s') % checked)
+        M[lang]['asof'] = ('נבדק ב-%s' if lang == 'he' else 'Checked %s') % checked
+
 def code_chip(lang):
     """The referral code, readable left to right inside Hebrew, with a button that copies it."""
-    return '<bdi dir="ltr" class="ox-code">%s</bdi> <button type="button" class="ox-copy" data-copy="%s">%s</button>' % (CODE, CODE, PITCH[lang]['copy'])
+    code = html.escape(CODE, quote=True)
+    return '<bdi dir="ltr" class="ox-code">%s</bdi> <button type="button" class="ox-copy" data-copy="%s">%s</button>' % (code, code, PITCH[lang]['copy'])
 
 
 def go_rise(lang, cls='btn btn-primary btn-lg'):
@@ -485,6 +555,8 @@ M = {
  'en': dict(terms='Terms:', aff='Affiliate link', asof='Checked 1 December 2026', disclose='Disclosure', sources='Sources and dates',
             compares='What this page compares', fit_yes='A good fit if', fit_no='Less of a fit if', glance='RiseUp at a glance', newtab='(opens in a new tab)'),
 }
+
+apply_catalog()
 
 def block(title, body, sub=''):
     """One titled section of a page: a heading, an optional line under it, then the table, cards or offer."""

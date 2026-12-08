@@ -24,20 +24,33 @@ import { listInsightState } from "@/server/db/queries/insight-state";
 import { isInsightSuppressed } from "@/lib/insight-lifecycle";
 import { loadPensionHoldings } from "@/server/pension/holdings";
 import { pensionDepositGap } from "@/lib/pension-overview";
+import { matchBenefits, type BenefitMatch, type BenefitOffer } from "@/lib/benefits";
+import { getBenefitCatalog } from "@/server/benefits/catalog";
 
 export interface SuggestionFeed {
   suggestions: import("@/lib/suggestions").Suggestion[];
   insights: import("@/lib/insight-evidence").InsightDraft[];
+  benefitMatches: BenefitMatch[];
+  /** False when the household turned personalized benefit matching off in Settings. */
+  benefitPersonalization: boolean;
   coverage: import("@/lib/coverage").CoverageScore;
   dismissed: string[];
   stageHints: unknown[];
   donations: { year: number; total: number }[];
 }
 
+export interface SuggestionFeedOptions {
+  /** Tests can pass a fixture catalog; production uses the shared benefits.json. */
+  catalog?: BenefitOffer[];
+  /** Overrides the workspace setting, for tests and previews. */
+  personalized?: boolean;
+}
+
 /** The one feed shared by /api/suggestions, Today, the coach digest and Telegram. */
 export async function buildSuggestionFeed(
   ws: number,
   today = israelToday(),
+  options: SuggestionFeedOptions = {},
 ): Promise<SuggestionFeed> {
   const db = getDb();
   const since = `${Number(today.slice(0, 4)) - 1}${today.slice(4)}`;
@@ -55,6 +68,7 @@ export async function buildSuggestionFeed(
       }[]
     ).map((r) => r.key),
   );
+  const appSettings = getAppSettings(ws);
   const insightState = listInsightState(ws);
   const policies = listPolicies(ws);
   const known = [...policies.map((p) => p.name), ...listAssets(ws).map((a) => a.name)].map((n) =>
@@ -221,13 +235,39 @@ export async function buildSuggestionFeed(
       })),
   );
   // getAppSettings falls back to an empty household on a missing or corrupt setting.
-  const knownEvents = getAppSettings(ws).household.events.map((e) => e.type);
+  const knownEvents = appSettings.household.events.map((e) => e.type);
   const stageHints = detectStageChanges(txns, knownEvents, today).filter(
     (h) => !dismissed.has(h.key),
   );
+  // A broken catalogue must not take down the suggestions feed or Today. The Benefits page
+  // reports the catalogue error separately; here we simply omit the offer matches.
+  let benefitCatalog: BenefitOffer[] | null = null;
+  try {
+    benefitCatalog = options.catalog ?? getBenefitCatalog();
+  } catch {
+    benefitCatalog = null;
+  }
+  const benefitMatches =
+    benefitCatalog === null
+      ? []
+      : matchBenefits({
+          suggestions,
+          transactions: txns,
+          assets,
+          policies,
+          today,
+          catalog: benefitCatalog,
+          locale: appSettings.language,
+          enabled: options.personalized ?? appSettings.benefitPersonalization,
+          checking,
+          liquid,
+          dismissed,
+        });
   return {
     suggestions,
     insights,
+    benefitMatches,
+    benefitPersonalization: appSettings.benefitPersonalization,
     coverage,
     dismissed: [...dismissed],
     stageHints,
