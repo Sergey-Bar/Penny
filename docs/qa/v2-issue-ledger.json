@@ -410,8 +410,8 @@
       "phase": 1,
       "wave": "1A-1B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
     },
     {
       "number": 312,
@@ -419,8 +419,8 @@
       "phase": 1,
       "wave": "1A-1B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
     },
     {
       "number": 324,

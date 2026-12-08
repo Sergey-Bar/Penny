@@ -21,3 +21,7 @@ closes it and the fallback if the evidence is unavailable.
 | Date       | Dependency | Result | Artifact |
 | ---------- | ---------- | ------ | -------- |
 | 2026-12-08 | —          | Opened | This file |
+| 2026-12-08 | D1         | Russian locale core shipped (`ru.json`, LTR, English fallback for unreviewed keys). **Native review still blocks the tag.** | `src/i18n/messages/ru.json`, `tests/i18n.test.ts` |
+| 2026-12-08 | D2/D3      | Source tables still require a tax/pension reviewer for the 2026/2027 figures. | Phase 3 work |
+| 2026-12-08 | D4         | Har HaBituach sample still needed for #366; synthetic fixtures only so far. | — |
+| 2026-12-08 | D5         | Hands-on parity audit not started; needs the reference app with demo data. | — |
