@@ -2668,3 +2668,43 @@ export function deleteExternalPayment(id: number) {
     method: "DELETE",
   });
 }
+
+export type ChildSupport = {
+  id: number;
+  payer: string;
+  recipient: string;
+  startDate: string;
+  baseMonthly: number;
+  annualIndexPct: number;
+  notes: string | null;
+  payments: { id: number; paidAt: string; amount: number; notes: string | null }[];
+  schedule: {
+    months: number;
+    currentMonthly: number;
+    expected: number;
+    paid: number;
+    arrears: number;
+  };
+};
+export function getChildSupport() {
+  return fetchJSON<{ arrangements: ChildSupport[] }>("/api/household/child-support");
+}
+export function createChildSupport(input: Record<string, unknown>) {
+  return fetchJSON<ChildSupport>("/api/household/child-support", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+}
+export function deleteChildSupport(id: number) {
+  return fetchJSON<{ success: boolean }>(`/api/household/child-support/${id}`, {
+    method: "DELETE",
+  });
+}
+export function addChildSupportPayment(id: number, input: Record<string, unknown>) {
+  return fetchJSON<{ success: boolean }>(`/api/household/child-support/${id}/payments`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+}

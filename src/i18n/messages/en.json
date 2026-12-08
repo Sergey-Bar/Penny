@@ -8277,7 +8277,32 @@
       "remaining": "Left at month end",
       "estimate": "An estimate from the figures above. It is not a custody, tax or legal calculation."
     },
-    "roommateView": "Roommate view"
+    "roommateView": "Roommate view",
+    "childSupport": {
+      "title": "Child support and arrears",
+      "hint": "Enter the base amount and the annual indexation you were told to apply. Penny compounds it and shows expected versus paid; it is not a legal calculation.",
+      "payer": "Payer",
+      "recipient": "Recipient",
+      "startDate": "Start date",
+      "baseMonthly": "Base monthly (₪)",
+      "annualIndex": "Annual index %",
+      "add": "Add arrangement",
+      "added": "Arrangement added",
+      "deleted": "Arrangement removed",
+      "invalid": "Check the values and try again.",
+      "empty": "No child-support arrangement recorded.",
+      "since": "Since {date}",
+      "current": "Current monthly",
+      "expected": "Expected to date",
+      "paid": "Paid",
+      "arrears": "Arrears",
+      "paymentDate": "Payment date",
+      "paymentAmount": "Amount",
+      "recordPayment": "Record payment",
+      "paymentAdded": "Payment recorded",
+      "delete": "Delete",
+      "indexNote": "The index is compounded annually from the start date. Verify the official CPI with the Tax Authority or a professional."
+    }
   },
   "roommates": {
     "title": "Roommate view",

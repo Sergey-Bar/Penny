@@ -725,8 +725,8 @@
       "phase": 4,
       "wave": "4A-4B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Shipped on release/v2.0.0; indexed child support and arrears ledger."
     },
     {
       "number": 342,
