@@ -6859,7 +6859,8 @@
       "legacy": "Legacy import",
       "vault": "Vault",
       "pension": "Pension",
-      "tax": "Tax"
+      "tax": "Tax",
+      "household": "Household"
     },
     "views": {
       "today": "Today",
@@ -8170,5 +8171,27 @@
     "check4": "Keep the broker confirmations and the official index printout.",
     "sourceNote": "Figures and links are current as of 2026-12; verify on gov.il before filing. This is not advice.",
     "loading": "Loading…"
+  },
+  "householdHub": {
+    "title": "Household and resource balancing",
+    "subtitle": "Who owns what, what it is worth today and what a separation would look like.",
+    "snapshotTitle": "Take a dated snapshot",
+    "snapshotHint": "It copies the current value and ownership of every account and asset. Later edits do not rewrite it.",
+    "label": "Label",
+    "labelPlaceholder": "Before separation, end of year…",
+    "takeSnapshot": "Take snapshot",
+    "saving": "Saving…",
+    "saved": "Snapshot saved",
+    "failed": "The snapshot was not saved. Try again.",
+    "loading": "Loading…",
+    "retry": "Retry",
+    "loadFailed": "The snapshots could not load.",
+    "empty": "No snapshots yet. Take one before a big decision, not after it.",
+    "untitled": "Snapshot",
+    "netWorth": "Net worth",
+    "liquid": "Liquid",
+    "locked": "Locked",
+    "householdShare": "Household share",
+    "items": "{count} assets and liabilities copied"
   }
 }

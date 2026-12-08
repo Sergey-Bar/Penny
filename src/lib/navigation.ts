@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   LockKeyhole,
   PiggyBank,
+  Users,
   Calculator,
   GraduationCap,
   Building2,
@@ -136,6 +137,7 @@ const EXTRA_NAV_PAGES = [
   item("/settings/connections?tab=import", "import", Wand2),
   item("/more", "more", Grid2X2),
   item("/vault", "vault", LockKeyhole),
+  item("/household", "household", Users),
   item("/settings", "settings", Settings),
   item("/help", "help", MessageCircleQuestion),
 ];

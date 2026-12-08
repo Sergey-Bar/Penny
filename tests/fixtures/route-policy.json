@@ -1843,5 +1843,15 @@
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
     "rateLimit": null
+  },
+  "/api/household/snapshots": {
+    "methods": ["GET", "POST"],
+    "roles": {
+      "GET": ["admin", "viewer", "editor"],
+      "POST": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
   }
 }

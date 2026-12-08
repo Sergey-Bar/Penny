@@ -2593,11 +2593,44 @@ export function createTaxDividend(input: Record<string, unknown>) {
 
 export function updateAccountOwnership(
   id: number,
-  fields: { ownershipSharePct?: number; origin?: "self" | "joint" | "gift" | "inherited" | "other" },
+  fields: {
+    ownershipSharePct?: number;
+    origin?: "self" | "joint" | "gift" | "inherited" | "other";
+  },
 ) {
   return fetchJSON<{ ownershipSharePct: number; origin: string }>(`/api/accounts/${id}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(fields),
+  });
+}
+
+export type ResourceSnapshot = {
+  id: number;
+  label: string | null;
+  takenAt: string;
+  netWorth: number;
+  liquidValue: number;
+  lockedValue: number;
+  householdShare: number;
+  items: {
+    assetId: number;
+    name: string;
+    type: string;
+    isLiability: boolean;
+    value: number;
+    ownershipSharePct: number;
+    origin: string;
+    valueAsOf: string | null;
+  }[];
+};
+export function getResourceSnapshots() {
+  return fetchJSON<{ snapshots: ResourceSnapshot[] }>("/api/household/snapshots");
+}
+export function takeResourceSnapshot(label?: string) {
+  return fetchJSON<ResourceSnapshot>("/api/household/snapshots", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ label }),
   });
 }
