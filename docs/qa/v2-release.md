@@ -10,21 +10,21 @@ run blocks the tag; it is not waived. Update the measured value, not the intent.
 
 ## Gate matrix
 
-| Area            | Gate                                                                                                                     | Command / evidence                                                                                                   | Current |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- | ------- |
-| Correctness     | 0 open P0/P1; 0 money-consistency failures; 0 unresolved integrity mismatches                                            | `npm run test:money`, `npm run test:integrity`, aggregate-consistency suite                                          | Pending |
-| UX              | One Home, one nav graph, every page ≤2 clicks; all 10 search tasks pass                                                   | `npm run test:navigation`, `npm run test:search-tasks`                                                               | Pending |
-| Design          | One token source; 100% of money via `<Money>`; 0 component hex colours; 0 arbitrary text sizes; 3 state components only   | `npm run check:tokens`, `npm run check:design-invariants`                                                            | Pending |
-| Visual          | 40 routes × he/en/ru × light/dark, 0 unapproved diffs, includes `/benefits` `/tax` `/pension` `/debt` `/housing` `/vault` | `npm run visual` in `mcr.microsoft.com/playwright:v1.64.1-noble`                                                      | Pending |
-| Accessibility   | 0 serious/critical axe; rendered contrast AA; keyboard P0 paths                                                           | `npm run test:a11y`, `npm run test:contrast`                                                                         | Pending |
-| Performance     | p95 ≤500 ms at 36k rows / 1 connection / 10 s; no >10% regression; LCP ≤1.5 s p75 on 5 screens; charts out of initial JS  | `npm run check:perf`, `npm run check:bundle`, `npm run check:lcp`                                                    | Pending |
-| Reliability     | restore drill, chaos 6/6, 600 s soak 0 errors, upgrade v1.4→v2, SQLCipher migration + rollback                            | `npm run restore:drill`, `npm run qa:chaos`, `npm run test:soak`, `npm run test:upgrade-v2`                          | Pending |
-| Security        | 0 High/Critical audit; Trivy 0 fixable High/Critical; signed tag verified; 2FA; encrypted DB; no Telegram/accountant leak | `npm run security:gate`, `npm run security:image`, `npm run test:2fa`, `npm run test:db-encryption`                   | Pending |
-| Coverage        | server 90/90 aggregate + critical files 90/90; premium components 90/90; expanded mutation ≥90                              | `npm run test:coverage`, `npm run test:coverage:components`, `npm run test:mutation`                                | Pending |
-| i18n            | he/en/ru key parity; no raw keys; no hardcoded copy; RTL/LTR visual                                                        | `npm run test:i18n`, visual matrix                                                                                   | Pending |
-| Issues          | 0 open GitHub issues; ledger covers all 132                                                                               | `npm run check:issues`                                                                                               | Pending |
-| Install/update  | source, Docker, Windows, macOS, Linux service, desktop; update + rollback                                                  | `npm run qa:install`                                                                                                 | Pending |
-| Docs/release    | README/ROADMAP/CHANGELOG/docs/website consistent; release notes from CHANGELOG                                            | `npm run check:release`, docs link check                                                                             | Pending |
+| Area           | Gate                                                                                                                      | Command / evidence                                                                                  | Current |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------- |
+| Correctness    | 0 open P0/P1; 0 money-consistency failures; 0 unresolved integrity mismatches                                             | `npm run test:money`, `npm run test:integrity`, aggregate-consistency suite                         | Pending |
+| UX             | One Home, one nav graph, every page ≤2 clicks; all 10 search tasks pass                                                   | `npm run test:navigation`, `npm run test:search-tasks`                                              | Pending |
+| Design         | One token source; 100% of money via `<Money>`; 0 component hex colours; 0 arbitrary text sizes; 3 state components only   | `npm run check:tokens`, `npm run check:design-invariants`                                           | Pending |
+| Visual         | 40 routes × he/en/ru × light/dark, 0 unapproved diffs, includes `/benefits` `/tax` `/pension` `/debt` `/housing` `/vault` | `npm run visual` in `mcr.microsoft.com/playwright:v1.64.1-noble`                                    | Pending |
+| Accessibility  | 0 serious/critical axe; rendered contrast AA; keyboard P0 paths                                                           | `npm run test:a11y`, `npm run test:contrast`                                                        | Pending |
+| Performance    | p95 ≤500 ms at 36k rows / 1 connection / 10 s; no >10% regression; LCP ≤1.5 s p75 on 5 screens; charts out of initial JS  | `npm run check:perf`, `npm run check:bundle`, `npm run check:lcp`                                   | Pending |
+| Reliability    | restore drill, chaos 6/6, 600 s soak 0 errors, upgrade v1.4→v2, SQLCipher migration + rollback                            | `npm run restore:drill`, `npm run qa:chaos`, `npm run test:soak`, `npm run test:upgrade-v2`         | Pending |
+| Security       | 0 High/Critical audit; Trivy 0 fixable High/Critical; signed tag verified; 2FA; encrypted DB; no Telegram/accountant leak | `npm run security:gate`, `npm run security:image`, `npm run test:2fa`, `npm run test:db-encryption` | Pending |
+| Coverage       | server 90/90 aggregate + critical files 90/90; premium components 90/90; expanded mutation ≥90                            | `npm run test:coverage`, `npm run test:coverage:components`, `npm run test:mutation`                | Pending |
+| i18n           | he/en/ru key parity; no raw keys; no hardcoded copy; RTL/LTR visual                                                       | `npm run test:i18n`, visual matrix                                                                  | Pending |
+| Issues         | 0 open GitHub issues; ledger covers all 132                                                                               | `npm run check:issues`                                                                              | Pending |
+| Install/update | source, Docker, Windows, macOS, Linux service, desktop; update + rollback                                                 | `npm run qa:install`                                                                                | Pending |
+| Docs/release   | README/ROADMAP/CHANGELOG/docs/website consistent; release notes from CHANGELOG                                            | `npm run check:release`, docs link check                                                            | Pending |
 
 ## Release ritual (order)
 
@@ -70,3 +70,21 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
 - Open issues: 132, matching the program ledger exactly.
 - Known invalid baseline: `qa/reports/load.json` was captured with 10 connections (451/460 ms p95).
   It must be replaced with the 36k rows / 1 connection / 10 s profile before v2 perf claims.
+
+### Programme progress — 2026-12-08
+
+- Phase 0: `release/v2.0.0` opened from `v1.4.0`; CHANGELOG scoped; QA artifacts and the 132-issue
+  ledger created; `check:issues --coverage-only` green.
+- Phase 1A: money/import rules landed — normalized views (113), flow-type trigger fix (114), FX
+  conversion for Financy/PayPal/Moneytor balances and statements, personal-share aggregates,
+  refund semantics, possible-duplicate review, safe rules with undo, VAT deductibility + patur
+  ceiling, scheduled price alerts, Moneytor asset kinds, newer-`as_of` balance guard.
+  Evidence: `npm run test:unit` 5,690 passed / 1 skipped; aggregate consistency matrix passes.
+- Phase 1B: SQLCipher database at rest (`112`/encryption module, vercel alias driver), portable
+  backup carries the DB key, health/hourly snapshots open with the key; TOTP 2FA with hashed
+  recovery codes, lockout, replay protection and audit (`115`); Telegram `/accountant` respects
+  hide-amounts; pension error screenshots are opt-in only. Evidence: `test:db-encryption`,
+  `test:2fa`, backup tests.
+- Verified closures: 48 of the 132 issues are closed with evidence comments; remaining work is the
+  larger product epics. `npm run qa:all` green except the per-file coverage ratchet being brought
+  back up for the new code.
