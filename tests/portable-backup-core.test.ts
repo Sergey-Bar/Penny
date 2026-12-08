@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import Database from "better-sqlite3";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -235,6 +236,62 @@ describe("applyBackup", () => {
     expect(() => backup.applyBackup(bytes, PASS)).toThrow("corruptRestore");
     vi.restoreAllMocks();
     expect(settings.getGlobalSetting("core")).toBe("intact");
+  });
+
+  it("refuses an encrypted backup that does not carry its SQLCipher key", () => {
+    settings.setGlobalSetting("core", "still-live");
+    const p = open(backup.createBackup(PASS).bytes);
+    const keyless = { ...p, databaseKey: null, databaseEncrypted: true };
+    expect(() => backup.applyBackup(seal(keyless), PASS)).toThrow("badFile");
+    expect(settings.getGlobalSetting("core")).toBe("still-live");
+  });
+
+  it("restores an encrypted backup made with a different database key", () => {
+    settings.setGlobalSetting("core", "from-new-key");
+    const p = open(backup.createBackup(PASS).bytes);
+    const newKey = crypto.randomBytes(32).toString("hex");
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "penny-rekey-"));
+    const file = path.join(dir, "rekey.db");
+    fs.writeFileSync(file, Buffer.from(p.database, "base64"));
+    const raw = new Database(file);
+    raw.pragma(`key = "x'${Buffer.from(p.databaseKey!, "base64").toString("hex")}'"`);
+    raw.pragma(`rekey = "x'${newKey}'"`);
+    raw.close();
+    const moved = {
+      ...p,
+      database: fs.readFileSync(file).toString("base64"),
+      databaseKey: Buffer.from(newKey, "hex").toString("base64"),
+    };
+
+    backup.applyBackup(seal(moved), PASS);
+
+    expect(settings.getGlobalSetting("core")).toBe("from-new-key");
+    expect(fs.readFileSync(path.join(dataDir, ".db-key"), "utf8")).toBe(newKey);
+  });
+
+  it("restores a legacy plaintext backup and re-encrypts it on open", () => {
+    settings.setGlobalSetting("core", "from-plaintext");
+    const p = open(backup.createBackup(PASS).bytes);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "penny-plain-"));
+    const file = path.join(dir, "plain.db");
+    fs.writeFileSync(file, Buffer.from(p.database, "base64"));
+    const raw = new Database(file);
+    raw.pragma(`key = "x'${Buffer.from(p.databaseKey!, "base64").toString("hex")}'"`);
+    raw.pragma("rekey = ''");
+    raw.close();
+    const legacy = {
+      ...p,
+      database: fs.readFileSync(file).toString("base64"),
+      databaseKey: null,
+      databaseEncrypted: false,
+    };
+
+    backup.applyBackup(seal(legacy), PASS);
+
+    expect(settings.getGlobalSetting("core")).toBe("from-plaintext");
+    expect(
+      fs.readFileSync(path.join(dataDir, "penny.db")).subarray(0, 16).toString("hex"),
+    ).not.toBe("53514c69746520666f726d61742033");
   });
 
   it("writes back documents, skipping crafted paths and non-text entries", () => {
