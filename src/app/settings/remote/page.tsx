@@ -1,0 +1,13 @@
+﻿import { getTranslations } from "next-intl/server";
+import { Globe2 } from "lucide-react";
+import { SectionShell } from "@/components/settings/section-shell";
+import { RemoteAccessCard } from "@/components/settings/remote-access-card";
+
+export default async function RemoteAccessPage() {
+  const t = await getTranslations("remoteAccess");
+  return (
+    <SectionShell title={t("title")} description={t("description")} icon={<Globe2 aria-hidden />}>
+      <RemoteAccessCard />
+    </SectionShell>
+  );
+}
