@@ -87,6 +87,7 @@ export const NAVIGATION_GROUPS = [
       item("/journey", "journey", Flag),
       item("/life", "life", Milestone),
       item("/fi", "fi", Flame),
+      item("/tax", "tax", BadgePercent),
       item("/inbox", "inbox", Inbox),
     ],
   },
@@ -101,7 +102,6 @@ export const NAVIGATION_GROUPS = [
       item("/ventures", "ventures", Rocket),
       item("/car", "car", Car),
       item("/insurance", "insurance", ShieldCheck),
-      item("/vault", "vault", LockKeyhole),
       item("/business", "business", Building2),
     ],
   },
@@ -135,6 +135,7 @@ const EXTRA_NAV_PAGES = [
   item("/accounts/portfolios", "portfolios", Layers),
   item("/settings/connections?tab=import", "import", Wand2),
   item("/more", "more", Grid2X2),
+  item("/vault", "vault", LockKeyhole),
   item("/settings", "settings", Settings),
   item("/help", "help", MessageCircleQuestion),
 ];
