@@ -79,12 +79,12 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
   conversion for Financy/PayPal/Moneytor balances and statements, personal-share aggregates,
   refund semantics, possible-duplicate review, safe rules with undo, VAT deductibility + patur
   ceiling, scheduled price alerts, Moneytor asset kinds, newer-`as_of` balance guard.
-  Evidence: `npm run test:unit` 6,072 passed / 1 skipped; aggregate consistency matrix passes.
+  Evidence: `npm run test:unit` 6,092 passed / 1 skipped; aggregate consistency matrix passes.
 - Phase 1B: SQLCipher database at rest (`112`/encryption module, vercel alias driver), portable
   backup carries the DB key, health/hourly snapshots open with the key; TOTP 2FA with hashed
   recovery codes, lockout, replay protection and audit (`115`); Telegram `/accountant` respects
   hide-amounts; pension error screenshots are opt-in only. Evidence: `test:db-encryption`,
   `test:2fa`, backup tests.
-- Verified closures: 48 of the 132 issues are closed with evidence comments; remaining work is the
-  larger product epics. `npm run qa:all` green on 2026-12-08: 6,072 unit tests and 321 component
+- Verified closures: 62 of the 132 issues are closed with evidence comments; remaining work is the
+  larger product epics. `npm run qa:all` green on 2026-12-08: 6,092 unit tests and 321 component
   tests passed; server coverage 96.02 / 90.47 / 96.75 / 97.51; security gate green; knip clean.
