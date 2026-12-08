@@ -131,7 +131,7 @@ risk remains accepted with the documented compensating controls and 2027-06-01 e
 - `AGENTS.md` carries the same contract for every AI. If a release detail is missed, fix the
   automation, not just the generated HTML.
 
-## v1.4.0 candidate (2026-12-07)
+## v1.4.0 (2026-12-07)
 
 Local engineering evidence on `feat/benefits-tab` (Benefits tab and shared partner catalogue):
 
@@ -161,9 +161,14 @@ Local engineering evidence on `feat/benefits-tab` (Benefits tab and shared partn
   signal.
 - Restore drill green: 1,000 transactions, 110 migrations, key and files restored in 3.1s.
 - `qa:chaos` 6/6. Desktop installer built locally at v1.4.0 (unsigned; CI signs).
-- Still external: visual comparison in the pinned Linux image, three consecutive green nightlies,
-  the CI perf run, ZAP/Sonar, and the signed tag. A tag must be on `main`; this branch is based on
-  the released 1.3.0 and must fast-forward `main` before tagging 1.4.0.
+- **Released.** PR #423 was squash-merged as `a753bcf1` after every required check passed (gate,
+  full E2E, visual 81/81 in the pinned Linux image, Sonar, desktop Windows/macOS, attest, publish).
+  The signed tag `v1.4.0` points at that commit, and release run
+  [47968952498](https://github.com/Sergey-Bar/Penny/actions/runs/47968952498) completed successfully.
+  GitHub release: https://github.com/Sergey-Bar/Penny/releases/tag/v1.4.0 with signed checksums,
+  both DMGs, the Windows installer and the CycloneDX SBOM. The visual baselines changed for the
+  desktop pages because the sidebar gained the Benefits hub; they were regenerated in the pinned
+  Linux image, not on Windows.
 
 ## v1.3.0 (2026-12-07)
 

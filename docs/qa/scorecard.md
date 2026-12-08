@@ -3,8 +3,8 @@
 Each row is green only when the evidence exists on `main`. This file is the honest snapshot, not
 a target list. Update it with the measured value and the run, not with a claim.
 
-Last updated: 2026-12-07. v1.3.0 is released on `main`; the v1.4.0 candidate evidence is in
-`docs/qa/release.md` (branch `feat/benefits-tab`) until it is tagged.
+Last updated: 2026-12-08. v1.4.0 is released on `main` at `a753bcf1`; the measured delta and the
+release run are in `docs/qa/release.md` and below.
 
 | #   | Dimension             | Target                                                                  | Status  | Evidence                                                                                                                                                                                                                                                                          | Remaining work                                                                                                                                                    |
 | --- | --------------------- | ----------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -19,6 +19,29 @@ Last updated: 2026-12-07. v1.3.0 is released on `main`; the v1.4.0 candidate evi
 | 9   | Contributor readiness | Docs, templates, CODEOWNERS, required checks, good-first issues | Green   | Live `main-protection` ruleset + classic protection: PR, no required approval while sole maintainer, required checks + up-to-date branch, linear history, no force push/deletion; `release-tags` ruleset; Actions selected/SHA-pinned; fork PR approval; CodeQL and dependency review ran on fork PRs 2026-12-03; `docs/qa/p0-flows.md`, flaky template, `CODEOWNERS` | Turn on 1 approval + CODEOWNERS when a second maintainer exists; `dependency-review` stays advisory |
 | 10  | Operations            | One `qa:all`, artifacts, SBOM, provenance, release gate                 | Green   | `package.json` and `sonar-project.properties` at 1.2.0; `release.yml` gate and attestation; `docs/qa/release.md` records the candidate. v1.2.0 candidate local evidence: **final `qa:all` exit 0** (typegen, typecheck, lint, format, encoding, tokens, knip, OpenAPI, test-focus, security, coverage, components); 5,757 tests; P0 39 passed x3 / rest 76 passed / nightly routes 105 passed; restore drill 108 migrations; visual 81/81; install matrix 5/5 plus a live 3.19GB Docker build, health, volume persistence across stop/start and cleanup; ZAP baseline 0 FAIL / 2 reviewed WARN; internal design and automated task panel documented in `docs/qa/design-review-v1.2.md` and `docs/qa/usability-panel-v1.2.md`. | Destructive Windows VM install scenarios and the external pentest remain; archived tag/release evidence is at https://github.com/Sergey-Bar/Penny/releases/tag/v1.1.3. |
 | 11  | Static analysis (SonarQube) | Quality Gate green, 0 open findings, 0 hotspots to review        | Green   | Local SonarQube community + scanner on the candidate: **Quality Gate PASSED**, **0 open findings, 0 hotspots**, coverage 60.3%, duplication 4.6%. Real S3923/S7737/S6850/S2871 bugs were fixed; the remaining false positives are reviewed per rule/file in `sonar-project.properties` with the rationale comment, not a global suppression. `qa/reports/sonar-summary.json` records the scan; the final scan returned 0 issues. | Re-run the same pinned scanner on the tag and keep `sonar` required. The self-hosted server/token remains a release-owner action. |
+
+## v1.4.0 delta (2026-12-08)
+
+- Release: signed tag `v1.4.0` on `a753bcf1`; release run
+  [47968952498](https://github.com/Sergey-Bar/Penny/actions/runs/47968952498) succeeded, with
+  gate, full E2E, visual, Sonar, desktop Windows/macOS, attest and publish green. GitHub release:
+  https://github.com/Sergey-Bar/Penny/releases/tag/v1.4.0.
+- Coverage: 6,023 unit tests and 321 component tests; server **96.26/90.80/96.89/97.73**;
+  components 22.93 lines. PR diff coverage 92.7% on the new matcher, 100% on the other changed
+  server files.
+- E2E: full-route 240 passed / 0 failed / 0 flaky; a11y 39/39; the Benefits spec covers filters,
+  disclosure, the privacy toggle, empty/error states and review-only findings.
+- Visual: 81/81 in `mcr.microsoft.com/playwright:v1.64.1-noble`; 35 desktop baselines were
+  regenerated only in that image for the new Benefits sidebar hub.
+- Manual UI: desktop and 390px mobile, Hebrew RTL and English LTR, light and dark; For you, All,
+  Worth checking, personalization off, expanded terms and Settings. Fixed clipped mobile filters,
+  small tap targets, a zero fee split, ISO evidence dates and an empty match panel during review.
+- Reliability: chaos 6/6; restore drill 1,000 transactions / 110 migrations / 3.1s.
+- Upgrade: no migration diff against v1.3.0; a v1.3.0 database opens without a data migration and
+  `benefit_personalization` defaults to on.
+- Performance: the new matcher adds one local pass over transactions and the read endpoints were
+  not changed. The absolute Linux Docker budget passed (overview 451ms, summary 460ms, 0 errors);
+  `check:perf` on Windows/Docker was discarded as an environment mismatch, not a code regression.
 
 ## v1.3.0 candidate delta (2026-12-07)
 
