@@ -6847,7 +6847,8 @@
       "portfolios": "Portfolios",
       "import": "Import a file",
       "legacy": "Legacy import",
-      "vault": "Vault"
+      "vault": "Vault",
+      "pension": "Pension"
     },
     "views": {
       "today": "Today",
@@ -8079,5 +8080,22 @@
       "property": "Property",
       "person": "Person"
     }
+  },
+  "pension": {
+    "title": "Pension and retirement",
+    "subtitle": "Every fund, what it holds and when it becomes available. Estimates, not advice.",
+    "total": "Total saved",
+    "pension": "Pension",
+    "provident": "Provident / gemel",
+    "studyFund": "Study fund",
+    "emptyTitle": "No pension funds yet",
+    "emptyHint": "Import a clearing-house report or add a fund as an asset. Penny keeps the balance, fees and liquidity date together.",
+    "manageFunds": "Manage funds and connections",
+    "inactiveHint": "You have {count} inactive fund(s) with money in them. Check whether they can be moved.",
+    "accuracyHint": "Balances come from your imported report or your own asset rows. Nothing here is a projection or advice.",
+    "trackTitle": "Will the money last?",
+    "trackHint": "A simple range based on your savings, deposits and retirement age.",
+    "clearingTitle": "Before you choose a pension",
+    "clearingHint": "The questions the clearing-house guide asks, in plain language."
   }
 }

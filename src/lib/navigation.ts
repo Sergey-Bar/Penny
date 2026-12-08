@@ -8,6 +8,7 @@ import {
   Inbox,
   ShieldCheck,
   LockKeyhole,
+  PiggyBank,
   Calculator,
   GraduationCap,
   Building2,
@@ -95,6 +96,7 @@ export const NAVIGATION_GROUPS = [
     items: [
       item("/accounts", "accounts", Wallet),
       item("/investments", "investments", TrendingUp),
+      item("/pension", "pension", PiggyBank),
       item("/loans", "loans", HandCoins),
       item("/ventures", "ventures", Rocket),
       item("/car", "car", Car),
