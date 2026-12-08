@@ -3,7 +3,18 @@
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { Download, FileText, LockKeyhole, ShieldCheck, Trash2, Upload } from "lucide-react";
+import {
+  CalendarClock,
+  Link2,
+  Download,
+  FileText,
+  LockKeyhole,
+  Search,
+  ShieldCheck,
+  Trash2,
+  Upload,
+  UserRound,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -46,14 +57,36 @@ export function VaultView() {
   const [file, setFile] = useState<File | null>(null);
   const [name, setName] = useState("");
   const [category, setCategory] = useState<string>("other");
+  const [tags, setTags] = useState("");
+  const [expiresAt, setExpiresAt] = useState("");
+  const [owner, setOwner] = useState("");
+  const [linkedType, setLinkedType] = useState<string>("none");
+  const [linkedId, setLinkedId] = useState("");
+  const [search, setSearch] = useState("");
   const [confirmId, setConfirmId] = useState<number | null>(null);
   const documents = useQuery({ queryKey: ["vault"], queryFn: getVaultDocuments });
 
   const upload = useMutation({
-    mutationFn: () => uploadVaultDocument(file!, category, name.trim() || undefined),
+    mutationFn: () =>
+      uploadVaultDocument(file!, category, {
+        name: name.trim() || undefined,
+        tags: tags.trim() || undefined,
+        expiresAt: expiresAt || undefined,
+        owner: owner.trim() || undefined,
+        linkedType:
+          linkedType === "none"
+            ? undefined
+            : (linkedType as "account" | "policy" | "property" | "person"),
+        linkedId: Number(linkedId) || undefined,
+      }),
     onSuccess: () => {
       setFile(null);
       setName("");
+      setTags("");
+      setExpiresAt("");
+      setOwner("");
+      setLinkedType("none");
+      setLinkedId("");
       setCategory("other");
       if (input.current) input.current.value = "";
       toast.success(t("uploaded"));
@@ -71,7 +104,17 @@ export function VaultView() {
     onError: () => toast.error(t("deleteFailed")),
   });
 
-  const rows: VaultDocument[] = documents.data?.documents ?? [];
+  const all: VaultDocument[] = documents.data?.documents ?? [];
+  const expiring = documents.data?.expiring ?? [];
+  const needle = search.trim().toLowerCase();
+  const rows = needle
+    ? all.filter((doc) =>
+        [doc.name, doc.category, doc.owner ?? "", doc.tags.join(" ")]
+          .join(" ")
+          .toLowerCase()
+          .includes(needle),
+      )
+    : all;
 
   return (
     <div className="space-y-5">
@@ -83,16 +126,17 @@ export function VaultView() {
           <div className="min-w-0">
             <h2 className="font-semibold text-strong">{t("encryptedTitle")}</h2>
             <p className="text-sm text-muted-foreground">{t("encryptedHint")}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{t("accessHint")}</p>
           </div>
         </div>
         <form
-          className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
+          className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
           onSubmit={(e) => {
             e.preventDefault();
             if (file) upload.mutate();
           }}
         >
-          <label className="grid gap-1 text-sm">
+          <label className="grid gap-1 text-sm sm:col-span-2 lg:col-span-1">
             {t("file")}
             <Input
               ref={input}
@@ -130,6 +174,55 @@ export function VaultView() {
               </SelectContent>
             </Select>
           </label>
+          <label className="grid gap-1 text-sm">
+            {t("tags")}
+            <Input
+              value={tags}
+              maxLength={200}
+              placeholder={t("tagsPlaceholder")}
+              onChange={(e) => setTags(e.target.value)}
+            />
+          </label>
+          <label className="grid gap-1 text-sm">
+            {t("expiresAt")}
+            <Input type="date" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} />
+          </label>
+          <label className="grid gap-1 text-sm">
+            {t("owner")}
+            <Input
+              value={owner}
+              maxLength={80}
+              placeholder={t("ownerPlaceholder")}
+              onChange={(e) => setOwner(e.target.value)}
+            />
+          </label>
+          <label className="grid gap-1 text-sm">
+            {t("linkedTo")}
+            <Select value={linkedType} onValueChange={(v) => v && setLinkedType(v)}>
+              <SelectTrigger aria-label={t("linkedTo")}>
+                <SelectValue>{(v: string) => t(`linkTypes.${v}`)}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {["none", "account", "policy", "property", "person"].map((value) => (
+                  <SelectItem key={value} value={value}>
+                    {t(`linkTypes.${value}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </label>
+          {linkedType !== "none" && (
+            <label className="grid gap-1 text-sm">
+              {t("linkedId")}
+              <Input
+                type="number"
+                min={1}
+                inputMode="numeric"
+                value={linkedId}
+                onChange={(e) => setLinkedId(e.target.value)}
+              />
+            </label>
+          )}
           <div className="flex items-end">
             <Button type="submit" disabled={!file || upload.isPending} className="w-full">
               <Upload className="size-4" aria-hidden />
@@ -138,6 +231,37 @@ export function VaultView() {
           </div>
         </form>
       </section>
+
+      {expiring.length > 0 && (
+        <section
+          role="status"
+          className="flex items-start gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm"
+        >
+          <CalendarClock className="mt-0.5 size-5 shrink-0" aria-hidden />
+          <div>
+            <p className="font-medium">{t("expiringTitle")}</p>
+            <p className="text-muted-foreground">
+              {t("expiringBody", {
+                names: expiring.map((doc) => `${doc.name} (${doc.expiresAt})`).join(", "),
+              })}
+            </p>
+          </div>
+        </section>
+      )}
+
+      <div className="relative max-w-sm">
+        <Search
+          className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted-foreground"
+          aria-hidden
+        />
+        <Input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={t("searchPlaceholder")}
+          aria-label={t("searchPlaceholder")}
+          className="ps-9"
+        />
+      </div>
 
       {documents.isPending ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-busy="true">
@@ -157,8 +281,8 @@ export function VaultView() {
       ) : rows.length === 0 ? (
         <EmptyState
           illustration={<ShieldCheck className="size-10" aria-hidden />}
-          title={t("emptyTitle")}
-          body={t("emptyHint")}
+          title={search ? t("noResultsTitle") : t("emptyTitle")}
+          body={search ? t("noResultsHint") : t("emptyHint")}
         />
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -176,6 +300,36 @@ export function VaultView() {
                     {t(`categories.${doc.category}`)} · {sizeLabel(doc.size)} ·{" "}
                     {new Date(doc.createdAt).toLocaleDateString()}
                   </p>
+                  {doc.owner && (
+                    <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+                      <UserRound className="size-3" aria-hidden />
+                      {doc.owner}
+                    </p>
+                  )}
+                  {doc.expiresAt && (
+                    <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+                      <CalendarClock className="size-3" aria-hidden />
+                      {t("expiresOn", { date: doc.expiresAt })}
+                    </p>
+                  )}
+                  {doc.linkedType && doc.linkedId && (
+                    <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+                      <Link2 className="size-3" aria-hidden />
+                      {t(`linkTypes.${doc.linkedType}`)} #{doc.linkedId}
+                    </p>
+                  )}
+                  {doc.tags.length > 0 && (
+                    <ul className="mt-2 flex flex-wrap gap-1">
+                      {doc.tags.map((tag) => (
+                        <li
+                          key={tag}
+                          className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground"
+                        >
+                          {tag}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               </div>
               <div className="mt-3 flex items-center gap-2">

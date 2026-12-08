@@ -39,7 +39,14 @@ export interface VaultDocument {
   size: number;
   sha256: string;
   createdAt: string;
+  expiresAt: string | null;
+  tags: string[];
+  owner: string | null;
+  linkedType: VaultLinkType | null;
+  linkedId: number | null;
 }
+
+export type VaultLinkType = "account" | "policy" | "property" | "person";
 
 interface Row {
   id: number;
@@ -49,6 +56,11 @@ interface Row {
   size: number;
   sha256: string;
   created_at: string;
+  expires_at: string | null;
+  tags: string;
+  owner: string | null;
+  linked_type: VaultLinkType | null;
+  linked_id: number | null;
 }
 
 const rowOf = (row: Row): VaultDocument => ({
@@ -59,7 +71,62 @@ const rowOf = (row: Row): VaultDocument => ({
   size: row.size,
   sha256: row.sha256,
   createdAt: row.created_at,
+  expiresAt: row.expires_at,
+  tags: (() => {
+    try {
+      const parsed = JSON.parse(row.tags) as unknown;
+      return Array.isArray(parsed)
+        ? parsed.filter((tag): tag is string => typeof tag === "string")
+        : [];
+    } catch {
+      return [];
+    }
+  })(),
+  owner: row.owner,
+  linkedType: row.linked_type,
+  linkedId: row.linked_id,
 });
+
+export interface VaultMetadata {
+  expiresAt?: string | null;
+  tags?: string[];
+  owner?: string | null;
+  linkedType?: VaultLinkType | null;
+  linkedId?: number | null;
+}
+
+/** Only a plain date is accepted; tags are short labels, never a second free-text document. */
+function cleanMetadata(meta: VaultMetadata): {
+  expiresAt: string | null;
+  tags: string[];
+  owner: string | null;
+  linkedType: VaultLinkType | null;
+  linkedId: number | null;
+} {
+  const expiresAt =
+    typeof meta.expiresAt === "string" && /^\d{4}-\d{2}-\d{2}$/.test(meta.expiresAt)
+      ? meta.expiresAt
+      : null;
+  const tags = (meta.tags ?? [])
+    .filter((tag): tag is string => typeof tag === "string")
+    .map((tag) => tag.trim().slice(0, 24))
+    .filter(Boolean)
+    .slice(0, 10);
+  const owner =
+    typeof meta.owner === "string" && meta.owner.trim() ? meta.owner.trim().slice(0, 80) : null;
+  const linkedType =
+    meta.linkedType === "account" ||
+    meta.linkedType === "policy" ||
+    meta.linkedType === "property" ||
+    meta.linkedType === "person"
+      ? meta.linkedType
+      : null;
+  const linkedId =
+    linkedType && Number.isSafeInteger(meta.linkedId) && (meta.linkedId ?? 0) > 0
+      ? Number(meta.linkedId)
+      : null;
+  return { expiresAt, tags, owner, linkedType, linkedId };
+}
 
 function vaultFolder(workspaceId: number): string {
   return path.join(dataDir(), "vault", String(workspaceId));
@@ -100,10 +167,13 @@ function unseal(envelope: Envelope): Buffer {
   return Buffer.concat([decipher.update(Buffer.from(envelope.data, "base64")), decipher.final()]);
 }
 
+const VAULT_COLUMNS = `id, name, category, mime, size, sha256, created_at,
+  expires_at, tags, owner, linked_type, linked_id`;
+
 export function listVaultDocuments(workspaceId: number, category?: VaultCategory): VaultDocument[] {
   const rows = getDb()
     .prepare(
-      `SELECT id, name, category, mime, size, sha256, created_at
+      `SELECT ${VAULT_COLUMNS}
        FROM vault_documents
        WHERE workspace_id = ? AND deleted_at IS NULL ${category ? "AND category = ?" : ""}
        ORDER BY created_at DESC, id DESC`,
@@ -115,11 +185,24 @@ export function listVaultDocuments(workspaceId: number, category?: VaultCategory
 export function getVaultDocument(workspaceId: number, id: number): VaultDocument | null {
   const row = getDb()
     .prepare(
-      `SELECT id, name, category, mime, size, sha256, created_at
+      `SELECT ${VAULT_COLUMNS}
        FROM vault_documents WHERE workspace_id = ? AND id = ? AND deleted_at IS NULL`,
     )
     .get(workspaceId, id) as Row | undefined;
   return row ? rowOf(row) : null;
+}
+
+/** Documents whose date is within the next `days` days; used for the vault reminder. */
+export function expiringVaultDocuments(workspaceId: number, days = 60): VaultDocument[] {
+  const rows = getDb()
+    .prepare(
+      `SELECT ${VAULT_COLUMNS} FROM vault_documents
+       WHERE workspace_id = ? AND deleted_at IS NULL AND expires_at IS NOT NULL
+         AND expires_at >= date('now') AND expires_at <= date('now', '+' || ? || ' days')
+       ORDER BY expires_at ASC`,
+    )
+    .all(workspaceId, days) as Row[];
+  return rows.map(rowOf);
 }
 
 /** Adds one file. A second upload of the same bytes with the same name returns the existing row. */
@@ -127,6 +210,7 @@ export function addVaultDocument(
   workspaceId: number,
   file: { name: string; mime: string; data: Buffer },
   category: VaultCategory = "other",
+  meta: VaultMetadata = {},
 ): VaultDocument | null {
   const mime = file.mime.toLowerCase();
   if (!VAULT_MIME[mime]) return null;
@@ -137,22 +221,50 @@ export function addVaultDocument(
     .trim()
     .slice(0, 200);
   if (!name) return null;
+  const metadata = cleanMetadata(meta);
   const sha256 = crypto.createHash("sha256").update(file.data).digest("hex");
   const db = getDb();
   const existing = db
     .prepare(
-      `SELECT id, name, category, mime, size, sha256, created_at FROM vault_documents
+      `SELECT ${VAULT_COLUMNS} FROM vault_documents
        WHERE workspace_id = ? AND sha256 = ? AND name = ? AND deleted_at IS NULL`,
     )
     .get(workspaceId, sha256, name) as Row | undefined;
-  if (existing) return rowOf(existing);
+  if (existing) {
+    db.prepare(
+      `UPDATE vault_documents
+       SET expires_at = ?, tags = ?, owner = ?, linked_type = ?, linked_id = ?
+       WHERE id = ?`,
+    ).run(
+      metadata.expiresAt,
+      JSON.stringify(metadata.tags),
+      metadata.owner,
+      metadata.linkedType,
+      metadata.linkedId,
+      existing.id,
+    );
+    return getVaultDocument(workspaceId, existing.id);
+  }
 
   const inserted = db
     .prepare(
-      `INSERT INTO vault_documents (workspace_id, name, category, mime, size, sha256)
-       VALUES (?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO vault_documents
+         (workspace_id, name, category, mime, size, sha256, expires_at, tags, owner, linked_type, linked_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-    .run(workspaceId, name, category, mime, file.data.length, sha256);
+    .run(
+      workspaceId,
+      name,
+      category,
+      mime,
+      file.data.length,
+      sha256,
+      metadata.expiresAt,
+      JSON.stringify(metadata.tags),
+      metadata.owner,
+      metadata.linkedType,
+      metadata.linkedId,
+    );
   const id = Number(inserted.lastInsertRowid);
   try {
     const folder = vaultFolder(workspaceId);

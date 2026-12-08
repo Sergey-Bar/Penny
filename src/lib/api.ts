@@ -2482,15 +2482,36 @@ export type VaultDocument = {
   size: number;
   sha256: string;
   createdAt: string;
+  expiresAt: string | null;
+  tags: string[];
+  owner: string | null;
+  linkedType: "account" | "policy" | "property" | "person" | null;
+  linkedId: number | null;
 };
 export function getVaultDocuments() {
-  return fetchJSON<{ documents: VaultDocument[] }>("/api/vault");
+  return fetchJSON<{ documents: VaultDocument[]; expiring: VaultDocument[] }>("/api/vault");
 }
-export function uploadVaultDocument(file: File, category: string, name?: string) {
+export function uploadVaultDocument(
+  file: File,
+  category: string,
+  meta: {
+    name?: string;
+    tags?: string;
+    expiresAt?: string;
+    owner?: string;
+    linkedType?: "account" | "policy" | "property" | "person";
+    linkedId?: number;
+  } = {},
+) {
   const form = new FormData();
   form.set("file", file);
   form.set("category", category);
-  if (name) form.set("name", name);
+  if (meta.name) form.set("name", meta.name);
+  if (meta.tags) form.set("tags", meta.tags);
+  if (meta.expiresAt) form.set("expiresAt", meta.expiresAt);
+  if (meta.owner) form.set("owner", meta.owner);
+  if (meta.linkedType) form.set("linkedType", meta.linkedType);
+  if (meta.linkedId) form.set("linkedId", String(meta.linkedId));
   return fetchJSON<VaultDocument>("/api/vault", { method: "POST", body: form });
 }
 export function deleteVaultDocument(id: number) {

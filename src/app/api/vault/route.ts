@@ -4,17 +4,22 @@ import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { readBoundedFormData } from "@/server/lib/import/request";
 import {
   addVaultDocument,
+  expiringVaultDocuments,
   listVaultDocuments,
   MAX_VAULT_FILE,
   VAULT_CATEGORIES,
   type VaultCategory,
+  type VaultLinkType,
 } from "@/server/vault/storage";
 
 export const dynamic = "force-dynamic";
 
 export const GET = handle("vault", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
-  return NextResponse.json({ documents: listVaultDocuments(workspaceId) });
+  return NextResponse.json({
+    documents: listVaultDocuments(workspaceId),
+    expiring: expiringVaultDocuments(workspaceId),
+  });
 });
 
 /** Multipart: file, an optional category and an optional display name. */
@@ -34,6 +39,18 @@ export const POST = handle("vault", async (request: Request) => {
     ? (categoryValue as VaultCategory)
     : "other";
   const name = String(form.get("name") ?? file.name ?? "document");
+  const tags = String(form.get("tags") ?? "")
+    .split(",")
+    .map((tag) => tag.trim())
+    .filter(Boolean);
+  const linkedTypeValue = String(form.get("linkedType") ?? "");
+  const linkedType: VaultLinkType | null =
+    linkedTypeValue === "account" ||
+    linkedTypeValue === "policy" ||
+    linkedTypeValue === "property" ||
+    linkedTypeValue === "person"
+      ? linkedTypeValue
+      : null;
   const document = addVaultDocument(
     workspaceId,
     {
@@ -42,6 +59,13 @@ export const POST = handle("vault", async (request: Request) => {
       data: Buffer.from(await file.arrayBuffer()),
     },
     category,
+    {
+      expiresAt: String(form.get("expiresAt") ?? "") || null,
+      tags,
+      owner: String(form.get("owner") ?? "") || null,
+      linkedType,
+      linkedId: Number(form.get("linkedId")) || null,
+    },
   );
   if (!document) {
     return NextResponse.json({ error: "unsupported file type" }, { status: 415 });

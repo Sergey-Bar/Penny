@@ -8057,6 +8057,27 @@
       "contract": "חוזה",
       "receipt": "קבלה",
       "other": "אחר"
+    },
+    "tags": "תגיות",
+    "tagsPlaceholder": "שכירות, 2026, חתום",
+    "expiresAt": "בתוקף עד",
+    "owner": "בעלים",
+    "ownerPlaceholder": "למי המסמך שייך?",
+    "expiringTitle": "מסמכים שפג תוקפם בקרוב",
+    "expiringBody": "כדאי לבדוק לפני שפג התוקף: {names}",
+    "searchPlaceholder": "מציאת מסמך בפחות מ-30 שניות",
+    "noResultsTitle": "אין תוצאה לחיפוש",
+    "noResultsHint": "נסו שם, תגית, קטגוריה או בעלים.",
+    "expiresOn": "בתוקף עד {date}",
+    "accessHint": "כל מי שיש לו גישה למרחב העבודה יכול לפתוח את הכספת; תווית הבעלים מראה למי שייך המסמך. צופים יכולים להוריד, עורכים יכולים להוסיף ולמחוק.",
+    "linkedTo": "מקושר ל",
+    "linkedId": "מזהה מקושר",
+    "linkTypes": {
+      "none": "לא מקושר",
+      "account": "חשבון",
+      "policy": "פוליסת ביטוח",
+      "property": "נכס",
+      "person": "אדם"
     }
   }
 }

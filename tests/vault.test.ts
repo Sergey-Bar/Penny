@@ -82,6 +82,40 @@ describe("encrypted document vault", () => {
     ).toBeNull();
   });
 
+  it("keeps expiry, tags, owner and links for search and reminders", () => {
+    const expiresAt = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+    const doc = vault.addVaultDocument(
+      ws,
+      { name: "policy.pdf", mime: "application/pdf", data: pdf("policy") },
+      "insurance",
+      {
+        expiresAt,
+        tags: ["renewal", "2026"],
+        owner: "Dana",
+        linkedType: "policy",
+        linkedId: 12,
+      },
+    )!;
+    expect(doc).toMatchObject({
+      expiresAt,
+      tags: ["renewal", "2026"],
+      owner: "Dana",
+      linkedType: "policy",
+      linkedId: 12,
+    });
+    expect(vault.expiringVaultDocuments(ws, 60).map((d) => d.id)).toEqual([doc.id]);
+    expect(vault.expiringVaultDocuments(ws, 7)).toEqual([]);
+
+    const again = vault.addVaultDocument(
+      ws,
+      { name: "policy.pdf", mime: "application/pdf", data: pdf("policy") },
+      "insurance",
+      { tags: ["updated"], owner: "Noa" },
+    )!;
+    expect(again.id).toBe(doc.id);
+    expect(again).toMatchObject({ tags: ["updated"], owner: "Noa", expiresAt: null });
+  });
+
   it("soft-deletes the row and removes the encrypted file", () => {
     const doc = vault.addVaultDocument(ws, {
       name: "tax.pdf",

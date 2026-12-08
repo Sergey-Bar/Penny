@@ -8057,6 +8057,27 @@
       "contract": "Contract",
       "receipt": "Receipt",
       "other": "Other"
+    },
+    "tags": "Tags",
+    "tagsPlaceholder": "lease, 2026, signed",
+    "expiresAt": "Expires on",
+    "owner": "Owner",
+    "ownerPlaceholder": "Who is this document for?",
+    "expiringTitle": "Documents expiring soon",
+    "expiringBody": "Check these before they lapse: {names}",
+    "searchPlaceholder": "Find a document in under 30 seconds",
+    "noResultsTitle": "Nothing matches that search",
+    "noResultsHint": "Try a name, a tag, a category or an owner.",
+    "expiresOn": "Expires {date}",
+    "accessHint": "Everyone with access to this workspace can open the vault; the owner label shows who the paper belongs to. Viewers can download, editors can add and delete.",
+    "linkedTo": "Linked to",
+    "linkedId": "Linked id",
+    "linkTypes": {
+      "none": "Not linked",
+      "account": "Account",
+      "policy": "Insurance policy",
+      "property": "Property",
+      "person": "Person"
     }
   }
 }
