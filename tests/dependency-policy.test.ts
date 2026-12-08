@@ -17,7 +17,8 @@ const CREDENTIAL_PACKAGES = [
   "@anthropic-ai/sdk",
 ];
 
-const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+const EXACT_VERSION =
+  /^(?:\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?|npm:[^@\s]+@\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/;
 
 interface PackageJson {
   dependencies: Record<string, string>;

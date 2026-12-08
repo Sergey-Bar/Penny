@@ -1,4 +1,3 @@
-import Database from "better-sqlite3";
 import { describe, expect, it } from "vitest";
 
 // L5 chaos: a second writer holds SQLite's write lock. The API must fail fast with a controlled
@@ -6,8 +5,9 @@ import { describe, expect, it } from "vitest";
 describe("database write lock", () => {
   it("fails a write while another connection holds the lock, then recovers", async () => {
     const { getDb } = await import("@/server/db");
+    const { openDatabase } = await import("@/server/db/encryption");
     const main = getDb();
-    const other = new Database(main.name);
+    const other = openDatabase(main.name);
     main.pragma("busy_timeout = 150");
 
     try {

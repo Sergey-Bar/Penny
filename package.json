@@ -102,7 +102,7 @@
     "@sergienko4/israeli-bank-scrapers": "10.1.1",
     "@simplewebauthn/server": "14.1.0",
     "@tanstack/react-query": "5.108.4",
-    "better-sqlite3": "13.2.0",
+    "better-sqlite3": "npm:better-sqlite3-multiple-ciphers@13.2.0",
     "boopface": "0.8.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",

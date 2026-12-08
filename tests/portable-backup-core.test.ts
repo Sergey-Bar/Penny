@@ -34,6 +34,9 @@ function editDatabase(p: Payload, edit: (db: Database.Database) => void): Payloa
   const file = path.join(dir, "x.db");
   fs.writeFileSync(file, Buffer.from(p.database, "base64"));
   const db = new Database(file);
+  if (p.databaseEncrypted === true && p.databaseKey) {
+    db.pragma(`key = "x'${Buffer.from(p.databaseKey, "base64").toString("hex")}'"`);
+  }
   edit(db);
   db.close();
   const out = { ...p, database: fs.readFileSync(file).toString("base64") };

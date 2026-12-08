@@ -31,6 +31,10 @@ export interface BackupPayload {
   appVersion: string;
   database: string;
   encryptionKey: string | null;
+  /** Base64 of the raw 32-byte SQLCipher key. Missing on pre-SQLCipher backups. */
+  databaseKey?: string | null;
+  /** True when `database` is a SQLCipher file rather than plaintext SQLite. */
+  databaseEncrypted?: boolean;
   /** Insurance documents and receipts, by path under the data folder (base64). Older backups have none. */
   files?: Record<string, string>;
 }
@@ -120,7 +124,7 @@ export function readBackup(file: Buffer, passphrase: string): BackupPayload {
   if (
     payload?.format !== 1 ||
     typeof payload.database !== "string" ||
-    !isSqlite(Buffer.from(payload.database, "base64"))
+    (!isSqlite(Buffer.from(payload.database, "base64")) && payload.databaseEncrypted !== true)
   ) {
     throw new Error("badFile");
   }

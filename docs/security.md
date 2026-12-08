@@ -106,12 +106,23 @@ matters. Older backups of the data folder still hold the old plaintext key.
 **Open:** store the key in the OS keychain (Windows DPAPI/Credential Manager, macOS Keychain, libsecret)
 as an alternative for users who do not want a passphrase.
 
-## 4. Database at rest
+## 4. Database at rest (`src/server/db/encryption.ts`)
 
-Transactions, balances, merchants and notes are plaintext SQLite. Column encryption would break
-search, sorting and aggregation in SQL; SQLCipher (`better-sqlite3-multiple-ciphers`) is the clean
-route and pairs with the key work above. **Open.** Until then the privacy page tells users to enable
-BitLocker/FileVault.
+Transactions, balances, merchants and notes are encrypted with SQLCipher through
+`better-sqlite3-multiple-ciphers` (installed as the `better-sqlite3` alias). The key is a random
+32-byte value in `<data>/.db-key` (0600 on POSIX, current-user ACL on Windows), deliberately separate
+from `.encryption-key`: the server must open the database before it can show the app-lock screen.
+A fresh install creates the key and encrypts from the first write. An older plaintext install is
+rekeyed in place on the first start; a plaintext copy exists only until the encrypted file passes
+`quick_check`, then it is deleted. A missing or wrong key refuses to start with an actionable message
+and never falls back to plaintext. Portable backups include the database key so they restore on
+another install. **Built.** (OS-keychain storage remains an optional improvement; the owner-only key
+file is the supported default.)
+Before this, `/api/health` and `/api/health/ready` probe the file read-only with the same key, and
+hourly snapshots (`VACUUM INTO`) stay encrypted with that key.
+
+Rollback: v2 → v1.4 is restore-the-pre-upgrade-backup. A code-only downgrade cannot read the
+encrypted file; the plaintext `.pre-cipher` copy is a crash fallback, not a supported rollback.
 
 On an always-on self-host server, full-disk LUKS is **required**:
 [`self-host-remote.md`](self-host-remote.md) documents the recovery key, TPM2 auto-unlock and the boot

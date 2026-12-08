@@ -2245,6 +2245,7 @@ export function putPreference(
 export type AccessPayload = {
   enabled: boolean;
   user: { id: number; name: string; username: string; isAdmin: boolean } | null;
+  twoFactor: { enabled: boolean; recoveryCodesLeft: number; enabledAt: string | null } | null;
   users: { id: number; name: string; username: string; isAdmin: number; disabled: number }[];
   members: { userId: number; workspaceId: number; role: "viewer" | "editor" }[];
   audit: {
@@ -2259,7 +2260,15 @@ export function getAccess() {
   return fetchJSON<AccessPayload>("/api/access");
 }
 export function accessAction(body: Record<string, unknown>) {
-  return fetchJSON<{ success?: boolean; id?: number }>("/api/access", {
+  return fetchJSON<{
+    success?: boolean;
+    id?: number;
+    twoFactor?: boolean;
+    challenge?: string;
+    secret?: string;
+    otpauthUrl?: string;
+    recoveryCodes?: string[];
+  }>("/api/access", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),

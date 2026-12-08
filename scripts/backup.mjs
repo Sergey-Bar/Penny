@@ -5,7 +5,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline/promises";
-import Database from "better-sqlite3";
+import { backupDatabaseMetadata, openAppDatabase } from "./lib/app-db.mjs";
 
 // Same file format as the app writes (src/server/lib/portable-backup.ts): magic, one byte log2(N), salt, iv, tag, body.
 const MAGIC = Buffer.from("PENNYBK2");
@@ -74,7 +74,7 @@ const outDir = path.join(dataDir, "backups");
 fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
 const snapshot = path.join(outDir, `.penny-backup-${process.pid}-${Date.now()}.db`);
 try {
-  const db = new Database(dbFile);
+  const { db } = openAppDatabase(dbFile);
   try {
     db.exec(`VACUUM INTO '${snapshot.replace(/'/g, "''")}'`);
   } finally {
@@ -88,6 +88,7 @@ try {
     appVersion: "cli",
     database: fs.readFileSync(snapshot).toString("base64"),
     encryptionKey: fs.existsSync(keyFile) ? fs.readFileSync(keyFile).toString("base64") : null,
+    ...backupDatabaseMetadata(dataDir),
     files: collectDataFiles(dataDir),
   };
   const salt = crypto.randomBytes(SALT_BYTES);
