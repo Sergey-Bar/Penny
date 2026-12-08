@@ -1,6 +1,7 @@
 import { handle, readJson } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { parsePensionReport } from "@/lib/pension-report";
+import { parseClearingHouseCsv, parseClearingHouseJson } from "@/lib/pension-clearing";
 import { importPensionReport, listPensionReports } from "@/server/pension/report";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 
@@ -22,7 +23,22 @@ export const POST = handle("pension/report", async (request: Request) => {
   } catch {
     return NextResponse.json({ error: "invalid JSON" }, { status: 400 });
   }
-  const report = parsePensionReport(body);
+  // A clearing-house upload is sent as { clearingHouseCsv } or { clearingHouse: {...} }; both map to
+  // the same report shape, so the importer only has one path. The agent-report JSON stays as before.
+  const clearingCsv =
+    body && typeof body === "object" && "clearingHouseCsv" in body
+      ? (body as { clearingHouseCsv?: unknown }).clearingHouseCsv
+      : undefined;
+  const clearingJson =
+    body && typeof body === "object" && "clearingHouse" in body
+      ? (body as { clearingHouse?: unknown }).clearingHouse
+      : undefined;
+  const report =
+    typeof clearingCsv === "string"
+      ? parseClearingHouseCsv(clearingCsv)
+      : clearingJson !== undefined
+        ? parseClearingHouseJson(clearingJson)
+        : parsePensionReport(body);
   if (typeof report === "string") return NextResponse.json({ error: report }, { status: 400 });
   return NextResponse.json(importPensionReport(getWorkspaceIdFromRequest(request), report));
 });

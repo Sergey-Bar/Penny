@@ -1,0 +1,200 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import Database from "better-sqlite3";
+
+const holder = vi.hoisted(() => ({ db: null as unknown as Database.Database }));
+vi.mock("@/server/db", () => ({ getDb: () => holder.db }));
+
+import { runMigrations } from "@/server/db/migrate";
+import { importPensionReport } from "@/server/pension/report";
+import {
+  clearingDuplicates,
+  clearingIdentity,
+  clearingKind,
+  clearingSummary,
+  maskPolicyNumber,
+  parseClearingHouseCsv,
+  parseClearingHouseJson,
+  splitCsvLine,
+} from "@/lib/pension-clearing";
+
+const CSV = [
+  "מספר פוליסה,ספק,סוג,יתרה,דמי הפקדה,דמי ניהול,מסלולים,תאריך,שם מוצר",
+  '00123,מגדל,קרן פנסיה,"120,000.50",1.5,0.15,"כללי;מניות",2026-06-30,פנסיה מקיפה',
+  "00999,הראל,קרן השתלמות,30000,1,0.1,כללי,2026-06-30,השתלמות",
+].join("\n");
+
+describe("clearing house parser", () => {
+  it("reads Hebrew headers, quoted cells and comma thousands", () => {
+    const report = parseClearingHouseCsv(CSV);
+    if (typeof report === "string") throw new Error(report);
+    expect(report.products).toHaveLength(2);
+    expect(report.products[0]).toMatchObject({
+      type: "pension",
+      clearingKind: "pension",
+      provider: "מגדל",
+      policyNumber: "00123",
+      balance: 120000.5,
+      feeDeposit: 1.5,
+      feeBalance: 0.15,
+      name: "פנסיה מקיפה",
+    });
+    expect(report.products[0].tracks.map((track) => track.name)).toEqual(["כללי", "מניות"]);
+    expect(report.products[1]).toMatchObject({
+      type: "keren_hishtalmut",
+      clearingKind: "study_fund",
+      balance: 30000,
+    });
+    expect(report.asOf).toBe("2026-06-30");
+    expect(report.totalSavings).toBe(150000.5);
+    expect(report.summary).toMatchObject({ clearingHouse: true, year: 2026 });
+  });
+
+  it("reads JSON with camelCase keys and maps every clearing kind", () => {
+    const report = parseClearingHouseJson({
+      member: "Dana",
+      source: "Har HaBituach",
+      totalSavings: 1000,
+      products: [
+        {
+          policyNumber: "1",
+          provider: "A",
+          productType: "manager_insurance",
+          balance: 400,
+          asOf: "2026-06-30",
+          name: "Managers policy",
+        },
+        {
+          policy_number: "2",
+          provider: "B",
+          type: "provident",
+          balance: 600,
+          as_of: "2026-06-30",
+        },
+      ],
+    } as unknown);
+    if (typeof report === "string") throw new Error(report);
+    expect(report.member).toBe("Dana");
+    expect(report.source).toBe("Har HaBituach");
+    expect(report.products.map((product) => product.clearingKind)).toEqual([
+      "manager_insurance",
+      "provident",
+    ]);
+    expect(report.products[0].type).toBe("pension");
+    expect(report.products[1].type).toBe("kupat_gemel");
+  });
+
+  it("rejects an unknown type, a missing balance and different as-of dates", () => {
+    expect(clearingKind("bitcoin")).toBeNull();
+    const unknown = parseClearingHouseCsv(
+      ["policy_number,provider,type,balance,as_of", "1,A,bitcoin,100,2026-06-30"].join("\n"),
+    );
+    expect(unknown).toContain("unknown product type");
+    const missing = parseClearingHouseCsv(
+      ["policy_number,provider,type,balance,as_of", "1,A,pension,,2026-06-30"].join("\n"),
+    );
+    expect(missing).toContain("balance");
+    const dates = parseClearingHouseCsv(
+      [
+        "policy_number,provider,type,balance,as_of",
+        "1,A,pension,100,2026-06-30",
+        "2,A,pension,100,2026-05-31",
+      ].join("\n"),
+    );
+    expect(dates).toContain("different as-of dates");
+    const noRows = parseClearingHouseCsv("policy_number,provider,type,balance,as_of");
+    expect(noRows).toContain("at least one product");
+  });
+
+  it("refuses a declared total that does not match the rows", () => {
+    const report = parseClearingHouseJson({
+      totalSavings: 999,
+      products: [
+        { policyNumber: "1", provider: "A", type: "pension", balance: 100, asOf: "2026-06-30" },
+      ],
+    });
+    expect(report).toContain("does not match the product sum");
+    expect(report).toContain("check the extraction");
+  });
+
+  it("splits quoted CSV cells", () => {
+    expect(splitCsvLine('a,"b,c","d""e",f')).toEqual(["a", "b,c", 'd"e', "f"]);
+  });
+});
+
+describe("clearing house duplicates, summary and masking", () => {
+  const report = (() => {
+    const parsed = parseClearingHouseJson({
+      totalSavings: 150,
+      products: [
+        { policyNumber: "00123", provider: "A", type: "pension", balance: 100, asOf: "2026-06-30" },
+        {
+          policyNumber: "00456",
+          provider: "A",
+          type: "study_fund",
+          balance: 50,
+          asOf: "2026-06-30",
+        },
+      ],
+    });
+    if (typeof parsed === "string") throw new Error(parsed);
+    return parsed;
+  })();
+
+  it("uses provider, policy number and type as the identity", () => {
+    expect(clearingIdentity({ provider: " A ", policyNumber: "00123", type: "pension" })).toBe(
+      clearingIdentity({ provider: "a", policyNumber: "00123", type: "pension" }),
+    );
+  });
+
+  it("reports a second copy inside the report and against existing products", () => {
+    const duplicates = clearingDuplicates(
+      [...report.products, { ...report.products[0], balance: 10 }],
+      [{ provider: "A", policyNumber: "00456", type: "study_fund" }],
+    );
+    expect(duplicates).toHaveLength(2);
+    expect(duplicates.map((entry) => entry.policyNumber).sort()).toEqual(["00123", "00456"]);
+    expect(duplicates.find((entry) => entry.policyNumber === "00123")?.count).toBe(2);
+  });
+
+  it("sums by product kind and lists the tracks", () => {
+    const summary = clearingSummary(report);
+    expect(summary).toMatchObject({
+      totalSavings: 150,
+      products: 2,
+      byKind: { pension: 100, provident: 0, study_fund: 50, manager_insurance: 0 },
+    });
+    expect(summary.tracks).toEqual([]);
+  });
+
+  it("masks a policy number to its last four digits", () => {
+    expect(maskPolicyNumber("000111222")).toBe("····1222");
+    expect(maskPolicyNumber("1234")).toBe("1234");
+    expect(maskPolicyNumber(null)).toBeNull();
+  });
+});
+
+describe("clearing house import", () => {
+  beforeEach(() => {
+    holder.db = new Database(":memory:");
+    runMigrations(holder.db);
+    holder.db.pragma("foreign_keys = ON");
+  });
+  afterEach(() => holder.db.close());
+
+  const count = (sql: string) => (holder.db.prepare(sql).get() as { n: number }).n;
+
+  it("imports every product as a pension asset and re-imports without duplicates", () => {
+    const report = parseClearingHouseCsv(CSV);
+    if (typeof report === "string") throw new Error(report);
+    const first = importPensionReport(1, report);
+    expect(first).toMatchObject({ products: 2, created: 2, updated: 0 });
+    expect(count("SELECT COUNT(*) AS n FROM assets")).toBe(2);
+    expect(count("SELECT COUNT(*) AS n FROM asset_snapshots WHERE date = '2026-06-30'")).toBe(2);
+
+    const second = importPensionReport(1, report);
+    expect(second).toMatchObject({ created: 0, updated: 2 });
+    expect(count("SELECT COUNT(*) AS n FROM assets")).toBe(2);
+    expect(count("SELECT COUNT(*) AS n FROM pension_reports")).toBe(1);
+    expect(count("SELECT COUNT(*) AS n FROM asset_snapshots")).toBe(2);
+  });
+});

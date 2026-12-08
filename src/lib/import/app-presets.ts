@@ -1,0 +1,270 @@
+/**
+ * Import presets for people switching from another finance app.
+ *
+ * Each preset is a column map, not a parser fork: the same generic CSV engine reads the file and
+ * the preset tells it which column is the date, the description, the amount and the category. A
+ * remembered category mapping survives a second import, and the dry-run counts new, duplicate,
+ * skipped and unmapped rows before anything is written.
+ */
+import { splitCsvLine } from "@/lib/pension-clearing";
+
+export type AppSourceId = "ynab" | "wallet" | "actual" | "firefly" | "israeli-template";
+
+export interface AppImportPreset {
+  id: AppSourceId;
+  /** The file format the user picks; never a competitor name in the product copy. */
+  label: string;
+  kind: "app";
+  dateOrder: "dmy" | "mdy" | "ymd";
+  signConvention: "negativeExpense" | "inflowOutflow";
+  columns: {
+    date: string[];
+    description: string[];
+    amount: string[];
+    category?: string[];
+    memo?: string[];
+    account?: string[];
+    outflow?: string[];
+    inflow?: string[];
+  };
+}
+
+export const APP_IMPORT_PRESETS: AppImportPreset[] = [
+  {
+    id: "ynab",
+    label: "Register CSV",
+    kind: "app",
+    dateOrder: "mdy",
+    signConvention: "inflowOutflow",
+    columns: {
+      date: ["Date"],
+      description: ["Payee", "Memo"],
+      amount: ["Amount"],
+      category: ["Category"],
+      memo: ["Memo"],
+      account: ["Account"],
+      outflow: ["Outflow"],
+      inflow: ["Inflow"],
+    },
+  },
+  {
+    id: "wallet",
+    label: "Wallet CSV",
+    kind: "app",
+    dateOrder: "dmy",
+    signConvention: "negativeExpense",
+    columns: {
+      date: ["Date", "תאריך"],
+      description: ["Note", "Category", "הערה"],
+      amount: ["Amount", "סכום"],
+      category: ["Category", "קטגוריה"],
+      memo: ["Note"],
+      account: ["Account", "חשבון"],
+    },
+  },
+  {
+    id: "actual",
+    label: "Actual Budget CSV",
+    kind: "app",
+    dateOrder: "ymd",
+    signConvention: "negativeExpense",
+    columns: {
+      date: ["Date"],
+      description: ["Payee", "Notes"],
+      amount: ["Amount"],
+      category: ["Category"],
+      memo: ["Notes"],
+      account: ["Account"],
+    },
+  },
+  {
+    id: "firefly",
+    label: "Firefly III CSV",
+    kind: "app",
+    dateOrder: "ymd",
+    signConvention: "negativeExpense",
+    columns: {
+      date: ["date", "Date"],
+      description: ["description", "Description"],
+      amount: ["amount", "Amount"],
+      category: ["category", "Category"],
+      account: ["source_name", "Source account"],
+    },
+  },
+  {
+    id: "israeli-template",
+    label: "Household Excel template",
+    kind: "app",
+    dateOrder: "dmy",
+    signConvention: "negativeExpense",
+    columns: {
+      date: ["תאריך", "Date"],
+      description: ["תיאור", "Description"],
+      amount: ["סכום", "Amount"],
+      category: ["קטגוריה", "Category"],
+      memo: ["הערה", "Note"],
+      account: ["חשבון", "Account"],
+    },
+  },
+];
+
+export function appPreset(id: string): AppImportPreset | null {
+  return APP_IMPORT_PRESETS.find((preset) => preset.id === id) ?? null;
+}
+
+function normalizeHeader(value: string): string {
+  return value.trim().toLowerCase().replace(/["']/g, "");
+}
+
+/** Find the actual header for one field, matching the preset's aliases case-insensitively. */
+export function resolveColumns(preset: AppImportPreset, header: string[]): Record<string, number> {
+  const normalized = header.map(normalizeHeader);
+  const out: Record<string, number> = {};
+  for (const [field, aliases] of Object.entries(preset.columns)) {
+    if (!aliases) continue;
+    const index = normalized.findIndex((cell) =>
+      aliases.some((alias) => normalizeHeader(alias) === cell),
+    );
+    if (index >= 0) out[field] = index;
+  }
+  return out;
+}
+
+export interface AppImportRow {
+  date: string;
+  description: string;
+  /** Signed in the app's own convention: positive is income, negative is spending. */
+  amount: number;
+  category: string | null;
+  memo: string | null;
+  account: string | null;
+}
+
+const parseNumber = (value: string): number | null => {
+  const cleaned = value.replace(/[₪$€£,\s]/g, "").replace(/^\((.*)\)$/, "-$1");
+  const number = Number(cleaned);
+  return Number.isFinite(number) ? number : null;
+};
+
+function normalizeDate(value: string, order: AppImportPreset["dateOrder"]): string | null {
+  const trimmed = value.trim();
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  if (iso) return trimmed;
+  const parts = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})$/.exec(trimmed);
+  if (!parts) return null;
+  const [, a, b, rawYear] = parts;
+  const year = rawYear.length === 2 ? `20${rawYear}` : rawYear;
+  const month = order === "mdy" ? Number(a) : order === "ymd" ? Number(b) : Number(b);
+  const day = order === "mdy" ? Number(b) : Number(a);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+/** Read the CSV rows using the preset's columns; a row with no date or amount is skipped. */
+export function readAppCsv(
+  textCsv: string,
+  preset: AppImportPreset,
+): { rows: AppImportRow[]; skipped: number; unmapped: number } {
+  const lines = textCsv
+    .replace(/^\uFEFF/, "")
+    .split(/\r?\n/)
+    .filter((line) => line.trim());
+  if (lines.length < 2) return { rows: [], skipped: 0, unmapped: 0 };
+  const header = splitCsvLine(lines[0]).map((cell) => cell.trim());
+  const columns = resolveColumns(preset, header);
+  const rows: AppImportRow[] = [];
+  let skipped = 0;
+  let unmapped = 0;
+  for (const line of lines.slice(1)) {
+    const cells = splitCsvLine(line);
+    const date =
+      columns.date != null ? normalizeDate(cells[columns.date] ?? "", preset.dateOrder) : null;
+    let amount = columns.amount != null ? parseNumber(cells[columns.amount] ?? "") : null;
+    if (amount == null && (columns.outflow != null || columns.inflow != null)) {
+      const outflow = columns.outflow != null ? parseNumber(cells[columns.outflow] ?? "") : null;
+      const inflow = columns.inflow != null ? parseNumber(cells[columns.inflow] ?? "") : null;
+      if (inflow != null && inflow !== 0) amount = Math.abs(inflow);
+      else if (outflow != null && outflow !== 0) amount = -Math.abs(outflow);
+    }
+    if (!date || amount == null) {
+      skipped++;
+      continue;
+    }
+    const category =
+      columns.category != null ? (cells[columns.category] ?? "").trim() || null : null;
+    if (category == null) unmapped++;
+    rows.push({
+      date,
+      description:
+        columns.description != null ? (cells[columns.description] ?? "").trim().slice(0, 200) : "",
+      amount,
+      category,
+      memo: columns.memo != null ? (cells[columns.memo] ?? "").trim() || null : null,
+      account: columns.account != null ? (cells[columns.account] ?? "").trim() || null : null,
+    });
+  }
+  return { rows, skipped, unmapped };
+}
+
+export interface CategoryMapping {
+  source: AppSourceId;
+  /** The app's category text to Penny's category name. */
+  map: Record<string, string>;
+  updatedAt: string;
+}
+
+/** Remember a mapping per source. An empty target removes the mapping. */
+export function rememberCategoryMapping(
+  current: CategoryMapping | null,
+  source: AppSourceId,
+  updates: Record<string, string>,
+  at: string,
+): CategoryMapping {
+  const map = { ...(current?.map ?? {}) };
+  for (const [from, to] of Object.entries(updates)) {
+    const key = from.trim();
+    if (!key) continue;
+    if (to.trim()) map[key] = to.trim();
+    else delete map[key];
+  }
+  return { source, map, updatedAt: at };
+}
+
+/** Apply the remembered mapping; an unmapped category stays as the app wrote it. */
+export function applyCategoryMapping(
+  rows: AppImportRow[],
+  mapping: CategoryMapping | null,
+): (AppImportRow & { mappedCategory: string | null; unmapped: boolean })[] {
+  return rows.map((row) => {
+    const mapped = row.category ? (mapping?.map[row.category] ?? null) : null;
+    return { ...row, mappedCategory: mapped ?? row.category, unmapped: !mapped && !row.category };
+  });
+}
+
+export interface DryRunCounts {
+  new: number;
+  duplicate: number;
+  skipped: number;
+  unmapped: number;
+}
+
+/** Count the rows before writing: a re-import of the same file adds zero new rows. */
+export function dryRunCounts(
+  rows: AppImportRow[],
+  existing: Set<string>,
+  skipped = 0,
+  mapping: CategoryMapping | null = null,
+): DryRunCounts {
+  const withMapping = applyCategoryMapping(rows, mapping);
+  return {
+    new: withMapping.filter((row) => !existing.has(fingerprint(row))).length,
+    duplicate: withMapping.filter((row) => existing.has(fingerprint(row))).length,
+    skipped,
+    unmapped: withMapping.filter((row) => row.unmapped).length,
+  };
+}
+
+/** The identity used to dedupe an app import. */
+export function fingerprint(row: Pick<AppImportRow, "date" | "amount" | "description">): string {
+  return [row.date, row.amount.toFixed(2), row.description.trim().toLowerCase()].join("|");
+}
