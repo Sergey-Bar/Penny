@@ -8276,6 +8276,18 @@
       "supportReceived": "Support received",
       "remaining": "Left at month end",
       "estimate": "An estimate from the figures above. It is not a custody, tax or legal calculation."
-    }
+    },
+    "roommateView": "Roommate view"
+  },
+  "roommates": {
+    "title": "Roommate view",
+    "subtitle": "Only the bills you tagged as shared, plus what the other party paid.",
+    "hint": "Tag an expense as 'shared' in the transaction editor to include it here. Personal spending stays out of this view.",
+    "sharedTitle": "Shared bills",
+    "sharedTotal": "{count} bills, {total}",
+    "empty": "No shared bills yet.",
+    "paidTitle": "Paid by the other party",
+    "paidEmpty": "Nothing recorded.",
+    "back": "Back to household"
   }
 }

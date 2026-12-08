@@ -40,6 +40,12 @@ export function HouseholdHub() {
           {t("snapshotTitle")}
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">{t("snapshotHint")}</p>
+        <a
+          className="mt-2 inline-flex text-sm font-medium text-primary hover:underline"
+          href="/household/roommates"
+        >
+          {t("roommateView")}
+        </a>
         <form
           className="mt-3 flex flex-wrap items-end gap-2"
           onSubmit={(e) => {

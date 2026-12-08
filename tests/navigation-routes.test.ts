@@ -28,6 +28,7 @@ const NOT_A_HUB_ROW = [
   "/more",
   "/today",
   "/focus",
+  "/household/roommates",
   "/control",
   "/lock",
   "/profiles",
