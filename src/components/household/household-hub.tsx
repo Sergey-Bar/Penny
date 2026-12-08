@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { formatCurrency } from "@/lib/money";
 import { getResourceSnapshots, takeResourceSnapshot } from "@/lib/api";
 import { ExternalPaymentsCard } from "./external-payments-card";
+import { TwoHouseholdsCard } from "./two-households-card";
 
 export function HouseholdHub() {
   const t = useTranslations("householdHub");
@@ -130,6 +131,7 @@ export function HouseholdHub() {
       )}
 
       <ExternalPaymentsCard />
+      <TwoHouseholdsCard />
     </div>
   );
 }

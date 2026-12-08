@@ -8256,6 +8256,26 @@
       "totalPaid": "They paid",
       "ourShare": "Our share",
       "delete": "Delete"
+    },
+    "twoHouseholds": {
+      "title": "Two households, before deciding",
+      "hint": "A dry-run of income, shared and personal costs, and child support. Nothing is saved and nothing is advice.",
+      "incomeA": "Income A",
+      "incomeB": "Income B",
+      "shared": "Shared expenses",
+      "split": "A's share of shared %",
+      "personalA": "Personal costs A",
+      "personalB": "Personal costs B",
+      "support": "Child support A → B",
+      "sideA": "Household A",
+      "sideB": "Household B",
+      "income": "Income",
+      "sharedCost": "Shared cost",
+      "personalCost": "Personal cost",
+      "supportPaid": "Support paid",
+      "supportReceived": "Support received",
+      "remaining": "Left at month end",
+      "estimate": "An estimate from the figures above. It is not a custody, tax or legal calculation."
     }
   }
 }
