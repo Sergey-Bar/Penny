@@ -15,6 +15,13 @@ describe("shared design tokens", () => {
       "--penny-radius-m",
       "--penny-ease",
       "--penny-text-caption",
+      "--penny-navy",
+      "--penny-teal",
+      "--penny-bronze",
+      "--penny-cream",
+      "--penny-mist",
+      "--penny-surface",
+      "--penny-shadow-m",
     ]) {
       expect(source).toContain(`${token}:`);
     }
