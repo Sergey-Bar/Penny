@@ -98,7 +98,11 @@
     "test:2fa": "vitest run tests/two-factor.test.ts",
     "test:db-encryption": "vitest run tests/db-encryption.test.ts",
     "security:image": "docker build -t penny:scan . && trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 penny:scan",
-    "test:i18n": "vitest run tests/i18n.test.ts tests/i18n-hebrew-values.test.ts tests/i18n-glossary.test.ts"
+    "test:i18n": "vitest run tests/i18n.test.ts tests/i18n-hebrew-values.test.ts tests/i18n-glossary.test.ts",
+    "check:migrations": "node scripts/check-migrations.mjs",
+    "test:money": "vitest run tests/money-contract-exact.test.ts tests/money-format-exact.test.ts tests/aggregate-consistency.test.ts",
+    "test:integrity": "vitest run tests/migration-prefixes.test.ts tests/aggregate-consistency.test.ts tests/currency-views.test.ts tests/migrate-core.test.ts",
+    "test:navigation": "vitest run tests/navigation-routes.test.ts tests/home-view.test.ts tests/desktop-navigation.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.12.0",

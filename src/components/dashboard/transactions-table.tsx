@@ -769,7 +769,7 @@ export function TransactionsTable({
             {/* Clip instead of scroll: a scrolling box would stop the week headers from sticking. Columns hide below lg so rows fit. */}
             <div className="[&>[data-slot=table-container]]:overflow-x-clip">
               <Table className="lg:[&_td:first-child]:ps-4 lg:[&_th:first-child]:ps-4 lg:[&_td:last-child]:pe-4 lg:[&_th:last-child]:pe-4">
-                <TableHeader>
+                <TableHeader className="max-sm:hidden">
                   <TableRow>
                     <TableHead className="w-9 max-lg:px-0.5 lg:w-13">
                       <label className="tap-target inline-grid size-[36px] cursor-pointer place-items-center">

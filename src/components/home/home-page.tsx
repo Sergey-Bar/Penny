@@ -43,7 +43,16 @@ import type { HomePayload, HomeSection } from "@/lib/types";
 // shipping Recharts to the calm home (and Focus) as well.
 const DashboardBoard = dynamic(
   () => import("./dashboard-board").then((module) => module.DashboardBoard),
-  { ssr: false },
+  {
+    ssr: false,
+    loading: () => (
+      <div role="status" aria-busy="true" className="grid gap-4 lg:grid-cols-2">
+        {[0, 1, 2, 3].map((i) => (
+          <CardSkeleton key={i} height={180} />
+        ))}
+      </div>
+    ),
+  },
 );
 
 export function HomePage({ focus = false }: { focus?: boolean } = {}) {
