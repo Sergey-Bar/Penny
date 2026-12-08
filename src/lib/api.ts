@@ -2591,20 +2591,6 @@ export function createTaxDividend(input: Record<string, unknown>) {
   return fetchJSON<TaxDividend>("/api/tax/dividends", jsonBody("POST", input));
 }
 
-export function updateAccountOwnership(
-  id: number,
-  fields: {
-    ownershipSharePct?: number;
-    origin?: "self" | "joint" | "gift" | "inherited" | "other";
-  },
-) {
-  return fetchJSON<{ ownershipSharePct: number; origin: string }>(`/api/accounts/${id}`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(fields),
-  });
-}
-
 export type ResourceSnapshot = {
   id: number;
   label: string | null;

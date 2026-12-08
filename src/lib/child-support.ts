@@ -2,7 +2,7 @@
  * Child-support arithmetic. The user enters the base amount and the annual indexation they were
  * told to apply; Penny compounds it and shows expected versus paid. It is not a legal calculation.
  */
-export function monthsBetween(start: string, through: string): number {
+function monthsBetween(start: string, through: string): number {
   const [sy, sm] = start.split("-").map(Number);
   const [ty, tm] = through.split("-").map(Number);
   if (!sy || !sm || !ty || !tm) return 0;
@@ -10,7 +10,7 @@ export function monthsBetween(start: string, through: string): number {
 }
 
 /** The monthly amount after whole years of indexation, from the start date through the month. */
-export function indexedMonthly(base: number, annualPct: number, yearsElapsed: number): number {
+function indexedMonthly(base: number, annualPct: number, yearsElapsed: number): number {
   const value = Math.max(0, base) * (1 + Math.max(0, annualPct) / 100) ** Math.max(0, yearsElapsed);
   return Math.round(value * 100) / 100;
 }

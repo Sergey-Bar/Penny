@@ -8,9 +8,9 @@
 
 export const CONNECTOR_CONTRACT_VERSION = 1;
 
-export type ConnectorAuth = "none" | "api_key" | "oauth" | "file";
-export type ConnectorAccountKind = "bank" | "card" | "broker" | "crypto" | "cash";
-export type ConnectorCapability = "accounts" | "transactions";
+type ConnectorAuth = "none" | "api_key" | "oauth" | "file";
+type ConnectorAccountKind = "bank" | "card" | "broker" | "crypto" | "cash";
+type ConnectorCapability = "accounts" | "transactions";
 
 export interface ConnectorDescriptor {
   id: string;
@@ -23,7 +23,7 @@ export interface ConnectorDescriptor {
   mode: "read-only";
 }
 
-export interface ConnectorAccount {
+interface ConnectorAccount {
   externalId: string;
   name: string;
   kind: ConnectorAccountKind;
@@ -32,7 +32,7 @@ export interface ConnectorAccount {
   asOf: string | null;
 }
 
-export interface ConnectorTransaction {
+interface ConnectorTransaction {
   externalId: string;
   accountExternalId: string;
   date: string;

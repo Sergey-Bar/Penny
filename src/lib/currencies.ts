@@ -6,7 +6,7 @@
  * market rate for its date. The base switch changes presentation, not the underlying amounts.
  */
 
-export type CurrencyKind = "fiat" | "crypto" | "metal" | "custom";
+type CurrencyKind = "fiat" | "crypto" | "metal" | "custom";
 
 export interface CurrencyInfo {
   code: string;

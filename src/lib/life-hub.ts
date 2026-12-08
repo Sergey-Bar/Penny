@@ -39,11 +39,11 @@ export interface ChildPlan {
 }
 
 /** Age on 1 January of the given year; a missing birth year returns null. */
-export function childAge(birthYear: number | null, year = IL.year): number | null {
+function childAge(birthYear: number | null, year = IL.year): number | null {
   return birthYear == null ? null : Math.max(0, year - birthYear);
 }
 
-export function childStage(age: number | null): ChildPlan["stage"] {
+function childStage(age: number | null): ChildPlan["stage"] {
   if (age == null) return "school";
   if (age < 3) return "baby";
   if (age < 6) return "preschool";

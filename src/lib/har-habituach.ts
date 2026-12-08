@@ -11,7 +11,7 @@ import { splitCsvLine } from "./pension-clearing";
 
 export const HAR_HABITUACH_REGISTRY_URL = "https://harb.cma.gov.il/";
 
-export type RegistryPolicyKind = (typeof POLICY_KINDS)[number];
+type RegistryPolicyKind = (typeof POLICY_KINDS)[number];
 
 export interface RegistryPolicy {
   insurer: string;
@@ -46,13 +46,13 @@ const text = (value: unknown, max: number): string | null =>
   typeof value === "string" && value.trim() ? value.trim().slice(0, max) : null;
 
 /** Mask a policy number to the last four digits everywhere it is shown or exported. */
-export function maskRegistryPolicyNumber(value: string | null | undefined): string | null {
+function maskRegistryPolicyNumber(value: string | null | undefined): string | null {
   if (!value) return null;
   const compact = value.replace(/\s+/g, "");
   return compact.length <= 4 ? compact : `····${compact.slice(-4)}`;
 }
 
-export function registryKind(value: unknown): RegistryPolicyKind | null {
+function registryKind(value: unknown): RegistryPolicyKind | null {
   const raw = text(value, 80);
   if (!raw) return null;
   const wanted = raw

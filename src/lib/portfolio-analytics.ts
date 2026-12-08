@@ -23,7 +23,7 @@ export interface CatalogRow {
   count: number;
 }
 
-export interface Movement {
+interface Movement {
   id: number | string;
   name: string;
   changePct: number;

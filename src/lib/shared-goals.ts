@@ -5,9 +5,9 @@
  */
 import { addMonths, israelToday, monthKey } from "./dates";
 
-export type GoalVisibility = "household" | "private" | "totals";
+type GoalVisibility = "household" | "private" | "totals";
 
-export interface GoalAccount {
+interface GoalAccount {
   accountId: number | string;
   name: string;
   balance: number;
@@ -41,7 +41,7 @@ function monthsBetween(from: string, to: string): number {
 }
 
 /** The amount saved across every linked account. */
-export function goalSaved(goal: Pick<Goal, "accounts">): number {
+function goalSaved(goal: Pick<Goal, "accounts">): number {
   return round2(goal.accounts.reduce((sum, account) => sum + Math.max(0, account.balance), 0));
 }
 

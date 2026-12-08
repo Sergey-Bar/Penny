@@ -7,7 +7,7 @@
  */
 import type { HoldingTrade } from "./holding-trades";
 
-export type HoldingEventKind = "buy" | "sell" | "dividend" | "split" | "withholding";
+type HoldingEventKind = "buy" | "sell" | "dividend" | "split" | "withholding";
 
 export interface HoldingEvent {
   id: number;

@@ -5,7 +5,7 @@
 
 import { addMonths as addCalendarMonths } from "./dates";
 
-export type GrantKind = "rsu" | "option" | "espp";
+type GrantKind = "rsu" | "option" | "espp";
 
 export interface EquityGrant {
   id: string;

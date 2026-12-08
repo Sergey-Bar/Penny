@@ -205,7 +205,7 @@ export function newId(): string {
 }
 
 /** Three practical checks per household shape; the copy and links live in the message files. */
-export const STRUCTURE_CHECKS: Record<HouseholdStructure, readonly string[]> = {
+const STRUCTURE_CHECKS: Record<HouseholdStructure, readonly string[]> = {
   single: ["emergencyFund", "pension", "insurance"],
   couple: ["jointBudget", "beneficiaries", "emergencyFund"],
   single_parent: ["childSupport", "benefits", "guardianship"],

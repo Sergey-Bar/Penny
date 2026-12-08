@@ -14,21 +14,6 @@ import {
 
 export type ClearingProductKind = "pension" | "provident" | "study_fund" | "manager_insurance";
 
-export interface ClearingProduct {
-  kind: ClearingProductKind;
-  provider: string;
-  policyNumber: string;
-  name: string;
-  balance: number;
-  asOf: string;
-  member: string;
-  source: string;
-  year: number;
-  depositFee: number | null;
-  balanceFee: number | null;
-  tracks: PensionTrack[];
-}
-
 export interface ClearingSummary {
   asOf: string;
   source: string;

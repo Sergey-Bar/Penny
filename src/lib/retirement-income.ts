@@ -11,7 +11,7 @@ import { israelToday, utcDay } from "./dates";
 import { IL } from "./il-defaults";
 import type { PensionHolding } from "./pension-overview";
 
-export type RetirementIncomeKind =
+type RetirementIncomeKind =
   "pension" | "provident" | "study_fund" | "national_insurance" | "annuity" | "other";
 
 export interface RetirementIncomeSource {
@@ -208,7 +208,7 @@ export function fiMonthlyPension(
   return { amount: 0, source: "missing" };
 }
 
-export type Liquidity = "liquid" | "locked" | "conditionally_liquid";
+type Liquidity = "liquid" | "locked" | "conditionally_liquid";
 
 export interface PensionLiquidity {
   state: Liquidity;

@@ -2,7 +2,7 @@
  * Tag budgets: a budget per tag across categories, tag analysis for a period, a merge that keeps
  * history, and the 50/30/20 view when the household classifies tags as needs, wants and savings.
  */
-export type TagClass = "need" | "want" | "saving";
+type TagClass = "need" | "want" | "saving";
 
 export interface TagBudget {
   tag: string;

@@ -9,7 +9,7 @@ import { monthlyPayment, totalInterest } from "./debt";
 
 export type PurchaseKind = "first" | "additional" | "immigrant" | "non_residential";
 
-export interface TaxBracket {
+interface TaxBracket {
   upTo: number | null;
   rate: number;
 }

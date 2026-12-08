@@ -8,7 +8,7 @@
  */
 
 export type Visibility = "private" | "totals" | "shared";
-export type ShareKind = "account" | "asset" | "goal";
+type ShareKind = "account" | "asset" | "goal";
 
 export interface HouseholdItem {
   id: string;

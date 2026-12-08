@@ -14,7 +14,7 @@ export interface TwoHouseholdInput {
   splitPctA: number;
 }
 
-export interface HouseholdSide {
+interface HouseholdSide {
   income: number;
   shared: number;
   personal: number;
