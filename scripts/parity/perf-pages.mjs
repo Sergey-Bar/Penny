@@ -20,11 +20,14 @@ for (const path of pages) {
   const started = performance.now();
   await page.goto(`${base}${path}`, { waitUntil: "domcontentloaded" });
   const contentAt = await page
-    .waitForFunction(() => {
-      const el = document.querySelector(".page-in");
-      if (!el) return true;
-      return Number(getComputedStyle(el).opacity) >= 0.99;
-    }, { timeout: 15000 })
+    .waitForFunction(
+      () => {
+        const el = document.querySelector(".page-in");
+        if (!el) return true;
+        return Number(getComputedStyle(el).opacity) >= 0.99;
+      },
+      { timeout: 15000 },
+    )
     .then(() => performance.now())
     .catch(() => null);
   results.push({ path, ms: contentAt == null ? null : Math.round(contentAt - started) });

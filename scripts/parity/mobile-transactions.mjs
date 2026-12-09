@@ -10,7 +10,13 @@ const rows = await page.locator("[data-transaction-row], table tbody tr, ul li")
 console.log("rows", rows.length);
 for (const [index, row] of rows.slice(0, 5).entries()) {
   const box = await row.boundingBox();
-  if (box) console.log(index, Math.round(box.y), Math.round(box.height), (await row.innerText()).slice(0, 60));
+  if (box)
+    console.log(
+      index,
+      Math.round(box.y),
+      Math.round(box.height),
+      (await row.innerText()).slice(0, 60),
+    );
 }
 await page.screenshot({ path: "scripts/parity/mobile-transactions.png", fullPage: false });
 await browser.close();

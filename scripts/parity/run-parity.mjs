@@ -39,7 +39,11 @@ function request(url, init) {
       }
       return { response, body, ms: performance.now() - started };
     })
-    .catch((error) => ({ response: { ok: false, status: 0 }, body: String(error), ms: performance.now() - started }));
+    .catch((error) => ({
+      response: { ok: false, status: 0 },
+      body: String(error),
+      ms: performance.now() - started,
+    }));
 }
 
 function json(base, pathname, method, body, headers = {}) {
@@ -53,11 +57,16 @@ function json(base, pathname, method, body, headers = {}) {
 const ffHeaders = { Authorization: `Bearer ${fireflyToken}` };
 const penny = (pathname, method = "GET", body) =>
   json(PENNY, pathname, method, body, method === "GET" ? {} : { Origin: PENNY });
-const firefly = (pathname, method = "GET", body) => json(FIREFLY, pathname, method, body, ffHeaders);
+const firefly = (pathname, method = "GET", body) =>
+  json(FIREFLY, pathname, method, body, ffHeaders);
 
 async function flow(name, fn) {
   const started = performance.now();
-  const row = { flow: name, penny: { steps: 0, ms: 0, ok: false }, firefly: { steps: 0, ms: 0, ok: false } };
+  const row = {
+    flow: name,
+    penny: { steps: 0, ms: 0, ok: false },
+    firefly: { steps: 0, ms: 0, ok: false },
+  };
   try {
     await fn(row);
   } catch (error) {
@@ -65,7 +74,12 @@ async function flow(name, fn) {
   }
   row.totalMs = Math.round(performance.now() - started);
   results.push(row);
-  console.log(`${row.penny.ok && row.firefly.ok ? "PASS" : "FAIL"} ${name}`, row.penny, row.firefly, row.error ?? "");
+  console.log(
+    `${row.penny.ok && row.firefly.ok ? "PASS" : "FAIL"} ${name}`,
+    row.penny,
+    row.firefly,
+    row.error ?? "",
+  );
 }
 
 function step(app, row, started) {
@@ -97,7 +111,9 @@ await flow("First run and connect a source", async (row) => {
   });
   step(row.firefly, row, started);
   row.firefly.ok = about.response.ok && account.response.ok;
-  row.firefly.detail = account.body?.data?.id ? `account ${account.body.data.id}` : account.body?.message;
+  row.firefly.detail = account.body?.data?.id
+    ? `account ${account.body.data.id}`
+    : account.body?.message;
   globalThis.parityAccount = account.body?.data?.id;
 });
 
@@ -122,7 +138,9 @@ await flow("Add an account manually", async (row) => {
   });
   step(row.firefly, row, started);
   row.firefly.ok = savings.response.ok;
-  row.firefly.detail = savings.body?.data?.id ? `account ${savings.body.data.id}` : savings.body?.message;
+  row.firefly.detail = savings.body?.data?.id
+    ? `account ${savings.body.data.id}`
+    : savings.body?.message;
 });
 
 // 3. Import a file (three rows).
@@ -201,12 +219,15 @@ await flow("Categorize and correct", async (row) => {
   let started = performance.now();
   const cats = await penny("/api/categories?kind=expense&leavesOnly=1");
   step(row.penny, row, started);
-  const firstCat = Array.isArray(cats.body?.[0] ? cats.body : cats.body?.categories ?? [])
+  const firstCat = Array.isArray(cats.body?.[0] ? cats.body : (cats.body?.categories ?? []))
     ? (cats.body?.[0] ?? cats.body?.categories?.[0])
     : null;
   let categoryId = firstCat?.id;
   if (!categoryId) {
-    const created = await penny("/api/categories", "POST", { name: `Parity category ${stamp}`, kind: "expense" });
+    const created = await penny("/api/categories", "POST", {
+      name: `Parity category ${stamp}`,
+      kind: "expense",
+    });
     step(row.penny, row, started);
     categoryId = created.body?.id;
   }
@@ -254,7 +275,9 @@ await flow("Create a rule", async (row) => {
   row.penny.detail = rule.body;
 
   started = performance.now();
-  const category = await firefly("/api/v1/categories", "POST", { name: `Parity rule category ${stamp}` });
+  const category = await firefly("/api/v1/categories", "POST", {
+    name: `Parity rule category ${stamp}`,
+  });
   step(row.firefly, row, started);
   const categoryId = category.body?.data?.id;
   const groups = await firefly("/api/v1/rule-groups");
@@ -410,9 +433,7 @@ await flow("Report", async (row) => {
   };
 
   started = performance.now();
-  const report = await firefly(
-    "/api/v1/summary/basic?start=2026-12-01&end=2026-12-31",
-  );
+  const report = await firefly("/api/v1/summary/basic?start=2026-12-01&end=2026-12-31");
   step(row.firefly, row, started);
   row.firefly.ok = report.response.ok;
   row.firefly.detail = report.body?.message ?? "summary";

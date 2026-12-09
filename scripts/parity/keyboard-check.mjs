@@ -26,7 +26,12 @@ for (const path of pages) {
     );
   }
   const focusable = stops.filter(Boolean);
-  out.push({ path, stops: focusable.length, first: focusable.slice(0, 3), stuck: focusable.length === 0 });
+  out.push({
+    path,
+    stops: focusable.length,
+    first: focusable.slice(0, 3),
+    stuck: focusable.length === 0,
+  });
   console.log(path, focusable.length, JSON.stringify(focusable.slice(0, 3)));
 }
 const ok = out.every((row) => !row.stuck);
