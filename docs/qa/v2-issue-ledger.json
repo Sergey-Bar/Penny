@@ -509,8 +509,8 @@
       "phase": 2,
       "wave": "2A-2F",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Home board split into query-owning cards; tests/components/home-board-cards.test.tsx; qa:all green."
     },
     {
       "number": 300,
