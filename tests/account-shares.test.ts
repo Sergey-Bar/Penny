@@ -6,6 +6,8 @@ vi.mock("@/server/db", () => ({ getDb: () => holder.db }));
 
 import { runMigrations } from "@/server/db/migrate";
 import { createWorkspace } from "@/server/db/queries/workspaces";
+import { createManualTransaction } from "@/server/db/queries/manual-transactions";
+import { queryTransactions } from "@/server/db/queries/transactions";
 import {
   accountPrivacy,
   listAccountShares,
@@ -80,10 +82,32 @@ describe("per-account sharing", () => {
     );
     holder.db
       .prepare(
-        "INSERT INTO workspace_members (user_id, workspace_id, role, member_id) VALUES (?, ?, 'editor', 'dana')",
+        "INSERT INTO workspace_member_links (user_id, workspace_id, member_id) VALUES (?, ?, 'dana')",
       )
       .run(userId, workspaceId);
     expect(memberIdForUser(userId, workspaceId)).toBe("dana");
     expect(memberIdForUser(9999, workspaceId)).toBeNull();
+  });
+});
+
+describe("row filtering", () => {
+  it("removes a viewer's hidden account from the transaction query", () => {
+    createManualTransaction(
+      holder.db,
+      workspaceId,
+      {
+        kind: "expense",
+        date: "2026-12-01",
+        amount: 25,
+        description: "Private lunch",
+        account: "cash",
+      },
+      [],
+    );
+    const all = queryTransactions(workspaceId, { limit: 10 });
+    expect(all.total).toBe(1);
+    const hidden = queryTransactions(workspaceId, { limit: 10, excludeAccountNumbers: ["cash"] });
+    expect(hidden.total).toBe(0);
+    expect(hidden.transactions).toEqual([]);
   });
 });

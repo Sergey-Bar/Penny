@@ -47,7 +47,7 @@ export function setAccountShare(
 /** The household member linked to a signed-in user, when access control is on. */
 export function memberIdForUser(userId: number, workspaceId: number): string | null {
   const row = getDb()
-    .prepare("SELECT member_id FROM workspace_members WHERE user_id = ? AND workspace_id = ?")
+    .prepare("SELECT member_id FROM workspace_member_links WHERE user_id = ? AND workspace_id = ?")
     .get(userId, workspaceId) as { member_id: string | null } | undefined;
   return row?.member_id?.trim() || null;
 }

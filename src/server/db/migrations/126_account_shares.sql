@@ -2,9 +2,14 @@
 -- total, or keep it private; the server filters another member's private accounts out of the
 -- transactions and summary routes. Every change is audited.
 --
--- `member_id` links a signed-in app user to a household member (the household member ids are the
--- ones in settings.household.members); the workspace owner (admin) always sees everything.
-ALTER TABLE workspace_members ADD COLUMN member_id TEXT;
+-- A signed-in user is linked to a household member through workspace_member_links (the household
+-- member ids are the ones in settings.household.members); the workspace owner always sees all.
+CREATE TABLE workspace_member_links (
+  user_id INTEGER NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
+  workspace_id INTEGER NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+  member_id TEXT NOT NULL,
+  PRIMARY KEY (user_id, workspace_id)
+);
 
 CREATE TABLE account_shares (
   id INTEGER PRIMARY KEY,

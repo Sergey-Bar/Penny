@@ -29,6 +29,18 @@ import { cleanDependencies, storedImportCandidates } from "./imports";
 import { processFileCleanup } from "./receipts";
 export type TransactionKindFilter = "expense" | "income" | "all";
 
+/** A viewer's private accounts are removed from every aggregate, not just the row list. */
+function excludeAccounts(
+  numbers: string[] | undefined,
+  column = "account_number",
+): { sql: string; params: string[] } {
+  if (!numbers || numbers.length === 0) return { sql: "", params: [] };
+  return {
+    sql: ` AND ${column} NOT IN (${numbers.map(() => "?").join(",")})`,
+    params: numbers,
+  };
+}
+
 interface RawTransaction {
   accountNumber: string;
   date: string;
@@ -446,16 +458,18 @@ export function getUncategorizedSpend(
   workspaceId: number,
   from: string,
   to: string,
+  excludeAccountNumbers: string[] = [],
 ): { spent: number; count: number } {
   const o = ownerClause();
+  const x = excludeAccounts(excludeAccountNumbers);
   const row = roundSums(
     getDb()
       .prepare(
         `SELECT COALESCE(SUM(spend), 0) as spent, COUNT(DISTINCT transaction_id) as count
        FROM v_spend_rows
-       WHERE workspace_id = ? AND date >= ? AND date <= ? AND category_id IS NULL${o.sql}`,
+       WHERE workspace_id = ? AND date >= ? AND date <= ? AND category_id IS NULL${x.sql}${o.sql}`,
       )
-      .get(workspaceId, from, to, ...o.params) as { spent: number; count: number },
+      .get(workspaceId, from, to, ...x.params, ...o.params) as { spent: number; count: number },
     "spent",
   );
   return { spent: row.spent, count: row.count };
@@ -583,8 +597,13 @@ export function batchUpdateCategories(
   })();
 }
 
-export function getMonthlySummary(workspaceId: number, months: number): MonthlySummary[] {
+export function getMonthlySummary(
+  workspaceId: number,
+  months: number,
+  excludeAccountNumbers: string[] = [],
+): MonthlySummary[] {
   const o = ownerClause();
+  const x = excludeAccounts(excludeAccountNumbers);
   return roundSums(
     getDb()
       .prepare(
@@ -592,11 +611,16 @@ export function getMonthlySummary(workspaceId: number, months: number): MonthlyS
               SUM(spend) as amount
        FROM v_spend_rows
        WHERE workspace_id = ?
-         AND date >= ?${o.sql}
+         AND date >= ?${x.sql}${o.sql}
        GROUP BY month
        ORDER BY month ASC`,
       )
-      .all(workspaceId, addMonths(israelToday(), -months), ...o.params) as MonthlySummary[],
+      .all(
+        workspaceId,
+        addMonths(israelToday(), -months),
+        ...x.params,
+        ...o.params,
+      ) as MonthlySummary[],
     "amount",
   );
 }
@@ -606,8 +630,10 @@ export function getTopMerchants(
   from: string,
   to: string,
   limit = 10,
+  excludeAccountNumbers: string[] = [],
 ): MerchantSummary[] {
   const o = ownerClause();
+  const x = excludeAccounts(excludeAccountNumbers);
   return roundSums(
     getDb()
       .prepare(
@@ -615,12 +641,12 @@ export function getTopMerchants(
               SUM(spend) as amount,
               COUNT(DISTINCT transaction_id) as count
        FROM v_spend_rows
-       WHERE workspace_id = ? AND date >= ? AND date <= ?${o.sql}
+       WHERE workspace_id = ? AND date >= ? AND date <= ?${x.sql}${o.sql}
        GROUP BY description
        ORDER BY amount DESC
        LIMIT ?`,
       )
-      .all(workspaceId, from, to, ...o.params, limit) as MerchantSummary[],
+      .all(workspaceId, from, to, ...x.params, ...o.params, limit) as MerchantSummary[],
     "amount",
   );
 }
@@ -629,8 +655,10 @@ export function getCategoryBreakdown(
   workspaceId: number,
   from: string,
   to: string,
+  excludeAccountNumbers: string[] = [],
 ): CategoryBreakdown[] {
   const o = ownerClause("t");
+  const x = excludeAccounts(excludeAccountNumbers, "t.account_number");
   return roundSums(
     getDb()
       .prepare(
@@ -642,11 +670,11 @@ export function getCategoryBreakdown(
          COUNT(DISTINCT t.transaction_id) as count
        FROM v_spend_rows t
        LEFT JOIN categories c ON t.category_id = c.id
-       WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ?${o.sql}
+       WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ?${x.sql}${o.sql}
        GROUP BY t.category_id
        ORDER BY amount DESC`,
       )
-      .all(workspaceId, from, to, ...o.params) as CategoryBreakdown[],
+      .all(workspaceId, from, to, ...x.params, ...o.params) as CategoryBreakdown[],
     "amount",
   );
 }
@@ -661,8 +689,10 @@ export function getCategorySpendInRange(
   workspaceId: number,
   from: string,
   to: string,
+  excludeAccountNumbers: string[] = [],
 ): CategorySpend[] {
   const o = ownerClause();
+  const x = excludeAccounts(excludeAccountNumbers);
   return roundSums(
     getDb()
       .prepare(
@@ -670,10 +700,10 @@ export function getCategorySpendInRange(
               SUM(spend) as amount,
               COUNT(DISTINCT transaction_id) as count
        FROM v_spend_rows
-       WHERE workspace_id = ? AND date >= ? AND date <= ? AND category_id IS NOT NULL${o.sql}
+       WHERE workspace_id = ? AND date >= ? AND date <= ? AND category_id IS NOT NULL${x.sql}${o.sql}
        GROUP BY category_id`,
       )
-      .all(workspaceId, from, to, ...o.params) as CategorySpend[],
+      .all(workspaceId, from, to, ...x.params, ...o.params) as CategorySpend[],
     "amount",
   );
 }
@@ -688,8 +718,10 @@ export function getTopMerchantPerCategory(
   workspaceId: number,
   from: string,
   to: string,
+  excludeAccountNumbers: string[] = [],
 ): CategoryTopMerchant[] {
   const o = ownerClause();
+  const x = excludeAccounts(excludeAccountNumbers);
   return roundSums(
     getDb()
       .prepare(
@@ -698,12 +730,12 @@ export function getTopMerchantPerCategory(
          SELECT category_id, description, SUM(spend) as amount,
                 ROW_NUMBER() OVER (PARTITION BY category_id ORDER BY SUM(spend) DESC) as rn
          FROM v_spend_rows
-         WHERE workspace_id = ? AND date >= ? AND date <= ? AND category_id IS NOT NULL${o.sql}
+         WHERE workspace_id = ? AND date >= ? AND date <= ? AND category_id IS NOT NULL${x.sql}${o.sql}
          GROUP BY category_id, description
        )
        WHERE rn = 1`,
       )
-      .all(workspaceId, from, to, ...o.params) as CategoryTopMerchant[],
+      .all(workspaceId, from, to, ...x.params, ...o.params) as CategoryTopMerchant[],
     "amount",
   );
 }
