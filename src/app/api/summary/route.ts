@@ -28,6 +28,7 @@ import {
 } from "@/lib/finance-period";
 import { israelToday } from "@/server/lib/date-utils";
 import { cashBetween } from "@/server/finance/facts";
+import { viewerExcludedAccounts } from "@/server/lib/account-privacy";
 import type { BudgetSource, CategoryWithData } from "@/lib/types";
 
 /** ?owner= scopes the spend figures to one household member; budgets stay the household's. */
@@ -314,7 +315,12 @@ async function summary(request: Request) {
     uncategorized: getUncategorizedSpend(workspaceId, budgetRange.from, budgetToEnd),
     totalBudget,
     budgetedSpent,
-    income: cashBetween(workspaceId, from, toEnd).income,
+    income: cashBetween(
+      workspaceId,
+      from,
+      toEnd,
+      viewerExcludedAccounts(request, workspaceId).hidden,
+    ).income,
     overallPercentSpent,
     timeElapsedPercent,
     daysUntilPayday,

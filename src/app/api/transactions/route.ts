@@ -4,6 +4,7 @@ import { ownerScopeFromParam } from "@/server/lib/account-owners";
 
 import { queryTransactions, type TransactionKindFilter } from "@/server/db/queries/transactions";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { viewerHiddenRows } from "@/server/lib/account-privacy";
 
 function parseKind(raw: string | null): TransactionKindFilter | undefined {
   if (raw === "expense" || raw === "income" || raw === "all") {
@@ -53,6 +54,7 @@ export const GET = handle("transactions", async (request: Request) => {
     owner: ownerScopeFromParam(workspaceId, searchParams.get("owner")),
     hiddenOnly: searchParams.get("hidden") === "1",
     accountNumber: searchParams.get("account")?.slice(0, 40) || undefined,
+    excludeAccountNumbers: viewerHiddenRows(request, workspaceId),
   });
 
   return NextResponse.json(result);

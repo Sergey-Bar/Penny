@@ -2744,3 +2744,30 @@ export function decideMcpDraft(id: number, action: "approve" | "reject") {
     body: JSON.stringify({ action }),
   });
 }
+
+export interface HouseholdShareAccount {
+  id: number;
+  label: string;
+  kind: string;
+  currency: string;
+  visibility: "private" | "totals" | "shared";
+  ownerMemberId: string | null;
+}
+
+export function getHouseholdShares() {
+  return fetchJSON<{ accounts: HouseholdShareAccount[] }>("/api/household/shares");
+}
+
+export function setHouseholdShare(body: {
+  accountId: number;
+  visibility: "private" | "totals" | "shared";
+  ownerMemberId?: string | null;
+}) {
+  return fetchJSON<{
+    share: { accountId: number; visibility: string; ownerMemberId: string | null };
+  }>("/api/household/shares", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}

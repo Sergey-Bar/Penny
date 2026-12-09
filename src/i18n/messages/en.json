@@ -8751,5 +8751,22 @@
     "enabledToast": "MCP write drafts are on.",
     "disabledToast": "MCP writes are off.",
     "failed": "Could not change the setting."
+  },
+  "householdHub": {
+    "shares": {
+      "title": "Shared accounts",
+      "hint": "Choose, per account, what the other household member sees. Private accounts disappear from their rows and totals; totals-only keeps the amount and hides the rows.",
+      "visibility": "Visibility",
+      "visibility_shared": "Shared",
+      "visibility_totals": "Totals only",
+      "visibility_private": "Private",
+      "owner": "Owner",
+      "ownerNone": "Unassigned",
+      "ownerHint": "The owner is the household member the account belongs to; the owner always sees it.",
+      "empty": "No accounts yet.",
+      "loading": "Loading accounts...",
+      "refresh": "Refresh",
+      "saved": "Sharing updated."
+    }
   }
 }

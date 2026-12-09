@@ -287,6 +287,8 @@ interface QueryParams {
   needsReview?: boolean;
   /** Only rows carrying this tag. */
   tag?: string;
+  /** Account numbers the viewer may not see (private or totals-only accounts). */
+  excludeAccountNumbers?: string[];
 }
 
 function appendCredentialIdsFilter(
@@ -328,7 +330,12 @@ export function queryTransactions(
   const db = getDb();
   const conditions: string[] = ["t.workspace_id = ?", "t.deleted_at IS NULL"];
   const values: (string | number)[] = [workspaceId];
-
+  if (params.excludeAccountNumbers && params.excludeAccountNumbers.length > 0) {
+    conditions.push(
+      `t.account_number NOT IN (${params.excludeAccountNumbers.map(() => "?").join(",")})`,
+    );
+    values.push(...params.excludeAccountNumbers);
+  }
   if (params.from) {
     conditions.push("t.date >= ?");
     values.push(params.from);
@@ -955,6 +962,8 @@ export interface TransactionsSummaryParams {
   /** @deprecated Use credentialIds */
   credentialId?: number;
   credentialIds?: number[];
+  /** Account numbers hidden from the viewer entirely (private accounts). */
+  excludeAccountNumbers?: string[];
 }
 
 export function getTransactionsSummary(
@@ -980,6 +989,15 @@ export function getTransactionsSummary(
         ? [params.credentialId]
         : undefined;
   appendCredentialIdsFilter(baseConditions, baseValues, summaryCredentialIds);
+  const excludedAccounts = params.excludeAccountNumbers ?? [];
+  const appendExcluded = (conditions: string[], values: (string | number)[], prefix = "") => {
+    if (excludedAccounts.length === 0) return;
+    conditions.push(
+      `${prefix}account_number NOT IN (${excludedAccounts.map(() => "?").join(",")})`,
+    );
+    values.push(...excludedAccounts);
+  };
+  appendExcluded(baseConditions, baseValues);
   const baseWhere = baseConditions.join(" AND ");
 
   // Group by kind, not by sign: a refund is a positive amount with kind='expense' and must reduce
@@ -988,6 +1006,7 @@ export function getTransactionsSummary(
   const incomeConditions = ["workspace_id = ?", "date >= ?", "date <= ?"];
   const incomeValues: (string | number)[] = [workspaceId, from, to];
   appendCredentialIdsFilter(incomeConditions, incomeValues, summaryCredentialIds);
+  appendExcluded(incomeConditions, incomeValues);
   const incomeAgg = roundSums(
     db
       .prepare(
@@ -1002,6 +1021,7 @@ export function getTransactionsSummary(
   const expenseConditions = ["workspace_id = ?", "date >= ?", "date <= ?"];
   const expenseValues: (string | number)[] = [workspaceId, from, to];
   appendCredentialIdsFilter(expenseConditions, expenseValues, summaryCredentialIds);
+  appendExcluded(expenseConditions, expenseValues);
   const expenseAgg = roundSums(
     db
       .prepare(
@@ -1025,6 +1045,7 @@ export function getTransactionsSummary(
     ];
     const tValues: (string | number)[] = [workspaceId, from, to];
     appendCredentialIdsFilter(tConditions, tValues, summaryCredentialIds, "t.");
+    appendExcluded(tConditions, tValues, "t.");
     const row = db
       .prepare(
         `${TRANSACTION_LIST_SELECT}

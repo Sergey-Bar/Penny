@@ -1874,6 +1874,16 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/household/shares": {
+    "methods": ["GET", "PUT"],
+    "roles": {
+      "GET": ["admin", "viewer", "editor"],
+      "PUT": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/household/external-payments": {
     "methods": ["GET", "POST"],
     "roles": {
