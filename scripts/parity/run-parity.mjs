@@ -468,7 +468,7 @@ const table = results
 
 const doc = `# Hands-on parity audit (D5 / #384)
 
-**Status: completed ${new Date().toISOString().slice(0, 10)} on self-hosted instances** â€” Penny demo
+**Status: completed ${new Date().toISOString().slice(0, 10)} on self-hosted instances** - Penny demo
 (\`${PENNY}\`) and the reference app Firefly III v6.7.15 (\`${FIREFLY}\`, Docker, local MySQL). The
 run is instrumented through the public HTTP APIs: \`steps\` is the number of requests, \`ms\` is the
 wall time. Clarity was reviewed by reading the response and the screen copy; the product never
