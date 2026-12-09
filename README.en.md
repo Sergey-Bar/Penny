@@ -142,7 +142,7 @@ More answers in the [FAQ](https://sergey-bar.github.io/Penny/en/faq.html) and th
 
 ## Documentation
 
-All docs are in [docs](docs/README.md) (in English). The common ones:
+All docs are in [docs](docs/README.md) (in English, with a [Hebrew index](docs/README.he.md)). The common ones:
 
 | | |
 |---|---|

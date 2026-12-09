@@ -35,7 +35,18 @@ npm run lint            # zero warnings allowed
 npm run format:check    # Prettier; fix with: npm run format
 npm test                # Vitest
 npm run knip            # unused files, exports and dependencies
+npm run test:components # React Testing Library + happy-dom + axe
+npm run test:fuzz       # property and fuzz tests
+npm run e2e:p0          # the P0 gate; see docs/qa/p0-flows.md
+npm run e2e             # full E2E for a P0, import or auth change
+npm run check:docs-parity # bilingual document pairs and website pages
 ```
+
+The full pyramid, owners, test data rules and the flake policy are in [docs/testing.md](docs/testing.md).
+The P0 journey map is in [docs/qa/p0-flows.md](docs/qa/p0-flows.md); a new money, data or access journey is written there before its spec.
+A new route must be declared in `tests/fixtures/route-policy.ts`; the manifest and permission matrix tests fail until it is declared.
+
+A bilingual page must exist in both languages, link to its twin, keep the same headings and run the same commands. `npm run check:docs-parity` fails otherwise.
 
 Also needed when relevant: `npx playwright test` (end to end, optional for small changes) and `npm run check:anonymity` (see below).
 
