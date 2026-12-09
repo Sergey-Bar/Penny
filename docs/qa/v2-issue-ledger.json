@@ -563,8 +563,8 @@
       "phase": 2,
       "wave": "2A-2F",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Four largest components split into thin shells and cohesive modules, all under 20,480 bytes; commit 214e8249."
     },
     {
       "number": 404,

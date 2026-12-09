@@ -26,10 +26,9 @@ Read the whole plan first. It wins over this note.
 - Last green run: `npm run test:unit` — **5,997 passed / 1 skipped**; typecheck, lint, format,
   encoding, tokens, release, knip, OpenAPI, security gate, server and component coverage green.
 
-## Remaining issues (2)
+## Remaining issues (1)
 
-- Phase 5: #393 (selectable base currency).
-- Component work: #402 (split the four largest components).
+- Phase 5: #393 (selectable base currency across every currency). The ledger is ILS-normalized; a real base switch needs a base-normalized ledger/report layer, not only a UI selector.
 
 ## Mandatory rules
 
