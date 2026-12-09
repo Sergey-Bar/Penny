@@ -69,6 +69,68 @@ describe("MCP write flag", () => {
     expect(isMcpWriteTool("penny_delete_transaction")).toBe(false);
     expect(validateMcpWrite("penny_set_category", { transactionId: 1, categoryId: 2 })).toBeNull();
     expect(validateMcpWrite("penny_set_category", { transactionId: 0 })).toContain("transactionId");
+    expect(validateMcpWrite("penny_set_category", { transactionId: 1 })).toContain("categoryId");
+    expect(validateMcpWrite("penny_add_transaction", {})).toContain("date");
+    expect(
+      validateMcpWrite("penny_add_transaction", {
+        date: "2026-12-01",
+        amount: 0,
+        description: "x",
+        accountId: 1,
+      }),
+    ).toContain("amount");
+    expect(
+      validateMcpWrite("penny_add_transaction", {
+        date: "2026-12-01",
+        amount: 1,
+        description: "",
+        accountId: 1,
+      }),
+    ).toContain("description");
+    expect(
+      validateMcpWrite("penny_add_transaction", {
+        date: "2026-12-01",
+        amount: 1,
+        description: "x",
+      }),
+    ).toContain("accountId");
+    expect(
+      validateMcpWrite("penny_add_transaction", {
+        date: "2026-12-01",
+        amount: 1,
+        description: "x",
+        accountId: 1,
+        kind: "transfer",
+      }),
+    ).toContain("kind");
+    expect(
+      validateMcpWrite("penny_add_transaction", {
+        date: "2026-12-01",
+        amount: 1,
+        description: "x",
+        accountId: 1,
+        kind: "income",
+      }),
+    ).toBeNull();
+    expect(
+      validateMcpWrite("penny_create_rule", { field: "x", value: "v", categoryId: 1 }),
+    ).toContain("field");
+    expect(validateMcpWrite("penny_create_rule", { field: "merchant", categoryId: 1 })).toContain(
+      "value",
+    );
+    expect(validateMcpWrite("penny_create_rule", { field: "merchant", value: "v" })).toContain(
+      "categoryId",
+    );
+    expect(
+      validateMcpWrite("penny_create_rule", { field: "account", value: "v", categoryId: 1 }),
+    ).toBeNull();
+    expect(validateMcpWrite("penny_add_note", { transactionId: 1 })).toContain("note");
+    expect(validateMcpWrite("penny_add_note", { transactionId: 1, note: "ok" })).toBeNull();
+    expect(validateMcpWrite("penny_add_tag", { transactionId: 1 })).toContain("tags");
+    expect(validateMcpWrite("penny_add_tag", { transactionId: 1, tags: [""] })).toContain(
+      "every tag",
+    );
+    expect(validateMcpWrite("penny_add_tag", { transactionId: 1, tags: ["a"] })).toBeNull();
     expect(
       validateMcpWrite("penny_add_note", { transactionId: 1, note: "x".repeat(2001) }),
     ).toContain("too long");
@@ -86,6 +148,9 @@ describe("MCP drafts", () => {
     expect(draft.status).toBe("pending");
     expect(getDraft(workspaceId, draft.id)?.status).toBe("pending");
     expect(listDrafts(workspaceId, "pending")).toHaveLength(1);
+    expect(listDrafts(workspaceId)).toHaveLength(1);
+    expect(getDraft(workspaceId, 999)).toBeNull();
+    expect(listDrafts(workspaceId, "rejected")).toEqual([]);
     // Approving alone is not applying.
     const approved = decideDraft(workspaceId, draft.id, "approved", "local");
     expect(approved?.status).toBe("approved");
