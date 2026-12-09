@@ -136,6 +136,23 @@ function writeFetch(
 }
 
 describe("TransactionsTable", () => {
+  it("renders one flat list when sorted by description and counts a single active filter", async () => {
+    writeFetch();
+    renderWithQuery(
+      <TransactionsTable
+        {...baseProps}
+        transactions={[makeTxn({ id: 41, description: "Flat row" })]}
+        total={1}
+        sortField="description"
+        accountFilter={["1001"]}
+        onAccountFilterChange={vi.fn()}
+      />,
+    );
+    expect(await screen.findByText("Flat row")).toBeInTheDocument();
+    // One filter is active: the chip shows the count, not zero.
+    expect(screen.getAllByText("1").length).toBeGreaterThan(0);
+  });
+
   it("explains an empty table instead of rendering nothing", async () => {
     stubFetch(() => jsonResponse([]));
     renderWithQuery(<TransactionsTable {...baseProps} />);
