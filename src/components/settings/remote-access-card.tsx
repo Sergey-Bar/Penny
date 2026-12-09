@@ -111,6 +111,7 @@ export function RemoteAccessCard() {
         {active && status.host ? (
           <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-muted/30 p-3">
             <div
+              role="img"
               className="[&_svg]:size-28"
               aria-label={t("qrLabel", { host: status.host })}
               // The generator returns a self-contained SVG string; no remote image is loaded.
