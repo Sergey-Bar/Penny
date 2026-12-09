@@ -159,6 +159,14 @@ help categorisation). **Fixed.** Names in transfer descriptions (for example a p
 transfer) no longer go out: a cloud prompt keeps only the transfer's kind ("העברה", "bit") and drops the name. Turning on a
 cloud provider needs a consent checkbox that lists exactly what is sent. **Fixed.** The "ask" feature sends aggregates; review it in the same pass.
 
+## 7a. MCP server (read-only by default, drafts for writes)
+
+The MCP server (scripts/mcp.mjs) is a local stdio server. It reads only the GET paths in MCP_READ_PATHS (the proxy allows its local token on exactly those paths and nowhere else). Its token is 32 random bytes in the data folder, readable only by the owner.
+
+Writes are a global opt-in (mcp_write, off by default, Settings > AI > MCP write). When on, the server advertises one extra tool, penny_suggest_write, with five allowed tools: set a category, add a manual cash transaction, create a rule, add a note, add tags. Every call creates a pending row in mcp_drafts; **nothing is applied until a person approves it in the Inbox**. Approval calls the same query the screen uses and writes one `audit_log` row with `actor: mcp` plus an undo payload. Rejecting writes nothing.
+
+There is no delete, no money movement, no settings change and no credential access. The proxy allows the token on GET /api/mcp/drafts, POST /api/mcp/drafts and PATCH /api/mcp/drafts/:id only; the routes themselves refuse everything with the flag off. Tests: 	ests/mcp.test.ts, 	ests/mcp-drafts.test.ts.
+
 ## 8. Screen privacy
 
 New privacy mode: an eye button in the sidebar footer and a switch on Settings, Privacy & security

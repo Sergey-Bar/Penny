@@ -1004,8 +1004,8 @@
       "phase": 5,
       "wave": "5A-5D",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "MCP write flag, draft table, Inbox approval, audit and tests; docs/security.md 7a."
     },
     {
       "number": 386,

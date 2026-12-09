@@ -77,6 +77,19 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
 - Known invalid baseline: `qa/reports/load.json` was captured with 10 connections (451/460 ms p95).
   It must be replaced with the 36k rows / 1 connection / 10 s profile before v2 perf claims.
 
+### MCP write drafts — 2026-12-09
+
+- `mcp_write` is a global opt-in, off by default (Settings > AI > MCP write) with the five allowed
+  tools named and a plain warning. Off means the MCP server advertises only the read tools.
+- `src/server/mcp/drafts.ts` stores a draft in `mcp_drafts`; the Inbox shows it and the person
+  approves or rejects. Approving applies through the same query as the screen and writes one
+  `audit_log` row with `actor: mcp` and an undo payload; rejecting writes nothing.
+- The proxy allows the local MCP token on `GET/POST /api/mcp/drafts` and
+  `PATCH /api/mcp/drafts/:id` only; the routes refuse with the flag off. No delete, no money
+  movement, no settings and no credentials.
+- Evidence: `tests/mcp-drafts.test.ts` (8), `tests/mcp.test.ts` (write-tool exposure and refusal),
+  route manifest and authz matrix (672). `docs/security.md` §7a.
+
 ### Domain engines and cockpits — 2026-12-08 (`85b86e4a`)
 
 - Pension clearing-house parser with product mapping (pension/provident/study fund/managers

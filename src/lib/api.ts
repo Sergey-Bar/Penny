@@ -2724,3 +2724,23 @@ export function createCareCost(input: Record<string, unknown>) {
 export function deleteCareCost(id: number) {
   return fetchJSON<{ success: boolean }>(`/api/household/care-costs/${id}`, { method: "DELETE" });
 }
+
+export interface McpDraft {
+  id: number;
+  tool: string;
+  args: Record<string, unknown>;
+  status: "pending" | "approved" | "rejected";
+  createdAt: string;
+}
+
+export function getMcpDrafts() {
+  return fetchJSON<{ enabled: boolean; drafts: McpDraft[] }>("/api/mcp/drafts?status=pending");
+}
+
+export function decideMcpDraft(id: number, action: "approve" | "reject") {
+  return fetchJSON<{ draft: McpDraft; applied: boolean }>(`/api/mcp/drafts/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action }),
+  });
+}

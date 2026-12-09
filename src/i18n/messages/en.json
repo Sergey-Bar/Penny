@@ -99,6 +99,19 @@
       "employer": "Employer",
       "grossIncome": "Gross income",
       "taxWithheld": "Tax withheld"
+    },
+    "mcp": {
+      "title": "Assistant drafts",
+      "hint": "A local assistant proposed these. Nothing is changed until you approve; rejecting writes nothing.",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approved": "Draft applied.",
+      "rejected": "Draft rejected.",
+      "tool_penny_set_category": "Set a category",
+      "tool_penny_add_transaction": "Add a manual transaction",
+      "tool_penny_create_rule": "Create a rule",
+      "tool_penny_add_note": "Add a note",
+      "tool_penny_add_tag": "Add tags"
     }
   },
   "calendarPage": {
@@ -8724,5 +8737,19 @@
     "empty": "No card purchases in the last period.",
     "hint": "A purchase after the cut-off belongs to the next billing month, not the calendar month.",
     "example": "Example: a purchase on {date} is paid in {month}."
+  },
+  "mcpWrite": {
+    "title": "MCP write access",
+    "description": "Let a local assistant draft five kinds of change. Off unless you turn it on.",
+    "warning": "Writes are never applied automatically. An assistant can only create a draft, and you approve or reject it in the Inbox.",
+    "scope": "Allowed: set a category, add a manual cash expense, create a rule, add a note, add tags. Never: delete, move money, change settings or read credentials.",
+    "turnOn": "Turn on MCP writes",
+    "turnOff": "Turn off MCP writes",
+    "saving": "Saving…",
+    "stateOn": "MCP writes are ON. Drafts still need your approval.",
+    "stateOff": "MCP writes are off. The assistant can only read.",
+    "enabledToast": "MCP write drafts are on.",
+    "disabledToast": "MCP writes are off.",
+    "failed": "Could not change the setting."
   }
 }

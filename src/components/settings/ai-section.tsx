@@ -33,6 +33,7 @@ import {
 } from "@/lib/api";
 import { OllamaModelStatus } from "./ollama-model-status";
 import { SectionShell, SettingCard } from "./section-shell";
+import { McpWriteCard } from "./mcp-write-card";
 import { toast } from "sonner";
 import { useDemoState } from "@/lib/demo";
 
@@ -188,6 +189,10 @@ export function AISection() {
           )}
         </SheetContent>
       </Sheet>
+
+      <div className="mt-6">
+        <McpWriteCard />
+      </div>
     </SectionShell>
   );
 }

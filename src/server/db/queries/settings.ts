@@ -92,6 +92,7 @@ export function getAppSettings(workspaceId: number, profileName?: string): AppSe
     notifyDesktop: getWorkspaceSetting(workspaceId, "notify_desktop") !== "false",
     benefitPersonalization: getWorkspaceSetting(workspaceId, "benefit_personalization") !== "false",
     language: storedLang === "en" ? "en" : storedLang === "ru" ? "ru" : "he",
+    mcpWrite: getGlobalSetting("mcp_write") === "true",
     displayName:
       profileName && profileName !== "Default" ? profileName : profileDisplayName(workspaceId),
     household: readHousehold(workspaceId),

@@ -266,6 +266,15 @@ export const MCP_READ_PATHS: ReadonlySet<string> = new Set([
   "/api/activity",
 ]);
 
+/**
+ * The only MCP writes: a new draft, or a decision on one. The routes still refuse everything while
+ * the writes flag is off, so this list only says where the token may stand in for a session.
+ */
+export const MCP_WRITE_PATHS: ReadonlySet<string> = new Set(["/api/mcp/drafts"]);
+const MCP_DRAFT_PATH = /^\/api\/mcp\/drafts\/\d+$/;
+/** The MCP server reads the flag and the draft list from here; nothing personal in it. */
+const MCP_DRAFT_STATUS = "/api/mcp/drafts";
+
 /** With the app lock on, everything else needs a live session cookie. */
 function lockGate(request: NextRequest): NextResponse | null {
   const path = request.nextUrl.pathname;
@@ -279,6 +288,13 @@ function lockGate(request: NextRequest): NextResponse | null {
     isMcpToken(request.headers.get(MCP_TOKEN_HEADER))
   )
     return null;
+  // A write is only a draft until a person approves it, and the route refuses it while the flag is
+  // off. The token still stands in for a session on exactly these paths.
+  const mcpWrite =
+    (request.method === "POST" && MCP_WRITE_PATHS.has(path)) ||
+    (request.method === "GET" && path === MCP_DRAFT_STATUS) ||
+    (request.method === "PATCH" && MCP_DRAFT_PATH.test(path));
+  if (mcpWrite && isMcpToken(request.headers.get(MCP_TOKEN_HEADER))) return null;
   if (path.startsWith("/api/")) return NextResponse.json({ error: "locked" }, { status: 401 });
   const url = new URL("/lock", request.url);
   // Keep the query too (month, filters), so unlocking returns to the same view.

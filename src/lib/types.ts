@@ -362,6 +362,8 @@ export interface AppSettings {
   /** Local-only benefit matching in the Benefits tab; the general catalog stays available when off. */
   benefitPersonalization: boolean;
   language: "en" | "he" | "ru";
+  /** Global opt-in for the MCP draft tools; off by default. */
+  mcpWrite: boolean;
   displayName: string;
   household: Household;
   /** The recommended-setup version this workspace has applied or dismissed; lower = show the one-time card. */

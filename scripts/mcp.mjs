@@ -449,7 +449,44 @@ export const TOOLS = [
     description: "Whether a bank sync is running now, and when the next automatic sync is due.",
     inputSchema: NO_ARGS,
   },
+  {
+    name: "penny_suggest_write",
+    description:
+      "Draft one of five changes for the household to approve: set a category, add a manual cash transaction, create a rule, add a note or add tags. Nothing is applied until the person approves the draft.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tool: {
+          type: "string",
+          enum: [
+            "penny_set_category",
+            "penny_add_transaction",
+            "penny_create_rule",
+            "penny_add_note",
+            "penny_add_tag",
+          ],
+        },
+        args: { type: "object", description: "The tool's own arguments." },
+      },
+      required: ["tool", "args"],
+      additionalProperties: false,
+    },
+  },
 ];
+
+/** Write tool names, mirroring src/server/lib/mcp-write.ts. */
+export const WRITE_TOOL_NAMES = [
+  "penny_set_category",
+  "penny_add_transaction",
+  "penny_create_rule",
+  "penny_add_note",
+  "penny_add_tag",
+];
+
+/** The tools to advertise: the read list, plus the draft tool while the writes flag is on. */
+export function toolList(writesEnabled) {
+  return writesEnabled ? TOOLS : TOOLS.filter((tool) => tool.name !== "penny_suggest_write");
+}
 
 export async function callApi(path, deps = {}) {
   const baseUrl = (deps.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
@@ -457,13 +494,18 @@ export async function callApi(path, deps = {}) {
   const headers = {};
   if (deps.workspaceId != null && deps.workspaceId !== "")
     headers["x-workspace-id"] = String(deps.workspaceId);
+  if (deps.body !== undefined) headers["content-type"] = "application/json";
 
   let response;
   for (let attempt = 0; attempt < 2; attempt++) {
     const token = readToken(deps.tokenFile);
     if (token) headers[TOKEN_HEADER] = token;
     try {
-      response = await fetchImpl(`${baseUrl}${path}`, { headers });
+      response = await fetchImpl(`${baseUrl}${path}`, {
+        headers,
+        method: deps.method ?? "GET",
+        body: deps.body === undefined ? undefined : JSON.stringify(deps.body),
+      });
     } catch {
       throw new PennyError(
         `Penny is not answering at ${baseUrl}. Start the app (the Penny service, or npm start), or point PENNY_BASE_URL at the address it does answer on.`,
@@ -477,6 +519,11 @@ export async function callApi(path, deps = {}) {
       "Penny is locked and refused the request. Check that PENNY_DATA_DIR (or PENNY_INSTALL=desktop) points this server at the app's data folder, or unlock the app; when the app has separate user accounts, MCP access is not available.",
     );
   }
+  if (response.status === 403 && path.startsWith("/api/mcp/")) {
+    throw new PennyError(
+      "MCP writes are off. Turn them on in Settings > AI > MCP write, then try again.",
+    );
+  }
   if (!response.ok) {
     throw new PennyError(
       `Penny answered ${response.status} for ${path}. Check the app's settings and try again.`,
@@ -486,6 +533,17 @@ export async function callApi(path, deps = {}) {
     return await response.json();
   } catch {
     throw new PennyError(`Penny sent a reply that was not readable data for ${path}.`);
+  }
+}
+
+/** Ask the app whether writes are enabled; a read failure means "off". */
+async function writesEnabled(deps = {}) {
+  if (typeof deps.writesEnabled === "boolean") return deps.writesEnabled;
+  try {
+    const payload = await callApi("/api/mcp/drafts?status=pending", deps);
+    return payload?.enabled === true;
+  } catch {
+    return false;
   }
 }
 
@@ -525,6 +583,21 @@ export const TOOL_HANDLERS = {
     formatPension(await callApi("/api/pension", deps), await callApi("/api/pension/report", deps)),
   penny_insurance: async (_args, deps) => formatInsurance(await callApi("/api/insurance", deps)),
   penny_sync_status: async (_args, deps) => formatSyncStatus(await callApi("/api/activity", deps)),
+  penny_suggest_write: async (args, deps) => {
+    const tool = args?.tool;
+    if (!WRITE_TOOL_NAMES.includes(tool)) {
+      throw new PennyError(`Unknown write tool: ${String(tool)}`);
+    }
+    const created = await callApi("/api/mcp/drafts", {
+      ...deps,
+      method: "POST",
+      body: { tool, args: args?.args ?? {} },
+    });
+    const draft = created?.draft;
+    return draft
+      ? `Draft ${draft.id} is waiting for approval: ${tool}. Open the Inbox to approve or reject it; nothing has been changed yet.`
+      : "The draft was created but the reply was unclear. Open the Inbox to check it.";
+  },
 };
 
 const errorResponse = (id, code, message) => ({
@@ -535,7 +608,9 @@ const errorResponse = (id, code, message) => ({
 
 /**
  * One JSON-RPC message in, one reply out (or null for a notification).
- * Transport and protocol only: every tool is read-only.
+/**
+ * Transport and protocol only: every read tool answers, and the single draft tool exists only while
+ * the app's MCP-write flag is on.
  */
 export async function handleMessage(message, deps = {}) {
   if (!message || message.jsonrpc !== "2.0" || typeof message.method !== "string") {
@@ -562,12 +637,28 @@ export async function handleMessage(message, deps = {}) {
   }
 
   if (method === "ping") return { jsonrpc: "2.0", id, result: {} };
-  if (method === "tools/list") return { jsonrpc: "2.0", id, result: { tools: TOOLS } };
+  if (method === "tools/list")
+    return { jsonrpc: "2.0", id, result: { tools: toolList(await writesEnabled(deps)) } };
 
   if (method === "tools/call") {
     const name = params?.name;
     const handler = Object.hasOwn(TOOL_HANDLERS, name) ? TOOL_HANDLERS[name] : null;
     if (!handler) return errorResponse(id, -32602, `Unknown tool: ${String(name)}`);
+    if (name === "penny_suggest_write" && !(await writesEnabled(deps))) {
+      return {
+        jsonrpc: "2.0",
+        id,
+        result: {
+          content: [
+            {
+              type: "text",
+              text: "MCP writes are off. Turn them on in Settings > AI > MCP write, then ask again.",
+            },
+          ],
+          isError: true,
+        },
+      };
+    }
     try {
       const text = await handler(params?.arguments ?? {}, deps);
       return { jsonrpc: "2.0", id, result: { content: [{ type: "text", text }], isError: false } };
