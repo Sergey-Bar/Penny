@@ -14,7 +14,7 @@ export interface ProviderImportGuide {
   preset: AppImportPreset;
 }
 
-export const PROVIDER_IMPORT_GUIDES: ProviderImportGuide[] = [
+const PROVIDER_IMPORT_GUIDES: ProviderImportGuide[] = [
   {
     providerId: "feezback",
     exportName: "Transactions CSV",

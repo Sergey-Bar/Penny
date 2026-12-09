@@ -1,4 +1,4 @@
-import { chromium } from "playwright";
+import { chromium } from "@playwright/test";
 
 const base = process.argv[2] ?? "http://localhost:31234";
 const browser = await chromium.launch({ headless: true });

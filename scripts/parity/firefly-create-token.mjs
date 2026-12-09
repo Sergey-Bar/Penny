@@ -1,4 +1,4 @@
-﻿import { chromium } from "playwright";
+import { chromium } from "@playwright/test";
 import fs from "node:fs";
 
 const email = process.argv[2];
