@@ -1,0 +1,2174 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-12-09T21:09:57.324Z",
+  "repo": "Sergey-Bar/Penny",
+  "epics": {
+    "EPIC-P0": {
+      "number": 426
+    },
+    "EPIC-P1": {
+      "number": 427
+    },
+    "EPIC-P2": {
+      "number": 428
+    },
+    "EPIC-P3": {
+      "number": 429
+    },
+    "EPIC-P4": {
+      "number": 430
+    },
+    "EPIC-P5": {
+      "number": 431
+    },
+    "EPIC-P6": {
+      "number": 432
+    }
+  },
+  "issues": {
+    "AI-03": {
+      "number": 433,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/433",
+      "title": "Verify: Read-only default and write drafts",
+      "phase": 0,
+      "priority": "P0",
+      "size": "S"
+    },
+    "CF-28": {
+      "number": 434,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/434",
+      "title": "Operability",
+      "phase": 0,
+      "priority": "P0",
+      "size": "S"
+    },
+    "CF-29": {
+      "number": 435,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/435",
+      "title": "Release and code review",
+      "phase": 0,
+      "priority": "P0",
+      "size": "S"
+    },
+    "DB-01": {
+      "number": 436,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/436",
+      "title": "Verify: SQLCipher at rest",
+      "phase": 0,
+      "priority": "P0",
+      "size": "S"
+    },
+    "DOC-06": {
+      "number": 437,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/437",
+      "title": "Single source of truth",
+      "phase": 0,
+      "priority": "P0",
+      "size": "S"
+    },
+    "HH-03": {
+      "number": 438,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/438",
+      "title": "Verify: Workspace split, revoke and \"my share\" export",
+      "phase": 0,
+      "priority": "P0",
+      "size": "S"
+    },
+    "HK-07": {
+      "number": 439,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/439",
+      "title": "Release hygiene",
+      "phase": 0,
+      "priority": "P0",
+      "size": "S"
+    },
+    "HK-10": {
+      "number": 440,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/440",
+      "title": "Generated junk and secrets",
+      "phase": 0,
+      "priority": "P0",
+      "size": "S"
+    },
+    "IN-11": {
+      "number": 441,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/441",
+      "title": "Verify: Provider health, retry, dead-letter and staleness",
+      "phase": 0,
+      "priority": "P0",
+      "size": "S"
+    },
+    "MC-10": {
+      "number": 442,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/442",
+      "title": "Verify: Money and date formatting drift",
+      "phase": 0,
+      "priority": "P0",
+      "size": "S"
+    },
+    "OPS-06": {
+      "number": 443,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/443",
+      "title": "Install and upgrade matrix",
+      "phase": 0,
+      "priority": "P0",
+      "size": "S"
+    },
+    "OPS-07": {
+      "number": 444,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/444",
+      "title": "Release signing and approval",
+      "phase": 0,
+      "priority": "P0",
+      "size": "S"
+    },
+    "OPS-10": {
+      "number": 445,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/445",
+      "title": "Issue ledger and zero-open release",
+      "phase": 0,
+      "priority": "P0",
+      "size": "S"
+    },
+    "OPS-11": {
+      "number": 446,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/446",
+      "title": "Verify: One-command QA",
+      "phase": 0,
+      "priority": "P0",
+      "size": "S"
+    },
+    "OPS-12": {
+      "number": 447,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/447",
+      "title": "Install/config/update/recovery is not zero-touch",
+      "phase": 0,
+      "priority": "P0",
+      "size": "S"
+    },
+    "P-33": {
+      "number": 448,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/448",
+      "title": "Verify: Self-host Docker Compose",
+      "phase": 0,
+      "priority": "P0",
+      "size": "S"
+    },
+    "P-35": {
+      "number": 449,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/449",
+      "title": "Verify: AI assistant read and write scopes",
+      "phase": 0,
+      "priority": "P0",
+      "size": "S"
+    },
+    "PLAT-06": {
+      "number": 450,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/450",
+      "title": "Install matrix",
+      "phase": 0,
+      "priority": "P0",
+      "size": "S"
+    },
+    "REL-01": {
+      "number": 451,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/451",
+      "title": "Release and code review is not a formal playbook",
+      "phase": 0,
+      "priority": "P0",
+      "size": "S"
+    },
+    "SEC-09": {
+      "number": 452,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/452",
+      "title": "Supply chain",
+      "phase": 0,
+      "priority": "P0",
+      "size": "S"
+    },
+    "UX-01": {
+      "number": 453,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/453",
+      "title": "Verify: One Home and one nav graph",
+      "phase": 0,
+      "priority": "P0",
+      "size": "S"
+    },
+    "AI-02": {
+      "number": 454,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/454",
+      "title": "Evidence and numeric grounding",
+      "phase": 1,
+      "priority": "P0",
+      "size": "S"
+    },
+    "BE-04": {
+      "number": 455,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/455",
+      "title": "Authz and rate limits on every route",
+      "phase": 1,
+      "priority": "P0",
+      "size": "S"
+    },
+    "CF-21": {
+      "number": 456,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/456",
+      "title": "Multi-currency and FX",
+      "phase": 1,
+      "priority": "P0",
+      "size": "S"
+    },
+    "CF-27": {
+      "number": 457,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/457",
+      "title": "Data integrity",
+      "phase": 1,
+      "priority": "P0",
+      "size": "S"
+    },
+    "DB-02": {
+      "number": 458,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/458",
+      "title": "OS keychain on all platforms",
+      "phase": 1,
+      "priority": "P0",
+      "size": "S"
+    },
+    "DB-09": {
+      "number": 459,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/459",
+      "title": "Export and wipe for every table",
+      "phase": 1,
+      "priority": "P0",
+      "size": "S"
+    },
+    "DI-01": {
+      "number": 460,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/460",
+      "title": "Build the data-integrity scenario matrix",
+      "phase": 1,
+      "priority": "P0",
+      "size": "L"
+    },
+    "DOM-11": {
+      "number": 461,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/461",
+      "title": "Data completeness score",
+      "phase": 1,
+      "priority": "P0",
+      "size": "S"
+    },
+    "HK-05": {
+      "number": 462,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/462",
+      "title": "Docs drift and duplicate roadmaps",
+      "phase": 1,
+      "priority": "P0",
+      "size": "S"
+    },
+    "MC-01": {
+      "number": 463,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/463",
+      "title": "FX normalization not uniform across all ingestion and balance paths",
+      "phase": 1,
+      "priority": "P0",
+      "size": "M"
+    },
+    "MC-02": {
+      "number": 464,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/464",
+      "title": "Screen totals can bypass normalized views",
+      "phase": 1,
+      "priority": "P0",
+      "size": "S"
+    },
+    "MC-03": {
+      "number": 465,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/465",
+      "title": "Refunds can become income in documents, inbox or legacy card files",
+      "phase": 1,
+      "priority": "P0",
+      "size": "S"
+    },
+    "MC-04": {
+      "number": 466,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/466",
+      "title": "Transfer and loan pairing can pair unrelated equal amounts",
+      "phase": 1,
+      "priority": "P0",
+      "size": "S"
+    },
+    "MC-05": {
+      "number": 467,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/467",
+      "title": "Legacy import engine remains a second truth",
+      "phase": 1,
+      "priority": "P0",
+      "size": "M"
+    },
+    "MC-09": {
+      "number": 468,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/468",
+      "title": "Balance `as_of` guard not on every path",
+      "phase": 1,
+      "priority": "P0",
+      "size": "S"
+    },
+    "MKT-03": {
+      "number": 469,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/469",
+      "title": "Penetration test",
+      "phase": 1,
+      "priority": "P0",
+      "size": "S"
+    },
+    "P-23": {
+      "number": 470,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/470",
+      "title": "Reconciliation merge and remove",
+      "phase": 1,
+      "priority": "P0",
+      "size": "S"
+    },
+    "P-24": {
+      "number": 471,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/471",
+      "title": "Synced row metadata lock",
+      "phase": 1,
+      "priority": "P0",
+      "size": "S"
+    },
+    "P-31": {
+      "number": 472,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/472",
+      "title": "Verify: Transfer and refund linking",
+      "phase": 1,
+      "priority": "P0",
+      "size": "S"
+    },
+    "P-32": {
+      "number": 473,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/473",
+      "title": "Verify: Multi-currency at transaction-date rate",
+      "phase": 1,
+      "priority": "P0",
+      "size": "S"
+    },
+    "SEC-01": {
+      "number": 474,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/474",
+      "title": "Authz matrix missing on some routes",
+      "phase": 1,
+      "priority": "P0",
+      "size": "S"
+    },
+    "SEC-04": {
+      "number": 475,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/475",
+      "title": "External penetration test",
+      "phase": 1,
+      "priority": "P0",
+      "size": "S"
+    },
+    "SEC-06": {
+      "number": 476,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/476",
+      "title": "Remote access boundaries",
+      "phase": 1,
+      "priority": "P0",
+      "size": "S"
+    },
+    "UX-03": {
+      "number": 477,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/477",
+      "title": "One insight inbox and evidence card",
+      "phase": 1,
+      "priority": "P0",
+      "size": "S"
+    },
+    "CF-01": {
+      "number": 478,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/478",
+      "title": "Bank and card coverage",
+      "phase": 2,
+      "priority": "P0",
+      "size": "M"
+    },
+    "CF-02": {
+      "number": 479,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/479",
+      "title": "Wallets and P2P",
+      "phase": 2,
+      "priority": "P0",
+      "size": "M"
+    },
+    "IN-01": {
+      "number": 480,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/480",
+      "title": "No single source registry with mode, health, fixture and fallback",
+      "phase": 2,
+      "priority": "P0",
+      "size": "S"
+    },
+    "P-22": {
+      "number": 481,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/481",
+      "title": "Manual-to-bank linking",
+      "phase": 2,
+      "priority": "P0",
+      "size": "S"
+    },
+    "P-27": {
+      "number": 482,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/482",
+      "title": "Sync revocation leaves data",
+      "phase": 2,
+      "priority": "P0",
+      "size": "S"
+    },
+    "A11Y-01": {
+      "number": 483,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/483",
+      "title": "0 serious/critical axe on main routes",
+      "phase": 3,
+      "priority": "P0",
+      "size": "S"
+    },
+    "A11Y-02": {
+      "number": 484,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/484",
+      "title": "Keyboard core loop",
+      "phase": 3,
+      "priority": "P0",
+      "size": "S"
+    },
+    "DOM-01": {
+      "number": 485,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/485",
+      "title": "Verify: Tax center parameters and forms",
+      "phase": 4,
+      "priority": "P0",
+      "size": "S"
+    },
+    "CF-19": {
+      "number": 486,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/486",
+      "title": "Partner and per-profile finance",
+      "phase": 5,
+      "priority": "P0",
+      "size": "M"
+    },
+    "HH-10": {
+      "number": 487,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/487",
+      "title": "Household privacy invariant",
+      "phase": 5,
+      "priority": "P0",
+      "size": "S"
+    },
+    "HH-11": {
+      "number": 488,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/488",
+      "title": "Credentials belong to the workspace, not a profile",
+      "phase": 5,
+      "priority": "P0",
+      "size": "S"
+    },
+    "HH-12": {
+      "number": 489,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/489",
+      "title": "Accounts and cards have no owner profile or visibility",
+      "phase": 5,
+      "priority": "P0",
+      "size": "S"
+    },
+    "HH-14": {
+      "number": 490,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/490",
+      "title": "Per-profile privacy is not enforced on every route",
+      "phase": 5,
+      "priority": "P0",
+      "size": "S"
+    },
+    "HH-19": {
+      "number": 491,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/491",
+      "title": "Migration of existing credentials to owner profile",
+      "phase": 5,
+      "priority": "P0",
+      "size": "S"
+    },
+    "HH-20": {
+      "number": 492,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/492",
+      "title": "A member can see another profile's private account",
+      "phase": 5,
+      "priority": "P0",
+      "size": "S"
+    },
+    "MKT-01": {
+      "number": 493,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/493",
+      "title": "Usability study",
+      "phase": 6,
+      "priority": "P0",
+      "size": "S"
+    },
+    "MKT-02": {
+      "number": 494,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/494",
+      "title": "Beta cohort",
+      "phase": 6,
+      "priority": "P0",
+      "size": "S"
+    },
+    "AI-04": {
+      "number": 495,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/495",
+      "title": "Verify: Provider breadth and timeouts",
+      "phase": 0,
+      "priority": "P1",
+      "size": "S"
+    },
+    "CF-30": {
+      "number": 496,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/496",
+      "title": "UI and UX parity",
+      "phase": 0,
+      "priority": "P1",
+      "size": "S"
+    },
+    "COMP-01": {
+      "number": 497,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/497",
+      "title": "Competitive parity is not a maintained register",
+      "phase": 0,
+      "priority": "P1",
+      "size": "S"
+    },
+    "DB-05": {
+      "number": 498,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/498",
+      "title": "Verify: Migration tests use the real migrator",
+      "phase": 0,
+      "priority": "P1",
+      "size": "S"
+    },
+    "DOC-04": {
+      "number": 499,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/499",
+      "title": "Contributor path and good-first issues",
+      "phase": 0,
+      "priority": "P1",
+      "size": "S"
+    },
+    "DOC-05": {
+      "number": 500,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/500",
+      "title": "Code owners and review SLA",
+      "phase": 0,
+      "priority": "P1",
+      "size": "S"
+    },
+    "HH-02": {
+      "number": 501,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/501",
+      "title": "Verify: Ownership shares and origin",
+      "phase": 0,
+      "priority": "P1",
+      "size": "S"
+    },
+    "HH-05": {
+      "number": 502,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/502",
+      "title": "Verify: Guardian and managed person",
+      "phase": 0,
+      "priority": "P1",
+      "size": "S"
+    },
+    "HH-07": {
+      "number": 503,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/503",
+      "title": "Verify: Estate, LTC and document vault",
+      "phase": 0,
+      "priority": "P1",
+      "size": "S"
+    },
+    "P-36": {
+      "number": 504,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/504",
+      "title": "UI parity audit",
+      "phase": 0,
+      "priority": "P1",
+      "size": "S"
+    },
+    "PLAT-04": {
+      "number": 505,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/505",
+      "title": "Desktop update and rollback",
+      "phase": 0,
+      "priority": "P1",
+      "size": "S"
+    },
+    "AI-01": {
+      "number": 506,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/506",
+      "title": "Golden suite at 30 tasks, 100% selection",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "AI-07": {
+      "number": 507,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/507",
+      "title": "Prompt injection and red team",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "API-01": {
+      "number": 508,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/508",
+      "title": "One validation and error envelope",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "API-02": {
+      "number": 509,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/509",
+      "title": "OpenAPI completeness and drift",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "API-03": {
+      "number": 510,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/510",
+      "title": "Contract test per route",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "API-05": {
+      "number": 511,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/511",
+      "title": "Rate, body and timeout budgets",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "API-08": {
+      "number": 512,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/512",
+      "title": "Idempotency on retryable mutations",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "ARCH-01": {
+      "number": 513,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/513",
+      "title": "Module boundaries and dependency direction",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "ARCH-03": {
+      "number": 514,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/514",
+      "title": "Contract at the edge",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "ARCH-04": {
+      "number": 515,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/515",
+      "title": "Failure isolation",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "ARCH-05": {
+      "number": 516,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/516",
+      "title": "Code health scorecard",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "BE-01": {
+      "number": 517,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/517",
+      "title": "Backend validation and idempotency",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "BE-03": {
+      "number": 518,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/518",
+      "title": "Migration rollback and rehearsal",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "DB-03": {
+      "number": 519,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/519",
+      "title": "Key rotation and backup re-wrap",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "DB-04": {
+      "number": 520,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/520",
+      "title": "Migration rollback or forward-fix",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "DB-07": {
+      "number": 521,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/521",
+      "title": "Timezone and date boundaries",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "DB-08": {
+      "number": 522,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/522",
+      "title": "Soft delete, retention and purge",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "DOC-01": {
+      "number": 523,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/523",
+      "title": "ADRs and architecture map",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "DOC-03": {
+      "number": 524,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/524",
+      "title": "Runbooks and debugging guide",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "HK-01": {
+      "number": 525,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/525",
+      "title": "No formal file and folder convention",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "HK-02": {
+      "number": 526,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/526",
+      "title": "Duplicate pages, components and dead code",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "HK-03": {
+      "number": 527,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/527",
+      "title": "Unused dependencies and assets",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "HK-04": {
+      "number": 528,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/528",
+      "title": "Dependency upgrade cadence",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "HK-06": {
+      "number": 529,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/529",
+      "title": "Test hygiene",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "MC-06": {
+      "number": 530,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/530",
+      "title": "Possible duplicates can be silently dropped",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "MC-07": {
+      "number": 531,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/531",
+      "title": "Rules can match everything and retroactive undo lacks a user path",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "MC-11": {
+      "number": 532,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/532",
+      "title": "Reconciliation not on every new view or table",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "MC-12": {
+      "number": 533,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/533",
+      "title": "Audit log missing for some sensitive actions",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "OPS-01": {
+      "number": 534,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/534",
+      "title": "Coverage and mutation at target",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "OPS-02": {
+      "number": 535,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/535",
+      "title": "Nightly E2E and flake history",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "OPS-05": {
+      "number": 536,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/536",
+      "title": "Chaos, soak and restore",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "OPS-08": {
+      "number": 537,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/537",
+      "title": "Observability and diagnostics",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "OPS-09": {
+      "number": 538,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/538",
+      "title": "Incident runbook",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "P-19": {
+      "number": 539,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/539",
+      "title": "Export CSV, Excel, JSON and full backup",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "P-34": {
+      "number": 540,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/540",
+      "title": "Session control and revoke",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "SEC-02": {
+      "number": 541,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/541",
+      "title": "Session revocation and suspicious login",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "SEC-03": {
+      "number": 542,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/542",
+      "title": "Scraper process isolation",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "SEC-05": {
+      "number": 543,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/543",
+      "title": "ZAP and ASVS L2 evidence",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "SEC-07": {
+      "number": 544,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/544",
+      "title": "Incident response and disclosure",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "SEC-08": {
+      "number": 545,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/545",
+      "title": "Privacy lifecycle and DSR",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "SEC-10": {
+      "number": 546,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/546",
+      "title": "Exceptions with owner and expiry",
+      "phase": 1,
+      "priority": "P1",
+      "size": "S"
+    },
+    "API-09": {
+      "number": 547,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/547",
+      "title": "Background jobs owner, retry and visible state",
+      "phase": 2,
+      "priority": "P1",
+      "size": "S"
+    },
+    "BE-02": {
+      "number": 548,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/548",
+      "title": "Jobs, retries, dead-letter and observability",
+      "phase": 2,
+      "priority": "P1",
+      "size": "S"
+    },
+    "CF-03": {
+      "number": 549,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/549",
+      "title": "Foreign payments",
+      "phase": 2,
+      "priority": "P1",
+      "size": "S"
+    },
+    "CF-04": {
+      "number": 550,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/550",
+      "title": "International bank sync",
+      "phase": 2,
+      "priority": "P1",
+      "size": "M"
+    },
+    "CF-05": {
+      "number": 551,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/551",
+      "title": "Cash, vouchers and prepaid",
+      "phase": 2,
+      "priority": "P1",
+      "size": "S"
+    },
+    "IN-02": {
+      "number": 552,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/552",
+      "title": "Scraper coverage lacks a uniform beta exit",
+      "phase": 2,
+      "priority": "P1",
+      "size": "S"
+    },
+    "IN-03": {
+      "number": 553,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/553",
+      "title": "Site-change and OTP failure states uneven",
+      "phase": 2,
+      "priority": "P1",
+      "size": "S"
+    },
+    "IN-04": {
+      "number": 554,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/554",
+      "title": "File variants and issuer fixtures incomplete",
+      "phase": 2,
+      "priority": "P1",
+      "size": "S"
+    },
+    "IN-05": {
+      "number": 555,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/555",
+      "title": "Email ingestion missing",
+      "phase": 2,
+      "priority": "P1",
+      "size": "M"
+    },
+    "IN-06": {
+      "number": 556,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/556",
+      "title": "SMS/Wallet/Shortcuts are documented but not a first-class pending source",
+      "phase": 2,
+      "priority": "P1",
+      "size": "S"
+    },
+    "IN-07": {
+      "number": 557,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/557",
+      "title": "Pension clearing-house and Har HaBituach need real samples",
+      "phase": 2,
+      "priority": "P1",
+      "size": "S"
+    },
+    "IN-08": {
+      "number": 558,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/558",
+      "title": "Broker and foreign-account coverage uneven",
+      "phase": 2,
+      "priority": "P1",
+      "size": "S"
+    },
+    "P-01": {
+      "number": 559,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/559",
+      "title": "International bank sync providers",
+      "phase": 2,
+      "priority": "P1",
+      "size": "M"
+    },
+    "P-02": {
+      "number": 560,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/560",
+      "title": "PDF statement AI parsing",
+      "phase": 2,
+      "priority": "P1",
+      "size": "S"
+    },
+    "P-20": {
+      "number": 561,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/561",
+      "title": "Bank connection UI states",
+      "phase": 2,
+      "priority": "P1",
+      "size": "S"
+    },
+    "P-21": {
+      "number": 562,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/562",
+      "title": "User-chosen sync hours",
+      "phase": 2,
+      "priority": "P1",
+      "size": "S"
+    },
+    "P-25": {
+      "number": 563,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/563",
+      "title": "Multi-provider and multi-country connections",
+      "phase": 2,
+      "priority": "P1",
+      "size": "S"
+    },
+    "A11Y-03": {
+      "number": 564,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/564",
+      "title": "Screen reader and live regions",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "A11Y-04": {
+      "number": 565,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/565",
+      "title": "200% zoom, contrast, reduced motion",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "A11Y-05": {
+      "number": 566,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/566",
+      "title": "RTL and mixed content",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "A11Y-06": {
+      "number": 567,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/567",
+      "title": "he/en/ru parity and no hardcoded copy",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "A11Y-09": {
+      "number": 568,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/568",
+      "title": "Accessibility statement and IS 5568",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "AI-06": {
+      "number": 569,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/569",
+      "title": "Memory UI",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "AI-09": {
+      "number": 570,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/570",
+      "title": "AI provider registry is not exhaustive",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "CF-26": {
+      "number": 571,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/571",
+      "title": "AI and MCP",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "DOC-09": {
+      "number": 572,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/572",
+      "title": "Knowledge center is not a sourced, versioned product",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "FE-01": {
+      "number": 573,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/573",
+      "title": "One data-fetching and state pattern",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "FE-02": {
+      "number": 574,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/574",
+      "title": "Component and state discipline",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "FE-03": {
+      "number": 575,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/575",
+      "title": "Performance and bundle budgets",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "FE-04": {
+      "number": 576,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/576",
+      "title": "Accessibility by default",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "FE-05": {
+      "number": 577,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/577",
+      "title": "Design system adoption",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "MCP-01": {
+      "number": 578,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/578",
+      "title": "External read-only MCP connector and Penny MCP server",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "OPS-03": {
+      "number": 579,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/579",
+      "title": "Visual matrix",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "OPS-04": {
+      "number": 580,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/580",
+      "title": "Performance budgets",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "P-04": {
+      "number": 581,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/581",
+      "title": "Receipt attachments",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "P-05": {
+      "number": 582,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/582",
+      "title": "Payee merge and merchant logos",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "P-06": {
+      "number": 583,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/583",
+      "title": "Budget by pay schedule",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "P-07": {
+      "number": 584,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/584",
+      "title": "Savings goal split across an account",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "P-10": {
+      "number": 585,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/585",
+      "title": "Dashboard widgets",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "P-11": {
+      "number": 586,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/586",
+      "title": "Net worth history stacked",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "P-16": {
+      "number": 587,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/587",
+      "title": "MCP access levels and revocable apps",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "P-17": {
+      "number": 588,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/588",
+      "title": "AI categorization with own model",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "P-28": {
+      "number": 589,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/589",
+      "title": "Bulk edit, split, search, filter, receipts",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "P-29": {
+      "number": 590,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/590",
+      "title": "Verify: Budget rollover and goals",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "P-30": {
+      "number": 591,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/591",
+      "title": "Verify: Subscription detection and reminders",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "PLAT-01": {
+      "number": 592,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/592",
+      "title": "Verify: PWA install and offline read",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "PLAT-02": {
+      "number": 593,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/593",
+      "title": "Real-device matrix",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "UX-02": {
+      "number": 594,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/594",
+      "title": "Loading, empty, error and stale states",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "UX-04": {
+      "number": 595,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/595",
+      "title": "Free-to-spend breakdown",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "UX-05": {
+      "number": 596,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/596",
+      "title": "Mobile first row and touch targets",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "UX-06": {
+      "number": 597,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/597",
+      "title": "Search, filter, bulk and undo",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "UX-07": {
+      "number": 598,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/598",
+      "title": "Onboarding and first run",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "UX-08": {
+      "number": 599,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/599",
+      "title": "Notifications and quiet hours",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "UX-12": {
+      "number": 600,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/600",
+      "title": "Budget and goals are not at the decision level",
+      "phase": 3,
+      "priority": "P1",
+      "size": "M"
+    },
+    "UX-13": {
+      "number": 601,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/601",
+      "title": "Calendar, planned and recurring are separate surfaces",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "UX-14": {
+      "number": 602,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/602",
+      "title": "Design and state discipline drifts",
+      "phase": 3,
+      "priority": "P1",
+      "size": "S"
+    },
+    "BOOK-01": {
+      "number": 603,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/603",
+      "title": "Salaried and self-employed bookkeeping is partial",
+      "phase": 4,
+      "priority": "P1",
+      "size": "L"
+    },
+    "CALC-01": {
+      "number": 604,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/604",
+      "title": "Calculator catalogue is partial and app-only",
+      "phase": 4,
+      "priority": "P1",
+      "size": "L"
+    },
+    "CF-06": {
+      "number": 605,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/605",
+      "title": "Real estate",
+      "phase": 4,
+      "priority": "P1",
+      "size": "S"
+    },
+    "CF-07": {
+      "number": 606,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/606",
+      "title": "Mortgage",
+      "phase": 4,
+      "priority": "P1",
+      "size": "S"
+    },
+    "CF-08": {
+      "number": 607,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/607",
+      "title": "Insurance",
+      "phase": 4,
+      "priority": "P1",
+      "size": "M"
+    },
+    "CF-09": {
+      "number": 608,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/608",
+      "title": "Car",
+      "phase": 4,
+      "priority": "P1",
+      "size": "S"
+    },
+    "CF-10": {
+      "number": 609,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/609",
+      "title": "Pension and study fund",
+      "phase": 4,
+      "priority": "P1",
+      "size": "S"
+    },
+    "CF-11": {
+      "number": 610,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/610",
+      "title": "Investments, RSU and crypto",
+      "phase": 4,
+      "priority": "P1",
+      "size": "M"
+    },
+    "CF-12": {
+      "number": 611,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/611",
+      "title": "Debt, BNPL and overdraft",
+      "phase": 4,
+      "priority": "P1",
+      "size": "S"
+    },
+    "CF-13": {
+      "number": 612,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/612",
+      "title": "Tax refunds",
+      "phase": 4,
+      "priority": "P1",
+      "size": "S"
+    },
+    "CF-14": {
+      "number": 613,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/613",
+      "title": "National Insurance",
+      "phase": 4,
+      "priority": "P1",
+      "size": "M"
+    },
+    "CF-15": {
+      "number": 614,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/614",
+      "title": "Financial rights",
+      "phase": 4,
+      "priority": "P1",
+      "size": "M"
+    },
+    "CF-16": {
+      "number": 615,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/615",
+      "title": "Bookkeeping",
+      "phase": 4,
+      "priority": "P1",
+      "size": "M"
+    },
+    "CF-18": {
+      "number": 616,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/616",
+      "title": "Reserve duty financial",
+      "phase": 4,
+      "priority": "P1",
+      "size": "M"
+    },
+    "CF-22": {
+      "number": 617,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/617",
+      "title": "Business and self-employed",
+      "phase": 4,
+      "priority": "P1",
+      "size": "S"
+    },
+    "CF-25": {
+      "number": 618,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/618",
+      "title": "Calculators and public website",
+      "phase": 4,
+      "priority": "P1",
+      "size": "S"
+    },
+    "DOM-02": {
+      "number": 619,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/619",
+      "title": "Verify: Pension liquidity, decumulation, bridge",
+      "phase": 4,
+      "priority": "P1",
+      "size": "S"
+    },
+    "DOM-03": {
+      "number": 620,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/620",
+      "title": "Verify: Portfolio analytics and corporate actions",
+      "phase": 4,
+      "priority": "P1",
+      "size": "S"
+    },
+    "DOM-04": {
+      "number": 621,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/621",
+      "title": "Verify: Housing and debt cockpits",
+      "phase": 4,
+      "priority": "P1",
+      "size": "S"
+    },
+    "DOM-06": {
+      "number": 622,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/622",
+      "title": "Self-employed P&L, VAT, reserve, accountant export",
+      "phase": 4,
+      "priority": "P1",
+      "size": "S"
+    },
+    "DOM-07": {
+      "number": 623,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/623",
+      "title": "Rights and benefits eligibility engine",
+      "phase": 4,
+      "priority": "P1",
+      "size": "S"
+    },
+    "DOM-08": {
+      "number": 624,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/624",
+      "title": "Decision journal and outcome tracking",
+      "phase": 4,
+      "priority": "P1",
+      "size": "S"
+    },
+    "DOM-13": {
+      "number": 625,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/625",
+      "title": "National Insurance and tax-refund center",
+      "phase": 4,
+      "priority": "P1",
+      "size": "L"
+    },
+    "MC-08": {
+      "number": 626,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/626",
+      "title": "VAT, business share and deleted/foreign rows residual",
+      "phase": 4,
+      "priority": "P1",
+      "size": "M"
+    },
+    "P-14": {
+      "number": 627,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/627",
+      "title": "Vehicles and ventures",
+      "phase": 4,
+      "priority": "P1",
+      "size": "S"
+    },
+    "RES-01": {
+      "number": 628,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/628",
+      "title": "Reserve duty financial module is missing",
+      "phase": 4,
+      "priority": "P1",
+      "size": "L"
+    },
+    "RIGHTS-01": {
+      "number": 629,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/629",
+      "title": "No structured rights catalogue with monetary value",
+      "phase": 4,
+      "priority": "P1",
+      "size": "S"
+    },
+    "RIGHTS-02": {
+      "number": 630,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/630",
+      "title": "Tax refunds and National Insurance rights are scattered",
+      "phase": 4,
+      "priority": "P1",
+      "size": "S"
+    },
+    "RIGHTS-03": {
+      "number": 631,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/631",
+      "title": "Work and pension rights are partial",
+      "phase": 4,
+      "priority": "P1",
+      "size": "S"
+    },
+    "RIGHTS-04": {
+      "number": 632,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/632",
+      "title": "Family and housing rights are partial",
+      "phase": 4,
+      "priority": "P1",
+      "size": "S"
+    },
+    "RIGHTS-05": {
+      "number": 633,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/633",
+      "title": "Insurance and consumer rights are partial",
+      "phase": 4,
+      "priority": "P1",
+      "size": "S"
+    },
+    "RIGHTS-08": {
+      "number": 634,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/634",
+      "title": "Employment rights are partial",
+      "phase": 4,
+      "priority": "P1",
+      "size": "S"
+    },
+    "RIGHTS-10": {
+      "number": 635,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/635",
+      "title": "Reserve duty financial entitlements are missing",
+      "phase": 4,
+      "priority": "P1",
+      "size": "S"
+    },
+    "RIGHTS-14": {
+      "number": 636,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/636",
+      "title": "Rights engine has no eligibility signal or deadline",
+      "phase": 4,
+      "priority": "P1",
+      "size": "M"
+    },
+    "CF-17": {
+      "number": 637,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/637",
+      "title": "New immigrants and returning residents",
+      "phase": 5,
+      "priority": "P1",
+      "size": "S"
+    },
+    "CF-20": {
+      "number": 638,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/638",
+      "title": "Estate and documents",
+      "phase": 5,
+      "priority": "P1",
+      "size": "M"
+    },
+    "HH-01": {
+      "number": 639,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/639",
+      "title": "Profiles, roles and permissions",
+      "phase": 5,
+      "priority": "P1",
+      "size": "S"
+    },
+    "HH-04": {
+      "number": 640,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/640",
+      "title": "Support and custody obligations",
+      "phase": 5,
+      "priority": "P1",
+      "size": "S"
+    },
+    "HH-06": {
+      "number": 641,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/641",
+      "title": "Life-stage checklists and modes",
+      "phase": 5,
+      "priority": "P1",
+      "size": "S"
+    },
+    "HH-08": {
+      "number": 642,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/642",
+      "title": "Beneficiary review across products",
+      "phase": 5,
+      "priority": "P1",
+      "size": "S"
+    },
+    "HH-13": {
+      "number": 643,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/643",
+      "title": "Partner onboarding is not a first-class flow",
+      "phase": 5,
+      "priority": "P1",
+      "size": "S"
+    },
+    "HH-15": {
+      "number": 644,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/644",
+      "title": "Revoke, split and \"my share\" export are partial",
+      "phase": 5,
+      "priority": "P1",
+      "size": "S"
+    },
+    "HH-16": {
+      "number": 645,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/645",
+      "title": "Joint card and authorized-user card are not modeled",
+      "phase": 5,
+      "priority": "P1",
+      "size": "S"
+    },
+    "HH-18": {
+      "number": 646,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/646",
+      "title": "Credential share consent and audit are missing",
+      "phase": 5,
+      "priority": "P1",
+      "size": "S"
+    },
+    "P-18": {
+      "number": 647,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/647",
+      "title": "Family sharing granularity",
+      "phase": 5,
+      "priority": "P1",
+      "size": "S"
+    },
+    "PS-01": {
+      "number": 648,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/648",
+      "title": "Person statuses are not a coverage matrix",
+      "phase": 5,
+      "priority": "P1",
+      "size": "L"
+    },
+    "RIGHTS-09": {
+      "number": 649,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/649",
+      "title": "New immigrant and returning resident rights are missing",
+      "phase": 5,
+      "priority": "P1",
+      "size": "S"
+    },
+    "DOC-08": {
+      "number": 650,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/650",
+      "title": "Bus factor",
+      "phase": 6,
+      "priority": "P1",
+      "size": "S"
+    },
+    "MKT-04": {
+      "number": 651,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/651",
+      "title": "Native review",
+      "phase": 6,
+      "priority": "P1",
+      "size": "S"
+    },
+    "MKT-05": {
+      "number": 652,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/652",
+      "title": "Support SLA and feedback loop",
+      "phase": 6,
+      "priority": "P1",
+      "size": "S"
+    },
+    "MKT-06": {
+      "number": 653,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/653",
+      "title": "Public trust page and transparency",
+      "phase": 6,
+      "priority": "P1",
+      "size": "S"
+    },
+    "MKT-07": {
+      "number": 654,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/654",
+      "title": "Market 10/10 claim",
+      "phase": 6,
+      "priority": "P1",
+      "size": "S"
+    },
+    "MKT-08": {
+      "number": 655,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/655",
+      "title": "Sustainability",
+      "phase": 6,
+      "priority": "P1",
+      "size": "S"
+    },
+    "WEB-01": {
+      "number": 656,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/656",
+      "title": "Public calculator surface is thin",
+      "phase": 6,
+      "priority": "P1",
+      "size": "L"
+    },
+    "API-06": {
+      "number": 657,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/657",
+      "title": "Graceful shutdown and task drain",
+      "phase": 1,
+      "priority": "P2",
+      "size": "S"
+    },
+    "HK-08": {
+      "number": 658,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/658",
+      "title": "Repo and branch hygiene",
+      "phase": 1,
+      "priority": "P2",
+      "size": "S"
+    },
+    "HK-09": {
+      "number": 659,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/659",
+      "title": "CI hygiene",
+      "phase": 1,
+      "priority": "P2",
+      "size": "S"
+    },
+    "PLAT-05": {
+      "number": 660,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/660",
+      "title": "Crash and diagnostics opt-in",
+      "phase": 1,
+      "priority": "P2",
+      "size": "S"
+    },
+    "API-04": {
+      "number": 661,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/661",
+      "title": "Pagination, sort and filter",
+      "phase": 2,
+      "priority": "P2",
+      "size": "S"
+    },
+    "API-07": {
+      "number": 662,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/662",
+      "title": "API versioning and deprecation",
+      "phase": 2,
+      "priority": "P2",
+      "size": "S"
+    },
+    "BE-05": {
+      "number": 663,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/663",
+      "title": "Graceful shutdown and task drain",
+      "phase": 2,
+      "priority": "P2",
+      "size": "S"
+    },
+    "DB-10": {
+      "number": 664,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/664",
+      "title": "Schema docs and ERD",
+      "phase": 2,
+      "priority": "P2",
+      "size": "S"
+    },
+    "DOC-02": {
+      "number": 665,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/665",
+      "title": "API and component docs",
+      "phase": 2,
+      "priority": "P2",
+      "size": "S"
+    },
+    "IN-09": {
+      "number": 666,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/666",
+      "title": "Local connector SDK has a contract but no community path",
+      "phase": 2,
+      "priority": "P2",
+      "size": "S"
+    },
+    "IN-10": {
+      "number": 667,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/667",
+      "title": "AISP/consent flow not available to a normal user",
+      "phase": 2,
+      "priority": "P2",
+      "size": "M"
+    },
+    "P-03": {
+      "number": 668,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/668",
+      "title": "Microsoft Money import",
+      "phase": 2,
+      "priority": "P2",
+      "size": "S"
+    },
+    "P-26": {
+      "number": 669,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/669",
+      "title": "First-sync history window",
+      "phase": 2,
+      "priority": "P2",
+      "size": "S"
+    },
+    "A11Y-08": {
+      "number": 670,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/670",
+      "title": "Glossary and terminology",
+      "phase": 3,
+      "priority": "P2",
+      "size": "S"
+    },
+    "AI-05": {
+      "number": 671,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/671",
+      "title": "Cost visibility",
+      "phase": 3,
+      "priority": "P2",
+      "size": "S"
+    },
+    "AI-08": {
+      "number": 672,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/672",
+      "title": "MCP community tools",
+      "phase": 3,
+      "priority": "P2",
+      "size": "S"
+    },
+    "ARCH-02": {
+      "number": 673,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/673",
+      "title": "God files and high complexity",
+      "phase": 3,
+      "priority": "P2",
+      "size": "S"
+    },
+    "DB-06": {
+      "number": 674,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/674",
+      "title": "Index and query plan at 100k rows",
+      "phase": 3,
+      "priority": "P2",
+      "size": "S"
+    },
+    "DB-11": {
+      "number": 675,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/675",
+      "title": "Database size and vacuum",
+      "phase": 3,
+      "priority": "P2",
+      "size": "S"
+    },
+    "DOC-07": {
+      "number": 676,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/676",
+      "title": "Bilingual docs",
+      "phase": 3,
+      "priority": "P2",
+      "size": "S"
+    },
+    "FE-06": {
+      "number": 677,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/677",
+      "title": "No duplicate surfaces",
+      "phase": 3,
+      "priority": "P2",
+      "size": "S"
+    },
+    "P-08": {
+      "number": 678,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/678",
+      "title": "Project, trip and renovation trackers",
+      "phase": 3,
+      "priority": "P2",
+      "size": "S"
+    },
+    "P-09": {
+      "number": 679,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/679",
+      "title": "Pivot tables and saved views",
+      "phase": 3,
+      "priority": "P2",
+      "size": "S"
+    },
+    "PLAT-03": {
+      "number": 680,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/680",
+      "title": "Safari and iOS storage limits",
+      "phase": 3,
+      "priority": "P2",
+      "size": "S"
+    },
+    "UX-09": {
+      "number": 681,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/681",
+      "title": "Product sprawl and duplicate pages",
+      "phase": 3,
+      "priority": "P2",
+      "size": "S"
+    },
+    "UX-10": {
+      "number": 682,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/682",
+      "title": "God components",
+      "phase": 3,
+      "priority": "P2",
+      "size": "S"
+    },
+    "UX-11": {
+      "number": 683,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/683",
+      "title": "Print and export views",
+      "phase": 3,
+      "priority": "P2",
+      "size": "S"
+    },
+    "CF-24": {
+      "number": 684,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/684",
+      "title": "Government obligations",
+      "phase": 4,
+      "priority": "P2",
+      "size": "M"
+    },
+    "DOM-05": {
+      "number": 685,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/685",
+      "title": "Insurance coverage map and duplicates",
+      "phase": 4,
+      "priority": "P2",
+      "size": "S"
+    },
+    "DOM-09": {
+      "number": 686,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/686",
+      "title": "Subscription review workflow",
+      "phase": 4,
+      "priority": "P2",
+      "size": "S"
+    },
+    "DOM-10": {
+      "number": 687,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/687",
+      "title": "Goal conflict and opportunity cost",
+      "phase": 4,
+      "priority": "P2",
+      "size": "S"
+    },
+    "IN-12": {
+      "number": 688,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/688",
+      "title": "Insurance OCR and claims tracking missing",
+      "phase": 4,
+      "priority": "P2",
+      "size": "S"
+    },
+    "P-12": {
+      "number": 689,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/689",
+      "title": "Investment benchmarks",
+      "phase": 4,
+      "priority": "P2",
+      "size": "S"
+    },
+    "P-13": {
+      "number": 690,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/690",
+      "title": "Price alerts",
+      "phase": 4,
+      "priority": "P2",
+      "size": "S"
+    },
+    "P-15": {
+      "number": 691,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/691",
+      "title": "FIRE planner",
+      "phase": 4,
+      "priority": "P2",
+      "size": "S"
+    },
+    "RIGHTS-06": {
+      "number": 692,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/692",
+      "title": "Health and care rights are missing",
+      "phase": 4,
+      "priority": "P2",
+      "size": "S"
+    },
+    "RIGHTS-07": {
+      "number": 693,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/693",
+      "title": "Education rights are missing",
+      "phase": 4,
+      "priority": "P2",
+      "size": "S"
+    },
+    "RIGHTS-12": {
+      "number": 694,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/694",
+      "title": "Property, vehicle, savings and credit rights are partial",
+      "phase": 4,
+      "priority": "P2",
+      "size": "S"
+    },
+    "RIGHTS-13": {
+      "number": 695,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/695",
+      "title": "Digital and consumer refunds are missing",
+      "phase": 4,
+      "priority": "P2",
+      "size": "S"
+    },
+    "CF-23": {
+      "number": 696,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/696",
+      "title": "Person loans and receivables",
+      "phase": 5,
+      "priority": "P2",
+      "size": "S"
+    },
+    "DOM-12": {
+      "number": 697,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/697",
+      "title": "Multi-domain scenario engine",
+      "phase": 5,
+      "priority": "P2",
+      "size": "S"
+    },
+    "HH-09": {
+      "number": 698,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/698",
+      "title": "Divorce, single parent, roommate, blended",
+      "phase": 5,
+      "priority": "P2",
+      "size": "S"
+    },
+    "HH-17": {
+      "number": 699,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/699",
+      "title": "Per-member budget and goal are partial",
+      "phase": 5,
+      "priority": "P2",
+      "size": "S"
+    },
+    "RIGHTS-11": {
+      "number": 700,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/700",
+      "title": "Bereavement, widowhood and estate rights are partial",
+      "phase": 5,
+      "priority": "P2",
+      "size": "S"
+    }
+  }
+}

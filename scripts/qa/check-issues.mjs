@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..", "..");
 const ledgerPath = resolve(root, "docs/qa/v2-issue-ledger.json");
+const registerPath = resolve(root, "docs/roadmap/issues-2027.json");
 const repo = process.env.PENNY_ISSUE_REPO || "Sergey-Bar/Penny";
 const coverageOnly = process.argv.includes("--coverage-only");
+const phaseEpicKeys = ["EPIC-P0", "EPIC-P1", "EPIC-P2", "EPIC-P3", "EPIC-P4", "EPIC-P5", "EPIC-P6"];
 
 function fail(message) {
   console.error(`check:issues: ${message}`);
@@ -18,6 +20,32 @@ try {
   ledger = JSON.parse(readFileSync(ledgerPath, "utf8"));
 } catch (error) {
   fail(`cannot read ${ledgerPath}: ${error.message}`);
+}
+
+let register = null;
+if (existsSync(registerPath)) {
+  try {
+    register = JSON.parse(readFileSync(registerPath, "utf8"));
+  } catch (error) {
+    fail(`cannot read ${registerPath}: ${error.message}`);
+  }
+  if (!Array.isArray(register.issues)) fail("issues-2027 register must have an issues array");
+  const ids = new Set();
+  for (const issue of register.issues) {
+    if (!issue.id || ids.has(issue.id))
+      fail(`2027 register has a missing or duplicate id: ${issue.id}`);
+    ids.add(issue.id);
+    if (![0, 1, 2, 3, 4, 5, 6].includes(issue.phase)) fail(`2027 ${issue.id} has invalid phase`);
+    if (!["P0", "P1", "P2", "P3"].includes(issue.priority))
+      fail(`2027 ${issue.id} has invalid priority`);
+    if (!["S", "M", "L"].includes(issue.size)) fail(`2027 ${issue.id} has invalid size`);
+    if (!issue.milestone) fail(`2027 ${issue.id} has no milestone`);
+  }
+  if (register.counts?.total !== register.issues.length) {
+    fail(
+      `2027 register counts.total is ${register.counts?.total}, issues are ${register.issues.length}`,
+    );
+  }
 }
 
 if (ledger.release !== "2.0.0") fail(`ledger release is ${ledger.release}, expected 2.0.0`);
@@ -52,8 +80,9 @@ for (const [phase, meta] of Object.entries(ledger.phases || {})) {
 }
 
 if (coverageOnly) {
+  const suffix = register ? `, 2027 register ${register.issues.length} issues` : "";
   console.log(
-    `check:issues: coverage ok — ${ledger.issues.length} issues, ${numbers.size} unique, phases consistent`,
+    `check:issues: coverage ok — ${ledger.issues.length} historical issues${suffix}, ${numbers.size} unique, phases consistent`,
   );
   process.exit(0);
 }
@@ -70,9 +99,9 @@ try {
       "--state",
       "all",
       "--limit",
-      "500",
+      "1000",
       "--json",
-      "number,state,title",
+      "number,state,title,labels,milestone",
     ],
     { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 },
   );
@@ -83,10 +112,23 @@ try {
 
 const live = new Map(all.map((issue) => [issue.number, issue]));
 const open = all.filter((issue) => issue.state === "OPEN");
-const missingFromLedger = open.filter((issue) => !numbers.has(issue.number));
+const allowedKeys = new Set();
+if (register) {
+  for (const issue of register.issues) allowedKeys.add(`roadmap:${issue.id}`);
+  for (const key of phaseEpicKeys) allowedKeys.add(`roadmap:${key}`);
+  allowedKeys.add("roadmap:INDEX");
+}
+const carriesRegisteredKey = (issue) =>
+  (issue.labels || []).some((label) => allowedKeys.has(label.name));
+
+const missingFromLedger = open.filter(
+  (issue) => !numbers.has(issue.number) && !carriesRegisteredKey(issue),
+);
 if (missingFromLedger.length > 0) {
   fail(
-    `open issues missing from the ledger: ${missingFromLedger.map((i) => `#${i.number}`).join(", ")}`,
+    `open issues missing from a ledger or the 2027 register: ${missingFromLedger
+      .map((i) => `#${i.number}`)
+      .join(", ")}`,
   );
 }
 
@@ -96,19 +138,68 @@ if (unknown.length > 0) {
   fail(`ledger issues not found on GitHub: ${unknown.map((i) => `#${i.number}`).join(", ")}`);
 }
 if (stillOpen.length > 0) {
-  fail(
-    `${stillOpen.length} ledger issue(s) still open: ${stillOpen.map((i) => `#${i.number}`).join(", ")}`,
-  );
+  const message = `${stillOpen.length} historical ledger issue(s) still open: ${stillOpen
+    .map((i) => `#${i.number}`)
+    .join(", ")}`;
+  if (register) console.warn(`check:issues: warning — ${message} (archived backlog)`);
+  else fail(message);
 }
 
 for (const issue of ledger.issues) {
   if (issue.status !== "closed") {
-    fail(
-      `ledger issue #${issue.number} is still marked ${issue.status}; update the ledger with evidence`,
-    );
+    const message = `ledger issue #${issue.number} is still marked ${issue.status}; update the ledger with evidence`;
+    if (register) console.warn(`check:issues: warning — ${message}`);
+    else fail(message);
   }
 }
 
-console.log(
-  `check:issues: ok — GitHub has 0 open issues and all ${ledger.issues.length} are closed`,
-);
+if (register) {
+  const byKey = new Map();
+  for (const issue of all) {
+    for (const label of issue.labels || []) {
+      if (!label.name.startsWith("roadmap:")) continue;
+      const key = label.name.slice("roadmap:".length);
+      if (!allowedKeys.has(label.name)) continue;
+      byKey.set(key, [...(byKey.get(key) || []), issue]);
+    }
+  }
+  const problems = [];
+  for (const issue of register.issues) {
+    const found = byKey.get(issue.id) || [];
+    if (found.length !== 1) {
+      problems.push(`${issue.id} has ${found.length} live issues (expected 1)`);
+      continue;
+    }
+    const liveIssue = found[0];
+    if (liveIssue.state !== "OPEN") problems.push(`${issue.id} #${liveIssue.number} is not open`);
+    const names = new Set((liveIssue.labels || []).map((label) => label.name));
+    for (const required of [
+      `priority:${issue.priority}`,
+      `phase:${issue.phase}`,
+      `size:${issue.size}`,
+    ]) {
+      if (!names.has(required))
+        problems.push(`${issue.id} #${liveIssue.number} is missing ${required}`);
+    }
+    if (liveIssue.milestone?.title !== issue.milestone) {
+      problems.push(
+        `${issue.id} #${liveIssue.number} milestone is ${liveIssue.milestone?.title || "none"}, expected ${issue.milestone}`,
+      );
+    }
+  }
+  for (const key of phaseEpicKeys) {
+    const found = byKey.get(key) || [];
+    if (found.length !== 1) problems.push(`${key} has ${found.length} live epics (expected 1)`);
+    else if (found[0].state !== "OPEN") problems.push(`${key} #${found[0].number} is not open`);
+  }
+  if (problems.length > 0) {
+    fail(`2027 register mismatch:\n- ${problems.slice(0, 20).join("\n- ")}`);
+  }
+  console.log(
+    `check:issues: ok — ${ledger.issues.length} historical issues mirrored, 2027 register ${register.issues.length} issues and ${phaseEpicKeys.length} epics mirrored; ${open.length} open issues are registered or historical`,
+  );
+} else {
+  console.log(
+    `check:issues: ok — GitHub has 0 open issues and all ${ledger.issues.length} are closed`,
+  );
+}
