@@ -65,4 +65,4 @@ shortcuts and the maskable icon. `scripts/parity/pwa-check.mjs` prints the resul
 | 21 | Offline read | Airplane mode after first load | Offline shell, clear "no connection" state, no stale financial data | Offline screenshot |
 | 22 | Restore | Restore the encrypted backup on a second device | Same household data, sync log visible | Restore test plus screenshot |
 
-Physical-device rows 20–22 are part of the release checklist; row 19 is automated in Chromium.
+Physical-device rows 20-22 are part of the release checklist; row 19 is automated in Chromium.
