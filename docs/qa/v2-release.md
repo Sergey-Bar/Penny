@@ -27,10 +27,10 @@ run blocks the tag; it is not waived. Update the measured value, not the intent.
 | Docs/release   | README/ROADMAP/CHANGELOG/docs/website consistent; release notes from CHANGELOG                                            | `npm run check:release`, docs link check                                                            | Pending |
 
 **Latest measured state (commit `2440cee8`, 2026-12-08):** `npm run qa:all` is green — 5,997 unit
-tests passed / 1 skipped, 327 component tests passed, server coverage 95.92 / 90.11 / 96.64 /
-97.44, component lines 21.68, security gate green. The remaining Pending rows (visual, a11y,
+tests passed / 1 skipped, 327 component tests passed, server coverage 95.92 / 90.10 / 96.61 /
+97.45, component lines 21.68, security gate green. The remaining Pending rows (visual, a11y,
 performance, reliability, install matrix) have not been run on this batch, and `check:issues`
-correctly reports 51 open issues. External dependencies D1–D6 block the tag.
+correctly reports 6 open issues. External dependencies D1–D6 block the tag.
 
 ## Release ritual (order)
 
