@@ -31,7 +31,9 @@ function seedTransaction(db: Database.Database): number {
 function seedCategory(db: Database.Database): number {
   // A new workspace ships with seeded expense categories; reuse the first expense one.
   const existing = db
-    .prepare("SELECT id FROM categories WHERE workspace_id = ? AND kind = 'expense' ORDER BY id LIMIT 1")
+    .prepare(
+      "SELECT id FROM categories WHERE workspace_id = ? AND kind = 'expense' ORDER BY id LIMIT 1",
+    )
     .get(workspaceId) as { id: number } | undefined;
   if (existing) return existing.id;
   db.prepare(
