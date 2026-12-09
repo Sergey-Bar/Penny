@@ -7,6 +7,7 @@
  * skipped and unmapped rows before anything is written.
  */
 import { splitCsvLine } from "@/lib/pension-clearing";
+import type { ImportMapping } from "./types";
 
 export type AppSourceId = "ynab" | "wallet" | "actual" | "firefly" | "israeli-template";
 
@@ -128,6 +129,35 @@ export function resolveColumns(preset: AppImportPreset, header: string[]): Recor
     if (index >= 0) out[field] = index;
   }
   return out;
+}
+
+/**
+ * Build the full parser mapping for an app export: the columns it found, its date order and its
+ * sign convention. A preset that separates outflow and inflow uses the explicit convention.
+ */
+export function appPresetMapping(
+  preset: AppImportPreset,
+  header: string[],
+  base: ImportMapping,
+): {
+  mapping: ImportMapping;
+  dateOrder: AppImportPreset["dateOrder"];
+  signConvention: "explicit" | "bankSigned";
+} {
+  const found = resolveColumns(preset, header);
+  const mapping = { ...base };
+  for (const key of ["date", "description", "amount", "memo"] as const) {
+    if (found[key] != null) mapping[key] = found[key];
+  }
+  if (found.category != null) mapping.categoryRaw = found.category;
+  if (found.account != null) mapping.accountRaw = found.account;
+  if (found.outflow != null) mapping.debit = found.outflow;
+  if (found.inflow != null) mapping.credit = found.inflow;
+  return {
+    mapping,
+    dateOrder: preset.dateOrder,
+    signConvention: found.outflow != null || found.inflow != null ? "explicit" : "bankSigned",
+  };
 }
 
 export interface AppImportRow {

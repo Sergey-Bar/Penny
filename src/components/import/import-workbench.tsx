@@ -14,8 +14,7 @@ import { apiFetch } from "@/lib/api";
 import { SourcePicker } from "@/components/import/source-picker";
 import {
   APP_IMPORT_PRESETS,
-  appPreset,
-  resolveColumns,
+  appPresetMapping,
   type AppImportPreset,
 } from "@/lib/import/app-presets";
 import { ImportGrid } from "@/components/import/import-grid";
@@ -401,22 +400,12 @@ export function ImportWorkbench({ defaultAccountLabel }: { defaultAccountLabel?:
 
   /** Apply a known app export: map its columns, date order and sign, then re-parse. */
   const applyAppPreset = (preset: AppImportPreset) => {
-    if (!parse) return;
-    const found = resolveColumns(preset, parse.header.cells);
-    const next = { ...(mapping ?? emptyImportMapping()) };
-    for (const key of ["date", "description", "amount", "memo"] as const) {
-      if (found[key] != null) next[key] = found[key];
-    }
-    if (found.category != null) next.categoryRaw = found.category;
-    if (found.account != null) next.accountRaw = found.account;
-    if (found.outflow != null) next.debit = found.outflow;
-    if (found.inflow != null) next.credit = found.inflow;
-    const explicit = found.outflow != null || found.inflow != null;
-    reparse({
-      mapping: next,
-      dateOrder: preset.dateOrder,
-      signConvention: explicit ? "explicit" : "bankSigned",
-    });
+    const next = appPresetMapping(
+      preset,
+      parse?.header.cells ?? [],
+      mapping ?? emptyImportMapping(),
+    );
+    reparse(next);
   };
 
   const reparse = (patch: Record<string, unknown> = {}) => {
@@ -1009,10 +998,9 @@ export function ImportWorkbench({ defaultAccountLabel }: { defaultAccountLabel?:
                   variant="outline"
                   size="sm"
                   disabled={!appPresetId}
-                  onClick={() => {
-                    const preset = appPreset(appPresetId);
-                    if (preset) applyAppPreset(preset);
-                  }}
+                  onClick={() =>
+                    applyAppPreset(APP_IMPORT_PRESETS.find((preset) => preset.id === appPresetId)!)
+                  }
                 >
                   {t("appPresetApply")}
                 </Button>

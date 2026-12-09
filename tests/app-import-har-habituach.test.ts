@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   APP_IMPORT_PRESETS,
   appPreset,
+  appPresetMapping,
   applyCategoryMapping,
   dryRunCounts,
   fingerprint,
@@ -9,6 +10,7 @@ import {
   rememberCategoryMapping,
   resolveColumns,
 } from "@/lib/import/app-presets";
+import { emptyImportMapping } from "@/lib/import/profile";
 import {
   HAR_HABITUACH_REGISTRY_URL,
   matchRegistryPolicy,
@@ -251,5 +253,36 @@ describe("Har HaBituach Excel export", () => {
   it("returns an error for an empty workbook", async () => {
     const xlsx = await zipXlsx([["insurer", "type"]]);
     expect(await parseHarHaBituachXlsx(xlsx)).toContain("header");
+  });
+});
+
+describe("app preset mapping", () => {
+  it("maps every optional column and chooses the explicit sign for inflow/outflow", () => {
+    const result = appPresetMapping(
+      appPreset("ynab")!,
+      ["Date", "Payee", "Outflow", "Inflow", "Category", "Account", "Memo"],
+      emptyImportMapping(),
+    );
+    expect(result.mapping).toMatchObject({
+      date: 0,
+      description: 1,
+      debit: 2,
+      credit: 3,
+      categoryRaw: 4,
+      accountRaw: 5,
+      memo: 6,
+    });
+    expect(result.signConvention).toBe("explicit");
+    expect(result.dateOrder).toBe("mdy");
+  });
+
+  it("keeps the amount sign for a single-amount export", () => {
+    const result = appPresetMapping(
+      appPreset("wallet")!,
+      ["Date", "Note", "Amount", "Category"],
+      emptyImportMapping(),
+    );
+    expect(result.mapping.amount).toBe(2);
+    expect(result.signConvention).toBe("bankSigned");
   });
 });
