@@ -7762,6 +7762,10 @@
       "open": "Open",
       "retry": "Retry"
     },
+    "appPreset": "Import from another finance app",
+    "appPresetNone": "Choose a format",
+    "appPresetApply": "Apply format",
+    "appPresetHint": "Choose the format you exported (register, Wallet, Actual, Firefly or the household template), then apply. The mapping is re-read from the header and you can still edit it.",
     "mapping": {
       "title": "Column mapping and settings",
       "rows": "{count} rows",

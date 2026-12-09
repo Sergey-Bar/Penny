@@ -8,9 +8,16 @@ import { Loader2, Plus, RotateCcw, Undo2 } from "lucide-react";
 import { israelToday } from "@/lib/dates";
 import { randomId } from "@/lib/random-id";
 import { clearDefaultAccountStamp, statementBalanceAccount } from "@/lib/import/draft";
+import { emptyImportMapping } from "@/lib/import/profile";
 import { normalizeImportRow } from "@/lib/import/normalize";
 import { apiFetch } from "@/lib/api";
 import { SourcePicker } from "@/components/import/source-picker";
+import {
+  APP_IMPORT_PRESETS,
+  appPreset,
+  resolveColumns,
+  type AppImportPreset,
+} from "@/lib/import/app-presets";
 import { ImportGrid } from "@/components/import/import-grid";
 import { SummaryBar } from "@/components/import/summary-bar";
 import { Button } from "@/components/ui/button";
@@ -183,6 +190,7 @@ export function ImportWorkbench({ defaultAccountLabel }: { defaultAccountLabel?:
   const [parse, setParse] = useState<ParseDto | null>(null);
   const [drafts, setDrafts] = useState<ImportDraftRow[]>([]);
   const [mapping, setMapping] = useState<ImportMapping | null>(null);
+  const [appPresetId, setAppPresetId] = useState("");
   const [dateOrder, setDateOrder] = useState<"dmy" | "mdy" | "ymd">("dmy");
   const [signConvention, setSignConvention] = useState<SignConvention>("bankSigned");
   const [accountId, setAccountId] = useState<number | null>(null);
@@ -389,6 +397,26 @@ export function ImportWorkbench({ defaultAccountLabel }: { defaultAccountLabel?:
     } finally {
       setParsing(false);
     }
+  };
+
+  /** Apply a known app export: map its columns, date order and sign, then re-parse. */
+  const applyAppPreset = (preset: AppImportPreset) => {
+    if (!parse) return;
+    const found = resolveColumns(preset, parse.header.cells);
+    const next = { ...(mapping ?? emptyImportMapping()) };
+    for (const key of ["date", "description", "amount", "memo"] as const) {
+      if (found[key] != null) next[key] = found[key];
+    }
+    if (found.category != null) next.categoryRaw = found.category;
+    if (found.account != null) next.accountRaw = found.account;
+    if (found.outflow != null) next.debit = found.outflow;
+    if (found.inflow != null) next.credit = found.inflow;
+    const explicit = found.outflow != null || found.inflow != null;
+    reparse({
+      mapping: next,
+      dateOrder: preset.dateOrder,
+      signConvention: explicit ? "explicit" : "bankSigned",
+    });
   };
 
   const reparse = (patch: Record<string, unknown> = {}) => {
@@ -958,6 +986,38 @@ export function ImportWorkbench({ defaultAccountLabel }: { defaultAccountLabel?:
                   </Button>
                 </div>
               )}
+
+              <div className="flex flex-wrap items-end gap-2 rounded-xl border border-border bg-muted/30 p-3">
+                <div className="min-w-48 flex-1 space-y-1.5">
+                  <Label htmlFor="import-app-preset">{t("appPreset")}</Label>
+                  <select
+                    id="import-app-preset"
+                    value={appPresetId}
+                    onChange={(event) => setAppPresetId(event.target.value)}
+                    className="h-9 w-full rounded-md border border-input bg-background px-2 text-footnote"
+                  >
+                    <option value="">{t("appPresetNone")}</option>
+                    {APP_IMPORT_PRESETS.map((preset) => (
+                      <option key={preset.id} value={preset.id}>
+                        {preset.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={!appPresetId}
+                  onClick={() => {
+                    const preset = appPreset(appPresetId);
+                    if (preset) applyAppPreset(preset);
+                  }}
+                >
+                  {t("appPresetApply")}
+                </Button>
+                <p className="w-full text-caption text-muted-foreground">{t("appPresetHint")}</p>
+              </div>
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {MAPPING_FIELDS.map((field) => (
