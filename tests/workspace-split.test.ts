@@ -11,7 +11,6 @@ import { applySplit, previewSplit } from "@/server/household/split";
 
 let workspaceId = 1;
 let firstAccount = 0;
-let secondAccount = 0;
 
 function seedAccount(number: string): number {
   holder.db
@@ -42,7 +41,7 @@ beforeEach(() => {
   holder.db.pragma("foreign_keys = ON");
   workspaceId = createWorkspace("Split test").id;
   firstAccount = seedAccount("111");
-  secondAccount = seedAccount("222");
+  seedAccount("222");
   seedTransaction("111");
   seedTransaction("222");
   holder.db
