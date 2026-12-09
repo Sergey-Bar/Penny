@@ -1157,8 +1157,8 @@
       "phase": 6,
       "wave": "6",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "PWA manifest/service worker/offline verified; install matrix rows; docs/qa/install-matrix.md."
     },
     {
       "number": 234,
@@ -1202,8 +1202,8 @@
       "phase": 6,
       "wave": "6",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Keyboard-only Chromium walkthrough and a11y suites; docs/qa/v2-keyboard.md."
     },
     {
       "number": 239,
