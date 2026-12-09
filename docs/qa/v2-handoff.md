@@ -26,9 +26,9 @@ Read the whole plan first. It wins over this note.
 - Last green run: `npm run test:unit` — **5,997 passed / 1 skipped**; typecheck, lint, format,
   encoding, tokens, release, knip, OpenAPI, security gate, server and component coverage green.
 
-## Remaining issues (3)
+## Remaining issues (2)
 
-- Phase 5: #393 (selectable base currency) and #394 (native AI providers).
+- Phase 5: #393 (selectable base currency).
 - Component work: #402 (split the four largest components).
 
 ## Mandatory rules
