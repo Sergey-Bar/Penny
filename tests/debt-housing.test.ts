@@ -9,6 +9,10 @@ import {
   refinanceComparison,
   totalInterest,
   weightedApr,
+  creditScoreBand,
+  debtToIncome,
+  emergencyCoverage,
+  incomeShock,
   type Debt,
 } from "@/lib/debt";
 import {
@@ -18,7 +22,9 @@ import {
   closingCosts,
   loanFromPayment,
   mortgageMetrics,
+  mortgageMix,
   ownershipCosts,
+  prepayVsInvest,
   purchaseTax,
   rentalYield,
   saleProceeds,
@@ -215,5 +221,63 @@ describe("property yield and sale", () => {
     expect(sale.capitalGainsTax).toBe(235_000);
     expect(sale.netProceeds).toBe(1_705_000);
     expect(sale.bettermentLevyNote).toContain("local committee");
+  });
+});
+
+describe("resilience and mortgage extras", () => {
+  it("compares a mortgage prepayment with an investment", () => {
+    const result = prepayVsInvest({
+      balance: 500_000,
+      annualRatePct: 4.5,
+      termMonths: 240,
+      prepay: 100_000,
+      annualReturnPct: 7,
+      years: 10,
+    });
+    expect(result.interestSaved).toBeGreaterThan(0);
+    expect(result.investmentGain).toBeGreaterThan(0);
+    expect(result.note).toContain("guaranteed");
+  });
+
+  it("weights a fixed and variable mortgage mix", () => {
+    const mix = mortgageMix({
+      total: 1_000_000,
+      fixedSharePct: 60,
+      fixedRatePct: 4,
+      fixedYears: 20,
+      variableRatePct: 5,
+      variableYears: 25,
+    });
+    expect(mix.fixedLoan).toBe(600_000);
+    expect(mix.variableLoan).toBe(400_000);
+    expect(mix.blendedMonthly).toBeCloseTo(mix.fixedMonthly + mix.variableMonthly, 2);
+    expect(mix.blendedRatePct).toBe(4.4);
+  });
+
+  it("measures emergency coverage, an income shock and debt-to-income", () => {
+    expect(emergencyCoverage(30_000, 10_000)).toEqual({
+      months: 3,
+      level: "ok",
+      targetMonths: 6,
+    });
+    expect(emergencyCoverage(0, 0).level).toBe("thin");
+    expect(
+      incomeShock({
+        monthlyIncome: 20_000,
+        dropPct: 50,
+        monthlyObligations: 12_000,
+        cashReserve: 12_000,
+      }),
+    ).toMatchObject({ monthlyGap: 2_000, coveredMonths: 6, survives: true });
+    expect(debtToIncome(3_000, 10_000)).toEqual({ pct: 30, level: "moderate" });
+    expect(debtToIncome(1_000, 0)).toEqual({ pct: null, level: "unknown" });
+  });
+
+  it("bands a user-entered credit score", () => {
+    expect(creditScoreBand(780).band).toBe("excellent");
+    expect(creditScoreBand(700).band).toBe("good");
+    expect(creditScoreBand(620).band).toBe("fair");
+    expect(creditScoreBand(500).band).toBe("poor");
+    expect(creditScoreBand(null).band).toBe("unknown");
   });
 });

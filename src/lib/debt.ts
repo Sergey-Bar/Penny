@@ -194,3 +194,64 @@ export function debtReconciliation(
   const difference = round2(positive(debt.balance) - Math.abs(accountBalance));
   return { difference, matches: Math.abs(difference) < 1 };
 }
+
+/** Emergency fund coverage: how many months of expenses the cash reserve buys. */
+export function emergencyCoverage(
+  cashReserve: number,
+  monthlyExpenses: number,
+): { months: number; level: "thin" | "ok" | "solid"; targetMonths: number } {
+  const months =
+    positive(monthlyExpenses) > 0 ? round2(positive(cashReserve) / positive(monthlyExpenses)) : 0;
+  return {
+    months,
+    level: months >= 6 ? "solid" : months >= 3 ? "ok" : "thin",
+    targetMonths: 6,
+  };
+}
+
+/** A temporary income shock: how long the reserve and the reduced income cover obligations. */
+export function incomeShock(input: {
+  monthlyIncome: number;
+  dropPct: number;
+  monthlyObligations: number;
+  cashReserve: number;
+  months?: number;
+}): { monthlyGap: number; coveredMonths: number; shortfall: number; survives: boolean } {
+  const income = positive(input.monthlyIncome);
+  const drop = Math.min(100, positive(input.dropPct)) / 100;
+  const reduced = income * (1 - drop);
+  const gap = round2(Math.max(0, positive(input.monthlyObligations) - reduced));
+  const months = Math.max(0, Math.round(positive(input.months ?? 6)));
+  const coveredMonths = gap > 0 ? round2(positive(input.cashReserve) / gap) : months;
+  return {
+    monthlyGap: gap,
+    coveredMonths: Math.min(months, coveredMonths),
+    shortfall: round2(Math.max(0, gap * months - positive(input.cashReserve))),
+    survives: gap === 0 || positive(input.cashReserve) >= gap * months,
+  };
+}
+
+/** Debt payments as a share of income; null when income is unknown. */
+export function debtToIncome(
+  monthlyDebtPayments: number,
+  monthlyIncome: number,
+): { pct: number | null; level: "low" | "moderate" | "high" | "unknown" } {
+  if (positive(monthlyIncome) <= 0) return { pct: null, level: "unknown" };
+  const pct = round2((positive(monthlyDebtPayments) / positive(monthlyIncome)) * 100);
+  return { pct, level: pct >= 40 ? "high" : pct >= 25 ? "moderate" : "low" };
+}
+
+/** A user-entered credit score band; Penny does not pull a score from a bureau. */
+export function creditScoreBand(score: number | null): {
+  band: "excellent" | "good" | "fair" | "poor" | "unknown";
+  note: string;
+} {
+  if (score == null || !Number.isFinite(score)) {
+    return { band: "unknown", note: "No score entered; Penny does not fetch a credit score." };
+  }
+  const value = Math.max(0, Math.min(1000, Math.round(score)));
+  return {
+    band: value >= 750 ? "excellent" : value >= 680 ? "good" : value >= 600 ? "fair" : "poor",
+    note: "A score you entered, not a bureau report.",
+  };
+}

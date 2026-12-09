@@ -16,8 +16,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
+  creditScoreBand,
   creditUtilization,
   debtSummary,
+  debtToIncome,
+  emergencyCoverage,
+  incomeShock,
   payoffOrder,
   refinanceComparison,
   type Debt,
@@ -47,6 +51,14 @@ export function DebtCockpit() {
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [strategy, setStrategy] = useState<"highest_apr" | "smallest_balance">("highest_apr");
   const [refi, setRefi] = useState({ apr: "4.5", months: "120", fees: "2000" });
+  const [resilience, setResilience] = useState({
+    income: "22000",
+    cash: "60000",
+    expenses: "15000",
+    obligations: "",
+    drop: "50",
+    score: "",
+  });
 
   useEffect(() => {
     try {
@@ -69,6 +81,20 @@ export function DebtCockpit() {
   const utilization = useMemo(() => creditUtilization(debts), [debts]);
   const order = useMemo(() => payoffOrder(debts, strategy), [debts, strategy]);
   const main = order[0] ?? null;
+  const coverage = emergencyCoverage(
+    Number(resilience.cash) || 0,
+    Number(resilience.expenses) || 0,
+  );
+  const dti = debtToIncome(summary.monthlyPayments, Number(resilience.income) || 0);
+  const shock = incomeShock({
+    monthlyIncome: Number(resilience.income) || 0,
+    dropPct: Number(resilience.drop) || 0,
+    monthlyObligations: Number(resilience.obligations) || summary.monthlyPayments,
+    cashReserve: Number(resilience.cash) || 0,
+  });
+  const scoreBand = creditScoreBand(
+    resilience.score.trim() === "" ? null : Number(resilience.score),
+  );
   const comparison = main
     ? refinanceComparison({
         balance: main.balance,
@@ -306,6 +332,93 @@ export function DebtCockpit() {
         ) : (
           <p className="px-4 pb-4 text-footnote text-muted-foreground">{t("refinanceEmpty")}</p>
         )}
+      </CardShell>
+
+      <CardShell label={t("resilience")} className="lg:col-span-2">
+        <div className="grid gap-3 px-4 pb-4 sm:grid-cols-3">
+          <div>
+            <Label htmlFor="resilience-income">{t("income")}</Label>
+            <Input
+              id="resilience-income"
+              inputMode="decimal"
+              value={resilience.income}
+              onChange={(event) => setResilience({ ...resilience, income: event.target.value })}
+            />
+          </div>
+          <div>
+            <Label htmlFor="resilience-cash">{t("cash")}</Label>
+            <Input
+              id="resilience-cash"
+              inputMode="decimal"
+              value={resilience.cash}
+              onChange={(event) => setResilience({ ...resilience, cash: event.target.value })}
+            />
+          </div>
+          <div>
+            <Label htmlFor="resilience-expenses">{t("expenses")}</Label>
+            <Input
+              id="resilience-expenses"
+              inputMode="decimal"
+              value={resilience.expenses}
+              onChange={(event) => setResilience({ ...resilience, expenses: event.target.value })}
+            />
+          </div>
+          <div>
+            <Label htmlFor="resilience-obligations">{t("obligations")}</Label>
+            <Input
+              id="resilience-obligations"
+              inputMode="decimal"
+              placeholder={String(summary.monthlyPayments)}
+              value={resilience.obligations}
+              onChange={(event) =>
+                setResilience({ ...resilience, obligations: event.target.value })
+              }
+            />
+          </div>
+          <div>
+            <Label htmlFor="resilience-drop">{t("drop")}</Label>
+            <Input
+              id="resilience-drop"
+              inputMode="numeric"
+              value={resilience.drop}
+              onChange={(event) => setResilience({ ...resilience, drop: event.target.value })}
+            />
+          </div>
+          <div>
+            <Label htmlFor="resilience-score">{t("score")}</Label>
+            <Input
+              id="resilience-score"
+              inputMode="numeric"
+              value={resilience.score}
+              onChange={(event) => setResilience({ ...resilience, score: event.target.value })}
+            />
+          </div>
+          <dl className="grid grid-cols-2 gap-3 sm:col-span-3 lg:grid-cols-4">
+            <div>
+              <dt className="text-caption text-muted-foreground">{t("coverage")}</dt>
+              <dd className="tabular-nums">
+                {coverage.months} · {t(`coverage_${coverage.level}`)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-caption text-muted-foreground">{t("dti")}</dt>
+              <dd className="tabular-nums">
+                {dti.pct == null ? "—" : `${dti.pct}%`} · {t(`dti_${dti.level}`)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-caption text-muted-foreground">{t("shock")}</dt>
+              <dd className="tabular-nums">
+                {money(shock.monthlyGap)} · {shock.coveredMonths}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-caption text-muted-foreground">{t("credit")}</dt>
+              <dd>{t(`credit_${scoreBand.band}`)}</dd>
+            </div>
+          </dl>
+          <p className="text-caption text-muted-foreground sm:col-span-3">{scoreBand.note}</p>
+        </div>
       </CardShell>
     </div>
   );

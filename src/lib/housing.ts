@@ -367,3 +367,83 @@ export function saleProceeds(input: {
       "Betterment levy, if any, is set by the local committee; check the official calculation before a sale.",
   };
 }
+
+/**
+ * Prepay the mortgage or invest the same money? The answer is a comparison, not a recommendation:
+ * interest saved under the current terms against a compound investment return, with the risk noted.
+ */
+export function prepayVsInvest(input: {
+  balance: number;
+  annualRatePct: number;
+  termMonths: number;
+  prepay: number;
+  annualReturnPct: number;
+  years: number;
+}): {
+  interestNow: number;
+  interestAfter: number;
+  interestSaved: number;
+  investmentGain: number;
+  difference: number;
+  note: string;
+} {
+  const balance = positive(input.balance);
+  const prepay = Math.min(balance, positive(input.prepay));
+  const months = Math.max(1, Math.round(positive(input.termMonths)));
+  const years = Math.max(0, positive(input.years));
+  const interestNow = totalInterest(balance, input.annualRatePct, months);
+  const interestAfter = totalInterest(balance - prepay, input.annualRatePct, months);
+  const rate = positive(input.annualReturnPct) / 100;
+  const investmentGain = round2(prepay * ((1 + rate) ** years - 1));
+  const interestSaved = round2(interestNow - interestAfter);
+  return {
+    interestNow,
+    interestAfter,
+    interestSaved,
+    investmentGain,
+    difference: round2(investmentGain - interestSaved),
+    note: "A prepayment is a guaranteed saving; an investment return is not. The comparison ignores tax, fees and liquidity.",
+  };
+}
+
+/** A fixed/variable mortgage mix: the blended first payment and the weight of each track. */
+export function mortgageMix(input: {
+  total: number;
+  fixedSharePct: number;
+  fixedRatePct: number;
+  fixedYears: number;
+  variableRatePct: number;
+  variableYears: number;
+}): {
+  fixedLoan: number;
+  variableLoan: number;
+  fixedMonthly: number;
+  variableMonthly: number;
+  blendedMonthly: number;
+  blendedRatePct: number;
+} {
+  const total = positive(input.total);
+  const fixedShare = Math.min(100, positive(input.fixedSharePct));
+  const fixedLoan = round2((total * fixedShare) / 100);
+  const variableLoan = round2(total - fixedLoan);
+  const fixedMonths = Math.max(1, Math.round(positive(input.fixedYears) * 12));
+  const variableMonths = Math.max(1, Math.round(positive(input.variableYears) * 12));
+  const fixedMonthly = monthlyPayment(fixedLoan, input.fixedRatePct, fixedMonths);
+  const variableMonthly = monthlyPayment(variableLoan, input.variableRatePct, variableMonths);
+  const blendedMonthly = round2(fixedMonthly + variableMonthly);
+  return {
+    fixedLoan,
+    variableLoan,
+    fixedMonthly,
+    variableMonthly,
+    blendedMonthly,
+    blendedRatePct:
+      total > 0
+        ? round2(
+            (fixedLoan * positive(input.fixedRatePct) +
+              variableLoan * positive(input.variableRatePct)) /
+              total,
+          )
+        : 0,
+  };
+}
