@@ -97,6 +97,34 @@ describe("crypto read-only adapter", () => {
     ]);
   });
 
+  it("adds Kraken's staked, earning and held balances to the coin they hold", async () => {
+    const client = new CryptoClient(
+      { exchange: "kraken", apiKey: "key", apiSecret: Buffer.from("secret").toString("base64") },
+      mock(() =>
+        json({
+          error: [],
+          result: {
+            XXBT: "0.4",
+            "XBT.F": "0.1",
+            "DOT.S": "2",
+            "DOT28.S": "5",
+            ETH2: "1",
+            "ETH2.S": "0.5",
+            ZUSD: "10",
+            "USD.HOLD": "3",
+            "ADA.S": "0",
+          },
+        }),
+      ).fn,
+    );
+    await expect(client.balances()).resolves.toEqual([
+      { asset: "BTC", amount: 0.5 },
+      { asset: "DOT", amount: 7 },
+      { asset: "ETH", amount: 1.5 },
+      { asset: "USD", amount: 13 },
+    ]);
+  });
+
   it("accepts only the three exchanges", () => {
     expect(() => new CryptoClient({ exchange: "ftx", apiKey: "k", apiSecret: "s" })).toThrow(
       CryptoError,

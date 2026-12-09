@@ -186,8 +186,14 @@ export class CryptoClient {
         "unauthorized",
         `Kraken refused the key: ${redact(payload.error.join(", "))}`,
       );
-    return Object.entries(record(payload.result))
-      .map(([asset, value]) => ({ asset: krakenAsset(asset), amount: num(value) }))
+    // Spot, staked and earning balances of a coin come under separate codes; one row per coin.
+    const totals = new Map<string, number>();
+    for (const [code, value] of Object.entries(record(payload.result))) {
+      const asset = krakenAsset(code);
+      totals.set(asset, (totals.get(asset) ?? 0) + num(value));
+    }
+    return [...totals]
+      .map(([asset, amount]) => ({ asset, amount }))
       .filter((row) => row.amount !== 0);
   }
 }
@@ -196,6 +202,7 @@ const KRAKEN_ALIASES: Record<string, string> = {
   XXBT: "BTC",
   XBT: "BTC",
   XETH: "ETH",
+  ETH2: "ETH",
   XXDG: "DOGE",
   XXRP: "XRP",
   XXLM: "XLM",
@@ -208,6 +215,12 @@ const KRAKEN_ALIASES: Record<string, string> = {
   ZJPY: "JPY",
 };
 
+/**
+ * Kraken marks staked, earning and held balances with a suffix ("DOT.S", "XBT.F", "USD.HOLD"), and
+ * bonded staking adds the lock length ("DOT28.S"). They are the same asset as the spot balance.
+ */
 function krakenAsset(asset: string): string {
-  return KRAKEN_ALIASES[asset] ?? asset.replace(/^[XZ](?=[A-Z]{3,4}$)/, "");
+  const [base, suffix] = asset.split(".", 2);
+  const code = suffix === "S" ? base.replace(/\d+$/, "") : base;
+  return KRAKEN_ALIASES[code] ?? code.replace(/^[XZ](?=[A-Z]{3,4}$)/, "");
 }
