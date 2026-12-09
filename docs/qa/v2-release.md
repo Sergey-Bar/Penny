@@ -26,9 +26,9 @@ run blocks the tag; it is not waived. Update the measured value, not the intent.
 | Install/update | source, Docker, Windows, macOS, Linux service, desktop; update + rollback                                                 | `npm run qa:install`                                                                                | Pending |
 | Docs/release   | README/ROADMAP/CHANGELOG/docs/website consistent; release notes from CHANGELOG                                            | `npm run check:release`, docs link check                                                            | Pending |
 
-**Latest measured state (commit `2440cee8`, 2026-12-08):** `npm run qa:all` is green — 5,970 unit
-tests passed / 1 skipped, 321 component tests passed, server coverage 95.92 / 90.11 / 96.64 /
-97.44, component lines 22.03, security gate green. The remaining Pending rows (visual, a11y,
+**Latest measured state (commit `2440cee8`, 2026-12-08):** `npm run qa:all` is green — 5,997 unit
+tests passed / 1 skipped, 327 component tests passed, server coverage 95.92 / 90.11 / 96.64 /
+97.44, component lines 21.68, security gate green. The remaining Pending rows (visual, a11y,
 performance, reliability, install matrix) have not been run on this batch, and `check:issues`
 correctly reports 51 open issues. External dependencies D1–D6 block the tag.
 
@@ -98,8 +98,8 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
   heatmap, portfolio analytics, card billing month, ISO currency list and AI provider presets.
 - Local connector contract v1 + reference connector + docs; MCP write-model with flag off by
   default, scoped tokens, draft approval and audit.
-- Evidence: `npm run qa:all` green on `2440cee8`: 5,970 unit tests passed / 1 skipped; 321
-  component tests passed; server coverage 95.92 / 90.11 / 96.64 / 97.44; component lines 22.03;
+- Evidence: `npm run qa:all` green on `2440cee8`: 5,997 unit tests passed / 1 skipped; 321
+  component tests passed; server coverage 95.93 / 90.09 / 96.65 / 97.45; component lines 22.03;
   typecheck, lint, format, encoding, tokens, release, knip, OpenAPI, test-focus and security gate
   green.
 

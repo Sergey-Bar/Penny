@@ -6,7 +6,7 @@ Read the whole plan first. It wins over this note.
 
 ## Where the program stands (2026-12-08)
 
-- **132 issues in scope. 81 closed with evidence comments; 51 open.**
+- **132 issues in scope. 123 closed with evidence comments; 9 open.**
 - Phase 0 done: branch, CHANGELOG scope, `docs/qa/v2-release.md`, `v2-scorecard.md`,
   `v2-external-dependencies.md`, `v2-issue-ledger.json`, `npm run check:issues`.
 - Phase 1 (all 50 issues) closed: money/FX normalization, normalized views, refunds, duplicates,
@@ -23,16 +23,15 @@ Read the whole plan first. It wins over this note.
   accounts and assets.
 - Phase 5/6 partial: multi-currency ingestion, provider health/dead-letter, diagnostics, coverage
   and mutation gates, signed-tag release gate, ADRs/playbook; several epics still open.
-- Last green run: `npm run test:unit` — **5,970 passed / 1 skipped**; typecheck, lint, format,
+- Last green run: `npm run test:unit` — **5,997 passed / 1 skipped**; typecheck, lint, format,
   encoding, tokens, release, knip, OpenAPI, security gate, server and component coverage green.
 
-## Remaining issues (61)
+## Remaining issues (9)
 
-- Phase 2 (9): #299 #391 #392 #398 #402 #404 #405 #395 #367
-- Phase 3 (7): #173 #175 #206 #207 #209 #360 #364
-- Phase 4 (11): #339 #342 #350 #354 #201 #202 #204 #205 #208 #211 #213
-- Phase 5 (15): #161 #166 #168 #169 #170 #174 #359 #366 #384 #385 #386 #389 #393 #394 #396
-- Phase 6 (9): #159 #229 #230 #231 #232 #233 #235 #238 #240 (and #198 closed)
+- Component work: #299 (god components) and #402 (split the four largest components).
+- Phase 4: #342 (workspace split), #350 (account share/consent) and #354 (continuing POA).
+- Phase 5: #385 (MCP write), #393 (base-currency switch) and #394 (native AI providers).
+- Phase 5: #396 (parity gaps P1-P9; see `docs/qa/v2-parity-gaps.md` for the status map).
 
 The ledger has the exact titles: `docs/qa/v2-issue-ledger.json`.
 
