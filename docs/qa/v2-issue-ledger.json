@@ -1040,8 +1040,8 @@
       "phase": 5,
       "wave": "5A-5D",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "OpenAI-compatible, Gemini API, Bedrock and Vertex providers with settings/test connection; tests/ai-providers-v2.test.ts."
     },
     {
       "number": 396,

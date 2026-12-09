@@ -1470,6 +1470,15 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/setup/ai/test": {
+    "methods": ["POST"],
+    "roles": {
+      "POST": ["admin"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/setup/bank": {
     "methods": ["POST"],
     "roles": {

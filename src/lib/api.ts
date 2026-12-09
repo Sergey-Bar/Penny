@@ -2827,3 +2827,19 @@ export function createManagedPerson(body: {
     body: JSON.stringify(body),
   });
 }
+
+export function saveAiConfig(body: Record<string, unknown>) {
+  return fetchJSON<{ success: boolean }>("/api/setup/ai", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function testAiConfig(body: Record<string, unknown>) {
+  return fetchJSON<{ ok: boolean; mappings?: number }>("/api/setup/ai/test", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
