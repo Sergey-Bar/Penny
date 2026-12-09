@@ -15,6 +15,8 @@ import { TwoHouseholdsCard } from "./two-households-card";
 import { ChildSupportCard } from "./child-support-card";
 import { CareCostsCard } from "./care-costs-card";
 import { AccountSharesCard } from "./account-shares-card";
+import { SplitWorkspaceCard } from "./split-workspace-card";
+import { ManagedPersonCard } from "./managed-person-card";
 
 export function HouseholdHub() {
   const t = useTranslations("householdHub");
@@ -140,6 +142,8 @@ export function HouseholdHub() {
       )}
 
       <AccountSharesCard />
+      <SplitWorkspaceCard />
+      <ManagedPersonCard />
       <ExternalPaymentsCard />
       <ChildSupportCard />
       <CareCostsCard />

@@ -734,8 +734,8 @@
       "phase": 4,
       "wave": "4A-4B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Preview/apply separation split with move and access revocation; /api/workspaces/split, household card, tests/workspace-split.test.ts."
     },
     {
       "number": 343,
@@ -779,8 +779,8 @@
       "phase": 4,
       "wave": "4A-4B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "account_shares + member links, server row/aggregate filtering, /api/household/shares and household UI; tests/account-shares.test.ts."
     },
     {
       "number": 354,
@@ -788,8 +788,8 @@
       "phase": 4,
       "wave": "4A-4B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Managed-person workspace, guardian role, POA reminder and yearly CSV; tests/managed-person.test.ts."
     },
     {
       "number": 355,

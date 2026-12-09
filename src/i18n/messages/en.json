@@ -8767,6 +8767,42 @@
       "loading": "Loading accounts...",
       "refresh": "Refresh",
       "saved": "Sharing updated."
+    },
+    "split": {
+      "title": "Split the household on separation",
+      "hint": "Choose the accounts that belong to the person leaving. A preview shows what moves and stays; applying also removes the other members and their sessions from this workspace.",
+      "newName": "New workspace name",
+      "newNamePlaceholder": "My share",
+      "preview": "Preview move",
+      "apply": "Move and revoke access",
+      "working": "Moving...",
+      "empty": "No accounts to choose yet.",
+      "previewLine": "Will move: {accounts} accounts, {transactions} transactions, {assets} assets, {goals} goals.",
+      "stayLine": "Will stay here: {accounts} accounts, {transactions} transactions.",
+      "revokeLine": "Will lose access: {names}.",
+      "noMembers": "No other member is linked to this workspace.",
+      "done": "Moved into {name}. The other members were removed."
+    },
+    "managed": {
+      "title": "Money managed for a parent",
+      "hint": "Create a separate workspace for a parent, record the continuing power of attorney, and download the yearly income and expenses report.",
+      "person": "Person",
+      "poaDate": "Power of attorney date",
+      "poaStatus": "POA status",
+      "reviewDate": "Review date",
+      "create": "Create managed workspace",
+      "creating": "Creating...",
+      "created": "Managed workspace created.",
+      "report": "Yearly report",
+      "empty": "No managed person yet.",
+      "status_none": "No POA",
+      "status_pending": "Activation pending",
+      "status_active": "Active",
+      "status_expired": "Expired",
+      "reminder_pending": "Activation is pending",
+      "reminder_review": "Review is due",
+      "reminder_expired": "The POA expired",
+      "reminder_none": "No reminder"
     }
   }
 }

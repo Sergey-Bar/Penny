@@ -866,6 +866,35 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/managed": {
+    "methods": ["GET", "POST"],
+    "roles": {
+      "GET": ["admin", "viewer", "editor"],
+      "POST": ["admin", "editor"]
+    },
+    "workspaceScoped": false,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/managed/[id]": {
+    "methods": ["GET", "PATCH"],
+    "roles": {
+      "GET": ["admin", "viewer", "editor"],
+      "PATCH": ["admin", "editor"]
+    },
+    "workspaceScoped": false,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/managed/[id]/report": {
+    "methods": ["GET"],
+    "roles": {
+      "GET": ["admin", "viewer", "editor"]
+    },
+    "workspaceScoped": false,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/markets": {
     "methods": ["GET"],
     "roles": {
@@ -1842,6 +1871,15 @@
       "POST": ["admin"]
     },
     "workspaceScoped": false,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/workspaces/split": {
+    "methods": ["POST"],
+    "roles": {
+      "POST": ["admin"]
+    },
+    "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
