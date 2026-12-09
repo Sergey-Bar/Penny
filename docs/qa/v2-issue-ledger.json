@@ -554,8 +554,8 @@
       "phase": 2,
       "wave": "2A-2F",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Shared QueryState/EmptyState components with component and adoption tests."
     },
     {
       "number": 402,
@@ -572,8 +572,8 @@
       "phase": 2,
       "wave": "2A-2F",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Production timing for 10 pages (p95 1,946ms) and 140ms page fade; docs/qa/v2-perceived-speed.md."
     },
     {
       "number": 405,
@@ -581,8 +581,8 @@
       "phase": 2,
       "wave": "2A-2F",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Mobile transaction row moved to 30% of viewport; docs/qa/v2-mobile-transactions.md and tests/transactions-mobile.test.ts."
     },
     {
       "number": 395,
@@ -1022,8 +1022,8 @@
       "phase": 5,
       "wave": "5A-5D",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Every partnership is file/importOnly with a guide; registry rule test."
     },
     {
       "number": 393,
@@ -1067,8 +1067,8 @@
       "phase": 6,
       "wave": "6",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "GitHub Project 2 with 22 fields and 8 views; project URL recorded."
     },
     {
       "number": 198,

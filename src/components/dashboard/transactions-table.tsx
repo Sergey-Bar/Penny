@@ -748,7 +748,7 @@ export function TransactionsTable({
             )}
             {/* How many rows the current filters match, before the table. */}
             <p
-              className="mb-2 inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1 text-xs text-muted-foreground"
+              className="mb-2 inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1 text-xs text-muted-foreground max-sm:hidden"
               aria-live="polite"
             >
               <bdi className="font-semibold tabular-nums text-foreground">
@@ -822,7 +822,7 @@ export function TransactionsTable({
                   return (
                     <TableBody key={week.start || "all"}>
                       {week.start && (
-                        <tr>
+                        <tr className="max-sm:hidden">
                           <th
                             colSpan={5}
                             scope="colgroup"
