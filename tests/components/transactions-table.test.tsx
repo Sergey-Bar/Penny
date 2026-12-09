@@ -144,7 +144,7 @@ describe("TransactionsTable", () => {
         transactions={[makeTxn({ id: 41, description: "Flat row" })]}
         total={1}
         sortField="description"
-        accountFilter={["1001"]}
+        accountFilter={[10]}
         onAccountFilterChange={vi.fn()}
       />,
     );
