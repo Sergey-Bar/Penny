@@ -7,7 +7,7 @@ import { useMutation, useQueryClient, type QueryKey } from "@tanstack/react-quer
  * confirmed state when the server says no. A failed write never leaves the UI showing a change
  * that was not saved.
  */
-export function useSafeMutation<TData, TError, TVariables, TContext = unknown>(options: {
+export function useSafeMutation<TData, TError, TVariables>(options: {
   mutationFn: (variables: TVariables) => Promise<TData>;
   queryKey: QueryKey;
   /** Return the next cache value, or undefined to skip the optimistic paint. */
