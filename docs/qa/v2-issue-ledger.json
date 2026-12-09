@@ -1049,8 +1049,8 @@
       "phase": 5,
       "wave": "5A-5D",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "P1-P9 delivery map; every row has a code path and test (docs/qa/v2-parity-gaps.md)."
     },
     {
       "number": 158,
