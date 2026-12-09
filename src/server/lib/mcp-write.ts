@@ -6,7 +6,7 @@ import { getGlobalSetting, setGlobalSetting } from "@/server/db/queries/settings
  * MCP write access is a global, deliberate opt-in. Off unless a person turned it on in Settings.
  * The flag is independent from the read token: the read token never gains write scope.
  */
-export const MCP_WRITE_SETTING = "mcp_write";
+const MCP_WRITE_SETTING = "mcp_write";
 
 export function mcpWriteEnabled(): boolean {
   return getGlobalSetting(MCP_WRITE_SETTING) === "true";
