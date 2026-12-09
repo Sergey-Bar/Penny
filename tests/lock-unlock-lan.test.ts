@@ -53,7 +53,7 @@ describe("POST /api/lock/unlock over a network", () => {
       const trusted = await POST(
         unlock("penny.tail1234.ts.net", {
           "x-forwarded-proto": "https",
-          "tailscale-headers-info": "tailscale.com/s/serve-headers",
+          "tailscale-headers-info": "https://tailscale.com/s/serve-headers",
         }),
       );
       expect(trusted.status).toBe(401);
@@ -94,7 +94,7 @@ describe("POST /api/lock/unlock over a network", () => {
           headers: {
             host: "penny.tail1234.ts.net",
             "x-forwarded-proto": "https",
-            "tailscale-headers-info": "tailscale.com/s/serve-headers",
+            "tailscale-headers-info": "https://tailscale.com/s/serve-headers",
           },
         }),
         "token",

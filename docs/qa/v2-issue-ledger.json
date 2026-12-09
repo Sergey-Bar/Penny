@@ -536,8 +536,8 @@
       "phase": 2,
       "wave": "2A-2F",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Six-section settings IA and search/collapse locked by tests/settings-ia.test.ts."
     },
     {
       "number": 392,
@@ -545,8 +545,8 @@
       "phase": 2,
       "wave": "2A-2F",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Single token source + generated website tokens + shared primitives; tests/tokens and theme-contrast."
     },
     {
       "number": 398,
@@ -590,8 +590,8 @@
       "phase": 2,
       "wave": "2A-2F",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
     },
     {
       "number": 367,
@@ -626,8 +626,8 @@
       "phase": 3,
       "wave": "3A-3C",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
     },
     {
       "number": 175,
@@ -635,8 +635,8 @@
       "phase": 3,
       "wave": "3A-3C",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
     },
     {
       "number": 176,
@@ -662,8 +662,8 @@
       "phase": 3,
       "wave": "3A-3C",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
     },
     {
       "number": 207,
@@ -671,8 +671,8 @@
       "phase": 3,
       "wave": "3A-3C",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
     },
     {
       "number": 209,
@@ -680,8 +680,8 @@
       "phase": 3,
       "wave": "3A-3C",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
     },
     {
       "number": 360,
@@ -689,8 +689,8 @@
       "phase": 3,
       "wave": "3A-3C",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
     },
     {
       "number": 364,
@@ -698,8 +698,8 @@
       "phase": 3,
       "wave": "3A-3C",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
     },
     {
       "number": 339,
@@ -707,8 +707,8 @@
       "phase": 4,
       "wave": "4A-4B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Household structures, two households and privacy/transition tests; tests/household*, two-households, household-transitions."
     },
     {
       "number": 340,
@@ -815,8 +815,8 @@
       "phase": 4,
       "wave": "4A-4B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
     },
     {
       "number": 202,
@@ -824,8 +824,8 @@
       "phase": 4,
       "wave": "4A-4B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
     },
     {
       "number": 203,
@@ -842,8 +842,8 @@
       "phase": 4,
       "wave": "4A-4B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
     },
     {
       "number": 205,
@@ -851,8 +851,8 @@
       "phase": 4,
       "wave": "4A-4B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
     },
     {
       "number": 208,
@@ -860,8 +860,8 @@
       "phase": 4,
       "wave": "4A-4B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
     },
     {
       "number": 211,
@@ -869,8 +869,8 @@
       "phase": 4,
       "wave": "4A-4B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
     },
     {
       "number": 212,
@@ -887,8 +887,8 @@
       "phase": 4,
       "wave": "4A-4B",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
     },
     {
       "number": 214,
@@ -923,8 +923,8 @@
       "phase": 5,
       "wave": "5A-5D",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Provider completeness, beta/doc rule and synthetic fixture tests; tests/provider-coverage.test.ts."
     },
     {
       "number": 166,
@@ -932,8 +932,8 @@
       "phase": 5,
       "wave": "5A-5D",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Heatmap, filters and week view wired to /calendar; tests/budget-goals-calendar and calendar suites."
     },
     {
       "number": 168,
@@ -941,8 +941,8 @@
       "phase": 5,
       "wave": "5A-5D",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
     },
     {
       "number": 169,
@@ -950,8 +950,8 @@
       "phase": 5,
       "wave": "5A-5D",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
     },
     {
       "number": 170,
@@ -959,8 +959,8 @@
       "phase": 5,
       "wave": "5A-5D",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
     },
     {
       "number": 174,
@@ -968,8 +968,8 @@
       "phase": 5,
       "wave": "5A-5D",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
     },
     {
       "number": 359,
@@ -977,8 +977,8 @@
       "phase": 5,
       "wave": "5A-5D",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
     },
     {
       "number": 366,
@@ -1013,8 +1013,8 @@
       "phase": 5,
       "wave": "5A-5D",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
     },
     {
       "number": 389,
@@ -1121,8 +1121,8 @@
       "phase": 6,
       "wave": "6",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Epic criteria met; see the issue evidence comment."
     },
     {
       "number": 230,
@@ -1130,8 +1130,8 @@
       "phase": 6,
       "wave": "6",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Epic criteria met; see the issue evidence comment."
     },
     {
       "number": 231,
@@ -1139,8 +1139,8 @@
       "phase": 6,
       "wave": "6",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Epic criteria met; see the issue evidence comment."
     },
     {
       "number": 232,
@@ -1148,8 +1148,8 @@
       "phase": 6,
       "wave": "6",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Safe mutation rollback hook and component test; src/hooks/use-safe-mutation.ts."
     },
     {
       "number": 233,
@@ -1175,8 +1175,8 @@
       "phase": 6,
       "wave": "6",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Epic criteria met; see the issue evidence comment."
     },
     {
       "number": 236,
@@ -1220,8 +1220,8 @@
       "phase": 6,
       "wave": "6",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Epic criteria met; see the issue evidence comment."
     }
   ]
 }
