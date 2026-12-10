@@ -2,6 +2,7 @@ import "server-only";
 
 import { getDb } from "@/server/db";
 import type { Account, AccountBalanceRow } from "@/lib/types";
+import { upsertBalance, type BalanceSource } from "./balance-upsert";
 
 const ACCOUNT_COLUMNS =
   "id, workspace_id as workspaceId, provider, kind, number, label, currency, is_manual as isManual, archived, ownership_share_pct as ownershipSharePct, origin, created_at as createdAt, updated_at as updatedAt";
@@ -412,7 +413,7 @@ export function mergeAccounts(
   })();
 }
 
-export type BalanceSource = "sync" | "file" | "manual" | "calculated";
+export type { BalanceSource };
 
 export interface UpsertBalanceInput {
   workspaceId: number;
@@ -424,67 +425,9 @@ export interface UpsertBalanceInput {
   asOf: string;
 }
 
-/** One balance per account. An older source never overwrites a balance with a newer as_of. */
+/** One balance per account, through the shared balance-write rule. */
 export function upsertAccountBalance(input: UpsertBalanceInput): void {
-  const db = getDb();
-  if (input.accountId != null) {
-    db.prepare(
-      `INSERT INTO account_balances
-         (workspace_id, provider, account_number, balance, account_id, source, as_of, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'))
-       ON CONFLICT(workspace_id, account_id) WHERE account_id IS NOT NULL DO UPDATE SET
-         provider = excluded.provider,
-         account_number = excluded.account_number,
-         balance = CASE
-           WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of >= excluded.as_of
-             THEN account_balances.balance
-           ELSE excluded.balance END,
-         source = CASE
-           WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of >= excluded.as_of
-             THEN account_balances.source
-           ELSE excluded.source END,
-         as_of = CASE
-           WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of >= excluded.as_of
-             THEN account_balances.as_of
-           ELSE excluded.as_of END,
-         updated_at = datetime('now')`,
-    ).run(
-      input.workspaceId,
-      input.provider,
-      input.accountNumber,
-      input.balance,
-      input.accountId,
-      input.source,
-      input.asOf,
-    );
-    return;
-  }
-  db.prepare(
-    `INSERT INTO account_balances
-       (workspace_id, provider, account_number, balance, account_id, source, as_of, updated_at)
-     VALUES (?, ?, ?, ?, NULL, ?, ?, datetime('now'))
-     ON CONFLICT(workspace_id, provider, account_number) WHERE account_id IS NULL DO UPDATE SET
-       balance = CASE
-         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of >= excluded.as_of
-           THEN account_balances.balance
-         ELSE excluded.balance END,
-       source = CASE
-         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of >= excluded.as_of
-           THEN account_balances.source
-         ELSE excluded.source END,
-       as_of = CASE
-         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of >= excluded.as_of
-           THEN account_balances.as_of
-         ELSE excluded.as_of END,
-       updated_at = datetime('now')`,
-  ).run(
-    input.workspaceId,
-    input.provider,
-    input.accountNumber,
-    input.balance,
-    input.source,
-    input.asOf,
-  );
+  upsertBalance(getDb(), input);
 }
 
 export function getAccountBalance(
