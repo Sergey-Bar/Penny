@@ -16,17 +16,28 @@ function window(today: Date, endBack: number, count: number) {
   return { from: toLocalISODate(from), to: toLocalISODate(to) };
 }
 
-export function getMonthlyAverages(workspaceId: number, today = israelNoon()) {
+function excludeClause(column: string, accounts: string[]) {
+  return accounts.length
+    ? { sql: ` AND ${column} NOT IN (${accounts.map(() => "?").join(",")})`, params: accounts }
+    : { sql: "", params: [] as string[] };
+}
+
+export function getMonthlyAverages(
+  workspaceId: number,
+  today = israelNoon(),
+  excludeAccounts: string[] = [],
+) {
   const w = window(today, 0, 12);
+  const excluded = excludeClause("t.account_number", excludeAccounts);
   const rows = roundSums(
     getDb()
       .prepare(
         `SELECT substr(t.date, 1, 7) as month,
          COALESCE(SUM(CASE WHEN t.kind = 'income' THEN t.personal_amount END), 0) as income,
          COALESCE(SUM(CASE WHEN t.kind = 'expense' THEN -t.personal_amount END), 0) as expenses
-       FROM transactions t WHERE ${BASE} GROUP BY month`,
+       FROM transactions t WHERE ${BASE}${excluded.sql} GROUP BY month`,
       )
-      .all(workspaceId, w.from, w.to) as { income: number; expenses: number }[],
+      .all(workspaceId, w.from, w.to, ...excluded.params) as { income: number; expenses: number }[],
     "income",
     "expenses",
   );
@@ -42,8 +53,10 @@ export function getMonthlyAverages(workspaceId: number, today = israelNoon()) {
 export function getPersonalInflation(
   workspaceId: number,
   today = israelNoon(),
+  excludeAccounts: string[] = [],
 ): FiPayload["inflation"] {
   const db = getDb();
+  const excluded = excludeClause("t.account_number", excludeAccounts);
   const sum = (from: string, to: string) =>
     new Map(
       roundSums(
@@ -51,9 +64,9 @@ export function getPersonalInflation(
           .prepare(
             `SELECT COALESCE(c.parent_id, c.id) as key, SUM(t.spend) as amount
            FROM v_spend_rows t JOIN categories c ON c.id = t.category_id
-           WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ? GROUP BY key`,
+           WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ?${excluded.sql} GROUP BY 1`,
           )
-          .all(workspaceId, from, to) as { key: number; amount: number }[],
+          .all(workspaceId, from, to, ...excluded.params) as { key: number; amount: number }[],
         "amount",
       ).map((r) => [r.key, r.amount]),
     );

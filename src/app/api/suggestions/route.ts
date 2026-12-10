@@ -2,6 +2,7 @@ import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { viewerExcludedAccounts } from "@/server/lib/account-privacy";
 import { israelToday } from "@/server/lib/date-utils";
 import { addDaysISO } from "@/lib/insight-lifecycle";
 import { setInsightState } from "@/server/db/queries/insight-state";
@@ -12,7 +13,10 @@ export const dynamic = "force-dynamic";
 
 export const GET = handle("suggestions", async (request: Request) => {
   const ws = getWorkspaceIdFromRequest(request);
-  return NextResponse.json(await buildSuggestionFeed(ws, israelToday()));
+  const hidden = viewerExcludedAccounts(request, ws).hidden;
+  return NextResponse.json(
+    await buildSuggestionFeed(ws, israelToday(), { excludeAccounts: hidden }),
+  );
 });
 
 const ACTIONS = ["seen", "planned", "done", "dismissed", "snoozed"] as const;

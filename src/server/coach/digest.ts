@@ -51,9 +51,10 @@ export async function buildCoachDigest(
   workspaceId: number,
   today = israelToday(),
   horizonDays = 30,
+  excludeAccounts: string[] = [],
 ): Promise<CoachDigest> {
   const [suggestions, inboxCount, businessOn] = await Promise.all([
-    buildSuggestionFeed(workspaceId, today),
+    buildSuggestionFeed(workspaceId, today, { excludeAccounts }),
     Promise.resolve(countPendingInbox(workspaceId)),
     Promise.resolve(isBusinessModeOn(workspaceId)),
   ]);
