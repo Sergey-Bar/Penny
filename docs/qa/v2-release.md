@@ -26,11 +26,20 @@ run blocks the tag; it is not waived. Update the measured value, not the intent.
 | Install/update | source, Docker, Windows, macOS, Linux service, desktop; update + rollback                                                 | `npm run qa:install`                                                                                | Pending |
 | Docs/release   | README/ROADMAP/CHANGELOG/docs/website consistent; release notes from CHANGELOG                                            | `npm run check:release`, docs link check                                                            | Pending |
 
-**Latest measured state (commit `2440cee8`, 2026-12-08):** `npm run qa:all` is green — 5,997 unit
-tests passed / 1 skipped, 327 component tests passed, server coverage 95.92 / 90.10 / 96.61 /
-97.45, component lines 21.68, security gate green. The remaining Pending rows (visual, a11y,
-performance, reliability, install matrix) have not been run on this batch, and `check:issues`
-correctly reports 6 open issues. External dependencies D1–D6 block the tag.
+**Latest measured state (`ad2e586c` plus the Phase 1 gate changes, 2026-12-10):** `npm run qa:all`
+is green: 6,521 unit tests passed / 1 skipped, 328 component tests passed, server coverage 96.05 /
+90.13 / 97.17 / 97.60, component lines 21.69, security gate green, and the new data-integrity,
+evidence, completeness, export-wipe and roadmap-sync gates green. The remaining Pending rows
+(visual, a11y, performance, reliability, install matrix) have not been run by this session, and
+`check:issues` still needs the GitHub mirror. External dependencies D1-D6 block the tag.
+
+## Published v2.0.0 (2026-12-10)
+
+- Release workflow **48488629953** green: gate, trivy image, visual, macOS + Windows desktop builds, attest, publish.
+- Protected `release` environment deployment **8433711139** approved by the owner (D6 resolved).
+- GitHub Release: https://github.com/Sergey-Bar/Penny/releases/tag/v2.0.0
+- Assets (8): `Penny-2.0.0-arm64.dmg`, `Penny-2.0.0-x64.dmg`, `Penny-Setup-2.0.0.exe`, `v2.0.0.zip`, `v2.0.0.tar.gz`, `Penny-v2.0.0.sbom.cdx.json`, `SHA256SUMS.txt`, `SHA256SUMS.txt.sig`.
+- CHANGELOG: full 2.0.0 section; website footers link "what's new" to it on 51 pages.
 
 ## Release ritual (order)
 
@@ -133,3 +142,36 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
 - Verified closures: 62 of the 132 issues are closed with evidence comments; remaining work is the
   larger product epics. `npm run qa:all` green on 2026-12-08: 6,092 unit tests and 321 component
   tests passed; server coverage 96.02 / 90.47 / 96.75 / 97.51; security gate green; knip clean.
+
+### Phase 1 gates and integrity matrix - 2026-12-10
+
+- DI-01: `tests/data-integrity-scenarios.test.ts` is a 30-scenario matrix over the real migration
+  schema. It covers duplicate groups, split sums, split sign, category kind, account identity,
+  foreign keys, orphan import rows and jobs, stale pending rows, balance drift, as-of ordering,
+  deleted and foreign-currency rows, business share, refunds, internal transfers, flow totals and a
+  refund edited back to income.
+- DI-01 found and fixed a real false positive: allocation parts are positive absolute agorot, but
+  the integrity query compared them with the negative charged amount. Every valid split would have
+  been reported as a mismatch. The query now compares the absolute amount and separately flags an
+  allocation attached to a non-expense row.
+- New gates, all wired into `qa:all`:
+  - `check:data-integrity` - 30/30 scenarios pass; report `qa/reports/data-integrity.json`.
+  - `check:evidence` - 24/24 checks; every suggestion type has a source, as-of and formula, and the
+    feed drops a draft that breaks the contract.
+  - `check:data-completeness` - 8/8 checks for the DOM-11 per-domain score and next action.
+  - `check:export-wipe` - 6/6 checks; every workspace table is exported or omitted with a reason,
+    child split and import rows travel with the parent, and deleteWorkspace wipes all of them.
+  - `check:roadmap-sync` - the existing 268-issue register and 7 epics pass the rendered-body gate.
+- Export now covers the user-data tables that were missing (tax lots and sales, person loans,
+  managed persons, vault, document inbox, payees, audit and control audit, resources and more) and
+  exports split allocations and import rows through their parent. Omitted tables have a written
+  reason. `deleteWorkspace` now deletes `access_audit`, which has no foreign key.
+- Evidence: `tsc --noEmit`, eslint, prettier and knip are clean on the changed files. Full
+  `npm run qa:all` is green on this working tree: 6,521 unit tests passed / 1 skipped, 328
+  component tests passed, server coverage 96.05 / 90.13 / 97.17 / 97.60, component lines 21.69.
+  Changed-module line coverage is 100% for `data-completeness`, `export/workspace` and
+  `finance/integrity`, and 96.5% for `insight-evidence`.
+- CodeRabbit config is committed, but the GitHub App install is an owner action (expiry
+  2026-12-31) and is recorded in `docs/qa/github-settings.md`.
+- Still open in Phase 1: `check:source-freshness`, the remaining MC/API/SEC/DB/HK issues, and
+  DOM-11 UI wiring. This entry does not claim Phase 1 exit.
