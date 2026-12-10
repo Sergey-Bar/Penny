@@ -66,6 +66,7 @@ export function InvestmentCards() {
                   </span>
                   <span className="block truncate text-xs text-muted-foreground">
                     {t(`type_${a.type}`)}
+                    {a.expiresOn ? ` · ${t("expiresOn", { date: a.expiresOn })}` : ""}
                   </span>
                 </span>
               </span>

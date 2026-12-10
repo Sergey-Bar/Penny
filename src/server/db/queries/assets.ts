@@ -19,7 +19,7 @@ const COLUMNS = `id, name, type, currency, symbol, quantity, manual_value as man
   fee_balance as feeBalance, monthly_deposit as monthlyDeposit, interest_rate as interestRate, monthly_payment as monthlyPayment,
   fund_id as fundId, fund_source as fundSource, city, street, rooms, size_m2 as sizeM2,
   purchase_price as purchasePrice, purchase_month as purchaseMonth, cost_fx as costFx,
-  ownership_share_pct as ownershipSharePct, origin, details`;
+  ownership_share_pct as ownershipSharePct, origin, expires_on as expiresOn, details`;
 
 const isLiabilityType = (t: AssetType) => (LIABILITY_TYPES as readonly string[]).includes(t);
 const clampShare = (value: number | undefined) =>
@@ -50,8 +50,8 @@ export function createAssets(workspaceId: number, inputs: AssetInput[]): number 
   const stmt = db.prepare(
     `INSERT INTO assets (workspace_id, name, type, currency, symbol, quantity, manual_value, cost_basis, liquid, is_liability, note,
        fee_deposit, fee_balance, monthly_deposit, interest_rate, monthly_payment, fund_id, fund_source,
-       city, street, rooms, size_m2, purchase_price, purchase_month, cost_fx, ownership_share_pct, origin)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       city, street, rooms, size_m2, purchase_price, purchase_month, cost_fx, ownership_share_pct, origin, expires_on)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
   db.transaction(() => {
     for (const a of inputs) {
@@ -77,6 +77,7 @@ export function createAssets(workspaceId: number, inputs: AssetInput[]): number 
         ...homeValues(a),
         clampShare(a.ownershipSharePct),
         a.origin ?? "self",
+        a.expiresOn ?? null,
       );
     }
   })();
@@ -91,7 +92,8 @@ export function updateAsset(workspaceId: number, id: number, a: AssetInput): boo
            cost_basis = ?, liquid = ?, is_liability = ?, note = ?, fee_deposit = ?, fee_balance = ?,
            monthly_deposit = ?, interest_rate = ?, monthly_payment = ?, fund_id = ?, fund_source = ?,
            city = ?, street = ?, rooms = ?, size_m2 = ?, purchase_price = ?, purchase_month = ?, cost_fx = ?,
-           ownership_share_pct = COALESCE(?, ownership_share_pct), origin = COALESCE(?, origin)
+           ownership_share_pct = COALESCE(?, ownership_share_pct), origin = COALESCE(?, origin),
+           expires_on = ?
          WHERE workspace_id = ? AND id = ?`,
       )
       .run(
@@ -115,6 +117,7 @@ export function updateAsset(workspaceId: number, id: number, a: AssetInput): boo
         ...homeValues(a),
         a.ownershipSharePct == null ? null : clampShare(a.ownershipSharePct),
         a.origin ?? null,
+        a.expiresOn ?? null,
         workspaceId,
         id,
       ).changes > 0

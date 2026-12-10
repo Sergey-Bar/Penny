@@ -26,6 +26,25 @@ describe("parseAssetInput", () => {
     ).toMatchObject({ liquid: false, symbol: null });
   });
 
+  it("accepts a voucher expiry and rejects a malformed date", () => {
+    expect(
+      parseAssetInput({
+        name: "Gift card",
+        type: "cash",
+        manualValue: 200,
+        expiresOn: "2027-01-31",
+      }),
+    ).toMatchObject({ expiresOn: "2027-01-31" });
+    expect(
+      parseAssetInput({
+        name: "Gift card",
+        type: "cash",
+        manualValue: 200,
+        expiresOn: "31/01/2027",
+      }),
+    ).toMatch(/YYYY-MM-DD/);
+  });
+
   it("rejects bad input", () => {
     expect(parseAssetInput({ type: "stock", manualValue: 1 })).toBe("name is required");
     expect(parseAssetInput({ name: "X", type: "yacht", manualValue: 1 })).toMatch(/invalid type/);

@@ -1143,6 +1143,8 @@ export interface AssetInput {
   ownershipSharePct?: number;
   /** How the household came to own it: self, joint, gift, inherited or other. */
   origin?: "self" | "joint" | "gift" | "inherited" | "other";
+  /** For a voucher/prepaid balance: the day it stops being usable, YYYY-MM-DD. */
+  expiresOn?: string | null;
 }
 
 export interface Asset extends AssetInput {
