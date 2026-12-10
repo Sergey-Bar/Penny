@@ -5,15 +5,15 @@ names the command that proves the state.
 
 ## First checks
 
-| Question                     | Command / surface                                      |
-| ---------------------------- | ------------------------------------------------------ |
-| Is the server alive?         | `GET /api/health`, `GET /api/health/ready`             |
-| Is the database readable?    | Settings → Data, or `npm run restore:drill` on a copy   |
-| Are jobs stuck?              | Settings → System / `queueStats`, dead-letter list      |
-| Is a provider stale?         | `npm run check:source-freshness`, sync status screen    |
-| Are totals wrong?            | `npm run check:data-integrity`, reconciliation report   |
-| Did the app fail to start?   | `data/logs`, `PENNY_DATA_DIR`, key file presence        |
-| Is a release bad?            | roll back by tag, keep the previous installer and copy  |
+| Question                   | Command / surface                                                          |
+| -------------------------- | -------------------------------------------------------------------------- |
+| Is the server alive?       | `GET /api/health`, `GET /api/health/ready`                                 |
+| Is the database readable?  | Settings → Data, or `npm run restore:drill` on a copy                      |
+| Are jobs stuck?            | Settings → System / `queueStats`, dead-letter list                         |
+| Is a provider stale?       | `npm run check:source-freshness`, sync status screen                       |
+| Are totals wrong?          | `npm run check:data-integrity`, [reconciliation report](reconciliation.md) |
+| Did the app fail to start? | `data/logs`, `PENNY_DATA_DIR`, key file presence                           |
+| Is a release bad?          | roll back by tag, keep the previous installer and copy                     |
 
 ## Runbooks
 
