@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { formatCurrency } from "@/lib/money";
 import { createTaxDividend, createTaxLot, getTaxCenter, sellTaxLots, type TaxLot } from "@/lib/api";
 
-type Tab = "overview" | "lots" | "sales" | "dividends" | "checklist";
+type Tab = "overview" | "lots" | "sales" | "dividends" | "checklist" | "obligations";
 
 const FORMS = [
   { code: "135", key: "form135" },
@@ -114,6 +114,7 @@ export function TaxCenterView() {
             ["sales", t("tabs.sales")],
             ["dividends", t("tabs.dividends")],
             ["checklist", t("tabs.checklist")],
+            ["obligations", t("tabs.obligations")],
           ] as [Tab, string][]
         ).map(([value, label]) => (
           <Button
@@ -140,6 +141,46 @@ export function TaxCenterView() {
             {t("retry")}
           </Button>
         </div>
+      ) : tab === "obligations" ? (
+        <section className="grid gap-3 sm:grid-cols-2" aria-label={t("tabs.obligations")}>
+          {[
+            { key: "arnona", href: "/calendar" },
+            { key: "nationalInsurance", href: "https://www.btl.gov.il" },
+            { key: "taxAuthority", href: "https://www.gov.il/he/departments/israel_tax_authority" },
+            { key: "documents", href: "/vault" },
+            { key: "deadlines", href: "/calendar" },
+          ].map((row) => {
+            const external = row.href.startsWith("http");
+            return (
+              <article key={row.key} className="rounded-2xl border border-border bg-card p-4">
+                <h2 className="font-semibold text-strong">{t(`obligations.${row.key}`)}</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {t(`obligations.${row.key}Body`)}
+                </p>
+                {external ? (
+                  <a
+                    href={row.href}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="mt-3 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    {t("obligations.open")}
+                  </a>
+                ) : (
+                  <a
+                    href={row.href}
+                    className="mt-3 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    {t("obligations.open")}
+                  </a>
+                )}
+              </article>
+            );
+          })}
+          <p className="text-caption text-muted-foreground sm:col-span-2">
+            {t("obligations.disclaimer")}
+          </p>
+        </section>
       ) : tab === "overview" && summary ? (
         <Overview summary={summary} money={money} t={t} />
       ) : tab === "lots" ? (

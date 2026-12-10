@@ -8306,7 +8306,22 @@
       "lots": "Lots",
       "sales": "Sales",
       "dividends": "Dividends",
-      "checklist": "Checklist"
+      "checklist": "Checklist",
+      "obligations": "Government obligations"
+    },
+    "obligations": {
+      "arnona": "Arnona and municipal bills",
+      "arnonaBody": "Track the municipal bill and its payment date in the calendar; store the bill and any arrangement in the vault under Tax.",
+      "nationalInsurance": "National Insurance",
+      "nationalInsuranceBody": "Check your National Insurance payments, benefits and deadlines on the official Bituach Leumi site; keep letters in the vault.",
+      "taxAuthority": "Tax Authority",
+      "taxAuthorityBody": "Use the tax tools and the capital-gains tabs here for forms and calculations, then file on the official Tax Authority site.",
+      "documents": "Documents",
+      "documentsBody": "Keep tax forms, arnona bills, National Insurance letters and professional certificates in the encrypted vault.",
+      "deadlines": "Deadlines",
+      "deadlinesBody": "Put filing and payment dates in the calendar so they appear on Home and in the reminders.",
+      "open": "Open",
+      "disclaimer": "Penny does not file, pay or represent you. Amounts and dates are estimates; confirm on the official service."
     },
     "summary": {
       "proceeds": "Proceeds",
