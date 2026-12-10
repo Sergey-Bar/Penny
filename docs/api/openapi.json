@@ -8374,7 +8374,6 @@
         "x-penny-policy": {
           "roles": [
             "admin",
-            "viewer",
             "editor"
           ],
           "workspaceScoped": true,

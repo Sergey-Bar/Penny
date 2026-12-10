@@ -739,7 +739,7 @@
   "/api/insights/recurring/review": {
     "methods": ["POST"],
     "roles": {
-      "POST": ["admin", "viewer", "editor"]
+      "POST": ["admin", "editor"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
