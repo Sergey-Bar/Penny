@@ -24,6 +24,9 @@ Back to the [README](../README.en.md) ([בעברית](../README.md)). The docs a
 | [../CONTRIBUTING.en.md](../CONTRIBUTING.en.md) | How to send a PR and what CI checks ([עברית](../CONTRIBUTING.md)) |
 | [testing.md](testing.md) | The five test layers and how to run them |
 | [architecture.md](architecture.md) | Module layers, domain map and the decisions behind them |
+| [schema.md](schema.md) | Table map, core ER diagram and data rules |
+| [api/README.md](api/README.md) | API contract, error envelope, authz policy and versioning |
+| [components.md](components.md) | Shared component catalogue and UI rules |
 | [qa/runbooks.md](qa/runbooks.md) | First checks and runbooks for incidents, migrations, backups, jobs and the frontend |
 | [backend-operations.md](backend-operations.md) | Runbook: background jobs, integrity, backups, rollout |
 | [pip-operations.md](pip-operations.md) | Runbook for Pip, the household agent |
