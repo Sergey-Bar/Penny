@@ -5,18 +5,18 @@ coverage, Sonar, knip and the diff-coverage gate still fail a regression.
 
 ## Snapshot (2026-12-10)
 
-| Metric | Value | Source |
-| ------ | ----- | ------ |
-| Source files | 1,206 | `health:report` |
-| Source lines | 178,769 | `health:report` |
-| Server coverage | 96.05 statements / 90.13 branches / 97.17 functions / 97.60 lines | `qa:all` 2026-12-10 |
-| Component coverage | floor enforced separately | `test:coverage:components` |
-| Mutation score | 92.88 total / 93.18 covered, break at 90 | `mutation.yml`, `docs/qa/release.md` |
-| SonarQube | Quality Gate PASSED, 0 open issues, 0 bugs, 0 vulnerabilities, 0 code smells | `qa/reports/sonar-summary.json` |
-| Duplicated lines | 4.6% (budget 5%) | Sonar, 2026-12-05 |
-| Unused files/exports/deps | 0 | `knip` |
-| Import cycles | 9 detected (including type-only and self edges) | `health:report` |
-| Bundle budget | not measured; tracked by FE-03 | FE-03 |
+| Metric                    | Value                                                                        | Source                               |
+| ------------------------- | ---------------------------------------------------------------------------- | ------------------------------------ |
+| Source files              | 1,211                                                                        | `health:report` 2026-12-10           |
+| Source lines              | 179,595                                                                      | `health:report` 2026-12-10           |
+| Server coverage           | 96.05 statements / 90.13 branches / 97.17 functions / 97.60 lines            | `qa:all` 2026-12-10                  |
+| Component coverage        | floor enforced separately                                                    | `test:coverage:components`           |
+| Mutation score            | 92.88 total / 93.18 covered, break at 90                                     | `mutation.yml`, `docs/qa/release.md` |
+| SonarQube                 | Quality Gate PASSED, 0 open issues, 0 bugs, 0 vulnerabilities, 0 code smells | `qa/reports/sonar-summary.json`      |
+| Duplicated lines          | 4.6% (budget 5%)                                                             | Sonar, 2026-12-05                    |
+| Unused files/exports/deps | 0                                                                            | `knip`                               |
+| Import cycles             | 11 detected (including type-only and self edges)                             | `health:report`                      |
+| Client JS bundle          | 5,463.7 KB across 405 built chunks                                           | `next build` + `health:report`       |
 
 ## Largest files
 
@@ -33,13 +33,13 @@ module are the first candidates; both are contract-heavy and should split by res
 
 Decision tokens (`if`/`case`/`while`/`for`/`&&`/`||`/`?`) per file, not cyclomatic complexity:
 
-| File | Tokens |
-| ---- | ------ |
-| `src/server/db/queries/transactions.ts` | 482 |
-| `src/lib/api.ts` | 375 |
-| `src/server/db/queries/imports.ts` | 318 |
-| `src/server/demo/seed.ts` | 262 |
-| `src/server/db/queries/manual-transactions.ts` | 258 |
+| File                                           | Tokens |
+| ---------------------------------------------- | ------ |
+| `src/server/db/queries/transactions.ts`        | 482    |
+| `src/lib/api.ts`                               | 375    |
+| `src/server/db/queries/imports.ts`             | 318    |
+| `src/server/demo/seed.ts`                      | 262    |
+| `src/server/db/queries/manual-transactions.ts` | 258    |
 
 A new branch in the top two needs a small extracted helper and a test, not a deeper function.
 

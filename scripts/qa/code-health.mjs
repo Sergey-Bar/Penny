@@ -151,6 +151,7 @@ const report = {
   },
   coverage: coverage(),
   sonar: sonar(),
+  bundle: bundle(),
 };
 
 fs.mkdirSync(outDir, { recursive: true });
@@ -165,5 +166,32 @@ console.log(
   `sonar: ${report.sonar ? `${report.sonar.qualityGate}, duplication ${report.sonar.duplicatedLinesDensity}%` : "no summary"}`,
 );
 console.log(
+  `bundle: ${report.bundle ? `${report.bundle.jsFiles} JS files, ${report.bundle.totalKb} KB` : "run next build"}`,
+);
+console.log(
   `largest: ${report.source.largest.map((row) => `${row.file} (${row.lines})`).join(", ")}`,
 );
+
+function bundle() {
+  const root = path.join(ROOT, ".next", "static");
+  if (!fs.existsSync(root)) return null;
+  const chunks = [];
+  const walkStatic = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walkStatic(full);
+      else if (entry.name.endsWith(".js")) {
+        chunks.push({
+          file: path.relative(ROOT, full).replace(/\\/g, "/"),
+          kb: Math.round((fs.statSync(full).size / 1024) * 10) / 10,
+        });
+      }
+    }
+  };
+  walkStatic(root);
+  return {
+    jsFiles: chunks.length,
+    totalKb: Math.round(chunks.reduce((sum, row) => sum + row.kb, 0) * 10) / 10,
+    largest: chunks.sort((a, b) => b.kb - a.kb).slice(0, 10),
+  };
+}
