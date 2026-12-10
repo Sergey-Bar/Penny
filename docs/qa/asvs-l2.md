@@ -80,8 +80,8 @@ Each finding gets a severity, a reproduction, a regression test and a re-test da
 | Gap | Impact | Owner | Decision / expiry |
 |---|---|---|---|
 | OS keychain (DPAPI/Keychain/libsecret) instead of a key file | Disk read of the key file plus the DB decrypts secrets | crypto | Separate hardening epic; register 2027-06-01 |
-| SQLCipher for the database | Transactions are plaintext in SQLite. **v1.1.3 accepts this risk** with OS FDE (BitLocker/FileVault/LUKS), app lock, encrypted backups and an owner-only data directory; the UI does not claim database encryption. Re-test: `tests/encryption-key.test.ts` (copied DB without key does not decrypt credentials). | crypto | Accepted in v1.1.3; separate hardening epic, expiry 2027-06-01 |
-| ZAP active scan in weekly job | Not yet automated | security | Open; register 2027-03-01 |
+| SQLCipher for the database | Transactions are encrypted at rest in SQLCipher; the database cannot be opened without the key. | crypto | Fixed in v2.0.0; tests/db-encryption.test.ts |
+| ZAP active scan in weekly job | Automated nightly in .github/workflows/security-dynamic.yml (zap-active), disposable local app, fail on a real active finding. | security | Fixed; report in the workflow artifact |
 | External penetration test | No independent adversarial result | Maintainer | Open; register 2027-03-01 |
 | Scraper process/container isolation | A compromised scraper shares the server process and can read the DB and key | security | Accepted for v1.1.3; separate epic 2027-06-01 |
 
