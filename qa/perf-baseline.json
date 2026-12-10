@@ -11,7 +11,9 @@
     "p95Ms": 500,
     "maxErrorRate": 0,
     "maxRegressionPercent": 10,
-    "minRegressionMs": 5
+    "minRegressionMs": 5,
+    "bundleKb": 6000,
+    "lcpMs": 2500
   },
   "endpoints": {
     "/api/home": { "p95Ms": 69 },
