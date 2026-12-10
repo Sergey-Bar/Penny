@@ -47,7 +47,20 @@ import {
   setInsuranceDocumentKind,
   uploadInsuranceDocument,
 } from "@/lib/api";
-import { daysUntil, HAR_HABITUACH_URL, insuranceOverlaps, renewalDay } from "@/lib/insurance";
+import {
+  coverageMap,
+  daysUntil,
+  HAR_HABITUACH_URL,
+  insuranceOverlaps,
+  renewalDay,
+} from "@/lib/insurance";
+import {
+  parseHarHaBituachCsv,
+  parseHarHaBituachJson,
+  parseHarHaBituachXlsx,
+  registryImportPlan,
+  toInsurancePolicy,
+} from "@/lib/har-habituach";
 import { shekels } from "@/lib/money";
 import { formatDate } from "@/lib/formatters";
 import {
@@ -181,6 +194,46 @@ export function InsurancePage() {
     onSuccess: refresh,
     onError: (e: Error) => toast.error(e.message || t("saveFailed")),
   });
+  const registry = useMutation({
+    mutationFn: async (file: File) => {
+      const lower = file.name.toLowerCase();
+      let parsed;
+      if (lower.endsWith(".xlsx") || lower.endsWith(".xls")) {
+        parsed = await parseHarHaBituachXlsx(new Uint8Array(await file.arrayBuffer()));
+      } else if (lower.endsWith(".json")) {
+        parsed = parseHarHaBituachJson(JSON.parse(await file.text()) as unknown);
+      } else {
+        parsed = parseHarHaBituachCsv(await file.text());
+      }
+      if (typeof parsed === "string") throw new Error(parsed);
+      const existing = (query.data?.policies ?? []).map((policy) => ({
+        id: policy.id,
+        provider: policy.provider,
+        policyNumber: policy.policyNumber ?? null,
+      }));
+      const plan = registryImportPlan(parsed, existing);
+      for (const row of plan.rows) {
+        const item = toInsurancePolicy(row.policy);
+        await saveInsurancePolicy({
+          ...item,
+          id: row.id ?? undefined,
+          renewalMonth: null,
+          paymentAccount: null,
+          matchPattern: "",
+          deductible: 0,
+          agentName: "",
+          agentPhone: "",
+          archived: false,
+        });
+      }
+      return { created: plan.creates.length, updated: plan.updates.length };
+    },
+    onSuccess: (result) => {
+      void refresh();
+      toast.success(t("registryDone", result));
+    },
+    onError: (e: Error) => toast.error(e.message || t("importFailed")),
+  });
   const remove = useMutation({
     mutationFn: (p: InsurancePolicyView) => deleteInsurancePolicy(p.id),
     onSuccess: () => {
@@ -195,6 +248,7 @@ export function InsurancePage() {
   const active = data?.policies.filter((p) => !p.archived) ?? [];
   const archived = data?.policies.filter((p) => p.archived) ?? [];
   const overlaps = insuranceOverlaps(active);
+  const coverRows = coverageMap(active);
 
   return (
     <div className="space-y-5">
@@ -220,6 +274,64 @@ export function InsurancePage() {
             <Stat label={t("renewalsSoon")} value={String(data.totals.renewalsSoon)} />
             <Stat label={t("documentsCount")} value={String(data.totals.documents)} />
           </div>
+
+          {coverRows.length > 0 && (
+            <CardShell label={t("coverageTitle")}>
+              <ul className="row-grid">
+                {coverRows.map((row) => (
+                  <li
+                    key={`${row.who}-${row.kind}`}
+                    className="flex items-center justify-between gap-3 py-2.5"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate text-footnote font-medium">
+                        {row.who || t("household")} · {t(`policy_${row.kind}`)}
+                      </span>
+                      <span className="block truncate text-caption text-muted-foreground">
+                        {row.names.join(", ")}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-footnote tabular-nums">
+                      {shekels(row.monthly, locale)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </CardShell>
+          )}
+
+          <CardShell label={t("registryTitle")}>
+            <p className="pb-3 text-footnote text-pretty text-muted-foreground">
+              {t("registryHint")}
+            </p>
+            <div className="flex flex-wrap items-center gap-3 pb-1">
+              <label
+                className={buttonVariants({ variant: "outline", size: "sm" }) + " cursor-pointer"}
+              >
+                <Upload className="size-3.5" aria-hidden />
+                {registry.isPending ? t("importing") : t("importRegistry")}
+                <input
+                  type="file"
+                  accept=".xlsx,.xls,.csv,.json"
+                  className="sr-only"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) registry.mutate(file);
+                    event.target.value = "";
+                  }}
+                />
+              </label>
+              <a
+                href={HAR_HABITUACH_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-11 items-center gap-1 font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                {t("harLink")}
+                <ExternalLink className="size-3.5" aria-hidden />
+              </a>
+            </div>
+          </CardShell>
 
           {overlaps.length > 0 && (
             <CardShell label={t("overlapTitle")}>

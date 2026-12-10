@@ -21,12 +21,22 @@ vi.mock("@/server/sync/orchestrator", () => ({
   },
 }));
 
+const alerts = vi.hoisted(() => ({ calls: [] as number[], fail: false }));
+vi.mock("@/server/markets/price-alerts-run", () => ({
+  evaluateWorkspacePriceAlerts: async (workspaceId: number) => {
+    alerts.calls.push(workspaceId);
+    if (alerts.fail) throw new Error("quotes offline");
+    return { evaluated: 1, triggered: 0, delivered: false };
+  },
+}));
+
 const MIN = 60_000;
 const KEYS = [
   "auto_sync_last_attempt",
   "auto_sync_retry_ids",
   "auto_sync_retries",
   "auto_sync_time",
+  "price_alert_last_bucket",
 ];
 
 function summary(workspaceId = 1): Summary {
@@ -57,6 +67,8 @@ beforeAll(async () => {
 });
 beforeEach(() => {
   orch.calls.length = 0;
+  alerts.calls.length = 0;
+  alerts.fail = false;
   orch.run = async (workspaceId) => summary(workspaceId);
   for (const key of KEYS) db.prepare("DELETE FROM settings WHERE key = ?").run(key);
   db.prepare("DELETE FROM workspace_settings WHERE key = 'backend_v2'").run();
@@ -76,6 +88,22 @@ const dueFull = () =>
   settings.setGlobalSetting("auto_sync_last_attempt", String(Date.now() - 3 * 24 * 60 * MIN));
 
 describe("scheduler tick", () => {
+  it("evaluates price alerts hourly even when auto-sync is off", async () => {
+    await scheduler.runSchedulerTick();
+    expect(alerts.calls.length).toBeGreaterThan(0);
+    const first = alerts.calls.length;
+    await scheduler.runSchedulerTick();
+    expect(alerts.calls.length).toBe(first);
+  });
+
+  it("logs a failed price-alert pass and still runs the bank schedule", async () => {
+    alerts.fail = true;
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await scheduler.runSchedulerTick();
+    expect(error).toHaveBeenCalledWith("[scheduler] price alerts failed:", expect.any(String));
+    expect(alerts.calls.length).toBeGreaterThan(0);
+  });
+
   it("a run that throws is still recorded as an attempt, so it does not retry every minute", async () => {
     dueFull();
     settings.setGlobalSetting("auto_sync_retry_ids", "[5]");

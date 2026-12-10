@@ -33,6 +33,8 @@ import {
 } from "@/lib/api";
 import { OllamaModelStatus } from "./ollama-model-status";
 import { SectionShell, SettingCard } from "./section-shell";
+import { McpWriteCard } from "./mcp-write-card";
+import { CustomAiCard } from "./custom-ai-card";
 import { toast } from "sonner";
 import { useDemoState } from "@/lib/demo";
 
@@ -40,11 +42,15 @@ import { useDemoState } from "@/lib/demo";
 type ProviderId = Exclude<AppSettings["aiProvider"], "none">;
 type AgentId = "codex" | "gemini" | "opencode" | "kilo";
 const isAgent = (id: ProviderId): id is AgentId =>
-  id !== "claude" && id !== "openai" && id !== "ollama";
+  id === "codex" || id === "gemini" || id === "opencode" || id === "kilo";
 
 const ROWS: { id: ProviderId; title: string; desc: string }[] = [
   { id: "claude", title: "providerClaudeTitle", desc: "providerClaudeDesc" },
   { id: "openai", title: "providerOpenAITitle", desc: "providerOpenAIDesc" },
+  { id: "openai_compatible", title: "providerCompatibleTitle", desc: "providerCompatibleDesc" },
+  { id: "gemini_api", title: "providerGeminiApiTitle", desc: "providerGeminiApiDesc" },
+  { id: "bedrock", title: "providerBedrockTitle", desc: "providerBedrockDesc" },
+  { id: "vertex", title: "providerVertexTitle", desc: "providerVertexDesc" },
   { id: "ollama", title: "providerOllamaTitle", desc: "providerOllamaDesc" },
   { id: "codex", title: "providerCodexTitle", desc: "providerCodexDesc" },
   { id: "gemini", title: "providerGeminiTitle", desc: "providerGeminiDesc" },
@@ -112,6 +118,11 @@ export function AISection() {
         return ollama.models.includes(settings.ollamaModel)
           ? { text: t("statusConnected"), ok: true }
           : { text: t("statusNeedsModel"), ok: false };
+      case "openai_compatible":
+      case "gemini_api":
+      case "bedrock":
+      case "vertex":
+        return { text: t("statusConfiguredInSetup"), ok: true };
       default:
         if (!agents) return checking;
         return agents[id]
@@ -188,6 +199,13 @@ export function AISection() {
           )}
         </SheetContent>
       </Sheet>
+
+      <div className="mt-6">
+        <CustomAiCard />
+      </div>
+      <div className="mt-6">
+        <McpWriteCard />
+      </div>
     </SectionShell>
   );
 }

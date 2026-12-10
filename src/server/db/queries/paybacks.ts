@@ -217,9 +217,24 @@ export function unlinkPayback(
 
   db.transaction(() => {
     db.prepare(
-      `UPDATE transactions SET kind = ?, category_id = ?, business_share_pct = ?, updated_at = datetime('now')
+      `UPDATE transactions
+       SET kind = ?, category_id = ?, business_share_pct = ?,
+           flow_type = CASE
+             WHEN ? = 'income' THEN 'income'
+             WHEN ? = 'transfer' THEN 'transfer_internal'
+             WHEN charged_amount > 0 THEN 'refund'
+             ELSE 'expense' END,
+           updated_at = datetime('now')
        WHERE workspace_id = ? AND id = ?`,
-    ).run(link.kind, link.categoryId, link.businessSharePct, workspaceId, creditId);
+    ).run(
+      link.kind,
+      link.categoryId,
+      link.businessSharePct,
+      link.kind,
+      link.kind,
+      workspaceId,
+      creditId,
+    );
     db.prepare("DELETE FROM transaction_links WHERE workspace_id = ? AND credit_id = ?").run(
       workspaceId,
       creditId,

@@ -6,7 +6,8 @@ import { toLocalISODate, israelNoon } from "../../lib/date-utils";
 import type { FiPayload } from "@/lib/types";
 
 const BASE = `t.workspace_id = ? AND t.date >= ? AND t.date <= ?
-  AND t.status = 'completed' AND t.is_excluded = 0`;
+  AND t.status = 'completed' AND t.is_excluded = 0 AND t.deleted_at IS NULL
+  AND UPPER(COALESCE(t.charged_currency, t.original_currency, 'ILS')) = 'ILS'`;
 
 /** First and last day of the `count` complete months ending `endBack` months before this one. */
 function window(today: Date, endBack: number, count: number) {
@@ -48,9 +49,9 @@ export function getPersonalInflation(
       roundSums(
         db
           .prepare(
-            `SELECT COALESCE(c.parent_id, c.id) as key, SUM(-t.personal_amount) as amount
-           FROM category_transactions t JOIN categories c ON c.id = t.category_id
-           WHERE ${BASE} AND t.kind = 'expense' GROUP BY key`,
+            `SELECT COALESCE(c.parent_id, c.id) as key, SUM(t.spend) as amount
+           FROM v_spend_rows t JOIN categories c ON c.id = t.category_id
+           WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ? GROUP BY key`,
           )
           .all(workspaceId, from, to) as { key: number; amount: number }[],
         "amount",

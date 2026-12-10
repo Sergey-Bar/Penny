@@ -55,6 +55,9 @@ export interface PensionHolding {
   liquidityDate: string | null;
   reportAsOf: string | null;
   reportId: string | null;
+  /** Expected monthly annuity from the report, in today's terms; null means "not reported". */
+  expectedAnnuity?: number | null;
+  expectedAnnuityWithDeposits?: number | null;
 }
 
 function isPensionAssetType(type: string): type is PensionAssetType {
@@ -104,6 +107,8 @@ export function buildPensionHoldings(
         liquidityDate: meta.liquidityDate,
         reportAsOf: meta.reportAsOf,
         reportId: meta.reportId,
+        expectedAnnuity: meta.expectedAnnuity,
+        expectedAnnuityWithDeposits: meta.expectedAnnuityWithDeposits,
       },
     ];
   });

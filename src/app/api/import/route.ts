@@ -30,6 +30,7 @@ export const POST = handle("import", async (request: Request) => {
     source?: unknown;
     fileName?: unknown;
     batchId?: unknown;
+    currency?: unknown;
   }>(request);
   const account = typeof body.account === "string" ? body.account.trim().slice(0, 40) : "";
   if (!account) return bad("account is required");
@@ -57,6 +58,10 @@ export const POST = handle("import", async (request: Request) => {
   }
   const source = body.source === "card" ? "card" : "bank";
   const fileName = typeof body.fileName === "string" ? body.fileName.slice(0, 120) || null : null;
+  const currency =
+    typeof body.currency === "string" && /^[A-Za-z]{3}$/.test(body.currency)
+      ? body.currency.toUpperCase()
+      : "ILS";
 
   if (importV2Enabled(workspaceId)) {
     const resolved = resolveAccount(workspaceId, {
@@ -64,11 +69,19 @@ export const POST = handle("import", async (request: Request) => {
       provider: "file",
       create: body.dryRun !== true,
       kind: source === "card" ? "card" : "bank",
+      currency: typeof body.currency === "string" ? currency : null,
     });
     if (!resolved) return bad("account is required");
     const accountEntity = getAccount(workspaceId, resolved.account.id) ?? resolved.account;
     const normalized = rows.map((row, index) =>
-      legacyRow(row, index + 1, accountEntity.id, accountEntity.kind, source),
+      legacyRow(
+        row,
+        index + 1,
+        accountEntity.id,
+        accountEntity.kind,
+        source,
+        accountEntity.currency,
+      ),
     );
     const members = getAppSettings(workspaceId).household.members.map((m) => m.id);
     if (body.dryRun === true) {
@@ -108,7 +121,15 @@ export const POST = handle("import", async (request: Request) => {
   }
 
   return NextResponse.json(
-    saveStatementImport(workspaceId, account, rows, body.dryRun === true, source, fileName),
+    saveStatementImport(
+      workspaceId,
+      account,
+      rows,
+      body.dryRun === true,
+      source,
+      fileName,
+      currency,
+    ),
   );
 });
 

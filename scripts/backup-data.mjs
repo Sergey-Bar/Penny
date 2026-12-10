@@ -8,7 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import Database from "better-sqlite3";
+import { openAppDatabase } from "./lib/app-db.mjs";
 
 const KEEP = 5;
 
@@ -21,7 +21,7 @@ export async function backupData(dataDir, stamp) {
   fs.mkdirSync(target, { recursive: true });
 
   // SQLite's online backup gives a consistent copy even while the app is writing (WAL mode).
-  const db = new Database(dbFile, { readonly: true, fileMustExist: true });
+  const { db } = openAppDatabase(dbFile, { readonly: true, fileMustExist: true });
   try {
     await db.backup(path.join(target, path.basename(dbFile)));
   } finally {
@@ -32,6 +32,11 @@ export async function backupData(dataDir, stamp) {
   if (fs.existsSync(key)) {
     fs.copyFileSync(key, path.join(target, ".encryption-key"));
     fs.chmodSync(path.join(target, ".encryption-key"), 0o600);
+  }
+  const dbKey = path.join(dataDir, ".db-key");
+  if (fs.existsSync(dbKey)) {
+    fs.copyFileSync(dbKey, path.join(target, ".db-key"));
+    fs.chmodSync(path.join(target, ".db-key"), 0o600);
   }
 
   const old = fs

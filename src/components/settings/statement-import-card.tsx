@@ -4,9 +4,8 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { formatNumber } from "@/lib/money";
 import { FileUp, Upload } from "lucide-react";
-import { fetchJSON, importStatement, listStatementImports, undoStatementImport } from "@/lib/api";
+import { fetchJSON, importStatement, undoStatementImport } from "@/lib/api";
 import { loadPreference, storePreference } from "@/lib/preference-sync";
 import {
   buildImportRows,
@@ -17,7 +16,6 @@ import {
   headerFingerprint,
   type ImportProfile,
   IMPORT_EXTS,
-  IMPORT_FIELDS,
   inferPositiveIsExpense,
   MAX_IMPORT_ROWS,
   readStatementTable,
@@ -30,18 +28,10 @@ import { ImportGuide } from "@/components/settings/import-guide";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-
-const NONE = "none";
-const PREVIEW_ROWS = 5;
-const MAX_FILE_BYTES = 25 * 1024 * 1024;
-const shortDate = (iso: string) => iso.split("-").reverse().join("/");
+import { StatementImportAdvanced } from "./statement-import-advanced";
+import { StatementImportHistory } from "./statement-import-history";
+import { StatementImportPreview } from "./statement-import-preview";
+import { MAX_FILE_BYTES } from "./statement-import-shared";
 
 export function StatementImportCard({ defaultAccount = "" }: { defaultAccount?: string }) {
   const t = useTranslations("fileImport");
@@ -89,15 +79,30 @@ export function StatementImportCard({ defaultAccount = "" }: { defaultAccount?: 
     queryFn: async () =>
       (
         await fetchJSON<{
-          accounts?: { accountNumber: string; label: string | null; provider: string }[];
+          accounts?: {
+            accountNumber: string;
+            label: string | null;
+            provider: string;
+            currency?: string | null;
+          }[];
         }>("/api/transactions/owners")
       ).accounts ?? [],
   });
+  const statementCurrency = accounts.data?.find(
+    (a) => a.accountNumber === deferredAccount,
+  )?.currency;
 
   const check = useQuery({
-    queryKey: ["file-import-check", deferredAccount, rows],
+    queryKey: ["file-import-check", deferredAccount, rows, statementCurrency],
     queryFn: () =>
-      importStatement(deferredAccount, rows, true, positiveIsExpense ? "card" : "bank"),
+      importStatement(
+        deferredAccount,
+        rows,
+        true,
+        positiveIsExpense ? "card" : "bank",
+        undefined,
+        statementCurrency ?? undefined,
+      ),
     enabled: !!deferredAccount && rows.length > 0 && !tooMany,
   });
 
@@ -125,6 +130,7 @@ export function StatementImportCard({ defaultAccount = "" }: { defaultAccount?: 
         false,
         positiveIsExpense ? "card" : "bank",
         fileName || undefined,
+        statementCurrency ?? undefined,
       ),
     onSuccess: (res) => {
       const refresh = () => {
@@ -336,26 +342,7 @@ export function StatementImportCard({ defaultAccount = "" }: { defaultAccount?: 
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 rounded-xl bg-muted/30 px-3 py-2.5 text-center">
-              <div>
-                <div className="text-body font-semibold tabular-nums">
-                  {formatNumber(rows.length, "he")}
-                </div>
-                <div className="text-caption text-muted-foreground">{t("statsRows")}</div>
-              </div>
-              <div>
-                <div className="text-body font-semibold tabular-nums" dir="ltr">
-                  {range ? `${shortDate(range.from)}–${shortDate(range.to)}` : "—"}
-                </div>
-                <div className="text-caption text-muted-foreground">{t("statsRange")}</div>
-              </div>
-              <div>
-                <div className="text-body font-semibold tabular-nums" dir="ltr">
-                  ₪{formatNumber(Math.round(expensesTotal), "he")}
-                </div>
-                <div className="text-caption text-muted-foreground">{t("statsExpenses")}</div>
-              </div>
-            </div>
+            <StatementImportPreview rows={rows} range={range} expensesTotal={expensesTotal} />
 
             <div className="space-y-1.5">
               <Label htmlFor="statement-account">{t("account")}</Label>
@@ -411,130 +398,16 @@ export function StatementImportCard({ defaultAccount = "" }: { defaultAccount?: 
               </p>
             )}
 
-            <div className="relative overflow-x-auto rounded-xl border">
-              <table className="w-full text-footnote">
-                <caption className="sr-only">{t("previewCaption")}</caption>
-                <thead className="bg-muted/40 text-muted-foreground">
-                  <tr>
-                    <th scope="col" className="px-3 py-2 text-start font-medium">
-                      {t("column_date")}
-                    </th>
-                    <th scope="col" className="px-3 py-2 text-start font-medium">
-                      {t("column_description")}
-                    </th>
-                    <th scope="col" className="px-3 py-2 text-end font-medium">
-                      {t("column_amount")}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.slice(0, PREVIEW_ROWS).map((r, i) => (
-                    <tr key={`${r.date}-${i}`} className="border-t">
-                      <td className="whitespace-nowrap px-3 py-1.5 tabular-nums" dir="ltr">
-                        {shortDate(r.date)}
-                      </td>
-                      <td className="max-w-56 truncate px-3 py-1.5">{r.description}</td>
-                      <td className="whitespace-nowrap px-3 py-1.5 text-end tabular-nums" dir="ltr">
-                        {formatNumber(r.amount, "he", 2)}
-                      </td>
-                    </tr>
-                  ))}
-                  {rows.length === 0 && (
-                    <tr>
-                      <td colSpan={3} className="px-3 py-3 text-center text-muted-foreground">
-                        {t("noRows")}
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-              {rows.length > PREVIEW_ROWS && (
-                <p className="border-t bg-muted/20 px-3 py-1.5 text-caption text-muted-foreground">
-                  {t("previewNote", { shown: PREVIEW_ROWS, total: rows.length })}
-                </p>
-              )}
-            </div>
-
-            <details className="rounded-xl border">
-              <summary className="cursor-pointer px-3 py-2 text-footnote font-medium text-muted-foreground">
-                {t("advanced")}
-              </summary>
-              <div className="space-y-3 border-t p-3">
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {IMPORT_FIELDS.map((f) => (
-                    <div key={f} className="space-y-1.5">
-                      <Label>{t(`column_${f}`)}</Label>
-                      <Select
-                        value={map[f] == null ? NONE : String(map[f])}
-                        onValueChange={(v) =>
-                          v && setMap((m) => m && { ...m, [f]: v === NONE ? null : Number(v) })
-                        }
-                      >
-                        <SelectTrigger className="w-full" aria-label={t(`column_${f}`)}>
-                          <SelectValue>
-                            {(v: string) =>
-                              v === NONE
-                                ? t("columnNone")
-                                : header[Number(v)] || `#${Number(v) + 1}`
-                            }
-                          </SelectValue>
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value={NONE}>{t("columnNone")}</SelectItem>
-                          {header.map((h, i) => (
-                            <SelectItem key={i} value={String(i)}>
-                              {h || `#${i + 1}`}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  ))}
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="header-row">{t("headerRow")}</Label>
-                    <Select
-                      value={String(headerRow)}
-                      onValueChange={(v) => v && changeHeaderRow(Number(v))}
-                    >
-                      <SelectTrigger id="header-row" className="w-full">
-                        <SelectValue>
-                          {(v: string) => t("rowOption", { n: Number(v) + 1 })}
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        {table.slice(0, 10).map((row, i) => (
-                          <SelectItem key={i} value={String(i)}>
-                            {t("rowOption", { n: i + 1 })}
-                            {row.find((c) => c.trim())
-                              ? ` · ${row.find((c) => c.trim())!.slice(0, 24)}`
-                              : ""}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="date-order">{t("dateOrder")}</Label>
-                    <Select
-                      value={dateOrder}
-                      onValueChange={(v) => v && setDateOrder(v as DateOrder)}
-                    >
-                      <SelectTrigger id="date-order" className="w-full">
-                        <SelectValue>
-                          {(v: string) => (v === "mdy" ? t("dateMdy") : t("dateDmy"))}
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="dmy">{t("dateDmy")}</SelectItem>
-                        <SelectItem value="mdy">{t("dateMdy")}</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-              </div>
-            </details>
+            <StatementImportAdvanced
+              map={map!}
+              setMap={setMap}
+              header={header}
+              table={table}
+              headerRow={headerRow}
+              changeHeaderRow={changeHeaderRow}
+              dateOrder={dateOrder}
+              setDateOrder={setDateOrder}
+            />
 
             {skipped > 0 && (
               <p className="text-footnote text-muted-foreground">
@@ -569,62 +442,8 @@ export function StatementImportCard({ defaultAccount = "" }: { defaultAccount?: 
           </p>
         )}
 
-        <ImportHistory />
+        <StatementImportHistory />
       </div>
     </SettingCard>
-  );
-}
-
-/** Past statement imports (file and folder), each with its own undo. */
-function ImportHistory() {
-  const t = useTranslations("fileImport");
-  const queryClient = useQueryClient();
-  const history = useQuery({ queryKey: ["import-history"], queryFn: listStatementImports });
-  const undo = useMutation({
-    mutationFn: undoStatementImport,
-    onSuccess: (res) => {
-      for (const key of ["import-history", "transactions", "summary", "home", "file-import-check"])
-        void queryClient.invalidateQueries({ queryKey: [key] });
-      toast.success(t("historyUndone", { count: res.removed }));
-    },
-    onError: () => toast.error(t("saveFailed")),
-  });
-  const imports = history.data?.imports ?? [];
-  return (
-    <details className="rounded-xl border">
-      <summary className="cursor-pointer px-3 py-2 text-footnote font-medium text-muted-foreground">
-        {t("historyTitle")}
-      </summary>
-      <ul className="divide-y border-t">
-        {imports.length === 0 && (
-          <li className="px-3 py-2 text-footnote text-muted-foreground">{t("historyEmpty")}</li>
-        )}
-        {imports.map((imp) => (
-          <li key={imp.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
-            <div className="min-w-0">
-              <div className="truncate text-footnote font-medium" dir="auto">
-                {imp.fileName || "—"}
-              </div>
-              <div className="text-caption text-muted-foreground">
-                {t("historyRow", {
-                  date: shortDate(imp.createdAt.slice(0, 10)),
-                  account: imp.account,
-                  rows: imp.rows,
-                })}
-              </div>
-            </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              disabled={undo.isPending}
-              onClick={() => undo.mutate(imp.ref)}
-            >
-              {t("historyUndo")}
-            </Button>
-          </li>
-        ))}
-      </ul>
-    </details>
   );
 }

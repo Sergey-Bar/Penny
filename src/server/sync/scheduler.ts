@@ -47,6 +47,25 @@ const TICK_MS = 60_000;
 const LAST_ATTEMPT = "auto_sync_last_attempt";
 const RETRY_IDS = "auto_sync_retry_ids";
 const RETRIES = "auto_sync_retries";
+const PRICE_ALERT_BUCKET = "price_alert_last_bucket";
+
+/**
+ * Price alerts are independent of the bank-sync schedule: a threshold crossed while sync is off
+ * must still reach the household. One pass per hour, in the scheduler, not on a screen request.
+ */
+async function evaluatePriceAlertsHourly(): Promise<void> {
+  const bucket = String(Math.floor(Date.now() / 3_600_000));
+  if (getGlobalSetting(PRICE_ALERT_BUCKET) === bucket) return;
+  setGlobalSetting(PRICE_ALERT_BUCKET, bucket);
+  const { evaluateWorkspacePriceAlerts } = await import("@/server/markets/price-alerts-run");
+  for (const workspaceId of listAllWorkspaceIds()) {
+    try {
+      await evaluateWorkspacePriceAlerts(workspaceId);
+    } catch (err) {
+      console.error("[scheduler] price alerts failed:", redactError(err));
+    }
+  }
+}
 
 function readSettings(): { enabled: boolean; time: string } {
   // On unless the user turned it off: a daily sync at 06:00 keeps the data fresh without a button.
@@ -78,11 +97,12 @@ async function tick(): Promise<void> {
   if (state.running) return;
   // The demo household's bank logins are made up: a sync there can only fail and paint every connection as broken.
   if (isDemoMode()) return;
-  const { enabled, time } = readSettings();
-  if (!enabled) return;
   // After a restart with the app lock on, bank passwords stay wrapped until someone unlocks once.
   // Nothing is recorded, so the run happens on the first tick after the unlock.
   if (isKeyLocked()) return;
+  await evaluatePriceAlertsHourly();
+  const { enabled, time } = readSettings();
+  if (!enabled) return;
   // First tick after an upgrade from the timer-based scheduler: count the last sync as the last
   // attempt, so the next run is at the usual time and not a surprise login a minute after start.
   if (getGlobalSetting(LAST_ATTEMPT) == null)

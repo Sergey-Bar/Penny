@@ -68,6 +68,8 @@ function matches(rule: Rule, txn: RuleTxn): boolean {
     ? normalizeMerchant(txn.description)
     : txn.accountNumber.trim().toLowerCase();
   const needle = merchant ? normalizeMerchant(rule.value) : rule.value.trim().toLowerCase();
+  // A value that normalizes to nothing ("." "-" "סניף") would make includes("") match every row.
+  if ((rule.op === "contains" || rule.op === "equals") && needle === "") return false;
   switch (rule.op) {
     case "contains":
       return subject.includes(needle);

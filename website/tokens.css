@@ -9,6 +9,34 @@
   --penny-brand: #1657ff;
   --penny-brand-dark: #7fb0ff;
 
+  /* The website palette, so marketing and app share one vocabulary. Surfaces stay neutral; the
+     accents are for marks, charts and illustrations, never for a primary button fill. */
+  --penny-navy: #1d1b24;
+  --penny-teal: #0e7490;
+  --penny-bronze: #b08d57;
+  --penny-cream: #f3efe7;
+  --penny-paper: #f4f4f6;
+  --penny-mist: #e9e7ee;
+  --penny-navy-dark: #0c0b0e;
+  --penny-teal-dark: #67e8f9;
+  --penny-bronze-dark: #e3c28f;
+  --penny-paper-dark: #0c0b0f;
+  --penny-mist-dark: #24222b;
+
+  /* Surfaces and lines: the app reads a step above the page, never a second white. */
+  --penny-surface: #ffffff;
+  --penny-surface-raised: #fbfafc;
+  --penny-surface-dark: #141318;
+  --penny-surface-raised-dark: #1b1921;
+  --penny-line: #e5e2ea;
+  --penny-line-strong: #cfc9d8;
+  --penny-line-dark: #2e2b36;
+
+  /* Shadows: one soft elevation for cards and one stronger for a floating layer. */
+  --penny-shadow-s: 0 1px 2px rgb(17 15 24 / 0.05);
+  --penny-shadow-m: 0 10px 28px -12px rgb(17 15 24 / 0.22);
+  --penny-shadow-l: 0 24px 60px -24px rgb(17 15 24 / 0.32);
+
   /* Semantic statuses, light and dark. Contrast is measured against each surface. */
   --penny-ok: #17663a;
   --penny-ok-dark: #7ad9a3;

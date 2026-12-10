@@ -36,7 +36,9 @@ function loadRows(workspaceId: number): Row[] {
               t.account_number as account, t.installment_number as num, t.installment_total as total,
               c.name as category, t.provider as provider
        FROM transactions t LEFT JOIN categories c ON t.category_id = c.id
-       WHERE t.workspace_id = ? AND t.status = 'completed' AND t.kind = 'expense' AND t.is_excluded = 0`,
+       WHERE t.workspace_id = ? AND t.status = 'completed' AND t.kind = 'expense' AND t.is_excluded = 0
+         AND t.deleted_at IS NULL
+         AND UPPER(COALESCE(t.charged_currency, t.original_currency, 'ILS')) = 'ILS'`,
       )
       .all(workspaceId)
       // Synced dates are stored as Israeli days (migration 073); israelDay is a no-op on those and still converts any
@@ -54,7 +56,9 @@ function loadPendingByAccount(workspaceId: number): Map<string, number> {
     .prepare(
       `SELECT account_number as account, charged_amount as amount, provider
        FROM transactions
-       WHERE workspace_id = ? AND status = 'pending' AND kind = 'expense' AND is_excluded = 0`,
+       WHERE workspace_id = ? AND status = 'pending' AND kind = 'expense' AND is_excluded = 0
+         AND deleted_at IS NULL
+         AND UPPER(COALESCE(charged_currency, original_currency, 'ILS')) = 'ILS'`,
     )
     .all(workspaceId) as { account: string; amount: number; provider: string }[];
   const byAccount = new Map<string, number>();

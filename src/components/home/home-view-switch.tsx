@@ -12,9 +12,9 @@ import { rememberHomeView, type HomeView } from "@/lib/home-view";
 export function HomeViewSwitch({ current }: { current: HomeView }) {
   const t = useTranslations("navGroups");
   const views = [
-    { view: "today" as const, href: "/today", label: t("views.today"), Icon: Sparkles },
-    { view: "focus" as const, href: "/focus", label: t("views.focus"), Icon: Focus },
-    { view: "detailed" as const, href: "/", label: t("views.full"), Icon: LayoutDashboard },
+    { view: "today" as const, href: "/?view=today", label: t("views.today"), Icon: Sparkles },
+    { view: "focus" as const, href: "/?view=focus", label: t("views.focus"), Icon: Focus },
+    { view: "full" as const, href: "/?view=full", label: t("views.full"), Icon: LayoutDashboard },
   ];
   return (
     <div

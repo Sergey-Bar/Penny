@@ -33,6 +33,8 @@ export interface ProposedTransaction {
   description: string;
   amount: number;
   kind: "expense" | "income";
+  /** A credit against an expense, never income. */
+  refund?: boolean;
   confidence: number;
 }
 

@@ -1,12 +1,10 @@
 "use client";
 
-import { CATEGORY_COLORS } from "@/components/settings/new-category-dialog";
 import { formatNumber } from "@/lib/money";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useMessages, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { AlertTriangle, Trash2, X } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -14,15 +12,6 @@ import {
   SheetTitle,
   SheetDescription,
 } from "@/components/ui/sheet";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { IconButton } from "@/components/ui/icon-button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Input, InputGroup } from "@/components/ui/input";
@@ -34,17 +23,18 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  deleteCategory,
-  updateCategoryLook,
   getCategories,
   setCategoryParent,
   updateCategorySpendingType,
+  updateCategoryVatDeductible,
   updateBudget,
   updateCategoryBudgetMode,
   updateCategoryDescription,
 } from "@/lib/api";
 import { translateCategoryName } from "@/lib/i18n-data";
 import type { Category, CategoryWithData, CostType, NeedType } from "@/lib/types";
+import { DeleteCategorySection } from "./category-detail-delete";
+import { LookSection } from "./category-detail-look";
 
 const NONE_VALUE = "__none__";
 const DESCRIPTION_MAX = 500;
@@ -161,122 +151,6 @@ function Body({
   );
 }
 
-function parseDeleteCategoryError(message: string): string[] | null {
-  try {
-    const body = JSON.parse(message) as {
-      error?: string;
-      children?: { name: string }[];
-    };
-    if (body.error === "has-children" && body.children?.length) {
-      return body.children.map((c) => c.name);
-    }
-  } catch {
-    /* not JSON */
-  }
-  return null;
-}
-
-function DeleteCategorySection({
-  category,
-  transactionCount,
-  isParentGroup,
-  childCategories,
-  onDeleted,
-}: {
-  category: Category;
-  transactionCount: number;
-  isParentGroup: boolean;
-  childCategories: Category[];
-  onDeleted: () => void;
-}) {
-  const t = useTranslations("settings.categories");
-  const tCommon = useTranslations("common");
-  const queryClient = useQueryClient();
-  const [open, setOpen] = useState(false);
-
-  const mutation = useMutation({
-    mutationFn: () => deleteCategory(category.id),
-    onSuccess: (result) => {
-      void queryClient.invalidateQueries({ queryKey: ["categories"] });
-      void queryClient.invalidateQueries({ queryKey: ["summary"] });
-      void queryClient.invalidateQueries({ queryKey: ["transactions"] });
-      toast.success(t("deletedToast", { count: result.unassignedTransactionCount }));
-      setOpen(false);
-      onDeleted();
-    },
-    onError: (err: Error) => {
-      const names =
-        parseDeleteCategoryError(err.message) ??
-        (childCategories.length > 0 ? childCategories.map((c) => c.name) : null);
-      if (names && names.length > 0) {
-        toast.error(t("deleteHasChildrenNamed", { names: names.join(", ") }));
-      } else if (err.message.includes("has-children") || err.message.includes("409")) {
-        toast.error(t("deleteHasChildren"));
-      } else {
-        toast.error(t("deleteFailed"));
-      }
-    },
-  });
-
-  return (
-    <>
-      <section className="rounded-xl border border-destructive/30 bg-destructive/5 p-4">
-        <div className="flex items-start gap-3">
-          <AlertTriangle className="h-4 w-4 shrink-0 text-destructive" />
-          <div className="min-w-0 flex-1">
-            <div className="text-sm font-medium">{t("deleteTitle")}</div>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              {isParentGroup ? t("deleteParentHint") : t("deleteHint")}
-            </p>
-            {isParentGroup && childCategories.length > 0 ? (
-              <ul className="mt-2 list-disc space-y-0.5 ps-4 text-xs text-foreground/80">
-                {childCategories.map((child) => (
-                  <li key={child.id}>{child.name}</li>
-                ))}
-              </ul>
-            ) : null}
-            <IconButton
-              showLabel
-              label={t("deleteButton")}
-              variant="destructive"
-              className="mt-3"
-              onClick={() => setOpen(true)}
-              disabled={isParentGroup}
-            >
-              <Trash2 className="size-4" aria-hidden />
-            </IconButton>
-          </div>
-        </div>
-      </section>
-
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t("confirmDeleteTitle", { name: category.name })}</DialogTitle>
-            <DialogDescription>
-              {t("confirmDeleteDescription", { count: transactionCount })}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <IconButton label={tCommon("cancel")} variant="outline" onClick={() => setOpen(false)}>
-              <X className="size-4" aria-hidden />
-            </IconButton>
-            <IconButton
-              showLabel
-              label={mutation.isPending ? tCommon("deleting") : t("deleteButton")}
-              variant="destructive"
-              onClick={() => mutation.mutate()}
-              disabled={mutation.isPending}
-            >
-              <Trash2 className="size-4" aria-hidden />
-            </IconButton>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
-  );
-}
-
 function BudgetSection({ category, data }: { category: Category; data: CategoryWithData | null }) {
   const td = useTranslations("settings.categoryDetail");
   const queryClient = useQueryClient();
@@ -388,6 +262,14 @@ function SpendingTypeSection({ category }: { category: Category }) {
     },
     onError: () => toast.error(td("spendingTypeSaveFailed")),
   });
+  const vatMutation = useMutation({
+    mutationFn: (next: boolean) => updateCategoryVatDeductible(category.id, next),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["categories"] });
+      toast.success(td("vatSaved"));
+    },
+    onError: () => toast.error(td("vatSaveFailed")),
+  });
 
   return (
     <section>
@@ -431,71 +313,21 @@ function SpendingTypeSection({ category }: { category: Category }) {
             </SelectContent>
           </Select>
         </div>
-      </div>
-    </section>
-  );
-}
-
-/** Name and colour: saved when the field loses focus (or on Enter), and each swatch saves on tap. */
-function LookSection({ category }: { category: Category }) {
-  const td = useTranslations("settings.categoryDetail");
-  const tCat = useTranslations("categoriesSeeded");
-  const queryClient = useQueryClient();
-  const shown = translateCategoryName(category.name, tCat);
-  const [name, setName] = useState(shown);
-  const mutation = useMutation({
-    mutationFn: (fields: { name?: string; color?: string }) =>
-      updateCategoryLook(category.id, fields),
-    onSuccess: () => {
-      ["categories", "summary", "budgets", "overview"].forEach(
-        (k) => void queryClient.invalidateQueries({ queryKey: [k] }),
-      );
-      toast.success(td("lookSaved"));
-    },
-    onError: (err: Error) => {
-      setName(shown);
-      toast.error(err.message.includes("duplicate") ? td("nameTaken") : td("lookFailed"));
-    },
-  });
-  const saveName = () => {
-    const next = name.trim();
-    if (!next) {
-      setName(shown);
-      return;
-    }
-    if (next !== shown) mutation.mutate({ name: next });
-  };
-  return (
-    <section className="space-y-3">
-      <div className="space-y-1.5">
-        <Label htmlFor={`cat-name-${category.id}`}>{td("nameLabel")}</Label>
-        <Input
-          id={`cat-name-${category.id}`}
-          value={name}
-          maxLength={60}
-          onChange={(e) => setName(e.target.value)}
-          onBlur={saveName}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              (e.target as HTMLInputElement).blur();
-            }
-          }}
-        />
-      </div>
-      <div role="radiogroup" aria-label={td("colorLabel")} className="flex flex-wrap gap-2">
-        {CATEGORY_COLORS.map((c) => (
-          <button
-            key={c}
-            type="button"
-            role="radio"
-            aria-checked={category.color.toLowerCase() === c.toLowerCase()}
-            aria-label={c}
-            onClick={() => mutation.mutate({ color: c })}
-            className="grid size-8 place-items-center rounded-full ring-offset-2 ring-offset-background focus-visible:outline-2 focus-visible:outline-ring aria-checked:ring-2 aria-checked:ring-foreground"
-            style={{ background: c }}
-          />
-        ))}
+        {category.kind === "expense" ? (
+          <div className="flex items-start justify-between gap-4 sm:col-span-2">
+            <div className="min-w-0 flex-1 space-y-1">
+              <Label htmlFor={`vat-${category.id}`} className="text-sm font-medium">
+                {td("vatDeductible")}
+              </Label>
+              <p className="text-xs text-muted-foreground">{td("vatDeductibleHint")}</p>
+            </div>
+            <Switch
+              id={`vat-${category.id}`}
+              checked={category.vatDeductible !== false}
+              onCheckedChange={(next) => vatMutation.mutate(next)}
+            />
+          </div>
+        ) : null}
       </div>
     </section>
   );

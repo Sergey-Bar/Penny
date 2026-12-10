@@ -70,6 +70,8 @@ describe("currency-guarded spending views", () => {
     try {
       applyMigrations(db, "107");
       db.exec(fs.readFileSync(path.join(MIGRATIONS, "108_currency_views.sql"), "utf8"));
+      db.exec(fs.readFileSync(path.join(MIGRATIONS, "113_report_view.sql"), "utf8"));
+      db.exec(fs.readFileSync(path.join(MIGRATIONS, "114_flow_trigger_fix.sql"), "utf8"));
 
       const ordered = db
         .prepare(

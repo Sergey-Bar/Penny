@@ -9,6 +9,7 @@ export interface PriceAlert {
   price: number;
   active: boolean;
   triggeredAt: string | null;
+  deliveredAt: string | null;
   createdAt: string;
 }
 
@@ -17,7 +18,7 @@ interface PriceAlertRow extends Omit<PriceAlert, "active"> {
 }
 
 const COLUMNS = `id, symbol, direction, price, active, triggered_at AS triggeredAt,
-  created_at AS createdAt`;
+  delivered_at AS deliveredAt, created_at AS createdAt`;
 
 const toAlert = (row: PriceAlertRow): PriceAlert => ({ ...row, active: row.active === 1 });
 
@@ -64,6 +65,17 @@ export function deletePriceAlert(workspaceId: number, id: number): boolean {
   );
 }
 
+/** Records the delivery of the alerts that were actually sent to the household. */
+export function markPriceAlertsDelivered(workspaceId: number, ids: number[]): void {
+  if (ids.length === 0) return;
+  const update = getDb().prepare(
+    "UPDATE price_alerts SET delivered_at = datetime('now') WHERE workspace_id = ? AND id = ?",
+  );
+  getDb().transaction(() => {
+    for (const id of ids) update.run(workspaceId, id);
+  })();
+}
+
 /** Marks every active threshold the current quote has crossed; returns the newly triggered rows. */
 export function evaluatePriceAlerts(
   workspaceId: number,
@@ -79,9 +91,16 @@ export function evaluatePriceAlerts(
       (alert.direction === "below" && quote.price <= alert.price)
     ) {
       getDb()
-        .prepare("UPDATE price_alerts SET active = 0, triggered_at = datetime('now') WHERE id = ?")
+        .prepare(
+          "UPDATE price_alerts SET active = 0, triggered_at = datetime('now'), delivered_at = NULL WHERE id = ?",
+        )
         .run(alert.id);
-      triggered.push({ ...alert, active: false, triggeredAt: new Date().toISOString() });
+      triggered.push({
+        ...alert,
+        active: false,
+        triggeredAt: new Date().toISOString(),
+        deliveredAt: null,
+      });
     }
   }
   return triggered;

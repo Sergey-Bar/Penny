@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import en from "../src/i18n/messages/en.json";
 import he from "../src/i18n/messages/he.json";
+import ru from "../src/i18n/messages/ru.json";
+import { mergeMessages } from "../src/i18n/messages-merge";
 
 function keys(o: unknown, prefix = ""): string[] {
   if (o === null || typeof o !== "object") return [prefix];
@@ -44,6 +46,19 @@ describe("i18n", () => {
     const h = new Set(keys(he));
     expect([...e].filter((k) => !h.has(k))).toEqual([]);
     expect([...h].filter((k) => !e.has(k))).toEqual([]);
+  });
+  it("Russian is a reviewed subset of English and falls back for the rest", () => {
+    const e = new Set(keys(en));
+    const r = new Set(keys(ru));
+    expect([...r].filter((key) => !e.has(key))).toEqual([]);
+    expect(keys(ru)).toContain("nav.home");
+    expect(keys(ru)).toContain("settings.sidebar.currencies");
+    const merged = mergeMessages(en, ru) as Record<string, unknown>;
+    expect(keys(merged)).toEqual(keys(en));
+    // A namespace outside the reviewed core falls back to English, never to a raw key.
+    const fallback = merged.insights as Record<string, unknown>;
+    expect(Object.keys(fallback).length).toBeGreaterThan(0);
+    expect(fallback).not.toBe(ru);
   });
   it("has keys for the insights and rules pages", () => {
     expect(keys(en)).toContain("insights.title");

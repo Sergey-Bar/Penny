@@ -15,8 +15,10 @@ export const GET = handle("overdraft", async (request: Request) => {
   const since = `${Number(today.slice(0, 4)) - 1}${today.slice(4)}`;
   const txns = getDb()
     .prepare(
-      `SELECT date, description, charged_amount as amount FROM transactions
-       WHERE workspace_id = ? AND status = 'completed' AND date > ? AND description LIKE '%ריבית%'`,
+      `SELECT date, description, personal_amount as amount FROM transactions
+       WHERE workspace_id = ? AND status = 'completed' AND date > ? AND description LIKE '%ריבית%'
+         AND deleted_at IS NULL
+         AND UPPER(COALESCE(charged_currency, original_currency, 'ILS')) = 'ILS'`,
     )
     .all(ws, since) as OverdraftTxn[];
   const balances = listAccountBalances(ws);

@@ -7,6 +7,7 @@ import {
   updateCategoryDescription,
   updateCategoryLook,
   updateCategorySpendingType,
+  updateCategoryVatDeductible,
 } from "@/server/db/queries/categories";
 import type { CostType, NeedType } from "@/lib/types";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
@@ -36,6 +37,7 @@ export const PATCH = handle(
       parentId?: unknown;
       needType?: unknown;
       costType?: unknown;
+      vatDeductible?: unknown;
       name?: unknown;
       color?: unknown;
     };
@@ -92,6 +94,20 @@ export const PATCH = handle(
       const ok = updateCategoryBudgetMode(workspaceId, categoryId, typed.budgetMode);
       if (!ok) {
         return NextResponse.json({ error: "not found" }, { status: 404 });
+      }
+      applied = true;
+    }
+
+    if (typed.vatDeductible !== undefined) {
+      if (typeof typed.vatDeductible !== "boolean") {
+        return NextResponse.json({ error: "vatDeductible must be a boolean" }, { status: 400 });
+      }
+      const ok = updateCategoryVatDeductible(workspaceId, categoryId, typed.vatDeductible);
+      if (!ok) {
+        return NextResponse.json(
+          { error: "not found or not an expense category" },
+          { status: 404 },
+        );
       }
       applied = true;
     }

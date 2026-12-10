@@ -570,9 +570,16 @@ describe("ImportWorkbench", () => {
       fetch.mock.calls.filter(([target]) => String(target) === "/api/import/parse").length;
     const initialParses = parseCalls();
 
+    fireEvent.change(screen.getByLabelText("importV2.appPreset"), {
+      target: { value: "ynab" },
+    });
+    await user.click(screen.getByRole("button", { name: "importV2.appPresetApply" }));
+    await waitFor(() => expect(parseCalls()).toBeGreaterThan(initialParses));
+    const afterPreset = parseCalls();
+
     let selects = container.querySelectorAll("details select");
     fireEvent.change(selects[0]!, { target: { value: "Other" } });
-    await waitFor(() => expect(parseCalls()).toBeGreaterThan(initialParses));
+    await waitFor(() => expect(parseCalls()).toBeGreaterThan(afterPreset));
     const afterSheet = parseCalls();
 
     const header = screen.getByLabelText("importV2.mapping.headerRow");
@@ -1107,5 +1114,31 @@ describe("ImportWorkbench", () => {
     await screen.findByText("importV2.source.title");
 
     await expectNoSeriousA11yViolations(container);
+  });
+
+  it("applies an inflow/outflow app preset to the mapping", async () => {
+    const user = userEvent.setup();
+    const fetch = workbenchFetch();
+    const { container } = renderWithQuery(<ImportWorkbench />);
+    await screen.findByText("importV2.source.title");
+    const input = container.querySelector("input[type='file']") as HTMLInputElement;
+    await user.upload(
+      input,
+      new File(
+        ["Date,Payee,Outflow,Inflow,Category,Account\n01/02/2026,Coffee,12,,Food,Checking"],
+        "register.csv",
+        { type: "text/csv" },
+      ),
+    );
+    expect(await screen.findByText("importV2.mapping.reapply")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("importV2.mapping.title"));
+    const parseCalls = () =>
+      fetch.mock.calls.filter(([target]) => String(target) === "/api/import/parse").length;
+    const before = parseCalls();
+    fireEvent.change(screen.getByLabelText("importV2.appPreset"), {
+      target: { value: "ynab" },
+    });
+    await user.click(screen.getByRole("button", { name: "importV2.appPresetApply" }));
+    await waitFor(() => expect(parseCalls()).toBeGreaterThan(before));
   });
 });

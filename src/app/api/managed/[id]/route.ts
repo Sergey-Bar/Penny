@@ -1,0 +1,52 @@
+import { handle } from "@/server/lib/api-error";
+import { NextResponse } from "next/server";
+import {
+  getManagedPerson,
+  managedPersonReminder,
+  updateManagedPerson,
+} from "@/server/household/managed";
+import { israelToday } from "@/server/lib/date-utils";
+
+export const dynamic = "force-dynamic";
+
+const idOf = async (params: Promise<{ id: string }>) => {
+  const { id } = await params;
+  const value = Number(id);
+  return Number.isInteger(value) && value > 0 ? value : null;
+};
+
+export const GET = handle(
+  "managed/[id]",
+  async (_request: Request, { params }: { params: Promise<{ id: string }> }) => {
+    const id = await idOf(params);
+    if (!id) return NextResponse.json({ error: "bad id" }, { status: 400 });
+    const person = getManagedPerson(id);
+    if (!person) return NextResponse.json({ error: "not found" }, { status: 404 });
+    return NextResponse.json({ person, reminder: managedPersonReminder(person, israelToday()) });
+  },
+);
+
+export const PATCH = handle(
+  "managed/[id]",
+  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+    const id = await idOf(params);
+    if (!id) return NextResponse.json({ error: "bad id" }, { status: 400 });
+    const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+    const role = body?.guardianRole;
+    const status = body?.poaStatus;
+    const person = updateManagedPerson(id, {
+      guardianRole:
+        role === "viewer" || role === "editor" || role === "guardian" ? role : undefined,
+      poaDate: typeof body?.poaDate === "string" ? body.poaDate : undefined,
+      poaStatus:
+        status === "none" || status === "active" || status === "expired" || status === "pending"
+          ? status
+          : undefined,
+      reviewDate: typeof body?.reviewDate === "string" ? body.reviewDate : undefined,
+      notes: typeof body?.notes === "string" ? body.notes : undefined,
+    });
+    return person
+      ? NextResponse.json({ person })
+      : NextResponse.json({ error: "not found" }, { status: 404 });
+  },
+);

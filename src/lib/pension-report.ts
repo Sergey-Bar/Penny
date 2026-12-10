@@ -14,7 +14,7 @@ type PensionProductType = (typeof PENSION_PRODUCT_TYPES)[number];
 /** Yearly returns as the report prints them (1 year, 3, 5, ...), oldest figure first. */
 type PensionReturns = (number | null)[];
 
-interface PensionTrack {
+export interface PensionTrack {
   name: string;
   /** Percent of the product's balance. */
   share: number | null;
@@ -24,6 +24,8 @@ interface PensionTrack {
 
 export interface PensionProduct {
   type: PensionProductType;
+  /** Set when the row came from the official clearing house, which has four product kinds. */
+  clearingKind?: "pension" | "provident" | "study_fund" | "manager_insurance";
   name: string;
   provider: string;
   policyNumber: string;

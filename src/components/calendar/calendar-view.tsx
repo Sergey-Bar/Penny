@@ -10,6 +10,7 @@ import { CardShell } from "@/components/home/card-shell";
 import { addCalendarReminder, deleteCalendarReminder, getCalendar } from "@/lib/api";
 import { addDays, israelToday } from "@/lib/dates";
 import { shekels } from "@/lib/money";
+import { calendarHeatmap } from "@/lib/calendar-heatmap";
 
 const today = () => israelToday();
 
@@ -19,6 +20,8 @@ export function CalendarView() {
   const qc = useQueryClient();
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(today());
+  const [kind, setKind] = useState("all");
+  const [view, setView] = useState<"month" | "week">("month");
   const calendar = useQuery({
     queryKey: ["calendar", "page"],
     queryFn: () => getCalendar(today(), addDays(today(), 120)),
@@ -45,7 +48,12 @@ export function CalendarView() {
     }
   };
 
-  const events = calendar.data?.events ?? [];
+  const allEvents = calendar.data?.events ?? [];
+  const events = kind === "all" ? allEvents : allEvents.filter((event) => event.kind === kind);
+  const weekEvents = events
+    .filter((event) => event.date >= today() && event.date <= addDays(today(), 7))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const heatmap = calendarHeatmap(events, today(), addDays(today(), 120));
   const byMonth = new Map<string, typeof events>();
   for (const event of events) {
     const key = event.date.slice(0, 7);
@@ -70,11 +78,77 @@ export function CalendarView() {
             <p className="text-sm text-muted-foreground">{t("loading")}</p>
           ) : events.length ? (
             <div className="space-y-5">
-              {[...byMonth.entries()].map(([key, list]) => (
-                <section key={key} className="space-y-2">
-                  <h3 className="text-sm font-semibold">{monthLabel(key)}</h3>
+              <section aria-label={t("heatmapTitle")}>
+                <div className="mb-2 flex items-baseline justify-between gap-2">
+                  <h3 className="text-sm font-semibold">{t("heatmapTitle")}</h3>
+                  <p className="text-caption text-muted-foreground">{t("heatmapHint")}</p>
+                </div>
+                <div className="flex gap-1 overflow-x-auto pb-1">
+                  {heatmap.cells.map((cell) => (
+                    <span
+                      key={cell.date}
+                      title={`${cell.date} · ${cell.count} · ${shekels(cell.amount, locale)}`}
+                      aria-label={`${cell.date} · ${cell.count} · ${shekels(cell.amount, locale)}`}
+                      className={`h-6 w-3 shrink-0 rounded-sm ${
+                        cell.level === 0
+                          ? "bg-muted"
+                          : cell.level === 1
+                            ? "bg-primary/25"
+                            : cell.level === 2
+                              ? "bg-primary/45"
+                              : cell.level === 3
+                                ? "bg-primary/70"
+                                : "bg-primary"
+                      } ${new Date(`${cell.date}T00:00:00Z`).getUTCDay() === 6 ? "ring-1 ring-foreground/40" : ""}`}
+                    />
+                  ))}
+                </div>
+                <p className="mt-1 text-caption text-muted-foreground">{t("shabbatLegend")}</p>
+              </section>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap gap-1">
+                  {["all", "bill", "renewal", "deadline", "goal", "planned", "custom"].map(
+                    (value) => (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => setKind(value)}
+                        className={`rounded-full px-3 py-1 text-caption ${
+                          kind === value ? "bg-primary text-primary-foreground" : "bg-muted/50"
+                        }`}
+                      >
+                        {value === "all" ? t("filterAll") : t(`kinds.${value}`)}
+                      </button>
+                    ),
+                  )}
+                </div>
+                <div className="ms-auto flex gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setView("month")}
+                    className={`rounded-full px-3 py-1 text-caption ${
+                      view === "month" ? "bg-primary text-primary-foreground" : "bg-muted/50"
+                    }`}
+                  >
+                    {t("viewMonth")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setView("week")}
+                    className={`rounded-full px-3 py-1 text-caption ${
+                      view === "week" ? "bg-primary text-primary-foreground" : "bg-muted/50"
+                    }`}
+                  >
+                    {t("viewWeek")}
+                  </button>
+                </div>
+              </div>
+
+              {view === "week" ? (
+                <section className="space-y-2">
+                  <h3 className="text-sm font-semibold">{t("nextSeven")}</h3>
                   <ul className="divide-y divide-border/60 rounded-xl border border-border">
-                    {list.map((event) => (
+                    {weekEvents.map((event) => (
                       <li key={event.id} className="flex items-center gap-3 px-3 py-2.5">
                         <span className="w-14 shrink-0 text-caption tabular-nums text-muted-foreground">
                           {dayLabel(event.date)}
@@ -83,7 +157,6 @@ export function CalendarView() {
                           <p className="truncate text-sm font-medium">{event.title}</p>
                           <p className="text-caption text-muted-foreground">
                             {t(`kinds.${event.kind}`)} · {sourceLabel(event.source)}
-                            {event.endDate ? ` · ${t("until", { date: event.endDate })}` : ""}
                           </p>
                         </div>
                         {event.amount != null && (
@@ -91,30 +164,60 @@ export function CalendarView() {
                             {shekels(event.amount, locale)}
                           </span>
                         )}
-                        {event.source === "calendar_reminders" && event.sourceId != null && (
-                          <button
-                            type="button"
-                            aria-label={t("delete")}
-                            className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-accent"
-                            onClick={() => remove.mutate(event.sourceId!)}
-                          >
-                            <Trash2 className="size-4" aria-hidden />
-                          </button>
-                        )}
-                        {event.href && (
-                          <Link
-                            href={event.href}
-                            className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-accent"
-                            aria-label={t("open")}
-                          >
-                            <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden />
-                          </Link>
-                        )}
                       </li>
                     ))}
+                    {weekEvents.length === 0 && (
+                      <li className="px-3 py-3 text-sm text-muted-foreground">{t("weekEmpty")}</li>
+                    )}
                   </ul>
                 </section>
-              ))}
+              ) : (
+                [...byMonth.entries()].map(([key, list]) => (
+                  <section key={key} className="space-y-2">
+                    <h3 className="text-sm font-semibold">{monthLabel(key)}</h3>
+                    <ul className="divide-y divide-border/60 rounded-xl border border-border">
+                      {list.map((event) => (
+                        <li key={event.id} className="flex items-center gap-3 px-3 py-2.5">
+                          <span className="w-14 shrink-0 text-caption tabular-nums text-muted-foreground">
+                            {dayLabel(event.date)}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-medium">{event.title}</p>
+                            <p className="text-caption text-muted-foreground">
+                              {t(`kinds.${event.kind}`)} · {sourceLabel(event.source)}
+                              {event.endDate ? ` · ${t("until", { date: event.endDate })}` : ""}
+                            </p>
+                          </div>
+                          {event.amount != null && (
+                            <span className="shrink-0 text-sm tabular-nums">
+                              {shekels(event.amount, locale)}
+                            </span>
+                          )}
+                          {event.source === "calendar_reminders" && event.sourceId != null && (
+                            <button
+                              type="button"
+                              aria-label={t("delete")}
+                              className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-accent"
+                              onClick={() => remove.mutate(event.sourceId!)}
+                            >
+                              <Trash2 className="size-4" aria-hidden />
+                            </button>
+                          )}
+                          {event.href && (
+                            <Link
+                              href={event.href}
+                              className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-accent"
+                              aria-label={t("open")}
+                            >
+                              <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden />
+                            </Link>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ))
+              )}
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">{t("empty")}</p>

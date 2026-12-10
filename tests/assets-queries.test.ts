@@ -96,6 +96,46 @@ describe("asset rows", () => {
 });
 
 describe("snapshots and net-worth history", () => {
+  it("records the household share and origin, and keeps them when an edit omits them", async () => {
+    const accounts = await import("@/server/db/queries/accounts");
+    a.createAssets(ws, [
+      asset({
+        name: "Shared flat",
+        type: "real_estate",
+        manualValue: 1_000_000,
+        ownershipSharePct: 50,
+        origin: "joint",
+      }),
+    ]);
+    const id = a.listAssets(ws).find((row) => row.name === "Shared flat")!.id;
+    expect(a.listAssets(ws).find((row) => row.id === id)).toMatchObject({
+      ownershipSharePct: 50,
+      origin: "joint",
+    });
+    a.updateAsset(
+      ws,
+      id,
+      asset({ name: "Shared flat", type: "real_estate", manualValue: 1_000_000 }),
+    );
+    expect(a.listAssets(ws).find((row) => row.id === id)).toMatchObject({
+      ownershipSharePct: 50,
+      origin: "joint",
+    });
+
+    const account = accounts.createAccountResult(ws, {
+      provider: "manual",
+      kind: "bank",
+      number: "OWN-1",
+      label: "Own account",
+      currency: "ILS",
+    });
+    expect(accounts.updateAccountOwnership(ws, account.account.id, 40, "inherited")).toBe(true);
+    expect(accounts.getAccount(ws, account.account.id)).toMatchObject({
+      ownershipSharePct: 40,
+      origin: "inherited",
+    });
+  });
+
   it("upserts snapshots per asset and date", () => {
     a.createAssets(ws, [
       asset({ name: "Snapshot stock", type: "stock", manualValue: 1_000 }),
@@ -153,6 +193,16 @@ describe("account balances", () => {
     const rows = a.listAccountBalances(ws).filter((r) => r.accountNumber === "111");
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ provider: "leumi", balance: 125 });
+  });
+
+  it("keeps a newer stored balance when an older sync arrives", () => {
+    db.prepare(
+      `INSERT INTO account_balances (workspace_id, provider, account_number, balance, as_of, updated_at)
+       VALUES (?, 'leumi', '112', 400, '2099-01-01', datetime('now'))`,
+    ).run(ws);
+    a.saveAccountBalances(ws, "leumi", [{ accountNumber: "112", balance: 300 }], "2026-01-01");
+    const row = a.listAccountBalances(ws).find((r) => r.accountNumber === "112");
+    expect(row).toMatchObject({ balance: 400 });
   });
 
   it("skips a sync row with no balance and keeps the previous one", () => {

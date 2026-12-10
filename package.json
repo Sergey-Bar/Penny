@@ -1,6 +1,6 @@
 {
   "name": "penny",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "engines": {
     "node": ">=22"
   },
@@ -20,7 +20,7 @@
     "check:anonymity": "node scripts/check-anonymity.mjs",
     "check:anonymity:diff": "node scripts/check-anonymity.mjs --diff",
     "security:audit": "npm audit --omit=dev",
-    "security:audit:gate": "npm audit --omit=dev --audit-level=critical",
+    "security:audit:gate": "npm audit --omit=dev --audit-level=high",
     "security:deps": "node scripts/verify-dependencies.mjs",
     "security:deps:update": "node scripts/verify-dependencies.mjs --write",
     "security:signatures": "npm audit signatures --omit=dev",
@@ -31,6 +31,7 @@
     "check:openapi": "node scripts/generate-openapi.mjs --check",
     "check:openapi:break": "node scripts/check-openapi-break.mjs",
     "check:tokens": "node scripts/sync-tokens.mjs --check",
+    "check:issues": "node scripts/qa/check-issues.mjs",
     "check:release": "node scripts/release/check.mjs",
     "release:notes": "node scripts/release/check.mjs --notes",
     "sync:tokens": "node scripts/sync-tokens.mjs",
@@ -94,7 +95,17 @@
     "e2e:full": "node scripts/qa/e2e-full.mjs",
     "test:a11y": "playwright test --project=a11y",
     "visual": "node scripts/qa/visual.mjs",
-    "visual:update": "node scripts/qa/visual.mjs --update-snapshots"
+    "visual:update": "node scripts/qa/visual.mjs --update-snapshots",
+    "test:2fa": "vitest run tests/two-factor.test.ts",
+    "test:db-encryption": "vitest run tests/db-encryption.test.ts",
+    "security:image": "docker build -t penny:scan . && trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 penny:scan",
+    "test:i18n": "vitest run tests/i18n.test.ts tests/i18n-hebrew-values.test.ts tests/i18n-glossary.test.ts",
+    "check:migrations": "node scripts/check-migrations.mjs",
+    "test:money": "vitest run tests/money-contract-exact.test.ts tests/money-format-exact.test.ts tests/aggregate-consistency.test.ts",
+    "test:integrity": "vitest run tests/migration-prefixes.test.ts tests/aggregate-consistency.test.ts tests/currency-views.test.ts tests/migrate-core.test.ts",
+    "test:navigation": "vitest run tests/navigation-routes.test.ts tests/home-view.test.ts tests/desktop-navigation.test.ts",
+    "test:search-tasks": "vitest run tests/search-tasks.test.ts",
+    "test:upgrade-v2": "vitest run tests/upgrade-v2.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.12.0",
@@ -102,7 +113,7 @@
     "@sergienko4/israeli-bank-scrapers": "10.1.1",
     "@simplewebauthn/server": "14.1.0",
     "@tanstack/react-query": "5.108.4",
-    "better-sqlite3": "13.2.0",
+    "better-sqlite3": "npm:better-sqlite3-multiple-ciphers@13.2.0",
     "boopface": "0.8.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
@@ -140,7 +151,6 @@
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.13",
-    "@types/better-sqlite3": "9.6.0",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",

@@ -9,7 +9,7 @@ import { SettingCard } from "@/components/settings/section-shell";
 import { getSettings, updateSettings } from "@/lib/api";
 import type { AppSettings } from "@/lib/types";
 
-type Lang = "en" | "he";
+type Lang = "en" | "he" | "ru";
 
 /** The interface language, on its own settings page. */
 export function LanguageCard() {
@@ -40,8 +40,9 @@ export function LanguageCard() {
   });
 
   const langOptions: { value: Lang; label: string; description: string }[] = [
-    { value: "en", label: t("languageEnglish"), description: t("languageEnglishDesc") },
     { value: "he", label: t("languageHebrew"), description: t("languageHebrewDesc") },
+    { value: "en", label: t("languageEnglish"), description: t("languageEnglishDesc") },
+    { value: "ru", label: t("languageRussian"), description: t("languageRussianDesc") },
   ];
 
   return (
@@ -49,7 +50,7 @@ export function LanguageCard() {
       <div
         role="radiogroup"
         aria-label={t("languageCardTitle")}
-        className="grid grid-cols-2 gap-2 py-1"
+        className="grid grid-cols-1 gap-2 py-1 sm:grid-cols-3"
       >
         {langOptions.map((o) => {
           const isActive = (mutation.isPending ? mutation.variables : storedLang) === o.value; // optimistic; reverts on error

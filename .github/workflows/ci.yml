@@ -79,6 +79,16 @@ jobs:
           name: coverage-lcov
           path: coverage/lcov.info
           if-no-files-found: ignore
+      # The release record: every gate's result and the coverage reports, kept with the run.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: qa-reports
+          path: |
+            coverage/
+            qa/reports/
+            docs/api/openapi.json
+          if-no-files-found: ignore
 
   # The product is used on Windows: paths, file locks and line endings must not wait for a release to be tested.
   test-windows:

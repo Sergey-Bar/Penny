@@ -2,13 +2,14 @@ import { describe, expect, it } from "vitest";
 import { homeViewFrom } from "@/lib/home-view";
 
 describe("homeViewFrom", () => {
-  it("opens Home on Focus unless the detailed dashboard was chosen", () => {
+  it("opens Home on Focus unless a saved view says otherwise", () => {
     expect(homeViewFrom(undefined)).toBe("focus");
     expect(homeViewFrom(null)).toBe("focus");
     expect(homeViewFrom("")).toBe("focus");
     expect(homeViewFrom("focus")).toBe("focus");
     expect(homeViewFrom("anything-else")).toBe("focus");
-    expect(homeViewFrom("detailed")).toBe("detailed");
+    expect(homeViewFrom("full")).toBe("full");
+    expect(homeViewFrom("detailed")).toBe("full");
   });
 });
 
@@ -23,5 +24,17 @@ describe("avatarColorFor", () => {
     expect(avatarColorFor(1, AVATAR_COLORS[4])).toBe(AVATAR_COLORS[4]);
     expect(avatarColorFor(1, "#7C5CFF")).toBe(AVATAR_COLORS[1]);
     expect(avatarColorFor(1, "#7c5cff")).not.toBe("#7c5cff");
+  });
+});
+
+describe("rememberHomeView", () => {
+  it("stores a year-long cookie and opens Full for the old detailed name", async () => {
+    const { rememberHomeView } = await import("@/lib/home-view");
+    const jar = { cookie: "" };
+    Object.defineProperty(globalThis, "document", { value: jar, configurable: true });
+    rememberHomeView("full");
+    expect(jar.cookie).toContain("home_view=full");
+    rememberHomeView("today");
+    expect(jar.cookie).toContain("home_view=today");
   });
 });

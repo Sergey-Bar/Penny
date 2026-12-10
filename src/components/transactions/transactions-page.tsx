@@ -217,31 +217,34 @@ export function TransactionsPage() {
 
   return (
     <>
-      <PageHeader
-        title={t("pageTitle")}
-        largeTitle={false}
-        actions={
-          <div className="flex items-center gap-2">
-            <IconButton
-              label={tReconcile("open")}
-              variant="outline"
-              onClick={() => setCleanup(true)}
-            >
-              <ListChecks className="size-4" aria-hidden />
-            </IconButton>
-            {headerAdd && (
+      <h1 className="sr-only sm:hidden">{t("pageTitle")}</h1>
+      <div className="max-sm:hidden">
+        <PageHeader
+          title={t("pageTitle")}
+          largeTitle={false}
+          actions={
+            <div className="flex items-center gap-2">
               <IconButton
-                label={tManual("addTitle")}
+                label={tReconcile("open")}
                 variant="outline"
-                className="hidden md:inline-flex"
-                onClick={() => setSheet("new")}
+                onClick={() => setCleanup(true)}
               >
-                <Plus className="size-4" aria-hidden />
+                <ListChecks className="size-4" aria-hidden />
               </IconButton>
-            )}
-          </div>
-        }
-      />
+              {headerAdd && (
+                <IconButton
+                  label={tManual("addTitle")}
+                  variant="outline"
+                  className="hidden md:inline-flex"
+                  onClick={() => setSheet("new")}
+                >
+                  <Plus className="size-4" aria-hidden />
+                </IconButton>
+              )}
+            </div>
+          }
+        />
+      </div>
 
       <CleanupSheet open={cleanup} onOpenChange={setCleanup} />
       <TransactionSheet
@@ -255,7 +258,7 @@ export function TransactionsPage() {
         txn={sheet === "new" ? null : sheet}
         members={members}
       />
-      <div className="space-y-4 px-4 pb-24 pt-3 md:px-6 md:pb-8 lg:px-8">
+      <div className="space-y-4 px-4 pb-24 pt-3 max-sm:space-y-2 max-sm:pt-1 md:px-6 md:pb-8 lg:px-8">
         {/* One slim line opens the page: the month, the view, and the month's money in three numbers. The table follows at once. */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <MonthNav
@@ -265,6 +268,14 @@ export function TransactionsPage() {
               setPage(0);
             }}
           />
+          {summaryQuery.data && (
+            <span className="flex items-baseline gap-1.5 text-footnote sm:hidden">
+              <span className="text-muted-foreground">{t("sumNet")}</span>
+              <bdi data-money className="font-semibold tabular-nums">
+                {signedShekels(summaryQuery.data.net, locale)}
+              </bdi>
+            </span>
+          )}
           <Segmented
             label={tReview("viewLabel")}
             value={view}
@@ -282,7 +293,7 @@ export function TransactionsPage() {
           />
           {/* The month in three figures, each under its own label: what came in, what went out, what is left. */}
           {summaryQuery.data && (
-            <dl className="ms-auto flex flex-wrap items-end gap-x-7 gap-y-2 max-sm:ms-0 max-sm:w-full max-sm:justify-between">
+            <dl className="ms-auto flex flex-wrap items-end gap-x-7 gap-y-2 max-sm:hidden">
               {(
                 [
                   [

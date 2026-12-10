@@ -287,7 +287,14 @@ export function markDuplicates(rows: ImportRow[], stored: StoredImportRow[]) {
     const k = importKey(r);
     const seq = (seen.get(k) ?? 0) + 1;
     seen.set(k, seq);
-    return { ...r, seq, duplicate: matches[index].status !== "new" };
+    // A possible duplicate is still a real-looking row: keep it and mark it for review instead of
+    // dropping it. Only a confident duplicate is skipped.
+    return {
+      ...r,
+      seq,
+      duplicate: matches[index].status === "duplicate",
+      possibleDuplicate: matches[index].status === "possibleDuplicate",
+    };
   });
 }
 

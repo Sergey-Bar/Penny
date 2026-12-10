@@ -4,17 +4,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ALL_NAV_PAGES } from "./navigation-groups";
+import { SETTINGS_GROUPS } from "@/components/settings/settings-sidebar";
+import { matchesSearch } from "@/lib/search";
 import { useStudio } from "@/components/studio-provider";
-import {
-  EyeOff,
-  MessageCircleQuestion,
-  Moon,
-  RefreshCw,
-  Search,
-  Settings2,
-  Sun,
-  Zap,
-} from "lucide-react";
+import { EyeOff, MessageCircleQuestion, Moon, RefreshCw, Search, Sun, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { usePlan } from "@/hooks/use-plan";
 import { usePrivacyMode } from "@/hooks/use-privacy-mode";
@@ -28,6 +21,8 @@ interface Command {
   id: string;
   label: string;
   hint?: string;
+  /** Extra words people type for this destination, in either language. */
+  keywords?: string[];
   Icon: React.ComponentType<{ className?: string }>;
   run: () => void;
 }
@@ -36,7 +31,27 @@ export const OPEN_COMMAND_PALETTE = "penny:open-command-palette";
 /** Desktop: the search grows in place in the top bar instead of floating at the bottom. */
 export const OPEN_INLINE_SEARCH = "penny:open-inline-search";
 
-const SETTINGS = ["general", "appearance", "connections", "ai", "categories", "rules"] as const;
+const SETTINGS_KEYWORDS: Record<string, string> = {
+  "/settings/general": "profile name locale timezone region",
+  "/settings/appearance": "theme dark light colour color font density",
+  "/settings/language": "hebrew english russian locale",
+  "/settings/accessibility": "motion contrast screen reader keyboard",
+  "/settings/privacy": "app lock pin passphrase hide amounts נעילה פרטיות",
+  "/settings/currencies": "currency shekel dollar euro rate מטבעות שער",
+  "/settings/categories": "category categories budget קטגוריות",
+  "/settings/tags": "tag tags labels תגיות",
+  "/settings/payees": "merchant payee ספקים",
+  "/settings/account-groups": "groups accounts חשבונות",
+  "/settings/rules": "rule merchant categorize כלל",
+  "/settings/connections": "bank card scraper connection open banking חיבור בנק",
+  "/settings/sync-logs": "sync logs errors יומן סנכרון",
+  "/settings/ai": "ai provider claude openai gemini ollama model בינה ספק",
+  "/settings/pip": "pip memory consent memory chat",
+  "/settings/devices": "devices sessions tokens מכשירים",
+  "/settings/telegram": "telegram bot chat טלגרם",
+  "/settings/data": "backup restore export import wipe diagnostics updates גיבוי שחזור",
+  "/settings/household": "household family members roles משק בית משפחה",
+};
 
 /** The search field: type to jump to a page, setting or action, or ask a question. Results open right above it. */
 export function CommandPalette({
@@ -120,13 +135,16 @@ export function CommandPalette({
         Icon: RefreshCw,
         run: go("/settings/connections?sync=1"),
       },
-      ...SETTINGS.map((s) => ({
-        id: `settings-${s}`,
-        label: tSettings(s),
-        hint: t("settings"),
-        Icon: Settings2,
-        run: go(`/settings/${s}`),
-      })),
+      ...SETTINGS_GROUPS.flatMap((group) =>
+        group.items.map((item) => ({
+          id: `settings:${item.href}`,
+          label: tSettings(item.labelKey),
+          hint: tSettings(group.titleKey),
+          keywords: [item.href, SETTINGS_KEYWORDS[item.href] ?? "", item.labelKey],
+          Icon: item.Icon,
+          run: go(item.href),
+        })),
+      ),
       {
         id: "theme",
         label: resolvedTheme === "dark" ? t("light") : t("dark"),
@@ -171,7 +189,6 @@ export function CommandPalette({
     togglePrivacy,
   ]);
 
-  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const askCommand: Command[] = looksLikeQuestion(q)
     ? [
         {
@@ -184,8 +201,7 @@ export function CommandPalette({
       ]
     : [];
   const results = [...askCommand, ...commands].filter(
-    (c) =>
-      c.id === "ask" || words.every((w) => `${c.label} ${c.hint ?? ""}`.toLowerCase().includes(w)),
+    (c) => c.id === "ask" || matchesSearch(q, [c.label, c.hint, ...(c.keywords ?? [])]),
   );
   const current = Math.min(active, Math.max(0, results.length - 1));
 

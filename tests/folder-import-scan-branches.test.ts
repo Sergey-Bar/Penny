@@ -471,7 +471,7 @@ describe("saveStatementImport", () => {
 
     const result = saveStatementImport(7, "acc", rows, false, "card", "statement.csv");
 
-    expect(h.insertFileImport).toHaveBeenCalledWith(7, "acc", rows, "card", "statement.csv");
+    expect(h.insertFileImport).toHaveBeenCalledWith(7, "acc", rows, "card", "statement.csv", "ILS");
     expect(h.applyMerchantRulesToSyncRun).toHaveBeenCalledWith(7, 12);
     expect(h.applyRulesToSyncRun).toHaveBeenCalledWith(7, 12);
     expect(result).toEqual({

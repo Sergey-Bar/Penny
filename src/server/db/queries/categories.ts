@@ -6,7 +6,13 @@ import { getDb } from "../index";
 import type { Category, CategoryKind, CostType, NeedType } from "@/lib/types";
 
 const CATEGORY_COLUMNS =
-  "id, parent_id as parentId, name, key, color, icon, kind, budget_mode as budgetMode, description, need_type as needType, cost_type as costType";
+  "id, parent_id as parentId, name, key, color, icon, kind, budget_mode as budgetMode, description, need_type as needType, cost_type as costType, vat_deductible as vatDeductible";
+
+type CategoryRow = Omit<Category, "vatDeductible"> & { vatDeductible?: number | boolean | null };
+
+function toCategory(row: CategoryRow): Category {
+  return { ...row, vatDeductible: row.vatDeductible === true || row.vatDeductible === 1 };
+}
 
 export function getAllCategories(
   workspaceId: number,
@@ -26,27 +32,27 @@ export function getAllCategories(
   }
 
   const sql = `SELECT ${CATEGORY_COLUMNS} FROM categories WHERE ${whereParts.join(" AND ")} ORDER BY name`;
-  return getDb()
-    .prepare(sql)
-    .all(...params) as Category[];
+  return (
+    getDb()
+      .prepare(sql)
+      .all(...params) as CategoryRow[]
+  ).map(toCategory);
 }
 
 export function getCategoryById(workspaceId: number, id: number): Category | null {
-  return (
-    (getDb()
-      .prepare(`SELECT ${CATEGORY_COLUMNS} FROM categories WHERE workspace_id = ? AND id = ?`)
-      .get(workspaceId, id) as Category | undefined) ?? null
-  );
+  const row = getDb()
+    .prepare(`SELECT ${CATEGORY_COLUMNS} FROM categories WHERE workspace_id = ? AND id = ?`)
+    .get(workspaceId, id) as CategoryRow | undefined;
+  return row ? toCategory(row) : null;
 }
 
 export function getCategoryByName(workspaceId: number, name: string): Category | null {
-  return (
-    (getDb()
-      .prepare(
-        `SELECT ${CATEGORY_COLUMNS} FROM categories WHERE workspace_id = ? AND name = ? COLLATE NOCASE`,
-      )
-      .get(workspaceId, name) as Category | undefined) ?? null
-  );
+  const row = getDb()
+    .prepare(
+      `SELECT ${CATEGORY_COLUMNS} FROM categories WHERE workspace_id = ? AND name = ? COLLATE NOCASE`,
+    )
+    .get(workspaceId, name) as CategoryRow | undefined;
+  return row ? toCategory(row) : null;
 }
 
 /**
@@ -157,6 +163,20 @@ export function updateCategoryBudgetMode(
   const result = getDb()
     .prepare("UPDATE categories SET budget_mode = ? WHERE workspace_id = ? AND id = ?")
     .run(mode, workspaceId, id);
+  return result.changes > 0;
+}
+
+/** Whether input VAT on this expense category is claimable in the business report. */
+export function updateCategoryVatDeductible(
+  workspaceId: number,
+  id: number,
+  deductible: boolean,
+): boolean {
+  const result = getDb()
+    .prepare(
+      "UPDATE categories SET vat_deductible = ? WHERE workspace_id = ? AND id = ? AND kind = 'expense'",
+    )
+    .run(deductible ? 1 : 0, workspaceId, id);
   return result.changes > 0;
 }
 

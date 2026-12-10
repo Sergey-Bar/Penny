@@ -2,7 +2,7 @@
 
 import { rememberHomeView } from "@/lib/home-view";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PanelLeftIcon, Search, ChevronDown, Plus } from "lucide-react";
@@ -140,6 +140,8 @@ const WHEEL_COOLDOWN_MS = 350;
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const homeView = pathname === "/" ? (searchParams.get("view") ?? "focus") : null;
   const router = useRouter();
   const t = useTranslations("nav");
   const tShell = useTranslations("shell");
@@ -233,25 +235,25 @@ export function AppSidebar() {
           if (group.key === "home") {
             const views = [
               {
-                href: "/today",
+                href: "/?view=today",
                 label: tNavGroups("views.today"),
                 Icon: Sparkles,
                 view: "today" as const,
               },
               {
-                href: "/focus",
+                href: "/?view=focus",
                 label: tNavGroups("views.focus"),
                 Icon: Focus,
                 view: "focus" as const,
               },
               {
-                href: "/",
+                href: "/?view=full",
                 label: tNavGroups("views.full"),
                 Icon: LayoutDashboard,
-                view: "detailed" as const,
+                view: "full" as const,
               },
             ];
-            const current = views.find((v) => v.href === pathname);
+            const current = views.find((v) => v.view === homeView);
             if (compact) {
               const v = current ?? views[2];
               return (

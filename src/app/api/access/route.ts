@@ -3,14 +3,24 @@ import { getDb } from "@/server/db";
 import { ApiError, errorResponse, handle } from "@/server/lib/api-error";
 import {
   accessEnabled,
+  authenticate,
+  checkUserPassword,
   currentUser,
   createUser,
   clientIp,
-  loginUser,
+  loginWithTwoFactor,
   newSession,
   endUserSession,
+  revokeOtherSessions,
   USER_COOKIE,
 } from "@/server/lib/user-access";
+import {
+  disableTwoFactor,
+  enableTwoFactor,
+  setupTwoFactor,
+  twoFactorStatus,
+  verifySecondFactor,
+} from "@/server/lib/two-factor";
 function session(response: NextResponse, request: Request, token: string | null) {
   response.cookies.set(USER_COOKIE, token ?? "", {
     httpOnly: true,
@@ -28,6 +38,7 @@ export const GET = handle("access", async (request: Request) => {
   return NextResponse.json({
     enabled,
     user,
+    twoFactor: user ? twoFactorStatus(user.id) : null,
     users: user?.isAdmin
       ? db
           .prepare(
@@ -63,11 +74,20 @@ export const POST = handle("access", async (request: Request) => {
         const id = createUser(body.name, body.username, body.password, true);
         return session(NextResponse.json({ success: true }), request, newSession(id));
       })();
-    if (body.action === "login")
+    if (body.action === "login") {
+      const result = authenticate(body.username, body.password, clientIp(request), {
+        userAgent: request.headers.get("user-agent") ?? undefined,
+      });
+      if ("challenge" in result) {
+        return NextResponse.json({ success: false, twoFactor: true, challenge: result.challenge });
+      }
+      return session(NextResponse.json({ success: true }), request, result.token);
+    }
+    if (body.action === "login-2fa")
       return session(
         NextResponse.json({ success: true }),
         request,
-        loginUser(body.username, body.password, clientIp(request), {
+        loginWithTwoFactor(body.challenge, body.code, {
           userAgent: request.headers.get("user-agent") ?? undefined,
         }),
       );
@@ -75,7 +95,34 @@ export const POST = handle("access", async (request: Request) => {
       endUserSession(request);
       return session(NextResponse.json({ success: true }), request, null);
     }
-    if (!user?.isAdmin)
+    if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+    if (body.action === "2fa-setup") {
+      const setup = setupTwoFactor(user.id, user.username);
+      db.prepare("INSERT INTO access_audit(user_id, action) VALUES (?, '2fa-setup')").run(user.id);
+      return NextResponse.json(setup);
+    }
+    if (body.action === "2fa-enable") {
+      if (typeof body.code !== "string" || !enableTwoFactor(user.id, body.code))
+        return NextResponse.json({ error: "Invalid code" }, { status: 400 });
+      revokeOtherSessions(request, user);
+      db.prepare("INSERT INTO access_audit(user_id, action) VALUES (?, '2fa-enabled')").run(
+        user.id,
+      );
+      return NextResponse.json({ success: true });
+    }
+    if (body.action === "2fa-disable") {
+      if (!checkUserPassword(user.id, body.password))
+        return NextResponse.json({ error: "Invalid password" }, { status: 401 });
+      if (typeof body.code !== "string" || verifySecondFactor(user.id, body.code) === "invalid")
+        return NextResponse.json({ error: "Invalid code" }, { status: 400 });
+      disableTwoFactor(user.id);
+      revokeOtherSessions(request, user);
+      db.prepare("INSERT INTO access_audit(user_id, action) VALUES (?, '2fa-disabled')").run(
+        user.id,
+      );
+      return NextResponse.json({ success: true });
+    }
+    if (!user.isAdmin)
       return NextResponse.json({ error: "Owner access required" }, { status: 403 });
     if (body.action === "create-user") {
       const id = createUser(body.name, body.username, body.password);

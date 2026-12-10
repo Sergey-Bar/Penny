@@ -26,6 +26,15 @@ export const RELATIONSHIP_STATUSES = [
   "divorced",
   "widowed",
 ] as const;
+/** The practical shape of the household, separate from the legal relationship status. */
+export const HOUSEHOLD_STRUCTURES = [
+  "single",
+  "couple",
+  "single_parent",
+  "family",
+  "multigen",
+  "roommates",
+] as const;
 export const LIFE_EVENTS = [
   "birth",
   "firstJob",
@@ -49,6 +58,7 @@ export type MemberRole = (typeof MEMBER_ROLES)[number];
 export type IncomeShape = (typeof INCOME_SHAPES)[number];
 export type MoneyStyle = (typeof MONEY_STYLES)[number];
 export type RelationshipStatus = (typeof RELATIONSHIP_STATUSES)[number];
+export type HouseholdStructure = (typeof HOUSEHOLD_STRUCTURES)[number];
 export type LifeEventType = (typeof LIFE_EVENTS)[number];
 
 export interface HouseholdMember {
@@ -71,6 +81,8 @@ export interface Household {
   moneyStyle: MoneyStyle | null;
   /** Married, common-law, single (one parent), divorced/separated or widowed. */
   relationshipStatus: RelationshipStatus | null;
+  /** The practical shape: single, couple, single parent, family, multigenerational or roommates. */
+  structure: HouseholdStructure | null;
   /** Date of aliyah, YYYY-MM-DD, for the time-limited absorption benefits timeline. */
   aliyahDate: string | null;
   gentleMode: boolean;
@@ -85,6 +97,7 @@ export const EMPTY_HOUSEHOLD: Household = {
   incomeShape: null,
   moneyStyle: null,
   relationshipStatus: null,
+  structure: null,
   aliyahDate: null,
   gentleMode: false,
   gentleSuggestionDismissed: false,
@@ -140,6 +153,7 @@ export function parseHousehold(raw: unknown): Household {
     moneyStyle: o.moneyStyle == null ? null : oneOf(MONEY_STYLES, o.moneyStyle),
     relationshipStatus:
       o.relationshipStatus == null ? null : oneOf(RELATIONSHIP_STATUSES, o.relationshipStatus),
+    structure: o.structure == null ? null : oneOf(HOUSEHOLD_STRUCTURES, o.structure),
     aliyahDate: optionalDate(o.aliyahDate),
     gentleMode: o.gentleMode === true,
     gentleSuggestionDismissed: o.gentleSuggestionDismissed === true,
@@ -188,4 +202,18 @@ export function shouldShowWelcome(h: Household): boolean {
 
 export function newId(): string {
   return Math.random().toString(36).slice(2, 10);
+}
+
+/** Three practical checks per household shape; the copy and links live in the message files. */
+const STRUCTURE_CHECKS: Record<HouseholdStructure, readonly string[]> = {
+  single: ["emergencyFund", "pension", "insurance"],
+  couple: ["jointBudget", "beneficiaries", "emergencyFund"],
+  single_parent: ["childSupport", "benefits", "guardianship"],
+  family: ["educationFund", "insurance", "will"],
+  multigen: ["careCosts", "powerOfAttorney", "housing"],
+  roommates: ["sharedBills", "writtenAgreement", "deposits"],
+};
+
+export function structureChecks(structure: HouseholdStructure | null): readonly string[] {
+  return structure ? STRUCTURE_CHECKS[structure] : [];
 }

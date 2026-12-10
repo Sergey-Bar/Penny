@@ -3,7 +3,7 @@ import "server-only";
 import { getRemoteAccess, isRemoteHost } from "@/server/remote-access/config";
 
 /** The marker Tailscale Serve injects when its own headers are trustworthy. */
-const TAILSCALE_SERVE_MARKER = "tailscale.com/s/serve-headers";
+const TAILSCALE_SERVE_MARKER = "https://tailscale.com/s/serve-headers";
 
 /**
  * True only when the request provably arrived through the configured TLS edge. A direct LAN

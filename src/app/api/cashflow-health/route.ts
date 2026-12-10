@@ -9,7 +9,9 @@ import { cashflowLevel, cashflowSigns, type CashflowFacts } from "@/lib/cashflow
 
 export const dynamic = "force-dynamic";
 
-const BASE = `workspace_id = ? AND status = 'completed' AND is_excluded = 0 AND date >= date(?, ?)`;
+const BASE = `workspace_id = ? AND status = 'completed' AND is_excluded = 0 AND deleted_at IS NULL
+  AND UPPER(COALESCE(charged_currency, original_currency, 'ILS')) = 'ILS'
+  AND date >= date(?, ?)`;
 // shortcut: signs are spotted by Hebrew/English description words; upgrade if banks expose a fee or loan type.
 const OVERDRAFT = `(description LIKE '%ריבית חובה%' OR description LIKE '%ריבית על יתרת חובה%' OR description LIKE '%משיכת יתר%' OR description LIKE '%overdraft%')`;
 const LOAN_IN = `(description LIKE '%הלוואה%' OR description LIKE '%loan%')`;
@@ -26,7 +28,7 @@ export const GET = handle("cashflow-health", async (request: Request) => {
     "-3 months",
   );
   const inst = one<{ inst: number | null; total: number | null }>(
-    `SELECT SUM(CASE WHEN type = 'installments' THEN -charged_amount END) as inst, SUM(-charged_amount) as total FROM transactions WHERE ${BASE} AND kind = 'expense'`,
+    `SELECT SUM(CASE WHEN type = 'installments' THEN -personal_amount END) as inst, SUM(-personal_amount) as total FROM transactions WHERE ${BASE} AND kind = 'expense'`,
     "-90 days",
   );
   const loans = one<{ n: number }>(
@@ -40,8 +42,8 @@ export const GET = handle("cashflow-health", async (request: Request) => {
   const months = db
     .prepare(
       `SELECT substr(date, 1, 7) as m,
-         SUM(CASE WHEN kind = 'income' THEN charged_amount ELSE 0 END) as income,
-         SUM(CASE WHEN kind = 'expense' THEN -charged_amount ELSE 0 END) as expenses
+         SUM(CASE WHEN kind = 'income' THEN personal_amount ELSE 0 END) as income,
+         SUM(CASE WHEN kind = 'expense' THEN -personal_amount ELSE 0 END) as expenses
        FROM transactions WHERE ${BASE} AND date < date(?, 'start of month') GROUP BY m`,
     )
     .all(ws, today, "-3 months", today) as { income: number; expenses: number }[];

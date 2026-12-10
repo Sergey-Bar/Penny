@@ -4,10 +4,10 @@ import { getDb } from "@/server/db";
 import type { Account, AccountBalanceRow } from "@/lib/types";
 
 const ACCOUNT_COLUMNS =
-  "id, workspace_id as workspaceId, provider, kind, number, label, currency, is_manual as isManual, archived, created_at as createdAt, updated_at as updatedAt";
+  "id, workspace_id as workspaceId, provider, kind, number, label, currency, is_manual as isManual, archived, ownership_share_pct as ownershipSharePct, origin, created_at as createdAt, updated_at as updatedAt";
 
 const ACCOUNT_COLUMNS_A =
-  "a.id, a.workspace_id as workspaceId, a.provider, a.kind, a.number, a.label, a.currency, a.is_manual as isManual, a.archived, a.created_at as createdAt, a.updated_at as updatedAt";
+  "a.id, a.workspace_id as workspaceId, a.provider, a.kind, a.number, a.label, a.currency, a.is_manual as isManual, a.archived, a.ownership_share_pct as ownershipSharePct, a.origin, a.created_at as createdAt, a.updated_at as updatedAt";
 
 const CARD_PROVIDERS = new Set(["isracard", "cal", "max", "amex", "beyahadBishvilha", "behatsdaa"]);
 const MANUAL_PROVIDERS = new Set(["cash", "manual"]);
@@ -510,4 +510,22 @@ export function markAccountSynced(workspaceId: number, accountId: number): void 
       "UPDATE accounts SET is_manual = 0, updated_at = datetime('now') WHERE workspace_id = ? AND id = ?",
     )
     .run(workspaceId, accountId);
+}
+
+/** Sets the household share and origin on an existing account (bank, card or manual). */
+export function updateAccountOwnership(
+  workspaceId: number,
+  id: number,
+  sharePct: number,
+  origin: "self" | "joint" | "gift" | "inherited" | "other",
+): boolean {
+  const share = Math.min(100, Math.max(0, Number.isFinite(sharePct) ? sharePct : 100));
+  return (
+    getDb()
+      .prepare(
+        `UPDATE accounts SET ownership_share_pct = ?, origin = ?, updated_at = datetime('now')
+         WHERE workspace_id = ? AND id = ?`,
+      )
+      .run(share, origin, workspaceId, id).changes > 0
+  );
 }

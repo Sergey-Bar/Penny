@@ -20,6 +20,9 @@ export interface PensionMeta {
   reportAsOf: string | null;
   reportId: string | null;
   provider: string | null;
+  /** Expected monthly annuity printed by the pension report, in today's terms. */
+  expectedAnnuity: number | null;
+  expectedAnnuityWithDeposits: number | null;
 }
 
 const text = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
@@ -84,5 +87,7 @@ export function parsePensionMeta(raw: unknown): PensionMeta {
     reportAsOf: pensionDate(d.reportAsOf),
     reportId: text(d.reportId) ?? (num(d.reportId) != null ? String(num(d.reportId)) : null),
     provider: text(d.provider),
+    expectedAnnuity: num(d.expectedAnnuity),
+    expectedAnnuityWithDeposits: num(d.expectedAnnuityWithDeposits),
   };
 }

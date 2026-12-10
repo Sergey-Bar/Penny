@@ -8,7 +8,7 @@ import { normalizeMerchant } from "@/server/rules/normalize";
 export type NewRule = Omit<Rule, "id">;
 
 export function listRules(workspaceId: number): Rule[] {
-  return getDb()
+  const rules = getDb()
     .prepare(
       `SELECT id, field, op, value, category_id as categoryId, kind
        FROM rules WHERE workspace_id = ? ORDER BY id`,
@@ -18,6 +18,21 @@ export function listRules(workspaceId: number): Rule[] {
       const row = r as Rule & { categoryId: number | null; kind: TxnKind | null };
       return { ...row, categoryId: row.categoryId ?? undefined, kind: row.kind ?? undefined };
     });
+  // Clean old rules whose value normalizes to nothing: before the runtime guard existed, such a
+  // rule matched the entire history and stamped it as user-chosen.
+  const invalid = rules.filter(
+    (rule) =>
+      (rule.field === "merchant" || rule.field === "account") &&
+      (rule.op === "contains" || rule.op === "equals") &&
+      normalizeMerchant(rule.value) === "",
+  );
+  if (invalid.length > 0) {
+    const remove = getDb().prepare("DELETE FROM rules WHERE workspace_id = ? AND id = ?");
+    getDb().transaction(() => {
+      for (const rule of invalid) remove.run(workspaceId, rule.id);
+    })();
+  }
+  return invalid.length > 0 ? rules.filter((rule) => !invalid.includes(rule)) : rules;
 }
 
 const OPS_BY_FIELD: Record<Rule["field"], Rule["op"][]> = {
