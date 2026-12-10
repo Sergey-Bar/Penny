@@ -67,4 +67,33 @@ describe("device sessions", () => {
     expect(revokeOtherSessions(request(tokenA), user())).toBe(1);
     expect(listUserSessions(request(tokenA), user())).toHaveLength(1);
   });
+
+  it("raises one new-device alert per fingerprint, not for a repeat", () => {
+    const alerts = () =>
+      holder.db
+        .prepare(
+          "SELECT action FROM access_audit WHERE user_id = ? AND action = 'login-new-device'",
+        )
+        .all(userId).length;
+    expect(alerts()).toBe(2);
+    newSession(userId, { ip: "10.0.0.1", userAgent: "Laptop" });
+    expect(alerts()).toBe(2);
+    newSession(userId, { ip: "10.0.0.3", userAgent: "Tablet" });
+    expect(alerts()).toBe(3);
+  });
+
+  it("records a revoke alert for one device and for revoke-others", () => {
+    const other = listUserSessions(request(tokenA), user()).find((session) => !session.current)!;
+    revokeUserSession(request(tokenA), user(), other.id);
+    newSession(userId, { ip: "10.0.0.4", userAgent: "Desktop" });
+    revokeOtherSessions(request(tokenA), user());
+
+    const actions = (
+      holder.db
+        .prepare("SELECT action FROM access_audit WHERE user_id = ? ORDER BY id")
+        .all(userId) as { action: string }[]
+    ).map((row) => row.action);
+    expect(actions).toContain("session-revoked");
+    expect(actions).toContain("sessions-revoked-others");
+  });
 });
