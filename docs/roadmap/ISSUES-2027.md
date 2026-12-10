@@ -6,6 +6,7 @@ The JSON register `docs/roadmap/issues-2027.json` is the local source of truth; 
 ## Summary
 
 - Gap issues: 268
+- Active: 248 · Duplicate register rows: 20
 - P0: 62 · P1: 162 · P2: 44 · P3: 0
 - Out of scope records: 2 (A11Y-07 Arabic, PLAT-07 native app)
 
@@ -28,8 +29,8 @@ The JSON register `docs/roadmap/issues-2027.json` is the local source of truth; 
 | ID | Priority | Size | Issue | Area |
 |---|---|---|---|---|
 | AI-03 | P0 | S | [#433](https://github.com/Sergey-Bar/Penny/issues/433) Verify: Read-only default and write drafts | area:ai |
-| CF-28 | P0 | S | [#434](https://github.com/Sergey-Bar/Penny/issues/434) Operability | area:coverage |
-| CF-29 | P0 | S | [#435](https://github.com/Sergey-Bar/Penny/issues/435) Release and code review | area:coverage |
+| CF-28 | P0 | S | [#434](https://github.com/Sergey-Bar/Penny/issues/434) Operability (duplicate of OPS-12) | area:coverage |
+| CF-29 | P0 | S | [#435](https://github.com/Sergey-Bar/Penny/issues/435) Release and code review (duplicate of REL-01) | area:coverage |
 | DB-01 | P0 | S | [#436](https://github.com/Sergey-Bar/Penny/issues/436) Verify: SQLCipher at rest | area:database |
 | DOC-06 | P0 | S | [#437](https://github.com/Sergey-Bar/Penny/issues/437) Single source of truth | documentation |
 | HH-03 | P0 | S | [#438](https://github.com/Sergey-Bar/Penny/issues/438) Verify: Workspace split, revoke and "my share" export | area:household |
@@ -42,14 +43,14 @@ The JSON register `docs/roadmap/issues-2027.json` is the local source of truth; 
 | OPS-10 | P0 | S | [#445](https://github.com/Sergey-Bar/Penny/issues/445) Issue ledger and zero-open release | area:operations |
 | OPS-11 | P0 | S | [#446](https://github.com/Sergey-Bar/Penny/issues/446) Verify: One-command QA | area:operations |
 | OPS-12 | P0 | S | [#447](https://github.com/Sergey-Bar/Penny/issues/447) Install/config/update/recovery is not zero-touch | area:operations |
-| P-33 | P0 | S | [#448](https://github.com/Sergey-Bar/Penny/issues/448) Verify: Self-host Docker Compose | area:parity |
-| P-35 | P0 | S | [#449](https://github.com/Sergey-Bar/Penny/issues/449) Verify: AI assistant read and write scopes | area:parity |
+| P-33 | P0 | S | [#448](https://github.com/Sergey-Bar/Penny/issues/448) Verify: Self-host Docker Compose (duplicate of PLAT-06) | area:parity |
+| P-35 | P0 | S | [#449](https://github.com/Sergey-Bar/Penny/issues/449) Verify: AI assistant read and write scopes (duplicate of AI-03) | area:parity |
 | PLAT-06 | P0 | S | [#450](https://github.com/Sergey-Bar/Penny/issues/450) Install matrix | area:platform |
 | REL-01 | P0 | S | [#451](https://github.com/Sergey-Bar/Penny/issues/451) Release and code review is not a formal playbook | area:release |
 | SEC-09 | P0 | S | [#452](https://github.com/Sergey-Bar/Penny/issues/452) Supply chain | area:security |
 | UX-01 | P0 | S | [#453](https://github.com/Sergey-Bar/Penny/issues/453) Verify: One Home and one nav graph | area:ux |
 | AI-04 | P1 | S | [#495](https://github.com/Sergey-Bar/Penny/issues/495) Verify: Provider breadth and timeouts | area:ai |
-| CF-30 | P1 | S | [#496](https://github.com/Sergey-Bar/Penny/issues/496) UI and UX parity | area:coverage |
+| CF-30 | P1 | S | [#496](https://github.com/Sergey-Bar/Penny/issues/496) UI and UX parity (duplicate of P-36) | area:coverage |
 | COMP-01 | P1 | S | [#497](https://github.com/Sergey-Bar/Penny/issues/497) Competitive parity is not a maintained register | area:competitive |
 | DB-05 | P1 | S | [#498](https://github.com/Sergey-Bar/Penny/issues/498) Verify: Migration tests use the real migrator | area:database |
 | DOC-04 | P1 | S | [#499](https://github.com/Sergey-Bar/Penny/issues/499) Contributor path and good-first issues | documentation |
@@ -66,8 +67,8 @@ The JSON register `docs/roadmap/issues-2027.json` is the local source of truth; 
 |---|---|---|---|---|
 | AI-02 | P0 | S | [#454](https://github.com/Sergey-Bar/Penny/issues/454) Evidence and numeric grounding | area:ai |
 | BE-04 | P0 | S | [#455](https://github.com/Sergey-Bar/Penny/issues/455) Authz and rate limits on every route | area:backend |
-| CF-21 | P0 | S | [#456](https://github.com/Sergey-Bar/Penny/issues/456) Multi-currency and FX | area:coverage |
-| CF-27 | P0 | S | [#457](https://github.com/Sergey-Bar/Penny/issues/457) Data integrity | area:coverage |
+| CF-21 | P0 | S | [#456](https://github.com/Sergey-Bar/Penny/issues/456) Multi-currency and FX (duplicate of MC-01) | area:coverage |
+| CF-27 | P0 | S | [#457](https://github.com/Sergey-Bar/Penny/issues/457) Data integrity (duplicate of DI-01) | area:coverage |
 | DB-02 | P0 | S | [#458](https://github.com/Sergey-Bar/Penny/issues/458) OS keychain on all platforms | area:database |
 | DB-09 | P0 | S | [#459](https://github.com/Sergey-Bar/Penny/issues/459) Export and wipe for every table | area:database |
 | DI-01 | P0 | L | [#460](https://github.com/Sergey-Bar/Penny/issues/460) Build the data-integrity scenario matrix | area:data-integrity |
@@ -122,7 +123,7 @@ The JSON register `docs/roadmap/issues-2027.json` is the local source of truth; 
 | OPS-08 | P1 | S | [#537](https://github.com/Sergey-Bar/Penny/issues/537) Observability and diagnostics | area:operations |
 | OPS-09 | P1 | S | [#538](https://github.com/Sergey-Bar/Penny/issues/538) Incident runbook | area:operations |
 | P-19 | P1 | S | [#539](https://github.com/Sergey-Bar/Penny/issues/539) Export CSV, Excel, JSON and full backup | area:parity |
-| P-34 | P1 | S | [#540](https://github.com/Sergey-Bar/Penny/issues/540) Session control and revoke | area:parity |
+| P-34 | P1 | S | [#540](https://github.com/Sergey-Bar/Penny/issues/540) Session control and revoke (duplicate of SEC-02) | area:parity |
 | SEC-02 | P1 | S | [#541](https://github.com/Sergey-Bar/Penny/issues/541) Session revocation and suspicious login | area:security |
 | SEC-03 | P1 | S | [#542](https://github.com/Sergey-Bar/Penny/issues/542) Scraper process isolation | area:security |
 | SEC-05 | P1 | S | [#543](https://github.com/Sergey-Bar/Penny/issues/543) ZAP and ASVS L2 evidence | area:security |
@@ -146,7 +147,7 @@ The JSON register `docs/roadmap/issues-2027.json` is the local source of truth; 
 | API-09 | P1 | S | [#547](https://github.com/Sergey-Bar/Penny/issues/547) Background jobs owner, retry and visible state | area:api |
 | BE-02 | P1 | S | [#548](https://github.com/Sergey-Bar/Penny/issues/548) Jobs, retries, dead-letter and observability | area:backend |
 | CF-03 | P1 | S | [#549](https://github.com/Sergey-Bar/Penny/issues/549) Foreign payments | area:coverage |
-| CF-04 | P1 | M | [#550](https://github.com/Sergey-Bar/Penny/issues/550) International bank sync | area:coverage |
+| CF-04 | P1 | M | [#550](https://github.com/Sergey-Bar/Penny/issues/550) International bank sync (duplicate of P-01) | area:coverage |
 | CF-05 | P1 | S | [#551](https://github.com/Sergey-Bar/Penny/issues/551) Cash, vouchers and prepaid | area:coverage |
 | IN-02 | P1 | S | [#552](https://github.com/Sergey-Bar/Penny/issues/552) Scraper coverage lacks a uniform beta exit | area:import |
 | IN-03 | P1 | S | [#553](https://github.com/Sergey-Bar/Penny/issues/553) Site-change and OTP failure states uneven | area:import |
@@ -162,7 +163,7 @@ The JSON register `docs/roadmap/issues-2027.json` is the local source of truth; 
 | P-25 | P1 | S | [#563](https://github.com/Sergey-Bar/Penny/issues/563) Multi-provider and multi-country connections | area:parity |
 | API-04 | P2 | S | [#661](https://github.com/Sergey-Bar/Penny/issues/661) Pagination, sort and filter | area:api |
 | API-07 | P2 | S | [#662](https://github.com/Sergey-Bar/Penny/issues/662) API versioning and deprecation | area:api |
-| BE-05 | P2 | S | [#663](https://github.com/Sergey-Bar/Penny/issues/663) Graceful shutdown and task drain | area:backend |
+| BE-05 | P2 | S | [#663](https://github.com/Sergey-Bar/Penny/issues/663) Graceful shutdown and task drain (duplicate of API-06) | area:backend |
 | DB-10 | P2 | S | [#664](https://github.com/Sergey-Bar/Penny/issues/664) Schema docs and ERD | area:database |
 | DOC-02 | P2 | S | [#665](https://github.com/Sergey-Bar/Penny/issues/665) API and component docs | documentation |
 | IN-09 | P2 | S | [#666](https://github.com/Sergey-Bar/Penny/issues/666) Local connector SDK has a contract but no community path | area:import |
@@ -183,7 +184,7 @@ The JSON register `docs/roadmap/issues-2027.json` is the local source of truth; 
 | A11Y-09 | P1 | S | [#568](https://github.com/Sergey-Bar/Penny/issues/568) Accessibility statement and IS 5568 | area:a11y |
 | AI-06 | P1 | S | [#569](https://github.com/Sergey-Bar/Penny/issues/569) Memory UI | area:ai |
 | AI-09 | P1 | S | [#570](https://github.com/Sergey-Bar/Penny/issues/570) AI provider registry is not exhaustive | area:ai |
-| CF-26 | P1 | S | [#571](https://github.com/Sergey-Bar/Penny/issues/571) AI and MCP | area:coverage |
+| CF-26 | P1 | S | [#571](https://github.com/Sergey-Bar/Penny/issues/571) AI and MCP (duplicate of AI-09, MCP-01) | area:coverage |
 | DOC-09 | P1 | S | [#572](https://github.com/Sergey-Bar/Penny/issues/572) Knowledge center is not a sourced, versioned product | documentation |
 | FE-01 | P1 | S | [#573](https://github.com/Sergey-Bar/Penny/issues/573) One data-fetching and state pattern | area:frontend |
 | FE-02 | P1 | S | [#574](https://github.com/Sergey-Bar/Penny/issues/574) Component and state discipline | area:frontend |
@@ -244,13 +245,13 @@ The JSON register `docs/roadmap/issues-2027.json` is the local source of truth; 
 | CF-10 | P1 | S | [#609](https://github.com/Sergey-Bar/Penny/issues/609) Pension and study fund | area:coverage |
 | CF-11 | P1 | M | [#610](https://github.com/Sergey-Bar/Penny/issues/610) Investments, RSU and crypto | area:coverage |
 | CF-12 | P1 | S | [#611](https://github.com/Sergey-Bar/Penny/issues/611) Debt, BNPL and overdraft | area:coverage |
-| CF-13 | P1 | S | [#612](https://github.com/Sergey-Bar/Penny/issues/612) Tax refunds | area:coverage |
-| CF-14 | P1 | M | [#613](https://github.com/Sergey-Bar/Penny/issues/613) National Insurance | area:coverage |
-| CF-15 | P1 | M | [#614](https://github.com/Sergey-Bar/Penny/issues/614) Financial rights | area:coverage |
-| CF-16 | P1 | M | [#615](https://github.com/Sergey-Bar/Penny/issues/615) Bookkeeping | area:coverage |
-| CF-18 | P1 | M | [#616](https://github.com/Sergey-Bar/Penny/issues/616) Reserve duty financial | area:coverage |
-| CF-22 | P1 | S | [#617](https://github.com/Sergey-Bar/Penny/issues/617) Business and self-employed | area:coverage |
-| CF-25 | P1 | S | [#618](https://github.com/Sergey-Bar/Penny/issues/618) Calculators and public website | area:coverage |
+| CF-13 | P1 | S | [#612](https://github.com/Sergey-Bar/Penny/issues/612) Tax refunds (duplicate of DOM-13, RIGHTS-02) | area:coverage |
+| CF-14 | P1 | M | [#613](https://github.com/Sergey-Bar/Penny/issues/613) National Insurance (duplicate of DOM-13) | area:coverage |
+| CF-15 | P1 | M | [#614](https://github.com/Sergey-Bar/Penny/issues/614) Financial rights (duplicate of RIGHTS-01, RIGHTS-14) | area:coverage |
+| CF-16 | P1 | M | [#615](https://github.com/Sergey-Bar/Penny/issues/615) Bookkeeping (duplicate of BOOK-01) | area:coverage |
+| CF-18 | P1 | M | [#616](https://github.com/Sergey-Bar/Penny/issues/616) Reserve duty financial (duplicate of RES-01, RIGHTS-10) | area:coverage |
+| CF-22 | P1 | S | [#617](https://github.com/Sergey-Bar/Penny/issues/617) Business and self-employed (duplicate of DOM-06, BOOK-01) | area:coverage |
+| CF-25 | P1 | S | [#618](https://github.com/Sergey-Bar/Penny/issues/618) Calculators and public website (duplicate of CALC-01, WEB-01) | area:coverage |
 | DOM-02 | P1 | S | [#619](https://github.com/Sergey-Bar/Penny/issues/619) Verify: Pension liquidity, decumulation, bridge | area:domain |
 | DOM-03 | P1 | S | [#620](https://github.com/Sergey-Bar/Penny/issues/620) Verify: Portfolio analytics and corporate actions | area:domain |
 | DOM-04 | P1 | S | [#621](https://github.com/Sergey-Bar/Penny/issues/621) Verify: Housing and debt cockpits | area:domain |
@@ -286,14 +287,14 @@ The JSON register `docs/roadmap/issues-2027.json` is the local source of truth; 
 
 | ID | Priority | Size | Issue | Area |
 |---|---|---|---|---|
-| CF-19 | P0 | M | [#486](https://github.com/Sergey-Bar/Penny/issues/486) Partner and per-profile finance | area:coverage |
+| CF-19 | P0 | M | [#486](https://github.com/Sergey-Bar/Penny/issues/486) Partner and per-profile finance (duplicate of HH-11, HH-12, HH-13, HH-14, HH-15, HH-16, HH-17, HH-18, HH-19, HH-20) | area:coverage |
 | HH-10 | P0 | S | [#487](https://github.com/Sergey-Bar/Penny/issues/487) Household privacy invariant | area:household |
 | HH-11 | P0 | S | [#488](https://github.com/Sergey-Bar/Penny/issues/488) Credentials belong to the workspace, not a profile | area:household |
 | HH-12 | P0 | S | [#489](https://github.com/Sergey-Bar/Penny/issues/489) Accounts and cards have no owner profile or visibility | area:household |
 | HH-14 | P0 | S | [#490](https://github.com/Sergey-Bar/Penny/issues/490) Per-profile privacy is not enforced on every route | area:household |
 | HH-19 | P0 | S | [#491](https://github.com/Sergey-Bar/Penny/issues/491) Migration of existing credentials to owner profile | area:household |
 | HH-20 | P0 | S | [#492](https://github.com/Sergey-Bar/Penny/issues/492) A member can see another profile's private account | area:household |
-| CF-17 | P1 | S | [#637](https://github.com/Sergey-Bar/Penny/issues/637) New immigrants and returning residents | area:coverage |
+| CF-17 | P1 | S | [#637](https://github.com/Sergey-Bar/Penny/issues/637) New immigrants and returning residents (duplicate of RIGHTS-09) | area:coverage |
 | CF-20 | P1 | M | [#638](https://github.com/Sergey-Bar/Penny/issues/638) Estate and documents | area:coverage |
 | HH-01 | P1 | S | [#639](https://github.com/Sergey-Bar/Penny/issues/639) Profiles, roles and permissions | area:household |
 | HH-04 | P1 | S | [#640](https://github.com/Sergey-Bar/Penny/issues/640) Support and custody obligations | area:household |

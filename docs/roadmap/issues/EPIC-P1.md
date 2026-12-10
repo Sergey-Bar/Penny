@@ -18,8 +18,8 @@ The Phase 0 exit gate is true. A milestone closes when its gate is true, not whe
 |---|---|---|---|
 | AI-02 | P0 | S | [Evidence and numeric grounding](https://github.com/Sergey-Bar/Penny/issues/454) |
 | BE-04 | P0 | S | [Authz and rate limits on every route](https://github.com/Sergey-Bar/Penny/issues/455) |
-| CF-21 | P0 | S | [Multi-currency and FX](https://github.com/Sergey-Bar/Penny/issues/456) |
-| CF-27 | P0 | S | [Data integrity](https://github.com/Sergey-Bar/Penny/issues/457) |
+| CF-21 | P0 | S | [Multi-currency and FX](https://github.com/Sergey-Bar/Penny/issues/456) (duplicate of MC-01) |
+| CF-27 | P0 | S | [Data integrity](https://github.com/Sergey-Bar/Penny/issues/457) (duplicate of DI-01) |
 | DB-02 | P0 | S | [OS keychain on all platforms](https://github.com/Sergey-Bar/Penny/issues/458) |
 | DB-09 | P0 | S | [Export and wipe for every table](https://github.com/Sergey-Bar/Penny/issues/459) |
 | DI-01 | P0 | L | [Build the data-integrity scenario matrix](https://github.com/Sergey-Bar/Penny/issues/460) |
@@ -74,7 +74,7 @@ The Phase 0 exit gate is true. A milestone closes when its gate is true, not whe
 | OPS-08 | P1 | S | [Observability and diagnostics](https://github.com/Sergey-Bar/Penny/issues/537) |
 | OPS-09 | P1 | S | [Incident runbook](https://github.com/Sergey-Bar/Penny/issues/538) |
 | P-19 | P1 | S | [Export CSV, Excel, JSON and full backup](https://github.com/Sergey-Bar/Penny/issues/539) |
-| P-34 | P1 | S | [Session control and revoke](https://github.com/Sergey-Bar/Penny/issues/540) |
+| P-34 | P1 | S | [Session control and revoke](https://github.com/Sergey-Bar/Penny/issues/540) (duplicate of SEC-02) |
 | SEC-02 | P1 | S | [Session revocation and suspicious login](https://github.com/Sergey-Bar/Penny/issues/541) |
 | SEC-03 | P1 | S | [Scraper process isolation](https://github.com/Sergey-Bar/Penny/issues/542) |
 | SEC-05 | P1 | S | [ZAP and ASVS L2 evidence](https://github.com/Sergey-Bar/Penny/issues/543) |

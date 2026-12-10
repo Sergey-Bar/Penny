@@ -16,14 +16,14 @@ The Phase 4 exit gate is true. A milestone closes when its gate is true, not whe
 
 | ID | Priority | Size | Title |
 |---|---|---|---|
-| CF-19 | P0 | M | [Partner and per-profile finance](https://github.com/Sergey-Bar/Penny/issues/486) |
+| CF-19 | P0 | M | [Partner and per-profile finance](https://github.com/Sergey-Bar/Penny/issues/486) (duplicate of HH-11, HH-12, HH-13, HH-14, HH-15, HH-16, HH-17, HH-18, HH-19, HH-20) |
 | HH-10 | P0 | S | [Household privacy invariant](https://github.com/Sergey-Bar/Penny/issues/487) |
 | HH-11 | P0 | S | [Credentials belong to the workspace, not a profile](https://github.com/Sergey-Bar/Penny/issues/488) |
 | HH-12 | P0 | S | [Accounts and cards have no owner profile or visibility](https://github.com/Sergey-Bar/Penny/issues/489) |
 | HH-14 | P0 | S | [Per-profile privacy is not enforced on every route](https://github.com/Sergey-Bar/Penny/issues/490) |
 | HH-19 | P0 | S | [Migration of existing credentials to owner profile](https://github.com/Sergey-Bar/Penny/issues/491) |
 | HH-20 | P0 | S | [A member can see another profile's private account](https://github.com/Sergey-Bar/Penny/issues/492) |
-| CF-17 | P1 | S | [New immigrants and returning residents](https://github.com/Sergey-Bar/Penny/issues/637) |
+| CF-17 | P1 | S | [New immigrants and returning residents](https://github.com/Sergey-Bar/Penny/issues/637) (duplicate of RIGHTS-09) |
 | CF-20 | P1 | M | [Estate and documents](https://github.com/Sergey-Bar/Penny/issues/638) |
 | HH-01 | P1 | S | [Profiles, roles and permissions](https://github.com/Sergey-Bar/Penny/issues/639) |
 | HH-04 | P1 | S | [Support and custody obligations](https://github.com/Sergey-Bar/Penny/issues/640) |

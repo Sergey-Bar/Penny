@@ -24,7 +24,7 @@ The Phase 1 exit gate is true. A milestone closes when its gate is true, not whe
 | API-09 | P1 | S | [Background jobs owner, retry and visible state](https://github.com/Sergey-Bar/Penny/issues/547) |
 | BE-02 | P1 | S | [Jobs, retries, dead-letter and observability](https://github.com/Sergey-Bar/Penny/issues/548) |
 | CF-03 | P1 | S | [Foreign payments](https://github.com/Sergey-Bar/Penny/issues/549) |
-| CF-04 | P1 | M | [International bank sync](https://github.com/Sergey-Bar/Penny/issues/550) |
+| CF-04 | P1 | M | [International bank sync](https://github.com/Sergey-Bar/Penny/issues/550) (duplicate of P-01) |
 | CF-05 | P1 | S | [Cash, vouchers and prepaid](https://github.com/Sergey-Bar/Penny/issues/551) |
 | IN-02 | P1 | S | [Scraper coverage lacks a uniform beta exit](https://github.com/Sergey-Bar/Penny/issues/552) |
 | IN-03 | P1 | S | [Site-change and OTP failure states uneven](https://github.com/Sergey-Bar/Penny/issues/553) |
@@ -40,7 +40,7 @@ The Phase 1 exit gate is true. A milestone closes when its gate is true, not whe
 | P-25 | P1 | S | [Multi-provider and multi-country connections](https://github.com/Sergey-Bar/Penny/issues/563) |
 | API-04 | P2 | S | [Pagination, sort and filter](https://github.com/Sergey-Bar/Penny/issues/661) |
 | API-07 | P2 | S | [API versioning and deprecation](https://github.com/Sergey-Bar/Penny/issues/662) |
-| BE-05 | P2 | S | [Graceful shutdown and task drain](https://github.com/Sergey-Bar/Penny/issues/663) |
+| BE-05 | P2 | S | [Graceful shutdown and task drain](https://github.com/Sergey-Bar/Penny/issues/663) (duplicate of API-06) |
 | DB-10 | P2 | S | [Schema docs and ERD](https://github.com/Sergey-Bar/Penny/issues/664) |
 | DOC-02 | P2 | S | [API and component docs](https://github.com/Sergey-Bar/Penny/issues/665) |
 | IN-09 | P2 | S | [Local connector SDK has a contract but no community path](https://github.com/Sergey-Bar/Penny/issues/666) |

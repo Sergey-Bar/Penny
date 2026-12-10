@@ -26,13 +26,13 @@ The Phase 3 exit gate is true. A milestone closes when its gate is true, not whe
 | CF-10 | P1 | S | [Pension and study fund](https://github.com/Sergey-Bar/Penny/issues/609) |
 | CF-11 | P1 | M | [Investments, RSU and crypto](https://github.com/Sergey-Bar/Penny/issues/610) |
 | CF-12 | P1 | S | [Debt, BNPL and overdraft](https://github.com/Sergey-Bar/Penny/issues/611) |
-| CF-13 | P1 | S | [Tax refunds](https://github.com/Sergey-Bar/Penny/issues/612) |
-| CF-14 | P1 | M | [National Insurance](https://github.com/Sergey-Bar/Penny/issues/613) |
-| CF-15 | P1 | M | [Financial rights](https://github.com/Sergey-Bar/Penny/issues/614) |
-| CF-16 | P1 | M | [Bookkeeping](https://github.com/Sergey-Bar/Penny/issues/615) |
-| CF-18 | P1 | M | [Reserve duty financial](https://github.com/Sergey-Bar/Penny/issues/616) |
-| CF-22 | P1 | S | [Business and self-employed](https://github.com/Sergey-Bar/Penny/issues/617) |
-| CF-25 | P1 | S | [Calculators and public website](https://github.com/Sergey-Bar/Penny/issues/618) |
+| CF-13 | P1 | S | [Tax refunds](https://github.com/Sergey-Bar/Penny/issues/612) (duplicate of DOM-13, RIGHTS-02) |
+| CF-14 | P1 | M | [National Insurance](https://github.com/Sergey-Bar/Penny/issues/613) (duplicate of DOM-13) |
+| CF-15 | P1 | M | [Financial rights](https://github.com/Sergey-Bar/Penny/issues/614) (duplicate of RIGHTS-01, RIGHTS-14) |
+| CF-16 | P1 | M | [Bookkeeping](https://github.com/Sergey-Bar/Penny/issues/615) (duplicate of BOOK-01) |
+| CF-18 | P1 | M | [Reserve duty financial](https://github.com/Sergey-Bar/Penny/issues/616) (duplicate of RES-01, RIGHTS-10) |
+| CF-22 | P1 | S | [Business and self-employed](https://github.com/Sergey-Bar/Penny/issues/617) (duplicate of DOM-06, BOOK-01) |
+| CF-25 | P1 | S | [Calculators and public website](https://github.com/Sergey-Bar/Penny/issues/618) (duplicate of CALC-01, WEB-01) |
 | DOM-02 | P1 | S | [Verify: Pension liquidity, decumulation, bridge](https://github.com/Sergey-Bar/Penny/issues/619) |
 | DOM-03 | P1 | S | [Verify: Portfolio analytics and corporate actions](https://github.com/Sergey-Bar/Penny/issues/620) |
 | DOM-04 | P1 | S | [Verify: Housing and debt cockpits](https://github.com/Sergey-Bar/Penny/issues/621) |

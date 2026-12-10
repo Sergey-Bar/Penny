@@ -164,14 +164,26 @@ if (register) {
     }
   }
   const problems = [];
+  const registerIds = new Set(register.issues.map((issue) => issue.id));
   for (const issue of register.issues) {
+    for (const canonical of issue.duplicateOf || []) {
+      if (!registerIds.has(canonical)) {
+        problems.push(`${issue.id} points at missing canonical issue ${canonical}`);
+      }
+    }
     const found = byKey.get(issue.id) || [];
     if (found.length !== 1) {
       problems.push(`${issue.id} has ${found.length} live issues (expected 1)`);
       continue;
     }
     const liveIssue = found[0];
-    if (liveIssue.state !== "OPEN") problems.push(`${issue.id} #${liveIssue.number} is not open`);
+    const isDuplicate = (issue.duplicateOf || []).length > 0;
+    const expectedState = isDuplicate ? "CLOSED" : "OPEN";
+    if (liveIssue.state !== expectedState) {
+      problems.push(
+        `${issue.id} #${liveIssue.number} is ${liveIssue.state}, expected ${expectedState}`,
+      );
+    }
     const names = new Set((liveIssue.labels || []).map((label) => label.name));
     for (const required of [
       `priority:${issue.priority}`,
@@ -180,6 +192,9 @@ if (register) {
     ]) {
       if (!names.has(required))
         problems.push(`${issue.id} #${liveIssue.number} is missing ${required}`);
+    }
+    if (isDuplicate && !names.has("duplicate")) {
+      problems.push(`${issue.id} #${liveIssue.number} is a duplicate without the duplicate label`);
     }
     if (liveIssue.milestone?.title !== issue.milestone) {
       problems.push(

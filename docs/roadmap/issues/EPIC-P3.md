@@ -25,7 +25,7 @@ The Phase 2 exit gate is true. A milestone closes when its gate is true, not whe
 | A11Y-09 | P1 | S | [Accessibility statement and IS 5568](https://github.com/Sergey-Bar/Penny/issues/568) |
 | AI-06 | P1 | S | [Memory UI](https://github.com/Sergey-Bar/Penny/issues/569) |
 | AI-09 | P1 | S | [AI provider registry is not exhaustive](https://github.com/Sergey-Bar/Penny/issues/570) |
-| CF-26 | P1 | S | [AI and MCP](https://github.com/Sergey-Bar/Penny/issues/571) |
+| CF-26 | P1 | S | [AI and MCP](https://github.com/Sergey-Bar/Penny/issues/571) (duplicate of AI-09, MCP-01) |
 | DOC-09 | P1 | S | [Knowledge center is not a sourced, versioned product](https://github.com/Sergey-Bar/Penny/issues/572) |
 | FE-01 | P1 | S | [One data-fetching and state pattern](https://github.com/Sergey-Bar/Penny/issues/573) |
 | FE-02 | P1 | S | [Component and state discipline](https://github.com/Sergey-Bar/Penny/issues/574) |

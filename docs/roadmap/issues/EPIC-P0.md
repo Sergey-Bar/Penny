@@ -17,8 +17,8 @@ The baseline is confirmed and release approval is available.
 | ID | Priority | Size | Title |
 |---|---|---|---|
 | AI-03 | P0 | S | [Verify: Read-only default and write drafts](https://github.com/Sergey-Bar/Penny/issues/433) |
-| CF-28 | P0 | S | [Operability](https://github.com/Sergey-Bar/Penny/issues/434) |
-| CF-29 | P0 | S | [Release and code review](https://github.com/Sergey-Bar/Penny/issues/435) |
+| CF-28 | P0 | S | [Operability](https://github.com/Sergey-Bar/Penny/issues/434) (duplicate of OPS-12) |
+| CF-29 | P0 | S | [Release and code review](https://github.com/Sergey-Bar/Penny/issues/435) (duplicate of REL-01) |
 | DB-01 | P0 | S | [Verify: SQLCipher at rest](https://github.com/Sergey-Bar/Penny/issues/436) |
 | DOC-06 | P0 | S | [Single source of truth](https://github.com/Sergey-Bar/Penny/issues/437) |
 | HH-03 | P0 | S | [Verify: Workspace split, revoke and "my share" export](https://github.com/Sergey-Bar/Penny/issues/438) |
@@ -31,14 +31,14 @@ The baseline is confirmed and release approval is available.
 | OPS-10 | P0 | S | [Issue ledger and zero-open release](https://github.com/Sergey-Bar/Penny/issues/445) |
 | OPS-11 | P0 | S | [Verify: One-command QA](https://github.com/Sergey-Bar/Penny/issues/446) |
 | OPS-12 | P0 | S | [Install/config/update/recovery is not zero-touch](https://github.com/Sergey-Bar/Penny/issues/447) |
-| P-33 | P0 | S | [Verify: Self-host Docker Compose](https://github.com/Sergey-Bar/Penny/issues/448) |
-| P-35 | P0 | S | [Verify: AI assistant read and write scopes](https://github.com/Sergey-Bar/Penny/issues/449) |
+| P-33 | P0 | S | [Verify: Self-host Docker Compose](https://github.com/Sergey-Bar/Penny/issues/448) (duplicate of PLAT-06) |
+| P-35 | P0 | S | [Verify: AI assistant read and write scopes](https://github.com/Sergey-Bar/Penny/issues/449) (duplicate of AI-03) |
 | PLAT-06 | P0 | S | [Install matrix](https://github.com/Sergey-Bar/Penny/issues/450) |
 | REL-01 | P0 | S | [Release and code review is not a formal playbook](https://github.com/Sergey-Bar/Penny/issues/451) |
 | SEC-09 | P0 | S | [Supply chain](https://github.com/Sergey-Bar/Penny/issues/452) |
 | UX-01 | P0 | S | [Verify: One Home and one nav graph](https://github.com/Sergey-Bar/Penny/issues/453) |
 | AI-04 | P1 | S | [Verify: Provider breadth and timeouts](https://github.com/Sergey-Bar/Penny/issues/495) |
-| CF-30 | P1 | S | [UI and UX parity](https://github.com/Sergey-Bar/Penny/issues/496) |
+| CF-30 | P1 | S | [UI and UX parity](https://github.com/Sergey-Bar/Penny/issues/496) (duplicate of P-36) |
 | COMP-01 | P1 | S | [Competitive parity is not a maintained register](https://github.com/Sergey-Bar/Penny/issues/497) |
 | DB-05 | P1 | S | [Verify: Migration tests use the real migrator](https://github.com/Sergey-Bar/Penny/issues/498) |
 | DOC-04 | P1 | S | [Contributor path and good-first issues](https://github.com/Sergey-Bar/Penny/issues/499) |
