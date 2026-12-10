@@ -16,6 +16,13 @@ import {
 import { listRules } from "@/server/db/queries/rules";
 import { getAppSettings, setGlobalSetting, updateAppSettings } from "@/server/db/queries/settings";
 import { cashBetween } from "@/server/finance/facts";
+import {
+  getCategoryBreakdown,
+  getMonthlySummary,
+  getTopMerchants,
+  getTransactionsSummary,
+  getUncategorizedSpend,
+} from "@/server/db/queries/transactions";
 
 let workspaceId = 1;
 
@@ -83,5 +90,25 @@ describe("release diff coverage: server queries", () => {
     );
     expect(cashBetween(workspaceId, "2026-12-01", "2026-12-31").spend).toBe(20);
     expect(cashBetween(workspaceId, "2026-12-01", "2026-12-31", ["cash"]).spend).toBe(0);
+  });
+});
+
+describe("release diff coverage: aggregate exclusions", () => {
+  it("removes a hidden account from every aggregate", () => {
+    createManualTransaction(
+      holder.db,
+      workspaceId,
+      { kind: "expense", date: "2026-12-02", amount: 30, description: "Hidden cafe" },
+      [],
+    );
+    expect(getUncategorizedSpend(workspaceId, "2026-12-01", "2026-12-31", ["cash"]).count).toBe(0);
+    expect(getMonthlySummary(workspaceId, 2, ["cash"])).toEqual([]);
+    expect(getTopMerchants(workspaceId, "2026-12-01", "2026-12-31", 10, ["cash"])).toEqual([]);
+    expect(getCategoryBreakdown(workspaceId, "2026-12-01", "2026-12-31", ["cash"])).toEqual([]);
+    expect(
+      getTransactionsSummary(workspaceId, "2026-12-01", "2026-12-31", {
+        excludeAccountNumbers: ["cash"],
+      }).expense.total,
+    ).toBe(0);
   });
 });
