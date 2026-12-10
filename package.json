@@ -40,6 +40,7 @@
     "check:source-freshness": "node scripts/qa/check-source-freshness.mjs",
     "check:docs": "node scripts/qa/check-docs.mjs",
     "check:accepted-risks": "node scripts/qa/check-accepted-risks.mjs",
+    "health:report": "node scripts/qa/code-health.mjs",
     "check:release": "node scripts/release/check.mjs",
     "release:notes": "node scripts/release/check.mjs --notes",
     "sync:tokens": "node scripts/sync-tokens.mjs",
