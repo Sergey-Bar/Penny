@@ -6225,6 +6225,9 @@
     "insurance": {
       "insured": "Who is covered",
       "insuredHint": "e.g. Dana",
+      "beneficiary": "Beneficiary",
+      "beneficiaryHint": "Who receives the cover: a name, the estate or a trust",
+      "beneficiaryShort": "for {name}",
       "household": "Whole household",
       "overlap_health": "{who}: more than one health policy ({names}). Indemnity cover pays an expense once, even when you pay for several.",
       "overlap_shaban": "{who}: private health cover next to the health fund's supplementary plan ({names}). Surgery cover may repeat itself; worth comparing.",

@@ -1283,6 +1283,8 @@ export interface InsurancePolicy {
   renewalMonth?: string | null;
   /** Who the policy covers, free text (a name); empty means the whole household. */
   insured?: string | null;
+  /** Who receives the cover: a name, the estate or a trust. */
+  beneficiary?: string | null;
   policyNumber?: string | null;
   /** Account number the premium is charged to; empty matches any account. */
   paymentAccount?: string | null;

@@ -78,6 +78,7 @@ beforeAll(async () => {
     monthlyPremium: 100,
     renewalMonth: "2026-12",
     insured: "Dana",
+    beneficiary: "The estate",
     policyNumber: "P1",
     paymentAccount: "1000",
     matchPattern: "הפניקס",
@@ -188,6 +189,7 @@ describe("insurance payload", () => {
     expect(policy).toMatchObject({
       id: policyId,
       name: "Home policy",
+      beneficiary: "The estate",
       archived: false,
       renewalSoon: true,
       payments: { last12: 120, count: 1, lastDate: "2026-06-01", lastAmount: 120 },
