@@ -347,6 +347,9 @@ describe("maintenance.cleanup", () => {
         metrics: 21,
         audit: 22,
         jobs: 23,
+        trash: 23,
+        parseBatches: 23,
+        parseRows: 23,
       },
     });
     expect(mocks.prunePipRetention).toHaveBeenCalledTimes(1);
