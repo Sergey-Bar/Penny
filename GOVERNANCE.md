@@ -11,6 +11,14 @@ knows how a change lands.
   and can approve a release.
 - **Contributors:** anyone who opens an issue or PR.
 
+## Review SLA
+
+Every area has a named owner in `.github/CODEOWNERS`. A maintainer acknowledges a new pull request
+or a review request within **3 business days**. If the owner cannot review in that window, they ask
+another maintainer to take it and say so on the PR; a sensitive path still needs its CODEOWNER.
+An issue labeled `good first issue` gets the same 3-business-day acknowledgement so a new
+contributor is not left waiting.
+
 ## Decisions
 
 - While the repository has one maintainer, the owner merges a PR when every required check is green,
