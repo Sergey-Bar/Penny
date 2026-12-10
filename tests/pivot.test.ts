@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { buildPivot, lastMonths, pivotTotals } from "@/lib/pivot";
+import { buildPivot, lastMonths, pivotCsv, pivotTotals } from "@/lib/pivot";
 
 it("lists the last months oldest first, across a year boundary", () => {
   expect(lastMonths(3, new Date(2026, 0, 15))).toEqual(["2025-11", "2025-12", "2026-01"]);
@@ -35,4 +35,13 @@ it("rolls categories up under their group, sorts by total, and keeps ungrouped o
     ["Bakery", [0, 30]],
   ]);
   expect(pivotTotals(rows, 2)).toEqual([600, 80]);
+});
+
+it("exports the pivot with group and child rows, quoting commas", () => {
+  const rows = buildPivot(
+    ["2026-01"],
+    [[{ categoryId: 1, name: "Food, dining", color: "#a", amount: 100 }]],
+    new Map(),
+  );
+  expect(pivotCsv(["2026-01"], rows)).toBe('Category,2026-01,Total,Average\n"Food, dining",100,100,100\n');
 });
