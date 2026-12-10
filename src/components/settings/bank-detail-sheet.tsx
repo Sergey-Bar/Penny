@@ -117,6 +117,7 @@ function SheetBody({
                     })
                   : translateProviderBlurb(info.id, info.blurb, tBanks)}
             </SheetDescription>
+            <p className="mt-1 text-xs text-muted-foreground">{t("regionPrice")}</p>
             {info.domain && (
               <a
                 href={`https://${info.domain}`}

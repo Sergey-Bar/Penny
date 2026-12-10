@@ -1470,6 +1470,7 @@
     },
     "bankDetail": {
       "connectDescription": "Connect this bank to sync transactions.",
+      "regionPrice": "Israel · No Penny fee; your bank may charge its own account fees.",
       "nameWithCount": "{name} · {count, plural, one {# transaction} other {# transactions}}",
       "credentialsSaved": "{name} credentials saved",
       "tokenCleared": "Saved 2FA token cleared. Your next {name} sync will ask for a fresh code.",
