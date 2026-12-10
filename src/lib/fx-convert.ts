@@ -56,6 +56,42 @@ export function displayMoney(
   };
 }
 
+export interface NormalizedCharge {
+  chargedAmount: number;
+  chargedCurrency: string;
+  /** True when the foreign amount is kept because no close exists on or before the date. */
+  missingRate: boolean;
+}
+
+/**
+ * One normalization for every connector: a missing rate keeps the real foreign amount and currency,
+ * never zero, never a guessed rate. The caller surfaces `missingRate` as a warning.
+ */
+export function normalizeCharge(
+  amount: number,
+  currency: string,
+  rates: DailyRates,
+  date: string,
+): NormalizedCharge {
+  const code = currency.trim().toUpperCase() || "ILS";
+  if (code === "ILS") {
+    return {
+      chargedAmount: Math.round(amount * 100) / 100,
+      chargedCurrency: "ILS",
+      missingRate: false,
+    };
+  }
+  const converted = convertToIls(amount, code, rates, date);
+  if (converted == null) {
+    return {
+      chargedAmount: Math.round(amount * 100) / 100,
+      chargedCurrency: code,
+      missingRate: true,
+    };
+  }
+  return { chargedAmount: converted, chargedCurrency: "ILS", missingRate: false };
+}
+
 /** A signed FX gain/loss is only real when the holding has an original cost; cash has none. */
 export function fxGainLoss(
   originalCost: number | null,

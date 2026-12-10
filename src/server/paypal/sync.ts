@@ -2,20 +2,13 @@ import "server-only";
 
 import { israelToday } from "@/server/lib/date-utils";
 import { utcDay } from "@/lib/dates";
-import { convertToIls } from "@/lib/fx-convert";
+import { convertToIls, normalizeCharge } from "@/lib/fx-convert";
 import type { DailyRates } from "@/lib/fx-markup";
 import { linkExternalAccount } from "@/server/lib/external-identity";
 import { redact } from "@/server/lib/redact";
 import { dailyRates } from "@/server/insights/fx-rates";
 import type { ScrapeResult, ScrapedAccount } from "@/server/scrapers/types";
 import { PayPalClient, PayPalError, type PayPalTransaction } from "./client";
-
-function chargedInIls(amount: number, currency: string, date: string, rates: DailyRates): number {
-  const code = currency.trim().toUpperCase() || "ILS";
-  const converted = convertToIls(amount, code, rates, date.slice(0, 10));
-  if (converted == null) throw new Error(`No ${code}→ILS rate for ${date.slice(0, 10)}.`);
-  return converted;
-}
 
 function mapPayPalTransaction(
   txn: PayPalTransaction,
@@ -34,6 +27,7 @@ function mapPayPalTransaction(
   status: "completed" | "pending";
 } {
   const currency = txn.currency.toUpperCase();
+  const charge = normalizeCharge(txn.amount, currency, rates, txn.date.slice(0, 10));
   return {
     type: "normal",
     identifier: txn.id,
@@ -41,8 +35,8 @@ function mapPayPalTransaction(
     processedDate: txn.date,
     originalAmount: txn.amount,
     originalCurrency: currency,
-    chargedAmount: chargedInIls(txn.amount, currency, txn.date, rates),
-    chargedCurrency: "ILS",
+    chargedAmount: charge.chargedAmount,
+    chargedCurrency: charge.chargedCurrency,
     description: txn.description,
     memo: txn.fee ? `PayPal fee ${txn.fee} ${txn.currency}` : txn.type,
     status: txn.status,
@@ -127,7 +121,13 @@ export async function connectPayPal(
         account = { accountNumber: linked.account.number, transactions: [] };
         accounts.set(txn.currency, account);
       }
-      account.transactions.push(mapPayPalTransaction(txn, rates));
+      const mapped = mapPayPalTransaction(txn, rates);
+      if (mapped.chargedCurrency !== "ILS") {
+        warnings.push(
+          `No ${mapped.chargedCurrency}→ILS rate for ${txn.date.slice(0, 10)}; kept ${mapped.chargedCurrency}.`,
+        );
+      }
+      account.transactions.push(mapped);
     }
     return {
       success: true,
