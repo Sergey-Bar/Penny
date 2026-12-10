@@ -148,7 +148,7 @@ describe("settings defaults and readers", () => {
 describe("settings updates", () => {
   it("updates every supported field and returns the stored result", () => {
     const updated = s.updateAppSettings(ws, {
-      monthsToSync: 12,
+      monthsToSync: 24,
       aiProvider: "openai",
       ollamaUrl: "http://localhost:11434/api/tags",
       ollamaModel: "gpt-oss",
@@ -168,7 +168,7 @@ describe("settings updates", () => {
     });
 
     expect(updated).toMatchObject({
-      monthsToSync: 12,
+      monthsToSync: 24,
       aiProvider: "openai",
       ollamaUrl: "http://localhost:11434",
       ollamaModel: "gpt-oss",

@@ -995,7 +995,7 @@
       "syncWindowTitle": "Sync window & payday",
       "syncWindowDescription": "How far back each sync reaches, and the day your monthly cycle resets.",
       "monthsToSync": "Months to sync",
-      "banksLimit": "Banks limit history to roughly 12 months.",
+      "banksLimit": "Most banks keep about 12 months; some keep up to 24. Pick a longer window only when you need older history.",
       "payday": "Payday",
       "ordinalOfMonth": "{ordinal} of the month",
       "paydayHint": "Sets days left and the daily amount.",
