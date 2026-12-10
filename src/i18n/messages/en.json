@@ -8254,6 +8254,9 @@
       "pension": "Pension",
       "contract": "Contract",
       "receipt": "Receipt",
+      "estate": "Estate, will and probate",
+      "legacy": "Digital legacy",
+      "care": "Care, POA and guardianship",
       "other": "Other"
     },
     "tags": "Tags",
