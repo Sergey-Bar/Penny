@@ -61,6 +61,7 @@ const integrityReport = (ok: boolean) => ({
   foreignKeyViolations: 0,
   duplicateGroups: 0,
   splitSumMismatches: 0,
+  splitOnNonExpense: 0,
   categoryKindMismatches: 0,
   accountMismatches: 0,
   orphanImportRows: 0,

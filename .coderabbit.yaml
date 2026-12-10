@@ -1,0 +1,85 @@
+# CodeRabbit configuration for Penny.
+# Policy: docs/qa/github-settings.md. Every review finding that is critical or major must be
+# resolved before merge; the review is evidence, not a second gate that can be ignored.
+language: "en-US"
+early_access: false
+tone_instructions: >-
+  Be direct and technical. Flag money correctness, privacy, migration and test gaps first.
+  Do not suggest competitor comparisons, advice language, custody, money movement or filing.
+
+reviews:
+  profile: "assertive"
+  request_changes_workflow: false
+  high_level_summary: true
+  high_level_summary_in_walkthrough: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  sequence_diagrams: false
+  assess_linked_issues: true
+  related_prs: true
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    drafts: false
+    base_branches:
+      - "main"
+  path_filters:
+    - "!docs/roadmap/issues/**"
+    - "!coverage/**"
+    - "!.next/**"
+    - "!qa/reports/**"
+    - "!public/**"
+    - "!test-results/**"
+    - "!node_modules/**"
+  path_instructions:
+    - path: "src/server/finance/**"
+      instructions: |
+        Treat this as money-critical code. Check FX conversion at the transaction date, the sign
+        of refunds and expenses, split sums, business share, transfer and loan pairing, as-of
+        ordering, rounding, and any path that could count the same shekel twice. A total must read
+        a normalized view or the one facts module, never a fresh ad-hoc SQL sum. A missing FX rate
+        must stay null or no_rate, never zero and never a guessed rate.
+    - path: "src/lib/money*.ts"
+      instructions: |
+        Check boundary-exact amounts, two decimals, magnitude, rounding, sign and locale. Every
+        displayed amount goes through the one money formatter; no ad-hoc currency strings.
+    - path: "src/server/db/migrations/**"
+      instructions: |
+        Every migration needs a backup path, foreign-key safety, a rollback or a written
+        forward-fix, and a restore test. Never renumber an applied migration. Check that export,
+        wipe, retention and point-in-time totals still cover the new table or column.
+    - path: "src/server/lib/**"
+      instructions: |
+        Treat this as security and privacy code. Check authz helpers, secret handling, redaction,
+        profile and workspace isolation, local-first boundaries, and fail-closed behavior. No
+        secret or real household value in a log, fixture, screenshot or error message.
+    - path: "src/app/**"
+      instructions: |
+        Check he/en/ru copy parity, RTL and LTR, keyboard order, focus, live regions and 200% zoom.
+        Use the existing design system and one surface per job. No new duplicate page, dialog or
+        money formatter. No advice language and no competitor names.
+    - path: "src/components/**"
+      instructions: |
+        Check accessibility by default, states (loading, empty, error, stale), design tokens,
+        responsive behavior and one data-fetching pattern. No raw hex colors or arbitrary text
+        sizes. Every changed executable component needs a component test.
+    - path: "tests/**"
+      instructions: |
+        Every changed executable file needs a test. No skipped or focused test without a
+        quarantine issue and an expiry. Prefer a regression test that fails before the fix.
+    - path: "scripts/**"
+      instructions: |
+        A new gate must be wired into qa:all or a named release job. No orphan script. Fail
+        closed, print the failing rule, and never waive a gate to make a build green.
+    - path: "package.json"
+      instructions: |
+        A new dependency needs a written reason, a licence check and a pinned version. No
+        dependency for something the repository already implements. Keep one lockfile.
+    - path: "**/*.md"
+      instructions: |
+        No competitor names, no advice language, no em dash, no real bank data and no secret.
+        A factual claim needs a source or a link to the evidence file that proves it.
+
+chat:
+  auto_reply: true

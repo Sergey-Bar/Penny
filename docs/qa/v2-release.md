@@ -27,7 +27,7 @@ run blocks the tag; it is not waived. Update the measured value, not the intent.
 | Docs/release   | README/ROADMAP/CHANGELOG/docs/website consistent; release notes from CHANGELOG                                            | `npm run check:release`, docs link check                                                            | Pending |
 
 **Latest measured state (`ad2e586c` plus the Phase 1 gate changes, 2026-12-10):** `npm run qa:all`
-is green: 6,521 unit tests passed / 1 skipped, 328 component tests passed, server coverage 96.05 /
+is green: 6,539 unit tests passed / 1 skipped, 328 component tests passed, server coverage 96.05 /
 90.13 / 97.17 / 97.60, component lines 21.69, security gate green, and the new data-integrity,
 evidence, completeness, export-wipe and roadmap-sync gates green. The remaining Pending rows
 (visual, a11y, performance, reliability, install matrix) have not been run by this session, and
@@ -162,16 +162,31 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
   - `check:export-wipe` - 6/6 checks; every workspace table is exported or omitted with a reason,
     child split and import rows travel with the parent, and deleteWorkspace wipes all of them.
   - `check:roadmap-sync` - the existing 268-issue register and 7 epics pass the rendered-body gate.
+  - `check:source-freshness` - 8/8 checks; each configured provider is fresh, stale (over 48h),
+    never-synced or in an active error cooldown, and a success clears the cooldown.
+  - `check:docs` - 390 docs; every relative local link resolves. Fixed the stale
+    `docs/roadmap/BOARD.md` link to the root roadmap.
+  - `check:accepted-risks` - all 14 open accepted/deferred risks have an owner, evidence and a
+    future expiry; the gate fails on an expired or ownerless exception.
+- MC-09: one balance-write rule now lives in `src/server/db/queries/balance-upsert.ts`.
+  A newer as-of always wins; on the same day manual beats file, file beats sync and sync beats a
+  calculated value, with the latest same-priority write replacing the earlier one. Both
+  `upsertAccountBalance` and the scraper `saveAccountBalances` path use it, so a linked and a legacy
+  row follow the same rule. Evidence: `tests/balance-upsert.test.ts` plus the existing account and
+  asset suites (42 tests green).
+- MC-12: export, backup-create and backup-restore now write one audit row each through
+  `src/server/audit/actions.ts`; the detail is bounded and never holds a passphrase or file bytes.
+  Evidence: `tests/audit-actions.test.ts` (3 tests) plus the backup suites.
 - Export now covers the user-data tables that were missing (tax lots and sales, person loans,
   managed persons, vault, document inbox, payees, audit and control audit, resources and more) and
   exports split allocations and import rows through their parent. Omitted tables have a written
   reason. `deleteWorkspace` now deletes `access_audit`, which has no foreign key.
 - Evidence: `tsc --noEmit`, eslint, prettier and knip are clean on the changed files. Full
-  `npm run qa:all` is green on this working tree: 6,521 unit tests passed / 1 skipped, 328
+  `npm run qa:all` is green on this working tree: 6,539 unit tests passed / 1 skipped, 328
   component tests passed, server coverage 96.05 / 90.13 / 97.17 / 97.60, component lines 21.69.
   Changed-module line coverage is 100% for `data-completeness`, `export/workspace` and
   `finance/integrity`, and 96.5% for `insight-evidence`.
 - CodeRabbit config is committed, but the GitHub App install is an owner action (expiry
   2026-12-31) and is recorded in `docs/qa/github-settings.md`.
-- Still open in Phase 1: `check:source-freshness`, the remaining MC/API/SEC/DB/HK issues, and
-  DOM-11 UI wiring. This entry does not claim Phase 1 exit.
+- Still open in Phase 1: the remaining MC/API/SEC/DB/HK issues and DOM-11 UI wiring. This entry
+  does not claim Phase 1 exit.

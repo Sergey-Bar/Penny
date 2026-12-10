@@ -26,4 +26,10 @@ describe("exportWorkspace", () => {
     expect(out.tables.insurance_policies).toEqual([]);
     expect(out.tables.insight_state).toEqual([]);
   });
+
+  it("ships a manifest with one row count per exported table", () => {
+    const out = exportWorkspace(1);
+    expect(out.manifest.length).toBe(Object.keys(out.tables).length);
+    expect(out.manifest).toContainEqual({ table: "transactions", rows: 0 });
+  });
 });
