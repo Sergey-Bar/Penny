@@ -76,3 +76,15 @@ access, locally.
 4. Run `node connectors/<id>.mjs --json --file <sample>` and paste the output into a test under
    `tests/`; a connector without a synthetic fixture is not accepted.
 5. Do not touch the core: if the contract is not enough, open an issue for contract v2.
+
+## Good first task
+
+Add a read-only connector for a source you can export yourself (a local CSV/JSON or a documented
+read API), without touching the core:
+
+1. Copy `connectors/reference-connector.mjs` to `connectors/<id>.mjs` and replace `readSource`.
+2. Add a synthetic fixture and a `tests/connector-sdk.test.ts` case for it.
+3. Run `node connectors/<id>.mjs --json --file <fixture>` and include the output in the PR.
+
+The contract test and `docs/CONNECTOR-SDK.md` are the acceptance criteria. Open an issue with the
+source name if the contract is missing a field; do not add a private write path.
