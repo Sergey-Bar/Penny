@@ -143,6 +143,7 @@ const EXTRA_NAV_PAGES = [
   item("/household", "household", Users),
   item("/settings", "settings", Settings),
   item("/help", "help", MessageCircleQuestion),
+  item("/trust", "trust", ShieldCheck),
 ];
 
 /** One generated index for /more, the command palette and the route-list test. */
