@@ -24,6 +24,13 @@ describe("providerLogoSrc", () => {
       expect(fs.existsSync(path.join("public", "banks", `${domain}.png`))).toBe(true);
     }
   });
+  it("has no orphan file in public/banks", () => {
+    const files = fs
+      .readdirSync(path.join("public", "banks"))
+      .filter((name) => name.endsWith(".png"))
+      .map((name) => name.slice(0, -4));
+    expect(files.filter((domain) => !LOCAL_PROVIDER_LOGOS.has(domain))).toEqual([]);
+  });
   it("covers Isracard and Max", () => {
     expect(LOCAL_PROVIDER_LOGOS.has("isracard.co.il")).toBe(true);
     expect(LOCAL_PROVIDER_LOGOS.has("max.co.il")).toBe(true);
