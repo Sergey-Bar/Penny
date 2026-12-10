@@ -5254,6 +5254,9 @@
     "sustainability_title": "A sustainable open project",
     "sustainability_body": "Penny is open source. Optional support, hosting and implementation services can fund the project; the code stays inspectable. Penny does not sell household data, does not run ads and does not require a hosted account.",
     "sustainability_link": "How the project works",
+    "support_title": "Support and feedback",
+    "support_body": "Support is best-effort for a self-hosted household. We aim for a first response within 3 business days. Known issues are tracked in the public issue list, recovery steps are in the runbooks and the in-app Help page, and feature/feedback requests use the same issue list. Security reports follow the private disclosure path.",
+    "support_link": "Recovery and help",
     "noClaims": "No security claim is a licence, a guarantee of suitability or financial advice. The code, tests and release records are public for inspection."
   },
   "help": {

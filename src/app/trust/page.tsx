@@ -5,7 +5,15 @@ import { buttonVariants } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
 
-const SECTIONS = ["security", "data", "ai", "release", "sources", "sustainability"] as const;
+const SECTIONS = [
+  "security",
+  "data",
+  "ai",
+  "release",
+  "sources",
+  "sustainability",
+  "support",
+] as const;
 const LINKS: Record<(typeof SECTIONS)[number], string> = {
   security: "/settings",
   data: "/settings/data",
@@ -13,6 +21,7 @@ const LINKS: Record<(typeof SECTIONS)[number], string> = {
   release: "/help",
   sources: "/settings/bank",
   sustainability: "/help",
+  support: "/help",
 };
 
 export default async function TrustPage() {
