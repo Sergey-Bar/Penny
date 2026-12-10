@@ -217,6 +217,7 @@ export function TransactionsPage() {
 
   return (
     <>
+      <h1 className="sr-only sm:hidden">{t("pageTitle")}</h1>
       <div className="max-sm:hidden">
         <PageHeader
           title={t("pageTitle")}

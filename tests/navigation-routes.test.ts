@@ -105,3 +105,16 @@ describe("navigation route list", () => {
     expect(unlisted).toEqual([]);
   });
 });
+
+describe("navigation item matching", () => {
+  it("matches its own href and children, and only the exact root for Home", () => {
+    for (const group of NAVIGATION_GROUPS) {
+      for (const item of group.items) {
+        expect(item.match(item.href)).toBe(true);
+        if (item.href !== "/") expect(item.match(`${item.href}/child`)).toBe(true);
+      }
+    }
+    const home = NAVIGATION_GROUPS.flatMap((group) => group.items).find((i) => i.href === "/")!;
+    expect(home.match("/transactions")).toBe(false);
+  });
+});
