@@ -43,5 +43,7 @@ it("exports the pivot with group and child rows, quoting commas", () => {
     [[{ categoryId: 1, name: "Food, dining", color: "#a", amount: 100 }]],
     new Map(),
   );
-  expect(pivotCsv(["2026-01"], rows)).toBe('Category,2026-01,Total,Average\n"Food, dining",100,100,100\n');
+  expect(pivotCsv(["2026-01"], rows)).toBe(
+    'Category,2026-01,Total,Average\n"Food, dining",100,100,100\n',
+  );
 });

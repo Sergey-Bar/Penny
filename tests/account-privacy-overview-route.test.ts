@@ -100,10 +100,9 @@ beforeAll(async () => {
 
   const dana = createUser("Dana", "dana-privacy", "correct-horse-battery", false);
   const admin = createUser("Owner", "owner-privacy", "correct-horse-battery", true);
-  db.prepare("INSERT INTO workspace_members (user_id, workspace_id, role) VALUES (?, ?, 'editor')").run(
-    dana,
-    ws,
-  );
+  db.prepare(
+    "INSERT INTO workspace_members (user_id, workspace_id, role) VALUES (?, ?, 'editor')",
+  ).run(dana, ws);
   db.prepare(
     "INSERT INTO workspace_member_links (user_id, workspace_id, member_id) VALUES (?, ?, 'dana')",
   ).run(dana, ws);

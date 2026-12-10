@@ -71,7 +71,11 @@ function loadPendingByAccount(
          AND deleted_at IS NULL
          AND UPPER(COALESCE(charged_currency, original_currency, 'ILS')) = 'ILS'${excluded.sql}`,
     )
-    .all(workspaceId, ...excluded.params) as { account: string; amount: number; provider: string }[];
+    .all(workspaceId, ...excluded.params) as {
+    account: string;
+    amount: number;
+    provider: string;
+  }[];
   const byAccount = new Map<string, number>();
   for (const r of rows) {
     if (!isCardProvider(r.provider)) continue;

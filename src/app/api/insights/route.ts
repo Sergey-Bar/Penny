@@ -13,12 +13,7 @@ export const GET = handle("insights", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   const today = israelToday();
   const hidden = viewerExcludedAccounts(request, workspaceId).hidden;
-  const i = loadInsights(
-    workspaceId,
-    today,
-    Number(process.env.CARD_BILLING_DAY) || 10,
-    hidden,
-  );
+  const i = loadInsights(workspaceId, today, Number(process.env.CARD_BILLING_DAY) || 10, hidden);
   const forecast = forecastCards({
     today,
     cards: i.cards,
