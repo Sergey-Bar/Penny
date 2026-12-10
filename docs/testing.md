@@ -139,7 +139,8 @@ discovers every static `page.tsx`, skips dynamic segments and the state routes (
 
 `e2e/a11y.spec.ts` runs axe on 12 main routes in light and dark, after asserting status 200 and an
 H1. Colour contrast is covered by `tests/theme-contrast.test.ts` against the token pairs, so axe
-skips that one rule. A release also runs the manual keyboard and screen-reader charter in
+skips that one rule. A release also runs the manual keyboard, screen-reader, zoom and RTL charter in
+[`docs/qa/a11y-manual-charter.md`](qa/a11y-manual-charter.md); the test matrix is
 `docs/qa/test-matrix.md`.
 
 ### L5 non-functional
