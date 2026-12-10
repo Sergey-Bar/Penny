@@ -2,7 +2,7 @@
 
 All notable changes to Penny. Versions follow [Semantic Versioning](https://semver.org/); dates are Israel time.
 
-## [Unreleased]
+## [2.0.0] - 2026-12-10
 
 The v2.0.0 program: correctness, trust, one calm interface, sourced planning tools and complete
 interoperability. Every one of the 132 open GitHub issues ships in this release; the phase list below
@@ -69,6 +69,16 @@ release evidence is `docs/qa/v2-release.md`.
   falling back to plaintext.
 - High-severity audit findings fail the release gate, the container image is scanned, and the tag is
   verified as signed.
+
+### Fixed
+
+- Tailscale Serve is accepted with the full `https://tailscale.com/s/serve-headers` marker that
+  Serve v1.102.3 sends, in both the remote identity check and the trusted-HTTPS gate.
+- A member's private account is filtered from another member's rows and from every summary
+  aggregate (income, category spend, history, merchants, breakdown, uncategorized), while a
+  totals-only account stays in the totals and hides its rows.
+- The four largest components were split into cohesive modules; no component file in those areas
+  is over 20 KB.
 
 ### Migration
 

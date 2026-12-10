@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { getDisplayBase, resetDisplayBase, setDisplayBase, shekels } from "@/lib/money";
 import {
   allCurrencies,
   baseCurrency,
@@ -145,5 +146,25 @@ describe("AI providers", () => {
     expect(vertexEndpoint("proj", "europe-west1", "gemini")).toContain(
       "projects/proj/locations/europe-west1",
     );
+  });
+});
+
+describe("display base currency", () => {
+  afterEach(() => resetDisplayBase());
+
+  it("converts ILS amounts into the selected base and keeps the right decimals", () => {
+    setDisplayBase({ code: "USD", rate: 3.7 });
+    expect(shekels(370, "en")).toContain("100");
+    expect(shekels(370, "en")).toContain("$");
+    setDisplayBase({ code: "JPY", rate: 0.025 });
+    expect(shekels(1_000, "en")).toContain("40,000");
+    setDisplayBase({ code: "KWD", rate: 12 });
+    expect(shekels(12, "en")).toMatch(/1[.,]000/);
+  });
+
+  it("falls back to ILS when the base has no rate", () => {
+    setDisplayBase({ code: "USD", rate: 0 });
+    expect(getDisplayBase()).toEqual({ code: "ILS", rate: 1, asOf: null });
+    expect(shekels(100, "en")).toContain("₪");
   });
 });

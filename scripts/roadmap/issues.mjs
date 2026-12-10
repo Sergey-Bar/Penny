@@ -23,6 +23,40 @@ const TITLE_OVERRIDES = {
   "DI-01": "Build the data-integrity scenario matrix",
 };
 
+const DUPLICATES = {
+  "BE-05": ["API-06"],
+  "CF-28": ["OPS-12"],
+  "CF-29": ["REL-01"],
+  "CF-30": ["P-36"],
+  "CF-27": ["DI-01"],
+  "CF-25": ["CALC-01", "WEB-01"],
+  "CF-26": ["AI-09", "MCP-01"],
+  "CF-19": [
+    "HH-11",
+    "HH-12",
+    "HH-13",
+    "HH-14",
+    "HH-15",
+    "HH-16",
+    "HH-17",
+    "HH-18",
+    "HH-19",
+    "HH-20",
+  ],
+  "CF-16": ["BOOK-01"],
+  "CF-17": ["RIGHTS-09"],
+  "CF-18": ["RES-01", "RIGHTS-10"],
+  "CF-14": ["DOM-13"],
+  "CF-13": ["DOM-13", "RIGHTS-02"],
+  "CF-04": ["P-01"],
+  "CF-21": ["MC-01"],
+  "CF-22": ["DOM-06", "BOOK-01"],
+  "CF-15": ["RIGHTS-01", "RIGHTS-14"],
+  "P-35": ["AI-03"],
+  "P-34": ["SEC-02"],
+  "P-33": ["PLAT-06"],
+};
+
 const PHASES = {
   0: {
     milestone: "v2.0",
@@ -423,18 +457,31 @@ function buildRegister() {
   const rows = parsePlan();
   const issues = rows
     .filter((row) => !row.outOfScope)
-    .map((row) => ({
-      ...row,
-      area: profile(row.id).label,
-      size: sizeFor(row),
-      milestone: PHASES[row.phase].milestone,
-    }))
+    .map((row) => {
+      const duplicateOf = DUPLICATES[row.id] || [];
+      return {
+        ...row,
+        area: profile(row.id).label,
+        size: sizeFor(row),
+        milestone: PHASES[row.phase].milestone,
+        duplicateOf,
+        status: duplicateOf.length ? "duplicate" : "active",
+      };
+    })
     .sort((a, b) => {
       const p = a.priority.localeCompare(b.priority);
       if (p !== 0) return p;
       if (a.phase !== b.phase) return a.phase - b.phase;
       return a.id.localeCompare(b.id, "en");
     });
+  const ids = new Set(issues.map((issue) => issue.id));
+  for (const [id, canonicals] of Object.entries(DUPLICATES)) {
+    if (!ids.has(id)) throw new Error(`duplicate map references missing issue ${id}`);
+    for (const canonical of canonicals) {
+      if (canonical === id) throw new Error(`${id} cannot be a duplicate of itself`);
+      if (!ids.has(canonical)) throw new Error(`${id} duplicates missing issue ${canonical}`);
+    }
+  }
   const outOfScope = rows.filter((row) => row.outOfScope);
   const counts = {
     total: issues.length,
@@ -604,6 +651,16 @@ function renderIssueBody(issue, epicNumber) {
     `**Phase:** ${issue.phase} (${PHASES[issue.phase].milestone}) · **Priority:** ${issue.priority} · **Size:** ${issue.size} · **Baseline:** ${issue.baseline}`,
     `**Parent epic:** ${epicNumber ? `#${epicNumber}` : `Phase ${issue.phase} epic`} · **Roadmap section:** ${issue.section}`,
     "",
+    ...(issue.duplicateOf?.length
+      ? [
+          `> **Duplicate register row.** Canonical work is tracked in ${issue.duplicateOf
+            .map((id) => `**${id}**`)
+            .join(
+              ", ",
+            )}. Do not implement this row separately; close it only when the canonical work is green. It is kept for the roadmap gap mapping and history.`,
+          "",
+        ]
+      : []),
     "## Context",
     `The 2027 roadmap records gap **${issue.id}** as **${issue.baseline}**: ${issue.title}. The required closure is: ${issue.closure}.`,
     "",
@@ -693,7 +750,10 @@ function renderEpicBody(phase, issues, numbers) {
       const title = number
         ? `[${issue.title}](https://github.com/${repo}/issues/${number})`
         : issue.title;
-      return `| ${issue.id} | ${issue.priority} | ${issue.size} | ${title} |`;
+      const suffix = issue.duplicateOf?.length
+        ? ` (duplicate of ${issue.duplicateOf.join(", ")})`
+        : "";
+      return `| ${issue.id} | ${issue.priority} | ${issue.size} | ${title}${suffix} |`;
     })
     .join("\n");
   return [
@@ -753,6 +813,7 @@ function renderIndex(register) {
     "## Summary",
     "",
     `- Gap issues: ${register.issues.length}`,
+    `- Active: ${register.issues.filter((issue) => !(issue.duplicateOf || []).length).length} · Duplicate register rows: ${register.issues.filter((issue) => (issue.duplicateOf || []).length).length}`,
     `- P0: ${register.counts.byPriority.P0} · P1: ${register.counts.byPriority.P1} · P2: ${register.counts.byPriority.P2} · P3: ${register.counts.byPriority.P3 || 0}`,
     `- Out of scope records: ${register.counts.outOfScope} (A11Y-07 Arabic, PLAT-07 native app)`,
     "",
@@ -781,7 +842,12 @@ function renderIndex(register) {
       const cell = number
         ? `[#${number}](https://github.com/${repo}/issues/${number}) ${issue.title}`
         : `${issue.title} (not published)`;
-      lines.push(`| ${issue.id} | ${issue.priority} | ${issue.size} | ${cell} | ${issue.area} |`);
+      const suffix = issue.duplicateOf?.length
+        ? ` (duplicate of ${issue.duplicateOf.join(", ")})`
+        : "";
+      lines.push(
+        `| ${issue.id} | ${issue.priority} | ${issue.size} | ${cell}${suffix} | ${issue.area} |`,
+      );
     }
   }
   lines.push("");
@@ -995,6 +1061,64 @@ function numberFromCreate(output) {
   return match ? Number(match[1]) : null;
 }
 
+function closeDuplicate(issue, number, keys) {
+  const canon = issue.duplicateOf.map((id) => {
+    const canonicalNumber = keys.get(id);
+    return canonicalNumber ? `#${canonicalNumber} (${id})` : id;
+  });
+  const body = `This register row duplicates the canonical work in ${canon.join(
+    ", ",
+  )}. Closing it as a duplicate to keep one source of truth. The gap mapping is preserved; reopen only if the canonical issue is split.`;
+  gh(["issue", "comment", String(number), "--repo", repo, "--body", body]);
+  gh(["issue", "edit", String(number), "--repo", repo, "--add-label", "duplicate"]);
+  gh(["issue", "close", String(number), "--repo", repo, "--reason", "not planned"]);
+}
+
+function dedupe() {
+  const register = JSON.parse(readFileSync(registerPath, "utf8"));
+  const manifest = readManifest();
+  const keys = fetchIssueMap();
+  const states = new Map(
+    JSON.parse(
+      gh([
+        "issue",
+        "list",
+        "--repo",
+        repo,
+        "--label",
+        "roadmap",
+        "--state",
+        "all",
+        "--limit",
+        "1000",
+        "--json",
+        "number,state",
+      ]),
+    ).map((issue) => [issue.number, issue.state]),
+  );
+  const duplicates = register.issues.filter((issue) => (issue.duplicateOf || []).length > 0);
+  let closed = 0;
+  for (const issue of duplicates) {
+    const number = manifest.issues?.[issue.id]?.number || keys.get(issue.id);
+    if (!number) {
+      console.log(`issues:dedupe: ${issue.id} is not published, skipping`);
+      continue;
+    }
+    if (states.get(number) === "CLOSED") continue;
+    try {
+      closeDuplicate(issue, number, keys);
+      closed += 1;
+      console.log(`issues:dedupe: closed ${issue.id} #${number}`);
+      sleep(300);
+    } catch (error) {
+      console.error(`issues:dedupe: FAILED ${issue.id} #${number}: ${error.message}`);
+    }
+  }
+  console.log(
+    `issues:dedupe: ${closed} closed, ${duplicates.length} duplicate rows in the register`,
+  );
+}
+
 function publish() {
   const register = JSON.parse(readFileSync(registerPath, "utf8"));
   const manifest = readManifest();
@@ -1130,6 +1254,15 @@ function publish() {
         size: issue.size,
       };
       created += 1;
+      if ((issue.duplicateOf || []).length) {
+        try {
+          closeDuplicate(issue, number, keys);
+        } catch (error) {
+          console.error(
+            `issues:publish: could not close duplicate ${issue.id} #${number}: ${error.message}`,
+          );
+        }
+      }
       if (created % 10 === 0) {
         console.log(
           `issues:publish: ${created}/${batch.length} created (last ${issue.id} #${number})`,
@@ -1180,9 +1313,14 @@ if (flag("--build")) buildRegister();
 if (flag("--render")) render();
 if (flag("--check")) check();
 if (flag("--publish")) publish();
+if (flag("--dedupe")) dedupe();
 if (flag("--finish")) finishEpics();
-if (!["--build", "--render", "--check", "--publish", "--finish"].some((name) => flag(name))) {
+if (
+  !["--build", "--render", "--check", "--publish", "--dedupe", "--finish"].some((name) =>
+    flag(name),
+  )
+) {
   console.log(
-    "usage: node scripts/roadmap/issues.mjs --build | --render | --check | --publish [--epics] [--all] [--priority P0,P1] [--limit N] | --finish",
+    "usage: node scripts/roadmap/issues.mjs --build | --render | --check | --publish [--epics] [--all] [--priority P0,P1] [--limit N] | --dedupe | --finish",
   );
 }

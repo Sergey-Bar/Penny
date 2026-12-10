@@ -1746,6 +1746,8 @@ export function deleteTag(tag: string) {
 export function getCurrencies() {
   return fetchJSON<{
     base: string;
+    baseRate: number | null;
+    baseAsOf: string | null;
     currencies: {
       currency: string;
       transactions: number;

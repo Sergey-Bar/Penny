@@ -93,6 +93,9 @@ export function getAppSettings(workspaceId: number, profileName?: string): AppSe
     benefitPersonalization: getWorkspaceSetting(workspaceId, "benefit_personalization") !== "false",
     language: storedLang === "en" ? "en" : storedLang === "ru" ? "ru" : "he",
     mcpWrite: getGlobalSetting("mcp_write") === "true",
+    baseCurrency: /^[A-Z]{3}$/.test(getGlobalSetting("base_currency") ?? "")
+      ? getGlobalSetting("base_currency")!
+      : "ILS",
     displayName:
       profileName && profileName !== "Default" ? profileName : profileDisplayName(workspaceId),
     household: readHousehold(workspaceId),
@@ -141,6 +144,14 @@ export function updateAppSettings(
         throw new Error("monthsToSync must be 1-36 months");
       }
       setWorkspaceSetting(workspaceId, "months_to_sync", String(months));
+    }
+    if (settings.mcpWrite !== undefined) {
+      // Handled by the settings route as its own global switch.
+    }
+    if (settings.baseCurrency !== undefined) {
+      const code = String(settings.baseCurrency).trim().toUpperCase();
+      if (!/^[A-Z]{3}$/.test(code)) throw new Error("baseCurrency must be a three-letter code");
+      setGlobalSetting("base_currency", code);
     }
     if (settings.aiProvider !== undefined) {
       setGlobalSetting("ai_provider", settings.aiProvider);

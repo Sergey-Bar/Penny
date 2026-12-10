@@ -1031,8 +1031,8 @@
       "phase": 5,
       "wave": "5A-5D",
       "kind": "implement",
-      "status": "open",
-      "closure": null
+      "status": "closed",
+      "closure": "Global base_currency, base-priced /api/currencies, BaseCurrencyProvider and shekels conversion; JPY/KWD and missing-rate tests."
     },
     {
       "number": 394,

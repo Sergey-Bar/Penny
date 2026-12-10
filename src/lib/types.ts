@@ -376,6 +376,8 @@ export interface AppSettings {
   language: "en" | "he" | "ru";
   /** Global opt-in for the MCP draft tools; off by default. */
   mcpWrite: boolean;
+  /** ISO code the dashboard and reports display; amounts stay normalized to ILS. */
+  baseCurrency: string;
   displayName: string;
   household: Household;
   /** The recommended-setup version this workspace has applied or dismissed; lower = show the one-time card. */

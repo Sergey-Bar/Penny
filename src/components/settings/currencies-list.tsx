@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowDown, ArrowUp } from "lucide-react";
-import { getCurrencies } from "@/lib/api";
+import { getCurrencies, getSettings, updateSettings } from "@/lib/api";
 import { allCurrencies, parseCustomCurrency, type CurrencyInfo } from "@/lib/currencies";
 import { formatMoney } from "@/lib/money";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,19 @@ export function CurrenciesList() {
   const t = useTranslations("settings.currencies");
   const locale = useLocale();
   const q = useQuery({ queryKey: ["currencies"], queryFn: getCurrencies });
+  const settings = useQuery({ queryKey: ["settings"], queryFn: getSettings });
+  const qc = useQueryClient();
+  const base = settings.data?.baseCurrency ?? q.data?.base ?? "ILS";
+  const setBase = useMutation({
+    mutationFn: (code: string) => updateSettings({ baseCurrency: code }),
+    onSuccess: async () => {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["settings"] }),
+        qc.invalidateQueries({ queryKey: ["base-currency"] }),
+        qc.invalidateQueries({ queryKey: ["currencies"] }),
+      ]);
+    },
+  });
   const name = (code: string) => {
     try {
       return new Intl.DisplayNames([locale], { type: "currency" }).of(code) ?? code;
@@ -46,10 +59,25 @@ export function CurrenciesList() {
     <>
       <SettingCard title={t("baseTitle")} description={t("baseHint")}>
         <SettingList>
-          <SettingRow label={`${name("ILS")} (ILS)`} hint={t("baseFixed")}>
-            <span className="text-lg font-semibold">₪</span>
+          <SettingRow label={t("base")} hint={t("baseHint")}>
+            <select
+              aria-label={t("base")}
+              value={base}
+              onChange={(event) => setBase.mutate(event.target.value)}
+              disabled={setBase.isPending}
+              className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+            >
+              {["ILS", ...allCurrencies().map((c) => c.code)]
+                .filter((code, index, all) => all.indexOf(code) === index)
+                .map((code) => (
+                  <option key={code} value={code}>
+                    {code} · {name(code)}
+                  </option>
+                ))}
+            </select>
           </SettingRow>
         </SettingList>
+        <p className="px-4 pb-3 text-caption text-muted-foreground">{t("baseFixed")}</p>
       </SettingCard>
       <SettingCard title={t("listTitle", { n: others.length })} description={t("listHint")}>
         {q.isError ? (
