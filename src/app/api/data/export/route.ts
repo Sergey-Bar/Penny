@@ -9,6 +9,7 @@ import { BANK_PROVIDERS } from "@/lib/types";
 import { exportPipData } from "@/server/pip/repository";
 import { exportWorkspace } from "@/server/export/workspace";
 import { toSpreadsheetXml } from "@/lib/xls";
+import { auditWorkspaceAction } from "@/server/audit/actions";
 
 const HEADERS = [
   "date",
@@ -76,6 +77,7 @@ function ofx(workspaceId: number): NextResponse {
 export const GET = handle("data/export", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   const format = new URL(request.url).searchParams.get("format");
+  auditWorkspaceAction(workspaceId, "data.export", format ?? "csv");
   if (format === "ofx") return ofx(workspaceId);
   if (format === "pip") return NextResponse.json(exportPipData(workspaceId));
   if (format === "workspace") {

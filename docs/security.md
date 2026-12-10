@@ -189,6 +189,9 @@ including credentials, settings, AI keys and Telegram), the key file or wrapped 
 `logs/` in the data folder, then returns to first run (migrations recreate an empty database).
 Files are overwritten before unlink, best effort as above.
 
+Retention windows, subject-access/export paths, deletion paths and the consent boundary are in
+[docs/qa/data-retention.md](qa/data-retention.md).
+
 ## 11. Dependencies (`npm audit --omit=dev`, 2026-11-22)
 
 12 findings, all high, all transitive under the `puppeteer` tree that

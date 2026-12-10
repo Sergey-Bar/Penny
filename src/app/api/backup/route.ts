@@ -5,6 +5,7 @@ import { createBackup, listBackups, MIN_PASSPHRASE } from "@/server/lib/portable
 import { lockReauth } from "@/server/lib/lock-reauth";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
+import { auditWorkspaceAction } from "@/server/audit/actions";
 
 /** The encrypted backups already on disk. */
 export const GET = handle("backup", async (request: Request) => {
@@ -20,7 +21,8 @@ export const GET = handle("backup", async (request: Request) => {
  * is asked again: a borrowed session must not be enough to take it.
  */
 export const POST = handle("backup", async (request: Request) => {
-  const demoBlocked = demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
+  const workspaceId = getWorkspaceIdFromRequest(request);
+  const demoBlocked = demoWorkspaceBlockedResponse(workspaceId);
   if (demoBlocked) return demoBlocked;
   const body = ((await request.json().catch(() => null)) ?? {}) as {
     passphrase?: unknown;
@@ -33,6 +35,7 @@ export const POST = handle("backup", async (request: Request) => {
   if (refused) return refused;
   try {
     const { bytes, fileName } = createBackup(passphrase);
+    auditWorkspaceAction(workspaceId, "backup.create", fileName);
     return new Response(new Uint8Array(bytes), {
       headers: {
         "Content-Type": "application/octet-stream",
