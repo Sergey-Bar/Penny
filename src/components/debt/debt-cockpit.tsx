@@ -26,6 +26,7 @@ import {
   refinanceComparison,
   type Debt,
   type DebtKind,
+  type DebtState,
 } from "@/lib/debt";
 import { formatMoney } from "@/lib/money";
 
@@ -40,6 +41,8 @@ const EMPTY = {
   monthlyPayment: "",
   termMonths: "",
   creditLimit: "",
+  state: "current" as DebtState,
+  guarantor: "",
 };
 
 type Draft = typeof EMPTY;
@@ -121,6 +124,8 @@ export function DebtCockpit() {
         monthlyPayment: Number(draft.monthlyPayment) || null,
         termMonths: Number(draft.termMonths) || null,
         creditLimit: Number(draft.creditLimit) || null,
+        state: draft.state,
+        guarantor: draft.guarantor.trim() || null,
       },
     ]);
     setDraft(EMPTY);
@@ -229,6 +234,32 @@ export function DebtCockpit() {
               onChange={(event) => setDraft({ ...draft, creditLimit: event.target.value })}
             />
           </div>
+          <div>
+            <Label htmlFor="debt-state">{t("state")}</Label>
+            <Select
+              value={draft.state}
+              onValueChange={(value) => setDraft({ ...draft, state: value as DebtState })}
+            >
+              <SelectTrigger id="debt-state">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {(["current", "default", "settlement"] as const).map((state) => (
+                  <SelectItem key={state} value={state}>
+                    {t(`state_${state}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label htmlFor="debt-guarantor">{t("guarantor")}</Label>
+            <Input
+              id="debt-guarantor"
+              value={draft.guarantor}
+              onChange={(event) => setDraft({ ...draft, guarantor: event.target.value })}
+            />
+          </div>
           <Button className="sm:col-span-2" onClick={add}>
             <Plus aria-hidden /> {t("add")}
           </Button>
@@ -255,7 +286,13 @@ export function DebtCockpit() {
             <li key={debt.id} className="flex items-center justify-between gap-3 py-2">
               <span className="flex min-w-0 items-center gap-2">
                 <span className="text-caption text-muted-foreground">{index + 1}</span>
-                <span className="truncate">{debt.name}</span>
+                <span className="min-w-0">
+                  <span className="block truncate">{debt.name}</span>
+                  <span className="block text-caption text-muted-foreground">
+                    {t(`state_${debt.state ?? "current"}`)}
+                    {debt.guarantor ? ` · ${t("guarantorShort", { name: debt.guarantor })}` : ""}
+                  </span>
+                </span>
               </span>
               <span className="flex items-center gap-3">
                 <span className="text-caption text-muted-foreground">{debt.apr}%</span>
