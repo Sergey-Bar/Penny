@@ -157,3 +157,19 @@ export function personLoanTotals(loans: PersonLoan[]): PersonLoanTotals {
     net: Math.round((lent - borrowed) * 100) / 100,
   };
 }
+
+/** A polite copy-ready reminder. Deliberately has no legal or collection language. */
+export function personLoanReminderText(
+  loan: Pick<PersonLoan, "person">,
+  outstanding: number,
+  locale: "he" | "en",
+): string {
+  const amount = new Intl.NumberFormat(locale === "he" ? "he-IL" : "en-IL", {
+    style: "currency",
+    currency: "ILS",
+    maximumFractionDigits: 0,
+  }).format(Math.max(0, outstanding));
+  return locale === "he"
+    ? `??? ${loan.person}, ?????? ???????? ???? ${amount} ?????? ????????. ??? ??? � ????? ??.`
+    : `Hi ${loan.person}, a friendly reminder about the ${amount} still open from the loan. No pressure � whenever works for you.`;
+}

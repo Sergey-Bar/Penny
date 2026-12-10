@@ -7274,6 +7274,8 @@
     "empty": "No private loans recorded yet.",
     "principalLine": "{amount}, from {date}",
     "outstanding": "Outstanding: {amount}",
+    "remind": "Copy a friendly reminder for {name}",
+    "reminderCopied": "Reminder copied. Send it yourself; Penny never contacts anyone.",
     "overpaid": "Overpaid: {amount}",
     "hint": "A loan you lent is an asset; a loan you borrowed is a liability. Outstanding amounts are added to net worth as a separate private-loans line."
   },
