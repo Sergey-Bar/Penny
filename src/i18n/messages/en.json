@@ -3337,7 +3337,8 @@
     "periodTitle": "No transactions in this period yet",
     "periodHint": "Choose another period above or sync your account in bank settings.",
     "connect": "Connect a bank account",
-    "retry": "Try again"
+    "retry": "Try again",
+    "stale": "Showing the last saved data while we refresh."
   },
   "household": {
     "kidsInvestLink": "Child's investments",
