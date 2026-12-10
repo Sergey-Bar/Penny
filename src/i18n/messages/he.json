@@ -937,7 +937,13 @@
       "statusError": "נכשל",
       "statusOtp": "ממתין לקוד SMS",
       "statusRunning": "מסנכרן",
-      "itemsCount": "{count} פריטים"
+      "itemsCount": "{count} פריטים",
+      "deadTitle": "משימות שנכשלו",
+      "deadDescription": "משימות שמיצו את הניסיונות. ניסיון נוסף מחזיר אותן לתור וכותב שורת audit.",
+      "deadAttempts": "{count} ניסיונות",
+      "deadRetry": "ניסיון נוסף",
+      "deadRetryQueued": "המשימה הוחזרה לתור",
+      "deadRetryFailed": "לא ניתן לנסות שוב את המשימה."
     },
     "workspace": {
       "nameTitle": "שם סביבת העבודה",

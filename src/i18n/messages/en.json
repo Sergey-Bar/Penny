@@ -937,7 +937,13 @@
       "statusError": "Failed",
       "statusOtp": "Waiting for SMS code",
       "statusRunning": "Running",
-      "itemsCount": "{count} items"
+      "itemsCount": "{count} items",
+      "deadTitle": "Dead-letter jobs",
+      "deadDescription": "Jobs that exhausted their retries. Retrying queues a fresh attempt and writes an audit row.",
+      "deadAttempts": "{count} attempts",
+      "deadRetry": "Retry",
+      "deadRetryQueued": "Job queued for another attempt",
+      "deadRetryFailed": "Could not retry the job."
     },
     "workspace": {
       "nameTitle": "Workspace name",

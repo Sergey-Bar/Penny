@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { SectionShell, SettingCard } from "@/components/settings/section-shell";
 import { Button } from "@/components/ui/button";
 import { DataState } from "@/components/ui/data-state";
+import { DeadLetterCard } from "@/components/settings/dead-letter-card";
 import { INVESTMENT_HOUSES } from "@/lib/investment-houses";
 import { translateProviderName } from "@/lib/i18n-data";
 import { fetchJSON } from "@/lib/api";
@@ -175,6 +176,7 @@ export default function SyncLogsPage() {
           </div>
         )}
       </SettingCard>
+      <DeadLetterCard />
     </SectionShell>
   );
 }
