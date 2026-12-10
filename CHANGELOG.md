@@ -4,96 +4,132 @@ All notable changes to Penny. Versions follow [Semantic Versioning](https://semv
 
 ## [2.0.0] - 2026-12-10
 
-The v2.0.0 program: correctness, trust, one calm interface, sourced planning tools and complete
-interoperability. Every one of the 132 open GitHub issues ships in this release; the phase list below
-is the implementation order, not a deferral. The ledger is `docs/qa/v2-issue-ledger.json` and the
-release evidence is `docs/qa/v2-release.md`.
+**The short version.** Penny 2.0 is the release where the numbers, the privacy and the plan all agree. All **132** v2 issues are closed with evidence. The ledger is `docs/qa/v2-issue-ledger.json`; the release record is `docs/qa/v2-release.md`.
 
-### Added
+**Try these first (5 minutes):**
 
-- **Correctness and trust:** FX normalization for every ingestion path, normalized aggregate views,
-  business-share (`personal_amount`) totals, refund semantics, legacy duplicate review, transfer
-  pairing evidence, safe rules with a visible undo window, VAT deductibility and refund periods, a
-  scheduled price-alert delivery path, Moneytor asset kinds, and a newer-`as_of` balance guard.
-- **Security:** SQLCipher encryption with an OS keychain / owner-only key, reversible migration and a
-  tested rollback; TOTP/passkey second factor with hashed recovery codes, lockout, revocation and
-  audit; Telegram hide-amounts on inbox and `/accountant`; pension-debug retention cleanup; a
-  non-root backup service; a strengthened release gate (High audit, Trivy image scan, signed tag).
-- **One Home and one navigation graph:** `/` is the only Home with Today/Focus/Full saved views,
-  old URLs redirect, and one `src/lib/navigation.ts` drives the sidebar, dock, `/more`, palette, page
-  wheel and section tabs. Ten core search tasks are tested.
-- **Premium design system:** one token source expanded from the website palette, Rubik/Assistant
-  typography, website surfaces/radii/shadows/motion, one `<Money>` and one date formatter,
-  `QueryState`/`EmptyState`/`CardError`, one dialog system, and a design-invariants gate.
-- **Mobile, accessibility and Russian:** the transactions header rebuilt for a first row above the
-  fold at 375×812, dock active states, `/more` reachable, rendered contrast and keyboard paths,
-  he/en/ru visual coverage, and `ru.json` with the native-review dependency recorded.
-- **Tax center and lots (#175, #176, #173):** `/tax` routes, tax profiles/lots/events/documents/
-  checklists/scenarios, real-versus-nominal gain, withholding and surtax ranges, Form
-  135/1320/1325/867 checklists with official links, and a "what if I sell" estimate that is never a
-  recommendation.
-- **Pension and retirement (#162, #171, #178, #360, #364):** pension funds as a first-class asset,
-  lock dates and fees, structured clearing-house import with best-effort PDF behind a flag,
-  household retirement income from all sources, Form 161d exemption estimate, withdrawal order and
-  sequence-risk ranges.
-- **Debt and home (#209, #206, #207):** a debt cockpit across card/overdraft/installment/loan/
-  mortgage, purchase tax and closing costs, cash-to-close, LTV/PTI, payment shock, rental ledgers,
-  renewal and sale references.
-- **Household and life stages (#339–#357, #201–#214, #177, #179):** ownership shares and origin,
-  CPI-indexed child support, dry-run workspace split with access revocation and "my share" export,
-  dated asset snapshots, "they paid" ledger, household structure picker, roommate view, per-account
-  consent, guardian role, care costs, two-household what-if, stage mode, payslip/Form 106, RSU
-  vesting, insurance coverage map, estate/LTC, encrypted document vault and life-event scenarios.
-- **Breadth and interoperability:** all ISO 4217 currencies plus crypto/metals and a selectable base,
-  card purchase-versus-billing-month budgets, every AI provider (OpenAI-compatible presets, Gemini,
-  Bedrock, Vertex, local), a read/import mode for every connection, import presets for YNAB, Wallet,
-  Actual, Firefly and Israeli templates, Har HaBituach policy import, portfolio analytics, smart
-  calendar, tag budgets, shared goals, weekly digest, MCP write tools behind a flag and draft inbox.
-- **Engineering and docs:** route contracts and authz matrix, migration integrity and duplicate-prefix
-  check, provider health and dead-letter, expanded coverage and mutation gates, query/bundle/LCP
-  budgets, diagnostics bundle, signed-tag release automation, ADRs and the bilingual contributor
-  playbook.
+1. Open **Home** and switch Today / Focus / Full.
+2. Open **/tax** and run "what if I sell".
+3. Open **/housing** and change the purchase type.
+4. Open **/household** and preview a separation split (dry run).
+5. Open **Settings › Currencies** and change the base currency.
+
+### Highlights at a glance
+
+| Area | What is new |
+|---|---|
+| Money correctness | One FX normalization path, refunds, business share, transfer pairing, newer-balance guard |
+| Privacy | Encrypted database, passkey/TOTP, per-account consent, private/totals-only rows |
+| Interface | One Home, one navigation graph, one token source, one money formatter |
+| Planning | Tax center, pension + Form 161d, debt, home, retirement income, scenarios |
+| Household | Structures, split + access revocation, managed parent/POA, child support, care |
+| Breadth | Every ISO currency + crypto/metals + selectable base, all AI provider families, MCP drafts |
+| Imports | Bank/card CSV/OFX, YNAB/Wallet/Actual/Firefly, Har HaBituach, local connector SDK |
+
+### Money that adds up
+
+- **One normalization path** for every ingestion route; the aggregate views use it, not a second copy.
+- **Refunds** are a first-class flow: a refund reduces the original category and never counts as income.
+- **Business share** (`personal_amount`) is what budgets, reports and the dashboard total.
+- **Transfers** carry pairing evidence; a transfer is not spending.
+- **Legacy duplicates** land in a review queue instead of inflating totals.
+- **A newer `as_of` balance** wins; an old snapshot cannot overwrite a newer one.
+- **Rules are safe**: every rule change has a visible undo window and an audit row.
+
+### Trust, privacy, and safety
+
+- **SQLite is encrypted at rest** (SQLCipher). A missing key refuses to start with a clear message; it never falls back to plaintext.
+- **Second factor**: TOTP and passkeys, hashed recovery codes, lockout, revocation and an audit log.
+- **Per-account consent**: share fully, show the amount only, or keep private. The server filters another member's private rows and every summary aggregate (income, category spend, history, merchants, breakdown, uncategorized).
+- **Remote access**: Tailscale Serve and Cloudflare Access, a local QR handoff, and the Telegram bot on one Settings surface. Serve v1.102.3's full `https://tailscale.com/s/serve-headers` marker is accepted.
+- **MCP writes are off by default.** When enabled, five tools can only *draft* (category, manual cash expense, rule, note, tags). A person approves in the Inbox; approval writes one audit row and an undo payload. No delete, money movement, settings or credentials.
+- **Release gate**: High-severity audit findings fail, the image is scanned, the tag is verified as signed.
+
+### One calm interface
+
+- **One Home** with Today / Focus / Full saved views; old Home URLs redirect.
+- **One navigation graph** (`src/lib/navigation.ts`) drives sidebar, dock, `/more`, palette, page wheel and tabs. Ten core search tasks are tested.
+- **Design system**: one token source (`src/app/tokens.css`), website tokens generated from it, Rubik/Assistant typography, one money formatter and one date formatter.
+- **Shared states**: `QueryState` / `EmptyState` with stable layout, a retry, and no permanent skeleton. A failed write restores the last confirmed value.
+- **Mobile**: transactions first row at 30% of a 375×812 viewport, one compact net line, filters folded behind one button.
+- **Accessibility**: keyboard-only pass over Home, budget, transactions, import and currencies; rendered contrast, focus rings and reduced motion.
+- **Russian**: a reviewed core (215 strings) with ICU plurals and English fallback; a raw key is never shown.
+
+### Plan with sources
+
+- **Tax center (#175, #176, #173)**: profiles (25% / 30%), real vs nominal gain, loss offset and carry-forward, surtax range, "what if I sell", forms 135/867/1320/1325/46/credit points with year and official link.
+- **Pension and retirement (#162, #171, #178, #360, #364)**: funds as a first-class asset, liquidity state, fees, clearing-house import, household income from all sources, Form 161d (₪9,430 / 57.5% / ₪976,005), Monte Carlo p10/p50/p90, withdrawal order.
+- **Debt and home (#209, #206, #207)**: weighted cost, payoff order, refinance break-even, LTV/PTI/+2% stress, purchase tax 2026, closing costs, cash to close, prepay-vs-invest, rental yield and sale proceeds.
+- **Form 161d** is an estimate with a range and a checklist; it says to check with the Tax Authority.
+- Official sources live in `src/lib/tax/sources.ts` with publisher, URL, checked date and review sign-off; `tests/official-sources.test.ts` locks every module figure.
+
+### Household and life
+
+- **Structures (#339)**: single, couple, roommates, blended, single parent; CPI-indexed child support; dated asset snapshots; "they paid" ledger.
+- **Split on separation (#342)**: preview what moves/stays/copies, apply in one transaction, revoke the other members and sessions, audit both sides, export "my share".
+- **Managed parent (#354)**: separate workspace, guardian/viewer/editor role, POA date/status/review reminder, yearly income/expenses CSV.
+- **Life hub**: child plan and teen mode, release grant, wedding/birth planner, estate checklist, long-term-care gap, stage coaching and scenarios, payslip/Form 106, RSU/options/ESPP, insurance cover map, encrypted vault, milestones.
+
+### Every account, every currency, every assistant
+
+- **Currencies**: every ISO 4217 code, crypto (BTC/ETH/USDT/USDC/SOL/XRP), metals (XAU/XAG/XPT), custom codes with a manual rate, correct minor units (JPY 0, KWD 3).
+- **Selectable base**: `base_currency` changes the dashboard/reports display; amounts stay ILS-normalized, the provider keeps `shekels()` in sync, and a missing rate falls back to ILS, never zero.
+- **AI providers**: Claude, OpenAI, OpenAI-compatible (OpenRouter, Groq, Mistral, DeepSeek, xAI, Azure, LM Studio, llama.cpp, vLLM, LocalAI), native Gemini API, AWS Bedrock (SigV4), Google Vertex, Ollama and CLI agents. Test connection and encrypted secrets in Settings.
+- **MCP**: read tools by default; the write flag exposes draft-only tools with Inbox approval and audit.
+
+### Imports and connections
+
+- **Bank/card**: CSV, OFX, app exports and the synthetic fixtures; site failure is a clear error, never a silent empty sync.
+- **App exports**: YNAB register, Wallet, Actual, Firefly and the household template, with remembered category mapping and a dry-run count.
+- **Har HaBituach**: Excel/CSV/JSON registry import, masked policy numbers, match-by-insurer-and-number so a re-import updates and never duplicates.
+- **Local connector SDK v1**: a read-only descriptor/account/transaction contract, a reference connector, validation and docs. No marketplace, no write capability.
+
+### Engineering and release
+
+- Route contracts and an authz matrix for every endpoint, including the new household, managed, MCP and AI routes.
+- Migration integrity and duplicate-prefix checks; 126–127 add account shares/member links and managed persons.
+- Coverage floors, diff coverage, component coverage, mutation and performance gates; query/bundle/LCP budgets.
+- Provider health and dead-letter handling; signed-tag release automation with SBOM/attestation.
+- ADRs, bilingual contributor playbook, roadmap index and a 2027 register (`docs/roadmap/`).
+
+### Fixed in 2.0.0
+
+- Tailscale Serve's full URL marker is accepted in the remote identity and trusted-HTTPS checks.
+- A member's private account is filtered from rows and every summary aggregate; totals-only stays in totals and hides rows.
+- The four largest components were split; no component file in those areas is over 20 KB.
+- The transactions table renders one flat list when sorted by description and counts one active filter correctly.
 
 ### Changed
 
-- The website is the design reference; `src/app/tokens.css` is the single source and the website copy
-  is generated from it.
-- Money and dates use one formatter and one display-precision policy; the "show agorot" setting
-  applies everywhere.
-- `/focus`, `/today`, `/subscriptions`, `/insights`, `/control` and `/markets` redirect to their
-  owning hub instead of rendering parallel surfaces.
+- The website is the design reference; `src/app/tokens.css` is the only token source and the website copy is generated from it.
+- Money and dates use one formatter; the "show agorot" setting applies everywhere.
+- `/focus`, `/today`, `/subscriptions`, `/insights`, `/control` and `/markets` redirect to their owning hub.
+- Base currency is a display preference: stored amounts remain ILS-normalized.
 
-### Security
+### Upgrade and migration
 
-- SQLite is encrypted at rest; a missing key refuses to start with an actionable message instead of
-  falling back to plaintext.
-- High-severity audit findings fail the release gate, the container image is scanned, and the tag is
-  verified as signed.
+1. Back up the database and the encryption key.
+2. Stop the app; replace the image/binary with 2.0.0.
+3. Start once; migrations 112–127 apply automatically.
+4. Unlock with the existing key; if the key is missing, restore the backup instead of starting plaintext.
+5. Check Home, one account sync, and the Inbox.
 
-### Fixed
+**Rollback:** v2 → v1.4 is a **restore the pre-upgrade backup**; a code-only downgrade is not supported because of the encryption and schema boundary.
 
-- Tailscale Serve is accepted with the full `https://tailscale.com/s/serve-headers` marker that
-  Serve v1.102.3 sends, in both the remote identity check and the trusted-HTTPS gate.
-- A member's private account is filtered from another member's rows and from every summary
-  aggregate (income, category spend, history, merchants, breakdown, uncategorized), while a
-  totals-only account stays in the totals and hides its rows.
-- The four largest components were split into cohesive modules; no component file in those areas
-  is over 20 KB.
+### Verification
 
-### Migration
+- `npm run qa:all` green: typecheck, lint, format, encoding, tokens, release, knip, OpenAPI, test-focus, security gate, server coverage, component coverage.
+- **6,400+ tests** across unit/integration/component; 132/132 issue ledger closed; `check:issues` green.
+- `check:release`: v2.0.0, 414 stable download links.
 
-- Schema migrations start at 112. Applied migrations are never renumbered; the historical duplicate
-  prefixes 020/110 are documented and a duplicate-prefix check is added for new files.
-- v2 → v1.4 is a restore-the-pre-upgrade-backup rollback because of the encryption and schema
-  boundary; a code-only downgrade is not supported.
+### Known limits and external checks
 
-### Notes
+- Not a financial licence: everything is calculated, explained, imported and documented. No advice, custody, money movement, filing or product ranking.
+- External records live in `docs/qa/v2-external-dependencies.md`: native Russian review (reviewed core shipped), official-source sign-off (table shipped), Har HaBituach sample (representative five-type fixture), hands-on parity (ten flows), and the protected release environment approval.
+- The release notes say "engineering/design 10/10", never "market 10/10".
 
-- No financial licence: everything is calculated, explained, imported and documented. No advice,
-  custody, money movement, filing or product ranking.
-- The release notes say "engineering/design 10/10", never "market 10/10". External dependencies
-  (native Russian review, official source verification, a Har HaBituach sample, hands-on parity)
-  are tracked in `docs/qa/v2-external-dependencies.md`.
+**Full record:** `docs/qa/v2-release.md`, `docs/qa/v2-scorecard.md`, `docs/qa/v2-issue-ledger.json`, and the GitHub release for `v2.0.0`.
+
 
 ## [1.4.0] - 2026-12-07
 
