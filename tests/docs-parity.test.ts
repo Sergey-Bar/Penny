@@ -91,6 +91,12 @@ describe("docs parity", () => {
     });
   });
 
+  it("keeps escaped spaces distinct while still collapsing plain whitespace", () => {
+    expect(parseDoc("```bash\ncd my\\ folder\n```").commands).toEqual(["cd my\\ folder"]);
+    expect(parseDoc("```bash\ncd my\\  folder\n```").commands).toEqual(["cd my\\  folder"]);
+    expect(parseDoc("```bash\ncd   my    folder\n```").commands).toEqual(["cd my folder"]);
+  });
+
   it("accepts a translated pair with the same skeleton, links and commands", () => {
     expect(diffPair("guide.md", "guide.en.md", heText, enText)).toEqual([]);
   });

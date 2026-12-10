@@ -41,6 +41,15 @@ function shellCommand(line) {
 
     if (character === "#" && (index === 0 || /[ \t]/.test(line[index - 1]))) break;
 
+    // An unquoted backslash escapes the next character, so `my\ folder` is one argument and
+    // `my\  folder` is two: the escaped space must not be collapsed like ordinary whitespace.
+    if (character === "\\" && index + 1 < line.length) {
+      if (pendingSpace && command) command += " ";
+      pendingSpace = false;
+      command += character + line[(index += 1)];
+      continue;
+    }
+
     if (character === '"' || character === "'") {
       if (pendingSpace && command) command += " ";
       pendingSpace = false;
