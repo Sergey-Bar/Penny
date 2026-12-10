@@ -72,6 +72,7 @@ export function getAppSettings(workspaceId: number, profileName?: string): AppSe
   const targetRaw = getWorkspaceSetting(workspaceId, "monthly_target");
   const target = targetRaw != null ? Number(targetRaw) : Number.NaN;
   const storedTime = getGlobalSetting("auto_sync_time");
+  const storedTime2 = getGlobalSetting("auto_sync_time_2");
   const storedLang = getGlobalSetting("language");
   return {
     monthsToSync: Number(getWorkspaceSetting(workspaceId, "months_to_sync") ?? "3"),
@@ -83,6 +84,7 @@ export function getAppSettings(workspaceId: number, profileName?: string): AppSe
     monthlyTarget: Number.isFinite(target) && target > 0 ? target : null,
     autoSyncEnabled: getGlobalSetting("auto_sync_enabled") !== "false",
     autoSyncTime: storedTime && AUTO_SYNC_TIME_RE.test(storedTime) ? storedTime : "06:00",
+    autoSyncTime2: storedTime2 && AUTO_SYNC_TIME_RE.test(storedTime2) ? storedTime2 : "",
     billReminderDays: getBillReminderDays(workspaceId),
     notifyQuietEnabled: getWorkspaceSetting(workspaceId, "notify_quiet_enabled") === "true",
     notifyQuietStart: validTime(getWorkspaceSetting(workspaceId, "notify_quiet_start"), "22:00"),
@@ -234,6 +236,12 @@ export function updateAppSettings(
         throw new Error("autoSyncTime must be HH:MM 24-hour");
       }
       setGlobalSetting("auto_sync_time", settings.autoSyncTime);
+    }
+    if (settings.autoSyncTime2 !== undefined) {
+      if (settings.autoSyncTime2 !== "" && !AUTO_SYNC_TIME_RE.test(settings.autoSyncTime2)) {
+        throw new Error("autoSyncTime2 must be HH:MM 24-hour or empty");
+      }
+      setGlobalSetting("auto_sync_time_2", settings.autoSyncTime2);
     }
     if (settings.language !== undefined) {
       if (settings.language !== "en" && settings.language !== "he") {

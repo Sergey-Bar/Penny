@@ -1005,6 +1005,8 @@
       "runsInIsraelTime": "Once a day, Israel time.",
       "timeOfDay": "Time of day",
       "timeOfDayHint": "Banks post overnight, so early morning works well.",
+      "secondTime": "Second sync (optional)",
+      "secondTimeHint": "Leave empty for one daily sync. A second run catches evening card charges.",
       "failedToSave": "Settings were not saved. Try saving again.",
       "restartTitle": "Restart guided setup",
       "restartBody": "Walk through onboarding again. Your money data is not changed.",

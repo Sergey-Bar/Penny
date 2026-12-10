@@ -51,6 +51,15 @@ describe("when the automatic sync runs", () => {
     expect(dueRun("06:00", { ...idle, lastAttemptMs: null }, at("12:00"))).toBe("full");
   });
 
+  it("runs twice when the user picks a second daily time", () => {
+    const ranMorning = { ...idle, lastAttemptMs: at("06:00").getTime() };
+    expect(dueRun(["06:00", "18:00"], ranMorning, at("17:59"))).toBeNull();
+    expect(dueRun(["06:00", "18:00"], ranMorning, at("18:00"))).toBe("full");
+    const ranEvening = { ...idle, lastAttemptMs: at("18:00").getTime() };
+    expect(dueRun(["06:00", "18:00"], ranEvening, at("23:00"))).toBeNull();
+    expect(dueRun(["06:00", "18:00"], ranEvening, at("06:00", 24))).toBe("full");
+  });
+
   it("retries transient failures after 15 minutes, 1 hour and 4 hours, then waits for the next slot", () => {
     const failed = (retries: number, lastAttemptMs: number) => ({
       lastAttemptMs,

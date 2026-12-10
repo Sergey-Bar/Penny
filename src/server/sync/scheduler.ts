@@ -67,12 +67,14 @@ async function evaluatePriceAlertsHourly(): Promise<void> {
   }
 }
 
-function readSettings(): { enabled: boolean; time: string } {
+function readSettings(): { enabled: boolean; times: string[] } {
   // On unless the user turned it off: a daily sync at 06:00 keeps the data fresh without a button.
   const enabled = getGlobalSetting("auto_sync_enabled") !== "false";
   const time = getGlobalSetting("auto_sync_time");
+  const second = getGlobalSetting("auto_sync_time_2");
   const safeTime = time && TIME_RE.test(time) ? time : "06:00";
-  return { enabled, time: safeTime };
+  const safeSecond = second && TIME_RE.test(second) ? second : null;
+  return { enabled, times: safeSecond ? [safeTime, safeSecond] : [safeTime] };
 }
 
 function readSchedule(): ScheduleState {
@@ -101,13 +103,13 @@ async function tick(): Promise<void> {
   // Nothing is recorded, so the run happens on the first tick after the unlock.
   if (isKeyLocked()) return;
   await evaluatePriceAlertsHourly();
-  const { enabled, time } = readSettings();
+  const { enabled, times } = readSettings();
   if (!enabled) return;
   // First tick after an upgrade from the timer-based scheduler: count the last sync as the last
   // attempt, so the next run is at the usual time and not a surprise login a minute after start.
   if (getGlobalSetting(LAST_ATTEMPT) == null)
     setGlobalSetting(LAST_ATTEMPT, String(latestSyncStartMs() ?? Date.now()));
-  const due = dueRun(time, readSchedule());
+  const due = dueRun(times, readSchedule());
   if (!due) return;
 
   state.running = true;
@@ -208,8 +210,10 @@ export function initScheduler(): void {
 }
 
 export function getNextRunAt(): string | null {
-  const { enabled, time } = readSettings();
-  return enabled ? new Date(Date.now() + msUntilNextSlot(time)).toISOString() : null;
+  const { enabled, times } = readSettings();
+  if (!enabled) return null;
+  const next = Math.min(...times.map((time) => msUntilNextSlot(time)));
+  return new Date(Date.now() + next).toISOString();
 }
 
 function registerExitHandlers(): void {

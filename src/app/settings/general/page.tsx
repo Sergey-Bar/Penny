@@ -182,9 +182,14 @@ function SyncCard({ settings }: { settings: AppSettings }) {
   const tCommon = useTranslations("common");
   const mutation = useAutosave(["summary", "home"]);
   const [time, setTime] = useState(settings.autoSyncTime);
+  const [time2, setTime2] = useState(settings.autoSyncTime2);
   const timeValid = /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
+  const time2Valid = time2 === "" || /^([01]\d|2[0-3]):[0-5]\d$/.test(time2);
   const saveTime = () => {
     if (timeValid && time !== settings.autoSyncTime) mutation.mutate({ autoSyncTime: time });
+  };
+  const saveTime2 = () => {
+    if (time2Valid && time2 !== settings.autoSyncTime2) mutation.mutate({ autoSyncTime2: time2 });
   };
 
   return (
@@ -254,6 +259,25 @@ function SyncCard({ settings }: { settings: AppSettings }) {
                 aria-invalid={!timeValid || undefined}
                 onChange={(e) => setTime(e.target.value)}
                 onBlur={saveTime}
+                className="w-32 tabular-nums"
+              />
+            </SettingRow>
+          )}
+          {settings.autoSyncEnabled && (
+            <SettingRow
+              label={t("secondTime")}
+              htmlFor="auto-sync-time-2"
+              hint={t("secondTimeHint")}
+            >
+              <Input
+                id="auto-sync-time-2"
+                type="time"
+                dir="ltr"
+                value={time2}
+                placeholder="—"
+                aria-invalid={!time2Valid || undefined}
+                onChange={(e) => setTime2(e.target.value)}
+                onBlur={saveTime2}
                 className="w-32 tabular-nums"
               />
             </SettingRow>

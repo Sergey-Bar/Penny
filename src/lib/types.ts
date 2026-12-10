@@ -360,6 +360,8 @@ export interface AppSettings {
   monthlyTarget: number | null;
   autoSyncEnabled: boolean;
   autoSyncTime: string;
+  /** Optional second daily sync, HH:MM Israel time; empty when only one run is wanted. */
+  autoSyncTime2: string;
   /** Days before an expected bill to remind about it; 0 = off. */
   billReminderDays: number;
   notifyQuietEnabled: boolean;

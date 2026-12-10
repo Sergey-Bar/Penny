@@ -211,6 +211,12 @@ describe("settings updates", () => {
     );
   });
 
+  it("stores an optional second daily sync time and clears it with an empty value", () => {
+    expect(s.updateAppSettings(ws, { autoSyncTime2: "18:00" }).autoSyncTime2).toBe("18:00");
+    expect(() => s.updateAppSettings(ws, { autoSyncTime2: "25:00" })).toThrow("HH:MM");
+    expect(s.updateAppSettings(ws, { autoSyncTime2: "" }).autoSyncTime2).toBe("");
+  });
+
   it("toggles every boolean setting in both directions", () => {
     const off = s.updateAppSettings(ws, {
       showBrowser: false,
