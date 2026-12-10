@@ -736,6 +736,15 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/insights/recurring/review": {
+    "methods": ["POST"],
+    "roles": {
+      "POST": ["admin", "viewer", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/insurance": {
     "methods": ["GET", "POST"],
     "roles": {

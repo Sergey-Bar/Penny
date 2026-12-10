@@ -1,5 +1,7 @@
 /** Private loans with family and friends: pure balance and validation, no money movement. */
 
+import { shekels } from "./money";
+
 export const PERSON_LOAN_DIRECTIONS = ["lent", "borrowed"] as const;
 export type PersonLoanDirection = (typeof PERSON_LOAN_DIRECTIONS)[number];
 
@@ -164,11 +166,7 @@ export function personLoanReminderText(
   outstanding: number,
   locale: "he" | "en",
 ): string {
-  const amount = new Intl.NumberFormat(locale === "he" ? "he-IL" : "en-IL", {
-    style: "currency",
-    currency: "ILS",
-    maximumFractionDigits: 0,
-  }).format(Math.max(0, outstanding));
+  const amount = shekels(Math.round(Math.max(0, outstanding)), locale);
   return locale === "he"
     ? `??? ${loan.person}, ?????? ???????? ???? ${amount} ?????? ????????. ??? ??? � ????? ??.`
     : `Hi ${loan.person}, a friendly reminder about the ${amount} still open from the loan. No pressure � whenever works for you.`;
