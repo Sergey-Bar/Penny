@@ -50,6 +50,47 @@ describe("docs parity", () => {
     expect(doc.links).toEqual(["guide.en.md", "other.md"]);
   });
 
+  it("closes a fence only with the same character and at least the same length", () => {
+    const doc = parseDoc(
+      [
+        "````markdown",
+        "# not a heading",
+        "```bash",
+        "npm install",
+        "```",
+        "````",
+        "",
+        "# Real heading",
+        "",
+        "~~~bash",
+        "npm test",
+        "~~~",
+      ].join("\n"),
+    );
+    expect(doc.headings.map((heading: { text: string }) => heading.text)).toEqual(["Real heading"]);
+    expect(doc.commands).toEqual(["npm test"]);
+  });
+
+  it("does not close a fence on a different character", () => {
+    const doc = parseDoc("```bash\nnpm test\n~~~\n# still code\n```\n# After");
+    // If "~~~" closed the block, "# still code" would be a heading and "# After" fence content.
+    expect(doc.headings.map((heading: { text: string }) => heading.text)).toEqual(["After"]);
+    expect(doc.commands).toEqual(["npm test", "~~~"]);
+  });
+
+  it("keeps quoted arguments and only ignores real trailing comments", () => {
+    const he = '## 1. One\n\n```bash\ngit commit -m "fix #676"  # תיקון\ngit log\n```';
+    const en = '## 1. One\n\n```bash\ngit commit -m "fix #702"  # fix\ngit log\n```';
+    expect(parseDoc(he).commands).toEqual(['git commit -m "fix #676"', "git log"]);
+    expect(parseDoc('```bash\ngit commit -m "two  spaces"\n```').commands).toEqual([
+      'git commit -m "two  spaces"',
+    ]);
+    expect(diffPair("guide.md", "guide.en.md", he, en)).toContainEqual({
+      kind: "command",
+      detail: 'guide.en.md is missing: git commit -m "fix #676"',
+    });
+  });
+
   it("accepts a translated pair with the same skeleton, links and commands", () => {
     expect(diffPair("guide.md", "guide.en.md", heText, enText)).toEqual([]);
   });
@@ -84,8 +125,13 @@ describe("docs parity", () => {
     expect(diffPair("guide.md", "guide.en.md", heText, oneWay)).toContainEqual(
       expect.objectContaining({ kind: "language-link" }),
     );
-    expect(hasLanguageLink(["./guide.en.md"], "docs/guide.en.md")).toBe(true);
-    expect(hasLanguageLink(["guide.md#top"], "guide.md")).toBe(true);
+    expect(hasLanguageLink(["./guide.en.md"], "docs/guide.en.md", "docs/guide.md")).toBe(true);
+    expect(hasLanguageLink(["guide.md#top"], "guide.md", "guide.en.md")).toBe(true);
+  });
+
+  it("compares the full path of a language link, not just the file name", () => {
+    expect(hasLanguageLink(["../README.md"], "README.md", "docs/README.he.md")).toBe(true);
+    expect(hasLanguageLink(["docs/README.md"], "README.md", "README.en.md")).toBe(false);
   });
 
   it("numbers sections in document order", () => {
@@ -117,6 +163,53 @@ describe("bilingual docs on disk", () => {
       expect(pair.he).toMatch(/\.md$/);
       expect(pair.en).toMatch(/\.md$/);
     }
+  });
+
+  it("compares the README Docker install commands from the bash and PowerShell fences", () => {
+    const he = readFileSync(path.join(root, "README.md"), "utf8");
+    const en = readFileSync(path.join(root, "README.en.md"), "utf8");
+    const commands = parseDoc(en).commands;
+    expect(commands).toContain(
+      "curl -fsSL https://raw.githubusercontent.com/Sergey-Bar/Penny/main/install-docker.sh | bash",
+    );
+    expect(commands).toContain(
+      "irm https://raw.githubusercontent.com/Sergey-Bar/Penny/main/install-docker.ps1 | iex",
+    );
+    expect(diffPair("README.md", "README.en.md", he, en)).toEqual([]);
+
+    for (const marker of ["install-docker.sh | bash", "install-docker.ps1 | iex"]) {
+      const withoutInEn = en
+        .split("\n")
+        .filter((line) => !line.includes(marker))
+        .join("\n");
+      expect(diffPair("README.md", "README.en.md", he, withoutInEn)).toContainEqual(
+        expect.objectContaining({
+          kind: "command",
+          detail: expect.stringContaining("README.en.md is missing:"),
+        }),
+      );
+      const withoutInHe = he
+        .split("\n")
+        .filter((line) => !line.includes(marker))
+        .join("\n");
+      expect(diffPair("README.md", "README.en.md", withoutInHe, en)).toContainEqual(
+        expect.objectContaining({
+          kind: "command",
+          detail: expect.stringContaining("README.md is missing:"),
+        }),
+      );
+    }
+  });
+
+  it("does not accept a content link to docs/README.md as the language link", () => {
+    const he = readFileSync(path.join(root, "README.md"), "utf8");
+    const en = readFileSync(path.join(root, "README.en.md"), "utf8");
+    const withoutLanguageLink = en.replace(/\[[^\]]*\]\(README\.md\)/, "");
+    expect(withoutLanguageLink).toContain("docs/README.md");
+    expect(diffPair("README.md", "README.en.md", he, withoutLanguageLink)).toContainEqual({
+      kind: "language-link",
+      detail: "README.en.md does not link to README.md",
+    });
   });
 
   it("keeps every declared pair in parity", () => {

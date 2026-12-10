@@ -48,6 +48,8 @@ A new route must be declared in `tests/fixtures/route-policy.ts`; the manifest a
 
 A bilingual page must exist in both languages, link to its twin, keep the same headings and run the same commands. `npm run check:docs-parity` fails otherwise.
 
+The check covers only the pairs in `docs/i18n/pairs.json`, and only commands inside fenced blocks in a supported shell language (`bash`, `sh`, `shell`, `zsh`, `powershell`, `ps1`). Prose, other links and commands outside a fence need a manual review.
+
 Also needed when relevant: `npx playwright test` (end to end, optional for small changes) and `npm run check:anonymity` (see below).
 
 CI also runs the suite on **Windows**, a coverage floor (and 90% coverage of the lines you change, `npm run check:diff-coverage`), a dependency audit and a Docker build. If coverage drops because your new code has no tests, CI fails: add the tests.
