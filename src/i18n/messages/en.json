@@ -5232,6 +5232,27 @@
     "settings": "Accounts, display and privacy.",
     "help": "A short guide to the app and its terms."
   },
+  "trust": {
+    "title": "Trust and transparency",
+    "subtitle": "What Penny stores, what leaves the machine, and how a release is verified.",
+    "intro": "Penny is self-hosted: the household's data lives in its own data folder. This page states the security and data choices in plain language; the detailed runbooks are in the repository.",
+    "security_title": "Security",
+    "security_body": "Bank credentials and tokens are encrypted at rest with AES-256-GCM. The app lock and 2FA protect the local session. Credentials are never shared between profiles, and the export/wipe gate proves every workspace table is exported or explicitly omitted.",
+    "security_link": "Open security settings",
+    "data_title": "Your data",
+    "data_body": "Penny keeps transactions, balances, assets, documents and preferences in the local SQLite database. You can export the workspace, create an encrypted backup and wipe the workspace. Penny does not sell data and has no hosted multi-tenant store.",
+    "data_link": "Export or wipe",
+    "ai_title": "AI",
+    "ai_body": "AI is optional. Without a selected provider, categorization and Pip use local rules. When a cloud provider is configured, only minimized facts needed for the answer are sent, with a consent scope; bank credentials are never sent. Provider token usage is recorded when reported.",
+    "ai_link": "AI settings",
+    "release_title": "Releases",
+    "release_body": "A release needs green gates, a signed tag and a signed checksum list. The release workflow publishes a CycloneDX SBOM and SLSA attestation; the desktop updater installs only when the signed checksum list matches.",
+    "release_link": "Read the release playbook",
+    "sources_title": "Sources and fallback",
+    "sources_body": "Banks, cards and providers are declared in one registry with fixtures, health and file/manual fallback. Beta sources are labelled in the UI, and a failed source does not block the others.",
+    "sources_link": "Manage connections",
+    "noClaims": "No security claim is a licence, a guarantee of suitability or financial advice. The code, tests and release records are public for inspection."
+  },
   "help": {
     "title": "How it works",
     "howTitle": "Four steps",
@@ -5253,6 +5274,7 @@
     "youBody": "You can answer the intro questions again at any time, or switch on minimal mode.",
     "youCta": "Let's get to know you",
     "simpleCta": "Minimal mode and view",
+    "trustCta": "Trust and transparency",
     "importTitle": "Importing transactions from a file",
     "importCta": "Go to import and auto-folder"
   },
