@@ -24,6 +24,53 @@ function workspaceFrom(
   return typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? value : null;
 }
 
+export const TRASH_RETENTION_DAYS = 90;
+export const PARSE_RETENTION_DAYS = 30;
+
+/**
+ * DB-08: the database part of retention. Trash older than 90 days is purged, and the raw parse
+ * payload of an import older than 30 days is cleared while the batch metadata stays for history.
+ */
+export function purgeDatabaseRetention(db: ReturnType<typeof getDb>) {
+  const parseBatches = db
+    .prepare(
+      `UPDATE import_batches
+       SET mapping_json = NULL, header_json = NULL, updated_at = datetime('now')
+       WHERE created_at < datetime('now', ?) AND (mapping_json IS NOT NULL OR header_json IS NOT NULL)`,
+    )
+    .run(`-${PARSE_RETENTION_DAYS} days`).changes;
+  const parseRows = db
+    .prepare(
+      `UPDATE import_batch_rows
+       SET raw_json = NULL
+       WHERE raw_json IS NOT NULL
+         AND batch_id IN (SELECT id FROM import_batches WHERE created_at < datetime('now', ?))`,
+    )
+    .run(`-${PARSE_RETENTION_DAYS} days`).changes;
+  return {
+    trash: db
+      .prepare(
+        `DELETE FROM transactions
+         WHERE deleted_at IS NOT NULL AND deleted_at < datetime('now', ?)`,
+      )
+      .run(`-${TRASH_RETENTION_DAYS} days`).changes,
+    parseBatches,
+    parseRows,
+    metrics: db.prepare("DELETE FROM metrics_daily WHERE day < date('now', '-90 days')").run()
+      .changes,
+    audit: db.prepare("DELETE FROM audit_log WHERE created_at < datetime('now', '-180 days')").run()
+      .changes,
+    jobs: db
+      .prepare(
+        `DELETE FROM jobs
+         WHERE status IN ('succeeded', 'cancelled')
+           AND completed_at IS NOT NULL
+           AND completed_at < datetime('now', '-7 days')`,
+      )
+      .run().changes,
+  };
+}
+
 export function registerMaintenanceJobHandlers(): void {
   registerJobHandler("backup.check", {
     lane: "maintenance",
@@ -113,19 +160,7 @@ export function registerMaintenanceJobHandlers(): void {
         pipRuns: pip.runs,
         pipBriefings: pip.briefings,
         pipEvaluations: pip.evaluations,
-        metrics: db.prepare("DELETE FROM metrics_daily WHERE day < date('now', '-90 days')").run()
-          .changes,
-        audit: db
-          .prepare("DELETE FROM audit_log WHERE created_at < datetime('now', '-180 days')")
-          .run().changes,
-        jobs: db
-          .prepare(
-            `DELETE FROM jobs
-             WHERE status IN ('succeeded', 'cancelled')
-               AND completed_at IS NOT NULL
-               AND completed_at < datetime('now', '-7 days')`,
-          )
-          .run().changes,
+        ...purgeDatabaseRetention(db),
       };
       context.saveState({ pruned });
       logEvent("maintenance.cleanup", pruned);

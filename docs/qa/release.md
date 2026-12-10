@@ -64,6 +64,8 @@ Only then does the desktop matrix build:
 - The database migration must be backward compatible for one version, or the release notes must
   say the rollback needs a backup restore.
 - After a rollback, open a `needs-repro` issue with the failing gate and the log.
+- The per-migration backup, forward-fix, prefix check and restore rehearsal are in
+  [migrations.md](migrations.md).
 
 ## v1.1.3 candidate record (2026-12-04)
 

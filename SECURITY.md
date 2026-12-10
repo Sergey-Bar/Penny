@@ -403,7 +403,8 @@ reproduction, not for support.
 
 Do not open a public issue. Use GitHub **Private Vulnerability Reporting** on this repository
 (Security -> Report a vulnerability). If that channel is unavailable, contact the maintainer named
-in `GOVERNANCE.md` directly.
+in `GOVERNANCE.md` directly. The response checklist, severity table, recovery checks and postmortem
+template are in [docs/qa/incident-response.md](docs/qa/incident-response.md).
 
 Include the version or commit, the operating system, the reproduction steps, the impact and any
 suggestion for a fix. Never attach a real database, key file, bank statement, password or token; a

@@ -45,6 +45,23 @@ required PR check.
 `dependency-review` also ran successfully there but stays advisory to keep required checks small.
 `visual` is required; its 80 Linux baselines are on `main`.
 
+## CodeRabbit
+
+`.coderabbit.yaml` was committed on 2026-12-10. It sets path-specific instructions for money,
+security and privacy, migrations, UI and i18n, tests, scripts, dependencies and docs, and it ignores
+generated output (`docs/roadmap/issues/**`, `coverage/**`, `.next/**`, `qa/reports/**`, `public/**`,
+`test-results/**`).
+
+- Review evidence is required on every PR. Resolve every critical or major finding before merge;
+  a minor suggestion may be declined with a written reason.
+- The config is not active until the owner installs the CodeRabbit GitHub App on
+  `Sergey-Bar/Penny`. That installation is an owner action because an agent has no repository-admin
+  access. Owner: repository owner. Expiry: 2026-12-31. Until then this row is an accepted gap, not a
+  green gate.
+- When installed, record the installation date in this file and make the CodeRabbit review a
+  required check in the `main` ruleset. A silent install without a required check is drift.
+- The CodeRabbit review never replaces SonarQube, `qa:all` or a human review of a sensitive path.
+
 ## Repository security
 
 - Secret scanning and push protection: **on** (applied 2026-12-01). Non-provider patterns and

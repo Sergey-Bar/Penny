@@ -754,5 +754,10 @@ export function deleteWorkspace(id: number): void {
   if (countWorkspaces() <= 1) {
     throw new ApiError("Cannot delete the only workspace", 409, "last-workspace");
   }
-  getDb().prepare("DELETE FROM workspaces WHERE id = ?").run(id);
+  getDb().transaction(() => {
+    // Every other table cascades from workspaces. access_audit has no foreign key, so wipe it
+    // explicitly or the deleted workspace leaves a readable security trail behind.
+    getDb().prepare("DELETE FROM access_audit WHERE workspace_id = ?").run(id);
+    getDb().prepare("DELETE FROM workspaces WHERE id = ?").run(id);
+  })();
 }

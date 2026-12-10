@@ -4,6 +4,7 @@ import { getDb } from "../index";
 import { israelDay } from "@/server/lib/date-utils";
 import { israelToday } from "@/lib/dates";
 import { balanceDrift } from "@/lib/balance-drift";
+import { upsertBalance } from "./balance-upsert";
 import { LIABILITY_TYPES, type AssetInput, type AssetType } from "@/lib/types";
 
 export interface AssetRow extends AssetInput {
@@ -226,61 +227,7 @@ export function saveAccountBalances(
   const removeUnlinked = db.prepare(
     "DELETE FROM account_balances WHERE workspace_id = ? AND provider = ? AND account_number = ? AND account_id IS NULL",
   );
-  // Stamp the writer so undoing an older file import cannot roll a newer synced balance back.
-  // The same newer-`as_of` rule as upsertAccountBalance: an older sync keeps the stored value.
-  const upsertLinked = db.prepare(
-    `INSERT INTO account_balances
-       (workspace_id, provider, account_number, account_id, balance, drift, source, as_of, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, 'sync', ?, datetime('now'))
-     ON CONFLICT(workspace_id, account_id) WHERE account_id IS NOT NULL DO UPDATE SET
-       provider = excluded.provider, account_number = excluded.account_number,
-       balance = CASE
-         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of > excluded.as_of
-           THEN account_balances.balance
-         ELSE excluded.balance END,
-       drift = CASE
-         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of > excluded.as_of
-           THEN account_balances.drift
-         ELSE excluded.drift END,
-       source = CASE
-         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of > excluded.as_of
-           THEN account_balances.source
-         ELSE 'sync' END,
-       as_of = CASE
-         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of > excluded.as_of
-           THEN account_balances.as_of
-         ELSE excluded.as_of END,
-       updated_at = CASE
-         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of > excluded.as_of
-           THEN account_balances.updated_at
-         ELSE excluded.updated_at END`,
-  );
-  const upsertLegacy = db.prepare(
-    `INSERT INTO account_balances
-       (workspace_id, provider, account_number, balance, drift, source, as_of, updated_at)
-     VALUES (?, ?, ?, ?, ?, 'sync', ?, datetime('now'))
-     ON CONFLICT(workspace_id, provider, account_number) WHERE account_id IS NULL DO UPDATE SET
-       balance = CASE
-         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of > excluded.as_of
-           THEN account_balances.balance
-         ELSE excluded.balance END,
-       drift = CASE
-         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of > excluded.as_of
-           THEN account_balances.drift
-         ELSE excluded.drift END,
-       source = CASE
-         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of > excluded.as_of
-           THEN account_balances.source
-         ELSE 'sync' END,
-       as_of = CASE
-         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of > excluded.as_of
-           THEN account_balances.as_of
-         ELSE excluded.as_of END,
-       updated_at = CASE
-         WHEN account_balances.as_of IS NOT NULL AND account_balances.as_of > excluded.as_of
-           THEN account_balances.updated_at
-         ELSE excluded.updated_at END`,
-  );
+  // One balance-write rule for every source (see balance-upsert.ts).
   const today = israelDay(new Date().toISOString());
   db.transaction(() => {
     for (const a of accounts) {
@@ -308,18 +255,17 @@ export function saveAccountBalances(
           );
       // A second sync the same day can't re-check (no clean day boundary), so it keeps the day's finding.
       const drift = checked ?? (prevDay === today ? (prev?.drift ?? null) : null);
-      if (accountId == null) {
-        upsertLegacy.run(workspaceId, provider, a.accountNumber, a.balance, drift, today);
-      } else {
-        upsertLinked.run(
-          workspaceId,
-          provider,
-          a.accountNumber,
-          accountId,
-          a.balance,
-          drift,
-          today,
-        );
+      upsertBalance(db, {
+        workspaceId,
+        accountId,
+        provider,
+        accountNumber: a.accountNumber,
+        balance: a.balance,
+        drift,
+        source: "sync",
+        asOf: today,
+      });
+      if (accountId != null) {
         // The current bank balance replaces the unlinked value, including manually entered values.
         removeUnlinked.run(workspaceId, provider, a.accountNumber);
       }

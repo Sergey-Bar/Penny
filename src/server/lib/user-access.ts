@@ -137,16 +137,23 @@ export interface SessionMeta {
 
 export function newSession(userId: number, meta: SessionMeta = {}) {
   const token = randomBytes(32).toString("hex");
-  getDb()
+  const db = getDb();
+  const userAgent = meta.userAgent?.slice(0, 300) ?? null;
+  const ip = meta.ip?.slice(0, 80) ?? null;
+  const known = db
     .prepare(
-      "INSERT INTO user_sessions(token_hash,user_id,expires_at,created_at,last_seen_at,user_agent,ip) VALUES (?,?,datetime('now','+7 days'),datetime('now'),datetime('now'),?,?)",
+      `SELECT 1 FROM user_sessions
+       WHERE user_id = ? AND user_agent IS ? AND ip IS ? AND expires_at > datetime('now') LIMIT 1`,
     )
-    .run(
-      digest(token),
+    .get(userId, userAgent, ip);
+  db.prepare(
+    "INSERT INTO user_sessions(token_hash,user_id,expires_at,created_at,last_seen_at,user_agent,ip) VALUES (?,?,datetime('now','+7 days'),datetime('now'),datetime('now'),?,?)",
+  ).run(digest(token), userId, userAgent, ip);
+  if (!known) {
+    db.prepare("INSERT INTO access_audit(user_id, action) VALUES (?, 'login-new-device')").run(
       userId,
-      meta.userAgent?.slice(0, 300) ?? null,
-      meta.ip?.slice(0, 80) ?? null,
     );
+  }
   return token;
 }
 /** Password check for sensitive settings changes; never creates a session. */
@@ -318,16 +325,28 @@ export function revokeUserSession(
 ): { removed: boolean; wasCurrent: boolean } {
   if (!/^[0-9a-f]{64}$/.test(id)) return { removed: false, wasCurrent: false };
   const current = digest(cookieToken(request) ?? "");
+  const db = getDb();
   const removed =
-    getDb()
-      .prepare("DELETE FROM user_sessions WHERE token_hash = ? AND user_id = ?")
-      .run(id, user.id).changes > 0;
+    db.prepare("DELETE FROM user_sessions WHERE token_hash = ? AND user_id = ?").run(id, user.id)
+      .changes > 0;
+  if (removed) {
+    db.prepare("INSERT INTO access_audit(user_id, action) VALUES (?, 'session-revoked')").run(
+      user.id,
+    );
+  }
   return { removed, wasCurrent: removed && id === current };
 }
 
 export function revokeOtherSessions(request: Request, user: AppUser): number {
   const current = digest(cookieToken(request) ?? "");
-  return getDb()
+  const db = getDb();
+  const removed = db
     .prepare("DELETE FROM user_sessions WHERE user_id = ? AND token_hash <> ?")
     .run(user.id, current).changes;
+  if (removed > 0) {
+    db.prepare(
+      "INSERT INTO access_audit(user_id, action) VALUES (?, 'sessions-revoked-others')",
+    ).run(user.id);
+  }
+  return removed;
 }
