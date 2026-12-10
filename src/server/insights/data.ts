@@ -9,6 +9,8 @@ import { createManualRecurring } from "./manual-recurring";
 import { projectInstallments, type ProjectedPayment } from "./installments";
 import { findAnomalies, type Anomaly } from "./anomalies";
 import { upcomingBillingDates, type CardForecastInput } from "./forecast";
+import { listInsightState } from "../db/queries/insight-state";
+import { applyRecurringReview } from "@/lib/recurring-review";
 
 interface Row {
   id: number;
@@ -156,7 +158,11 @@ export function loadInsights(
       );
       return last ? { ...s, billingLagDays: daysBetween(last.date, last.billingDate) } : s;
     });
-  const series: Series[] = [...detected, ...manual.series];
+  const series: Series[] = applyRecurringReview(
+    [...detected, ...manual.series],
+    listInsightState(workspaceId),
+    today,
+  );
 
   const installments = projectInstallments(
     norm

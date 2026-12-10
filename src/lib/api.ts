@@ -1534,6 +1534,14 @@ export function getInsights() {
   return fetchJSON<InsightsPayload>("/api/insights");
 }
 
+export function reviewRecurring(merchant: string, action: "keep" | "ignore") {
+  return fetchJSON<{ ok: true }>("/api/insights/recurring/review", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ merchant, action }),
+  });
+}
+
 export function listRules() {
   return fetchJSON<Rule[]>("/api/rules");
 }
