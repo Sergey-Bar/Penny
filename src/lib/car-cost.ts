@@ -4,6 +4,8 @@ export type Powertrain = "gas" | "hybrid" | "phev" | "ev";
 
 export interface CarInputs {
   type: Powertrain;
+  /** Buy outright/with a loan, or lease for the ownership period. */
+  mode?: "buy" | "lease";
   price: number;
   /** Share of the price paid up front, 0–1; the rest is a loan. */
   downShare: number;
@@ -21,6 +23,10 @@ export interface CarInputs {
   licenseYearly: number;
   /** Share of the price left after 5 years, 0–1. */
   resaleAfter5: number;
+  /** Lease only: monthly payment, down payment and term. */
+  leaseMonthly?: number;
+  leaseDown?: number;
+  leaseYears?: number;
 }
 
 export interface SharedInputs {
@@ -39,6 +45,10 @@ export const CAR_DEFAULTS: Record<
 > = {
   gas: {
     type: "gas",
+    mode: "buy",
+    leaseMonthly: 0,
+    leaseDown: 0,
+    leaseYears: 3,
     litersPer100: 7.5,
     kwhPer100: 0,
     electricShare: 0,
@@ -49,6 +59,10 @@ export const CAR_DEFAULTS: Record<
   },
   hybrid: {
     type: "hybrid",
+    mode: "buy",
+    leaseMonthly: 0,
+    leaseDown: 0,
+    leaseYears: 3,
     litersPer100: 4.8,
     kwhPer100: 0,
     electricShare: 0,
@@ -59,6 +73,10 @@ export const CAR_DEFAULTS: Record<
   },
   phev: {
     type: "phev",
+    mode: "buy",
+    leaseMonthly: 0,
+    leaseDown: 0,
+    leaseYears: 3,
     litersPer100: 6,
     kwhPer100: 18,
     electricShare: 0.6,
@@ -69,6 +87,10 @@ export const CAR_DEFAULTS: Record<
   },
   ev: {
     type: "ev",
+    mode: "buy",
+    leaseMonthly: 0,
+    leaseDown: 0,
+    leaseYears: 3,
     litersPer100: 0,
     kwhPer100: 16,
     electricShare: 1,
@@ -90,6 +112,7 @@ export const SHARED_DEFAULTS: SharedInputs = {
 export interface CarCost {
   depreciation: number;
   interest: number;
+  lease: number;
   energy: number;
   insurance: number;
   maintenance: number;
@@ -111,14 +134,19 @@ export function monthlyPayment(principal: number, annualRate: number, years: num
 }
 
 export function carCost(car: CarInputs, s: SharedInputs): CarCost {
-  const resaleValue = car.price * Math.pow(car.resaleAfter5, s.years / 5);
-  const depreciation = car.price - resaleValue;
+  const leased = car.mode === "lease";
+  const leaseYears = Math.min(car.leaseYears ?? 3, s.years);
+  const resaleValue = leased ? 0 : car.price * Math.pow(car.resaleAfter5, s.years / 5);
+  const depreciation = leased ? 0 : car.price - resaleValue;
 
-  const down = car.price * car.downShare;
-  const loan = car.price - down;
-  const payment = monthlyPayment(loan, car.loanRate, car.loanYears);
+  const down = leased ? (car.leaseDown ?? 0) : car.price * car.downShare;
+  const loan = leased ? 0 : car.price - down;
+  const payment = leased
+    ? (car.leaseMonthly ?? 0)
+    : monthlyPayment(loan, car.loanRate, car.loanYears);
+  const lease = leased ? down + (car.leaseMonthly ?? 0) * 12 * leaseYears : 0;
   // Interest paid within the ownership period; a longer loan is assumed paid off on sale.
-  const months = Math.min(Math.round(car.loanYears * 12), Math.round(s.years * 12));
+  const months = leased ? 0 : Math.min(Math.round(car.loanYears * 12), Math.round(s.years * 12));
   let balance = loan;
   let interest = 0;
   for (let m = 0; m < months; m++) {
@@ -141,13 +169,16 @@ export function carCost(car: CarInputs, s: SharedInputs): CarCost {
   const totalMonths = Math.round(s.years * 12);
   const rm = Math.pow(1 + s.investReturn, 1 / 12) - 1;
   let missedReturn = down * (Math.pow(1 + s.investReturn, s.years) - 1);
-  for (let m = 1; m <= months; m++)
-    missedReturn += payment * (Math.pow(1 + rm, totalMonths - m) - 1);
+  if (!leased)
+    for (let m = 1; m <= months; m++)
+      missedReturn += payment * (Math.pow(1 + rm, totalMonths - m) - 1);
 
-  const total = depreciation + interest + energy + insurance + maintenance + license + missedReturn;
+  const total =
+    depreciation + interest + lease + energy + insurance + maintenance + license + missedReturn;
   return {
     depreciation,
     interest,
+    lease,
     energy,
     insurance,
     maintenance,

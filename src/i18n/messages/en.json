@@ -6755,6 +6755,12 @@
     "carA": "Car A",
     "carB": "Car B",
     "typeLabel": "Engine type",
+    "mode": "Buy or lease",
+    "modeBuy": "Buy / loan",
+    "modeLease": "Lease",
+    "leaseMonthly": "Monthly lease",
+    "leaseDown": "Lease down payment",
+    "leaseYears": "Lease term (years)",
     "type": {
       "gas": "Petrol",
       "hybrid": "Hybrid",
@@ -6782,6 +6788,7 @@
     "estimatedValue": "Estimated value after {years} years: {amount}",
     "part": {
       "depreciation": "Value lost",
+      "lease": "Lease payments",
       "energy": "Fuel and charging",
       "insurance": "Insurance",
       "maintenance": "Maintenance",

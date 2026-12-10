@@ -6755,6 +6755,12 @@
     "carA": "רכב א׳",
     "carB": "רכב ב׳",
     "typeLabel": "סוג מנוע",
+    "mode": "קנייה או ליסינג",
+    "modeBuy": "קנייה / הלוואה",
+    "modeLease": "ליסינג",
+    "leaseMonthly": "תשלום ליסינג חודשי",
+    "leaseDown": "מקדמה בליסינג",
+    "leaseYears": "תקופת ליסינג (שנים)",
     "type": {
       "gas": "בנזין",
       "hybrid": "היברידי",
@@ -6782,6 +6788,7 @@
     "estimatedValue": "שווי מוערך אחרי {years} שנים: {amount}",
     "part": {
       "depreciation": "ירידת ערך",
+      "lease": "תשלומי ליסינג",
       "energy": "דלק וטעינה",
       "insurance": "ביטוח",
       "maintenance": "טיפולים",
