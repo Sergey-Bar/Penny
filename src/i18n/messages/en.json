@@ -5251,6 +5251,9 @@
     "sources_title": "Sources and fallback",
     "sources_body": "Banks, cards and providers are declared in one registry with fixtures, health and file/manual fallback. Beta sources are labelled in the UI, and a failed source does not block the others.",
     "sources_link": "Manage connections",
+    "sustainability_title": "A sustainable open project",
+    "sustainability_body": "Penny is open source. Optional support, hosting and implementation services can fund the project; the code stays inspectable. Penny does not sell household data, does not run ads and does not require a hosted account.",
+    "sustainability_link": "How the project works",
     "noClaims": "No security claim is a licence, a guarantee of suitability or financial advice. The code, tests and release records are public for inspection."
   },
   "help": {
