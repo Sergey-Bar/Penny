@@ -50,6 +50,8 @@ jobs:
       - run: npm run check:test-focus
       # A file saved with the wrong code page renders replacement characters in the UI and release notes.
       - run: npm run check:encoding
+      # A page that exists in one language only is a dead link for half the readers.
+      - run: npm run check:docs-parity
       # Reviewed dependency pins, registry signatures and critical advisories.
       - run: npm run security:gate
       - run: npm run check:anonymity

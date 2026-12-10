@@ -37,6 +37,7 @@
     "sync:tokens": "node scripts/sync-tokens.mjs",
     "check:test-focus": "node scripts/check-test-focus.mjs",
     "check:encoding": "node scripts/check-encoding.mjs",
+    "check:docs-parity": "node scripts/check-docs-parity.mjs",
     "qa:seed-load": "node scripts/qa/seed-load.mjs",
     "qa:profile-home": "node scripts/qa/profile-home.mjs",
     "qa:chaos": "vitest run tests/chaos",

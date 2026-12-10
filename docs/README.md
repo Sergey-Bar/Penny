@@ -1,6 +1,6 @@
 # Penny documentation
 
-Back to the [README](../README.en.md) ([בעברית](../README.md)). The docs are in English; the README and CONTRIBUTING also come in Hebrew.
+Back to the [README](../README.en.md) ([בעברית](../README.md)). The docs are in English, with a Hebrew index at [README.he.md](README.he.md). The README, CONTRIBUTING and ROADMAP also come in Hebrew.
 
 ## Using Penny
 
@@ -41,4 +41,4 @@ For maintainers and the curious. These are working notes and may lag the code.
 | [strategy/](strategy) | Product direction, market research and gap register |
 | [data-sources-research.md](data-sources-research.md) | Options for fresher data without scraping |
 | [std.md](std.md) | System test documentation (generated) |
-| [usability-test.he.md](usability-test.he.md) | Usability test script (Hebrew) |
+| [usability-test.en.md](usability-test.en.md) | Usability test script (English, [עברית](usability-test.he.md)) |
