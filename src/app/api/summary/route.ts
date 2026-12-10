@@ -28,6 +28,7 @@ import {
 } from "@/lib/finance-period";
 import { israelToday } from "@/server/lib/date-utils";
 import { cashBetween } from "@/server/finance/facts";
+import { viewerExcludedAccounts } from "@/server/lib/account-privacy";
 import type { BudgetSource, CategoryWithData } from "@/lib/types";
 
 /** ?owner= scopes the spend figures to one household member; budgets stay the household's. */
@@ -77,13 +78,25 @@ async function summary(request: Request) {
   const previousBudget = budgetPeriodRange(startDay, shiftBudgetMonthKey(budgetRange.key, -1));
 
   const categories = getAllCategories(workspaceId, "expense");
-  const currentSpend = getCategorySpendInRange(workspaceId, budgetRange.from, budgetToEnd);
+  const hiddenAccounts = viewerExcludedAccounts(request, workspaceId).hidden;
+  const currentSpend = getCategorySpendInRange(
+    workspaceId,
+    budgetRange.from,
+    budgetToEnd,
+    hiddenAccounts,
+  );
   const prevSpend = getCategorySpendInRange(
     workspaceId,
     previousBudget.from,
     `${previousBudget.to}T23:59:59`,
+    hiddenAccounts,
   );
-  const topMerchants = getTopMerchantPerCategory(workspaceId, budgetRange.from, budgetToEnd);
+  const topMerchants = getTopMerchantPerCategory(
+    workspaceId,
+    budgetRange.from,
+    budgetToEnd,
+    hiddenAccounts,
+  );
   // Base plus carry-in plus moves for this household month, never the raw default.
   const effectiveBudgets = getEffectiveBudgets(workspaceId, budgetRange, startDay);
   const needsReviewCounts = getNeedsReviewCountByCategory(workspaceId, from, toEnd);
@@ -305,16 +318,21 @@ async function summary(request: Request) {
     budgetRange: { from: budgetRange.from, to: budgetRange.to, key: budgetRange.key },
     periodTotal,
     transactionCount,
-    monthlySpend: getMonthlySummary(workspaceId, months),
-    topMerchants: getTopMerchants(workspaceId, from, toEnd),
-    categoryBreakdown: getCategoryBreakdown(workspaceId, from, toEnd),
+    monthlySpend: getMonthlySummary(workspaceId, months, hiddenAccounts),
+    topMerchants: getTopMerchants(workspaceId, from, toEnd, 10, hiddenAccounts),
+    categoryBreakdown: getCategoryBreakdown(workspaceId, from, toEnd, hiddenAccounts),
     // New fields for the budgets dashboard:
     categoriesWithData,
     // Spending with no category never reaches a category card; the budget screen shows it as its own row.
-    uncategorized: getUncategorizedSpend(workspaceId, budgetRange.from, budgetToEnd),
+    uncategorized: getUncategorizedSpend(
+      workspaceId,
+      budgetRange.from,
+      budgetToEnd,
+      hiddenAccounts,
+    ),
     totalBudget,
     budgetedSpent,
-    income: cashBetween(workspaceId, from, toEnd).income,
+    income: cashBetween(workspaceId, from, toEnd, hiddenAccounts).income,
     overallPercentSpent,
     timeElapsedPercent,
     daysUntilPayday,

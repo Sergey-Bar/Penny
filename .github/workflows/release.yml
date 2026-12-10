@@ -28,6 +28,13 @@ jobs:
         run: |
           git fetch --no-tags origin main:refs/remotes/origin/main
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - name: The tag is signed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag_sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${GITHUB_REF_NAME}" --jq .object.sha)
+          verified=$(gh api "repos/${GITHUB_REPOSITORY}/git/tags/${tag_sha}" --jq .verification.verified)
+          test "$verified" = "true" || { echo "::error::${GITHUB_REF_NAME} is not a verified signed tag"; exit 1; }
       - run: npm ci --ignore-scripts
         env:
           PUPPETEER_SKIP_DOWNLOAD: "1"
@@ -46,9 +53,30 @@ jobs:
       - run: npm run restore:drill
       - run: npm run security:gate
 
+  # The container users actually run must not carry a fixable HIGH/CRITICAL finding in the release.
+  trivy-image:
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build -t penny:release .
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.2
+          scan-type: image
+          image-ref: penny:release
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          trivyignores: .trivyignore
+          exit-code: "1"
+
   # Same pinned Linux image as the PR visual gate; a release cannot ship an unreviewed screen diff.
   visual:
-    needs: gate
+    needs: [gate, trivy-image]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     container:

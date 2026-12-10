@@ -76,6 +76,32 @@ describe("document apply", () => {
     ).toMatchObject({ n: 0 });
   });
 
+  it("files a refund proposal as an expense credit, never income", async () => {
+    const extraction: DocumentExtraction = {
+      ...base("statement"),
+      transactions: [
+        {
+          date: "2026-12-01",
+          description: "Refund Shop",
+          amount: 25,
+          kind: "income",
+          refund: true,
+          confidence: 0.9,
+        },
+      ],
+    };
+    const id = await inbox("statement", extraction);
+    expect(apply.approveInbox(1, id, { accountId }).created.added).toBe(1);
+    const row = db
+      .getDb()
+      .prepare(
+        "SELECT kind, flow_type AS flowType, charged_amount AS amount FROM transactions WHERE description = 'Refund Shop'",
+      )
+      .get();
+    expect(row).toEqual({ kind: "expense", flowType: "refund", amount: 25 });
+    apply.undoInbox(1, id);
+  });
+
   it("refuses missing, rejected and empty proposals", () => {
     expect(() => apply.approveInbox(1, 99999)).toThrow();
     const empty = repo.createInbox(1, {

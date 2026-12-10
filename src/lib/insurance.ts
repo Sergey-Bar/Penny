@@ -205,3 +205,61 @@ export function sortPolicies(policies: InsurancePolicyView[]): InsurancePolicyVi
 }
 
 const round = (n: number) => Math.round(n * 100) / 100;
+
+/** Covered kinds per insured person, with the monthly cost and the policy names. */
+export interface CoverageRow {
+  kind: InsurancePolicy["kind"];
+  who: string;
+  monthly: number;
+  count: number;
+  names: string[];
+}
+
+export function coverageMap(
+  policies: Pick<InsurancePolicy, "name" | "kind" | "insured" | "monthlyPremium" | "archived">[],
+): CoverageRow[] {
+  const map = new Map<string, CoverageRow>();
+  for (const policy of policies) {
+    if (policy.archived) continue;
+    const who = (policy.insured ?? "").trim();
+    const key = `${who}|${policy.kind}`;
+    const row = map.get(key) ?? { kind: policy.kind, who, monthly: 0, count: 0, names: [] };
+    row.monthly = round(row.monthly + policy.monthlyPremium);
+    row.count++;
+    row.names.push(policy.name);
+    map.set(key, row);
+  }
+  return [...map.values()].sort((a, b) => a.who.localeCompare(b.who) || b.monthly - a.monthly);
+}
+
+/** A missing cover that a household with dependents usually checks: life and disability. */
+export function coverageGaps(
+  policies: Pick<InsurancePolicy, "kind" | "archived">[],
+  hasDependents: boolean,
+): { kind: InsurancePolicy["kind"]; reason: string }[] {
+  const active = policies.filter((policy) => !policy.archived);
+  const gaps: { kind: InsurancePolicy["kind"]; reason: string }[] = [];
+  if (
+    hasDependents &&
+    !active.some((policy) => policy.kind === "life" || policy.kind === "mortgage_life")
+  )
+    gaps.push({ kind: "life", reason: "Dependents usually need life cover." });
+  if (!active.some((policy) => policy.kind === "disability"))
+    gaps.push({
+      kind: "disability",
+      reason: "Income protection is missing; check it against your savings.",
+    });
+  if (!active.some((policy) => policy.kind === "long_term_care"))
+    gaps.push({
+      kind: "long_term_care",
+      reason: "Long-term care is not covered; check the state benefit first.",
+    });
+  return gaps;
+}
+
+/** The statutory cooling-off window for a new policy, and where the rule is published. */
+export const INSURANCE_COOLING_OFF = {
+  days: 15,
+  link: "https://www.gov.il/he/departments/israel_capital_market_insurance",
+  note: "A new policy can usually be cancelled within the cooling-off window; check the policy wording.",
+} as const;

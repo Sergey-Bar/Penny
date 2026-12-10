@@ -1,10 +1,11 @@
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
-import Database from "better-sqlite3";
+import type Database from "better-sqlite3";
 import fs from "node:fs";
 import pkg from "../../../../package.json";
 import path from "node:path";
 import { dataDir } from "@/server/lib/data-dir";
+import { probeDatabase } from "@/server/db/encryption";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +29,7 @@ function databaseFile(): string | undefined {
 function inspect(file: string): DatabaseCheck {
   let probe: Database.Database | undefined;
   try {
-    probe = new Database(file, { readonly: true, fileMustExist: true });
+    probe = probeDatabase(file);
     const { tables } = probe
       .prepare("SELECT count(*) AS tables FROM sqlite_master WHERE type = 'table'")
       .get() as { tables: number };

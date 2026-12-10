@@ -73,10 +73,37 @@ describe("statement import: addition, duplication and overlap", () => {
     expect(count("מזומן 333")).toBe(2);
   });
 
-  it("treats a posting one day later as the same transaction", async () => {
+  it("keeps a posting one day later for review instead of dropping it", async () => {
     await importRows("דיסקונט 444", [row("2025-04-10", "ביטוח", -250)]);
     const shifted = await importRows("דיסקונט 444", [row("2025-04-11", "ביטוח", -250)]);
-    expect(shifted).toMatchObject({ added: 0, duplicates: 1 });
+    expect(shifted).toMatchObject({ added: 1, duplicates: 0 });
+    const flagged = getDb()
+      .prepare(
+        "SELECT needs_review AS needsReview FROM transactions WHERE account_number = 'דיסקונט 444' AND date = '2025-04-11'",
+      )
+      .get() as { needsReview: number };
+    expect(flagged.needsReview).toBe(1);
+  });
+
+  it("keeps a foreign-currency statement in its own currency instead of calling it ILS", async () => {
+    getDb()
+      .prepare(
+        `INSERT INTO accounts (workspace_id, provider, kind, number, label, currency)
+         VALUES (1, 'file', 'bank', 'USD Account', 'USD Account', 'USD')`,
+      )
+      .run();
+    const result = await importRows("USD Account", [row("2025-08-01", "Shop USD", -20)], {
+      currency: "USD",
+    });
+    expect(result).toMatchObject({ added: 1 });
+    const stored = getDb()
+      .prepare(
+        `SELECT charged_currency AS chargedCurrency, original_currency AS originalCurrency,
+                needs_review AS needsReview
+         FROM transactions WHERE account_number = 'USD Account' AND date = '2025-08-01'`,
+      )
+      .get();
+    expect(stored).toEqual({ chargedCurrency: "USD", originalCurrency: "USD", needsReview: 1 });
   });
 
   it("does not dedupe by description alone: a different amount is a different charge", async () => {

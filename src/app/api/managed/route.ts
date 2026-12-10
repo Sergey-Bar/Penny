@@ -1,0 +1,48 @@
+import { handle } from "@/server/lib/api-error";
+import { NextResponse } from "next/server";
+import { currentUser } from "@/server/lib/user-access";
+import {
+  createManagedPerson,
+  listManagedPersons,
+  managedPersonReminder,
+} from "@/server/household/managed";
+import { israelToday } from "@/server/lib/date-utils";
+
+export const dynamic = "force-dynamic";
+
+export const GET = handle("managed", async (request: Request) => {
+  const user = currentUser(request);
+  const people = listManagedPersons(user?.isAdmin ? null : (user?.id ?? -1));
+  return NextResponse.json({
+    people: people.map((person) => ({
+      ...person,
+      reminder: managedPersonReminder(person, israelToday()),
+    })),
+  });
+});
+
+export const POST = handle("managed", async (request: Request) => {
+  const user = currentUser(request);
+  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+  const personName = typeof body?.personName === "string" ? body.personName : "";
+  if (!personName.trim())
+    return NextResponse.json({ error: "personName is required" }, { status: 400 });
+  const role = body?.guardianRole;
+  const poaStatus = body?.poaStatus;
+  const person = createManagedPerson({
+    personName,
+    guardianUserId: user?.id ?? null,
+    guardianRole: role === "viewer" || role === "editor" ? role : "guardian",
+    poaDate: typeof body?.poaDate === "string" ? body.poaDate : null,
+    poaStatus:
+      poaStatus === "none" ||
+      poaStatus === "active" ||
+      poaStatus === "expired" ||
+      poaStatus === "pending"
+        ? poaStatus
+        : "pending",
+    reviewDate: typeof body?.reviewDate === "string" ? body.reviewDate : null,
+    notes: typeof body?.notes === "string" ? body.notes : null,
+  });
+  return NextResponse.json({ person }, { status: 201 });
+});

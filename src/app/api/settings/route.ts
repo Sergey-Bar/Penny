@@ -6,12 +6,15 @@ import { profileFromRequest } from "@/server/db/queries/profiles";
 import { LOCALE_COOKIE } from "@/i18n/routing";
 import { isDemoWorkspace } from "@/server/demo/workspace";
 import { DEMO_BLOCKED_MESSAGE } from "@/server/demo/mode";
+import { mcpWriteEnabled, setMcpWriteEnabled } from "@/server/lib/mcp-write";
 
 export const GET = handle("settings", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
-  return NextResponse.json(
-    getAppSettings(workspaceId, profileFromRequest(request, workspaceId)?.name),
-  );
+  return NextResponse.json({
+    ...getAppSettings(workspaceId, profileFromRequest(request, workspaceId)?.name),
+    // The MCP write switch is a global opt-in; the flag itself never leaves this boolean.
+    mcpWrite: mcpWriteEnabled(),
+  });
 });
 
 export const PUT = handle("settings", async (request: Request) => {
@@ -34,13 +37,18 @@ export const PUT = handle("settings", async (request: Request) => {
     }
   }
   try {
+    if (typeof body.mcpWrite === "boolean") {
+      // A separate global switch; every other field keeps its existing validation below.
+      setMcpWriteEnabled(body.mcpWrite);
+      delete body.mcpWrite;
+    }
     const updated = updateAppSettings(workspaceId, body, profileFromRequest(request, workspaceId));
     if (body.autoSyncEnabled !== undefined || body.autoSyncTime !== undefined) {
       const { reschedule } = await import("@/server/sync/scheduler");
       reschedule();
     }
     const res = NextResponse.json(updated);
-    if (body.language === "en" || body.language === "he") {
+    if (body.language === "en" || body.language === "he" || body.language === "ru") {
       res.cookies.set(LOCALE_COOKIE, body.language, {
         path: "/",
         maxAge: 60 * 60 * 24 * 365,

@@ -14,6 +14,7 @@ export function legacyRow(
   accountId: number,
   accountKind: "bank" | "card" | "other",
   source: "bank" | "card",
+  currency = "ILS",
 ): NormalizedRow {
   const rawSigned = row.amount;
   const amount = Math.abs(row.amount);
@@ -52,7 +53,7 @@ export function legacyRow(
     businessSharePct: 0,
     memo: null,
     originalAmount: amount,
-    originalCurrency: "ILS",
+    originalCurrency: currency.toUpperCase(),
     installmentNumber: null,
     installmentTotal: null,
     identifier: null,

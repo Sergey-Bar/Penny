@@ -82,6 +82,8 @@ export interface Category {
   description: string | null;
   needType: NeedType;
   costType: CostType;
+  /** Input VAT on this expense category is claimable in the business report. */
+  vatDeductible?: boolean;
 }
 
 /** 50/30/20 bucket and how predictable the cost is (only expense leaves use them). */
@@ -338,7 +340,19 @@ export interface Integration {
 
 export interface AppSettings {
   monthsToSync: number;
-  aiProvider: "claude" | "openai" | "ollama" | "codex" | "gemini" | "opencode" | "kilo" | "none";
+  aiProvider:
+    | "claude"
+    | "openai"
+    | "ollama"
+    | "openai_compatible"
+    | "gemini_api"
+    | "bedrock"
+    | "vertex"
+    | "codex"
+    | "gemini"
+    | "opencode"
+    | "kilo"
+    | "none";
   ollamaUrl: string;
   ollamaModel: string;
   showBrowser: boolean;
@@ -359,7 +373,11 @@ export interface AppSettings {
   notifyDesktop: boolean;
   /** Local-only benefit matching in the Benefits tab; the general catalog stays available when off. */
   benefitPersonalization: boolean;
-  language: "en" | "he";
+  language: "en" | "he" | "ru";
+  /** Global opt-in for the MCP draft tools; off by default. */
+  mcpWrite: boolean;
+  /** ISO code the dashboard and reports display; amounts stay normalized to ILS. */
+  baseCurrency: string;
   displayName: string;
   household: Household;
   /** The recommended-setup version this workspace has applied or dismissed; lower = show the one-time card. */
@@ -1119,6 +1137,10 @@ export interface AssetInput {
   /** Fund in the Finance Ministry's public data, for pension / study / provident funds. */
   fundId?: number | null;
   fundSource?: FundSource | null;
+  /** 0–100. The rest belongs to another household member or a third party. */
+  ownershipSharePct?: number;
+  /** How the household came to own it: self, joint, gift, inherited or other. */
+  origin?: "self" | "joint" | "gift" | "inherited" | "other";
 }
 
 export interface Asset extends AssetInput {
@@ -1415,6 +1437,10 @@ export interface Account {
   currency: string;
   isManual: boolean;
   archived: boolean;
+  /** 0–100. The rest belongs to another household member or a third party. */
+  ownershipSharePct: number;
+  /** How the household came to own it: self, joint, gift, inherited or other. */
+  origin: "self" | "joint" | "gift" | "inherited" | "other";
   createdAt: string;
   updatedAt: string;
 }

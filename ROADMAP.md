@@ -39,7 +39,7 @@
 
 ## 3. Current state
 
-**Version:** `1.4.0` (2026-12-07).
+**Version:** `2.0.0` (2026-12-10).
 
 **Already strong:**
 - 18 Israeli banks and card companies, file import, OFX, smart sheets.

@@ -21,11 +21,25 @@ export function AccessPanel() {
     [username, setUsername] = useState(""),
     [password, setPassword] = useState(""),
     [busy, setBusy] = useState(false),
-    [ack, setAck] = useState(false);
+    [ack, setAck] = useState(false),
+    [challenge, setChallenge] = useState<string | null>(null),
+    [twoFactorCode, setTwoFactorCode] = useState(""),
+    [setup, setSetup] = useState<{
+      secret: string;
+      otpauthUrl: string;
+      recoveryCodes: string[];
+    } | null>(null),
+    [disableOpen, setDisableOpen] = useState(false);
   async function submit(body: Record<string, unknown>, reload = false) {
     setBusy(true);
     try {
-      await accessAction(body);
+      const result = await accessAction(body);
+      if (result.twoFactor && result.challenge) {
+        setChallenge(result.challenge);
+        setPassword("");
+        setTwoFactorCode("");
+        return;
+      }
       setPassword("");
       setName("");
       setUsername("");
@@ -37,6 +51,70 @@ export function AccessPanel() {
       } else toast.success(tr("saved"));
     } catch {
       toast.error(tr("couldNotCompleteCheck"));
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function finishTwoFactor() {
+    if (!challenge) return;
+    setBusy(true);
+    try {
+      await accessAction({ action: "login-2fa", challenge, code: twoFactorCode });
+      setChallenge(null);
+      setTwoFactorCode("");
+      setActiveWorkspaceId(null);
+      await qc.invalidateQueries();
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full reload drops the old workspace's cached data
+      window.location.assign("/");
+    } catch {
+      toast.error(tr("invalidCode"));
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function startTwoFactorSetup() {
+    setBusy(true);
+    try {
+      const result = await accessAction({ action: "2fa-setup" });
+      if (result.secret && result.otpauthUrl && result.recoveryCodes) {
+        setSetup({
+          secret: result.secret,
+          otpauthUrl: result.otpauthUrl,
+          recoveryCodes: result.recoveryCodes,
+        });
+        setTwoFactorCode("");
+      }
+    } catch {
+      toast.error(tr("couldNotCompleteCheck"));
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function enableTwoFactor() {
+    setBusy(true);
+    try {
+      await accessAction({ action: "2fa-enable", code: twoFactorCode });
+      setSetup(null);
+      setTwoFactorCode("");
+      await qc.invalidateQueries();
+      toast.success(tr("enabledNow"));
+    } catch {
+      toast.error(tr("invalidCode"));
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function disableTwoFactor() {
+    setBusy(true);
+    try {
+      await accessAction({ action: "2fa-disable", password, code: twoFactorCode });
+      setDisableOpen(false);
+      setPassword("");
+      setTwoFactorCode("");
+      await qc.invalidateQueries();
+      toast.success(tr("disabledNow"));
+    } catch {
+      toast.error(tr("invalidCode"));
     } finally {
       setBusy(false);
     }
@@ -54,7 +132,44 @@ export function AccessPanel() {
       </h1>
       {!isLogin && <p className="text-muted-foreground">{tr("permissionsApplyToA")}</p>}
       {isSetup && <p className="rounded-2xl bg-muted p-4">{tr("creatingTheFirstUser")}</p>}
-      {(canCreate || isLogin) && (
+      {challenge && (
+        <form
+          className="space-y-4 rounded-3xl border bg-card p-6"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void finishTwoFactor();
+          }}
+        >
+          <h2 className="text-lg font-semibold">{tr("twoFactorRequired")}</h2>
+          <p className="text-sm text-muted-foreground">{tr("twoFactorPrompt")}</p>
+          <label className="grid gap-2 text-sm">
+            {tr("codeLabel")}
+            <Input
+              required
+              autoComplete="one-time-code"
+              inputMode="numeric"
+              value={twoFactorCode}
+              onChange={(e) => setTwoFactorCode(e.target.value)}
+            />
+          </label>
+          <div className="flex gap-2">
+            <Button type="submit" disabled={busy || twoFactorCode.trim().length < 6}>
+              {tr("verify")}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => {
+                setChallenge(null);
+                setTwoFactorCode("");
+              }}
+            >
+              {tr("cancel")}
+            </Button>
+          </div>
+        </form>
+      )}
+      {(canCreate || isLogin) && !challenge && (
         <form
           className="space-y-4 rounded-3xl border bg-card p-6"
           onSubmit={(e) => {
@@ -139,6 +254,128 @@ export function AccessPanel() {
             {tr("signOut")}
           </Button>
         </div>
+      )}
+      {data.user && (
+        <section className="space-y-3 rounded-2xl border bg-card p-5">
+          <h2 className="text-xl font-semibold">{tr("twoFactor")}</h2>
+          {data.twoFactor?.enabled ? (
+            <>
+              <p className="text-sm text-muted-foreground">
+                {tr("twoFactorEnabled", { count: data.twoFactor.recoveryCodesLeft })}
+              </p>
+              {!disableOpen ? (
+                <Button variant="outline" disabled={busy} onClick={() => setDisableOpen(true)}>
+                  {tr("disableTwoFactor")}
+                </Button>
+              ) : (
+                <form
+                  className="grid gap-3 sm:grid-cols-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void disableTwoFactor();
+                  }}
+                >
+                  <label className="grid gap-2 text-sm">
+                    {tr("passwordLabel")}
+                    <Input
+                      type="password"
+                      required
+                      autoComplete="current-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                  </label>
+                  <label className="grid gap-2 text-sm">
+                    {tr("codeLabel")}
+                    <Input
+                      required
+                      autoComplete="one-time-code"
+                      value={twoFactorCode}
+                      onChange={(e) => setTwoFactorCode(e.target.value)}
+                    />
+                  </label>
+                  <div className="flex gap-2 sm:col-span-2">
+                    <Button type="submit" variant="destructive" disabled={busy}>
+                      {tr("deactivate")}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => {
+                        setDisableOpen(false);
+                        setPassword("");
+                        setTwoFactorCode("");
+                      }}
+                    >
+                      {tr("cancel")}
+                    </Button>
+                  </div>
+                </form>
+              )}
+            </>
+          ) : setup ? (
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground">{tr("twoFactorSetupHint")}</p>
+              <p className="text-sm">
+                {tr("secretKey")}{" "}
+                <code className="rounded bg-muted px-2 py-1 text-xs">{setup.secret}</code>
+              </p>
+              <a
+                className="text-sm underline underline-offset-4"
+                href={setup.otpauthUrl}
+                rel="noreferrer"
+              >
+                {tr("openAuthenticator")}
+              </a>
+              <div>
+                <p className="text-sm font-medium">{tr("recoveryCodes")}</p>
+                <p className="text-xs text-muted-foreground">{tr("recoveryCodesHint")}</p>
+                <ul className="mt-2 grid grid-cols-2 gap-1 font-mono text-sm">
+                  {setup.recoveryCodes.map((code) => (
+                    <li key={code}>{code}</li>
+                  ))}
+                </ul>
+              </div>
+              <form
+                className="flex flex-wrap items-end gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void enableTwoFactor();
+                }}
+              >
+                <label className="grid gap-2 text-sm">
+                  {tr("codeLabel")}
+                  <Input
+                    required
+                    autoComplete="one-time-code"
+                    value={twoFactorCode}
+                    onChange={(e) => setTwoFactorCode(e.target.value)}
+                  />
+                </label>
+                <Button type="submit" disabled={busy || twoFactorCode.trim().length < 6}>
+                  {tr("activate")}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    setSetup(null);
+                    setTwoFactorCode("");
+                  }}
+                >
+                  {tr("cancel")}
+                </Button>
+              </form>
+            </div>
+          ) : (
+            <>
+              <p className="text-sm text-muted-foreground">{tr("twoFactorDesc")}</p>
+              <Button disabled={busy} onClick={() => void startTwoFactorSetup()}>
+                {tr("enableTwoFactor")}
+              </Button>
+            </>
+          )}
+        </section>
       )}
       {data.user?.isAdmin && (
         <section className="space-y-4">

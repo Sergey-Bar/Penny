@@ -14,7 +14,7 @@ const previous = {
 };
 
 const tsHost = "penny.tailnet.ts.net";
-const marker = "tailscale.com/s/serve-headers";
+const marker = "https://tailscale.com/s/serve-headers";
 
 beforeAll(() => {
   fs.writeFileSync(path.join(dataDir, ".app-lock.json"), "{}");

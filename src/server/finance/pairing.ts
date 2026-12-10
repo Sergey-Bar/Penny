@@ -19,6 +19,13 @@ const TRANSFER_WINDOW_DAYS = 3;
 // Transfers move the same amount twice. A few agorot of rounding is normal, a percent is not.
 const amountTolerance = (amount: number) => Math.max(0.05, Math.abs(amount) * 0.005);
 const LOAN_TEXT = /הלוואה|הלוואת|\bloan\b/i;
+// Salary, rent, pension and benefits are one-sided movements that can share an amount with a real
+// transfer. They are never evidence of a transfer between our own accounts.
+const SALARY_RENT_TEXT =
+  /משכורת|שכר\s*עבודה|שכר\s*חודש|שכר\s*דירה|שכירות|rent|salary|payroll|wage|קצבת\s*פנסיה|קצבת\s*זקנה|קצבת\s*ילדים|pension|allowance/i;
+// Words that describe moving money rather than buying something. At least one side needs one.
+const TRANSFER_TEXT =
+  /העבר[הת]?|בין\s*חשבונות|מעבר\s*כספים|transfer|internal\s*transfer|הפקדה|משיכה|bit\b|paybox/i;
 
 interface Row {
   id: number;
@@ -154,6 +161,8 @@ export function reconcileFlows(workspaceId: number): FlowReconcileResult {
     }
 
     // 2. Transfers between our own bank accounts: opposite amounts, different accounts, close dates.
+    // Amount and date alone are not enough (a salary and a rent payment can match); require
+    // transfer wording or the same merchant, and never pair a salary/rent-like row.
     const negatives = rows.filter(
       (r) =>
         r.amount < 0 &&
@@ -169,24 +178,43 @@ export function reconcileFlows(workspaceId: number): FlowReconcileResult {
         r.transferPairId == null,
     );
     const used = new Set<number>();
+    const markReview = db.prepare(
+      `UPDATE transactions SET needs_review = 1, updated_at = datetime('now')
+       WHERE id = ? AND workspace_id = ?`,
+    );
     for (const positive of positives) {
+      if (SALARY_RENT_TEXT.test(positive.description)) continue;
       const tolerance = amountTolerance(positive.amount);
-      const candidate = negatives
-        .filter(
-          (n) =>
-            !used.has(n.id) &&
-            n.account !== positive.account &&
-            Math.abs(Math.abs(n.amount) - positive.amount) <= tolerance &&
-            Math.abs(daysBetween(n.date, positive.date)) <= TRANSFER_WINDOW_DAYS,
-        )
-        .sort(
-          (a, b) =>
-            Math.abs(Math.abs(a.amount) - positive.amount) -
-              Math.abs(Math.abs(b.amount) - positive.amount) ||
-            Math.abs(daysBetween(a.date, positive.date)) -
-              Math.abs(daysBetween(b.date, positive.date)),
-        )[0];
-      if (!candidate) continue;
+      const nearby = negatives.filter(
+        (n) =>
+          !used.has(n.id) &&
+          !SALARY_RENT_TEXT.test(n.description) &&
+          n.account !== positive.account &&
+          Math.abs(Math.abs(n.amount) - positive.amount) <= tolerance &&
+          Math.abs(daysBetween(n.date, positive.date)) <= TRANSFER_WINDOW_DAYS,
+      );
+      if (nearby.length === 0) continue;
+      const positiveTransfer = TRANSFER_TEXT.test(positive.description);
+      const ranked = nearby
+        .map((row) => {
+          const merchant = merchantScore(row.description, positive.description);
+          const transfer = positiveTransfer || TRANSFER_TEXT.test(row.description);
+          const gap = Math.abs(daysBetween(row.date, positive.date));
+          const evidence = merchant > 0 && transfer ? 3 : transfer ? 2 : merchant > 0 ? 1 : 0;
+          return { row, merchant, transfer, gap, evidence };
+        })
+        // A merchant match on the same/next day is enough; an explicit transfer word buys the
+        // full three-day window. No wording and no merchant match is not a transfer.
+        .filter((r) => r.evidence > 0 && (r.transfer || r.gap <= 1))
+        .sort((a, b) => b.evidence - a.evidence || a.gap - b.gap)[0];
+      if (!ranked) {
+        // The amounts and dates line up but nothing says these are the same movement. Keep both
+        // rows visible for a person instead of silently removing a real expense from spending.
+        markReview.run(nearby[0].id, workspaceId);
+        markReview.run(positive.id, workspaceId);
+        continue;
+      }
+      const candidate = ranked.row;
       const before = [snapshot(candidate), snapshot(positive)];
       used.add(candidate.id);
       linkTransfer.run(candidate.id, candidate.id, workspaceId);

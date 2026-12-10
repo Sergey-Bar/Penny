@@ -106,12 +106,23 @@ matters. Older backups of the data folder still hold the old plaintext key.
 **Open:** store the key in the OS keychain (Windows DPAPI/Credential Manager, macOS Keychain, libsecret)
 as an alternative for users who do not want a passphrase.
 
-## 4. Database at rest
+## 4. Database at rest (`src/server/db/encryption.ts`)
 
-Transactions, balances, merchants and notes are plaintext SQLite. Column encryption would break
-search, sorting and aggregation in SQL; SQLCipher (`better-sqlite3-multiple-ciphers`) is the clean
-route and pairs with the key work above. **Open.** Until then the privacy page tells users to enable
-BitLocker/FileVault.
+Transactions, balances, merchants and notes are encrypted with SQLCipher through
+`better-sqlite3-multiple-ciphers` (installed as the `better-sqlite3` alias). The key is a random
+32-byte value in `<data>/.db-key` (0600 on POSIX, current-user ACL on Windows), deliberately separate
+from `.encryption-key`: the server must open the database before it can show the app-lock screen.
+A fresh install creates the key and encrypts from the first write. An older plaintext install is
+rekeyed in place on the first start; a plaintext copy exists only until the encrypted file passes
+`quick_check`, then it is deleted. A missing or wrong key refuses to start with an actionable message
+and never falls back to plaintext. Portable backups include the database key so they restore on
+another install. **Built.** (OS-keychain storage remains an optional improvement; the owner-only key
+file is the supported default.)
+Before this, `/api/health` and `/api/health/ready` probe the file read-only with the same key, and
+hourly snapshots (`VACUUM INTO`) stay encrypted with that key.
+
+Rollback: v2 → v1.4 is restore-the-pre-upgrade-backup. A code-only downgrade cannot read the
+encrypted file; the plaintext `.pre-cipher` copy is a crash fallback, not a supported rollback.
 
 On an always-on self-host server, full-disk LUKS is **required**:
 [`self-host-remote.md`](self-host-remote.md) documents the recovery key, TPM2 auto-unlock and the boot
@@ -147,6 +158,14 @@ and memo pass through `redact()`, so account, card and ID digits and emails neve
 help categorisation). **Fixed.** Names in transfer descriptions (for example a person's name in a bank
 transfer) no longer go out: a cloud prompt keeps only the transfer's kind ("העברה", "bit") and drops the name. Turning on a
 cloud provider needs a consent checkbox that lists exactly what is sent. **Fixed.** The "ask" feature sends aggregates; review it in the same pass.
+
+## 7a. MCP server (read-only by default, drafts for writes)
+
+The MCP server (scripts/mcp.mjs) is a local stdio server. It reads only the GET paths in MCP_READ_PATHS (the proxy allows its local token on exactly those paths and nowhere else). Its token is 32 random bytes in the data folder, readable only by the owner.
+
+Writes are a global opt-in (mcp_write, off by default, Settings > AI > MCP write). When on, the server advertises one extra tool, penny_suggest_write, with five allowed tools: set a category, add a manual cash transaction, create a rule, add a note, add tags. Every call creates a pending row in mcp_drafts; **nothing is applied until a person approves it in the Inbox**. Approval calls the same query the screen uses and writes one `audit_log` row with `actor: mcp` plus an undo payload. Rejecting writes nothing.
+
+There is no delete, no money movement, no settings change and no credential access. The proxy allows the token on GET /api/mcp/drafts, POST /api/mcp/drafts and PATCH /api/mcp/drafts/:id only; the routes themselves refuse everything with the flag off. Tests: 	ests/mcp.test.ts, 	ests/mcp-drafts.test.ts.
 
 ## 8. Screen privacy
 

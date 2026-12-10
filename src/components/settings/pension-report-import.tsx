@@ -7,6 +7,7 @@ import { FileUp } from "lucide-react";
 import { InfoTip } from "@/components/ui/info-tip";
 import { importPensionReport, listPensionReports } from "@/lib/api";
 import { parsePensionReportCsv } from "@/lib/pension-report-csv";
+import { parseClearingHouseCsv } from "@/lib/pension-clearing";
 import { formatLastSync } from "@/lib/formatters";
 import { useFormatterLabels } from "@/lib/i18n-data";
 import { shekels } from "@/lib/money";
@@ -24,7 +25,10 @@ export function PensionReportImport() {
     mutationFn: async (file: File) => {
       const text = await file.text();
       if (file.name.toLowerCase().endsWith(".csv")) {
-        const report = parsePensionReportCsv(text);
+        // The official clearing-house export has its own headers and product names; try the agent
+        // CSV first and fall back to the clearing-house mapping so one upload button covers both.
+        const parsed = parsePensionReportCsv(text);
+        const report = typeof parsed === "string" ? parseClearingHouseCsv(text) : parsed;
         if (typeof report === "string") throw new Error(report);
         return importPensionReport(report);
       }

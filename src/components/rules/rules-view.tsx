@@ -16,6 +16,7 @@ import {
   getCategories,
   listRules,
   previewRule,
+  undoRuleApplication,
 } from "@/lib/api";
 import { translateCategoryName } from "@/lib/i18n-data";
 import type { Rule } from "@/server/rules/engine";
@@ -86,7 +87,7 @@ export function RulesView() {
       return;
     }
     try {
-      const { applied } = await createRuleWithPast(
+      const { applied, undoToken } = await createRuleWithPast(
         {
           field,
           op,
@@ -96,7 +97,19 @@ export function RulesView() {
         },
         applyToPast,
       );
-      if (applied > 0) toast(t("appliedPast", { count: applied }));
+      if (applied > 0) {
+        toast(t("appliedPast", { count: applied }), {
+          action: undoToken
+            ? {
+                label: t("undo"),
+                onClick: () =>
+                  void undoRuleApplication(undoToken)
+                    .then(refresh)
+                    .catch((e: unknown) => toast.error(e instanceof Error ? e.message : String(e))),
+              }
+            : undefined,
+        });
+      }
       setValue("");
       refresh();
     } catch {

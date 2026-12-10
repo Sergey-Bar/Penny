@@ -1,0 +1,135 @@
+# Penny v2.0.0 release record
+
+**Status:** in progress · **Branch:** `release/v2.0.0` from signed tag `v1.4.0` (`a753bcf1`)
+**Target:** v2.0.0 · **Plan:** `1796688094640-penny-v2-premium-comprehensive.md`
+**Claim:** engineering/design 10/10 against the automated gate matrix below. Never "market 10/10".
+
+This file is the release evidence log. A row is green only when the command in the cell has run on
+the release candidate and the evidence is committed under `qa/` or linked here. A gate that cannot
+run blocks the tag; it is not waived. Update the measured value, not the intent.
+
+## Gate matrix
+
+| Area           | Gate                                                                                                                      | Command / evidence                                                                                  | Current |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------- |
+| Correctness    | 0 open P0/P1; 0 money-consistency failures; 0 unresolved integrity mismatches                                             | `npm run test:money`, `npm run test:integrity`, aggregate-consistency suite                         | Pending |
+| UX             | One Home, one nav graph, every page ≤2 clicks; all 10 search tasks pass                                                   | `npm run test:navigation`, `npm run test:search-tasks`                                              | Pending |
+| Design         | One token source; 100% of money via `<Money>`; 0 component hex colours; 0 arbitrary text sizes; 3 state components only   | `npm run check:tokens`, `npm run check:design-invariants`                                           | Pending |
+| Visual         | 40 routes × he/en/ru × light/dark, 0 unapproved diffs, includes `/benefits` `/tax` `/pension` `/debt` `/housing` `/vault` | `npm run visual` in `mcr.microsoft.com/playwright:v1.64.1-noble`                                    | Pending |
+| Accessibility  | 0 serious/critical axe; rendered contrast AA; keyboard P0 paths                                                           | `npm run test:a11y`, `npm run test:contrast`                                                        | Pending |
+| Performance    | p95 ≤500 ms at 36k rows / 1 connection / 10 s; no >10% regression; LCP ≤1.5 s p75 on 5 screens; charts out of initial JS  | `npm run check:perf`, `npm run check:bundle`, `npm run check:lcp`                                   | Pending |
+| Reliability    | restore drill, chaos 6/6, 600 s soak 0 errors, upgrade v1.4→v2, SQLCipher migration + rollback                            | `npm run restore:drill`, `npm run qa:chaos`, `npm run test:soak`, `npm run test:upgrade-v2`         | Pending |
+| Security       | 0 High/Critical audit; Trivy 0 fixable High/Critical; signed tag verified; 2FA; encrypted DB; no Telegram/accountant leak | `npm run security:gate`, `npm run security:image`, `npm run test:2fa`, `npm run test:db-encryption` | Pending |
+| Coverage       | server 90/90 aggregate + critical files 90/90; premium components 90/90; expanded mutation ≥90                            | `npm run test:coverage`, `npm run test:coverage:components`, `npm run test:mutation`                | Pending |
+| i18n           | he/en/ru key parity; no raw keys; no hardcoded copy; RTL/LTR visual                                                       | `npm run test:i18n`, visual matrix                                                                  | Pending |
+| Issues         | 0 open GitHub issues; ledger covers all 132                                                                               | `npm run check:issues`                                                                              | Pending |
+| Install/update | source, Docker, Windows, macOS, Linux service, desktop; update + rollback                                                 | `npm run qa:install`                                                                                | Pending |
+| Docs/release   | README/ROADMAP/CHANGELOG/docs/website consistent; release notes from CHANGELOG                                            | `npm run check:release`, docs link check                                                            | Pending |
+
+**Latest measured state (commit `2440cee8`, 2026-12-08):** `npm run qa:all` is green — 5,997 unit
+tests passed / 1 skipped, 327 component tests passed, server coverage 95.92 / 90.10 / 96.61 /
+97.45, component lines 21.68, security gate green. The remaining Pending rows (visual, a11y,
+performance, reliability, install matrix) have not been run on this batch, and `check:issues`
+correctly reports 6 open issues. External dependencies D1–D6 block the tag.
+
+## Release ritual (order)
+
+1. Feature freeze on `release/v2.0.0`; run the full gate matrix above on the release commit.
+2. Upgrade tests: v1.0.0, v1.1.3, v1.2.0, v1.3.0 and v1.4.0 → v2.0.0, including SQLCipher migration
+   and documented rollback (restore the pre-upgrade backup; code-only rollback is not supported
+   across the encryption boundary).
+3. Install matrix: source, Docker, Windows, macOS, Linux service, desktop; update and rollback.
+4. Run visual/a11y/perf/security/ZAP/Sonar evidence in the pinned environments.
+5. `npm run check:issues` must report zero open GitHub issues and a complete ledger.
+6. Bump `package.json`, `package-lock.json`, `sonar-project.properties`, `ROADMAP.md`,
+   `CHANGELOG.md`, README/docs and the generated website pages.
+7. Sign and push the tag; the release workflow is the only publisher; verify stable download links.
+8. Publish this file with the measured scorecard and the external gaps below.
+
+## Explicit external gaps / non-gates
+
+These are recorded, not hidden. See `docs/qa/v2-external-dependencies.md` for owners and evidence.
+
+- Human usability study is not a release gate; the claim is engineering/design 10/10 only.
+- External penetration test is not a gate in this cycle; internal ASVS L2, ZAP and Sonar evidence
+  stand in. Record as an accepted external gap.
+- Native Russian linguistic review (#367) is a release **dependency**, not a non-gate. Machine
+  translation alone does not satisfy the issue.
+- Market "10/10" is never claimed.
+
+## Evidence log
+
+Append one section per gate run. Keep the command, the commit, the environment and the measured
+numbers. Do not paste claims without an artifact path.
+
+### Baseline — v1.4.0 (`a753bcf1`, 2026-12-08)
+
+Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 release record:
+
+- Tests: 6,023 unit + 321 component tests.
+- Coverage: server 96.26 statements / 90.80 branches / 96.89 functions / 97.73 lines; all-component
+  lines 22.93; named P0 components at 90/90 except documented import-workbench branch variance.
+- E2E: full-route 240 passed / 0 failed / 0 flaky; a11y 39/39; visual 81/81 in the pinned image.
+- Reliability: chaos 6/6; restore drill 1,000 transactions / 110 migrations / 3.1 s.
+- Security: `security:gate` green, 0 High/Critical; six moderate glob/rimraf advisories accepted to
+  2027-03-01; Trivy image 0 fixable HIGH/CRITICAL (139 unfixable accepted).
+- Open issues: 132, matching the program ledger exactly.
+- Known invalid baseline: `qa/reports/load.json` was captured with 10 connections (451/460 ms p95).
+  It must be replaced with the 36k rows / 1 connection / 10 s profile before v2 perf claims.
+
+### MCP write drafts — 2026-12-09
+
+- `mcp_write` is a global opt-in, off by default (Settings > AI > MCP write) with the five allowed
+  tools named and a plain warning. Off means the MCP server advertises only the read tools.
+- `src/server/mcp/drafts.ts` stores a draft in `mcp_drafts`; the Inbox shows it and the person
+  approves or rejects. Approving applies through the same query as the screen and writes one
+  `audit_log` row with `actor: mcp` and an undo payload; rejecting writes nothing.
+- The proxy allows the local MCP token on `GET/POST /api/mcp/drafts` and
+  `PATCH /api/mcp/drafts/:id` only; the routes refuse with the flag off. No delete, no money
+  movement, no settings and no credentials.
+- Evidence: `tests/mcp-drafts.test.ts` (8), `tests/mcp.test.ts` (write-tool exposure and refusal),
+  route manifest and authz matrix (672). `docs/security.md` §7a.
+
+### Domain engines and cockpits — 2026-12-08 (`85b86e4a`)
+
+- Pension clearing-house parser with product mapping (pension/provident/study fund/managers
+  insurance), masked policy numbers, duplicate identity and a mismatch check; the existing pension
+  upload falls back to it for the official export. Tests: `tests/pension-clearing.test.ts`.
+- Tax center engine: 2026 capital-gains rate, surtax parameter, real vs nominal gain, loss offset
+  and carry-forward, what-if sale, form checklists (135/867/1320/1325/46/credit points) with year
+  and source. Tests: `tests/tax-center-v2.test.ts`.
+- Pension liquidity and household retirement income from fund annuities, National Insurance and
+  other annuities; missing data stays missing; FI uses the computed figure only when at least one
+  source is known. Tests: `tests/retirement-income.test.ts`.
+- Form 161d estimate: ₪9,430 ceiling, 57.5%, ₪976,005 basket, 1.35 combination formula; tests
+  `tests/form-161d.test.ts`.
+- Debt cockpit (`/debt`) and housing cockpit (`/housing`) with purchase-tax brackets for 2026,
+  closing costs, LTV/PTI/stress test, ownership costs, rental yield and sale proceeds.
+- Payslip decoder (`/payslip`) with line explanations and month comparison.
+- Corporate actions (dividends, withholding, splits), household privacy/consent/separation dry-run,
+  managed-person POA report, tag budgets, safe-to-spend/rollover, shared/recurring goals, calendar
+  heatmap, portfolio analytics, card billing month, ISO currency list and AI provider presets.
+- Local connector contract v1 + reference connector + docs; MCP write-model with flag off by
+  default, scoped tokens, draft approval and audit.
+- Evidence: `npm run qa:all` green on `2440cee8`: 5,997 unit tests passed / 1 skipped; 321
+  component tests passed; server coverage 95.93 / 90.09 / 96.65 / 97.45; component lines 22.03;
+  typecheck, lint, format, encoding, tokens, release, knip, OpenAPI, test-focus and security gate
+  green.
+
+### Programme progress — 2026-12-08
+
+- Phase 0: `release/v2.0.0` opened from `v1.4.0`; CHANGELOG scoped; QA artifacts and the 132-issue
+  ledger created; `check:issues --coverage-only` green.
+- Phase 1A: money/import rules landed — normalized views (113), flow-type trigger fix (114), FX
+  conversion for Financy/PayPal/Moneytor balances and statements, personal-share aggregates,
+  refund semantics, possible-duplicate review, safe rules with undo, VAT deductibility + patur
+  ceiling, scheduled price alerts, Moneytor asset kinds, newer-`as_of` balance guard.
+  Evidence: `npm run test:unit` 6,092 passed / 1 skipped; aggregate consistency matrix passes.
+- Phase 1B: SQLCipher database at rest (`112`/encryption module, vercel alias driver), portable
+  backup carries the DB key, health/hourly snapshots open with the key; TOTP 2FA with hashed
+  recovery codes, lockout, replay protection and audit (`115`); Telegram `/accountant` respects
+  hide-amounts; pension error screenshots are opt-in only. Evidence: `test:db-encryption`,
+  `test:2fa`, backup tests.
+- Verified closures: 62 of the 132 issues are closed with evidence comments; remaining work is the
+  larger product epics. `npm run qa:all` green on 2026-12-08: 6,092 unit tests and 321 component
+  tests passed; server coverage 96.02 / 90.47 / 96.75 / 97.51; security gate green; knip clean.

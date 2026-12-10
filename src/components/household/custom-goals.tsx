@@ -465,6 +465,15 @@ export function CustomGoals() {
                             <bdi className="font-semibold tabular-nums">{Math.round(pct)}%</bdi>
                           </span>
                         </p>
+                        {g.accountShares && g.accountShares.length > 0 && (
+                          <p className="mt-1 text-caption text-pretty text-muted-foreground">
+                            {t("sharesLine", {
+                              accounts: g.accountShares
+                                .map((share) => `${share.name} ${Math.round(share.sharePct)}%`)
+                                .join(" · "),
+                            })}
+                          </p>
+                        )}
                         {trial?.id === g.id && (
                           <div className="mt-3 space-y-2 rounded-lg border border-dashed border-border p-3">
                             <p className="text-footnote text-muted-foreground">{t("tryHint")}</p>

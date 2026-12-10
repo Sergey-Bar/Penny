@@ -4,6 +4,11 @@ import { ApiError } from "@/server/lib/api-error";
 import { randomBytes, scryptSync, timingSafeEqual, createHash } from "node:crypto";
 import { getDb } from "@/server/db";
 import { getRemoteAccess } from "@/server/remote-access/config";
+import {
+  consumeTwoFactorChallenge,
+  createTwoFactorChallenge,
+  twoFactorStatus,
+} from "@/server/lib/two-factor";
 export const USER_COOKIE = "penny-user";
 export type AppUser = { id: number; name: string; username: string; isAdmin: boolean };
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
@@ -144,12 +149,28 @@ export function newSession(userId: number, meta: SessionMeta = {}) {
     );
   return token;
 }
-export function loginUser(
+/** Password check for sensitive settings changes; never creates a session. */
+export function checkUserPassword(userId: number, password: unknown): boolean {
+  if (typeof password !== "string" || password.length > 200) return false;
+  const row = getDb()
+    .prepare("SELECT password_hash AS hash FROM app_users WHERE id = ? AND disabled = 0")
+    .get(userId) as { hash: string } | undefined;
+  if (!row) return false;
+  return verifyPassword(password, row.hash);
+}
+
+export type AuthenticationResult = { token: string } | { challenge: string };
+
+/**
+ * Checks the password. A user with a second factor gets a short-lived challenge instead of a
+ * session; the caller must finish with `loginWithTwoFactor`.
+ */
+export function authenticate(
   username: unknown,
   password: unknown,
   ip = "local",
   meta: Omit<SessionMeta, "ip"> = {},
-) {
+): AuthenticationResult {
   if (
     typeof username !== "string" ||
     username.length > 50 ||
@@ -200,7 +221,40 @@ export function loginUser(
       hashPassword(password, randomBytes(16).toString("hex")),
       user.id,
     );
-  return newSession(user.id, { ...meta, ip });
+  if (twoFactorStatus(user.id).enabled) {
+    return { challenge: createTwoFactorChallenge(user.id, ip) };
+  }
+  return { token: newSession(user.id, { ...meta, ip }) };
+}
+
+/** Backwards-compatible helper for callers that have no second-factor flow (tests, CLI). */
+export function loginUser(
+  username: unknown,
+  password: unknown,
+  ip = "local",
+  meta: Omit<SessionMeta, "ip"> = {},
+): string {
+  const result = authenticate(username, password, ip, meta);
+  if ("challenge" in result) throw new ApiError("Two-factor code required", 401);
+  return result.token;
+}
+
+/** Finishes a two-factor login after the challenge and the TOTP or recovery code verify. */
+export function loginWithTwoFactor(
+  challenge: unknown,
+  code: unknown,
+  meta: Omit<SessionMeta, "ip"> = {},
+): string {
+  if (typeof challenge !== "string" || typeof code !== "string") {
+    throw new ApiError("Invalid two-factor code", 401);
+  }
+  const outcome = consumeTwoFactorChallenge(challenge, code);
+  if (!outcome) throw new ApiError("Invalid or expired two-factor code", 401);
+  getDb().prepare("DELETE FROM access_attempts WHERE username=?").run(outcome.username);
+  getDb()
+    .prepare("INSERT INTO access_audit(user_id, action) VALUES (?, 'login-2fa')")
+    .run(outcome.userId);
+  return newSession(outcome.userId, { ...meta, ip: outcome.ip ?? "local" });
 }
 export function endUserSession(request: Request) {
   const token = cookieToken(request);
@@ -220,14 +274,14 @@ export function allowedMemberRoute(path: string, method: string, role: "viewer" 
     return method === "GET" || role === "editor" || (path === "/api/pip/chat" && method === "POST");
   }
   const reads =
-    /^\/api\/(home|summary|cash-ahead|balance-forecast|control|plan|assets|fi|overview|recap|resilience|wellbeing|suggestions|insights|periodic|person-loans|budgets|categories|transactions|trash|payees|reconciliation|reports|alerts|trackers|insurance|planned|notifications|pivot|calendar|today|inbox|business\/(profile|vat))(\/|$)/;
+    /^\/api\/(home|summary|cash-ahead|balance-forecast|control|plan|assets|fi|overview|recap|resilience|wellbeing|suggestions|insights|periodic|person-loans|budgets|categories|transactions|trash|payees|reconciliation|reports|alerts|trackers|insurance|vault|tax|household|accounts|planned|notifications|pivot|calendar|today|inbox|mcp|managed|business\/(profile|vat))(\/|$)/;
   // Folder import is a server-wide setting that writes into the first workspace. Reads are
   // narrowed to admin in the route, because the response includes a local path and history.
   if (path === "/api/import/folder") return method === "GET";
   if (/^\/api\/import(\/|$)/.test(path)) return method === "GET" || role === "editor";
   if (method === "GET") return reads.test(path);
   if (role !== "editor") return false;
-  return /^\/api\/(control|plan|periodic|person-loans|budgets|categories|transactions|trash|payees|reconciliation|reports|alerts|trackers|insurance|planned|calendar|inbox|business\/(profile|vat))(\/|$)/.test(
+  return /^\/api\/(control|plan|periodic|person-loans|budgets|categories|transactions|trash|payees|reconciliation|reports|alerts|trackers|insurance|vault|tax|household|accounts|planned|calendar|inbox|mcp|managed|business\/(profile|vat))(\/|$)/.test(
     path,
   );
 }

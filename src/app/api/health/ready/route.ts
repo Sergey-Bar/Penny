@@ -1,10 +1,11 @@
 import "server-only";
 
 import { NextResponse } from "next/server";
-import Database from "better-sqlite3";
+import type Database from "better-sqlite3";
 import fs from "node:fs";
 import { handle } from "@/server/lib/api-error";
 import { dbPath } from "@/server/lib/data-dir";
+import { probeDatabase } from "@/server/db/encryption";
 import { isBackendActive } from "@/server/lib/backend-mode";
 import { getLock, sqlTime } from "@/server/jobs/locks";
 import { isKeyLocked } from "@/server/lib/encryption";
@@ -29,7 +30,7 @@ export const GET = handle("health/ready", async () => {
   try {
     // Readiness is the deep probe: quick_check catches on-disk corruption that a table read
     // can miss. The liveness route stays light because the container healthcheck polls it.
-    probe = new Database(file, { readonly: true, fileMustExist: true });
+    probe = probeDatabase(file);
     if (probe.pragma("quick_check", { simple: true }) !== "ok")
       return NextResponse.json(
         { ok: false, code: "db_corrupt", locked },

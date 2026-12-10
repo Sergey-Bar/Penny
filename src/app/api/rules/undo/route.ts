@@ -1,0 +1,22 @@
+import { handle } from "@/server/lib/api-error";
+import { NextResponse } from "next/server";
+import { undoRuleApplication } from "@/server/db/queries/rules";
+import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+
+export const dynamic = "force-dynamic";
+
+/** Restores the rows a retroactive rule application changed, within the one-day snapshot window. */
+export const POST = handle("rules/undo", async (request: Request) => {
+  const workspaceId = getWorkspaceIdFromRequest(request);
+  const body = (await request.json().catch(() => null)) as { token?: unknown } | null;
+  const token = typeof body?.token === "string" ? body.token : "";
+  if (!/^[0-9a-f-]{36}$/i.test(token)) {
+    return NextResponse.json({ error: "Invalid undo token" }, { status: 400 });
+  }
+  try {
+    undoRuleApplication(workspaceId, token);
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json({ error: "Undo expired or already used" }, { status: 409 });
+  }
+});

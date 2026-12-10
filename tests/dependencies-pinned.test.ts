@@ -18,6 +18,10 @@ const lock = JSON.parse(readFileSync(join(root, "package-lock.json"), "utf8")) a
   >;
 };
 
+/** An npm alias pins a packaged fork; the resolved version is the part after its last @. */
+const resolvedVersion = (range: string) =>
+  range.startsWith("npm:") ? range.slice(range.lastIndexOf("@") + 1) : range;
+
 describe("dependency pinning", () => {
   it("uses exact versions in both dependency blocks", () => {
     const loose = [
@@ -31,11 +35,15 @@ describe("dependency pinning", () => {
     const rootLock = lock.packages[""];
     for (const [name, range] of Object.entries(pkg.dependencies)) {
       expect(rootLock.dependencies?.[name], `${name} root lock range`).toBe(range);
-      expect(lock.packages[`node_modules/${name}`]?.version, `${name} resolved`).toBe(range);
+      expect(lock.packages[`node_modules/${name}`]?.version, `${name} resolved`).toBe(
+        resolvedVersion(range),
+      );
     }
     for (const [name, range] of Object.entries(pkg.devDependencies)) {
       expect(rootLock.devDependencies?.[name], `${name} root lock range`).toBe(range);
-      expect(lock.packages[`node_modules/${name}`]?.version, `${name} resolved`).toBe(range);
+      expect(lock.packages[`node_modules/${name}`]?.version, `${name} resolved`).toBe(
+        resolvedVersion(range),
+      );
     }
   });
 });

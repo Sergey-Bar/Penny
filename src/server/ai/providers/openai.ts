@@ -15,10 +15,16 @@ import { AI_MODELS } from "../models";
 export class OpenAIProvider implements AIProvider {
   private apiKey: string;
   private model: string;
+  private baseUrl: string;
 
-  constructor(apiKey: string, model: string = AI_MODELS.openai) {
+  constructor(
+    apiKey: string,
+    model: string = AI_MODELS.openai,
+    baseUrl = "https://api.openai.com/v1",
+  ) {
     this.apiKey = apiKey;
     this.model = model;
+    this.baseUrl = baseUrl.replace(/\/+$/, "");
   }
 
   async categorize(
@@ -36,7 +42,7 @@ export class OpenAIProvider implements AIProvider {
     );
 
     const res = await fetchExternal(
-      "https://api.openai.com/v1/chat/completions",
+      `${this.baseUrl}/chat/completions`,
       {
         method: "POST",
         headers: {

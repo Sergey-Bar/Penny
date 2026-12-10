@@ -37,11 +37,12 @@ export function saveStatementImport(
   dryRun = false,
   source: "bank" | "card" = "bank",
   fileName: string | null = null,
+  currency = "ILS",
 ) {
   const dates = rows.map((r) => r.date).sort((a, b) => a.localeCompare(b));
   const marked = markDuplicates(
     rows,
-    storedForImport(workspaceId, account, dates[0], dates[dates.length - 1], source),
+    storedForImport(workspaceId, account, dates[0], dates[dates.length - 1], source, currency),
   );
   const fresh = marked.filter((r) => !r.duplicate);
   const duplicates = marked.length - fresh.length;
@@ -55,7 +56,14 @@ export function saveStatementImport(
       needsReview: 0,
     };
   }
-  const { batchId, added } = insertFileImport(workspaceId, account, fresh, source, fileName);
+  const { batchId, added } = insertFileImport(
+    workspaceId,
+    account,
+    fresh,
+    source,
+    fileName,
+    currency,
+  );
   applyMerchantRulesToSyncRun(workspaceId, batchId);
   applyRulesToSyncRun(workspaceId, batchId);
   // Whatever the rules did not cover waits in the review queue instead of sitting invisible.

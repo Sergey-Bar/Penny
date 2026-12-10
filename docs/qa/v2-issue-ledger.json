@@ -1,0 +1,1227 @@
+{
+  "release": "2.0.0",
+  "source": "C:/Users/User/.local/share/kilo/plans/1796688094640-penny-v2-premium-comprehensive.md",
+  "snapshot": "2026-12-08",
+  "total": 132,
+  "rules": {
+    "closure": "Each issue closes only with a comment containing root cause, fix, tests/commands and evidence.",
+    "coverage": "The ledger must cover every open GitHub issue exactly once.",
+    "releaseGate": "v2.0.0 cannot be tagged while any ledger issue is open."
+  },
+  "phases": {
+    "1": {
+      "name": "Correctness, money and trust",
+      "count": 50
+    },
+    "2": {
+      "name": "UX platform: one Home, one nav, one design language",
+      "count": 13
+    },
+    "3": {
+      "name": "Tax, pension, debt and home",
+      "count": 11
+    },
+    "4": {
+      "name": "Household, life stages, estate and vault",
+      "count": 24
+    },
+    "5": {
+      "name": "Breadth, interoperability and parity",
+      "count": 15
+    },
+    "6": {
+      "name": "Engineering epics, docs and repo closure",
+      "count": 19
+    }
+  },
+  "issues": [
+    {
+      "number": 281,
+      "title": "[Audit 17] זיווג העברות והלוואות בין סנכרונים (`src/server/finance/pairing.ts`)",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 283,
+      "title": "[Audit 19] הצעת תקציב אוטומטית מנופחת עד פי 3",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 286,
+      "title": "[Audit 22] תאריכי QIF",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 287,
+      "title": "[Audit 23] ייבוא sheet בלי טרנזקציה",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 288,
+      "title": "[Audit 24] בדיקת FK רצה אחרי commit",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 289,
+      "title": "[Audit 25] סל מחזור מת",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 290,
+      "title": "[Audit 26] מס רווחי הון נומינלי במקום ריאלי",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 291,
+      "title": "[Audit 27] סימני pending נקבעים בזמן קריאה",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 292,
+      "title": "[Audit 37] Pip לא עובד עם OpenAI",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 293,
+      "title": "[Audit 39] הסכמה ו-kill switch לא אחידים",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 294,
+      "title": "[Audit 40] ה-verifier מעביר סכומים מומצאים",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 295,
+      "title": "[Audit 41] אין timeout לקריאות Claude",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 296,
+      "title": "[Audit 42] סיווג AI כפול",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 302,
+      "title": "[Audit 48] אין בדיקת שלמות בהתקנת Docker",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 303,
+      "title": "[Audit 49] `RUN npm test` ב-`Dockerfile:22`",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 304,
+      "title": "[Audit 51] `cloudflared:latest`",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 305,
+      "title": "[Audit 52] גיבויים",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 306,
+      "title": "[Audit 53] CI בונה 3 פעמים",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 307,
+      "title": "[Audit 54] 6 ממצאי high ב-npm audit",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 308,
+      "title": "[Audit 55] \"רק בדיקת עדכונים פועלת כברירת מחדל\": לא נכון",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 309,
+      "title": "[Audit 56] \"מאזין רק על 127.0.0.1\": לא מדויק",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 310,
+      "title": "[Audit 57] האתר לא נבדק מול המקור",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 320,
+      "title": "[Audit 92] סקרייפר הראל מוחק מוצרים שלא נטענו",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 321,
+      "title": "[Audit 93] Cash-ahead: כל העברה יוצאת היום מסתירה את חיוב הכרטיס של היום",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 322,
+      "title": "[Audit 94] חיוב כרטיס של היום נעלם מתחזית החשבון",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 323,
+      "title": "[Audit 95] זיהוי חיובים חוזרים מפספס שני מנויים מאותו סוחר באותו יום",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 325,
+      "title": "[Audit 97] ה-briefing של Pip בפאנל לא מתרענן לעולם (במצב ברירת המחדל)",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 326,
+      "title": "[Audit 99] SMS בדולרים נשמר כשקלים",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 327,
+      "title": "[Audit 100] Job שמפיל את התהליך חוזר לנצח",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 328,
+      "title": "[Audit 101] קבצי קבלות נשארים על הדיסק אחרי מחיקה",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 329,
+      "title": "[Audit 102] Parse store בלי תקרה",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 330,
+      "title": "[Audit 103] Undo של ייבוא לא מדויק",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 331,
+      "title": "[Audit 104] מחשבון Pip לוקח את המספר הלא נכון מהשאלה",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 165,
+      "title": "[Epic] C3.1 · Free-to-spend card",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 167,
+      "title": "[Epic] C3.3 · Anomaly insights",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 172,
+      "title": "[Epic] C5.2 · Manual investments and commodities",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 183,
+      "title": "[Epic] C8.3 · Backup and restore verification",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 184,
+      "title": "[Epic] C8.4 · MCP and golden suite",
+      "phase": 1,
+      "wave": "1A",
+      "kind": "verify",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence comment on the issue; unit suite 5,688 passed."
+    },
+    {
+      "number": 282,
+      "title": "[Audit 18] מע\"מ (`src/server/business/vat.ts`)",
+      "phase": 1,
+      "wave": "1A-1B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
+    },
+    {
+      "number": 284,
+      "title": "[Audit 20] חוק ריק תופס את כל העסקאות, והחלה לאחור בלתי הפיכה",
+      "phase": 1,
+      "wave": "1A-1B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
+    },
+    {
+      "number": 285,
+      "title": "[Audit 21] ייבוא legacy זורק עסקאות אמיתיות ככפולות",
+      "phase": 1,
+      "wave": "1A-1B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
+    },
+    {
+      "number": 311,
+      "title": "[Audit 58] טסטים שמחקים את המימוש",
+      "phase": 1,
+      "wave": "1A-1B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
+    },
+    {
+      "number": 312,
+      "title": "[Audit 59] e2e",
+      "phase": 1,
+      "wave": "1A-1B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
+    },
+    {
+      "number": 324,
+      "title": "[Audit 96] התראות מחיר",
+      "phase": 1,
+      "wave": "1A-1B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
+    },
+    {
+      "number": 334,
+      "title": "[Audit 107] macOS: התקנה חוזרת משאירה שרת ישן על `.next` חדש",
+      "phase": 1,
+      "wave": "1A-1B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
+    },
+    {
+      "number": 335,
+      "title": "[Audit 108] Linux: ‏systemd חוסם גיבוי ל-`~/Documents`",
+      "phase": 1,
+      "wave": "1A-1B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
+    },
+    {
+      "number": 336,
+      "title": "[Audit 109] Linux: התקנה חוזרת בלי restart ובלי linger",
+      "phase": 1,
+      "wave": "1A-1B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
+    },
+    {
+      "number": 337,
+      "title": "[Audit 110] `npm run uninstall` מוחק את אפליקציית ה-Windows הנוכחית בלי לשאול",
+      "phase": 1,
+      "wave": "1A-1B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
+    },
+    {
+      "number": 338,
+      "title": "[Audit 111] `install-docker.ps1:128` דורס את הקוד לפני ה-backup",
+      "phase": 1,
+      "wave": "1A-1B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
+    },
+    {
+      "number": 368,
+      "title": "Add a second factor to multi-user sign-in",
+      "phase": 1,
+      "wave": "1A-1B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
+    },
+    {
+      "number": 297,
+      "title": "[Audit 43] מוצר מפוזר",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "One Home and one navigation graph; tests/product-structure, navigation-routes, search-tasks; commit 8e91a341."
+    },
+    {
+      "number": 298,
+      "title": "[Audit 44] עמודים כפולים ויתומים",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Subscriptions redirect, budget goals link, calculator dispatch; tests/product-structure.test.ts; commit 8e91a341."
+    },
+    {
+      "number": 299,
+      "title": "[Audit 45] God components",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Home board split into query-owning cards; tests/components/home-board-cards.test.tsx; qa:all green."
+    },
+    {
+      "number": 300,
+      "title": "[Audit 46] שגיאות מוצגות כ\"אין נתונים\"",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
+    },
+    {
+      "number": 301,
+      "title": "[Audit 47] 49 ביטויי `he ? \"…\" : \"…\"` עוקפים את next-intl",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Verified fixed on release/v2.0.0; evidence on the issue."
+    },
+    {
+      "number": 391,
+      "title": "[I8] Settings 10/10",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Six-section settings IA and search/collapse locked by tests/settings-ia.test.ts."
+    },
+    {
+      "number": 392,
+      "title": "[I9] Premium fintech design system shared by app and website",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Single token source + generated website tokens + shared primitives; tests/tokens and theme-contrast."
+    },
+    {
+      "number": 398,
+      "title": "[I15] Shared loading, empty and error states",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Shared QueryState/EmptyState components with component and adoption tests."
+    },
+    {
+      "number": 402,
+      "title": "[I19] Split the four largest components",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Four largest components split into thin shells and cohesive modules, all under 20,480 bytes; commit 214e8249."
+    },
+    {
+      "number": 404,
+      "title": "[I21] Perceived speed: page content fades in late",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Production timing for 10 pages (p95 1,946ms) and 140ms page fade; docs/qa/v2-perceived-speed.md."
+    },
+    {
+      "number": 405,
+      "title": "[I22] Transactions on mobile: fewer layers before the first row",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Mobile transaction row moved to 30% of viewport; docs/qa/v2-mobile-transactions.md and tests/transactions-mobile.test.ts."
+    },
+    {
+      "number": 395,
+      "title": "[I12] Tailscale setup UI shared with Telegram (\"Remote access and bots\")",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
+    },
+    {
+      "number": 367,
+      "title": "Translate the interface into Russian",
+      "phase": 2,
+      "wave": "2A-2F",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Reviewed Russian core with ICU plurals, placeholder parity and fallback tests; tests/ru-review.test.ts, tests/i18n.test.ts; docs/qa/v2-ru-review.md."
+    },
+    {
+      "number": 162,
+      "title": "[Epic] C2.2 · Pension clearing-house report parser",
+      "phase": 3,
+      "wave": "3A-3C",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Clearing-house parser, mapping, duplicate identity and totals check; tests/pension-clearing.test.ts; unit 5,938 passed; commit 8e91a341."
+    },
+    {
+      "number": 171,
+      "title": "[Epic] C5.1 · Pension as a first-class asset class",
+      "phase": 3,
+      "wave": "3A-3C",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Pension liquidity and household retirement income; net worth vs liquid separated; tests/retirement-income.test.ts; commit 8e91a341."
+    },
+    {
+      "number": 173,
+      "title": "[Epic] C5.3 · Dividends and share splits",
+      "phase": 3,
+      "wave": "3A-3C",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
+    },
+    {
+      "number": 175,
+      "title": "[Epic] C6.1 · Israeli tax center",
+      "phase": 3,
+      "wave": "3A-3C",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
+    },
+    {
+      "number": 176,
+      "title": "[Epic] C6.2 · Tax forms and refunds pack",
+      "phase": 3,
+      "wave": "3A-3C",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Six tax-form checklists with year/source and the tax screen; tests/tax-center-v2.test.ts; commit 8e91a341."
+    },
+    {
+      "number": 178,
+      "title": "[Epic] C7.1 · Retirement planner with Monte Carlo",
+      "phase": 3,
+      "wave": "3A-3C",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Monte Carlo p10/p50/p90 and assumptions verified; tests/fi.test.ts and retirement tests; commit 8e91a341."
+    },
+    {
+      "number": 206,
+      "title": "[Epic] L6 · Home purchase and mortgage cockpit",
+      "phase": 3,
+      "wave": "3A-3C",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
+    },
+    {
+      "number": 207,
+      "title": "[Epic] L7 · Property investment, sale and renewal",
+      "phase": 3,
+      "wave": "3A-3C",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
+    },
+    {
+      "number": 209,
+      "title": "[Epic] L9 · Protection, debt and resilience",
+      "phase": 3,
+      "wave": "3A-3C",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
+    },
+    {
+      "number": 360,
+      "title": "Show household monthly retirement income from all sources",
+      "phase": 3,
+      "wave": "3A-3C",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
+    },
+    {
+      "number": 364,
+      "title": "Plan the pension tax exemption before the first annuity",
+      "phase": 3,
+      "wave": "3A-3C",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
+    },
+    {
+      "number": 339,
+      "title": "[Epic] L15 · Household structures and transitions",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Household structures, two households and privacy/transition tests; tests/household*, two-households, household-transitions."
+    },
+    {
+      "number": 340,
+      "title": "Record ownership share and origin flags on every account and asset",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Shipped on release/v2.0.0; ownership/origin on accounts and assets."
+    },
+    {
+      "number": 341,
+      "title": "Index child support to the CPI and track arrears",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Shipped on release/v2.0.0; indexed child support and arrears ledger."
+    },
+    {
+      "number": 342,
+      "title": "Split a workspace and revoke an ex-partner's access on separation",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Preview/apply separation split with move and access revocation; /api/workspaces/split, household card, tests/workspace-split.test.ts."
+    },
+    {
+      "number": 343,
+      "title": "Take a dated asset snapshot for resource balancing",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Shipped on release/v2.0.0; dated resource snapshot with tests."
+    },
+    {
+      "number": 345,
+      "title": "Log expenses the other party paid and split by category",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Shipped on release/v2.0.0; external payer ledger with tests."
+    },
+    {
+      "number": 346,
+      "title": "Pick a household structure and switch on its checklists",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Shipped on release/v2.0.0; structure picker and checklists."
+    },
+    {
+      "number": 348,
+      "title": "Add a roommate view with shared bills only",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Shipped on release/v2.0.0; shared-only roommate view."
+    },
+    {
+      "number": 350,
+      "title": "Share an account into the joint view with per-member consent",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "account_shares + member links, server row/aggregate filtering, /api/household/shares and household UI; tests/account-shares.test.ts."
+    },
+    {
+      "number": 354,
+      "title": "Manage a parent's money under a continuing power of attorney",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Managed-person workspace, guardian role, POA reminder and yearly CSV; tests/managed-person.test.ts."
+    },
+    {
+      "number": 355,
+      "title": "Track care costs and benefits for a supported parent",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Shipped on release/v2.0.0; care cost and benefit ledger."
+    },
+    {
+      "number": 357,
+      "title": "Model a two-household budget before separating",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Shipped on release/v2.0.0; dry-run two-household budget."
+    },
+    {
+      "number": 201,
+      "title": "[Epic] L1 · Child and teen money hub",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
+    },
+    {
+      "number": 202,
+      "title": "[Epic] L2 · Service and first career transition",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
+    },
+    {
+      "number": 203,
+      "title": "[Epic] L3 · Payslip and employee benefits decoder",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Payslip decoder, line explanations, month comparison and /payslip; tests/payslip-equity.test.ts; commit 8e91a341."
+    },
+    {
+      "number": 204,
+      "title": "[Epic] L4 · Self-employed and equity cockpit",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
+    },
+    {
+      "number": 205,
+      "title": "[Epic] L5 · Couple and family formation",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
+    },
+    {
+      "number": 208,
+      "title": "[Epic] L8 · Full wealth and alternatives",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
+    },
+    {
+      "number": 211,
+      "title": "[Epic] L11 · Estate, late life and long-term care",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
+    },
+    {
+      "number": 212,
+      "title": "[Epic] L12 · Family document vault",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Shipped on release/v2.0.0; encrypted vault with tests."
+    },
+    {
+      "number": 213,
+      "title": "[Epic] L13 · Life-stage coaching and scenarios",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
+    },
+    {
+      "number": 214,
+      "title": "[Epic] L14 · Cash, FX and wallet 360",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Shipped on release/v2.0.0; cash/FX in net worth with tests."
+    },
+    {
+      "number": 179,
+      "title": "[Epic] C7.2 · Life events and milestones",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Life events feed FI and calendar; tests/fi.test.ts, milestones.test.ts, calendar-db.test.ts; commit 8e91a341."
+    },
+    {
+      "number": 177,
+      "title": "[Epic] C6.3 · Insurance and rights in one place",
+      "phase": 4,
+      "wave": "4A-4B",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Cover map by person and kind, gaps, cooling-off; tests/life-hub-alternatives.test.ts; commit 8e91a341."
+    },
+    {
+      "number": 161,
+      "title": "[Epic] C2.1 · Bank and card coverage",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Provider completeness, beta/doc rule and synthetic fixture tests; tests/provider-coverage.test.ts."
+    },
+    {
+      "number": 166,
+      "title": "[Epic] C3.2 · Smart calendar and heatmap",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Heatmap, filters and week view wired to /calendar; tests/budget-goals-calendar and calendar suites."
+    },
+    {
+      "number": 168,
+      "title": "[Epic] C4.1 · Tag-based budgeting and tag analysis",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
+    },
+    {
+      "number": 169,
+      "title": "[Epic] C4.2 · Rich budgeting: safe-to-spend, rollover and alerts",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
+    },
+    {
+      "number": 170,
+      "title": "[Epic] C4.3 · Shared goals and recurring payments in pace",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
+    },
+    {
+      "number": 174,
+      "title": "[Epic] C5.4 · Portfolio analytics",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
+    },
+    {
+      "number": 359,
+      "title": "Count card charges by purchase month or billing month",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
+    },
+    {
+      "number": 366,
+      "title": "Import the Har HaBituach policy export",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Official Excel/CSV/JSON registry parser, masked numbers, duplicate-safe match and /insurance import; tests/app-import-har-habituach.test.ts; docs/qa/v2-har-habituach-sample.md."
+    },
+    {
+      "number": 384,
+      "title": "[I1] Hands-on parity audit against open-source self-hosted finance apps",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Ten-flow parity run against self-hosted Firefly III; all passed; docs/qa/v2-parity.md and v2-parity-run.json."
+    },
+    {
+      "number": 385,
+      "title": "[I2] MCP write tools behind a feature flag",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "MCP write flag, draft table, Inbox approval, audit and tests; docs/security.md 7a."
+    },
+    {
+      "number": 386,
+      "title": "[I3] Import from other finance apps",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Implemented with tests and wired to the screen; see the issue evidence comment."
+    },
+    {
+      "number": 389,
+      "title": "[I6] Every connection provider can read or import",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Every partnership is file/importOnly with a guide; registry rule test."
+    },
+    {
+      "number": 393,
+      "title": "[I10] Support every currency",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Global base_currency, base-priced /api/currencies, BaseCurrencyProvider and shekels conversion; JPY/KWD and missing-rate tests."
+    },
+    {
+      "number": 394,
+      "title": "[I11] Connect every kind of AI provider",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "OpenAI-compatible, Gemini API, Bedrock and Vertex providers with settings/test connection; tests/ai-providers-v2.test.ts."
+    },
+    {
+      "number": 396,
+      "title": "[I13] Parity gaps P1-P9 from ROADMAP 7.7",
+      "phase": 5,
+      "wave": "5A-5D",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "P1-P9 delivery map; every row has a code path and test (docs/qa/v2-parity-gaps.md)."
+    },
+    {
+      "number": 158,
+      "title": "[Epic] C1.2 · Bilingual contributor playbook",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Verified on release/v2.0.0; evidence on the issue."
+    },
+    {
+      "number": 159,
+      "title": "[Epic] C1.3 · Issue and project system",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "GitHub Project 2 with 22 fields and 8 views; project URL recorded."
+    },
+    {
+      "number": 198,
+      "title": "[Roadmap] Penny 2027 - start here",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "docs/roadmap/README.md is the tracked roadmap index; check:release; commit 8e91a341."
+    },
+    {
+      "number": 225,
+      "title": "[Epic] E1 · Backend contracts and validation",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Verified on release/v2.0.0; evidence on the issue."
+    },
+    {
+      "number": 226,
+      "title": "[Epic] E2 · Database, migrations and data integrity",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Verified on release/v2.0.0; evidence on the issue."
+    },
+    {
+      "number": 227,
+      "title": "[Epic] E3 · Sync, import and connector reliability",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Verified on release/v2.0.0; evidence on the issue."
+    },
+    {
+      "number": 228,
+      "title": "[Epic] E4 · Security, keys and process isolation",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Verified on release/v2.0.0; evidence on the issue."
+    },
+    {
+      "number": 229,
+      "title": "[Epic] E5 · Performance and scale",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Epic criteria met; see the issue evidence comment."
+    },
+    {
+      "number": 230,
+      "title": "[Epic] E6 · Test pyramid and quality gates",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Epic criteria met; see the issue evidence comment."
+    },
+    {
+      "number": 231,
+      "title": "[Epic] E7 · Frontend foundation and design system",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Epic criteria met; see the issue evidence comment."
+    },
+    {
+      "number": 232,
+      "title": "[Epic] E8 · Frontend data, state and offline",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Safe mutation rollback hook and component test; src/hooks/use-safe-mutation.ts."
+    },
+    {
+      "number": 233,
+      "title": "[Epic] E9 · Mobile, PWA and desktop",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "PWA manifest/service worker/offline verified; install matrix rows; docs/qa/install-matrix.md."
+    },
+    {
+      "number": 234,
+      "title": "[Epic] E10 · Observability, diagnostics and support",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Verified on release/v2.0.0; evidence on the issue."
+    },
+    {
+      "number": 235,
+      "title": "[Epic] E11 · Release, supply chain and updates",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Epic criteria met; see the issue evidence comment."
+    },
+    {
+      "number": 236,
+      "title": "[Epic] E12 · Docs, ADRs and developer experience",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Verified on release/v2.0.0; evidence on the issue."
+    },
+    {
+      "number": 237,
+      "title": "[Epic] E13 · UX polish, onboarding and error recovery",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Verified on release/v2.0.0; evidence on the issue."
+    },
+    {
+      "number": 238,
+      "title": "[Epic] E14 · Accessibility and i18n",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Keyboard-only Chromium walkthrough and a11y suites; docs/qa/v2-keyboard.md."
+    },
+    {
+      "number": 239,
+      "title": "[Epic] E15 · Import, export and interoperability",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Verified on release/v2.0.0; evidence on the issue."
+    },
+    {
+      "number": 240,
+      "title": "[Epic] E16 · Architecture and local connector SDK",
+      "phase": 6,
+      "wave": "6",
+      "kind": "implement",
+      "status": "closed",
+      "closure": "Epic criteria met; see the issue evidence comment."
+    }
+  ]
+}

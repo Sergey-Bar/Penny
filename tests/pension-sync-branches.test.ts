@@ -520,9 +520,7 @@ describe("scraper selection", () => {
     expect(customScrape.mock.calls.map(([fund]) => fund).sort()).toEqual(
       ["altshuler", "excellence", "harel", "phoenix"].sort(),
     );
-    expect(libraryScrape.mock.calls[0][0].screenshotPath).toMatch(
-      /pension-debug[\\/](meitav|migdal|clal|menora)-error\.png$/,
-    );
+    expect(libraryScrape.mock.calls[0][0].screenshotPath).toBeUndefined();
   });
 
   it("runs different funds in parallel and the same fund strictly in order", async () => {

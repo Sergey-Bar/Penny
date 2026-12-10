@@ -42,14 +42,18 @@ export const otpKey = (connectionId: number) => -connectionId;
 const DEADLINE_MS = 10 * 60_000;
 
 type Scrape = (args: ScrapeArgs) => Promise<ScrapeOutcome>;
-// israeli-pension-scrapers 0.1.0 takes only id/phone and returns plain accounts (no rich fields).
+// Error screenshots can contain the member's name and balances, so they are opt-in only and the
+// folder is cleaned on every sync while the flag is off.
 const library: Scrape = async (args) => {
-  const dir = path.join(dataDir(), "pension-debug");
-  fs.mkdirSync(dir, { recursive: true });
-  return (await import("israeli-pension-scrapers")).scrapePension({
-    ...args,
-    screenshotPath: path.join(dir, `${args.fundId}-error.png`),
-  });
+  const options: ScrapeArgs = { ...args };
+  if (process.env.PENNY_PENSION_DEBUG === "true") {
+    const dir = path.join(dataDir(), "pension-debug");
+    fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+    options.screenshotPath = path.join(dir, `${args.fundId}-error.png`);
+  } else {
+    fs.rmSync(path.join(dataDir(), "pension-debug"), { recursive: true, force: true });
+  }
+  return (await import("israeli-pension-scrapers")).scrapePension(options);
 };
 const custom =
   (fund: "altshuler" | "phoenix" | "excellence" | "harel"): Scrape =>
