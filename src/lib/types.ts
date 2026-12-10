@@ -1183,6 +1183,8 @@ export interface AssetsPayload {
     liquidNetWorth: number;
   };
   history: { date: string; netWorth: number; manual?: boolean }[];
+  /** The same history split into the sidebar's wealth groups, for the stacked chart. */
+  historyByGroup?: import("./net-worth-history").NetWorthGroupPoint[];
   benchmarks: { symbol: string; change12m: number | null; changeYtd: number | null }[];
 }
 

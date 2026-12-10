@@ -23,6 +23,7 @@ import { loadDwellingIndex } from "./property";
 import { lastChange } from "@/lib/holdings";
 import { buildPensionHoldings } from "@/lib/pension-overview";
 import { personLoanSummary } from "../db/queries/person-loans";
+import { buildNetWorthGroupHistory } from "@/lib/net-worth-history";
 
 /** Tax-sheltered or taxed differently: no deferred capital gains tax. */
 const UNTAXED: AssetType[] = [
@@ -196,6 +197,7 @@ export async function getAssetsPayload(workspaceId: number): Promise<AssetsPaylo
       liquidNetWorth: liquid - (liabilities - mortgages) - deferredTax,
     },
     history: netWorthHistory(workspaceId),
+    historyByGroup: buildNetWorthGroupHistory(assets, snaps),
     benchmarks: BENCHMARKS.map((s) => {
       const q = quotes.get(s.toUpperCase());
       return { symbol: s, change12m: q?.change12m ?? null, changeYtd: q?.changeYtd ?? null };

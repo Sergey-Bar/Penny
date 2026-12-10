@@ -7755,6 +7755,8 @@
     "since_all": "since the first point",
     "notEnough": "At least two points in time are needed to draw the line.",
     "chartLabel": "Net worth over time, from {from} to {to}",
+    "composition": "How the mix changed",
+    "compositionHint": "Cash, investments, property, vehicles, other holdings and debt, carried forward from each snapshot.",
     "parts": "What it is made of",
     "assets": "Assets",
     "debts": "Debts",
