@@ -161,6 +161,33 @@ describe("evidence contract", () => {
     );
   });
 
+  it("rejects a draft-level confidence outside the 0..1 contract", () => {
+    const draft = validDraft();
+    draft.confidence = 2;
+
+    expect(validateInsightEvidence(draft)).toContainEqual(
+      expect.objectContaining({ code: "bad_confidence" }),
+    );
+  });
+
+  it("rejects an evidence row with no source identity", () => {
+    const draft = validDraft();
+    draft.evidence[0].label = "";
+
+    expect(validateInsightEvidence(draft)).toContainEqual(
+      expect.objectContaining({ code: "missing_source", evidenceIndex: 0 }),
+    );
+  });
+
+  it("rejects an evidence row with no as-of date at all", () => {
+    const draft = validDraft();
+    draft.evidence[0].asOf = "";
+
+    expect(validateInsightEvidence(draft)).toContainEqual(
+      expect.objectContaining({ code: "missing_as_of", evidenceIndex: 0 }),
+    );
+  });
+
   it("rejects a confidence outside the 0..1 contract", () => {
     const draft = validDraft();
     draft.evidence[0].confidence = 1.4;
