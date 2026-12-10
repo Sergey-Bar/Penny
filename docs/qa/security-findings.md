@@ -5,7 +5,7 @@ silently suppressed in `.trivyignore`, `security/zap/rules.tsv`, an npm audit fl
 alert. An accepted risk needs an owner, expiry, evidence that the path is not reachable in the
 product, and a re-test command.
 
-Last reviewed: 2026-12-06.
+Last reviewed: 2026-12-10.
 
 ## Export before the release gate
 
@@ -33,6 +33,7 @@ in `qa/reports/` (ignored) or reference the GitHub URL.
 | npm audit (prod)          | GHSA-7pqw-9j4j-h8q3                                       | High     | `extract-zip@2.0.1`, same path                                                                                 | No, same path                                                                        | Same as above                                                                                                       | Accept (documented) | Security owner | 2027-03-01 |
 | Trivy image               | CVE-2026-19693                                            | High     | `extract-zip@2.0.1`, same path                                                                                 | No, same path                                                                        | `.trivyignore` entry names this file and the package; re-run `trivy-image` on the release commit                     | Accept (documented) | Security owner | 2027-03-01 |
 | npm audit (prod)          | glob/rimraf advisory set                                  | Moderate | `glob@<=14.0.5` <- `rimraf@2.x/4-6` <- `puppeteer-extra-plugin-user-data-dir` <- stealth <- `israeli-pension-scrapers` | No: custom scraper temp-profile cleanup only; no attacker-controlled root/cwd or ignore pattern | `npm audit --omit=dev --json` (6 moderate, 0 High/Critical); `security:gate` exits 0; remove when the plugin updates rimraf/glob | Accept (documented) | Security owner | 2027-03-01 |
+| GitHub Dependabot         | #30 `GHSA-c6wh-w8c3-cv3g` / `CVE-2026-144291`             | Moderate | `glob@7.2.3` <- `@electron/asar@3` (electron-builder), `temp` -> `rimraf@2` (electron-winstaller) and `rimraf@3` (puppeteer-extra-plugin-user-data-dir) | No: the advisory hits glob 14's `Ignore`/`slashRoot` code, which 7.2.3 does not contain; callers pass repo-owned roots and no ignore pattern | `npm ls glob --all` shows only 7.2.3; reviewed `glob/common.js` for the absent `slashRoot`; dismissed **not_used** on 2026-12-10; revisit when a parent accepts glob `>= 14.0.6` | Accept (documented) | Build owner | 2027-03-01 |
 | Trivy image               | CVE-2026-56876                                            | High     | `extract-zip@2.0.1`, same path                                                                                 | No, same path                                                                        | Same as above                                                                                                       | Accept (documented) | Security owner | 2027-03-01 |
 | npm audit (dev)           | minimatch advisory range `7.0.0 - 11.0.7`                 | Moderate | `minimatch@9.0.9/10.2.6` through `@electron/universal`, `app-builder-lib`, `@stryker-mutator/core` | No: build, packaging and mutation tools only; never shipped to a user                 | **Fixed** by `minimatch@11.0.10` overrides; `npm audit` has no minimatch finding, `desktop:build` and `qa:all` pass | Fixed              | Build owner    | -          |
 | npm audit (dev)           | node-tar advisory set                                     | High     | `tar@7.5.23` via `electron-builder`/`app-builder-lib` and `@electron/rebuild` -> `node-gyp`                    | No: packaging and native rebuild only, on a maintainer machine or CI                  | **Fixed** by the `tar@8.0.5` override; `npm audit` has no tar finding, `desktop:build` and `qa:all` pass              | Fixed              | Build owner    | -          |
@@ -89,6 +90,23 @@ Resolved in the lockfile with:
 Validation: `npm audit` now reports only the unreachable extract-zip production chain; `npm ls`
 shows no invalid overrides; `qa:all` and a full Windows `desktop:build` pass with the new tree.
 GitHub closes the 18 alerts after it rescans `package-lock.json` on `main`.
+
+## GitHub Dependabot alert #30 (2026-12-10)
+
+Alert #30 (`GHSA-c6wh-w8c3-cv3g`, CVE-2026-144291) flags the three `glob@7.2.3` copies in
+`package-lock.json`. The vulnerable code is glob's `Ignore` class, which pastes a resolved
+`root`/`cwd` into a glob string and re-parses it with `minimatch`; that implementation first
+appears in glob 14 and is fixed in `glob@14.0.6`. The installed 7.2.3 release has no
+`src/ignore.ts` and matches ignore patterns with `minimatch` only (`glob/common.js`), so this
+CVE's path cannot be reached.
+
+The chains are `@electron/asar` (electron-builder), `temp` -> `rimraf@2` (electron-winstaller) and
+`rimraf@3` (puppeteer-extra-plugin-user-data-dir). None passes an attacker-controlled root or an
+`ignore` pattern; the scraper plugin only deletes the temporary profile directory it created.
+There is no patched 7.x, and forcing glob 14/15 would break these tools' glob 7 API
+(`rimraf@2` calls `glob.sync`), so the alert is dismissed as **not_used** rather than overridden.
+Re-test with `npm ls glob --all`, and remove the acceptance once the parents move to glob
+`>= 14.0.6`.
 
 ## Gate rules
 
