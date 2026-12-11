@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { AppShell, PageHeader } from "@/components/layout/app-shell";
-import { CONSUMER_RIGHTS } from "@/lib/consumer-rights";
+import { BEREAVEMENT_RIGHTS, CONSUMER_RIGHTS } from "@/lib/consumer-rights";
 
 export default async function RightsPage() {
   const t = await getTranslations("consumerRights");
@@ -19,6 +19,32 @@ export default async function RightsPage() {
               <h2 id={`right-${row.key}`} className="font-semibold text-strong">
                 {t(`rows.${row.key}.title`)}
               </h2>
+              <p className="mt-1 text-sm text-muted-foreground">{t(`rows.${row.key}.body`)}</p>
+              <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+                {row.links.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className="text-primary underline-offset-4 hover:underline"
+                  >
+                    {t(`links.${link.key}`)}
+                  </Link>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+        <h2 className="pt-2 text-lg font-semibold text-strong">{t("bereavementTitle")}</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {BEREAVEMENT_RIGHTS.map((row) => (
+            <section
+              key={row.key}
+              aria-labelledby={`right-${row.key}`}
+              className="rounded-2xl border border-border bg-card p-4"
+            >
+              <h3 id={`right-${row.key}`} className="font-semibold text-strong">
+                {t(`rows.${row.key}.title`)}
+              </h3>
               <p className="mt-1 text-sm text-muted-foreground">{t(`rows.${row.key}.body`)}</p>
               <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
                 {row.links.map((link) => (

@@ -21,3 +21,10 @@ export const CONSUMER_RIGHTS: ConsumerRight[] = [
   },
   { key: "scamRecovery", links: [{ href: "/vault", key: "documents" }] },
 ];
+
+export const BEREAVEMENT_RIGHTS: ConsumerRight[] = [
+  { key: "survivorBenefits", links: [{ href: "/benefits", key: "benefits" }] },
+  { key: "inheritance", links: [{ href: "/vault", key: "documents" }] },
+  { key: "funeralCosts", links: [{ href: "/budget", key: "budget" }] },
+  { key: "estateReview", links: [{ href: "/beneficiaries", key: "beneficiaries" }] },
+];

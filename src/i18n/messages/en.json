@@ -5239,13 +5239,16 @@
   "consumerRights": {
     "title": "Consumer and digital rights",
     "hint": "What to do about a duplicate cover, an unused benefit, a chargeback or a scam.",
-    "disclaimer": "A guide and a checklist, not legal advice or a determination. Keep the documents and confirm with the provider, the card issuer or the official service.",
+    "bereavementTitle": "Bereavement and estate",
+    "disclaimer": "A guide and a checklist, not legal advice or a determination. Keep the documents and confirm with the provider, the card issuer, the estate professional or the official service.",
     "links": {
       "insurance": "Insurance",
       "benefits": "Benefits",
       "documents": "Vault",
       "transactions": "Transactions",
-      "recurring": "Recurring"
+      "recurring": "Recurring",
+      "budget": "Budget",
+      "beneficiaries": "Beneficiaries"
     },
     "rows": {
       "duplicateCover": { "title": "Duplicate cover", "body": "Compare policies by insured, kind and premium; keep the overlap warning and cancel only after the new cover starts." },
@@ -5256,7 +5259,11 @@
       "subscription": { "title": "Subscription", "body": "Review the recurring list, keep the cancellation confirmation, and watch the next charge." },
       "appStore": { "title": "App-store refund", "body": "Use the store’s refund flow and keep the request/response in the vault; the store, not Penny, decides." },
       "unauthorizedCharge": { "title": "Unauthorized charge", "body": "Block the card with the issuer, keep the transaction and file a dispute; change the password if the account was exposed." },
-      "scamRecovery": { "title": "Scam recovery", "body": "Contact the bank and the police, keep every message and transfer proof, and do not pay a “recovery” fee." }
+      "scamRecovery": { "title": "Scam recovery", "body": "Contact the bank and the police, keep every message and transfer proof, and do not pay a “recovery” fee." },
+      "survivorBenefits": { "title": "Survivor benefits", "body": "Check survivors/widowhood benefits and update the household status; keep the death certificate and letters in the vault." },
+      "inheritance": { "title": "Inheritance and probate", "body": "Store the will, probate order and asset list in the estate vault; the estate professional handles the legal process." },
+      "funeralCosts": { "title": "Funeral costs", "body": "Record the funeral costs and any cover payout in the budget and transactions, and keep the invoices." },
+      "estateReview": { "title": "Estate review", "body": "Use the beneficiary review to list policies, estate documents and the last review date." }
     }
   },
   "statusMatrix": {
