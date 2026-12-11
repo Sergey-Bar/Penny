@@ -209,6 +209,10 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
 - P-01: cross-border providers are in the source registry with `mode: api` and a file fallback,
   and their credentials follow the per-profile owner/share filter. They are read-only by design:
   a sync reads and stores; it never writes to the provider.
+- DOM-12: the what-if engine now covers expense, extra income, recurring cost, a housing down
+  payment, pension income from a retirement date and an annual investment return, with clamping and
+  the base forecast untouched. `/planning` exposes all dimensions and a baseline/scenario chart,
+  linked from Financial independence. Evidence: `tests/scenario.test.ts` (6 checks).
 - HH-17: a member's own monthly budget lives in `member_budgets` next to the household `budgets`
   table. `/api/budgets/members` lists all expense categories with the member amount and the month's
   spend, upserts and clears a row, and writes an audit entry. Only the member's own non-excluded
@@ -222,8 +226,8 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
   credentials. `imapflow` 2.12.2 and `mailparser` 3.15.4 are MIT. Evidence:
   `tests/email-ingest.test.ts` (12 checks), `POST /api/integrations/email[/poll]`, the settings card
   on Data, and the five-minute scheduler in instrumentation.
-- Internal audit: `docs/qa/internal-audit.md` records the Wave 7 A–Z state — 33 done and evidenced,
-  10 partial with the exact remaining gap, and the three blocked/time-based items (WEB-01,
+- Internal audit: `docs/qa/internal-audit.md` records the Wave 7 A–Z state — 34 done and evidenced,
+  9 partial with the exact remaining gap, and the three blocked/time-based items (WEB-01,
   OPS-02 history, OPS-03 baselines in the Linux image). It is the source for the final report, not
   a replacement for the open external packs.
 - P-22: a manual row and its bank twin pair as duplicates. Merging keeps the bank row, carries the

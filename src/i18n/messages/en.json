@@ -236,8 +236,30 @@
     "moreInfo": "More info",
     "saveFailed": "That change wasn't saved. Try again."
   },
+  "planning": {
+    "title": "What if?",
+    "description": "Try a move, a new cost, a retirement date or a return. The baseline stays untouched.",
+    "when": "When",
+    "expense": "One-time expense",
+    "saving": "Monthly saving",
+    "income": "Extra monthly income",
+    "recurring": "Extra monthly cost",
+    "housing": "Housing down payment",
+    "retirementDate": "Retirement date",
+    "pension": "Monthly pension income",
+    "return": "Annual return (%)",
+    "hint": "Amounts are in shekels. A retirement date adds the pension from that month.",
+    "results": "Projection",
+    "chartLabel": "Baseline and scenario balance",
+    "lowPoint": "Low point",
+    "endBalance": "Balance at the end",
+    "difference": "Difference",
+    "versusBaseline": "versus the baseline",
+    "empty": "Connect an account to project a scenario."
+  },
   "nav": {
     "home": "Home",
+    "planning": "Planning",
     "budget": "Budget",
     "transactions": "Transactions",
     "settings": "Settings",
@@ -2941,6 +2963,7 @@
     }
   },
   "fi": {
+    "planningLink": "Try a five-part scenario: income, cost, housing, retirement and return",
     "variantsTitle": "Kinds of FIRE",
     "variant_lean": "Lean",
     "variant_regular": "Regular",

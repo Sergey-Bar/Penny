@@ -43,6 +43,7 @@ register's baseline said before the work. External issues are not listed here; t
 | P-27 | Revocation keeps transactions and other providers; `tests/sync-revocation.test.ts` |
 | P-17 | Local-first AI provider layer; `check:ai-providers` 20/20 |
 | HH-17 | Per-member monthly budgets next to the household budget; `member_budgets`, `/api/budgets/members`, Household settings card, `tests/member-budgets.test.ts` |
+| DOM-12 | Five-dimension what-if (expense, income, recurring cost, housing, retirement pension, investment return) in `src/lib/scenario.ts` and `/planning`; `tests/scenario.test.ts` |
 | BOOK-01 (partial) | Business, VAT and tax-reserve suites; `check:bookkeeping` 18/18 — accountant export still to audit |
 
 ## Partial — code exists, closure not met
@@ -54,7 +55,6 @@ register's baseline said before the work. External issues are not listed here; t
 | FE-02 | Shared EmptyState/QueryState exist | Audit every data surface for one state set; add a discipline test |
 | FE-03 | p95, LCP and bundle budgets; route budget in `check:perf` | Prove lazy chart loading and list virtualization; add a route-JS budget |
 | CALC-01 | 16 app calculators, calculator/boundary tests | Complete the catalogue and add golden tests per calculator |
-| DOM-12 | Expense scenario on the forecast (`src/lib/scenario.ts`) | Income, housing, retirement and investment dimensions with tests |
 | DOM-13 | Tax centre and benefits surfaces | Coverage of the listed benefit tracks and forms 135/867/1320/1325 |
 | OPS-03 | 20 routes × 4 desktop/mobile light/dark, Linux baselines | 40 routes × 3 locales, with fresh baselines in the Playwright image |
 | OPS-09 | Incident runbook | Tabletop evidence with owners |
@@ -71,7 +71,7 @@ register's baseline said before the work. External issues are not listed here; t
 ## Merge gate (not met)
 
 `qa:all` is green on this branch, but the plan's gate is the internal program complete. It is not:
-33 items are done, 10 are partial and 3 are blocked. **Do not push or merge to main yet.**
+34 items are done, 9 are partial and 3 are blocked. **Do not push or merge to main yet.**
 
 The remaining work needs decisions or resources the repository cannot create:
 
