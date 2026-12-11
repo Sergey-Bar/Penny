@@ -1719,7 +1719,10 @@
       "importHint": "A CSV, Excel or PDF statement from your bank or card site works without a connection.",
       "manage": "Manage",
       "dataLink": "Backup & data",
-      "loading": "Loading connections…"
+      "loading": "Loading connections…",
+      "ownerReviewTitle": "Who owns these connections?",
+      "ownerReviewBody": "Household access is on and an older connection has no owner. Assign it under Household so only the right profile can see it.",
+      "ownerReviewAction": "Review household owners"
     },
     "devices": {
       "title": "Devices & sessions",

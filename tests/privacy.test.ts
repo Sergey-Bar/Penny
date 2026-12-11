@@ -81,15 +81,20 @@ describe("connected accounts", () => {
     expect(rows.length).toBe(1);
     expect(Object.keys(rows[0]).sort()).toEqual(
       [
+        "consentedAt",
+        "consentedBy",
         "createdAt",
         "hasTwoFactorToken",
         "id",
         "label",
         "lastSyncAt",
+        "needsOwnerReview",
+        "ownerProfileId",
         "provider",
         "requiresManualTwoFactor",
         "transactionCount",
         "updatedAt",
+        "visibility",
       ].sort(),
     );
   });

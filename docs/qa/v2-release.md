@@ -186,6 +186,13 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
   be rekeyed keeps its old key as `.dbkey`). Evidence: `tests/rotate-db-key.test.ts` covers the
   live rotation, backup re-wrap and an interruption after the live rekey; `restore:drill` covers
   the recovery half.
+- HH-11/HH-19: `bank_credentials` now carries `credential_owner_profile_id` and an explicit
+  `credential_visibility` (`private`/`shared`). A new credential belongs to the signed-in member and
+  defaults to private; a legacy row keeps a null owner and `shared`, so the migration changes no
+  visibility. `/api/integrations` filters by viewer, a hidden id returns 404, and only the owner or
+  an admin may change the share. The Connections screen shows a review prompt for unowned legacy
+  credentials. Evidence: `tests/credential-ownership.test.ts`, `tests/privacy.test.ts` and the
+  account-privacy suite.
 - MC-09: one balance-write rule now lives in `src/server/db/queries/balance-upsert.ts`.
   A newer as-of always wins; on the same day manual beats file, file beats sync and sync beats a
   calculated value, with the latest same-priority write replacing the earlier one. Both

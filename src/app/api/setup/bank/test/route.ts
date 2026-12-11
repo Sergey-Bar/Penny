@@ -1,10 +1,10 @@
 import { handle, readJson } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import {
-  getBankCredentialMeta,
   getBankCredentials,
   getRequiresManualTwoFactor,
 } from "@/server/db/queries/bank-credentials";
+import { visibleCredentialMeta } from "@/server/lib/credential-access";
 import { scrapeBank } from "@/server/scrapers";
 import { connectOpenBanking } from "@/server/open-banking/client";
 import { connectWise } from "@/server/wise/client";
@@ -30,7 +30,8 @@ export const POST = handle("setup/bank/test", async (request: Request) => {
   if (credentialId !== undefined && (!Number.isSafeInteger(credentialId) || credentialId <= 0))
     return NextResponse.json({ success: false, message: "Invalid credential" }, { status: 400 });
 
-  const meta = credentialId !== undefined ? getBankCredentialMeta(workspaceId, credentialId) : null;
+  const meta =
+    credentialId !== undefined ? visibleCredentialMeta(request, workspaceId, credentialId) : null;
   if (credentialId !== undefined && !meta) {
     return NextResponse.json({ success: false, message: "Credential not found" }, { status: 404 });
   }

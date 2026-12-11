@@ -163,6 +163,23 @@ export function ConnectionsHub({ initialTab = "connected" }: { initialTab?: Tab 
               {openBanking && (
                 <OpenBankingCard connected={openBanking} onOpen={() => openEdit(openBanking)} />
               )}
+              {!demoActive && integrations.some((integration) => integration.needsOwnerReview) && (
+                <div
+                  role="status"
+                  className="rounded-xl border border-[var(--status-heads-up)]/40 bg-[var(--status-heads-up)]/10 p-4 text-sm"
+                >
+                  <p className="font-medium">{tConnections("ownerReviewTitle")}</p>
+                  <p className="mt-1 text-muted-foreground">{tConnections("ownerReviewBody")}</p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="mt-3"
+                    render={<Link href="/settings/household" />}
+                  >
+                    {tConnections("ownerReviewAction")}
+                  </Button>
+                </div>
+              )}
               <SettingCard title={t("groupConnected", { count: integrations.length })}>
                 <InstitutionGrid>
                   {integrations

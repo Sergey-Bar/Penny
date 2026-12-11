@@ -339,6 +339,12 @@ export interface Integration {
   /** Explicit household consent record for storing this credential. */
   consentedAt?: string | null;
   consentedBy?: string | null;
+  /** The household member who owns this credential; null means workspace-owned (legacy). */
+  ownerProfileId?: string | null;
+  /** Explicit share: shared with every member, or private to the owner and admins. */
+  visibility?: "private" | "shared";
+  /** Access control is on and this credential still has no owner: ask the household to assign one. */
+  needsOwnerReview?: boolean;
 }
 
 export interface AppSettings {

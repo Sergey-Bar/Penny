@@ -2,13 +2,41 @@ import "server-only";
 
 import { getDb } from "../index";
 import { encrypt, decrypt } from "../../lib/encryption";
+import { getWorkspaceSetting } from "./settings";
+import { parseHousehold } from "@/lib/household";
 import { BANK_PROVIDERS } from "@/lib/types";
 
 /** Display name only. Must not store secrets (passwords, tokens, keys). */
 const BANK_CREDENTIAL_LABEL_MAX_LENGTH = 128;
 
+export type CredentialVisibility = "private" | "shared";
+
 interface SaveOptions {
   requiresManualTwoFactor?: boolean;
+  /** The household member who owns this credential; null keeps it workspace-owned. */
+  ownerProfileId?: string | null;
+  /** Explicit share: 'shared' (all members) or 'private' (owner and admins only). */
+  visibility?: CredentialVisibility;
+}
+
+function normalizeVisibility(value: unknown): CredentialVisibility {
+  return value === "private" ? "private" : "shared";
+}
+
+function householdMemberIds(workspaceId: number): string[] {
+  const raw = getWorkspaceSetting(workspaceId, "household");
+  if (!raw) return [];
+  try {
+    return parseHousehold(JSON.parse(raw)).members.map((member) => member.id);
+  } catch {
+    return [];
+  }
+}
+
+/** An owner must be a current household member; anything else is stored as workspace-owned. */
+function normalizeOwner(workspaceId: number, owner: string | null | undefined): string | null {
+  if (!owner || !owner.trim()) return null;
+  return householdMemberIds(workspaceId).includes(owner) ? owner : null;
 }
 
 export interface BankCredentialMeta {
@@ -21,6 +49,8 @@ export interface BankCredentialMeta {
   hasTwoFactorToken: boolean;
   consentedAt: string | null;
   consentedBy: string | null;
+  ownerProfileId: string | null;
+  visibility: CredentialVisibility;
 }
 
 interface ListRow {
@@ -32,6 +62,8 @@ interface ListRow {
   requires_manual_two_factor: number;
   consented_at: string | null;
   consented_by: string | null;
+  credential_owner_profile_id: string | null;
+  credential_visibility: string;
 }
 
 function providerDisplayName(provider: string): string {
@@ -75,7 +107,8 @@ export function getBankCredentialMeta(
   const row = getDb()
     .prepare(
       `SELECT id, provider, label, created_at as createdAt, updated_at as updatedAt,
-              requires_manual_two_factor, consented_at, consented_by
+              requires_manual_two_factor, consented_at, consented_by,
+              credential_owner_profile_id, credential_visibility
        FROM bank_credentials
        WHERE workspace_id = ? AND id = ?`,
     )
@@ -101,6 +134,8 @@ export function getBankCredentialMeta(
     hasTwoFactorToken: hasToken,
     consentedAt: row.consented_at,
     consentedBy: row.consented_by,
+    ownerProfileId: row.credential_owner_profile_id,
+    visibility: normalizeVisibility(row.credential_visibility),
   };
 }
 
@@ -137,11 +172,21 @@ export function saveBankCredentials(
          WHERE workspace_id = ? AND id = ?`,
       ).run(encrypted, iv, authTag, label, requiresFlag, workspaceId, options.credentialId);
     }
+    if (options.visibility !== undefined || options.ownerProfileId !== undefined) {
+      setCredentialShare(workspaceId, options.credentialId, {
+        visibility: options.visibility,
+        ownerProfileId: options.ownerProfileId,
+      });
+    }
     return options.credentialId;
   }
 
   const label = normalizeLabel(
     options.label?.trim() || defaultLabelForProvider(workspaceId, provider),
+  );
+  const ownerProfileId = normalizeOwner(workspaceId, options.ownerProfileId);
+  const visibility = normalizeVisibility(
+    options.visibility ?? (ownerProfileId ? "private" : "shared"),
   );
 
   if (requiresFlag === null) {
@@ -149,10 +194,10 @@ export function saveBankCredentials(
       .prepare(
         `INSERT INTO bank_credentials (
            workspace_id, provider, label, credentials_encrypted, iv, auth_tag, updated_at,
-           consented_at, consented_by
-         ) VALUES (?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'), 'household')`,
+           consented_at, consented_by, credential_owner_profile_id, credential_visibility
+         ) VALUES (?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'), 'household', ?, ?)`,
       )
-      .run(workspaceId, provider, label, encrypted, iv, authTag);
+      .run(workspaceId, provider, label, encrypted, iv, authTag, ownerProfileId, visibility);
     return Number(result.lastInsertRowid);
   }
 
@@ -160,11 +205,44 @@ export function saveBankCredentials(
     .prepare(
       `INSERT INTO bank_credentials (
          workspace_id, provider, label, credentials_encrypted, iv, auth_tag,
-         requires_manual_two_factor, updated_at, consented_at, consented_by
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'), 'household')`,
+         requires_manual_two_factor, updated_at, consented_at, consented_by,
+         credential_owner_profile_id, credential_visibility
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'), 'household', ?, ?)`,
     )
-    .run(workspaceId, provider, label, encrypted, iv, authTag, requiresFlag);
+    .run(
+      workspaceId,
+      provider,
+      label,
+      encrypted,
+      iv,
+      authTag,
+      requiresFlag,
+      ownerProfileId,
+      visibility,
+    );
   return Number(result.lastInsertRowid);
+}
+
+export function setCredentialShare(
+  workspaceId: number,
+  credentialId: number,
+  share: { visibility?: CredentialVisibility; ownerProfileId?: string | null },
+): void {
+  const current = getBankCredentialMeta(workspaceId, credentialId);
+  if (!current) return;
+  const visibility =
+    share.visibility !== undefined ? normalizeVisibility(share.visibility) : current.visibility;
+  const owner =
+    share.ownerProfileId !== undefined
+      ? normalizeOwner(workspaceId, share.ownerProfileId)
+      : current.ownerProfileId;
+  getDb()
+    .prepare(
+      `UPDATE bank_credentials SET credential_visibility = ?, credential_owner_profile_id = ?,
+         updated_at = datetime('now')
+       WHERE workspace_id = ? AND id = ?`,
+    )
+    .run(visibility, owner, workspaceId, credentialId);
 }
 
 export function getBankCredentials(
@@ -249,7 +327,8 @@ export function listBankCredentials(workspaceId: number): BankCredentialMeta[] {
   const rows = getDb()
     .prepare(
       `SELECT id, provider, label, created_at as createdAt, updated_at as updatedAt,
-              requires_manual_two_factor
+              requires_manual_two_factor, consented_at, consented_by,
+              credential_owner_profile_id, credential_visibility
        FROM bank_credentials WHERE workspace_id = ? ORDER BY provider, label`,
     )
     .all(workspaceId) as ListRow[];
@@ -270,6 +349,8 @@ export function listBankCredentials(workspaceId: number): BankCredentialMeta[] {
       updatedAt: r.updatedAt,
       consentedAt: r.consented_at,
       consentedBy: r.consented_by,
+      ownerProfileId: r.credential_owner_profile_id,
+      visibility: normalizeVisibility(r.credential_visibility),
       requiresManualTwoFactor: Boolean(r.requires_manual_two_factor),
       hasTwoFactorToken: hasToken,
     };

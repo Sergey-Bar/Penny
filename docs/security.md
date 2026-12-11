@@ -189,6 +189,17 @@ New privacy mode: an eye button in the sidebar footer and a switch on Settings, 
 blur every tabular number, figure and chart label. State is in a cookie so the server renders it and
 numbers never flash on load. Screen readers still read the values (blur is visual only). **Fixed.**
 
+## 8a. Household privacy
+
+With access control on, a bank credential belongs to the household member who added it and carries
+an explicit share: private to the owner and admins, or shared with every member. Legacy credentials
+stay workspace-owned and shared, so the migration never changes visibility; the Connections screen
+asks the household to assign an owner. Another member's private credential is absent from the list
+and a direct id returns 404, so it cannot be probed. Only the owner or an admin can change the owner
+or the share. Account-level sharing (private / totals-only / shared) uses the same member link.
+Evidence: `src/server/lib/credential-access.ts`, `tests/credential-ownership.test.ts` and
+`tests/account-privacy.test.ts`.
+
 ## 9. Backups and exports
 
 CSV/XLSX exports and copies of the data folder are plaintext and the folder copy includes the key.
