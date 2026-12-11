@@ -336,6 +336,9 @@ export interface Integration {
   requiresManualTwoFactor: boolean;
   /** True when a long-term OTP token is already stored (programmatic 2FA banks only). */
   hasTwoFactorToken: boolean;
+  /** Explicit household consent record for storing this credential. */
+  consentedAt?: string | null;
+  consentedBy?: string | null;
 }
 
 export interface AppSettings {

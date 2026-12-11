@@ -19,6 +19,8 @@ export const GET = handle("integrations", async (request: Request) => {
       transactionCount: stats.transactionCount,
       requiresManualTwoFactor: c.requiresManualTwoFactor,
       hasTwoFactorToken: c.hasTwoFactorToken,
+      consentedAt: c.consentedAt,
+      consentedBy: c.consentedBy,
     };
   });
   return NextResponse.json(items);

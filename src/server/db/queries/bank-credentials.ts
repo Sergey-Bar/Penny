@@ -19,6 +19,8 @@ export interface BankCredentialMeta {
   updatedAt: string;
   requiresManualTwoFactor: boolean;
   hasTwoFactorToken: boolean;
+  consentedAt: string | null;
+  consentedBy: string | null;
 }
 
 interface ListRow {
@@ -28,6 +30,8 @@ interface ListRow {
   createdAt: string;
   updatedAt: string;
   requires_manual_two_factor: number;
+  consented_at: string | null;
+  consented_by: string | null;
 }
 
 function providerDisplayName(provider: string): string {
@@ -71,7 +75,7 @@ export function getBankCredentialMeta(
   const row = getDb()
     .prepare(
       `SELECT id, provider, label, created_at as createdAt, updated_at as updatedAt,
-              requires_manual_two_factor
+              requires_manual_two_factor, consented_at, consented_by
        FROM bank_credentials
        WHERE workspace_id = ? AND id = ?`,
     )
@@ -95,6 +99,8 @@ export function getBankCredentialMeta(
     updatedAt: row.updatedAt,
     requiresManualTwoFactor: Boolean(row.requires_manual_two_factor),
     hasTwoFactorToken: hasToken,
+    consentedAt: row.consented_at,
+    consentedBy: row.consented_by,
   };
 }
 
@@ -142,8 +148,9 @@ export function saveBankCredentials(
     const result = db
       .prepare(
         `INSERT INTO bank_credentials (
-           workspace_id, provider, label, credentials_encrypted, iv, auth_tag, updated_at
-         ) VALUES (?, ?, ?, ?, ?, ?, datetime('now'))`,
+           workspace_id, provider, label, credentials_encrypted, iv, auth_tag, updated_at,
+           consented_at, consented_by
+         ) VALUES (?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'), 'household')`,
       )
       .run(workspaceId, provider, label, encrypted, iv, authTag);
     return Number(result.lastInsertRowid);
@@ -153,8 +160,8 @@ export function saveBankCredentials(
     .prepare(
       `INSERT INTO bank_credentials (
          workspace_id, provider, label, credentials_encrypted, iv, auth_tag,
-         requires_manual_two_factor, updated_at
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'))`,
+         requires_manual_two_factor, updated_at, consented_at, consented_by
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'), 'household')`,
     )
     .run(workspaceId, provider, label, encrypted, iv, authTag, requiresFlag);
   return Number(result.lastInsertRowid);
@@ -261,6 +268,8 @@ export function listBankCredentials(workspaceId: number): BankCredentialMeta[] {
       label: r.label,
       createdAt: r.createdAt,
       updatedAt: r.updatedAt,
+      consentedAt: r.consented_at,
+      consentedBy: r.consented_by,
       requiresManualTwoFactor: Boolean(r.requires_manual_two_factor),
       hasTwoFactorToken: hasToken,
     };

@@ -1471,6 +1471,7 @@
     "bankDetail": {
       "connectDescription": "חברו את הבנק הזה כדי לסנכרן תנועות.",
       "regionPrice": "ישראל · ללא עלות Penny; הבנק עשוי לגבות עמלות חשבון משלו.",
+      "consentRecord": "ההסכמה נרשמה עבור {by} ב-{date}. מחיקת החיבור מבטלת אותה.",
       "nameWithCount": "{name} · {count, plural, one {תנועה אחת} other {# תנועות}}",
       "credentialsSaved": "פרטי ההתחברות של {name} נשמרו",
       "tokenCleared": "אסימון האימות השמור נמחק. בסנכרון הבא של {name} תתבקשו להזין קוד חדש.",
