@@ -6,6 +6,7 @@ import {
   EDUCATION_RIGHTS,
   EMPLOYMENT_RIGHTS,
   FAMILY_RIGHTS,
+  HEALTH_RIGHTS,
 } from "@/lib/consumer-rights";
 
 describe("consumer rights", () => {
@@ -83,6 +84,19 @@ describe("employment rights", () => {
       "maternity",
       "sickPay",
       "severance",
+    ]);
+  });
+});
+
+describe("health rights", () => {
+  it("covers disability, long-term care, health basket, fertility, dental and caregiver", () => {
+    expect(HEALTH_RIGHTS.map((row) => row.key)).toEqual([
+      "disability",
+      "longTermCare",
+      "healthBasket",
+      "fertility",
+      "dental",
+      "caregiver",
     ]);
   });
 });

@@ -63,3 +63,12 @@ export const EMPLOYMENT_RIGHTS: ConsumerRight[] = [
   { key: "sickPay", links: [{ href: "/payslip", key: "payslip" }] },
   { key: "severance", links: [{ href: "/tax", key: "tax" }] },
 ];
+
+export const HEALTH_RIGHTS: ConsumerRight[] = [
+  { key: "disability", links: [{ href: "/benefits", key: "benefits" }] },
+  { key: "longTermCare", links: [{ href: "/insurance", key: "insurance" }] },
+  { key: "healthBasket", links: [{ href: "/benefits", key: "benefits" }] },
+  { key: "fertility", links: [{ href: "/benefits", key: "benefits" }] },
+  { key: "dental", links: [{ href: "/insurance", key: "insurance" }] },
+  { key: "caregiver", links: [{ href: "/benefits", key: "benefits" }] },
+];

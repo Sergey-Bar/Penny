@@ -5244,6 +5244,7 @@
     "familyTitle": "Family and housing",
     "educationTitle": "Education and training",
     "employmentTitle": "Work and employment",
+    "healthTitle": "Health and care",
     "disclaimer": "A guide and a checklist, not legal advice or a determination. Keep the documents and confirm with the provider, the card issuer, the estate professional or the official service.",
     "links": {
       "insurance": "Insurance",
@@ -5293,7 +5294,13 @@
       "retraining": { "title": "Retraining", "body": "Check retraining support and keep course invoices/certificates." },
       "maternity": { "title": "Maternity", "body": "Decode the payslip and check maternity benefit rules; keep the medical letters." },
       "sickPay": { "title": "Sick pay", "body": "Decode the payslip and keep the sick-leave confirmation." },
-      "severance": { "title": "Severance", "body": "Check the tax treatment in the tax tools and keep the termination letter." }
+      "severance": { "title": "Severance", "body": "Check the tax treatment in the tax tools and keep the termination letter." },
+      "disability": { "title": "Disability", "body": "Check disability benefits and keep the medical/eligibility letters." },
+      "longTermCare": { "title": "Long-term care", "body": "Review LTC cover and the benefit catalogue; keep the policy and assessment." },
+      "healthBasket": { "title": "Health basket", "body": "Check the benefit catalogue and keep the referrals and invoices." },
+      "fertility": { "title": "Fertility", "body": "Check fertility benefits/cover and keep the medical documents." },
+      "dental": { "title": "Dental", "body": "Review dental cover and keep the treatment invoices." },
+      "caregiver": { "title": "Caregiver", "body": "Check caregiver benefits and keep the assessment letters." }
     }
   },
   "statusMatrix": {
