@@ -193,6 +193,12 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
   be rekeyed keeps its old key as `.dbkey`). Evidence: `tests/rotate-db-key.test.ts` covers the
   live rotation, backup re-wrap and an interruption after the live rekey; `restore:drill` covers
   the recovery half.
+- P-21: two user-chosen daily hours are stored and validated, `getNextRunAt` returns the earlier of
+  the two upcoming slots, and open-app sync remains the `?sync=1` auto-start plus the scheduler's
+  catch-up tick. Evidence: `tests/sync-hours.test.ts` and the sync-schedule/scheduler suites.
+- P-26: the history window is user-chosen from 1 to 36 months. `syncStartDate` clamps and is used by
+  the orchestrator; choosing 24 months fetches two years, and a later manual sync covers the same
+  window so older rows arrive on demand. Evidence: `tests/sync-window.test.ts`.
 - DB-10: the schema reference is generated from the live migrator, not from parsing SQL text.
   `npm run docs:schema` writes `docs/schema-reference.md` (119 tables, 1,023 columns and every
   foreign key), `docs/schema.md` links to it, and `check:schema-docs` fails when a migration changes

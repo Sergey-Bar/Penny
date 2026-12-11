@@ -3,6 +3,7 @@ import { applyAutomaticGoalRules } from "@/server/db/queries/financial-control";
 import { saveAccountBalances, saveBankSecurities } from "../db/queries/assets";
 import { APP_LOCKED_MESSAGE, isKeyLocked } from "../lib/encryption";
 import { redactError } from "../lib/redact";
+import { syncStartDate } from "./window";
 import "server-only";
 
 import {
@@ -36,7 +37,7 @@ import { connectShavve } from "@/server/shavve/sync";
 import { scrapeOneZeroFirstTime, scrapeOneZeroWithToken } from "@/server/scrapers/one-zero";
 import { createAIProvider } from "@/server/ai/factory";
 import { ensureOllamaRunning } from "@/server/ai/ollama-manager";
-import { toLocalISODate, israelNoon } from "@/server/lib/date-utils";
+import { toLocalISODate } from "@/server/lib/date-utils";
 import { listAllWorkspaceIds } from "@/server/lib/workspace-context";
 import { SyncBusyError, tryAcquireSync } from "@/server/sync/lock";
 import { getWorkspace } from "@/server/db/queries/workspaces";
@@ -462,8 +463,7 @@ export async function syncWorkspace(
   }
 
   const settings = getAppSettings(workspaceId);
-  const startDate = israelNoon();
-  startDate.setMonth(startDate.getMonth() - settings.monthsToSync);
+  const startDate = syncStartDate(settings.monthsToSync);
 
   send("plan", {
     workspaceId,
