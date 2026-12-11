@@ -179,13 +179,15 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
   key that is not 32 bytes of hex refuses to start instead of generating a new key and losing saved
   credentials. Evidence: `tests/key-store.test.ts` plus the encryption, legacy-key, db-encryption
   and portable-backup suites.
-- DB-03: `POST /api/ops/rotate-key` (admin, `{"confirm":"rotate"}`) rotates the SQLCipher database
-  key. A journal holding both keys is written before the rekey, so an interrupted rotation is
+- DB-03: `POST /api/ops/rotate-key` (admin, `{"confirm":"rotate"}`) rotates the SQLCipher database  key. A journal holding both keys is written before the rekey, so an interrupted rotation is
   completed on the next start; the live file is rekeyed first and the stored key is updated only
   after it opens, then the pre-migration and hourly snapshots are re-wrapped (a backup that cannot
   be rekeyed keeps its old key as `.dbkey`). Evidence: `tests/rotate-db-key.test.ts` covers the
   live rotation, backup re-wrap and an interruption after the live rekey; `restore:drill` covers
   the recovery half.
+- DB-07: billing-cycle boundaries have direct tests in `tests/card-month.test.ts` (charge-day
+  cut-off, posting delay across the cut-off, period, totals, next charge, invalid cycle), on top of
+  the existing household-month and Israel-time suites (`date-utils`, `golden-month`, `home-month`).
 - HH-11/HH-19: `bank_credentials` now carries `credential_owner_profile_id` and an explicit
   `credential_visibility` (`private`/`shared`). A new credential belongs to the signed-in member and
   defaults to private; a legacy row keeps a null owner and `shared`, so the migration changes no
