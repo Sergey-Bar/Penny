@@ -209,8 +209,16 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
 - P-01: cross-border providers are in the source registry with `mode: api` and a file fallback,
   and their credentials follow the per-profile owner/share filter. They are read-only by design:
   a sync reads and stores; it never writes to the provider.
-- Internal audit: `docs/qa/internal-audit.md` records the Wave 7 A–Z state — 30 done and evidenced,
-  11 partial with the exact remaining gap, and the four blocked/time-based items (IN-05, WEB-01,
+- IN-05: local IMAP ingestion with an app password. The config (host, port, user, folder, allowlist,
+  enabled) is stored as an encrypted envelope and the UI never returns the password. Only listed
+  senders are read; a bank alert becomes a pending captured charge through the same parser as a text
+  message; PDF/CSV/XLSX/OFX/QIF attachments under 10 MB (max 5) go to the documents inbox. The poll
+  reads 50 messages, starts at seven days, never sends/moves/deletes mail and logs no body or
+  credentials. `imapflow` 2.12.2 and `mailparser` 3.15.4 are MIT. Evidence:
+  `tests/email-ingest.test.ts` (12 checks), `POST /api/integrations/email[/poll]`, the settings card
+  on Data, and the five-minute scheduler in instrumentation.
+- Internal audit: `docs/qa/internal-audit.md` records the Wave 7 A–Z state — 31 done and evidenced,
+  10 partial with the exact remaining gap, and the three blocked/time-based items (WEB-01,
   OPS-02 history, OPS-03 baselines in the Linux image). It is the source for the final report, not
   a replacement for the open external packs.
 - P-22: a manual row and its bank twin pair as duplicates. Merging keeps the bank row, carries the

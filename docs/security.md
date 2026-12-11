@@ -220,6 +220,17 @@ scraper can read the provider response and the data volume path, but not the app
 Evidence: `tests/scraper-isolation.test.ts` (success, failure, crash, timeout, output cap and a real
 worker import probe).
 
+## 8c. Email ingestion
+
+Optional local IMAP reading, off until configured on the Data settings page. The app password is
+stored in the same encrypted envelope as the bot token and is never returned by the API or the
+status endpoint. Only an exact address or `@domain` on the sender allowlist is parsed; a display name
+never grants access. The poll never sends, moves or deletes mail, reads at most 50 messages per run,
+starts at seven days and accepts PDF/CSV/XLSX/OFX/QIF attachments under 10 MB (five per message) into
+the documents inbox. A bank alert becomes a pending captured charge through the same parser as a
+pasted text; bodies and credentials are never logged. Failures are recorded by step/code only.
+Evidence: `tests/email-ingest.test.ts`, `src/server/email/*`, `src/lib/email-ingest.ts`.
+
 ## 9. Backups and exports
 
 CSV/XLSX exports and copies of the data folder are plaintext and the folder copy includes the key.

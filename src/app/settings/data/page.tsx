@@ -15,6 +15,7 @@ import { DiagnosticsCard } from "@/components/settings/diagnostics-card";
 import { AutoBackupCard } from "@/components/settings/auto-backup-card";
 import { BackupCard } from "@/components/settings/backup-card";
 import { WipeCard } from "@/components/settings/wipe-card";
+import { EmailIngestCard } from "@/components/settings/email-ingest-card";
 
 export default function DataSettingsPage() {
   const t = useTranslations("settings.data");
@@ -25,6 +26,7 @@ export default function DataSettingsPage() {
           <ExportCard />
           <NotificationQuietCard />
           <DiagnosticsCard />
+          <EmailIngestCard />
           <div id="backup" className="scroll-mt-20">
             <BackupCard />
           </div>
