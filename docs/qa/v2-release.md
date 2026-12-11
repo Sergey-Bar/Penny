@@ -179,7 +179,15 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
   key that is not 32 bytes of hex refuses to start instead of generating a new key and losing saved
   credentials. Evidence: `tests/key-store.test.ts` plus the encryption, legacy-key, db-encryption
   and portable-backup suites.
-- DB-03: `POST /api/ops/rotate-key` (admin, `{"confirm":"rotate"}`) rotates the SQLCipher database  key. A journal holding both keys is written before the rekey, so an interrupted rotation is
+- SEC-03: bank scrapes run in a separate Node process (`src/server/scrapers/isolate.ts` and
+  `worker.mjs`) with credentials on stdin, a minimal environment, no database import, a 768 MB heap
+  cap, a wall clock (10 min for manual 2FA), a 32 MB output cap and a process-tree kill. A small
+  resolve-only loader uses Node's transform-types, so there is no build step or new dependency.
+  `PENNY_SCRAPER_ISOLATION=on` (default) falls back in-process with a one-time warning; `required`
+  fails closed. Evidence: `tests/scraper-isolation.test.ts` (7 checks, including a real worker
+  import probe) and the `check:architecture` boundary gate.
+- DB-03: `POST /api/ops/rotate-key` (admin, `{"confirm":"rotate"}`) rotates the SQLCipher database
+  key. A journal holding both keys is written before the rekey, so an interrupted rotation is
   completed on the next start; the live file is rekeyed first and the stored key is updated only
   after it opens, then the pre-migration and hourly snapshots are re-wrapped (a backup that cannot
   be rekeyed keeps its old key as `.dbkey`). Evidence: `tests/rotate-db-key.test.ts` covers the

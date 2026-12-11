@@ -7,7 +7,7 @@ const holder = vi.hoisted(() => ({
 }));
 
 vi.mock("@/server/db", () => ({ getDb: () => holder.db }));
-vi.mock("@/server/scrapers", () => ({ scrapeBank: holder.scrape }));
+vi.mock("@/server/scrapers/isolate", () => ({ scrapeBankIsolated: holder.scrape }));
 vi.mock("@/server/sync/lock", () => ({ tryAcquireSync: () => () => undefined }));
 
 import { runMigrations } from "@/server/db/migrate";
@@ -74,11 +74,12 @@ describe("bank setup uses the stored provider", () => {
     );
     expect(res.status).toBe(200);
     expect(holder.scrape).toHaveBeenCalledWith(
-      1,
-      "hapoalim",
-      expect.any(Object),
-      expect.any(Date),
-      expect.any(Object),
+      expect.objectContaining({
+        workspaceId: 1,
+        provider: "hapoalim",
+        credentials: expect.any(Object),
+        startDate: expect.any(Date),
+      }),
     );
   });
 });

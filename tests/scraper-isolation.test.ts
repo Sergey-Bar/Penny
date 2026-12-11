@@ -1,0 +1,80 @@
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import path from "node:path";
+import {
+  probeScraperWorker,
+  scrapeBankIsolated,
+  scraperIsolationMode,
+} from "@/server/scrapers/isolate";
+import type { BankProvider } from "@/lib/types";
+
+const STUB = path.resolve(process.cwd(), "tests", "fixtures", "scraper-worker-stub.mjs");
+const job = (provider: string) => ({
+  workspaceId: 1,
+  provider: provider as BankProvider,
+  credentials: { password: "secret" },
+  startDate: new Date("2026-12-01T00:00:00Z"),
+});
+
+const saved = { ...process.env };
+beforeEach(() => {
+  process.env.PENNY_SCRAPER_ISOLATION = "required";
+  process.env.PENNY_SCRAPER_WORKER = STUB;
+  delete process.env.PENNY_SCRAPER_TIMEOUT_MS;
+  delete process.env.PENNY_SCRAPER_MAX_OUTPUT;
+});
+afterEach(() => {
+  for (const key of Object.keys(process.env)) delete process.env[key];
+  Object.assign(process.env, saved);
+});
+
+describe("scraper isolation", () => {
+  it("maps the isolation mode", () => {
+    const savedMode = process.env.PENNY_SCRAPER_ISOLATION;
+    delete process.env.PENNY_SCRAPER_ISOLATION;
+    expect(scraperIsolationMode()).toBe("on");
+    process.env.PENNY_SCRAPER_ISOLATION = savedMode;
+    expect(scraperIsolationMode("off")).toBe("off");
+    expect(scraperIsolationMode("required")).toBe("required");
+    expect(scraperIsolationMode("nonsense")).toBe("on");
+  });
+
+  it("returns the worker result on success", async () => {
+    const result = await scrapeBankIsolated(job("ok"));
+    expect(result).toMatchObject({ success: true, warning: "stub" });
+    expect(result.accounts).toHaveLength(1);
+  });
+
+  it("passes a worker failure and its retryable flag", async () => {
+    const result = await scrapeBankIsolated(job("fail"));
+    expect(result.success).toBe(false);
+    expect(result.errorMessage).toBe("stub failure");
+    expect(result.retryable).toBe(true);
+  });
+
+  it("fails when the worker exits without a result", async () => {
+    const result = await scrapeBankIsolated(job("crash"));
+    expect(result.success).toBe(false);
+    expect(result.errorMessage).toContain("did not return a result");
+  });
+
+  it("kills a hung worker at the wall clock", async () => {
+    process.env.PENNY_SCRAPER_TIMEOUT_MS = "500";
+    const started = Date.now();
+    const result = await scrapeBankIsolated(job("hang"));
+    expect(result.success).toBe(false);
+    expect(result.errorMessage).toContain("did not finish in time");
+    expect(Date.now() - started).toBeLessThan(10_000);
+  });
+
+  it("stops a worker that writes too much", async () => {
+    process.env.PENNY_SCRAPER_MAX_OUTPUT = "1024";
+    const result = await scrapeBankIsolated(job("huge"));
+    expect(result.success).toBe(false);
+    expect(result.errorMessage).toContain("more data than allowed");
+  });
+
+  it("imports the real scraper graph through the loader", async () => {
+    delete process.env.PENNY_SCRAPER_WORKER;
+    expect(await probeScraperWorker()).toBe(true);
+  }, 60_000);
+});

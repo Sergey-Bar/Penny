@@ -200,6 +200,26 @@ or the share. Account-level sharing (private / totals-only / shared) uses the sa
 Evidence: `src/server/lib/credential-access.ts`, `tests/credential-ownership.test.ts` and
 `tests/account-privacy.test.ts`.
 
+## 8b. Scraper process isolation
+
+Each bank scrape runs in a separate Node process (`src/server/scrapers/isolate.ts` and
+`worker.mjs`), started with `--experimental-transform-types` and a resolve-only loader
+(`scripts/scrapers/ts-resolve.mjs`); no bundler or new dependency is involved. The child:
+
+- receives the job and credentials on **stdin**, never argv or the environment;
+- gets a minimal environment (no AI keys, bot token or session salt) and no database access; the
+  scraper module no longer imports the settings query, and the caller passes `scraper_show_browser`;
+- runs with a 768 MB heap cap, a wall clock (5 min, 10 min for manual 2FA), a 32 MB stdout cap and
+  a process-tree kill on timeout or overflow, so a hung or runaway Chromium cannot hold the server;
+- writes one marked JSON line; other library stdout is ignored.
+
+`PENNY_SCRAPER_ISOLATION=on` is the default and falls back in-process with a one-time warning if the
+runtime cannot start the worker; `required` fails closed; `off` runs in-process. Node 22.7 or newer
+is required for transform-types. The container/OS sandbox is still the outer boundary: a compromised
+scraper can read the provider response and the data volume path, but not the app's other secrets.
+Evidence: `tests/scraper-isolation.test.ts` (success, failure, crash, timeout, output cap and a real
+worker import probe).
+
 ## 9. Backups and exports
 
 CSV/XLSX exports and copies of the data folder are plaintext and the folder copy includes the key.

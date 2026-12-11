@@ -12,7 +12,7 @@ import {
   updateCredentialField,
   type BankCredentialMeta,
 } from "@/server/db/queries/bank-credentials";
-import { getAppSettings } from "@/server/db/queries/settings";
+import { getAppSettings, getWorkspaceSetting } from "@/server/db/queries/settings";
 import { createSyncRun, completeSyncRun, failSyncRun } from "@/server/db/queries/sync-runs";
 import {
   saveSyncTransactions,
@@ -24,7 +24,7 @@ import { applyRulesToSyncRun } from "@/server/db/queries/rules";
 import { reconcileFlows } from "@/server/finance/pairing";
 import { categorizeLocally } from "./categorize-local";
 import { categorizeWithAI } from "./ai-categorize";
-import { scrapeBank } from "@/server/scrapers";
+import { scrapeBankIsolated } from "@/server/scrapers/isolate";
 import { connectOpenBanking } from "@/server/open-banking/client";
 import { connectWise } from "@/server/wise/client";
 import { connectFinancy } from "@/server/financy/sync";
@@ -228,8 +228,13 @@ export async function runScrapeForProvider(args: RunScrapeArgs): Promise<ScrapeR
     });
   }
 
-  return scrapeBank(workspaceId, provider, credentials, startDate, {
+  return scrapeBankIsolated({
+    workspaceId,
+    provider,
+    credentials,
+    startDate,
     manualTwoFactor,
+    workspaceShowBrowser: getWorkspaceSetting(workspaceId, "scraper_show_browser") === "true",
   });
 }
 

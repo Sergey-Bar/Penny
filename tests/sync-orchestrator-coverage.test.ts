@@ -9,6 +9,10 @@ vi.mock("@/server/scrapers", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/server/scrapers")>();
   return { ...actual, scrapeBank: scrapeBankMock };
 });
+vi.mock("@/server/scrapers/isolate", () => ({
+  scrapeBankIsolated: scrapeBankMock,
+  probeScraperWorker: async () => true,
+}));
 
 let getDb: typeof import("@/server/db").getDb;
 let syncWorkspace: typeof import("@/server/sync/orchestrator").syncWorkspace;

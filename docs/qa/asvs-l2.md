@@ -80,10 +80,11 @@ Each finding gets a severity, a reproduction, a regression test and a re-test da
 | Gap | Impact | Owner | Decision / expiry |
 |---|---|---|---|
 | Windows/macOS OS keychain | Disk read of the key file plus the DB decrypts secrets | crypto | Fixed in v2.0.x: Windows Credential Locker and macOS Keychain (`src/server/lib/key-store.ts`, `tests/key-store.test.ts`); Docker/Linux use the documented owner-only file |
+| Scraper process isolation | A compromised scraper package shares the server process | appsec | Fixed in v2.0.x: separate Node process with a minimal env, stdin credentials, heap/wall/output limits and a process-tree kill (`src/server/scrapers/isolate.ts`, `tests/scraper-isolation.test.ts`); `PENNY_SCRAPER_ISOLATION=required` fails closed |
 | Linux libsecret / headless keychain | A headless Linux install still keeps the key in the owner-only data file | crypto | By design: the documented Docker/Linux fallback; full-disk encryption remains required |
 | SQLCipher for the database | Transactions are encrypted at rest in SQLCipher; the database cannot be opened without the key. | crypto | Fixed in v2.0.0; tests/db-encryption.test.ts |
 | ZAP active scan in weekly job | Automated nightly in .github/workflows/security-dynamic.yml (zap-active), disposable local app, fail on a real active finding. | security | Fixed; report in the workflow artifact |
 | External penetration test | No independent adversarial result | Maintainer | Open; register 2027-03-01 |
-| Scraper process/container isolation | A compromised scraper shares the server process and can read the DB and key | security | Accepted for v1.1.3; separate epic 2027-06-01 |
+| Scraper isolation boundary | The dedicated-process boundary is within the app container, not a separate container | security | Accepted: the process boundary, minimal env and no DB access are the shipped control; a dedicated container remains a deployment option |
 
 The status, evidence and expiry for every row are kept in `docs/qa/security-findings.md`.

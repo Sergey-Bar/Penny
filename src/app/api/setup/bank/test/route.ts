@@ -5,7 +5,8 @@ import {
   getRequiresManualTwoFactor,
 } from "@/server/db/queries/bank-credentials";
 import { visibleCredentialMeta } from "@/server/lib/credential-access";
-import { scrapeBank } from "@/server/scrapers";
+import { getWorkspaceSetting } from "@/server/db/queries/settings";
+import { scrapeBankIsolated } from "@/server/scrapers/isolate";
 import { connectOpenBanking } from "@/server/open-banking/client";
 import { connectWise } from "@/server/wise/client";
 import { BANK_PROVIDERS, type BankProvider } from "@/lib/types";
@@ -89,8 +90,14 @@ export const POST = handle("setup/bank/test", async (request: Request) => {
         ? await connectOpenBanking(credentials, sevenDaysAgo)
         : provider === "wise"
           ? await connectWise(credentials, sevenDaysAgo)
-          : await scrapeBank(workspaceId, provider as BankProvider, credentials, sevenDaysAgo, {
+          : await scrapeBankIsolated({
+              workspaceId,
+              provider: provider as BankProvider,
+              credentials,
+              startDate: sevenDaysAgo,
               manualTwoFactor,
+              workspaceShowBrowser:
+                getWorkspaceSetting(workspaceId, "scraper_show_browser") === "true",
             });
   } finally {
     release();
