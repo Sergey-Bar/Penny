@@ -160,7 +160,9 @@ describe("key store: corrupt key never becomes a new key", () => {
   });
 
   it("refuses to use a key file that is not 32 bytes of hex", async () => {
-    fs.writeFileSync(path.join(dataDir, ".encryption-key"), "not-a-key");
+    fs.writeFileSync(path.join(dataDir, ".encryption-key"), "not-a-key", { mode: 0o600 });
+    if (process.platform !== "win32")
+      fs.chmodSync(path.join(dataDir, ".encryption-key"), 0o600);
     vi.resetModules();
     const { encrypt } = await import("@/server/lib/encryption");
     expect(() => encrypt("secret")).toThrow(/Refusing to use the encryption key/);
