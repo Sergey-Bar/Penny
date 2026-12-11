@@ -193,6 +193,10 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
   be rekeyed keeps its old key as `.dbkey`). Evidence: `tests/rotate-db-key.test.ts` covers the
   live rotation, backup re-wrap and an interruption after the live rekey; `restore:drill` covers
   the recovery half.
+- Internal audit: `docs/qa/internal-audit.md` records the Wave 7 A–Z state — 23 done and evidenced,
+  18 partial with the exact remaining gap, and the four blocked/time-based items (IN-05, WEB-01,
+  OPS-02 history, OPS-03 baselines in the Linux image). It is the source for the final report, not
+  a replacement for the open external packs.
 - P-24: a synced row's amount, date and account are not editable: the PATCH route reads only
   tags/owner/kind/approve and the PUT route only category, so extra fields are ignored. Tags, owner,
   kind and category changes now write an audit row. Evidence: `tests/transaction-metadata-lock.test.ts`
