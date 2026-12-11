@@ -5242,6 +5242,7 @@
     "bereavementTitle": "Bereavement and estate",
     "aliyahTitle": "New immigrant and returning resident",
     "familyTitle": "Family and housing",
+    "educationTitle": "Education and training",
     "disclaimer": "A guide and a checklist, not legal advice or a determination. Keep the documents and confirm with the provider, the card issuer, the estate professional or the official service.",
     "links": {
       "insurance": "Insurance",
@@ -5251,7 +5252,8 @@
       "recurring": "Recurring",
       "budget": "Budget",
       "beneficiaries": "Beneficiaries",
-      "housing": "Housing"
+      "housing": "Housing",
+      "debt": "Debt"
     },
     "rows": {
       "duplicateCover": { "title": "Duplicate cover", "body": "Compare policies by insured, kind and premium; keep the overlap warning and cancel only after the new cover starts." },
@@ -5278,7 +5280,12 @@
       "creditPoints": { "title": "Credit points", "body": "Use the tax tools to check credit points and the refund path." },
       "arnona": { "title": "Arnona", "body": "Track the municipal bill and payment date in the government-obligations center." },
       "rent": { "title": "Rent", "body": "Compare rent and the rent-vs-buy path in the housing cockpit." },
-      "familyMortgage": { "title": "Mortgage", "body": "Use the mortgage calculator; the bank decides the terms." }
+      "familyMortgage": { "title": "Mortgage", "body": "Use the mortgage calculator; the bank decides the terms." },
+      "scholarships": { "title": "Scholarships", "body": "Check the benefit catalogue and the learning content; keep the application and award letter." },
+      "tuition": { "title": "Tuition", "body": "Put tuition in the budget and keep the invoice/receipt." },
+      "studentLoan": { "title": "Student loan", "body": "Track the balance and rate in the debt cockpit." },
+      "studyFund": { "title": "Study fund", "body": "Review the study-fund balance and tax rules in Pension/Learn." },
+      "training": { "title": "Training", "body": "Check the benefit catalogue for retraining/training support." }
     }
   },
   "statusMatrix": {

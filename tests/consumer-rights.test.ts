@@ -3,6 +3,7 @@ import {
   ALIYAH_RIGHTS,
   BEREAVEMENT_RIGHTS,
   CONSUMER_RIGHTS,
+  EDUCATION_RIGHTS,
   FAMILY_RIGHTS,
 } from "@/lib/consumer-rights";
 
@@ -56,6 +57,18 @@ describe("family rights", () => {
       "arnona",
       "rent",
       "familyMortgage",
+    ]);
+  });
+});
+
+describe("education rights", () => {
+  it("covers scholarships, tuition, student loans, study fund and training", () => {
+    expect(EDUCATION_RIGHTS.map((row) => row.key)).toEqual([
+      "scholarships",
+      "tuition",
+      "studentLoan",
+      "studyFund",
+      "training",
     ]);
   });
 });

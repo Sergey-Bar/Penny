@@ -46,3 +46,11 @@ export const FAMILY_RIGHTS: ConsumerRight[] = [
   { key: "rent", links: [{ href: "/housing", key: "housing" }] },
   { key: "familyMortgage", links: [{ href: "/calculators/mortgage", key: "housing" }] },
 ];
+
+export const EDUCATION_RIGHTS: ConsumerRight[] = [
+  { key: "scholarships", links: [{ href: "/benefits", key: "benefits" }] },
+  { key: "tuition", links: [{ href: "/budget", key: "budget" }] },
+  { key: "studentLoan", links: [{ href: "/debt", key: "debt" }] },
+  { key: "studyFund", links: [{ href: "/pension", key: "pension" }] },
+  { key: "training", links: [{ href: "/benefits", key: "benefits" }] },
+];
