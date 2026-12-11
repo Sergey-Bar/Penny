@@ -193,6 +193,10 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
   be rekeyed keeps its old key as `.dbkey`). Evidence: `tests/rotate-db-key.test.ts` covers the
   live rotation, backup re-wrap and an interruption after the live rekey; `restore:drill` covers
   the recovery half.
+- P-24: a synced row's amount, date and account are not editable: the PATCH route reads only
+  tags/owner/kind/approve and the PUT route only category, so extra fields are ignored. Tags, owner,
+  kind and category changes now write an audit row. Evidence: `tests/transaction-metadata-lock.test.ts`
+  (locked fields unchanged, metadata applied, audit present).
 - P-21: two user-chosen daily hours are stored and validated, `getNextRunAt` returns the earlier of
   the two upcoming slots, and open-app sync remains the `?sync=1` auto-start plus the scheduler's
   catch-up tick. Evidence: `tests/sync-hours.test.ts` and the sync-schedule/scheduler suites.
