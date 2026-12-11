@@ -6,7 +6,7 @@ import path from "node:path";
 import { assertKeyFileMode, shred, writeOwnerOnly } from "./owner-only-file";
 
 export type KeyScope = "encryption" | "database";
-export type KeyStoreId = "file" | "macos" | "windows";
+type KeyStoreId = "file" | "macos" | "windows";
 
 export interface KeyPaths {
   /** The owner-only file used by the file fallback and by older installs. */
@@ -15,7 +15,7 @@ export interface KeyPaths {
   legacyFile?: string;
 }
 
-export interface StoredKey {
+interface StoredKey {
   hex: string;
   source: "os" | "file";
 }
