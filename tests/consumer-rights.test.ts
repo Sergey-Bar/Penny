@@ -7,6 +7,7 @@ import {
   EMPLOYMENT_RIGHTS,
   FAMILY_RIGHTS,
   HEALTH_RIGHTS,
+  PROPERTY_RIGHTS,
 } from "@/lib/consumer-rights";
 
 describe("consumer rights", () => {
@@ -97,6 +98,19 @@ describe("health rights", () => {
       "fertility",
       "dental",
       "caregiver",
+    ]);
+  });
+});
+
+describe("property rights", () => {
+  it("covers purchase tax, betterment, arnona, disability vehicle, interest caps and savings safety", () => {
+    expect(PROPERTY_RIGHTS.map((row) => row.key)).toEqual([
+      "purchaseTax",
+      "betterment",
+      "propertyArnona",
+      "disabilityVehicle",
+      "interestCaps",
+      "savingsSafety",
     ]);
   });
 });

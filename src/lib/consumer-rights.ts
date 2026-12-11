@@ -72,3 +72,12 @@ export const HEALTH_RIGHTS: ConsumerRight[] = [
   { key: "dental", links: [{ href: "/insurance", key: "insurance" }] },
   { key: "caregiver", links: [{ href: "/benefits", key: "benefits" }] },
 ];
+
+export const PROPERTY_RIGHTS: ConsumerRight[] = [
+  { key: "purchaseTax", links: [{ href: "/tax", key: "tax" }] },
+  { key: "betterment", links: [{ href: "/tax", key: "tax" }] },
+  { key: "propertyArnona", links: [{ href: "/tax", key: "tax" }] },
+  { key: "disabilityVehicle", links: [{ href: "/car", key: "car" }] },
+  { key: "interestCaps", links: [{ href: "/debt", key: "debt" }] },
+  { key: "savingsSafety", links: [{ href: "/overview", key: "cashAhead" }] },
+];

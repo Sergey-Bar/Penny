@@ -5245,6 +5245,7 @@
     "educationTitle": "Education and training",
     "employmentTitle": "Work and employment",
     "healthTitle": "Health and care",
+    "propertyTitle": "Property, vehicle, savings and credit",
     "disclaimer": "A guide and a checklist, not legal advice or a determination. Keep the documents and confirm with the provider, the card issuer, the estate professional or the official service.",
     "links": {
       "insurance": "Insurance",
@@ -5256,7 +5257,9 @@
       "beneficiaries": "Beneficiaries",
       "housing": "Housing",
       "debt": "Debt",
-      "payslip": "Payslip"
+      "payslip": "Payslip",
+      "car": "Car",
+      "cashAhead": "Cash ahead"
     },
     "rows": {
       "duplicateCover": { "title": "Duplicate cover", "body": "Compare policies by insured, kind and premium; keep the overlap warning and cancel only after the new cover starts." },
@@ -5300,7 +5303,13 @@
       "healthBasket": { "title": "Health basket", "body": "Check the benefit catalogue and keep the referrals and invoices." },
       "fertility": { "title": "Fertility", "body": "Check fertility benefits/cover and keep the medical documents." },
       "dental": { "title": "Dental", "body": "Review dental cover and keep the treatment invoices." },
-      "caregiver": { "title": "Caregiver", "body": "Check caregiver benefits and keep the assessment letters." }
+      "caregiver": { "title": "Caregiver", "body": "Check caregiver benefits and keep the assessment letters." },
+      "purchaseTax": { "title": "Purchase tax", "body": "Use the housing purchase-tax brackets; the Tax Authority decides." },
+      "betterment": { "title": "Betterment", "body": "Use the sale-proceeds/betterment note; the Tax Authority decides." },
+      "propertyArnona": { "title": "Arnona", "body": "Track the municipal bill and discount in the government-obligations center." },
+      "disabilityVehicle": { "title": "Disability vehicle", "body": "Review car costs and keep the disability/vehicle documents in the vault." },
+      "interestCaps": { "title": "Interest caps", "body": "Track loan rates in the debt cockpit; the lender decides the terms." },
+      "savingsSafety": { "title": "Savings safety", "body": "Keep cash ahead and emergency cover visible; no deposit guarantee is implied." }
     }
   },
   "statusMatrix": {
