@@ -133,6 +133,13 @@ hourly snapshots (`VACUUM INTO`) stay encrypted with that key.
 Rollback: v2 → v1.4 is restore-the-pre-upgrade-backup. A code-only downgrade cannot read the
 encrypted file; the plaintext `.pre-cipher` copy is a crash fallback, not a supported rollback.
 
+**Rotation and backup re-wrap: Built.** `POST /api/ops/rotate-key` with `{"confirm":"rotate"}`
+(admin only) writes an owner-only journal holding the old and new database keys, rekeys the live
+SQLCipher file, persists the new key to the keychain or owner-only file, re-wraps the local
+pre-migration and hourly snapshots, then removes the journal. If the process stops mid-rotation, the
+next start reads the journal and completes it; a backup that cannot be rekeyed keeps the old key
+beside it as `.dbkey`. Old portable backups carry their own key copy and restore unchanged.
+
 On an always-on self-host server, full-disk LUKS is **required**:
 [`self-host-remote.md`](self-host-remote.md) documents the recovery key, TPM2 auto-unlock and the boot
 test. The app lock wraps the data key, but it is not a substitute for disk encryption: a copied disk

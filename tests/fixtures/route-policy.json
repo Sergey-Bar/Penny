@@ -980,6 +980,15 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/ops/rotate-key": {
+    "methods": ["POST"],
+    "roles": {
+      "POST": ["admin"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/ops/status": {
     "methods": ["GET"],
     "roles": {

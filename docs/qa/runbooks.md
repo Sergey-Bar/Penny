@@ -20,6 +20,11 @@ names the command that proves the state.
 - **Security incident, data loss, failed release:** [incident-response.md](incident-response.md).
 - **Migration failed or needs rollback:** [migrations.md](migrations.md).
 - **Backup and restore:** [release.md](release.md) and `npm run restore:drill`.
+- **Rotate the database key:** send `POST /api/ops/rotate-key` with `{"confirm":"rotate"}` as an
+  admin, or call `rotateDatabaseKey()`. The endpoint rekeys the live SQLCipher file, persists the new
+  key to the OS keychain or owner-only file, and re-wraps the local backups. A crash mid-rotation is
+  completed on the next start from `.db-key-rotation`; if the journal is unreadable, restore the
+  pre-rotation backup from `backups/`. `tests/rotate-db-key.test.ts` is the drill.
 - **Install, update and service control:** [../install.md](../install.md).
 - **Provider down, changed site or bad credentials:** [../backend-operations.md](../backend-operations.md)
   and the source-freshness gate.

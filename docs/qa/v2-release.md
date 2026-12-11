@@ -179,6 +179,13 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
   key that is not 32 bytes of hex refuses to start instead of generating a new key and losing saved
   credentials. Evidence: `tests/key-store.test.ts` plus the encryption, legacy-key, db-encryption
   and portable-backup suites.
+- DB-03: `POST /api/ops/rotate-key` (admin, `{"confirm":"rotate"}`) rotates the SQLCipher database
+  key. A journal holding both keys is written before the rekey, so an interrupted rotation is
+  completed on the next start; the live file is rekeyed first and the stored key is updated only
+  after it opens, then the pre-migration and hourly snapshots are re-wrapped (a backup that cannot
+  be rekeyed keeps its old key as `.dbkey`). Evidence: `tests/rotate-db-key.test.ts` covers the
+  live rotation, backup re-wrap and an interruption after the live rekey; `restore:drill` covers
+  the recovery half.
 - MC-09: one balance-write rule now lives in `src/server/db/queries/balance-upsert.ts`.
   A newer as-of always wins; on the same day manual beats file, file beats sync and sync beats a
   calculated value, with the latest same-priority write replacing the earlier one. Both
