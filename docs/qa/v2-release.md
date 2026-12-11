@@ -205,6 +205,9 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
     `qa/reports/bookkeeping.json`.
   - `check:ai-providers` - 20 checks across the provider factory, parse and extra suites; report
     `qa/reports/ai-providers.json`.
+  - `check:external-evidence` - 10 evidence packs, 10 open, 0 collected; the packs and the
+    no-fabrication rule live in `docs/qa/evidence/external/`. The gate refuses a `collected`
+    status without a redacted summary and a fully checked pack.
 - MC-09: one balance-write rule now lives in `src/server/db/queries/balance-upsert.ts`.
   A newer as-of always wins; on the same day manual beats file, file beats sync and sync beats a
   calculated value, with the latest same-priority write replacing the earlier one. Both

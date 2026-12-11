@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "rule": "External evidence is collected from real people and real devices. A pack stays open until the artefacts exist; this repository never fabricates a participant, a penetration test, a store review or a maintainer.",
+  "updatedAt": "2026-12-11",
+  "items": [
+    {
+      "id": "MKT-01",
+      "title": "Usability study",
+      "owner": "Product owner",
+      "status": "open",
+      "pack": "mkt-01-usability.md",
+      "artifacts": "artifacts/mkt-01/",
+      "closure": "12-18 households; 80% task success"
+    },
+    {
+      "id": "MKT-02",
+      "title": "Beta cohort",
+      "owner": "Support owner",
+      "status": "open",
+      "pack": "mkt-02-beta-cohort.md",
+      "artifacts": "artifacts/mkt-02/",
+      "closure": "20-50 households; support and retention measured"
+    },
+    {
+      "id": "MKT-03",
+      "title": "Penetration test",
+      "owner": "Security owner",
+      "status": "open",
+      "pack": "mkt-03-penetration.md",
+      "artifacts": "artifacts/mkt-03/",
+      "closure": "High/Critical closed before public launch"
+    },
+    {
+      "id": "MKT-04",
+      "title": "Native review",
+      "owner": "Product owner",
+      "status": "open",
+      "pack": "mkt-04-native-review.md",
+      "artifacts": "artifacts/mkt-04/",
+      "closure": "Russian signed; Arabic out of scope"
+    },
+    {
+      "id": "MKT-07",
+      "title": "Market 10/10 claim",
+      "owner": "Product owner",
+      "status": "open",
+      "pack": "mkt-07-market-claim.md",
+      "artifacts": "artifacts/mkt-07/",
+      "closure": "Publish method and limits after MKT-01/02/03"
+    },
+    {
+      "id": "SEC-04",
+      "title": "External penetration test",
+      "owner": "Security owner",
+      "status": "open",
+      "pack": "sec-04-penetration.md",
+      "artifacts": "artifacts/sec-04/",
+      "closure": "Scoped test, High/Critical closed, report published in summary"
+    },
+    {
+      "id": "DOC-08",
+      "title": "Bus factor",
+      "owner": "Maintainer",
+      "status": "open",
+      "pack": "doc-08-bus-factor.md",
+      "artifacts": "artifacts/doc-08/",
+      "closure": "Two maintainers per critical area"
+    },
+    {
+      "id": "PLAT-02",
+      "title": "Real-device matrix",
+      "owner": "Release owner",
+      "status": "open",
+      "pack": "plat-02-device-matrix.md",
+      "artifacts": "artifacts/plat-02/",
+      "closure": "One iPhone and one Android per release"
+    },
+    {
+      "id": "IN-02",
+      "title": "Scraper coverage lacks a uniform beta exit",
+      "owner": "Ingestion owner",
+      "status": "open",
+      "pack": "in-02-scraper-beta.md",
+      "artifacts": "artifacts/in-02/",
+      "closure": "Sustained cycle, 3 consecutive nightly, 0 P1, 50 syncs per provider"
+    },
+    {
+      "id": "DOC-04",
+      "title": "Contributor path and good-first issues",
+      "owner": "Community owner",
+      "status": "open",
+      "pack": "doc-04-contributor-path.md",
+      "artifacts": "artifacts/doc-04/",
+      "closure": "Verified by a new contributor per quarter"
+    }
+  ]
+}
