@@ -26,6 +26,7 @@ import { israelDay } from "../lib/date-utils";
 
 // The Next bundle runs this as CommonJS (`__dirname`); the schema-export worker runs it as ESM
 // with type stripping, where `__dirname` does not exist. Both resolve the same folder.
+/* v8 ignore next 3 -- the ESM fallback runs in the schema-export worker, not the CJS test build */
 const HERE =
   typeof __dirname === "string" ? __dirname : path.dirname(fileURLToPath(import.meta.url));
 const MIGRATIONS_DIR = path.join(HERE, "migrations");

@@ -252,6 +252,7 @@ function jobJson(job: ScrapeJob): string {
 export async function scrapeBankIsolated(job: ScrapeJob): Promise<ScrapeResult> {
   const mode = scraperIsolationMode();
   if (mode === "off") return inProcess(job);
+  /* v8 ignore next 6 -- Node-version guard; the Linux image and the device matrix cover the old runtime */
   if (!supportsTransformTypes()) {
     if (mode === "required")
       throw new Error("Scraper isolation requires Node 22.7 or newer transform-types support.");

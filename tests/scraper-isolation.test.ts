@@ -73,6 +73,24 @@ describe("scraper isolation", () => {
     expect(result.errorMessage).toContain("more data than allowed");
   });
 
+  it("runs in-process when isolation is off", async () => {
+    process.env.PENNY_SCRAPER_ISOLATION = "off";
+    const result = await scrapeBankIsolated(job("ok"));
+    expect(result.errorMessage).toContain("Unsupported provider");
+  });
+
+  it("falls back in-process when the worker is missing in on mode", async () => {
+    process.env.PENNY_SCRAPER_ISOLATION = "on";
+    process.env.PENNY_SCRAPER_WORKER = path.join(process.cwd(), "missing-scraper-worker.mjs");
+    const result = await scrapeBankIsolated(job("ok"));
+    expect(result.errorMessage).toContain("Unsupported provider");
+  });
+
+  it("fails closed when the worker is missing in required mode", async () => {
+    process.env.PENNY_SCRAPER_WORKER = path.join(process.cwd(), "missing-scraper-worker.mjs");
+    await expect(scrapeBankIsolated(job("ok"))).rejects.toThrow(/worker or loader is missing/);
+  });
+
   it("imports the real scraper graph through the loader", async () => {
     delete process.env.PENNY_SCRAPER_WORKER;
     expect(await probeScraperWorker()).toBe(true);

@@ -193,6 +193,14 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
   be rekeyed keeps its old key as `.dbkey`). Evidence: `tests/rotate-db-key.test.ts` covers the
   live rotation, backup re-wrap and an interruption after the live rekey; `restore:drill` covers
   the recovery half.
+- Full gate (`npm run qa:all`): green — typegen, typecheck, lint, format, encoding, tokens,
+  release, roadmap-sync, knip, deps, assets, repo, architecture, complexity, duplication, the
+  focused domain gates, openapi, authz, data-integrity, evidence, external-evidence,
+  data-completeness, export-wipe, source-freshness, docs, docs-parity, schema-docs, accepted-risks,
+  then coverage 95.99 statements / 90.05 branches / 97.16 functions / 97.53 lines and 331 component
+  checks. The platform keychain providers and the ESM migrator fallback are v8-ignored in unit
+  coverage because they run on the device matrix and in the schema-export worker, not in the CJS
+  test build.
 - Internal audit: `docs/qa/internal-audit.md` records the Wave 7 A–Z state — 23 done and evidenced,
   18 partial with the exact remaining gap, and the four blocked/time-based items (IN-05, WEB-01,
   OPS-02 history, OPS-03 baselines in the Linux image). It is the source for the final report, not

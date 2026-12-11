@@ -49,7 +49,8 @@ describe("complexity budget", () => {
       { file: "src/b.ts", lines: 10, decisions: 54 }, // 204 == 200 * 1.02
     ];
     expect(
-      evaluateComplexity(rows, { ...budget, decisionHardCap: 1000, totalHeadroom: 0.02 }).violations,
+      evaluateComplexity(rows, { ...budget, decisionHardCap: 1000, totalHeadroom: 0.02 })
+        .violations,
     ).toEqual([]);
   });
 });

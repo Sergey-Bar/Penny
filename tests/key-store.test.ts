@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 
 import {
+  createResilientKeyStore,
   fileKeyStore,
   isValidKeyHex,
   resetKeyStoreCache,
@@ -82,6 +83,69 @@ describe("key store: selection and validation", () => {
     expect(isValidKeyHex("abc")).toBe(false);
     expect(isValidKeyHex("z".repeat(64))).toBe(false);
     expect(isValidKeyHex(`${HEX} `)).toBe(true);
+  });
+});
+
+describe("key store: OS with file fallback", () => {
+  const fake = (overrides: Partial<Record<"peek" | "read" | "write" | "remove", unknown>> = {}) =>
+    ({
+      id: "macos" as const,
+      peek: vi.fn(() => null),
+      read: vi.fn(() => null),
+      write: vi.fn(),
+      remove: vi.fn(),
+      ...overrides,
+    }) as never;
+
+  it("returns the OS key when it is present", () => {
+    const dir = tempDir("penny-key-");
+    const store = createResilientKeyStore(
+      { file: path.join(dir, ".encryption-key") },
+      fake({ peek: vi.fn(() => HEX) }),
+    );
+    expect(store.read()).toEqual({ hex: HEX, source: "os" });
+    expect(store.id).toBe("macos");
+  });
+
+  it("reads the owner-only file when the OS has no key", () => {
+    const dir = tempDir("penny-key-");
+    const file = path.join(dir, ".encryption-key");
+    fileKeyStore({ file }).write(HEX);
+    const store = createResilientKeyStore({ file }, fake());
+    expect(store.read()).toEqual({ hex: HEX, source: "file" });
+    expect(store.peek()).toBe(HEX);
+  });
+
+  it("falls back to the file when the OS write fails and reports the file backend", () => {
+    const dir = tempDir("penny-key-");
+    const file = path.join(dir, ".encryption-key");
+    const store = createResilientKeyStore(
+      { file },
+      fake({
+        write: vi.fn(() => {
+          throw new Error("locked keychain");
+        }),
+      }),
+    );
+    store.write(HEX);
+    expect(store.id).toBe("file");
+    expect(fs.readFileSync(file, "utf8")).toBe(HEX);
+  });
+
+  it("removes the OS entry best-effort and always removes the file", () => {
+    const dir = tempDir("penny-key-");
+    const file = path.join(dir, ".encryption-key");
+    fileKeyStore({ file }).write(HEX);
+    const store = createResilientKeyStore(
+      { file },
+      fake({
+        remove: vi.fn(() => {
+          throw new Error("keychain unavailable");
+        }),
+      }),
+    );
+    expect(() => store.remove()).not.toThrow();
+    expect(fs.existsSync(file)).toBe(false);
   });
 });
 

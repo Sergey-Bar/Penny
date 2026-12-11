@@ -71,6 +71,7 @@ export function fileKeyStore(paths: KeyPaths): KeyStore {
   };
 }
 
+/* v8 ignore start -- macOS/Windows providers run on real devices, not in the unit suite */
 function macKeyStore(scope: KeyScope): KeyStore {
   const bin = "/usr/bin/security";
   const peek = (): string | null => {
@@ -191,6 +192,7 @@ function windowsAvailable(): boolean {
   }
   return availability.get("windows") === true;
 }
+/* v8 ignore stop */
 
 /** Tests that need a real keychain probe can clear the cached answer between cases. */
 export function resetKeyStoreCache(): void {
@@ -209,7 +211,7 @@ function keychainAllowed(): boolean {
  * generating a new key while the database exists would make the saved data unreadable. A write
  * error falls back to the owner-only file, so a restricted Credential Locker cannot brick setup.
  */
-function resilient(paths: KeyPaths, store: KeyStore): KeyStore {
+export function createResilientKeyStore(paths: KeyPaths, store: KeyStore): KeyStore {
   let disabled = false;
   const fallback = () => fileKeyStore(paths);
   return {
@@ -262,12 +264,13 @@ function resilient(paths: KeyPaths, store: KeyStore): KeyStore {
  * to force the file backend on a desktop.
  */
 export function selectKeyStore(scope: KeyScope, paths: KeyPaths): KeyStore {
+  /* v8 ignore next 8 -- platform selection is exercised by the device matrix */
   if (keychainAllowed()) {
     if (process.platform === "darwin" && fs.existsSync("/usr/bin/security")) {
-      return resilient(paths, macKeyStore(scope));
+      return createResilientKeyStore(paths, macKeyStore(scope));
     }
     if (process.platform === "win32" && windowsAvailable()) {
-      return resilient(paths, windowsKeyStore(scope));
+      return createResilientKeyStore(paths, windowsKeyStore(scope));
     }
   }
   return fileKeyStore(paths);

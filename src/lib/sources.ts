@@ -9,8 +9,8 @@
 import { BANK_PROVIDERS, type BankProvider, type BankProviderInfo } from "./types";
 
 export type SourceGroup = "bank" | "card" | "international" | "file" | "message";
-export type SourceMode = "scraper" | "api" | "file" | "manual" | "message";
-export type SourceHealth = "sync-run" | "import" | "none";
+type SourceMode = "scraper" | "api" | "file" | "manual" | "message";
+type SourceHealth = "sync-run" | "import" | "none";
 
 export interface SourceEntry {
   id: string;
@@ -121,7 +121,7 @@ export const FILE_SOURCES: SourceEntry[] = [
   },
 ];
 
-export const MESSAGE_SOURCES: SourceEntry[] = [
+const MESSAGE_SOURCES: SourceEntry[] = [
   {
     id: "sms",
     name: "Bank text message",
