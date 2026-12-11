@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { BadgePercent, BookOpenCheck, Plus, ReceiptText, TrendingUp } from "lucide-react";
@@ -177,6 +178,23 @@ export function TaxCenterView() {
               </article>
             );
           })}
+          <div className="flex flex-wrap gap-3 text-sm sm:col-span-2">
+            <Link
+              href="/calculators/tax"
+              className="text-primary underline-offset-4 hover:underline"
+            >
+              {t("obligations.calculators")}
+            </Link>
+            <Link href="/benefits" className="text-primary underline-offset-4 hover:underline">
+              {t("obligations.benefits")}
+            </Link>
+            <Link href="/vault" className="text-primary underline-offset-4 hover:underline">
+              {t("obligations.documents")}
+            </Link>
+            <Link href="/calendar" className="text-primary underline-offset-4 hover:underline">
+              {t("obligations.deadlines")}
+            </Link>
+          </div>
           <p className="text-caption text-muted-foreground sm:col-span-2">
             {t("obligations.disclaimer")}
           </p>
