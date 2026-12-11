@@ -5236,6 +5236,40 @@
     "settings": "Accounts, display and privacy.",
     "help": "A short guide to the app and its terms."
   },
+  "statusMatrix": {
+    "title": "Status and rights coverage",
+    "hint": "The financial tools that fit each household status, in one matrix.",
+    "disclaimer": "A coverage map, not legal advice, an eligibility determination or a claim. Confirm with the official service.",
+    "rows": {
+      "employee": { "title": "Employee", "body": "Take-home pay, payslip checks, budget and pension." },
+      "selfEmployed": { "title": "Self-employed", "body": "Ledger, VAT, tax reserve, documents and accountant export." },
+      "student": { "title": "Student", "body": "Benefits, budget, learning and the study-fund rules." },
+      "reservist": { "title": "Reservist", "body": "Reserve pay/grant, lost income, benefits and documents." },
+      "newImmigrant": { "title": "New immigrant / returning resident", "body": "Absorption timeline, tax and benefit rules." },
+      "unemployed": { "title": "Unemployed", "body": "Benefits, cash-ahead view and a tightened budget." },
+      "retiree": { "title": "Retiree", "body": "Pension, benefits and tax." },
+      "disability": { "title": "Disability", "body": "Benefits, insurance cover and documents." },
+      "survivor": { "title": "Survivor", "body": "Beneficiary review, insurance and estate documents." },
+      "parent": { "title": "Parent", "body": "Child benefits, budget and the family journey." }
+    },
+    "links": {
+      "takeHome": "Take-home",
+      "payslip": "Payslip",
+      "budget": "Budget",
+      "business": "Business",
+      "tax": "Tax",
+      "documents": "Vault",
+      "benefits": "Benefits",
+      "learn": "Learn",
+      "reserve": "Reserve calculator",
+      "aliyah": "Absorption timeline",
+      "cashAhead": "Cash ahead",
+      "pension": "Pension",
+      "insurance": "Insurance",
+      "beneficiaries": "Beneficiaries",
+      "journey": "Journey"
+    }
+  },
   "reserveDuty": {
     "title": "Reserve duty impact",
     "hint": "Enter the figures from your order or payslip; nothing is filed.",
@@ -7071,6 +7105,7 @@
       "trust": "Trust",
       "journal": "Decision journal",
       "beneficiaries": "Beneficiaries",
+      "status": "Status and rights",
       "accounts": "All accounts",
       "reviews": "Guided reviews",
       "rules": "Automations",
