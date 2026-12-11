@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "window": 8,
+  "maxRatio": 0.015,
+  "fileMaxRatio": 0.5,
+  "exclude": [
+    "src/i18n/messages/",
+    "src/server/db/migrations/",
+    "src/server/db/seed-categories.ts",
+    "src/server/demo/seed.ts",
+    "src/lib/tips-data.ts",
+    "src/lib/benefits.ts",
+    "src/lib/consumer-rights.ts",
+    "src/components/profiles/avatar-art.tsx"
+  ],
+  "files": {
+    "src/app/rights/page.tsx": {
+      "duplicated": 72,
+      "reason": "Repeated rights card markup; extract under UX-10 before adding another group."
+    }
+  }
+}

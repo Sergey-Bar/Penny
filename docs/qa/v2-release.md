@@ -195,6 +195,8 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
   account-privacy suite.
   - `check:complexity` - 1,231 files, 32,293 decision tokens, seven allowlisted files over the
     1,000-line cap; the ratchet is `scripts/qa/complexity-budget.json` and a new god file fails.
+  - `check:duplication` - 0.54% of meaningful lines are in repeated eight-line blocks; no new file
+    may exceed 50% and the one allowlisted page may not grow.
   - `check:credential-ownership` - 4/4 checks for the HH-11 share model; report
     `qa/reports/credential-ownership.json`.
   - `check:bookkeeping` - 18 checks across business, VAT and tax-reserve suites; report
