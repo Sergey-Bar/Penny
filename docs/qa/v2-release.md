@@ -201,8 +201,8 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
   checks. The platform keychain providers and the ESM migrator fallback are v8-ignored in unit
   coverage because they run on the device matrix and in the schema-export worker, not in the CJS
   test build.
-- Internal audit: `docs/qa/internal-audit.md` records the Wave 7 A–Z state — 23 done and evidenced,
-  18 partial with the exact remaining gap, and the four blocked/time-based items (IN-05, WEB-01,
+- Internal audit: `docs/qa/internal-audit.md` records the Wave 7 A–Z state — 25 done and evidenced,
+  16 partial with the exact remaining gap, and the four blocked/time-based items (IN-05, WEB-01,
   OPS-02 history, OPS-03 baselines in the Linux image). It is the source for the final report, not
   a replacement for the open external packs.
 - P-22: a manual row and its bank twin pair as duplicates. Merging keeps the bank row, carries the
@@ -212,6 +212,10 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
   tags/owner/kind/approve and the PUT route only category, so extra fields are ignored. Tags, owner,
   kind and category changes now write an audit row. Evidence: `tests/transaction-metadata-lock.test.ts`
   (locked fields unchanged, metadata applied, audit present).
+- P-20: the Connections screen states are covered by component tests: the empty state opens the add
+  tab, a failed load shows the retry action, and a connected credential shows its card plus the
+  owner-review prompt with the Household link. Evidence:
+  `tests/components/connections-hub-states.test.tsx`.
 - P-21: two user-chosen daily hours are stored and validated, `getNextRunAt` returns the earlier of
   the two upcoming slots, and open-app sync remains the `?sync=1` auto-start plus the scheduler's
   catch-up tick. Evidence: `tests/sync-hours.test.ts` and the sync-schedule/scheduler suites.

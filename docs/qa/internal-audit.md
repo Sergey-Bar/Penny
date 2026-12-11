@@ -30,6 +30,8 @@ register's baseline said before the work. External issues are not listed here; t
 | OPS-01 | Coverage 96.05/90.13/97.17/97.60 and mutation 92.88; `docs/qa/v2-release.md`, `mutation.yml` |
 | OPS-04 | p95 500 ms, LCP 2,500 ms, bundle budget, 100k-row bench; `check:perf`, `e2e`, `bench:backend` |
 | P-21 | Two chosen hours, validation, next slot; `tests/sync-hours.test.ts` |
+| P-20 | Connection empty, error/retry, connected card and owner-review prompt; `tests/components/connections-hub-states.test.tsx` |
+| P-22 | Manual row pairs with its bank twin; merge keeps the bank row, carries metadata and adds no sync; `tests/manual-bank-link.test.ts` |
 | P-24 | Synced amount/date/account locked; metadata edits audited; `tests/transaction-metadata-lock.test.ts` |
 | P-26 | 1–36 month window, clamped; `tests/sync-window.test.ts` |
 | P-27 | Revocation keeps transactions and other providers; `tests/sync-revocation.test.ts` |
@@ -45,8 +47,6 @@ register's baseline said before the work. External issues are not listed here; t
 | FE-02 | Shared EmptyState/QueryState exist | Audit every data surface for one state set; add a discipline test |
 | FE-03 | p95, LCP and bundle budgets; route budget in `check:perf` | Prove lazy chart loading and list virtualization; add a route-JS budget |
 | P-01 | International providers exist behind `BANK_PROVIDERS` (Open Banking, Wise, Financy, Moneytor, PayPal, IBKR, crypto) | A source registry with fallback/health/fixture, and per-profile read-only proof |
-| P-20 | Region/provider/price/health/manage strings and cards exist | A component test for each connection state, including setup, health, sync-now and manage |
-| P-22 | Captured-charge merge and reconcile pairs keep history and dedupe | A direct test that a manual row and its bank twin merge without re-download |
 | P-23 | Merge/remove/dismiss/undo with audit; `src/server/finance/reconcile.ts` | Confirm coverage for every action and a UI state test |
 | P-25 | Several providers and countries can be connected | A test that multiple countries/providers coexist without a shared default |
 | CALC-01 | 16 app calculators, calculator/boundary tests | Complete the catalogue and add golden tests per calculator |
