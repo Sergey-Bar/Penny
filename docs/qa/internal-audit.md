@@ -33,6 +33,8 @@ register's baseline said before the work. External issues are not listed here; t
 | P-20 | Connection empty, error/retry, connected card and owner-review prompt; `tests/components/connections-hub-states.test.tsx` |
 | P-22 | Manual row pairs with its bank twin; merge keeps the bank row, carries metadata and adds no sync; `tests/manual-bank-link.test.ts` |
 | P-24 | Synced amount/date/account locked; metadata edits audited; `tests/transaction-metadata-lock.test.ts` |
+| P-23 | Reconcile merge/remove/dismiss/undo with audit; `tests/reconcile.test.ts`, `tests/components/cleanup-sheet.test.tsx` |
+| P-25 | Bank, card and international providers coexist with separate credentials and rows; `tests/multi-provider.test.ts` |
 | P-26 | 1–36 month window, clamped; `tests/sync-window.test.ts` |
 | P-27 | Revocation keeps transactions and other providers; `tests/sync-revocation.test.ts` |
 | P-17 | Local-first AI provider layer; `check:ai-providers` 20/20 |
@@ -46,9 +48,7 @@ register's baseline said before the work. External issues are not listed here; t
 | UX-10 | No page over 600 lines (max 437) | 11 components over 600 lines (insurance-page 965, financial-control 925, sidebar 799, pip-panel 782, bank-step 778, pet-card 772, planned-page 701, tax-center 678, calculators 674, asset-dialog 647, simple-home-parts 630); split by card and add component tests |
 | FE-02 | Shared EmptyState/QueryState exist | Audit every data surface for one state set; add a discipline test |
 | FE-03 | p95, LCP and bundle budgets; route budget in `check:perf` | Prove lazy chart loading and list virtualization; add a route-JS budget |
-| P-01 | International providers exist behind `BANK_PROVIDERS` (Open Banking, Wise, Financy, Moneytor, PayPal, IBKR, crypto) | A source registry with fallback/health/fixture, and per-profile read-only proof |
-| P-23 | Merge/remove/dismiss/undo with audit; `src/server/finance/reconcile.ts` | Confirm coverage for every action and a UI state test |
-| P-25 | Several providers and countries can be connected | A test that multiple countries/providers coexist without a shared default |
+| P-01 | International providers exist behind the source registry (Open Banking, Wise, Financy, Moneytor, PayPal, IBKR, crypto) | Per-profile read-only proof and provider fallback evidence |
 | CALC-01 | 16 app calculators, calculator/boundary tests | Complete the catalogue and add golden tests per calculator |
 | DOM-12 | Expense scenario on the forecast (`src/lib/scenario.ts`) | Income, housing, retirement and investment dimensions with tests |
 | DOM-13 | Tax centre and benefits surfaces | Coverage of the listed benefit tracks and forms 135/867/1320/1325 |
