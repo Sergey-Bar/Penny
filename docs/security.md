@@ -85,9 +85,13 @@ when LAN access is off so a LAN client cannot forge that host.
 ## 3. Secrets at rest (`src/server/lib/encryption.ts`)
 
 Bank credentials, the AI API key and the Telegram token are AES-256-GCM encrypted with a random 32-byte
-key in `<data>/.encryption-key` (mode 600 enforced on POSIX; Windows relies on profile ACLs).
-The key sits next to the database, so a copy of the data folder (backup, synced folder, stolen disk)
-decrypts everything. Status: OK for a casual disk reader, weak for backups.
+key. The key is stored in the OS keychain where one is available (Windows Credential Locker, macOS
+Keychain, `src/server/lib/key-store.ts`); Docker, Linux and restricted environments keep it in
+`<data>/.encryption-key` (mode 600 enforced on POSIX, current-user ACL on Windows) so the key travels
+with the data volume. `PENNY_KEYCHAIN=off` forces the owner-only file on a desktop.
+A copy of the data folder on a desktop no longer carries the key; on Docker/Linux it still does,
+which is why the data directory and its backups stay owner-only and full-disk encryption is required.
+Status: **Built.**
 
 **Key wrapping: Built.** With the app lock on, the data key is wrapped with AES-256-GCM under a key
 derived from the passphrase (scrypt, N=2^15, its own salt, separate from the hash salt) and stored in
@@ -103,21 +107,26 @@ locked). "Lock now" keeps the key in memory so scheduled sync keeps working; onl
 Overwriting before unlink is best effort on SSDs and copy-on-write file systems; disk encryption still
 matters. Older backups of the data folder still hold the old plaintext key.
 
-**Open:** store the key in the OS keychain (Windows DPAPI/Credential Manager, macOS Keychain, libsecret)
-as an alternative for users who do not want a passphrase.
+**Key storage and migration.** Windows and macOS use the OS keychain by default; an existing
+`.encryption-key` or `.db-key` is adopted into the keychain on first start, the OS write is checked,
+and only then is the file removed. Docker, Linux and any environment where the keychain probe fails
+use the owner-only file in the data volume. `PENNY_KEYCHAIN=off` forces the file backend. A read
+error is not silently treated as a missing key: the server refuses to start rather than generate a
+new key and lose the saved credentials. Wipe removes both the OS entries and the files.
 
 ## 4. Database at rest (`src/server/db/encryption.ts`)
 
 Transactions, balances, merchants and notes are encrypted with SQLCipher through
 `better-sqlite3-multiple-ciphers` (installed as the `better-sqlite3` alias). The key is a random
-32-byte value in `<data>/.db-key` (0600 on POSIX, current-user ACL on Windows), deliberately separate
+32-byte value, stored in the same OS keychain or, as the Docker/Linux fallback, in
+`<data>/.db-key` (0600 on POSIX, current-user ACL on Windows). It is deliberately separate
 from `.encryption-key`: the server must open the database before it can show the app-lock screen.
 A fresh install creates the key and encrypts from the first write. An older plaintext install is
 rekeyed in place on the first start; a plaintext copy exists only until the encrypted file passes
 `quick_check`, then it is deleted. A missing or wrong key refuses to start with an actionable message
 and never falls back to plaintext. Portable backups include the database key so they restore on
-another install. **Built.** (OS-keychain storage remains an optional improvement; the owner-only key
-file is the supported default.)
+another install. **Built.** (The OS keychain is the desktop default; the owner-only file is the
+Docker/Linux fallback, and `PENNY_KEYCHAIN=off` forces it.)
 Before this, `/api/health` and `/api/health/ready` probe the file read-only with the same key, and
 hourly snapshots (`VACUUM INTO`) stay encrypted with that key.
 

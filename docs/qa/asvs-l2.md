@@ -34,7 +34,7 @@ Status: mapped. The gaps are listed at the end and tracked in `docs/qa/scorecard
 | V6.1 | Cryptography | AES-256-GCM in `src/server/lib/encryption.ts`; `tests/security/crypto.test.ts` |
 | V6.2 | Algorithms | AES-GCM, scrypt N=2^17, RS256 for Access JWTs |
 | V6.3 | Random values | `crypto.randomBytes` on the server. Client ids use `src/lib/random-id.ts` (`randomUUID` -> `getRandomValues` -> a documented non-secret last resort); no `Math.random` in an authentication, token or cryptographic path |
-| V6.4 | Key storage | Owner-only key file, `tests/security/crypto.test.ts`; OS keychain is a tracked gap |
+| V6.4 | Key storage | Windows Credential Locker and macOS Keychain through `src/server/lib/key-store.ts`; owner-only file fallback on Docker/Linux; `tests/key-store.test.ts` |
 | V7.1 | Error handling | `handle`/`errorResponse`; `tests/route-wrapper.test.ts`, `tests/response-contract.test.ts` |
 | V7.2 | Error logging | `src/server/lib/log.ts`, `tests/security/redaction.test.ts`, `tests/log-event.test.ts` |
 | V8.1 | Data protection | Credentials are AES-256-GCM encrypted at rest and backups are encrypted; the SQLite ledger is plaintext unless the OS disk is encrypted (accepted risk, `docs/qa/security-findings.md`, expiry 2027-06-01) |
@@ -79,7 +79,8 @@ Each finding gets a severity, a reproduction, a regression test and a re-test da
 
 | Gap | Impact | Owner | Decision / expiry |
 |---|---|---|---|
-| OS keychain (DPAPI/Keychain/libsecret) instead of a key file | Disk read of the key file plus the DB decrypts secrets | crypto | Separate hardening epic; register 2027-06-01 |
+| Windows/macOS OS keychain | Disk read of the key file plus the DB decrypts secrets | crypto | Fixed in v2.0.x: Windows Credential Locker and macOS Keychain (`src/server/lib/key-store.ts`, `tests/key-store.test.ts`); Docker/Linux use the documented owner-only file |
+| Linux libsecret / headless keychain | A headless Linux install still keeps the key in the owner-only data file | crypto | By design: the documented Docker/Linux fallback; full-disk encryption remains required |
 | SQLCipher for the database | Transactions are encrypted at rest in SQLCipher; the database cannot be opened without the key. | crypto | Fixed in v2.0.0; tests/db-encryption.test.ts |
 | ZAP active scan in weekly job | Automated nightly in .github/workflows/security-dynamic.yml (zap-active), disposable local app, fail on a real active finding. | security | Fixed; report in the workflow artifact |
 | External penetration test | No independent adversarial result | Maintainer | Open; register 2027-03-01 |

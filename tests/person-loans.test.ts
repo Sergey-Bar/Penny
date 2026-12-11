@@ -135,6 +135,6 @@ describe("person loan reminder", () => {
     expect(text).toContain("2,500");
     expect(text).toContain("No pressure");
     expect(text.toLowerCase()).not.toMatch(/legal|collect|debt enforcement|court/);
-    expect(personLoanReminderText({ person: "???" }, 2500, "he")).toContain("???");
+    expect(personLoanReminderText({ person: "דנה" }, 2500, "he")).toContain("דנה");
   });
 });

@@ -4,7 +4,14 @@ import path from "path";
 import { NextResponse } from "next/server";
 import { endAllSessions, shred, shredLegacyKey } from "@/server/lib/app-lock";
 import { lockReauth } from "@/server/lib/lock-reauth";
-import { keyPath, lockFilePath, setKeyInMemory } from "@/server/lib/encryption";
+import {
+  dataKeyStore,
+  keyPath,
+  lockFilePath,
+  readStoredDataKeyHex,
+  setKeyInMemory,
+} from "@/server/lib/encryption";
+import { databaseKeyStore } from "@/server/db/encryption";
 import { dataDir } from "@/server/lib/data-dir";
 import { closeDb } from "@/server/db";
 import { LAN_FLAG } from "@/server/lib/lan-access";
@@ -53,13 +60,13 @@ export const POST = handle("data/wipe", async (request: Request) => {
   const files = [...dbFiles, "penny.db.restore-tmp", ".app-lock.json.tmp"].map((f) =>
     path.join(dir, f),
   );
-  // Read before the key file goes, without creating one: it decides whether the legacy copy is ours.
-  const key =
-    globalThis.__pennyDataKey ??
-    (fs.existsSync(keyPath())
-      ? Buffer.from(fs.readFileSync(keyPath(), "utf8").trim(), "hex")
-      : undefined);
+  // Read before the key goes, without creating one: it decides whether the legacy copy is ours.
+  const storedKey = readStoredDataKeyHex();
+  const key = globalThis.__pennyDataKey ?? (storedKey ? Buffer.from(storedKey, "hex") : undefined);
   for (const f of [...files, keyPath(), lockFilePath()]) shred(f);
+  // The OS keychain, when in use, holds the same keys outside the data folder.
+  dataKeyStore().remove();
+  databaseKeyStore().remove();
   shredLegacyKey(key);
   if (fs.existsSync(dir)) {
     for (const f of fs.readdirSync(dir))

@@ -168,6 +168,6 @@ export function personLoanReminderText(
 ): string {
   const amount = shekels(Math.round(Math.max(0, outstanding)), locale);
   return locale === "he"
-    ? `??? ${loan.person}, ?????? ???????? ???? ${amount} ?????? ????????. ??? ??? � ????? ??.`
-    : `Hi ${loan.person}, a friendly reminder about the ${amount} still open from the loan. No pressure � whenever works for you.`;
+    ? `היי ${loan.person}, תזכורת ידידותית לגבי ${amount} שעדיין פתוחים מההלוואה. בלי לחץ, מתי שנוח לך.`
+    : `Hi ${loan.person}, a friendly reminder about the ${amount} still open from the loan. No pressure, whenever works for you.`;
 }

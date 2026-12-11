@@ -10,54 +10,12 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { buildGraph, describeCycle, findCycles, walkSource } from "./lib/import-graph.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
-const SRC = path.join(ROOT, "src");
-const EXTENSIONS = [".ts", ".tsx", ".mts", ".cts", ".js", ".jsx"];
 const outDir = path.join(ROOT, "qa", "reports");
 
-function walk(dir, out = []) {
-  if (!fs.existsSync(dir)) return out;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      if (["node_modules", ".next", "coverage"].includes(entry.name)) continue;
-      walk(full, out);
-    } else if (EXTENSIONS.includes(path.extname(entry.name))) out.push(full);
-  }
-  return out;
-}
-
-function resolveImport(from, specifier) {
-  let base;
-  if (specifier.startsWith("@/")) base = path.join(SRC, specifier.slice(2));
-  else if (specifier.startsWith(".")) base = path.resolve(path.dirname(from), specifier);
-  else return null;
-  const candidates = [base, ...EXTENSIONS.map((ext) => base + ext)];
-  for (const ext of EXTENSIONS) candidates.push(path.join(base, `index${ext}`));
-  return (
-    candidates.find((candidate) => fs.existsSync(candidate) && fs.statSync(candidate).isFile()) ??
-    null
-  );
-}
-
-function importsOf(file) {
-  const source = fs.readFileSync(file, "utf8");
-  const specs = new Set();
-  const patterns = [
-    /\bimport\s+(?:[^'"]*?\s+from\s+)?["']([^"']+)["']/g,
-    /\bexport\s+[^'"]*?\s+from\s+["']([^"']+)["']/g,
-    /\bimport\(\s*["']([^"']+)["']\s*\)/g,
-  ];
-  for (const pattern of patterns) {
-    let match;
-    while ((match = pattern.exec(source))) specs.add(match[1]);
-  }
-  return [...specs];
-}
-
-const files = walk(SRC);
-const graph = new Map();
+const files = walkSource(ROOT);
 const sizes = [];
 let totalLines = 0;
 for (const file of files) {
@@ -66,35 +24,9 @@ for (const file of files) {
   totalLines += lines;
   const decisions = (source.match(/\b(if|case|while|for)\b|&&|\|\||\?/g) ?? []).length;
   sizes.push({ file: path.relative(ROOT, file).replace(/\\/g, "/"), lines, decisions });
-  graph.set(
-    file,
-    importsOf(file)
-      .map((specifier) => resolveImport(file, specifier))
-      .filter(Boolean),
-  );
 }
 
-const state = new Map();
-const stack = [];
-const cycles = new Set();
-function visit(file) {
-  const current = state.get(file) ?? 0;
-  if (current === 1) {
-    const start = stack.indexOf(file);
-    const cycle = [...stack.slice(start), file].map((row) =>
-      path.relative(ROOT, row).replace(/\\/g, "/"),
-    );
-    cycles.add(cycle.sort().join(" -> "));
-    return;
-  }
-  if (current === 2) return;
-  state.set(file, 1);
-  stack.push(file);
-  for (const dep of graph.get(file) ?? []) visit(dep);
-  stack.pop();
-  state.set(file, 2);
-}
-for (const file of files) visit(file);
+const cycles = findCycles(buildGraph(ROOT)).map((cycle) => describeCycle(ROOT, cycle));
 
 function coverage() {
   const lcov = path.join(ROOT, "coverage", "lcov.info");

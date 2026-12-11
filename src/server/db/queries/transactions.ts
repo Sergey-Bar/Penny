@@ -10,7 +10,7 @@ import { getDb } from "../index";
 import { computeDedupHash } from "../../lib/dedup";
 import { detectKind } from "../../lib/transfers";
 import { BANK_PROVIDERS } from "@/lib/types";
-import { CAPTURED_PREFIX, matchCapturedCharges } from "./manual-transactions";
+import { CAPTURED_PREFIX, matchCapturedCharges } from "./captured-charges";
 import {
   accountKindForProvider,
   getAccountByNumber,

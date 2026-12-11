@@ -168,6 +168,17 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
     `docs/roadmap/BOARD.md` link to the root roadmap.
   - `check:accepted-risks` - all 14 open accepted/deferred risks have an owner, evidence and a
     future expiry; the gate fails on an expired or ownerless exception.
+  - `check:architecture` - 1,226 files, 0 static runtime cycles and 0 layer violations; report
+    `qa/reports/architecture.json`. `check:cycles` runs the cycle half alone. The graph is built
+    from the TypeScript AST and excludes type-only, self and deferred `import()` edges by the
+    explicit rule in `docs/architecture.md`.
+- DB-02: the secrets key and the SQLCipher database key use Windows Credential Locker or macOS
+  Keychain through `src/server/lib/key-store.ts`, with the documented owner-only file fallback for
+  Docker/Linux and `PENNY_KEYCHAIN=off` on a desktop. An existing `.encryption-key` or `.db-key` is
+  adopted into the keychain and the file removed only after a verified OS write; a read error or a
+  key that is not 32 bytes of hex refuses to start instead of generating a new key and losing saved
+  credentials. Evidence: `tests/key-store.test.ts` plus the encryption, legacy-key, db-encryption
+  and portable-backup suites.
 - MC-09: one balance-write rule now lives in `src/server/db/queries/balance-upsert.ts`.
   A newer as-of always wins; on the same day manual beats file, file beats sync and sync beats a
   calculated value, with the latest same-priority write replacing the earlier one. Both

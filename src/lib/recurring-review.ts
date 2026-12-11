@@ -18,7 +18,7 @@ export interface ReviewableSeries {
 export function applyRecurringReview<T extends ReviewableSeries>(
   series: T[],
   states: Map<string, InsightState>,
-  today: string,
+  _today: string,
 ): T[] {
   return series.flatMap((item) => {
     const state = states.get(recurringReviewKey(item.merchant));

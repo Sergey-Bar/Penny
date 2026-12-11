@@ -4,6 +4,7 @@ import crypto from "crypto";
 import fs from "fs";
 import { promisify } from "util";
 import {
+  dataKeyStore,
   getKey,
   keyPath,
   legacyKeyPath,
@@ -11,6 +12,9 @@ import {
   setKeyInMemory,
   writeOwnerOnly,
 } from "./encryption";
+import { shred } from "./owner-only-file";
+
+export { shred } from "./owner-only-file";
 
 /**
  * Optional app lock. One file, <data>/.app-lock.json, holds the scrypt hash of the passphrase and the
@@ -233,20 +237,6 @@ function writeLock(lock: LockFile): void {
   fs.renameSync(tmp, lockFilePath());
 }
 
-/** Overwrites a file with random bytes before unlinking it. Best effort on SSDs and copy-on-write disks. */
-export function shred(file: string): void {
-  if (!fs.existsSync(file)) return;
-  const size = fs.statSync(file).size;
-  const fd = fs.openSync(file, "r+");
-  try {
-    fs.writeSync(fd, crypto.randomBytes(Math.max(size, 64)), 0, Math.max(size, 64), 0);
-    fs.fsyncSync(fd);
-  } finally {
-    fs.closeSync(fd);
-  }
-  fs.unlinkSync(file);
-}
-
 async function verify(lock: LockFile, secret: string): Promise<boolean> {
   const hash = await scrypt(
     secret,
@@ -316,12 +306,12 @@ export function succeeded(scope: UnlockScope = "local"): void {
   f.until = 0;
 }
 
-/** Turns the lock on: wraps the current key, removes the plaintext key file, returns the recovery code. */
+/** Turns the lock on: wraps the current key, removes the plaintext key, returns the recovery code. */
 export async function enableLock(secret: string, idle: number): Promise<string> {
   if (isLockEnabled()) throw new Error("already_enabled");
   const key = getKey();
   writeLock(await build(secret, key, idle));
-  shred(keyPath());
+  dataKeyStore().remove();
   shredLegacyKey(key);
   return regenerateRecovery();
 }
@@ -371,7 +361,7 @@ export async function disableLock(current: string): Promise<void> {
   if (!lock) return;
   const key = await unwrapAny(lock, current);
   // Shredding the lock file drops the passkey and recovery wraps with it.
-  writeOwnerOnly(keyPath(), key.toString("hex"));
+  dataKeyStore().write(key.toString("hex"));
   setKeyInMemory(key);
   shred(lockFilePath());
   sessions().clear();

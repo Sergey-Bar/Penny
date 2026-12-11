@@ -9,11 +9,11 @@ import {
   databaseKey,
   databaseKeyBase64,
   databaseKeyFromBase64,
-  dbKeyPath,
+  databaseKeyStore,
   probeDatabaseWithKey,
 } from "@/server/db/encryption";
 import { dataDir, dbPath } from "@/server/lib/data-dir";
-import { getKey, keyPath, setKeyInMemory, writeOwnerOnly } from "@/server/lib/encryption";
+import { dataKeyStore, getKey, setKeyInMemory, writeOwnerOnly } from "@/server/lib/encryption";
 import { isLockEnabled } from "@/server/lib/app-lock";
 import { requireRelink } from "@/server/bot/config";
 import { resetFolderImportDir } from "@/server/lib/folder-import";
@@ -224,7 +224,7 @@ export function applyBackup(file: Buffer, passphrase: string): RestoreResult {
     fs.writeFileSync(staged, database);
     closeDb();
     for (const suffix of ["-wal", "-shm"]) fs.rmSync(`${target}${suffix}`, { force: true });
-    if (replaceDbKey && backupDbKey) writeOwnerOnly(dbKeyPath(), backupDbKey);
+    if (replaceDbKey && backupDbKey) databaseKeyStore().write(backupDbKey);
     // One rename: the live file is either the old database or the restored one, never missing.
     fs.renameSync(staged, target);
     swapped = true;
@@ -234,7 +234,7 @@ export function applyBackup(file: Buffer, passphrase: string): RestoreResult {
     // Credentials in the backup were encrypted with this key, so the restored database needs it, stored the way
     // getOrCreateKey reads it (hex text) and loaded into memory now.
     if (replaceKey) {
-      writeOwnerOnly(keyPath(), replaceKey.toString("hex"));
+      dataKeyStore().write(replaceKey.toString("hex"));
       setKeyInMemory(replaceKey);
     }
   } catch (e) {
@@ -242,12 +242,12 @@ export function applyBackup(file: Buffer, passphrase: string): RestoreResult {
     console.error("[restore] restored database rejected, putting the previous one back:", e);
     closeDb();
     for (const suffix of ["", "-wal", "-shm"]) fs.rmSync(`${target}${suffix}`, { force: true });
-    if (replaceDbKey) writeOwnerOnly(dbKeyPath(), oldDbKey);
+    if (replaceDbKey) databaseKeyStore().write(oldDbKey);
     if (preRestoreBackup) fs.copyFileSync(preRestoreBackup, target);
     /* v8 ignore start -- only reachable if a key appeared between the swap and the rollback */
     if (replaceKey) {
-      if (oldKey) writeOwnerOnly(keyPath(), oldKey.toString("hex"));
-      else fs.rmSync(keyPath(), { force: true });
+      if (oldKey) dataKeyStore().write(oldKey.toString("hex"));
+      else dataKeyStore().remove();
       setKeyInMemory(oldKey ?? undefined);
     }
     /* v8 ignore stop */

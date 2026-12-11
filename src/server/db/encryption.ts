@@ -4,53 +4,58 @@ import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import Database from "better-sqlite3";
-import { assertKeyFileMode, writeOwnerOnly } from "@/server/lib/encryption";
 import { dataDir } from "@/server/lib/data-dir";
+import { isValidKeyHex, selectKeyStore, type KeyStore } from "@/server/lib/key-store";
 
 const SQLITE_HEADER = Buffer.from("SQLite format 3\0", "latin1");
 
 /**
  * The key that encrypts the whole database. It is deliberately separate from `.encryption-key`:
  * that one wraps credentials and may be wrapped again by the app lock, while SQLCipher must be
- * able to open the file before a person unlocks the UI. Owner-only permissions are the defence.
+ * able to open the file before a person unlocks the UI. Windows/macOS keep it in the OS keychain;
+ * Docker and Linux use the owner-only file in the data volume.
  */
 export function dbKeyPath(): string {
   return path.join(dataDir(), ".db-key");
 }
 
-function readKeyFile(file: string): string {
-  if (!fs.existsSync(file)) {
+export function databaseKeyStore(): KeyStore {
+  return selectKeyStore("database", { file: dbKeyPath() });
+}
+
+function assertDatabaseKey(hex: string): string {
+  if (!isValidKeyHex(hex)) {
     throw new Error(
-      `[db] The database is encrypted but its key is missing at ${file}. ` +
-        "Restore .db-key from the pre-upgrade backup or the data folder; never start with a new key.",
+      `[db] The database key is not a 32-byte hex key. ` +
+        "Restore .db-key or the OS keychain entry from the matching backup.",
     );
   }
-  assertKeyFileMode(fs.statSync(file), file);
-  const hex = fs.readFileSync(file, "utf8").trim();
-  if (!/^[0-9a-f]{64}$/i.test(hex)) {
-    throw new Error(
-      `[db] The database key at ${file} is not a 32-byte hex key. Restore it from the pre-upgrade backup.`,
-    );
-  }
-  return hex.toLowerCase();
+  return hex.trim().toLowerCase();
 }
 
 /** Reads the database key, creating one only when there is no encrypted database yet. */
 export function databaseKey(): string {
-  const file = dbKeyPath();
-  if (
-    !fs.existsSync(file) &&
-    fs.existsSync(path.join(path.dirname(file), "penny.db")) &&
-    !isPlaintextDatabase(path.join(path.dirname(file), "penny.db"))
-  ) {
+  const store = databaseKeyStore();
+  const stored = store.read();
+  if (stored) {
+    const hex = assertDatabaseKey(stored.hex);
+    if (stored.source === "file" && store.id !== "file") {
+      store.write(hex);
+      if ((store.id as string) !== "file" && fs.existsSync(dbKeyPath()))
+        fs.rmSync(dbKeyPath(), { force: true });
+    }
+    return hex;
+  }
+  const dbFile = path.join(path.dirname(dbKeyPath()), "penny.db");
+  if (fs.existsSync(dbFile) && !isPlaintextDatabase(dbFile)) {
     throw new Error(
-      `[db] The database is encrypted but its key is missing at ${file}. ` +
-        "Restore .db-key from the pre-upgrade backup or the data folder; never start with a new key.",
+      `[db] The database is encrypted but its key is missing. ` +
+        "Restore .db-key or the OS keychain entry from the pre-upgrade backup or the data folder; " +
+        "never start with a new key.",
     );
   }
-  if (fs.existsSync(file)) return readKeyFile(file);
   const hex = crypto.randomBytes(32).toString("hex");
-  writeOwnerOnly(file, hex);
+  store.write(hex);
   return hex;
 }
 
@@ -162,12 +167,12 @@ export function openDatabase(
     encryptPlaintextDatabase(file, key);
     return openWithKey(file, key, Boolean(options.readonly));
   }
-  const key = readKeyFile(dbKeyPath());
+  const key = databaseKey();
   try {
     return openWithKey(file, key, Boolean(options.readonly));
   } catch (error) {
     throw new Error(
-      `[db] Cannot open ${file} with the key in ${dbKeyPath()}. ` +
+      `[db] Cannot open ${file} with the stored database key. ` +
         `The key does not match the file or the database is damaged. ` +
         `Restore .db-key from the matching backup. (${error instanceof Error ? error.message : String(error)})`,
     );
