@@ -28,7 +28,7 @@ export function renderSchemaReference(schema) {
         `| \`${column.name}\` | ${column.type || "-"} | ${column.notnull ? "no" : "yes"} | ${
           column.dflt_value === null
             ? "-"
-            : `\`${String(column.dflt_value).replace(/\|/g, "\\|")}\``
+            : `\`${String(column.dflt_value).replace(/\\/g, "\\\\").replace(/\|/g, "\\|")}\``
         } | ${column.pk ? "yes" : "-"} |`,
       );
     }

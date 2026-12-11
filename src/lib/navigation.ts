@@ -92,7 +92,6 @@ export const NAVIGATION_GROUPS = [
       item("/journey", "journey", Flag),
       item("/life", "life", Milestone),
       item("/fi", "fi", Flame),
-      item("/planning", "planning", LineChart),
       item("/tax", "tax", BadgePercent),
       item("/inbox", "inbox", Inbox),
     ],

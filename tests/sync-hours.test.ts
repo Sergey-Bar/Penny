@@ -25,13 +25,22 @@ describe("user-chosen sync hours (P-21)", () => {
   it("returns the earlier of the two upcoming slots", () => {
     const ws = workspaceId();
     updateAppSettings(ws, { autoSyncEnabled: true, autoSyncTime: "07:30", autoSyncTime2: "19:00" });
+    // The scheduler uses Israel wall-clock hours; assert there so a UTC CI runner agrees.
+    const israelHour = (iso: string) =>
+      Number(
+        new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Asia/Jerusalem",
+          hour: "2-digit",
+          hour12: false,
+        }).format(new Date(iso)),
+      );
 
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 0, 1, 8, 0, 0));
-    expect(new Date(getNextRunAt()!).getHours()).toBe(19);
+    expect(israelHour(getNextRunAt()!)).toBe(19);
 
     vi.setSystemTime(new Date(2026, 0, 1, 20, 0, 0));
-    expect(new Date(getNextRunAt()!).getHours()).toBe(7);
+    expect(israelHour(getNextRunAt()!)).toBe(7);
   });
 
   it("returns null when auto-sync is off", () => {

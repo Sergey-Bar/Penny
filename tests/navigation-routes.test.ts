@@ -59,9 +59,9 @@ const hrefFile = (href: string) => {
 };
 
 describe("navigation route list", () => {
-  it("has seven hubs and at most 33 rows", () => {
+  it("has seven hubs and at most 32 rows", () => {
     expect(NAVIGATION_GROUPS).toHaveLength(7);
-    expect(NAVIGATION_GROUPS.flatMap((group) => group.items).length).toBeLessThanOrEqual(33);
+    expect(NAVIGATION_GROUPS.flatMap((group) => group.items).length).toBeLessThanOrEqual(32);
     expect(new Set(NAVIGATION_GROUPS.map((group) => group.key)).size).toBe(7);
     expect(
       NAVIGATION_GROUPS.some((group) => group.items.some((entry) => entry.href === "/benefits")),
