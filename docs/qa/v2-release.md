@@ -193,6 +193,9 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
   be rekeyed keeps its old key as `.dbkey`). Evidence: `tests/rotate-db-key.test.ts` covers the
   live rotation, backup re-wrap and an interruption after the live rekey; `restore:drill` covers
   the recovery half.
+- Wave 1 exit: `docs/qa/wave-1-exit.md` records the ARCH, DB, SEC and HH items with the commands
+  and results (money 15, integrity 15, data-integrity 30/30, export-wipe 6/6, restore drill RTO 7 s,
+  anonymity clean, unit 6,314 passed).
 - DB-07: billing-cycle boundaries have direct tests in `tests/card-month.test.ts` (charge-day
   cut-off, posting delay across the cut-off, period, totals, next charge, invalid cycle), on top of
   the existing household-month and Israel-time suites (`date-utils`, `golden-month`, `home-month`).
