@@ -5235,6 +5235,27 @@
     "settings": "Accounts, display and privacy.",
     "help": "A short guide to the app and its terms."
   },
+  "reserveDuty": {
+    "title": "Reserve duty impact",
+    "hint": "Enter the figures from your order or payslip; nothing is filed.",
+    "days": "Reserve days",
+    "dailyPay": "Daily pay from the employer",
+    "dailyGrant": "Daily reserve grant",
+    "taxRate": "Tax rate on the grant (%)",
+    "pensionRate": "Pension rate on the grant (%)",
+    "monthlyIncome": "Normal monthly income",
+    "monthlyExpenses": "Monthly fixed expenses",
+    "result": "Estimate",
+    "grossGrant": "Gross grant",
+    "tax": "Tax",
+    "pension": "Pension",
+    "netGrant": "Net grant",
+    "lostIncome": "Lost income",
+    "cashGap": "Cash-flow gap",
+    "reserveMonthGap": "Reserve month gap",
+    "documents": "Store the order and payslip in the vault",
+    "disclaimer": "A financial estimate only. It is not legal advice, an entitlement determination or a claim."
+  },
   "beneficiaries": {
     "title": "Beneficiary review",
     "hint": "One review of the people and documents that receive your cover and estate instructions.",
@@ -6104,6 +6125,10 @@
       "car": {
         "title": "Car cost",
         "hint": "Petrol, hybrid or electric: the full cost"
+      },
+      "reserve": {
+        "title": "Reserve duty",
+        "hint": "Pay, grant, lost income, tax, pension and the cash-flow gap"
       },
       "takeHome": {
         "title": "Take-home pay",
