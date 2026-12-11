@@ -5236,6 +5236,29 @@
     "settings": "Accounts, display and privacy.",
     "help": "A short guide to the app and its terms."
   },
+  "consumerRights": {
+    "title": "Consumer and digital rights",
+    "hint": "What to do about a duplicate cover, an unused benefit, a chargeback or a scam.",
+    "disclaimer": "A guide and a checklist, not legal advice or a determination. Keep the documents and confirm with the provider, the card issuer or the official service.",
+    "links": {
+      "insurance": "Insurance",
+      "benefits": "Benefits",
+      "documents": "Vault",
+      "transactions": "Transactions",
+      "recurring": "Recurring"
+    },
+    "rows": {
+      "duplicateCover": { "title": "Duplicate cover", "body": "Compare policies by insured, kind and premium; keep the overlap warning and cancel only after the new cover starts." },
+      "unusedBenefits": { "title": "Unused benefits", "body": "Review the benefits hub for matched offers and mark the ones you already used or do not need." },
+      "smallClaims": { "title": "Small claim", "body": "Collect the invoice, contract, payment proof and correspondence in the vault, then use the official small-claims service." },
+      "chargeback": { "title": "Card chargeback", "body": "Find the transaction, keep the receipt and contact the card issuer; a chargeback is filed with the issuer, not with Penny." },
+      "warranty": { "title": "Warranty", "body": "Store the receipt and warranty document with the purchase date; the retailer or importer handles the claim." },
+      "subscription": { "title": "Subscription", "body": "Review the recurring list, keep the cancellation confirmation, and watch the next charge." },
+      "appStore": { "title": "App-store refund", "body": "Use the store’s refund flow and keep the request/response in the vault; the store, not Penny, decides." },
+      "unauthorizedCharge": { "title": "Unauthorized charge", "body": "Block the card with the issuer, keep the transaction and file a dispute; change the password if the account was exposed." },
+      "scamRecovery": { "title": "Scam recovery", "body": "Contact the bank and the police, keep every message and transfer proof, and do not pay a “recovery” fee." }
+    }
+  },
   "statusMatrix": {
     "title": "Status and rights coverage",
     "hint": "The financial tools that fit each household status, in one matrix.",
@@ -7106,6 +7129,7 @@
       "journal": "Decision journal",
       "beneficiaries": "Beneficiaries",
       "status": "Status and rights",
+      "rights": "Consumer rights",
       "accounts": "All accounts",
       "reviews": "Guided reviews",
       "rules": "Automations",

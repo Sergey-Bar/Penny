@@ -1,0 +1,23 @@
+export interface ConsumerRight {
+  key: string;
+  links: { href: string; key: string }[];
+}
+
+/** Guides and existing surfaces, not a determination or legal advice. */
+export const CONSUMER_RIGHTS: ConsumerRight[] = [
+  { key: "duplicateCover", links: [{ href: "/insurance", key: "insurance" }] },
+  { key: "unusedBenefits", links: [{ href: "/benefits", key: "benefits" }] },
+  { key: "smallClaims", links: [{ href: "/vault", key: "documents" }] },
+  { key: "chargeback", links: [{ href: "/transactions", key: "transactions" }] },
+  { key: "warranty", links: [{ href: "/vault", key: "documents" }] },
+  { key: "subscription", links: [{ href: "/recurring", key: "recurring" }] },
+  { key: "appStore", links: [{ href: "/vault", key: "documents" }] },
+  {
+    key: "unauthorizedCharge",
+    links: [
+      { href: "/transactions", key: "transactions" },
+      { href: "/insurance", key: "insurance" },
+    ],
+  },
+  { key: "scamRecovery", links: [{ href: "/vault", key: "documents" }] },
+];
