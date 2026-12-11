@@ -201,8 +201,16 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
   checks. The platform keychain providers and the ESM migrator fallback are v8-ignored in unit
   coverage because they run on the device matrix and in the schema-export worker, not in the CJS
   test build.
-- Internal audit: `docs/qa/internal-audit.md` records the Wave 7 A–Z state — 27 done and evidenced,
-  14 partial with the exact remaining gap, and the four blocked/time-based items (IN-05, WEB-01,
+- OPS-05: the nightly workflow runs chaos, load/soak and a restore drill on a schedule
+  (`.github/workflows/qa-nightly.yml`); the restore drill also runs in CI and release.
+- OPS-08: the diagnostics route is tested against a real database: it reports counts and recent
+  errors by scope/code only, with merchants, amounts, credentials and account numbers redacted
+  (`tests/diagnostics-route.test.ts`).
+- P-01: cross-border providers are in the source registry with `mode: api` and a file fallback,
+  and their credentials follow the per-profile owner/share filter. They are read-only by design:
+  a sync reads and stores; it never writes to the provider.
+- Internal audit: `docs/qa/internal-audit.md` records the Wave 7 A–Z state — 30 done and evidenced,
+  11 partial with the exact remaining gap, and the four blocked/time-based items (IN-05, WEB-01,
   OPS-02 history, OPS-03 baselines in the Linux image). It is the source for the final report, not
   a replacement for the open external packs.
 - P-22: a manual row and its bank twin pair as duplicates. Merging keeps the bank row, carries the
