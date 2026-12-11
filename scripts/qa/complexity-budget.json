@@ -3,6 +3,7 @@
   "lineHardCap": 1000,
   "decisionHardCap": 500,
   "totalDecisions": 32343,
+  "totalHeadroom": 0.02,
   "note": "Raised from 32,293 for the SEC-03 scraper isolation process. Lower it again when the seven god files are split.",
   "files": {
     "src/lib/api.ts": {

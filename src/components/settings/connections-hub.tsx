@@ -19,6 +19,7 @@ import { SyncActions } from "@/components/layout/sidebar-sync";
 import { listIntegrations } from "@/lib/api";
 import { useDemoState } from "@/lib/demo";
 import { BANK_PROVIDERS } from "@/lib/types";
+import { CONNECTABLE_SOURCES } from "@/lib/sources";
 import { formatLastSync } from "@/lib/formatters";
 import { translateProviderName, useFormatterLabels } from "@/lib/i18n-data";
 import type { Integration } from "@/lib/types";
@@ -80,9 +81,7 @@ export function ConnectionsHub({ initialTab = "connected" }: { initialTab?: Tab 
   } = useQuery({ queryKey: ["integrations"], queryFn: listIntegrations });
   const openBanking = integrations.find((i) => i.provider === "openBanking") ?? null;
   const connected = new Set(integrations.map((i) => i.provider));
-  const available = BANK_PROVIDERS.filter(
-    (provider) => provider.enabled && provider.id !== "openBanking",
-  );
+  const available = CONNECTABLE_SOURCES.map((source) => source.bank!);
 
   const openAdd = (providerId: string) =>
     setSheet({ open: true, mode: "add", providerId, credentialId: null });

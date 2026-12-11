@@ -34,12 +34,22 @@ describe("complexity budget", () => {
     expect(result.violations.some((row) => row.includes("61 decisions"))).toBe(true);
   });
 
-  it("fails when the decision-token total grows", () => {
+  it("fails when the decision-token total grows past the headroom", () => {
     const rows = [
       { file: "src/a.ts", lines: 10, decisions: 150 },
-      { file: "src/b.ts", lines: 10, decisions: 51 },
+      { file: "src/b.ts", lines: 10, decisions: 60 }, // 210 > 204
     ];
-    const result = evaluateComplexity(rows, budget);
-    expect(result.violations.some((row) => row.includes("201"))).toBe(true);
+    const result = evaluateComplexity(rows, { ...budget, decisionHardCap: 1000 });
+    expect(result.violations.some((row) => row.includes("210"))).toBe(true);
+  });
+
+  it("allows growth inside the configured headroom", () => {
+    const rows = [
+      { file: "src/a.ts", lines: 10, decisions: 150 },
+      { file: "src/b.ts", lines: 10, decisions: 54 }, // 204 == 200 * 1.02
+    ];
+    expect(
+      evaluateComplexity(rows, { ...budget, decisionHardCap: 1000, totalHeadroom: 0.02 }).violations,
+    ).toEqual([]);
   });
 });

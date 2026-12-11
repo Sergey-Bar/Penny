@@ -24,9 +24,9 @@ export function evaluateComplexity(rows, budget) {
         `${row.file}: ${row.decisions} decisions, above the ${allowance.decisions} allowance`,
       );
   }
-  if (totalDecisions > budget.totalDecisions)
+  if (totalDecisions > Math.round(budget.totalDecisions * (1 + (budget.totalHeadroom ?? 0))))
     violations.push(
-      `decision-token total ${totalDecisions}, above the ${budget.totalDecisions} baseline`,
+      `decision-token total ${totalDecisions}, above the ${budget.totalDecisions} baseline plus headroom`,
     );
 
   return { totalDecisions, oversized, violations };

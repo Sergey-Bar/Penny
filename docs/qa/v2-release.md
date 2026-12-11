@@ -218,6 +218,10 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
 - P-27: disconnecting a source deletes only the credential. Its transactions stay readable, another
   provider keeps syncing, and the connection disappears from the list with no dangling sync state.
   Evidence: `tests/sync-revocation.test.ts` (3 checks over a real database and the sync helpers).
+- IN-01: `src/lib/sources.ts` is the source registry. It wraps every bank/card provider, adds the
+  file formats (CSV, XLSX, OFX/QFX, QIF, HTML) and message sources, and gives each a group, mode,
+  fallback and health mode. The Connections setup list is derived from `CONNECTABLE_SOURCES`, and
+  `check:source-registry` (5/5) fails if a provider or a corpus format is missing.
 - IN-04: the import corpus is `tests/fixtures/import-corpus` with a manifest and a real check:
   CSV layouts for Isracard, Max, Cal, Hapoalim, Leumi (semicolon) and Discount, OFX SGML and XML,
   QIF, HTML-as-XLS and a generated XLSX; each case asserts the inferred source, row count, date and

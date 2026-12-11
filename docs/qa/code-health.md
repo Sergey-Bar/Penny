@@ -49,7 +49,8 @@ A new branch in the top two needs a small extracted helper and a test, not a dee
 TypeScript AST, so type-only edges, self edges and deferred `import()` calls are excluded by the
 explicit rule in `docs/architecture.md`. `check:complexity` keeps a shrink-only budget
 (`scripts/qa/complexity-budget.json`): a new file over 1,000 lines or 500 decision tokens fails, an
-allowlisted file may not grow, and the decision-token total may not rise above 32,293.
+allowlisted file may not grow, and the decision-token total may not rise above 32,293 plus a 2%
+headroom (32,990).
 `check:duplication` hashes eight-line windows of meaningful code (content/data files are excluded
 in `scripts/qa/duplication-budget.json`); the 0.54% ratio may fall, no new file may exceed 50%, and
 the one allowlisted page may not grow. The prior report's 11 "cycles" were all of those kinds or

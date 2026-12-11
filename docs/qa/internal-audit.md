@@ -24,6 +24,7 @@ register's baseline said before the work. External issues are not listed here; t
 | HH-11 | Credential owner and explicit share; migration 131, `src/server/lib/credential-access.ts`, `tests/credential-ownership.test.ts` |
 | HH-19 | Legacy credentials stay shared; new credentials get an owner; review prompt; `tests/privacy.test.ts`, Connections copy |
 | IN-04 | Format/issuer corpus; `tests/fixtures/import-corpus`, `check:import-corpus` 12/12 |
+| IN-01 | One source registry for bank/card, international, file and message sources; `src/lib/sources.ts`, `check:source-registry` 5/5 |
 | DOM-08 | Decision journal with expected outcome and review date; `src/lib/decision-journal.ts`, `tests/decision-journal.test.ts` |
 | DOM-11 | Per-domain completeness; `check:data-completeness` 8/8 |
 | OPS-01 | Coverage 96.05/90.13/97.17/97.60 and mutation 92.88; `docs/qa/v2-release.md`, `mutation.yml` |
