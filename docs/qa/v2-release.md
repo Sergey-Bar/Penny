@@ -197,6 +197,9 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
   18 partial with the exact remaining gap, and the four blocked/time-based items (IN-05, WEB-01,
   OPS-02 history, OPS-03 baselines in the Linux image). It is the source for the final report, not
   a replacement for the open external packs.
+- P-22: a manual row and its bank twin pair as duplicates. Merging keeps the bank row, carries the
+  manual category and tags, hides the manual row and adds no sync run, so there is no re-download and
+  no double count. Evidence: `tests/manual-bank-link.test.ts`.
 - P-24: a synced row's amount, date and account are not editable: the PATCH route reads only
   tags/owner/kind/approve and the PUT route only category, so extra fields are ignored. Tags, owner,
   kind and category changes now write an audit row. Evidence: `tests/transaction-metadata-lock.test.ts`
