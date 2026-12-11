@@ -4,6 +4,7 @@
  */
 
 export type DebtKind = "card" | "overdraft" | "installment" | "loan" | "mortgage";
+export type DebtState = "current" | "default" | "settlement";
 
 export interface Debt {
   id: string | number;
@@ -21,6 +22,10 @@ export interface Debt {
   creditLimit?: number | null;
   /** The account the debt is linked to, for reconciliation. */
   linkedAccount?: string | null;
+  /** Current, in default or under a settlement agreement. */
+  state?: DebtState;
+  /** Who guaranteed the debt, when someone did. */
+  guarantor?: string | null;
 }
 
 export interface DebtSummary {

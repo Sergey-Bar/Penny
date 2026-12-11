@@ -148,7 +148,7 @@ describe("settings defaults and readers", () => {
 describe("settings updates", () => {
   it("updates every supported field and returns the stored result", () => {
     const updated = s.updateAppSettings(ws, {
-      monthsToSync: 12,
+      monthsToSync: 24,
       aiProvider: "openai",
       ollamaUrl: "http://localhost:11434/api/tags",
       ollamaModel: "gpt-oss",
@@ -168,7 +168,7 @@ describe("settings updates", () => {
     });
 
     expect(updated).toMatchObject({
-      monthsToSync: 12,
+      monthsToSync: 24,
       aiProvider: "openai",
       ollamaUrl: "http://localhost:11434",
       ollamaModel: "gpt-oss",
@@ -209,6 +209,12 @@ describe("settings updates", () => {
     expect(() => s.updateAppSettings(ws, { language: "fr" as unknown as "en" })).toThrow(
       "'en' or 'he'",
     );
+  });
+
+  it("stores an optional second daily sync time and clears it with an empty value", () => {
+    expect(s.updateAppSettings(ws, { autoSyncTime2: "18:00" }).autoSyncTime2).toBe("18:00");
+    expect(() => s.updateAppSettings(ws, { autoSyncTime2: "25:00" })).toThrow("HH:MM");
+    expect(s.updateAppSettings(ws, { autoSyncTime2: "" }).autoSyncTime2).toBe("");
   });
 
   it("toggles every boolean setting in both directions", () => {

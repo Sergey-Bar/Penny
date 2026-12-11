@@ -91,6 +91,7 @@ export function AssetDialog({
     purchaseMonth: initial?.purchaseMonth ?? "",
     ownershipSharePct: initial?.ownershipSharePct?.toString() ?? "100",
     origin: initial?.origin ?? "self",
+    expiresOn: initial?.expiresOn ?? "",
   });
   const opt = (s: string) => (s.trim() === "" ? null : Number(s));
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) =>
@@ -131,6 +132,7 @@ export function AssetDialog({
         fundSource: hasFees ? form.fundSource : null,
         ownershipSharePct: Math.min(100, Math.max(0, Number(form.ownershipSharePct) || 0)),
         origin: form.origin as AssetInput["origin"],
+        expiresOn: form.expiresOn || null,
         ...(isHome && {
           city: form.city || null,
           street: form.street || null,
@@ -273,6 +275,19 @@ export function AssetDialog({
                 value={form.manualValue}
                 onChange={(e) => set("manualValue", e.target.value)}
               />
+            </div>
+          )}
+          {!priced && !isLiability && (
+            <div className="space-y-1.5">
+              <Label htmlFor="asset-expiry">{t("fieldExpiresOn")}</Label>
+              <Input
+                id="asset-expiry"
+                type="date"
+                dir="ltr"
+                value={form.expiresOn}
+                onChange={(e) => set("expiresOn", e.target.value)}
+              />
+              <p className="text-caption text-muted-foreground">{t("fieldExpiresOnHint")}</p>
             </div>
           )}
 

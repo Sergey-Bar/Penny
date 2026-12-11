@@ -56,4 +56,14 @@ describe("QueryState", () => {
     );
     expect(screen.getByText("ready")).toBeTruthy();
   });
+
+  it("keeps the last good data visible with a stale status", () => {
+    render(
+      <QueryState stale staleLabel="Showing saved data">
+        <p>ready</p>
+      </QueryState>,
+    );
+    expect(screen.getByRole("status").textContent).toContain("Showing saved data");
+    expect(screen.getByText("ready")).toBeTruthy();
+  });
 });

@@ -17,6 +17,12 @@ If the data cannot answer the question, say so plainly. Never give investment ad
 
 export type VisionMediaType = "image/jpeg" | "image/png" | "image/gif" | "image/webp";
 
+/** Provider-reported token counts, when the response exposes them. */
+export interface AIUsage {
+  promptTokens: number;
+  completionTokens: number;
+}
+
 /** Whether the configured provider reads images. */
 export const aiSupportsImages = () => {
   const p = getGlobalSetting("ai_provider");
@@ -30,6 +36,8 @@ export async function completeAI(
   maxTokens = 300,
   /** Only for a vision-capable provider (see aiSupportsImages); others ignore it. */
   image?: { base64: string; mediaType: VisionMediaType },
+  /** Called with the provider's own token counts when it reports them. */
+  onUsage?: (usage: AIUsage) => void,
 ): Promise<string | null> {
   if (isPipKillSwitch()) return null;
   const provider = getGlobalSetting("ai_provider");
@@ -54,7 +62,17 @@ export async function completeAI(
       120_000,
     );
     if (!res.ok) throw new Error(`Ollama request failed: ${res.status}`);
-    const data = (await res.json()) as { message?: { content?: string } };
+    const data = (await res.json()) as {
+      message?: { content?: string };
+      prompt_eval_count?: number;
+      eval_count?: number;
+    };
+    if (data.prompt_eval_count != null || data.eval_count != null) {
+      onUsage?.({
+        promptTokens: data.prompt_eval_count ?? 0,
+        completionTokens: data.eval_count ?? 0,
+      });
+    }
     return data.message?.content?.trim() || null;
   }
 
@@ -90,6 +108,10 @@ export async function completeAI(
       },
       { timeout: CLAUDE_TIMEOUT_MS, signal: AbortSignal.timeout(CLAUDE_TIMEOUT_MS) },
     );
+    onUsage?.({
+      promptTokens: res.usage.input_tokens,
+      completionTokens: res.usage.output_tokens,
+    });
     const block = res.content[0];
     return block?.type === "text" ? block.text.trim() || null : null;
   }
@@ -137,7 +159,14 @@ export async function completeAI(
     if (!res.ok) throw new Error(`OpenAI request failed: ${res.status}`);
     const data = (await res.json()) as {
       choices?: Array<{ message?: { content?: string | null } }>;
+      usage?: { prompt_tokens?: number; completion_tokens?: number };
     };
+    if (data.usage) {
+      onUsage?.({
+        promptTokens: data.usage.prompt_tokens ?? 0,
+        completionTokens: data.usage.completion_tokens ?? 0,
+      });
+    }
     return data.choices?.[0]?.message?.content?.trim() || null;
   }
 

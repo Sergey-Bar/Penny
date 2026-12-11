@@ -60,6 +60,7 @@ export function parsePolicyInput(body: unknown): InsurancePolicyInput | string {
     monthlyPremium,
     renewalMonth,
     insured: text(item.insured, 40),
+    beneficiary: text(item.beneficiary, 60),
     policyNumber: text(item.policyNumber, 40),
     paymentAccount: text(item.paymentAccount, 40),
     matchPattern: text(item.matchPattern, 60),

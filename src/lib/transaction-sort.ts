@@ -3,7 +3,7 @@ export type TransactionSortField =
 
 export type SortOrder = "asc" | "desc";
 
-const TRANSACTION_SORT_FIELDS: TransactionSortField[] = [
+export const TRANSACTION_SORT_FIELDS: TransactionSortField[] = [
   "date",
   "description",
   "category_name",

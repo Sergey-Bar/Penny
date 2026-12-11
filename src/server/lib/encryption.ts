@@ -1,11 +1,13 @@
 import "server-only";
 
-import { execFileSync } from "child_process";
 import crypto from "crypto";
 import fs from "fs";
-import os from "os";
 import path from "path";
 import { dataDir } from "./data-dir";
+import { assertKeyFileMode } from "./owner-only-file";
+import { isValidKeyHex, selectKeyStore, type KeyStore } from "./key-store";
+
+export { assertKeyFileMode, writeOwnerOnly } from "./owner-only-file";
 
 const ALGORITHM = "aes-256-gcm";
 const IV_LENGTH = 16;
@@ -20,54 +22,17 @@ export function legacyKeyPath(): string {
   return path.join(process.cwd(), "data", ".encryption-key");
 }
 
-/**
- * Writes a secret file only its owner can read: mode 0600, and on Windows (where mode bits mean
- * nothing and the file would inherit the folder's ACL) an ACL holding the current user alone.
- */
-export function writeOwnerOnly(file: string, content: string): void {
-  fs.writeFileSync(file, content, { mode: 0o600 });
-  if (process.platform !== "win32") {
-    // The mode above applies only when the file is created.
-    fs.chmodSync(file, 0o600);
-    return;
-  }
-  try {
-    execFileSync(
-      path.join(process.env.SystemRoot ?? "C:\\Windows", "System32", "icacls.exe"),
-      // Drop what the folder passed down, grant the owner, and remove the broad groups by SID (their
-      // names are localised): Everyone, Authenticated Users, Users. With inheritance removed,
-      // the owner's entry is the only one left: SYSTEM and Administrators get none (an admin can still take ownership).
-      [
-        file,
-        "/inheritance:r",
-        "/grant:r",
-        `${os.userInfo().username}:F`,
-        "/remove:g",
-        "*S-1-1-0",
-        "*S-1-5-11",
-        "*S-1-5-32-545",
-      ],
-      { stdio: "ignore", windowsHide: true },
-    );
-  } catch (err) {
-    console.warn(
-      `[security] could not restrict ${file} to the current user:`,
-      err instanceof Error ? err.message : err,
-    );
-  }
+/** The key store for the secrets key: Windows/macOS keychain when available, owner-only file otherwise. */
+export function dataKeyStore(): KeyStore {
+  return selectKeyStore("encryption", { file: keyPath(), legacyFile: legacyKeyPath() });
 }
 
-export function assertKeyFileMode(stat: fs.Stats, file: string): void {
-  // POSIX-only. Windows NTFS ACLs don't map to mode bits meaningfully,
-  // so skip there: writeOwnerOnly sets a current-user-only ACL when the file is written.
-  if (process.platform === "win32") return;
-
-  const mode = stat.mode & 0o777;
-  if (mode !== 0o600) {
-    throw new Error(
-      `Refusing to read encryption key: ${file} has mode ${mode.toString(8).padStart(3, "0")}, expected 600. ` +
-        `Fix with: chmod 600 ${file}`,
-    );
+/** Reads the stored secrets key without creating or adopting one; null when locked or absent. */
+export function readStoredDataKeyHex(): string | null {
+  try {
+    return dataKeyStore().peek();
+  } catch {
+    return null;
   }
 }
 
@@ -84,26 +49,29 @@ export function checkKeyFileAtStartup(): void {
 }
 
 function getOrCreateKey(): Buffer {
-  const file = keyPath();
-  const dir = path.dirname(file);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
-
-  // Adopt a key from the old location; a new key would make saved credentials unreadable.
-  const legacy = legacyKeyPath();
-  if (!fs.existsSync(file) && legacy !== file && fs.existsSync(legacy)) {
-    assertKeyFileMode(fs.statSync(legacy), legacy);
-    writeOwnerOnly(file, fs.readFileSync(legacy, "utf-8").trim());
-  }
-
-  if (fs.existsSync(file)) {
-    assertKeyFileMode(fs.statSync(file), file);
-    return Buffer.from(fs.readFileSync(file, "utf-8").trim(), "hex");
+  const store = dataKeyStore();
+  const stored = store.read();
+  if (stored) {
+    if (!isValidKeyHex(stored.hex)) {
+      throw new Error(
+        `Refusing to use the encryption key: expected 32 bytes of hex, got ${stored.hex.length} characters. ` +
+          "Restore the matching .encryption-key or the OS keychain entry.",
+      );
+    }
+    // Move an older file key into the OS keychain once the write succeeded.
+    if (stored.source === "file" && store.id !== "file") {
+      store.write(stored.hex);
+      if ((store.id as string) !== "file") {
+        for (const file of [keyPath(), legacyKeyPath()]) {
+          if (fs.existsSync(file)) fs.rmSync(file, { force: true });
+        }
+      }
+    }
+    return Buffer.from(stored.hex, "hex");
   }
 
   const key = crypto.randomBytes(32);
-  writeOwnerOnly(file, key.toString("hex"));
+  store.write(key.toString("hex"));
   return key;
 }
 

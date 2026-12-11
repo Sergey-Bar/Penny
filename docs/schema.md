@@ -2,7 +2,9 @@
 
 The database is SQLite (SQLCipher) and the source of truth is
 `src/server/db/migrations/*.sql`. This page is the readable map; the migrations win on any
-difference.
+difference. The complete column and foreign-key reference is generated from the live migrator in
+[schema-reference.md](schema-reference.md) (`npm run docs:schema`; `check:schema-docs` keeps it
+current).
 
 ## Core money path
 

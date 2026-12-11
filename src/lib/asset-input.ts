@@ -20,6 +20,11 @@ export function parseAssetInput(raw: unknown): AssetInput | string {
   const manualValue = num(r.manualValue);
   const costBasis = num(r.costBasis);
   const costFx = currency === "ILS" ? null : num(r.costFx);
+  const rawExpiry = typeof r.expiresOn === "string" ? r.expiresOn.trim() : "";
+  if (rawExpiry && !/^\d{4}-\d{2}-\d{2}$/.test(rawExpiry)) {
+    return `expiresOn must be YYYY-MM-DD for ${name}`;
+  }
+  const expiresOn = rawExpiry || null;
   const extra = {
     feeDeposit: num(r.feeDeposit),
     feeBalance: num(r.feeBalance),
@@ -103,6 +108,7 @@ export function parseAssetInput(raw: unknown): AssetInput | string {
     ...extra,
     fundId: Number.isInteger(Number(r.fundId)) && Number(r.fundId) > 0 ? Number(r.fundId) : null,
     fundSource: r.fundSource === "gemel" || r.fundSource === "pension" ? r.fundSource : null,
+    expiresOn,
     ...home,
   };
 }

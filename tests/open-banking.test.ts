@@ -88,7 +88,7 @@ describe("open banking client", () => {
     expect(hits).toHaveLength(51); // the account list + 50 pages, then it stops
   });
 
-  it("converts a foreign transaction to ILS, and fails when there is no rate", async () => {
+  it("converts a foreign transaction to ILS, and keeps it in USD when there is no rate", async () => {
     handler = (url) => {
       if (url.startsWith("/v1/accounts?")) return { body: accounts };
       return {
@@ -116,8 +116,14 @@ describe("open banking client", () => {
     });
 
     const missing = await run(base, { rates: {} });
-    expect(missing.success).toBe(false);
-    expect(missing.errorMessage).toMatch(/No USD→ILS rate for 2024-02-01/);
+    expect(missing.success).toBe(true);
+    expect(missing.accounts[0].transactions[0]).toMatchObject({
+      originalAmount: -10,
+      originalCurrency: "USD",
+      chargedAmount: -10,
+      chargedCurrency: "USD",
+    });
+    expect(missing.warning).toMatch(/No USD→ILS rate for 2024-02-01/);
   });
 
   it("refuses plain http to another machine without sending anything", async () => {

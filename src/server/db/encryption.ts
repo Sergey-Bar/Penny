@@ -4,53 +4,60 @@ import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import Database from "better-sqlite3";
-import { assertKeyFileMode, writeOwnerOnly } from "@/server/lib/encryption";
 import { dataDir } from "@/server/lib/data-dir";
+import { writeOwnerOnly } from "@/server/lib/owner-only-file";
+import { isValidKeyHex, selectKeyStore, type KeyStore } from "@/server/lib/key-store";
 
 const SQLITE_HEADER = Buffer.from("SQLite format 3\0", "latin1");
 
 /**
  * The key that encrypts the whole database. It is deliberately separate from `.encryption-key`:
  * that one wraps credentials and may be wrapped again by the app lock, while SQLCipher must be
- * able to open the file before a person unlocks the UI. Owner-only permissions are the defence.
+ * able to open the file before a person unlocks the UI. Windows/macOS keep it in the OS keychain;
+ * Docker and Linux use the owner-only file in the data volume.
  */
 export function dbKeyPath(): string {
   return path.join(dataDir(), ".db-key");
 }
 
-function readKeyFile(file: string): string {
-  if (!fs.existsSync(file)) {
+export function databaseKeyStore(): KeyStore {
+  return selectKeyStore("database", { file: dbKeyPath() });
+}
+
+function assertDatabaseKey(hex: string): string {
+  if (!isValidKeyHex(hex)) {
     throw new Error(
-      `[db] The database is encrypted but its key is missing at ${file}. ` +
-        "Restore .db-key from the pre-upgrade backup or the data folder; never start with a new key.",
+      `[db] The database key is not a 32-byte hex key. ` +
+        "Restore .db-key or the OS keychain entry from the matching backup.",
     );
   }
-  assertKeyFileMode(fs.statSync(file), file);
-  const hex = fs.readFileSync(file, "utf8").trim();
-  if (!/^[0-9a-f]{64}$/i.test(hex)) {
-    throw new Error(
-      `[db] The database key at ${file} is not a 32-byte hex key. Restore it from the pre-upgrade backup.`,
-    );
-  }
-  return hex.toLowerCase();
+  return hex.trim().toLowerCase();
 }
 
 /** Reads the database key, creating one only when there is no encrypted database yet. */
 export function databaseKey(): string {
-  const file = dbKeyPath();
-  if (
-    !fs.existsSync(file) &&
-    fs.existsSync(path.join(path.dirname(file), "penny.db")) &&
-    !isPlaintextDatabase(path.join(path.dirname(file), "penny.db"))
-  ) {
+  resolvePendingRotation();
+  const store = databaseKeyStore();
+  const stored = store.read();
+  if (stored) {
+    const hex = assertDatabaseKey(stored.hex);
+    if (stored.source === "file" && store.id !== "file") {
+      store.write(hex);
+      if ((store.id as string) !== "file" && fs.existsSync(dbKeyPath()))
+        fs.rmSync(dbKeyPath(), { force: true });
+    }
+    return hex;
+  }
+  const dbFile = path.join(path.dirname(dbKeyPath()), "penny.db");
+  if (fs.existsSync(dbFile) && !isPlaintextDatabase(dbFile)) {
     throw new Error(
-      `[db] The database is encrypted but its key is missing at ${file}. ` +
-        "Restore .db-key from the pre-upgrade backup or the data folder; never start with a new key.",
+      `[db] The database is encrypted but its key is missing. ` +
+        "Restore .db-key or the OS keychain entry from the pre-upgrade backup or the data folder; " +
+        "never start with a new key.",
     );
   }
-  if (fs.existsSync(file)) return readKeyFile(file);
   const hex = crypto.randomBytes(32).toString("hex");
-  writeOwnerOnly(file, hex);
+  store.write(hex);
   return hex;
 }
 
@@ -162,12 +169,12 @@ export function openDatabase(
     encryptPlaintextDatabase(file, key);
     return openWithKey(file, key, Boolean(options.readonly));
   }
-  const key = readKeyFile(dbKeyPath());
+  const key = databaseKey();
   try {
     return openWithKey(file, key, Boolean(options.readonly));
   } catch (error) {
     throw new Error(
-      `[db] Cannot open ${file} with the key in ${dbKeyPath()}. ` +
+      `[db] Cannot open ${file} with the stored database key. ` +
         `The key does not match the file or the database is damaged. ` +
         `Restore .db-key from the matching backup. (${error instanceof Error ? error.message : String(error)})`,
     );
@@ -195,4 +202,110 @@ export function databaseKeyFromBase64(value: string | null | undefined): string 
   const raw = Buffer.from(value, "base64");
   if (raw.length !== 32) return null;
   return raw.toString("hex");
+}
+
+// ---- Rotation and backup re-wrap (DB-03) ----
+
+/** Owner-only journal written before a rekey, so a crash can be completed on the next start. */
+export function rotationJournalPath(): string {
+  return path.join(dataDir(), ".db-key-rotation");
+}
+
+interface RotationJournal {
+  oldKey: string;
+  newKey: string;
+}
+
+function readRotationJournal(): RotationJournal | null {
+  const file = rotationJournalPath();
+  if (!fs.existsSync(file)) return null;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(file, "utf8")) as Partial<RotationJournal>;
+    if (isValidKeyHex(parsed.oldKey ?? "") && isValidKeyHex(parsed.newKey ?? ""))
+      return { oldKey: parsed.oldKey!, newKey: parsed.newKey! };
+  } catch {
+    // Fall through to the explicit refusal below.
+  }
+  throw new Error(
+    "[db] The key-rotation journal is unreadable. Restore the pre-rotation backup; do not start with a new key.",
+  );
+}
+
+function canOpenWith(file: string, keyHex: string): boolean {
+  try {
+    const db = openWithKey(file, keyHex, true);
+    db.close();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function rekeyFile(file: string, fromKey: string, toKey: string): void {
+  const db = openWithKey(file, fromKey);
+  try {
+    db.pragma(`rekey = "x'${toKey}'"`);
+  } finally {
+    db.close();
+  }
+}
+
+function backupFiles(): string[] {
+  const dirs = [path.join(dataDir(), "backups"), path.join(dataDir(), "backups", "hourly")];
+  const files: string[] = [];
+  for (const dir of dirs) {
+    if (!fs.existsSync(dir)) continue;
+    for (const name of fs.readdirSync(dir)) {
+      if (name.startsWith("penny-") && name.endsWith(".db")) files.push(path.join(dir, name));
+    }
+  }
+  return files;
+}
+
+/**
+ * Re-wraps the local snapshots (pre-migration and hourly copies) under the new key. A backup that
+ * cannot be rekeyed keeps the old key beside it as `.dbkey`, so it stays restorable.
+ */
+export function rekeyBackupFiles(
+  oldKey: string,
+  newKey: string,
+): { rekeyed: number; keptOldKey: number } {
+  let rekeyed = 0;
+  let keptOldKey = 0;
+  for (const file of backupFiles()) {
+    if (canOpenWith(file, newKey)) continue;
+    try {
+      rekeyFile(file, oldKey, newKey);
+      rekeyed++;
+    } catch {
+      writeOwnerOnly(`${file}.dbkey`, oldKey);
+      keptOldKey++;
+    }
+  }
+  return { rekeyed, keptOldKey };
+}
+
+/**
+ * Completes a rotation that was interrupted between the journal write and its removal. It picks
+ * whichever key opens the live database, rekeys the file if needed, persists the new key and
+ * re-wraps the backups. Called from `databaseKey()` before the live connection opens.
+ */
+export function resolvePendingRotation(): void {
+  const journal = readRotationJournal();
+  if (!journal) return;
+  const file = path.join(dataDir(), "penny.db");
+  if (!fs.existsSync(file) || fs.statSync(file).size === 0) {
+    fs.rmSync(rotationJournalPath(), { force: true });
+    return;
+  }
+  const opensWithNew = canOpenWith(file, journal.newKey);
+  if (!opensWithNew && !canOpenWith(file, journal.oldKey)) {
+    throw new Error(
+      "[db] A key rotation is pending but the database opens with neither key. Restore the pre-rotation backup.",
+    );
+  }
+  if (!opensWithNew) rekeyFile(file, journal.oldKey, journal.newKey);
+  databaseKeyStore().write(journal.newKey);
+  rekeyBackupFiles(journal.oldKey, journal.newKey);
+  fs.rmSync(rotationJournalPath(), { force: true });
 }

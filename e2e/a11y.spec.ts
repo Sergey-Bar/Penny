@@ -144,3 +144,21 @@ test.describe("RTL and LTR on the five main screens", () => {
     });
   }
 });
+
+test.describe("200% zoom on a desktop", () => {
+  // A 1280px window at 200% zoom has a 640px CSS viewport; this catches the reflow the 375px phone
+  // test cannot.
+  test.use({ viewport: { width: 640, height: 450 } });
+
+  for (const route of CORE_ROUTES) {
+    test(`${route} reflows without a sideways page scroll`, async ({ page }) => {
+      const response = await page.goto(route);
+      expect(response?.status(), `${route} must render`).toBe(200);
+      await page.getByRole("heading", { level: 1 }).waitFor();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, `${route} sideways overflow at 200%`).toBeLessThanOrEqual(1);
+    });
+  }
+});

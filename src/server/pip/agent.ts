@@ -1,6 +1,6 @@
 import "server-only";
 
-import { completeAI } from "@/server/ai/ask";
+import { completeAI, type AIUsage } from "@/server/ai/ask";
 import { AI_MODELS } from "@/server/ai/models";
 import { hideTransferNames } from "@/server/ai/prompts";
 import { redact } from "@/server/lib/redact";
@@ -86,7 +86,10 @@ function canUseProvider(workspaceId: number): boolean {
   return hasConsent(workspaceId, provider, ["minimized_facts"]);
 }
 
-function providerAnswer(input: PipAgentInput, results: PipToolResult[]): Promise<string | null> {
+function providerAnswer(
+  input: PipAgentInput,
+  results: PipToolResult[],
+): Promise<{ text: string; usage: AIUsage | null } | null> {
   const provider = pipProviderName();
   if (!provider) return Promise.resolve(null);
   const system =
@@ -94,10 +97,15 @@ function providerAnswer(input: PipAgentInput, results: PipToolResult[]): Promise
       ? "אתה Pip, העוזר הפיננסי של המשק בית. השתמש רק בעובדות שסופקו. אל תמציא מספרים, תשואות, מסים או המלצות. ענה בעברית, בשתיים עד שלוש משפטים קצרים ורגועים. אם העובדות לא מספיקות, אמור זאת בפשטות. אל תיתן ייעוץ השקעות, מס או ביטוח."
       : "You are Pip, the household finance assistant. Use only the supplied facts. Never invent numbers, returns, tax rules or recommendations. Answer in English, in two or three short, calm sentences. If the facts are insufficient, say so plainly. Do not give investment, tax or insurance advice.";
   const user = `${input.locale === "he" ? "שאלה" : "Question"}: ${input.question}\n${input.locale === "he" ? "עובדות" : "Facts"}: ${providerFacts(results)}`;
-  return completeAI(system, user, 500).catch((error) => {
-    logError("pip/provider", error, { provider });
-    return null;
-  });
+  let usage: AIUsage | null = null;
+  return completeAI(system, user, 500, undefined, (reported) => {
+    usage = reported;
+  })
+    .then((text) => (text ? { text, usage } : null))
+    .catch((error) => {
+      logError("pip/provider", error, { provider });
+      return null;
+    });
 }
 
 function emitText(input: PipAgentInput, text: string): void {
@@ -199,12 +207,14 @@ export async function runPipAgent(input: PipAgentInput): Promise<PipReply> {
   const deterministic = buildDeterministicAnswer({ locale: input.locale, results });
   let answer = deterministic;
   let usedProvider = false;
+  let usage: AIUsage | null = null;
   if (canUseProvider(input.workspaceId) && results.length > 0 && !input.signal?.aborted) {
     const candidate = await providerAnswer(input, results);
     if (candidate) {
-      const verification = verifyNumbers(candidate, results);
+      usage = candidate.usage;
+      const verification = verifyNumbers(candidate.text, results);
       if (verification.ok) {
-        answer = candidate;
+        answer = candidate.text;
         usedProvider = true;
       } else {
         logEvent("pip.verifier_rejected", {
@@ -225,8 +235,9 @@ export async function runPipAgent(input: PipAgentInput): Promise<PipReply> {
     requestId: input.requestId,
     provider: usedProvider ? provider : null,
     model: usedProvider ? model : null,
-    promptTokens: usedProvider ? usageOf(input.question + providerFacts(results)) : 0,
-    completionTokens: usedProvider ? usageOf(answer) : 0,
+    promptTokens:
+      usage?.promptTokens ?? (usedProvider ? usageOf(input.question + providerFacts(results)) : 0),
+    completionTokens: usage?.completionTokens ?? (usedProvider ? usageOf(answer) : 0),
     costMicros: 0,
   });
   attachToolCalls(message.id, toolCallIds);
@@ -240,8 +251,9 @@ export async function runPipAgent(input: PipAgentInput): Promise<PipReply> {
     status: usedProvider ? "ok" : results.length ? "fallback" : "failed",
     steps: plans.length,
     toolCallCount: results.length,
-    promptTokens: usedProvider ? usageOf(input.question + providerFacts(results)) : 0,
-    completionTokens: usedProvider ? usageOf(answer) : 0,
+    promptTokens:
+      usage?.promptTokens ?? (usedProvider ? usageOf(input.question + providerFacts(results)) : 0),
+    completionTokens: usage?.completionTokens ?? (usedProvider ? usageOf(answer) : 0),
     costMicros: 0,
     latencyMs: Date.now() - started,
     errorCode: results.length ? null : "no_tools_succeeded",
@@ -263,8 +275,10 @@ export async function runPipAgent(input: PipAgentInput): Promise<PipReply> {
     model: usedProvider ? model : null,
     fallback: !usedProvider,
     usage: {
-      promptTokens: usedProvider ? usageOf(input.question + providerFacts(results)) : 0,
-      completionTokens: usedProvider ? usageOf(answer) : 0,
+      promptTokens:
+        usage?.promptTokens ??
+        (usedProvider ? usageOf(input.question + providerFacts(results)) : 0),
+      completionTokens: usage?.completionTokens ?? (usedProvider ? usageOf(answer) : 0),
       costMicros: 0,
     },
   };

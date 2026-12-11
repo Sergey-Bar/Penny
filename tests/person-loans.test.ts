@@ -4,6 +4,7 @@ import {
   parsePersonLoanInput,
   personLoanBalance,
   personLoanTotals,
+  personLoanReminderText,
   type PersonLoan,
 } from "@/lib/person-loans";
 
@@ -124,5 +125,16 @@ describe("person loan validation", () => {
         kind: "gift",
       }),
     ).toMatch(/kind/);
+  });
+});
+
+describe("person loan reminder", () => {
+  it("is polite and never uses collection or legal language", () => {
+    const text = personLoanReminderText({ person: "Dana" }, 2500, "en");
+    expect(text).toContain("Dana");
+    expect(text).toContain("2,500");
+    expect(text).toContain("No pressure");
+    expect(text.toLowerCase()).not.toMatch(/legal|collect|debt enforcement|court/);
+    expect(personLoanReminderText({ person: "דנה" }, 2500, "he")).toContain("דנה");
   });
 });

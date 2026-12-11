@@ -14,6 +14,8 @@ import { recordMerchantCategory } from "@/server/lib/merchant-memory";
 import { recordCorrection } from "@/server/db/queries/category-corrections";
 import { getAllCategories } from "@/server/db/queries/categories";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { getDb } from "@/server/db";
+import { writeAudit } from "@/server/audit/audit";
 
 export const PUT = handle(
   "transactions/[id]",
@@ -34,6 +36,15 @@ export const PUT = handle(
     const before = getTransactionContext(workspaceId, numericId);
     updateTransactionCategory(workspaceId, numericId, body.categoryId, "user");
     setTransactionNeedsReview(workspaceId, numericId, false);
+    writeAudit({
+      workspaceId,
+      actor: "user",
+      action: "transaction.category.update",
+      entityType: "transactions",
+      entityId: String(numericId),
+      before: { categoryId: before?.categoryId ?? null },
+      after: { categoryId: body.categoryId },
+    });
 
     if (before && (before.kind === "expense" || before.kind === "income")) {
       if (category.kind === "expense" || category.kind === "income") {
@@ -102,10 +113,36 @@ export const PATCH = handle(
           );
         }
       }
+      const readMeta = () => ({
+        owner:
+          (
+            getDb()
+              .prepare("SELECT owner FROM transactions WHERE workspace_id = ? AND id = ?")
+              .get(workspaceId, numericId) as { owner: string | null } | undefined
+          )?.owner ?? null,
+        tags: (
+          getDb()
+            .prepare(
+              "SELECT tag FROM transaction_tags WHERE workspace_id = ? AND transaction_id = ? ORDER BY tag",
+            )
+            .all(workspaceId, numericId) as { tag: string }[]
+        ).map((row) => row.tag),
+      });
+      const beforeMeta = readMeta();
       const found =
         (tags === undefined || setTransactionTags(workspaceId, numericId, tags)) &&
         (body.owner === undefined ||
           setTransactionOwner(workspaceId, numericId, body.owner as string | null));
+      const afterMeta = readMeta();
+      writeAudit({
+        workspaceId,
+        actor: "user",
+        action: "transaction.metadata.update",
+        entityType: "transactions",
+        entityId: String(numericId),
+        before: beforeMeta,
+        after: afterMeta,
+      });
       return found
         ? NextResponse.json({ success: true })
         : NextResponse.json({ error: "not found" }, { status: 404 });
@@ -148,7 +185,19 @@ export const PATCH = handle(
       );
     }
 
+    const kindBefore = getTransactionContext(workspaceId, numericId);
     setTransactionKind(workspaceId, numericId, body.kind);
+    if (kindBefore) {
+      writeAudit({
+        workspaceId,
+        actor: "user",
+        action: "transaction.kind.update",
+        entityType: "transactions",
+        entityId: String(numericId),
+        before: { kind: kindBefore.kind },
+        after: { kind: body.kind },
+      });
+    }
 
     return NextResponse.json({ success: true });
   },

@@ -1,5 +1,7 @@
 /** Private loans with family and friends: pure balance and validation, no money movement. */
 
+import { shekels } from "./money";
+
 export const PERSON_LOAN_DIRECTIONS = ["lent", "borrowed"] as const;
 export type PersonLoanDirection = (typeof PERSON_LOAN_DIRECTIONS)[number];
 
@@ -156,4 +158,16 @@ export function personLoanTotals(loans: PersonLoan[]): PersonLoanTotals {
     borrowed: Math.round(borrowed * 100) / 100,
     net: Math.round((lent - borrowed) * 100) / 100,
   };
+}
+
+/** A polite copy-ready reminder. Deliberately has no legal or collection language. */
+export function personLoanReminderText(
+  loan: Pick<PersonLoan, "person">,
+  outstanding: number,
+  locale: "he" | "en",
+): string {
+  const amount = shekels(Math.round(Math.max(0, outstanding)), locale);
+  return locale === "he"
+    ? `היי ${loan.person}, תזכורת ידידותית לגבי ${amount} שעדיין פתוחים מההלוואה. בלי לחץ, מתי שנוח לך.`
+    : `Hi ${loan.person}, a friendly reminder about the ${amount} still open from the loan. No pressure, whenever works for you.`;
 }

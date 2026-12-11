@@ -1,0 +1,12 @@
+!Type:Bank
+D05/02/2026
+T-120.50
+PSupermarket
+MGroceries
+LFood:Groceries
+C*
+^
+D05/03/2026
+T50.00
+PRefund
+^

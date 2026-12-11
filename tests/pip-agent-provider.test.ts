@@ -93,6 +93,35 @@ describe("Pip provider gate", () => {
     expect(reply.model).toBe(AI_MODELS.openai);
   });
 
+  it("records provider-reported token usage when the response exposes it", async () => {
+    setGlobalSetting("ai_provider", "ollama");
+    completeAI.mockImplementationOnce(async (...args: unknown[]) => {
+      (
+        args[4] as ((usage: { promptTokens: number; completionTokens: number }) => void) | undefined
+      )?.({
+        promptTokens: 123,
+        completionTokens: 45,
+      });
+      return "Your spending is ₪0 for the period.";
+    });
+    const thread = createThread({
+      workspaceId: 1,
+      profileId: null,
+      locale: "en",
+      title: "Provider usage",
+    });
+    const reply = await runPipAgent({
+      workspaceId: 1,
+      profileId: null,
+      locale: "en",
+      threadId: thread.id,
+      question: "Why did my spending rise?",
+      requestId: "provider-usage",
+      history: [],
+    });
+    expect(reply.usage).toEqual({ promptTokens: 123, completionTokens: 45, costMicros: 0 });
+  });
+
   it("does not call a cloud provider without the minimized_facts consent scope", async () => {
     setGlobalSetting("ai_provider", "openai");
     setConsent({

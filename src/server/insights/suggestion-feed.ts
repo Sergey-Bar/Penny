@@ -44,6 +44,14 @@ export interface SuggestionFeedOptions {
   catalog?: BenefitOffer[];
   /** Overrides the workspace setting, for tests and previews. */
   personalized?: boolean;
+  /** Account numbers another member keeps private; their rows must not shape suggestions. */
+  excludeAccounts?: string[];
+}
+
+function excludeClause(column: string, accounts: string[]) {
+  return accounts.length
+    ? { sql: ` AND ${column} NOT IN (${accounts.map(() => "?").join(",")})`, params: accounts }
+    : { sql: "", params: [] as string[] };
 }
 
 /** The one feed shared by /api/suggestions, Today, the coach digest and Telegram. */
@@ -53,14 +61,15 @@ export async function buildSuggestionFeed(
   options: SuggestionFeedOptions = {},
 ): Promise<SuggestionFeed> {
   const db = getDb();
+  const excluded = excludeClause("t.account_number", options.excludeAccounts ?? []);
   const since = `${Number(today.slice(0, 4)) - 1}${today.slice(4)}`;
   const txns = db
     .prepare(
       `SELECT t.date, t.description, t.charged_amount as amount, t.kind, c.name as categoryName
        FROM transactions t LEFT JOIN categories c ON c.id = t.category_id
-       WHERE t.workspace_id = ? AND t.date >= ? AND t.status = 'completed' AND t.is_excluded = 0`,
+       WHERE t.workspace_id = ? AND t.date >= ? AND t.status = 'completed' AND t.is_excluded = 0${excluded.sql}`,
     )
-    .all(ws, since) as SuggestionTxn[];
+    .all(ws, since, ...excluded.params) as SuggestionTxn[];
   const dismissed = new Set(
     (
       db.prepare("SELECT key FROM dismissed_suggestions WHERE workspace_id = ?").all(ws) as {
@@ -74,7 +83,7 @@ export async function buildSuggestionFeed(
   const known = [...policies.map((p) => p.name), ...listAssets(ws).map((a) => a.name)].map((n) =>
     n.toLowerCase(),
   );
-  const priceChanges = loadInsights(ws, today)
+  const priceChanges = loadInsights(ws, today, 10, options.excludeAccounts)
     .series.filter((s) => s.status === "suggested" && s.priceChange)
     .map((s) => ({ merchant: s.merchant, from: s.priceChange!.from, to: s.priceChange!.to }));
   // Corrections are unique per merchant and wrong category, so 2+ rows means the same fix made from different starting points.
@@ -110,15 +119,16 @@ export async function buildSuggestionFeed(
     }));
 
   // Installment rows are excluded: their shekel charge is a slice of the foreign amount.
+  const fxExcluded = excludeClause("account_number", options.excludeAccounts ?? []);
   const fxCharges = db
     .prepare(
       `SELECT date, original_currency as currency, original_amount as original, charged_amount as charged
        FROM transactions
        WHERE workspace_id = ? AND date >= ? AND status = 'completed' AND is_excluded = 0 AND kind = 'expense'
          AND original_currency IS NOT NULL AND original_currency != 'ILS' AND COALESCE(charged_currency, 'ILS') = 'ILS'
-         AND COALESCE(installment_total, 1) <= 1`,
+         AND COALESCE(installment_total, 1) <= 1${fxExcluded.sql}`,
     )
-    .all(ws, since)
+    .all(ws, since, ...fxExcluded.params)
     .map((r) => ({ ...(r as FxCharge), date: israelDay((r as FxCharge).date) }));
   const fx = fxCharges.length
     ? fxMarkup(fxCharges, await dailyRates([...new Set(fxCharges.map((c) => c.currency))], today))
@@ -130,9 +140,9 @@ export async function buildSuggestionFeed(
     .prepare(
       `SELECT t.date, t.description FROM transactions t LEFT JOIN categories c ON c.id = t.category_id
        WHERE t.workspace_id = ? AND t.date >= ? AND t.kind = 'income' AND t.charged_amount > 0 AND t.is_excluded = 0
-         AND (c.name = 'Salary' OR t.description LIKE '%משכורת%' OR t.description LIKE '%שכר%')`,
+         AND (c.name = 'Salary' OR t.description LIKE '%משכורת%' OR t.description LIKE '%שכר%')${excluded.sql}`,
     )
-    .all(ws, taxSince) as { date: string; description: string }[];
+    .all(ws, taxSince, ...excluded.params) as { date: string; description: string }[];
   const months = (
     db
       .prepare(
@@ -147,9 +157,9 @@ export async function buildSuggestionFeed(
     .prepare(
       `SELECT substr(t.date, 1, 4) as year, t.description, -t.charged_amount as amount, c.name as category
        FROM transactions t LEFT JOIN categories c ON c.id = t.category_id
-       WHERE t.workspace_id = ? AND t.date >= ? AND t.kind = 'expense' AND t.status = 'completed' AND t.is_excluded = 0`,
+       WHERE t.workspace_id = ? AND t.date >= ? AND t.kind = 'expense' AND t.status = 'completed' AND t.is_excluded = 0${excluded.sql}`,
     )
-    .all(ws, taxSince) as {
+    .all(ws, taxSince, ...excluded.params) as {
     year: string;
     description: string;
     amount: number;

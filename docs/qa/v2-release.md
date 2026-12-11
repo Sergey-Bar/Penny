@@ -168,6 +168,132 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
     `docs/roadmap/BOARD.md` link to the root roadmap.
   - `check:accepted-risks` - all 14 open accepted/deferred risks have an owner, evidence and a
     future expiry; the gate fails on an expired or ownerless exception.
+  - `check:architecture` - 1,226 files, 0 static runtime cycles and 0 layer violations; report
+    `qa/reports/architecture.json`. `check:cycles` runs the cycle half alone. The graph is built
+    from the TypeScript AST and excludes type-only, self and deferred `import()` edges by the
+    explicit rule in `docs/architecture.md`.
+- DB-02: the secrets key and the SQLCipher database key use Windows Credential Locker or macOS
+  Keychain through `src/server/lib/key-store.ts`, with the documented owner-only file fallback for
+  Docker/Linux and `PENNY_KEYCHAIN=off` on a desktop. An existing `.encryption-key` or `.db-key` is
+  adopted into the keychain and the file removed only after a verified OS write; a read error or a
+  key that is not 32 bytes of hex refuses to start instead of generating a new key and losing saved
+  credentials. Evidence: `tests/key-store.test.ts` plus the encryption, legacy-key, db-encryption
+  and portable-backup suites.
+- SEC-03: bank scrapes run in a separate Node process (`src/server/scrapers/isolate.ts` and
+  `worker.mjs`) with credentials on stdin, a minimal environment, no database import, a 768 MB heap
+  cap, a wall clock (10 min for manual 2FA), a 32 MB output cap and a process-tree kill. A small
+  resolve-only loader uses Node's transform-types, so there is no build step or new dependency.
+  `PENNY_SCRAPER_ISOLATION=on` (default) falls back in-process with a one-time warning; `required`
+  fails closed. Evidence: `tests/scraper-isolation.test.ts` (7 checks, including a real worker
+  import probe) and the `check:architecture` boundary gate.
+- DB-03: `POST /api/ops/rotate-key` (admin, `{"confirm":"rotate"}`) rotates the SQLCipher database
+  key. A journal holding both keys is written before the rekey, so an interrupted rotation is
+  completed on the next start; the live file is rekeyed first and the stored key is updated only
+  after it opens, then the pre-migration and hourly snapshots are re-wrapped (a backup that cannot
+  be rekeyed keeps its old key as `.dbkey`). Evidence: `tests/rotate-db-key.test.ts` covers the
+  live rotation, backup re-wrap and an interruption after the live rekey; `restore:drill` covers
+  the recovery half.
+- Full gate (`npm run qa:all`): green — typegen, typecheck, lint, format, encoding, tokens,
+  release, roadmap-sync, knip, deps, assets, repo, architecture, complexity, duplication, the
+  focused domain gates, openapi, authz, data-integrity, evidence, external-evidence,
+  data-completeness, export-wipe, source-freshness, docs, docs-parity, schema-docs, accepted-risks,
+  then coverage 95.99 statements / 90.05 branches / 97.16 functions / 97.53 lines and 331 component
+  checks. The platform keychain providers and the ESM migrator fallback are v8-ignored in unit
+  coverage because they run on the device matrix and in the schema-export worker, not in the CJS
+  test build.
+- OPS-05: the nightly workflow runs chaos, load/soak and a restore drill on a schedule
+  (`.github/workflows/qa-nightly.yml`); the restore drill also runs in CI and release.
+- OPS-08: the diagnostics route is tested against a real database: it reports counts and recent
+  errors by scope/code only, with merchants, amounts, credentials and account numbers redacted
+  (`tests/diagnostics-route.test.ts`).
+- P-01: cross-border providers are in the source registry with `mode: api` and a file fallback,
+  and their credentials follow the per-profile owner/share filter. They are read-only by design:
+  a sync reads and stores; it never writes to the provider.
+- DOM-12: the what-if engine now covers expense, extra income, recurring cost, a housing down
+  payment, pension income from a retirement date and an annual investment return, with clamping and
+  the base forecast untouched. `/planning` exposes all dimensions and a baseline/scenario chart,
+  linked from Financial independence. Evidence: `tests/scenario.test.ts` (6 checks).
+- HH-17: a member's own monthly budget lives in `member_budgets` next to the household `budgets`
+  table. `/api/budgets/members` lists all expense categories with the member amount and the month's
+  spend, upserts and clears a row, and writes an audit entry. Only the member's own non-excluded
+  expense rows count; income, shared spending and excluded rows stay out. The Household settings
+  card edits it without touching the household budget. Evidence: `tests/member-budgets.test.ts`.
+- IN-05: local IMAP ingestion with an app password. The config (host, port, user, folder, allowlist,
+  enabled) is stored as an encrypted envelope and the UI never returns the password. Only listed
+  senders are read; a bank alert becomes a pending captured charge through the same parser as a text
+  message; PDF/CSV/XLSX/OFX/QIF attachments under 10 MB (max 5) go to the documents inbox. The poll
+  reads 50 messages, starts at seven days, never sends/moves/deletes mail and logs no body or
+  credentials. `imapflow` 2.12.2 and `mailparser` 3.15.4 are MIT. Evidence:
+  `tests/email-ingest.test.ts` (12 checks), `POST /api/integrations/email[/poll]`, the settings card
+  on Data, and the five-minute scheduler in instrumentation.
+- Internal audit: `docs/qa/internal-audit.md` records the Wave 7 A–Z state — 34 done and evidenced,
+  9 partial with the exact remaining gap, and the three blocked/time-based items (WEB-01,
+  OPS-02 history, OPS-03 baselines in the Linux image). It is the source for the final report, not
+  a replacement for the open external packs.
+- P-22: a manual row and its bank twin pair as duplicates. Merging keeps the bank row, carries the
+  manual category and tags, hides the manual row and adds no sync run, so there is no re-download and
+  no double count. Evidence: `tests/manual-bank-link.test.ts`.
+- P-23: reconcile merge, dismiss, remove and undo are covered with audit; the cleanup sheet has a
+  component test. Evidence: `tests/reconcile.test.ts`, `tests/components/cleanup-sheet.test.tsx`.
+- P-25: credentials for an Israeli bank, an Israeli card and two international providers coexist;
+  each provider's rows stay separate and the registry groups them as bank, card and international.
+  Evidence: `tests/multi-provider.test.ts`.
+- P-24: a synced row's amount, date and account are not editable: the PATCH route reads only
+  tags/owner/kind/approve and the PUT route only category, so extra fields are ignored. Tags, owner,
+  kind and category changes now write an audit row. Evidence: `tests/transaction-metadata-lock.test.ts`
+  (locked fields unchanged, metadata applied, audit present).
+- P-20: the Connections screen states are covered by component tests: the empty state opens the add
+  tab, a failed load shows the retry action, and a connected credential shows its card plus the
+  owner-review prompt with the Household link. Evidence:
+  `tests/components/connections-hub-states.test.tsx`.
+- P-21: two user-chosen daily hours are stored and validated, `getNextRunAt` returns the earlier of
+  the two upcoming slots, and open-app sync remains the `?sync=1` auto-start plus the scheduler's
+  catch-up tick. Evidence: `tests/sync-hours.test.ts` and the sync-schedule/scheduler suites.
+- P-26: the history window is user-chosen from 1 to 36 months. `syncStartDate` clamps and is used by
+  the orchestrator; choosing 24 months fetches two years, and a later manual sync covers the same
+  window so older rows arrive on demand. Evidence: `tests/sync-window.test.ts`.
+- DB-10: the schema reference is generated from the live migrator, not from parsing SQL text.
+  `npm run docs:schema` writes `docs/schema-reference.md` (119 tables, 1,023 columns and every
+  foreign key), `docs/schema.md` links to it, and `check:schema-docs` fails when a migration changes
+  the schema without regenerating it. The reader runs the real migrations in an in-memory database
+  through the same transform-types loader as the scraper worker.
+- P-27: disconnecting a source deletes only the credential. Its transactions stay readable, another
+  provider keeps syncing, and the connection disappears from the list with no dangling sync state.
+  Evidence: `tests/sync-revocation.test.ts` (3 checks over a real database and the sync helpers).
+- IN-01: `src/lib/sources.ts` is the source registry. It wraps every bank/card provider, adds the
+  file formats (CSV, XLSX, OFX/QFX, QIF, HTML) and message sources, and gives each a group, mode,
+  fallback and health mode. The Connections setup list is derived from `CONNECTABLE_SOURCES`, and
+  `check:source-registry` (5/5) fails if a provider or a corpus format is missing.
+- IN-04: the import corpus is `tests/fixtures/import-corpus` with a manifest and a real check:
+  CSV layouts for Isracard, Max, Cal, Hapoalim, Leumi (semicolon) and Discount, OFX SGML and XML,
+  QIF, HTML-as-XLS and a generated XLSX; each case asserts the inferred source, row count, date and
+  amount. `check:import-corpus` (12/12) is wired into `qa:all`.
+- Wave 1 exit: `docs/qa/wave-1-exit.md` records the ARCH, DB, SEC and HH items with the commands
+  and results (money 15, integrity 15, data-integrity 30/30, export-wipe 6/6, restore drill RTO 7 s,
+  anonymity clean, unit 6,314 passed).
+- DB-07: billing-cycle boundaries have direct tests in `tests/card-month.test.ts` (charge-day
+  cut-off, posting delay across the cut-off, period, totals, next charge, invalid cycle), on top of
+  the existing household-month and Israel-time suites (`date-utils`, `golden-month`, `home-month`).
+- HH-11/HH-19: `bank_credentials` now carries `credential_owner_profile_id` and an explicit
+  `credential_visibility` (`private`/`shared`). A new credential belongs to the signed-in member and
+  defaults to private; a legacy row keeps a null owner and `shared`, so the migration changes no
+  visibility. `/api/integrations` filters by viewer, a hidden id returns 404, and only the owner or
+  an admin may change the share. The Connections screen shows a review prompt for unowned legacy
+  credentials. Evidence: `tests/credential-ownership.test.ts`, `tests/privacy.test.ts` and the
+  account-privacy suite.
+  - `check:complexity` - 1,231 files, 32,293 decision tokens, seven allowlisted files over the
+    1,000-line cap; the ratchet is `scripts/qa/complexity-budget.json` and a new god file fails.
+  - `check:duplication` - 0.54% of meaningful lines are in repeated eight-line blocks; no new file
+    may exceed 50% and the one allowlisted page may not grow.
+  - `check:credential-ownership` - 4/4 checks for the HH-11 share model; report
+    `qa/reports/credential-ownership.json`.
+  - `check:bookkeeping` - 18 checks across business, VAT and tax-reserve suites; report
+    `qa/reports/bookkeeping.json`.
+  - `check:ai-providers` - 20 checks across the provider factory, parse and extra suites; report
+    `qa/reports/ai-providers.json`.
+  - `check:external-evidence` - 10 evidence packs, 10 open, 0 collected; the packs and the
+    no-fabrication rule live in `docs/qa/evidence/external/`. The gate refuses a `collected`
+    status without a redacted summary and a fully checked pack.
 - MC-09: one balance-write rule now lives in `src/server/db/queries/balance-upsert.ts`.
   A newer as-of always wins; on the same day manual beats file, file beats sync and sync beats a
   calculated value, with the latest same-priority write replacing the earlier one. Both

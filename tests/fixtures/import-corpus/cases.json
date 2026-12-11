@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "formats": ["csv", "ofx", "qif", "html", "xlsx"],
+  "cases": [
+    {
+      "id": "isracard-card",
+      "format": "csv",
+      "file": "isracard.csv",
+      "kind": "statement",
+      "source": "card",
+      "rows": 2,
+      "first": { "date": "2026-02-01", "amount": -120.5 }
+    },
+    {
+      "id": "max-card",
+      "format": "csv",
+      "file": "max.csv",
+      "kind": "statement",
+      "source": "card",
+      "rows": 2,
+      "first": { "date": "2026-02-03", "amount": -55 }
+    },
+    {
+      "id": "cal-card",
+      "format": "csv",
+      "file": "cal.csv",
+      "kind": "statement",
+      "source": "card",
+      "rows": 2,
+      "first": { "date": "2026-02-05", "amount": -99.9 }
+    },
+    {
+      "id": "hapoalim-bank",
+      "format": "csv",
+      "file": "hapoalim.csv",
+      "kind": "statement",
+      "source": "bank",
+      "rows": 2,
+      "first": { "date": "2026-02-07", "amount": 15000 }
+    },
+    {
+      "id": "leumi-semicolon",
+      "format": "csv",
+      "file": "leumi-semicolon.csv",
+      "kind": "statement",
+      "source": "bank",
+      "rows": 2,
+      "first": { "date": "2026-02-09", "amount": -120.5 }
+    },
+    {
+      "id": "discount-debit-credit",
+      "format": "csv",
+      "file": "discount.csv",
+      "kind": "statement",
+      "source": "bank",
+      "rows": 2,
+      "first": { "date": "2026-02-11", "amount": -300 }
+    },
+    {
+      "id": "ofx-sgml",
+      "format": "ofx",
+      "file": "ofx-sgml.ofx",
+      "kind": "ofx",
+      "rows": 2,
+      "first": { "date": "2026-02-05", "amount": -120.5 }
+    },
+    {
+      "id": "ofx-xml",
+      "format": "ofx",
+      "file": "ofx-xml.ofx",
+      "kind": "ofx",
+      "rows": 2,
+      "first": { "date": "2026-02-07", "amount": -75 }
+    },
+    {
+      "id": "qif-bank",
+      "format": "qif",
+      "file": "bank.qif",
+      "kind": "qif",
+      "rows": 2,
+      "first": { "date": "2026-02-05", "amount": -120.5 }
+    },
+    {
+      "id": "html-table",
+      "format": "html",
+      "file": "html-table.xls",
+      "kind": "statement",
+      "rows": 2,
+      "first": { "date": "2026-03-01", "amount": -75 }
+    },
+    {
+      "id": "xlsx-inline",
+      "format": "xlsx",
+      "kind": "xlsx",
+      "table": [
+        ["תאריך", "תיאור", "סכום"],
+        ["13/02/2026", "חנות", "42.50"]
+      ],
+      "rows": 1,
+      "first": { "date": "2026-02-13", "amount": -42.5 }
+    }
+  ]
+}

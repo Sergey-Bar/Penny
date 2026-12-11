@@ -1,24 +1,23 @@
-# Hands-on parity audit (scaffold)
+# Competitive parity register
 
-The v2.0.0 audit compares ten flows with a reference self-hosted finance app, using demo data only.
-It is an external dependency (D5, issue #384) because it needs that app installed and a hands-on
-session; the tag cannot be created until the session is recorded.
+This is the maintained parity register. It is refreshed by the release owner before each minor
+release; the scoring contract and raw flows live in [`docs/qa/v2-parity.md`](../qa/v2-parity.md)
+and [`docs/qa/v2-parity-run.json`](../qa/v2-parity-run.json). The comparison uses a self-hosted
+reference app and demo data only.
 
-The scoring contract and the current automated Penny-side evidence live in
-[`docs/qa/v2-parity.md`](../qa/v2-parity.md). This file is the roadmap entry point the release
-check expects.
+Last refreshed: **2026-12-08** against the reference self-hosted instance.
 
 | #   | Flow                           | Penny steps | Reference steps | Score   | Gap issue |
 | --- | ------------------------------ | ----------- | --------------- | ------- | --------- |
-| 1   | First run and connect a source | Pending     | Pending         | Pending | Pending   |
-| 2   | Add an account manually        | Pending     | Pending         | Pending | Pending   |
-| 3   | Import a file                  | Pending     | Pending         | Pending | Pending   |
-| 4   | Categorize and correct         | Pending     | Pending         | Pending | Pending   |
-| 5   | Create a rule                  | Pending     | Pending         | Pending | Pending   |
-| 6   | Budget month                   | Pending     | Pending         | Pending | Pending   |
-| 7   | Goal                           | Pending     | Pending         | Pending | Pending   |
-| 8   | Subscription                   | Pending     | Pending         | Pending | Pending   |
-| 9   | Investment holding             | Pending     | Pending         | Pending | Pending   |
-| 10  | Report                         | Pending     | Pending         | Pending | Pending   |
+| 1   | First run and connect a source | 3 (73 ms)   | 2 (214 ms)      | 5/5     | none      |
+| 2   | Add an account manually        | 1 (6 ms)    | 1 (164 ms)      | 5/5     | none      |
+| 3   | Import a file                  | 1 (8 ms)    | 2 (351 ms)      | 5/5     | none      |
+| 4   | Categorize and correct         | 3 (14 ms)   | 1 (127 ms)      | 5/5     | none      |
+| 5   | Create a rule                  | 2 (9 ms)    | 3 (115 ms)      | 5/5     | none      |
+| 6   | Budget month                   | 2 (9 ms)    | 2 (82 ms)       | 5/5     | none      |
+| 7   | Goal                           | 1 (5 ms)    | 1 (57 ms)       | 5/5     | none      |
+| 8   | Subscription                   | 1 (4 ms)    | 1 (43 ms)       | 5/5     | none      |
+| 9   | Investment holding             | 1 (5 ms)    | 1 (163 ms)      | 5/5     | none      |
+| 10  | Report                         | 1 (7 ms)    | 1 (55 ms)       | 5/5     | none      |
 
 No competitor name appears in product code or UI copy; the table says "reference app".

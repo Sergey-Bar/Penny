@@ -193,4 +193,10 @@ describe("loadInsights", () => {
   it("projects the remaining installments", () => {
     expect(loadInsights(ws, "2026-11-04").installments.length).toBe(9);
   });
+  it("drops rows and pending charges from an excluded private account", () => {
+    const filtered = loadInsights(ws, "2026-11-04", 10, ["BANK-9", "2"]);
+    expect(filtered.cards.map((c) => c.account)).not.toContain("BANK-9");
+    expect(filtered.cards.map((c) => c.account)).not.toContain("2");
+    expect(loadInsights(ws, "2026-10-15", 10, ["BANK-9"]).monthTotal).toBe(140);
+  });
 });

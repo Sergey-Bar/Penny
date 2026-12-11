@@ -1,7 +1,7 @@
 import "server-only";
 import { israelToday, utcDay } from "@/server/lib/date-utils";
 
-import { convertToIls } from "@/lib/fx-convert";
+import { normalizeCharge } from "@/lib/fx-convert";
 import type { DailyRates } from "@/lib/fx-markup";
 import { SYNC_ERRORS } from "@/lib/sync-errors";
 import { redact } from "@/server/lib/redact";
@@ -206,13 +206,6 @@ function descriptionOf(txn: BgTransaction): string {
   return unique.join(" · ") || "Open banking transaction";
 }
 
-function chargedInIls(amount: number, currency: string, date: string, rates: DailyRates): number {
-  const code = currency.trim().toUpperCase() || "ILS";
-  const converted = convertToIls(amount, code, rates, date.slice(0, 10));
-  if (converted == null) throw new Error(`No ${code}→ILS rate for ${date.slice(0, 10)}.`);
-  return converted;
-}
-
 function toScrapedTransaction(
   txn: BgTransaction,
   pending: boolean,
@@ -230,6 +223,7 @@ function toScrapedTransaction(
         : raw;
   const currency = txn.transactionAmount?.currency?.trim().toUpperCase() || "ILS";
   const date = isoDate(txn.bookingDate ?? txn.valueDate, today);
+  const charge = normalizeCharge(signed, currency, rates, date.slice(0, 10));
   return {
     type: "normal",
     identifier: txn.transactionId,
@@ -237,8 +231,8 @@ function toScrapedTransaction(
     processedDate: date,
     originalAmount: signed,
     originalCurrency: currency,
-    chargedAmount: chargedInIls(signed, currency, date, rates),
-    chargedCurrency: "ILS",
+    chargedAmount: charge.chargedAmount,
+    chargedCurrency: charge.chargedCurrency,
     description: descriptionOf(txn),
     memo: txn.bankTransactionCode,
     status: pending ? "pending" : "completed",
@@ -315,17 +309,28 @@ export async function connectOpenBanking(
         ],
         options.today ?? today,
       ));
+    const warnings: string[] = [];
     const scraped: ScrapedAccount[] = fetched.map((account) => ({
       accountNumber: account.accountNumber,
       balance: account.balance,
-      transactions: account.rows.map(({ txn, pending }) =>
-        toScrapedTransaction(txn, pending, today, rates),
-      ),
+      transactions: account.rows.map(({ txn, pending }) => {
+        const mapped = toScrapedTransaction(txn, pending, today, rates);
+        if (mapped.chargedCurrency !== "ILS") {
+          warnings.push(
+            `No ${mapped.chargedCurrency}→ILS rate for ${mapped.date}; kept ${mapped.chargedCurrency}.`,
+          );
+        }
+        return mapped;
+      }),
     }));
 
     const total = scraped.reduce((sum, a) => sum + a.transactions.length, 0);
     console.log(`[open-banking] success: ${scraped.length} account(s), ${total} transaction(s)`);
-    return { success: true, accounts: scraped };
+    return {
+      success: true,
+      accounts: scraped,
+      ...(warnings.length > 0 ? { warning: warnings.join(" ") } : {}),
+    };
   } catch (err) {
     const message = redact(err instanceof Error ? err.message : String(err));
     console.error("[open-banking] failed:", message);

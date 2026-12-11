@@ -78,6 +78,7 @@ interface Draft {
   kind: string;
   provider: string;
   insured: string;
+  beneficiary: string;
   monthlyPremium: string;
   renewalMonth: string;
   startDate: string;
@@ -98,6 +99,7 @@ const EMPTY: Draft = {
   kind: "health",
   provider: "",
   insured: "",
+  beneficiary: "",
   monthlyPremium: "",
   renewalMonth: "",
   startDate: "",
@@ -120,6 +122,7 @@ function draftOf(p: InsurancePolicyView): Draft {
     kind: p.kind,
     provider: p.provider ?? "",
     insured: p.insured ?? "",
+    beneficiary: p.beneficiary ?? "",
     monthlyPremium: String(p.monthlyPremium ?? ""),
     renewalMonth: p.renewalMonth ?? "",
     startDate: p.startDate ?? "",
@@ -154,6 +157,7 @@ function itemOf(d: Draft) {
     kind: d.kind,
     provider: d.provider,
     insured: d.insured,
+    beneficiary: d.beneficiary,
     monthlyPremium: d.monthlyPremium,
     renewalMonth: d.renewalMonth,
     startDate: d.startDate,
@@ -555,7 +559,12 @@ function PolicyRow({
             )}
           </p>
           <p className="mt-0.5 text-caption text-muted-foreground">
-            {[policy.provider, policy.insured, policy.policyNumber && `#${policy.policyNumber}`]
+            {[
+              policy.provider,
+              policy.insured,
+              policy.beneficiary && t("beneficiaryShort", { name: policy.beneficiary }),
+              policy.policyNumber && `#${policy.policyNumber}`,
+            ]
               .filter(Boolean)
               .join(" · ")}
           </p>
@@ -771,6 +780,14 @@ function PolicyDialog({
               placeholder={t("insuredHint")}
               value={form.insured}
               onChange={(e) => set("insured", e.target.value)}
+            />
+          </Field>
+          <Field label={t("beneficiary")} htmlFor="ins-beneficiary" hint={t("beneficiaryHint")}>
+            <Input
+              id="ins-beneficiary"
+              maxLength={60}
+              value={form.beneficiary}
+              onChange={(e) => set("beneficiary", e.target.value)}
             />
           </Field>
           <Field label={t("premium")} htmlFor="ins-premium" hint={t("monthlyHint")}>

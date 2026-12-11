@@ -20,7 +20,7 @@ vi.mock("@/server/db/index", () => ({
       if (sql.includes("SELECT ABS(t.charged_amount) as amount")) {
         return { all: () => state.rows };
       }
-      if (sql.includes("COALESCE(SUM(ABS(charged_amount)), 0) as total")) {
+      if (sql.includes("SUM(t.spend)")) {
         return {
           get: (_ws: number, categoryId: number) => ({
             total: state.spent.get(categoryId) ?? 0,

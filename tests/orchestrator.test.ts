@@ -34,6 +34,27 @@ const call =
 vi.mock("@/server/scrapers", () => ({
   scrapeBank: (...a: unknown[]) => call("scrapeBank", fake.scrapeBank)(...a),
 }));
+vi.mock("@/server/scrapers/isolate", () => ({
+  scrapeBankIsolated: (job: {
+    workspaceId: number;
+    provider: unknown;
+    credentials: Record<string, string>;
+    startDate: Date;
+    manualTwoFactor?: boolean;
+    workspaceShowBrowser?: boolean;
+  }) =>
+    call("scrapeBank", fake.scrapeBank)(
+      job.workspaceId,
+      job.provider,
+      job.credentials,
+      job.startDate,
+      {
+        manualTwoFactor: job.manualTwoFactor,
+        workspaceShowBrowser: job.workspaceShowBrowser,
+      },
+    ),
+  probeScraperWorker: async () => true,
+}));
 vi.mock("@/server/scrapers/one-zero", () => ({
   scrapeOneZeroFirstTime: (...a: unknown[]) => call("oneZeroFirst", fake.oneZeroFirst)(...a),
   scrapeOneZeroWithToken: (...a: unknown[]) => call("oneZeroToken", fake.oneZeroToken)(...a),
@@ -187,7 +208,7 @@ describe("syncWorkspace", () => {
     expect(bal?.balance).toBe(9_000);
     // The bank got the decrypted login, the workspace, and no manual 2FA.
     expect(fake.calls[0].args.slice(0, 3)).toEqual([ws, "leumi", { username: "u", password: "p" }]);
-    expect(fake.calls[0].args[4]).toEqual({ manualTwoFactor: false });
+    expect(fake.calls[0].args[4]).toEqual({ manualTwoFactor: false, workspaceShowBrowser: false });
   });
 
   it("saves securities returned by a bank scrape", async () => {
@@ -344,7 +365,7 @@ describe("syncWorkspace", () => {
     const ev = events();
     await sync(id, ev);
     expect(ev.of("provider-2fa-manual")).toHaveLength(1);
-    expect(fake.calls[0].args[4]).toEqual({ manualTwoFactor: true });
+    expect(fake.calls[0].args[4]).toEqual({ manualTwoFactor: true, workspaceShowBrowser: false });
   });
 
   it("an unattended run skips banks that need a person at the screen, without failing them", async () => {

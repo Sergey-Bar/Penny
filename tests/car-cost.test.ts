@@ -61,6 +61,20 @@ describe("carCost", () => {
   it("depreciates to the 5-year resale share", () => {
     expect(carCost(car("gas"), SHARED_DEFAULTS).resaleValue).toBeCloseTo(150_000 * 0.55);
   });
+
+  it("counts lease payments instead of depreciation, interest and resale", () => {
+    const s = { ...SHARED_DEFAULTS, years: 3 };
+    const c = carCost(
+      car("gas", { mode: "lease", leaseMonthly: 3_000, leaseDown: 20_000, leaseYears: 3 }),
+      s,
+    );
+    expect(c.lease).toBe(20_000 + 3_000 * 36);
+    expect(c.depreciation).toBe(0);
+    expect(c.interest).toBe(0);
+    expect(c.resaleValue).toBe(0);
+    expect(c.monthlyLoanPayment).toBe(3_000);
+    expect(c.total).toBeGreaterThan(c.lease);
+  });
 });
 
 describe("monthlyPayment", () => {

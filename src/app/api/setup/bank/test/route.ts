@@ -1,11 +1,12 @@
 import { handle, readJson } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import {
-  getBankCredentialMeta,
   getBankCredentials,
   getRequiresManualTwoFactor,
 } from "@/server/db/queries/bank-credentials";
-import { scrapeBank } from "@/server/scrapers";
+import { visibleCredentialMeta } from "@/server/lib/credential-access";
+import { getWorkspaceSetting } from "@/server/db/queries/settings";
+import { scrapeBankIsolated } from "@/server/scrapers/isolate";
 import { connectOpenBanking } from "@/server/open-banking/client";
 import { connectWise } from "@/server/wise/client";
 import { BANK_PROVIDERS, type BankProvider } from "@/lib/types";
@@ -30,7 +31,8 @@ export const POST = handle("setup/bank/test", async (request: Request) => {
   if (credentialId !== undefined && (!Number.isSafeInteger(credentialId) || credentialId <= 0))
     return NextResponse.json({ success: false, message: "Invalid credential" }, { status: 400 });
 
-  const meta = credentialId !== undefined ? getBankCredentialMeta(workspaceId, credentialId) : null;
+  const meta =
+    credentialId !== undefined ? visibleCredentialMeta(request, workspaceId, credentialId) : null;
   if (credentialId !== undefined && !meta) {
     return NextResponse.json({ success: false, message: "Credential not found" }, { status: 404 });
   }
@@ -88,8 +90,14 @@ export const POST = handle("setup/bank/test", async (request: Request) => {
         ? await connectOpenBanking(credentials, sevenDaysAgo)
         : provider === "wise"
           ? await connectWise(credentials, sevenDaysAgo)
-          : await scrapeBank(workspaceId, provider as BankProvider, credentials, sevenDaysAgo, {
+          : await scrapeBankIsolated({
+              workspaceId,
+              provider: provider as BankProvider,
+              credentials,
+              startDate: sevenDaysAgo,
               manualTwoFactor,
+              workspaceShowBrowser:
+                getWorkspaceSetting(workspaceId, "scraper_show_browser") === "true",
             });
   } finally {
     release();
