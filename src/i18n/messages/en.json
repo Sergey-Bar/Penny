@@ -5246,6 +5246,7 @@
     "employmentTitle": "Work and employment",
     "healthTitle": "Health and care",
     "propertyTitle": "Property, vehicle, savings and credit",
+    "workTitle": "Work, pension and study fund",
     "disclaimer": "A guide and a checklist, not legal advice or a determination. Keep the documents and confirm with the provider, the card issuer, the estate professional or the official service.",
     "links": {
       "insurance": "Insurance",
@@ -5309,7 +5310,12 @@
       "propertyArnona": { "title": "Arnona", "body": "Track the municipal bill and discount in the government-obligations center." },
       "disabilityVehicle": { "title": "Disability vehicle", "body": "Review car costs and keep the disability/vehicle documents in the vault." },
       "interestCaps": { "title": "Interest caps", "body": "Track loan rates in the debt cockpit; the lender decides the terms." },
-      "savingsSafety": { "title": "Savings safety", "body": "Keep cash ahead and emergency cover visible; no deposit guarantee is implied." }
+      "savingsSafety": { "title": "Savings safety", "body": "Keep cash ahead and emergency cover visible; no deposit guarantee is implied." },
+      "vacation": { "title": "Vacation pay", "body": "Decode the payslip vacation line and keep the balance/approval." },
+      "convalescence": { "title": "Convalescence pay", "body": "Decode the payslip convalescence line and keep the entitlement record." },
+      "workSeverance": { "title": "Severance", "body": "Check the tax treatment and keep the termination/settlement letter." },
+      "workStudyFund": { "title": "Study fund", "body": "Review the study-fund balance and tax rules in Pension/Learn." },
+      "workPension": { "title": "Pension", "body": "Review pension balances, fees and tracks in Pension." }
     }
   },
   "statusMatrix": {

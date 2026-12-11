@@ -81,3 +81,11 @@ export const PROPERTY_RIGHTS: ConsumerRight[] = [
   { key: "interestCaps", links: [{ href: "/debt", key: "debt" }] },
   { key: "savingsSafety", links: [{ href: "/overview", key: "cashAhead" }] },
 ];
+
+export const WORK_RIGHTS: ConsumerRight[] = [
+  { key: "vacation", links: [{ href: "/payslip", key: "payslip" }] },
+  { key: "convalescence", links: [{ href: "/payslip", key: "payslip" }] },
+  { key: "workSeverance", links: [{ href: "/tax", key: "tax" }] },
+  { key: "workStudyFund", links: [{ href: "/pension", key: "pension" }] },
+  { key: "workPension", links: [{ href: "/pension", key: "pension" }] },
+];

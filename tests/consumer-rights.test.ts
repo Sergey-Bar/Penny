@@ -8,6 +8,7 @@ import {
   FAMILY_RIGHTS,
   HEALTH_RIGHTS,
   PROPERTY_RIGHTS,
+  WORK_RIGHTS,
 } from "@/lib/consumer-rights";
 
 describe("consumer rights", () => {
@@ -111,6 +112,18 @@ describe("property rights", () => {
       "disabilityVehicle",
       "interestCaps",
       "savingsSafety",
+    ]);
+  });
+});
+
+describe("work and pension rights", () => {
+  it("covers vacation, convalescence, severance, study fund and pension", () => {
+    expect(WORK_RIGHTS.map((row) => row.key)).toEqual([
+      "vacation",
+      "convalescence",
+      "workSeverance",
+      "workStudyFund",
+      "workPension",
     ]);
   });
 });
