@@ -4,6 +4,7 @@ import {
   BEREAVEMENT_RIGHTS,
   CONSUMER_RIGHTS,
   EDUCATION_RIGHTS,
+  EMPLOYMENT_RIGHTS,
   FAMILY_RIGHTS,
 } from "@/lib/consumer-rights";
 
@@ -69,6 +70,19 @@ describe("education rights", () => {
       "studentLoan",
       "studyFund",
       "training",
+    ]);
+  });
+});
+
+describe("employment rights", () => {
+  it("covers unemployment, work grant, retraining, maternity, sick pay and severance", () => {
+    expect(EMPLOYMENT_RIGHTS.map((row) => row.key)).toEqual([
+      "unemployment",
+      "workGrant",
+      "retraining",
+      "maternity",
+      "sickPay",
+      "severance",
     ]);
   });
 });

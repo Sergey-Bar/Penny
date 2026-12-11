@@ -5243,6 +5243,7 @@
     "aliyahTitle": "New immigrant and returning resident",
     "familyTitle": "Family and housing",
     "educationTitle": "Education and training",
+    "employmentTitle": "Work and employment",
     "disclaimer": "A guide and a checklist, not legal advice or a determination. Keep the documents and confirm with the provider, the card issuer, the estate professional or the official service.",
     "links": {
       "insurance": "Insurance",
@@ -5253,7 +5254,8 @@
       "budget": "Budget",
       "beneficiaries": "Beneficiaries",
       "housing": "Housing",
-      "debt": "Debt"
+      "debt": "Debt",
+      "payslip": "Payslip"
     },
     "rows": {
       "duplicateCover": { "title": "Duplicate cover", "body": "Compare policies by insured, kind and premium; keep the overlap warning and cancel only after the new cover starts." },
@@ -5285,7 +5287,13 @@
       "tuition": { "title": "Tuition", "body": "Put tuition in the budget and keep the invoice/receipt." },
       "studentLoan": { "title": "Student loan", "body": "Track the balance and rate in the debt cockpit." },
       "studyFund": { "title": "Study fund", "body": "Review the study-fund balance and tax rules in Pension/Learn." },
-      "training": { "title": "Training", "body": "Check the benefit catalogue for retraining/training support." }
+      "training": { "title": "Training", "body": "Check the benefit catalogue for retraining/training support." },
+      "unemployment": { "title": "Unemployment", "body": "Check unemployment benefits and keep the employment letters in the vault." },
+      "workGrant": { "title": "Work grant", "body": "Check the work-grant eligibility and application path in Benefits." },
+      "retraining": { "title": "Retraining", "body": "Check retraining support and keep course invoices/certificates." },
+      "maternity": { "title": "Maternity", "body": "Decode the payslip and check maternity benefit rules; keep the medical letters." },
+      "sickPay": { "title": "Sick pay", "body": "Decode the payslip and keep the sick-leave confirmation." },
+      "severance": { "title": "Severance", "body": "Check the tax treatment in the tax tools and keep the termination letter." }
     }
   },
   "statusMatrix": {
