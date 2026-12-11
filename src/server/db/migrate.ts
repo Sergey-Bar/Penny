@@ -4,6 +4,7 @@ import { logError } from "@/server/lib/log";
 import type Database from "better-sqlite3";
 import fs from "fs";
 import path from "path";
+import { fileURLToPath } from "node:url";
 import { CATEGORY_HIERARCHY_MIGRATION, applyCategoryHierarchy } from "./category-hierarchy";
 import {
   FAMILY_COLORS_MIGRATION,
@@ -23,7 +24,11 @@ import { applyBackendV2 } from "./backend-v2-backfill";
 export { applyBackendV2 };
 import { israelDay } from "../lib/date-utils";
 
-const MIGRATIONS_DIR = path.join(__dirname, "migrations");
+// The Next bundle runs this as CommonJS (`__dirname`); the schema-export worker runs it as ESM
+// with type stripping, where `__dirname` does not exist. Both resolve the same folder.
+const HERE =
+  typeof __dirname === "string" ? __dirname : path.dirname(fileURLToPath(import.meta.url));
+const MIGRATIONS_DIR = path.join(HERE, "migrations");
 export const IMPORT_V2_MIGRATION = "081_import_v2.sql";
 export const BACKEND_V2_MIGRATION = "082_backend_jobs.sql";
 export const PIP_MIGRATION = "083_pip.sql";

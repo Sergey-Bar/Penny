@@ -193,6 +193,11 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
   be rekeyed keeps its old key as `.dbkey`). Evidence: `tests/rotate-db-key.test.ts` covers the
   live rotation, backup re-wrap and an interruption after the live rekey; `restore:drill` covers
   the recovery half.
+- DB-10: the schema reference is generated from the live migrator, not from parsing SQL text.
+  `npm run docs:schema` writes `docs/schema-reference.md` (119 tables, 1,023 columns and every
+  foreign key), `docs/schema.md` links to it, and `check:schema-docs` fails when a migration changes
+  the schema without regenerating it. The reader runs the real migrations in an in-memory database
+  through the same transform-types loader as the scraper worker.
 - P-27: disconnecting a source deletes only the credential. Its transactions stay readable, another
   provider keeps syncing, and the connection disappears from the list with no dangling sync state.
   Evidence: `tests/sync-revocation.test.ts` (3 checks over a real database and the sync helpers).
