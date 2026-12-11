@@ -5235,6 +5235,18 @@
     "settings": "Accounts, display and privacy.",
     "help": "A short guide to the app and its terms."
   },
+  "beneficiaries": {
+    "title": "Beneficiary review",
+    "hint": "One review of the people and documents that receive your cover and estate instructions.",
+    "lastReviewed": "Last reviewed {date}",
+    "neverReviewed": "Not reviewed yet",
+    "markReviewed": "Mark reviewed today",
+    "saved": "Review date saved",
+    "empty": "No beneficiaries or estate documents yet. Add a beneficiary to an insurance policy or an estate/care document to the vault.",
+    "source_insurance": "Insurance policy",
+    "source_vault": "Vault document",
+    "disclaimer": "This is a checklist, not a will, legal advice or a change to a policy. Confirm with the institution or a professional."
+  },
   "journal": {
     "title": "Decision journal",
     "meta": "{due} due · {total} decisions",
@@ -7032,6 +7044,7 @@
       "help": "Help",
       "trust": "Trust",
       "journal": "Decision journal",
+      "beneficiaries": "Beneficiaries",
       "accounts": "All accounts",
       "reviews": "Guided reviews",
       "rules": "Automations",
