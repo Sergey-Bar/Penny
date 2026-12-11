@@ -23,6 +23,7 @@ import {
 } from "@/components/settings/section-shell";
 import { StarBanner } from "@/components/settings/star-banner";
 import { AboutCard } from "@/components/settings/about-card";
+import { EmailIngestCard } from "@/components/settings/email-ingest-card";
 import { RecommendedSetupCard } from "@/components/settings/recommended-setup-card";
 import { InstallAppCard } from "@/components/settings/install-app-card";
 import { RestartOnboardingCard } from "@/components/settings/restart-onboarding-card";
@@ -103,6 +104,7 @@ export default function GeneralSettingsPage() {
           />
           <SyncCard key={`time:${settings.autoSyncTime}`} settings={settings} />
           <AboutCard />
+          <EmailIngestCard />
           <TransactionDefaultsCard />
           <BillRemindersCard settings={settings} />
           <InstallAppCard />
