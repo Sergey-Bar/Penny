@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BEREAVEMENT_RIGHTS, CONSUMER_RIGHTS } from "@/lib/consumer-rights";
+import { ALIYAH_RIGHTS, BEREAVEMENT_RIGHTS, CONSUMER_RIGHTS } from "@/lib/consumer-rights";
 
 describe("consumer rights", () => {
   it("covers duplicate cover, unused benefits, claims, chargebacks, warranties and digital refunds", () => {
@@ -25,6 +25,19 @@ describe("bereavement rights", () => {
       "inheritance",
       "funeralCosts",
       "estateReview",
+    ]);
+  });
+});
+
+describe("aliyah rights", () => {
+  it("covers the absorption basket, rent, ulpan, tax, customs and mortgage", () => {
+    expect(ALIYAH_RIGHTS.map((row) => row.key)).toEqual([
+      "absorptionBasket",
+      "rentHelp",
+      "ulpan",
+      "aliyahTax",
+      "customs",
+      "aliyahMortgage",
     ]);
   });
 });

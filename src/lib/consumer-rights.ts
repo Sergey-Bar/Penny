@@ -28,3 +28,12 @@ export const BEREAVEMENT_RIGHTS: ConsumerRight[] = [
   { key: "funeralCosts", links: [{ href: "/budget", key: "budget" }] },
   { key: "estateReview", links: [{ href: "/beneficiaries", key: "beneficiaries" }] },
 ];
+
+export const ALIYAH_RIGHTS: ConsumerRight[] = [
+  { key: "absorptionBasket", links: [{ href: "/benefits", key: "benefits" }] },
+  { key: "rentHelp", links: [{ href: "/housing", key: "housing" }] },
+  { key: "ulpan", links: [{ href: "/benefits", key: "benefits" }] },
+  { key: "aliyahTax", links: [{ href: "/tax", key: "tax" }] },
+  { key: "customs", links: [{ href: "/vault", key: "documents" }] },
+  { key: "aliyahMortgage", links: [{ href: "/housing", key: "housing" }] },
+];
