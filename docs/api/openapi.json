@@ -2044,6 +2044,183 @@
         }
       }
     },
+    "/api/budgets/members": {
+      "get": {
+        "tags": [
+          "budgets"
+        ],
+        "operationId": "get_budgets_members",
+        "summary": "GET /api/budgets/members",
+        "security": [
+          {
+            "cookieAuth": [],
+            "workspaceHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-workspace-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Workspace the request acts on; defaults to the user's first workspace."
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Ok"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "x-penny-policy": {
+          "roles": [
+            "admin"
+          ],
+          "workspaceScoped": true,
+          "bodyLimitBytes": 1048576,
+          "rateLimit": null
+        }
+      },
+      "post": {
+        "tags": [
+          "budgets"
+        ],
+        "operationId": "post_budgets_members",
+        "summary": "POST /api/budgets/members",
+        "security": [
+          {
+            "cookieAuth": [],
+            "workspaceHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-workspace-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Workspace the request acts on; defaults to the user's first workspace."
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Ok"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "x-penny-policy": {
+          "roles": [
+            "admin"
+          ],
+          "workspaceScoped": true,
+          "bodyLimitBytes": 1048576,
+          "rateLimit": null
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "budgets"
+        ],
+        "operationId": "delete_budgets_members",
+        "summary": "DELETE /api/budgets/members",
+        "security": [
+          {
+            "cookieAuth": [],
+            "workspaceHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-workspace-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Workspace the request acts on; defaults to the user's first workspace."
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Ok"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "x-penny-policy": {
+          "roles": [
+            "admin"
+          ],
+          "workspaceScoped": true,
+          "bodyLimitBytes": 1048576,
+          "rateLimit": null
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/budgets/moves": {
       "get": {
         "tags": [

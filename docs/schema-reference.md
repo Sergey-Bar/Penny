@@ -3,7 +3,7 @@
 Generated from `src/server/db/migrations/*.sql` by `npm run docs:schema`. Do not edit by hand;
 run the command after a migration. The migrations win on any difference.
 
-119 table(s).
+120 table(s).
 
 ## Index
 
@@ -67,6 +67,7 @@ run the command after a migration. The migrations win on any difference.
 | `manual_recurring_txns` | 2 | 2 |
 | `market_watchlist` | 3 | 1 |
 | `mcp_drafts` | 10 | 1 |
+| `member_budgets` | 7 | 2 |
 | `merchant_categories` | 9 | 2 |
 | `metrics_daily` | 5 | 0 |
 | `net_worth_daily` | 3 | 1 |
@@ -1169,6 +1170,23 @@ Foreign keys:
 
 Foreign keys:
 
+- `workspace_id` → `workspaces.id` (on delete CASCADE, on update NO ACTION)
+
+## member_budgets
+
+| Column | Type | Null | Default | PK |
+| --- | --- | --- | --- | --- |
+| `id` | INTEGER | yes | - | yes |
+| `workspace_id` | INTEGER | no | - | - |
+| `member_id` | TEXT | no | - | - |
+| `category_id` | INTEGER | no | - | - |
+| `monthly_amount` | REAL | no | - | - |
+| `created_at` | TEXT | no | `datetime('now')` | - |
+| `updated_at` | TEXT | no | `datetime('now')` | - |
+
+Foreign keys:
+
+- `category_id` → `categories.id` (on delete CASCADE, on update NO ACTION)
 - `workspace_id` → `workspaces.id` (on delete CASCADE, on update NO ACTION)
 
 ## merchant_categories

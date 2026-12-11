@@ -26,6 +26,7 @@ import {
 import { useHousehold } from "@/hooks/use-household";
 import { useProfiles } from "@/components/layout/workspace-switcher";
 import { ProfileAvatar } from "@/components/profiles/profile-avatar";
+import { MemberBudgetsCard } from "./member-budgets-card";
 import { profileName } from "@/lib/profile-avatar";
 import {
   INCOME_SHAPES,
@@ -62,6 +63,7 @@ export function HouseholdSettings() {
           {shouldSuggestGentle(household) && <GentleSuggestion />}
           <ProfilesCard />
           <MembersCard />
+          <MemberBudgetsCard />
           <MoneyShapeCard />
           <StructureCard />
           <FamilyStatusCard />

@@ -275,6 +275,8 @@ export function allowedMemberRoute(path: string, method: string, role: "viewer" 
     path === "/api/preferences"
   )
     return true;
+  // Member budgets are a household-wide admin setting, not a member read like /api/budgets.
+  if (/^\/api\/budgets\/members(\/|$)/.test(path)) return false;
   if (/^\/api\/pip(\/|$)/.test(path)) {
     if (path === "/api/pip/data" && method === "DELETE") return false;
     // Viewers may read and ask; consent, memory, threads etc. are writes for editors.

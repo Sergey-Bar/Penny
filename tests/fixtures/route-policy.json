@@ -794,6 +794,17 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/budgets/members": {
+    "methods": ["GET", "POST", "DELETE"],
+    "roles": {
+      "GET": ["admin"],
+      "POST": ["admin"],
+      "DELETE": ["admin"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/integrations/email": {
     "methods": ["GET", "POST", "DELETE"],
     "roles": {

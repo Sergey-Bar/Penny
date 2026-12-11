@@ -3390,6 +3390,18 @@
   },
   "household": {
     "kidsInvestLink": "Child's investments",
+    "memberBudgets": {
+      "title": "Budgets by member",
+      "description": "A member's own monthly budget sits next to the household budget. Shared spending still counts against the household.",
+      "member": "Member",
+      "loading": "Loading budgets…",
+      "loadFailed": "Could not load the member budgets.",
+      "retry": "Try again",
+      "spentMonth": "Spent this month: {spent} ({month})",
+      "spent": "Spent {amount}",
+      "amountFor": "Monthly budget for {category}",
+      "saveFailed": "Could not save the budget"
+    },
     "title": "Your household",
     "description": "Tell us who you are so we can show what matters to you.",
     "familyTitle": "Family status",

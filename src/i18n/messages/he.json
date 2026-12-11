@@ -3390,6 +3390,18 @@
   },
   "household": {
     "kidsInvestLink": "השקעות לילד",
+    "memberBudgets": {
+      "title": "תקציב לפי חבר",
+      "description": "תקציב חודשי אישי לצד תקציב משק הבית. הוצאה משותפת ממשיכה להיספר בתקציב משק הבית.",
+      "member": "חבר",
+      "loading": "טוען תקציבים…",
+      "loadFailed": "לא ניתן לטעון את תקציבי החברים.",
+      "retry": "נסו שוב",
+      "spentMonth": "הוצאות החודש: {spent} ({month})",
+      "spent": "נצבר {amount}",
+      "amountFor": "תקציב חודשי עבור {category}",
+      "saveFailed": "לא ניתן לשמור את התקציב"
+    },
     "title": "משק הבית שלך",
     "description": "ספרו לנו מי אתם, כדי שנראה לכם את מה שחשוב לכם.",
     "familyTitle": "מצב משפחתי",

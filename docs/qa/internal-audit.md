@@ -42,6 +42,7 @@ register's baseline said before the work. External issues are not listed here; t
 | P-26 | 1–36 month window, clamped; `tests/sync-window.test.ts` |
 | P-27 | Revocation keeps transactions and other providers; `tests/sync-revocation.test.ts` |
 | P-17 | Local-first AI provider layer; `check:ai-providers` 20/20 |
+| HH-17 | Per-member monthly budgets next to the household budget; `member_budgets`, `/api/budgets/members`, Household settings card, `tests/member-budgets.test.ts` |
 | BOOK-01 (partial) | Business, VAT and tax-reserve suites; `check:bookkeeping` 18/18 — accountant export still to audit |
 
 ## Partial — code exists, closure not met
@@ -70,7 +71,7 @@ register's baseline said before the work. External issues are not listed here; t
 ## Merge gate (not met)
 
 `qa:all` is green on this branch, but the plan's gate is the internal program complete. It is not:
-31 items are done, 10 are partial and 3 are blocked. **Do not push or merge to main yet.**
+33 items are done, 10 are partial and 3 are blocked. **Do not push or merge to main yet.**
 
 The remaining work needs decisions or resources the repository cannot create:
 
@@ -81,9 +82,7 @@ The remaining work needs decisions or resources the repository cannot create:
    virtualization. Every split of a visual route needs fresh baselines in the pinned Linux
    Playwright image, not on this Windows worktree.
 4. **OPS-03** — run the visual update in the Linux image for 40 routes × 3 locales × light/dark.
-5. **HH-17** — decide the per-member budget semantics (household budget versus member budget versus
-   shared spending) before the schema and UI split.
-6. **OPS-09 and the Wave 6 external issues** — real people and real tests. The packs and the guards
+5. **OPS-09 and the Wave 6 external issues** — real people and real tests. The packs and the guards
    are ready; no participant, penetration test, store review or maintainer is fabricated.
 
 Until those are resolved the branch stays local: no push, no PR and no merge.
@@ -93,7 +92,6 @@ Until those are resolved the branch stays local: no push, no PR and no merge.
 1. CALC-01 catalogue + golden tests, then WEB-01 public pages.
 2. FE-03 lazy charts/virtualization and a route budget.
 3. UX-10 split the top three components (insurance, financial control, sidebar) with visual baselines.
-4. HH-17 per-member budgets (schema + query + UI).
-5. OPS-03 40×3 matrix and baselines in the Linux image; OPS-09 tabletop.
-6. ARCH-02 split the seven files as each changes.
-7. BOOK-01 / DOM-13 content scope, then implementation.
+4. OPS-03 40×3 matrix and baselines in the Linux image; OPS-09 tabletop.
+5. ARCH-02 split the seven files as each changes.
+6. BOOK-01 / DOM-13 content scope, then implementation.
