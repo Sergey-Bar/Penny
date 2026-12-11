@@ -450,7 +450,8 @@ export interface BankSecurityScope {
 /**
  * Upserts securities holdings synced from a bank's capital-market portal (e.g. Hapoalim myTrade)
  * and records today's snapshot for each holding. Stale holdings in the same credential/account
- * scope are zeroed if they have history or deleted otherwise; other credentials are untouched.
+ * scope are zeroed (value and quantity) if they have history or deleted otherwise; other
+ * credentials are untouched.
  */
 export function saveBankSecurities(
   workspaceId: number,
@@ -500,7 +501,13 @@ export function saveBankSecurities(
     `SELECT id, note, EXISTS (SELECT 1 FROM asset_snapshots s WHERE s.asset_id = assets.id) AS hasHistory
      FROM assets WHERE workspace_id = ? AND substr(note, 1, ?) = ?`,
   );
-  const zero = db.prepare(`UPDATE assets SET manual_value = 0 WHERE id = ?`);
+  // A retired holding (sold, or written under a code the sync no longer uses, such as Kraken's
+  // ETH2 now counted under ETH) holds nothing: a kept quantity would be shown, and priced by a
+  // live quote, beside the holding that replaced it.
+  const zero = db.prepare(
+    `UPDATE assets SET manual_value = 0, quantity = CASE WHEN quantity IS NULL THEN NULL ELSE 0 END
+     WHERE id = ?`,
+  );
   const remove = db.prepare(`DELETE FROM assets WHERE id = ?`);
 
   db.transaction(() => {

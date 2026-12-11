@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { CryptoClient, CryptoError } from "@/server/crypto/client";
+import { connectCrypto } from "@/server/crypto/sync";
+import { saveBankSecurities } from "@/server/db/queries/assets";
+import { getDb } from "@/server/db";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -123,6 +126,74 @@ describe("crypto read-only adapter", () => {
       { asset: "ETH", amount: 1.5 },
       { asset: "USD", amount: 13 },
     ]);
+  });
+
+  it("clears the quantity of a holding synced under a Kraken code that now counts as its coin", async () => {
+    const workspaceId = 1;
+    const db = getDb();
+    const cleanUp = () => {
+      db.prepare(
+        `DELETE FROM asset_snapshots WHERE asset_id IN
+           (SELECT id FROM assets WHERE workspace_id = ? AND note LIKE 'bank-securities:crypto:%')`,
+      ).run(workspaceId);
+      db.prepare(
+        "DELETE FROM assets WHERE workspace_id = ? AND note LIKE 'bank-securities:crypto:%'",
+      ).run(workspaceId);
+    };
+    cleanUp();
+    const result = await connectCrypto(
+      workspaceId,
+      { exchange: "kraken", apiKey: "key", apiSecret: Buffer.from("secret").toString("base64") },
+      new Date(),
+      mock(() => json({ error: [], result: { XETH: "1", "ETH2.S": "0.5" } })).fn,
+    );
+    expect(result.success).toBe(true);
+    const accountNumber = result.accounts[0].accountNumber;
+    const scope = { credentialId: 41, accountNumbers: result.securitiesAccounts };
+    const holding = (code: string, quantity: number, value: number) => ({
+      accountNumber,
+      equityNumber: code,
+      name: `${code} (kraken)`,
+      type: "stock" as const,
+      currency: "ILS",
+      symbol: code,
+      quantity,
+      value,
+      valueIls: value,
+      costBasis: null,
+      details: { exchange: "kraken", quantity },
+    });
+    const row = (code: string) =>
+      db
+        .prepare(
+          `SELECT id, quantity, manual_value as manualValue FROM assets
+           WHERE workspace_id = ? AND note = ?`,
+        )
+        .get(workspaceId, `bank-securities:crypto:41:${accountNumber}:${code}`) as
+        | { id: number; quantity: number | null; manualValue: number | null }
+        | undefined;
+
+    // Before Kraken's suffixed codes were merged, the staked balance synced as its own ETH2 holding.
+    saveBankSecurities(
+      workspaceId,
+      "crypto",
+      [holding("ETH", 1, 100), holding("ETH2", 0.5, 50)],
+      scope,
+    );
+    const retired = row("ETH2");
+    expect(retired?.quantity).toBe(0.5);
+
+    // Both now count under ETH. Synced twice, ETH2 holds nothing and keeps its history.
+    for (let sync = 0; sync < 2; sync++) {
+      saveBankSecurities(workspaceId, "crypto", result.securities ?? [], scope);
+      expect(row("ETH")?.quantity).toBe(1.5);
+      expect(row("ETH2")).toMatchObject({ id: retired!.id, quantity: 0, manualValue: 0 });
+    }
+    const history = db
+      .prepare("SELECT COUNT(*) AS n FROM asset_snapshots WHERE asset_id = ?")
+      .get(retired!.id) as { n: number };
+    expect(history.n).toBeGreaterThan(0);
+    cleanUp();
   });
 
   it("accepts only the three exchanges", () => {
