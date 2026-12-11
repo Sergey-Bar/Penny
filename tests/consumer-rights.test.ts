@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { ALIYAH_RIGHTS, BEREAVEMENT_RIGHTS, CONSUMER_RIGHTS } from "@/lib/consumer-rights";
+import {
+  ALIYAH_RIGHTS,
+  BEREAVEMENT_RIGHTS,
+  CONSUMER_RIGHTS,
+  FAMILY_RIGHTS,
+} from "@/lib/consumer-rights";
 
 describe("consumer rights", () => {
   it("covers duplicate cover, unused benefits, claims, chargebacks, warranties and digital refunds", () => {
@@ -38,6 +43,19 @@ describe("aliyah rights", () => {
       "aliyahTax",
       "customs",
       "aliyahMortgage",
+    ]);
+  });
+});
+
+describe("family rights", () => {
+  it("covers daycare, after-school, credit points, arnona, rent and mortgage", () => {
+    expect(FAMILY_RIGHTS.map((row) => row.key)).toEqual([
+      "daycare",
+      "afterSchool",
+      "creditPoints",
+      "arnona",
+      "rent",
+      "familyMortgage",
     ]);
   });
 });

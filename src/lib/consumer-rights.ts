@@ -37,3 +37,12 @@ export const ALIYAH_RIGHTS: ConsumerRight[] = [
   { key: "customs", links: [{ href: "/vault", key: "documents" }] },
   { key: "aliyahMortgage", links: [{ href: "/housing", key: "housing" }] },
 ];
+
+export const FAMILY_RIGHTS: ConsumerRight[] = [
+  { key: "daycare", links: [{ href: "/benefits", key: "benefits" }] },
+  { key: "afterSchool", links: [{ href: "/benefits", key: "benefits" }] },
+  { key: "creditPoints", links: [{ href: "/calculators/tax", key: "tax" }] },
+  { key: "arnona", links: [{ href: "/tax", key: "tax" }] },
+  { key: "rent", links: [{ href: "/housing", key: "housing" }] },
+  { key: "familyMortgage", links: [{ href: "/calculators/mortgage", key: "housing" }] },
+];

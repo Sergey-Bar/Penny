@@ -5241,6 +5241,7 @@
     "hint": "What to do about a duplicate cover, an unused benefit, a chargeback or a scam.",
     "bereavementTitle": "Bereavement and estate",
     "aliyahTitle": "New immigrant and returning resident",
+    "familyTitle": "Family and housing",
     "disclaimer": "A guide and a checklist, not legal advice or a determination. Keep the documents and confirm with the provider, the card issuer, the estate professional or the official service.",
     "links": {
       "insurance": "Insurance",
@@ -5271,7 +5272,13 @@
       "ulpan": { "title": "Ulpan and training", "body": "Check the benefit catalogue and learning content; keep the course invoices and certificates in the vault." },
       "aliyahTax": { "title": "Tax and customs", "body": "Use the tax centre and keep the immigrant tax/customs letters with the documents." },
       "customs": { "title": "Customs", "body": "Store the shipment, customs and exemption documents; the official service decides." },
-      "aliyahMortgage": { "title": "Mortgage", "body": "Use the mortgage calculator and housing cockpit; the bank decides the terms." }
+      "aliyahMortgage": { "title": "Mortgage", "body": "Use the mortgage calculator and housing cockpit; the bank decides the terms." },
+      "daycare": { "title": "Daycare", "body": "Check the benefit catalogue and keep the registration/invoices in the vault." },
+      "afterSchool": { "title": "After-school", "body": "Check the benefit catalogue and the family budget; keep the invoices." },
+      "creditPoints": { "title": "Credit points", "body": "Use the tax tools to check credit points and the refund path." },
+      "arnona": { "title": "Arnona", "body": "Track the municipal bill and payment date in the government-obligations center." },
+      "rent": { "title": "Rent", "body": "Compare rent and the rent-vs-buy path in the housing cockpit." },
+      "familyMortgage": { "title": "Mortgage", "body": "Use the mortgage calculator; the bank decides the terms." }
     }
   },
   "statusMatrix": {
