@@ -193,6 +193,10 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
   be rekeyed keeps its old key as `.dbkey`). Evidence: `tests/rotate-db-key.test.ts` covers the
   live rotation, backup re-wrap and an interruption after the live rekey; `restore:drill` covers
   the recovery half.
+- IN-04: the import corpus is `tests/fixtures/import-corpus` with a manifest and a real check:
+  CSV layouts for Isracard, Max, Cal, Hapoalim, Leumi (semicolon) and Discount, OFX SGML and XML,
+  QIF, HTML-as-XLS and a generated XLSX; each case asserts the inferred source, row count, date and
+  amount. `check:import-corpus` (12/12) is wired into `qa:all`.
 - Wave 1 exit: `docs/qa/wave-1-exit.md` records the ARCH, DB, SEC and HH items with the commands
   and results (money 15, integrity 15, data-integrity 30/30, export-wipe 6/6, restore drill RTO 7 s,
   anonymity clean, unit 6,314 passed).
