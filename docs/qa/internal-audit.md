@@ -67,6 +67,29 @@ register's baseline said before the work. External issues are not listed here; t
 | OPS-02 | A flake history needs nightly runs on `main`; the CI job exists but the history is time-based. |
 | OPS-03 baselines | New routes/locales need baselines generated in the pinned Linux Playwright image, not on this Windows worktree. |
 
+## Merge gate (not met)
+
+`qa:all` is green on this branch, but the plan's gate is the internal program complete. It is not:
+30 items are done, 11 are partial and 4 are blocked. **Do not push or merge to main yet.**
+
+The remaining work needs decisions or resources the repository cannot create:
+
+1. **IN-05** — approve an IMAP client dependency (`imapflow` + `mailparser`) or define a drop-folder
+   contract. A hand-written IMAP/MIME stack is unsafe; nothing is faked.
+2. **CALC-01 / WEB-01** — product decision on the final calculator list and the public pages, then
+   golden tests, SEO and structured data.
+3. **BOOK-01 / DOM-13** — decide the invoice/accountant scope and which tax/benefit forms to cover.
+4. **UX-10 / ARCH-02 / FE-02 / FE-03** — split the top components/files and add lazy charts and list
+   virtualization. Every split of a visual route needs fresh baselines in the pinned Linux
+   Playwright image, not on this Windows worktree.
+5. **OPS-03** — run the visual update in the Linux image for 40 routes × 3 locales × light/dark.
+6. **HH-17** — decide the per-member budget semantics (household budget versus member budget versus
+   shared spending) before the schema and UI split.
+7. **OPS-09 and the Wave 6 external issues** — real people and real tests. The packs and the guards
+   are ready; no participant, penetration test, store review or maintainer is fabricated.
+
+Until those are resolved the branch stays local: no push, no PR and no merge.
+
 ## Next order
 
 1. IN-05 decision (dependency vs. drop-folder contract) or an approved IMAP dependency.
