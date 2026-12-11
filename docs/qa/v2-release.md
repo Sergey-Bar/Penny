@@ -193,6 +193,8 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
   an admin may change the share. The Connections screen shows a review prompt for unowned legacy
   credentials. Evidence: `tests/credential-ownership.test.ts`, `tests/privacy.test.ts` and the
   account-privacy suite.
+  - `check:complexity` - 1,231 files, 32,293 decision tokens, seven allowlisted files over the
+    1,000-line cap; the ratchet is `scripts/qa/complexity-budget.json` and a new god file fails.
   - `check:credential-ownership` - 4/4 checks for the HH-11 share model; report
     `qa/reports/credential-ownership.json`.
   - `check:bookkeeping` - 18 checks across business, VAT and tax-reserve suites; report

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "lineHardCap": 1000,
+  "decisionHardCap": 500,
+  "totalDecisions": 32293,
+  "files": {
+    "src/lib/api.ts": {
+      "lines": 2856,
+      "decisions": 375,
+      "reason": "Browser API client; split by resource module under ARCH-02/UX-10."
+    },
+    "src/server/db/queries/transactions.ts": {
+      "lines": 1921,
+      "decisions": 482,
+      "reason": "Transaction queries; extract capture/recurring helpers under ARCH-02."
+    },
+    "src/lib/types.ts": {
+      "lines": 1474,
+      "decisions": 105,
+      "reason": "Shared domain types; split by domain before adding new ones."
+    },
+    "src/lib/benefits.ts": {
+      "lines": 1176,
+      "decisions": 211,
+      "reason": "Benefits catalogue and rules; split data from calculation."
+    },
+    "src/lib/tips-data.ts": {
+      "lines": 1047,
+      "decisions": 46,
+      "reason": "Content data; move to per-topic files when it changes."
+    },
+    "src/components/profiles/avatar-art.tsx": {
+      "lines": 1039,
+      "decisions": 79,
+      "reason": "Avatar art data; keep as data, not logic."
+    },
+    "src/server/demo/seed.ts": {
+      "lines": 1006,
+      "decisions": 262,
+      "reason": "Demo seed; split by domain before adding scenarios."
+    }
+  }
+}
