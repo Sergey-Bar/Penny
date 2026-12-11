@@ -193,6 +193,12 @@ Recorded before v2 source work, from `docs/qa/scorecard.md` and the v1.4.0 relea
   an admin may change the share. The Connections screen shows a review prompt for unowned legacy
   credentials. Evidence: `tests/credential-ownership.test.ts`, `tests/privacy.test.ts` and the
   account-privacy suite.
+  - `check:credential-ownership` - 4/4 checks for the HH-11 share model; report
+    `qa/reports/credential-ownership.json`.
+  - `check:bookkeeping` - 18 checks across business, VAT and tax-reserve suites; report
+    `qa/reports/bookkeeping.json`.
+  - `check:ai-providers` - 20 checks across the provider factory, parse and extra suites; report
+    `qa/reports/ai-providers.json`.
 - MC-09: one balance-write rule now lives in `src/server/db/queries/balance-upsert.ts`.
   A newer as-of always wins; on the same day manual beats file, file beats sync and sync beats a
   calculated value, with the latest same-priority write replacing the earlier one. Both
