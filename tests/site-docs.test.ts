@@ -110,7 +110,7 @@ describe("deep documentation content", () => {
       );
       expect(count, `${lang} questions`).toBeGreaterThanOrEqual(60);
       const html = readFileSync(path.join(site, lang === "en" ? "en" : "", "faq.html"), "utf8");
-      const docsLinks = [...html.matchAll(/href="docs-[a-z0-9-]+\.html/g)].length;
+      const docsLinks = [...html.matchAll(/href="docs(?:-[a-z0-9-]+)?\.html/g)].length;
       expect(docsLinks, `${lang} answer links`).toBeGreaterThanOrEqual(count);
     }
   });
@@ -187,21 +187,76 @@ describe("generated documentation site", () => {
     ) as {
       updated: string;
       version: string;
-      pages: { lang: string; title: string; desc: string; url: string; headings: string[] }[];
+      pages: {
+        lang: string;
+        kind: string;
+        title: string;
+        desc: string;
+        url: string;
+        headings: string[];
+      }[];
     };
     expect(index.updated).toMatch(/^\d{4}-\d{2}$/);
     expect(index.version).toMatch(/^\d+\.\d+\.\d+/);
-    expect(index.pages).toHaveLength(72);
+    expect(index.pages.length).toBeGreaterThanOrEqual(280);
+    const faqCount = faq.he.topics.reduce(
+      (n: number, topic: { questions: [string, string][] }) => n + topic.questions.length,
+      0,
+    );
     for (const lang of ["he", "en"]) {
       const entries = index.pages.filter((p) => p.lang === lang);
-      expect(entries, lang).toHaveLength(36);
+      expect(entries.length, lang).toBeGreaterThanOrEqual(140);
+      const count = (kind: string) => entries.filter((p) => p.kind === kind).length;
+      expect(count("reference"), `${lang} reference`).toBe(36);
+      expect(count("guide"), `${lang} guides`).toBe(guides.length);
+      expect(count("answer"), `${lang} answers`).toBe(faqCount);
+      expect(count("term"), `${lang} terms`).toBeGreaterThan(20);
       for (const entry of entries) {
         expect(entry.title.length).toBeGreaterThan(0);
         expect(entry.desc.length).toBeGreaterThan(0);
-        expect(entry.headings.length).toBeGreaterThan(0);
-        const file = path.join(site, lang === "en" ? "en" : "", entry.url);
+        if (entry.kind === "reference") expect(entry.headings.length).toBeGreaterThan(0);
+        const file = path.join(site, lang === "en" ? "en" : "", entry.url.split("#")[0]);
         expect(existsSync(file), entry.url).toBe(true);
       }
+    }
+  });
+
+  it("puts every guide, answer and glossary term in the knowledge-base tab", () => {
+    for (const lang of ["he", "en"] as const) {
+      const html = readFileSync(path.join(site, lang === "en" ? "en" : "", "docs.html"), "utf8");
+      expect(html).toContain('id="quick"');
+      expect(html).toContain('id="guides"');
+      expect(html).toContain('id="reference"');
+      expect(html).toContain('id="answers"');
+      expect(html).toContain('id="glossary"');
+      expect(html).toContain('class="kb-bar"');
+      expect(html).toContain("data-docs-filter");
+      for (const guide of guides) {
+        expect(html, `${lang} ${guide.slug} card`).toContain(`guide-${guide.slug}.html`);
+        expect(html, `${lang} ${guide.slug} title`).toContain(guide[lang].h1);
+      }
+      for (const topic of faq[lang].topics)
+        topic.questions.forEach(([q]: [string, string], i: number) => {
+          expect(html, `${lang} ${topic.id}-${i}`).toContain(`id="faq-${topic.id}-${i}"`);
+          expect(html, `${lang} ${topic.id}-${i} question`).toContain(q);
+        });
+    }
+  });
+
+  it("puts the documentation tab in the main navigation", () => {
+    for (const lang of ["he", "en"] as const) {
+      const dir = lang === "en" ? "en" : "";
+      for (const file of ["features.html", "index.html", "faq.html", "guides.html", "docs.html"]) {
+        const html = readFileSync(path.join(site, dir, file), "utf8");
+        expect(html, `${lang} ${file}`).toContain('<li><a href="docs.html"');
+      }
+      const guideHtml = readFileSync(
+        path.join(site, dir, "guide-install-step-by-step.html"),
+        "utf8",
+      );
+      expect(guideHtml, `${lang} guide bar`).toContain('class="kb-bar"');
+      const faqHtml = readFileSync(path.join(site, dir, "faq.html"), "utf8");
+      expect(faqHtml, `${lang} faq bar`).toContain('class="kb-bar"');
     }
   });
 

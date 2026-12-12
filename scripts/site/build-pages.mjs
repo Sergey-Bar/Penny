@@ -153,14 +153,78 @@ const LANGS = {
       lead: "כל מדריך עונה על שאלה אחת, מההתחלה ועד הסוף, עם הצעדים לפי הסדר.",
     },
     docs: {
-      title: "תיעוד מעמיק",
-      desc: "מרכז התיעוד של Penny: איך Penny עובדת, איך כל מספר מחושב, מה כל מונח אומר, ואיך לעשות כל דבר. שמונה נושאים ו-36 עמודי עומק.",
-      h1: "מרכז התיעוד.",
-      lead: "איך Penny עובדת, מה כל מספר אומר, ואיך לעשות כל דבר: שמונה נושאים, 36 עמודים, וחיפוש אחד.",
-      hub: "תיעוד",
-      search: "חיפוש בתיעוד",
-      searchHint: "מונח, עמוד או נושא",
-      searchAria: "חיפוש בעמודי התיעוד",
+      title: "מרכז הידע",
+      desc: "מרכז הידע של Penny: כל המדריכים, כל התשובות וכל עמודי האסמכתא במקום אחד. חיפוש אחד, מסלולים לפי מטרה, ומילון מונחים מלא.",
+      h1: "מרכז הידע.",
+      lead: "כל מה שצריך כדי לעבוד עם Penny, בלי לנחש איפה להתחיל: מדריכים צעד אחר צעד, אסמכתא לכל מספר, 61 תשובות ומילון. חיפוש אחד על הכל.",
+      hub: "מרכז הידע",
+      search: "חיפוש בכל הידע",
+      searchHint: "בנק, תקציב, פנסיה, גיבוי, MCP…",
+      searchAria: "חיפוש בכל המדריכים, האסמכתאות והתשובות",
+      navHome: "מרכז הידע",
+      navQuick: "התחלה מהירה",
+      navGuides: "מדריכים",
+      navReference: "אסמכתא",
+      navAnswers: "תשובות",
+      navGlossary: "מילון",
+      navSearch: "חיפוש",
+      statsGuides: "מדריכים",
+      statsReference: "עמודי אסמכתא",
+      statsAnswers: "תשובות",
+      statsTerms: "מונחים",
+      quickKicker: "התחלה מהירה",
+      quickTitle: "מהתקנה לתמונה ראשונה בפחות מרבע שעה.",
+      quickLead: "שלושה צעדים, כל אחד עם מדריך משלו. אפשר לעצור באמצע ולחזור.",
+      quickTldrTitle: "אם יש לך 60 שניות",
+      quickTldr: [
+        "הכל נשמר במחשב שלך. אין חשבון ענן ואין שרת של Penny.",
+        "18 בנקים וחברות אשראי מסונכרנים; השאר נכנסים בקובץ.",
+        "תקציב, תחזית, שווי נקי ופנסיה יושבים על אותם נתונים.",
+        "כל התיעוד באתר הזה, עם חיפוש אחד.",
+      ],
+      quickSteps: [
+        {
+          n: "1",
+          h: "מורידים ומתקינים",
+          p: "בוחרים Windows, macOS או Docker, מתקינים ופותחים את האפליקציה המקומית.",
+          time: "3 דק׳",
+        },
+        {
+          n: "2",
+          h: "מחברים בנק או מייבאים קובץ",
+          p: "סנכרון עם קוד חד-פעמי, או ייבוא דף בנק. אם הבנק לא נתמך, הקובץ תמיד עובד.",
+          time: "5 דק׳",
+        },
+        {
+          n: "3",
+          h: "קובעים תקציב ורואים תחזית",
+          p: "מתחילים מהממוצע, בודקים קצב, ומוסיפים הוצאה מתוכננת אחת.",
+          time: "5 דק׳",
+        },
+      ],
+      quickCta: "למדריך ההתקנה",
+      quickDemo: "לדמו בלי נתונים",
+      openStep: "פתיחת המדריך",
+      quickNotAll: "לא צריך לקרוא הכול. חפשו מה שצריך, או בחרו מסלול למטה.",
+      guidesTitle: "מדריכים צעד אחר צעד",
+      guidesLead: "כל מדריך עונה על שאלה אחת, עם התחלה, סוף ומה לעשות אם נתקעים.",
+      referenceTitle: "אסמכתא",
+      referenceLead: "ההגדרה המדויקת של כל מספר, מונח וכלל. זאת שכבת האמת.",
+      answersTitle: "תשובות מהירות",
+      answersLead: "61 שאלות נפוצות, מקובצות לפי נושא. כל תשובה מפנה לעמוד העמוק.",
+      glossaryTitle: "מילון מונחים",
+      glossaryLead: "עברית ואנגלית, עם ההגדרה שבה Penny משתמשת. אפשר לחפש מונח בחיפוש למעלה.",
+      filters: {
+        all: "הכל",
+        guide: "מדריכים",
+        reference: "אסמכתא",
+        answer: "תשובות",
+        term: "מילון",
+      },
+      kinds: { guide: "מדריך", reference: "אסמכתא", answer: "תשובה", term: "מונח" },
+      questions: "שאלות",
+      openAll: "לכל המדריכים",
+      shortcut: "לחיצה על / או Ctrl+K מפעילה חיפוש",
       results: "תוצאות",
       noResults: "לא נמצאו תוצאות. נסו מונח אחר.",
       searching: "מחפש…",
@@ -186,6 +250,26 @@ const LANGS = {
           h: "מהגר מ-Excel",
           p: "ייבוא, מיפוי וסיווג.",
           links: ["import-files", "transactions", "how-numbers-are-calculated"],
+        },
+        {
+          h: "פנסיה והשקעות",
+          p: "דוח סוכן, דמי ניהול, תיק ו-FI.",
+          links: ["pension", "retirement-tools", "net-worth-and-goals"],
+        },
+        {
+          h: "משק בית ועסק",
+          p: "פרופילים, פיצול וחלק עסקי.",
+          links: ["household-and-profiles", "splitting-and-business", "settings"],
+        },
+        {
+          h: "אוטומציה",
+          p: "‏Pip, סוכן AI, MCP וטלגרם.",
+          links: ["pip-assistant", "ai-and-mcp", "telegram"],
+        },
+        {
+          h: "משהו לא עובד",
+          p: "סנכרון, פורט, Docker ולוגים.",
+          links: ["troubleshooting", "bank-sync", "data-locations-and-formats"],
         },
       ],
       read: "דק׳ קריאה",
@@ -263,14 +347,81 @@ const LANGS = {
       lead: "Each guide answers one question from start to finish, with the steps in order.",
     },
     docs: {
-      title: "Deep documentation",
-      desc: "Penny's documentation hub: how Penny works, how every number is calculated, what each term means, and how to do anything. Eight topics and 36 deep pages.",
-      h1: "Documentation.",
-      lead: "How Penny works, what every number means, and how to do anything: eight topics, 36 pages, one search.",
-      hub: "Documentation",
-      search: "Search the docs",
-      searchHint: "A term, page or topic",
-      searchAria: "Search the documentation pages",
+      title: "Knowledge base",
+      desc: "Penny's knowledge base: every guide, every answer and every reference page in one place. One search, paths by goal, and a full glossary.",
+      h1: "Knowledge base.",
+      lead: "Everything needed to work with Penny, without guessing where to start: step-by-step guides, the reference for every number, 61 answers and a glossary. One search over all of it.",
+      hub: "Knowledge base",
+      search: "Search everything",
+      searchHint: "Bank, budget, pension, backup, MCP…",
+      searchAria: "Search every guide, reference page and answer",
+      navHome: "Knowledge base",
+      navQuick: "Quick start",
+      navGuides: "Guides",
+      navReference: "Reference",
+      navAnswers: "Answers",
+      navGlossary: "Glossary",
+      navSearch: "Search",
+      statsGuides: "guides",
+      statsReference: "reference pages",
+      statsAnswers: "answers",
+      statsTerms: "terms",
+      quickKicker: "Quick start",
+      quickTitle: "From install to the first picture in under fifteen minutes.",
+      quickLead: "Three steps, each with its own guide. You can stop halfway and come back.",
+      quickTldrTitle: "If you have 60 seconds",
+      quickTldr: [
+        "Everything stays on your computer. No cloud account and no Penny server.",
+        "18 banks and card companies sync; the rest come in as a file.",
+        "Budgets, forecast, net worth and pension sit on the same data.",
+        "All the documentation on this site, with one search.",
+      ],
+      quickSteps: [
+        {
+          n: "1",
+          h: "Download and install",
+          p: "Pick Windows, macOS or Docker, install it and open the local app.",
+          time: "3 min",
+        },
+        {
+          n: "2",
+          h: "Connect a bank or import a file",
+          p: "Sync with a one-time code, or import a statement. If the bank is unsupported, a file always works.",
+          time: "5 min",
+        },
+        {
+          n: "3",
+          h: "Set a budget and see the forecast",
+          p: "Start from the average, check the pace, and add one planned expense.",
+          time: "5 min",
+        },
+      ],
+      quickCta: "Open the install guide",
+      quickDemo: "Try the demo",
+      openStep: "Open the guide",
+      quickNotAll:
+        "You do not have to read it all. Search for what you need, or pick a path below.",
+      guidesTitle: "Step-by-step guides",
+      guidesLead:
+        "Each guide answers one question, with a start, an end and what to do when stuck.",
+      referenceTitle: "Reference",
+      referenceLead:
+        "The exact definition of every number, term and rule. This is the source of truth.",
+      answersTitle: "Quick answers",
+      answersLead: "61 common questions, grouped by topic. Every answer points to the deep page.",
+      glossaryTitle: "Glossary",
+      glossaryLead: "Hebrew and English, with the definition Penny uses. Search a term at the top.",
+      filters: {
+        all: "All",
+        guide: "Guides",
+        reference: "Reference",
+        answer: "Answers",
+        term: "Glossary",
+      },
+      kinds: { guide: "Guide", reference: "Reference", answer: "Answer", term: "Term" },
+      questions: "questions",
+      openAll: "All guides",
+      shortcut: "Press / or Ctrl+K to search",
       results: "Results",
       noResults: "No results. Try another term.",
       searching: "Searching…",
@@ -296,6 +447,26 @@ const LANGS = {
           h: "Migrating from Excel",
           p: "Import, mapping and categorization.",
           links: ["import-files", "transactions", "how-numbers-are-calculated"],
+        },
+        {
+          h: "Pension and investments",
+          p: "Agent report, fees, portfolio and FI.",
+          links: ["pension", "retirement-tools", "net-worth-and-goals"],
+        },
+        {
+          h: "Household and business",
+          p: "Profiles, splitting and the business share.",
+          links: ["household-and-profiles", "splitting-and-business", "settings"],
+        },
+        {
+          h: "Automation",
+          p: "Pip, an AI agent, MCP and Telegram.",
+          links: ["pip-assistant", "ai-and-mcp", "telegram"],
+        },
+        {
+          h: "Something is broken",
+          p: "Sync, a busy port, Docker and logs.",
+          links: ["troubleshooting", "bank-sync", "data-locations-and-formats"],
         },
       ],
       read: "min read",
@@ -796,6 +967,28 @@ for (const [lang, t] of Object.entries(LANGS)) {
 
   // ---- guides: an article with a contents list, numbered steps, callouts and a way on (site-guides.css, prefix gx-) ----
   const g = t.gx;
+  const dx = t.docs;
+  // The sub-navigation that makes guides, reference, answers and glossary feel like one product.
+  const kbBar = (active) => {
+    const items = [
+      ["home", "docs.html", dx.navHome],
+      ["quick", "docs.html#quick", dx.navQuick],
+      ["guides", "docs.html#guides", dx.navGuides],
+      ["reference", "docs.html#reference", dx.navReference],
+      ["answers", "docs.html#answers", dx.navAnswers],
+      ["glossary", "docs.html#glossary", dx.navGlossary],
+    ];
+    return (
+      `  <nav class="kb-bar" aria-label="${dx.hub}">\n    <div class="wrap kb-bar-in">\n` +
+      items
+        .map(
+          ([id, href, label]) =>
+            `<a href="${href}"${id === active ? ' aria-current="page"' : ""}>${label}</a>`,
+        )
+        .join("\n") +
+      `\n      <a class="kb-search" href="docs.html#search" aria-label="${dx.navSearch}">${dx.navSearch}<kbd>/</kbd></a>\n    </div>\n  </nav>\n\n`
+    );
+  };
   const ARW = `<svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>`;
   const more = (href, text, cls = "more") =>
     `<a class="${cls}" href="${href}"><span>${text}</span>${ARW}</a>`;
@@ -853,10 +1046,11 @@ for (const [lang, t] of Object.entries(LANGS)) {
       file,
       title: c.title,
       desc: c.desc,
-      current: "guides.html",
+      current: "docs.html",
       ld: faqLd(file, c.faq),
       body:
         pageHead(crumbs("guides.html", t.guides, c.title), c.h1, c.intro, gMeta(p)) +
+        kbBar("guides") +
         `  <div class="wrap gx-article">\n    <details class="gx-toc" open data-gx-toc>\n      <summary>${g.onPage}</summary>\n      <ol>\n` +
         toc.map(([id, h]) => `        <li><a href="#${id}">${h}</a></li>\n`).join("") +
         `      </ol>\n    </details>\n    <div class="gx-body">\n      <ol class="gx-steps">\n` +
@@ -886,9 +1080,10 @@ for (const [lang, t] of Object.entries(LANGS)) {
     file: "guides.html",
     title: gi.title,
     desc: gi.desc,
-    current: "guides.html",
+    current: "docs.html",
     body:
       pageHead("", gi.h1, gi.lead) +
+      kbBar("guides") +
       `  <section class="dx-entry-band" id="deep-docs">\n    <div class="wrap dx-entry">\n      <div>\n        <p class="dx-kicker">${t.docs.entry.kicker}</p>\n        <h2>${t.docs.entry.h}</h2>\n        <p>${t.docs.entry.p}</p>\n      </div>\n      <a class="btn btn-primary btn-lg" href="docs.html">${t.docs.entry.cta}</a>\n    </div>\n  </section>\n\n` +
       topics(Object.entries(g.groups).map(([id, [h]]) => [id, h])) +
       Object.entries(g.groups)
@@ -1019,7 +1214,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
   // Two columns: who to ask on the side (sticky on desktop), every question in cards on the other.
   // Every answer ends at the reference page that explains it, even the ones written before the docs layer existed.
   const faqWithDocs = (topicId, answer) => {
-    if (/href="docs-/.test(answer)) return answer;
+    if (/href="docs(?:-|\.html)/.test(answer)) return answer;
     const slug = FAQ_DOCS[topicId];
     const d = slug && docBySlug[slug];
     return d
@@ -1058,6 +1253,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
     current: "faq.html",
     ld: faqLd("faq.html", faqItems),
     body:
+      kbBar("answers") +
       faqBody +
       endBand([
         ["guides.html", g.toGuides],
@@ -1066,7 +1262,6 @@ for (const [lang, t] of Object.entries(LANGS)) {
   });
 
   // ---- deep documentation: one hub with search, and one reference page per entry (site-docs.css, prefix dx-) ----
-  const dx = t.docs;
   const docHref = (slug) => `docs-${slug}.html`;
   const sectionOf = (id) => docSections.find((s) => s.id === id);
   const sectionTitle = (p) => sectionOf(p.section)?.[lang].h ?? p.section;
@@ -1142,7 +1337,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       : "";
   };
   const dxSide = (current) =>
-    `      <aside class="dx-side" aria-label="${dx.allDocs}">\n        <details class="dx-side-fold" open>\n          <summary>${dx.allDocs}</summary>\n` +
+    `      <aside class="dx-side" aria-label="${dx.allDocs}">\n        <details class="dx-side-fold" open>\n          <summary>${dx.allDocs}</summary>\n          <div class="dx-side-group dx-side-home"><h2>${dx.navHome}</h2><ul><li><a href="docs.html">${dx.navHome}</a></li><li><a href="docs.html#guides">${dx.navGuides}</a></li><li><a href="docs.html#answers">${dx.navAnswers}</a></li><li><a href="docs-glossary.html">${dx.navGlossary}</a></li></ul></div>\n` +
     docSections
       .map((sec) => {
         const pages = docs.filter((p) => p.section === sec.id);
@@ -1214,10 +1409,11 @@ for (const [lang, t] of Object.entries(LANGS)) {
       file,
       title: c.title,
       desc: c.desc,
-      current: "guides.html",
+      current: "docs.html",
       ld: docLd(p, c, file),
       body:
         pageHead(crumb, c.h1, c.lead, docMeta(p, c)) +
+        kbBar("reference") +
         `  <div class="wrap dx-layout">\n` +
         dxSide(p.slug) +
         `    <article class="dx-article">\n` +
@@ -1241,6 +1437,8 @@ for (const [lang, t] of Object.entries(LANGS)) {
     });
     searchIndex.push({
       lang,
+      kind: "reference",
+      kindLabel: dx.kinds.reference,
       title: plain(c.title),
       desc: plain(c.desc),
       section: plain(sectionTitle(p)),
@@ -1249,9 +1447,51 @@ for (const [lang, t] of Object.entries(LANGS)) {
     });
   });
 
-  // The hub: search, four paths, and every topic with its pages.
-  const hubHead = pageHead("", dx.h1, dx.lead);
-  const searchBand = `  <section class="dx-search-band">\n    <div class="wrap">\n      <label class="dx-search"><span class="sr">${dx.search}</span><input type="search" placeholder="${dx.searchHint}" data-docs-search autocomplete="off" aria-controls="dx-results" aria-describedby="dx-status"></label>\n      <p class="dx-status" id="dx-status" data-docs-status aria-live="polite"></p>\n      <div class="dx-results" id="dx-results" data-docs-results data-results-label="${dx.results}" data-empty-label="${dx.noResults}" data-searching-label="${dx.searching}" hidden></div>\n    </div>\n  </section>\n\n`;
+  // The knowledge base: quick start, one search over every type, all guides, the reference, all answers and the glossary.
+  const faqCount = fq.topics.reduce((n, topic) => n + topic.questions.length, 0);
+  const glossaryDoc = docBySlug.glossary[lang];
+  const glossaryTerms = glossaryDoc.sections
+    .filter((s) => s.table)
+    .flatMap((s, i) =>
+      s.table.rows.map((row) => ({
+        term: row[0],
+        def: row[1],
+        group: s.h,
+        url: `docs-glossary.html#s-${i + 1}`,
+      })),
+    );
+  const hubHead = pageHead(
+    "",
+    dx.h1,
+    dx.lead,
+    `      <p class="dx-meta"><span>${dx.updated}: ${DOCS_UPDATED} · ${dx.version} ${VERSION}</span><span>${guides.length} ${dx.statsGuides} · ${docs.length} ${dx.statsReference} · ${faqCount} ${dx.statsAnswers} · ${glossaryTerms.length} ${dx.statsTerms}</span></p>\n`,
+  );
+
+  const searchBand =
+    `  <section class="dx-search-band" id="search">\n    <div class="wrap">\n      <label class="dx-search"><span class="sr">${dx.search}</span><input type="search" placeholder="${dx.searchHint}" data-docs-search autocomplete="off" aria-controls="dx-results" aria-describedby="dx-status"></label>\n      <div class="dx-search-note"><p class="dx-status" id="dx-status" data-docs-status aria-live="polite"></p><p class="dx-shortcut">${dx.shortcut}</p></div>\n      <div class="dx-filters" data-docs-filters hidden>\n` +
+    Object.entries(dx.filters)
+      .map(
+        ([kind, label], i) =>
+          `<button type="button" data-docs-filter="${kind}"${i === 0 ? ' aria-pressed="true"' : ""}>${label}</button>`,
+      )
+      .join("\n") +
+    `\n      </div>\n      <div class="dx-results" id="dx-results" data-docs-results data-results-label="${dx.results}" data-empty-label="${dx.noResults}" data-searching-label="${dx.searching}" data-kind-guide="${dx.kinds.guide}" data-kind-reference="${dx.kinds.reference}" data-kind-answer="${dx.kinds.answer}" data-kind-term="${dx.kinds.term}" hidden></div>\n    </div>\n  </section>\n\n`;
+
+  const quickSteps = [
+    ["guide-install-step-by-step.html", "install.html"],
+    ["guide-connect-your-first-bank.html", "guide-import-statements-and-smart-sheet.html"],
+    ["guide-monthly-family-budget.html", "guide-plan-ahead-forecast.html"],
+  ];
+  const quickBand =
+    `  <section class="dx-quick" id="quick">\n    <div class="wrap">\n      <p class="dx-kicker">${dx.quickKicker}</p>\n      <h2>${dx.quickTitle}</h2>\n      <p class="dx-quick-lead">${dx.quickLead}</p>\n      <div class="dx-quick-grid">\n        <aside class="dx-tldr"><h3>${dx.quickTldrTitle}</h3><ul class="ticks">${dx.quickTldr.map((x) => `<li>${x}</li>`).join("")}</ul><p class="dx-quick-note">${dx.quickNotAll}</p></aside>\n        <ol class="dx-steps">\n` +
+    dx.quickSteps
+      .map(
+        (step, i) =>
+          `          <li><span class="dx-step-n" aria-hidden="true">${step.n}</span><div><h3>${step.h}</h3><p>${step.p}</p><span class="dx-step-meta">${step.time}</span></div><a href="${quickSteps[i][0]}">${dx.openStep}</a></li>\n`,
+      )
+      .join("") +
+    `        </ol>\n      </div>\n      <div class="dx-quick-cta"><a class="btn btn-primary" href="guide-install-step-by-step.html">${dx.quickCta}</a><a class="btn btn-ghost" href="./#demo">${dx.quickDemo}</a></div>\n    </div>\n  </section>\n\n`;
+
   const pathBand =
     `  <section class="dx-paths-band">\n    <div class="wrap">\n      <div class="dx-group-head"><h2>${dx.pathsTitle}</h2><p>${dx.pathsLead}</p></div>\n      <div class="dx-paths">\n` +
     dx.paths
@@ -1265,6 +1505,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       })
       .join("") +
     `      </div>\n    </div>\n  </section>\n\n`;
+
   const sectionBands = docSections
     .map((sec) => {
       const pages = docs.filter((p) => p.section === sec.id);
@@ -1274,24 +1515,126 @@ for (const [lang, t] of Object.entries(LANGS)) {
         pages
           .map(
             (p) =>
-              `        <a class="dx-card" href="${docHref(p.slug)}"><h3>${p[lang].title}</h3><p>${p[lang].desc}</p><span class="dx-card-meta">${readTime(p[lang])} ${dx.read} · ${dx.levels[p.level]}</span></a>\n`,
+              `        <a class="dx-card" href="${docHref(p.slug)}"><span class="dx-kind">${dx.kinds.reference}</span><h3>${p[lang].title}</h3><p>${p[lang].desc}</p><span class="dx-card-meta">${readTime(p[lang])} ${dx.read} · ${dx.levels[p.level]}</span></a>\n`,
           )
           .join("") +
         `      </div>\n    </div>\n  </section>\n\n`
       );
     })
     .join("");
+
+  const referenceBand =
+    `  <section class="dx-band" id="reference">\n    <div class="wrap">\n      <div class="dx-group-head"><h2>${dx.referenceTitle}</h2><p>${dx.referenceLead}</p></div>\n      <nav class="dx-chip-nav" aria-label="${dx.referenceTitle}">` +
+    docSections.map((sec) => `<a href="#${sec.id}">${sec[lang].h}</a>`).join("") +
+    `</nav>\n    </div>\n  </section>\n\n` +
+    sectionBands;
+
+  const guidesByGroup = Object.entries(g.groups)
+    .map(([id, group]) => [id, group, guides.filter((p) => p.group === id)])
+    .filter(([, , list]) => list.length);
+
+  const guidesBand =
+    `  <section class="dx-band" id="guides">\n    <div class="wrap">\n      <div class="dx-group-head"><h2>${dx.guidesTitle}</h2><p>${dx.guidesLead}</p></div>\n      <nav class="dx-chip-nav" aria-label="${dx.guidesTitle}">` +
+    guidesByGroup.map(([id, group]) => `<a href="#guide-group-${id}">${group[0]}</a>`).join("") +
+    `</nav>\n` +
+    guidesByGroup
+      .map(
+        ([id, group, list]) =>
+          `      <div class="dx-guide-group" id="guide-group-${id}"><h3>${group[0]}</h3><p>${group[1]}</p><div class="dx-cards">\n` +
+          list
+            .map(
+              (p) =>
+                `        <a class="dx-card" href="guide-${p.slug}.html"><span class="dx-kind">${dx.kinds.guide}</span><h3>${p[lang].h1}</h3><p>${p[lang].desc}</p><span class="dx-card-meta">${p[lang].time} · ${g.levels[p.level]} · ${dx.openStep}</span></a>\n`,
+            )
+            .join("") +
+          `      </div></div>\n`,
+      )
+      .join("") +
+    `      <p class="dx-all"><a class="more" href="guides.html"><span>${dx.openAll}</span></a></p>\n    </div>\n  </section>\n\n`;
+
+  const answersBand =
+    `  <section class="dx-band" id="answers">\n    <div class="wrap">\n      <div class="dx-group-head"><h2>${dx.answersTitle}</h2><p>${dx.answersLead}</p></div>\n      <nav class="dx-chip-nav" aria-label="${dx.answersTitle}">` +
+    fq.topics
+      .map(
+        (topic) =>
+          `<a href="#faq-${topic.id}">${topic.h} <span class="dx-chip-n">${topic.questions.length}</span></a>`,
+      )
+      .join("") +
+    `</nav>\n` +
+    fq.topics
+      .map(
+        (topic) =>
+          `      <section class="dx-topic" id="faq-${topic.id}"><h3>${topic.h} <span class="dx-chip-n">${topic.questions.length} ${dx.questions}</span></h3><div class="faq">\n` +
+          topic.questions
+            .map(
+              ([q, a], i) =>
+                `        <details id="faq-${topic.id}-${i}"><summary>${q}</summary><p>${faqWithDocs(topic.id, a)}</p></details>\n`,
+            )
+            .join("") +
+          `      </div></section>\n`,
+      )
+      .join("") +
+    `      <p class="dx-all"><a class="more" href="faq.html"><span>${g.toFaq}</span></a></p>\n    </div>\n  </section>\n\n`;
+
+  const glossaryBand =
+    `  <section class="dx-band" id="glossary">\n    <div class="wrap">\n      <div class="dx-group-head"><h2>${dx.glossaryTitle}</h2><p>${dx.glossaryLead}</p></div>\n` +
+    glossaryDoc.sections
+      .filter((s) => s.table)
+      .map(
+        (s) =>
+          `      <div class="dx-glossary-block"><h3>${s.h}</h3>\n${dxTable(s.table)}      </div>\n`,
+      )
+      .join("") +
+    `      <p class="dx-all"><a class="more" href="docs-glossary.html"><span>${dx.navGlossary}</span></a></p>\n    </div>\n  </section>\n\n`;
+
   const hubLinks =
     `  <section class="dx-more-band">\n    <div class="wrap dx-more">\n      <a class="dx-more-link" href="guides.html"><span>${t.guides}</span><p>${g.toGuides}</p></a>\n` +
-    `      <a class="dx-more-link" href="help.html"><span>${t.gx.toHelp}</span><p>${dx.hub}</p></a>\n` +
-    `      <a class="dx-more-link" href="faq.html"><span>${g.toFaq}</span><p>${dx.faq}</p></a>\n` +
+    `      <a class="dx-more-link" href="help.html"><span>${t.gx.toHelp}</span><p>${dx.navHome}</p></a>\n` +
+    `      <a class="dx-more-link" href="faq.html"><span>${g.toFaq}</span><p>${dx.answersTitle}</p></a>\n` +
     `      <a class="dx-more-link" href="features.html"><span>${t.features}</span><p>${dx.relatedFeatures}</p></a>\n` +
     `    </div>\n  </section>\n\n`;
+
+  // The search index carries every type: reference pages, guides, individual answers and glossary terms.
+  for (const gp of guides)
+    searchIndex.push({
+      lang,
+      kind: "guide",
+      kindLabel: dx.kinds.guide,
+      title: plain(gp[lang].h1),
+      desc: plain(gp[lang].desc),
+      section: plain(g.groups[gp.group]?.[0] ?? dx.navGuides),
+      headings: gp[lang].sections.map((s) => plain(s.h)),
+      url: `guide-${gp.slug}.html`,
+    });
+  for (const topic of fq.topics)
+    topic.questions.forEach(([q, a], i) =>
+      searchIndex.push({
+        lang,
+        kind: "answer",
+        kindLabel: dx.kinds.answer,
+        title: plain(q),
+        desc: clip(plain(a), 180),
+        section: plain(topic.h),
+        headings: [],
+        url: `docs.html#faq-${topic.id}-${i}`,
+      }),
+    );
+  for (const term of glossaryTerms)
+    searchIndex.push({
+      lang,
+      kind: "term",
+      kindLabel: dx.kinds.term,
+      title: plain(term.term),
+      desc: clip(plain(term.def), 180),
+      section: plain(term.group),
+      headings: [],
+      url: term.url,
+    });
   shell({
     file: "docs.html",
     title: dx.title,
     desc: dx.desc,
-    current: "guides.html",
+    current: "docs.html",
     ld: {
       "@context": "https://schema.org",
       "@type": "CollectionPage",
@@ -1303,11 +1646,16 @@ for (const [lang, t] of Object.entries(LANGS)) {
     },
     body:
       hubHead +
+      kbBar("home") +
       searchBand +
+      quickBand +
       pathBand +
-      sectionBands +
+      guidesBand +
+      referenceBand +
+      answersBand +
+      glossaryBand +
       hubLinks +
-      `<script type="module" src="${t.up}assets/docs-search.js?v=1"></script>\n`,
+      `<script type="module" src="${t.up}assets/docs-search.js?v=2"></script>\n`,
   });
 }
 
