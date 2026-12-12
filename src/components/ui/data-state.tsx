@@ -18,6 +18,9 @@ export interface QueryStateProps {
   emptyState?: ReactNode;
   errorState?: ReactNode;
   onRetry?: () => void;
+  /** Keep the last good result visible while a refresh is in flight or failed. */
+  stale?: boolean;
+  staleLabel?: ReactNode;
   /** Drop the border/padding when the caller already provides a card. */
   bare?: boolean;
   children: ReactNode;
@@ -34,6 +37,8 @@ export function QueryState({
   emptyState,
   errorState,
   onRetry,
+  stale = false,
+  staleLabel,
   bare = false,
   children,
 }: QueryStateProps) {
@@ -76,6 +81,18 @@ export function QueryState({
           className={className}
         />
       )
+    );
+  if (stale)
+    return (
+      <div className="space-y-2">
+        <p
+          role="status"
+          className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-footnote text-amber-800 dark:text-amber-200"
+        >
+          {staleLabel ?? t("stale")}
+        </p>
+        {children}
+      </div>
     );
   return <>{children}</>;
 }

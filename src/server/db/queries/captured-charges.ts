@@ -1,6 +1,11 @@
+import "server-only";
 import type Database from "better-sqlite3";
 
-/** Charges captured from a bank text message wait, as pending manual rows, for the bank sync to bring the real one. */
+/**
+ * Charges captured from a bank text message wait, as pending manual rows, for the bank sync to bring
+ * the real one. Kept in its own module so the transaction query and the manual query can both read it
+ * without importing each other.
+ */
 export const CAPTURED_PREFIX = "sms:";
 
 /** Rows that point at a transaction and must follow it when a texted charge merges into the bank's row. */

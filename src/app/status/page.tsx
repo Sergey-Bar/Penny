@@ -1,0 +1,41 @@
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { AppShell, PageHeader } from "@/components/layout/app-shell";
+import { STATUS_MATRIX } from "@/lib/status-matrix";
+
+export default async function StatusPage() {
+  const t = await getTranslations("statusMatrix");
+  return (
+    <AppShell>
+      <PageHeader title={t("title")} meta={t("hint")} />
+      <div className="mx-auto w-full max-w-4xl space-y-4 px-4 pb-10 pt-3 md:px-6 lg:px-8">
+        <div className="grid gap-3 sm:grid-cols-2">
+          {STATUS_MATRIX.map((row) => (
+            <section
+              key={row.key}
+              aria-labelledby={`status-${row.key}`}
+              className="rounded-2xl border border-border bg-card p-4"
+            >
+              <h2 id={`status-${row.key}`} className="font-semibold text-strong">
+                {t(`rows.${row.key}.title`)}
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">{t(`rows.${row.key}.body`)}</p>
+              <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+                {row.links.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className="text-primary underline-offset-4 hover:underline"
+                  >
+                    {t(`links.${link.key}`)}
+                  </Link>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+        <p className="text-caption text-muted-foreground">{t("disclaimer")}</p>
+      </div>
+    </AppShell>
+  );
+}

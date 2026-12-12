@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 export function runVitestGate({ root, kind, file, project = "unit", minTests, describe = kind }) {
+  const files = Array.isArray(file) ? file : [file];
   const outDir = path.join(root, "qa", "reports");
   const rawFile = path.join(outDir, `${kind}.raw.json`);
   const summaryFile = path.join(outDir, `${kind}.json`);
@@ -18,7 +19,7 @@ export function runVitestGate({ root, kind, file, project = "unit", minTests, de
 
   const run = spawnSync(
     process.execPath,
-    [vitest, "run", file, "--project", project, "--reporter=json", `--outputFile=${rawFile}`],
+    [vitest, "run", ...files, "--project", project, "--reporter=json", `--outputFile=${rawFile}`],
     { cwd: root, encoding: "utf8", maxBuffer: 32 * 1024 * 1024 },
   );
 
@@ -38,14 +39,16 @@ export function runVitestGate({ root, kind, file, project = "unit", minTests, de
   }
 
   const normalized = (value) => String(value ?? "").replace(/\\/g, "/");
-  const inFile = (report.testResults ?? []).filter((row) => normalized(row.name).endsWith(file));
+  const inFile = (report.testResults ?? []).filter((row) =>
+    files.some((name) => normalized(row.name).endsWith(name)),
+  );
   const tests = inFile.flatMap((row) => row.assertionResults ?? []);
   const passed = tests.filter((row) => row.status === "passed").length;
   const failed = tests.filter((row) => row.status === "failed");
   const skipped = tests.filter((row) => row.status === "skipped" || row.status === "pending");
 
   const failures = [];
-  if (!inFile.length) failures.push(`${file} did not run`);
+  if (!inFile.length) failures.push(`${files.join(", ")} did not run`);
   if (tests.length < minTests) failures.push(`${tests.length} checks, minimum ${minTests}`);
   if (failed.length) failures.push(`${failed.length} check(s) failed`);
   if (skipped.length) failures.push(`${skipped.length} check(s) skipped or pending`);

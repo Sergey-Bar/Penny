@@ -1,7 +1,4 @@
-/**
- * Compound a balance with monthly deposits, a yearly gross return and deposit/balance fees.
- * Kept in its own module so `kids` and `plan` do not need to import each other.
- */
+/** Balance after `years` with monthly deposits, given yearly gross return and fees in percent. */
 export function projectBalance(
   balance: number,
   monthlyDeposit: number,

@@ -37,6 +37,24 @@ export function AccountSharesCard() {
   });
 
   const accounts = shares.data?.accounts ?? [];
+  const bulk = useMutation({
+    mutationFn: async (visibility: "private" | "totals" | "shared") => {
+      await Promise.all(
+        accounts.map((account) =>
+          setHouseholdShare({
+            accountId: account.id,
+            visibility,
+            ownerMemberId: account.ownerMemberId,
+          }),
+        ),
+      );
+    },
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ["household-shares"] });
+      toast.success(t("saved"));
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
   if (shares.isPending) {
     return (
       <div className="h-32 animate-pulse rounded-2xl bg-muted" role="status" aria-busy="true">
@@ -49,6 +67,22 @@ export function AccountSharesCard() {
     <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
       <h2 className="font-semibold text-strong">{t("title")}</h2>
       <p className="mt-1 text-sm text-muted-foreground">{t("hint")}</p>
+      {accounts.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {(["shared", "totals", "private"] as const).map((visibility) => (
+            <Button
+              key={visibility}
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={bulk.isPending}
+              onClick={() => bulk.mutate(visibility)}
+            >
+              {t(`shareAll_${visibility}`)}
+            </Button>
+          ))}
+        </div>
+      )}
       <ul className="mt-3 divide-y divide-border/60">
         {accounts.map((account) => (
           <li

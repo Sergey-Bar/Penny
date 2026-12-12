@@ -1,6 +1,6 @@
 // Per-child spending summary and investments (pure, unit-tested).
 import { IL } from "./il-defaults";
-import { projectBalance } from "./projection";
+import { projectBalance } from "./project-balance";
 
 type CostHome = "own" | "other";
 export interface ChildRow {

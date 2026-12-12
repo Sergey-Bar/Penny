@@ -71,8 +71,8 @@ function tripActual(workspaceId: number, start: string, end: string): number {
   const row = roundSums(
     getDb()
       .prepare(
-        `SELECT COALESCE(-SUM(t.personal_amount), 0) AS total FROM transactions t JOIN categories c ON c.id = t.category_id
-     WHERE t.workspace_id = ? AND t.is_excluded = 0 AND t.deleted_at IS NULL AND t.kind = 'expense' AND substr(t.date, 1, 10) BETWEEN ? AND ?
+        `SELECT COALESCE(SUM(t.spend), 0) AS total FROM v_spend_rows t JOIN categories c ON c.id = t.category_id
+     WHERE t.workspace_id = ? AND t.date BETWEEN ? AND ?
        AND (c.name = 'Travel' OR c.parent_id IN (SELECT id FROM categories WHERE workspace_id = ? AND name = 'Travel'))`,
       )
       .get(workspaceId, start, end, workspaceId) as { total: number },

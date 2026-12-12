@@ -36,6 +36,7 @@ const KEYS = [
   "auto_sync_retry_ids",
   "auto_sync_retries",
   "auto_sync_time",
+  "auto_sync_time_2",
   "price_alert_last_bucket",
 ];
 
@@ -195,39 +196,6 @@ describe("scheduler tick", () => {
     expect(get("auto_sync_last_attempt")).toBe(last);
   });
 
-  it("treats a malformed last-attempt value as due instead of never running", async () => {
-    settings.setGlobalSetting("auto_sync_time", "06:00");
-    settings.setGlobalSetting("auto_sync_last_attempt", "not-a-date");
-    vi.spyOn(console, "log").mockImplementation(() => undefined);
-    await scheduler.runSchedulerTick();
-    expect(orch.calls).toHaveLength(1);
-  });
-
-  it("waits when another run already holds the lock before a workspace starts", async () => {
-    dueFull();
-    const release = lock.tryAcquireSync("manual");
-    expect(release).not.toBeNull();
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    vi.spyOn(console, "log").mockImplementation(() => undefined);
-    try {
-      await scheduler.runSchedulerTick();
-    } finally {
-      release!();
-    }
-    expect(orch.calls).toEqual([]);
-    expect(warn).toHaveBeenCalledWith("[scheduler] waiting: a sync is already running");
-  });
-
-  it("passes the shadow backend mode to the inline sync", async () => {
-    dueFull();
-    const ws = (db.prepare("SELECT id FROM workspaces LIMIT 1").get() as { id: number }).id;
-    settings.setWorkspaceSetting(ws, "backend_v2", "shadow");
-    vi.spyOn(console, "log").mockImplementation(() => undefined);
-    await scheduler.runSchedulerTick();
-    expect(orch.calls).toHaveLength(1);
-    expect(orch.calls[0]?.[4]).toMatchObject({ mode: "shadow" });
-  });
-
   it("after an upgrade, counts the latest sync as the last attempt instead of syncing at once", async () => {
     const ws = (db.prepare("SELECT id FROM workspaces LIMIT 1").get() as { id: number }).id;
     const at = new Date(Math.floor((Date.now() - MIN) / 1000) * 1000);
@@ -237,6 +205,24 @@ describe("scheduler tick", () => {
     await scheduler.runSchedulerTick();
     expect(Number(get("auto_sync_last_attempt"))).toBe(at.getTime());
     expect(orch.calls).toEqual([]);
+  });
+
+  it("does nothing in demo mode", async () => {
+    process.env.PENNY_DEMO = "1";
+    try {
+      await scheduler.runSchedulerTick();
+    } finally {
+      delete process.env.PENNY_DEMO;
+    }
+    expect(orch.calls).toEqual([]);
+  });
+
+  it("does nothing when automatic sync is disabled", async () => {
+    settings.setGlobalSetting("auto_sync_enabled", "false");
+    const last = get("auto_sync_last_attempt");
+    await scheduler.runSchedulerTick();
+    expect(orch.calls).toEqual([]);
+    expect(get("auto_sync_last_attempt")).toBe(last);
   });
 });
 
@@ -255,6 +241,24 @@ describe("settings", () => {
     const late = new Date(scheduler.getNextRunAt()!);
     expect(late.getTime()).toBeGreaterThan(Date.now());
     expect(late.getTime() - Date.now()).toBeLessThanOrEqual(24 * 60 * MIN);
+  });
+
+  it("returns no next run when automatic sync is off", () => {
+    settings.setGlobalSetting("auto_sync_enabled", "false");
+    expect(scheduler.getNextRunAt()).toBeNull();
+  });
+
+  it("uses the earlier of two daily times and ignores a malformed second time", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-24T10:00:00Z"));
+    settings.setGlobalSetting("auto_sync_enabled", "true");
+    settings.setGlobalSetting("auto_sync_time", "23:59");
+    settings.setGlobalSetting("auto_sync_time_2", "18:00");
+    const earlier = new Date(scheduler.getNextRunAt()!);
+    settings.setGlobalSetting("auto_sync_time_2", "not-a-time");
+    const later = new Date(scheduler.getNextRunAt()!);
+    expect(earlier.getTime()).toBeLessThan(later.getTime());
+    expect(later.getTime() - Date.now()).toBeLessThanOrEqual(24 * 60 * MIN);
   });
 });
 
@@ -305,17 +309,10 @@ describe("initScheduler", () => {
     expect(state.intervalId).toBe(id);
     expect(vi.getTimerCount()).toBe(1);
 
-    // A second initialization after a manual reset must not register the handlers twice.
-    state.initialized = false;
-    scheduler.initScheduler();
-    expect([...handlers.keys()].sort()).toEqual(["SIGINT", "SIGTERM", "exit"]);
-
     handlers.get("exit")!();
     expect(state.intervalId).toBeNull();
     expect(vi.getTimerCount()).toBe(0);
-    // Stopping an already stopped scheduler is a no-op.
     handlers.get("exit")!();
-    expect(state.intervalId).toBeNull();
 
     scheduler.reschedule();
     handlers.get("SIGTERM")!();

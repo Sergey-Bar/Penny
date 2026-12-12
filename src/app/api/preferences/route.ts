@@ -15,7 +15,7 @@ const who = (request: Request, ws: number, key: unknown, actor: AppUser | null) 
 };
 const valid = (key: unknown): key is string =>
   typeof key === "string" &&
-  /^(studio|a11y|home-desktop|home-mobile|goal-focus|activation|sidebar-accounts|investments-markets|home-board|trackers|transaction-views|transactions-upcoming|card-limits|ventures|transaction-templates|transaction-defaults|import-profiles)$/.test(
+  /^(studio|a11y|home-desktop|home-mobile|goal-focus|activation|sidebar-accounts|investments-markets|home-board|trackers|transaction-views|transactions-upcoming|card-limits|ventures|transaction-templates|transaction-defaults|import-profiles|journal|beneficiary-review)$/.test(
     key,
   );
 export const GET = handle("preferences", async (request: Request) => {

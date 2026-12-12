@@ -4,7 +4,6 @@ import { ApiError } from "@/server/lib/api-error";
 import { applyCategoryHierarchy } from "../category-hierarchy";
 import { applyFamilyColors } from "../category-colors";
 import { seedCategoryKeysForWorkspace } from "../import-v2-backfill";
-
 import { getDb } from "../index";
 import { SEED_CATEGORIES } from "../seed-categories";
 import type { Workspace } from "@/lib/types";

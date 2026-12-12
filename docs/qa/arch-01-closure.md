@@ -2,20 +2,20 @@
 
 **Gap:** ARCH-01, module boundaries and dependency direction.
 **Milestone:** v2.1.
-**Status:** implementation complete; the issue is not closed until a maintainer approves the merge
-and attaches this evidence to the issue.
+**Status:** implementation and evidence are in `main` after the `origin/main` #708 merge. The issue is
+not closed until a maintainer attaches this evidence and closes it.
 
-## What changed
+## What is in main
 
-- Added `docs/architecture/domains.md`: the domain map, allowed dependency direction and the rule
-  that type-only imports may cross a boundary while value imports may not.
-- Added `scripts/qa/check-architecture.mjs` and the `check:architecture` and `check:cycles` scripts.
-  The gate fails on a new runtime cycle or a new value-import boundary violation. It reads
-  `docs/qa/architecture-baseline.json`, which is now empty.
-- Added `tests/architecture.test.ts`: import classification, runtime cycle detection, type-only
-  crossing, domain mapping and a boundary violation.
-- Removed all runtime cycles:
-  - `projectBalance` lives in `src/lib/projection.ts`; `kids` and `plan` no longer import each
+- `docs/architecture.md` records the domain map, the allowed dependency direction and the rule that
+  type-only imports may cross a boundary while value imports may not. TypeScript erases the former,
+  so it is not a runtime dependency.
+- `scripts/qa/check-architecture.mjs` rejects a new runtime cycle or a value edge that points the
+  wrong way. It is wired into `qa:all` and the CI `test` job; `check:complexity` and
+  `check:duplication` sit beside it.
+- `tests/import-graph.test.ts` and `tests/complexity.test.ts` cover the graph and the budget.
+- The runtime cycles are gone:
+  - `projectBalance` lives in `src/lib/project-balance.ts`; `kids` and `plan` no longer import each
     other.
   - `getNextRunAt` and `readSettings` live in `src/server/sync/next-run.ts`.
   - `CAPTURED_PREFIX` and `matchCapturedCharges` live in
@@ -24,59 +24,48 @@ and attaches this evidence to the issue.
   - `StoryCard` lives in `src/components/recap/story-card.ts`.
   - Tip vocabulary lives in `src/lib/tips-types.ts`.
   - `sendSpendFeedback` and `sendSyncAlerts` live in `src/server/bot/feedback-send.ts`, so the
-    bot/sync dynamic edge no longer closes a cycle.
-- Wired the gate into `qa:all` and the CI `test` job.
+    bot/sync edge no longer closes a cycle.
+- The size ratchet is `scripts/qa/complexity-budget.json`; a new file over 1,000 lines or 500
+  decision tokens fails, and the seven current offenders are a shrink-only budget.
 
 ## Evidence
 
 ```text
 npm run check:architecture
-check:architecture: 1215 files in app, components, hooks, i18n, lib, root, server domains
-check:architecture: ok, 0 new runtime cycles and 0 new boundary violations (0 known cycles allowed)
+architecture: 1252 files, 0 cycle(s), 0 layer violation(s)
 
-npm run check:cycles
-check:cycles: ok, 0 new runtime cycles across 1215 files (0 known)
+npm run check:complexity
+check:complexity: 1252 files, 32756 decisions, 7 over the hard cap
 
-npm run health:report
-code health: 1215 files, 179210 lines
-cycles: 0
-```
-
-Targeted regression tests:
-
-```text
-npm run test:unit -- tests/architecture.test.ts tests/captured-charges.test.ts tests/scheduler-core.test.ts tests/plan.test.ts
-Test Files  4 passed (4)
-Tests       34 passed (34)
+npm run check:duplication
+check:duplication: 0.53% duplicated over 1246 files
 
 npm run test:unit
-Test Files  709 passed | 1 skipped (710)
-Tests       6587 passed | 1 skipped (6588)
+Test Files  740 passed | 1 skipped (741)
+Tests       6789 passed | 1 skipped (6790)
 
 npm run test:components
-Test Files  49 passed (49)
-Tests       333 passed (333)
+Test Files  51 passed (51)
+Tests       339 passed (339)
 
 npm run test:coverage
-Statements   : 96.05%
-Branches     : 90.14%
-Functions    : 97.18%
-Lines        : 97.62%
+Statements   : 95.93%
+Branches     : 90.00%
+Functions    : 97.05%
+Lines        : 97.48%
 ```
 
-The architecture test fails before the change (the old graph had a runtime cycle) and passes after.
-The scheduler branch test was extended because moving `readSettings` and `getNextRunAt` changed its
-branch denominator; the new cases cover a malformed last attempt, a lock held before a workspace,
-shadow mode, a second exit-handler registration and an idempotent stop.
+`tests/captured-charges.test.ts`, `tests/scheduler-core.test.ts`, `tests/import-graph.test.ts`,
+`tests/complexity.test.ts` and the migration/key tests cover the moved modules. The full
+`npm run qa:all` is green on the merge commit.
 
 ## Rollback
 
-The changes are pure moves plus gates. Revert the PR to restore the old imports; no schema, data or
-API change. The baseline file can be regenerated with
-`npm run check:architecture -- --update-baseline`, but doing so only to admit a new cycle is not an
-acceptable rollback.
+The changes are pure moves plus gates. Revert the merge or the specific commits to restore the old
+imports; no schema, data or API change. Do not widen `complexity-budget.json` or add a boundary
+exception merely to make a new coupling pass.
 
 ## Not in this row
 
-Complexity budgets and god-file splits are ARCH-02 and UX-10. The code-health report still lists
-the largest files; this row does not claim those are fixed.
+Splitting the remaining god components is UX-10/ARCH-02; this row only proves the dependency graph
+and the size ratchet. The code-health report still lists the largest files.

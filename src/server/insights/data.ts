@@ -9,6 +9,8 @@ import { createManualRecurring } from "./manual-recurring";
 import { projectInstallments, type ProjectedPayment } from "./installments";
 import { findAnomalies, type Anomaly } from "./anomalies";
 import { upcomingBillingDates, type CardForecastInput } from "./forecast";
+import { listInsightState } from "../db/queries/insight-state";
+import { applyRecurringReview } from "@/lib/recurring-review";
 
 interface Row {
   id: number;
@@ -26,7 +28,14 @@ interface Row {
   provider: string;
 }
 
-function loadRows(workspaceId: number): Row[] {
+function excludeClause(column: string, accounts: string[]) {
+  return accounts.length
+    ? { sql: ` AND ${column} NOT IN (${accounts.map(() => "?").join(",")})`, params: accounts }
+    : { sql: "", params: [] as string[] };
+}
+
+function loadRows(workspaceId: number, excludeAccounts: string[] = []): Row[] {
+  const excluded = excludeClause("t.account_number", excludeAccounts);
   return (
     getDb()
       .prepare(
@@ -38,9 +47,9 @@ function loadRows(workspaceId: number): Row[] {
        FROM transactions t LEFT JOIN categories c ON t.category_id = c.id
        WHERE t.workspace_id = ? AND t.status = 'completed' AND t.kind = 'expense' AND t.is_excluded = 0
          AND t.deleted_at IS NULL
-         AND UPPER(COALESCE(t.charged_currency, t.original_currency, 'ILS')) = 'ILS'`,
+         AND UPPER(COALESCE(t.charged_currency, t.original_currency, 'ILS')) = 'ILS'${excluded.sql}`,
       )
-      .all(workspaceId)
+      .all(workspaceId, ...excluded.params)
       // Synced dates are stored as Israeli days (migration 073); israelDay is a no-op on those and still converts any
       // instant-style date from an older import path.
       .map((r) => {
@@ -51,16 +60,24 @@ function loadRows(workspaceId: number): Row[] {
 }
 
 /** Pending card charges, net of pending refunds: not on a statement yet, so they land on each card's next bill. */
-function loadPendingByAccount(workspaceId: number): Map<string, number> {
+function loadPendingByAccount(
+  workspaceId: number,
+  excludeAccounts: string[] = [],
+): Map<string, number> {
+  const excluded = excludeClause("account_number", excludeAccounts);
   const rows = getDb()
     .prepare(
       `SELECT account_number as account, charged_amount as amount, provider
        FROM transactions
        WHERE workspace_id = ? AND status = 'pending' AND kind = 'expense' AND is_excluded = 0
          AND deleted_at IS NULL
-         AND UPPER(COALESCE(charged_currency, original_currency, 'ILS')) = 'ILS'`,
+         AND UPPER(COALESCE(charged_currency, original_currency, 'ILS')) = 'ILS'${excluded.sql}`,
     )
-    .all(workspaceId) as { account: string; amount: number; provider: string }[];
+    .all(workspaceId, ...excluded.params) as {
+    account: string;
+    amount: number;
+    provider: string;
+  }[];
   const byAccount = new Map<string, number>();
   for (const r of rows) {
     if (!isCardProvider(r.provider)) continue;
@@ -105,14 +122,19 @@ export function loadInsights(
   workspaceId: number,
   today: string,
   fallbackBillingDay = 10,
+  excludeAccounts: string[] = [],
 ): Insights {
-  const rows = loadRows(workspaceId);
+  const rows = loadRows(workspaceId, excludeAccounts);
   // Scrapers store expenses negative; refunds (positive) are kept so recurring detection can ignore them.
   const norm = rows.map((r) => ({ ...r, merchant: normalizeMerchant(r.description) }));
 
   // Installment plans are projected separately; as monthly charges they would also look like subscriptions.
   // Series the person made by hand own their attached charges; detection only looks at the rest.
-  const manual = createManualRecurring(getDb(), workspaceId).forInsights();
+  const manualAll = createManualRecurring(getDb(), workspaceId).forInsights();
+  const manual = {
+    ...manualAll,
+    series: manualAll.series.filter((s) => !excludeAccounts.includes(s.account)),
+  };
   const detected = detectRecurring(
     norm
       .filter((r) => !(r.total != null && r.total > 1) && !manual.owned.has(r.id))
@@ -136,7 +158,11 @@ export function loadInsights(
       );
       return last ? { ...s, billingLagDays: daysBetween(last.date, last.billingDate) } : s;
     });
-  const series: Series[] = [...detected, ...manual.series];
+  const series: Series[] = applyRecurringReview(
+    [...detected, ...manual.series],
+    listInsightState(workspaceId),
+    today,
+  );
 
   const installments = projectInstallments(
     norm
@@ -179,7 +205,7 @@ export function loadInsights(
     .sort((a, b) => b.total - a.total)
     .slice(0, 5);
 
-  const pending = loadPendingByAccount(workspaceId);
+  const pending = loadPendingByAccount(workspaceId, excludeAccounts);
   // Only cards have bills; bank-account debits are spending but not part of a card forecast.
   const cardRows = rows.filter((r) => isCardProvider(r.provider));
   const accounts = [...new Set([...cardRows.map((r) => r.account), ...pending.keys()])].sort(

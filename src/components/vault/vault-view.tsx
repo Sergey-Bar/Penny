@@ -42,6 +42,9 @@ const CATEGORIES = [
   "pension",
   "contract",
   "receipt",
+  "estate",
+  "legacy",
+  "care",
   "other",
 ] as const;
 

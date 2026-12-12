@@ -12,7 +12,7 @@ import path from "node:path";
 const ROOT = path.resolve(import.meta.dirname, "..");
 const ROOTS = [path.join(ROOT, "tests"), path.join(ROOT, "e2e")];
 const EXTENSIONS = new Set([".ts", ".tsx", ".mts", ".cts", ".mjs"]);
-const QUARANTINE = /\/\/\s*quarantine:\s*#\d+/i;
+const QUARANTINE = /\/\/\s*quarantine:\s*#(\d+)\s+until\s+(\d{4}-\d{2}-\d{2})/i;
 
 function walk(dir) {
   if (!fs.existsSync(dir)) return [];
@@ -29,7 +29,9 @@ const failures = [];
 
 for (const file of ROOTS.flatMap(walk)) {
   const relative = path.relative(ROOT, file).replace(/\\/g, "/");
-  const lines = fs.readFileSync(file, "utf8").split(/\r?\n/);
+  const source = fs.readFileSync(file, "utf8");
+  const lines = source.split(/\r?\n/);
+  const today = new Date().toISOString().slice(0, 10);
 
   lines.forEach((line, index) => {
     // Comments and string literals are not test declarations.
@@ -44,7 +46,13 @@ for (const file of ROOTS.flatMap(walk)) {
 
     const clean = lines[index].replace(/\/\/.*$/, "");
     const previous = index > 0 ? lines[index - 1] : "";
-    if (QUARANTINE.test(lines[index]) || QUARANTINE.test(previous)) return;
+    const quarantine = lines[index].match(QUARANTINE) ?? previous.match(QUARANTINE);
+    if (quarantine) {
+      if (quarantine[2] < today) {
+        failures.push(`${location}: quarantine #${quarantine[1]} expired on ${quarantine[2]}`);
+      }
+      return;
+    }
 
     const inside = clean.slice(clean.indexOf("(") + 1, clean.lastIndexOf(")"));
     // test.skip(isMobile, "reason") and test.skipIf(condition) are guards, not hidden tests.

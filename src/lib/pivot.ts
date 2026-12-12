@@ -84,3 +84,25 @@ export function buildPivot(
 /** Column totals across the top-level rows. */
 export const pivotTotals = (rows: PivotRow[], n: number) =>
   Array.from({ length: n }, (_, i) => rows.reduce((s, r) => s + r.amounts[i], 0));
+
+const csvCell = (value: string | number) => {
+  const text = String(value);
+  return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+};
+
+/** Flat CSV of the pivot, including each group's child categories, for a spreadsheet or accountant. */
+export function pivotCsv(months: string[], rows: PivotRow[]): string {
+  const header = ["Category", ...months, "Total", "Average"];
+  const lines = [header.map(csvCell).join(",")];
+  const add = (row: PivotRow, depth: 0 | 1) =>
+    lines.push(
+      [depth ? `  ${row.name}` : row.name, ...row.amounts, row.total, row.average]
+        .map(csvCell)
+        .join(","),
+    );
+  for (const row of rows) {
+    add(row, 0);
+    for (const child of row.children) add(child, 1);
+  }
+  return `${lines.join("\n")}\n`;
+}

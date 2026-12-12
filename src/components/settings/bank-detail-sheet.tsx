@@ -117,6 +117,15 @@ function SheetBody({
                     })
                   : translateProviderBlurb(info.id, info.blurb, tBanks)}
             </SheetDescription>
+            <p className="mt-1 text-xs text-muted-foreground">{t("regionPrice")}</p>
+            {connected?.consentedAt && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                {t("consentRecord", {
+                  date: connected.consentedAt.slice(0, 10),
+                  by: connected.consentedBy ?? "household",
+                })}
+              </p>
+            )}
             {info.domain && (
               <a
                 href={`https://${info.domain}`}

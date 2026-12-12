@@ -18,6 +18,7 @@ import {
   getSpendingTypeSplit,
 } from "@/server/db/queries/overview";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { viewerExcludedAccounts } from "@/server/lib/account-privacy";
 import { getPlan } from "@/server/db/queries/plan";
 import type { OverviewPayload } from "@/lib/types";
 
@@ -45,7 +46,8 @@ export const GET = handle("overview", async (request: Request) => {
     startDay,
   );
   const r = shiftRange(cal, startDay);
-  const split = getSpendingTypeSplit(workspaceId, r);
+  const hidden = viewerExcludedAccounts(request, workspaceId).hidden;
+  const split = getSpendingTypeSplit(workspaceId, r, hidden);
   const payload: OverviewPayload = {
     period: {
       kind,
@@ -55,12 +57,12 @@ export const GET = handle("overview", async (request: Request) => {
       to: r.to,
       months: r.months,
     },
-    totals: getPeriodTotals(workspaceId, r),
-    previous: getPeriodTotals(workspaceId, prev),
-    lastYear: getPeriodTotals(workspaceId, ly),
-    monthly: getMonthlyFlow(workspaceId, r, startDay),
+    totals: getPeriodTotals(workspaceId, r, hidden),
+    previous: getPeriodTotals(workspaceId, prev, hidden),
+    lastYear: getPeriodTotals(workspaceId, ly, hidden),
+    monthly: getMonthlyFlow(workspaceId, r, startDay, hidden),
     ...split,
-    categories: getCategoryRows(workspaceId, r, prev, ly, startDay),
+    categories: getCategoryRows(workspaceId, r, prev, ly, startDay, hidden),
   };
   return NextResponse.json(payload);
 });

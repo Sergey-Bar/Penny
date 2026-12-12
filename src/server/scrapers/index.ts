@@ -15,7 +15,6 @@ import { preparePage } from "./user-agent";
 import { SYNC_ERRORS } from "@/lib/sync-errors";
 import { redact, redactKnownSecrets } from "@/server/lib/redact";
 import type { BankProvider } from "@/lib/types";
-import { getWorkspaceSetting } from "../db/queries/settings";
 
 const PROVIDER_MAP: Record<string, CompanyTypes> = {
   isracard: CompanyTypes.isracard,
@@ -237,6 +236,11 @@ interface ScrapeBankOptions {
    * popup for just that one provider.
    */
   manualTwoFactor?: boolean;
+  /**
+   * The workspace's `scraper_show_browser` setting, read by the caller. Keeping the setting out of
+   * this module lets the whole scraper run in an isolated process without opening the database.
+   */
+  workspaceShowBrowser?: boolean;
 }
 
 export async function scrapeBank(
@@ -246,8 +250,7 @@ export async function scrapeBank(
   startDate: Date,
   options: ScrapeBankOptions = {},
 ): Promise<ScrapeResult> {
-  const workspaceShowBrowser = getWorkspaceSetting(workspaceId, "scraper_show_browser") === "true";
-  const showBrowser = options.manualTwoFactor === true || workspaceShowBrowser;
+  const showBrowser = options.manualTwoFactor === true || options.workspaceShowBrowser === true;
   const MAX_ATTEMPTS = 2;
   let lastError: unknown = null;
 

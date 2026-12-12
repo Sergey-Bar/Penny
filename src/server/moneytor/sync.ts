@@ -2,7 +2,7 @@ import "server-only";
 
 import { israelToday } from "@/server/lib/date-utils";
 import { utcDay } from "@/lib/dates";
-import { convertToIls } from "@/lib/fx-convert";
+import { convertToIls, normalizeCharge } from "@/lib/fx-convert";
 import type { DailyRates } from "@/lib/fx-markup";
 import { linkExternalAccount } from "@/server/lib/external-identity";
 import { redact } from "@/server/lib/redact";
@@ -15,17 +15,11 @@ import {
   type MoneytorTransaction,
 } from "./client";
 
-function chargedInIls(amount: number, currency: string, date: string, rates: DailyRates): number {
-  const code = currency.trim().toUpperCase() || "ILS";
-  const converted = convertToIls(amount, code, rates, date.slice(0, 10));
-  if (converted == null) throw new Error(`No ${code}→ILS rate for ${date.slice(0, 10)}.`);
-  return converted;
-}
-
 function mapMoneytorTransaction(txn: MoneytorTransaction, rates: DailyRates): ScrapedTransaction {
   const currency = txn.currency.toUpperCase();
   const chargedCurrency = (txn.chargedCurrency ?? currency).toUpperCase();
   const chargedAmount = txn.chargedAmount ?? txn.amount;
+  const charge = normalizeCharge(chargedAmount, chargedCurrency, rates, txn.date.slice(0, 10));
   return {
     type: "normal",
     identifier: txn.id,
@@ -33,8 +27,8 @@ function mapMoneytorTransaction(txn: MoneytorTransaction, rates: DailyRates): Sc
     processedDate: txn.date,
     originalAmount: txn.amount,
     originalCurrency: currency,
-    chargedAmount: chargedInIls(chargedAmount, chargedCurrency, txn.date, rates),
-    chargedCurrency: "ILS",
+    chargedAmount: charge.chargedAmount,
+    chargedCurrency: charge.chargedCurrency,
     description: txn.description,
     memo: txn.memo ?? undefined,
     status: txn.status,
@@ -106,12 +100,20 @@ export async function connectMoneytor(
         ],
         today,
       ));
+    const warnings: string[] = [];
     for (const txn of transactions) {
       const account = accounts.get(txn.assetId);
-      if (account) account.transactions.push(mapMoneytorTransaction(txn, rates));
+      if (account) {
+        const mapped = mapMoneytorTransaction(txn, rates);
+        if (mapped.chargedCurrency !== "ILS") {
+          warnings.push(
+            `No ${mapped.chargedCurrency}→ILS rate for ${txn.date.slice(0, 10)}; kept ${mapped.chargedCurrency}.`,
+          );
+        }
+        account.transactions.push(mapped);
+      }
     }
 
-    const warnings: string[] = [];
     const scraped: ScrapedAccount[] = assets.map((asset) => {
       const account = accounts.get(asset.id)!;
       const kind = accountKind(asset);

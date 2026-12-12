@@ -15,6 +15,9 @@ export const VAULT_CATEGORIES = [
   "pension",
   "contract",
   "receipt",
+  "estate",
+  "legacy",
+  "care",
   "other",
 ] as const;
 export type VaultCategory = (typeof VAULT_CATEGORIES)[number];

@@ -736,6 +736,15 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/insights/recurring/review": {
+    "methods": ["POST"],
+    "roles": {
+      "POST": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/insurance": {
     "methods": ["GET", "POST"],
     "roles": {
@@ -780,6 +789,37 @@
     "methods": ["GET"],
     "roles": {
       "GET": ["admin"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/budgets/members": {
+    "methods": ["GET", "POST", "DELETE"],
+    "roles": {
+      "GET": ["admin"],
+      "POST": ["admin"],
+      "DELETE": ["admin"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/integrations/email": {
+    "methods": ["GET", "POST", "DELETE"],
+    "roles": {
+      "GET": ["admin"],
+      "POST": ["admin"],
+      "DELETE": ["admin"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/integrations/email/poll": {
+    "methods": ["POST"],
+    "roles": {
+      "POST": ["admin"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
@@ -966,6 +1006,15 @@
     "methods": ["GET"],
     "roles": {
       "GET": ["admin"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/ops/rotate-key": {
+    "methods": ["POST"],
+    "roles": {
+      "POST": ["admin"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,

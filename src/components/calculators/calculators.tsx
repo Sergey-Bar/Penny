@@ -12,6 +12,7 @@ import {
   LineChart,
   Percent,
   Scale,
+  ShieldCheck,
   Sprout,
   Wallet,
 } from "lucide-react";
@@ -54,6 +55,7 @@ const HUB = [
     key: "life",
     items: [
       { href: "/car", key: "car", Icon: Car },
+      { href: "/calculators/reserve", key: "reserve", Icon: ShieldCheck },
       { href: "/fi", key: "takeHome", Icon: Wallet },
       { href: "/fi", key: "fees", Icon: Banknote },
     ],

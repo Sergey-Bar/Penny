@@ -42,9 +42,12 @@ rejected; a 5xx is not cached.
 
 ## Pagination, sort and filter
 
-List routes that paginate declare their own default limit, maximum and allowed sort keys; an unknown
-sort key or out-of-range page is a 4xx, not silently ignored. A single shared list contract is still
-tracked by API-04; until then this page does not claim one.
+List routes use the shared contract in `src/server/lib/http/list.ts`. A route declares a default and
+maximum page size, the sort keys it can order by and the default order. `limit`, `offset`, `sort`
+and `order` outside that contract return a 400 with `invalid_limit`, `invalid_offset`,
+`invalid_sort` or `invalid_order`; a hand-edited URL never reaches SQL as NaN or an unknown ORDER
+BY column. `/api/transactions` and `/api/inbox` use it today, and the inbox response returns the
+applied `limit`/`offset`.
 
 ## Versioning
 

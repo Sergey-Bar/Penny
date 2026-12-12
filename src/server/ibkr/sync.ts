@@ -1,7 +1,7 @@
 import "server-only";
 
 import { utcDay } from "@/lib/dates";
-import { convertToIls } from "@/lib/fx-convert";
+import { convertToIls, normalizeCharge } from "@/lib/fx-convert";
 import type { DailyRates } from "@/lib/fx-markup";
 import { israelToday } from "@/server/lib/date-utils";
 import { linkExternalAccount } from "@/server/lib/external-identity";
@@ -9,13 +9,6 @@ import { redact } from "@/server/lib/redact";
 import { dailyRates } from "@/server/insights/fx-rates";
 import type { ScrapeResult, ScrapedSecurity, ScrapedTransaction } from "@/server/scrapers/types";
 import { IbkrClient, IbkrError } from "./client";
-
-function chargedInIls(amount: number, currency: string, date: string, rates: DailyRates): number {
-  const code = currency.trim().toUpperCase() || "ILS";
-  const converted = convertToIls(amount, code, rates, date.slice(0, 10));
-  if (converted == null) throw new Error(`No ${code}→ILS rate for ${date.slice(0, 10)}.`);
-  return converted;
-}
 
 /** IBKR Flex: cash movements become transactions; positions become securities. */
 export async function connectIbkr(
@@ -64,8 +57,13 @@ export async function connectIbkr(
     const rates =
       options.rates ??
       (await dailyRates([...new Set([...cashCurrencies, ...positionCurrencies])], today));
+    const warnings: string[] = [];
     const transactions: ScrapedTransaction[] = cashRows.map((cash, index) => {
       const currency = cash.currency.toUpperCase();
+      const charge = normalizeCharge(cash.amount, currency, rates, cash.date.slice(0, 10));
+      if (charge.missingRate) {
+        warnings.push(`No ${currency}→ILS rate for ${cash.date.slice(0, 10)}; kept ${currency}.`);
+      }
       return {
         type: "normal",
         identifier: `ibkr-cash-${cash.date}-${index}`,
@@ -73,8 +71,8 @@ export async function connectIbkr(
         processedDate: cash.date,
         originalAmount: cash.amount,
         originalCurrency: currency,
-        chargedAmount: chargedInIls(cash.amount, currency, cash.date, rates),
-        chargedCurrency: "ILS",
+        chargedAmount: charge.chargedAmount,
+        chargedCurrency: charge.chargedCurrency,
         description: cash.description || "IBKR cash movement",
         memo: "Interactive Brokers Flex",
         status: "completed",
@@ -105,6 +103,7 @@ export async function connectIbkr(
       accounts: [{ accountNumber, transactions, balanceOnly: transactions.length === 0 }],
       securities,
       securitiesAccounts: [accountNumber],
+      ...(warnings.length > 0 ? { warning: warnings.join(" ") } : {}),
     };
   } catch (error) {
     if (error instanceof IbkrError) {

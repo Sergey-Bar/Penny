@@ -1,11 +1,11 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { translateCategoryName } from "@/lib/i18n-data";
 import { DataState } from "@/components/ui/data-state";
 import { useLocale, useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { getInsights, listIntegrations, type InsightsPayload } from "@/lib/api";
+import { getInsights, listIntegrations, reviewRecurring, type InsightsPayload } from "@/lib/api";
 import { shekels } from "@/lib/money";
 import { BalanceForecastCard } from "./balance-forecast-card";
 import { AccountForecastCard } from "./account-forecast-card";
@@ -242,6 +242,12 @@ function Subscriptions({ data, money }: { data: InsightsPayload; money: (n: numb
     timeZone: "UTC",
   });
   const rel = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  const qc = useQueryClient();
+  const review = useMutation({
+    mutationFn: ({ merchant, action }: { merchant: string; action: "keep" | "ignore" }) =>
+      reviewRecurring(merchant, action),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["insights"] }),
+  });
   // Soonest charge first, so the list reads as "what's next".
   const rows = data.series
     .map((s) => ({ s, next: nthCharge(s.cadence, s.lastDate, 1) }))
@@ -313,8 +319,73 @@ function Subscriptions({ data, money }: { data: InsightsPayload; money: (n: numb
                                 from: money(s.priceChange.from),
                                 to: money(s.priceChange.to),
                               })}
+                              {s.priceChange.to < s.priceChange.from && (
+                                <>
+                                  {" "}
+                                  ·{" "}
+                                  {t("measuredSaving", {
+                                    amount: money(
+                                      (s.priceChange.from - s.priceChange.to) *
+                                        PER_MONTH[s.cadence] *
+                                        12,
+                                    ),
+                                  })}
+                                </>
+                              )}
                             </p>
                           )}
+                          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                            {s.reviewAfter && (
+                              <span
+                                className={
+                                  s.reviewAfter <= today
+                                    ? `text-[var(--status-heads-up)]`
+                                    : "text-muted-foreground"
+                                }
+                              >
+                                {s.reviewAfter <= today
+                                  ? t("reviewDue")
+                                  : t("reviewedUntil", { date: s.reviewAfter })}
+                              </span>
+                            )}
+                            {s.status === "candidate" && (
+                              <>
+                                <button
+                                  type="button"
+                                  className="min-h-6 underline decoration-dotted underline-offset-2"
+                                  disabled={review.isPending}
+                                  onClick={() =>
+                                    review.mutate({ merchant: s.merchant, action: "keep" })
+                                  }
+                                >
+                                  {t("keepSubscription")}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="min-h-6 underline decoration-dotted underline-offset-2"
+                                  disabled={review.isPending}
+                                  onClick={() =>
+                                    review.mutate({ merchant: s.merchant, action: "ignore" })
+                                  }
+                                >
+                                  {t("notSubscription")}
+                                </button>
+                              </>
+                            )}
+                            {s.status !== "candidate" &&
+                              (!s.reviewAfter || s.reviewAfter <= today) && (
+                                <button
+                                  type="button"
+                                  className="min-h-6 underline decoration-dotted underline-offset-2"
+                                  disabled={review.isPending}
+                                  onClick={() =>
+                                    review.mutate({ merchant: s.merchant, action: "keep" })
+                                  }
+                                >
+                                  {t("keepSubscription")}
+                                </button>
+                              )}
+                          </div>
                         </div>
                         <div className="flex shrink-0 flex-col items-end gap-1">
                           <span className="font-semibold tabular-nums">

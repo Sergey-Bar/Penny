@@ -1,7 +1,9 @@
 # Key management and rotation design
 
-**Status:** design for DB-02 and DB-03. No behaviour change is shipped by this document.
-**Owners:** crypto, security, release.
+**Status:** implemented in `main` by `origin/main` #708. This document is the design rationale.
+**Code:** `src/server/lib/key-store.ts`, `src/server/lib/owner-only-file.ts`,
+`src/server/db/rotate-key.ts`, `src/server/lib/app-lock.ts`, plus the key-store, rotation and
+migration tests. **Owners:** crypto, security, release.
 **Related:** `docs/security.md`, `docs/qa/asvs-l2.md`, `docs/qa/internal-security-validation.md`.
 
 ## Current state

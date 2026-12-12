@@ -3,9 +3,9 @@ import { NextResponse } from "next/server";
 import {
   defaultLabelForProvider,
   getBankCredentials,
-  getBankCredentialMeta,
   saveBankCredentials,
 } from "@/server/db/queries/bank-credentials";
+import { currentCredentialOwner, visibleCredentialMeta } from "@/server/lib/credential-access";
 import { BANK_PROVIDERS } from "@/lib/types";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { demoBlockedResponse, demoWorkspaceBlockedResponse } from "@/server/demo/guard";
@@ -41,7 +41,8 @@ export const POST = handle("setup/bank", async (request: Request) => {
   if (credentialId !== undefined && (!Number.isSafeInteger(credentialId) || credentialId <= 0))
     return NextResponse.json({ success: false, message: "Invalid credential" }, { status: 400 });
 
-  const meta = credentialId !== undefined ? getBankCredentialMeta(workspaceId, credentialId) : null;
+  const meta =
+    credentialId !== undefined ? visibleCredentialMeta(request, workspaceId, credentialId) : null;
   if (credentialId !== undefined && !meta) {
     return NextResponse.json({ success: false, message: "Credential not found" }, { status: 404 });
   }
@@ -94,6 +95,9 @@ export const POST = handle("setup/bank", async (request: Request) => {
     const id = saveBankCredentials(workspaceId, provider, merged, {
       credentialId,
       label,
+      // A new credential belongs to the signed-in member; an update keeps the stored owner.
+      ownerProfileId:
+        credentialId === undefined ? currentCredentialOwner(request, workspaceId) : undefined,
       requiresManualTwoFactor:
         typeof body.requiresManualTwoFactor === "boolean"
           ? body.requiresManualTwoFactor

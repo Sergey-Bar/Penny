@@ -18,7 +18,11 @@ import {
   Car,
   MessageCircleQuestion,
   ScrollText,
+  NotebookPen,
   ListChecks,
+  HeartHandshake,
+  IdCard,
+  Scale,
   Target,
   HandCoins,
   Rocket,
@@ -133,6 +137,10 @@ const EXTRA_NAV_PAGES = [
   item("/learn", "learn", GraduationCap),
   item("/trash", "trash", Wrench),
   item("/reconciliation", "reconciliation", ListChecks),
+  item("/journal", "journal", NotebookPen),
+  item("/beneficiaries", "beneficiaries", HeartHandshake),
+  item("/status", "status", IdCard),
+  item("/rights", "rights", Scale),
   item("/accounts/portfolios", "portfolios", Layers),
   item("/debt", "debt", HandCoins),
   item("/housing", "housing", Building2),
@@ -143,6 +151,7 @@ const EXTRA_NAV_PAGES = [
   item("/household", "household", Users),
   item("/settings", "settings", Settings),
   item("/help", "help", MessageCircleQuestion),
+  item("/trust", "trust", ShieldCheck),
 ];
 
 /** One generated index for /more, the command palette and the route-list test. */

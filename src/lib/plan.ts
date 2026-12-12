@@ -1,7 +1,7 @@
 import { parseKids, type KidPlan } from "./kids";
 import { normalizeBudgetSchedule, type BudgetSchedule } from "./finance-period";
 import { parsePet, type PetSettings } from "./pet";
-import { projectBalance } from "./projection";
+import { projectBalance } from "./project-balance";
 
 export { projectBalance };
 

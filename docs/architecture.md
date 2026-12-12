@@ -30,6 +30,26 @@ Telegram, phone access) is opt-in and has a local fallback.
 `src/lib/api.ts` is the browser client for the API and is the one exception to the "lib may not
 import server" rule: it is the client boundary, not a server module.
 
+## Import graph and gates
+
+`npm run check:architecture` builds the import graph from the TypeScript AST and fails on a runtime
+cycle or a layer violation; `npm run check:cycles` runs the cycle check alone. Both write
+`qa/reports/architecture.json`. `npm run health:report` writes the same cycle set into the code-health
+scorecard, so the two reports cannot disagree.
+
+Cycle exclusions are explicit, not inferred:
+
+- `import type`, `export type`, `export { type X } from` and inline `import("...").T` annotations are
+  type-only and are not runtime dependencies.
+- `import("...")` calls inside a function are deferred: they load after evaluation, so they cannot
+  create an initialization cycle. They still count for layer direction.
+- a file importing itself is never a dependency and is dropped.
+- everything else is a static runtime edge and a cycle there is a failure.
+
+Layer direction is checked on static and deferred edges. `src/lib/api.ts` is the documented exception:
+it is the browser client boundary, so it may name server types for the contract. A runtime import
+from `src/lib` to `src/server` anywhere else is a violation.
+
 ## Domain modules
 
 - `src/server/finance` - facts, normalized views, integrity, pairing, reconciliation.

@@ -1,9 +1,10 @@
-import "server-only";
+// Built-in category seed data. Kept outside the workspace query module so the color defaults in
+// `category-colors.ts` can read it without importing a query module (which would create a cycle).
 
 // Cumulative seed list reflecting migrations 001 + 006 (removed "Other")
 // + 008 (added "Salary", kind column) + 010 (brighter colors)
 // + 011 (added 7 more) + 014 (Sports & Hobbies + descriptions). Keep in sync.
-interface SeedCategory {
+export interface SeedCategory {
   name: string;
   color: string;
   icon: string;

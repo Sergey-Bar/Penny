@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { convertToIls, displayMoney, fxGainLoss } from "@/lib/fx-convert";
+import { convertToIls, displayMoney, fxGainLoss, normalizeCharge } from "@/lib/fx-convert";
 
 const rates = {
   USD: [
@@ -17,6 +17,24 @@ describe("FX conversion", () => {
   it("returns null when no rate exists instead of zero", () => {
     expect(convertToIls(100, "USD", rates, "2026-04-30")).toBeNull();
     expect(convertToIls(100, "EUR", rates, "2026-05-02")).toBeNull();
+  });
+
+  it("normalizes a charge and keeps the foreign amount when the rate is missing", () => {
+    expect(normalizeCharge(-100, "usd", rates, "2026-05-02")).toEqual({
+      chargedAmount: -350,
+      chargedCurrency: "ILS",
+      missingRate: false,
+    });
+    expect(normalizeCharge(-100, "EUR", rates, "2026-05-02")).toEqual({
+      chargedAmount: -100,
+      chargedCurrency: "EUR",
+      missingRate: true,
+    });
+    expect(normalizeCharge(50, "ILS", rates, "2026-05-02")).toEqual({
+      chargedAmount: 50,
+      chargedCurrency: "ILS",
+      missingRate: false,
+    });
   });
 
   it("describes both sides of a display amount", () => {

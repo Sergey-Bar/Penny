@@ -36,26 +36,24 @@ npm run check:architecture   # domains, runtime cycles, boundary direction
 npm run check:cycles         # runtime cycles only
 ```
 
-Both commands read `docs/qa/architecture-baseline.json`. The baseline is a ratchet:
+`check:architecture` is a hard gate: a new runtime cycle or a boundary violation fails. The size and
+duplication ratchets live in `check:complexity` (`scripts/qa/complexity-budget.json`) and
+`check:duplication` (`scripts/qa/duplication-budget.json`); a new offender fails and a known file
+may not grow.
 
-- A new runtime cycle or a new boundary violation fails the gate.
-- A fixed cycle is reported. Run `npm run check:architecture -- --update-baseline` to record the
-  improvement and make the ratchet tighter.
-- Never add an entry to the baseline to make a new coupling pass. Move the shared code instead.
-
-The code-health report (`npm run health:report`) still lists type-only and self edges. Those are
-tracked separately and do not block a build; a runtime cycle does.
+The code-health report (`npm run health:report`) tracks decision tokens and the largest files. Those
+are budgets, not a reason to add a second copy of the logic.
 
 ## Known runtime cycles
 
-None. The last two were removed by extracting `SEED_CATEGORIES` into
-`src/server/db/seed-categories.ts` and by moving the captured-charge merge into
-`src/server/db/queries/captured-charges.ts`. The earlier pair used `projectBalance` from
-`src/lib/projection.ts` and `getNextRunAt` from `src/server/sync/next-run.ts`.
+None. `projectBalance` lives in `src/lib/project-balance.ts`; `SEED_CATEGORIES` in
+`src/server/db/seed-categories.ts`; the captured-charge merge in
+`src/server/db/queries/captured-charges.ts`; and `getNextRunAt` in
+`src/server/sync/next-run.ts`.
 
 ## Review
 
 - Add a new domain only with an owner, a purpose and an entry in this table.
-- A PR that adds a boundary exception or a baseline entry needs a written reason and a removal plan.
+- A PR that adds a boundary exception needs a written reason and a removal plan.
 - Re-run `check:architecture` after any move or split; the map is part of the build, not a one-time
   document.

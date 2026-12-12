@@ -34,6 +34,7 @@ export const EXPORTED_TABLES = [
   "merchant_categories",
   "generic_descriptions",
   "budgets",
+  "member_budgets",
   "budget_lines",
   "budget_periods",
   "assets",

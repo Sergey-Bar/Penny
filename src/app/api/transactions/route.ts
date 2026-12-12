@@ -5,6 +5,8 @@ import { ownerScopeFromParam } from "@/server/lib/account-owners";
 import { queryTransactions, type TransactionKindFilter } from "@/server/db/queries/transactions";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { viewerHiddenRows } from "@/server/lib/account-privacy";
+import { parseListQuery } from "@/server/lib/http/list";
+import { TRANSACTION_SORT_FIELDS } from "@/lib/transaction-sort";
 
 function parseKind(raw: string | null): TransactionKindFilter | undefined {
   if (raw === "expense" || raw === "income" || raw === "all") {
@@ -23,6 +25,13 @@ function intParam(raw: string | null): number | undefined {
 export const GET = handle("transactions", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   const { searchParams } = new URL(request.url);
+  const list = parseListQuery(request.url, {
+    defaultLimit: 50,
+    maxLimit: 200,
+    allowedSort: TRANSACTION_SORT_FIELDS,
+    defaultSort: "date",
+    defaultOrder: "desc",
+  });
 
   // Support multi-id filter ("?categoryIds=1&categoryIds=2") for parent
   // category drilldowns (parent expands to its children client-side).
@@ -42,10 +51,10 @@ export const GET = handle("transactions", async (request: Request) => {
     search: searchParams.get("search") ?? undefined,
     category: searchParams.has("category") ? intParam(searchParams.get("category")) : undefined,
     categoryIds: categoryIds.length > 0 ? categoryIds : undefined,
-    sort: searchParams.get("sort") ?? undefined,
-    order: (searchParams.get("order") as "asc" | "desc") ?? undefined,
-    limit: intParam(searchParams.get("limit")),
-    offset: intParam(searchParams.get("offset")),
+    sort: list.sort,
+    order: list.order,
+    limit: list.limit,
+    offset: list.offset,
     kind: parseKind(searchParams.get("kind")),
     provider: searchParams.get("provider") ?? undefined,
     credentialIds: credentialIds.length > 0 ? credentialIds : undefined,

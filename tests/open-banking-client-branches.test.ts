@@ -370,8 +370,12 @@ describe("open banking connect branches", () => {
 
     mockFetch(usd);
     const missing = await connectOpenBanking({ baseUrl: BASE, token: "tok" }, START);
-    expect(missing.success).toBe(false);
-    expect(missing.errorMessage).toMatch(/No USD.*ILS rate/);
+    expect(missing.success).toBe(true);
+    expect(missing.accounts[0].transactions[0]).toMatchObject({
+      chargedAmount: 1,
+      chargedCurrency: "USD",
+    });
+    expect(missing.warning).toMatch(/No USD.*ILS rate/);
 
     mockFetch((input) => {
       const url = new URL(input);

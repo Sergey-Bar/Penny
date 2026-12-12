@@ -336,6 +336,15 @@ export interface Integration {
   requiresManualTwoFactor: boolean;
   /** True when a long-term OTP token is already stored (programmatic 2FA banks only). */
   hasTwoFactorToken: boolean;
+  /** Explicit household consent record for storing this credential. */
+  consentedAt?: string | null;
+  consentedBy?: string | null;
+  /** The household member who owns this credential; null means workspace-owned (legacy). */
+  ownerProfileId?: string | null;
+  /** Explicit share: shared with every member, or private to the owner and admins. */
+  visibility?: "private" | "shared";
+  /** Access control is on and this credential still has no owner: ask the household to assign one. */
+  needsOwnerReview?: boolean;
 }
 
 export interface AppSettings {
@@ -360,6 +369,8 @@ export interface AppSettings {
   monthlyTarget: number | null;
   autoSyncEnabled: boolean;
   autoSyncTime: string;
+  /** Optional second daily sync, HH:MM Israel time; empty when only one run is wanted. */
+  autoSyncTime2: string;
   /** Days before an expected bill to remind about it; 0 = off. */
   billReminderDays: number;
   notifyQuietEnabled: boolean;
@@ -1141,6 +1152,8 @@ export interface AssetInput {
   ownershipSharePct?: number;
   /** How the household came to own it: self, joint, gift, inherited or other. */
   origin?: "self" | "joint" | "gift" | "inherited" | "other";
+  /** For a voucher/prepaid balance: the day it stops being usable, YYYY-MM-DD. */
+  expiresOn?: string | null;
 }
 
 export interface Asset extends AssetInput {
@@ -1183,6 +1196,8 @@ export interface AssetsPayload {
     liquidNetWorth: number;
   };
   history: { date: string; netWorth: number; manual?: boolean }[];
+  /** The same history split into the sidebar's wealth groups, for the stacked chart. */
+  historyByGroup?: import("./net-worth-history").NetWorthGroupPoint[];
   benchmarks: { symbol: string; change12m: number | null; changeYtd: number | null }[];
 }
 
@@ -1277,6 +1292,8 @@ export interface InsurancePolicy {
   renewalMonth?: string | null;
   /** Who the policy covers, free text (a name); empty means the whole household. */
   insured?: string | null;
+  /** Who receives the cover: a name, the estate or a trust. */
+  beneficiary?: string | null;
   policyNumber?: string | null;
   /** Account number the premium is charged to; empty matches any account. */
   paymentAccount?: string | null;

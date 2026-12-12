@@ -120,7 +120,6 @@ describe("scrapeBank branch coverage", () => {
 
     expect(result.success).toBe(true);
     expect(result.accounts).toEqual([{ accountNumber: "1", balance: undefined, transactions: [] }]);
-    expect(h.getWorkspaceSetting).toHaveBeenCalledWith(1, "scraper_show_browser");
 
     const options = h.createScraper.mock.calls[0][0] as {
       showBrowser: boolean;
@@ -163,8 +162,7 @@ describe("scrapeBank branch coverage", () => {
   });
 
   it("shows the browser when the workspace setting asks for it", async () => {
-    h.getWorkspaceSetting.mockReturnValue("true");
-    await scrapeBank(1, "leumi", {}, date);
+    await scrapeBank(1, "leumi", {}, date, { workspaceShowBrowser: true });
     expect((h.createScraper.mock.calls[0][0] as { showBrowser: boolean }).showBrowser).toBe(true);
   });
 
@@ -175,9 +173,10 @@ describe("scrapeBank branch coverage", () => {
 
   it("uses the browserless fork for Isracard, warns when a browser was requested, and skips createScraper", async () => {
     h.usesScraperFork.mockReturnValue(true);
-    h.getWorkspaceSetting.mockReturnValue("true");
 
-    const result = await scrapeBank(1, "isracard", { username: "u" }, date);
+    const result = await scrapeBank(1, "isracard", { username: "u" }, date, {
+      workspaceShowBrowser: true,
+    });
 
     expect(result.success).toBe(true);
     expect(h.createScraper).not.toHaveBeenCalled();

@@ -95,13 +95,13 @@ async function tick(): Promise<void> {
   // Nothing is recorded, so the run happens on the first tick after the unlock.
   if (isKeyLocked()) return;
   await evaluatePriceAlertsHourly();
-  const { enabled, time } = readSettings();
+  const { enabled, times } = readSettings();
   if (!enabled) return;
   // First tick after an upgrade from the timer-based scheduler: count the last sync as the last
   // attempt, so the next run is at the usual time and not a surprise login a minute after start.
   if (getGlobalSetting(LAST_ATTEMPT) == null)
     setGlobalSetting(LAST_ATTEMPT, String(latestSyncStartMs() ?? Date.now()));
-  const due = dueRun(time, readSchedule());
+  const due = dueRun(times, readSchedule());
   if (!due) return;
 
   state.running = true;

@@ -107,6 +107,9 @@ export default async function HelpPage() {
             <Link href="/settings/appearance" className={buttonVariants({ variant: "ghost" })}>
               {t("simpleCta")}
             </Link>
+            <Link href="/trust" className={buttonVariants({ variant: "ghost" })}>
+              {t("trustCta")}
+            </Link>
           </div>
         </section>
       </div>

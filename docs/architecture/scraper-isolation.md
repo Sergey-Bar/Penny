@@ -1,6 +1,8 @@
 # Scraper process isolation design
 
-**Status:** design for SEC-03. No behaviour change is shipped by this document.
+**Status:** implemented in `main` by `origin/main` #708. This document is the design rationale.
+**Code:** `src/server/scrapers/isolate.ts`, `src/server/scrapers/worker.mjs`,
+`tests/scraper-isolation.test.ts` and `check:scraper-isolation`.
 **Owners:** sync, security, release.
 **Related:** `docs/security.md`, `docs/qa/asvs-l2.md`, `docs/qa/internal-security-validation.md`.
 
