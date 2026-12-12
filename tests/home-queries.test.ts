@@ -168,6 +168,7 @@ describe("home bank health", () => {
     db.prepare("DELETE FROM transactions").run();
     db.prepare("DELETE FROM bank_credentials").run();
     db.prepare("DELETE FROM assets").run();
+    addCredential("leumi", "first-paint");
     expect(home.hasFinancialData(workspaceId)).toBe(false);
     addExpense("2026-01-01", 10, "fresh-check");
     expect(home.hasFinancialData(workspaceId)).toBe(true);
