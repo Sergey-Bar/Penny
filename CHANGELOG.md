@@ -2,6 +2,58 @@
 
 All notable changes to Penny. Versions follow [Semantic Versioning](https://semver.org/); dates are Israel time.
 
+## [2.2.0] - 2026-12-12
+
+**The short version.** Penny 2.2 adds depth without adding surface: one calculator core shared by
+the app and the public site, a safe categorization review flow, smaller modules behind the same
+imports, and a release matrix that treats the 40 critical screens as one contract.
+
+### Added
+
+- **Categorization modes** in Settings → General: `Hybrid` (default), `Review everything` and
+  `Automatic`. Hybrid writes high-confidence dictionary and rule matches and sends merchant-memory,
+  pattern and AI suggestions to the Review Inbox; Review never writes an inferred category;
+  Automatic keeps the previous behavior and still records the source and confidence.
+- **Review Inbox source and confidence**: each suggested row shows the proposed category, the source
+  (dictionary, rule, merchant memory, local model, statement or AI) and a confidence percentage.
+  Approve, Reject, Bulk Approve and Undo work from the keyboard; undo returns the row to review and
+  keeps merchant memory.
+- **One calculator core** in `src/lib/calculators/` with a registry, a source and as-of row for every
+  calculator, golden fixtures and a `check:calculators` gate.
+- **Public calculator pages** in Hebrew and English at `website/calculators/<slug>.html` and
+  `website/en/calculators/<slug>.html`: canonical, hreflang, JSON-LD, assumptions, source date, a
+  no-upload notice and a static example that works without JavaScript.
+- **Release matrix hooks**: the 40 release routes, WebKit/iPhone/Firefox projects for the matrix,
+  a 200% zoom sweep, LCP/CLS/INP budgets and a client bundle budget.
+
+### Changed
+
+- `src/components/home/simple-home.tsx` and `pet-card.tsx` are split into focused modules; the
+  public component exports are unchanged and both now sit below 600 lines.
+- `src/lib/api.ts`, `src/server/db/queries/transactions.ts`, `src/lib/types.ts`,
+  `src/lib/benefits.ts`, `src/lib/tips-data.ts`, `src/components/profiles/avatar-art.tsx` and
+  `src/server/demo/seed.ts` are split behind compatibility barrels. Import paths do not change.
+- The complexity budget is lowered to the post-split reality; no allowlisted file may grow.
+
+### Fixed
+
+- A rule category in `review` mode now enters the Review Inbox instead of silently clearing the
+  review flag.
+- An AI result is a suggestion in `hybrid` and `review` even when the model reports high confidence.
+
+### Migration
+
+- No database migration. `categorization_mode` defaults to `hybrid` in `workspace_settings`; the
+  existing `category_id`, `category_origin`, `category_confidence`, `category_reasons_json` and
+  `needs_review` columns carry the suggestion state.
+
+### Notes
+
+- The 960 visual baselines, the full 3-browser matrix and three green nightlies are release-machine
+  gates. They are recorded in `docs/qa/v2.2-release.md` only when they run; no synthetic evidence.
+- External studies, the real-device pass and the external penetration test remain deferred and are
+  not claimed.
+
 ## [2.1.0] - 2026-12-12
 
 **The short version.** Penny 2.1 is a stability checkpoint: key and credential ownership, scraper
