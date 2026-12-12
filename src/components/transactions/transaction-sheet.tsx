@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { loadPreference, storePreference } from "@/lib/preference-sync";
@@ -74,6 +74,13 @@ export function TransactionSheet({
   members?: HouseholdMember[];
 }) {
   const isMobile = useIsMobile();
+  const returnFocus = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (open) {
+      const active = document.activeElement;
+      returnFocus.current = active instanceof HTMLElement ? active : null;
+    }
+  }, [open]);
   // Keep showing the last row while the sheet animates closed (the parent clears txn on close).
   const [shown, setShown] = useState(txn);
   if (open && txn !== shown) setShown(txn);
@@ -82,6 +89,7 @@ export function TransactionSheet({
       <SheetContent
         side={isMobile ? "bottom" : "right"}
         className="w-full overflow-y-auto p-0 data-[side=bottom]:max-h-[92dvh] sm:max-w-md!"
+        finalFocus={() => returnFocus.current}
         // A new transaction starts at the amount: it is the one thing every entry needs, so typing can begin at once.
         // An existing one keeps the default, so opening it to look does not raise the keyboard.
         initialFocus={() => {

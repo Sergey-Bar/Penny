@@ -130,17 +130,17 @@ export default defineConfig({
           {
             name: "desktop-webkit",
             testMatch: /release-routes\.spec\.ts$/,
-            use: { ...devices["Desktop Safari"] },
+            use: { ...devices["Desktop Safari"], channel: undefined },
           },
           {
             name: "iphone-webkit",
             testMatch: /release-routes\.spec\.ts$/,
-            use: { ...devices["iPhone 13"] },
+            use: { ...devices["iPhone 13"], channel: undefined },
           },
           {
             name: "desktop-firefox",
             testMatch: /release-routes\.spec\.ts$/,
-            use: { ...devices["Desktop Firefox"] },
+            use: { ...devices["Desktop Firefox"], channel: undefined },
           },
         ]
       : []),
@@ -149,12 +149,12 @@ export default defineConfig({
           {
             name: "a11y-webkit",
             testMatch: /a11y\.spec\.ts$/,
-            use: { ...devices["Desktop Safari"] },
+            use: { ...devices["Desktop Safari"], channel: undefined },
           },
           {
             name: "a11y-firefox",
             testMatch: /a11y\.spec\.ts$/,
-            use: { ...devices["Desktop Firefox"] },
+            use: { ...devices["Desktop Firefox"], channel: undefined },
           },
         ]
       : []),

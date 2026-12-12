@@ -7,7 +7,7 @@ const result = spawnSync(
   ["playwright", "test", "--project=desktop-zoom"],
   {
     stdio: "inherit",
-    env: { ...process.env, PENNY_ZOOM: "1" },
+    env: { ...process.env, PENNY_ZOOM: "1", PENNY_E2E_CHANNEL: "chromium" },
     shell: process.platform === "win32",
   },
 );

@@ -13,6 +13,7 @@ const result = spawnSync(
     stdio: "inherit",
     env: {
       ...process.env,
+      PENNY_E2E_CHANNEL: "chromium",
       PENNY_BROWSER_MATRIX: a11y ? process.env.PENNY_BROWSER_MATRIX : "1",
       PENNY_A11Y_MATRIX: a11y ? "1" : process.env.PENNY_A11Y_MATRIX,
     },

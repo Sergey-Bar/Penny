@@ -40,6 +40,9 @@ imports, and a release matrix that treats the 40 critical screens as one contrac
 - A rule category in `review` mode now enters the Review Inbox instead of silently clearing the
   review flag.
 - An AI result is a suggestion in `hybrid` and `review` even when the model reports high confidence.
+- The purchase-tax effective rate is a percent (0.82%), not 0.0082%; the old value also pushed
+  `/housing` 15px sideways on iPhone WebKit.
+- Goal and add-transaction dialogs return focus to their exact trigger on Escape in WebKit.
 
 ### Migration
 
