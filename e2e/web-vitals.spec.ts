@@ -49,11 +49,11 @@ test("@p0 LCP, CLS and INP stay inside the v2.2 bar on the five main screens", a
   for (const route of ROUTES) {
     await page.goto(route, { waitUntil: "load" });
     await page.waitForTimeout(500);
-    // Measure the interaction, not hydration events that happened while the page was loading.
+    // Measure a real interaction after hydration settles, not load-time events.
     await page.evaluate(() => {
       (window as unknown as VitalsWindow).__pennyEvents = [];
     });
-    await page.locator("h1").first().click({ force: true });
+    await page.keyboard.press("Escape");
     await page.waitForTimeout(100);
     const vitals = await page.evaluate(() => {
       const target = window as unknown as VitalsWindow;
