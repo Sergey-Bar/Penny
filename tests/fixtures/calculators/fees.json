@@ -1,0 +1,35 @@
+{
+  "id": "fees",
+  "input": {
+    "balance": 300000,
+    "monthly": 2500,
+    "years": 25,
+    "ret": 5,
+    "feeDeposit": 1.5,
+    "feeBalance": 0.3
+  },
+  "expected": {
+    "primary": {
+      "key": "saved",
+      "value": 152172.77770268312,
+      "unit": "currency"
+    },
+    "rows": [
+      {
+        "key": "withFees",
+        "value": 2328070.0058334204,
+        "unit": "currency"
+      },
+      {
+        "key": "noFees",
+        "value": 2480242.7835361036,
+        "unit": "currency"
+      },
+      {
+        "key": "benchmark",
+        "value": 41063.2991293855,
+        "unit": "currency"
+      }
+    ]
+  }
+}

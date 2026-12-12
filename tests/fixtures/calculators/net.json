@@ -1,0 +1,38 @@
+{
+  "id": "net",
+  "input": {
+    "gross": 15000,
+    "points": 2.25,
+    "pension": 6,
+    "studyFund": 2.5
+  },
+  "expected": {
+    "primary": {
+      "key": "net",
+      "value": 11174.187,
+      "unit": "currency"
+    },
+    "rows": [
+      {
+        "key": "incomeTax",
+        "value": 1333.85,
+        "unit": "currency"
+      },
+      {
+        "key": "bituach",
+        "value": 1216.963,
+        "unit": "currency"
+      },
+      {
+        "key": "pension",
+        "value": 900,
+        "unit": "currency"
+      },
+      {
+        "key": "studyFund",
+        "value": 375,
+        "unit": "currency"
+      }
+    ]
+  }
+}

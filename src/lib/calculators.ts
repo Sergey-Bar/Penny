@@ -37,6 +37,16 @@ export function savingsGoal(target: number, saved: number, months: number, retur
   return Math.abs(r) < 1e-12 ? gap / n : (gap * r) / ((1 + r) ** n - 1);
 }
 
+/** Emergency fund target, the gap and how many months the current savings cover. */
+export function emergencyFund(expenses: number, months: number, saved: number) {
+  const target = expenses * months;
+  return {
+    target,
+    gap: Math.max(0, target - saved),
+    covered: expenses > 0 ? saved / expenses : 0,
+  };
+}
+
 /** 50/30/20 split of net monthly income: needs, wants, savings. */
 export function split503020(net: number) {
   return { needs: net * 0.5, wants: net * 0.3, savings: net * 0.2 };

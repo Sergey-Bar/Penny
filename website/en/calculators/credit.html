@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Months to pay off — calculator · Penny</title>
+<meta name="description" content="A fixed monthly payment; interest accrues on the balance. If the payment never beats interest, the debt never ends.">
+<link rel="canonical" href="https://sergey-bar.github.io/Penny/en/calculators/credit.html">
+<link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/calculators/credit.html">
+<link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/calculators/credit.html">
+<link rel="alternate" hreflang="x-default" href="https://sergey-bar.github.io/Penny/calculators/credit.html">
+<meta property="og:title" content="Months to pay off — calculator · Penny">
+<meta property="og:description" content="A fixed monthly payment; interest accrues on the balance. If the payment never beats interest, the debt never ends.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sergey-bar.github.io/Penny/en/calculators/credit.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Months to pay off","applicationCategory":"FinanceApplication","operatingSystem":"Any","url":"https://sergey-bar.github.io/Penny/en/calculators/credit.html","inLanguage":"en","description":"A fixed monthly payment; interest accrues on the balance. If the payment never beats interest, the debt never ends.","offers":{"@type":"Offer","price":"0","priceCurrency":"ILS"},"isAccessibleForFree":true}</script>
+<link rel="stylesheet" href="../../assets/site-shell.css">
+<style>
+.calc-wrap{max-width:46rem;margin:0 auto;padding:2rem 1rem 4rem}
+.calc-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;margin:1.5rem 0}
+.calc-field{display:flex;flex-direction:column;gap:.35rem;font-weight:600}
+.calc-field input{font:inherit;font-weight:400;padding:.65rem .75rem;border:1px solid var(--border,#c9c9d4);border-radius:.65rem;background:var(--surface,#fff);color:inherit}
+.calc-result{border:1px solid var(--border,#c9c9d4);border-radius:1rem;padding:1rem 1.25rem;background:var(--surface,#fff)}
+.calc-primary{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;margin:0 0 .75rem;font-size:1.1rem}
+.calc-primary strong{font-size:1.6rem}
+.calc-row{display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0;border-top:1px solid var(--border,#e4e4ec)}
+.calc-row dt,.calc-row dd{margin:0}
+.calc-note{color:var(--muted,#555);font-size:.95rem;line-height:1.6}
+.calc-actions{display:flex;gap:.75rem;margin:1rem 0}
+.calc-actions button{font:inherit;padding:.6rem 1.1rem;border-radius:999px;border:1px solid var(--border,#c9c9d4);background:transparent;color:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<main id="main" class="calc-wrap">
+  <p><a href="../../">Penny</a></p>
+  <h1>Months to pay off</h1>
+  <p class="calc-note">A local calculator. Nothing leaves this page, no account is needed and no file is uploaded. An estimate only, not financial advice.</p>
+  <form class="calc-form" data-calculator="credit" data-locale="en">
+        <label class="calc-field" for="f-balance"><span>Debt balance</span><input id="f-balance" name="balance" type="number" value="15000" step="100" inputmode="decimal" min="0"></label>
+        <label class="calc-field" for="f-rate"><span>Annual rate (%)</span><input id="f-rate" name="rate" type="number" value="12" step="0.1" inputmode="decimal" min="0" max="100"></label>
+        <label class="calc-field" for="f-payment"><span>Monthly payment</span><input id="f-payment" name="payment" type="number" value="1000" step="50" inputmode="decimal" min="0"></label>
+  </form>
+  <div class="calc-actions"><button type="button" data-calc-reset>Example values</button></div>
+  <div class="calc-result" id="calc-result" aria-live="polite">
+    <p class="calc-primary"><span>Months to pay off</span><strong>17 months</strong></p>
+        <dl class="calc-rows">
+          <div class="calc-row"><dt>Total interest</dt><dd>₪1,334</dd></div>
+        </dl>
+  </div>
+  <h2>Assumptions</h2>
+  <ul class="calc-note">
+          <li>A fixed monthly payment; interest accrues on the balance. If the payment never beats interest, the debt never ends.</li>
+  </ul>
+  <p class="calc-note">Sources and checked date: <a href="https://github.com/Sergey-Bar/Penny" rel="noreferrer">Penny estimate using the Spitzer method, not a bank quote</a> · 2026-12-12</p>
+</main>
+<script src="../../assets/calculators/calc.js" defer></script>
+</body>
+</html>

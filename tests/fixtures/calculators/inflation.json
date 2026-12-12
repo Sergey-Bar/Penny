@@ -1,0 +1,22 @@
+{
+  "id": "inflation",
+  "input": {
+    "amount": 100000,
+    "infl": 2.5,
+    "years": 10
+  },
+  "expected": {
+    "primary": {
+      "key": "needed",
+      "value": 128008.45441963566,
+      "unit": "currency"
+    },
+    "rows": [
+      {
+        "key": "realValue",
+        "value": 78119.84017257273,
+        "unit": "currency"
+      }
+    ]
+  }
+}

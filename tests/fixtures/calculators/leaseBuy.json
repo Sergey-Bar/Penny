@@ -1,0 +1,35 @@
+{
+  "id": "leaseBuy",
+  "input": {
+    "price": 150000,
+    "residual": 55,
+    "years": 3,
+    "rate": 5,
+    "leaseMonthly": 2400,
+    "leaseUpfront": 10000
+  },
+  "expected": {
+    "primary": {
+      "key": "cheaper",
+      "value": 17057.15563480591,
+      "unit": "currency"
+    },
+    "rows": [
+      {
+        "key": "buyTotal",
+        "value": 79342.84436519409,
+        "unit": "currency"
+      },
+      {
+        "key": "leaseTotal",
+        "value": 96400,
+        "unit": "currency"
+      },
+      {
+        "key": "buyMonthly",
+        "value": 2203.967899033169,
+        "unit": "currency"
+      }
+    ]
+  }
+}

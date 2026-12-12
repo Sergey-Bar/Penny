@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monthly payment — calculator · Penny</title>
+<meta name="description" content="Each track is a simple Spitzer loan. CPI linkage, prime changes and fees are not modelled.">
+<link rel="canonical" href="https://sergey-bar.github.io/Penny/en/calculators/mortgage.html">
+<link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/calculators/mortgage.html">
+<link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/calculators/mortgage.html">
+<link rel="alternate" hreflang="x-default" href="https://sergey-bar.github.io/Penny/calculators/mortgage.html">
+<meta property="og:title" content="Monthly payment — calculator · Penny">
+<meta property="og:description" content="Each track is a simple Spitzer loan. CPI linkage, prime changes and fees are not modelled.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sergey-bar.github.io/Penny/en/calculators/mortgage.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Monthly payment","applicationCategory":"FinanceApplication","operatingSystem":"Any","url":"https://sergey-bar.github.io/Penny/en/calculators/mortgage.html","inLanguage":"en","description":"Each track is a simple Spitzer loan. CPI linkage, prime changes and fees are not modelled.","offers":{"@type":"Offer","price":"0","priceCurrency":"ILS"},"isAccessibleForFree":true}</script>
+<link rel="stylesheet" href="../../assets/site-shell.css">
+<style>
+.calc-wrap{max-width:46rem;margin:0 auto;padding:2rem 1rem 4rem}
+.calc-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;margin:1.5rem 0}
+.calc-field{display:flex;flex-direction:column;gap:.35rem;font-weight:600}
+.calc-field input{font:inherit;font-weight:400;padding:.65rem .75rem;border:1px solid var(--border,#c9c9d4);border-radius:.65rem;background:var(--surface,#fff);color:inherit}
+.calc-result{border:1px solid var(--border,#c9c9d4);border-radius:1rem;padding:1rem 1.25rem;background:var(--surface,#fff)}
+.calc-primary{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;margin:0 0 .75rem;font-size:1.1rem}
+.calc-primary strong{font-size:1.6rem}
+.calc-row{display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0;border-top:1px solid var(--border,#e4e4ec)}
+.calc-row dt,.calc-row dd{margin:0}
+.calc-note{color:var(--muted,#555);font-size:.95rem;line-height:1.6}
+.calc-actions{display:flex;gap:.75rem;margin:1rem 0}
+.calc-actions button{font:inherit;padding:.6rem 1.1rem;border-radius:999px;border:1px solid var(--border,#c9c9d4);background:transparent;color:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<main id="main" class="calc-wrap">
+  <p><a href="../../">Penny</a></p>
+  <h1>Monthly payment</h1>
+  <p class="calc-note">A local calculator. Nothing leaves this page, no account is needed and no file is uploaded. An estimate only, not financial advice.</p>
+  <form class="calc-form" data-calculator="mortgage" data-locale="en">
+        <label class="calc-field" for="f-primeAmount"><span>Prime track — amount</span><input id="f-primeAmount" name="primeAmount" type="number" value="500000" step="10000" inputmode="decimal" min="0"></label>
+        <label class="calc-field" for="f-primeRate"><span>Prime track — rate (%)</span><input id="f-primeRate" name="primeRate" type="number" value="5.5" step="0.1" inputmode="decimal" min="0" max="30"></label>
+        <label class="calc-field" for="f-fixedAmount"><span>Fixed track — amount</span><input id="f-fixedAmount" name="fixedAmount" type="number" value="500000" step="10000" inputmode="decimal" min="0"></label>
+        <label class="calc-field" for="f-fixedRate"><span>Fixed track — rate (%)</span><input id="f-fixedRate" name="fixedRate" type="number" value="4.8" step="0.1" inputmode="decimal" min="0" max="30"></label>
+        <label class="calc-field" for="f-otherAmount"><span>Other track — amount</span><input id="f-otherAmount" name="otherAmount" type="number" value="0" step="10000" inputmode="decimal" min="0"></label>
+        <label class="calc-field" for="f-otherRate"><span>Other track — rate (%)</span><input id="f-otherRate" name="otherRate" type="number" value="3" step="0.1" inputmode="decimal" min="0" max="30"></label>
+        <label class="calc-field" for="f-years"><span>Years</span><input id="f-years" name="years" type="number" value="25" step="1" inputmode="decimal" min="1" max="40"></label>
+  </form>
+  <div class="calc-actions"><button type="button" data-calc-reset>Example values</button></div>
+  <div class="calc-result" id="calc-result" aria-live="polite">
+    <p class="calc-primary"><span>Monthly payment</span><strong>₪5,935</strong></p>
+        <dl class="calc-rows">
+          <div class="calc-row"><dt>Total paid</dt><dd>₪1,780,627</dd></div>
+          <div class="calc-row"><dt>Interest</dt><dd>₪780,627</dd></div>
+        </dl>
+  </div>
+  <h2>Assumptions</h2>
+  <ul class="calc-note">
+          <li>Each track is a simple Spitzer loan. CPI linkage, prime changes and fees are not modelled.</li>
+  </ul>
+  <p class="calc-note">Sources and checked date: <a href="https://github.com/Sergey-Bar/Penny" rel="noreferrer">Penny estimate using the Spitzer method, not a bank quote</a> · 2026-12-12</p>
+</main>
+<script src="../../assets/calculators/calc.js" defer></script>
+</body>
+</html>

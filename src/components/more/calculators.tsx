@@ -35,6 +35,7 @@ import { NumberField, numberError } from "@/components/ui/number-field";
 import { formatNumber, shekels } from "@/lib/money";
 import { IL } from "@/lib/il-defaults";
 import {
+  emergencyFund,
   inflation,
   leaseVsBuy,
   loan,
@@ -319,12 +320,12 @@ const CALCS: Record<CalcSlug, Calc> = {
       ["saved", "20000"],
     ],
     run: (n, m) => {
-      const target = n("expenses") * n("months");
+      const fund = emergencyFund(n("expenses"), n("months"), n("saved"));
       return {
-        head: ["emergencyHead", { amount: m(target) }],
+        head: ["emergencyHead", { amount: m(fund.target) }],
         rows: [
-          ["gap", m(Math.max(0, target - n("saved")))],
-          ["covered", n("expenses") > 0 ? (n("saved") / n("expenses")).toFixed(1) : "0"],
+          ["gap", m(fund.gap)],
+          ["covered", n("expenses") > 0 ? fund.covered.toFixed(1) : "0"],
         ],
       };
     },
