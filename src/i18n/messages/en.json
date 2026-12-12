@@ -9170,6 +9170,8 @@
     "failed": "Could not change the setting."
   },
   "householdHub": {
+    "title": "Household",
+    "subtitle": "Who shares which account, and what each person sees.",
     "shares": {
       "title": "Shared accounts",
       "hint": "Choose, per account, what the other household member sees. Private accounts disappear from their rows and totals; totals-only keeps the amount and hides the rows.",
