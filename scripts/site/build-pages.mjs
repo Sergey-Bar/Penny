@@ -161,6 +161,8 @@ const LANGS = {
       search: "חיפוש בכל הידע",
       searchHint: "בנק, תקציב, פנסיה, גיבוי, MCP…",
       searchAria: "חיפוש בכל המדריכים, האסמכתאות והתשובות",
+      suggestLabel: "נסו:",
+      suggestions: ["התקנה", "בנק", "תקציב", "פנסיה", "גיבוי", "MCP"],
       navHome: "מרכז הידע",
       navQuick: "התחלה מהירה",
       navGuides: "מדריכים",
@@ -168,6 +170,20 @@ const LANGS = {
       navAnswers: "תשובות",
       navGlossary: "מילון",
       navSearch: "חיפוש",
+      heroKicker: "Penny · מרכז הידע",
+      heroShot: "מהאפליקציה",
+      tabOverview: "סקירה",
+      browseTitle: "מה תמצאו כאן",
+      browseLead: "ארבע דרכים להיכנס, לפי מה שצריך עכשיו.",
+      browseGuides: "משימות עם התחלה וסוף, זמן משוער ומה לעשות אם נתקעים.",
+      browseReference: "ההגדרה המדויקת של כל מספר, מונח וכלל.",
+      browseAnswers: "פתרון מהיר לשאלה נפוצה, עם קישור לעמוד העמוק.",
+      browseGlossary: "מונח פיננסי או מוצרי, בעברית ובאנגלית.",
+      panelOverview: "סקירה",
+      panelGuides: "מדריכים",
+      panelReference: "אסמכתא",
+      panelAnswers: "תשובות",
+      panelGlossary: "מילון",
       statsGuides: "מדריכים",
       statsReference: "עמודי אסמכתא",
       statsAnswers: "תשובות",
@@ -355,6 +371,8 @@ const LANGS = {
       search: "Search everything",
       searchHint: "Bank, budget, pension, backup, MCP…",
       searchAria: "Search every guide, reference page and answer",
+      suggestLabel: "Try:",
+      suggestions: ["Install", "Bank", "Budget", "Pension", "Backup", "MCP"],
       navHome: "Knowledge base",
       navQuick: "Quick start",
       navGuides: "Guides",
@@ -362,6 +380,20 @@ const LANGS = {
       navAnswers: "Answers",
       navGlossary: "Glossary",
       navSearch: "Search",
+      heroKicker: "Penny · Knowledge base",
+      heroShot: "From the app",
+      tabOverview: "Overview",
+      browseTitle: "What is here",
+      browseLead: "Four ways in, by what you need now.",
+      browseGuides: "Tasks with a start, an end, an estimate and a way out when stuck.",
+      browseReference: "The exact definition of every number, term and rule.",
+      browseAnswers: "A quick fix for a common question, linked to the deep page.",
+      browseGlossary: "A financial or product term, in Hebrew and English.",
+      panelOverview: "Overview",
+      panelGuides: "Guides",
+      panelReference: "Reference",
+      panelAnswers: "Answers",
+      panelGlossary: "Glossary",
       statsGuides: "guides",
       statsReference: "reference pages",
       statsAnswers: "answers",
@@ -1460,15 +1492,40 @@ for (const [lang, t] of Object.entries(LANGS)) {
         url: `docs-glossary.html#s-${i + 1}`,
       })),
     );
-  const hubHead = pageHead(
-    "",
-    dx.h1,
-    dx.lead,
-    `      <p class="dx-meta"><span>${dx.updated}: ${DOCS_UPDATED} · ${dx.version} ${VERSION}</span><span>${guides.length} ${dx.statsGuides} · ${docs.length} ${dx.statsReference} · ${faqCount} ${dx.statsAnswers} · ${glossaryTerms.length} ${dx.statsTerms}</span></p>\n`,
-  );
+  const kbHero = `  <section class="kb-hero">\n    <div class="wrap kb-hero-grid">\n      <div class="kb-hero-copy">\n        <p class="kb-kicker">${dx.heroKicker}</p>\n        <h1>${dx.h1}</h1>\n        <p class="kb-hero-lead">${dx.lead}</p>\n        <div class="kb-hero-cta"><a class="btn btn-primary" href="#overview" data-kb-tab-link="overview">${dx.navQuick}</a><a class="btn btn-ghost" href="#search">${dx.navSearch}</a></div>\n        <p class="kb-stats"><span><b>${guides.length}</b> ${dx.statsGuides}</span><span><b>${docs.length}</b> ${dx.statsReference}</span><span><b>${faqCount}</b> ${dx.statsAnswers}</span><span><b>${glossaryTerms.length}</b> ${dx.statsTerms}</span></p>\n        <p class="kb-updated">${dx.updated}: ${DOCS_UPDATED} · ${dx.version} ${VERSION}</p>\n      </div>\n      <figure class="kb-hero-shot"><img src="demo/${lang}/home.webp" alt="" width="1200" height="800" loading="eager" fetchpriority="high"><figcaption>${dx.heroShot}</figcaption></figure>\n    </div>\n  </section>\n\n`;
+  const kbTabs =
+    `  <nav class="kb-tabs" role="tablist" aria-label="${dx.hub}">\n    <div class="wrap kb-tabs-in">\n` +
+    [
+      ["overview", dx.tabOverview, ""],
+      ["guides", dx.navGuides, guides.length],
+      ["reference", dx.navReference, docs.length],
+      ["answers", dx.navAnswers, faqCount],
+      ["glossary", dx.navGlossary, glossaryTerms.length],
+    ]
+      .map(
+        ([id, label, count], i) =>
+          `<button type="button" role="tab" id="tab-${id}" aria-controls="panel-${id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-kb-tab="${id}">${label}${count ? `<span class="kb-tab-n">${count}</span>` : ""}</button>`,
+      )
+      .join("\n") +
+    `\n    </div>\n  </nav>\n\n`;
+  const browseItems = [
+    ["guides", dx.navGuides, guides.length, dx.statsGuides, dx.browseGuides],
+    ["reference", dx.navReference, docs.length, dx.statsReference, dx.browseReference],
+    ["answers", dx.navAnswers, faqCount, dx.statsAnswers, dx.browseAnswers],
+    ["glossary", dx.navGlossary, glossaryTerms.length, dx.statsTerms, dx.browseGlossary],
+  ];
+  const browseBand =
+    `  <section class="kb-browse" aria-labelledby="browse-title"><div class="wrap"><div class="dx-group-head"><h2 id="browse-title">${dx.browseTitle}</h2><p>${dx.browseLead}</p></div><div class="kb-browse-grid">` +
+    browseItems
+      .map(
+        ([id, label, count, unit, desc]) =>
+          `<a class="kb-browse-card" href="#${id}" data-kb-tab-link="${id}"><span class="kb-browse-count">${count}</span><span><b>${label}</b><small>${unit}</small><p>${desc}</p></span></a>`,
+      )
+      .join("") +
+    `</div></div></section>\n\n`;
 
   const searchBand =
-    `  <section class="dx-search-band" id="search">\n    <div class="wrap">\n      <label class="dx-search"><span class="sr">${dx.search}</span><input type="search" placeholder="${dx.searchHint}" data-docs-search autocomplete="off" aria-controls="dx-results" aria-describedby="dx-status"></label>\n      <div class="dx-search-note"><p class="dx-status" id="dx-status" data-docs-status aria-live="polite"></p><p class="dx-shortcut">${dx.shortcut}</p></div>\n      <div class="dx-filters" data-docs-filters hidden>\n` +
+    `  <section class="dx-search-band" id="search">\n    <div class="wrap">\n      <label class="dx-search"><span class="sr">${dx.search}</span><input type="search" placeholder="${dx.searchHint}" data-docs-search autocomplete="off" aria-controls="dx-results" aria-describedby="dx-status"></label>\n      <div class="dx-search-note"><p class="dx-status" id="dx-status" data-docs-status aria-live="polite"></p><p class="dx-shortcut">${dx.shortcut}</p></div>\n      <p class="dx-suggest" data-docs-suggestions><span>${dx.suggestLabel}</span>${dx.suggestions.map((q) => `<button type="button" data-docs-suggest="${q}">${q}</button>`).join("")}</p>\n      <div class="dx-filters" data-docs-filters hidden>\n` +
     Object.entries(dx.filters)
       .map(
         ([kind, label], i) =>
@@ -1553,28 +1610,28 @@ for (const [lang, t] of Object.entries(LANGS)) {
     `      <p class="dx-all"><a class="more" href="guides.html"><span>${dx.openAll}</span></a></p>\n    </div>\n  </section>\n\n`;
 
   const answersBand =
-    `  <section class="dx-band" id="answers">\n    <div class="wrap">\n      <div class="dx-group-head"><h2>${dx.answersTitle}</h2><p>${dx.answersLead}</p></div>\n      <nav class="dx-chip-nav" aria-label="${dx.answersTitle}">` +
+    `  <section class="dx-band" id="answers">\n    <div class="wrap">\n      <div class="dx-group-head"><h2>${dx.answersTitle}</h2><p>${dx.answersLead}</p></div>\n      <div class="kb-answers-layout">\n        <aside class="kb-topic-rail" aria-label="${dx.answersTitle}"><nav>` +
     fq.topics
       .map(
         (topic) =>
-          `<a href="#faq-${topic.id}">${topic.h} <span class="dx-chip-n">${topic.questions.length}</span></a>`,
+          `<a href="#faq-${topic.id}" data-kb-topic-link="faq-${topic.id}"><span>${topic.h}</span><span class="kb-topic-n">${topic.questions.length}</span></a>`,
       )
       .join("") +
-    `</nav>\n` +
+    `</nav></aside>\n        <div class="kb-answers-main">\n` +
     fq.topics
       .map(
         (topic) =>
-          `      <section class="dx-topic" id="faq-${topic.id}"><h3>${topic.h} <span class="dx-chip-n">${topic.questions.length} ${dx.questions}</span></h3><div class="faq">\n` +
+          `          <section class="dx-topic" id="faq-${topic.id}"><h3>${topic.h} <span class="dx-chip-n">${topic.questions.length} ${dx.questions}</span></h3><div class="faq">\n` +
           topic.questions
             .map(
               ([q, a], i) =>
-                `        <details id="faq-${topic.id}-${i}"><summary>${q}</summary><p>${faqWithDocs(topic.id, a)}</p></details>\n`,
+                `            <details id="faq-${topic.id}-${i}"><summary>${q}</summary><p>${faqWithDocs(topic.id, a)}</p></details>\n`,
             )
             .join("") +
-          `      </div></section>\n`,
+          `          </div></section>\n`,
       )
       .join("") +
-    `      <p class="dx-all"><a class="more" href="faq.html"><span>${g.toFaq}</span></a></p>\n    </div>\n  </section>\n\n`;
+    `          <p class="dx-all"><a class="more" href="faq.html"><span>${g.toFaq}</span></a></p>\n        </div>\n      </div>\n    </div>\n  </section>\n\n`;
 
   const glossaryBand =
     `  <section class="dx-band" id="glossary">\n    <div class="wrap">\n      <div class="dx-group-head"><h2>${dx.glossaryTitle}</h2><p>${dx.glossaryLead}</p></div>\n` +
@@ -1645,17 +1702,17 @@ for (const [lang, t] of Object.entries(LANGS)) {
       isPartOf: { "@type": "WebSite", name: "Penny", url: ORIGIN + t.dir },
     },
     body:
-      hubHead +
-      kbBar("home") +
+      kbHero +
+      kbTabs +
       searchBand +
-      quickBand +
-      pathBand +
-      guidesBand +
-      referenceBand +
-      answersBand +
-      glossaryBand +
+      `<div class="kb-panel is-active" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-kb-panel="overview">${quickBand}${pathBand}${browseBand}</div>\n` +
+      `<div class="kb-panel" id="panel-guides" role="tabpanel" aria-labelledby="tab-guides" data-kb-panel="guides" hidden>${guidesBand}</div>\n` +
+      `<div class="kb-panel" id="panel-reference" role="tabpanel" aria-labelledby="tab-reference" data-kb-panel="reference" hidden>${referenceBand}</div>\n` +
+      `<div class="kb-panel" id="panel-answers" role="tabpanel" aria-labelledby="tab-answers" data-kb-panel="answers" hidden>${answersBand}</div>\n` +
+      `<div class="kb-panel" id="panel-glossary" role="tabpanel" aria-labelledby="tab-glossary" data-kb-panel="glossary" hidden>${glossaryBand}</div>\n` +
       hubLinks +
-      `<script type="module" src="${t.up}assets/docs-search.js?v=2"></script>\n`,
+      `<noscript><style>.kb-panel[hidden]{display:block!important}.kb-tabs{display:none!important}</style></noscript>\n` +
+      `<script type="module" src="${t.up}assets/docs-search.js?v=3"></script>\n`,
   });
 }
 
