@@ -23,10 +23,9 @@ export function hasFinancialData(workspaceId: number): boolean {
   const row = getDb()
     .prepare(
       `SELECT EXISTS(SELECT 1 FROM transactions WHERE workspace_id = ?)
-           OR EXISTS(SELECT 1 FROM assets WHERE workspace_id = ?)
-           OR EXISTS(SELECT 1 FROM bank_credentials WHERE workspace_id = ?) AS present`,
+           OR EXISTS(SELECT 1 FROM assets WHERE workspace_id = ?) AS present`,
     )
-    .get(workspaceId, workspaceId, workspaceId) as { present: number } | undefined;
+    .get(workspaceId, workspaceId) as { present: number } | undefined;
   return Boolean(row?.present);
 }
 

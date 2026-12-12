@@ -1,10 +1,16 @@
 import { expect, test } from "@playwright/test";
+import { resetHousehold } from "./fixtures/reset";
 
 // The empty test install would otherwise start at first-run onboarding.
 test.beforeAll(async ({ playwright }) => {
   const base = `http://127.0.0.1:${process.env.PENNY_E2E_PORT ?? 3100}`;
-  const api = await playwright.request.newContext({ baseURL: base });
-  await api.put("/api/setup/onboarding", { data: { step: "complete" } });
+  const api = await playwright.request.newContext({
+    baseURL: base,
+    extraHTTPHeaders: { origin: base },
+  });
+  await resetHousehold(api, base);
+  const response = await api.put("/api/setup/onboarding", { data: { step: "complete" } });
+  expect(response.ok()).toBe(true);
   await api.dispose();
 });
 
