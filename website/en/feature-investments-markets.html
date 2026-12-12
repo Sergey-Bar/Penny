@@ -15,7 +15,7 @@
 <script src="../lang.js?v=2"></script>
 <link rel="preload" as="image" href="../demo/en/investments.webp" imagesrcset="../demo/en/investments.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: light)">
 <link rel="preload" as="image" href="../assets/shots/en/dark/investments.webp" imagesrcset="../assets/shots/en/dark/investments.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="../assets/site.bundle.css?v=b2b5f0b7">
+<link rel="stylesheet" href="../assets/site.bundle.css?v=40b9c653">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/feature-investments-markets.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/feature-investments-markets.html">
@@ -30,7 +30,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: all your household money, on your computer">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/feature-investments-markets.html","mainEntity":[{"@type":"Question","name":"Can I buy and sell through Penny?","acceptedAnswer":{"@type":"Answer","text":"No. Penny only shows: you record the buys and sells you made, and it tracks the value."}},{"@type":"Question","name":"Where do prices come from?","acceptedAnswer":{"@type":"Answer","text":"FX rates, indices and fund prices come from Yahoo Finance and public data sites. Only the ticker or series name is sent."}},{"@type":"Question","name":"My investment house doesn't sync. What now?","acceptedAnswer":{"@type":"Answer","text":"Add the holdings and record the buys and sells by hand."}},{"@type":"Question","name":"Are foreign currencies supported?","acceptedAnswer":{"@type":"Answer","text":"Yes. Holdings are shown in any currency, and allocation is also worked out by currency."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/feature-investments-markets.html","mainEntity":[{"@type":"Question","name":"Can I buy and sell through Penny?","acceptedAnswer":{"@type":"Answer","text":"No. Penny only shows: you record the buys and sells you made, and it tracks the value."}},{"@type":"Question","name":"Where do prices come from?","acceptedAnswer":{"@type":"Answer","text":"FX rates, indices and fund prices come from Yahoo Finance and public data sites. Only the ticker or series name is sent."}},{"@type":"Question","name":"My investment house doesn't sync. What now?","acceptedAnswer":{"@type":"Answer","text":"Add the holdings and record the buys and sells by hand."}},{"@type":"Question","name":"Are foreign currencies supported?","acceptedAnswer":{"@type":"Answer","text":"Yes. Holdings are shown in any currency, and allocation is also worked out by currency."}},{"@type":"Question","name":"Does the gain include the currency difference?","acceptedAnswer":{"@type":"Answer","text":"Yes; the shekel gain includes the currency movement too."}},{"@type":"Question","name":"Why is a holding missing from net worth?","acceptedAnswer":{"@type":"Answer","text":"Most likely no price or exchange rate is available."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -115,6 +115,23 @@
           <h2>Private ventures</h2>
           <p>For investments that aren't traded on an exchange, you see how much was invested, how much is outstanding and how much has been realized.</p>
         </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M11 20V4M17 20v-7M2 20h20"/></svg></div>
+          <h2>Under the hood</h2>
+          <p>A holding's value is market price times quantity, or a manual value when no price exists, times the exchange rate to shekels. Gain is measured against the shekel cost, including the currency difference, and a value point is kept for history.</p>
+        <ul class="ticks"><li>Holdings, funds, cash and manual assets.</li><li>Indices, currencies, commodities and fund prices.</li><li>A study fund with an opening month becomes liquid after six years.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M11 20V4M17 20v-7M2 20h20"/></svg></div>
+          <h2>Rules and edge cases</h2>
+          <p>When there is no price or rate, Penny does not invent a value.</p>
+        <ul class="ticks"><li>No market price — manual value or null.</li><li>No exchange rate — the holding leaves net worth.</li><li>Deferred tax is shown on a nominal gain, not an index-linked one.</li><li>A venture does not trade and is updated by hand.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M11 20V4M17 20v-7M2 20h20"/></svg></div>
+          <h2>A worked example</h2>
+          <p>You bought 10 shares at $100 (rate 3.5 = ₪3,500). Today the value is $1,300 at 3.6 = ₪4,680. The gain is ₪1,180, including a ₪100 currency difference. <a href="docs-investments-and-markets.html">Deeper: investments and markets</a>.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -134,11 +151,27 @@
         <details><summary>Where do prices come from?</summary><p>FX rates, indices and fund prices come from Yahoo Finance and public data sites. Only the ticker or series name is sent.</p></details>
         <details><summary>My investment house doesn't sync. What now?</summary><p>Add the holdings and record the buys and sells by hand.</p></details>
         <details><summary>Are foreign currencies supported?</summary><p>Yes. Holdings are shown in any currency, and allocation is also worked out by currency.</p></details>
+        <details><summary>Does the gain include the currency difference?</summary><p>Yes; the shekel gain includes the currency movement too.</p></details>
+        <details><summary>Why is a holding missing from net worth?</summary><p>Most likely no price or exchange rate is available.</p></details>
       </div>
     </div>
   </section>
 
-  <section id="related">
+  <section id="docs">
+    <div class="wrap">
+      <div class="head">
+        <h2>Related documentation</h2>
+      </div>
+      <div class="feat-grid">
+        <a class="feat" href="docs-investments-and-markets.html"><h3>Investments and markets</h3><p>Holdings, value and currency, cost and deferred tax, indices and currencies, funds and ventures.</p></a>
+        <a class="feat" href="docs-net-worth-and-goals.html"><h3>Net worth and goals</h3><p>Assets and liabilities, history, loans, goal feasibility, FI and a lifetime model to age 90.</p></a>
+        <a class="feat" href="docs-how-numbers-are-calculated.html"><h3>How the numbers are calculated</h3><p>The reference page: balance versus cash flow, what is included, transfers and refunds, splits, currency, forecast, budget pace, cash-flow health, net worth and FI.</p></a>
+        <a class="feat" href="docs-glossary.html"><h3>Glossary</h3><p>Financial and product terms in Hebrew and English, with Penny's own definition and a link to the deep page.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="tint" id="related">
     <div class="wrap">
       <div class="head">
         <h2>Related features</h2>
@@ -166,7 +199,7 @@
     <nav class="foot-cols" aria-label="Footer">
       <details class="foot-col" open><summary role="heading" aria-level="2">Features</summary><ul><li><a href="feature-bank-sync.html">Bank and card sync</a></li><li><a href="feature-import-files.html">Files and import</a></li><li><a href="feature-budgeting.html">Budgets and trackers</a></li><li><a href="feature-pension-savings.html">Pension and savings</a></li><li><a href="feature-telegram-bot.html">Telegram bot</a></li><li><a href="feature-privacy-security.html">Privacy and security</a></li><li><a href="features.html">All features</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">Product</summary><ul><li><a href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">Download and install</a></li><li><a href="./#how">How it works</a></li><li><a href="./#demo">Demo</a></li><li><a href="compare.html#limits">What's still missing</a></li><li><a href="faq.html">FAQ</a></li></ul></details>
-      <details class="foot-col" open><summary role="heading" aria-level="2">Resources</summary><ul><li><a href="guides.html">Guides</a></li><li><a href="help.html">Help and resources</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">Open source</a></li><li><a href="./#contributors">Contributors</a></li><li><a href="./#architecture">Under the hood</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">Releases and changes</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">Full install guide</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">Connect an AI agent (MCP)</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">Report a problem</a></li></ul></details>
+      <details class="foot-col" open><summary role="heading" aria-level="2">Resources</summary><ul><li><a href="guides.html">Guides</a></li><li><a href="docs.html">Documentation</a></li><li><a href="help.html">Help and resources</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">Open source</a></li><li><a href="./#contributors">Contributors</a></li><li><a href="./#architecture">Under the hood</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">Releases and changes</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">Full install guide</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">Connect an AI agent (MCP)</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">Report a problem</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">Legal</summary><ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md">Security</a></li></ul></details>
     </nav>
     <nav class="foot-compare" aria-labelledby="foot-compare-title"><h2 id="foot-compare-title">Compare</h2><ul><li><a href="compare-riseup.html">RiseUp</a></li><li><a href="compare-shavve.html">Shavve</a></li><li><a href="compare-moneytor.html">Moneytor</a></li><li><a href="compare-bank-app.html">Bank app</a></li><li><a href="compare-excel.html">Excel</a></li><li><a href="compare.html">All comparisons</a></li></ul></nav>

@@ -14,7 +14,7 @@
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="../lang.js?v=2"></script>
 <link rel="preload" as="image" href="../demo/en/accounts.webp" imagesrcset="../demo/en/accounts.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: light)">
-<link rel="stylesheet" href="../assets/site.bundle.css?v=b2b5f0b7">
+<link rel="stylesheet" href="../assets/site.bundle.css?v=40b9c653">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/feature-pension-savings.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/feature-pension-savings.html">
@@ -29,7 +29,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: all your household money, on your computer">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/feature-pension-savings.html","mainEntity":[{"@type":"Question","name":"Which providers do balances sync from?","acceptedAnswer":{"@type":"Answer","text":"Altshuler Shaham, Phoenix, Excellence Trade, Clal, Harel, Meitav, Menora and Migdal."}},{"@type":"Question","name":"Mine isn't listed. What now?","acceptedAnswer":{"@type":"Answer","text":"Import your agent's report as a JSON file, and the products land in assets with their value, fees and deposits. The file format."}},{"@type":"Question","name":"Does Penny read the pension clearing-house report?","acceptedAnswer":{"@type":"Answer","text":"No. Penny imports an agent's report as JSON; it does not read a clearing-house report directly. There is a separate guide to reading that report."}},{"@type":"Question","name":"Is this pension advice?","acceptedAnswer":{"@type":"Answer","text":"No. Penny shows your own data and gives estimates. It is not a licensed service and does not replace an advisor."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/feature-pension-savings.html","mainEntity":[{"@type":"Question","name":"Which providers do balances sync from?","acceptedAnswer":{"@type":"Answer","text":"Altshuler Shaham, Phoenix, Excellence Trade, Clal, Harel, Meitav, Menora and Migdal."}},{"@type":"Question","name":"Mine isn't listed. What now?","acceptedAnswer":{"@type":"Answer","text":"Import your agent's report as a JSON file, and the products land in assets with their value, fees and deposits. The file format."}},{"@type":"Question","name":"Does Penny read the pension clearing-house report?","acceptedAnswer":{"@type":"Answer","text":"No. Penny imports an agent's report as JSON; it does not read a clearing-house report directly. There is a separate guide to reading that report."}},{"@type":"Question","name":"Is this pension advice?","acceptedAnswer":{"@type":"Answer","text":"No. Penny shows your own data and gives estimates. It is not a licensed service and does not replace an advisor."}},{"@type":"Question","name":"Where do the balances come from?","acceptedAnswer":{"@type":"Answer","text":"From supported-house syncs or an imported agent report in JSON."}},{"@type":"Question","name":"Why is a product not updating?","acceptedAnswer":{"@type":"Answer","text":"It may not be synced, or the report it came from is old."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -127,14 +127,38 @@
     </div>
   </section>
 
-  <section class="tint" id="know">
+  <section class="step step-cards tint">
+    <div class="wrap">
+      <div class="cards cards-3">
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></div>
+          <h2>Under the hood</h2>
+          <p>Penny pulls balances from supported pension houses or reads an agent report as JSON. Each product keeps a balance, value date, management fees and monthly deposit, and each policy in the report lands in insurance.</p>
+        <ul class="ticks"><li>Five houses sync: Clal, Harel, Meitav, Menora and Migdal.</li><li>An agent report is checked against its own summary (±₪2).</li><li>A product synced before is updated, not duplicated.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></div>
+          <h2>Rules and edge cases</h2>
+          <p>The data is a snapshot, not pension advice. These boundaries set expectations.</p>
+        <ul class="ticks"><li>A PDF report is not read; JSON that follows the example is required.</li><li>Missing management fees show as 'unknown', not zero.</li><li>A balance from several months ago is marked with its value date.</li><li>The fee comparison is information, not a ruling that a product is expensive.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></div>
+          <h2>A worked example</h2>
+          <p>A ₪200,000 balance at 0.8% fees versus 0.5% in the market. The yearly difference is ₪600 before returns, and grows over years. <a href="docs-pension.html">Deeper: pension</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="know">
     <div class="wrap narrow">
       <h2>Good to know</h2>
       <ul class="ticks"><li>Penny does not read PDF agent reports. Any tool that extracts the data to JSON in the example's shape works.</li><li>Penny does not import a pension clearing-house report directly. You can import an agent's report as JSON, and there is a separate guide to reading a clearing-house report.</li><li>Calculators give estimates, not pension advice.</li><li>The report is read and stored on your computer, and none of it leaves.</li></ul>
     </div>
   </section>
 
-  <section id="faq">
+  <section class="tint" id="faq">
     <div class="wrap narrow">
       <h2>Questions and answers</h2>
       <div class="faq">
@@ -142,6 +166,22 @@
         <details><summary>Mine isn't listed. What now?</summary><p>Import your agent's report as a JSON file, and the products land in assets with their value, fees and deposits. <a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/pension-report.md">The file format</a>.</p></details>
         <details><summary>Does Penny read the pension clearing-house report?</summary><p>No. Penny imports an agent's report as JSON; it does not read a clearing-house report directly. There is a separate guide to reading that report.</p></details>
         <details><summary>Is this pension advice?</summary><p>No. Penny shows your own data and gives estimates. It is not a licensed service and does not replace an advisor.</p></details>
+        <details><summary>Where do the balances come from?</summary><p>From supported-house syncs or an imported agent report in JSON.</p></details>
+        <details><summary>Why is a product not updating?</summary><p>It may not be synced, or the report it came from is old.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="docs">
+    <div class="wrap">
+      <div class="head">
+        <h2>Related documentation</h2>
+      </div>
+      <div class="feat-grid">
+        <a class="feat" href="docs-pension.html"><h3>Pension</h3><p>Pension houses, balances, the agent report as JSON, management fees against the market, tracks, annuity versus lump sum, and severance.</p></a>
+        <a class="feat" href="docs-retirement-tools.html"><h3>Retirement tools</h3><p>Management fees against the market, a clearing-house guide, track choice, annuity versus lump sum, severance when changing jobs and an early-retirement bridge.</p></a>
+        <a class="feat" href="docs-investments-and-markets.html"><h3>Investments and markets</h3><p>Holdings, value and currency, cost and deferred tax, indices and currencies, funds and ventures.</p></a>
+        <a class="feat" href="docs-glossary.html"><h3>Glossary</h3><p>Financial and product terms in Hebrew and English, with Penny's own definition and a link to the deep page.</p></a>
       </div>
     </div>
   </section>
@@ -174,7 +214,7 @@
     <nav class="foot-cols" aria-label="Footer">
       <details class="foot-col" open><summary role="heading" aria-level="2">Features</summary><ul><li><a href="feature-bank-sync.html">Bank and card sync</a></li><li><a href="feature-import-files.html">Files and import</a></li><li><a href="feature-budgeting.html">Budgets and trackers</a></li><li><a href="feature-pension-savings.html">Pension and savings</a></li><li><a href="feature-telegram-bot.html">Telegram bot</a></li><li><a href="feature-privacy-security.html">Privacy and security</a></li><li><a href="features.html">All features</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">Product</summary><ul><li><a href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">Download and install</a></li><li><a href="./#how">How it works</a></li><li><a href="./#demo">Demo</a></li><li><a href="compare.html#limits">What's still missing</a></li><li><a href="faq.html">FAQ</a></li></ul></details>
-      <details class="foot-col" open><summary role="heading" aria-level="2">Resources</summary><ul><li><a href="guides.html">Guides</a></li><li><a href="help.html">Help and resources</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">Open source</a></li><li><a href="./#contributors">Contributors</a></li><li><a href="./#architecture">Under the hood</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">Releases and changes</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">Full install guide</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">Connect an AI agent (MCP)</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">Report a problem</a></li></ul></details>
+      <details class="foot-col" open><summary role="heading" aria-level="2">Resources</summary><ul><li><a href="guides.html">Guides</a></li><li><a href="docs.html">Documentation</a></li><li><a href="help.html">Help and resources</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">Open source</a></li><li><a href="./#contributors">Contributors</a></li><li><a href="./#architecture">Under the hood</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">Releases and changes</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">Full install guide</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">Connect an AI agent (MCP)</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">Report a problem</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">Legal</summary><ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md">Security</a></li></ul></details>
     </nav>
     <nav class="foot-compare" aria-labelledby="foot-compare-title"><h2 id="foot-compare-title">Compare</h2><ul><li><a href="compare-riseup.html">RiseUp</a></li><li><a href="compare-shavve.html">Shavve</a></li><li><a href="compare-moneytor.html">Moneytor</a></li><li><a href="compare-bank-app.html">Bank app</a></li><li><a href="compare-excel.html">Excel</a></li><li><a href="compare.html">All comparisons</a></li></ul></nav>

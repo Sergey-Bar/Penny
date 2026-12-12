@@ -16,7 +16,7 @@
 <script src="lang.js?v=2"></script>
 <link rel="preload" as="image" href="assets/shots/he/ahead.webp" imagesrcset="assets/shots/he/ahead.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: light)">
 <link rel="preload" as="image" href="assets/shots/he/dark/ahead.webp" imagesrcset="assets/shots/he/dark/ahead.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="assets/site.bundle.css?v=b2b5f0b7">
+<link rel="stylesheet" href="assets/site.bundle.css?v=40b9c653">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/feature-forecasts-insights.html">
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/feature-forecasts-insights.html">
@@ -31,7 +31,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: כל הכסף של הבית, במחשב שלכם">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-forecasts-insights.html","mainEntity":[{"@type":"Question","name":"צריך להזין את החיובים הקבועים ביד?","acceptedAnswer":{"@type":"Answer","text":"לא. חיובים קבועים ומנויים מזוהים לבד מתוך התנועות."}},{"@type":"Question","name":"מה ההבדל בין חיוב קבוע להוצאה מתוכננת?","acceptedAnswer":{"@type":"Answer","text":"חיוב קבוע מזוהה מהעבר. הוצאה מתוכננת היא משהו שאתם יודעים שיגיע, כותבים פעם אחת, והיא מתאימה את עצמה לחיוב האמיתי."}},{"@type":"Question","name":"התחזית היא לכל החשבונות יחד?","acceptedAnswer":{"@type":"Answer","text":"יש תחזית נפרדת לכל חשבון בנק, עם טווח, וכרטיסי האשראי מוצגים ליד החשבון שמשלם אותם."}},{"@type":"Question","name":"איך יודעים למה החודש יצא יקר יותר?","acceptedAnswer":{"@type":"Answer","text":"ההשוואה לפי בית עסק מראה מה השתנה: מחיר, כמות, משהו חדש או חד-פעמי."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-forecasts-insights.html","mainEntity":[{"@type":"Question","name":"צריך להזין את החיובים הקבועים ביד?","acceptedAnswer":{"@type":"Answer","text":"לא. חיובים קבועים ומנויים מזוהים לבד מתוך התנועות."}},{"@type":"Question","name":"מה ההבדל בין חיוב קבוע להוצאה מתוכננת?","acceptedAnswer":{"@type":"Answer","text":"חיוב קבוע מזוהה מהעבר. הוצאה מתוכננת היא משהו שאתם יודעים שיגיע, כותבים פעם אחת, והיא מתאימה את עצמה לחיוב האמיתי."}},{"@type":"Question","name":"התחזית היא לכל החשבונות יחד?","acceptedAnswer":{"@type":"Answer","text":"יש תחזית נפרדת לכל חשבון בנק, עם טווח, וכרטיסי האשראי מוצגים ליד החשבון שמשלם אותם."}},{"@type":"Question","name":"איך יודעים למה החודש יצא יקר יותר?","acceptedAnswer":{"@type":"Answer","text":"ההשוואה לפי בית עסק מראה מה השתנה: מחיר, כמות, משהו חדש או חד-פעמי."}},{"@type":"Question","name":"התחזית מדויקת?","acceptedAnswer":{"@type":"Answer","text":"היא מדויקת ככל שהקלט מדויק; היא מניחה שהמשכורת והחיובים יגיעו במועד."}},{"@type":"Question","name":"אפשר לקבל התראה לפני מינוס?","acceptedAnswer":{"@type":"Answer","text":"כן, התראת תזרים מופיעה באפליקציה ויכולה להישלח בטלגרם."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -117,6 +117,23 @@
           <p>החודש מול אותם ימים בחודש שעבר או בשנה שעברה, לפי בית עסק.</p>
         <ul class="ticks"><li>מחיר שעלה או כמות שגדלה</li><li>בית עסק חדש, או אחד שנעלם</li><li>הוצאה חד-פעמית</li><li>חריגות בהוצאות מסומנות</li></ul>
         </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></div>
+          <h2>מתחת למכסה המנוע</h2>
+          <p>התחזית מתחילה מהיתרה המסונכרנת היום, מוסיפה משכורת ביום המשכורת, מחסירה חיובי כרטיסים בתאריכים הצפויים ומחסירה חיובים חוזרים לפי הקצב שלהם. היא מחזירה נקודה לכל יום, נקודה נמוכה ויום שלילי ראשון.</p>
+        <ul class="ticks"><li>טווח ברירת מחדל של 90 יום.</li><li>חיוב חוזר מזוהה לפי בית עסק, סכום וקצב.</li><li>הוצאה מתוכננת נכנסת לתחזית ומזוהה כשהחיוב מגיע.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></div>
+          <h2>כללים ומקרי קצה</h2>
+          <p>התחזית היא תרחיש, לא הבטחה. הכללים כאן מונעים הפתעות.</p>
+        <ul class="ticks"><li>משכורת שלא הגיעה במועד משאירה תחזית אופטימית מדי.</li><li>חיבור שנפל משאיר יתרה ישנה, והתחזית מסומנת ככזו.</li><li>חיוב חוזר ששינה סכום משנה את ההמשך מהחיוב הבא.</li><li>הוצאה מתוכננת שלא נגבתה נשארת פתוחה.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></div>
+          <h2>דוגמה</h2>
+          <p>יתרה 3,000 ₪, משכורת 11,000 ₪ בעוד 6 ימים, כרטיס 4,200 ₪ בעוד 12 יום. הנקודה הנמוכה היא 3,000 ₪ היום, ואחרי הכרטיס 9,800 ₪. <a href="docs-forecast-and-insights.html">לעומק: תחזית ותובנות</a>.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -136,11 +153,27 @@
         <details><summary>מה ההבדל בין חיוב קבוע להוצאה מתוכננת?</summary><p>חיוב קבוע מזוהה מהעבר. הוצאה מתוכננת היא משהו שאתם יודעים שיגיע, כותבים פעם אחת, והיא מתאימה את עצמה לחיוב האמיתי.</p></details>
         <details><summary>התחזית היא לכל החשבונות יחד?</summary><p>יש תחזית נפרדת לכל חשבון בנק, עם טווח, וכרטיסי האשראי מוצגים ליד החשבון שמשלם אותם.</p></details>
         <details><summary>איך יודעים למה החודש יצא יקר יותר?</summary><p>ההשוואה לפי בית עסק מראה מה השתנה: מחיר, כמות, משהו חדש או חד-פעמי.</p></details>
+        <details><summary>התחזית מדויקת?</summary><p>היא מדויקת ככל שהקלט מדויק; היא מניחה שהמשכורת והחיובים יגיעו במועד.</p></details>
+        <details><summary>אפשר לקבל התראה לפני מינוס?</summary><p>כן, התראת תזרים מופיעה באפליקציה ויכולה להישלח בטלגרם.</p></details>
       </div>
     </div>
   </section>
 
-  <section id="related">
+  <section id="docs">
+    <div class="wrap">
+      <div class="head">
+        <h2>תיעוד קשור</h2>
+      </div>
+      <div class="feat-grid">
+        <a class="feat" href="docs-forecast-and-insights.html"><h3>תחזית ותובנות</h3><p>יתרה צפויה לכל חשבון ולטווח, חיובים חוזרים ומנויים, הוצאות מתוכננות, תשלומים, חריגות ו״למה ההוצאות השתנו״.</p></a>
+        <a class="feat" href="docs-budgets.html"><h3>תקציב</h3><p>תקציב חודשי, קצב, מבט 50/30/20, מעטפות, פירוט קטגוריה, תקופות ובנייה מהממוצע.</p></a>
+        <a class="feat" href="docs-how-numbers-are-calculated.html"><h3>איך המספרים מחושבים</h3><p>עמוד האסמכתא: יתרה מול תזרים, מה נכלל ומה לא, העברות וזיכויים, פיצולים, מטבע, תחזית, קצב תקציב, ציון בריאות תזרים, שווי נקי ו-FI.</p></a>
+        <a class="feat" href="docs-glossary.html"><h3>מילון מונחים</h3><p>מונחים פיננסיים ומוצריים בעברית ובאנגלית, עם ההגדרה שמשמשת את Penny והקישור לעמוד העמוק.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="tint" id="related">
     <div class="wrap">
       <div class="head">
         <h2>פיצ'רים קשורים</h2>
@@ -168,7 +201,7 @@
     <nav class="foot-cols" aria-label="כותרת תחתונה">
       <details class="foot-col" open><summary role="heading" aria-level="2">פיצ'רים</summary><ul><li><a href="feature-bank-sync.html">סנכרון בנקים וכרטיסים</a></li><li><a href="feature-import-files.html">קבצים וייבוא</a></li><li><a href="feature-budgeting.html">תקציב ומעקבים</a></li><li><a href="feature-pension-savings.html">פנסיה וחיסכון</a></li><li><a href="feature-telegram-bot.html">בוט טלגרם</a></li><li><a href="feature-privacy-security.html">פרטיות ואבטחה</a></li><li><a href="features.html">כל הפיצ'רים</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">מוצר</summary><ul><li><a href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">הורדה והתקנה</a></li><li><a href="./#how">איך זה עובד</a></li><li><a href="./#demo">דמו</a></li><li><a href="compare.html#limits">מה עוד חסר</a></li><li><a href="faq.html">שאלות ותשובות</a></li></ul></details>
-      <details class="foot-col" open><summary role="heading" aria-level="2">משאבים</summary><ul><li><a href="guides.html">מדריכים</a></li><li><a href="help.html">עזרה ומשאבים</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">קוד פתוח</a></li><li><a href="./#contributors">תורמים</a></li><li><a href="./#architecture">מתחת למכסה המנוע</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">גרסאות ומה השתנה</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/CHANGELOG.md">מה חדש ב-2.0</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">מדריך ההתקנה המלא</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">חיבור סוכן AI ב-MCP</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">דיווח על תקלה</a></li></ul></details>
+      <details class="foot-col" open><summary role="heading" aria-level="2">משאבים</summary><ul><li><a href="guides.html">מדריכים</a></li><li><a href="docs.html">תיעוד מעמיק</a></li><li><a href="help.html">עזרה ומשאבים</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">קוד פתוח</a></li><li><a href="./#contributors">תורמים</a></li><li><a href="./#architecture">מתחת למכסה המנוע</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">גרסאות ומה השתנה</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/CHANGELOG.md">מה חדש ב-2.0</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">מדריך ההתקנה המלא</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">חיבור סוכן AI ב-MCP</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">דיווח על תקלה</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">משפטי</summary><ul><li><a href="privacy.html">פרטיות</a></li><li><a href="terms.html">תנאי שימוש</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md">אבטחה</a></li></ul></details>
     </nav>
     <nav class="foot-compare" aria-labelledby="foot-compare-title"><h2 id="foot-compare-title">השוואות</h2><ul><li><a href="compare-riseup.html">RiseUp</a></li><li><a href="compare-shavve.html">Shavve</a></li><li><a href="compare-moneytor.html">Moneytor</a></li><li><a href="compare-bank-app.html">אפליקציית הבנק</a></li><li><a href="compare-excel.html">Excel</a></li><li><a href="compare.html">כל ההשוואות</a></li></ul></nav>

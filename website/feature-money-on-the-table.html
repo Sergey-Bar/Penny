@@ -15,7 +15,7 @@
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="lang.js?v=2"></script>
 <link rel="preload" as="image" href="demo/he/savings.webp" imagesrcset="demo/he/savings.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: light)">
-<link rel="stylesheet" href="assets/site.bundle.css?v=b2b5f0b7">
+<link rel="stylesheet" href="assets/site.bundle.css?v=40b9c653">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/feature-money-on-the-table.html">
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/feature-money-on-the-table.html">
@@ -30,7 +30,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: כל הכסף של הבית, במחשב שלכם">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-money-on-the-table.html","mainEntity":[{"@type":"Question","name":"מאיפה מגיע הסכום?","acceptedAnswer":{"@type":"Answer","text":"מהתנועות ומהנתונים שכבר הכנסתם: עמלות וריביות שירדו מהחשבון, דמי הניהול שלכם, רשימת הביטוחים והיתרות."}},{"@type":"Question","name":"האפליקציה מבצעת את השינוי בשבילי?","acceptedAnswer":{"@type":"Answer","text":"לא. היא מראה מה אפשר לחסוך ומה הצעד הבא, ואתם מבצעים אותו מול הבנק, הקופה או חברת הביטוח."}},{"@type":"Question","name":"מה קורה כשטיפלתי בסעיף?","acceptedAnswer":{"@type":"Answer","text":"מסמנים אותו כבוצע, והסכום שלו נספר כחיסכון."}},{"@type":"Question","name":"זה ייעוץ פיננסי?","acceptedAnswer":{"@type":"Answer","text":"לא. זו הערכה שנועדה להראות לכם איפה כדאי לבדוק."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-money-on-the-table.html","mainEntity":[{"@type":"Question","name":"מאיפה מגיע הסכום?","acceptedAnswer":{"@type":"Answer","text":"מהתנועות ומהנתונים שכבר הכנסתם: עמלות וריביות שירדו מהחשבון, דמי הניהול שלכם, רשימת הביטוחים והיתרות."}},{"@type":"Question","name":"האפליקציה מבצעת את השינוי בשבילי?","acceptedAnswer":{"@type":"Answer","text":"לא. היא מראה מה אפשר לחסוך ומה הצעד הבא, ואתם מבצעים אותו מול הבנק, הקופה או חברת הביטוח."}},{"@type":"Question","name":"מה קורה כשטיפלתי בסעיף?","acceptedAnswer":{"@type":"Answer","text":"מסמנים אותו כבוצע, והסכום שלו נספר כחיסכון."}},{"@type":"Question","name":"זה ייעוץ פיננסי?","acceptedAnswer":{"@type":"Answer","text":"לא. זו הערכה שנועדה להראות לכם איפה כדאי לבדוק."}},{"@type":"Question","name":"מאיפה מגיע הסכום?","acceptedAnswer":{"@type":"Answer","text":"מהתנועות, הנכסים והפוליסות שלכם, לפי כללי הזיהוי של כל מקור."}},{"@type":"Question","name":"אפשר לסמן סעיף כנשמר?","acceptedAnswer":{"@type":"Answer","text":"כן; הוא עובר למצב נשמר ומוצג בנפרד מהסכום הכולל."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -89,7 +89,7 @@
 
   <section class="step step-cards tint">
     <div class="wrap">
-      <div class="cards cards-2">
+      <div class="cards cards-3">
         <div class="card">
           <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14.500 9.200a6 6 0 1 1-5.300 5.300"/></svg></div>
           <h2>מספר אחד, ורשימה שמרכיבה אותו</h2>
@@ -111,6 +111,23 @@
           <h2>ציון בריאות פיננסית</h2>
           <p>ציון אחד לבריאות הפיננסית של הבית, וכפתור אזהרות אחד שמרכז את כל מה שצריך טיפול.</p>
         </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14.500 9.200a6 6 0 1 1-5.300 5.300"/></svg></div>
+          <h2>מתחת למכסה המנוע</h2>
+          <p>העמוד מריץ שמונת מזהים על התנועות, הנכסים והפוליסות. כל מזהה מחזיר סכום שנתי רק כשיש נתונים תומכים, והסכומים מוצגים לצד צעד הבא.</p>
+        <ul class="ticks"><li>עמלות בנק, ריבית מינוס, פער המרה ודמי קרן מעל השוק.</li><li>ביטוח חופף, מזומן לא מנוצל, זיכוי תרומות ומנוי לא בשימוש.</li><li>ציון בריאות נפרד מבוסס אותות תזרים.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14.500 9.200a6 6 0 1 1-5.300 5.300"/></svg></div>
+          <h2>כללים ומקרי קצה</h2>
+          <p>זהו מידע כללי, לא ייעוץ. הכללים שומרים עליו מלהציג מספר מומצא.</p>
+        <ul class="ticks"><li>מקור בלי נתונים לא מוצג ולא נספר כאפס.</li><li>״נשמרתי״ מעביר סעיף למצב נשמר ומוצג בנפרד.</li><li>פער המרה נמדד רק כששער ההמרה ידוע מול שער אמצע.</li><li>זיכוי תרומות מחושב מתרומות שתועדו בלבד.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14.500 9.200a6 6 0 1 1-5.300 5.300"/></svg></div>
+          <h2>דוגמה</h2>
+          <p>החלפתם 5,000$ בשער 3.62 כששער האמצע 3.60. הפער 0.02 על 5,000$ הוא 100 ₪; אם הוא חוזר כל חודש, הסכום השנתי גדל. <a href="docs-money-on-the-table.html">לעומק: כסף על השולחן</a>.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -130,11 +147,27 @@
         <details><summary>האפליקציה מבצעת את השינוי בשבילי?</summary><p>לא. היא מראה מה אפשר לחסוך ומה הצעד הבא, ואתם מבצעים אותו מול הבנק, הקופה או חברת הביטוח.</p></details>
         <details><summary>מה קורה כשטיפלתי בסעיף?</summary><p>מסמנים אותו כבוצע, והסכום שלו נספר כחיסכון.</p></details>
         <details><summary>זה ייעוץ פיננסי?</summary><p>לא. זו הערכה שנועדה להראות לכם איפה כדאי לבדוק.</p></details>
+        <details><summary>מאיפה מגיע הסכום?</summary><p>מהתנועות, הנכסים והפוליסות שלכם, לפי כללי הזיהוי של כל מקור.</p></details>
+        <details><summary>אפשר לסמן סעיף כנשמר?</summary><p>כן; הוא עובר למצב נשמר ומוצג בנפרד מהסכום הכולל.</p></details>
       </div>
     </div>
   </section>
 
-  <section id="related">
+  <section id="docs">
+    <div class="wrap">
+      <div class="head">
+        <h2>תיעוד קשור</h2>
+      </div>
+      <div class="feat-grid">
+        <a class="feat" href="docs-money-on-the-table.html"><h3>כסף על השולחן</h3><p>שמונת מקורות החיסכון, כללי זיהוי וספים, הצעד הבא, מה שנשמר, וציון הבריאות.</p></a>
+        <a class="feat" href="docs-benefits.html"><h3>הטבות</h3><p>קטלוג שותפים מאושר, התאמה מקומית ודטרמיניסטית, סף 100 ₪, כלל 90 יום, לעולם לא להסיק לקוח חדש, הצעה ראשית אחת וגילוי שיווק.</p></a>
+        <a class="feat" href="docs-how-numbers-are-calculated.html"><h3>איך המספרים מחושבים</h3><p>עמוד האסמכתא: יתרה מול תזרים, מה נכלל ומה לא, העברות וזיכויים, פיצולים, מטבע, תחזית, קצב תקציב, ציון בריאות תזרים, שווי נקי ו-FI.</p></a>
+        <a class="feat" href="docs-glossary.html"><h3>מילון מונחים</h3><p>מונחים פיננסיים ומוצריים בעברית ובאנגלית, עם ההגדרה שמשמשת את Penny והקישור לעמוד העמוק.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="tint" id="related">
     <div class="wrap">
       <div class="head">
         <h2>פיצ'רים קשורים</h2>
@@ -162,7 +195,7 @@
     <nav class="foot-cols" aria-label="כותרת תחתונה">
       <details class="foot-col" open><summary role="heading" aria-level="2">פיצ'רים</summary><ul><li><a href="feature-bank-sync.html">סנכרון בנקים וכרטיסים</a></li><li><a href="feature-import-files.html">קבצים וייבוא</a></li><li><a href="feature-budgeting.html">תקציב ומעקבים</a></li><li><a href="feature-pension-savings.html">פנסיה וחיסכון</a></li><li><a href="feature-telegram-bot.html">בוט טלגרם</a></li><li><a href="feature-privacy-security.html">פרטיות ואבטחה</a></li><li><a href="features.html">כל הפיצ'רים</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">מוצר</summary><ul><li><a href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">הורדה והתקנה</a></li><li><a href="./#how">איך זה עובד</a></li><li><a href="./#demo">דמו</a></li><li><a href="compare.html#limits">מה עוד חסר</a></li><li><a href="faq.html">שאלות ותשובות</a></li></ul></details>
-      <details class="foot-col" open><summary role="heading" aria-level="2">משאבים</summary><ul><li><a href="guides.html">מדריכים</a></li><li><a href="help.html">עזרה ומשאבים</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">קוד פתוח</a></li><li><a href="./#contributors">תורמים</a></li><li><a href="./#architecture">מתחת למכסה המנוע</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">גרסאות ומה השתנה</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/CHANGELOG.md">מה חדש ב-2.0</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">מדריך ההתקנה המלא</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">חיבור סוכן AI ב-MCP</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">דיווח על תקלה</a></li></ul></details>
+      <details class="foot-col" open><summary role="heading" aria-level="2">משאבים</summary><ul><li><a href="guides.html">מדריכים</a></li><li><a href="docs.html">תיעוד מעמיק</a></li><li><a href="help.html">עזרה ומשאבים</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">קוד פתוח</a></li><li><a href="./#contributors">תורמים</a></li><li><a href="./#architecture">מתחת למכסה המנוע</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">גרסאות ומה השתנה</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/CHANGELOG.md">מה חדש ב-2.0</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">מדריך ההתקנה המלא</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">חיבור סוכן AI ב-MCP</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">דיווח על תקלה</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">משפטי</summary><ul><li><a href="privacy.html">פרטיות</a></li><li><a href="terms.html">תנאי שימוש</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md">אבטחה</a></li></ul></details>
     </nav>
     <nav class="foot-compare" aria-labelledby="foot-compare-title"><h2 id="foot-compare-title">השוואות</h2><ul><li><a href="compare-riseup.html">RiseUp</a></li><li><a href="compare-shavve.html">Shavve</a></li><li><a href="compare-moneytor.html">Moneytor</a></li><li><a href="compare-bank-app.html">אפליקציית הבנק</a></li><li><a href="compare-excel.html">Excel</a></li><li><a href="compare.html">כל ההשוואות</a></li></ul></nav>

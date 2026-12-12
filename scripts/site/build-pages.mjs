@@ -28,10 +28,77 @@ const features = (
   )
 ).flat();
 const guides = await load("guides.mjs");
+const guideDepth = await load("guide-depth.mjs");
+for (const slug of Object.keys(guideDepth))
+  if (!guides.some((g) => g.slug === slug))
+    throw new Error(`build-pages: guide-depth has an unknown guide ${slug}`);
+for (const g of guides) {
+  const extra = guideDepth[g.slug];
+  if (!extra) continue;
+  for (const lang of ["he", "en"]) if (extra[lang]?.know) g[lang].know.push(...extra[lang].know);
+}
 const compare = await load("compare.mjs");
 const help = await load("help.mjs");
 const faqPage = await load("faq.mjs");
 const featureIcon = await load("feature-icons.mjs");
+const featureDepth = await load("feature-depth.mjs");
+for (const id of Object.keys(featureDepth))
+  if (!features.some((p) => p.id === id))
+    throw new Error(`build-pages: feature-depth has an unknown feature ${id}`);
+for (const p of features) {
+  const extra = featureDepth[p.id];
+  if (!extra) continue;
+  for (const lang of ["he", "en"]) {
+    if (extra[lang]?.sections) p[lang].sections.push(...extra[lang].sections);
+    if (extra[lang]?.faq) p[lang].faq.push(...extra[lang].faq);
+  }
+}
+const docsModules = await Promise.all(
+  fs
+    .readdirSync(CONTENT)
+    .filter((f) => /^docs-.*\.mjs$/.test(f))
+    .sort((a, b) => a.localeCompare(b))
+    .map((f) => import(pathToFileURL(path.join(CONTENT, f)).href)),
+);
+const docSections = docsModules.flatMap((m) => m.SECTIONS ?? []).sort((a, b) => a.order - b.order);
+const docs = docsModules.flatMap((m) => m.PAGES ?? []).sort((a, b) => a.order - b.order);
+const VERSION = JSON.parse(fs.readFileSync(path.join(HERE, "../../package.json"), "utf8")).version;
+const DOCS_UPDATED = "2026-12";
+const ISSUE_URL = "https://github.com/Sergey-Bar/Penny/issues/new/choose";
+const docBySlug = Object.fromEntries(docs.map((p) => [p.slug, p]));
+const FAQ_DOCS = {
+  install: "runs-anywhere",
+  troubleshooting: "troubleshooting",
+  privacy: "privacy-and-security",
+  accounts: "bank-sync",
+  "using-penny": "how-numbers-are-calculated",
+  telegram: "telegram",
+  data: "import-files",
+  planning: "budgets",
+  "pension-investments": "pension",
+  "tools-tax": "israeli-tools",
+  "ai-mcp": "ai-and-mcp",
+  "cost-community": "how-penny-works",
+};
+const GUIDE_DOCS = {
+  "connect-your-first-bank": ["bank-sync", "accounts"],
+  "install-step-by-step": ["runs-anywhere", "how-penny-works"],
+  "move-from-excel-or-another-app": ["import-files", "transactions"],
+  "monthly-family-budget": ["budgets", "how-numbers-are-calculated"],
+  "import-your-pension-report": ["pension", "import-files"],
+  "backup-and-move-computers": ["backup-restore-export", "data-locations-and-formats"],
+  "lock-the-app-and-use-your-phone": ["privacy-and-security", "runs-anywhere"],
+  "connect-the-telegram-bot": ["telegram", "ai-and-mcp"],
+  "choose-an-ai-provider": ["ai-and-mcp", "privacy-and-security"],
+  "import-statements-and-smart-sheet": ["import-files", "transactions"],
+  "teach-penny-your-rules": ["rules-and-categorization", "transactions"],
+  "plan-ahead-forecast": ["forecast-and-insights", "how-numbers-are-calculated"],
+  "net-worth-goals-and-fi": ["net-worth-and-goals", "investments-and-markets"],
+  "insurance-and-family-document": ["insurance-and-family-document", "pension"],
+  "remote-access-and-self-host": ["remote-access", "privacy-and-security"],
+  "connect-an-ai-agent-mcp": ["ai-and-mcp", "pip-assistant"],
+  "troubleshoot-install-and-sync": ["troubleshooting", "bank-sync"],
+};
 
 const LANGS = {
   he: {
@@ -85,6 +152,64 @@ const LANGS = {
       h1: "מדריכים, צעד אחר צעד.",
       lead: "כל מדריך עונה על שאלה אחת, מההתחלה ועד הסוף, עם הצעדים לפי הסדר.",
     },
+    docs: {
+      title: "תיעוד מעמיק",
+      desc: "מרכז התיעוד של Penny: איך Penny עובדת, איך כל מספר מחושב, מה כל מונח אומר, ואיך לעשות כל דבר. שמונה נושאים ו-36 עמודי עומק.",
+      h1: "מרכז התיעוד.",
+      lead: "איך Penny עובדת, מה כל מספר אומר, ואיך לעשות כל דבר: שמונה נושאים, 36 עמודים, וחיפוש אחד.",
+      hub: "תיעוד",
+      search: "חיפוש בתיעוד",
+      searchHint: "מונח, עמוד או נושא",
+      searchAria: "חיפוש בעמודי התיעוד",
+      results: "תוצאות",
+      noResults: "לא נמצאו תוצאות. נסו מונח אחר.",
+      searching: "מחפש…",
+      pathsTitle: "מסלולים",
+      pathsLead: "לפי מה שצריך עכשיו.",
+      paths: [
+        {
+          h: "משתמש חדש",
+          p: "מההתקנה ועד הבנק הראשון.",
+          links: ["how-penny-works", "accounts", "bank-sync"],
+        },
+        {
+          h: "פרטיות תחילה",
+          p: "מה נשמר, מה יוצא, ואיך מגנים.",
+          links: ["privacy-and-security", "backup-restore-export", "remote-access"],
+        },
+        {
+          h: "משתמש מתקדם",
+          p: "כללים, תחזית, MCP ואוטומציה.",
+          links: ["rules-and-categorization", "forecast-and-insights", "ai-and-mcp"],
+        },
+        {
+          h: "מהגר מ-Excel",
+          p: "ייבוא, מיפוי וסיווג.",
+          links: ["import-files", "transactions", "how-numbers-are-calculated"],
+        },
+      ],
+      read: "דק׳ קריאה",
+      updated: "עודכן",
+      version: "גרסה",
+      onPage: "בעמוד הזה",
+      sources: "מקורות",
+      correction: "הצעת תיקון",
+      relatedDocs: "תיעוד קשור",
+      relatedFeatures: "פיצ׳רים קשורים",
+      relatedGuides: "מדריכים",
+      prev: "הקודם",
+      next: "הבא",
+      allDocs: "כל התיעוד",
+      levels: { start: "מתחילים", mid: "בינוני", adv: "מתקדם" },
+      faq: "שאלות נפוצות",
+      faqLink: "לעומק",
+      entry: {
+        kicker: "תיעוד מעמיק",
+        h: "כל מספר, מונח וכלל, במקום אחד.",
+        p: "36 עמודי עומק בשמונה נושאים: איך Penny עובדת, איך מחושב כל מספר, ואיך עושים כל דבר.",
+        cta: "למרכז התיעוד",
+      },
+    },
   },
   en: {
     dir: "en/",
@@ -136,6 +261,64 @@ const LANGS = {
       desc: "Step-by-step guides to Penny: your first bank, moving from Excel, a family budget, the pension report, backup and the Telegram bot.",
       h1: "Guides, step by step.",
       lead: "Each guide answers one question from start to finish, with the steps in order.",
+    },
+    docs: {
+      title: "Deep documentation",
+      desc: "Penny's documentation hub: how Penny works, how every number is calculated, what each term means, and how to do anything. Eight topics and 36 deep pages.",
+      h1: "Documentation.",
+      lead: "How Penny works, what every number means, and how to do anything: eight topics, 36 pages, one search.",
+      hub: "Documentation",
+      search: "Search the docs",
+      searchHint: "A term, page or topic",
+      searchAria: "Search the documentation pages",
+      results: "Results",
+      noResults: "No results. Try another term.",
+      searching: "Searching…",
+      pathsTitle: "Paths",
+      pathsLead: "By what you need now.",
+      paths: [
+        {
+          h: "New user",
+          p: "From install to the first bank.",
+          links: ["how-penny-works", "accounts", "bank-sync"],
+        },
+        {
+          h: "Privacy first",
+          p: "What is stored, what leaves, and how to protect it.",
+          links: ["privacy-and-security", "backup-restore-export", "remote-access"],
+        },
+        {
+          h: "Power user",
+          p: "Rules, forecasts, MCP and automation.",
+          links: ["rules-and-categorization", "forecast-and-insights", "ai-and-mcp"],
+        },
+        {
+          h: "Migrating from Excel",
+          p: "Import, mapping and categorization.",
+          links: ["import-files", "transactions", "how-numbers-are-calculated"],
+        },
+      ],
+      read: "min read",
+      updated: "Updated",
+      version: "Version",
+      onPage: "On this page",
+      sources: "Sources",
+      correction: "Suggest a correction",
+      relatedDocs: "Related documentation",
+      relatedFeatures: "Related features",
+      relatedGuides: "Guides",
+      prev: "Previous",
+      next: "Next",
+      allDocs: "All documentation",
+      levels: { start: "Beginner", mid: "Intermediate", adv: "Advanced" },
+      faq: "Common questions",
+      faqLink: "Deeper",
+      entry: {
+        kicker: "Deep documentation",
+        h: "Every number, term and rule, in one place.",
+        p: "36 deep pages in eight topics: how Penny works, how every number is calculated, and how to do anything.",
+        cta: "Open the docs",
+      },
     },
   },
 };
@@ -196,7 +379,8 @@ const bundleCss = () => {
     lf("assets/site-shell.css") + // the top bar, accessibility menu and floating stack, shared with the homepage
     lf("assets/site-features.css") +
     lf("assets/site-offers.css") +
-    lf("assets/site-guides.css")
+    lf("assets/site-guides.css") +
+    lf("assets/site-docs.css")
   );
 };
 const bundle = bundleCss();
@@ -224,6 +408,7 @@ const syncPhoneMenu = (h) => {
   );
 };
 
+const searchIndex = [];
 for (const [lang, t] of Object.entries(LANGS)) {
   // ---- point menus, footers and cards at the feature pages that exist ----
   for (const name of ["index.html", "features.html", "install.html"]) {
@@ -494,6 +679,36 @@ for (const [lang, t] of Object.entries(LANGS)) {
       })
       .join("") +
     `      </div>\n    </div>\n  </section>\n\n`;
+  // A feature page points "deeper" into the reference pages and the glossary; docs carries the other way back.
+  const featureDocs = (slugs) => {
+    if (!slugs?.length) return "";
+    const items = slugs.map((slug) => {
+      const d = docBySlug[slug];
+      if (!d) throw new Error(`build-pages: feature links to unknown docs page ${slug}`);
+      return [`docs-${slug}.html`, d[lang].title, d[lang].desc];
+    });
+    items.push([
+      `docs-glossary.html`,
+      docBySlug.glossary[lang].title,
+      docBySlug.glossary[lang].desc,
+    ]);
+    return (
+      `  <section id="docs">\n    <div class="wrap">\n      <div class="head">\n        <h2>${t.docs.relatedDocs}</h2>\n      </div>\n` +
+      linkCards(items, "h3") +
+      `    </div>\n  </section>\n\n`
+    );
+  };
+  const compareDocs = () => {
+    const items = ["bank-sync", "money-on-the-table", "privacy-and-security"].map((slug) => {
+      const d = docBySlug[slug];
+      return [`docs-${slug}.html`, d[lang].title, d[lang].desc];
+    });
+    return (
+      `  <section class="dx-compare-docs">\n    <div class="wrap">\n      <h2>${t.docs.relatedDocs}</h2>\n` +
+      linkCards(items, "h3") +
+      `    </div>\n  </section>\n\n`
+    );
+  };
   const linkCards = (items, heading = "h2") =>
     `      <div class="feat-grid">\n` +
     items
@@ -560,6 +775,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       /    <\/div>\n  <\/section>\n\n$/,
       `${endCta}    </div>\n  </section>\n\n`,
     );
+    const docsSection = featureDocs(p.docs);
     shell({
       file,
       title: card.title,
@@ -572,6 +788,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
           steps(sections, false, (i) => featureIcon(p.slug, i) ?? card.icon) +
             know(c.know) +
             faq(c.faq) +
+            docsSection +
             related,
         ),
     });
@@ -602,6 +819,19 @@ for (const [lang, t] of Object.entries(LANGS)) {
     `\n        </li>\n`;
   // The guides in the hub's order (by group); the numbers and "next guide" follow it.
   const order = Object.keys(g.groups).flatMap((id) => guides.filter((p) => p.group === id));
+  const guideDocsBand = (slug) => {
+    const items = (GUIDE_DOCS[slug] ?? []).map((docSlug) => {
+      const d = docBySlug[docSlug];
+      if (!d) throw new Error(`build-pages: guide ${slug} links to unknown docs page ${docSlug}`);
+      return [`docs-${docSlug}.html`, d[lang].title, d[lang].desc];
+    });
+    if (!items.length) return "";
+    return (
+      `  <section id="deep-docs" class="dx-guide-docs">\n    <div class="wrap">\n      <div class="head">\n        <h2>${t.docs.relatedDocs}</h2>\n      </div>\n` +
+      linkCards(items, "h3") +
+      `    </div>\n  </section>\n\n`
+    );
+  };
   const guideCard = (p, hx = "h3") =>
     `        <a class="feat gx-card" href="guide-${p.slug}.html"><span class="gx-card-n" aria-hidden="true">${String(order.indexOf(p) + 1).padStart(2, "0")}</span><${hx}>${p[lang].h1}</${hx}><p>${p[lang].desc}</p><span class="gx-card-meta">${p[lang].time} · ${g.levels[p.level]}</span><span class="more"><span>${g.read}</span>${ARW}</span></a>\n`;
   const endBand = (links) =>
@@ -647,6 +877,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
         guideCard(next, "h2") +
         `      </div>\n      <p class="gx-all">${more("guides.html", t.moreGuides)}</p>\n    </div>\n  </section>\n\n` +
         featureCards(t.used, p.related, p.slug) +
+        guideDocsBand(p.slug) +
         `<script type="module" src="${t.up}assets/site-guides.js?v=1"></script>\n`,
     });
   });
@@ -658,6 +889,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
     current: "guides.html",
     body:
       pageHead("", gi.h1, gi.lead) +
+      `  <section class="dx-entry-band" id="deep-docs">\n    <div class="wrap dx-entry">\n      <div>\n        <p class="dx-kicker">${t.docs.entry.kicker}</p>\n        <h2>${t.docs.entry.h}</h2>\n        <p>${t.docs.entry.p}</p>\n      </div>\n      <a class="btn btn-primary btn-lg" href="docs.html">${t.docs.entry.cta}</a>\n    </div>\n  </section>\n\n` +
       topics(Object.entries(g.groups).map(([id, [h]]) => [id, h])) +
       Object.entries(g.groups)
         .map(
@@ -718,6 +950,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
           .join("") +
         `</tbody></table></div>\n      ${sources}\n      <div class="choose"><div><h2>${c.usTitle}</h2><p>${c.us}</p></div><div><h2>${c.themTitle}</h2><p>${c.them}</p></div></div>\n` +
         `      <p class="map-more"><a class="btn btn-ghost" href="compare.html#compare">${t.fullTable}</a></p>\n      <p class="more-links">${t.otherCompare}: ${others.join("")}</p>\n    </div>\n  </section>\n\n` +
+        compareDocs() +
         endBandDl,
     });
   }
@@ -745,6 +978,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       `    </div>\n  </section>\n\n` +
       partial.replace(/<h2>.*?<\/h2>/, `<h2>${t.comparisonTable}</h2>`) +
       "\n" +
+      compareDocs() +
       endBandDl,
   });
 
@@ -783,6 +1017,15 @@ for (const [lang, t] of Object.entries(LANGS)) {
   const svg = (d) =>
     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   // Two columns: who to ask on the side (sticky on desktop), every question in cards on the other.
+  // Every answer ends at the reference page that explains it, even the ones written before the docs layer existed.
+  const faqWithDocs = (topicId, answer) => {
+    if (/href="docs-/.test(answer)) return answer;
+    const slug = FAQ_DOCS[topicId];
+    const d = slug && docBySlug[slug];
+    return d
+      ? `${answer} <a href="docs-${slug}.html">${t.docs.faqLink}: ${d[lang].title}</a>`
+      : answer;
+  };
   const faqBody =
     `  <section class="fq">\n    <div class="wrap fq-grid">\n      <aside class="fq-side">\n        <h1>${fq.h1}</h1>\n        <p class="lead">${fq.lead}</p>\n        <ul class="fq-help">\n` +
     fq.help
@@ -801,7 +1044,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
           topic.questions
             .map(
               ([q, a]) =>
-                `            <details class="fq-item"><summary><span>${q}</span><span class="fq-pm" aria-hidden="true"></span></summary><p>${a}</p></details>\n`,
+                `            <details class="fq-item"><summary><span>${q}</span><span class="fq-pm" aria-hidden="true"></span></summary><p>${faqWithDocs(topic.id, a)}</p></details>\n`,
             )
             .join("") +
           `          </div>\n        </section>\n`,
@@ -821,7 +1064,258 @@ for (const [lang, t] of Object.entries(LANGS)) {
         ["help.html", g.toHelp],
       ]),
   });
+
+  // ---- deep documentation: one hub with search, and one reference page per entry (site-docs.css, prefix dx-) ----
+  const dx = t.docs;
+  const docHref = (slug) => `docs-${slug}.html`;
+  const sectionOf = (id) => docSections.find((s) => s.id === id);
+  const sectionTitle = (p) => sectionOf(p.section)?.[lang].h ?? p.section;
+  const docWords = (c) =>
+    plain(
+      c.sections
+        .map((s) =>
+          [
+            s.h,
+            s.p ?? "",
+            ...(s.list ?? []),
+            s.table?.caption ?? "",
+            ...(s.table?.rows ?? []).flat(),
+            s.callout?.text ?? "",
+            s.example?.title ?? "",
+            s.example?.p ?? "",
+            ...(s.example?.list ?? []),
+          ].join(" "),
+        )
+        .join(" "),
+    )
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean).length;
+  const readTime = (c) => Math.max(2, Math.round(docWords(c) / 200));
+  const docMeta = (p, c) =>
+    `      <p class="dx-meta"><span>${dx.updated}: ${DOCS_UPDATED} · ${dx.version} ${VERSION}</span><span>${readTime(c)} ${dx.read}</span><span>${dx.levels[p.level]}</span></p>\n`;
+  const dxTable = (table) =>
+    `      <div class="dx-table" tabindex="0" role="region" aria-label="${plain(table.caption ?? "")}"><table>${table.caption ? `<caption>${table.caption}</caption>` : ""}<thead><tr>${table.head.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${table.rows
+      .map(
+        (row) =>
+          `<tr>${row.map((cell, i) => (i === 0 ? `<th scope="row">${cell}</th>` : `<td>${cell}</td>`)).join("")}</tr>`,
+      )
+      .join("")}</tbody></table></div>\n`;
+  const dxCallout = (c) => {
+    const kind = c.kind ?? "note";
+    if (!g.callout[kind]) throw new Error(`build-pages: unknown doc callout kind ${kind}`);
+    return `      <div class="dx-callout dx-${kind}"><p><b>${g.callout[kind]}</b> ${c.text}</p></div>\n`;
+  };
+  const dxExample = (ex) =>
+    `      <div class="dx-example"><h3>${ex.title}</h3>${ex.p ? `<p>${ex.p}</p>` : ""}` +
+    (ex.list ? `<ul class="ticks">${ex.list.map((x) => `<li>${x}</li>`).join("")}</ul>` : "") +
+    (ex.table ? dxTable(ex.table) : "") +
+    (ex.code ? `<pre class="dx-formula" tabindex="0" dir="ltr">${ex.code}</pre>` : "") +
+    `</div>\n`;
+  const dxSection = (s, i) =>
+    `      <section class="dx-sec" id="s-${i + 1}">\n        <h2>${s.h}</h2>\n        <p>${s.p}</p>\n` +
+    (s.list
+      ? `        <ul class="ticks">${s.list.map((x) => `<li>${x}</li>`).join("")}</ul>\n`
+      : "") +
+    (s.table ? dxTable(s.table) : "") +
+    (s.callout ? dxCallout(s.callout) : "") +
+    (s.example ? dxExample(s.example) : "") +
+    (s.shot ? `        <figure class="dx-shot">${shotTag(s)}</figure>\n` : "") +
+    `      </section>\n`;
+  const dxFaq = (c) =>
+    c.faq?.length
+      ? `      <section class="dx-sec dx-faq" id="faq">\n        <h2>${dx.faq}</h2>\n        <div class="faq">\n` +
+        c.faq
+          .map(([q, a]) => `          <details><summary>${q}</summary><p>${a}</p></details>\n`)
+          .join("") +
+        `        </div>\n      </section>\n`
+      : "";
+  const dxSources = (c) => {
+    const src = (c.sources ?? []).map(([label, href]) => {
+      const url = /^https?:/.test(href)
+        ? href
+        : `https://github.com/Sergey-Bar/Penny/blob/main/${href}`;
+      return `<li><a href="${url}" rel="noopener">${label}</a></li>`;
+    });
+    return src.length
+      ? `      <section class="dx-sources" id="sources">\n        <h2>${dx.sources}</h2>\n        <ul class="ticks">${src.join("")}</ul>\n      </section>\n`
+      : "";
+  };
+  const dxSide = (current) =>
+    `      <aside class="dx-side" aria-label="${dx.allDocs}">\n        <details class="dx-side-fold" open>\n          <summary>${dx.allDocs}</summary>\n` +
+    docSections
+      .map((sec) => {
+        const pages = docs.filter((p) => p.section === sec.id);
+        if (!pages.length) return "";
+        return (
+          `          <div class="dx-side-group"><h2>${sec[lang].h}</h2><ul>` +
+          pages
+            .map(
+              (p) =>
+                `<li><a href="${docHref(p.slug)}"${p.slug === current ? ' aria-current="page"' : ""}>${p[lang].title}</a></li>`,
+            )
+            .join("") +
+          `</ul></div>\n`
+        );
+      })
+      .join("") +
+    `        </details>\n      </aside>\n`;
+  const dxGuides = (p) =>
+    (p.guides ?? []).map((slug) => {
+      const gp = guides.find((x) => x.slug === slug);
+      if (!gp) throw new Error(`build-pages: docs page ${p.slug} links to unknown guide ${slug}`);
+      return [`guide-${slug}.html`, gp[lang].h1, clip(plain(gp[lang].desc), 120)];
+    });
+  const docLd = (p, c, file) => {
+    const graph = [
+      {
+        "@type": "TechArticle",
+        headline: plain(c.title),
+        description: clip(plain(c.desc)),
+        inLanguage: lang,
+        url: ORIGIN + t.dir + file,
+        isPartOf: { "@type": "WebSite", name: "Penny", url: ORIGIN + t.dir },
+      },
+    ];
+    const faq = faqLd(file, c.faq);
+    if (faq) {
+      delete faq["@context"];
+      graph.push(faq);
+    }
+    return { "@context": "https://schema.org", "@graph": graph };
+  };
+
+  docs.forEach((p, idx) => {
+    const c = p[lang];
+    const file = docHref(p.slug);
+    const prev = docs[idx - 1];
+    const next = docs[idx + 1];
+    const crumb = `      <nav class="crumbs" aria-label="${t.crumbs}"><a href="docs.html">${dx.hub}</a><span aria-hidden="true">/</span><a href="docs.html#${p.section}">${sectionTitle(p)}</a><span aria-hidden="true">/</span><span aria-current="page">${c.title}</span></nav>\n`;
+    const toc = [
+      ...c.sections.map((s, i) => [`s-${i + 1}`, s.h]),
+      ...(c.faq?.length ? [["faq", dx.faq]] : []),
+      ...(c.sources?.length ? [["sources", dx.sources]] : []),
+    ];
+    const relatedDocs = (p.related ?? []).map((slug) => {
+      const r = docBySlug[slug];
+      if (!r) throw new Error(`build-pages: docs page ${p.slug} relates to unknown ${slug}`);
+      return [docHref(slug), r[lang].title, clip(plain(r[lang].desc), 120)];
+    });
+    const pager =
+      `      <nav class="dx-pager" aria-label="${dx.allDocs}">\n` +
+      (prev
+        ? `        <a class="dx-prev" href="${docHref(prev.slug)}"><small>${dx.prev}</small><span>${prev[lang].title}</span></a>\n`
+        : `        <span></span>\n`) +
+      (next
+        ? `        <a class="dx-next" href="${docHref(next.slug)}"><small>${dx.next}</small><span>${next[lang].title}</span></a>\n`
+        : `        <span></span>\n`) +
+      `      </nav>\n`;
+    shell({
+      file,
+      title: c.title,
+      desc: c.desc,
+      current: "guides.html",
+      ld: docLd(p, c, file),
+      body:
+        pageHead(crumb, c.h1, c.lead, docMeta(p, c)) +
+        `  <div class="wrap dx-layout">\n` +
+        dxSide(p.slug) +
+        `    <article class="dx-article">\n` +
+        `      <details class="dx-toc" open>\n        <summary>${dx.onPage}</summary>\n        <ol>\n` +
+        toc.map(([id, h]) => `          <li><a href="#${id}">${h}</a></li>\n`).join("") +
+        `        </ol>\n      </details>\n` +
+        `      <div class="dx-body">\n` +
+        c.sections.map(dxSection).join("") +
+        dxFaq(c) +
+        dxSources(c) +
+        `        <p class="dx-correction"><a href="${ISSUE_URL}" rel="noopener">${dx.correction}</a></p>\n` +
+        `      </div>\n    </article>\n  </div>\n\n` +
+        `  <section class="dx-related-band">\n    <div class="wrap">\n` +
+        `      <h2>${dx.relatedDocs}</h2>\n` +
+        linkCards(relatedDocs) +
+        (p.guides?.length ? `      <h2>${dx.relatedGuides}</h2>\n` + linkCards(dxGuides(p)) : "") +
+        (p.features?.length ? featureCards(dx.relatedFeatures, p.features, p.slug) : "") +
+        pager +
+        `      <p class="dx-all"><a class="more" href="docs.html"><span>${dx.allDocs}</span></a></p>\n` +
+        `    </div>\n  </section>\n\n`,
+    });
+    searchIndex.push({
+      lang,
+      title: plain(c.title),
+      desc: plain(c.desc),
+      section: plain(sectionTitle(p)),
+      headings: c.sections.map((s) => plain(s.h)),
+      url: file,
+    });
+  });
+
+  // The hub: search, four paths, and every topic with its pages.
+  const hubHead = pageHead("", dx.h1, dx.lead);
+  const searchBand = `  <section class="dx-search-band">\n    <div class="wrap">\n      <label class="dx-search"><span class="sr">${dx.search}</span><input type="search" placeholder="${dx.searchHint}" data-docs-search autocomplete="off" aria-controls="dx-results" aria-describedby="dx-status"></label>\n      <p class="dx-status" id="dx-status" data-docs-status aria-live="polite"></p>\n      <div class="dx-results" id="dx-results" data-docs-results data-results-label="${dx.results}" data-empty-label="${dx.noResults}" data-searching-label="${dx.searching}" hidden></div>\n    </div>\n  </section>\n\n`;
+  const pathBand =
+    `  <section class="dx-paths-band">\n    <div class="wrap">\n      <div class="dx-group-head"><h2>${dx.pathsTitle}</h2><p>${dx.pathsLead}</p></div>\n      <div class="dx-paths">\n` +
+    dx.paths
+      .map((path) => {
+        const links = path.links.map((slug) => {
+          const r = docBySlug[slug];
+          if (!r) throw new Error(`build-pages: docs path links to unknown ${slug}`);
+          return `<li><a href="${docHref(slug)}">${r[lang].title}</a></li>`;
+        });
+        return `        <article class="dx-path"><h3>${path.h}</h3><p>${path.p}</p><ul>${links.join("")}</ul></article>\n`;
+      })
+      .join("") +
+    `      </div>\n    </div>\n  </section>\n\n`;
+  const sectionBands = docSections
+    .map((sec) => {
+      const pages = docs.filter((p) => p.section === sec.id);
+      if (!pages.length) return "";
+      return (
+        `  <section class="dx-group" id="${sec.id}">\n    <div class="wrap">\n      <div class="dx-group-head"><h2>${sec[lang].h}</h2><p>${sec[lang].p}</p></div>\n      <div class="dx-cards">\n` +
+        pages
+          .map(
+            (p) =>
+              `        <a class="dx-card" href="${docHref(p.slug)}"><h3>${p[lang].title}</h3><p>${p[lang].desc}</p><span class="dx-card-meta">${readTime(p[lang])} ${dx.read} · ${dx.levels[p.level]}</span></a>\n`,
+          )
+          .join("") +
+        `      </div>\n    </div>\n  </section>\n\n`
+      );
+    })
+    .join("");
+  const hubLinks =
+    `  <section class="dx-more-band">\n    <div class="wrap dx-more">\n      <a class="dx-more-link" href="guides.html"><span>${t.guides}</span><p>${g.toGuides}</p></a>\n` +
+    `      <a class="dx-more-link" href="help.html"><span>${t.gx.toHelp}</span><p>${dx.hub}</p></a>\n` +
+    `      <a class="dx-more-link" href="faq.html"><span>${g.toFaq}</span><p>${dx.faq}</p></a>\n` +
+    `      <a class="dx-more-link" href="features.html"><span>${t.features}</span><p>${dx.relatedFeatures}</p></a>\n` +
+    `    </div>\n  </section>\n\n`;
+  shell({
+    file: "docs.html",
+    title: dx.title,
+    desc: dx.desc,
+    current: "guides.html",
+    ld: {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      inLanguage: lang,
+      url: ORIGIN + t.dir + "docs.html",
+      name: plain(dx.title),
+      description: clip(plain(dx.desc)),
+      isPartOf: { "@type": "WebSite", name: "Penny", url: ORIGIN + t.dir },
+    },
+    body:
+      hubHead +
+      searchBand +
+      pathBand +
+      sectionBands +
+      hubLinks +
+      `<script type="module" src="${t.up}assets/docs-search.js?v=1"></script>\n`,
+  });
 }
+
+// ---- the docs search index: title, description, section, headings, URL and language for every page ----
+fs.writeFileSync(
+  path.join(SITE, "assets/docs-index.json"),
+  JSON.stringify({ updated: DOCS_UPDATED, version: VERSION, pages: searchIndex }, null, 0) + "\n",
+);
 
 // ---- sitemap: every generated page, once ----
 let map = read("sitemap.xml");

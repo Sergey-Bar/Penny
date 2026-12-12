@@ -16,7 +16,7 @@
 <script src="lang.js?v=2"></script>
 <link rel="preload" as="image" href="demo/he/transactions.webp" imagesrcset="demo/he/transactions.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: light)">
 <link rel="preload" as="image" href="assets/shots/he/dark/transactions.webp" imagesrcset="assets/shots/he/dark/transactions.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="assets/site.bundle.css?v=b2b5f0b7">
+<link rel="stylesheet" href="assets/site.bundle.css?v=40b9c653">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/feature-transactions-rules.html">
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/feature-transactions-rules.html">
@@ -31,7 +31,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: כל הכסף של הבית, במחשב שלכם">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-transactions-rules.html","mainEntity":[{"@type":"Question","name":"צריך לסווג כל תנועה ביד?","acceptedAnswer":{"@type":"Answer","text":"לא. כללים, מה שתיקנתם בעבר והמילון המובנה מסווגים את רוב התנועות. מה שנשאר מחכה בתור \"לבדיקה\"."}},{"@type":"Question","name":"אפשר לפצל תנועה לכמה קטגוריות?","acceptedAnswer":{"@type":"Answer","text":"כן. תנועה מתפצלת לכמה חלקים, ולכל אחד קטגוריה משלו."}},{"@type":"Question","name":"איך מוסיפים הוצאה במזומן?","acceptedAnswer":{"@type":"Answer","text":"במסך הוספה קצר שמתחיל מהסכום. התנועה נשמרת כתנועה ידנית שאפשר תמיד לערוך."}},{"@type":"Question","name":"אפשר להוציא את הנתונים החוצה?","acceptedAnswer":{"@type":"Answer","text":"כן. כל התנועות מיוצאות ל-CSV או ל-OFX."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-transactions-rules.html","mainEntity":[{"@type":"Question","name":"צריך לסווג כל תנועה ביד?","acceptedAnswer":{"@type":"Answer","text":"לא. כללים, מה שתיקנתם בעבר והמילון המובנה מסווגים את רוב התנועות. מה שנשאר מחכה בתור \"לבדיקה\"."}},{"@type":"Question","name":"אפשר לפצל תנועה לכמה קטגוריות?","acceptedAnswer":{"@type":"Answer","text":"כן. תנועה מתפצלת לכמה חלקים, ולכל אחד קטגוריה משלו."}},{"@type":"Question","name":"איך מוסיפים הוצאה במזומן?","acceptedAnswer":{"@type":"Answer","text":"במסך הוספה קצר שמתחיל מהסכום. התנועה נשמרת כתנועה ידנית שאפשר תמיד לערוך."}},{"@type":"Question","name":"אפשר להוציא את הנתונים החוצה?","acceptedAnswer":{"@type":"Answer","text":"כן. כל התנועות מיוצאות ל-CSV או ל-OFX."}},{"@type":"Question","name":"מה קורה לתנועה שנמחקה?","acceptedAnswer":{"@type":"Answer","text":"היא מסומנת כמחוקה, יוצאת מהסכומים ונשארת במסד להיסטוריה."}},{"@type":"Question","name":"אפשר לערוך הרבה תנועות יחד?","acceptedAnswer":{"@type":"Answer","text":"כן, בחירה מרובה ושינוי קטגוריה, תגית, בעלים או החרגה."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -123,6 +123,23 @@
           <h2>מזומן, וייצוא החוצה</h2>
           <p>הוצאה במזומן מוסיפים בשניות, במסך שמתחיל מהסכום. את כל התנועות אפשר לייצא ל-CSV או ל-OFX.</p>
         </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div>
+          <h2>מתחת למכסה המנוע</h2>
+          <p>תנועה נשמרת עם תאריך, תיאור, סכום, מטבע, חשבון, קטגוריה, תגיות ובעלים. הרשימה מקובצת לפי שבוע, והסינון והציר קוראים מאותם שדות. כלל חדש חל על התנועות הבאות, לא על העבר.</p>
+        <ul class="ticks"><li>חיפוש חופשי, סינון לפי חשבון, קטגוריה, תגית, בעלים, סוג וטווח תאריכים.</li><li>עריכה מרובה של קטגוריה, תגית, בעלים או החרגה.</li><li>ייצוא CSV ו-OFX לכל התנועות.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div>
+          <h2>כללים ומקרי קצה</h2>
+          <p>אלה הכללים שקובעים למה סכום מסוים נספר או לא.</p>
+        <ul class="ticks"><li>מחיקה היא רכה: התנועה יוצאת מהסכומים ונשארת במסד.</li><li>תנועה מוחרגת נשארת ברשימה ויוצאת מהתזרים.</li><li>תנועה מפוצלת נספרת פעם אחת; החלקים רק מחלקים אותה.</li><li>תנועה במטבע זר בלי שער אינה נכנסת לסכום השקלי.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div>
+          <h2>דוגמה</h2>
+          <p>הוצאתם 300 ₪, מהם 200 ₪ מזון ו-100 ₪ בית. התזרים גדל ב-300 ₪, והקטגוריות מסתכמות ל-300 ₪. <a href="docs-transactions.html">לעומק: תנועות</a>.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -142,11 +159,27 @@
         <details><summary>אפשר לפצל תנועה לכמה קטגוריות?</summary><p>כן. תנועה מתפצלת לכמה חלקים, ולכל אחד קטגוריה משלו.</p></details>
         <details><summary>איך מוסיפים הוצאה במזומן?</summary><p>במסך הוספה קצר שמתחיל מהסכום. התנועה נשמרת כתנועה ידנית שאפשר תמיד לערוך.</p></details>
         <details><summary>אפשר להוציא את הנתונים החוצה?</summary><p>כן. כל התנועות מיוצאות ל-CSV או ל-OFX.</p></details>
+        <details><summary>מה קורה לתנועה שנמחקה?</summary><p>היא מסומנת כמחוקה, יוצאת מהסכומים ונשארת במסד להיסטוריה.</p></details>
+        <details><summary>אפשר לערוך הרבה תנועות יחד?</summary><p>כן, בחירה מרובה ושינוי קטגוריה, תגית, בעלים או החרגה.</p></details>
       </div>
     </div>
   </section>
 
-  <section id="related">
+  <section id="docs">
+    <div class="wrap">
+      <div class="head">
+        <h2>תיעוד קשור</h2>
+      </div>
+      <div class="feat-grid">
+        <a class="feat" href="docs-transactions.html"><h3>תנועות</h3><p>רשימה, חיפוש וסינון, עריכה מרובה, מזומן וקבלות, תשלומים וממתין, וייצוא CSV או OFX.</p></a>
+        <a class="feat" href="docs-transfers-and-refunds.html"><h3>העברות וזיכויים</h3><p>העברות פנימיות, Out of wallet, תשלום הלוואה, קישור זיכוי להוצאה, ופיצול תנועה.</p></a>
+        <a class="feat" href="docs-rules-and-categorization.html"><h3>כללים וסיווג</h3><p>כללים, זיכרון בתי עסק, המילון המובנה, סדר הקדימות מול AI ומשפחות קטגוריות.</p></a>
+        <a class="feat" href="docs-glossary.html"><h3>מילון מונחים</h3><p>מונחים פיננסיים ומוצריים בעברית ובאנגלית, עם ההגדרה שמשמשת את Penny והקישור לעמוד העמוק.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="tint" id="related">
     <div class="wrap">
       <div class="head">
         <h2>פיצ'רים קשורים</h2>
@@ -174,7 +207,7 @@
     <nav class="foot-cols" aria-label="כותרת תחתונה">
       <details class="foot-col" open><summary role="heading" aria-level="2">פיצ'רים</summary><ul><li><a href="feature-bank-sync.html">סנכרון בנקים וכרטיסים</a></li><li><a href="feature-import-files.html">קבצים וייבוא</a></li><li><a href="feature-budgeting.html">תקציב ומעקבים</a></li><li><a href="feature-pension-savings.html">פנסיה וחיסכון</a></li><li><a href="feature-telegram-bot.html">בוט טלגרם</a></li><li><a href="feature-privacy-security.html">פרטיות ואבטחה</a></li><li><a href="features.html">כל הפיצ'רים</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">מוצר</summary><ul><li><a href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">הורדה והתקנה</a></li><li><a href="./#how">איך זה עובד</a></li><li><a href="./#demo">דמו</a></li><li><a href="compare.html#limits">מה עוד חסר</a></li><li><a href="faq.html">שאלות ותשובות</a></li></ul></details>
-      <details class="foot-col" open><summary role="heading" aria-level="2">משאבים</summary><ul><li><a href="guides.html">מדריכים</a></li><li><a href="help.html">עזרה ומשאבים</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">קוד פתוח</a></li><li><a href="./#contributors">תורמים</a></li><li><a href="./#architecture">מתחת למכסה המנוע</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">גרסאות ומה השתנה</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/CHANGELOG.md">מה חדש ב-2.0</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">מדריך ההתקנה המלא</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">חיבור סוכן AI ב-MCP</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">דיווח על תקלה</a></li></ul></details>
+      <details class="foot-col" open><summary role="heading" aria-level="2">משאבים</summary><ul><li><a href="guides.html">מדריכים</a></li><li><a href="docs.html">תיעוד מעמיק</a></li><li><a href="help.html">עזרה ומשאבים</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">קוד פתוח</a></li><li><a href="./#contributors">תורמים</a></li><li><a href="./#architecture">מתחת למכסה המנוע</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">גרסאות ומה השתנה</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/CHANGELOG.md">מה חדש ב-2.0</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">מדריך ההתקנה המלא</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">חיבור סוכן AI ב-MCP</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">דיווח על תקלה</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">משפטי</summary><ul><li><a href="privacy.html">פרטיות</a></li><li><a href="terms.html">תנאי שימוש</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md">אבטחה</a></li></ul></details>
     </nav>
     <nav class="foot-compare" aria-labelledby="foot-compare-title"><h2 id="foot-compare-title">השוואות</h2><ul><li><a href="compare-riseup.html">RiseUp</a></li><li><a href="compare-shavve.html">Shavve</a></li><li><a href="compare-moneytor.html">Moneytor</a></li><li><a href="compare-bank-app.html">אפליקציית הבנק</a></li><li><a href="compare-excel.html">Excel</a></li><li><a href="compare.html">כל ההשוואות</a></li></ul></nav>

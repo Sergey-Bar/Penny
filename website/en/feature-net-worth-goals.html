@@ -14,7 +14,7 @@
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="../lang.js?v=2"></script>
 <link rel="preload" as="image" href="../demo/en/accounts.webp" imagesrcset="../demo/en/accounts.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: light)">
-<link rel="stylesheet" href="../assets/site.bundle.css?v=b2b5f0b7">
+<link rel="stylesheet" href="../assets/site.bundle.css?v=40b9c653">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/feature-net-worth-goals.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/feature-net-worth-goals.html">
@@ -29,7 +29,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: all your household money, on your computer">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/feature-net-worth-goals.html","mainEntity":[{"@type":"Question","name":"What counts toward net worth?","acceptedAnswer":{"@type":"Answer","text":"Every asset and liability in Penny: bank accounts, investments, pension and savings, property, and loans and debts."}},{"@type":"Question","name":"Do I have to update the value by hand?","acceptedAnswer":{"@type":"Answer","text":"Balances that sync update on their own. Assets without sync are updated by hand."}},{"@type":"Question","name":"What does financial independence mean here?","acceptedAnswer":{"@type":"Answer","text":"The point where your investments can cover your spending. Penny estimates when you'll reach it, from the assumptions on screen."}},{"@type":"Question","name":"Is this financial advice?","acceptedAnswer":{"@type":"Answer","text":"No. These are estimates from your own data and assumptions, and they don't replace an advisor."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/feature-net-worth-goals.html","mainEntity":[{"@type":"Question","name":"What counts toward net worth?","acceptedAnswer":{"@type":"Answer","text":"Every asset and liability in Penny: bank accounts, investments, pension and savings, property, and loans and debts."}},{"@type":"Question","name":"Do I have to update the value by hand?","acceptedAnswer":{"@type":"Answer","text":"Balances that sync update on their own. Assets without sync are updated by hand."}},{"@type":"Question","name":"What does financial independence mean here?","acceptedAnswer":{"@type":"Answer","text":"The point where your investments can cover your spending. Penny estimates when you'll reach it, from the assumptions on screen."}},{"@type":"Question","name":"Is this financial advice?","acceptedAnswer":{"@type":"Answer","text":"No. These are estimates from your own data and assumptions, and they don't replace an advisor."}},{"@type":"Question","name":"Does net worth include pension?","acceptedAnswer":{"@type":"Answer","text":"Yes, if it is entered or synced and not excluded."}},{"@type":"Question","name":"Why did net worth jump?","acceptedAnswer":{"@type":"Answer","text":"Usually because of an asset revaluation or an exchange rate, not necessarily a return."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -118,11 +118,31 @@
     </div>
   </section>
 
-  <section class="step tint">
-    <div class="wrap narrow">
-      <div class="copy">
-        <h2>A lifetime money model</h2>
-        <p>A model that runs the household's money to age 90, and a coach that turns the month's numbers into ranked advice.</p>
+  <section class="step step-cards tint">
+    <div class="wrap">
+      <div class="cards cards-2">
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M8 3v3l4 6 4-6V3M8 21v-3l4-6 4 6v3"/></svg></div>
+          <h2>A lifetime money model</h2>
+          <p>A model that runs the household's money to age 90, and a coach that turns the month's numbers into ranked advice.</p>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div>
+          <h2>Under the hood</h2>
+          <p>Net worth = assets minus liabilities, with each asset at its shekel value and the household ownership share. The FI number is annual spending divided by the withdrawal rate, and years to target are calculated from a monthly deposit and an annual return.</p>
+        <ul class="ticks"><li>A value point is kept over time.</li><li>A goal can be a sum or FI.</li><li>A lifetime model shows the path to age 90.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div>
+          <h2>Rules and edge cases</h2>
+          <p>Net worth is a snapshot; it is neither cash flow nor return.</p>
+        <ul class="ticks"><li>An excluded account or asset leaves the total and stays in the list.</li><li>With no exchange rate there is no shekel value, so the asset leaves net worth.</li><li>A goal not reached within 100 years shows 'out of range'.</li><li>The lifetime model is a scenario, not a certain forecast.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div>
+          <h2>A worked example</h2>
+          <p>Annual spending ₪180,000 at a 4% withdrawal rate: FI = ₪4,500,000. With ₪900,000 and a ₪6,000 monthly deposit, the goal is not reached in the first year. <a href="docs-net-worth-and-goals.html">Deeper: net worth and goals</a>.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -142,11 +162,27 @@
         <details><summary>Do I have to update the value by hand?</summary><p>Balances that sync update on their own. Assets without sync are updated by hand.</p></details>
         <details><summary>What does financial independence mean here?</summary><p>The point where your investments can cover your spending. Penny estimates when you'll reach it, from the assumptions on screen.</p></details>
         <details><summary>Is this financial advice?</summary><p>No. These are estimates from your own data and assumptions, and they don't replace an advisor.</p></details>
+        <details><summary>Does net worth include pension?</summary><p>Yes, if it is entered or synced and not excluded.</p></details>
+        <details><summary>Why did net worth jump?</summary><p>Usually because of an asset revaluation or an exchange rate, not necessarily a return.</p></details>
       </div>
     </div>
   </section>
 
-  <section id="related">
+  <section id="docs">
+    <div class="wrap">
+      <div class="head">
+        <h2>Related documentation</h2>
+      </div>
+      <div class="feat-grid">
+        <a class="feat" href="docs-net-worth-and-goals.html"><h3>Net worth and goals</h3><p>Assets and liabilities, history, loans, goal feasibility, FI and a lifetime model to age 90.</p></a>
+        <a class="feat" href="docs-accounts.html"><h3>Accounts</h3><p>The account tree, balance reconciliation, cards and loans, archive and exclusion, and credit score.</p></a>
+        <a class="feat" href="docs-how-numbers-are-calculated.html"><h3>How the numbers are calculated</h3><p>The reference page: balance versus cash flow, what is included, transfers and refunds, splits, currency, forecast, budget pace, cash-flow health, net worth and FI.</p></a>
+        <a class="feat" href="docs-glossary.html"><h3>Glossary</h3><p>Financial and product terms in Hebrew and English, with Penny's own definition and a link to the deep page.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="tint" id="related">
     <div class="wrap">
       <div class="head">
         <h2>Related features</h2>
@@ -174,7 +210,7 @@
     <nav class="foot-cols" aria-label="Footer">
       <details class="foot-col" open><summary role="heading" aria-level="2">Features</summary><ul><li><a href="feature-bank-sync.html">Bank and card sync</a></li><li><a href="feature-import-files.html">Files and import</a></li><li><a href="feature-budgeting.html">Budgets and trackers</a></li><li><a href="feature-pension-savings.html">Pension and savings</a></li><li><a href="feature-telegram-bot.html">Telegram bot</a></li><li><a href="feature-privacy-security.html">Privacy and security</a></li><li><a href="features.html">All features</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">Product</summary><ul><li><a href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">Download and install</a></li><li><a href="./#how">How it works</a></li><li><a href="./#demo">Demo</a></li><li><a href="compare.html#limits">What's still missing</a></li><li><a href="faq.html">FAQ</a></li></ul></details>
-      <details class="foot-col" open><summary role="heading" aria-level="2">Resources</summary><ul><li><a href="guides.html">Guides</a></li><li><a href="help.html">Help and resources</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">Open source</a></li><li><a href="./#contributors">Contributors</a></li><li><a href="./#architecture">Under the hood</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">Releases and changes</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">Full install guide</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">Connect an AI agent (MCP)</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">Report a problem</a></li></ul></details>
+      <details class="foot-col" open><summary role="heading" aria-level="2">Resources</summary><ul><li><a href="guides.html">Guides</a></li><li><a href="docs.html">Documentation</a></li><li><a href="help.html">Help and resources</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">Open source</a></li><li><a href="./#contributors">Contributors</a></li><li><a href="./#architecture">Under the hood</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">Releases and changes</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">Full install guide</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">Connect an AI agent (MCP)</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">Report a problem</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">Legal</summary><ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md">Security</a></li></ul></details>
     </nav>
     <nav class="foot-compare" aria-labelledby="foot-compare-title"><h2 id="foot-compare-title">Compare</h2><ul><li><a href="compare-riseup.html">RiseUp</a></li><li><a href="compare-shavve.html">Shavve</a></li><li><a href="compare-moneytor.html">Moneytor</a></li><li><a href="compare-bank-app.html">Bank app</a></li><li><a href="compare-excel.html">Excel</a></li><li><a href="compare.html">All comparisons</a></li></ul></nav>

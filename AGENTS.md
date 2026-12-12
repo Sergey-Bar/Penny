@@ -16,6 +16,17 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - The release workflow runs `check:release` in the gate, derives the GitHub release body from `CHANGELOG.md`, and is the only publisher. Do not hand-edit release notes or download URLs.
 - If a release or download detail is missed, fix the automation, not just the generated HTML.
 
+## Website content contract
+
+- `scripts/site/content/*.mjs` is the only place website copy is edited. The pages under `website/` are generated; never hand-edit a built page, a bundle, `sitemap.xml` or `assets/docs-index.json`.
+- After any content change run `npm run site:build` and keep the generated `website/**` output in the same change. CI fails when a rebuild produces a diff.
+- Every page exists in both languages in one change: Hebrew at the site root and English under `website/en/`, with the same file name. `npm run check:docs-parity` is the guard.
+- Deep docs live in `assets/site-docs.css` and `scripts/site/content/docs-*.mjs`. Each page keeps the reference shape: definition and scope, how it works, rules or a formula, a worked example, edge cases, sources, and a checked date/version line.
+- Feature pages get their mechanics, rules/edge cases, worked example and extra questions from `scripts/site/content/feature-depth.mjs`; the nine original guides get a troubleshooting note and a next step from `guide-depth.mjs`. Both are merged by the builder, so edit the depth file rather than duplicating in `features-*.mjs` or `guides.mjs`.
+- Facts come from `docs/`, the source, or a verified external URL. Do not invent numbers, URLs or behavior; cite the internal path and mark yearly figures with their year. Never strengthen a claim beyond its source (beta sync, unsigned installer, terms, affiliate disclosure, "not financial advice").
+- UI labels in steps use the real strings from `src/i18n/messages/he.json` and `en.json`; financial terms follow `docs/i18n/glossary.md`.
+- `tests/site-docs.test.ts` pins the docs schema, slugs, he/en pages, search index and internal links.
+
 ## Benefits contract
 
 - `data/benefits.json` is the single source of truth for offer ids, partners, values, links, eligibility, dates, translations and disclosures. Never hardcode those in a component or in the website builder.

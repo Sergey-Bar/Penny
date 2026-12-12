@@ -15,7 +15,7 @@
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="lang.js?v=2"></script>
 <link rel="preload" as="image" href="demo/he/insurance.webp" imagesrcset="demo/he/insurance.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: light)">
-<link rel="stylesheet" href="assets/site.bundle.css?v=b2b5f0b7">
+<link rel="stylesheet" href="assets/site.bundle.css?v=40b9c653">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/feature-insurance-family-document.html">
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/feature-insurance-family-document.html">
@@ -30,7 +30,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: כל הכסף של הבית, במחשב שלכם">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-insurance-family-document.html","mainEntity":[{"@type":"Question","name":"איך מוסיפים פוליסה?","acceptedAnswer":{"@type":"Answer","text":"ידנית במסך הביטוחים, או בייבוא דוח הסוכן, שמכניס את הפוליסות שבו."}},{"@type":"Question","name":"איך יודעים כמה שילמתי?","acceptedAnswer":{"@type":"Answer","text":"היא מתאימה חיובים מהבנק ומהכרטיס לפוליסה שלהם, וסוכמת את מה ששולם בשנה האחרונה."}},{"@type":"Question","name":"מה זה ביטוח כפול?","acceptedAnswer":{"@type":"Answer","text":"שתי פוליסות שמכסות את אותו דבר, למשל שני ביטוחי בריאות. מקרים כאלה מסומנים כדי שתבדקו אותם."}},{"@type":"Question","name":"למה צריך מסמך למשפחה?","acceptedAnswer":{"@type":"Answer","text":"כדי שאם יקרה משהו, מי שנשאר לא יצטרך לחפש אילו חשבונות, חסכונות וביטוחים יש לבית."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-insurance-family-document.html","mainEntity":[{"@type":"Question","name":"איך מוסיפים פוליסה?","acceptedAnswer":{"@type":"Answer","text":"ידנית במסך הביטוחים, או בייבוא דוח הסוכן, שמכניס את הפוליסות שבו."}},{"@type":"Question","name":"איך יודעים כמה שילמתי?","acceptedAnswer":{"@type":"Answer","text":"היא מתאימה חיובים מהבנק ומהכרטיס לפוליסה שלהם, וסוכמת את מה ששולם בשנה האחרונה."}},{"@type":"Question","name":"מה זה ביטוח כפול?","acceptedAnswer":{"@type":"Answer","text":"שתי פוליסות שמכסות את אותו דבר, למשל שני ביטוחי בריאות. מקרים כאלה מסומנים כדי שתבדקו אותם."}},{"@type":"Question","name":"למה צריך מסמך למשפחה?","acceptedAnswer":{"@type":"Answer","text":"כדי שאם יקרה משהו, מי שנשאר לא יצטרך לחפש אילו חשבונות, חסכונות וביטוחים יש לבית."}},{"@type":"Question","name":"אפשר לייבא פוליסות מדוח סוכן?","acceptedAnswer":{"@type":"Answer","text":"כן; סעיף insurance בדוח הופך לפוליסה עם פרמיה חודשית."}},{"@type":"Question","name":"המסמך המשפחתי הוא צוואה?","acceptedAnswer":{"@type":"Answer","text":"לא; הוא מאגר מידע, וצוואה היא מסמך משפטי נפרד."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -115,6 +115,23 @@
           <h2>מסמך למשפחה</h2>
           <p>מסמך אחד ליום שמישהו אחר יצטרך למצוא הכול.</p>
         </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z"/></svg></div>
+          <h2>מתחת למכסה המנוע</h2>
+          <p>לכל פוליסה נשמרים סוג, מבטח, פרמיה, כיסוי, השתתפות עצמית, חידוש וסוכן. תשלום מהבנק מוצמד לפוליסה לפי סכום, תדירות ובית עסק, ופוליסות מדוח הפנסיה נכנסות אוטומטית.</p>
+        <ul class="ticks"><li>כיסוי, פרמיה ותאריך חידוש לכל פוליסה.</li><li>התאמת תשלום חודשי, רבעוני או שנתי.</li><li>מסמך משפחתי נשמר מקומית.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z"/></svg></div>
+          <h2>כללים ומקרי קצה</h2>
+          <p>Penny מציגה חפיפה, לא מבטלת פוליסה.</p>
+        <ul class="ticks"><li>תשלום בלי פוליסה מסומן לבדיקה, לא נזרק.</li><li>פוליסה שפגה נשארת עם תאריך החידוש שלה.</li><li>שני כיסויים לאותו סיכון מוצגים זה לצד זה.</li><li>אין ייעוץ ביטוח; הכיסוי לפי המסמך שהזנתם.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z"/></svg></div>
+          <h2>דוגמה</h2>
+          <p>פרמיה שנתית 3,600 ₪ מחויבת 900 ₪ כל רבעון. Penny מחלקת את הפרמיה ב-4 ומזהה את שלושת החיובים כאותה פוליסה. <a href="docs-insurance-and-family-document.html">לעומק: ביטוחים ומסמך משפחתי</a>.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -134,11 +151,27 @@
         <details><summary>איך יודעים כמה שילמתי?</summary><p>היא מתאימה חיובים מהבנק ומהכרטיס לפוליסה שלהם, וסוכמת את מה ששולם בשנה האחרונה.</p></details>
         <details><summary>מה זה ביטוח כפול?</summary><p>שתי פוליסות שמכסות את אותו דבר, למשל שני ביטוחי בריאות. מקרים כאלה מסומנים כדי שתבדקו אותם.</p></details>
         <details><summary>למה צריך מסמך למשפחה?</summary><p>כדי שאם יקרה משהו, מי שנשאר לא יצטרך לחפש אילו חשבונות, חסכונות וביטוחים יש לבית.</p></details>
+        <details><summary>אפשר לייבא פוליסות מדוח סוכן?</summary><p>כן; סעיף insurance בדוח הופך לפוליסה עם פרמיה חודשית.</p></details>
+        <details><summary>המסמך המשפחתי הוא צוואה?</summary><p>לא; הוא מאגר מידע, וצוואה היא מסמך משפטי נפרד.</p></details>
       </div>
     </div>
   </section>
 
-  <section id="related">
+  <section id="docs">
+    <div class="wrap">
+      <div class="head">
+        <h2>תיעוד קשור</h2>
+      </div>
+      <div class="feat-grid">
+        <a class="feat" href="docs-insurance-and-family-document.html"><h3>ביטוחים ומסמך משפחתי</h3><p>פוליסות, כיסוי והשתתפות עצמית, חידוש, סוכן, מסמכים, התאמת תשלומים וכפילויות, ומסמך משפחתי.</p></a>
+        <a class="feat" href="docs-pension.html"><h3>פנסיה</h3><p>בתי פנסיה, יתרות, דוח סוכן ב-JSON, דמי ניהול מול השוק, מסלולים, קצבה מול היוון ופיצויים.</p></a>
+        <a class="feat" href="docs-backup-restore-export.html"><h3>גיבוי, שחזור וייצוא</h3><p>גיבוי אוטומטי לפני מיגרציה, גיבוי מוצפן, שחזור, ייצוא CSV/OFX, מחיקה ומעבר מחשב.</p></a>
+        <a class="feat" href="docs-glossary.html"><h3>מילון מונחים</h3><p>מונחים פיננסיים ומוצריים בעברית ובאנגלית, עם ההגדרה שמשמשת את Penny והקישור לעמוד העמוק.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="tint" id="related">
     <div class="wrap">
       <div class="head">
         <h2>פיצ'רים קשורים</h2>
@@ -166,7 +199,7 @@
     <nav class="foot-cols" aria-label="כותרת תחתונה">
       <details class="foot-col" open><summary role="heading" aria-level="2">פיצ'רים</summary><ul><li><a href="feature-bank-sync.html">סנכרון בנקים וכרטיסים</a></li><li><a href="feature-import-files.html">קבצים וייבוא</a></li><li><a href="feature-budgeting.html">תקציב ומעקבים</a></li><li><a href="feature-pension-savings.html">פנסיה וחיסכון</a></li><li><a href="feature-telegram-bot.html">בוט טלגרם</a></li><li><a href="feature-privacy-security.html">פרטיות ואבטחה</a></li><li><a href="features.html">כל הפיצ'רים</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">מוצר</summary><ul><li><a href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">הורדה והתקנה</a></li><li><a href="./#how">איך זה עובד</a></li><li><a href="./#demo">דמו</a></li><li><a href="compare.html#limits">מה עוד חסר</a></li><li><a href="faq.html">שאלות ותשובות</a></li></ul></details>
-      <details class="foot-col" open><summary role="heading" aria-level="2">משאבים</summary><ul><li><a href="guides.html">מדריכים</a></li><li><a href="help.html">עזרה ומשאבים</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">קוד פתוח</a></li><li><a href="./#contributors">תורמים</a></li><li><a href="./#architecture">מתחת למכסה המנוע</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">גרסאות ומה השתנה</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/CHANGELOG.md">מה חדש ב-2.0</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">מדריך ההתקנה המלא</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">חיבור סוכן AI ב-MCP</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">דיווח על תקלה</a></li></ul></details>
+      <details class="foot-col" open><summary role="heading" aria-level="2">משאבים</summary><ul><li><a href="guides.html">מדריכים</a></li><li><a href="docs.html">תיעוד מעמיק</a></li><li><a href="help.html">עזרה ומשאבים</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">קוד פתוח</a></li><li><a href="./#contributors">תורמים</a></li><li><a href="./#architecture">מתחת למכסה המנוע</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">גרסאות ומה השתנה</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/CHANGELOG.md">מה חדש ב-2.0</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">מדריך ההתקנה המלא</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">חיבור סוכן AI ב-MCP</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">דיווח על תקלה</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">משפטי</summary><ul><li><a href="privacy.html">פרטיות</a></li><li><a href="terms.html">תנאי שימוש</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md">אבטחה</a></li></ul></details>
     </nav>
     <nav class="foot-compare" aria-labelledby="foot-compare-title"><h2 id="foot-compare-title">השוואות</h2><ul><li><a href="compare-riseup.html">RiseUp</a></li><li><a href="compare-shavve.html">Shavve</a></li><li><a href="compare-moneytor.html">Moneytor</a></li><li><a href="compare-bank-app.html">אפליקציית הבנק</a></li><li><a href="compare-excel.html">Excel</a></li><li><a href="compare.html">כל ההשוואות</a></li></ul></nav>

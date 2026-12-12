@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="lang.js?v=2"></script>
-<link rel="stylesheet" href="assets/site.bundle.css?v=b2b5f0b7">
+<link rel="stylesheet" href="assets/site.bundle.css?v=40b9c653">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/feature-telegram-bot.html">
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/feature-telegram-bot.html">
@@ -29,7 +29,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: כל הכסף של הבית, במחשב שלכם">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-telegram-bot.html","mainEntity":[{"@type":"Question","name":"איך מחברים את הבוט?","acceptedAnswer":{"@type":"Answer","text":"יוצרים בוט אצל BotFather בטלגרם, מדביקים את האסימון שלו בהגדרות האפליקציה, פותחים את הבוט ולוחצים Start. המדריך המלא."}},{"@type":"Question","name":"זה עובד מחוץ לבית?","acceptedAnswer":{"@type":"Answer","text":"כן. הבוט הוא החלון החוצה: סיכומים, תזכורות וסנכרון לפי בקשה מכל מקום, בלי לפתוח את האפליקציה לאינטרנט."}},{"@type":"Question","name":"מי רואה את ההודעות?","acceptedAnswer":{"@type":"Answer","text":"אתם וטלגרם. ההודעות נשלחות מהמחשב שלכם ישירות לטלגרם, ואין שרת שלנו באמצע."}},{"@type":"Question","name":"חייבים טלגרם כדי להשתמש באפליקציה?","acceptedAnswer":{"@type":"Answer","text":"לא. הכול עובד גם בלי הבוט. הוא תוספת למי שרוצה עדכונים בטלפון."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-telegram-bot.html","mainEntity":[{"@type":"Question","name":"איך מחברים את הבוט?","acceptedAnswer":{"@type":"Answer","text":"יוצרים בוט אצל BotFather בטלגרם, מדביקים את האסימון שלו בהגדרות האפליקציה, פותחים את הבוט ולוחצים Start. המדריך המלא."}},{"@type":"Question","name":"זה עובד מחוץ לבית?","acceptedAnswer":{"@type":"Answer","text":"כן. הבוט הוא החלון החוצה: סיכומים, תזכורות וסנכרון לפי בקשה מכל מקום, בלי לפתוח את האפליקציה לאינטרנט."}},{"@type":"Question","name":"מי רואה את ההודעות?","acceptedAnswer":{"@type":"Answer","text":"אתם וטלגרם. ההודעות נשלחות מהמחשב שלכם ישירות לטלגרם, ואין שרת שלנו באמצע."}},{"@type":"Question","name":"חייבים טלגרם כדי להשתמש באפליקציה?","acceptedAnswer":{"@type":"Answer","text":"לא. הכול עובד גם בלי הבוט. הוא תוספת למי שרוצה עדכונים בטלפון."}},{"@type":"Question","name":"הבוט רואה את כל הנתונים?","acceptedAnswer":{"@type":"Answer","text":"לא. הוא שולח רק את הסיכום שנבחר; הנתונים נשארים במחשב."}},{"@type":"Question","name":"צריך לפתוח את האפליקציה?","acceptedAnswer":{"@type":"Answer","text":"לא לצורך סיכום או פקודה בסיסית."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -141,6 +141,23 @@
           <h2>לפי בקשה</h2>
           <p>מבקשים מהבוט תמונת מצב, את סיכום החודש, את החיובים הקרובים או סנכרון עכשיו. גם קוד חד-פעמי מהבנק אפשר להקליד בצ'אט.</p>
         </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"/></svg></div>
+          <h2>מתחת למכסה המנוע</h2>
+          <p>הבוט רץ מקומית מול Telegram, שולח תקציר בשלוש בקרים בשבוע, מעדכן אחרי סנכרון ומעביר קוד חד-פעמי כשהבנק מבקש. האסימון נשמר מוצפן במחשב.</p>
+        <ul class="ticks"><li>רק הצ׳אט שאישרתם מקבל הודעות.</li><li>אפשר לבחור מה נשלח ומתי, ולכבות בכל רגע.</li><li>הודעה שנחסמה לא נשלחת שוב עד אישור מחדש.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"/></svg></div>
+          <h2>כללים ומקרי קצה</h2>
+          <p>הבוט נועד לתקצירים ולפקודות, לא להעברת סודות.</p>
+        <ul class="ticks"><li>תוכן ההודעות עובר דרך Telegram; אין לשלוח בו פרטים רגישים.</li><li>אין פעולה הרסנית ואין העברת כסף.</li><li>קוד חד-פעמי נשלח רק לחשבון שאישרתם ולא נשמר אחרי השימוש.</li><li>אם אין אינטרנט, ההודעות נשלחות כשהחיבור חוזר או לא נשלחות, לפי ההגדרה.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"/></svg></div>
+          <h2>דוגמה</h2>
+          <p>הבנק מבקש קוד בזמן סנכרון. הבוט מעביר אותו לאפליקציה, הסנכרון ממשיך, והקוד לא נשמר. <a href="docs-telegram.html">לעומק: בוט טלגרם</a>.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -160,11 +177,27 @@
         <details><summary>זה עובד מחוץ לבית?</summary><p>כן. הבוט הוא החלון החוצה: סיכומים, תזכורות וסנכרון לפי בקשה מכל מקום, בלי לפתוח את האפליקציה לאינטרנט.</p></details>
         <details><summary>מי רואה את ההודעות?</summary><p>אתם וטלגרם. ההודעות נשלחות מהמחשב שלכם ישירות לטלגרם, ואין שרת שלנו באמצע.</p></details>
         <details><summary>חייבים טלגרם כדי להשתמש באפליקציה?</summary><p>לא. הכול עובד גם בלי הבוט. הוא תוספת למי שרוצה עדכונים בטלפון.</p></details>
+        <details><summary>הבוט רואה את כל הנתונים?</summary><p>לא. הוא שולח רק את הסיכום שנבחר; הנתונים נשארים במחשב.</p></details>
+        <details><summary>צריך לפתוח את האפליקציה?</summary><p>לא לצורך סיכום או פקודה בסיסית.</p></details>
       </div>
     </div>
   </section>
 
-  <section id="related">
+  <section id="docs">
+    <div class="wrap">
+      <div class="head">
+        <h2>תיעוד קשור</h2>
+      </div>
+      <div class="feat-grid">
+        <a class="feat" href="docs-telegram.html"><h3>בוט טלגרם</h3><p>תזמון, פקודות, קוד חד-פעמי במהלך סנכרון, פרטיות והצפנת אסימון.</p></a>
+        <a class="feat" href="docs-ai-and-mcp.html"><h3>AI ו-MCP</h3><p>ספקים ועלות, הסכמה, מה AI רואה, ייבוא מטקסט, CLI, ושרת MCP בקריאה בלבד.</p></a>
+        <a class="feat" href="docs-privacy-and-security.html"><h3>פרטיות ואבטחה</h3><p>הצפנת סיסמאות ומסד, קובץ מפתח 0600, האזנה ל-127.0.0.1, CSRF ו-CSP, מנעול ופסקי, מצב פרטיות ומודל איומים.</p></a>
+        <a class="feat" href="docs-glossary.html"><h3>מילון מונחים</h3><p>מונחים פיננסיים ומוצריים בעברית ובאנגלית, עם ההגדרה שמשמשת את Penny והקישור לעמוד העמוק.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="tint" id="related">
     <div class="wrap">
       <div class="head">
         <h2>פיצ'רים קשורים</h2>
@@ -192,7 +225,7 @@
     <nav class="foot-cols" aria-label="כותרת תחתונה">
       <details class="foot-col" open><summary role="heading" aria-level="2">פיצ'רים</summary><ul><li><a href="feature-bank-sync.html">סנכרון בנקים וכרטיסים</a></li><li><a href="feature-import-files.html">קבצים וייבוא</a></li><li><a href="feature-budgeting.html">תקציב ומעקבים</a></li><li><a href="feature-pension-savings.html">פנסיה וחיסכון</a></li><li><a href="feature-telegram-bot.html">בוט טלגרם</a></li><li><a href="feature-privacy-security.html">פרטיות ואבטחה</a></li><li><a href="features.html">כל הפיצ'רים</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">מוצר</summary><ul><li><a href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">הורדה והתקנה</a></li><li><a href="./#how">איך זה עובד</a></li><li><a href="./#demo">דמו</a></li><li><a href="compare.html#limits">מה עוד חסר</a></li><li><a href="faq.html">שאלות ותשובות</a></li></ul></details>
-      <details class="foot-col" open><summary role="heading" aria-level="2">משאבים</summary><ul><li><a href="guides.html">מדריכים</a></li><li><a href="help.html">עזרה ומשאבים</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">קוד פתוח</a></li><li><a href="./#contributors">תורמים</a></li><li><a href="./#architecture">מתחת למכסה המנוע</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">גרסאות ומה השתנה</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/CHANGELOG.md">מה חדש ב-2.0</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">מדריך ההתקנה המלא</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">חיבור סוכן AI ב-MCP</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">דיווח על תקלה</a></li></ul></details>
+      <details class="foot-col" open><summary role="heading" aria-level="2">משאבים</summary><ul><li><a href="guides.html">מדריכים</a></li><li><a href="docs.html">תיעוד מעמיק</a></li><li><a href="help.html">עזרה ומשאבים</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">קוד פתוח</a></li><li><a href="./#contributors">תורמים</a></li><li><a href="./#architecture">מתחת למכסה המנוע</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">גרסאות ומה השתנה</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/CHANGELOG.md">מה חדש ב-2.0</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">מדריך ההתקנה המלא</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">חיבור סוכן AI ב-MCP</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">דיווח על תקלה</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">משפטי</summary><ul><li><a href="privacy.html">פרטיות</a></li><li><a href="terms.html">תנאי שימוש</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md">אבטחה</a></li></ul></details>
     </nav>
     <nav class="foot-compare" aria-labelledby="foot-compare-title"><h2 id="foot-compare-title">השוואות</h2><ul><li><a href="compare-riseup.html">RiseUp</a></li><li><a href="compare-shavve.html">Shavve</a></li><li><a href="compare-moneytor.html">Moneytor</a></li><li><a href="compare-bank-app.html">אפליקציית הבנק</a></li><li><a href="compare-excel.html">Excel</a></li><li><a href="compare.html">כל ההשוואות</a></li></ul></nav>

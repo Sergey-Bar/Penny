@@ -15,7 +15,7 @@
 <script src="../lang.js?v=2"></script>
 <link rel="preload" as="image" href="../demo/en/budget.webp" imagesrcset="../demo/en/budget.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: light)">
 <link rel="preload" as="image" href="../assets/shots/en/dark/budget.webp" imagesrcset="../assets/shots/en/dark/budget.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="../assets/site.bundle.css?v=b2b5f0b7">
+<link rel="stylesheet" href="../assets/site.bundle.css?v=40b9c653">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/feature-budgeting.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/feature-budgeting.html">
@@ -30,7 +30,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: all your household money, on your computer">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/feature-budgeting.html","mainEntity":[{"@type":"Question","name":"Do I have to build a budget from scratch?","acceptedAnswer":{"@type":"Answer","text":"No. You can build it from your own average in one click and change any category afterwards."}},{"@type":"Question","name":"Does the budget work without bank sync?","acceptedAnswer":{"@type":"Answer","text":"Yes. It is built from the transactions in the app, whether they came from sync, a file or manual entry."}},{"@type":"Question","name":"Can a couple share one budget?","acceptedAnswer":{"@type":"Answer","text":"Yes. All profiles share one household, and each person keeps their own screen layout."}},{"@type":"Question","name":"How do I know I'm overspending before the month ends?","acceptedAnswer":{"@type":"Answer","text":"By the pace: for each category you see whether spending so far fits the part of the month that has passed."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/feature-budgeting.html","mainEntity":[{"@type":"Question","name":"Do I have to build a budget from scratch?","acceptedAnswer":{"@type":"Answer","text":"No. You can build it from your own average in one click and change any category afterwards."}},{"@type":"Question","name":"Does the budget work without bank sync?","acceptedAnswer":{"@type":"Answer","text":"Yes. It is built from the transactions in the app, whether they came from sync, a file or manual entry."}},{"@type":"Question","name":"Can a couple share one budget?","acceptedAnswer":{"@type":"Answer","text":"Yes. All profiles share one household, and each person keeps their own screen layout."}},{"@type":"Question","name":"How do I know I'm overspending before the month ends?","acceptedAnswer":{"@type":"Answer","text":"By the pace: for each category you see whether spending so far fits the part of the month that has passed."}},{"@type":"Question","name":"Can I move budget between categories?","acceptedAnswer":{"@type":"Answer","text":"Yes, with a move; it changes the target, not spending already recorded."}},{"@type":"Question","name":"Does the budget include recurring charges?","acceptedAnswer":{"@type":"Answer","text":"They appear in envelopes and the forecast, but are not an expense until charged."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -125,14 +125,38 @@
     </div>
   </section>
 
-  <section class="tint" id="know">
+  <section class="step step-cards tint">
+    <div class="wrap">
+      <div class="cards cards-3">
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h.01"/></svg></div>
+          <h2>Under the hood</h2>
+          <p>A budget joins a target per category with actual transactions in the same period. Spending counts only after exclusions, splits and categorization, and pace is the day of the period divided by its length.</p>
+        <ul class="ticks"><li>A calendar period or a month that starts on another day.</li><li>A comparison with last month or the average, by choice.</li><li>Envelopes separate planned expenses, installments and recurring charges.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h.01"/></svg></div>
+          <h2>Rules and edge cases</h2>
+          <p>The numbers in a budget are not a separate estimate; they are the same numbers that come from transactions.</p>
+        <ul class="ticks"><li>An excluded transaction does not enter the budget; a split enters by its parts.</li><li>A warning appears when projected spending exceeds the budget by more than 10%.</li><li>Changing the start day changes the number of days, and therefore the pace.</li><li>A month with no data shows a budget without a comparison rather than inventing spending.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h.01"/></svg></div>
+          <h2>A worked example</h2>
+          <p>On day 15 of 30 you spent ₪1,200 of a ₪2,000 budget. Pace is 0.5, projected spending is ₪2,400, or 120% of the budget. <a href="docs-budgets.html">Deeper: budgets</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="know">
     <div class="wrap narrow">
       <h2>Good to know</h2>
       <ul class="ticks"><li>After every sync, the Telegram bot tells you about new expenses and what is left in each category's budget.</li><li>A planned expense (a trip, a device, a repair) is written once, joins the forecast and matches itself to the real charge.</li><li>A transaction that is partly work gets a business percentage, and personal reports show only the household's share.</li></ul>
     </div>
   </section>
 
-  <section id="faq">
+  <section class="tint" id="faq">
     <div class="wrap narrow">
       <h2>Questions and answers</h2>
       <div class="faq">
@@ -140,6 +164,22 @@
         <details><summary>Does the budget work without bank sync?</summary><p>Yes. It is built from the transactions in the app, whether they came from sync, a file or manual entry.</p></details>
         <details><summary>Can a couple share one budget?</summary><p>Yes. All profiles share one household, and each person keeps their own screen layout.</p></details>
         <details><summary>How do I know I'm overspending before the month ends?</summary><p>By the pace: for each category you see whether spending so far fits the part of the month that has passed.</p></details>
+        <details><summary>Can I move budget between categories?</summary><p>Yes, with a move; it changes the target, not spending already recorded.</p></details>
+        <details><summary>Does the budget include recurring charges?</summary><p>They appear in envelopes and the forecast, but are not an expense until charged.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="docs">
+    <div class="wrap">
+      <div class="head">
+        <h2>Related documentation</h2>
+      </div>
+      <div class="feat-grid">
+        <a class="feat" href="docs-budgets.html"><h3>Budgets</h3><p>Monthly budgets, pace, the 50/30/20 view, envelopes, per-category detail, periods and building from the average.</p></a>
+        <a class="feat" href="docs-forecast-and-insights.html"><h3>Forecast and insights</h3><p>Expected balance per account and range, recurring charges and subscriptions, planned expenses, installments, anomalies and 'why spending changed'.</p></a>
+        <a class="feat" href="docs-how-numbers-are-calculated.html"><h3>How the numbers are calculated</h3><p>The reference page: balance versus cash flow, what is included, transfers and refunds, splits, currency, forecast, budget pace, cash-flow health, net worth and FI.</p></a>
+        <a class="feat" href="docs-glossary.html"><h3>Glossary</h3><p>Financial and product terms in Hebrew and English, with Penny's own definition and a link to the deep page.</p></a>
       </div>
     </div>
   </section>
@@ -172,7 +212,7 @@
     <nav class="foot-cols" aria-label="Footer">
       <details class="foot-col" open><summary role="heading" aria-level="2">Features</summary><ul><li><a href="feature-bank-sync.html">Bank and card sync</a></li><li><a href="feature-import-files.html">Files and import</a></li><li><a href="feature-budgeting.html">Budgets and trackers</a></li><li><a href="feature-pension-savings.html">Pension and savings</a></li><li><a href="feature-telegram-bot.html">Telegram bot</a></li><li><a href="feature-privacy-security.html">Privacy and security</a></li><li><a href="features.html">All features</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">Product</summary><ul><li><a href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">Download and install</a></li><li><a href="./#how">How it works</a></li><li><a href="./#demo">Demo</a></li><li><a href="compare.html#limits">What's still missing</a></li><li><a href="faq.html">FAQ</a></li></ul></details>
-      <details class="foot-col" open><summary role="heading" aria-level="2">Resources</summary><ul><li><a href="guides.html">Guides</a></li><li><a href="help.html">Help and resources</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">Open source</a></li><li><a href="./#contributors">Contributors</a></li><li><a href="./#architecture">Under the hood</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">Releases and changes</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">Full install guide</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">Connect an AI agent (MCP)</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">Report a problem</a></li></ul></details>
+      <details class="foot-col" open><summary role="heading" aria-level="2">Resources</summary><ul><li><a href="guides.html">Guides</a></li><li><a href="docs.html">Documentation</a></li><li><a href="help.html">Help and resources</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">Open source</a></li><li><a href="./#contributors">Contributors</a></li><li><a href="./#architecture">Under the hood</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">Releases and changes</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">Full install guide</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">Connect an AI agent (MCP)</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">Report a problem</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">Legal</summary><ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md">Security</a></li></ul></details>
     </nav>
     <nav class="foot-compare" aria-labelledby="foot-compare-title"><h2 id="foot-compare-title">Compare</h2><ul><li><a href="compare-riseup.html">RiseUp</a></li><li><a href="compare-shavve.html">Shavve</a></li><li><a href="compare-moneytor.html">Moneytor</a></li><li><a href="compare-bank-app.html">Bank app</a></li><li><a href="compare-excel.html">Excel</a></li><li><a href="compare.html">All comparisons</a></li></ul></nav>

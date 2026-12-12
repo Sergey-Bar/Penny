@@ -1174,6 +1174,816 @@ const pages = [
       ],
     },
   },
+  {
+    slug: "import-statements-and-smart-sheet",
+    group: "start",
+    level: "mid",
+    related: ["import", "transactions", "banks"],
+    he: {
+      title: "ייבוא דפי בנק וגיליון חכם",
+      time: "כ-15 דקות",
+      needs: ["קובץ תנועות מהבנק או מהכרטיס", "חשבון שאליו מייבאים", "האפליקציה פתוחה"],
+      h1: "איך מייבאים דף בנק, טבלה מהאקסל או צילום.",
+      desc: "מהורדת הקובץ מהבנק ועד שמירה ובטיפול בכפילויות: קובץ, תיקיית ייבוא, גיליון חכם וביטול ייבוא.",
+      intro:
+        "בסוף המדריך הנתונים מהקובץ יופיעו בחשבון הנכון, בלי כפילויות, ואפשר יהיה לבטל את הייבוא אם משהו השתבש.",
+      sections: [
+        {
+          h: "מורידים קובץ מהבנק או מהכרטיס",
+          p: "באתר הבנק או חברת הכרטיס בוחרים ייצוא לתקופה, לרוב CSV או XLSX. שומרים את הקובץ במחשב. אם הבנק לא מציע ייצוא, אפשר להעתיק את הטבלה מהדף או להשתמש בצילום מסך.",
+        },
+        {
+          h: "בוחרים איך מייבאים",
+          p: "בהגדרות ← חשבונות וייבוא יש שלוש דרכים: העלאת קובץ, תיקיית ייבוא, או גיליון חכם. העלאה מתאימה לקובץ אחד; התיקייה מתאימה לקבצים חוזרים; הגיליון מתאים לטבלה שהודבקה או הוקלדה.",
+          list: [
+            "העלאת קובץ: בוחרים את החשבון ומעלים.",
+            "תיקיית ייבוא: קובץ בתת-התיקייה של החשבון נכנס לבד.",
+            "גיליון חכם: מדביקים טבלה וממפים עמודות.",
+          ],
+        },
+        {
+          h: "ממפים ובודקים את השורות",
+          p: "שורת כותרת מזוהה לבד. אם לא, ממפים תאריך, תיאור, סכום וסוג. כל תא ניתן לעריכה, וסטטוס השורה מסביר אם היא מוכנה, כפילות, כפילות אפשרית או שגיאה.",
+        },
+        {
+          h: "שומרים ומטפלים בכפילויות",
+          p: "לפני השמירה Penny בודקת כפילות לפי חשבון, סכום ותאריך (±יום). כפילות מזוהה מסומנת ומדולגת. אם התנועה קיימת מסנכרון, הגרסה המסונכרנת נשמרת עם הקטגוריה וההערות שלכם.",
+        },
+        {
+          h: "אם משהו השתבש, מבטלים",
+          p: "אפשר לבטל אצווה אחת או את כל חלקי הקובץ. שורות שהסנכרון אימץ נשארות; שורות שיובאו נמחקות. אין צורך לשחזר גיבוי בשביל ייבוא שגוי.",
+        },
+      ],
+      know: [
+        {
+          kind: "tip",
+          text: "אפשר להוריד תבנית CSV או להעתיק את שורת הכותרת, כדי שהקובץ הבא יתמפה לבד.",
+        },
+        {
+          kind: "warn",
+          text: "קובץ CSV או OFX אינו מוצפן. אין לשלוח אותו במייל או להעלות לשירות ציבורי.",
+        },
+        `דוח פנסיה מיובא בנפרד, כ-JSON. <a href="docs-import-files.html">לעומק: ייבוא קבצים</a>.`,
+      ],
+      faq: [
+        [
+          "אילו פורמטים נתמכים?",
+          "CSV, XLSX, XLS אמיתי, גיליון חכם, OFX/QFX, ו-PDF או צילום דרך AI.",
+        ],
+        ["ייבוא כפול יוצר כפילויות?", "לא. אותו קובץ מזוהה, והשורות מסומנות כדפליקט."],
+      ],
+    },
+    en: {
+      title: "Import statements and the smart sheet",
+      time: "About 15 minutes",
+      needs: [
+        "A statement file from the bank or card",
+        "An account to import into",
+        "The app open",
+      ],
+      h1: "How to import a bank statement, an Excel table or a photo.",
+      desc: "From downloading the file to saving and handling duplicates: a file, the import folder, the smart sheet and undo.",
+      intro:
+        "By the end of this guide the file's data will be on the right account, without duplicates, and the import can be undone if something went wrong.",
+      sections: [
+        {
+          h: "Download a file from the bank or card",
+          p: "On the bank or card website, choose an export for the period, usually CSV or XLSX. Save it on the computer. If the bank offers no export, copy the table from the page or take a screenshot.",
+        },
+        {
+          h: "Choose how to import",
+          p: "Under Settings → Accounts & import there are three ways: upload a file, use the import folder, or use the smart sheet. Upload suits one file; the folder suits recurring files; the sheet suits a pasted or typed table.",
+          list: [
+            "Upload: pick the account and upload.",
+            "Import folder: a file in the account's subfolder goes in by itself.",
+            "Smart sheet: paste a table and map columns.",
+          ],
+        },
+        {
+          h: "Map and check the rows",
+          p: "A header row is detected on its own. If not, map date, description, amount and kind. Every cell is editable, and the row status says whether it is ready, a duplicate, a possible duplicate or an error.",
+        },
+        {
+          h: "Save and handle duplicates",
+          p: "Before saving, Penny checks for a duplicate by account, amount and date (±a day). A recognized duplicate is marked and skipped. If the transaction already exists from a sync, the synced copy keeps your category and notes.",
+        },
+        {
+          h: "If something went wrong, undo",
+          p: "Undo one batch or every chunk of the file. Rows a sync adopted stay; imported rows are removed. There is no need to restore a backup for a bad import.",
+        },
+      ],
+      know: [
+        {
+          kind: "tip",
+          text: "Download a CSV template or copy the header row, so the next file maps itself.",
+        },
+        {
+          kind: "warn",
+          text: "A CSV or OFX file is not encrypted. Do not email it or upload it to a public service.",
+        },
+        `A pension report is imported separately, as JSON. <a href="docs-import-files.html">Deeper: importing files</a>.`,
+      ],
+      faq: [
+        [
+          "Which formats are supported?",
+          "CSV, XLSX, real XLS, the smart sheet, OFX/QFX, and PDF or photo through AI.",
+        ],
+        [
+          "Does importing twice create duplicates?",
+          "No. The same file is recognized, and rows are marked as duplicates.",
+        ],
+      ],
+    },
+  },
+  {
+    slug: "teach-penny-your-rules",
+    group: "daily",
+    level: "mid",
+    related: ["transactions", "budgets", "ai"],
+    he: {
+      title: "ללמד את Penny את הכללים שלכם",
+      time: "כ-10 דקות",
+      needs: ["חשבון מחובר או מיובא", "כמה תנועות בנות שבוע"],
+      h1: "איך מסדרים פעם אחת ונותנים לכללים לעבוד.",
+      desc: "כלל לבית עסק, זיכרון בתי עסק, המילון המובנה וסדר העדיפויות מול AI — ואיך לתקן בלי לדרוס.",
+      intro:
+        "בסוף המדריך רוב התנועות החוזרות יסווגו לבד, ומה שנשאר ימתין בתור לבדיקה במקום להיערם.",
+      sections: [
+        {
+          h: "מתחילים מהתנועות החוזרות",
+          p: "מסתכלים על החודש האחרון ומזהים בתי עסק שמופיעים שוב ושוב: סופרמרקט, דלק, סלולר, גנים. אלה המועמדים לכלל.",
+        },
+        {
+          h: "יוצרים כלל",
+          p: "בתנועה של בית העסק בוחרים קטגוריה, תגיות ובעלים, ואז ״צור כלל״. הכלל חל על סנכרון ועל ייבוא, וגובר על זיכרון בית העסק.",
+          list: ["קטגוריה: איפה ההוצאה נספרת.", "תגית: הקשר שחוצה קטגוריות.", "בעלים: מי הוציא."],
+        },
+        {
+          h: "מתקנים ומלמדים את הזיכרון",
+          p: "כשמתקנים קטגוריה של תנועה בלי כלל, Penny זוכרת את הבחירה לתנועות הבאות מאותו בית עסק. זו לא הגדרה גלובלית; אפשר לשנות בכל תנועה.",
+        },
+        {
+          h: "נותנים למילון ולסיווג לעבוד",
+          p: "בתי עסק מוכרים מקבלים קטגוריה מהמילון המובנה, ומה שנשאר מחכה בתור. אם הופעל ספק AI, הוא רואה רק את מה שלא סווג.",
+        },
+        {
+          h: "בודקים שהתוצאה נכונה",
+          p: "אחרי סנכרון או ייבוא, פותחים את תור הבדיקה ובודקים תנועות חדשות. תיקון אחד יכול להפוך לזיכרון, ואם הוא חוזר תמיד — לכלל.",
+        },
+      ],
+      know: [
+        {
+          kind: "note",
+          text: "כלל גובר על זיכרון. אפשר לכבות כלל בלי למחוק את הסיווג שכבר נעשה.",
+        },
+        `סדר העדיפויות המלא ותיאור המילון בעמוד <a href="docs-rules-and-categorization.html">כללים וסיווג</a>.`,
+      ],
+      faq: [
+        ["צריך AI כדי לסווג?", "לא. כללים, זיכרון והמילון מכסים את רוב התנועות."],
+        ["כלל או זיכרון — מה קובע?", "הכלל גובר; הזיכרון הוא ברירת מחדל לבית עסק בלי כלל."],
+      ],
+    },
+    en: {
+      title: "Teach Penny your rules",
+      time: "About 10 minutes",
+      needs: ["A connected or imported account", "A few weeks of transactions"],
+      h1: "How to tidy up once and let the rules work.",
+      desc: "A merchant rule, merchant memory, the built-in dictionary and the priority order against AI, and how to correct without overwriting.",
+      intro:
+        "By the end of this guide most recurring transactions will sort themselves, and the rest will wait in review instead of piling up.",
+      sections: [
+        {
+          h: "Start with recurring merchants",
+          p: "Look at the last month and find merchants that appear again and again: a supermarket, fuel, mobile, kindergarten. These are the candidates for a rule.",
+        },
+        {
+          h: "Create a rule",
+          p: "On the merchant's transaction, pick a category, tags and owner, then choose 'Create rule'. The rule applies to sync and import and overrides merchant memory.",
+          list: [
+            "Category: where the expense counts.",
+            "Tag: a context that crosses categories.",
+            "Owner: who spent it.",
+          ],
+        },
+        {
+          h: "Correct and teach the memory",
+          p: "When you correct a transaction's category without a rule, Penny remembers the choice for the next transactions from that merchant. It is not a global setting; you can change it on any transaction.",
+        },
+        {
+          h: "Let the dictionary and AI work",
+          p: "Known merchants get a category from the built-in dictionary, and the rest wait in review. If an AI provider is on, it sees only what was not categorized.",
+        },
+        {
+          h: "Check the result",
+          p: "After a sync or import, open the review queue and check new transactions. One correction can become memory, and if it repeats, it becomes a rule.",
+        },
+      ],
+      know: [
+        {
+          kind: "note",
+          text: "A rule overrides memory. You can turn a rule off without deleting the categorization already done.",
+        },
+        `The full priority order and the dictionary are on <a href="docs-rules-and-categorization.html">Rules and categorization</a>.`,
+      ],
+      faq: [
+        [
+          "Do I need AI to categorize?",
+          "No. Rules, memory and the dictionary cover most transactions.",
+        ],
+        [
+          "A rule or memory: which wins?",
+          "The rule wins; memory is the default for a merchant with no rule.",
+        ],
+      ],
+    },
+  },
+  {
+    slug: "plan-ahead-forecast",
+    group: "daily",
+    level: "mid",
+    related: ["forecasts", "budgets", "table"],
+    he: {
+      title: "לתכנן קדימה עם תחזית",
+      time: "כ-12 דקות",
+      needs: ["חשבון בנק מסונכרן", "משכורת או הכנסה חודשית", "כרטיס אשראי מחובר"],
+      h1: "איך רואים את היתרה לפני שהיא קורית.",
+      desc: "מחיובים חוזרים והוצאות מתוכננות ועד יתרה צפויה, טווח, נקודה נמוכה והתראה לפני מינוס.",
+      intro:
+        "בסוף המדריך תראו יתרה צפויה ל-90 יום, תדעו מה הנקודה הנמוכה, ותוכלו להוסיף הוצאה מתוכננת שתיכנס לתחזית.",
+      sections: [
+        {
+          h: "בודקים את הבסיס",
+          p: "התחזית מתחילה מהיתרה המסונכרנת של היום. ודאו שהחשבון מסונכרן, שיש הכנסה מוגדרת ויום משכורת, ושאין חיוב כרטיס כפול.",
+        },
+        {
+          h: "קוראים את היתרה הצפויה",
+          p: "לכל חשבון מוצגת נקודה לכל יום, הנקודה הנמוכה והיום הראשון שבו היתרה שלילית. לכל כרטיס מחובר מוצג חיוב צפוי בנפרד.",
+        },
+        {
+          h: "מוסיפים הוצאה מתוכננת",
+          p: "הוצאה גדולה שידועה מראש (טיול, מכשיר, תיקון) נרשמת פעם אחת. היא נכנסת לתחזית, ומזוהה לבד כשהחיוב האמיתי מגיע.",
+        },
+        {
+          h: "בודקים חיובים חוזרים",
+          p: "Penny מזהה מנויים וחיובים חוזרים לפי בית עסק, סכום וקצב. אפשר להוסיף או לתקן ידנית. שינוי מחיר מוצג כשינוי.",
+        },
+        {
+          h: "מגדירים התראה",
+          p: "אם התחזית חוצה אפס, מוצגת התראת תזרים. אפשר לקבל אותה גם בטלגרם, כדי לדעת לפני שהמינוס קורה ולא אחריו.",
+        },
+      ],
+      know: [
+        {
+          kind: "warn",
+          text: "התחזית מניחה שהמשכורת והחיובים יגיעו במועד ובסכום. היא אינה הבטחה.",
+        },
+        `הנוסחאות והקצב מוסברים ב<a href="docs-how-numbers-are-calculated.html">איך המספרים מחושבים</a>.`,
+      ],
+      faq: [
+        [
+          "למה התחזית שלילית למרות שיש כסף?",
+          "ייתכן שחיוב כרטיס או חיוב חוזר צפוי לפני המשכורת. בדקו את הנקודה הנמוכה.",
+        ],
+        ["אפשר לתקן חיוב חוזר?", "כן, להוסיף, לערוך או להסיר חיוב שזוהה לא נכון."],
+      ],
+    },
+    en: {
+      title: "Plan ahead with the forecast",
+      time: "About 12 minutes",
+      needs: ["A synced bank account", "A salary or monthly income", "A connected credit card"],
+      h1: "How to see the balance before it happens.",
+      desc: "From recurring charges and planned expenses to the expected balance, the range, the low point and an overdraft alert.",
+      intro:
+        "By the end of this guide you will see a 90-day expected balance, know the low point, and be able to add a planned expense that joins the forecast.",
+      sections: [
+        {
+          h: "Check the base",
+          p: "The forecast starts from today's synced balance. Make sure the account is synced, income and payday are set, and there is no duplicate card charge.",
+        },
+        {
+          h: "Read the expected balance",
+          p: "Each account shows a point per day, the lowest point and the first day the balance goes negative. Each connected card shows its expected bill separately.",
+        },
+        {
+          h: "Add a planned expense",
+          p: "A large known expense (a trip, a device, a repair) is entered once. It joins the forecast and matches itself when the real charge arrives.",
+        },
+        {
+          h: "Check recurring charges",
+          p: "Penny recognizes subscriptions and recurring charges by merchant, amount and cadence. You can add or correct them by hand. A price change is shown as a change.",
+        },
+        {
+          h: "Set an alert",
+          p: "If the forecast crosses zero, a cash-flow alert appears. It can also arrive by Telegram, so you know before the overdraft rather than after.",
+        },
+      ],
+      know: [
+        {
+          kind: "warn",
+          text: "The forecast assumes salary and charges arrive on time and at the expected amount. It is not a guarantee.",
+        },
+        `The formulas and pace are explained in <a href="docs-how-numbers-are-calculated.html">How the numbers are calculated</a>.`,
+      ],
+      faq: [
+        [
+          "Why is the forecast negative when I have money?",
+          "A card bill or recurring charge may be due before payday. Check the low point.",
+        ],
+        ["Can I correct a recurring charge?", "Yes, add, edit or remove a wrong one."],
+      ],
+    },
+  },
+  {
+    slug: "net-worth-goals-and-fi",
+    group: "keep",
+    level: "mid",
+    related: ["networth", "investments", "pension"],
+    he: {
+      title: "שווי נקי, יעדים ו-FI",
+      time: "כ-20 דקות",
+      needs: ["חשבונות מחוברים או יתרות ידניות", "שווי דירה ומשכנתה, אם יש", "יעד או הוצאה שנתית"],
+      h1: "איך מודדים את התמונה הגדולה ובונים יעד.",
+      desc: "מה נכלל בשווי הנקי, איך נבנית היסטוריה, איך בודקים ישימות יעד ומהם מספר ה-FI ומודל החיים.",
+      intro:
+        "בסוף המדריך יהיה לכם שווי נקי מלא, יעד עם תאריך משוער, ומספר FI שמבוסס על ההוצאה שלכם ולא על כלל כללי.",
+      sections: [
+        {
+          h: "משלימים נכסים והתחייבויות",
+          p: "עוברים על החשבונות ומוסיפים מה שחסר: דירה, קרן, תיק, הלוואה, משכנתה. שווי נקי = נכסים פחות התחייבויות, לפי שווי בשקלים ואחוז בעלות.",
+        },
+        {
+          h: "בודקים את ההיסטוריה",
+          p: "Penny שומרת נקודת שווי לאורך זמן. קפיצה יכולה לנבוע מעדכון שווי נכס או שער המרה, ולא מתשואה. כדאי לבדוק לפני שמסיקים מסקנה.",
+        },
+        {
+          h: "מגדירים יעד",
+          p: "יעד יכול להיות סכום או FI. מגדירים סכום התחלתי, הפקדה חודשית ותשואה, ומקבלים זמן משוער. אם היעד לא מושג ב-100 שנה, מוצג ״לא בטווח״.",
+        },
+        {
+          h: "מחשבים FI",
+          p: "מספר ה-FI הוא ההוצאה השנתית חלקי שיעור המשיכה. ב-4% זה פי 25. אפשר לשנות את השיעור ולראות איך היעד משתנה.",
+        },
+        {
+          h: "מריצים מודל חיים",
+          p: "מודל החיים מציג את מסלול הנכסים עד גיל 90 עם אירועים כמו פרישה, ירושה או הוצאה גדולה. זה תרחיש, לא תחזית ודאית.",
+        },
+      ],
+      know: [
+        {
+          kind: "tip",
+          text: "התחילו מהוצאה שנתית אמיתית מהתנועות, ולא ממספר שהמצאתם. מספר FI טוב מתחיל מהוצאה טובה.",
+        },
+        `הנוסחאות המלאות ב<a href="docs-net-worth-and-goals.html">שווי נקי ויעדים</a>.`,
+      ],
+      faq: [
+        ["שווי נקי כולל פנסיה?", "כן, אם היא מוזנת או מסונכרנת ולא הוחרגה."],
+        ["למה היעד לא מושג?", "ייתכן שההפקדה נמוכה, התשואה נמוכה, או שההוצאה גדולה מהיעד."],
+      ],
+    },
+    en: {
+      title: "Net worth, goals and FI",
+      time: "About 20 minutes",
+      needs: [
+        "Connected accounts or manual balances",
+        "Home value and mortgage, if any",
+        "A goal or annual spending",
+      ],
+      h1: "How to measure the big picture and build a goal.",
+      desc: "What counts in net worth, how history is built, how to check goal feasibility, and what the FI number and lifetime model mean.",
+      intro:
+        "By the end of this guide you will have a complete net worth, a goal with an estimated date, and an FI number based on your spending rather than a general rule.",
+      sections: [
+        {
+          h: "Complete assets and liabilities",
+          p: "Go through the accounts and add what is missing: a home, a fund, a portfolio, a loan, a mortgage. Net worth = assets minus liabilities, at shekel value and ownership share.",
+        },
+        {
+          h: "Check the history",
+          p: "Penny keeps a value point over time. A jump can come from an asset revaluation or an exchange rate, not a return. Check before drawing a conclusion.",
+        },
+        {
+          h: "Set a goal",
+          p: "A goal can be a sum or FI. Set a starting amount, a monthly deposit and a return, and get an estimated time. If it is not reached within 100 years, it shows 'out of range'.",
+        },
+        {
+          h: "Calculate FI",
+          p: "The FI number is annual spending divided by the withdrawal rate. At 4% that is 25 times. Change the rate to see how the target changes.",
+        },
+        {
+          h: "Run a lifetime model",
+          p: "The lifetime model shows the path of assets to age 90 with events such as retirement, an inheritance or a large expense. It is a scenario, not a certain forecast.",
+        },
+      ],
+      know: [
+        {
+          kind: "tip",
+          text: "Start from real annual spending from transactions, not a number you invented. A good FI number starts with good spending.",
+        },
+        `The full formulas are in <a href="docs-net-worth-and-goals.html">Net worth and goals</a>.`,
+      ],
+      faq: [
+        ["Does net worth include pension?", "Yes, if it is entered or synced and not excluded."],
+        [
+          "Why is the goal not reached?",
+          "The deposit may be low, the return low, or spending higher than the target.",
+        ],
+      ],
+    },
+  },
+  {
+    slug: "insurance-and-family-document",
+    group: "keep",
+    level: "mid",
+    related: ["insurance", "pension", "privacy"],
+    he: {
+      title: "ביטוחים ומסמך משפחתי",
+      time: "כ-25 דקות",
+      needs: ["פוליסות או דוח סוכן", "תשלומי ביטוח בבנק", "פרטי סוכן או איש קשר"],
+      h1: "איך מרכזים ביטוחים ובונים מסמך משפחתי.",
+      desc: "פוליסות, כיסוי, חידוש, התאמת תשלומים, זיהוי כפילות, ומסמך שמרכז היכן נמצא הכול.",
+      intro:
+        "בסוף המדריך יהיו לכם הפוליסות במקום אחד, תשלומים שמזוהים לפוליסה, ורשימה ברורה של מה שמישהו אחר יצטרך למצוא.",
+      sections: [
+        {
+          h: "מוסיפים פוליסות",
+          p: "לכל פוליסה מזינים סוג, מבטח, פרמיה, כיסוי, השתתפות עצמית, תאריך חידוש וסוכן. אם יש דוח סוכן ב-JSON, אפשר לייבא אותו ולקבל פוליסות אוטומטית.",
+        },
+        {
+          h: "מצמידים תשלומים",
+          p: "Penny מנסה להתאים תשלום מהבנק לפוליסה לפי סכום, תדירות ובית עסק. תשלום בלי פוליסה מסומן, כדי לבדוק אם חסרה פוליסה או שהחיוב שגוי.",
+        },
+        {
+          h: "בודקים כפילות",
+          p: "כששני כיסויים מגנים על אותו סיכון, הם מוצגים זה לצד זה. Penny אינה מבטלת; היא נותנת לכם שאלה מדויקת לסוכן.",
+        },
+        {
+          h: "בונים מסמך משפחתי",
+          p: "מרכזים היכן נמצאים החשבונות, הפוליסות, הפנסיה, הצוואה והמסמכים, ומי הסוכן. המסמך נשמר מקומית ואינו מחליף צוואה או ייפוי כוח.",
+        },
+        {
+          h: "בודקים פעם בשנה",
+          p: "לפני החידוש עוברים על הפוליסות, הפרמיות והכיסוי. Penny מציגה את התאריך ואת התשלום, אבל ההחלטה שלכם.",
+        },
+      ],
+      know: [
+        {
+          kind: "warn",
+          text: "Penny אינה יועצת ביטוח. הכיסוי וההשתתפות העצמית הם לפי המסמך שהזנתם.",
+        },
+        `התאמת תשלומים וכפילות מוסברות ב<a href="docs-insurance-and-family-document.html">ביטוחים ומסמך משפחתי</a>.`,
+      ],
+      faq: [
+        ["אפשר לייבא פוליסות מדוח סוכן?", "כן, סעיף insurance בדוח הופך לפוליסה עם פרמיה חודשית."],
+        ["המסמך המשפחתי הוא צוואה?", "לא. הוא מאגר מידע; צוואה היא מסמך משפטי נפרד."],
+      ],
+    },
+    en: {
+      title: "Insurance and the family document",
+      time: "About 25 minutes",
+      needs: [
+        "Policies or an agent report",
+        "Insurance payments in the bank",
+        "Agent or contact details",
+      ],
+      h1: "How to bring insurance together and build a family document.",
+      desc: "Policies, cover, renewal, payment matching, overlap detection, and a document that gathers where everything is.",
+      intro:
+        "By the end of this guide the policies will be in one place, payments will be matched to policies, and there will be a clear list of what someone else would need to find.",
+      sections: [
+        {
+          h: "Add policies",
+          p: "For each policy enter type, insurer, premium, cover, excess, renewal date and agent. If you have an agent report as JSON, import it and get policies automatically.",
+        },
+        {
+          h: "Match payments",
+          p: "Penny tries to match a bank payment to a policy by amount, frequency and merchant. A payment with no policy is flagged, to check whether a policy is missing or the charge is wrong.",
+        },
+        {
+          h: "Check overlap",
+          p: "When two covers protect the same risk, they are shown side by side. Penny does not cancel; it gives you a precise question for the agent.",
+        },
+        {
+          h: "Build a family document",
+          p: "Gather where the accounts, policies, pension, will and papers are, and who the agent is. The document is stored locally and does not replace a will or power of attorney.",
+        },
+        {
+          h: "Review once a year",
+          p: "Before renewal, go over the policies, premiums and cover. Penny shows the date and the payment, but the decision is yours.",
+        },
+      ],
+      know: [
+        {
+          kind: "warn",
+          text: "Penny is not an insurance adviser. Cover and excess follow the document you entered.",
+        },
+        `Payment matching and overlap are explained in <a href="docs-insurance-and-family-document.html">Insurance and the family document</a>.`,
+      ],
+      faq: [
+        [
+          "Can policies be imported from an agent report?",
+          "Yes, the insurance section becomes a policy with a monthly premium.",
+        ],
+        [
+          "Is the family document a will?",
+          "No. It is an information store; a will is a separate legal document.",
+        ],
+      ],
+    },
+  },
+  {
+    slug: "remote-access-and-self-host",
+    group: "keep",
+    level: "adv",
+    related: ["anywhere", "privacy", "telegram"],
+    he: {
+      title: "גישה מרחוק ושרת ביתי",
+      time: "כ-30 דקות",
+      needs: ["מנעול אפליקציה פעיל", "שרת או מחשב דלוק תמיד", "Tailscale או דומיין ב-Cloudflare"],
+      h1: "איך נותנים גישה מרחוק בלי לפתוח את הבית.",
+      desc: "Tailscale Serve, מנהרה עם Cloudflare Access, אישור משתמשים, מנעול וחזרה לאחור.",
+      intro:
+        "בסוף המדריך תהיה גישה מאובטחת מהטלפון או מהמחשב השני, עם אימות מעל המנעול, ובלי לפתוח פורט לאינטרנט.",
+      sections: [
+        {
+          h: "מפעילים את המנעול",
+          p: "אי אפשר להפעיל גישה מרחוק בלי מנעול אפליקציה. מגדירים סיסמה או PIN, ושומרים קוד שחזור במקום בטוח.",
+        },
+        {
+          h: "בוחרים מסלול",
+          p: "לשרת ביתי דלוק תמיד, Tailscale Serve הוא המסלול המומלץ. למשק בית עם דומיין, מנהרה בשם עם Cloudflare Access.",
+          list: [
+            "Tailscale: tailscale up ואז tailscale serve --bg 41234.",
+            "Cloudflare: מנהרה בשם, hostname, ואפליקציית Access עם allow.",
+          ],
+        },
+        {
+          h: "מגדירים ב-Penny",
+          p: "בהגדרות ← פרטיות ← גישה מרחוק בוחרים את המצב, מזינים hostname ומשתמשים מורשים, ושומרים. Penny דורשת את כותרות הזהות של Tailscale או JWT של Access.",
+        },
+        {
+          h: "בודקים מהמכשיר השני",
+          p: "פותחים את הכתובת מהטלפון או מהמחשב השני, מאמתים מול ספק הזהות, ומזינים את סיסמת המנעול. אם משהו נכשל, קוראים את השגיאה ולא מכבים את המנעול.",
+        },
+        {
+          h: "יודעים לחזור לאחור",
+          p: "מפסיקים את המנהרה ב-Cloudflare או מריצים tailscale serve reset, ומוחקים data/remote-access.json. אין לפתוח Funnel או port forwarding.",
+        },
+      ],
+      know: [
+        {
+          kind: "warn",
+          text: "אין wildcard ואין 0.0.0.0. אסימון מנהרה ומפתח Tailscale הם סודות; אין לשמור אותם ב-repo.",
+        },
+        `המודל המלא ב<a href="docs-remote-access.html">גישה מרחוק</a>.`,
+      ],
+      faq: [
+        ["אפשר להשתמש ב-Funnel?", "לא. Penny תומכת ב-Tailscale Serve בלבד."],
+        ["מה קורה אם שוכחים סיסמה?", "קוד שחזור או גיבוי; גישה מרחוק אינה עוקפת את המנעול."],
+      ],
+    },
+    en: {
+      title: "Remote access and self-hosting",
+      time: "About 30 minutes",
+      needs: [
+        "The app lock on",
+        "An always-on server or computer",
+        "Tailscale or a Cloudflare domain",
+      ],
+      h1: "How to allow remote access without opening the home.",
+      desc: "Tailscale Serve, a tunnel with Cloudflare Access, user approval, the lock and rollback.",
+      intro:
+        "By the end of this guide there will be secure access from a phone or second computer, with authentication above the lock, and no port opened to the internet.",
+      sections: [
+        {
+          h: "Turn on the lock",
+          p: "Remote access cannot be enabled without the app lock. Set a passphrase or PIN, and keep a recovery code somewhere safe.",
+        },
+        {
+          h: "Choose a path",
+          p: "For an always-on home server, Tailscale Serve is the recommended path. For a household with a domain, a named tunnel with Cloudflare Access.",
+          list: [
+            "Tailscale: tailscale up, then tailscale serve --bg 41234.",
+            "Cloudflare: a named tunnel, a hostname, and an Access application with allow.",
+          ],
+        },
+        {
+          h: "Configure Penny",
+          p: "Under Settings → Privacy → Remote access, choose the mode, enter the hostname and allowed users, and save. Penny requires the Tailscale identity headers or the Access JWT.",
+        },
+        {
+          h: "Test from the second device",
+          p: "Open the address from the phone or second computer, authenticate with the identity provider, and enter the lock passphrase. If it fails, read the error rather than turning the lock off.",
+        },
+        {
+          h: "Know how to roll back",
+          p: "Disable the tunnel at Cloudflare or run tailscale serve reset, and delete data/remote-access.json. Never open Funnel or port forwarding.",
+        },
+      ],
+      know: [
+        {
+          kind: "warn",
+          text: "No wildcards and no 0.0.0.0. The tunnel token and Tailscale key are secrets; never store them in the repo.",
+        },
+        `The full model is in <a href="docs-remote-access.html">Remote access</a>.`,
+      ],
+      faq: [
+        ["Can I use Funnel?", "No. Penny supports Tailscale Serve only."],
+        [
+          "What if I forget the passphrase?",
+          "The recovery code or a backup; remote access does not bypass the lock.",
+        ],
+      ],
+    },
+  },
+  {
+    slug: "connect-an-ai-agent-mcp",
+    group: "daily",
+    level: "adv",
+    related: ["ai", "privacy", "transactions"],
+    he: {
+      title: "חיבור סוכן AI ב-MCP",
+      time: "כ-10 דקות",
+      needs: ["Penny פועלת", "סוכן AI שתומך ב-MCP", "נתיב מלא ל-scripts/mcp.mjs"],
+      h1: "איך נותנים לסוכן לקרוא את המספרים, בקריאה בלבד.",
+      desc: "הפעלת שרת MCP, חיבור Claude Desktop או Code, 12 הכלים, האסימון המקומי והגבולות.",
+      intro:
+        "בסוף המדריך הסוכן יוכל לשאול על תקציב, תחזית ושווי נקי, בלי לקבל סיסמאות ובלי יכולת לשנות משהו.",
+      sections: [
+        {
+          h: "מפעילים את האפליקציה",
+          p: "השרת קורא מה-API המקומי, ולכן Penny צריכה לרוץ. אפשר לנסות על מצב דמו בלי לגעת בנתונים אמיתיים.",
+        },
+        {
+          h: "מחברים את הסוכן",
+          p: "ב-Claude Desktop מוסיפים שרת בשם penny עם פקודה node והנתיב המלא ל-scripts/mcp.mjs. ב-Claude Code מריצים claude mcp add penny -- node /path/scripts/mcp.mjs.",
+        },
+        {
+          h: "בודקים מה הסוכן רואה",
+          p: "השרת חושף 12 כלים לקריאה: overview, transactions, budgets, net worth, upcoming, forecast, cash ahead, health, insights, pension, insurance ו-sync status. אין כלי כתיבה.",
+        },
+        {
+          h: "מבינים את האסימון",
+          p: "כשהמנעול פועל, Penny שומרת אסימון קריאה בקובץ mcp-token. השרת שולח אותו ומקבל רק את נתיבי הקריאה. מחיקת הקובץ יוצרת אסימון חדש.",
+        },
+        {
+          h: "יודעים את הגבולות",
+          p: "MCP אינו זמין כשקיימים חשבונות משתמש נפרדים, ואינו חושף סיסמאות בנק או מפתח הצפנה. הנתונים נשארים במחשב; הסוכן רואה רק את התשובות.",
+        },
+      ],
+      know: [
+        {
+          kind: "warn",
+          text: "MCP הוא stdio, לא פורט. אין לחשוף אותו לאינטרנט או להריץ אותו על שרת ציבורי.",
+        },
+        `פירוט הכלים והמשתנים ב<a href="docs-ai-and-mcp.html">AI ו-MCP</a>.`,
+      ],
+      faq: [
+        ["MCP יכול לשנות תנועה?", "לא. כל הכלים בקריאה בלבד."],
+        ["צריך לפתוח פורט?", "לא. זה תהליך stdio שמדבר עם 127.0.0.1."],
+      ],
+    },
+    en: {
+      title: "Connect an AI agent with MCP",
+      time: "About 10 minutes",
+      needs: ["Penny running", "An MCP-capable AI agent", "The full path to scripts/mcp.mjs"],
+      h1: "How to let an agent read the numbers, read-only.",
+      desc: "Run the MCP server, connect Claude Desktop or Code, the 12 tools, the local token and the limits.",
+      intro:
+        "By the end of this guide the agent can ask about budgets, forecasts and net worth, without getting passwords and without the ability to change anything.",
+      sections: [
+        {
+          h: "Start the app",
+          p: "The server reads the local API, so Penny must be running. You can try it against demo mode without touching real data.",
+        },
+        {
+          h: "Connect the agent",
+          p: "In Claude Desktop add a server named penny with the node command and the full path to scripts/mcp.mjs. In Claude Code run claude mcp add penny -- node /path/scripts/mcp.mjs.",
+        },
+        {
+          h: "Check what the agent sees",
+          p: "The server exposes 12 read tools: overview, transactions, budgets, net worth, upcoming, forecast, cash ahead, health, insights, pension, insurance and sync status. There is no write tool.",
+        },
+        {
+          h: "Understand the token",
+          p: "With the lock on, Penny keeps a read token in the mcp-token file. The server sends it and gets only the read routes. Deleting the file creates a new token.",
+        },
+        {
+          h: "Know the limits",
+          p: "MCP is not available with separate user accounts, and it never exposes bank passwords or the encryption key. Data stays on the computer; the agent sees only the answers.",
+        },
+      ],
+      know: [
+        {
+          kind: "warn",
+          text: "MCP is stdio, not a port. Do not expose it to the internet or run it on a public server.",
+        },
+        `The tools and environment variables are in <a href="docs-ai-and-mcp.html">AI and MCP</a>.`,
+      ],
+      faq: [
+        ["Can MCP change a transaction?", "No. Every tool is read-only."],
+        ["Do I need to open a port?", "No. It is a stdio process talking to 127.0.0.1."],
+      ],
+    },
+  },
+  {
+    slug: "troubleshoot-install-and-sync",
+    group: "start",
+    level: "start",
+    related: ["anywhere", "banks", "privacy"],
+    he: {
+      title: "פתרון תקלות התקנה וסנכרון",
+      time: "כ-15 דקות",
+      needs: ["הודעת השגיאה", "גישה למחשב", "אפשרות לייבא קובץ"],
+      h1: "מה עושים כשהאפליקציה לא עולה או שהבנק לא מתחבר.",
+      desc: "פורט תפוס, הרשאות, Docker, סנכרון שנכשל, קוד חד-פעמי, לוגים וקובץ תמיכה.",
+      intro:
+        "בסוף המדריך תדעו לבודד את התקלה, לפתור את הנפוצות, ולדווח על השאר בלי לשלוח נתונים אישיים.",
+      sections: [
+        {
+          h: "מתחילים מהסימן",
+          p: "אם האפליקציה לא נפתחת, בודקים קודם את הפורט 41234 ואת הכתובת 127.0.0.1:41234. אם הכתובת penny.localhost לא נפתרת, זו לא תקלת נתונים.",
+        },
+        {
+          h: "בודקים הרשאות והתקנה",
+          p: "ב-Windows ייתכן שצריך לאשר את קובץ ההתקנה; ב-macOS לאשר פתיחה בהגדרות פרטיות ואבטחה. שגיאת הרשאות בקובץ מפתח מונעת עלייה, ולכן יש לבדוק הרשאות 0600.",
+        },
+        {
+          h: "מטפלים בסנכרון",
+          p: "קוראים את הודעת השגיאה, מנסים סנכרון אחד, ומוודאים ש-Chrome או Edge מותקן. בדף חסימה אפשר לנסות PENNY_DISABLE_CHROMIUM_SANDBOX=1. אם לא עובד, מייבאים קובץ לחודש החסר.",
+        },
+        {
+          h: "בודקים Docker",
+          p: "מוודאים ש-Docker רץ, שה-volume penny-data קיים ושה-port פנוי. אין להרוג תהליך לא מזוהה; מאתרים אותו קודם.",
+        },
+        {
+          h: "אוספים מידע לדיווח",
+          p: "קוראים את הלוג, אוספים קובץ תמיכה בלי נתוני תנועות, ומציינים את הגרסה. פותחים issue ב-GitHub בלי סיסמאות, קבצי מסד או צילומי מסך עם נתונים אמיתיים.",
+        },
+      ],
+      know: [
+        {
+          kind: "tip",
+          text: "רוב תקלות הסנכרון נפתרות בזמן שייבאתם את החודש החסר. הנתונים לא הולכים לאיבוד.",
+        },
+        `הרשימה המלאה ב<a href="docs-troubleshooting.html">פתרון תקלות</a>.`,
+      ],
+      faq: [
+        [
+          "הפורט תפוס. מה עושים?",
+          "מאתרים את התהליך עם netstat או lsof, עוצרים אותו, ומפעילים שוב.",
+        ],
+        ["סנכרון נכשל שוב ושוב?", "ייבאו קובץ לחודש החסר ודווחו על השגיאה; זו מגבלת בטא."],
+      ],
+    },
+    en: {
+      title: "Troubleshoot install and sync",
+      time: "About 15 minutes",
+      needs: ["The error message", "Access to the computer", "A way to import a file"],
+      h1: "What to do when the app won't open or the bank won't connect.",
+      desc: "A busy port, permissions, Docker, a failed sync, a one-time code, logs and a support file.",
+      intro:
+        "By the end of this guide you will know how to isolate the problem, fix the common ones, and report the rest without sending personal data.",
+      sections: [
+        {
+          h: "Start from the symptom",
+          p: "If the app does not open, check port 41234 and the address 127.0.0.1:41234 first. If penny.localhost does not resolve, it is not a data problem.",
+        },
+        {
+          h: "Check permissions and the install",
+          p: "On Windows you may need to approve the installer; on macOS allow it in Privacy and Security. A key-file permission error blocks startup, so check mode 0600.",
+        },
+        {
+          h: "Handle sync",
+          p: "Read the error, try one sync, and confirm Chrome or Edge is installed. On a challenge page try PENNY_DISABLE_CHROMIUM_SANDBOX=1. If that fails, import a file for the missing month.",
+        },
+        {
+          h: "Check Docker",
+          p: "Confirm Docker is running, the penny-data volume exists and the port is free. Do not kill an unidentified process; find it first.",
+        },
+        {
+          h: "Collect information to report",
+          p: "Read the log, collect a support file without transaction data, and note the version. Open an issue on GitHub without passwords, database files or screenshots of real data.",
+        },
+      ],
+      know: [
+        {
+          kind: "tip",
+          text: "Most sync problems are covered while you import the missing month. The data is not lost.",
+        },
+        `The full list is in <a href="docs-troubleshooting.html">Troubleshooting</a>.`,
+      ],
+      faq: [
+        [
+          "The port is busy. What now?",
+          "Find the process with netstat or lsof, stop it, and start again.",
+        ],
+        [
+          "Sync keeps failing?",
+          "Import a file for the missing month and report the error; it is a beta limitation.",
+        ],
+      ],
+    },
+  },
 ];
 
 export default pages;

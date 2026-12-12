@@ -14,7 +14,7 @@
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="../lang.js?v=2"></script>
 <link rel="preload" as="image" href="../demo/en/savings.webp" imagesrcset="../demo/en/savings.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: light)">
-<link rel="stylesheet" href="../assets/site.bundle.css?v=b2b5f0b7">
+<link rel="stylesheet" href="../assets/site.bundle.css?v=40b9c653">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/feature-money-on-the-table.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/feature-money-on-the-table.html">
@@ -29,7 +29,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: all your household money, on your computer">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/feature-money-on-the-table.html","mainEntity":[{"@type":"Question","name":"Where does the figure come from?","acceptedAnswer":{"@type":"Answer","text":"From the transactions and data already in Penny: fees and interest that left your account, your fund fees, your insurance list and your balances."}},{"@type":"Question","name":"Does Penny make the change for me?","acceptedAnswer":{"@type":"Answer","text":"No. It shows what you could save and the next step, and you carry it out with the bank, the fund or the insurer."}},{"@type":"Question","name":"What happens once I've dealt with an item?","acceptedAnswer":{"@type":"Answer","text":"Mark it done, and its amount counts as saved."}},{"@type":"Question","name":"Is this financial advice?","acceptedAnswer":{"@type":"Answer","text":"No. It is an estimate meant to show you where it is worth checking."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/feature-money-on-the-table.html","mainEntity":[{"@type":"Question","name":"Where does the figure come from?","acceptedAnswer":{"@type":"Answer","text":"From the transactions and data already in Penny: fees and interest that left your account, your fund fees, your insurance list and your balances."}},{"@type":"Question","name":"Does Penny make the change for me?","acceptedAnswer":{"@type":"Answer","text":"No. It shows what you could save and the next step, and you carry it out with the bank, the fund or the insurer."}},{"@type":"Question","name":"What happens once I've dealt with an item?","acceptedAnswer":{"@type":"Answer","text":"Mark it done, and its amount counts as saved."}},{"@type":"Question","name":"Is this financial advice?","acceptedAnswer":{"@type":"Answer","text":"No. It is an estimate meant to show you where it is worth checking."}},{"@type":"Question","name":"Where does the amount come from?","acceptedAnswer":{"@type":"Answer","text":"From your transactions, assets and policies, under each source's rules."}},{"@type":"Question","name":"Can I mark an item as saved?","acceptedAnswer":{"@type":"Answer","text":"Yes; it moves to a saved state and is shown separately from the overall amount."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -88,7 +88,7 @@
 
   <section class="step step-cards tint">
     <div class="wrap">
-      <div class="cards cards-2">
+      <div class="cards cards-3">
         <div class="card">
           <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14.500 9.200a6 6 0 1 1-5.300 5.300"/></svg></div>
           <h2>One number, and the list behind it</h2>
@@ -110,6 +110,23 @@
           <h2>A financial health score</h2>
           <p>One score for the household's financial health, and one warnings button that lists everything that needs care.</p>
         </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14.500 9.200a6 6 0 1 1-5.300 5.300"/></svg></div>
+          <h2>Under the hood</h2>
+          <p>The page runs eight detectors over transactions, assets and policies. Each returns a yearly amount only when supporting data exists, and amounts appear with a next step.</p>
+        <ul class="ticks"><li>Bank fees, overdraft interest, FX markup and fund fees above the market.</li><li>Overlapping insurance, idle cash, the donation credit and an unused subscription.</li><li>A separate health score based on cash-flow signs.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14.500 9.200a6 6 0 1 1-5.300 5.300"/></svg></div>
+          <h2>Rules and edge cases</h2>
+          <p>This is general information, not advice. The rules keep it from showing an invented number.</p>
+        <ul class="ticks"><li>A source with no data is not shown and is not counted as zero.</li><li>'Saved' moves an item to a saved state, shown separately.</li><li>FX markup is measured only when the conversion rate is known against the mid rate.</li><li>The donation credit is calculated only from recorded donations.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14.500 9.200a6 6 0 1 1-5.300 5.300"/></svg></div>
+          <h2>A worked example</h2>
+          <p>You exchanged $5,000 at 3.62 when the mid rate was 3.60. The 0.02 gap on $5,000 is ₪100; if it recurs monthly, the yearly amount grows. <a href="docs-money-on-the-table.html">Deeper: money on the table</a>.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -129,11 +146,27 @@
         <details><summary>Does Penny make the change for me?</summary><p>No. It shows what you could save and the next step, and you carry it out with the bank, the fund or the insurer.</p></details>
         <details><summary>What happens once I've dealt with an item?</summary><p>Mark it done, and its amount counts as saved.</p></details>
         <details><summary>Is this financial advice?</summary><p>No. It is an estimate meant to show you where it is worth checking.</p></details>
+        <details><summary>Where does the amount come from?</summary><p>From your transactions, assets and policies, under each source's rules.</p></details>
+        <details><summary>Can I mark an item as saved?</summary><p>Yes; it moves to a saved state and is shown separately from the overall amount.</p></details>
       </div>
     </div>
   </section>
 
-  <section id="related">
+  <section id="docs">
+    <div class="wrap">
+      <div class="head">
+        <h2>Related documentation</h2>
+      </div>
+      <div class="feat-grid">
+        <a class="feat" href="docs-money-on-the-table.html"><h3>Money on the table</h3><p>The eight savings sources, identification rules and thresholds, the next step, what is marked saved, and the health score.</p></a>
+        <a class="feat" href="docs-benefits.html"><h3>Benefits</h3><p>The approved partner catalogue, local deterministic matching, the ₪100 threshold, the 90-day rule, never inferring a new customer, one primary offer and affiliate disclosure.</p></a>
+        <a class="feat" href="docs-how-numbers-are-calculated.html"><h3>How the numbers are calculated</h3><p>The reference page: balance versus cash flow, what is included, transfers and refunds, splits, currency, forecast, budget pace, cash-flow health, net worth and FI.</p></a>
+        <a class="feat" href="docs-glossary.html"><h3>Glossary</h3><p>Financial and product terms in Hebrew and English, with Penny's own definition and a link to the deep page.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="tint" id="related">
     <div class="wrap">
       <div class="head">
         <h2>Related features</h2>
@@ -161,7 +194,7 @@
     <nav class="foot-cols" aria-label="Footer">
       <details class="foot-col" open><summary role="heading" aria-level="2">Features</summary><ul><li><a href="feature-bank-sync.html">Bank and card sync</a></li><li><a href="feature-import-files.html">Files and import</a></li><li><a href="feature-budgeting.html">Budgets and trackers</a></li><li><a href="feature-pension-savings.html">Pension and savings</a></li><li><a href="feature-telegram-bot.html">Telegram bot</a></li><li><a href="feature-privacy-security.html">Privacy and security</a></li><li><a href="features.html">All features</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">Product</summary><ul><li><a href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">Download and install</a></li><li><a href="./#how">How it works</a></li><li><a href="./#demo">Demo</a></li><li><a href="compare.html#limits">What's still missing</a></li><li><a href="faq.html">FAQ</a></li></ul></details>
-      <details class="foot-col" open><summary role="heading" aria-level="2">Resources</summary><ul><li><a href="guides.html">Guides</a></li><li><a href="help.html">Help and resources</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">Open source</a></li><li><a href="./#contributors">Contributors</a></li><li><a href="./#architecture">Under the hood</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">Releases and changes</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">Full install guide</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">Connect an AI agent (MCP)</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">Report a problem</a></li></ul></details>
+      <details class="foot-col" open><summary role="heading" aria-level="2">Resources</summary><ul><li><a href="guides.html">Guides</a></li><li><a href="docs.html">Documentation</a></li><li><a href="help.html">Help and resources</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">Open source</a></li><li><a href="./#contributors">Contributors</a></li><li><a href="./#architecture">Under the hood</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">Releases and changes</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">Full install guide</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">Connect an AI agent (MCP)</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">Report a problem</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">Legal</summary><ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md">Security</a></li></ul></details>
     </nav>
     <nav class="foot-compare" aria-labelledby="foot-compare-title"><h2 id="foot-compare-title">Compare</h2><ul><li><a href="compare-riseup.html">RiseUp</a></li><li><a href="compare-shavve.html">Shavve</a></li><li><a href="compare-moneytor.html">Moneytor</a></li><li><a href="compare-bank-app.html">Bank app</a></li><li><a href="compare-excel.html">Excel</a></li><li><a href="compare.html">All comparisons</a></li></ul></nav>

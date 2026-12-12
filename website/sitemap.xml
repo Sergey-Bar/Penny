@@ -766,4 +766,454 @@
     <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/calculators/lossOffset.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/calculators/lossOffset.html"/>
   </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/guide-import-statements-and-smart-sheet.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/guide-import-statements-and-smart-sheet.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/guide-import-statements-and-smart-sheet.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/guide-import-statements-and-smart-sheet.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/guide-import-statements-and-smart-sheet.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/guide-import-statements-and-smart-sheet.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/guide-teach-penny-your-rules.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/guide-teach-penny-your-rules.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/guide-teach-penny-your-rules.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/guide-teach-penny-your-rules.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/guide-teach-penny-your-rules.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/guide-teach-penny-your-rules.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/guide-plan-ahead-forecast.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/guide-plan-ahead-forecast.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/guide-plan-ahead-forecast.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/guide-plan-ahead-forecast.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/guide-plan-ahead-forecast.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/guide-plan-ahead-forecast.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/guide-net-worth-goals-and-fi.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/guide-net-worth-goals-and-fi.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/guide-net-worth-goals-and-fi.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/guide-net-worth-goals-and-fi.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/guide-net-worth-goals-and-fi.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/guide-net-worth-goals-and-fi.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/guide-insurance-and-family-document.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/guide-insurance-and-family-document.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/guide-insurance-and-family-document.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/guide-insurance-and-family-document.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/guide-insurance-and-family-document.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/guide-insurance-and-family-document.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/guide-remote-access-and-self-host.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/guide-remote-access-and-self-host.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/guide-remote-access-and-self-host.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/guide-remote-access-and-self-host.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/guide-remote-access-and-self-host.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/guide-remote-access-and-self-host.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/guide-connect-an-ai-agent-mcp.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/guide-connect-an-ai-agent-mcp.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/guide-connect-an-ai-agent-mcp.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/guide-connect-an-ai-agent-mcp.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/guide-connect-an-ai-agent-mcp.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/guide-connect-an-ai-agent-mcp.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/guide-troubleshoot-install-and-sync.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/guide-troubleshoot-install-and-sync.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/guide-troubleshoot-install-and-sync.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/guide-troubleshoot-install-and-sync.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/guide-troubleshoot-install-and-sync.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/guide-troubleshoot-install-and-sync.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-how-penny-works.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-how-penny-works.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-how-penny-works.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-how-penny-works.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-how-penny-works.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-how-penny-works.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-key-concepts.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-key-concepts.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-key-concepts.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-key-concepts.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-key-concepts.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-key-concepts.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-how-numbers-are-calculated.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-how-numbers-are-calculated.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-how-numbers-are-calculated.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-how-numbers-are-calculated.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-how-numbers-are-calculated.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-how-numbers-are-calculated.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-glossary.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-glossary.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-glossary.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-glossary.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-glossary.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-glossary.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-accounts.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-accounts.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-accounts.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-accounts.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-accounts.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-accounts.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-transactions.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-transactions.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-transactions.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-transactions.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-transactions.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-transactions.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-transfers-and-refunds.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-transfers-and-refunds.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-transfers-and-refunds.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-transfers-and-refunds.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-transfers-and-refunds.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-transfers-and-refunds.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-rules-and-categorization.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-rules-and-categorization.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-rules-and-categorization.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-rules-and-categorization.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-rules-and-categorization.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-rules-and-categorization.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-bank-sync.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-bank-sync.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-bank-sync.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-bank-sync.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-bank-sync.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-bank-sync.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-import-files.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-import-files.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-import-files.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-import-files.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-import-files.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-import-files.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-budgets.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-budgets.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-budgets.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-budgets.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-budgets.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-budgets.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-forecast-and-insights.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-forecast-and-insights.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-forecast-and-insights.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-forecast-and-insights.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-forecast-and-insights.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-forecast-and-insights.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-trackers-and-reviews.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-trackers-and-reviews.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-trackers-and-reviews.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-trackers-and-reviews.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-trackers-and-reviews.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-trackers-and-reviews.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-net-worth-and-goals.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-net-worth-and-goals.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-net-worth-and-goals.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-net-worth-and-goals.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-net-worth-and-goals.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-net-worth-and-goals.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-pension.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-pension.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-pension.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-pension.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-pension.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-pension.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-investments-and-markets.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-investments-and-markets.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-investments-and-markets.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-investments-and-markets.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-investments-and-markets.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-investments-and-markets.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-insurance-and-family-document.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-insurance-and-family-document.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-insurance-and-family-document.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-insurance-and-family-document.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-insurance-and-family-document.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-insurance-and-family-document.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-money-on-the-table.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-money-on-the-table.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-money-on-the-table.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-money-on-the-table.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-money-on-the-table.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-money-on-the-table.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-benefits.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-benefits.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-benefits.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-benefits.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-benefits.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-benefits.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-israeli-tools.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-israeli-tools.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-israeli-tools.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-israeli-tools.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-israeli-tools.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-israeli-tools.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-tax-and-benefits.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-tax-and-benefits.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-tax-and-benefits.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-tax-and-benefits.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-tax-and-benefits.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-tax-and-benefits.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-mortgage-and-home.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-mortgage-and-home.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-mortgage-and-home.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-mortgage-and-home.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-mortgage-and-home.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-mortgage-and-home.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-retirement-tools.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-retirement-tools.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-retirement-tools.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-retirement-tools.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-retirement-tools.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-retirement-tools.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-household-and-profiles.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-household-and-profiles.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-household-and-profiles.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-household-and-profiles.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-household-and-profiles.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-household-and-profiles.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-splitting-and-business.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-splitting-and-business.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-splitting-and-business.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-splitting-and-business.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-splitting-and-business.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-splitting-and-business.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-pip-assistant.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-pip-assistant.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-pip-assistant.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-pip-assistant.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-pip-assistant.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-pip-assistant.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-ai-and-mcp.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-ai-and-mcp.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-ai-and-mcp.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-ai-and-mcp.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-ai-and-mcp.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-ai-and-mcp.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-telegram.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-telegram.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-telegram.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-telegram.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-telegram.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-telegram.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-privacy-and-security.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-privacy-and-security.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-privacy-and-security.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-privacy-and-security.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-privacy-and-security.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-privacy-and-security.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-remote-access.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-remote-access.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-remote-access.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-remote-access.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-remote-access.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-remote-access.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-backup-restore-export.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-backup-restore-export.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-backup-restore-export.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-backup-restore-export.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-backup-restore-export.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-backup-restore-export.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-runs-anywhere.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-runs-anywhere.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-runs-anywhere.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-runs-anywhere.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-runs-anywhere.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-runs-anywhere.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-settings.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-settings.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-settings.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-settings.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-settings.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-settings.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-accessibility.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-accessibility.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-accessibility.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-accessibility.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-accessibility.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-accessibility.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-troubleshooting.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-troubleshooting.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-troubleshooting.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-troubleshooting.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-troubleshooting.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-troubleshooting.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs-data-locations-and-formats.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-data-locations-and-formats.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-data-locations-and-formats.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs-data-locations-and-formats.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-data-locations-and-formats.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-data-locations-and-formats.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/docs.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs.html"/>
+  </url>
+  <url>
+    <loc>https://sergey-bar.github.io/Penny/en/docs.html</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs.html"/>
+  </url>
 </urlset>
