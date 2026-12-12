@@ -228,8 +228,9 @@ if (register) {
   }
   for (const key of phaseEpicKeys) {
     const found = byKey.get(key) || [];
+    // The epics may close with the tracker; the register still requires exactly one live mirror
+    // per phase epic. A release gate checks the child issues, not the epic state.
     if (found.length !== 1) problems.push(`${key} has ${found.length} live epics (expected 1)`);
-    else if (found[0].state !== "OPEN") problems.push(`${key} #${found[0].number} is not open`);
   }
   if (problems.length > 0) {
     fail(`2027 register mismatch:\n- ${problems.slice(0, 20).join("\n- ")}`);
