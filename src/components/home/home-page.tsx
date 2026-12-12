@@ -58,9 +58,11 @@ const DashboardBoard = dynamic(
 export function HomePage({
   focus = false,
   initialOnboarding,
+  initialFresh = false,
 }: {
   focus?: boolean;
   initialOnboarding?: OnboardingData;
+  initialFresh?: boolean;
 } = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -174,11 +176,16 @@ export function HomePage({
             </div>
           )}
           {simple ? (
-            <SimpleHome name={settings?.displayName} extra={nextStep} />
+            <SimpleHome name={settings?.displayName} extra={nextStep} initialFresh={initialFresh} />
           ) : (
             <>
               <Greeting name={settings?.displayName} />
-              <SimpleHome name={settings?.displayName} cardOnly extra={nextStep} />
+              <SimpleHome
+                name={settings?.displayName}
+                cardOnly
+                extra={nextStep}
+                initialFresh={initialFresh}
+              />
               <MoneyMap />
             </>
           )}
@@ -220,14 +227,19 @@ export function HomePage({
       )}
       {simple ? (
         <div className="px-4 pb-8 pt-3">
-          <SimpleHome name={settings?.displayName} extra={nextStep} />
+          <SimpleHome name={settings?.displayName} extra={nextStep} initialFresh={initialFresh} />
         </div>
       ) : (
         <div className="mx-auto w-full max-w-[1920px] px-4 pb-8 pt-3 md:px-6 lg:px-8">
           <SyncFailureBanner items={data?.bankHealth ?? null} className="mb-4 md:mb-5 lg:mb-6" />
           <Greeting name={settings?.displayName} />
           {/* The same forecast card as Simple mode: forecast, rings, legend and the month so far. */}
-          <SimpleHome name={settings?.displayName} cardOnly extra={nextStep} />
+          <SimpleHome
+            name={settings?.displayName}
+            cardOnly
+            extra={nextStep}
+            initialFresh={initialFresh}
+          />
           <SuggestionsTipsCard />
           <HealthCard />
           <MonthCelebration />
