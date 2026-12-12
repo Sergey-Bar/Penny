@@ -16,7 +16,7 @@
 <script src="lang.js?v=2"></script>
 <link rel="preload" as="image" href="demo/he/budget.webp" imagesrcset="demo/he/budget.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: light)">
 <link rel="preload" as="image" href="assets/shots/he/dark/budget.webp" imagesrcset="assets/shots/he/dark/budget.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="assets/site.bundle.css?v=b2b5f0b7">
+<link rel="stylesheet" href="assets/site.bundle.css?v=40b9c653">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/feature-budgeting.html">
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/feature-budgeting.html">
@@ -31,7 +31,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: כל הכסף של הבית, במחשב שלכם">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-budgeting.html","mainEntity":[{"@type":"Question","name":"צריך לבנות תקציב מאפס?","acceptedAnswer":{"@type":"Answer","text":"לא. אפשר לבנות אותו מהממוצע שלכם בלחיצה, ולשנות כל קטגוריה אחר כך."}},{"@type":"Question","name":"התקציב עובד גם בלי סנכרון בנקים?","acceptedAnswer":{"@type":"Answer","text":"כן. הוא נבנה מהתנועות שבאפליקציה, ולא משנה אם הן הגיעו מסנכרון, מקובץ או מהוספה ידנית."}},{"@type":"Question","name":"אפשר לנהל תקציב משותף לבני זוג?","acceptedAnswer":{"@type":"Answer","text":"כן. כל הפרופילים חולקים משק בית אחד משותף, ולכל אחד סידור המסך שלו."}},{"@type":"Question","name":"איך יודעים שחורגים לפני סוף החודש?","acceptedAnswer":{"@type":"Answer","text":"לפי הקצב: לכל קטגוריה רואים אם ההוצאה עד היום מתאימה לחלק של החודש שכבר עבר."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-budgeting.html","mainEntity":[{"@type":"Question","name":"צריך לבנות תקציב מאפס?","acceptedAnswer":{"@type":"Answer","text":"לא. אפשר לבנות אותו מהממוצע שלכם בלחיצה, ולשנות כל קטגוריה אחר כך."}},{"@type":"Question","name":"התקציב עובד גם בלי סנכרון בנקים?","acceptedAnswer":{"@type":"Answer","text":"כן. הוא נבנה מהתנועות שבאפליקציה, ולא משנה אם הן הגיעו מסנכרון, מקובץ או מהוספה ידנית."}},{"@type":"Question","name":"אפשר לנהל תקציב משותף לבני זוג?","acceptedAnswer":{"@type":"Answer","text":"כן. כל הפרופילים חולקים משק בית אחד משותף, ולכל אחד סידור המסך שלו."}},{"@type":"Question","name":"איך יודעים שחורגים לפני סוף החודש?","acceptedAnswer":{"@type":"Answer","text":"לפי הקצב: לכל קטגוריה רואים אם ההוצאה עד היום מתאימה לחלק של החודש שכבר עבר."}},{"@type":"Question","name":"אפשר להעביר תקציב בין קטגוריות?","acceptedAnswer":{"@type":"Answer","text":"כן, עם פעולת העברה; היא משנה את היעד ולא את ההוצאה שכבר נרשמה."}},{"@type":"Question","name":"התקציב כולל חיובים חוזרים?","acceptedAnswer":{"@type":"Answer","text":"הם מוצגים במעטפות ובתחזית, אבל אינם הוצאה עד שהם נגבים."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -126,14 +126,38 @@
     </div>
   </section>
 
-  <section class="tint" id="know">
+  <section class="step step-cards tint">
+    <div class="wrap">
+      <div class="cards cards-3">
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h.01"/></svg></div>
+          <h2>מתחת למכסה המנוע</h2>
+          <p>התקציב מחבר יעד לכל קטגוריה לתנועות בפועל באותה תקופה. ההוצאה נספרת רק אחרי החרגות, פיצולים וסיווג, והקצב נגזר מהיום בתקופה חלקי אורכה.</p>
+        <ul class="ticks"><li>תקופה קלנדרית או חודש שמתחיל ביום אחר.</li><li>השוואה מול החודש הקודם או הממוצע, לפי בחירה.</li><li>מעטפות מפרידות הוצאות מתוכננות, תשלומים וחיובים חוזרים.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h.01"/></svg></div>
+          <h2>כללים ומקרי קצה</h2>
+          <p>המספרים בתקציב אינם אומדן נפרד; הם אותם מספרים שמגיעים מהתנועות.</p>
+        <ul class="ticks"><li>תנועה מוחרגת לא נכנסת לתקציב; תנועה מפוצלת נכנסת לפי חלקיה.</li><li>אזהרה מוצגת כשההוצאה הצפויה עוברת את התקציב ביותר מ-10%.</li><li>שינוי יום ההתחלה משנה את מספר הימים, ולכן גם את הקצב.</li><li>חודש בלי נתונים מציג תקציב בלי השוואה, ולא ממציא הוצאה.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h.01"/></svg></div>
+          <h2>דוגמה</h2>
+          <p>ביום 15 מתוך 30 הוצאתם 1,200 ₪ מתקציב 2,000 ₪. הקצב 0.5, ההוצאה הצפויה 2,400 ₪, כלומר 120% מהתקציב. <a href="docs-budgets.html">לעומק: תקציב</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="know">
     <div class="wrap narrow">
       <h2>טוב לדעת</h2>
       <ul class="ticks"><li>אחרי כל סנכרון, בוט הטלגרם מספר על ההוצאות החדשות ומה נשאר בתקציב של כל אחת.</li><li>הוצאה מתוכננת (טיול, מכשיר, תיקון) נכתבת פעם אחת, נכנסת לתחזית ומתאימה את עצמה לחיוב האמיתי.</li><li>לתנועה שחלקה עסקי מסמנים אחוז עסקי, והדוחות האישיים מציגים רק את החלק של הבית.</li></ul>
     </div>
   </section>
 
-  <section id="faq">
+  <section class="tint" id="faq">
     <div class="wrap narrow">
       <h2>שאלות ותשובות</h2>
       <div class="faq">
@@ -141,6 +165,22 @@
         <details><summary>התקציב עובד גם בלי סנכרון בנקים?</summary><p>כן. הוא נבנה מהתנועות שבאפליקציה, ולא משנה אם הן הגיעו מסנכרון, מקובץ או מהוספה ידנית.</p></details>
         <details><summary>אפשר לנהל תקציב משותף לבני זוג?</summary><p>כן. כל הפרופילים חולקים משק בית אחד משותף, ולכל אחד סידור המסך שלו.</p></details>
         <details><summary>איך יודעים שחורגים לפני סוף החודש?</summary><p>לפי הקצב: לכל קטגוריה רואים אם ההוצאה עד היום מתאימה לחלק של החודש שכבר עבר.</p></details>
+        <details><summary>אפשר להעביר תקציב בין קטגוריות?</summary><p>כן, עם פעולת העברה; היא משנה את היעד ולא את ההוצאה שכבר נרשמה.</p></details>
+        <details><summary>התקציב כולל חיובים חוזרים?</summary><p>הם מוצגים במעטפות ובתחזית, אבל אינם הוצאה עד שהם נגבים.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="docs">
+    <div class="wrap">
+      <div class="head">
+        <h2>תיעוד קשור</h2>
+      </div>
+      <div class="feat-grid">
+        <a class="feat" href="docs-budgets.html"><h3>תקציב</h3><p>תקציב חודשי, קצב, מבט 50/30/20, מעטפות, פירוט קטגוריה, תקופות ובנייה מהממוצע.</p></a>
+        <a class="feat" href="docs-forecast-and-insights.html"><h3>תחזית ותובנות</h3><p>יתרה צפויה לכל חשבון ולטווח, חיובים חוזרים ומנויים, הוצאות מתוכננות, תשלומים, חריגות ו״למה ההוצאות השתנו״.</p></a>
+        <a class="feat" href="docs-how-numbers-are-calculated.html"><h3>איך המספרים מחושבים</h3><p>עמוד האסמכתא: יתרה מול תזרים, מה נכלל ומה לא, העברות וזיכויים, פיצולים, מטבע, תחזית, קצב תקציב, ציון בריאות תזרים, שווי נקי ו-FI.</p></a>
+        <a class="feat" href="docs-glossary.html"><h3>מילון מונחים</h3><p>מונחים פיננסיים ומוצריים בעברית ובאנגלית, עם ההגדרה שמשמשת את Penny והקישור לעמוד העמוק.</p></a>
       </div>
     </div>
   </section>
@@ -173,7 +213,7 @@
     <nav class="foot-cols" aria-label="כותרת תחתונה">
       <details class="foot-col" open><summary role="heading" aria-level="2">פיצ'רים</summary><ul><li><a href="feature-bank-sync.html">סנכרון בנקים וכרטיסים</a></li><li><a href="feature-import-files.html">קבצים וייבוא</a></li><li><a href="feature-budgeting.html">תקציב ומעקבים</a></li><li><a href="feature-pension-savings.html">פנסיה וחיסכון</a></li><li><a href="feature-telegram-bot.html">בוט טלגרם</a></li><li><a href="feature-privacy-security.html">פרטיות ואבטחה</a></li><li><a href="features.html">כל הפיצ'רים</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">מוצר</summary><ul><li><a href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">הורדה והתקנה</a></li><li><a href="./#how">איך זה עובד</a></li><li><a href="./#demo">דמו</a></li><li><a href="compare.html#limits">מה עוד חסר</a></li><li><a href="faq.html">שאלות ותשובות</a></li></ul></details>
-      <details class="foot-col" open><summary role="heading" aria-level="2">משאבים</summary><ul><li><a href="guides.html">מדריכים</a></li><li><a href="help.html">עזרה ומשאבים</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">קוד פתוח</a></li><li><a href="./#contributors">תורמים</a></li><li><a href="./#architecture">מתחת למכסה המנוע</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">גרסאות ומה השתנה</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/CHANGELOG.md">מה חדש ב-2.0</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">מדריך ההתקנה המלא</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">חיבור סוכן AI ב-MCP</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">דיווח על תקלה</a></li></ul></details>
+      <details class="foot-col" open><summary role="heading" aria-level="2">משאבים</summary><ul><li><a href="guides.html">מדריכים</a></li><li><a href="docs.html">תיעוד מעמיק</a></li><li><a href="help.html">עזרה ומשאבים</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">קוד פתוח</a></li><li><a href="./#contributors">תורמים</a></li><li><a href="./#architecture">מתחת למכסה המנוע</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">גרסאות ומה השתנה</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/CHANGELOG.md">מה חדש ב-2.0</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">מדריך ההתקנה המלא</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">חיבור סוכן AI ב-MCP</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">דיווח על תקלה</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">משפטי</summary><ul><li><a href="privacy.html">פרטיות</a></li><li><a href="terms.html">תנאי שימוש</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md">אבטחה</a></li></ul></details>
     </nav>
     <nav class="foot-compare" aria-labelledby="foot-compare-title"><h2 id="foot-compare-title">השוואות</h2><ul><li><a href="compare-riseup.html">RiseUp</a></li><li><a href="compare-shavve.html">Shavve</a></li><li><a href="compare-moneytor.html">Moneytor</a></li><li><a href="compare-bank-app.html">אפליקציית הבנק</a></li><li><a href="compare-excel.html">Excel</a></li><li><a href="compare.html">כל ההשוואות</a></li></ul></nav>

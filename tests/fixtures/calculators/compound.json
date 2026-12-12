@@ -1,0 +1,28 @@
+{
+  "id": "compound",
+  "input": {
+    "initial": 50000,
+    "monthly": 1000,
+    "years": 20,
+    "ret": 5
+  },
+  "expected": {
+    "primary": {
+      "key": "balance",
+      "value": 538469.3705750288,
+      "unit": "currency"
+    },
+    "rows": [
+      {
+        "key": "deposited",
+        "value": 290000,
+        "unit": "currency"
+      },
+      {
+        "key": "growth",
+        "value": 248469.37057502882,
+        "unit": "currency"
+      }
+    ]
+  }
+}

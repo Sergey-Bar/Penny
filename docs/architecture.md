@@ -27,8 +27,8 @@ Telegram, phone access) is opt-in and has a local fallback.
 | Routes / pages   | `src/app`            | all of the above              | none by layer rule             |
 | Shared contract  | `tests/fixtures`     | nothing                       | product code                   |
 
-`src/lib/api.ts` is the browser client for the API and is the one exception to the "lib may not
-import server" rule: it is the client boundary, not a server module.
+`src/lib/api.ts` is the browser client barrel over `src/lib/api/*` and is the one exception to the
+"lib may not import server" rule: it is the client boundary, not a server module.
 
 ## Import graph and gates
 
@@ -62,6 +62,23 @@ from `src/lib` to `src/server` anywhere else is a violation.
 - `src/server/security` and `src/server/lib` - authz, sessions, encryption, redaction.
 - `src/server/ai`, `src/server/pip` - AI providers, evidence, memory and retention.
 - `src/server/export` - the readable workspace export.
+
+## Depth modules (v2.2)
+
+- `src/lib/api.ts` is a compatibility barrel over `src/lib/api/*`; `core.ts` owns `fetchJSON`,
+  headers, idempotency and the error envelope, and the resource modules import it.
+- `src/server/db/queries/transactions.ts` is a barrel over `transactions/*`; `shared.ts` owns the
+  row types and mapper, `reads.ts` the read models and the remaining modules the write, review and
+  import paths.
+- `src/lib/types.ts` is a barrel over `src/lib/types/*` grouped by domain; the public import path is
+  stable while the definitions stay small.
+- `src/lib/benefits.ts` is a barrel over `src/lib/benefits/*` (catalogue, eligibility, matching,
+  display); `src/lib/tips-data.ts` is a barrel over `src/lib/tips-data/*` data modules.
+- `src/lib/calculators/` is the one pure calculator core. `registry.ts` is the catalogue,
+  `public.ts` is the JSON-safe public surface, and `scripts/site/build-calculators.mjs` compiles the
+  same core to `website/assets/calculators/core.js` for the generated public pages.
+- `src/components/home/simple-home*.tsx` and `pet-*.tsx` are the split UX-10 modules; the page
+  imports `SimpleHome` and the public pet exports from the same barrels as before.
 
 ## Key decisions
 

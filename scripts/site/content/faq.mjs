@@ -19,6 +19,7 @@ const faq = {
         "פותחים issue ועוקבים אחרי הטיפול",
       ],
       ["guides.html", "book", "מדריכים צעד אחר צעד", "מהחיבור הראשון לבנק ועד גיבוי"],
+      ["docs.html", "book", "תיעוד מעמיק", "איך כל מספר מחושב, כל מונח וכל כלל"],
     ],
     lead: "תשובות קצרות על התקנה, חיבור חשבונות, פרטיות, עלויות, תקלות והשימוש היומיומי.",
     topics: [
@@ -154,6 +155,190 @@ const faq = {
           ],
         ],
       },
+      {
+        id: "data",
+        h: "נתונים וייבוא",
+        questions: [
+          [
+            "איך מחברים בנק?",
+            'בהגדרות ← חשבונות וייבוא, בשורה "אוטומטי: חיבור לבנק או לכרטיס", בוחרים בנק ומזינים פרטים. <a href="docs-bank-sync.html">סנכרון בנקים</a>.',
+          ],
+          [
+            "איך מייבאים קובץ תנועות?",
+            'מעלים CSV, XLSX או XLS, או מדביקים טבלה בגיליון חכם. <a href="docs-import-files.html">ייבוא קבצים</a>.',
+          ],
+          [
+            "למה אותה תנועה מופיעה פעמיים?",
+            'תנועה שמגיעה גם מסנכרון וגם מקובץ נשמרת פעם אחת לפי חשבון, סכום ותאריך. אם יש כפילות, סימנו אותה ידנית או שהיא בשני חשבונות. <a href="docs-how-numbers-are-calculated.html">איך המספרים מחושבים</a>.',
+          ],
+          [
+            "איך משנים קטגוריה להרבה תנועות?",
+            'בוחרים כמה תנועות ועורכים יחד, או יוצרים כלל לבית עסק. <a href="docs-rules-and-categorization.html">כללים וסיווג</a>.',
+          ],
+          [
+            "למה היתרה לא מתעדכנת?",
+            'סנכרון רץ פעם ביום כשהמחשב דלוק; אפשר ליזום אותו. אם החיבור נשבר, מייבאים קובץ. <a href="docs-bank-sync.html">סנכרון בנקים</a>.',
+          ],
+          [
+            "אפשר להוציא את הנתונים?",
+            'כן, ל-CSV ול-OFX, או לייצוא מלא. הגיבוי המוצפן הוא הכלי לשמירה. <a href="docs-backup-restore-export.html">גיבוי, שחזור וייצוא</a>.',
+          ],
+        ],
+      },
+      {
+        id: "planning",
+        h: "תקציב ותחזית",
+        questions: [
+          [
+            "איך קובעים תקציב?",
+            'בוחרים תקופה, מזינים יעד לכל קטגוריה, ואפשר לבנות מהממוצע. <a href="docs-budgets.html">תקציב</a>.',
+          ],
+          [
+            "מה זה קצב?",
+            'יחס בין היום בתקופה לאורכה; הוא מראה אם ההוצאה צפויה לעבור את התקציב. <a href="docs-how-numbers-are-calculated.html">איך המספרים מחושבים</a>.',
+          ],
+          [
+            "למה התחזית שלילית למרות שיש כסף?",
+            'ייתכן שחיוב כרטיס או חיוב חוזר צפוי לפני המשכורת. <a href="docs-forecast-and-insights.html">תחזית ותובנות</a>.',
+          ],
+          [
+            "איך מוסיפים הוצאה מתוכננת?",
+            'רושמים אותה פעם אחת והיא נכנסת לתחזית; כשהחיוב מגיע הוא מזוהה. <a href="docs-forecast-and-insights.html">תחזית ותובנות</a>.',
+          ],
+          [
+            "למה ההוצאות השתנו?",
+            'התובנה מפרקת מחיר, כמות, בית עסק חדש, בית עסק שנעלם והוצאה חד-פעמית. <a href="docs-forecast-and-insights.html">תחזית ותובנות</a>.',
+          ],
+          [
+            "מה זה מעטפות?",
+            'מבט שמראה כמה מההכנסה כבר יש לה תפקיד: הוצאות מתוכננות, תשלומים וחיובים חוזרים. <a href="docs-budgets.html">תקציב</a>.',
+          ],
+        ],
+      },
+      {
+        id: "pension-investments",
+        h: "פנסיה, השקעות וביטוח",
+        questions: [
+          [
+            "איך מייבאים דוח פנסיה?",
+            'דרך הגדרות ← חשבונות וייבוא, או API, עם JSON שמתאים לדוגמה. <a href="docs-pension.html">פנסיה</a>.',
+          ],
+          [
+            "למה דמי הניהול לא מתעדכנים?",
+            'הם מגיעים מהדוח או מהיתרה; דוח ישן משאיר מספר ישן. <a href="docs-pension.html">פנסיה</a>.',
+          ],
+          [
+            "איך מחושב שווי תיק?",
+            'מחיר שוק כפול כמות, או שווי ידני, כפול שער המרה לשקל. <a href="docs-investments-and-markets.html">השקעות ושווקים</a>.',
+          ],
+          [
+            "למה החזקה לא מופיעה בשווי הנקי?",
+            'אין מחיר או שער המרה זמין, ולכן אין שווי שקלי. <a href="docs-investments-and-markets.html">השקעות ושווקים</a>.',
+          ],
+          [
+            "איך מתאימים תשלום ביטוח לפוליסה?",
+            'לפי סכום, תדירות ובית עסק; תשלום בלי פוליסה מסומן. <a href="docs-insurance-and-family-document.html">ביטוחים ומסמך משפחתי</a>.',
+          ],
+          [
+            "מה זה המסמך המשפחתי?",
+            'מאגר שמרכז היכן נמצאים חשבונות, פוליסות, פנסיה ומסמכים, למי שיצטרך למצוא אותם. <a href="docs-insurance-and-family-document.html">ביטוחים ומסמך משפחתי</a>.',
+          ],
+        ],
+      },
+      {
+        id: "tools-tax",
+        h: "כלים, מס ומשכנתה",
+        questions: [
+          [
+            "הכלים נותנים ייעוץ אישי?",
+            'לא. הם מחשבונים עם מידע כללי והסתייגות. <a href="docs-israeli-tools.html">כלים ישראליים</a>.',
+          ],
+          [
+            "מה שנת התוקף?",
+            'השנה שאליה תקפים הפרמטרים; אם היא שונה, ייתכן שהמספרים לא עודכנו. <a href="docs-israeli-tools.html">כלים ישראליים</a>.',
+          ],
+          [
+            "איך מחשבים נקודות זיכוי?",
+            'לפי מצב אישי; המחשבון מציג השפעה משוערת, לא תחליף לטופס 135. <a href="docs-tax-and-benefits.html">מס וזכויות</a>.',
+          ],
+          [
+            "Penny מגישה דוח מס?",
+            'לא. היא מחשבת ומסדרת מסמכים; ההגשה ברשות המסים או אצל איש מקצוע. <a href="docs-tax-and-benefits.html">מס וזכויות</a>.',
+          ],
+          [
+            "איך משווים מסלולי משכנתה?",
+            'המחשבון מציג החזר, ריבית ויתרה, כולל כללי בנק ישראל. <a href="docs-mortgage-and-home.html">משכנתה ודיור</a>.',
+          ],
+          [
+            "למה המחשבון לא כולל את כל הפרמטרים?",
+            'הוא מציג תרחיש לפי מה שהזנתם; תנאים בפועל משתנים בין בנקים. <a href="docs-mortgage-and-home.html">משכנתה ודיור</a>.',
+          ],
+        ],
+      },
+      {
+        id: "ai-mcp",
+        h: "AI, ‏MCP ו-Pip",
+        questions: [
+          [
+            "צריך AI כדי להשתמש ב-Penny?",
+            'לא. כללים, זיכרון והמילון מכסים את רוב התנועות. <a href="docs-ai-and-mcp.html">AI ו-MCP</a>.',
+          ],
+          [
+            "מה AI רואה?",
+            'רק את הנתונים של אותה קריאה, לא את כל המסד ולא סיסמאות. <a href="docs-ai-and-mcp.html">AI ו-MCP</a>.',
+          ],
+          [
+            "MCP יכול לשנות נתונים?",
+            'לא. כל הכלים בקריאה בלבד. <a href="docs-ai-and-mcp.html">AI ו-MCP</a>.',
+          ],
+          [
+            "מה זה Pip?",
+            'עוזר שמשיב מהנתונים ומציג לכל תשובה כלים, תאריך ומזהי מקור. <a href="docs-pip-assistant.html">Pip — העוזר</a>.',
+          ],
+          [
+            "Pip עונה בלי מודל?",
+            'כן, ברירת המחדל דטרמיניסטית; ספק מודל רק מנסח אחרי הסכמה. <a href="docs-pip-assistant.html">Pip — העוזר</a>.',
+          ],
+          [
+            "איך מכבים את Pip?",
+            'PENNY_PIP_KILL=1 מכבה צ\'אט ותדריכים בלי למחוק נתונים. <a href="docs-pip-assistant.html">Pip — העוזר</a>.',
+          ],
+        ],
+      },
+      {
+        id: "cost-community",
+        h: "עלות, קהילה ותרומה",
+        questions: [
+          [
+            "Penny חינמית?",
+            'כן, קוד פתוח וחינמית. ספק AI בענן או שירותים חיצוניים עשויים לעלות. <a href="docs-how-penny-works.html">איך Penny עובדת</a>.',
+          ],
+          [
+            "יש מוקד תמיכה?",
+            'אין מוקד, אבל יש תיעוד, מדריכים, FAQ ו-GitHub Discussions. <a href="docs-troubleshooting.html">פתרון תקלות</a>.',
+          ],
+          [
+            "איך מדווחים על באג?",
+            'פותחים issue ב-GitHub בלי סיסמאות, קבצי מסד או נתונים אמיתיים. <a href="docs-troubleshooting.html">פתרון תקלות</a>.',
+          ],
+          [
+            "איך תורמים לפרויקט?",
+            'קוראים את CONTRIBUTING.md, מרימים סביבת פיתוח ופותחים בקשת מיזוג. <a href="docs-how-penny-works.html">איך Penny עובדת</a>.',
+          ],
+          [
+            "איפה שואלים שאלה?",
+            'ב-GitHub Discussions, ולעיתים קרובות התשובה כבר נמצאת בתיעוד או במדריך. <a href="docs.html">מרכז התיעוד</a>.',
+          ],
+          [
+            "איך מציעים תיקון לתיעוד?",
+            'בתחתית כל עמוד תיעוד יש קישור "הצעת תיקון" ל-GitHub Issues. <a href="docs.html">מרכז התיעוד</a>.',
+          ],
+          [
+            "יש אפליקציה בחנות?",
+            'אין אפליקציית חנות; מריצים Desktop, שירות או Docker, וטלפון ברשת הביתית כ-PWA. <a href="docs-runs-anywhere.html">איפה Penny רצה</a>.',
+          ],
+        ],
+      },
     ],
   },
   en: {
@@ -176,6 +361,12 @@ const faq = {
         "Open an issue and follow its progress",
       ],
       ["guides.html", "book", "Step-by-step guides", "From your first bank to backups"],
+      [
+        "docs.html",
+        "book",
+        "Deep documentation",
+        "How every number is calculated, every term and rule",
+      ],
     ],
     lead: "Short answers on installing, connecting accounts, privacy, cost, troubleshooting and everyday use.",
     topics: [
@@ -308,6 +499,190 @@ const faq = {
           [
             "What does the Telegram bot do?",
             "It sends a summary on Sunday, Tuesday and Thursday mornings, updates about new expenses after a sync, reminders before bills and an alert if a bank connection stops working. You can also ask for a snapshot, sort transactions, save a forwarded card-charge SMS or start a sync. It answers only the chat you configured.",
+          ],
+        ],
+      },
+      {
+        id: "data",
+        h: "Data and import",
+        questions: [
+          [
+            "How do I connect a bank?",
+            'Under Settings → Accounts & import, in the row "Automatic: connect a bank or card", pick a bank and enter the details. <a href="docs-bank-sync.html">Bank sync</a>.',
+          ],
+          [
+            "How do I import a statement?",
+            'Upload CSV, XLSX or XLS, or paste a table into the smart sheet. <a href="docs-import-files.html">Importing files</a>.',
+          ],
+          [
+            "Why does the same transaction appear twice?",
+            'A transaction from both sync and a file is stored once by account, amount and date. If there is a duplicate, it was marked by hand or is on two accounts. <a href="docs-how-numbers-are-calculated.html">How the numbers are calculated</a>.',
+          ],
+          [
+            "How do I change the category for many transactions?",
+            'Select several and edit together, or create a rule for the merchant. <a href="docs-rules-and-categorization.html">Rules and categorization</a>.',
+          ],
+          [
+            "Why is the balance not updating?",
+            'Sync runs once a day while the computer is on; you can start one. If the connection broke, import a file. <a href="docs-bank-sync.html">Bank sync</a>.',
+          ],
+          [
+            "Can I get the data out?",
+            'Yes, as CSV or OFX, or a full export. The encrypted backup is the tool for keeping it. <a href="docs-backup-restore-export.html">Backup, restore and export</a>.',
+          ],
+        ],
+      },
+      {
+        id: "planning",
+        h: "Budget and forecast",
+        questions: [
+          [
+            "How do I set a budget?",
+            'Pick a period, set a target per category, and optionally build from the average. <a href="docs-budgets.html">Budgets</a>.',
+          ],
+          [
+            "What is pace?",
+            'The day of the period divided by its length; it shows whether spending is likely to exceed the budget. <a href="docs-how-numbers-are-calculated.html">How the numbers are calculated</a>.',
+          ],
+          [
+            "Why is the forecast negative when I have money?",
+            'A card bill or recurring charge may be due before payday. <a href="docs-forecast-and-insights.html">Forecast and insights</a>.',
+          ],
+          [
+            "How do I add a planned expense?",
+            'Enter it once and it joins the forecast; when the charge arrives it matches. <a href="docs-forecast-and-insights.html">Forecast and insights</a>.',
+          ],
+          [
+            "Why did my spending change?",
+            'The insight separates price, volume, a new merchant, one that disappeared and a one-off. <a href="docs-forecast-and-insights.html">Forecast and insights</a>.',
+          ],
+          [
+            "What are envelopes?",
+            'A view of how much income already has a job: planned expenses, installments and recurring charges. <a href="docs-budgets.html">Budgets</a>.',
+          ],
+        ],
+      },
+      {
+        id: "pension-investments",
+        h: "Pension, investments and insurance",
+        questions: [
+          [
+            "How do I import a pension report?",
+            'Through Settings → Accounts & import, or the API, with JSON that follows the example. <a href="docs-pension.html">Pension</a>.',
+          ],
+          [
+            "Why don't management fees update?",
+            'They come from the report or the balance; an old report keeps an old number. <a href="docs-pension.html">Pension</a>.',
+          ],
+          [
+            "How is a portfolio value calculated?",
+            'Market price times quantity, or a manual value, times the exchange rate to shekels. <a href="docs-investments-and-markets.html">Investments and markets</a>.',
+          ],
+          [
+            "Why is a holding missing from net worth?",
+            'No price or exchange rate is available, so there is no shekel value. <a href="docs-investments-and-markets.html">Investments and markets</a>.',
+          ],
+          [
+            "How is an insurance payment matched to a policy?",
+            'By amount, frequency and merchant; a payment with no policy is flagged. <a href="docs-insurance-and-family-document.html">Insurance and the family document</a>.',
+          ],
+          [
+            "What is the family document?",
+            'A store that gathers where accounts, policies, pension and papers are, for whoever needs to find them. <a href="docs-insurance-and-family-document.html">Insurance and the family document</a>.',
+          ],
+        ],
+      },
+      {
+        id: "tools-tax",
+        h: "Tools, tax and mortgage",
+        questions: [
+          [
+            "Do the tools give personal advice?",
+            'No. They are calculators with general information and a disclaimer. <a href="docs-israeli-tools.html">Israeli tools</a>.',
+          ],
+          [
+            "What is the valid year?",
+            'The year the parameters apply to; if it differs, the numbers may not be updated. <a href="docs-israeli-tools.html">Israeli tools</a>.',
+          ],
+          [
+            "How are credit points calculated?",
+            'From personal status; the calculator shows an estimated effect, not a replacement for Form 135. <a href="docs-tax-and-benefits.html">Tax and benefits</a>.',
+          ],
+          [
+            "Does Penny file a tax return?",
+            'No. It calculates and organizes documents; filing is with the Israel Tax Authority or a professional. <a href="docs-tax-and-benefits.html">Tax and benefits</a>.',
+          ],
+          [
+            "How do I compare mortgage tracks?",
+            'The calculator shows payment, interest and balance, including Bank of Israel rules. <a href="docs-mortgage-and-home.html">Mortgage and home</a>.',
+          ],
+          [
+            "Why doesn't the calculator include every parameter?",
+            'It shows a scenario from what you entered; actual terms vary by bank. <a href="docs-mortgage-and-home.html">Mortgage and home</a>.',
+          ],
+        ],
+      },
+      {
+        id: "ai-mcp",
+        h: "AI, MCP and Pip",
+        questions: [
+          [
+            "Do I need AI to use Penny?",
+            'No. Rules, memory and the dictionary cover most transactions. <a href="docs-ai-and-mcp.html">AI and MCP</a>.',
+          ],
+          [
+            "What does the AI see?",
+            'Only the data for that call, not the whole database or passwords. <a href="docs-ai-and-mcp.html">AI and MCP</a>.',
+          ],
+          [
+            "Can MCP change data?",
+            'No. Every tool is read-only. <a href="docs-ai-and-mcp.html">AI and MCP</a>.',
+          ],
+          [
+            "What is Pip?",
+            'An assistant that answers from the data and shows the tools, date and source ids for every answer. <a href="docs-pip-assistant.html">Pip, the assistant</a>.',
+          ],
+          [
+            "Does Pip answer without a model?",
+            'Yes. The default is deterministic; a model only phrases after consent. <a href="docs-pip-assistant.html">Pip, the assistant</a>.',
+          ],
+          [
+            "How do I turn Pip off?",
+            'PENNY_PIP_KILL=1 disables chat and briefings without deleting data. <a href="docs-pip-assistant.html">Pip, the assistant</a>.',
+          ],
+        ],
+      },
+      {
+        id: "cost-community",
+        h: "Cost, community and contributing",
+        questions: [
+          [
+            "Is Penny free?",
+            'Yes, open source and free. A cloud AI provider or external services may cost money. <a href="docs-how-penny-works.html">How Penny works</a>.',
+          ],
+          [
+            "Is there a support desk?",
+            'No, but there is documentation, guides, a FAQ and GitHub Discussions. <a href="docs-troubleshooting.html">Troubleshooting</a>.',
+          ],
+          [
+            "How do I report a bug?",
+            'Open an issue on GitHub without passwords, database files or real data. <a href="docs-troubleshooting.html">Troubleshooting</a>.',
+          ],
+          [
+            "How do I contribute?",
+            'Read CONTRIBUTING.md, set up a dev environment and open a pull request. <a href="docs-how-penny-works.html">How Penny works</a>.',
+          ],
+          [
+            "Where can I ask a question?",
+            'In GitHub Discussions, and the answer often already sits in the documentation or a guide. <a href="docs.html">Documentation</a>.',
+          ],
+          [
+            "How do I suggest a documentation fix?",
+            "Every documentation page ends with a 'Suggest a correction' link to GitHub Issues. <a href=\"docs.html\">Documentation</a>.",
+          ],
+          [
+            "Is there an app store app?",
+            'No app store app; run Desktop, a service or Docker, and a phone on the home network as a PWA. <a href="docs-runs-anywhere.html">Where Penny runs</a>.',
           ],
         ],
       },

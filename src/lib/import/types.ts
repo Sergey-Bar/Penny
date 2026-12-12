@@ -54,6 +54,7 @@ export type ImportReasonCode =
   | "dictionaryApplied"
   | "fileCategoryApplied"
   | "aiSuggested"
+  | "suggestedForReview"
   | "signResolved"
   | "debitCredit"
   | "typeColumn"

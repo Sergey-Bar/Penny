@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="../lang.js?v=2"></script>
-<link rel="stylesheet" href="../assets/site.bundle.css?v=b2b5f0b7">
+<link rel="stylesheet" href="../assets/site.bundle.css?v=40b9c653">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/guide-connect-the-telegram-bot.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/guide-connect-the-telegram-bot.html">
@@ -147,6 +147,8 @@
         <div class="gx-callout gx-note"><p><b>Note</b> The bot works while the computer running Penny is on, and stays quiet while the app is locked.</p></div>
         <div class="gx-callout gx-note"><p><b>Note</b> Summaries and alerts pass through Telegram. It is one of the few things that leave your computer, and only because you connected the bot.</p></div>
         <div class="gx-callout gx-note"><p><b>Note</b> To stop, press <b>Disconnect bot</b> on the same settings page.</p></div>
+        <div class="gx-callout gx-warn"><p><b>Warning</b> A blocked bot stops sending until you approve it again. A one-time code goes only to the account you approved and is not kept after use. <a href="docs-telegram.html">Telegram bot</a>.</p></div>
+        <div class="gx-callout gx-tip"><p><b>Tip</b> Next step: connect an AI agent over MCP, or turn on Pip, to ask the data in plain words. <a href="guide-connect-an-ai-agent-mcp.html">Connect an AI agent</a>.</p></div>
       </section>
       <section id="faq" class="gx-faq">
         <h2>Questions and answers</h2>
@@ -163,7 +165,7 @@
     <div class="wrap">
       <p class="gx-kicker">Next guide</p>
       <div class="gx-next">
-        <a class="feat gx-card" href="guide-choose-an-ai-provider.html"><span class="gx-card-n" aria-hidden="true">06</span><h2>How to pick an AI that sorts transactions and answers questions, or skip AI.</h2><p>The difference between a local Ollama model, a cloud provider with your own key and CLI tools. What leaves your computer with each, and where to set it up.</p><span class="gx-card-meta">About 10 minutes · Intermediate</span><span class="more"><span>Read the guide</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></a>
+        <a class="feat gx-card" href="guide-choose-an-ai-provider.html"><span class="gx-card-n" aria-hidden="true">08</span><h2>How to pick an AI that sorts transactions and answers questions, or skip AI.</h2><p>The difference between a local Ollama model, a cloud provider with your own key and CLI tools. What leaves your computer with each, and where to set it up.</p><span class="gx-card-meta">About 10 minutes · Intermediate</span><span class="more"><span>Read the guide</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></a>
       </div>
       <p class="gx-all"><a class="more" href="guides.html"><span>All guides</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></a></p>
     </div>
@@ -182,6 +184,18 @@
     </div>
   </section>
 
+  <section id="deep-docs" class="dx-guide-docs">
+    <div class="wrap">
+      <div class="head">
+        <h2>Related documentation</h2>
+      </div>
+      <div class="feat-grid">
+        <a class="feat" href="docs-telegram.html"><h3>Telegram bot</h3><p>Schedule, commands, a one-time code during sync, privacy and token encryption.</p></a>
+        <a class="feat" href="docs-ai-and-mcp.html"><h3>AI and MCP</h3><p>Providers and cost, consent, what the AI sees, importing from text, the CLI, and the read-only MCP server.</p></a>
+      </div>
+    </div>
+  </section>
+
 <script type="module" src="../assets/site-guides.js?v=1"></script>
 </main>
 
@@ -191,7 +205,7 @@
     <nav class="foot-cols" aria-label="Footer">
       <details class="foot-col" open><summary role="heading" aria-level="2">Features</summary><ul><li><a href="feature-bank-sync.html">Bank and card sync</a></li><li><a href="feature-import-files.html">Files and import</a></li><li><a href="feature-budgeting.html">Budgets and trackers</a></li><li><a href="feature-pension-savings.html">Pension and savings</a></li><li><a href="feature-telegram-bot.html">Telegram bot</a></li><li><a href="feature-privacy-security.html">Privacy and security</a></li><li><a href="features.html">All features</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">Product</summary><ul><li><a href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">Download and install</a></li><li><a href="./#how">How it works</a></li><li><a href="./#demo">Demo</a></li><li><a href="compare.html#limits">What's still missing</a></li><li><a href="faq.html">FAQ</a></li></ul></details>
-      <details class="foot-col" open><summary role="heading" aria-level="2">Resources</summary><ul><li><a href="guides.html">Guides</a></li><li><a href="help.html">Help and resources</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">Open source</a></li><li><a href="./#contributors">Contributors</a></li><li><a href="./#architecture">Under the hood</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">Releases and changes</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">Full install guide</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">Connect an AI agent (MCP)</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">Report a problem</a></li></ul></details>
+      <details class="foot-col" open><summary role="heading" aria-level="2">Resources</summary><ul><li><a href="guides.html">Guides</a></li><li><a href="docs.html">Documentation</a></li><li><a href="help.html">Help and resources</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">Open source</a></li><li><a href="./#contributors">Contributors</a></li><li><a href="./#architecture">Under the hood</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">Releases and changes</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">Full install guide</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">Connect an AI agent (MCP)</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">Report a problem</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">Legal</summary><ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md">Security</a></li></ul></details>
     </nav>
     <nav class="foot-compare" aria-labelledby="foot-compare-title"><h2 id="foot-compare-title">Compare</h2><ul><li><a href="compare-riseup.html">RiseUp</a></li><li><a href="compare-shavve.html">Shavve</a></li><li><a href="compare-moneytor.html">Moneytor</a></li><li><a href="compare-bank-app.html">Bank app</a></li><li><a href="compare-excel.html">Excel</a></li><li><a href="compare.html">All comparisons</a></li></ul></nav>

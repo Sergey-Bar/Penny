@@ -50,6 +50,7 @@ jobs:
           PENNY_E2E_CHANNEL: "chromium"
       - run: npm run check:flake
         if: always()
+      - run: npm run check:bundle
       - run: npm run restore:drill
       - run: npm run security:gate
 

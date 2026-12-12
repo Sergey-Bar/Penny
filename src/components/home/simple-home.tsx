@@ -1,15 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { AlertCircle, Plus, SlidersHorizontal } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { MonthNav, MonthStrip, monthKey, shiftMonth } from "@/components/ui/month-nav";
-import { DataState } from "@/components/ui/data-state";
-import { translateCategoryName } from "@/lib/i18n-data";
 import { toast } from "sonner";
+import { MonthNav, monthKey, shiftMonth } from "@/components/ui/month-nav";
+import { translateCategoryName } from "@/lib/i18n-data";
 import {
   getAssets,
   getBudgets,
@@ -17,39 +13,15 @@ import {
   getCategories,
   getHome,
   getOverview,
-  updateBudget,
-  updateCategoryBudgetMode,
 } from "@/lib/api";
 import { usePlan } from "@/hooks/use-plan";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { wealthGroups, type WealthGroup } from "@/lib/wealth-growth";
 import { buildCashflow, cashflowMonth } from "@/lib/simple-cashflow";
-import {
-  BalancePill,
-  Card,
-  CardMenu,
-  Expand,
-  getAllTransactions,
-  Head,
-  HeatMap,
-  Items,
-  Meter,
-  RING,
-  Signed,
-  SyncLine,
-  TrackPicker,
-  WeeksList,
-  useMoney,
-  type LineView,
-  type Run,
-} from "./simple-home-parts";
+import { Card, getAllTransactions, Signed, useMoney, type Run } from "./simple-home-parts";
+import { SimpleHomeHero } from "./simple-home-hero";
+import { SimpleHomeBoard } from "./simple-home-board";
+import { FreshHome, QuickAddLine } from "./simple-home-empty";
+import type { ChartFilter, ChartSort } from "./simple-home-lines";
 
 /**
  * Simple mode: one scrolling page, one card per cash-flow line, newest month first.
@@ -62,11 +34,14 @@ export function SimpleHome({
   cardOnly,
   extra,
   heroAside,
+  initialFresh = false,
 }: {
   name?: string | null;
   cardOnly?: boolean;
   /** Shown under the bank balance (Advanced mode puts its next step here). */ extra?: React.ReactNode;
   /** Beside the forecast figure, at the end side (visual left in Hebrew); shrinks on phones. */ heroAside?: React.ReactNode;
+  /** The server already knows this workspace has no financial data, so the first paint is final. */
+  initialFresh?: boolean;
 }) {
   const formatCurrency = useMoney();
   const t = useTranslations("home.simple");
@@ -74,13 +49,12 @@ export function SimpleHome({
   const [offset, setOffset] = useState(0);
   // Desktop: which line the detail panel shows, and how the chart is ordered and narrowed.
   const [selected, setSelected] = useState("variable");
-  const [chartSort, setChartSort] = useState<"amount" | "name">("amount");
+  const [chartSort, setChartSort] = useState<ChartSort>("amount");
   const [chartDesc, setChartDesc] = useState(true);
-  const [chartFilter, setChartFilter] = useState<"all" | "over" | "active">("all");
+  const [chartFilter, setChartFilter] = useState<ChartFilter>("all");
 
   const queryClient = useQueryClient();
   const tCat = useTranslations("categoriesSeeded");
-  const tManual = useTranslations("manualTxn");
   const catName = (n: string) => translateCategoryName(n, tCat);
   // One month start for the whole app: the plan's, which the overview API also uses.
   const { plan, loaded: planLoaded, failed: planFailed } = usePlan();
@@ -101,7 +75,6 @@ export function SimpleHome({
       [cy, cm] = thisMonth.split("-").map(Number);
     setOffset(Math.max(0, (cy - y) * 12 + cm - mo));
   };
-  const monthNav = <MonthNav value={month} onChange={goMonth} max={thisMonth} />;
 
   const txns = useQuery({
     queryKey: ["simple-txns", iso(first), iso(last)],
@@ -169,6 +142,7 @@ export function SimpleHome({
     : [];
 
   // A new household has nothing to show yet: one card that says how to begin, instead of a page of zeros.
+  if (initialFresh) return <FreshHome cardOnly={cardOnly} extra={extra} />;
   const fresh =
     offset === 0 &&
     homeQuery.isSuccess &&
@@ -176,28 +150,12 @@ export function SimpleHome({
     Array.isArray(txns.data) &&
     txns.data.length === 0 &&
     wealth.length === 0;
-  if (fresh)
-    return (
-      <div className={cardOnly ? "" : "mx-auto w-full max-w-md space-y-4 md:max-w-2xl"}>
-        <DataState />
-        {extra}
-      </div>
-    );
+  if (fresh) return <FreshHome cardOnly={cardOnly} extra={extra} />;
 
   return (
     <div className={cardOnly ? "" : "mx-auto w-full max-w-md md:max-w-2xl lg:max-w-6xl"}>
       {/* One quick-add line; the menu itself lives in the page's top corner, so nothing more sits above the card. */}
-      {!cardOnly && (
-        <div className="mb-1 flex items-center justify-end md:hidden">
-          <Link
-            href="/transactions?add=1"
-            className="tap-target inline-flex min-h-9 items-center gap-1.5 rounded-full px-2.5 text-footnote font-medium text-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            <Plus className="size-4" aria-hidden />
-            {tManual("addTitle")}
-          </Link>
-        </div>
-      )}
+      {!cardOnly && <QuickAddLine />}
       {failed ? (
         <Card>
           <div role="alert" className="flex flex-col items-start gap-3 p-5 sm:p-6">
@@ -213,398 +171,77 @@ export function SimpleHome({
         </Card>
       ) : !cf ? (
         <div className="wallet h-64 rounded-3xl px-5 pt-[22px] min-[600px]:rounded-[28px] min-[600px]:px-[30px] min-[600px]:pt-7">
-          <div className="flex justify-end">{monthNav}</div>
+          <div className="flex justify-end">
+            <MonthNav value={month} onChange={goMonth} max={thisMonth} />
+          </div>
           <div role="status" className="mt-6 h-24 animate-pulse rounded-2xl bg-[var(--hover)]">
             <span className="sr-only">{t("loading")}</span>
           </div>
         </div>
       ) : (
         (() => {
-          const growthTotal = wealth.reduce((sum, g) => sum + groups![g].growth, 0);
-          const growthList = (
-            <>
-              <ul className="divide-y divide-border text-sm">
-                {wealth.map((g) => (
-                  <li key={g} className="flex items-center justify-between py-2.5">
-                    <span>
-                      {t(g)}
-                      <span className="block text-xs text-muted-foreground">
-                        {t("worth", { value: formatCurrency(groups![g].value) })}
-                      </span>
-                    </span>
-                    <span className="font-medium tabular-nums text-status-on-track">
-                      {groups![g].estimated ? <Signed n={groups![g].growth} /> : "—"}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <p className="pb-2 text-xs text-muted-foreground">{t("estimateNote")}</p>
-            </>
-          );
-
-          // Categories are a heat map, not a list: the shape of the month at a glance, one tap for the detail.
-          // Every picked category stays (₪0 included), so nothing vanishes silently.
-          const tracked: LineView[] = cf.tracked.map((c) => ({
-            key: `cat-${c.id}`,
-            title: catName(c.name),
-            tone: c.color,
-            spent: c.spent,
-            expected: c.expected,
-            spentLabel: t("spent"),
-            expectedLabel: t("expected"),
-            showLeft: true,
-            menu: (
-              <CardMenu
-                label={catName(c.name)}
-                expected={c.expected}
-                onSave={(v) => act(updateBudget(c.id, v))}
-                onStop={() =>
-                  void act(
-                    updateBudget(c.id, null).then(() => updateCategoryBudgetMode(c.id, "tracking")),
-                  ).catch(() => {})
-                }
-              />
-            ),
-            sections: [
-              { label: t("byWeek"), content: <WeeksList weeks={c.weeks} /> },
-              ...(c.items.length
-                ? [{ label: t("details"), content: <Items items={c.items} /> }]
-                : []),
-            ],
-          }));
-          const variableLine: LineView = {
-            key: "variable",
-            title: t("variable"),
-            tone: "var(--chart-1)",
-            spent: cf.variable.spent,
-            expected: cf.variable.expected,
-            spentLabel: t("spent"),
-            expectedLabel: t("recommended"),
-            sections: [{ label: t("byWeek"), content: <WeeksList weeks={cf.weeks} /> }],
-          };
-          const savingsLine: LineView = {
-            key: "savings",
-            title: t("savingsDeposits"),
-            tone: RING.savings,
-            spent: cf.savings.spent,
-            expected: cf.savings.expected,
-            spentLabel: t("deposited"),
-            expectedLabel: t("expected"),
-            sections: cf.savings.items.length
-              ? [{ label: t("details"), content: <Items items={cf.savings.items} /> }]
-              : [],
-          };
-          const fixedLine: LineView = {
-            key: "fixed",
-            title: t("fixed"),
-            tone: "var(--chart-5)",
-            spent: cf.fixed.spent,
-            expected: cf.fixed.expected,
-            spentLabel: t("spent"),
-            expectedLabel: t("expected"),
-            sections: cf.fixed.items.length
-              ? [{ label: t("details"), content: <Items items={cf.fixed.items} /> }]
-              : [],
-          };
-          const incomeLine: LineView = {
-            key: "income",
-            title: t("income"),
-            tone: RING.income,
-            spent: cf.income.received,
-            expected: cf.income.expected,
-            spentLabel: t("received"),
-            expectedLabel: t("expectedIn"),
-            sections: [
-              { label: t("incomeFixed"), content: <Items items={cf.income.fixed} /> },
-              { label: t("incomeVariable"), content: <Items items={cf.income.variable} /> },
-              ...(offset === 0 && wealth.length > 0
-                ? [{ label: t("wealthGrowth"), total: growthTotal, content: growthList }]
-                : []),
-            ],
-          };
-          const offLine: LineView = {
-            key: "off",
-            title: t("offCashflow"),
-            tone: "var(--chart-2)",
-            spent: cf.off.expenseTotal,
-            expected: 0,
-            spentLabel: t("spent"),
-            expectedLabel: t("expected"),
-            noMeter: true,
-            sections: [
-              {
-                label: t("offIncome"),
-                total: cf.off.incomeTotal,
-                content: <Items items={cf.off.income} />,
-              },
-              {
-                label: t("offExpenses"),
-                total: cf.off.expenseTotal,
-                content: <Items items={cf.off.expenses} />,
-              },
-            ],
-          };
-          // The map sorts biggest first and can be narrowed, so a household with many categories still finds one.
-          const overLine = (l: LineView) => !!l.showLeft && l.expected > 0 && l.spent > l.expected;
-          const visible = (list: LineView[]) =>
-            list
-              .filter((l) =>
-                chartFilter === "all" ? true : chartFilter === "over" ? overLine(l) : l.spent > 0,
-              )
-              .sort((a, b) =>
-                chartSort === "name"
-                  ? a.title.localeCompare(b.title, locale)
-                  : chartDesc
-                    ? b.spent - a.spent
-                    : a.spent - b.spent,
-              );
-          // One map for every kind of line: the categories, then the month's flows (variable, savings, fixed, income, off).
-          const categoryLines = visible(tracked);
-          const flowLines = [variableLine, savingsLine, fixedLine, incomeLine, offLine].filter(
-            (l) =>
-              chartFilter === "all" ? true : chartFilter === "over" ? overLine(l) : l.spent > 0,
-          );
-          const heatLines = [...categoryLines, ...flowLines];
-          const current = heatLines.find((l) => l.key === selected) ?? heatLines[0] ?? null;
-
-          const spentPct =
-            cf.totalExpected > 0
-              ? Math.min(100, (cf.totalSpent / cf.totalExpected) * 100)
-              : cf.totalSpent > 0
-                ? 100
-                : 0;
-          const hero = (
-            // Same frame as the Budget and Overview heroes (.studio-overview): 28/30px padding, 28px corners, month on the end side.
-            <section className="wallet shrink-0 overflow-hidden rounded-3xl px-5 pb-4 pt-[22px] shadow-sm min-[600px]:rounded-[28px] min-[600px]:px-[30px] min-[600px]:pb-5 min-[600px]:pt-7">
-              {/* Wide screens: the figure on one side, this month's detail on the other, split by a hairline. */}
-              {/* Two columns only when there is a second one to fill: Simple mode keeps the figure across the card. */}
-              <div
-                className={cn(
-                  "lg:items-start",
-                  cardOnly && extra
-                    ? "lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-x-12"
-                    : "",
-                )}
-              >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-footnote text-muted-foreground">
-                    <span className="min-w-0 truncate">
-                      {name && !cardOnly ? t("hi", { name }) : <SyncLine run={run} />}
-                    </span>
-                    {monthNav}
-                  </div>
-                  {name && !cardOnly && (
-                    <div className="mt-1 text-footnote text-muted-foreground">
-                      <SyncLine run={run} />
-                    </div>
-                  )}
-                  {/* Wide screens in Simple mode: the figure on one side, this month's meter on the other. Advanced keeps the figure whole beside its next step. */}
-                  <div
-                    className={cn(
-                      "lg:items-end",
-                      !cardOnly && "lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-x-10",
-                    )}
-                  >
-                    <div className="hero-with-aside">
-                      <div className="min-w-0 flex-1">
-                        <h2 className="mt-4 text-sm font-medium text-pretty">
-                          {t(offset === 0 ? "forecastTitle" : "endedTitle", { month: monthName })}
-                        </h2>
-                        {cf.forecast < 0 && (
-                          <p className="mt-2 flex items-center gap-1 text-footnote font-medium text-status-heads-up">
-                            <AlertCircle className="size-4 shrink-0" aria-hidden />
-                            {t("forecastShort")}
-                          </p>
-                        )}
-                        <p
-                          className={`studio-amount figure ${cf.forecast < 0 ? "text-status-heads-up" : ""}`}
-                        >
-                          <Signed n={cf.forecast} />
-                        </p>
-                        {offset === 0 && (
-                          <BalancePill
-                            bank={cash.data?.bank ?? null}
-                            accounts={cash.data?.accounts ?? []}
-                          />
-                        )}
-                      </div>
-                      {heroAside && <div className="hero-aside">{heroAside}</div>}
-                    </div>
-                    <div className="mt-5 lg:mt-0 lg:pb-1">
-                      <div className="flex items-baseline justify-between gap-3 text-footnote">
-                        <span className="text-muted-foreground">{t("spentSoFar")}</span>
-                        <span className="tabular-nums">
-                          <bdi className="font-semibold">{formatCurrency(cf.totalSpent)}</bdi> /{" "}
-                          <bdi className="text-muted-foreground">
-                            {formatCurrency(cf.totalExpected)}
-                          </bdi>
-                        </span>
-                      </div>
-                      <div
-                        className="mt-1.5 h-2 overflow-hidden rounded-full bg-[var(--hover)]"
-                        role="progressbar"
-                        aria-valuenow={Math.round(spentPct)}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-label={t("spentSoFar")}
-                        aria-valuetext={t("meterText", {
-                          spent: formatCurrency(cf.totalSpent),
-                          expected: formatCurrency(cf.totalExpected),
-                        })}
-                      >
-                        <div
-                          className="h-full rounded-full transition-[width] duration-500 ease-out"
-                          style={{
-                            width: `${spentPct}%`,
-                            background: `linear-gradient(90deg, ${RING.spending}, var(--status-heads-up))`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                {/* Simple mode keeps the purple card to the numbers alone; Advanced borrows it with its next step. */}
-                {cardOnly && extra && (
-                  <div className="mt-5 lg:mt-1 lg:border-s lg:border-border lg:ps-8">{extra}</div>
-                )}
-              </div>
-              {/* Full width under both columns: twelve months need the room. */}
-              <MonthStrip value={month} onChange={goMonth} max={thisMonth} />
-            </section>
-          );
-          const trackButton = (
-            <TrackPicker
-              compact
-              options={trackable.map((c) => ({
-                id: c.id,
-                name: catName(c.name),
-                on: c.budgetMode === "budgeted",
-              }))}
-              onChange={(ids, on) => {
-                if (on && ids.length === 1) setSelected(`cat-${ids[0]}`);
-                void act(
-                  Promise.all(
-                    ids.map((id) => updateCategoryBudgetMode(id, on ? "budgeted" : "tracking")),
+          const growth =
+            offset === 0 && wealth.length > 0
+              ? {
+                  total: wealth.reduce((sum, g) => sum + groups![g].growth, 0),
+                  content: (
+                    <>
+                      <ul className="divide-y divide-border text-sm">
+                        {wealth.map((g) => (
+                          <li key={g} className="flex items-center justify-between py-2.5">
+                            <span>
+                              {t(g)}
+                              <span className="block text-xs text-muted-foreground">
+                                {t("worth", { value: formatCurrency(groups![g].value) })}
+                              </span>
+                            </span>
+                            <span className="font-medium tabular-nums text-status-on-track">
+                              {groups![g].estimated ? <Signed n={groups![g].growth} /> : "—"}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="pb-2 text-xs text-muted-foreground">{t("estimateNote")}</p>
+                    </>
                   ),
-                ).catch(() => {});
-              }}
+                }
+              : null;
+          const hero = (
+            <SimpleHomeHero
+              name={name}
+              cardOnly={cardOnly}
+              extra={extra}
+              heroAside={heroAside}
+              cf={cf}
+              offset={offset}
+              monthName={monthName}
+              month={month}
+              max={thisMonth}
+              onMonthChange={goMonth}
+              cash={cash.data}
+              run={run}
             />
           );
-          // Every section, weeks included, stays closed until it is asked for.
-          const panel = (l: LineView, openFirst = false) => (
-            <>
-              <Head title={l.title}>{l.menu}</Head>
-              {!l.noMeter && (
-                <Meter
-                  title={l.title}
-                  spent={l.spent}
-                  expected={l.expected}
-                  spentLabel={l.spentLabel}
-                  expectedLabel={l.expectedLabel}
-                  tone={l.tone}
-                  showLeft={l.showLeft}
-                />
-              )}
-              {l.noMeter && <div className="h-3" />}
-              {l.sections.map((s, i) => (
-                <Expand
-                  key={s.label}
-                  id={`home.${l.key}.${s.label}`}
-                  label={s.label}
-                  total={s.total}
-                  defaultOpen={openFirst && i === 0}
-                >
-                  {s.content}
-                </Expand>
-              ))}
-            </>
-          );
-          // Advanced mode borrows just the forecast card.
           if (cardOnly) return <div className="mb-6 md:mb-8">{hero}</div>;
 
           return (
             <>
               {hero}
-              {/* One heat map for the whole month: categories, then this month's flows. Tapping a tile opens its detail. */}
-              <div className="mt-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,23rem)] lg:items-start lg:gap-3">
-                <div className="rounded-2xl border border-border/60 bg-card p-2">
-                  <div className="flex items-center justify-between gap-2 px-0.5 pb-1.5">
-                    <h2 className="text-footnote font-medium text-muted-foreground">
-                      {t("linesTitle")}
-                    </h2>
-                    <div className="flex items-center gap-0.5">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger
-                          aria-label={t("filterLabel")}
-                          className="tap-target grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
-                        >
-                          <SlidersHorizontal className="size-4" aria-hidden />
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuRadioGroup
-                            value={chartFilter}
-                            onValueChange={(v) => setChartFilter(v as typeof chartFilter)}
-                          >
-                            <DropdownMenuRadioItem value="all">
-                              {t("filterAll")}
-                            </DropdownMenuRadioItem>
-                            <DropdownMenuRadioItem value="over">
-                              {t("filterOver")}
-                            </DropdownMenuRadioItem>
-                            <DropdownMenuRadioItem value="active">
-                              {t("filterActive")}
-                            </DropdownMenuRadioItem>
-                          </DropdownMenuRadioGroup>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuRadioGroup
-                            value={chartSort === "name" ? "name" : chartDesc ? "desc" : "asc"}
-                            onValueChange={(v) => {
-                              if (v === "name") setChartSort("name");
-                              else {
-                                setChartSort("amount");
-                                setChartDesc(v === "desc");
-                              }
-                            }}
-                          >
-                            <DropdownMenuRadioItem value="desc">
-                              {t("sortAmountDesc")}
-                            </DropdownMenuRadioItem>
-                            <DropdownMenuRadioItem value="asc">
-                              {t("sortAmountAsc")}
-                            </DropdownMenuRadioItem>
-                            <DropdownMenuRadioItem value="name">
-                              {t("sortName")}
-                            </DropdownMenuRadioItem>
-                          </DropdownMenuRadioGroup>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                      {trackButton}
-                    </div>
-                  </div>
-                  {heatLines.length === 0 ? (
-                    <p className="px-2 py-6 text-center text-footnote text-muted-foreground">
-                      {t("noLines")}
-                    </p>
-                  ) : (
-                    <HeatMap
-                      lines={heatLines}
-                      split={categoryLines.length}
-                      selected={current?.key ?? ""}
-                      onSelect={setSelected}
-                      label={t("linesTitle")}
-                    />
-                  )}
-                </div>
-                {current && (
-                  <section
-                    aria-live="polite"
-                    aria-label={current.title}
-                    className="mt-2.5 rounded-2xl border border-border/60 bg-card pb-1 lg:sticky lg:top-3 lg:mt-0"
-                  >
-                    <div key={current.key}>{panel(current)}</div>
-                  </section>
-                )}
-              </div>
+              <SimpleHomeBoard
+                cf={cf}
+                trackable={trackable}
+                catName={catName}
+                growth={growth}
+                selected={selected}
+                onSelect={setSelected}
+                chartSort={chartSort}
+                onChartSort={setChartSort}
+                chartDesc={chartDesc}
+                onChartDesc={setChartDesc}
+                chartFilter={chartFilter}
+                onChartFilter={setChartFilter}
+                act={act}
+              />
             </>
           );
         })()

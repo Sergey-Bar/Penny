@@ -1,0 +1,31 @@
+{
+  "id": "mortgage",
+  "input": {
+    "primeAmount": 500000,
+    "primeRate": 5.5,
+    "fixedAmount": 500000,
+    "fixedRate": 4.8,
+    "otherAmount": 0,
+    "otherRate": 3,
+    "years": 25
+  },
+  "expected": {
+    "primary": {
+      "key": "monthly",
+      "value": 5935.422271741615,
+      "unit": "currency"
+    },
+    "rows": [
+      {
+        "key": "totalPaid",
+        "value": 1780626.6815224844,
+        "unit": "currency"
+      },
+      {
+        "key": "interest",
+        "value": 780626.6815224845,
+        "unit": "currency"
+      }
+    ]
+  }
+}

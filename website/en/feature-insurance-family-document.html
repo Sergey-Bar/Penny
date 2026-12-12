@@ -14,7 +14,7 @@
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="../lang.js?v=2"></script>
 <link rel="preload" as="image" href="../demo/en/insurance.webp" imagesrcset="../demo/en/insurance.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: light)">
-<link rel="stylesheet" href="../assets/site.bundle.css?v=b2b5f0b7">
+<link rel="stylesheet" href="../assets/site.bundle.css?v=40b9c653">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/feature-insurance-family-document.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/feature-insurance-family-document.html">
@@ -29,7 +29,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: all your household money, on your computer">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/feature-insurance-family-document.html","mainEntity":[{"@type":"Question","name":"How do I add a policy?","acceptedAnswer":{"@type":"Answer","text":"By hand on the insurance screen, or by importing your agent's report, which brings in the policies it lists."}},{"@type":"Question","name":"How does Penny know what I paid?","acceptedAnswer":{"@type":"Answer","text":"It matches charges from your bank and card to their policy, and adds up what was paid in the last year."}},{"@type":"Question","name":"What is double insurance?","acceptedAnswer":{"@type":"Answer","text":"Two policies that cover the same thing, such as two health policies. Penny flags these so you can check them."}},{"@type":"Question","name":"Why a family document?","acceptedAnswer":{"@type":"Answer","text":"So that if something happens, whoever is left doesn't have to search for which accounts, savings and insurance the household has."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/feature-insurance-family-document.html","mainEntity":[{"@type":"Question","name":"How do I add a policy?","acceptedAnswer":{"@type":"Answer","text":"By hand on the insurance screen, or by importing your agent's report, which brings in the policies it lists."}},{"@type":"Question","name":"How does Penny know what I paid?","acceptedAnswer":{"@type":"Answer","text":"It matches charges from your bank and card to their policy, and adds up what was paid in the last year."}},{"@type":"Question","name":"What is double insurance?","acceptedAnswer":{"@type":"Answer","text":"Two policies that cover the same thing, such as two health policies. Penny flags these so you can check them."}},{"@type":"Question","name":"Why a family document?","acceptedAnswer":{"@type":"Answer","text":"So that if something happens, whoever is left doesn't have to search for which accounts, savings and insurance the household has."}},{"@type":"Question","name":"Can policies be imported from an agent report?","acceptedAnswer":{"@type":"Answer","text":"Yes; the insurance section becomes a policy with a monthly premium."}},{"@type":"Question","name":"Is the family document a will?","acceptedAnswer":{"@type":"Answer","text":"No; it is an information store, and a will is a separate legal document."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -114,6 +114,23 @@
           <h2>A family document</h2>
           <p>One document for the day someone else needs to find everything.</p>
         </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z"/></svg></div>
+          <h2>Under the hood</h2>
+          <p>Each policy keeps type, insurer, premium, cover, excess, renewal and agent. A bank payment is matched to a policy by amount, frequency and merchant, and policies from the pension report are imported automatically.</p>
+        <ul class="ticks"><li>Cover, premium and renewal date per policy.</li><li>Matching a monthly, quarterly or yearly payment.</li><li>The family document is stored locally.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z"/></svg></div>
+          <h2>Rules and edge cases</h2>
+          <p>Penny shows overlap; it does not cancel a policy.</p>
+        <ul class="ticks"><li>A payment with no policy is flagged for review, not dropped.</li><li>An expired policy keeps its renewal date.</li><li>Two covers for the same risk are shown side by side.</li><li>There is no insurance advice; cover follows the document you entered.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z"/></svg></div>
+          <h2>A worked example</h2>
+          <p>A ₪3,600 yearly premium is charged ₪900 each quarter. Penny divides the premium by 4 and recognizes the three charges as the same policy. <a href="docs-insurance-and-family-document.html">Deeper: insurance and the family document</a>.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -133,11 +150,27 @@
         <details><summary>How does Penny know what I paid?</summary><p>It matches charges from your bank and card to their policy, and adds up what was paid in the last year.</p></details>
         <details><summary>What is double insurance?</summary><p>Two policies that cover the same thing, such as two health policies. Penny flags these so you can check them.</p></details>
         <details><summary>Why a family document?</summary><p>So that if something happens, whoever is left doesn't have to search for which accounts, savings and insurance the household has.</p></details>
+        <details><summary>Can policies be imported from an agent report?</summary><p>Yes; the insurance section becomes a policy with a monthly premium.</p></details>
+        <details><summary>Is the family document a will?</summary><p>No; it is an information store, and a will is a separate legal document.</p></details>
       </div>
     </div>
   </section>
 
-  <section id="related">
+  <section id="docs">
+    <div class="wrap">
+      <div class="head">
+        <h2>Related documentation</h2>
+      </div>
+      <div class="feat-grid">
+        <a class="feat" href="docs-insurance-and-family-document.html"><h3>Insurance and the family document</h3><p>Policies, cover and excess, renewal, agent, documents, payment matching and duplicates, and the family document.</p></a>
+        <a class="feat" href="docs-pension.html"><h3>Pension</h3><p>Pension houses, balances, the agent report as JSON, management fees against the market, tracks, annuity versus lump sum, and severance.</p></a>
+        <a class="feat" href="docs-backup-restore-export.html"><h3>Backup, restore and export</h3><p>Automatic backup before a migration, encrypted backup, restore, CSV/OFX export, deletion and moving computers.</p></a>
+        <a class="feat" href="docs-glossary.html"><h3>Glossary</h3><p>Financial and product terms in Hebrew and English, with Penny's own definition and a link to the deep page.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="tint" id="related">
     <div class="wrap">
       <div class="head">
         <h2>Related features</h2>
@@ -165,7 +198,7 @@
     <nav class="foot-cols" aria-label="Footer">
       <details class="foot-col" open><summary role="heading" aria-level="2">Features</summary><ul><li><a href="feature-bank-sync.html">Bank and card sync</a></li><li><a href="feature-import-files.html">Files and import</a></li><li><a href="feature-budgeting.html">Budgets and trackers</a></li><li><a href="feature-pension-savings.html">Pension and savings</a></li><li><a href="feature-telegram-bot.html">Telegram bot</a></li><li><a href="feature-privacy-security.html">Privacy and security</a></li><li><a href="features.html">All features</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">Product</summary><ul><li><a href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">Download and install</a></li><li><a href="./#how">How it works</a></li><li><a href="./#demo">Demo</a></li><li><a href="compare.html#limits">What's still missing</a></li><li><a href="faq.html">FAQ</a></li></ul></details>
-      <details class="foot-col" open><summary role="heading" aria-level="2">Resources</summary><ul><li><a href="guides.html">Guides</a></li><li><a href="help.html">Help and resources</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">Open source</a></li><li><a href="./#contributors">Contributors</a></li><li><a href="./#architecture">Under the hood</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">Releases and changes</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">Full install guide</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">Connect an AI agent (MCP)</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">Report a problem</a></li></ul></details>
+      <details class="foot-col" open><summary role="heading" aria-level="2">Resources</summary><ul><li><a href="guides.html">Guides</a></li><li><a href="docs.html">Documentation</a></li><li><a href="help.html">Help and resources</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">Open source</a></li><li><a href="./#contributors">Contributors</a></li><li><a href="./#architecture">Under the hood</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">Releases and changes</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">Full install guide</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">Connect an AI agent (MCP)</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">Report a problem</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">Legal</summary><ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md">Security</a></li></ul></details>
     </nav>
     <nav class="foot-compare" aria-labelledby="foot-compare-title"><h2 id="foot-compare-title">Compare</h2><ul><li><a href="compare-riseup.html">RiseUp</a></li><li><a href="compare-shavve.html">Shavve</a></li><li><a href="compare-moneytor.html">Moneytor</a></li><li><a href="compare-bank-app.html">Bank app</a></li><li><a href="compare-excel.html">Excel</a></li><li><a href="compare.html">All comparisons</a></li></ul></nav>

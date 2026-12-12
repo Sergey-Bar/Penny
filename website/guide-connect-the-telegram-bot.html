@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="lang.js?v=2"></script>
-<link rel="stylesheet" href="assets/site.bundle.css?v=b2b5f0b7">
+<link rel="stylesheet" href="assets/site.bundle.css?v=40b9c653">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/guide-connect-the-telegram-bot.html">
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/guide-connect-the-telegram-bot.html">
@@ -148,6 +148,8 @@
         <div class="gx-callout gx-note"><p><b>הערה</b> הבוט פועל כשהמחשב עם האפליקציה דולק, ושותק כשהאפליקציה נעולה.</p></div>
         <div class="gx-callout gx-note"><p><b>הערה</b> הסיכומים וההתראות עוברים דרך טלגרם. זה אחד הדברים היחידים שיוצאים מהמחשב, ורק כי חיברתם את הבוט.</p></div>
         <div class="gx-callout gx-note"><p><b>הערה</b> כדי להפסיק, לוחצים <b>ניתוק הבוט</b> באותו עמוד בהגדרות.</p></div>
+        <div class="gx-callout gx-warn"><p><b>שימו לב</b> בוט שנחסם מפסיק לשלוח עד אישור מחדש. קוד חד-פעמי נשלח רק לחשבון שאישרתם ולא נשמר אחרי השימוש. <a href="docs-telegram.html">בוט טלגרם</a>.</p></div>
+        <div class="gx-callout gx-tip"><p><b>טיפ</b> הצעד הבא: חברו סוכן AI ב-MCP, או הפעילו את Pip, כדי לשאול את הנתונים בשפה חופשית. <a href="guide-connect-an-ai-agent-mcp.html">חיבור סוכן AI</a>.</p></div>
       </section>
       <section id="faq" class="gx-faq">
         <h2>שאלות ותשובות</h2>
@@ -164,7 +166,7 @@
     <div class="wrap">
       <p class="gx-kicker">המדריך הבא</p>
       <div class="gx-next">
-        <a class="feat gx-card" href="guide-choose-an-ai-provider.html"><span class="gx-card-n" aria-hidden="true">06</span><h2>איך בוחרים AI שמסווג תנועות ועונה על שאלות, או עובדים בלי AI.</h2><p>ההבדל בין מודל מקומי ב-Ollama, ספק בענן עם מפתח משלכם, וכלי CLI. מה יוצא מהמחשב בכל אפשרות, ואיפה מגדירים.</p><span class="gx-card-meta">כ-10 דקות · בינוני</span><span class="more"><span>לקריאת המדריך</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></a>
+        <a class="feat gx-card" href="guide-choose-an-ai-provider.html"><span class="gx-card-n" aria-hidden="true">08</span><h2>איך בוחרים AI שמסווג תנועות ועונה על שאלות, או עובדים בלי AI.</h2><p>ההבדל בין מודל מקומי ב-Ollama, ספק בענן עם מפתח משלכם, וכלי CLI. מה יוצא מהמחשב בכל אפשרות, ואיפה מגדירים.</p><span class="gx-card-meta">כ-10 דקות · בינוני</span><span class="more"><span>לקריאת המדריך</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></a>
       </div>
       <p class="gx-all"><a class="more" href="guides.html"><span>לכל המדריכים</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></a></p>
     </div>
@@ -183,6 +185,18 @@
     </div>
   </section>
 
+  <section id="deep-docs" class="dx-guide-docs">
+    <div class="wrap">
+      <div class="head">
+        <h2>תיעוד קשור</h2>
+      </div>
+      <div class="feat-grid">
+        <a class="feat" href="docs-telegram.html"><h3>בוט טלגרם</h3><p>תזמון, פקודות, קוד חד-פעמי במהלך סנכרון, פרטיות והצפנת אסימון.</p></a>
+        <a class="feat" href="docs-ai-and-mcp.html"><h3>AI ו-MCP</h3><p>ספקים ועלות, הסכמה, מה AI רואה, ייבוא מטקסט, CLI, ושרת MCP בקריאה בלבד.</p></a>
+      </div>
+    </div>
+  </section>
+
 <script type="module" src="assets/site-guides.js?v=1"></script>
 </main>
 
@@ -192,7 +206,7 @@
     <nav class="foot-cols" aria-label="כותרת תחתונה">
       <details class="foot-col" open><summary role="heading" aria-level="2">פיצ'רים</summary><ul><li><a href="feature-bank-sync.html">סנכרון בנקים וכרטיסים</a></li><li><a href="feature-import-files.html">קבצים וייבוא</a></li><li><a href="feature-budgeting.html">תקציב ומעקבים</a></li><li><a href="feature-pension-savings.html">פנסיה וחיסכון</a></li><li><a href="feature-telegram-bot.html">בוט טלגרם</a></li><li><a href="feature-privacy-security.html">פרטיות ואבטחה</a></li><li><a href="features.html">כל הפיצ'רים</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">מוצר</summary><ul><li><a href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">הורדה והתקנה</a></li><li><a href="./#how">איך זה עובד</a></li><li><a href="./#demo">דמו</a></li><li><a href="compare.html#limits">מה עוד חסר</a></li><li><a href="faq.html">שאלות ותשובות</a></li></ul></details>
-      <details class="foot-col" open><summary role="heading" aria-level="2">משאבים</summary><ul><li><a href="guides.html">מדריכים</a></li><li><a href="help.html">עזרה ומשאבים</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">קוד פתוח</a></li><li><a href="./#contributors">תורמים</a></li><li><a href="./#architecture">מתחת למכסה המנוע</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">גרסאות ומה השתנה</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/CHANGELOG.md">מה חדש ב-2.0</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">מדריך ההתקנה המלא</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">חיבור סוכן AI ב-MCP</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">דיווח על תקלה</a></li></ul></details>
+      <details class="foot-col" open><summary role="heading" aria-level="2">משאבים</summary><ul><li><a href="guides.html">מדריכים</a></li><li><a href="docs.html">תיעוד מעמיק</a></li><li><a href="help.html">עזרה ומשאבים</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">קוד פתוח</a></li><li><a href="./#contributors">תורמים</a></li><li><a href="./#architecture">מתחת למכסה המנוע</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">גרסאות ומה השתנה</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/CHANGELOG.md">מה חדש ב-2.0</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">מדריך ההתקנה המלא</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">חיבור סוכן AI ב-MCP</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">דיווח על תקלה</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">משפטי</summary><ul><li><a href="privacy.html">פרטיות</a></li><li><a href="terms.html">תנאי שימוש</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md">אבטחה</a></li></ul></details>
     </nav>
     <nav class="foot-compare" aria-labelledby="foot-compare-title"><h2 id="foot-compare-title">השוואות</h2><ul><li><a href="compare-riseup.html">RiseUp</a></li><li><a href="compare-shavve.html">Shavve</a></li><li><a href="compare-moneytor.html">Moneytor</a></li><li><a href="compare-bank-app.html">אפליקציית הבנק</a></li><li><a href="compare-excel.html">Excel</a></li><li><a href="compare.html">כל ההשוואות</a></li></ul></nav>

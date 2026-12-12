@@ -1,0 +1,25 @@
+{
+  "id": "budget",
+  "input": {
+    "net": 15000
+  },
+  "expected": {
+    "primary": {
+      "key": "savings",
+      "value": 3000,
+      "unit": "currency"
+    },
+    "rows": [
+      {
+        "key": "needs",
+        "value": 7500,
+        "unit": "currency"
+      },
+      {
+        "key": "wants",
+        "value": 4500,
+        "unit": "currency"
+      }
+    ]
+  }
+}

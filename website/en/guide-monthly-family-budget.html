@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="../lang.js?v=2"></script>
-<link rel="stylesheet" href="../assets/site.bundle.css?v=b2b5f0b7">
+<link rel="stylesheet" href="../assets/site.bundle.css?v=40b9c653">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/guide-monthly-family-budget.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/guide-monthly-family-budget.html">
@@ -147,6 +147,8 @@
         <div class="gx-callout gx-note"><p><b>Note</b> All profiles share one household, and each person keeps their own screen layout.</p></div>
         <div class="gx-callout gx-note"><p><b>Note</b> The budget is built from the transactions in the app, whether they came from sync, a file or manual entry.</p></div>
         <div class="gx-callout gx-note"><p><b>Note</b> A large expense you know is coming (a trip, a device, a repair) is worth writing down as a planned expense, so it joins the forecast.</p></div>
+        <div class="gx-callout gx-warn"><p><b>Warning</b> A red pace is not always a bug: a large expense may have landed early, or the period may start on another day. Check the start day. <a href="docs-budgets.html">Budgets</a>.</p></div>
+        <div class="gx-callout gx-tip"><p><b>Tip</b> Next step: add a planned expense to the forecast so you see the balance before it happens. <a href="guide-plan-ahead-forecast.html">Plan ahead with the forecast</a>.</p></div>
       </section>
       <section id="faq" class="gx-faq">
         <h2>Questions and answers</h2>
@@ -163,7 +165,7 @@
     <div class="wrap">
       <p class="gx-kicker">Next guide</p>
       <div class="gx-next">
-        <a class="feat gx-card" href="guide-connect-the-telegram-bot.html"><span class="gx-card-n" aria-hidden="true">05</span><h2>How to connect the Telegram bot and get updates on your phone.</h2><p>Create a private bot in Telegram, paste its token into Penny, link your chat by pressing Start, and get summaries, reminders and alerts. Amounts can be hidden.</p><span class="gx-card-meta">About 5 minutes · Beginner</span><span class="more"><span>Read the guide</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></a>
+        <a class="feat gx-card" href="guide-connect-the-telegram-bot.html"><span class="gx-card-n" aria-hidden="true">07</span><h2>How to connect the Telegram bot and get updates on your phone.</h2><p>Create a private bot in Telegram, paste its token into Penny, link your chat by pressing Start, and get summaries, reminders and alerts. Amounts can be hidden.</p><span class="gx-card-meta">About 5 minutes · Beginner</span><span class="more"><span>Read the guide</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></a>
       </div>
       <p class="gx-all"><a class="more" href="guides.html"><span>All guides</span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></a></p>
     </div>
@@ -182,6 +184,18 @@
     </div>
   </section>
 
+  <section id="deep-docs" class="dx-guide-docs">
+    <div class="wrap">
+      <div class="head">
+        <h2>Related documentation</h2>
+      </div>
+      <div class="feat-grid">
+        <a class="feat" href="docs-budgets.html"><h3>Budgets</h3><p>Monthly budgets, pace, the 50/30/20 view, envelopes, per-category detail, periods and building from the average.</p></a>
+        <a class="feat" href="docs-how-numbers-are-calculated.html"><h3>How the numbers are calculated</h3><p>The reference page: balance versus cash flow, what is included, transfers and refunds, splits, currency, forecast, budget pace, cash-flow health, net worth and FI.</p></a>
+      </div>
+    </div>
+  </section>
+
 <script type="module" src="../assets/site-guides.js?v=1"></script>
 </main>
 
@@ -191,7 +205,7 @@
     <nav class="foot-cols" aria-label="Footer">
       <details class="foot-col" open><summary role="heading" aria-level="2">Features</summary><ul><li><a href="feature-bank-sync.html">Bank and card sync</a></li><li><a href="feature-import-files.html">Files and import</a></li><li><a href="feature-budgeting.html">Budgets and trackers</a></li><li><a href="feature-pension-savings.html">Pension and savings</a></li><li><a href="feature-telegram-bot.html">Telegram bot</a></li><li><a href="feature-privacy-security.html">Privacy and security</a></li><li><a href="features.html">All features</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">Product</summary><ul><li><a href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">Download and install</a></li><li><a href="./#how">How it works</a></li><li><a href="./#demo">Demo</a></li><li><a href="compare.html#limits">What's still missing</a></li><li><a href="faq.html">FAQ</a></li></ul></details>
-      <details class="foot-col" open><summary role="heading" aria-level="2">Resources</summary><ul><li><a href="guides.html">Guides</a></li><li><a href="help.html">Help and resources</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">Open source</a></li><li><a href="./#contributors">Contributors</a></li><li><a href="./#architecture">Under the hood</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">Releases and changes</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">Full install guide</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">Connect an AI agent (MCP)</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">Report a problem</a></li></ul></details>
+      <details class="foot-col" open><summary role="heading" aria-level="2">Resources</summary><ul><li><a href="guides.html">Guides</a></li><li><a href="docs.html">Documentation</a></li><li><a href="help.html">Help and resources</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">Open source</a></li><li><a href="./#contributors">Contributors</a></li><li><a href="./#architecture">Under the hood</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">Releases and changes</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">Full install guide</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">Connect an AI agent (MCP)</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">Report a problem</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">Legal</summary><ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md">Security</a></li></ul></details>
     </nav>
     <nav class="foot-compare" aria-labelledby="foot-compare-title"><h2 id="foot-compare-title">Compare</h2><ul><li><a href="compare-riseup.html">RiseUp</a></li><li><a href="compare-shavve.html">Shavve</a></li><li><a href="compare-moneytor.html">Moneytor</a></li><li><a href="compare-bank-app.html">Bank app</a></li><li><a href="compare-excel.html">Excel</a></li><li><a href="compare.html">All comparisons</a></li></ul></nav>

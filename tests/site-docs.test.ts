@@ -1,0 +1,248 @@
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const root = process.cwd();
+const contentDir = path.join(root, "scripts", "site", "content");
+const site = path.join(root, "website");
+
+const load = async (file: string) => import(pathToFileURL(path.join(contentDir, file)).href);
+const docsFiles = readdirSync(contentDir).filter((f) => /^docs-.*\.mjs$/.test(f));
+const docsModules = await Promise.all(docsFiles.map(load));
+const sections = docsModules.flatMap((m) => m.SECTIONS ?? []);
+const pages = docsModules.flatMap((m) => m.PAGES ?? []);
+const features = (
+  await Promise.all(
+    readdirSync(contentDir)
+      .filter((f) => /^features-.*\.mjs$/.test(f))
+      .map(load),
+  )
+).flatMap((m) => m.default);
+const guides = (await load("guides.mjs")).default;
+const faq = (await load("faq.mjs")).default;
+type LangDepth = {
+  sections?: { h: string; p: string; list?: string[] }[];
+  faq?: [string, string][];
+  know?: { kind: string; text: string }[];
+};
+const featureDepth = (await load("feature-depth.mjs")).default as Record<
+  string,
+  { he: LangDepth; en: LangDepth }
+>;
+const guideDepth = (await load("guide-depth.mjs")).default as Record<
+  string,
+  { he: LangDepth; en: LangDepth }
+>;
+
+for (const feature of features) {
+  const extra = featureDepth[feature.id];
+  if (!extra) continue;
+  feature.he.sections.push(...(extra.he.sections ?? []));
+  feature.he.faq.push(...(extra.he.faq ?? []));
+  feature.en.sections.push(...(extra.en.sections ?? []));
+  feature.en.faq.push(...(extra.en.faq ?? []));
+}
+for (const guide of guides) {
+  const extra = guideDepth[guide.slug];
+  if (!extra) continue;
+  guide.he.know.push(...(extra.he.know ?? []));
+  guide.en.know.push(...(extra.en.know ?? []));
+}
+
+const featureIds = new Set(features.map((f: { id: string }) => f.id));
+const guideSlugs = new Set(guides.map((g: { slug: string }) => g.slug));
+const slugs = new Set(pages.map((p: { slug: string }) => p.slug));
+
+const htmlFiles = (dir: string): string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) return entry.name === "assets" ? [] : htmlFiles(full);
+    return entry.name.endsWith(".html") ? [full] : [];
+  });
+
+describe("deep documentation content", () => {
+  it("has the eight topics, 36 pages and unique slugs and order", () => {
+    expect(docsFiles.length).toBeGreaterThanOrEqual(4);
+    expect(sections).toHaveLength(8);
+    expect(new Set(sections.map((s: { id: string }) => s.id)).size).toBe(8);
+    expect(pages).toHaveLength(36);
+    expect(slugs.size).toBe(36);
+    const order = pages
+      .map((p: { order: number }) => p.order)
+      .sort((a: number, b: number) => a - b);
+    expect(order).toEqual(Array.from({ length: 36 }, (_, i) => i + 1));
+  });
+
+  it("puts every page in a real section, with both languages and the reference shape", () => {
+    const sectionIds = new Set(sections.map((s: { id: string }) => s.id));
+    for (const page of pages) {
+      expect(sectionIds.has(page.section), `${page.slug} section`).toBe(true);
+      expect(["start", "mid", "adv"], `${page.slug} level`).toContain(page.level);
+      for (const lang of ["he", "en"] as const) {
+        const c = page[lang];
+        expect(c, `${page.slug} ${lang}`).toBeTruthy();
+        for (const key of ["title", "desc", "h1", "lead"] as const)
+          expect(typeof c[key], `${page.slug} ${lang}.${key}`).toBe("string");
+        expect(c.sections.length, `${page.slug} ${lang} sections`).toBeGreaterThanOrEqual(4);
+        for (const section of c.sections) {
+          expect(typeof section.h, `${page.slug} ${lang} heading`).toBe("string");
+          expect(typeof section.p, `${page.slug} ${lang} copy`).toBe("string");
+          expect(section.h.length).toBeGreaterThan(0);
+          expect(section.p.length).toBeGreaterThan(20);
+          if (section.table) {
+            expect(section.table.head.length).toBeGreaterThan(1);
+            for (const row of section.table.rows)
+              expect(row).toHaveLength(section.table.head.length);
+          }
+        }
+        expect(c.faq.length, `${page.slug} ${lang} faq`).toBeGreaterThanOrEqual(2);
+        expect(c.sources.length, `${page.slug} ${lang} sources`).toBeGreaterThanOrEqual(1);
+      }
+    }
+  });
+
+  it("expands the FAQ and points every published answer at a reference page", () => {
+    for (const lang of ["he", "en"] as const) {
+      const count = faq[lang].topics.reduce(
+        (n: number, topic: { questions: [string, string][] }) => n + topic.questions.length,
+        0,
+      );
+      expect(count, `${lang} questions`).toBeGreaterThanOrEqual(60);
+      const html = readFileSync(path.join(site, lang === "en" ? "en" : "", "faq.html"), "utf8");
+      const docsLinks = [...html.matchAll(/href="docs-[a-z0-9-]+\.html/g)].length;
+      expect(docsLinks, `${lang} answer links`).toBeGreaterThanOrEqual(count);
+    }
+  });
+
+  it("keeps every relationship resolvable", () => {
+    for (const page of pages) {
+      for (const slug of page.related ?? [])
+        expect(slugs.has(slug), `${page.slug} -> docs ${slug}`).toBe(true);
+      for (const id of page.features ?? [])
+        expect(featureIds.has(id), `${page.slug} -> feature ${id}`).toBe(true);
+      for (const slug of page.guides ?? [])
+        expect(guideSlugs.has(slug), `${page.slug} -> guide ${slug}`).toBe(true);
+    }
+    for (const feature of features) {
+      for (const slug of feature.docs ?? [])
+        expect(slugs.has(slug), `feature ${feature.id} -> docs ${slug}`).toBe(true);
+    }
+  });
+});
+
+describe("feature and guide depth", () => {
+  it("gives every feature page mechanics, rules, an example and two extra questions", () => {
+    expect(Object.keys(featureDepth).sort()).toEqual(features.map((f) => f.id).sort());
+    for (const feature of features) {
+      for (const lang of ["he", "en"] as const) {
+        expect(
+          feature[lang].sections.length,
+          `${feature.id} ${lang} sections`,
+        ).toBeGreaterThanOrEqual(7);
+        expect(feature[lang].faq.length, `${feature.id} ${lang} faq`).toBeGreaterThanOrEqual(6);
+        const headings = feature[lang].sections.map((s: { h: string }) => s.h);
+        expect(headings.join(" "), `${feature.id} ${lang} depth`).toMatch(
+          /מתחת למכסה המנוע|Under the hood/,
+        );
+        expect(headings.join(" "), `${feature.id} ${lang} rules`).toMatch(
+          /כללים ומקרי קצה|Rules and edge cases/,
+        );
+      }
+    }
+  });
+
+  it("gives every original guide a troubleshooting note and a next step", () => {
+    expect(Object.keys(guideDepth)).toHaveLength(9);
+    for (const [slug, extra] of Object.entries(guideDepth)) {
+      const guide = guides.find((g: { slug: string }) => g.slug === slug);
+      expect(guide, slug).toBeTruthy();
+      for (const lang of ["he", "en"] as const) {
+        const know = extra[lang].know ?? [];
+        const kinds = know.map((k) => k.kind);
+        expect(kinds, `${slug} ${lang}`).toContain("warn");
+        expect(kinds, `${slug} ${lang}`).toContain("tip");
+        expect(know.every((k) => k.text.includes("docs-") || k.text.includes("guide-"))).toBe(true);
+      }
+    }
+  });
+});
+
+describe("generated documentation site", () => {
+  it("writes the hub and every page in both languages", () => {
+    for (const dir of ["", "en"] as const) {
+      const base = path.join(site, dir);
+      expect(existsSync(path.join(base, "docs.html")), `${dir || "he"} docs hub`).toBe(true);
+      for (const page of pages)
+        expect(
+          existsSync(path.join(base, `docs-${page.slug}.html`)),
+          `${dir || "he"} ${page.slug}`,
+        ).toBe(true);
+    }
+  });
+
+  it("builds a complete search index with real URLs and headings", () => {
+    const index = JSON.parse(
+      readFileSync(path.join(site, "assets", "docs-index.json"), "utf8"),
+    ) as {
+      updated: string;
+      version: string;
+      pages: { lang: string; title: string; desc: string; url: string; headings: string[] }[];
+    };
+    expect(index.updated).toMatch(/^\d{4}-\d{2}$/);
+    expect(index.version).toMatch(/^\d+\.\d+\.\d+/);
+    expect(index.pages).toHaveLength(72);
+    for (const lang of ["he", "en"]) {
+      const entries = index.pages.filter((p) => p.lang === lang);
+      expect(entries, lang).toHaveLength(36);
+      for (const entry of entries) {
+        expect(entry.title.length).toBeGreaterThan(0);
+        expect(entry.desc.length).toBeGreaterThan(0);
+        expect(entry.headings.length).toBeGreaterThan(0);
+        const file = path.join(site, lang === "en" ? "en" : "", entry.url);
+        expect(existsSync(file), entry.url).toBe(true);
+      }
+    }
+  });
+
+  it("points every internal link in a documentation page at a file that exists", () => {
+    const pagesOnDisk = htmlFiles(site).filter((f) => path.basename(f).startsWith("docs"));
+    expect(pagesOnDisk.length).toBeGreaterThanOrEqual(74);
+    const missing: string[] = [];
+    for (const file of pagesOnDisk) {
+      const html = readFileSync(file, "utf8");
+      for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
+        if (/^(?:[a-z]+:|\/\/|#)/i.test(href)) continue;
+        const clean = href.split("#")[0].split("?")[0];
+        if (!clean) continue;
+        const target = path.resolve(path.dirname(file), decodeURIComponent(clean));
+        if (!existsSync(target)) missing.push(`${path.relative(root, file)} -> ${href}`);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it("marks documentation pages as TechArticle and links a correction", () => {
+    for (const dir of ["", "en"] as const) {
+      const html = readFileSync(
+        path.join(site, dir, "docs-how-numbers-are-calculated.html"),
+        "utf8",
+      );
+      expect(html).toContain('"@type":"TechArticle"');
+      expect(html).toContain('"@type":"FAQPage"');
+      expect(html).toContain("github.com/Sergey-Bar/Penny/issues/new/choose");
+      expect(html).not.toContain("undefined");
+    }
+  });
+
+  it("links each feature page to its deep documentation", () => {
+    for (const feature of features) {
+      if (!feature.docs?.length) continue;
+      for (const dir of ["", "en"] as const) {
+        const html = readFileSync(path.join(site, dir, `feature-${feature.slug}.html`), "utf8");
+        for (const slug of feature.docs)
+          expect(html, `${feature.slug} -> ${slug}`).toContain(`docs-${slug}.html`);
+      }
+    }
+  });
+});

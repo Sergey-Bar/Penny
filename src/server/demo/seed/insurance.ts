@@ -1,0 +1,102 @@
+import type Database from "better-sqlite3";
+import { DANA_BANK, YOAV_BANK } from "./accounts";
+
+export function seedInsurance(db: Database.Database, ws: number): void {
+  const policy = db.prepare(
+    `INSERT INTO insurance_policies (workspace_id, name, kind, provider, monthly_premium, renewal_month, insured,
+       policy_number, payment_account, match_pattern, start_date, end_date, coverage, deductible,
+       agent_name, agent_phone, notes, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, datetime('now'))`,
+  );
+  policy.run(
+    ws,
+    "ביטוח דירה",
+    "home",
+    "הפניקס",
+    120,
+    "2027-03",
+    "דנה ויואב",
+    "HOME-88421",
+    YOAV_BANK.account,
+    "הפניקס",
+    "2024-03-01",
+    1_200_000,
+    750,
+    "רונית כהן",
+    "03-5551234",
+    "כולל צד ג' ונזקי מים",
+  );
+  policy.run(
+    ws,
+    "ביטוח חיים",
+    "life",
+    "מנורה",
+    85,
+    "2027-01",
+    "דנה",
+    "LIFE-11902",
+    YOAV_BANK.account,
+    "מנורה",
+    "2021-01-15",
+    1_500_000,
+    null,
+    "אבי לוי",
+    "03-5559876",
+    null,
+  );
+  policy.run(
+    ws,
+    "ביטוח רכב",
+    "car",
+    "כלל",
+    210,
+    "2027-06",
+    "יואב",
+    "CAR-55201",
+    DANA_BANK.account,
+    "כלל",
+    "2025-06-01",
+    900_000,
+    1_800,
+    "דנה אזולאי",
+    "03-5554321",
+    "מקיף וצד ג'",
+  );
+  // Two private health policies for the same person: the overlap "money on the table" points out.
+  policy.run(
+    ws,
+    "ביטוח בריאות - הראל",
+    "health",
+    "הראל",
+    95,
+    "2027-02",
+    "דנה",
+    "HLT-30117",
+    YOAV_BANK.account,
+    "הראל",
+    "2020-02-01",
+    null,
+    null,
+    null,
+    null,
+    null,
+  );
+  policy.run(
+    ws,
+    "ביטוח בריאות - הפניקס",
+    "health",
+    "הפניקס",
+    70,
+    "2027-05",
+    "דנה",
+    "HLT-77450",
+    YOAV_BANK.account,
+    "הפניקס בריאות",
+    "2023-05-01",
+    null,
+    null,
+    null,
+    null,
+    "נקנה עם הקופה",
+  );
+}

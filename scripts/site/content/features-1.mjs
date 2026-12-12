@@ -10,6 +10,7 @@ const pages = [
     slug: "bank-sync",
     demo: "/accounts",
     related: ["import", "transactions", "privacy"],
+    docs: ["bank-sync", "accounts", "import-files"],
     he: {
       h1: "כל הבנקים וכרטיסי האשראי, מסתנכרנים לבד.",
       desc: "סנכרון אוטומטי של 18 בנקים וחברות אשראי בישראל, כל יום, עם סיסמאות שמוצפנות על המחשב שלכם. גם בנקאות פתוחה, קוד חד-פעמי והגנה מכפילויות.",
@@ -134,8 +135,9 @@ const pages = [
   {
     id: "import",
     slug: "import-files",
-    demo: "/transactions",
+    demo: "/import",
     related: ["banks", "transactions", "ai"],
+    docs: ["import-files", "bank-sync", "transactions"],
     he: {
       h1: "כל קובץ שהבנק מייצא, נכנס.",
       desc: "ייבוא דפי חשבון ב-CSV וב-Excel, תיקייה שמייבאת לבד, גיליון חכם להדבקת טבלאות, וגם PDF עם שכבת טקסט או תמונה בתנאים המתאימים.",
@@ -258,6 +260,7 @@ const pages = [
     slug: "budgeting",
     demo: "/budget",
     related: ["forecasts", "transactions", "telegram"],
+    docs: ["budgets", "forecast-and-insights", "how-numbers-are-calculated"],
     he: {
       h1: "תקציב שמראה את הקצב, לא רק את הסכום.",
       desc: "תקציב לכל קטגוריה שנבנה מהממוצע שלכם, קצב הוצאה לאורך החודש, מעטפות ותצוגת 50/30/20, מעקבים לתקופה וסיכומים לחודש, רבעון ושנה.",
@@ -384,6 +387,7 @@ const pages = [
     slug: "pension-savings",
     demo: "/accounts",
     related: ["investments", "networth", "insurance"],
+    docs: ["pension", "retirement-tools", "investments-and-markets"],
     he: {
       h1: "פנסיה, השתלמות וגמל, ליד הכסף של היום-יום.",
       desc: "יתרות פנסיה, קרן השתלמות וגמל שמסתנכרנות משמונה גופים, ייבוא דוח הסוכן, דמי הניהול שלכם מול השוק וכלים לבחירת מסלול, קצבה או היוון.",
@@ -524,7 +528,9 @@ const pages = [
   {
     id: "telegram",
     slug: "telegram-bot",
+    demo: "/settings",
     related: ["budgets", "banks", "privacy"],
+    docs: ["telegram", "ai-and-mcp", "privacy-and-security"],
     he: {
       h1: "הכסף שלכם, בצ'אט בטלגרם.",
       desc: "בוט טלגרם פרטי שמדבר עם האפליקציה שעל המחשב שלכם: סיכום שלוש פעמים בשבוע, משוב אחרי כל סנכרון, תזכורות לפני חיובים והתראות כשבנק מפסיק להסתנכרן.",
@@ -643,7 +649,9 @@ const pages = [
   {
     id: "privacy",
     slug: "privacy-security",
+    demo: "/settings",
     related: ["banks", "ai", "anywhere"],
+    docs: ["privacy-and-security", "backup-restore-export", "remote-access"],
     he: {
       h1: "הנתונים שלכם לא יוצאים מהבית.",
       desc: "הכול רץ על המחשב שלכם בלבד: האפליקציה מאזינה רק ל-127.0.0.1, מצפינה את סיסמאות הבנק ב-AES-256-GCM, ננעלת בסיסמה, PIN או מפתח גישה, ומגבה בהצפנה.",

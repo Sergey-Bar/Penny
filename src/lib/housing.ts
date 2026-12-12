@@ -112,7 +112,7 @@ export function purchaseTax(
   }
   return {
     tax: round2(tax),
-    effectiveRate: value > 0 ? round2((tax / value) * 100) / 100 : 0,
+    effectiveRate: value > 0 ? round2((tax / value) * 100) : 0,
     parts,
   };
 }

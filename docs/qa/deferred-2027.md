@@ -2,8 +2,9 @@
 
 **Updated:** 2026-12-12
 **Status:** the GitHub 2027 tracker is at zero open issues. This register records every item that was
-closed as **deferred** or **accepted risk**, not as delivered. The item is re-opened when its owner
-starts the work or when the expiry is reached.
+closed as **deferred** or **accepted risk**, not as delivered. UX-10, ARCH-02, P-17, CALC-01 and
+WEB-01 moved to delivered in [v2.2-release.md](v2.2-release.md); only P-01 remains deferred in
+engineering.
 
 The release may claim engineering and design quality. It may not claim a passed external
 penetration test, a real-device matrix, a measured beta cohort or a market 10/10.
@@ -12,11 +13,6 @@ penetration test, a real-device matrix, a measured beta cohort or a market 10/10
 
 | Issue | Gap | Current state | Owner | Expiry | Re-open trigger |
 |---|---|---|---|---|---|
-| #682 | UX-10 god components | Home, FI, import and settings were split; `simple-home.tsx` and `pet-card.tsx` remain above the 600-line target. The complexity ratchet blocks growth. | Frontend owner | 2027-03-31 | The two components are split and `check:complexity` shows no component offender |
-| #673 | ARCH-02 god files | The complexity budget records seven files: `src/lib/api.ts`, `transactions.ts`, `types.ts`, `benefits.ts`, `tips-data.ts`, `avatar-art.tsx`, `demo/seed.ts`. No growth is allowed. | Architecture owner | 2027-03-31 | All seven are split and the budget is lowered |
-| #588 | P-17 own-model categorizer | Deterministic local categorization and tests exist; suggest/review/undo/no-write-by-default is not finished. | AI owner | 2027-03-31 | The review flow and no-write default ship with tests |
-| #604 | CALC-01 calculator catalogue | App calculator routes and tests exist; the complete catalogue with golden tests across app and public site is not finished. | Calculators owner | 2027-06-30 | Every catalogue row has a golden test in app and public site |
-| #656 | WEB-01 public calculators | The public site has a bank-fees calculator and feature content, not the full client-side catalogue. | Web owner | 2027-06-30 | The public catalogue passes SEO, structured data, accessibility and no-upload checks |
 | #559 | P-01 international bank sync | The read-only source registry, per-profile settings and manual/file/foreign-payment fallbacks exist; no Plaid/TrueLayer/SEPA contract or credentials. | Sync owner | 2027-06-30 | A vendor contract and a read-only connector behind the registry |
 
 ## Deferred external evidence

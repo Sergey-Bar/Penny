@@ -1,0 +1,22 @@
+{
+  "id": "credit",
+  "input": {
+    "balance": 15000,
+    "rate": 12,
+    "payment": 1000
+  },
+  "expected": {
+    "primary": {
+      "key": "months",
+      "value": 17,
+      "unit": "months"
+    },
+    "rows": [
+      {
+        "key": "interest",
+        "value": 1334.123333300482,
+        "unit": "currency"
+      }
+    ]
+  }
+}

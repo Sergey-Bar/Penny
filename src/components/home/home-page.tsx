@@ -19,7 +19,7 @@ import { PersonalGrid } from "./personal-grid";
 import { ScenarioCard } from "./scenario-card";
 import { GoalFocus } from "./goal-focus";
 import { WelcomePrompt } from "./home-teasers";
-import { SetupChecklist } from "./setup-checklist";
+import { SetupChecklist, type OnboardingData } from "./setup-checklist";
 import { CategoryScroll } from "./category-scroll";
 import { HistoricalTrendCard } from "./historical-trend-card";
 import { RecentTransactionsCard } from "./recent-transactions-card";
@@ -55,7 +55,15 @@ const DashboardBoard = dynamic(
   },
 );
 
-export function HomePage({ focus = false }: { focus?: boolean } = {}) {
+export function HomePage({
+  focus = false,
+  initialOnboarding,
+  initialFresh = false,
+}: {
+  focus?: boolean;
+  initialOnboarding?: OnboardingData;
+  initialFresh?: boolean;
+} = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [autoStartSync] = useState(() => searchParams.get("sync") === "1");
@@ -94,7 +102,7 @@ export function HomePage({ focus = false }: { focus?: boolean } = {}) {
 
   const { data: settings } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
   const { data: insights } = useQuery({ queryKey: ["insights"], queryFn: getInsights });
-  const { plan, loaded } = usePlan();
+  const { plan } = usePlan();
   const detail = searchParams.get("view") === "detail";
   // ?view=detail shows the advanced home without changing the saved mode.
   // Focus (/focus) is the one-page home; it is reached only from its own menu item.
@@ -114,27 +122,6 @@ export function HomePage({ focus = false }: { focus?: boolean } = {}) {
   const linkClass =
     "mx-auto flex min-h-11 w-fit items-center rounded-full px-4 text-footnote font-medium text-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring";
   // Two homes: the raze one-pager, or everything Home knows, expanded. Leaving the detail view first.
-  // Until the plan loads, show only what both styles share (greeting and this month's card), so neither style flashes.
-  if (!loaded) {
-    return (
-      <>
-        <PageHeader
-          title={simple ? t("focusTitle") : t("pageTitle")}
-          largeTitle={false}
-          titleSlot={<HomeViewSwitch current={simple ? "focus" : "full"} />}
-        />
-        <div className="mx-auto w-full max-w-[1920px] px-4 pb-8 pt-3 md:px-6 lg:px-8">
-          <SyncFailureBanner items={data?.bankHealth ?? null} className="mb-4 md:mb-5 lg:mb-6" />
-          <Greeting name={settings?.displayName} />
-          <div className="rise-in mb-3">
-            <QuickActions />
-          </div>
-          <CardSkeleton label={t("cashFlowTitle")} height={280} />
-        </div>
-      </>
-    );
-  }
-
   if (!simple) {
     return (
       <>
@@ -152,7 +139,6 @@ export function HomePage({ focus = false }: { focus?: boolean } = {}) {
               {noFinancialData ? (
                 <div className="space-y-4">
                   <HomeZeroState />
-                  <SetupChecklist />
                 </div>
               ) : (
                 <DashboardBoard
@@ -190,15 +176,20 @@ export function HomePage({ focus = false }: { focus?: boolean } = {}) {
             </div>
           )}
           {simple ? (
-            <SimpleHome name={settings?.displayName} extra={nextStep} />
+            <SimpleHome name={settings?.displayName} extra={nextStep} initialFresh={initialFresh} />
           ) : (
             <>
               <Greeting name={settings?.displayName} />
-              <SimpleHome name={settings?.displayName} cardOnly extra={nextStep} />
+              <SimpleHome
+                name={settings?.displayName}
+                cardOnly
+                extra={nextStep}
+                initialFresh={initialFresh}
+              />
               <MoneyMap />
             </>
           )}
-          <SetupChecklist />
+          <SetupChecklist initialData={initialOnboarding} />
           <WelcomePrompt />
           {!simple && (
             <Link href="/?view=detail" className={linkClass}>
@@ -236,18 +227,23 @@ export function HomePage({ focus = false }: { focus?: boolean } = {}) {
       )}
       {simple ? (
         <div className="px-4 pb-8 pt-3">
-          <SimpleHome name={settings?.displayName} extra={nextStep} />
+          <SimpleHome name={settings?.displayName} extra={nextStep} initialFresh={initialFresh} />
         </div>
       ) : (
         <div className="mx-auto w-full max-w-[1920px] px-4 pb-8 pt-3 md:px-6 lg:px-8">
           <SyncFailureBanner items={data?.bankHealth ?? null} className="mb-4 md:mb-5 lg:mb-6" />
           <Greeting name={settings?.displayName} />
           {/* The same forecast card as Simple mode: forecast, rings, legend and the month so far. */}
-          <SimpleHome name={settings?.displayName} cardOnly extra={nextStep} />
+          <SimpleHome
+            name={settings?.displayName}
+            cardOnly
+            extra={nextStep}
+            initialFresh={initialFresh}
+          />
           <SuggestionsTipsCard />
           <HealthCard />
           <MonthCelebration />
-          <SetupChecklist />
+          <SetupChecklist initialData={initialOnboarding} />
           <WelcomePrompt />
           <PersonalGrid
             render={(id) => {

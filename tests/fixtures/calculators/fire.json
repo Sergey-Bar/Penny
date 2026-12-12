@@ -1,0 +1,24 @@
+{
+  "id": "fire",
+  "input": {
+    "spend": 12000,
+    "saved": 200000,
+    "monthly": 4000,
+    "ret": 5,
+    "withdraw": 4
+  },
+  "expected": {
+    "primary": {
+      "key": "target",
+      "value": 3600000,
+      "unit": "currency"
+    },
+    "rows": [
+      {
+        "key": "years",
+        "value": 28,
+        "unit": "years"
+      }
+    ]
+  }
+}

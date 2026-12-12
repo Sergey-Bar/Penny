@@ -5,6 +5,7 @@ const pages = [
     slug: "transactions-rules",
     demo: "/transactions",
     related: ["banks", "import", "ai"],
+    docs: ["transactions", "transfers-and-refunds", "rules-and-categorization"],
     he: {
       h1: "כל שקל ברשימה אחת, מסווג כמו שלימדתם.",
       desc: "כל התנועות מכל החשבונות ברשימה אחת: מקובצות לפי שבוע, עם חיפוש, סינון, פיצול ותגיות. כללים וזיכרון בתי עסק מסווגים אותן בכל סנכרון.",
@@ -134,8 +135,9 @@ const pages = [
   {
     id: "forecasts",
     slug: "forecasts-insights",
-    demo: "/overview?tab=ahead",
+    demo: "/summary",
     related: ["budgets", "table", "telegram"],
+    docs: ["forecast-and-insights", "budgets", "how-numbers-are-calculated"],
     he: {
       h1: "כמה יישאר, ומה עוד בדרך.",
       desc: "תחזית יתרה לכל חשבון בנק, חיובים קבועים ומנויים שנמצאים לבד, תשלומים שנותרו, הוצאות מתוכננות, והסבר למה ההוצאות השתנו.",
@@ -258,8 +260,9 @@ const pages = [
   {
     id: "table",
     slug: "money-on-the-table",
-    demo: "/optimizations",
+    demo: "/summary",
     related: ["pension", "insurance", "tools"],
+    docs: ["money-on-the-table", "benefits", "how-numbers-are-calculated"],
     he: {
       h1: "סכום שנתי אחד לכל מה שאפשר לחסוך.",
       desc: "כסף על השולחן: עמלות בנק, ריבית על מינוס, עמלת המרה, דמי ניהול מעל השוק, ביטוח כפול, כסף שיושב בלי תשואה וזיכוי על תרומות, בסכום שנתי אחד עם צעד הבא לכל אחד.",
@@ -372,6 +375,7 @@ const pages = [
     slug: "investments-markets",
     demo: "/investments",
     related: ["pension", "networth", "privacy"],
+    docs: ["investments-and-markets", "net-worth-and-goals", "how-numbers-are-calculated"],
     he: {
       h1: "אחזקות ליד הכסף של היום-יום, בכל מטבע.",
       desc: 'אחזקות עם קניות ומכירות, פיזור לפי סוג ומטבע בהשוואה ל-S&P 500 ולת"א-125, מדדים, מטבעות וסחורות, והשקעות פרטיות.',
@@ -479,8 +483,9 @@ const pages = [
   {
     id: "networth",
     slug: "net-worth-goals",
-    demo: "/accounts",
+    demo: "/summary",
     related: ["investments", "pension", "tools"],
+    docs: ["net-worth-and-goals", "accounts", "how-numbers-are-calculated"],
     he: {
       h1: "איפה הבית עומד, ולאן הוא הולך.",
       desc: "שווי נקי לאורך זמן מכל הנכסים וההתחייבויות, הלוואות עם ההתקדמות שלהן, יעדי חיסכון, עצמאות כלכלית ומודל כסף לכל החיים.",

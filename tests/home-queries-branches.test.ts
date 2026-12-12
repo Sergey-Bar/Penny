@@ -566,3 +566,12 @@ describe("category snapshot and scroll", () => {
     expect(computed.map((item) => item.categoryId).sort()).toEqual([parent, leaf].sort());
   });
 });
+
+describe("first-paint financial data", () => {
+  it("is false for an empty workspace and true once a transaction exists", () => {
+    const { ws, runId } = newWorkspace("Home first paint");
+    expect(home.hasFinancialData(ws)).toBe(false);
+    addTxn(ws, runId, { date: "2026-12-05", description: "First" });
+    expect(home.hasFinancialData(ws)).toBe(true);
+  });
+});

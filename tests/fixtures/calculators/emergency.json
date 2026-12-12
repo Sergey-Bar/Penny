@@ -1,0 +1,27 @@
+{
+  "id": "emergency",
+  "input": {
+    "expenses": 12000,
+    "months": 6,
+    "saved": 20000
+  },
+  "expected": {
+    "primary": {
+      "key": "target",
+      "value": 72000,
+      "unit": "currency"
+    },
+    "rows": [
+      {
+        "key": "gap",
+        "value": 52000,
+        "unit": "currency"
+      },
+      {
+        "key": "covered",
+        "value": 1.6666666666666667,
+        "unit": "months"
+      }
+    ]
+  }
+}

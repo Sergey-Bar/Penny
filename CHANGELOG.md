@@ -2,6 +2,98 @@
 
 All notable changes to Penny. Versions follow [Semantic Versioning](https://semver.org/); dates are Israel time.
 
+## [2.2.0] - 2026-12-12
+
+**The short version.** Penny 2.2 adds depth without adding surface: one calculator core shared by
+the app and the public site, a safe categorization review flow, smaller modules behind the same
+imports, and a release matrix that treats the 40 critical screens as one contract.
+
+### Added
+
+- **Categorization modes** in Settings → General: `Hybrid` (default), `Review everything` and
+  `Automatic`. Hybrid writes high-confidence dictionary and rule matches and sends merchant-memory,
+  pattern and AI suggestions to the Review Inbox; Review never writes an inferred category;
+  Automatic keeps the previous behavior and still records the source and confidence.
+- **Review Inbox source and confidence**: each suggested row shows the proposed category, the source
+  (dictionary, rule, merchant memory, local model, statement or AI) and a confidence percentage.
+  Approve, Reject, Bulk Approve and Undo work from the keyboard; undo returns the row to review and
+  keeps merchant memory.
+- **One calculator core** in `src/lib/calculators/` with a registry, a source and as-of row for every
+  calculator, golden fixtures and a `check:calculators` gate.
+- **Public calculator pages** in Hebrew and English at `website/calculators/<slug>.html` and
+  `website/en/calculators/<slug>.html`: canonical, hreflang, JSON-LD, assumptions, source date, a
+  no-upload notice and a static example that works without JavaScript.
+- **Release matrix hooks**: the 40 release routes, WebKit/iPhone/Firefox projects for the matrix,
+  a 200% zoom sweep, LCP/CLS/INP budgets and a client bundle budget.
+
+### Changed
+
+- `src/components/home/simple-home.tsx` and `pet-card.tsx` are split into focused modules; the
+  public component exports are unchanged and both now sit below 600 lines.
+- `src/lib/api.ts`, `src/server/db/queries/transactions.ts`, `src/lib/types.ts`,
+  `src/lib/benefits.ts`, `src/lib/tips-data.ts`, `src/components/profiles/avatar-art.tsx` and
+  `src/server/demo/seed.ts` are split behind compatibility barrels. Import paths do not change.
+- The complexity budget is lowered to the post-split reality; no allowlisted file may grow.
+
+### Fixed
+
+- A rule category in `review` mode now enters the Review Inbox instead of silently clearing the
+  review flag.
+- An AI result is a suggestion in `hybrid` and `review` even when the model reports high confidence.
+- The purchase-tax effective rate is a percent (0.82%), not 0.0082%; the old value also pushed
+  `/housing` 15px sideways on iPhone WebKit.
+- Goal and add-transaction dialogs return focus to their exact trigger on Escape in WebKit.
+
+### Migration
+
+- No database migration. `categorization_mode` defaults to `hybrid` in `workspace_settings`; the
+  existing `category_id`, `category_origin`, `category_confidence`, `category_reasons_json` and
+  `needs_review` columns carry the suggestion state.
+
+### Notes
+
+- The 960 visual baselines, the full 3-browser matrix and three green nightlies are release-machine
+  gates. They are recorded in `docs/qa/v2.2-release.md` only when they run; no synthetic evidence.
+- External studies, the real-device pass and the external penetration test remain deferred and are
+  not claimed.
+
+## [2.1.0] - 2026-12-12
+
+**The short version.** Penny 2.1 is a stability checkpoint: key and credential ownership, scraper
+isolation, a single architecture map, the release center with stable/beta channels, and internal
+security evidence. No new household-facing feature was added on top of 2.0.
+
+### Added
+
+- **Release center** at `/settings/releases`: installed version, latest release, update status,
+  stable/beta channel and the upgrade path in one place. `PATCH /api/update` stores the channel and
+  beta reads pre-releases with full semver precedence.
+
+### Changed
+
+- **Credential ownership (DB-02/DB-03):** `src/server/lib/key-store.ts`,
+  `src/server/lib/owner-only-file.ts` and `src/server/db/rotate-key.ts` cover OS keychain, an
+  owner-only fallback and key rotation; `check:credential-ownership` is 4/4.
+- **Scraper isolation (SEC-03):** `src/server/scrapers/isolate.ts` and `worker.mjs` isolate every
+  scraper process; `check:scraper-isolation` is 10/10.
+- **Architecture map (ARCH-01):** `check:architecture` reports 1,252 files, 0 cycles and 0 layer
+  violations; the domain map is `docs/architecture.md`.
+- **Security evidence:** Trivy lockfile/Dockerfile/image scans are clean, and ZAP baseline (281 URLs)
+  and API (230 URLs) finished with 0 FAIL and 0 WARN. The record is
+  `docs/qa/internal-security-validation.md`.
+
+### Fixed
+
+- Kraken staked and earning balances are counted under their coin instead of disappearing.
+- The website revalidates live GitHub stats on reload instead of serving a stale count.
+- The issue mirror accepts closed phase epics, so `check:issues` no longer fails on a finished phase.
+
+### Notes
+
+- This release is a checkpoint. The external studies, real-device pass and external penetration test
+  remain deferred in `docs/qa/deferred-2027.md`; they are not claimed here.
+- No database migration.
+
 ## [2.0.0] - 2026-12-10
 
 **The short version.** Penny 2.0 is the release where the numbers, the privacy and the plan all agree. All **132** v2 issues are closed with evidence. The ledger is `docs/qa/v2-issue-ledger.json`; the release record is `docs/qa/v2-release.md`.

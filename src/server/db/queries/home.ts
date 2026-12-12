@@ -18,6 +18,18 @@ import type {
 } from "@/lib/types";
 import { BANK_PROVIDERS } from "@/lib/types";
 
+/** True once anything financial exists, so Home can render the first-run card on the first paint. */
+export function hasFinancialData(workspaceId: number): boolean {
+  const row = getDb()
+    .prepare(
+      `SELECT EXISTS(SELECT 1 FROM transactions WHERE workspace_id = ?)
+           OR EXISTS(SELECT 1 FROM assets WHERE workspace_id = ?)
+           OR EXISTS(SELECT 1 FROM bank_credentials WHERE workspace_id = ?) AS present`,
+    )
+    .get(workspaceId, workspaceId, workspaceId) as { present: number } | undefined;
+  return Boolean(row?.present);
+}
+
 export function getCashFlow(workspaceId: number, from: string, to: string): HomeCashFlow {
   // One definition for the whole app: refunds reduce spending, transfers are neutral.
   const totals = cashBetween(workspaceId, from, to);

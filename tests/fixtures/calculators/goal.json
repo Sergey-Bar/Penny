@@ -1,0 +1,23 @@
+{
+  "id": "goal",
+  "input": {
+    "target": 100000,
+    "saved": 10000,
+    "months": 36,
+    "ret": 3
+  },
+  "expected": {
+    "primary": {
+      "key": "monthly",
+      "value": 2369.076768746533,
+      "unit": "currency"
+    },
+    "rows": [
+      {
+        "key": "deposited",
+        "value": 85286.7636748752,
+        "unit": "currency"
+      }
+    ]
+  }
+}

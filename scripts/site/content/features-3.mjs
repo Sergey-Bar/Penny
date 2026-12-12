@@ -6,6 +6,7 @@ const pages = [
     id: "ai",
     slug: "ai-mcp",
     related: ["transactions", "import", "privacy"],
+    docs: ["ai-and-mcp", "pip-assistant", "privacy-and-security"],
     he: {
       h1: "AI אם רוצים, בתנאים שלכם.",
       desc: "AI לבחירתכם: Ollama מקומי, Claude או OpenAI עם מפתח API, ארבעה סוכני CLI נתמכים או בלי AI בכלל. מסווג תנועות ועונה על שאלות; שרת MCP נפרד וזמין לקריאה בלבד.",
@@ -138,6 +139,7 @@ const pages = [
     slug: "insurance-family-document",
     demo: "/insurance",
     related: ["pension", "table", "networth"],
+    docs: ["insurance-and-family-document", "pension", "backup-restore-export"],
     he: {
       h1: "כל הפוליסות, והמסמך שמישהו יצטרך יום אחד.",
       desc: "כל הביטוחים של הבית במקום אחד: כיסוי, השתתפות עצמית, תאריך חידוש וסוכן, כמה באמת שילמתם, בדיקת ביטוח כפול, ומסמך למשפחה.",
@@ -250,6 +252,7 @@ const pages = [
     slug: "israeli-money-tools",
     demo: "/calculators",
     related: ["pension", "networth", "forecasts"],
+    docs: ["israeli-tools", "tax-and-benefits", "mortgage-and-home"],
     he: {
       h1: "כלים לכסף בישראל, עם המספרים של השנה.",
       desc: "יותר מ-25 מחשבונים וכלים מודרכים לכסף בישראל: החזר מס ונקודות זיכוי, משכנתא לפי כללי בנק ישראל, פנסיה, זכויות וכסף שנשכח. כל אחד עם השנה שהנתונים שלו תקפים לה.",
@@ -401,8 +404,9 @@ const pages = [
   {
     id: "household",
     slug: "household-profiles",
-    demo: "/profiles",
+    demo: "/settings",
     related: ["budgets", "transactions", "privacy"],
+    docs: ["household-and-profiles", "splitting-and-business", "settings"],
     he: {
       h1: "משק בית אחד, ולכל אחד המסך שלו.",
       desc: "פרופילים לכל בני הבית על אותו משק בית, התחשבנות עם אנשים, חלק עסקי ודוח עסקי, סיכום חודשי, מאמן בשם פיפ ותפריט נגישות שנשמר לכל פרופיל.",
@@ -530,6 +534,7 @@ const pages = [
     id: "anywhere",
     slug: "desktop-docker-phone",
     related: ["privacy", "telegram", "household"],
+    docs: ["runs-anywhere", "troubleshooting", "remote-access"],
     he: {
       h1: "רצה איפה שנוח לכם.",
       desc: "אפשר להריץ כאפליקציה ל-Windows ול-Mac, כשירות ברקע, ב-Docker על שרת ביתי או נאס, ובטלפון ברשת הביתית או דרך Tailscale. מחוץ לבית, בוט הטלגרם מעדכן.",

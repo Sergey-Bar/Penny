@@ -15,7 +15,7 @@
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="lang.js?v=2"></script>
 <link rel="preload" as="image" href="demo/he/accounts.webp" imagesrcset="demo/he/accounts.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: light)">
-<link rel="stylesheet" href="assets/site.bundle.css?v=b2b5f0b7">
+<link rel="stylesheet" href="assets/site.bundle.css?v=40b9c653">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/feature-net-worth-goals.html">
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/feature-net-worth-goals.html">
@@ -30,7 +30,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: כל הכסף של הבית, במחשב שלכם">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-net-worth-goals.html","mainEntity":[{"@type":"Question","name":"מה נכנס לשווי הנקי?","acceptedAnswer":{"@type":"Answer","text":"כל הנכסים וכל ההתחייבויות שהכנסתם: חשבונות בנק, השקעות, פנסיה וחיסכון, נדל\"ן, והלוואות וחובות."}},{"@type":"Question","name":"צריך לעדכן את השווי ביד?","acceptedAnswer":{"@type":"Answer","text":"יתרות שמסתנכרנות מתעדכנות לבד. נכסים שאין להם סנכרון מעדכנים ביד."}},{"@type":"Question","name":"מה זה עצמאות כלכלית כאן?","acceptedAnswer":{"@type":"Answer","text":"הנקודה שבה ההשקעות יכולות לכסות את ההוצאות שלכם. תראו הערכה מתי תגיעו אליה, לפי ההנחות שעל המסך."}},{"@type":"Question","name":"זה ייעוץ פיננסי?","acceptedAnswer":{"@type":"Answer","text":"לא. אלה הערכות לפי הנתונים וההנחות שלכם, והן לא מחליפות יועץ."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-net-worth-goals.html","mainEntity":[{"@type":"Question","name":"מה נכנס לשווי הנקי?","acceptedAnswer":{"@type":"Answer","text":"כל הנכסים וכל ההתחייבויות שהכנסתם: חשבונות בנק, השקעות, פנסיה וחיסכון, נדל\"ן, והלוואות וחובות."}},{"@type":"Question","name":"צריך לעדכן את השווי ביד?","acceptedAnswer":{"@type":"Answer","text":"יתרות שמסתנכרנות מתעדכנות לבד. נכסים שאין להם סנכרון מעדכנים ביד."}},{"@type":"Question","name":"מה זה עצמאות כלכלית כאן?","acceptedAnswer":{"@type":"Answer","text":"הנקודה שבה ההשקעות יכולות לכסות את ההוצאות שלכם. תראו הערכה מתי תגיעו אליה, לפי ההנחות שעל המסך."}},{"@type":"Question","name":"זה ייעוץ פיננסי?","acceptedAnswer":{"@type":"Answer","text":"לא. אלה הערכות לפי הנתונים וההנחות שלכם, והן לא מחליפות יועץ."}},{"@type":"Question","name":"שווי נקי כולל פנסיה?","acceptedAnswer":{"@type":"Answer","text":"כן, אם היא מוזנת או מסונכרנת ולא הוחרגה."}},{"@type":"Question","name":"למה השווי הנקי קפץ?","acceptedAnswer":{"@type":"Answer","text":"לרוב בגלל עדכון שווי נכס או שער המרה, לא בהכרח תשואה."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -119,11 +119,31 @@
     </div>
   </section>
 
-  <section class="step tint">
-    <div class="wrap narrow">
-      <div class="copy">
-        <h2>מודל כסף לכל החיים</h2>
-        <p>מודל שמריץ את הכסף של הבית עד גיל 90, ומאמן שהופך את המספרים של החודש לעצות לפי סדר חשיבות.</p>
+  <section class="step step-cards tint">
+    <div class="wrap">
+      <div class="cards cards-2">
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M8 3v3l4 6 4-6V3M8 21v-3l4-6 4 6v3"/></svg></div>
+          <h2>מודל כסף לכל החיים</h2>
+          <p>מודל שמריץ את הכסף של הבית עד גיל 90, ומאמן שהופך את המספרים של החודש לעצות לפי סדר חשיבות.</p>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div>
+          <h2>מתחת למכסה המנוע</h2>
+          <p>שווי נקי = נכסים פחות התחייבויות, כל נכס לפי שווי בשקלים ואחוז הבעלות במשק הבית. מספר ה-FI הוא ההוצאה השנתית חלקי שיעור המשיכה, והשנים ליעד מחושבות בהפקדה חודשית ובריבית שנתית.</p>
+        <ul class="ticks"><li>נקודת שווי נשמרת לאורך זמן.</li><li>יעד יכול להיות סכום או FI.</li><li>מודל חיים מציג את המסלול עד גיל 90.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div>
+          <h2>כללים ומקרי קצה</h2>
+          <p>השווי הנקי הוא תמונת מצב; הוא לא תזרים ולא תשואה.</p>
+        <ul class="ticks"><li>חשבון או נכס מוחרג יוצא מהסכום ונשאר ברשימה.</li><li>בלי שער המרה אין שווי שקלי, ולכן הנכס יוצא מהשווי.</li><li>יעד שלא מושג בתוך 100 שנה מוצג ״לא בטווח״.</li><li>מודל החיים הוא תרחיש, לא תחזית ודאית.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div>
+          <h2>דוגמה</h2>
+          <p>הוצאה שנתית 180,000 ₪ בשיעור משיכה 4%: FI = 4,500,000 ₪. עם 900,000 ₪ והפקדה של 6,000 ₪ בחודש, היעד לא מושג בשנה הראשונה. <a href="docs-net-worth-and-goals.html">לעומק: שווי נקי ויעדים</a>.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -143,11 +163,27 @@
         <details><summary>צריך לעדכן את השווי ביד?</summary><p>יתרות שמסתנכרנות מתעדכנות לבד. נכסים שאין להם סנכרון מעדכנים ביד.</p></details>
         <details><summary>מה זה עצמאות כלכלית כאן?</summary><p>הנקודה שבה ההשקעות יכולות לכסות את ההוצאות שלכם. תראו הערכה מתי תגיעו אליה, לפי ההנחות שעל המסך.</p></details>
         <details><summary>זה ייעוץ פיננסי?</summary><p>לא. אלה הערכות לפי הנתונים וההנחות שלכם, והן לא מחליפות יועץ.</p></details>
+        <details><summary>שווי נקי כולל פנסיה?</summary><p>כן, אם היא מוזנת או מסונכרנת ולא הוחרגה.</p></details>
+        <details><summary>למה השווי הנקי קפץ?</summary><p>לרוב בגלל עדכון שווי נכס או שער המרה, לא בהכרח תשואה.</p></details>
       </div>
     </div>
   </section>
 
-  <section id="related">
+  <section id="docs">
+    <div class="wrap">
+      <div class="head">
+        <h2>תיעוד קשור</h2>
+      </div>
+      <div class="feat-grid">
+        <a class="feat" href="docs-net-worth-and-goals.html"><h3>שווי נקי ויעדים</h3><p>נכסים והתחייבויות, היסטוריה, הלוואות, ישימות יעדים, FI ומודל חיים עד גיל 90.</p></a>
+        <a class="feat" href="docs-accounts.html"><h3>חשבונות</h3><p>עץ החשבונות, התאמת יתרה, כרטיסים והלוואות, ארכיון והחרגה, ודירוג אשראי.</p></a>
+        <a class="feat" href="docs-how-numbers-are-calculated.html"><h3>איך המספרים מחושבים</h3><p>עמוד האסמכתא: יתרה מול תזרים, מה נכלל ומה לא, העברות וזיכויים, פיצולים, מטבע, תחזית, קצב תקציב, ציון בריאות תזרים, שווי נקי ו-FI.</p></a>
+        <a class="feat" href="docs-glossary.html"><h3>מילון מונחים</h3><p>מונחים פיננסיים ומוצריים בעברית ובאנגלית, עם ההגדרה שמשמשת את Penny והקישור לעמוד העמוק.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="tint" id="related">
     <div class="wrap">
       <div class="head">
         <h2>פיצ'רים קשורים</h2>
@@ -175,7 +211,7 @@
     <nav class="foot-cols" aria-label="כותרת תחתונה">
       <details class="foot-col" open><summary role="heading" aria-level="2">פיצ'רים</summary><ul><li><a href="feature-bank-sync.html">סנכרון בנקים וכרטיסים</a></li><li><a href="feature-import-files.html">קבצים וייבוא</a></li><li><a href="feature-budgeting.html">תקציב ומעקבים</a></li><li><a href="feature-pension-savings.html">פנסיה וחיסכון</a></li><li><a href="feature-telegram-bot.html">בוט טלגרם</a></li><li><a href="feature-privacy-security.html">פרטיות ואבטחה</a></li><li><a href="features.html">כל הפיצ'רים</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">מוצר</summary><ul><li><a href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">הורדה והתקנה</a></li><li><a href="./#how">איך זה עובד</a></li><li><a href="./#demo">דמו</a></li><li><a href="compare.html#limits">מה עוד חסר</a></li><li><a href="faq.html">שאלות ותשובות</a></li></ul></details>
-      <details class="foot-col" open><summary role="heading" aria-level="2">משאבים</summary><ul><li><a href="guides.html">מדריכים</a></li><li><a href="help.html">עזרה ומשאבים</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">קוד פתוח</a></li><li><a href="./#contributors">תורמים</a></li><li><a href="./#architecture">מתחת למכסה המנוע</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">גרסאות ומה השתנה</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/CHANGELOG.md">מה חדש ב-2.0</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">מדריך ההתקנה המלא</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">חיבור סוכן AI ב-MCP</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">דיווח על תקלה</a></li></ul></details>
+      <details class="foot-col" open><summary role="heading" aria-level="2">משאבים</summary><ul><li><a href="guides.html">מדריכים</a></li><li><a href="docs.html">תיעוד מעמיק</a></li><li><a href="help.html">עזרה ומשאבים</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">קוד פתוח</a></li><li><a href="./#contributors">תורמים</a></li><li><a href="./#architecture">מתחת למכסה המנוע</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">גרסאות ומה השתנה</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/CHANGELOG.md">מה חדש ב-2.0</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">מדריך ההתקנה המלא</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">חיבור סוכן AI ב-MCP</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">דיווח על תקלה</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">משפטי</summary><ul><li><a href="privacy.html">פרטיות</a></li><li><a href="terms.html">תנאי שימוש</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md">אבטחה</a></li></ul></details>
     </nav>
     <nav class="foot-compare" aria-labelledby="foot-compare-title"><h2 id="foot-compare-title">השוואות</h2><ul><li><a href="compare-riseup.html">RiseUp</a></li><li><a href="compare-shavve.html">Shavve</a></li><li><a href="compare-moneytor.html">Moneytor</a></li><li><a href="compare-bank-app.html">אפליקציית הבנק</a></li><li><a href="compare-excel.html">Excel</a></li><li><a href="compare.html">כל ההשוואות</a></li></ul></nav>

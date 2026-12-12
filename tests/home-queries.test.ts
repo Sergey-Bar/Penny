@@ -163,4 +163,13 @@ describe("home bank health", () => {
     expect(transactionIndexes).toContain("idx_transactions_home_rows");
     expect(allocationIndexes).toContain("idx_allocations_transaction_amount");
   });
+
+  it("detects whether a workspace has financial data for the first paint", () => {
+    db.prepare("DELETE FROM transactions").run();
+    db.prepare("DELETE FROM bank_credentials").run();
+    db.prepare("DELETE FROM assets").run();
+    expect(home.hasFinancialData(workspaceId)).toBe(false);
+    addExpense("2026-01-01", 10, "fresh-check");
+    expect(home.hasFinancialData(workspaceId)).toBe(true);
+  });
 });

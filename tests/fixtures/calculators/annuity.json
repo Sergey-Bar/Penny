@@ -1,0 +1,35 @@
+{
+  "id": "annuity",
+  "input": {
+    "balance": 1200000,
+    "factor": 200,
+    "age": 67,
+    "untilAge": 87,
+    "ret": 4,
+    "lumpTax": 0
+  },
+  "expected": {
+    "primary": {
+      "key": "annuity",
+      "value": 6000,
+      "unit": "currency"
+    },
+    "rows": [
+      {
+        "key": "lumpMonthly",
+        "value": 7226.62509883974,
+        "unit": "currency"
+      },
+      {
+        "key": "lumpNet",
+        "value": 1200000,
+        "unit": "currency"
+      },
+      {
+        "key": "breakEven",
+        "value": 83.66666666666667,
+        "unit": "years"
+      }
+    ]
+  }
+}

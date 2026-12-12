@@ -114,6 +114,7 @@ describe("purchase tax 2026", () => {
   it("uses the official first-home brackets", () => {
     expect(purchaseTax(1_500_000, "first").tax).toBe(0);
     expect(purchaseTax(2_500_000, "first").tax).toBeCloseTo(20_538.33, 2);
+    expect(purchaseTax(2_500_000, "first").effectiveRate).toBeCloseTo(0.82, 2);
     expect(purchaseTax(3_000_000, "first").tax).toBeCloseTo(45_538.33, 2);
     expect(purchaseTax(4_000_000, "first").tax).toBeCloseTo(95_538.33, 2);
   });

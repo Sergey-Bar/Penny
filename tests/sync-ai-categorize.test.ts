@@ -18,7 +18,7 @@ vi.mock("@/server/ai/ollama-manager", () => ({
 }));
 
 import { getDb } from "@/server/db";
-import { setGlobalSetting } from "@/server/db/queries/settings";
+import { setGlobalSetting, setWorkspaceSetting } from "@/server/db/queries/settings";
 import { categorizeWithAI } from "@/server/sync/ai-categorize";
 
 function reset() {
@@ -52,6 +52,7 @@ function reset() {
   ).run(run);
   fake.provider = null;
   fake.ollama = { ok: true };
+  setWorkspaceSetting(1, "categorization_mode", "hybrid");
 }
 
 beforeEach(reset);
@@ -84,6 +85,11 @@ describe("AI categorization lane", () => {
     expect(row.origin).toBe("ai");
     expect(row.confidence).toBe(9);
     expect(JSON.parse(row.reasons)).toEqual([{ code: "aiSuggested" }]);
+    const review = getDb()
+      .prepare("SELECT needs_review AS needsReview FROM transactions")
+      .get() as { needsReview: number };
+    // Hybrid never lets the model write unseen: even a confident result waits in Review.
+    expect(review.needsReview).toBe(1);
   });
 
   it("matches the model's category name case-insensitively", async () => {
@@ -111,6 +117,55 @@ describe("AI categorization lane", () => {
       needsReview: number;
     };
     expect(row.needsReview).toBe(1);
+  });
+
+  it("queues every AI result in review mode", async () => {
+    setGlobalSetting("ai_provider", "claude");
+    setWorkspaceSetting(1, "categorization_mode", "review");
+    fake.provider = {
+      categorize: async (rows) =>
+        rows.map((_, index) => ({ index, categoryName: "Groceries", confidence: 9 })),
+    };
+    await categorizeWithAI(1);
+    const row = getDb().prepare("SELECT needs_review AS needsReview FROM transactions").get() as {
+      needsReview: number;
+    };
+    expect(row.needsReview).toBe(1);
+  });
+
+  it("writes a confident AI result without review in auto mode", async () => {
+    setGlobalSetting("ai_provider", "claude");
+    setWorkspaceSetting(1, "categorization_mode", "auto");
+    fake.provider = {
+      categorize: async (rows) =>
+        rows.map((_, index) => ({ index, categoryName: "Groceries", confidence: 9 })),
+    };
+    await categorizeWithAI(1);
+    const row = getDb().prepare("SELECT needs_review AS needsReview FROM transactions").get() as {
+      needsReview: number;
+    };
+    expect(row.needsReview).toBe(0);
+    setWorkspaceSetting(1, "categorization_mode", "hybrid");
+  });
+
+  it("sends only description, amount, currency and memo to the provider", async () => {
+    setGlobalSetting("ai_provider", "claude");
+    let seen: Record<string, unknown>[] = [];
+    fake.provider = {
+      categorize: async (rows) => {
+        seen = rows as unknown as Record<string, unknown>[];
+        return [];
+      },
+    };
+    await categorizeWithAI(1);
+    expect(seen).toHaveLength(1);
+    expect(Object.keys(seen[0]!).sort()).toEqual(["amount", "currency", "description", "memo"]);
+    expect(seen[0]).toMatchObject({
+      description: "Mystery Shop",
+      amount: -50,
+      currency: "ILS",
+      memo: null,
+    });
   });
 
   it("returns an Ollama warning instead of throwing", async () => {

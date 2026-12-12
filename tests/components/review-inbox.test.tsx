@@ -100,6 +100,28 @@ describe("ReviewInbox", () => {
     );
   });
 
+  it("shows the suggestion source and rejects it from the keyboard", async () => {
+    const fetch = reviewFetch([makeRow({ categoryOrigin: "memory", categoryConfidence: 0.9 })]);
+    renderWithQuery(<ReviewInbox />);
+
+    expect(await screen.findByText("Coffee")).toBeInTheDocument();
+    expect(screen.getByText(/review\.suggestedBy/)).toBeInTheDocument();
+    expect(screen.getByText(/review\.confidence/)).toBeInTheDocument();
+
+    const list = screen.getByRole("list", { name: "review.listLabel" });
+    fireEvent.keyDown(list, { key: "r" });
+
+    await waitFor(() =>
+      expect(fetch).toHaveBeenCalledWith(
+        "/api/transactions/7",
+        expect.objectContaining({
+          method: "PATCH",
+          body: JSON.stringify({ reject: true }),
+        }),
+      ),
+    );
+  });
+
   it("approves the focused row from the keyboard", async () => {
     const fetch = reviewFetch([makeRow()]);
     renderWithQuery(<ReviewInbox />);
@@ -377,6 +399,80 @@ describe("ReviewInbox", () => {
     );
   });
 
+  it("renders legacy source and confidence fallbacks", async () => {
+    reviewFetch([
+      makeRow({
+        id: 7,
+        description: "User row",
+        categorySource: "user",
+        categoryOrigin: null,
+        categoryConfidence: 9,
+      }),
+      makeRow({
+        id: 8,
+        description: "Unknown row",
+        categorySource: null,
+        categoryOrigin: "mystery",
+        categoryConfidence: null,
+        aiConfidence: null,
+        categoryName: null,
+      }),
+    ]);
+    renderWithQuery(<ReviewInbox />);
+
+    expect(await screen.findByText("User row")).toBeInTheDocument();
+    expect(screen.getByText(/review\.suggestedBy/)).toBeInTheDocument();
+    expect(screen.getByText(/review\.confidence/)).toBeInTheDocument();
+    expect(screen.getByText("Unknown row")).toBeInTheDocument();
+    expect(screen.queryByText(/review\.sourceAI/)).not.toBeInTheDocument();
+  });
+
+  it("reports a failed reject and keeps the row", async () => {
+    const user = userEvent.setup();
+    stubFetch((input, init) => {
+      const url = String(input);
+      if (url.startsWith("/api/categories")) return jsonResponse(categories);
+      if (url.includes("needsReview=1"))
+        return jsonResponse({ transactions: [makeRow()], total: 1 });
+      if (init?.method === "PATCH") throw new Error("offline");
+      return jsonResponse({ success: true });
+    });
+    renderWithQuery(<ReviewInbox />);
+
+    expect(await screen.findByText("Coffee")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "review.reject" }));
+    await waitFor(() => expect(toastMock.error).toHaveBeenCalled());
+    expect(screen.getByText("Coffee")).toBeInTheDocument();
+  });
+
+  it("undoes a single approval from the keyboard", async () => {
+    const fetch = reviewFetch([
+      makeRow({ id: 7, description: "Coffee" }),
+      makeRow({ id: 8, description: "Taxi" }),
+    ]);
+    renderWithQuery(<ReviewInbox />);
+
+    await screen.findByText("Coffee");
+    const list = screen.getByRole("list", { name: "review.listLabel" });
+    fireEvent.keyDown(list, { key: "Enter" });
+    await waitFor(() =>
+      expect(fetch).toHaveBeenCalledWith(
+        "/api/transactions/7",
+        expect.objectContaining({ method: "PATCH" }),
+      ),
+    );
+    fireEvent.keyDown(list, { key: "z" });
+    await waitFor(() =>
+      expect(fetch).toHaveBeenCalledWith(
+        "/api/transactions/7",
+        expect.objectContaining({
+          method: "PATCH",
+          body: JSON.stringify({ approve: false }),
+        }),
+      ),
+    );
+  });
+
   it("focuses, escapes, ignores modifiers, and toggles a row checkbox", async () => {
     const user = userEvent.setup();
     reviewFetch([
@@ -408,6 +504,8 @@ describe("ReviewInbox", () => {
     const checkbox = screen.getAllByRole("checkbox")[0]! as HTMLInputElement;
     await user.click(checkbox);
     expect(checkbox.checked).toBe(true);
+    await user.click(checkbox);
+    expect(checkbox.checked).toBe(false);
   });
 
   it("uses income categories for income rows", async () => {

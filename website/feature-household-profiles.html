@@ -16,7 +16,7 @@
 <script src="lang.js?v=2"></script>
 <link rel="preload" as="image" href="assets/shots/he/recap.webp" imagesrcset="assets/shots/he/recap.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: light)">
 <link rel="preload" as="image" href="assets/shots/he/dark/recap.webp" imagesrcset="assets/shots/he/dark/recap.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="assets/site.bundle.css?v=b2b5f0b7">
+<link rel="stylesheet" href="assets/site.bundle.css?v=40b9c653">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/feature-household-profiles.html">
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/feature-household-profiles.html">
@@ -31,7 +31,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: כל הכסף של הבית, במחשב שלכם">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-household-profiles.html","mainEntity":[{"@type":"Question","name":"לכל בן זוג יש נתונים נפרדים?","acceptedAnswer":{"@type":"Answer","text":"לא. כל הפרופילים חולקים משק בית אחד. מה שנפרד הוא סידור המסך, התמונה והגדרות הנגישות."}},{"@type":"Question","name":"אפשר לעקוב אחרי כסף שחברים חייבים לי?","acceptedAnswer":{"@type":"Answer","text":"כן. מסמנים בהוצאה מי חייב חלק ממנה, ורואים כמה כל אחד חייב עד שהחזיר."}},{"@type":"Question","name":"אני עצמאי. אפשר להפריד הוצאות עסק?","acceptedAnswer":{"@type":"Answer","text":"מסמנים אחוז עסקי בתנועה. הסכום המלא נשאר בתזרים, הדוחות האישיים מציגים את החלק של הבית, והדוח העסקי את השאר. זו לא תוכנת הנהלת חשבונות."}},{"@type":"Question","name":"מי זה פיפ?","acceptedAnswer":{"@type":"Answer","text":"מלווה קטן שמצב הרוח שלו משתנה לפי מצב הכסף של הבית, והוא גם המאמן: התראות, תובנות ועצות במקום אחד."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-household-profiles.html","mainEntity":[{"@type":"Question","name":"לכל בן זוג יש נתונים נפרדים?","acceptedAnswer":{"@type":"Answer","text":"לא. כל הפרופילים חולקים משק בית אחד. מה שנפרד הוא סידור המסך, התמונה והגדרות הנגישות."}},{"@type":"Question","name":"אפשר לעקוב אחרי כסף שחברים חייבים לי?","acceptedAnswer":{"@type":"Answer","text":"כן. מסמנים בהוצאה מי חייב חלק ממנה, ורואים כמה כל אחד חייב עד שהחזיר."}},{"@type":"Question","name":"אני עצמאי. אפשר להפריד הוצאות עסק?","acceptedAnswer":{"@type":"Answer","text":"מסמנים אחוז עסקי בתנועה. הסכום המלא נשאר בתזרים, הדוחות האישיים מציגים את החלק של הבית, והדוח העסקי את השאר. זו לא תוכנת הנהלת חשבונות."}},{"@type":"Question","name":"מי זה פיפ?","acceptedAnswer":{"@type":"Answer","text":"מלווה קטן שמצב הרוח שלו משתנה לפי מצב הכסף של הבית, והוא גם המאמן: התראות, תובנות ועצות במקום אחד."}},{"@type":"Question","name":"אפשר להסתיר חשבון מפרופיל?","acceptedAnswer":{"@type":"Answer","text":"לא באותו משק בית; אפשר להחריג אותו מהסכומים."}},{"@type":"Question","name":"הגדרות נגישות משותפות?","acceptedAnswer":{"@type":"Answer","text":"לא; הן נשמרות לכל פרופיל בנפרד."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -131,14 +131,38 @@
     </div>
   </section>
 
-  <section id="know">
+  <section class="step step-cards">
+    <div class="wrap">
+      <div class="cards cards-3">
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.600a3.500 3.500 0 0 1 0 6.800M18 14.200a6.500 6.500 0 0 1 3.500 5.800"/></svg></div>
+          <h2>מתחת למכסה המנוע</h2>
+          <p>משק בית הוא מכלול הנתונים המשותף. לכל פרופיל יש שם, תמונה, סידור בית והגדרות נגישות משלו, וכל תנועה נושאת בעלים. סביבת עבודה נפרדת היא מכלול נתונים אחר.</p>
+        <ul class="ticks"><li>מי משתמש? טוען סידור ונגישות של הפרופיל.</li><li>פיצול בין אנשים מציג יתרה לכל אדם.</li><li>חלק עסקי נאסף לדוח נפרד.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.600a3.500 3.500 0 0 1 0 6.800M18 14.200a6.500 6.500 0 0 1 3.500 5.800"/></svg></div>
+          <h2>כללים ומקרי קצה</h2>
+          <p>פרופיל אינו הרשאה ואינו מפריד נתונים.</p>
+        <ul class="ticks"><li>כל פרופיל רואה את אותם חשבונות באותו משק בית.</li><li>פרופיל שנמחק משאיר תנועות עם שם הבעלים ההיסטורי.</li><li>חשבון יכול להיות מוחרג מהסכומים, אבל לא מוסתר מפרופיל.</li><li>MCP אינו זמין כשקיימים חשבונות משתמש נפרדים.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.600a3.500 3.500 0 0 1 0 6.800M18 14.200a6.500 6.500 0 0 1 3.500 5.800"/></svg></div>
+          <h2>דוגמה</h2>
+          <p>בני זוג חולקים חשבונות. כל אחד רואה את אותה יתרה, אבל בוחר סידור בית ונגישות משלו, וכל הוצאה מסומנת בבעלים שלה. <a href="docs-household-and-profiles.html">לעומק: משק בית ופרופילים</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tint" id="know">
     <div class="wrap narrow">
       <h2>טוב לדעת</h2>
       <ul class="ticks"><li>פרופילים הם לבני אותו בית ורואים את אותם נתונים. להפרדה עם כניסה והרשאות יש סביבות עבודה.</li><li>האפליקציה בעברית ובאנגלית, עם פריסה מלאה מימין לשמאל.</li><li>הצהרת הנגישות מפרטת את מה שנבדק, את המגבלות הידועות ואת היעד שלנו ל-WCAG 2.2 AA.</li></ul>
     </div>
   </section>
 
-  <section class="tint" id="faq">
+  <section id="faq">
     <div class="wrap narrow">
       <h2>שאלות ותשובות</h2>
       <div class="faq">
@@ -146,6 +170,22 @@
         <details><summary>אפשר לעקוב אחרי כסף שחברים חייבים לי?</summary><p>כן. מסמנים בהוצאה מי חייב חלק ממנה, ורואים כמה כל אחד חייב עד שהחזיר.</p></details>
         <details><summary>אני עצמאי. אפשר להפריד הוצאות עסק?</summary><p>מסמנים אחוז עסקי בתנועה. הסכום המלא נשאר בתזרים, הדוחות האישיים מציגים את החלק של הבית, והדוח העסקי את השאר. זו לא תוכנת הנהלת חשבונות.</p></details>
         <details><summary>מי זה פיפ?</summary><p>מלווה קטן שמצב הרוח שלו משתנה לפי מצב הכסף של הבית, והוא גם המאמן: התראות, תובנות ועצות במקום אחד.</p></details>
+        <details><summary>אפשר להסתיר חשבון מפרופיל?</summary><p>לא באותו משק בית; אפשר להחריג אותו מהסכומים.</p></details>
+        <details><summary>הגדרות נגישות משותפות?</summary><p>לא; הן נשמרות לכל פרופיל בנפרד.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="tint" id="docs">
+    <div class="wrap">
+      <div class="head">
+        <h2>תיעוד קשור</h2>
+      </div>
+      <div class="feat-grid">
+        <a class="feat" href="docs-household-and-profiles.html"><h3>משק בית ופרופילים</h3><p>פרופילים שחולקים משק בית אחד, מסך ״מי משתמש?״, סידור ונגישות לכל פרופיל, סביבות עבודה והרשאות.</p></a>
+        <a class="feat" href="docs-splitting-and-business.html"><h3>פיצול וחלק עסקי</h3><p>מי חייב לכם, פיצול הוצאה בין אנשים, חלק עסקי באחוזים, דוח עסקי וייצוא CSV.</p></a>
+        <a class="feat" href="docs-settings.html"><h3>הגדרות</h3><p>מפת ההגדרות והשפעתן: חשבונות וייבוא, תקציב, AI, פרטיות, נתונים, מראה ונגישות.</p></a>
+        <a class="feat" href="docs-glossary.html"><h3>מילון מונחים</h3><p>מונחים פיננסיים ומוצריים בעברית ובאנגלית, עם ההגדרה שמשמשת את Penny והקישור לעמוד העמוק.</p></a>
       </div>
     </div>
   </section>
@@ -178,7 +218,7 @@
     <nav class="foot-cols" aria-label="כותרת תחתונה">
       <details class="foot-col" open><summary role="heading" aria-level="2">פיצ'רים</summary><ul><li><a href="feature-bank-sync.html">סנכרון בנקים וכרטיסים</a></li><li><a href="feature-import-files.html">קבצים וייבוא</a></li><li><a href="feature-budgeting.html">תקציב ומעקבים</a></li><li><a href="feature-pension-savings.html">פנסיה וחיסכון</a></li><li><a href="feature-telegram-bot.html">בוט טלגרם</a></li><li><a href="feature-privacy-security.html">פרטיות ואבטחה</a></li><li><a href="features.html">כל הפיצ'רים</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">מוצר</summary><ul><li><a href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">הורדה והתקנה</a></li><li><a href="./#how">איך זה עובד</a></li><li><a href="./#demo">דמו</a></li><li><a href="compare.html#limits">מה עוד חסר</a></li><li><a href="faq.html">שאלות ותשובות</a></li></ul></details>
-      <details class="foot-col" open><summary role="heading" aria-level="2">משאבים</summary><ul><li><a href="guides.html">מדריכים</a></li><li><a href="help.html">עזרה ומשאבים</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">קוד פתוח</a></li><li><a href="./#contributors">תורמים</a></li><li><a href="./#architecture">מתחת למכסה המנוע</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">גרסאות ומה השתנה</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/CHANGELOG.md">מה חדש ב-2.0</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">מדריך ההתקנה המלא</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">חיבור סוכן AI ב-MCP</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">דיווח על תקלה</a></li></ul></details>
+      <details class="foot-col" open><summary role="heading" aria-level="2">משאבים</summary><ul><li><a href="guides.html">מדריכים</a></li><li><a href="docs.html">תיעוד מעמיק</a></li><li><a href="help.html">עזרה ומשאבים</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">קוד פתוח</a></li><li><a href="./#contributors">תורמים</a></li><li><a href="./#architecture">מתחת למכסה המנוע</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">גרסאות ומה השתנה</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/CHANGELOG.md">מה חדש ב-2.0</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">מדריך ההתקנה המלא</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">חיבור סוכן AI ב-MCP</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">דיווח על תקלה</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">משפטי</summary><ul><li><a href="privacy.html">פרטיות</a></li><li><a href="terms.html">תנאי שימוש</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md">אבטחה</a></li></ul></details>
     </nav>
     <nav class="foot-compare" aria-labelledby="foot-compare-title"><h2 id="foot-compare-title">השוואות</h2><ul><li><a href="compare-riseup.html">RiseUp</a></li><li><a href="compare-shavve.html">Shavve</a></li><li><a href="compare-moneytor.html">Moneytor</a></li><li><a href="compare-bank-app.html">אפליקציית הבנק</a></li><li><a href="compare-excel.html">Excel</a></li><li><a href="compare.html">כל ההשוואות</a></li></ul></nav>

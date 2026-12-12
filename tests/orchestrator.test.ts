@@ -618,7 +618,7 @@ describe("categorizing after a sync", () => {
     expect(s.aiWarning).toMatch(/AI provider not connected/);
   });
 
-  it("applies the AI's categories and flags low-confidence ones for review", async () => {
+  it("applies the AI's categories and queues every AI result for review in hybrid", async () => {
     creds.saveBankCredentials(ws, "leumi", { username: "u", password: "p" });
     fake.scrapeBank = async () =>
       ok([
@@ -649,7 +649,7 @@ describe("categorizing after a sync", () => {
       )
       .all() as { description: string; category_id: number | null; needs_review: number }[];
     expect(rows.map((r) => [r.description, r.category_id != null, r.needs_review])).toEqual([
-      ["ZZTOP ALPHA", true, 0],
+      ["ZZTOP ALPHA", true, 1],
       ["ZZTOP BETA", true, 1],
       ["ZZTOP GAMMA", false, expect.any(Number)],
     ]);

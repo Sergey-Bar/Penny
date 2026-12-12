@@ -30,6 +30,9 @@
   ],
   "ignoreIssues": {
     "src/components/ui/**": ["exports", "types"],
+    "src/components/home/pet-card.tsx": ["exports"],
+    "src/lib/benefits.ts": ["types"],
+    "src/lib/benefits/types.ts": ["exports", "types"],
     "src/server/db/queries/planned.ts": ["exports"],
     "src/server/sync/orchestrator.ts": ["exports", "types"],
     "src/server/sync/otp-bridge.ts": ["exports"]

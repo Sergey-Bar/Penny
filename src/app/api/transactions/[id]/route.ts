@@ -5,6 +5,7 @@ import {
   setTransactionKind,
   setTransactionNeedsReview,
   getTransactionContext,
+  rejectTransactionSuggestion,
   setTransactionTags,
   setTransactionOwner,
 } from "@/server/db/queries/transactions";
@@ -86,6 +87,7 @@ export const PATCH = handle(
     const body = ((await request.json().catch(() => null)) ?? {}) as {
       kind?: unknown;
       approve?: unknown;
+      reject?: unknown;
       tags?: unknown;
       owner?: unknown;
     };
@@ -146,6 +148,29 @@ export const PATCH = handle(
       return found
         ? NextResponse.json({ success: true })
         : NextResponse.json({ error: "not found" }, { status: 404 });
+    }
+
+    // Reject a suggestion: clear the proposed category and take the row out of the inbox.
+    if (body.reject === true) {
+      const before = getTransactionContext(workspaceId, numericId);
+      if (!before) return NextResponse.json({ error: "not found" }, { status: 404 });
+      if (!rejectTransactionSuggestion(workspaceId, numericId)) {
+        return NextResponse.json({ error: "not in review" }, { status: 409 });
+      }
+      writeAudit({
+        workspaceId,
+        actor: "user",
+        action: "transaction.category.reject",
+        entityType: "transactions",
+        entityId: String(numericId),
+        before: {
+          categoryId: before.categoryId,
+          categoryOrigin: before.categoryOrigin ?? null,
+          categoryConfidence: before.categoryConfidence ?? null,
+        },
+        after: { categoryId: null },
+      });
+      return NextResponse.json({ success: true });
     }
 
     // Undo for an approve: puts the row back in the review inbox (merchant memory stays).

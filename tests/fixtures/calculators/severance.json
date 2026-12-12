@@ -1,0 +1,40 @@
+{
+  "id": "severance",
+  "input": {
+    "amount": 120000,
+    "serviceYears": 6,
+    "salary": 18000,
+    "yearsToRetire": 25,
+    "ret": 5,
+    "tax": 31
+  },
+  "expected": {
+    "primary": {
+      "key": "lost",
+      "value": 104021.6803679482,
+      "unit": "currency"
+    },
+    "rows": [
+      {
+        "key": "exempt",
+        "value": 82500,
+        "unit": "currency"
+      },
+      {
+        "key": "taxNow",
+        "value": 11625,
+        "unit": "currency"
+      },
+      {
+        "key": "keepValue",
+        "value": 406362.5929079266,
+        "unit": "currency"
+      },
+      {
+        "key": "withdrawValue",
+        "value": 302340.9125399784,
+        "unit": "currency"
+      }
+    ]
+  }
+}

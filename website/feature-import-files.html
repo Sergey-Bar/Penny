@@ -16,7 +16,7 @@
 <script src="lang.js?v=2"></script>
 <link rel="preload" as="image" href="demo/he/transactions.webp" imagesrcset="demo/he/transactions.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: light)">
 <link rel="preload" as="image" href="assets/shots/he/dark/transactions.webp" imagesrcset="assets/shots/he/dark/transactions.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="assets/site.bundle.css?v=b2b5f0b7">
+<link rel="stylesheet" href="assets/site.bundle.css?v=40b9c653">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/feature-import-files.html">
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/feature-import-files.html">
@@ -31,7 +31,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: כל הכסף של הבית, במחשב שלכם">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-import-files.html","mainEntity":[{"@type":"Question","name":"אילו סוגי קבצים אפשר לייבא?","acceptedAnswer":{"@type":"Answer","text":"CSV ו-XLSX, וגם קובצי XLS שהם למעשה HTML; קובץ XLS בינארי ישן צריך לשמור מחדש כ-XLSX או CSV. אפשר גם להדביק טבלה. PDF עם שכבת טקסט נקרא מקומית לפני שהטקסט נשלח ל-AI; תמונה נקראת ישירות רק עם Claude או OpenAI. PDF סרוק ללא שכבת טקסט לא נתמך."}},{"@type":"Question","name":"מה קורה אם ייבאתי את אותו קובץ פעמיים?","acceptedAnswer":{"@type":"Answer","text":"תנועה שכבר קיימת באותו חשבון, באותו סכום ובהפרש של יום לכל היותר, מסומנת ומדולגת. אפשר לכלול אותה בכל זאת אם היא באמת תנועה נפרדת."}},{"@type":"Question","name":"אפשר לעבור מאפליקציה אחרת או מ-Excel?","acceptedAnswer":{"@type":"Answer","text":"כן. מייצאים משם קובץ CSV או Excel ומייבאים, או מדביקים את הטבלה לגיליון החכם וממפים את העמודות."}},{"@type":"Question","name":"צריך AI בשביל לייבא?","acceptedAnswer":{"@type":"Answer","text":"ייבוא CSV, Excel, HTML וטבלה מודבקת עובד בלי AI. הפקת תנועות מטקסט או מ-PDF צריכה ספק AI; קריאת תמונה צריכה Claude או OpenAI. PDF סרוק ללא שכבת טקסט אינו נתמך."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-import-files.html","mainEntity":[{"@type":"Question","name":"אילו סוגי קבצים אפשר לייבא?","acceptedAnswer":{"@type":"Answer","text":"CSV ו-XLSX, וגם קובצי XLS שהם למעשה HTML; קובץ XLS בינארי ישן צריך לשמור מחדש כ-XLSX או CSV. אפשר גם להדביק טבלה. PDF עם שכבת טקסט נקרא מקומית לפני שהטקסט נשלח ל-AI; תמונה נקראת ישירות רק עם Claude או OpenAI. PDF סרוק ללא שכבת טקסט לא נתמך."}},{"@type":"Question","name":"מה קורה אם ייבאתי את אותו קובץ פעמיים?","acceptedAnswer":{"@type":"Answer","text":"תנועה שכבר קיימת באותו חשבון, באותו סכום ובהפרש של יום לכל היותר, מסומנת ומדולגת. אפשר לכלול אותה בכל זאת אם היא באמת תנועה נפרדת."}},{"@type":"Question","name":"אפשר לעבור מאפליקציה אחרת או מ-Excel?","acceptedAnswer":{"@type":"Answer","text":"כן. מייצאים משם קובץ CSV או Excel ומייבאים, או מדביקים את הטבלה לגיליון החכם וממפים את העמודות."}},{"@type":"Question","name":"צריך AI בשביל לייבא?","acceptedAnswer":{"@type":"Answer","text":"ייבוא CSV, Excel, HTML וטבלה מודבקת עובד בלי AI. הפקת תנועות מטקסט או מ-PDF צריכה ספק AI; קריאת תמונה צריכה Claude או OpenAI. PDF סרוק ללא שכבת טקסט אינו נתמך."}},{"@type":"Question","name":"אפשר לבטל ייבוא?","acceptedAnswer":{"@type":"Answer","text":"כן, אצווה אחת או את כל חלקי הקובץ. שורות שהסנכרון אימץ נשארות."}},{"@type":"Question","name":"מה קורה לקובץ בתיקיית הייבוא?","acceptedAnswer":{"@type":"Answer","text":"הוא עובר ל-imported/, או ל-failed/ עם הערה שמסבירה למה."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -117,6 +117,23 @@
           <h2>שום דבר לא נספר פעמיים</h2>
           <p>תנועה שכבר קיימת באותו חשבון, באותו סכום ובהפרש של יום לכל היותר, מזוהה ולא נשמרת שוב. כשתנועה מגיעה גם מסנכרון וגם מקובץ, העותק מהסנכרון נשאר, עם הקטגוריה, ההערות והתגיות שלכם.</p>
         </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.500l2.500 2.500 2.500-2.500"/></svg></div>
+          <h2>מתחת למכסה המנוע</h2>
+          <p>המנוע מזהה קידוד, מפריד ושורת כותרת, ממפה עמודות לתאריך, תיאור, סכום, סוג וחשבון, ואז מנרמל סכומים ותאריכים לפני שמירה. כל שורה נבדקת מול תנועות קיימות באותו חשבון.</p>
+        <ul class="ticks"><li>CSV, XLSX, XLS אמיתי, OFX/QFX וגיליון חכם.</li><li>תיקיית ייבוא עם תת-תיקייה לכל חשבון.</li><li>דוח פנסיה נקרא כ-JSON בלבד.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.500l2.500 2.500 2.500-2.500"/></svg></div>
+          <h2>כללים ומקרי קצה</h2>
+          <p>ייבוא בטוח כי הוא ניתן לביטול, אבל יש כללים שמסבירים מה נשמר ומה מדולג.</p>
+        <ul class="ticks"><li>כפילות: אותו חשבון, אותו סכום, עד יום הפרש, עם דמיון תיאור.</li><li>תנועה שהסנכרון אימץ נשארת עם הקטגוריה וההערות שלכם גם אחרי ביטול ייבוא.</li><li>קובץ שלא פוענח מחכה בתיבת ממתינים, לא נזרק ולא נכנס בשקט.</li><li>ייבוא חוזר של אותו קובץ לא יוצר כפילויות.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.500l2.500 2.500 2.500-2.500"/></svg></div>
+          <h2>דוגמה</h2>
+          <p>מייבאים את אותו קובץ כרטיס פעמיים. בייבוא השני כל שורה מזוהה ככפילות לפי סכום ותאריך, מסומנת ולא נשמרת. <a href="docs-import-files.html">לעומק: ייבוא קבצים</a>.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -136,11 +153,27 @@
         <details><summary>מה קורה אם ייבאתי את אותו קובץ פעמיים?</summary><p>תנועה שכבר קיימת באותו חשבון, באותו סכום ובהפרש של יום לכל היותר, מסומנת ומדולגת. אפשר לכלול אותה בכל זאת אם היא באמת תנועה נפרדת.</p></details>
         <details><summary>אפשר לעבור מאפליקציה אחרת או מ-Excel?</summary><p>כן. מייצאים משם קובץ CSV או Excel ומייבאים, או מדביקים את הטבלה לגיליון החכם וממפים את העמודות.</p></details>
         <details><summary>צריך AI בשביל לייבא?</summary><p>ייבוא CSV, Excel, HTML וטבלה מודבקת עובד בלי AI. הפקת תנועות מטקסט או מ-PDF צריכה ספק AI; קריאת תמונה צריכה Claude או OpenAI. PDF סרוק ללא שכבת טקסט אינו נתמך.</p></details>
+        <details><summary>אפשר לבטל ייבוא?</summary><p>כן, אצווה אחת או את כל חלקי הקובץ. שורות שהסנכרון אימץ נשארות.</p></details>
+        <details><summary>מה קורה לקובץ בתיקיית הייבוא?</summary><p>הוא עובר ל-imported/, או ל-failed/ עם הערה שמסבירה למה.</p></details>
       </div>
     </div>
   </section>
 
-  <section id="related">
+  <section id="docs">
+    <div class="wrap">
+      <div class="head">
+        <h2>תיעוד קשור</h2>
+      </div>
+      <div class="feat-grid">
+        <a class="feat" href="docs-import-files.html"><h3>ייבוא קבצים</h3><p>CSV, XLSX ו-XLS, תיקיית ייבוא, גיליון חכם, PDF וצילום, כפילויות לכל חשבון וביטול.</p></a>
+        <a class="feat" href="docs-bank-sync.html"><h3>סנכרון בנקים</h3><p>18 גופים, תזמון יומי, קוד חד-פעמי, בנקאות פתוחה XS2A, מצב בטא וכשלים, והגנת כפילויות.</p></a>
+        <a class="feat" href="docs-transactions.html"><h3>תנועות</h3><p>רשימה, חיפוש וסינון, עריכה מרובה, מזומן וקבלות, תשלומים וממתין, וייצוא CSV או OFX.</p></a>
+        <a class="feat" href="docs-glossary.html"><h3>מילון מונחים</h3><p>מונחים פיננסיים ומוצריים בעברית ובאנגלית, עם ההגדרה שמשמשת את Penny והקישור לעמוד העמוק.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="tint" id="related">
     <div class="wrap">
       <div class="head">
         <h2>פיצ'רים קשורים</h2>
@@ -168,7 +201,7 @@
     <nav class="foot-cols" aria-label="כותרת תחתונה">
       <details class="foot-col" open><summary role="heading" aria-level="2">פיצ'רים</summary><ul><li><a href="feature-bank-sync.html">סנכרון בנקים וכרטיסים</a></li><li><a href="feature-import-files.html">קבצים וייבוא</a></li><li><a href="feature-budgeting.html">תקציב ומעקבים</a></li><li><a href="feature-pension-savings.html">פנסיה וחיסכון</a></li><li><a href="feature-telegram-bot.html">בוט טלגרם</a></li><li><a href="feature-privacy-security.html">פרטיות ואבטחה</a></li><li><a href="features.html">כל הפיצ'רים</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">מוצר</summary><ul><li><a href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">הורדה והתקנה</a></li><li><a href="./#how">איך זה עובד</a></li><li><a href="./#demo">דמו</a></li><li><a href="compare.html#limits">מה עוד חסר</a></li><li><a href="faq.html">שאלות ותשובות</a></li></ul></details>
-      <details class="foot-col" open><summary role="heading" aria-level="2">משאבים</summary><ul><li><a href="guides.html">מדריכים</a></li><li><a href="help.html">עזרה ומשאבים</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">קוד פתוח</a></li><li><a href="./#contributors">תורמים</a></li><li><a href="./#architecture">מתחת למכסה המנוע</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">גרסאות ומה השתנה</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/CHANGELOG.md">מה חדש ב-2.0</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">מדריך ההתקנה המלא</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">חיבור סוכן AI ב-MCP</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">דיווח על תקלה</a></li></ul></details>
+      <details class="foot-col" open><summary role="heading" aria-level="2">משאבים</summary><ul><li><a href="guides.html">מדריכים</a></li><li><a href="docs.html">תיעוד מעמיק</a></li><li><a href="help.html">עזרה ומשאבים</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">קוד פתוח</a></li><li><a href="./#contributors">תורמים</a></li><li><a href="./#architecture">מתחת למכסה המנוע</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">גרסאות ומה השתנה</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/CHANGELOG.md">מה חדש ב-2.0</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">מדריך ההתקנה המלא</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">חיבור סוכן AI ב-MCP</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">דיווח על תקלה</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">משפטי</summary><ul><li><a href="privacy.html">פרטיות</a></li><li><a href="terms.html">תנאי שימוש</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md">אבטחה</a></li></ul></details>
     </nav>
     <nav class="foot-compare" aria-labelledby="foot-compare-title"><h2 id="foot-compare-title">השוואות</h2><ul><li><a href="compare-riseup.html">RiseUp</a></li><li><a href="compare-shavve.html">Shavve</a></li><li><a href="compare-moneytor.html">Moneytor</a></li><li><a href="compare-bank-app.html">אפליקציית הבנק</a></li><li><a href="compare-excel.html">Excel</a></li><li><a href="compare.html">כל ההשוואות</a></li></ul></nav>

@@ -10,6 +10,24 @@ const help = {
     lead: "זה פרויקט קוד פתוח בלי מוקד תמיכה. במקום זה, הכול כתוב ופתוח: מדריכים, מסמכים, ומקום לשאול ולדווח.",
     groups: [
       {
+        id: "deep",
+        h: "תיעוד מעמיק",
+        p: "שכבת האסמכתא: איך Penny עובדת, איך כל מספר מחושב, ומה כל מונח אומר.",
+        links: [
+          ["docs.html", "מרכז התיעוד", "36 עמודי עומק בשמונה נושאים, עם חיפוש, טבלאות ונוסחאות."],
+          [
+            "docs-how-numbers-are-calculated.html",
+            "איך המספרים מחושבים",
+            "יתרה מול תזרים, תחזית, קצב תקציב, ציון בריאות, שווי נקי ו-FI.",
+          ],
+          [
+            "docs-privacy-and-security.html",
+            "פרטיות ואבטחה",
+            "הצפנה, מנעול, מצב פרטים, מה יוצא מהמחשב ומודל האיומים.",
+          ],
+        ],
+      },
+      {
         id: "start",
         h: "מתחילים",
         p: "מתחילים בהתקנה, וממשיכים לפי הצורך עם מדריך קצר ומעשי.",
@@ -23,6 +41,38 @@ const help = {
             "guides.html",
             "מדריכים",
             "צעד אחר צעד: חיבור בנק ראשון, מעבר מ-Excel, תקציב, פנסיה, גיבוי וטלגרם.",
+          ],
+        ],
+      },
+      {
+        id: "quick",
+        h: "הדברים שעושים ראשונים",
+        p: "חמישה מדריכים קצרים, כל אחד עם התחלה וסוף.",
+        links: [
+          [
+            "guide-connect-your-first-bank.html",
+            "חיבור הבנק הראשון",
+            "מהתחברות ועד תנועות ראשונות, כולל קוד חד-פעמי ובנקאות פתוחה.",
+          ],
+          [
+            "guide-import-statements-and-smart-sheet.html",
+            "ייבוא דף בנק או טבלה",
+            "קובץ, תיקיית ייבוא או גיליון חכם, עם בדיקת כפילויות וביטול.",
+          ],
+          [
+            "guide-lock-the-app-and-use-your-phone.html",
+            "מנעול והטלפון",
+            "סיסמה, PIN או passkey, וגישה מהטלפון ברשת הביתית.",
+          ],
+          [
+            "guide-backup-and-move-computers.html",
+            "גיבוי ומעבר מחשב",
+            "גיבוי מוצפן, שחזור, וייצוא לפני שמחליפים מחשב.",
+          ],
+          [
+            "guide-troubleshoot-install-and-sync.html",
+            "פתרון תקלות התקנה וסנכרון",
+            "פורט תפוס, סנכרון שנכשל, Docker ולוגים.",
           ],
         ],
       },
@@ -118,6 +168,28 @@ const help = {
     lead: "Penny is an open-source project with no support desk. Instead, everything is written down and open: guides, docs, and a place to ask and report.",
     groups: [
       {
+        id: "deep",
+        h: "Deep documentation",
+        p: "The reference layer: how Penny works, how every number is calculated, and what each term means.",
+        links: [
+          [
+            "docs.html",
+            "Documentation hub",
+            "36 deep pages in eight topics, with search, tables and formulas.",
+          ],
+          [
+            "docs-how-numbers-are-calculated.html",
+            "How the numbers are calculated",
+            "Balance versus cash flow, forecast, budget pace, health score, net worth and FI.",
+          ],
+          [
+            "docs-privacy-and-security.html",
+            "Privacy and security",
+            "Encryption, the lock, privacy mode, what leaves the computer and the threat model.",
+          ],
+        ],
+      },
+      {
         id: "start",
         h: "Getting started",
         p: "Start with the install steps, then use a practical guide if you need one.",
@@ -131,6 +203,38 @@ const help = {
             "guides.html",
             "Guides",
             "Step by step: your first bank, moving from Excel, a budget, pension, backup and Telegram.",
+          ],
+        ],
+      },
+      {
+        id: "quick",
+        h: "The first things to do",
+        p: "Five short guides, each with a start and an end.",
+        links: [
+          [
+            "guide-connect-your-first-bank.html",
+            "Connect your first bank",
+            "From signing in to the first transactions, including one-time codes and open banking.",
+          ],
+          [
+            "guide-import-statements-and-smart-sheet.html",
+            "Import a statement or table",
+            "A file, the import folder or the smart sheet, with duplicate checks and undo.",
+          ],
+          [
+            "guide-lock-the-app-and-use-your-phone.html",
+            "The lock and your phone",
+            "A passphrase, PIN or passkey, and phone access on the home network.",
+          ],
+          [
+            "guide-backup-and-move-computers.html",
+            "Backup and move computers",
+            "An encrypted backup, a restore, and an export before you switch computers.",
+          ],
+          [
+            "guide-troubleshoot-install-and-sync.html",
+            "Troubleshoot install and sync",
+            "A busy port, a failed sync, Docker and logs.",
           ],
         ],
       },

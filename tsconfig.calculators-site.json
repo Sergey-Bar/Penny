@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "AMD",
+    "moduleResolution": "node",
+    "outFile": "website/assets/calculators/core.js",
+    "rootDir": "src",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"]
+    },
+    "strict": true,
+    "skipLibCheck": true,
+    "lib": ["ES2022", "DOM"],
+    "types": [],
+    "ignoreDeprecations": "6.0",
+    "noEmitOnError": true
+  },
+  "include": ["src/lib/calculators/public.ts"]
+}

@@ -219,7 +219,32 @@
     "appearance": {
       "languageRussian": "Русский",
       "languageRussianDesc": "Интерфейс на русском, слева направо"
+    },
+    "general": {
+      "categorizationTitle": "Предложения категорий",
+      "categorizationDescription": "Выберите, как Penny применяет категории, найденные по продавцу, правилу или ИИ. Категорию всегда можно изменить.",
+      "categorizationMode": "Режим",
+      "categorizationHybrid": "Гибридный (рекомендуется)",
+      "categorizationHybridHint": "Записывает уверенные совпадения из словаря и правил; остальное ждёт в разделе проверки.",
+      "categorizationReview": "Проверять всё",
+      "categorizationReviewHint": "Ни одна найденная категория не записывается. Каждое предложение ждёт вашего подтверждения.",
+      "categorizationAuto": "Автоматически",
+      "categorizationAutoHint": "Записывает все уверенные предложения; источник и отмена остаются доступны."
     }
+  },
+  "review": {
+    "reject": "Отклонить предложение",
+    "rejected": "Предложение отклонено",
+    "suggestedCategory": "Предложено: {category}",
+    "suggestedBy": "Источник: {source}",
+    "confidence": "Уверенность {percent}%",
+    "sourceUser": "вы",
+    "sourceFile": "выписка",
+    "sourceDictionary": "словарь продавцов",
+    "sourceRule": "правило",
+    "sourceMemory": "память продавцов",
+    "sourceLocalModel": "локальная модель",
+    "sourceAI": "провайдер ИИ"
   },
   "today": {
     "title": "Сегодня",

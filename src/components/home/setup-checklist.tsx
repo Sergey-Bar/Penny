@@ -8,6 +8,8 @@ import { ArrowUpRight, Circle, X } from "lucide-react";
 import { getOnboarding } from "@/lib/api";
 import { OPTIONAL_ONBOARDING_STEPS, type OnboardingStep } from "@/lib/onboarding";
 
+export type OnboardingData = Awaited<ReturnType<typeof getOnboarding>>;
+
 const LABEL: Record<OnboardingStep, string> = {
   welcome: "stepWelcome",
   profile: "stepProfile",
@@ -23,11 +25,15 @@ const LABEL: Record<OnboardingStep, string> = {
  * The post-setup checklist, driven by the same per-workspace progress as the journey. It only
  * lists optional steps that are still open, and disappears when there is nothing left to do.
  */
-export function SetupChecklist() {
+export function SetupChecklist({ initialData }: { initialData?: OnboardingData } = {}) {
   const t = useTranslations("setupChecklist");
   const tOn = useTranslations("onboarding");
   const [dismissed, setDismissed] = useState(false);
-  const onboarding = useQuery({ queryKey: ["onboarding"], queryFn: getOnboarding });
+  const onboarding = useQuery({
+    queryKey: ["onboarding"],
+    queryFn: getOnboarding,
+    initialData,
+  });
   const checklist = onboarding.data?.checklist ?? [];
   if (dismissed || checklist.length === 0) return null;
 

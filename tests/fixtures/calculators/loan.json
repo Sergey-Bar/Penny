@@ -1,0 +1,27 @@
+{
+  "id": "loan",
+  "input": {
+    "amount": 50000,
+    "rate": 6,
+    "years": 5
+  },
+  "expected": {
+    "primary": {
+      "key": "monthly",
+      "value": 966.6400764714137,
+      "unit": "currency"
+    },
+    "rows": [
+      {
+        "key": "totalPaid",
+        "value": 57998.40458828482,
+        "unit": "currency"
+      },
+      {
+        "key": "interest",
+        "value": 7998.404588284822,
+        "unit": "currency"
+      }
+    ]
+  }
+}

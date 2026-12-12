@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Target } from "lucide-react";
 import { shekels } from "@/lib/money";
@@ -51,6 +51,7 @@ function GoalRow({
   const t = useTranslations("budgetGoals");
   const tCat = useTranslations("categoriesSeeded");
   const locale = useLocale();
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const [amount, setAmount] = useState(line.goalAmount?.toString() ?? "");
   const [due, setDue] = useState(line.goalDue ?? "");
   const [saving, setSaving] = useState(false);
@@ -84,6 +85,7 @@ function GoalRow({
           <DialogTrigger
             render={
               <button
+                ref={triggerRef}
                 type="button"
                 aria-label={t("openGoal", { name: translateCategoryName(line.name, tCat) })}
                 className="max-w-full truncate text-start text-sm font-medium underline-offset-4 hover:underline focus-visible:underline"
@@ -92,7 +94,7 @@ function GoalRow({
           >
             {translateCategoryName(line.name, tCat)}
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent finalFocus={() => triggerRef.current}>
             <DialogHeader>
               <DialogTitle>{translateCategoryName(line.name, tCat)}</DialogTitle>
               <DialogDescription>{t("description")}</DialogDescription>

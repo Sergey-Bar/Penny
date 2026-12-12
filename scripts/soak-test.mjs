@@ -9,7 +9,8 @@ import autocannon from "autocannon";
 import { BASE_URL, assertServer, readBaseline, summarize, writeReport } from "./qa/load-lib.mjs";
 
 const DURATION = Number(process.env.PENNY_SOAK_SECONDS ?? 60);
-const CONNECTIONS = Number(process.env.PENNY_SOAK_CONNECTIONS ?? 5);
+// Penny is a local single-household app; one connection measures drift, not a throughput queue.
+const CONNECTIONS = Number(process.env.PENNY_SOAK_CONNECTIONS ?? 1);
 
 const PATHS = [
   "/api/home",

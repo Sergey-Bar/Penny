@@ -15,7 +15,7 @@
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="lang.js?v=2"></script>
 <link rel="preload" as="image" href="demo/he/accounts.webp" imagesrcset="demo/he/accounts.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: light)">
-<link rel="stylesheet" href="assets/site.bundle.css?v=b2b5f0b7">
+<link rel="stylesheet" href="assets/site.bundle.css?v=40b9c653">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/feature-pension-savings.html">
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/feature-pension-savings.html">
@@ -30,7 +30,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: כל הכסף של הבית, במחשב שלכם">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-pension-savings.html","mainEntity":[{"@type":"Question","name":"מאילו גופים היתרות מסתנכרנות?","acceptedAnswer":{"@type":"Answer","text":"אלטשולר שחם, הפניקס, אקסלנס טרייד, כלל, הראל, מיטב, מנורה ומגדל."}},{"@type":"Question","name":"הגוף שלי לא ברשימה. מה עושים?","acceptedAnswer":{"@type":"Answer","text":"מייבאים את דוח הסוכן כקובץ JSON, והמוצרים נכנסים לנכסים עם השווי, דמי הניהול וההפקדות. מבנה הקובץ."}},{"@type":"Question","name":"אפשר לייבא את דוח המסלקה הפנסיונית?","acceptedAnswer":{"@type":"Answer","text":"לא. מייבאים דוח סוכן כקובץ JSON, ולא ישירות את הדוח מהמסלקה. יש מדריך נפרד לקריאת דוח המסלקה."}},{"@type":"Question","name":"זה ייעוץ פנסיוני?","acceptedAnswer":{"@type":"Answer","text":"לא. אתם רואים את הנתונים שלכם ומקבלים הערכות. זה לא שירות מורשה, וזה לא מחליף יועץ."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-pension-savings.html","mainEntity":[{"@type":"Question","name":"מאילו גופים היתרות מסתנכרנות?","acceptedAnswer":{"@type":"Answer","text":"אלטשולר שחם, הפניקס, אקסלנס טרייד, כלל, הראל, מיטב, מנורה ומגדל."}},{"@type":"Question","name":"הגוף שלי לא ברשימה. מה עושים?","acceptedAnswer":{"@type":"Answer","text":"מייבאים את דוח הסוכן כקובץ JSON, והמוצרים נכנסים לנכסים עם השווי, דמי הניהול וההפקדות. מבנה הקובץ."}},{"@type":"Question","name":"אפשר לייבא את דוח המסלקה הפנסיונית?","acceptedAnswer":{"@type":"Answer","text":"לא. מייבאים דוח סוכן כקובץ JSON, ולא ישירות את הדוח מהמסלקה. יש מדריך נפרד לקריאת דוח המסלקה."}},{"@type":"Question","name":"זה ייעוץ פנסיוני?","acceptedAnswer":{"@type":"Answer","text":"לא. אתם רואים את הנתונים שלכם ומקבלים הערכות. זה לא שירות מורשה, וזה לא מחליף יועץ."}},{"@type":"Question","name":"מאיפה מגיעות היתרות?","acceptedAnswer":{"@type":"Answer","text":"מסנכרון בתים נתמכים או מייבוא דוח סוכן ב-JSON."}},{"@type":"Question","name":"למה מוצר לא מתעדכן?","acceptedAnswer":{"@type":"Answer","text":"ייתכן שהוא לא מסונכרן, או שהדוח שממנו יובא ישן."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -128,14 +128,38 @@
     </div>
   </section>
 
-  <section class="tint" id="know">
+  <section class="step step-cards tint">
+    <div class="wrap">
+      <div class="cards cards-3">
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></div>
+          <h2>מתחת למכסה המנוע</h2>
+          <p>Penny מושכת יתרות מבתי הפנסיה הנתמכים או קוראת דוח סוכן ב-JSON. לכל מוצר נשמרים יתרה, תאריך שווי, דמי ניהול והפקדה חודשית, וכל פוליסה שבדוח נכנסת לביטוחים.</p>
+        <ul class="ticks"><li>חמישה בתים בסנכרון: Clal, הראל, מיטב, מנורה ומגדל.</li><li>דוח סוכן נבדק מול סכום הסיכום שלו (±2 ₪).</li><li>מוצר שסונכרן בעבר מתעדכן ולא מוכפל.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></div>
+          <h2>כללים ומקרי קצה</h2>
+          <p>הנתונים הם תמונת מצב, לא ייעוץ פנסיוני. אלה הגבולות שמנהלים את הציפייה.</p>
+        <ul class="ticks"><li>דוח PDF אינו נקרא; נדרש JSON שמתאים לדוגמה.</li><li>דמי ניהול חסרים מוצגים כ״לא ידוע״, לא כאפס.</li><li>יתרה מלפני כמה חודשים מסומנת בתאריך השווי שלה.</li><li>השוואת דמי ניהול היא מידע, לא קביעה שהמוצר יקר.</li></ul>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></div>
+          <h2>דוגמה</h2>
+          <p>יתרה 200,000 ₪, דמי ניהול 0.8% מול 0.5% בשוק. ההפרש השנתי הוא 600 ₪ לפני תשואה, וגדל לאורך שנים. <a href="docs-pension.html">לעומק: פנסיה</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="know">
     <div class="wrap narrow">
       <h2>טוב לדעת</h2>
       <ul class="ticks"><li>קובצי PDF של דוח הסוכן לא נקראים ישירות. כל כלי שמוציא את הנתונים ל-JSON במבנה שבדוגמה מתאים.</li><li>אי אפשר לייבא ישירות דוח מהמסלקה הפנסיונית. אפשר לייבא דוח סוכן כקובץ JSON, ויש מדריך נפרד לקריאת דוח המסלקה.</li><li>המחשבונים נותנים הערכה, לא ייעוץ פנסיוני.</li><li>הדוח נקרא ונשמר על המחשב שלכם, ושום דבר ממנו לא יוצא החוצה.</li></ul>
     </div>
   </section>
 
-  <section id="faq">
+  <section class="tint" id="faq">
     <div class="wrap narrow">
       <h2>שאלות ותשובות</h2>
       <div class="faq">
@@ -143,6 +167,22 @@
         <details><summary>הגוף שלי לא ברשימה. מה עושים?</summary><p>מייבאים את דוח הסוכן כקובץ JSON, והמוצרים נכנסים לנכסים עם השווי, דמי הניהול וההפקדות. <a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/pension-report.md">מבנה הקובץ</a>.</p></details>
         <details><summary>אפשר לייבא את דוח המסלקה הפנסיונית?</summary><p>לא. מייבאים דוח סוכן כקובץ JSON, ולא ישירות את הדוח מהמסלקה. יש מדריך נפרד לקריאת דוח המסלקה.</p></details>
         <details><summary>זה ייעוץ פנסיוני?</summary><p>לא. אתם רואים את הנתונים שלכם ומקבלים הערכות. זה לא שירות מורשה, וזה לא מחליף יועץ.</p></details>
+        <details><summary>מאיפה מגיעות היתרות?</summary><p>מסנכרון בתים נתמכים או מייבוא דוח סוכן ב-JSON.</p></details>
+        <details><summary>למה מוצר לא מתעדכן?</summary><p>ייתכן שהוא לא מסונכרן, או שהדוח שממנו יובא ישן.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="docs">
+    <div class="wrap">
+      <div class="head">
+        <h2>תיעוד קשור</h2>
+      </div>
+      <div class="feat-grid">
+        <a class="feat" href="docs-pension.html"><h3>פנסיה</h3><p>בתי פנסיה, יתרות, דוח סוכן ב-JSON, דמי ניהול מול השוק, מסלולים, קצבה מול היוון ופיצויים.</p></a>
+        <a class="feat" href="docs-retirement-tools.html"><h3>כלי פרישה</h3><p>דמי ניהול מול השוק, מדריך מסלקה, בחירת מסלול, קצבה מול היוון, פיצויים בעת מעבר עבודה וגשר לפרישה מוקדמת.</p></a>
+        <a class="feat" href="docs-investments-and-markets.html"><h3>השקעות ושווקים</h3><p>החזקות, שווי ומטבע, עלות ומיסים נדחים, מדדים ומטבעות, קרנות ו-ventures.</p></a>
+        <a class="feat" href="docs-glossary.html"><h3>מילון מונחים</h3><p>מונחים פיננסיים ומוצריים בעברית ובאנגלית, עם ההגדרה שמשמשת את Penny והקישור לעמוד העמוק.</p></a>
       </div>
     </div>
   </section>
@@ -175,7 +215,7 @@
     <nav class="foot-cols" aria-label="כותרת תחתונה">
       <details class="foot-col" open><summary role="heading" aria-level="2">פיצ'רים</summary><ul><li><a href="feature-bank-sync.html">סנכרון בנקים וכרטיסים</a></li><li><a href="feature-import-files.html">קבצים וייבוא</a></li><li><a href="feature-budgeting.html">תקציב ומעקבים</a></li><li><a href="feature-pension-savings.html">פנסיה וחיסכון</a></li><li><a href="feature-telegram-bot.html">בוט טלגרם</a></li><li><a href="feature-privacy-security.html">פרטיות ואבטחה</a></li><li><a href="features.html">כל הפיצ'רים</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">מוצר</summary><ul><li><a href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">הורדה והתקנה</a></li><li><a href="./#how">איך זה עובד</a></li><li><a href="./#demo">דמו</a></li><li><a href="compare.html#limits">מה עוד חסר</a></li><li><a href="faq.html">שאלות ותשובות</a></li></ul></details>
-      <details class="foot-col" open><summary role="heading" aria-level="2">משאבים</summary><ul><li><a href="guides.html">מדריכים</a></li><li><a href="help.html">עזרה ומשאבים</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">קוד פתוח</a></li><li><a href="./#contributors">תורמים</a></li><li><a href="./#architecture">מתחת למכסה המנוע</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">גרסאות ומה השתנה</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/CHANGELOG.md">מה חדש ב-2.0</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">מדריך ההתקנה המלא</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">חיבור סוכן AI ב-MCP</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">דיווח על תקלה</a></li></ul></details>
+      <details class="foot-col" open><summary role="heading" aria-level="2">משאבים</summary><ul><li><a href="guides.html">מדריכים</a></li><li><a href="docs.html">תיעוד מעמיק</a></li><li><a href="help.html">עזרה ומשאבים</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">קוד פתוח</a></li><li><a href="./#contributors">תורמים</a></li><li><a href="./#architecture">מתחת למכסה המנוע</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">גרסאות ומה השתנה</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/CHANGELOG.md">מה חדש ב-2.0</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">מדריך ההתקנה המלא</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">חיבור סוכן AI ב-MCP</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">דיווח על תקלה</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">משפטי</summary><ul><li><a href="privacy.html">פרטיות</a></li><li><a href="terms.html">תנאי שימוש</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md">אבטחה</a></li></ul></details>
     </nav>
     <nav class="foot-compare" aria-labelledby="foot-compare-title"><h2 id="foot-compare-title">השוואות</h2><ul><li><a href="compare-riseup.html">RiseUp</a></li><li><a href="compare-shavve.html">Shavve</a></li><li><a href="compare-moneytor.html">Moneytor</a></li><li><a href="compare-bank-app.html">אפליקציית הבנק</a></li><li><a href="compare-excel.html">Excel</a></li><li><a href="compare.html">כל ההשוואות</a></li></ul></nav>
