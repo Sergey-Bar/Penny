@@ -6,6 +6,7 @@ const input = document.querySelector("[data-docs-search]");
 const results = document.querySelector("[data-docs-results]");
 const status = document.querySelector("[data-docs-status]");
 const filters = document.querySelector("[data-docs-filters]");
+const suggest = document.querySelector("[data-docs-suggestions]");
 
 // A search result can deep-link to one question; open the details it lands on so the answer is visible.
 const openHashDetails = () => {
@@ -17,8 +18,122 @@ const openHashDetails = () => {
     // A hash that is not a valid selector is not one of ours.
   }
 };
-window.addEventListener("hashchange", openHashDetails);
-if (location.hash) openHashDetails();
+
+// The hub is one app shell with five panes: overview, guides, reference, answers and glossary.
+// Panes are in the DOM for search and no-JS readers, but only one is shown at a time.
+const tabButtons = [...document.querySelectorAll("[data-kb-tab]")];
+const tabBar = document.querySelector(".kb-tabs");
+const panels = [...document.querySelectorAll("[data-kb-panel]")];
+
+const panelFor = (name) => document.getElementById(`panel-${name}`);
+let activeTab = "overview";
+
+const activate = (name, { scroll = false, hash = true } = {}) => {
+  if (!panelFor(name)) return;
+  const changed = name !== activeTab;
+  activeTab = name;
+  for (const button of tabButtons) {
+    const on = button.dataset.kbTab === name;
+    button.setAttribute("aria-selected", String(on));
+    button.tabIndex = on ? 0 : -1;
+  }
+  for (const panel of panels) {
+    const on = panel.dataset.kbPanel === name;
+    panel.hidden = !on;
+    panel.classList.toggle("is-active", on);
+  }
+  if (hash && changed) history.pushState(null, "", `#${name}`);
+  if (scroll && tabBar) {
+    const top = tabBar.getBoundingClientRect().top + window.scrollY - 64;
+    window.scrollTo({ top, behavior: "smooth" });
+  }
+};
+
+const fromHash = () => {
+  const raw = location.hash.slice(1);
+  if (!raw) {
+    activate("overview", { hash: false });
+    return;
+  }
+  const hash = decodeURIComponent(raw);
+  if (hash.startsWith("faq-")) {
+    activate("answers", { hash: false });
+    const target = document.getElementById(hash);
+    if (target instanceof HTMLDetailsElement) target.open = true;
+    requestAnimationFrame(() => target?.scrollIntoView({ block: "start" }));
+    return;
+  }
+  if (hash === "quick") {
+    activate("overview", { hash: false });
+    requestAnimationFrame(() =>
+      document.getElementById("quick")?.scrollIntoView({ block: "start" }),
+    );
+    return;
+  }
+  if (hash === "search") return;
+  if (["overview", "guides", "reference", "answers", "glossary"].includes(hash))
+    activate(hash, { hash: false });
+};
+
+for (const button of tabButtons) {
+  button.addEventListener("click", () =>
+    activate(button.dataset.kbTab, { scroll: true, hash: true }),
+  );
+  button.addEventListener("keydown", (event) => {
+    const at = tabButtons.indexOf(button);
+    let next = null;
+    if (event.key === "ArrowRight") next = tabButtons[(at + 1) % tabButtons.length];
+    if (event.key === "ArrowLeft")
+      next = tabButtons[(at - 1 + tabButtons.length) % tabButtons.length];
+    if (event.key === "Home") next = tabButtons[0];
+    if (event.key === "End") next = tabButtons[tabButtons.length - 1];
+    if (!next) return;
+    event.preventDefault();
+    next.focus();
+    activate(next.dataset.kbTab, { hash: true });
+  });
+}
+
+for (const link of document.querySelectorAll("[data-kb-tab-link]")) {
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    activate(link.dataset.kbTabLink, { scroll: true, hash: true });
+  });
+}
+
+window.addEventListener("hashchange", () => {
+  openHashDetails();
+  fromHash();
+});
+window.addEventListener("popstate", fromHash);
+if (location.hash) {
+  openHashDetails();
+  fromHash();
+}
+
+// The answers pane has a sticky topic rail; keep it in sync with what is on screen.
+const topicLinks = [...document.querySelectorAll("[data-kb-topic-link]")];
+const topicSections = [...document.querySelectorAll(".kb-answers-main .dx-topic")];
+if (topicLinks.length && topicSections.length && "IntersectionObserver" in window) {
+  const setCurrent = (id) => {
+    for (const link of topicLinks) {
+      if (link.dataset.kbTopicLink === id) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    }
+  };
+  const observer = new IntersectionObserver(
+    (entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (visible[0]) setCurrent(visible[0].target.id);
+    },
+    { rootMargin: "-18% 0px -68% 0px", threshold: 0 },
+  );
+  for (const section of topicSections) observer.observe(section);
+  for (const link of topicLinks)
+    link.addEventListener("click", () => setCurrent(link.dataset.kbTopicLink));
+}
 
 if (input && results) {
   const lang = document.documentElement.lang || "he";
@@ -117,6 +232,7 @@ if (input && results) {
     results.hidden = true;
     results.replaceChildren();
     if (filters) filters.hidden = true;
+    if (suggest) suggest.hidden = input.value.trim().length > 0;
   };
 
   const showFilters = (show) => {
@@ -191,7 +307,19 @@ if (input && results) {
   };
 
   input.addEventListener("focus", () => void load());
-  input.addEventListener("input", debounce);
+  input.addEventListener("input", () => {
+    if (suggest) suggest.hidden = input.value.trim().length > 0;
+    debounce();
+  });
+  if (suggest)
+    suggest.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-docs-suggest]");
+      if (!button) return;
+      input.value = button.dataset.docsSuggest || "";
+      suggest.hidden = true;
+      void run();
+      input.focus();
+    });
   input.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       input.value = "";

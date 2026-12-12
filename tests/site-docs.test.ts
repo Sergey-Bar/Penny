@@ -229,7 +229,9 @@ describe("generated documentation site", () => {
       expect(html).toContain('id="reference"');
       expect(html).toContain('id="answers"');
       expect(html).toContain('id="glossary"');
-      expect(html).toContain('class="kb-bar"');
+      expect(html).toContain('class="kb-tabs"');
+      expect(html).toContain('data-kb-panel="overview"');
+      expect(html).toContain('data-kb-panel="answers"');
       expect(html).toContain("data-docs-filter");
       for (const guide of guides) {
         expect(html, `${lang} ${guide.slug} card`).toContain(`guide-${guide.slug}.html`);
@@ -241,6 +243,16 @@ describe("generated documentation site", () => {
           expect(html, `${lang} ${topic.id}-${i} question`).toContain(q);
         });
     }
+  });
+
+  it("ships the documentation stylesheet inside the shared bundle", () => {
+    const css = readFileSync(path.join(site, "assets", "site-docs.css"), "utf8");
+    expect(css.length).toBeGreaterThan(10000);
+    for (const selector of [".dx-layout", ".kb-hero", ".kb-tabs", ".kb-answers-layout"])
+      expect(css, selector).toContain(selector);
+    const bundle = readFileSync(path.join(site, "assets", "site.bundle.css"), "utf8");
+    expect(bundle).toContain(".kb-hero");
+    expect(bundle).toContain(".dx-layout");
   });
 
   it("puts the documentation tab in the main navigation", () => {
