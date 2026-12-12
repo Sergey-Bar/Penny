@@ -8,14 +8,24 @@ import { ProfileGate } from "@/components/profiles/profile-gate";
 import { onboardingStep } from "@/server/lib/onboarding";
 import { activeWorkspaceId } from "@/server/lib/active-workspace";
 import { HOME_VIEW_COOKIE, homeViewFrom } from "@/lib/home-view";
-import { isAutopilotEnabled } from "@/server/lib/feature-flags";
+import { isAutopilotEnabled, isFeatureEnabled } from "@/server/lib/feature-flags";
+import { getOnboardingProgress, onboardingChecklist } from "@/server/db/queries/onboarding";
+import { hasFinancialData } from "@/server/db/queries/home";
 
 export const dynamic = "force-dynamic";
 
 /** The only Home. `?view=today|focus|full` selects the saved view; old /today and /focus redirect here. */
 export default async function Home({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   // A new install (or one that stopped half way) goes to first-run onboarding; it can be skipped from there.
-  if (onboardingStep(await activeWorkspaceId())) redirect("/setup");
+  const workspaceId = await activeWorkspaceId();
+  if (onboardingStep(workspaceId)) redirect("/setup");
+  const initialOnboarding = {
+    workspaceId,
+    enabled: isFeatureEnabled(workspaceId, "onboarding_v2"),
+    progress: getOnboardingProgress(workspaceId),
+    checklist: onboardingChecklist(workspaceId),
+  };
+  const initialFresh = !hasFinancialData(workspaceId);
   const params = await searchParams;
   const remembered = (await cookies()).get(HOME_VIEW_COOKIE)?.value;
   const view = homeViewFrom(params.view ?? remembered ?? (isAutopilotEnabled() ? "today" : null));
@@ -34,7 +44,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   return (
     <AppShell>
       <ProfileGate />
-      <HomePage focus={view === "focus"} />
+      <HomePage
+        focus={view === "focus"}
+        initialOnboarding={initialOnboarding}
+        initialFresh={initialFresh}
+      />
     </AppShell>
   );
 }

@@ -34,11 +34,14 @@ export function SimpleHome({
   cardOnly,
   extra,
   heroAside,
+  initialFresh = false,
 }: {
   name?: string | null;
   cardOnly?: boolean;
   /** Shown under the bank balance (Advanced mode puts its next step here). */ extra?: React.ReactNode;
   /** Beside the forecast figure, at the end side (visual left in Hebrew); shrinks on phones. */ heroAside?: React.ReactNode;
+  /** The server already knows this workspace has no financial data, so the first paint is final. */
+  initialFresh?: boolean;
 }) {
   const formatCurrency = useMoney();
   const t = useTranslations("home.simple");
@@ -139,6 +142,7 @@ export function SimpleHome({
     : [];
 
   // A new household has nothing to show yet: one card that says how to begin, instead of a page of zeros.
+  if (initialFresh) return <FreshHome cardOnly={cardOnly} extra={extra} />;
   const fresh =
     offset === 0 &&
     homeQuery.isSuccess &&
