@@ -2,49 +2,14 @@
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Forward } from "@/components/ui/dir-chevron";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useId, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Wallet } from "lucide-react";
 
-export interface EmptyStateProps {
-  title: ReactNode;
-  description?: ReactNode;
-  action?: ReactNode;
-  icon?: ReactNode;
-  /** "status" for an empty result, "alert" for a failure. */
-  role?: "status" | "alert";
-  className?: string;
-}
-
-/** One inline empty/failure block: title, optional hint, optional action, correct live role. */
-export function EmptyState({
-  title,
-  description,
-  action,
-  icon,
-  role = "status",
-  className,
-}: EmptyStateProps) {
-  const id = useId();
-  return (
-    <div
-      role={role}
-      aria-labelledby={id}
-      className={`flex flex-col items-center rounded-xl border border-dashed border-border px-5 py-8 text-center ${className ?? ""}`}
-    >
-      <span className="mb-3 text-muted-foreground" aria-hidden>
-        {icon ?? <Wallet className="size-6" />}
-      </span>
-      <p id={id} className="text-sm font-medium">
-        {title}
-      </p>
-      {description && <p className="mt-1 max-w-md text-sm text-muted-foreground">{description}</p>}
-      {action && <div className="mt-4">{action}</div>}
-    </div>
-  );
-}
+export { EmptyState };
 
 export interface QueryStateProps {
   loading?: boolean;
@@ -92,6 +57,7 @@ export function QueryState({
       errorState ?? (
         <EmptyState
           role="alert"
+          icon={<Wallet className="size-6" />}
           title={t("error")}
           description={t("errorHint")}
           action={
@@ -108,7 +74,12 @@ export function QueryState({
   if (empty)
     return (
       emptyState ?? (
-        <EmptyState title={t("periodTitle")} description={t("periodHint")} className={className} />
+        <EmptyState
+          icon={<Wallet className="size-6" />}
+          title={t("periodTitle")}
+          description={t("periodHint")}
+          className={className}
+        />
       )
     );
   if (stale)

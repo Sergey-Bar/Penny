@@ -1,7 +1,7 @@
 import "server-only";
 
 import { fetchExternal } from "@/server/lib/fetch-external";
-import { isNewer, parseVersion } from "@/lib/version";
+import { compareSemver, isNewer, parseSemver } from "@/lib/version";
 
 export { isNewer } from "@/lib/version";
 
@@ -25,6 +25,8 @@ const NAME = /^[A-Za-z0-9._-]+$/;
 export async function checkForUpdate(opts: {
   repo: string;
   current: string;
+  /** Opt-in beta channel: includes pre-releases and compares with full semver precedence. */
+  includePrerelease?: boolean;
   fetchFn?: typeof fetch;
 }): Promise<UpdateInfo | null> {
   const [owner, name, ...rest] = opts.repo.split("/");
@@ -34,25 +36,54 @@ export async function checkForUpdate(opts: {
     !name ||
     !OWNER.test(owner) ||
     !NAME.test(name) ||
-    !parseVersion(opts.current)
+    !parseSemver(opts.current)
   )
     return null;
+  const fetchFn = opts.fetchFn ?? fetchExternal;
+  const releaseUrl = (tag: string) =>
+    `https://github.com/${owner}/${name}/releases/tag/${encodeURIComponent(tag)}`;
   try {
-    const res = await (opts.fetchFn ?? fetchExternal)(
-      `https://api.github.com/repos/${owner}/${name}/releases/latest`,
-      {
-        headers: { Accept: "application/vnd.github+json" },
-        signal: AbortSignal.timeout(10_000),
-      },
-    );
+    if (opts.includePrerelease) {
+      const res = await fetchFn(
+        `https://api.github.com/repos/${owner}/${name}/releases?per_page=30`,
+        {
+          headers: { Accept: "application/vnd.github+json" },
+          signal: AbortSignal.timeout(10_000),
+        },
+      );
+      if (!res.ok) return null;
+      const releases = (await res.json()) as {
+        tag_name?: string;
+        draft?: boolean;
+        html_url?: string;
+      }[];
+      if (!Array.isArray(releases)) return null;
+      let best: { tag: string; url: string } | null = null;
+      for (const release of releases) {
+        const tag = release.tag_name;
+        if (release.draft || !tag || compareSemver(tag, opts.current) <= 0) continue;
+        if (!best || compareSemver(tag, best.tag) > 0) {
+          best = { tag, url: release.html_url || releaseUrl(tag) };
+        }
+      }
+      if (!best) return null;
+      return {
+        current: opts.current,
+        latest: best.tag.replace(/^v/, ""),
+        url: best.url,
+      };
+    }
+    const res = await fetchFn(`https://api.github.com/repos/${owner}/${name}/releases/latest`, {
+      headers: { Accept: "application/vnd.github+json" },
+      signal: AbortSignal.timeout(10_000),
+    });
     if (!res.ok) return null;
     const tag = ((await res.json()) as { tag_name?: string }).tag_name ?? "";
     if (!isNewer(tag, opts.current)) return null;
-    const latest = tag.replace(/^v/, "");
     return {
       current: opts.current,
-      latest,
-      url: `https://github.com/${owner}/${name}/releases/tag/${encodeURIComponent(tag)}`,
+      latest: tag.replace(/^v/, ""),
+      url: releaseUrl(tag),
     };
   } catch {
     return null;

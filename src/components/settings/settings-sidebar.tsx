@@ -203,6 +203,12 @@ export const SETTINGS_GROUPS: NavGroup[] = [
         Icon: Database,
         match: (p) => p.startsWith("/settings/data"),
       },
+      {
+        href: "/settings/releases",
+        labelKey: "releases",
+        Icon: ScrollText,
+        match: (p) => p.startsWith("/settings/releases"),
+      },
     ],
   },
 ];

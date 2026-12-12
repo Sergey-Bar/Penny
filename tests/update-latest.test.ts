@@ -33,7 +33,9 @@ import {
   currentInstall,
   latestUpdate,
   resetUpdateCache,
+  setUpdateChannelSetting,
   setUpdateCheckSetting,
+  updateChannelSetting,
   updateCheckSetting,
   updatesEnabled,
 } from "@/server/update/latest";
@@ -79,6 +81,16 @@ describe("update settings", () => {
     expect(updatesEnabled()).toBe(true);
   });
 
+  it("reads and writes the stable/beta channel and clears the cache on change", () => {
+    expect(updateChannelSetting()).toBe("stable");
+    mocks.getGlobalSetting.mockImplementation((key: string) =>
+      key === "update_channel" ? "beta" : undefined,
+    );
+    expect(updateChannelSetting()).toBe("beta");
+    setUpdateChannelSetting("beta");
+    expect(mocks.setGlobalSetting).toHaveBeenCalledWith("update_channel", "beta");
+  });
+
   it("reports the install kind", () => {
     mocks.installKind.mockImplementation((value) => value ?? "source");
     expect(currentInstall()).toBe("source");
@@ -100,11 +112,25 @@ describe("update settings", () => {
     expect(mocks.checkForUpdate).toHaveBeenCalledWith({
       repo: "Sergey-Bar/Penny",
       current: expect.any(String),
+      includePrerelease: false,
     });
 
     const second = await latestUpdate();
     expect(second).toEqual(first);
     expect(mocks.checkForUpdate).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks for pre-releases and marks the beta channel", async () => {
+    mocks.getGlobalSetting.mockImplementation((key: string) =>
+      key === "update_channel" ? "beta" : undefined,
+    );
+    const info = await latestUpdate();
+    expect(info).toMatchObject({ channel: "beta" });
+    expect(mocks.checkForUpdate).toHaveBeenCalledWith({
+      repo: "Sergey-Bar/Penny",
+      current: expect.any(String),
+      includePrerelease: true,
+    });
   });
 
   it("returns null when the check finds no newer release", async () => {
@@ -124,6 +150,7 @@ describe("update settings", () => {
     expect(mocks.checkForUpdate).toHaveBeenLastCalledWith({
       repo: "Sergey-Bar/Penny",
       current: "1.2.0",
+      includePrerelease: false,
     });
   });
 });

@@ -31,6 +31,13 @@ jobs:
       - run: npm run lint
       # The committed OpenAPI document must match the route manifest.
       - run: npm run check:openapi
+      # ARCH-01: runtime import cycles and cross-layer value imports are ratcheted, never silently added.
+      - run: npm run check:architecture
+      - run: npm run check:complexity
+      # The 2027 register stays mirrored to live GitHub issues.
+      - run: npm run check:issues
+        env:
+          GH_TOKEN: ${{ github.token }}
       # A PR may not remove an endpoint or change a shape without a version note.
       - name: OpenAPI breaking changes
         if: github.event_name == 'pull_request'

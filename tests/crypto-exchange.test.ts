@@ -170,8 +170,7 @@ describe("crypto read-only adapter", () => {
            WHERE workspace_id = ? AND note = ?`,
         )
         .get(workspaceId, `bank-securities:crypto:41:${accountNumber}:${code}`) as
-        | { id: number; quantity: number | null; manualValue: number | null }
-        | undefined;
+        { id: number; quantity: number | null; manualValue: number | null } | undefined;
 
     // Before Kraken's suffixed codes were merged, the staked balance synced as its own ETH2 holding.
     saveBankSecurities(

@@ -733,7 +733,7 @@ export async function runAllWorkspaces(
       summaries.push(summary);
     }
     // Telegram feedback must never fail or slow the sync itself.
-    void import("../bot/index")
+    void import("../bot/feedback-send")
       .then(async (m) => {
         await m.sendSpendFeedback(since);
         // A manual sync shows its errors on screen; a scheduled one has nobody watching.

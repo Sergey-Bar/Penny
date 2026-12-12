@@ -8,11 +8,23 @@ const ledgerPath = resolve(root, "docs/qa/v2-issue-ledger.json");
 const registerPath = resolve(root, "docs/roadmap/issues-2027.json");
 const repo = process.env.PENNY_ISSUE_REPO || "Sergey-Bar/Penny";
 const coverageOnly = process.argv.includes("--coverage-only");
+const releaseIndex = process.argv.indexOf("--release");
+const releaseMilestone = releaseIndex >= 0 ? process.argv[releaseIndex + 1] : null;
+const strictClosure = process.argv.includes("--strict-closure");
 const phaseEpicKeys = ["EPIC-P0", "EPIC-P1", "EPIC-P2", "EPIC-P3", "EPIC-P4", "EPIC-P5", "EPIC-P6"];
 
 function fail(message) {
   console.error(`check:issues: ${message}`);
   process.exit(1);
+}
+
+if (releaseIndex >= 0 && !releaseMilestone)
+  fail("--release requires a milestone, for example: --release v2.1");
+
+/** A closed issue must carry a visible evidence section, not only a state change. */
+function hasClosureEvidence(issue) {
+  const body = typeof issue.body === "string" ? issue.body : "";
+  return /(?:^|\n)#{1,6}\s*Closure evidence\b/i.test(body) || /<!--\s*closure-evidence/i.test(body);
 }
 
 let ledger;
@@ -101,7 +113,7 @@ try {
       "--limit",
       "1000",
       "--json",
-      "number,state,title,labels,milestone",
+      "number,state,title,labels,milestone,body",
     ],
     { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 },
   );
@@ -164,6 +176,7 @@ if (register) {
     }
   }
   const problems = [];
+  const warnings = [];
   const registerIds = new Set(register.issues.map((issue) => issue.id));
   for (const issue of register.issues) {
     for (const canonical of issue.duplicateOf || []) {
@@ -178,11 +191,22 @@ if (register) {
     }
     const liveIssue = found[0];
     const isDuplicate = (issue.duplicateOf || []).length > 0;
-    const expectedState = isDuplicate ? "CLOSED" : "OPEN";
-    if (liveIssue.state !== expectedState) {
+    const isEpic = issue.id.startsWith("EPIC-");
+    const inRelease = releaseMilestone !== null && issue.milestone === releaseMilestone;
+    if (isDuplicate && liveIssue.state !== "CLOSED") {
+      problems.push(`${issue.id} #${liveIssue.number} is a duplicate but not closed`);
+    }
+    // The register is a living backlog: an active gap may be open or closed. A release is the
+    // stronger contract: every non-epic gap in that milestone must be closed with evidence.
+    if (!isDuplicate && releaseMilestone && inRelease && !isEpic && liveIssue.state !== "CLOSED") {
       problems.push(
-        `${issue.id} #${liveIssue.number} is ${liveIssue.state}, expected ${expectedState}`,
+        `${issue.id} #${liveIssue.number} is open in milestone ${releaseMilestone}; close it with evidence before the release`,
       );
+    }
+    if (!isDuplicate && liveIssue.state === "CLOSED" && !hasClosureEvidence(liveIssue)) {
+      const message = `${issue.id} #${liveIssue.number} is closed without a "Closure evidence" section`;
+      if (strictClosure) problems.push(message);
+      else if (releaseMilestone && inRelease) warnings.push(message);
     }
     const names = new Set((liveIssue.labels || []).map((label) => label.name));
     for (const required of [
@@ -210,8 +234,14 @@ if (register) {
   if (problems.length > 0) {
     fail(`2027 register mismatch:\n- ${problems.slice(0, 20).join("\n- ")}`);
   }
+  if (warnings.length > 0) {
+    console.warn(
+      `check:issues: warnings (use --strict-closure to fail):\n- ${warnings.slice(0, 20).join("\n- ")}`,
+    );
+  }
+  const suffix = releaseMilestone ? `; release ${releaseMilestone} has no open non-epic issue` : "";
   console.log(
-    `check:issues: ok — ${ledger.issues.length} historical issues mirrored, 2027 register ${register.issues.length} issues and ${phaseEpicKeys.length} epics mirrored; ${open.length} open issues are registered or historical`,
+    `check:issues: ok — ${ledger.issues.length} historical issues mirrored, 2027 register ${register.issues.length} issues and ${phaseEpicKeys.length} epics mirrored; ${open.length} open issues are registered or historical${suffix}`,
   );
 } else {
   console.log(

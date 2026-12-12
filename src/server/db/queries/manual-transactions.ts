@@ -6,11 +6,11 @@ import { assertCanonicalAmount } from "@/lib/money-contract";
 import { normalizeMerchant } from "@/lib/merchant-normalize";
 import { isValidOwner, normalizeTag } from "@/lib/tags";
 import { EditError } from "@/server/db/queries/transaction-edits";
-import { CAPTURED_PREFIX } from "@/server/db/queries/captured-charges";
 import { cleanDependencies } from "@/server/db/queries/imports";
 import { unlinkPayback } from "@/server/db/queries/paybacks";
 import { processFileCleanup } from "@/server/db/queries/receipts";
 import { softDeleteTransaction } from "@/server/db/queries/transactions";
+import { CAPTURED_PREFIX } from "./captured-charges";
 
 /** Rows the user typed in (cash wallet or the add sheet). Everything else came from a bank/file and would return on the next sync. */
 export const MANUAL_PROVIDERS = ["cash", "manual"];
