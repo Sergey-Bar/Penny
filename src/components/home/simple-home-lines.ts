@@ -28,7 +28,7 @@ export type LineLabels = {
   offExpenses: string;
 };
 
-export function overLine(line: LineView) {
+function overLine(line: LineView) {
   return !!line.showLeft && line.expected > 0 && line.spent > line.expected;
 }
 
