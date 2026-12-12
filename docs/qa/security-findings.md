@@ -7,6 +7,9 @@ product, and a re-test command.
 
 Last reviewed: 2026-12-10.
 
+Trivy image/fs/config scans and ZAP are internal security evidence. They are not an adversarial
+penetration test; that remains an external gate owned by the maintainer (see `MKT-03`).
+
 ## Export before the release gate
 
 Exported on 2026-12-02 with the maintainer token (`gh auth status`: account `Sergey-Bar`). A fresh
@@ -42,7 +45,7 @@ in `qa/reports/` (ignored) or reference the GitHub URL.
 | ZAP baseline              | 10019 `/welcome` Content-Type                             | Low      | 307 redirect on `/welcome`                                                                                      | No body exists on a redirect, so an absent Content-Type is correct                    | Reviewed 2026-12-06 on the built container; re-test `zap-baseline.py` against `/welcome`                                  | Accept (documented) | Security owner | 2027-03-01 |
 | ZAP baseline              | 10031 query-param reflection                              | Medium   | `/settings/connections?tab=…`, `/setup?step=…`                                                                  | React escapes both values into attributes; ZAP cannot prove context                    | Reviewed 2026-12-06; targeted URL regex in `security/zap/rules.tsv`; re-test the two routes and inspect the rendered DOM | Accept (documented) | Security owner | 2027-03-01 |
 | ZAP API (safe baseline)   | no findings                                               | -        | OpenAPI surface                                                                                                | -                                                                                    | 2026-12-02 Docker run with `-S`: 0 FAIL / 0 WARN / 120 PASS; active scan remains out of scope for v1.1.1             | Closed             | Security owner | -          |
-| ZAP active scan           | not scheduled in v1.1.1                                   | Medium   | Web surface                                                                                                    | Unknown until run                                                                    | `security-dynamic.yml` API job now uses `-S`; schedule an active scan before the next major                          | Accept (documented) | Security owner | 2027-03-01 |
+| ZAP active scan | nightly active scan scheduled | Medium | Web surface | No active finding yet; the job fails on a real FAIL | security-dynamic.yml zap-active, nightly artifact | Closed | Security owner | - |
 | GitHub Dependabot         | 18 alerts (all `tar`/`minimatch`), cleared by the overrides | High/Med | `package-lock.json`, dependency scope **development**                                                          | No: build/packaging tools only, never shipped to a user                              | `tar@8.0.5`, `minimatch@11.0.10`; GitHub closes after the dependency-graph rescan of the fixed lockfile              | Fixed              | Build owner    | -          |
 | GitHub Code Scanning      | 0 open alerts                                            | -        | CodeQL                                                                                                         | -                                                                                    | `gh api --paginate repos/Sergey-Bar/Penny/code-scanning/alerts?state=open` returned `[[]]` on 2026-12-02              | Closed             | Maintainer     | -          |
 | GitHub Secret Scanning    | 0 open alerts                                            | -        | Secrets                                                                                                        | -                                                                                    | `gh api --paginate repos/Sergey-Bar/Penny/secret-scanning/alerts?state=open` returned `[[]]` on 2026-12-02            | Closed             | Maintainer     | -          |
@@ -107,6 +110,37 @@ There is no patched 7.x, and forcing glob 14/15 would break these tools' glob 7 
 (`rimraf@2` calls `glob.sync`), so the alert is dismissed as **not_used** rather than overridden.
 Re-test with `npm ls glob --all`, and remove the acceptance once the parents move to glob
 `>= 14.0.6`.
+
+## Cache-stale runtime image scan (2026-12-12)
+
+Trivy scanned the cached local `penny-demo:test` image and reported 16 High in Debian base packages
+and 28 High in the npm copy that the runtime image removes. The image was stale: the runtime layer
+was reused from a build before the current `apt-get upgrade` and `rm -rf /usr/local/lib/node_modules/npm`
+steps, so the scan did not describe the current Dockerfile.
+
+Rebuilt the runtime stage with `docker build --no-cache-filter runtime -t penny:trivy2 .`. The log
+installed `libc6 2.36-9+deb12u15`, `libdbus-1-3 1.14.10-1~deb12u2`, `libtiff6 4.5.0-6+deb12u5`,
+`util-linux 2.38.1-5+deb12u4` and `chromium 156.0.8078.149-1~deb12u1`. A Trivy image scan of the
+rebuilt `penny:trivy2` returned no High/Critical findings and no `CVE-` rows. A filesystem scan of
+`package-lock.json` (production dependencies) and a Trivy config scan of the Dockerfile were also
+clean.
+
+Fix: `security:image` and `security:trivy:image` now pass `--no-cache` so a local or self-hosted
+runner cannot reuse a runtime layer with stale Debian packages. The release workflow builds on a
+clean hosted runner and scans the fresh `penny:release` image.
+
+This is internal scanner evidence, not an external penetration test. The limitation is recorded in
+`docs/qa/asvs-l2.md`.
+
+## ZAP baseline (2026-12-12)
+
+Ran the official `zaproxy/zap-stable` baseline against the production build with
+`PENNY_ALLOWED_HOSTS=host.docker.internal`: 281 URLs, 0 FAIL, 0 WARN and 8 documented IGNORE rows
+(307 redirects, React-escaped query reflections, intentional `no-store`, required
+`style-src unsafe-inline`, static-asset timestamps, fingerprinting and COEP). Artifact:
+`qa/reports/zap-baseline.json`. The API scan imported 230 URLs with 0 FAIL, 0 WARN and one
+documented private-IP IGNORE; artifact `qa/reports/zap-api.json`. The active scan remains a CI
+artifact from the disposable app.
 
 ## Gate rules
 

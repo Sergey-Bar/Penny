@@ -1,4 +1,4 @@
-import type { StoryCard } from "./recap-story";
+import type { StoryCard } from "./story-card";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 

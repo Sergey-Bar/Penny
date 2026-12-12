@@ -1,9 +1,11 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { PlayCircle, RefreshCw, Sparkles } from "lucide-react";
+import { Forward } from "@/components/ui/dir-chevron";
 import { markProfileChosen } from "@/components/layout/workspace-switcher";
 import { startDemo, useDemoState } from "@/lib/demo";
 import { Button } from "@/components/ui/button";
@@ -76,6 +78,15 @@ export function AboutCard() {
                     : t("updatesDisabled")}
             </span>
           )}
+        </SettingRow>
+        <SettingRow label={t("releaseCenter")} hint={t("releaseCenterHint")}>
+          <Link
+            href="/settings/releases"
+            className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            {t("openReleases")}
+            <Forward />
+          </Link>
         </SettingRow>
       </SettingList>
       {demoState.data?.available && !demoState.data.active && (

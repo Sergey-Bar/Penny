@@ -10,6 +10,7 @@ import {
 } from "@/server/db/queries/bank-credentials";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { BANK_PROVIDERS } from "@/lib/types";
+import { writeAudit } from "@/server/audit/audit";
 
 function parseCredentialId(id: string): number | null {
   const credentialId = Number(id);
@@ -103,6 +104,18 @@ export const PATCH = handle(
       updateCredentialField(workspaceId, credentialId, "otpLongTermToken", null);
     }
 
+    writeAudit({
+      workspaceId,
+      actor: "user",
+      action: "credential.update",
+      entityType: "bank_credentials",
+      entityId: String(credentialId),
+      after: {
+        requiresManualTwoFactor:
+          typeof body.requiresManualTwoFactor === "boolean" ? body.requiresManualTwoFactor : null,
+        resetTwoFactorToken: body.resetTwoFactorToken === true,
+      },
+    });
     return NextResponse.json({ success: true });
   },
 );
@@ -117,7 +130,18 @@ export const DELETE = handle(
       return NextResponse.json({ error: "invalid id" }, { status: 400 });
     }
 
+    const meta = getBankCredentialMeta(workspaceId, credentialId);
     deleteBankCredentials(workspaceId, credentialId);
+    if (meta) {
+      writeAudit({
+        workspaceId,
+        actor: "user",
+        action: "credential.delete",
+        entityType: "bank_credentials",
+        entityId: String(credentialId),
+        before: { provider: meta.provider, label: meta.label },
+      });
+    }
     return NextResponse.json({ success: true });
   },
 );

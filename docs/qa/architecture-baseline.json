@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-11",
+  "note": "Known runtime cycles allowed until ARCH-01 closes. A new cycle fails the gate; removing one is welcome and should be reflected here.",
+  "cycles": [],
+  "violations": []
+}

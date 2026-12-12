@@ -1,6 +1,6 @@
 # Penny v2.0.0 release record
 
-**Status:** in progress · **Branch:** `release/v2.0.0` from signed tag `v1.4.0` (`a753bcf1`)
+**Status:** published 2026-12-10; pending evidence carried into v2.1 · **Branch:** `release/v2.0.0` from signed tag `v1.4.0` (`a753bcf1`)
 **Target:** v2.0.0 · **Plan:** `1796688094640-penny-v2-premium-comprehensive.md`
 **Claim:** engineering/design 10/10 against the automated gate matrix below. Never "market 10/10".
 
@@ -32,6 +32,11 @@ is green: 6,539 unit tests passed / 1 skipped, 328 component tests passed, serve
 evidence, completeness, export-wipe and roadmap-sync gates green. The remaining Pending rows
 (visual, a11y, performance, reliability, install matrix) have not been run by this session, and
 `check:issues` still needs the GitHub mirror. External dependencies D1-D6 block the tag.
+
+**Post-publication note (2026-12-11):** the signed tag `v2.0.0` and the GitHub release are
+published. The Pending rows above are not retroactively green; they are carried into
+`docs/qa/v2.1-release.md` and must be proved on the next release candidate. Do not rewrite the
+published tag, release notes or download links.
 
 ## Published v2.0.0 (2026-12-10)
 

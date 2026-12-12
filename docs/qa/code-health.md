@@ -7,15 +7,17 @@ coverage, Sonar, knip and the diff-coverage gate still fail a regression.
 
 | Metric | Value | Source |
 | ------ | ----- | ------ |
-| Source files | 1,206 | `health:report` |
-| Source lines | 178,769 | `health:report` |
+| Source files | 1,215 | `health:report` |
+| Source lines | 179,210 | `health:report` |
 | Server coverage | 96.05 statements / 90.13 branches / 97.17 functions / 97.60 lines | `qa:all` 2026-12-10 |
 | Component coverage | floor enforced separately | `test:coverage:components` |
 | Mutation score | 92.88 total / 93.18 covered, break at 90 | `mutation.yml`, `docs/qa/release.md` |
 | SonarQube | Quality Gate PASSED, 0 open issues, 0 bugs, 0 vulnerabilities, 0 code smells | `qa/reports/sonar-summary.json` |
 | Duplicated lines | 4.6% (budget 5%) | Sonar, 2026-12-05 |
 | Unused files/exports/deps | 0 | `knip` |
-| Import cycles | 9 detected (including type-only and self edges) | `health:report` |
+| Import cycles | 0 | `health:report`, `check:cycles` |
+| Architecture gate | 0 runtime cycles, 0 boundary violations | `check:architecture` |
+| Complexity ratchet | 21 known offenders, 0 growth, no new offender | `check:complexity` |
 | Bundle budget | not measured; tracked by FE-03 | FE-03 |
 
 ## Largest files
@@ -43,12 +45,31 @@ Decision tokens (`if`/`case`/`while`/`for`/`&&`/`||`/`?`) per file, not cyclomat
 
 A new branch in the top two needs a small extracted helper and a test, not a deeper function.
 
-## Known cycles and ownership
+## Cycles and ownership
 
-`health:report` lists the exact edges. The current set is dominated by type-only or barrel imports
-(`kids`/`plan`, `tips-data`/`tips`, recap card/story, bot/sync activity and the db bootstrap). They
-do not create a runtime second truth, but they are tracked by ARCH-01; a new runtime cycle is a
-blocker until the edge is moved to `src/lib/types` or an explicit port.
+The report is now at **0 import cycles**, including type-only and self edges. ARCH-01 removed the
+last five runtime cycles and the three type-only ones:
+
+- `projectBalance` moved to `src/lib/projection.ts` (`kids` and `plan` no longer point at each other).
+- `getNextRunAt` and `readSettings` moved to `src/server/sync/next-run.ts`.
+- `CAPTURED_PREFIX` and `matchCapturedCharges` moved to
+  `src/server/db/queries/captured-charges.ts`.
+- `SEED_CATEGORIES` moved to `src/server/db/seed-categories.ts`.
+- `StoryCard` moved to `src/components/recap/story-card.ts`.
+- tip vocabulary moved to `src/lib/tips-types.ts`.
+- `sendSpendFeedback` and `sendSyncAlerts` moved to `src/server/bot/feedback-send.ts`, so the
+  bot/sync dynamic edge no longer closes a cycle.
+
+The gate is `npm run check:architecture` and `npm run check:cycles`. It reads
+`docs/qa/architecture-baseline.json`, currently empty. A new runtime cycle or value edge across a
+forbidden boundary fails the build; a type-only import may cross a boundary because it is erased at
+build time. See `docs/architecture/domains.md` for the domain map and allowed edges.
+
+`npm run check:complexity` is the ARCH-02/UX-10 ratchet. A page has a 600-line budget, a component
+600 and any other source file 1,000. The 21 current files over budget are recorded in
+`docs/qa/complexity-baseline.json`; a new offender fails, a known file may not grow, and removing
+one is welcome. The budget is deliberately a line-count proxy, not a complexity score; the
+code-health report holds the function-level view.
 
 ## Review cadence
 

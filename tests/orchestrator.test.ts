@@ -53,7 +53,7 @@ vi.mock("@/server/ai/factory", () => ({
 vi.mock("@/server/ai/ollama-manager", () => ({
   ensureOllamaRunning: async () => fake.ollama,
 }));
-vi.mock("@/server/bot/index", () => ({
+vi.mock("@/server/bot/feedback-send", () => ({
   sendSpendFeedback: async () => {
     if (fake.bot.fail) throw new Error("telegram down");
     fake.bot.feedback++;

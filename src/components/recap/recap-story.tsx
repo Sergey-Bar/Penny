@@ -18,13 +18,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { saveCardAsPng } from "./card-image";
+import type { StoryCard } from "./story-card";
 import { useGentle } from "@/hooks/use-gentle";
-
-export interface StoryCard {
-  title: string;
-  text: string;
-  figure?: string;
-}
 
 const todayIso = () =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(new Date());

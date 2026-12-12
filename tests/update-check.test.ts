@@ -29,6 +29,33 @@ describe("checkForUpdate", () => {
       url: "https://github.com/Sergey-Bar/Penny/releases/tag/v0.2.0",
     });
   });
+  it("picks the newest non-draft pre-release when beta is on", async () => {
+    const fetchMock = vi.fn(
+      async (_url: RequestInfo | URL) =>
+        new Response(
+          JSON.stringify([
+            { tag_name: "v2.1.0-beta.1", draft: false },
+            { tag_name: "v2.1.0-beta.2", draft: false },
+            { tag_name: "v2.2.0-beta.1", draft: true },
+            { tag_name: "v2.0.0", draft: false },
+          ]),
+          { status: 200 },
+        ),
+    );
+    const info = await checkForUpdate({
+      repo: "Sergey-Bar/Penny",
+      current: "2.0.0",
+      includePrerelease: true,
+      fetchFn: fetchMock as unknown as typeof fetch,
+    });
+    expect(info).toEqual({
+      current: "2.0.0",
+      latest: "2.1.0-beta.2",
+      url: "https://github.com/Sergey-Bar/Penny/releases/tag/v2.1.0-beta.2",
+    });
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("/releases?per_page=30");
+  });
+
   it("returns null when the running version and the release are equal", async () => {
     expect(
       await checkForUpdate({

@@ -2,45 +2,10 @@
 import type { Suggestion } from "./suggestions";
 import { TIP_ROWS } from "./tips-data";
 
-export const TIP_CATEGORIES = [
-  "budget",
-  "emergency",
-  "debt",
-  "pension",
-  "savings",
-  "tax",
-  "insurance",
-  "banking",
-  "mortgage",
-  "investing",
-  "kids",
-  "shopping",
-  "seasonal",
-  "income",
-  "retirement",
-] as const;
-export type TipCategory = (typeof TIP_CATEGORIES)[number];
-export type TipTrigger =
-  | "overdraft"
-  | "fees"
-  | "fx"
-  | "taxRefund"
-  | "noEmergency"
-  | "debt"
-  | "kids"
-  | "leak"
-  | "spike"
-  | "idle"
-  | "policy"
-  | "portfolio"
-  | "price"
-  | "duplicate"
-  | "taxSeason"
-  | "holidays"
-  | "summer"
-  | "backToSchool"
-  | "yearStart"
-  | "salesSeason";
+import type { TipCategory, TipTrigger } from "./tips-types";
+
+export { TIP_CATEGORIES } from "./tips-types";
+export type { TipCategory, TipTrigger } from "./tips-types";
 
 export interface Tip {
   id: string;

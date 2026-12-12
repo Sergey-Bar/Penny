@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-12",
+  "note": "Known files over the size budget. A new offender fails; a known file may not grow; fixing one is welcome and should be reflected here.",
+  "offenders": [
+    {
+      "file": "src/lib/api.ts",
+      "lines": 2848,
+      "budget": 1000
+    },
+    {
+      "file": "src/server/db/queries/transactions.ts",
+      "lines": 1921,
+      "budget": 1000
+    },
+    {
+      "file": "src/lib/types.ts",
+      "lines": 1457,
+      "budget": 1000
+    },
+    {
+      "file": "src/lib/benefits.ts",
+      "lines": 1176,
+      "budget": 1000
+    },
+    {
+      "file": "src/lib/tips-data.ts",
+      "lines": 1047,
+      "budget": 1000
+    },
+    {
+      "file": "src/components/profiles/avatar-art.tsx",
+      "lines": 1039,
+      "budget": 600
+    },
+    {
+      "file": "src/server/demo/seed.ts",
+      "lines": 1006,
+      "budget": 1000
+    },
+    {
+      "file": "src/components/insurance/insurance-page.tsx",
+      "lines": 949,
+      "budget": 600
+    },
+    {
+      "file": "src/components/control/financial-control.tsx",
+      "lines": 926,
+      "budget": 600
+    },
+    {
+      "file": "src/components/ui/sidebar.tsx",
+      "lines": 800,
+      "budget": 600
+    },
+    {
+      "file": "src/components/pip/pip-panel.tsx",
+      "lines": 783,
+      "budget": 600
+    },
+    {
+      "file": "src/components/setup/bank-step.tsx",
+      "lines": 779,
+      "budget": 600
+    },
+    {
+      "file": "src/components/home/pet-card.tsx",
+      "lines": 773,
+      "budget": 600
+    },
+    {
+      "file": "src/components/planned/planned-page.tsx",
+      "lines": 702,
+      "budget": 600
+    },
+    {
+      "file": "src/components/more/calculators.tsx",
+      "lines": 675,
+      "budget": 600
+    },
+    {
+      "file": "src/components/investments/asset-dialog.tsx",
+      "lines": 633,
+      "budget": 600
+    },
+    {
+      "file": "src/components/home/simple-home-parts.tsx",
+      "lines": 631,
+      "budget": 600
+    },
+    {
+      "file": "src/components/tax/tax-center-view.tsx",
+      "lines": 620,
+      "budget": 600
+    },
+    {
+      "file": "src/components/home/simple-home.tsx",
+      "lines": 615,
+      "budget": 600
+    },
+    {
+      "file": "src/components/overview/overview-view.tsx",
+      "lines": 613,
+      "budget": 600
+    },
+    {
+      "file": "src/components/transactions/transaction-sheet.tsx",
+      "lines": 601,
+      "budget": 600
+    }
+  ]
+}

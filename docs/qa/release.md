@@ -17,7 +17,8 @@ a signed tag. No gate is waived for a release; a gate that cannot run blocks it.
 - [ ] `docs/qa/security-findings.md` is complete: Dependabot, Code Scanning and Secret Scanning
       were exported by a maintainer, and every reachable High/Critical has a fix or a documented
       accepted risk with an owner, proof of unreachability and an expiry.
-- [ ] `npm run security:gate` and `dependency-review` are green.
+- [ ] `npm run security:gate`, `npm run security:trivy` and `npm run security:trivy:config` are green.
+- [ ] `npm run security:image` and the Trivy SARIF upload are green for the release image.
 - [ ] `npm run sonar:scan`, `npm run sonar:issues` and `npm run sonar:gate` are green against the
       self-hosted server; `qa/reports/sonar/summary.md` shows 0 open findings and 0 hotspots to review.
 - [ ] The install matrix is green (`qa/reports/install-*.json`) or the VM-only rows have a dated
@@ -37,7 +38,7 @@ The `gate` job of `release.yml` runs on the tag before any installer is built:
 2. `npm ci --ignore-scripts` from the lockfile on Node 24.
 3. `npm run qa:all` and `npm run e2e` on the full tree, with the full route tier and the
    no-flaky-retry policy. `check:flake` writes the report even when the gate fails.
-4. `npm run restore:drill` and `npm run security:gate`.
+4. `npm run restore:drill`, `npm run security:gate`, `npm run security:trivy` and `npm run security:trivy:config`.
 5. The `visual` job compares all 80 screenshots in `mcr.microsoft.com/playwright:v1.64.1-noble`.
 
 Only then does the desktop matrix build:
@@ -66,6 +67,23 @@ Only then does the desktop matrix build:
 - After a rollback, open a `needs-repro` issue with the failing gate and the log.
 - The per-migration backup, forward-fix, prefix check and restore rehearsal are in
   [migrations.md](migrations.md).
+
+## Closing a roadmap issue
+
+A roadmap issue closes with evidence, not with a title that looks implemented. Add a visible
+`## Closure evidence` section to the issue body before closing it:
+
+- The gap ID and the release milestone.
+- The commit or PR that shipped the change.
+- The command and measured output, or the artifact path and screenshot.
+- The regression test that fails before the change and passes after it.
+- Any accepted risk with owner, reason and expiry.
+- The rollback or feature-flag path when the change touches money, security, migrations or release
+  automation.
+
+`npm run check:issues -- --release <milestone>` fails if a non-epic issue in that milestone is still
+open. Add `--strict-closure` to also fail when a closed issue has no `## Closure evidence` section.
+Duplicate rows close only when their canonical row is green.
 
 ## v1.1.3 candidate record (2026-12-04)
 

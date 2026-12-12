@@ -9,6 +9,7 @@ import {
 import { BANK_PROVIDERS } from "@/lib/types";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { demoBlockedResponse, demoWorkspaceBlockedResponse } from "@/server/demo/guard";
+import { writeAudit } from "@/server/audit/audit";
 
 export const POST = handle("setup/bank", async (request: Request) => {
   // The demo never stores a real bank login: its connections are seeded placeholders.
@@ -97,6 +98,14 @@ export const POST = handle("setup/bank", async (request: Request) => {
         typeof body.requiresManualTwoFactor === "boolean"
           ? body.requiresManualTwoFactor
           : undefined,
+    });
+    writeAudit({
+      workspaceId,
+      actor: "user",
+      action: credentialId === undefined ? "credential.create" : "credential.update",
+      entityType: "bank_credentials",
+      entityId: String(id),
+      after: { provider, label },
     });
     return NextResponse.json({ success: true, credentialId: id });
   } catch (err) {

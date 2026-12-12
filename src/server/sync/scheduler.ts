@@ -12,7 +12,10 @@ import { getBackendMode } from "@/server/lib/backend-mode";
 import { enqueueJob } from "@/server/jobs/queue";
 import { listAllWorkspaceIds } from "@/server/lib/workspace-context";
 import { israelToday } from "@/server/lib/date-utils";
-import { dueRun, msUntilNextSlot, type ScheduleState } from "@/lib/sync-schedule";
+import { dueRun, type ScheduleState } from "@/lib/sync-schedule";
+import { readSettings } from "./next-run";
+
+export { getNextRunAt } from "./next-run";
 
 interface SchedulerState {
   intervalId: ReturnType<typeof setInterval> | null;
@@ -37,7 +40,6 @@ function getState(): SchedulerState {
   return globalThis.__pennyScheduler;
 }
 
-const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 /**
  * The clock is checked every minute instead of arming one timer for tomorrow: a long timer does not
  * fire on time after the computer sleeps, and never fires for a slot missed while it was off.
@@ -65,14 +67,6 @@ async function evaluatePriceAlertsHourly(): Promise<void> {
       console.error("[scheduler] price alerts failed:", redactError(err));
     }
   }
-}
-
-function readSettings(): { enabled: boolean; time: string } {
-  // On unless the user turned it off: a daily sync at 06:00 keeps the data fresh without a button.
-  const enabled = getGlobalSetting("auto_sync_enabled") !== "false";
-  const time = getGlobalSetting("auto_sync_time");
-  const safeTime = time && TIME_RE.test(time) ? time : "06:00";
-  return { enabled, time: safeTime };
 }
 
 function readSchedule(): ScheduleState {
@@ -205,11 +199,6 @@ export function initScheduler(): void {
     registerExitHandlers();
   }
   start();
-}
-
-export function getNextRunAt(): string | null {
-  const { enabled, time } = readSettings();
-  return enabled ? new Date(Date.now() + msUntilNextSlot(time)).toISOString() : null;
 }
 
 function registerExitHandlers(): void {

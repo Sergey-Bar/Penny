@@ -3,7 +3,7 @@
  * (Tax Authority, National Insurance, Capital Market Authority, Bank of Israel). No figures that change yearly.
  * Row: [id, category, triggers, href, heTitle, heBody, enTitle, enBody].
  */
-import type { TipCategory, TipTrigger } from "./tips";
+import type { TipCategory, TipTrigger } from "./tips-types";
 
 type Row = [string, TipCategory, TipTrigger[], string | null, string, string, string, string];
 

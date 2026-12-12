@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getNextRunAt } from "@/server/sync/scheduler";
+import { getNextRunAt } from "@/server/sync/next-run";
 import type { ActivitySnapshot, SyncKind } from "@/lib/types";
 
 interface ActivityState {
