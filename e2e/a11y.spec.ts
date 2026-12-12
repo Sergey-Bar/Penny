@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { RELEASE_ROUTES } from "./fixtures/release-routes";
+import { resetHousehold } from "./fixtures/reset";
 
 // L4 accessibility sweep in a real browser. Colour contrast is covered by
 // tests/theme-contrast.test.ts against the token pairs, because axe needs painted layout and the
@@ -13,6 +14,7 @@ test.beforeAll(async ({ playwright }) => {
     baseURL: base,
     extraHTTPHeaders: { origin: base },
   });
+  await resetHousehold(api, base);
   const response = await api.put("/api/setup/onboarding", { data: { step: "complete" } });
   expect(response.ok()).toBe(true);
   await api.dispose();
@@ -81,7 +83,15 @@ test.describe("keyboard contract", () => {
   test("a goal opens from the keyboard, edits and returns focus on Escape", async ({ page }) => {
     const base = `http://127.0.0.1:${process.env.PENNY_E2E_PORT ?? 3100}`;
     const categories = await page.request.get(`${base}/api/categories?kind=expense&leavesOnly=1`);
-    const list = (await categories.json()) as { id: number }[];
+    let list = (await categories.json()) as { id: number }[];
+    if (list.length === 0) {
+      const created = await page.request.post(`${base}/api/categories`, {
+        headers: { origin: base },
+        data: { name: "E2E Keyboard", kind: "expense" },
+      });
+      expect(created.ok(), await created.text()).toBe(true);
+      list = [await created.json()];
+    }
     expect(list.length).toBeGreaterThan(0);
     const seeded = await page.request.put(`${base}/api/budgets`, {
       headers: { origin: base },
