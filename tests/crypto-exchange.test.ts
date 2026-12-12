@@ -100,6 +100,26 @@ describe("crypto read-only adapter", () => {
     ]);
   });
 
+  it("keeps Kraken codes that only start with X or Z, and strips the legacy prefix", async () => {
+    const client = new CryptoClient(
+      { exchange: "kraken", apiKey: "key", apiSecret: Buffer.from("secret").toString("base64") },
+      mock(() =>
+        json({
+          error: [],
+          result: { ZEUS: "40", ZETA: "7", XTZ: "3", XLTC: "2", XZEC: "1", ZCAD: "5" },
+        }),
+      ).fn,
+    );
+    await expect(client.balances()).resolves.toEqual([
+      { asset: "ZEUS", amount: 40 },
+      { asset: "ZETA", amount: 7 },
+      { asset: "XTZ", amount: 3 },
+      { asset: "LTC", amount: 2 },
+      { asset: "ZEC", amount: 1 },
+      { asset: "CAD", amount: 5 },
+    ]);
+  });
+
   it("adds Kraken's staked, earning and held balances to the coin they hold", async () => {
     const client = new CryptoClient(
       { exchange: "kraken", apiKey: "key", apiSecret: Buffer.from("secret").toString("base64") },
