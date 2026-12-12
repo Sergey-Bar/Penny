@@ -266,7 +266,9 @@ export function ReviewInbox() {
             r.categoryOrigin ??
             (r.categorySource === "ai" ? "ai" : r.categorySource === "user" ? "user" : null);
           const sourceKey =
-            origin && origin in SOURCE_KEYS ? SOURCE_KEYS[origin as keyof typeof SOURCE_KEYS] : null;
+            origin && origin in SOURCE_KEYS
+              ? SOURCE_KEYS[origin as keyof typeof SOURCE_KEYS]
+              : null;
           const percent = confidencePercent(r.categoryConfidence ?? r.aiConfidence);
           return (
             <li
@@ -340,7 +342,11 @@ export function ReviewInbox() {
                   </option>
                 ))}
               </select>
-              <IconButton label={t("approve")} disabled={r.categoryId == null} onClick={() => void approve([r])}>
+              <IconButton
+                label={t("approve")}
+                disabled={r.categoryId == null}
+                onClick={() => void approve([r])}
+              >
                 <Check className="size-4" aria-hidden />
               </IconButton>
               <IconButton label={t("reject")} onClick={() => void reject(r)}>

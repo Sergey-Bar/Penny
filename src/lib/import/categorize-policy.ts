@@ -8,14 +8,7 @@ export const DEFAULT_CATEGORIZATION_MODE: CategorizationMode = "hybrid";
 
 /** The source shown to a person: the plan's vocabulary, not the legacy column values. */
 export type SuggestionSource =
-  | "user"
-  | "file"
-  | "dictionary"
-  | "rule"
-  | "memory"
-  | "local-model"
-  | "ollama"
-  | "cloud";
+  "user" | "file" | "dictionary" | "rule" | "memory" | "local-model" | "ollama" | "cloud";
 
 export function parseCategorizationMode(value: unknown): CategorizationMode {
   return value === "review" || value === "auto" || value === "hybrid"
@@ -92,8 +85,7 @@ export function planCategorization(
       ? true
       : mode === "hybrid" &&
         (HYBRID_SOURCES.includes(decision.source) ||
-          (decision.source === "dictionary" &&
-            decision.confidence >= HYBRID_WRITE_CONFIDENCE)));
+          (decision.source === "dictionary" && decision.confidence >= HYBRID_WRITE_CONFIDENCE)));
 
   return {
     mode,

@@ -28,6 +28,7 @@ import { RecommendedSetupCard } from "@/components/settings/recommended-setup-ca
 import { InstallAppCard } from "@/components/settings/install-app-card";
 import { RestartOnboardingCard } from "@/components/settings/restart-onboarding-card";
 import { DataState } from "@/components/ui/data-state";
+import { CATEGORIZATION_MODES } from "@/lib/import/categorize-policy";
 import { getOwners, getSettings, getSummary, updateSettings } from "@/lib/api";
 import { loadPreference, storePreference } from "@/lib/preference-sync";
 import { translateProviderName } from "@/lib/i18n-data";
@@ -418,10 +419,12 @@ function CategorizationModeCard({ settings }: { settings: AppSettings }) {
             }
           >
             <SelectTrigger className="w-48" aria-label={t("categorizationMode")}>
-              <SelectValue>{(value: string) => t(labels[value as keyof typeof labels])}</SelectValue>
+              <SelectValue>
+                {(value: string) => t(labels[value as keyof typeof labels])}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
-              {(["hybrid", "review", "auto"] as const).map((value) => (
+              {CATEGORIZATION_MODES.map((value) => (
                 <SelectItem key={value} value={value}>
                   {t(labels[value])}
                 </SelectItem>

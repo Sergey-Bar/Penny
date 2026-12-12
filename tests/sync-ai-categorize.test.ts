@@ -148,6 +148,26 @@ describe("AI categorization lane", () => {
     setWorkspaceSetting(1, "categorization_mode", "hybrid");
   });
 
+  it("sends only description, amount, currency and memo to the provider", async () => {
+    setGlobalSetting("ai_provider", "claude");
+    let seen: Record<string, unknown>[] = [];
+    fake.provider = {
+      categorize: async (rows) => {
+        seen = rows as unknown as Record<string, unknown>[];
+        return [];
+      },
+    };
+    await categorizeWithAI(1);
+    expect(seen).toHaveLength(1);
+    expect(Object.keys(seen[0]!).sort()).toEqual(["amount", "currency", "description", "memo"]);
+    expect(seen[0]).toMatchObject({
+      description: "Mystery Shop",
+      amount: -50,
+      currency: "ILS",
+      memo: null,
+    });
+  });
+
   it("returns an Ollama warning instead of throwing", async () => {
     setGlobalSetting("ai_provider", "ollama");
     fake.provider = { categorize: async () => [] };

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_CATEGORIZATION_MODE,
+  HYBRID_WRITE_CONFIDENCE,
   parseCategorizationMode,
   planCategorization,
   suggestionSource,
@@ -40,7 +41,10 @@ describe("categorization policy", () => {
   });
 
   it("does not write an uncertain dictionary hit in hybrid", () => {
-    const plan = planCategorization(decision("dictionary", 0.79), "hybrid");
+    const plan = planCategorization(
+      decision("dictionary", HYBRID_WRITE_CONFIDENCE - 0.01),
+      "hybrid",
+    );
     expect(plan.autoWrite).toBe(false);
     expect(plan.needsReview).toBe(true);
   });
