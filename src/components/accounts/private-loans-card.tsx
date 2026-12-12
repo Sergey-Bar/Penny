@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { Plus, Trash2 } from "lucide-react";
+import { Copy, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { CardShell } from "@/components/home/card-shell";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,7 @@ import {
   PERSON_LOAN_DIRECTIONS,
   PERSON_LOAN_EVENT_KINDS,
   personLoanBalance,
+  personLoanReminderText,
   type PersonLoanDirection,
   type PersonLoanEventKind,
 } from "@/lib/person-loans";
@@ -224,6 +225,26 @@ export function PrivateLoansCard() {
                       <p className="text-caption text-muted-foreground">
                         {t("overpaid", { amount: money(balance.overpaid) })}
                       </p>
+                    )}
+                    {loan.direction === "lent" && balance.outstanding > 0 && (
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        aria-label={t("remind", { name: loan.person })}
+                        onClick={() => {
+                          const body = personLoanReminderText(
+                            loan,
+                            balance.outstanding,
+                            locale === "he" ? "he" : "en",
+                          );
+                          void navigator.clipboard
+                            .writeText(body)
+                            .then(() => toast.success(t("reminderCopied")))
+                            .catch(() => toast.error(t("saveFailed")));
+                        }}
+                      >
+                        <Copy className="size-4" aria-hidden />
+                      </Button>
                     )}
                     <Button
                       size="icon"

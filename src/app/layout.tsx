@@ -10,6 +10,7 @@ import { StudioProvider } from "@/components/studio-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { QueryProvider } from "@/components/query-provider";
+import { BaseCurrencyProvider } from "@/components/base-currency-provider";
 import { dirFor, isLocale, defaultLocale } from "@/i18n/routing";
 import { PRIVACY_COOKIE } from "@/lib/privacy";
 import "./globals.css";
@@ -104,15 +105,17 @@ export default async function RootLayout({
           >
             <StudioProvider>
               <QueryProvider>
-                <TooltipProvider>
-                  <A11yProvider>
-                    <SidebarRoot defaultOpen={sidebarOpen}>
-                      <PersistentShell>{children}</PersistentShell>
-                    </SidebarRoot>
-                  </A11yProvider>
-                  <Toaster />
-                  <ServiceWorkerRegister />
-                </TooltipProvider>
+                <BaseCurrencyProvider>
+                  <TooltipProvider>
+                    <A11yProvider>
+                      <SidebarRoot defaultOpen={sidebarOpen}>
+                        <PersistentShell>{children}</PersistentShell>
+                      </SidebarRoot>
+                    </A11yProvider>
+                    <Toaster />
+                    <ServiceWorkerRegister />
+                  </TooltipProvider>
+                </BaseCurrencyProvider>
               </QueryProvider>
             </StudioProvider>
           </ThemeProvider>

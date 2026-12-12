@@ -85,9 +85,13 @@ when LAN access is off so a LAN client cannot forge that host.
 ## 3. Secrets at rest (`src/server/lib/encryption.ts`)
 
 Bank credentials, the AI API key and the Telegram token are AES-256-GCM encrypted with a random 32-byte
-key in `<data>/.encryption-key` (mode 600 enforced on POSIX; Windows relies on profile ACLs).
-The key sits next to the database, so a copy of the data folder (backup, synced folder, stolen disk)
-decrypts everything. Status: OK for a casual disk reader, weak for backups.
+key. The key is stored in the OS keychain where one is available (Windows Credential Locker, macOS
+Keychain, `src/server/lib/key-store.ts`); Docker, Linux and restricted environments keep it in
+`<data>/.encryption-key` (mode 600 enforced on POSIX, current-user ACL on Windows) so the key travels
+with the data volume. `PENNY_KEYCHAIN=off` forces the owner-only file on a desktop.
+A copy of the data folder on a desktop no longer carries the key; on Docker/Linux it still does,
+which is why the data directory and its backups stay owner-only and full-disk encryption is required.
+Status: **Built.**
 
 **Key wrapping: Built.** With the app lock on, the data key is wrapped with AES-256-GCM under a key
 derived from the passphrase (scrypt, N=2^15, its own salt, separate from the hash salt) and stored in
@@ -103,15 +107,38 @@ locked). "Lock now" keeps the key in memory so scheduled sync keeps working; onl
 Overwriting before unlink is best effort on SSDs and copy-on-write file systems; disk encryption still
 matters. Older backups of the data folder still hold the old plaintext key.
 
-**Open:** store the key in the OS keychain (Windows DPAPI/Credential Manager, macOS Keychain, libsecret)
-as an alternative for users who do not want a passphrase.
+**Key storage and migration.** Windows and macOS use the OS keychain by default; an existing
+`.encryption-key` or `.db-key` is adopted into the keychain on first start, the OS write is checked,
+and only then is the file removed. Docker, Linux and any environment where the keychain probe fails
+use the owner-only file in the data volume. `PENNY_KEYCHAIN=off` forces the file backend. A read
+error is not silently treated as a missing key: the server refuses to start rather than generate a
+new key and lose the saved credentials. Wipe removes both the OS entries and the files.
 
-## 4. Database at rest
+## 4. Database at rest (`src/server/db/encryption.ts`)
 
-Transactions, balances, merchants and notes are plaintext SQLite. Column encryption would break
-search, sorting and aggregation in SQL; SQLCipher (`better-sqlite3-multiple-ciphers`) is the clean
-route and pairs with the key work above. **Open.** Until then the privacy page tells users to enable
-BitLocker/FileVault.
+Transactions, balances, merchants and notes are encrypted with SQLCipher through
+`better-sqlite3-multiple-ciphers` (installed as the `better-sqlite3` alias). The key is a random
+32-byte value, stored in the same OS keychain or, as the Docker/Linux fallback, in
+`<data>/.db-key` (0600 on POSIX, current-user ACL on Windows). It is deliberately separate
+from `.encryption-key`: the server must open the database before it can show the app-lock screen.
+A fresh install creates the key and encrypts from the first write. An older plaintext install is
+rekeyed in place on the first start; a plaintext copy exists only until the encrypted file passes
+`quick_check`, then it is deleted. A missing or wrong key refuses to start with an actionable message
+and never falls back to plaintext. Portable backups include the database key so they restore on
+another install. **Built.** (The OS keychain is the desktop default; the owner-only file is the
+Docker/Linux fallback, and `PENNY_KEYCHAIN=off` forces it.)
+Before this, `/api/health` and `/api/health/ready` probe the file read-only with the same key, and
+hourly snapshots (`VACUUM INTO`) stay encrypted with that key.
+
+Rollback: v2 → v1.4 is restore-the-pre-upgrade-backup. A code-only downgrade cannot read the
+encrypted file; the plaintext `.pre-cipher` copy is a crash fallback, not a supported rollback.
+
+**Rotation and backup re-wrap: Built.** `POST /api/ops/rotate-key` with `{"confirm":"rotate"}`
+(admin only) writes an owner-only journal holding the old and new database keys, rekeys the live
+SQLCipher file, persists the new key to the keychain or owner-only file, re-wraps the local
+pre-migration and hourly snapshots, then removes the journal. If the process stops mid-rotation, the
+next start reads the journal and completes it; a backup that cannot be rekeyed keeps the old key
+beside it as `.dbkey`. Old portable backups carry their own key copy and restore unchanged.
 
 On an always-on self-host server, full-disk LUKS is **required**:
 [`self-host-remote.md`](self-host-remote.md) documents the recovery key, TPM2 auto-unlock and the boot
@@ -148,11 +175,61 @@ help categorisation). **Fixed.** Names in transfer descriptions (for example a p
 transfer) no longer go out: a cloud prompt keeps only the transfer's kind ("העברה", "bit") and drops the name. Turning on a
 cloud provider needs a consent checkbox that lists exactly what is sent. **Fixed.** The "ask" feature sends aggregates; review it in the same pass.
 
+## 7a. MCP server (read-only by default, drafts for writes)
+
+The MCP server (scripts/mcp.mjs) is a local stdio server. It reads only the GET paths in MCP_READ_PATHS (the proxy allows its local token on exactly those paths and nowhere else). Its token is 32 random bytes in the data folder, readable only by the owner.
+
+Writes are a global opt-in (mcp_write, off by default, Settings > AI > MCP write). When on, the server advertises one extra tool, penny_suggest_write, with five allowed tools: set a category, add a manual cash transaction, create a rule, add a note, add tags. Every call creates a pending row in mcp_drafts; **nothing is applied until a person approves it in the Inbox**. Approval calls the same query the screen uses and writes one `audit_log` row with `actor: mcp` plus an undo payload. Rejecting writes nothing.
+
+There is no delete, no money movement, no settings change and no credential access. The proxy allows the token on GET /api/mcp/drafts, POST /api/mcp/drafts and PATCH /api/mcp/drafts/:id only; the routes themselves refuse everything with the flag off. Tests: 	ests/mcp.test.ts, 	ests/mcp-drafts.test.ts.
+
 ## 8. Screen privacy
 
 New privacy mode: an eye button in the sidebar footer and a switch on Settings, Privacy & security
 blur every tabular number, figure and chart label. State is in a cookie so the server renders it and
 numbers never flash on load. Screen readers still read the values (blur is visual only). **Fixed.**
+
+## 8a. Household privacy
+
+With access control on, a bank credential belongs to the household member who added it and carries
+an explicit share: private to the owner and admins, or shared with every member. Legacy credentials
+stay workspace-owned and shared, so the migration never changes visibility; the Connections screen
+asks the household to assign an owner. Another member's private credential is absent from the list
+and a direct id returns 404, so it cannot be probed. Only the owner or an admin can change the owner
+or the share. Account-level sharing (private / totals-only / shared) uses the same member link.
+Evidence: `src/server/lib/credential-access.ts`, `tests/credential-ownership.test.ts` and
+`tests/account-privacy.test.ts`.
+
+## 8b. Scraper process isolation
+
+Each bank scrape runs in a separate Node process (`src/server/scrapers/isolate.ts` and
+`worker.mjs`), started with `--experimental-transform-types` and a resolve-only loader
+(`scripts/scrapers/ts-resolve.mjs`); no bundler or new dependency is involved. The child:
+
+- receives the job and credentials on **stdin**, never argv or the environment;
+- gets a minimal environment (no AI keys, bot token or session salt) and no database access; the
+  scraper module no longer imports the settings query, and the caller passes `scraper_show_browser`;
+- runs with a 768 MB heap cap, a wall clock (5 min, 10 min for manual 2FA), a 32 MB stdout cap and
+  a process-tree kill on timeout or overflow, so a hung or runaway Chromium cannot hold the server;
+- writes one marked JSON line; other library stdout is ignored.
+
+`PENNY_SCRAPER_ISOLATION=on` is the default and falls back in-process with a one-time warning if the
+runtime cannot start the worker; `required` fails closed; `off` runs in-process. Node 22.7 or newer
+is required for transform-types. The container/OS sandbox is still the outer boundary: a compromised
+scraper can read the provider response and the data volume path, but not the app's other secrets.
+Evidence: `tests/scraper-isolation.test.ts` (success, failure, crash, timeout, output cap and a real
+worker import probe).
+
+## 8c. Email ingestion
+
+Optional local IMAP reading, off until configured on the Data settings page. The app password is
+stored in the same encrypted envelope as the bot token and is never returned by the API or the
+status endpoint. Only an exact address or `@domain` on the sender allowlist is parsed; a display name
+never grants access. The poll never sends, moves or deletes mail, reads at most 50 messages per run,
+starts at seven days and accepts PDF/CSV/XLSX/OFX/QIF attachments under 10 MB (five per message) into
+the documents inbox. A bank alert becomes a pending captured charge through the same parser as a
+pasted text; bodies and credentials are never logged. Failures are recorded by step/code only.
+Evidence: `tests/email-ingest.test.ts`, `src/server/email/*`, `src/lib/email-ingest.ts`.
 
 ## 9. Backups and exports
 
@@ -169,6 +246,9 @@ locked) stops the bot, closes and deletes the database files (`penny.db`, `-wal`
 including credentials, settings, AI keys and Telegram), the key file or wrapped key, and `*.log` /
 `logs/` in the data folder, then returns to first run (migrations recreate an empty database).
 Files are overwritten before unlink, best effort as above.
+
+Retention windows, subject-access/export paths, deletion paths and the consent boundary are in
+[docs/qa/data-retention.md](qa/data-retention.md).
 
 ## 11. Dependencies (`npm audit --omit=dev`, 2026-11-22)
 

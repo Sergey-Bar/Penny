@@ -1,0 +1,194 @@
+{
+  "generatedAt": "2026-12-08T22:42:42.761Z",
+  "pennyUrl": "http://localhost:41235",
+  "fireflyUrl": "http://localhost:8081",
+  "fireflyVersion": "6.7.15",
+  "method": "HTTP flows through the public APIs of both apps; steps = HTTP requests, ms = wall time.",
+  "flows": [
+    {
+      "flow": "First run and connect a source",
+      "penny": {
+        "steps": 3,
+        "ms": 73,
+        "ok": true
+      },
+      "firefly": {
+        "steps": 2,
+        "ms": 214,
+        "ok": true,
+        "detail": "account 18"
+      },
+      "totalMs": 287
+    },
+    {
+      "flow": "Add an account manually",
+      "penny": {
+        "steps": 1,
+        "ms": 6,
+        "ok": true,
+        "detail": 1
+      },
+      "firefly": {
+        "steps": 1,
+        "ms": 164,
+        "ok": true,
+        "detail": "account 20"
+      },
+      "totalMs": 170
+    },
+    {
+      "flow": "Import a file",
+      "penny": {
+        "steps": 1,
+        "ms": 8,
+        "ok": true,
+        "detail": {
+          "ready": 3,
+          "duplicates": 0,
+          "added": 3,
+          "batchId": 9,
+          "categorized": 3,
+          "needsReview": 0
+        }
+      },
+      "firefly": {
+        "steps": 2,
+        "ms": 351,
+        "ok": true,
+        "detail": "groups 14, 15"
+      },
+      "totalMs": 359
+    },
+    {
+      "flow": "Categorize and correct",
+      "penny": {
+        "steps": 3,
+        "ms": 14,
+        "ok": true,
+        "detail": {
+          "transactionId": 228,
+          "categoryId": 32,
+          "result": {
+            "success": true,
+            "undoToken": "d86d55cd-72e9-46eb-8036-7e01651f6231"
+          }
+        }
+      },
+      "firefly": {
+        "steps": 1,
+        "ms": 127,
+        "ok": true,
+        "detail": "updated"
+      },
+      "totalMs": 142
+    },
+    {
+      "flow": "Create a rule",
+      "penny": {
+        "steps": 2,
+        "ms": 9,
+        "ok": true,
+        "detail": {
+          "id": 3,
+          "applied": 0
+        }
+      },
+      "firefly": {
+        "steps": 3,
+        "ms": 115,
+        "ok": true,
+        "detail": "rule 4"
+      },
+      "totalMs": 124
+    },
+    {
+      "flow": "Budget month",
+      "penny": {
+        "steps": 2,
+        "ms": 9,
+        "ok": true,
+        "detail": {
+          "success": true
+        }
+      },
+      "firefly": {
+        "steps": 2,
+        "ms": 82,
+        "ok": true,
+        "detail": "budget 4"
+      },
+      "totalMs": 91
+    },
+    {
+      "flow": "Goal",
+      "penny": {
+        "steps": 1,
+        "ms": 5,
+        "ok": true,
+        "detail": {
+          "success": true
+        }
+      },
+      "firefly": {
+        "steps": 1,
+        "ms": 57,
+        "ok": true,
+        "detail": "piggy 2"
+      },
+      "totalMs": 62
+    },
+    {
+      "flow": "Subscription",
+      "penny": {
+        "steps": 1,
+        "ms": 4,
+        "ok": true,
+        "detail": {
+          "success": true
+        }
+      },
+      "firefly": {
+        "steps": 1,
+        "ms": 43,
+        "ok": true,
+        "detail": "recurring 3"
+      },
+      "totalMs": 47
+    },
+    {
+      "flow": "Investment holding",
+      "penny": {
+        "steps": 1,
+        "ms": 5,
+        "ok": true,
+        "detail": 1
+      },
+      "firefly": {
+        "steps": 1,
+        "ms": 163,
+        "ok": true,
+        "detail": "account 22"
+      },
+      "totalMs": 168
+    },
+    {
+      "flow": "Report",
+      "penny": {
+        "steps": 1,
+        "ms": 7,
+        "ok": true,
+        "detail": {
+          "series": 19,
+          "anomalies": 3
+        }
+      },
+      "firefly": {
+        "steps": 1,
+        "ms": 55,
+        "ok": true,
+        "detail": "summary"
+      },
+      "totalMs": 62
+    }
+  ]
+}

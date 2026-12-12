@@ -19,6 +19,7 @@ import { SyncActions } from "@/components/layout/sidebar-sync";
 import { listIntegrations } from "@/lib/api";
 import { useDemoState } from "@/lib/demo";
 import { BANK_PROVIDERS } from "@/lib/types";
+import { CONNECTABLE_SOURCES } from "@/lib/sources";
 import { formatLastSync } from "@/lib/formatters";
 import { translateProviderName, useFormatterLabels } from "@/lib/i18n-data";
 import type { Integration } from "@/lib/types";
@@ -80,9 +81,7 @@ export function ConnectionsHub({ initialTab = "connected" }: { initialTab?: Tab 
   } = useQuery({ queryKey: ["integrations"], queryFn: listIntegrations });
   const openBanking = integrations.find((i) => i.provider === "openBanking") ?? null;
   const connected = new Set(integrations.map((i) => i.provider));
-  const available = BANK_PROVIDERS.filter(
-    (provider) => provider.enabled && provider.id !== "openBanking",
-  );
+  const available = CONNECTABLE_SOURCES.map((source) => source.bank!);
 
   const openAdd = (providerId: string) =>
     setSheet({ open: true, mode: "add", providerId, credentialId: null });
@@ -162,6 +161,23 @@ export function ConnectionsHub({ initialTab = "connected" }: { initialTab?: Tab 
               )}
               {openBanking && (
                 <OpenBankingCard connected={openBanking} onOpen={() => openEdit(openBanking)} />
+              )}
+              {!demoActive && integrations.some((integration) => integration.needsOwnerReview) && (
+                <div
+                  role="status"
+                  className="rounded-xl border border-[var(--status-heads-up)]/40 bg-[var(--status-heads-up)]/10 p-4 text-sm"
+                >
+                  <p className="font-medium">{tConnections("ownerReviewTitle")}</p>
+                  <p className="mt-1 text-muted-foreground">{tConnections("ownerReviewBody")}</p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="mt-3"
+                    render={<Link href="/settings/household" />}
+                  >
+                    {tConnections("ownerReviewAction")}
+                  </Button>
+                </div>
               )}
               <SettingCard title={t("groupConnected", { count: integrations.length })}>
                 <InstitutionGrid>

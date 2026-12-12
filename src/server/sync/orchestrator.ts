@@ -3,6 +3,7 @@ import { applyAutomaticGoalRules } from "@/server/db/queries/financial-control";
 import { saveAccountBalances, saveBankSecurities } from "../db/queries/assets";
 import { APP_LOCKED_MESSAGE, isKeyLocked } from "../lib/encryption";
 import { redactError } from "../lib/redact";
+import { syncStartDate } from "./window";
 import "server-only";
 
 import {
@@ -12,7 +13,7 @@ import {
   updateCredentialField,
   type BankCredentialMeta,
 } from "@/server/db/queries/bank-credentials";
-import { getAppSettings } from "@/server/db/queries/settings";
+import { getAppSettings, getWorkspaceSetting } from "@/server/db/queries/settings";
 import { createSyncRun, completeSyncRun, failSyncRun } from "@/server/db/queries/sync-runs";
 import {
   saveSyncTransactions,
@@ -24,7 +25,7 @@ import { applyRulesToSyncRun } from "@/server/db/queries/rules";
 import { reconcileFlows } from "@/server/finance/pairing";
 import { categorizeLocally } from "./categorize-local";
 import { categorizeWithAI } from "./ai-categorize";
-import { scrapeBank } from "@/server/scrapers";
+import { scrapeBankIsolated } from "@/server/scrapers/isolate";
 import { connectOpenBanking } from "@/server/open-banking/client";
 import { connectWise } from "@/server/wise/client";
 import { connectFinancy } from "@/server/financy/sync";
@@ -36,7 +37,7 @@ import { connectShavve } from "@/server/shavve/sync";
 import { scrapeOneZeroFirstTime, scrapeOneZeroWithToken } from "@/server/scrapers/one-zero";
 import { createAIProvider } from "@/server/ai/factory";
 import { ensureOllamaRunning } from "@/server/ai/ollama-manager";
-import { toLocalISODate, israelNoon } from "@/server/lib/date-utils";
+import { toLocalISODate } from "@/server/lib/date-utils";
 import { listAllWorkspaceIds } from "@/server/lib/workspace-context";
 import { SyncBusyError, tryAcquireSync } from "@/server/sync/lock";
 import { getWorkspace } from "@/server/db/queries/workspaces";
@@ -228,8 +229,13 @@ export async function runScrapeForProvider(args: RunScrapeArgs): Promise<ScrapeR
     });
   }
 
-  return scrapeBank(workspaceId, provider, credentials, startDate, {
+  return scrapeBankIsolated({
+    workspaceId,
+    provider,
+    credentials,
+    startDate,
     manualTwoFactor,
+    workspaceShowBrowser: getWorkspaceSetting(workspaceId, "scraper_show_browser") === "true",
   });
 }
 
@@ -457,8 +463,7 @@ export async function syncWorkspace(
   }
 
   const settings = getAppSettings(workspaceId);
-  const startDate = israelNoon();
-  startDate.setMonth(startDate.getMonth() - settings.monthsToSync);
+  const startDate = syncStartDate(settings.monthsToSync);
 
   send("plan", {
     workspaceId,

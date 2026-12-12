@@ -6,12 +6,21 @@ import {
   parseHousehold,
   shouldShowWelcome,
   shouldSuggestGentle,
+  structureChecks,
 } from "@/lib/household";
 
 describe("parseHousehold", () => {
   it("fills defaults from empty input", () => {
     expect(parseHousehold(null)).toEqual(EMPTY_HOUSEHOLD);
   });
+  it("parses a household structure and returns its three checks", () => {
+    const household = parseHousehold({ structure: "single_parent" });
+    expect(household.structure).toBe("single_parent");
+    expect(structureChecks(household.structure)).toHaveLength(3);
+    expect(structureChecks(null)).toEqual([]);
+    expect(() => parseHousehold({ structure: "castle" })).toThrow();
+  });
+
   it("rejects bad roles, dates and amounts", () => {
     expect(() => parseHousehold({ members: [{ id: "a", name: "x", role: "boss" }] })).toThrow();
     expect(() => parseHousehold({ events: [{ id: "a", type: "birth", date: "soon" }] })).toThrow();
@@ -72,6 +81,7 @@ describe("parseHousehold validation details", () => {
       incomeShape: "freelancer",
       moneyStyle: "joint",
       relationshipStatus: null,
+      structure: null,
       aliyahDate: null,
       gentleMode: true,
       gentleSuggestionDismissed: true,

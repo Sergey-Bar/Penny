@@ -180,8 +180,8 @@ function incomeByAccount(
   const to = `${today.slice(0, 7)}-01`;
   const rows = getDb()
     .prepare(
-      `SELECT account_number AS account, SUM(charged_amount) AS amount FROM transactions
-       WHERE workspace_id = ? AND kind = 'income' AND status = 'completed' AND is_excluded = 0
+      `SELECT account_number AS account, SUM(personal_amount) AS amount FROM v_income_rows
+       WHERE workspace_id = ?
          AND date >= ? AND date < ?
        GROUP BY account_number`,
     )
@@ -206,8 +206,8 @@ function dailyRates(
   const from = addDays(today, -WINDOW_DAYS);
   const rows = getDb()
     .prepare(
-      `SELECT account_number AS account, SUM(-charged_amount) AS amount FROM transactions
-       WHERE workspace_id = ? AND kind = 'expense' AND status = 'completed' AND is_excluded = 0 AND date >= ?
+      `SELECT account_number AS account, SUM(spend) AS amount FROM v_spend_rows
+       WHERE workspace_id = ? AND date >= ?
        GROUP BY account_number`,
     )
     .all(workspaceId, from) as { account: string; amount: number }[];
@@ -293,7 +293,10 @@ export function buildAccountsForecast(
     getDb()
       .prepare(
         `SELECT ABS(charged_amount) as amount FROM transactions
-         WHERE workspace_id = ? AND date = ? AND kind = 'transfer' AND charged_amount < 0 AND provider IN (${BANKS.map(() => "?").join(",")})`,
+         WHERE workspace_id = ? AND date = ? AND kind = 'transfer' AND charged_amount < 0
+           AND deleted_at IS NULL
+           AND UPPER(COALESCE(charged_currency, original_currency, 'ILS')) = 'ILS'
+           AND provider IN (${BANKS.map(() => "?").join(",")})`,
       )
       .all(workspaceId, today, ...BANKS) as { amount: number }[]
   ).map((r) => r.amount);

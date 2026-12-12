@@ -6,6 +6,7 @@ import { lockReauth } from "@/server/lib/lock-reauth";
 import { readBoundedFormData } from "@/server/lib/import/request";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
+import { auditWorkspaceAction } from "@/server/audit/actions";
 
 const MAX_BACKUP_BYTES = 128 * 1024 * 1024;
 
@@ -15,7 +16,8 @@ const MAX_BACKUP_BYTES = 128 * 1024 * 1024;
  * to data/backups first, so this is undoable.
  */
 export const POST = handle("backup/restore", async (request: Request) => {
-  const demoBlocked = demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
+  const workspaceId = getWorkspaceIdFromRequest(request);
+  const demoBlocked = demoWorkspaceBlockedResponse(workspaceId);
   if (demoBlocked) return demoBlocked;
   const form = await readBoundedFormData(request, MAX_BACKUP_BYTES);
   const file = form.get("file");
@@ -29,6 +31,7 @@ export const POST = handle("backup/restore", async (request: Request) => {
   if (refused) return refused;
   try {
     const result = applyBackup(Buffer.from(await file.arrayBuffer()), passphrase);
+    auditWorkspaceAction(workspaceId, "backup.restore", "restored");
     return NextResponse.json(result);
   } catch (e) {
     const code = domainMessage(e) ?? "restoreFailed";

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Globe2 } from "lucide-react";
+import qrcode from "qrcode-generator";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -107,6 +108,18 @@ export function RemoteAccessCard() {
           <Globe2 className="size-4" aria-hidden />
           {active ? t("active", { host: status.host ?? "" }) : t("inactive")}
         </p>
+        {active && status.host ? (
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-muted/30 p-3">
+            <div
+              role="img"
+              className="[&_svg]:size-28"
+              aria-label={t("qrLabel", { host: status.host })}
+              // The generator returns a self-contained SVG string; no remote image is loaded.
+              dangerouslySetInnerHTML={{ __html: remoteQr(status.host) }}
+            />
+            <p className="max-w-56 text-caption text-muted-foreground">{t("qrHint")}</p>
+          </div>
+        ) : null}
         {!status.lockEnabled && mode !== "off" && (
           <p
             className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-footnote text-destructive"
@@ -245,4 +258,13 @@ export function RemoteAccessCard() {
       </div>
     </SettingCard>
   );
+}
+
+/** A local QR for the remote URL; the SVG is generated in the page, never fetched. */
+function remoteQr(host: string): string {
+  const url = /^https?:\/\//i.test(host) ? host : `https://${host}`;
+  const qr = qrcode(0, "M");
+  qr.addData(url);
+  qr.make();
+  return qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
 }

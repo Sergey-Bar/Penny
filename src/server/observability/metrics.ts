@@ -1,7 +1,8 @@
 import "server-only";
 
-import Database from "better-sqlite3";
+import type Database from "better-sqlite3";
 import { dataDir, dbPath } from "@/server/lib/data-dir";
+import { openDatabase } from "@/server/db/encryption";
 import { israelToday } from "@/server/lib/date-utils";
 import { logError } from "@/server/lib/log";
 
@@ -20,7 +21,7 @@ function getMetricsDb(): Database.Database | null {
   // Never reopen a database the app just closed (wipe/restore).
   if (!globalThis._db) return null;
   if (!metricsDb) {
-    metricsDb = new Database(dbPath(dataDir()));
+    metricsDb = openDatabase(dbPath(dataDir()), { readonly: false });
     metricsDb.pragma("journal_mode = WAL");
     metricsDb.pragma("busy_timeout = 5000");
   }

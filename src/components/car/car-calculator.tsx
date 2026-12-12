@@ -18,6 +18,7 @@ import { shekels } from "@/lib/money";
 const TYPES: Powertrain[] = ["gas", "hybrid", "phev", "ev"];
 const PARTS = [
   "depreciation",
+  "lease",
   "energy",
   "insurance",
   "maintenance",
@@ -27,6 +28,7 @@ const PARTS = [
 ] as const;
 const PART_COLOR: Record<(typeof PARTS)[number], string> = {
   depreciation: "bg-indigo-500",
+  lease: "bg-fuchsia-500",
   energy: "bg-amber-500",
   insurance: "bg-sky-500",
   maintenance: "bg-teal-500",
@@ -119,40 +121,79 @@ export function CarCalculator() {
               onChange={(v) => setType(i, v)}
               className="mb-4"
             />
+            <Segmented
+              label={t("mode")}
+              options={[
+                { value: "buy", label: t("modeBuy") },
+                { value: "lease", label: t("modeLease") },
+              ]}
+              value={car.mode ?? "buy"}
+              onChange={(v) => setCar(i, { mode: v as "buy" | "lease" })}
+              className="mb-4"
+            />
             <div className="grid grid-cols-2 gap-4">
-              <Num
-                id={`price-${i}`}
-                label={t("price")}
-                value={car.price}
-                step={5000}
-                onChange={(v) => setCar(i, { price: v })}
-              />
-              <Num
-                id={`down-${i}`}
-                label={t("downShare")}
-                value={pct(car.downShare)}
-                min={0}
-                max={100}
-                step={5}
-                onChange={(v) => setCar(i, { downShare: Math.min(1, Math.max(0, v / 100)) })}
-              />
-              {car.downShare < 1 && (
+              {car.mode === "lease" ? (
                 <>
                   <Num
-                    id={`rate-${i}`}
-                    label={t("loanRate")}
-                    value={pct(car.loanRate)}
-                    step={0.25}
-                    onChange={(v) => setCar(i, { loanRate: v / 100 })}
+                    id={`lease-monthly-${i}`}
+                    label={t("leaseMonthly")}
+                    value={car.leaseMonthly ?? 0}
+                    step={100}
+                    onChange={(v) => setCar(i, { leaseMonthly: v })}
                   />
                   <Num
-                    id={`loanYears-${i}`}
-                    label={t("loanYears")}
-                    value={car.loanYears}
-                    min={1}
-                    max={8}
-                    onChange={(v) => setCar(i, { loanYears: v })}
+                    id={`lease-down-${i}`}
+                    label={t("leaseDown")}
+                    value={car.leaseDown ?? 0}
+                    step={1000}
+                    onChange={(v) => setCar(i, { leaseDown: v })}
                   />
+                  <Num
+                    id={`lease-years-${i}`}
+                    label={t("leaseYears")}
+                    value={car.leaseYears ?? 3}
+                    min={1}
+                    max={5}
+                    onChange={(v) => setCar(i, { leaseYears: v })}
+                  />
+                </>
+              ) : (
+                <>
+                  <Num
+                    id={`price-${i}`}
+                    label={t("price")}
+                    value={car.price}
+                    step={5000}
+                    onChange={(v) => setCar(i, { price: v })}
+                  />
+                  <Num
+                    id={`down-${i}`}
+                    label={t("downShare")}
+                    value={pct(car.downShare)}
+                    min={0}
+                    max={100}
+                    step={5}
+                    onChange={(v) => setCar(i, { downShare: Math.min(1, Math.max(0, v / 100)) })}
+                  />
+                  {car.downShare < 1 && (
+                    <>
+                      <Num
+                        id={`rate-${i}`}
+                        label={t("loanRate")}
+                        value={pct(car.loanRate)}
+                        step={0.25}
+                        onChange={(v) => setCar(i, { loanRate: v / 100 })}
+                      />
+                      <Num
+                        id={`loanYears-${i}`}
+                        label={t("loanYears")}
+                        value={car.loanYears}
+                        min={1}
+                        max={8}
+                        onChange={(v) => setCar(i, { loanYears: v })}
+                      />
+                    </>
+                  )}
                 </>
               )}
             </div>

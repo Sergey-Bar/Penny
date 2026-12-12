@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { ALL_NAV_PAGES, NAVIGATION_GROUPS } from "@/components/layout/navigation-groups";
 import { SETTINGS_GROUPS } from "@/components/settings/settings-sidebar";
@@ -26,6 +26,9 @@ const NOT_A_HUB_ROW = [
   "/setup",
   "/welcome",
   "/more",
+  "/today",
+  "/focus",
+  "/household/roommates",
   "/control",
   "/lock",
   "/profiles",
@@ -73,6 +76,17 @@ describe("navigation route list", () => {
     expect(missing).toEqual([]);
   });
 
+  it("has one Home route, and the old Home URLs redirect to its saved views", () => {
+    const home = NAVIGATION_GROUPS.find((group) => group.key === "home")!;
+    expect(home.items.map((entry) => entry.href)).toEqual(["/"]);
+    expect(readFileSync(join(APP, "today/page.tsx"), "utf8")).toContain('redirect("/?view=today")');
+    expect(readFileSync(join(APP, "focus/page.tsx"), "utf8")).toContain('redirect("/?view=focus")');
+  });
+
+  it("puts the generated /more index in the same graph as the palette", () => {
+    expect(ALL_NAV_PAGES.some((page) => page.href === "/more")).toBe(true);
+  });
+
   it("settings has at most six groups of five, and every row has a page", () => {
     expect(SETTINGS_GROUPS.length).toBeLessThanOrEqual(6);
     for (const group of SETTINGS_GROUPS) {
@@ -89,5 +103,18 @@ describe("navigation route list", () => {
       (route) => !listed.has(route) && !["/settings/bank", "/settings/aggregators"].includes(route),
     );
     expect(unlisted).toEqual([]);
+  });
+});
+
+describe("navigation item matching", () => {
+  it("matches its own href and children, and only the exact root for Home", () => {
+    for (const group of NAVIGATION_GROUPS) {
+      for (const item of group.items) {
+        expect(item.match(item.href)).toBe(true);
+        if (item.href !== "/") expect(item.match(`${item.href}/child`)).toBe(true);
+      }
+    }
+    const home = NAVIGATION_GROUPS.flatMap((group) => group.items).find((i) => i.href === "/")!;
+    expect(home.match("/transactions")).toBe(false);
   });
 });

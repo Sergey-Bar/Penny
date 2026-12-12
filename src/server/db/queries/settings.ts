@@ -72,6 +72,7 @@ export function getAppSettings(workspaceId: number, profileName?: string): AppSe
   const targetRaw = getWorkspaceSetting(workspaceId, "monthly_target");
   const target = targetRaw != null ? Number(targetRaw) : Number.NaN;
   const storedTime = getGlobalSetting("auto_sync_time");
+  const storedTime2 = getGlobalSetting("auto_sync_time_2");
   const storedLang = getGlobalSetting("language");
   return {
     monthsToSync: Number(getWorkspaceSetting(workspaceId, "months_to_sync") ?? "3"),
@@ -83,6 +84,7 @@ export function getAppSettings(workspaceId: number, profileName?: string): AppSe
     monthlyTarget: Number.isFinite(target) && target > 0 ? target : null,
     autoSyncEnabled: getGlobalSetting("auto_sync_enabled") !== "false",
     autoSyncTime: storedTime && AUTO_SYNC_TIME_RE.test(storedTime) ? storedTime : "06:00",
+    autoSyncTime2: storedTime2 && AUTO_SYNC_TIME_RE.test(storedTime2) ? storedTime2 : "",
     billReminderDays: getBillReminderDays(workspaceId),
     notifyQuietEnabled: getWorkspaceSetting(workspaceId, "notify_quiet_enabled") === "true",
     notifyQuietStart: validTime(getWorkspaceSetting(workspaceId, "notify_quiet_start"), "22:00"),
@@ -91,7 +93,11 @@ export function getAppSettings(workspaceId: number, profileName?: string): AppSe
     notifyDigest: getWorkspaceSetting(workspaceId, "notify_digest") !== "false",
     notifyDesktop: getWorkspaceSetting(workspaceId, "notify_desktop") !== "false",
     benefitPersonalization: getWorkspaceSetting(workspaceId, "benefit_personalization") !== "false",
-    language: storedLang === "en" ? "en" : "he",
+    language: storedLang === "en" ? "en" : storedLang === "ru" ? "ru" : "he",
+    mcpWrite: getGlobalSetting("mcp_write") === "true",
+    baseCurrency: /^[A-Z]{3}$/.test(getGlobalSetting("base_currency") ?? "")
+      ? getGlobalSetting("base_currency")!
+      : "ILS",
     displayName:
       profileName && profileName !== "Default" ? profileName : profileDisplayName(workspaceId),
     household: readHousehold(workspaceId),
@@ -140,6 +146,14 @@ export function updateAppSettings(
         throw new Error("monthsToSync must be 1-36 months");
       }
       setWorkspaceSetting(workspaceId, "months_to_sync", String(months));
+    }
+    if (settings.mcpWrite !== undefined) {
+      // Handled by the settings route as its own global switch.
+    }
+    if (settings.baseCurrency !== undefined) {
+      const code = String(settings.baseCurrency).trim().toUpperCase();
+      if (!/^[A-Z]{3}$/.test(code)) throw new Error("baseCurrency must be a three-letter code");
+      setGlobalSetting("base_currency", code);
     }
     if (settings.aiProvider !== undefined) {
       setGlobalSetting("ai_provider", settings.aiProvider);
@@ -222,6 +236,12 @@ export function updateAppSettings(
         throw new Error("autoSyncTime must be HH:MM 24-hour");
       }
       setGlobalSetting("auto_sync_time", settings.autoSyncTime);
+    }
+    if (settings.autoSyncTime2 !== undefined) {
+      if (settings.autoSyncTime2 !== "" && !AUTO_SYNC_TIME_RE.test(settings.autoSyncTime2)) {
+        throw new Error("autoSyncTime2 must be HH:MM 24-hour or empty");
+      }
+      setGlobalSetting("auto_sync_time_2", settings.autoSyncTime2);
     }
     if (settings.language !== undefined) {
       if (settings.language !== "en" && settings.language !== "he") {

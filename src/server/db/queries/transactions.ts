@@ -10,7 +10,7 @@ import { getDb } from "../index";
 import { computeDedupHash } from "../../lib/dedup";
 import { detectKind } from "../../lib/transfers";
 import { BANK_PROVIDERS } from "@/lib/types";
-import { CAPTURED_PREFIX, matchCapturedCharges } from "./manual-transactions";
+import { CAPTURED_PREFIX, matchCapturedCharges } from "./captured-charges";
 import {
   accountKindForProvider,
   getAccountByNumber,
@@ -28,6 +28,18 @@ import { enqueueJob } from "@/server/jobs/queue";
 import { cleanDependencies, storedImportCandidates } from "./imports";
 import { processFileCleanup } from "./receipts";
 export type TransactionKindFilter = "expense" | "income" | "all";
+
+/** A viewer's private accounts are removed from every aggregate, not just the row list. */
+function excludeAccounts(
+  numbers: string[] | undefined,
+  column = "account_number",
+): { sql: string; params: string[] } {
+  if (!numbers || numbers.length === 0) return { sql: "", params: [] };
+  return {
+    sql: ` AND ${column} NOT IN (${numbers.map(() => "?").join(",")})`,
+    params: numbers,
+  };
+}
 
 interface RawTransaction {
   accountNumber: string;
@@ -287,6 +299,8 @@ interface QueryParams {
   needsReview?: boolean;
   /** Only rows carrying this tag. */
   tag?: string;
+  /** Account numbers the viewer may not see (private or totals-only accounts). */
+  excludeAccountNumbers?: string[];
 }
 
 function appendCredentialIdsFilter(
@@ -328,7 +342,12 @@ export function queryTransactions(
   const db = getDb();
   const conditions: string[] = ["t.workspace_id = ?", "t.deleted_at IS NULL"];
   const values: (string | number)[] = [workspaceId];
-
+  if (params.excludeAccountNumbers && params.excludeAccountNumbers.length > 0) {
+    conditions.push(
+      `t.account_number NOT IN (${params.excludeAccountNumbers.map(() => "?").join(",")})`,
+    );
+    values.push(...params.excludeAccountNumbers);
+  }
   if (params.from) {
     conditions.push("t.date >= ?");
     values.push(params.from);
@@ -439,17 +458,18 @@ export function getUncategorizedSpend(
   workspaceId: number,
   from: string,
   to: string,
+  excludeAccountNumbers: string[] = [],
 ): { spent: number; count: number } {
   const o = ownerClause();
+  const x = excludeAccounts(excludeAccountNumbers);
   const row = roundSums(
     getDb()
       .prepare(
-        `SELECT COALESCE(SUM(-charged_amount), 0) as spent, COUNT(*) as count
-       FROM transactions
-       WHERE workspace_id = ? AND date >= ? AND date <= ? AND status = 'completed'
-         AND is_excluded = 0 AND kind = 'expense' AND category_id IS NULL${o.sql}`,
+        `SELECT COALESCE(SUM(spend), 0) as spent, COUNT(DISTINCT transaction_id) as count
+       FROM v_spend_rows
+       WHERE workspace_id = ? AND date >= ? AND date <= ? AND category_id IS NULL${x.sql}${o.sql}`,
       )
-      .get(workspaceId, from, to, ...o.params) as { spent: number; count: number },
+      .get(workspaceId, from, to, ...x.params, ...o.params) as { spent: number; count: number },
     "spent",
   );
   return { spent: row.spent, count: row.count };
@@ -458,7 +478,11 @@ export function getUncategorizedSpend(
 export function getUncategorizedTransactionIds(workspaceId: number): number[] {
   const rows = getDb()
     .prepare(
-      "SELECT id FROM transactions WHERE workspace_id = ? AND category_id IS NULL AND kind != 'transfer' AND is_excluded = 0 ORDER BY date DESC",
+      `SELECT id FROM transactions
+       WHERE workspace_id = ? AND category_id IS NULL AND kind != 'transfer' AND is_excluded = 0
+         AND deleted_at IS NULL
+         AND UPPER(COALESCE(charged_currency, original_currency, 'ILS')) = 'ILS'
+       ORDER BY date DESC`,
     )
     .all(workspaceId) as { id: number }[];
   return rows.map((r) => r.id);
@@ -470,7 +494,11 @@ export function getUncategorizedIdsByKind(
 ): number[] {
   const rows = getDb()
     .prepare(
-      "SELECT id FROM transactions WHERE workspace_id = ? AND category_id IS NULL AND kind = ? AND is_excluded = 0 ORDER BY date DESC",
+      `SELECT id FROM transactions
+       WHERE workspace_id = ? AND category_id IS NULL AND kind = ? AND is_excluded = 0
+         AND deleted_at IS NULL
+         AND UPPER(COALESCE(charged_currency, original_currency, 'ILS')) = 'ILS'
+       ORDER BY date DESC`,
     )
     .all(workspaceId, kind) as { id: number }[];
   return rows.map((r) => r.id);
@@ -569,23 +597,30 @@ export function batchUpdateCategories(
   })();
 }
 
-export function getMonthlySummary(workspaceId: number, months: number): MonthlySummary[] {
+export function getMonthlySummary(
+  workspaceId: number,
+  months: number,
+  excludeAccountNumbers: string[] = [],
+): MonthlySummary[] {
   const o = ownerClause();
+  const x = excludeAccounts(excludeAccountNumbers);
   return roundSums(
     getDb()
       .prepare(
         `SELECT strftime('%Y-%m', date) as month,
-              SUM(-personal_amount) as amount
-       FROM transactions
+              SUM(spend) as amount
+       FROM v_spend_rows
        WHERE workspace_id = ?
-         AND date >= ?
-         AND status = 'completed'
-         AND kind = 'expense'
-         AND is_excluded = 0${o.sql}
+         AND date >= ?${x.sql}${o.sql}
        GROUP BY month
        ORDER BY month ASC`,
       )
-      .all(workspaceId, addMonths(israelToday(), -months), ...o.params) as MonthlySummary[],
+      .all(
+        workspaceId,
+        addMonths(israelToday(), -months),
+        ...x.params,
+        ...o.params,
+      ) as MonthlySummary[],
     "amount",
   );
 }
@@ -595,22 +630,23 @@ export function getTopMerchants(
   from: string,
   to: string,
   limit = 10,
+  excludeAccountNumbers: string[] = [],
 ): MerchantSummary[] {
   const o = ownerClause();
+  const x = excludeAccounts(excludeAccountNumbers);
   return roundSums(
     getDb()
       .prepare(
         `SELECT description as name,
-              SUM(-personal_amount) as amount,
-              COUNT(*) as count
-       FROM transactions
-       WHERE workspace_id = ? AND date >= ? AND date <= ? AND status = 'completed' AND kind = 'expense'
-         AND is_excluded = 0${o.sql}
+              SUM(spend) as amount,
+              COUNT(DISTINCT transaction_id) as count
+       FROM v_spend_rows
+       WHERE workspace_id = ? AND date >= ? AND date <= ?${x.sql}${o.sql}
        GROUP BY description
        ORDER BY amount DESC
        LIMIT ?`,
       )
-      .all(workspaceId, from, to, ...o.params, limit) as MerchantSummary[],
+      .all(workspaceId, from, to, ...x.params, ...o.params, limit) as MerchantSummary[],
     "amount",
   );
 }
@@ -619,8 +655,10 @@ export function getCategoryBreakdown(
   workspaceId: number,
   from: string,
   to: string,
+  excludeAccountNumbers: string[] = [],
 ): CategoryBreakdown[] {
   const o = ownerClause("t");
+  const x = excludeAccounts(excludeAccountNumbers, "t.account_number");
   return roundSums(
     getDb()
       .prepare(
@@ -628,16 +666,15 @@ export function getCategoryBreakdown(
          COALESCE(t.category_id, 0) as categoryId,
          COALESCE(c.name, 'Uncategorized') as name,
          COALESCE(c.color, '#B5B3AC') as color,
-         SUM(-t.personal_amount) as amount,
-         COUNT(DISTINCT t.id) as count
-       FROM category_transactions t
+         SUM(t.spend) as amount,
+         COUNT(DISTINCT t.transaction_id) as count
+       FROM v_spend_rows t
        LEFT JOIN categories c ON t.category_id = c.id
-       WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ? AND t.status = 'completed' AND t.kind = 'expense'
-         AND t.is_excluded = 0${o.sql}
+       WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ?${x.sql}${o.sql}
        GROUP BY t.category_id
        ORDER BY amount DESC`,
       )
-      .all(workspaceId, from, to, ...o.params) as CategoryBreakdown[],
+      .all(workspaceId, from, to, ...x.params, ...o.params) as CategoryBreakdown[],
     "amount",
   );
 }
@@ -652,20 +689,21 @@ export function getCategorySpendInRange(
   workspaceId: number,
   from: string,
   to: string,
+  excludeAccountNumbers: string[] = [],
 ): CategorySpend[] {
   const o = ownerClause();
+  const x = excludeAccounts(excludeAccountNumbers);
   return roundSums(
     getDb()
       .prepare(
         `SELECT category_id as categoryId,
-              SUM(-personal_amount) as amount,
-              COUNT(DISTINCT id) as count
-       FROM category_transactions
-       WHERE workspace_id = ? AND date >= ? AND date <= ? AND status = 'completed' AND kind = 'expense' AND category_id IS NOT NULL
-         AND is_excluded = 0${o.sql}
+              SUM(spend) as amount,
+              COUNT(DISTINCT transaction_id) as count
+       FROM v_spend_rows
+       WHERE workspace_id = ? AND date >= ? AND date <= ? AND category_id IS NOT NULL${x.sql}${o.sql}
        GROUP BY category_id`,
       )
-      .all(workspaceId, from, to, ...o.params) as CategorySpend[],
+      .all(workspaceId, from, to, ...x.params, ...o.params) as CategorySpend[],
     "amount",
   );
 }
@@ -680,23 +718,24 @@ export function getTopMerchantPerCategory(
   workspaceId: number,
   from: string,
   to: string,
+  excludeAccountNumbers: string[] = [],
 ): CategoryTopMerchant[] {
   const o = ownerClause();
+  const x = excludeAccounts(excludeAccountNumbers);
   return roundSums(
     getDb()
       .prepare(
         `SELECT category_id as categoryId, description as merchant, amount
        FROM (
-         SELECT category_id, description, SUM(-personal_amount) as amount,
-                ROW_NUMBER() OVER (PARTITION BY category_id ORDER BY SUM(-personal_amount) DESC) as rn
-         FROM category_transactions
-         WHERE workspace_id = ? AND date >= ? AND date <= ? AND status = 'completed' AND kind = 'expense' AND category_id IS NOT NULL
-           AND is_excluded = 0${o.sql}
+         SELECT category_id, description, SUM(spend) as amount,
+                ROW_NUMBER() OVER (PARTITION BY category_id ORDER BY SUM(spend) DESC) as rn
+         FROM v_spend_rows
+         WHERE workspace_id = ? AND date >= ? AND date <= ? AND category_id IS NOT NULL${x.sql}${o.sql}
          GROUP BY category_id, description
        )
        WHERE rn = 1`,
       )
-      .all(workspaceId, from, to, ...o.params) as CategoryTopMerchant[],
+      .all(workspaceId, from, to, ...x.params, ...o.params) as CategoryTopMerchant[],
     "amount",
   );
 }
@@ -721,15 +760,12 @@ export function getCategorySpendByDay(
          SELECT date(d, '+1 day') FROM days WHERE d < date(?)
        )
        SELECT days.d as date,
-              COALESCE(SUM(-t.personal_amount), 0) as amount
+              COALESCE(SUM(t.spend), 0) as amount
        FROM days
-       LEFT JOIN category_transactions t
+       LEFT JOIN v_spend_rows t
          ON substr(t.date, 1, 10) = days.d
          AND t.workspace_id = ?
          AND t.category_id = ?
-         AND t.kind = 'expense'
-         AND t.status = 'completed'
-         AND t.is_excluded = 0
        GROUP BY days.d
        ORDER BY days.d ASC`,
       )
@@ -755,14 +791,11 @@ export function getTopMerchantsForCategory(
     getDb()
       .prepare(
         `SELECT description as merchant,
-              SUM(-personal_amount) as amount,
-              COUNT(DISTINCT id) as count
-       FROM category_transactions
+              SUM(spend) as amount,
+              COUNT(DISTINCT transaction_id) as count
+       FROM v_spend_rows
        WHERE workspace_id = ? AND category_id = ?
          AND date >= ? AND date <= ?
-         AND status = 'completed'
-         AND kind = 'expense'
-         AND is_excluded = 0
        GROUP BY description
        ORDER BY amount DESC
        LIMIT ?`,
@@ -777,10 +810,9 @@ export function getPeriodTotal(workspaceId: number, from: string, to: string): n
   const row = roundSums(
     getDb()
       .prepare(
-        `SELECT COALESCE(SUM(-personal_amount), 0) as total
-       FROM transactions
-       WHERE workspace_id = ? AND date >= ? AND date <= ? AND status = 'completed' AND kind = 'expense'
-         AND is_excluded = 0 AND deleted_at IS NULL${o.sql}`,
+        `SELECT COALESCE(SUM(spend), 0) as total
+       FROM v_spend_rows
+       WHERE workspace_id = ? AND date >= ? AND date <= ?${o.sql}`,
       )
       .get(workspaceId, from, to, ...o.params) as { total: number },
     "total",
@@ -792,10 +824,9 @@ export function getPeriodCount(workspaceId: number, from: string, to: string): n
   const o = ownerClause();
   const row = getDb()
     .prepare(
-      `SELECT COUNT(*) as count
-       FROM transactions
-       WHERE workspace_id = ? AND date >= ? AND date <= ? AND status = 'completed' AND kind = 'expense'
-         AND is_excluded = 0 AND deleted_at IS NULL${o.sql}`,
+      `SELECT COUNT(DISTINCT transaction_id) as count
+       FROM v_spend_rows
+       WHERE workspace_id = ? AND date >= ? AND date <= ?${o.sql}`,
     )
     .get(workspaceId, from, to, ...o.params) as { count: number };
   return row.count;
@@ -963,6 +994,8 @@ export interface TransactionsSummaryParams {
   /** @deprecated Use credentialIds */
   credentialId?: number;
   credentialIds?: number[];
+  /** Account numbers hidden from the viewer entirely (private accounts). */
+  excludeAccountNumbers?: string[];
 }
 
 export function getTransactionsSummary(
@@ -988,29 +1021,47 @@ export function getTransactionsSummary(
         ? [params.credentialId]
         : undefined;
   appendCredentialIdsFilter(baseConditions, baseValues, summaryCredentialIds);
+  const excludedAccounts = params.excludeAccountNumbers ?? [];
+  const appendExcluded = (conditions: string[], values: (string | number)[], prefix = "") => {
+    if (excludedAccounts.length === 0) return;
+    conditions.push(
+      `${prefix}account_number NOT IN (${excludedAccounts.map(() => "?").join(",")})`,
+    );
+    values.push(...excludedAccounts);
+  };
+  appendExcluded(baseConditions, baseValues);
   const baseWhere = baseConditions.join(" AND ");
 
   // Group by kind, not by sign: a refund is a positive amount with kind='expense' and must reduce
-  // spending instead of counting as income.
+  // spending instead of counting as income. The normalized views also exclude deleted rows,
+  // foreign-currency units and double-counted allocations, and use the household's personal share.
+  const incomeConditions = ["workspace_id = ?", "date >= ?", "date <= ?"];
+  const incomeValues: (string | number)[] = [workspaceId, from, to];
+  appendCredentialIdsFilter(incomeConditions, incomeValues, summaryCredentialIds);
+  appendExcluded(incomeConditions, incomeValues);
   const incomeAgg = roundSums(
     db
       .prepare(
-        `SELECT COALESCE(SUM(charged_amount), 0) as total, COUNT(*) as count
-       FROM transactions
-       WHERE ${baseWhere} AND kind = 'income'`,
+        `SELECT COALESCE(SUM(personal_amount), 0) as total, COUNT(*) as count
+       FROM v_income_rows
+       WHERE ${incomeConditions.join(" AND ")}`,
       )
-      .get(...baseValues) as { total: number; count: number },
+      .get(...incomeValues) as { total: number; count: number },
     "total",
   );
 
+  const expenseConditions = ["workspace_id = ?", "date >= ?", "date <= ?"];
+  const expenseValues: (string | number)[] = [workspaceId, from, to];
+  appendCredentialIdsFilter(expenseConditions, expenseValues, summaryCredentialIds);
+  appendExcluded(expenseConditions, expenseValues);
   const expenseAgg = roundSums(
     db
       .prepare(
-        `SELECT COALESCE(SUM(-charged_amount), 0) as total, COUNT(*) as count
-       FROM transactions
-       WHERE ${baseWhere} AND kind = 'expense'`,
+        `SELECT COALESCE(SUM(spend), 0) as total, COUNT(DISTINCT transaction_id) as count
+       FROM v_spend_rows
+       WHERE ${expenseConditions.join(" AND ")}`,
       )
-      .get(...baseValues) as { total: number; count: number },
+      .get(...expenseValues) as { total: number; count: number },
     "total",
   );
 
@@ -1026,6 +1077,7 @@ export function getTransactionsSummary(
     ];
     const tValues: (string | number)[] = [workspaceId, from, to];
     appendCredentialIdsFilter(tConditions, tValues, summaryCredentialIds, "t.");
+    appendExcluded(tConditions, tValues, "t.");
     const row = db
       .prepare(
         `${TRANSACTION_LIST_SELECT}
@@ -1041,15 +1093,15 @@ export function getTransactionsSummary(
     db
       .prepare(
         `SELECT description,
-              SUM(-charged_amount) as total,
-              COUNT(*) as count
-       FROM transactions
-       WHERE ${baseWhere} AND kind = 'expense'
+              SUM(spend) as total,
+              COUNT(DISTINCT transaction_id) as count
+       FROM v_spend_rows
+       WHERE ${expenseConditions.join(" AND ")}
        GROUP BY description
        ORDER BY total DESC
        LIMIT 5`,
       )
-      .all(...baseValues) as { description: string; total: number; count: number }[],
+      .all(...expenseValues) as { description: string; total: number; count: number }[],
     "total",
   );
 
@@ -1057,7 +1109,8 @@ export function getTransactionsSummary(
     .prepare(
       `SELECT COUNT(*) as count
        FROM transactions
-       WHERE ${baseWhere} AND needs_review = 1`,
+       WHERE ${baseWhere} AND needs_review = 1
+         AND UPPER(COALESCE(charged_currency, original_currency, 'ILS')) = 'ILS'`,
     )
     .get(...baseValues) as { count: number };
 
@@ -1094,6 +1147,7 @@ export function getNeedsReviewCountByCategory(
          AND c.needs_review = 1
          AND c.category_id IS NOT NULL
          AND t.deleted_at IS NULL
+         AND UPPER(COALESCE(c.charged_currency, c.original_currency, 'ILS')) = 'ILS'
        GROUP BY c.category_id`,
     )
     .all(workspaceId, from, to) as NeedsReviewCount[];
@@ -1330,33 +1384,44 @@ export function getOwnerRows(
 ): import("@/lib/tags").OwnerRow[] {
   return getDb()
     .prepare(
-      `SELECT personal_amount AS amount, owner, account_number AS accountNumber
-       FROM transactions
-       WHERE workspace_id = ? AND date >= ? AND date <= ? AND kind = 'expense' AND is_excluded = 0 AND charged_amount < 0`,
+      `SELECT SUM(spend) AS amount, owner, account_number AS accountNumber
+       FROM v_spend_rows
+       WHERE workspace_id = ? AND date >= ? AND date <= ?
+       GROUP BY owner, account_number`,
     )
     .all(workspaceId, from, to) as import("@/lib/tags").OwnerRow[];
 }
 
 export function getAccountNumbers(
   workspaceId: number,
-): { accountNumber: string; label: string | null; provider: string }[] {
+): { accountNumber: string; label: string | null; provider: string; currency: string | null }[] {
   return getDb()
     .prepare(
-      `SELECT t.account_number AS accountNumber, MAX(bc.label) AS label, MAX(t.provider) AS provider
-       FROM transactions t LEFT JOIN bank_credentials bc ON bc.id = t.credential_id
+      `SELECT t.account_number AS accountNumber, MAX(bc.label) AS label, MAX(t.provider) AS provider,
+              MAX(a.currency) AS currency
+       FROM transactions t
+       LEFT JOIN bank_credentials bc ON bc.id = t.credential_id
+       LEFT JOIN accounts a ON a.workspace_id = t.workspace_id AND a.number = t.account_number
        WHERE t.workspace_id = ? AND t.provider NOT IN ('cash', 'manual')
        GROUP BY t.account_number ORDER BY t.account_number`,
     )
-    .all(workspaceId) as { accountNumber: string; label: string | null; provider: string }[];
+    .all(workspaceId) as {
+    accountNumber: string;
+    label: string | null;
+    provider: string;
+    currency: string | null;
+  }[];
 }
 
 /** Candidate rows for the cash wallet; walletBalance() does the exact classification. */
 export function getWalletRows(workspaceId: number, from: string): import("@/lib/tags").WalletRow[] {
   return getDb()
     .prepare(
-      `SELECT t.charged_amount AS amount, t.description, c.name AS categoryName, t.provider
+      `SELECT t.personal_amount AS amount, t.description, c.name AS categoryName, t.provider
        FROM transactions t LEFT JOIN categories c ON c.id = t.category_id
-       WHERE t.workspace_id = ? AND t.date >= ? AND t.charged_amount < 0 AND t.is_excluded = 0
+       WHERE t.workspace_id = ? AND t.date >= ? AND t.personal_amount < 0 AND t.is_excluded = 0
+         AND t.deleted_at IS NULL
+         AND UPPER(COALESCE(t.charged_currency, t.original_currency, 'ILS')) = 'ILS'
          AND (t.provider = 'cash' OR c.name = 'Cash & ATM' OR t.description LIKE '%כספומט%'
               OR t.description LIKE '%משיכת מזומן%' OR t.description LIKE '%ATM%')`,
     )
@@ -1422,14 +1487,16 @@ function resolveStatementAccount(
   account: string,
   source: "bank" | "card",
   create = false,
+  currency = "ILS",
 ) {
   const resolved = resolveAccount(workspaceId, {
     provider: "file",
     kind: source,
     number: account,
     label: account,
-    // insertFileImport writes ILS amounts; a same-numbered USD account is not the destination.
-    currency: "ILS",
+    // Legacy imports carry no currency and are ILS by default. An explicit currency (from the
+    // import screen or a v2 account) keeps a foreign statement in its real units.
+    currency,
     create,
   });
   // A lone account-number match of the wrong kind is not this statement's destination.
@@ -1444,9 +1511,10 @@ export function storedForImport(
   from: string,
   to: string,
   source?: "bank" | "card",
+  currency = "ILS",
 ): { date: string; amount: number; description: string }[] {
   if (source != null) {
-    const resolved = resolveStatementAccount(workspaceId, account, source);
+    const resolved = resolveStatementAccount(workspaceId, account, source, false, currency);
     if (resolved?.ambiguous) return [];
     if (resolved) {
       const { id, number } = resolved.account;
@@ -1475,10 +1543,18 @@ export function storedForImport(
 export function insertFileImport(
   workspaceId: number,
   account: string,
-  rows: { date: string; description: string; amount: number; seq: number }[],
+  rows: {
+    date: string;
+    description: string;
+    amount: number;
+    seq: number;
+    possibleDuplicate?: boolean;
+  }[],
   /** Card statements carry refunds as positive amounts, which must stay expenses (not income). */
   source: "bank" | "card" = "bank",
   fileName: string | null = null,
+  /** ISO code of the statement units; defaults to ILS for the legacy import path. */
+  currency = "ILS",
 ): { batchId: number; added: number } {
   const db = getDb();
   return db.transaction(() => {
@@ -1489,9 +1565,12 @@ export function insertFileImport(
         )
         .run(workspaceId, fileName).lastInsertRowid,
     );
-    const resolved = resolveStatementAccount(workspaceId, account, source, true);
+    const resolved = resolveStatementAccount(workspaceId, account, source, true, currency);
     const resolvedAccount = resolved?.ambiguous ? null : (resolved?.account ?? null);
     const accountId = resolvedAccount?.id ?? null;
+    // A statement belongs to one account. A foreign-currency account stays foreign until the
+    // multi-currency layer converts it; labelling its units as shekels is never acceptable.
+    const accountCurrency = (currency || resolvedAccount?.currency || "ILS").toUpperCase();
     const unlinkedProvider =
       resolvedAccount &&
       getAccountByNumber(workspaceId, resolvedAccount.provider, resolvedAccount.number)?.id ===
@@ -1507,9 +1586,9 @@ export function insertFileImport(
     const stmt = db.prepare(
       `INSERT INTO transactions (workspace_id, account_number, account_id, date, processed_date, original_amount, original_currency,
          charged_amount, charged_currency, description, type, status, provider, sync_run_id, dedup_hash, dedup_sequence, kind,
-         origin, kind_source, memo_source, merchant_key)
-       VALUES (?, ?, ?, ?, ?, ?, 'ILS', ?, 'ILS', ?, 'normal', 'completed', 'file', ?, ?, ?, ?,
-         'file', 'default', 'file', ?)
+         needs_review, origin, kind_source, memo_source, merchant_key)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'normal', 'completed', 'file', ?, ?, ?, ?,
+         ?, 'file', 'default', 'file', ?)
        ON CONFLICT(workspace_id, dedup_hash, dedup_sequence) DO NOTHING`,
     );
     const cardExplainsBill = hasCardCredential(workspaceId);
@@ -1523,7 +1602,7 @@ export function insertFileImport(
         accountNumber: resolvedAccount?.number ?? account,
         date: r.date,
         originalAmount: r.amount,
-        originalCurrency: "ILS",
+        originalCurrency: accountCurrency,
         description: r.description,
       };
       const legacyHash = computeDedupHash(fields);
@@ -1570,12 +1649,15 @@ export function insertFileImport(
         r.date,
         r.date,
         r.amount,
+        accountCurrency,
         r.amount,
+        accountCurrency,
         r.description,
         runId,
         hash,
         resolvedAccount ? sequence : r.seq,
         kind,
+        r.possibleDuplicate || accountCurrency !== "ILS" ? 1 : 0,
         normalizeMerchant(r.description),
       ).changes;
     }

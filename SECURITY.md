@@ -6,38 +6,43 @@ deploy it, almost none of the assumptions hold.
 
 ## Assets
 
-| Asset            | Location                                   | How it's protected                                                          |
-| ---------------- | ------------------------------------------ | --------------------------------------------------------------------------- |
-| Bank credentials | `data/penny.db` (`bank_credentials` table) | Encrypted with AES-256-GCM                                                  |
-| Claude API key   | `data/penny.db` (`settings` table)         | Encrypted with AES-256-GCM                                                  |
-| Encryption key   | `data/.encryption-key`                     | File permissions `0o600` (owner read-write only). **Not encrypted itself.** |
-| Transaction data | `data/penny.db` (`transactions` table)     | Plaintext inside the SQLite file                                            |
+| Asset              | Location                                   | How it's protected                                                                          |
+| ------------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Whole database     | `data/penny.db`                            | SQLCipher (SQLite3MultipleCiphers); the file header is not `SQLite format 3`.               |
+| Database key       | `data/.db-key`                             | Random 32-byte key; `0o600` on POSIX, current-user ACL on Windows. **Not encrypted itself.** |
+| Bank credentials   | `data/penny.db` (`bank_credentials` table) | AES-256-GCM inside the encrypted database.                                                  |
+| AI / Telegram keys | `data/penny.db` (`settings` table)         | AES-256-GCM inside the encrypted database.                                                  |
+| Credential key     | `data/.encryption-key`                     | `0o600`; **not encrypted**, and may be wrapped by the app lock.                             |
 
 ## What's protected at rest
 
-Bank credentials and the Claude API key never sit on disk in plaintext.
-They're encrypted with a 32-byte random key (`data/.encryption-key`)
-using AES-256-GCM with a fresh IV per write. Anyone who reads the DB
-file alone cannot decrypt them.
+Everything in `data/penny.db` — transactions, balances, merchants, notes, saved bank logins, AI and
+Telegram keys — is encrypted with SQLCipher. A copy of the database file alone does not reveal the
+spending. Saved logins are also AES-256-GCM encrypted inside it with a separate 32-byte
+`data/.encryption-key`, so a database key leak is not automatically a bank-password leak. Upgrading
+from an older plaintext install rekeys the database in place on first start; the old file is deleted
+only after the encrypted copy passes `quick_check`.
 
 ## What's NOT protected at rest
 
-- The encryption key file itself is plaintext (hex). Whoever can read
-  `data/.encryption-key` AND `data/penny.db` can decrypt your
-  credentials.
-- Transaction data (merchant, amount, date, category) is plaintext in
-  the SQLite file. Someone with disk access can see all your spending.
-- With the app lock on, `.app-lock.json` holds both the PIN hash and the
-  PIN-wrapped key. A copied data directory can be attacked offline, so PIN
-  length is the whole defence: new locks require 8+ digits and use
-  `scrypt` N=2^17 (about a quarter second per guess per CPU core), which
-  puts a brute force in the days-to-weeks range on a desktop, not hours.
-  A long passphrase is much stronger than the shortest accepted PIN.
-- A backup file holds the database and the key to the saved logins, under
-  a passphrase the caller picks. With the app lock on, creating or
-  restoring one asks for the lock PIN again, so a borrowed session is not
-  enough. With the lock off, any program running on the machine can ask
-  for one: **on a computer other people use, turn the app lock on.**
+- The database key file is plaintext hex. Whoever can read `data/.db-key` AND `data/penny.db`
+  decrypts all spending. The credential key file has the same property for saved logins. Both are
+  owner-only, but full-disk encryption is still the right defence for a stolen disk.
+- A portable backup holds the encrypted database under the backup passphrase **and** the database
+  key plus the credential key, because restoring on another machine needs them. Treat the backup
+  file as everything.
+- With the app lock on, `.app-lock.json` holds both the PIN hash and the PIN-wrapped credential key.
+  A copied data directory can be attacked offline, so PIN length is the whole defence: new locks
+  require 8+ digits and use `scrypt` N=2^17 (about a quarter second per guess per CPU core), which
+  puts a brute force in the days-to-weeks range on a desktop, not hours. A long passphrase is much
+  stronger than the shortest accepted PIN.
+- The database key is deliberately separate from the app lock: the server has to open the database
+  before it can render the unlock screen. Turning the lock on protects the UI and the credential
+  key, not the database key file.
+- A backup file holds the database and the keys, under a passphrase the caller picks. With the app
+  lock on, creating or restoring one asks for the lock PIN again, so a borrowed session is not
+  enough. With the lock off, any program running on the machine can ask for one: **on a computer
+  other people use, turn the app lock on.**
 
 - The MCP server (`npm run mcp`, see [docs/mcp.md](docs/mcp.md)) has no browser
   session, so with the app lock on it presents a random 32-byte token that
@@ -59,6 +64,16 @@ file alone cannot decrypt them.
 
 The right defense for both is **full-disk encryption on your laptop**
 (FileVault on macOS, BitLocker on Windows, LUKS on Linux). Turn it on.
+
+## Sign-in
+
+Household users sign in with a username and password (scrypt, N=2^17). A user may enable TOTP
+two-factor authentication from Settings: the secret is encrypted in the database, recovery codes are
+stored only as SHA-256 hashes and shown once, and every login after a correct password gets a
+five-minute, single-use challenge. Five wrong codes invalidate the challenge and lock the account for
+fifteen minutes. A TOTP step cannot be replayed, enabling or disabling the factor revokes other
+sessions, and each event is written to the access audit. WebAuthn passkeys are the planned second
+method; the login is factored so adding one does not change the password flow.
 
 ## Network surface
 
@@ -388,7 +403,8 @@ reproduction, not for support.
 
 Do not open a public issue. Use GitHub **Private Vulnerability Reporting** on this repository
 (Security -> Report a vulnerability). If that channel is unavailable, contact the maintainer named
-in `GOVERNANCE.md` directly.
+in `GOVERNANCE.md` directly. The response checklist, severity table, recovery checks and postmortem
+template are in [docs/qa/incident-response.md](docs/qa/incident-response.md).
 
 Include the version or commit, the operating system, the reproduction steps, the impact and any
 suggestion for a fix. Never attach a real database, key file, bank statement, password or token; a

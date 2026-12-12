@@ -191,7 +191,8 @@ describe("markDuplicates", () => {
       { date: "2024-02-02T00:00:00.000Z", amount: -80, description: "SUPER-PHARM TLV" },
       { date: "2024-02-03", amount: -200, description: "שופרסל" },
     ]);
-    expect(out.map((x) => x.duplicate)).toEqual([true, false]);
+    expect(out.map((x) => x.duplicate)).toEqual([false, false]);
+    expect(out.map((x) => x.possibleDuplicate)).toEqual([true, false]);
   });
 
   it("keeps a real row with the same amount but a different merchant", () => {

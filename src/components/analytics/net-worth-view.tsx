@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { getAssets } from "@/lib/api";
 import { groupAccounts } from "@/lib/account-groups";
 import { accountLabel } from "@/lib/i18n-data";
@@ -34,6 +34,17 @@ export function NetWorthView() {
     : history;
   const first = points[0];
   const change = first ? totals.netWorth - first.netWorth : null;
+  const groupPoints = (q.data.historyByGroup ?? []).filter((h) =>
+    Number.isFinite(RANGES[range]) ? new Date(`${h.date}T12:00:00`) >= since : true,
+  );
+  const groupSeries = [
+    { key: "bank", color: "var(--chart-2)" },
+    { key: "investments", color: "var(--chart-1)" },
+    { key: "property", color: "var(--chart-3)" },
+    { key: "vehicles", color: "var(--chart-4)" },
+    { key: "other", color: "var(--chart-5)" },
+    { key: "liabilities", color: "var(--expense)" },
+  ] as const;
   const day = (d: string) =>
     new Intl.DateTimeFormat(locale, { month: "short", year: "2-digit" }).format(
       new Date(`${d}T12:00:00`),
@@ -185,6 +196,80 @@ export function NetWorthView() {
           </div>
         </dl>
       </section>
+      {groupPoints.length >= 2 && (
+        <section
+          aria-label={t("composition")}
+          className="rounded-2xl border border-border bg-card p-5 xl:col-span-2"
+        >
+          <h2 className="text-footnote font-semibold">{t("composition")}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{t("compositionHint")}</p>
+          <div className="mt-4 h-72" role="img" aria-label={t("composition")}>
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={groupPoints} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                <XAxis
+                  dataKey="date"
+                  tickFormatter={day}
+                  tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                  axisLine={false}
+                  tickLine={false}
+                  minTickGap={40}
+                />
+                <YAxis
+                  tickFormatter={(v: number) => formatCompactNumber(v, locale)}
+                  tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                  axisLine={false}
+                  tickLine={false}
+                  width={52}
+                />
+                <Tooltip
+                  formatter={(v) => shekels(Number(v), locale)}
+                  labelFormatter={(l) => day(String(l))}
+                  contentStyle={{
+                    background: "var(--popover)",
+                    border: "1px solid var(--border)",
+                    borderRadius: 10,
+                    color: "var(--foreground)",
+                  }}
+                />
+                {groupSeries.map((series) => (
+                  <Area
+                    key={series.key}
+                    isAnimationActive={!motionReduced()}
+                    type="monotone"
+                    stackId={series.key === "liabilities" ? undefined : "wealth"}
+                    dataKey={series.key}
+                    name={tAcc(`groups.${series.key}`)}
+                    stroke={series.color}
+                    fill={series.color}
+                    fillOpacity={0.45}
+                  />
+                ))}
+                <Line
+                  isAnimationActive={!motionReduced()}
+                  type="monotone"
+                  dataKey="netWorth"
+                  name={t("title")}
+                  stroke="var(--foreground)"
+                  strokeWidth={2}
+                  dot={false}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-caption text-muted-foreground">
+            {groupSeries.map((series) => (
+              <li key={series.key} className="flex items-center gap-1.5">
+                <span
+                  className="size-2 rounded-full"
+                  style={{ background: series.color }}
+                  aria-hidden
+                />
+                {tAcc(`groups.${series.key}`)}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

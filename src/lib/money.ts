@@ -1,3 +1,5 @@
+import { currencyDecimals } from "./currencies";
+
 export function fmt(n: number, locale: string, digits = 0): string {
   return n.toLocaleString(locale === "he" ? "he-IL" : "en-US", {
     maximumFractionDigits: digits,
@@ -168,7 +170,44 @@ export function foreignAmount(
 }
 
 /** â‚ª amount; the LTR isolate keeps the sign in front inside Hebrew text. */
+/**
+ * The selected base currency. Amounts in the ledger and in every report are normalized to ILS;
+ * `shekels()` converts them for display with the current ILS-per-base rate. A base with no rate
+ * falls back to ILS instead of showing a wrong number.
+ */
+export interface DisplayBase {
+  code: string;
+  /** ILS per one unit of the base. 1 for ILS. */
+  rate: number;
+  asOf?: string | null;
+}
+
+let displayBase: DisplayBase = { code: "ILS", rate: 1, asOf: null };
+
+export function setDisplayBase(base: DisplayBase): void {
+  displayBase =
+    base.code !== "ILS" && Number.isFinite(base.rate) && base.rate > 0
+      ? { ...base }
+      : { code: "ILS", rate: 1, asOf: base.asOf ?? null };
+}
+
+export function getDisplayBase(): DisplayBase {
+  return displayBase;
+}
+
+export function resetDisplayBase(): void {
+  displayBase = { code: "ILS", rate: 1, asOf: null };
+}
+
+/** ILS amount formatted in the selected base, or in ILS when the base has no rate. */
 export function shekels(n: number, locale: string): string {
+  if (displayBase.code !== "ILS" && displayBase.rate > 0) {
+    return formatMoney(n / displayBase.rate, {
+      locale,
+      currency: displayBase.code,
+      digits: currencyDecimals(displayBase.code),
+    });
+  }
   return formatMoney(n, { locale });
 }
 

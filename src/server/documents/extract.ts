@@ -10,6 +10,7 @@ import { getTaxPack } from "@/lib/tax-pack";
 import { parseAmount, sniffFileKind, decodeStatementText } from "@/lib/csv";
 import { sniffImageType } from "@/lib/text-import";
 import { inferPositiveIsExpense, statementRows } from "@/lib/file-import";
+import { isRefundLike } from "@/lib/import/patterns";
 import { parsePensionReport } from "@/lib/pension-report";
 import { parsePensionReportCsv } from "@/lib/pension-report-csv";
 import type {
@@ -92,7 +93,7 @@ function proposedTransactions(value: unknown, confidence: number): ProposedTrans
     const description = str(row.description, 200);
     const amount = num(row.amount);
     if (!date || !description || amount == null || amount === 0) continue;
-    const kind =
+    const claimedKind =
       row.kind === "income"
         ? "income"
         : row.kind === "expense"
@@ -100,11 +101,18 @@ function proposedTransactions(value: unknown, confidence: number): ProposedTrans
           : amount < 0
             ? "expense"
             : "income";
+    // A credit line is a refund against spending, never income. The AI may mark it explicitly or
+    // describe it as a refund/credit; a positive refund-like row must not inflate income.
+    const refund =
+      row.refund === true ||
+      row.kind === "refund" ||
+      (claimedKind === "income" && amount > 0 && isRefundLike(description));
     out.push({
       date,
       description,
       amount: Math.abs(amount),
-      kind,
+      kind: refund ? "expense" : claimedKind,
+      refund,
       confidence: num(row.confidence) ?? confidence,
     });
   }
@@ -165,19 +173,30 @@ function statementFromText(
   const signAssumed = parsed.length > 0 && !parsed.some((row) => row.amount < 0);
   return {
     signAssumed,
-    transactions: parsed.map((row) => ({
-      date: row.date,
-      description: row.description,
-      amount: Math.abs(row.amount),
-      kind: positiveIsExpense
-        ? row.amount > 0
+    transactions: parsed.map((row) => {
+      // Card statements list charges as positive and refunds as negative (or trailing-minus).
+      // Bank statements keep signed amounts, but a positive refund-like description is still a
+      // refund, not earnings.
+      const refund = positiveIsExpense
+        ? row.amount < 0
+        : row.amount > 0 && isRefundLike(row.description);
+      return {
+        date: row.date,
+        description: row.description,
+        amount: Math.abs(row.amount),
+        kind: refund
           ? "expense"
-          : "income"
-        : row.amount < 0
-          ? "expense"
-          : "income",
-      confidence,
-    })),
+          : positiveIsExpense
+            ? row.amount > 0
+              ? "expense"
+              : "income"
+            : row.amount < 0
+              ? "expense"
+              : "income",
+        refund,
+        confidence,
+      };
+    }),
   };
 }
 

@@ -2,8 +2,8 @@ import "server-only";
 
 import fs from "node:fs";
 import path from "node:path";
-import Database from "better-sqlite3";
 import { getDb } from "@/server/db";
+import { probeDatabase } from "@/server/db/encryption";
 import { dataDir } from "@/server/lib/data-dir";
 import { logError } from "@/server/lib/log";
 import { recordMetric } from "@/server/observability/metrics";
@@ -84,7 +84,7 @@ function stamp(ms: number): string {
 }
 
 function verify(file: string): number {
-  const probe = new Database(file, { readonly: true, fileMustExist: true });
+  const probe = probeDatabase(file);
   try {
     const check = probe.pragma("quick_check", { simple: true });
     if (check !== "ok") throw new Error(`quick_check: ${String(check)}`);

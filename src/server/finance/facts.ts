@@ -17,16 +17,27 @@ export interface CashTotals {
   net: number;
 }
 
-export function cashBetween(workspaceId: number, from: string, to: string): CashTotals {
+export function cashBetween(
+  workspaceId: number,
+  from: string,
+  to: string,
+  excludeAccountNumbers: string[] = [],
+): CashTotals {
   const o = ownerClause("", { viaTransaction: true });
+  const excluded = excludeAccountNumbers.length
+    ? ` AND account_number NOT IN (${excludeAccountNumbers.map(() => "?").join(",")})`
+    : "";
   const row = getDb()
     .prepare(
       `SELECT COALESCE(SUM(CASE WHEN flow_type = 'income' THEN cash_amount END), 0) AS income,
               COALESCE(SUM(CASE WHEN flow_type <> 'income' THEN -cash_amount END), 0) AS spend
        FROM v_cash_rows
-       WHERE workspace_id = ? AND date >= ? AND date <= ?${o.sql}`,
+       WHERE workspace_id = ? AND date >= ? AND date <= ?${excluded}${o.sql}`,
     )
-    .get(workspaceId, from, to, ...o.params) as { income: number; spend: number };
+    .get(workspaceId, from, to, ...excludeAccountNumbers, ...o.params) as {
+    income: number;
+    spend: number;
+  };
   return { income: row.income, spend: row.spend, net: row.income - row.spend };
 }
 

@@ -43,9 +43,9 @@ export function spendFeedback(
   const range = budgetMonthRange(startDay, today);
   const budgets = getEffectiveBudgets(ws, range, startDay);
   const spentIn = db.prepare(
-    `SELECT COALESCE(SUM(ABS(charged_amount)), 0) as total FROM transactions
-     WHERE workspace_id = ? AND category_id = ? AND kind = 'expense' AND is_excluded = 0
-       AND status IN ('completed', 'pending') AND date >= ? AND date <= ?`,
+    `SELECT COALESCE(SUM(t.spend), 0) as total FROM v_spend_rows t
+     WHERE t.workspace_id = ? AND t.category_id = ?
+       AND t.date >= ? AND t.date <= ?`,
   );
 
   const lines = rows.slice(0, 3).map((r) => {

@@ -1,0 +1,43 @@
+import { handle } from "@/server/lib/api-error";
+import { NextResponse } from "next/server";
+import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { deleteVaultDocument, getVaultDocument, readVaultFile } from "@/server/vault/storage";
+
+export const dynamic = "force-dynamic";
+
+export const GET = handle(
+  "vault/[id]",
+  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+    const workspaceId = getWorkspaceIdFromRequest(request);
+    const id = Number((await params).id);
+    if (!Number.isInteger(id)) return NextResponse.json({ error: "invalid id" }, { status: 400 });
+    const document = getVaultDocument(workspaceId, id);
+    const data = readVaultFile(workspaceId, id);
+    if (!document || !data) {
+      return NextResponse.json({ error: "not found" }, { status: 404 });
+    }
+    const safeName = document.name.replace(/["\\\r\n]/g, "_");
+    return new NextResponse(new Uint8Array(data), {
+      headers: {
+        "Content-Type": document.mime,
+        "Content-Length": String(data.length),
+        "Content-Disposition": `attachment; filename="${safeName}"; filename*=UTF-8''${encodeURIComponent(document.name)}`,
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  },
+);
+
+export const DELETE = handle(
+  "vault/[id]",
+  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+    const workspaceId = getWorkspaceIdFromRequest(request);
+    const id = Number((await params).id);
+    if (!Number.isInteger(id)) return NextResponse.json({ error: "invalid id" }, { status: 400 });
+    if (!deleteVaultDocument(workspaceId, id)) {
+      return NextResponse.json({ error: "not found" }, { status: 404 });
+    }
+    return NextResponse.json({ success: true });
+  },
+);

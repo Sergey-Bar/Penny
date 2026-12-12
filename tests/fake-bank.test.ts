@@ -24,6 +24,16 @@ vi.mock("@/server/scrapers", () => ({
     return structuredClone(r);
   },
 }));
+vi.mock("@/server/scrapers/isolate", async () => {
+  const mocked = (await import("@/server/scrapers")) as unknown as {
+    scrapeBank: (ws: number, provider: string) => Promise<ScrapeResult>;
+  };
+  return {
+    scrapeBankIsolated: (job: { workspaceId: number; provider: string }) =>
+      mocked.scrapeBank(job.workspaceId, job.provider),
+    probeScraperWorker: async () => true,
+  };
+});
 vi.mock("@/server/bot/config", async (orig) => ({
   ...(await orig<typeof import("@/server/bot/config")>()),
   getBotConfig: () => ({ token: "fake", chatId: 42, username: null, code: null }),

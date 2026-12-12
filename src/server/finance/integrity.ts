@@ -11,6 +11,8 @@ export interface IntegrityReport {
   foreignKeyViolations: number;
   duplicateGroups: number;
   splitSumMismatches: number;
+  /** A split is only valid on an expense; an allocation on income or transfer is a bug. */
+  splitOnNonExpense: number;
   categoryKindMismatches: number;
   accountMismatches: number;
   orphanImportRows: number;
@@ -59,13 +61,20 @@ export function checkIntegrity(workspaceId: number | null = null): IntegrityRepo
   );
   const splitSumMismatches = count(
     `SELECT COUNT(*) AS n FROM (
-       SELECT t.id, ROUND(t.charged_amount * 100) AS cents, COALESCE(SUM(a.amount_cents), 0) AS allocated
+       SELECT t.id, ABS(ROUND(t.charged_amount * 100)) AS cents,
+              COALESCE(SUM(a.amount_cents), 0) AS allocated
        FROM transactions t
        JOIN transaction_allocations a ON a.transaction_id = t.id
        WHERE ${workspaceId == null ? "1=1" : "t.workspace_id = ?"}
        GROUP BY t.id
        HAVING ABS(allocated - cents) > 1
      )`,
+    ...params,
+  );
+  const splitOnNonExpense = count(
+    `SELECT COUNT(*) AS n FROM transaction_allocations a
+     JOIN transactions t ON t.id = a.transaction_id
+     WHERE ${workspaceId == null ? "1=1" : "t.workspace_id = ?"} AND t.kind <> 'expense'`,
     ...params,
   );
   const categoryKindMismatches = count(
@@ -136,6 +145,7 @@ export function checkIntegrity(workspaceId: number | null = null): IntegrityRepo
     ok:
       foreignKeyViolations === 0 &&
       splitSumMismatches === 0 &&
+      splitOnNonExpense === 0 &&
       categoryKindMismatches === 0 &&
       accountMismatches === 0 &&
       Math.abs(viewTotal - transactionTotal) < 0.01,
@@ -144,6 +154,7 @@ export function checkIntegrity(workspaceId: number | null = null): IntegrityRepo
     foreignKeyViolations,
     duplicateGroups,
     splitSumMismatches,
+    splitOnNonExpense,
     categoryKindMismatches,
     accountMismatches,
     orphanImportRows,
@@ -160,6 +171,7 @@ export function checkIntegrity(workspaceId: number | null = null): IntegrityRepo
   recordIntegrityViolations("foreign_key", foreignKeyViolations);
   recordIntegrityViolations("duplicate_groups", duplicateGroups);
   recordIntegrityViolations("split_sums", splitSumMismatches);
+  recordIntegrityViolations("split_on_non_expense", splitOnNonExpense);
   recordIntegrityViolations("category_kind", categoryKindMismatches);
   recordIntegrityViolations("account", accountMismatches);
   recordIntegrityViolations("orphan_import", orphanImportRows);

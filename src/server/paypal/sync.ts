@@ -2,20 +2,13 @@ import "server-only";
 
 import { israelToday } from "@/server/lib/date-utils";
 import { utcDay } from "@/lib/dates";
-import { convertToIls } from "@/lib/fx-convert";
+import { convertToIls, normalizeCharge } from "@/lib/fx-convert";
 import type { DailyRates } from "@/lib/fx-markup";
 import { linkExternalAccount } from "@/server/lib/external-identity";
 import { redact } from "@/server/lib/redact";
 import { dailyRates } from "@/server/insights/fx-rates";
 import type { ScrapeResult, ScrapedAccount } from "@/server/scrapers/types";
 import { PayPalClient, PayPalError, type PayPalTransaction } from "./client";
-
-function chargedInIls(amount: number, currency: string, date: string, rates: DailyRates): number {
-  const code = currency.trim().toUpperCase() || "ILS";
-  const converted = convertToIls(amount, code, rates, date.slice(0, 10));
-  if (converted == null) throw new Error(`No ${code}→ILS rate for ${date.slice(0, 10)}.`);
-  return converted;
-}
 
 function mapPayPalTransaction(
   txn: PayPalTransaction,
@@ -34,6 +27,7 @@ function mapPayPalTransaction(
   status: "completed" | "pending";
 } {
   const currency = txn.currency.toUpperCase();
+  const charge = normalizeCharge(txn.amount, currency, rates, txn.date.slice(0, 10));
   return {
     type: "normal",
     identifier: txn.id,
@@ -41,8 +35,8 @@ function mapPayPalTransaction(
     processedDate: txn.date,
     originalAmount: txn.amount,
     originalCurrency: currency,
-    chargedAmount: chargedInIls(txn.amount, currency, txn.date, rates),
-    chargedCurrency: "ILS",
+    chargedAmount: charge.chargedAmount,
+    chargedCurrency: charge.chargedCurrency,
     description: txn.description,
     memo: txn.fee ? `PayPal fee ${txn.fee} ${txn.currency}` : txn.type,
     status: txn.status,
@@ -61,6 +55,7 @@ export async function connectPayPal(
     fetchImpl,
   );
   try {
+    const today = options.today ?? israelToday();
     const balances = await client.balances();
     const transactions = await client.transactions(utcDay(startDate), israelToday());
     if (balances.length === 0 && transactions.length === 0)
@@ -73,10 +68,16 @@ export async function connectPayPal(
     const rates =
       options.rates ??
       (await dailyRates(
-        [...new Set(transactions.map((txn) => txn.currency))],
-        options.today ?? israelToday(),
+        [
+          ...new Set([
+            ...transactions.map((txn) => txn.currency.toUpperCase()),
+            ...balances.map((balance) => balance.currency.toUpperCase()),
+          ]),
+        ],
+        today,
       ));
 
+    const warnings: string[] = [];
     const accounts = new Map<string, ScrapedAccount>();
     for (const balance of balances) {
       const linked = linkExternalAccount({
@@ -89,9 +90,18 @@ export async function connectPayPal(
         label: `PayPal ${balance.currency}`,
         kind: "bank",
       });
+      const balanceIls =
+        balance.currency.toUpperCase() === "ILS"
+          ? balance.available
+          : convertToIls(balance.available, balance.currency, rates, today);
+      if (balanceIls == null) {
+        warnings.push(
+          `No ${balance.currency.toUpperCase()}→ILS rate for the PayPal ${balance.currency} balance.`,
+        );
+      }
       accounts.set(balance.currency, {
         accountNumber: linked.account.number,
-        balance: balance.available,
+        balance: balanceIls ?? undefined,
         transactions: [],
       });
     }
@@ -111,9 +121,19 @@ export async function connectPayPal(
         account = { accountNumber: linked.account.number, transactions: [] };
         accounts.set(txn.currency, account);
       }
-      account.transactions.push(mapPayPalTransaction(txn, rates));
+      const mapped = mapPayPalTransaction(txn, rates);
+      if (mapped.chargedCurrency !== "ILS") {
+        warnings.push(
+          `No ${mapped.chargedCurrency}→ILS rate for ${txn.date.slice(0, 10)}; kept ${mapped.chargedCurrency}.`,
+        );
+      }
+      account.transactions.push(mapped);
     }
-    return { success: true, accounts: [...accounts.values()] };
+    return {
+      success: true,
+      accounts: [...accounts.values()],
+      ...(warnings.length > 0 ? { warning: warnings.join(" ") } : {}),
+    };
   } catch (error) {
     if (error instanceof PayPalError) {
       console.error("[paypal] failed:", error.message);

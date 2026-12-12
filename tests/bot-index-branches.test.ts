@@ -487,6 +487,16 @@ describe("bot text authorization and answers", () => {
     await wiring.text(noWs);
     expect(noWs.replyWithDocument).not.toHaveBeenCalled();
     expect(noWs.reply).toHaveBeenCalled();
+
+    mocks.listAllWorkspaceIds.mockReturnValue([1]);
+    mocks.getHideAmounts.mockReturnValue(true);
+    const hidden = context({ message: { message_id: 4, text: "/accountant" } });
+    await wiring.text(hidden);
+    expect(hidden.replyWithDocument).not.toHaveBeenCalled();
+    expect(hidden.reply).toHaveBeenCalledWith(
+      expect.stringContaining("הסתרת סכומים"),
+      expect.anything(),
+    );
   });
 
   it("renders /today with and without a card markup", async () => {

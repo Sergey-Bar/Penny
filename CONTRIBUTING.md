@@ -47,6 +47,7 @@ npm run test:components # React Testing Library + happy-dom + axe
 npm run test:fuzz       # property and fuzz tests
 npm run e2e:p0          # שער ה-P0; המסמך docs/qa/p0-flows.md
 npm run e2e             # E2E מלא לשינוי P0, ייבוא או auth
+npm run check:docs-parity # זוגות מסמכים דו-לשוניים ועמודי אתר
 ```
 
 </div>
@@ -54,6 +55,10 @@ npm run e2e             # E2E מלא לשינוי P0, ייבוא או auth
 הפירמידה המלאה, הבעלים, כללי נתוני הבדיקה ומדיניות ה-flake נמצאים ב-[docs/testing.md](docs/testing.md).
 מפת מסעות ה-P0 נמצאת ב-[docs/qa/p0-flows.md](docs/qa/p0-flows.md); מסע כסף, נתונים או גישה חדש נרשם שם לפני שנכתב לו spec.
 נתיב חדש חייב להיות מוצהר ב-`tests/fixtures/route-policy.ts`; בדיקת המניפסט ומטריצת ההרשאות ייכשלו עד שיוצהר.
+
+מסמך דו-לשוני חייב להופיע בשני הקבצים, עם קישור הדדי, אותן כותרות ואותן פקודות. `npm run check:docs-parity` ייכשל אחרת.
+
+הבדיקה מכסה רק את הזוגות שב-`docs/i18n/pairs.json`, ורק פקודות בתוך בלוקים מגודרים בשפת shell נתמכת (`bash`, `sh`, `shell`, `zsh`, `powershell`, `ps1`). טקסט, קישורים אחרים ופקודות מחוץ לגדר דורשים בדיקה ידנית.
 
 כשרלוונטי גם: `npx playwright test` (בדיקות מקצה לקצה, לא חובה לשינוי קטן) ו-`npm run check:anonymity` (ראו בהמשך).
 

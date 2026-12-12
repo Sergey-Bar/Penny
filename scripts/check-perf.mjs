@@ -23,8 +23,29 @@ if (!fs.existsSync(reportFile)) {
 }
 
 const report = JSON.parse(fs.readFileSync(reportFile, "utf8"));
-const { p95Ms: budget, maxRegressionPercent, minRegressionMs = 0 } = baseline.budgets;
+const { p95Ms: budget, maxRegressionPercent, minRegressionMs = 0, bundleKb } = baseline.budgets;
 const failures = [];
+
+function bundleKbNow() {
+  const root = path.join(ROOT, ".next", "static");
+  if (!fs.existsSync(root)) return null;
+  let bytes = 0;
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.name.endsWith(".js")) bytes += fs.statSync(full).size;
+    }
+  };
+  walk(root);
+  return Math.round((bytes / 1024) * 10) / 10;
+}
+
+if (typeof bundleKb === "number") {
+  const actual = bundleKbNow();
+  if (actual != null && actual > bundleKb)
+    failures.push(`client bundle ${actual} KB over budget ${bundleKb} KB`);
+}
 
 for (const [endpoint, current] of Object.entries(report.endpoints ?? {})) {
   if (current.p95Ms > budget)

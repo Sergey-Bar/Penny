@@ -49,27 +49,28 @@ const rowOf = (row: Row): InboxDocument => ({
 
 export function listInbox(
   workspaceId: number,
-  options: { limit?: number; status?: DocumentStatus } = {},
+  options: { limit?: number; offset?: number; status?: DocumentStatus } = {},
 ): InboxDocument[] {
   const limit = Math.min(500, Math.max(1, options.limit ?? 100));
+  const offset = Math.max(0, Math.trunc(options.offset ?? 0));
   const db = getDb();
   if (options.status) {
     return (
       db
         .prepare(
           `SELECT ${COLUMNS} FROM document_inbox WHERE workspace_id = ? AND status = ?
-           ORDER BY created_at DESC, id DESC LIMIT ?`,
+           ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`,
         )
-        .all(workspaceId, options.status, limit) as Row[]
+        .all(workspaceId, options.status, limit, offset) as Row[]
     ).map(rowOf);
   }
   return (
     db
       .prepare(
         `SELECT ${COLUMNS} FROM document_inbox WHERE workspace_id = ?
-         ORDER BY created_at DESC, id DESC LIMIT ?`,
+         ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`,
       )
-      .all(workspaceId, limit) as Row[]
+      .all(workspaceId, limit, offset) as Row[]
   ).map(rowOf);
 }
 

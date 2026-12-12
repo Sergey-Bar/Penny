@@ -17,7 +17,8 @@ const CREDENTIAL_PACKAGES = [
   "@anthropic-ai/sdk",
 ];
 
-const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+const EXACT_VERSION =
+  /^(?:\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?|npm:[^@\s]+@\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/;
 
 interface PackageJson {
   dependencies: Record<string, string>;
@@ -40,7 +41,7 @@ describe("dependency policy", () => {
     expect(pkg.allowScripts?.["better-sqlite3"]).toBe(false);
   });
 
-  it("keeps the critical-advisory gate wired for CI", () => {
-    expect(pkg.scripts["security:audit:gate"]).toContain("--audit-level=critical");
+  it("keeps the high-advisory gate wired for CI", () => {
+    expect(pkg.scripts["security:audit:gate"]).toContain("--audit-level=high");
   });
 });

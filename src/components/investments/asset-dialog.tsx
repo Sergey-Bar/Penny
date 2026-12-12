@@ -89,6 +89,9 @@ export function AssetDialog({
     sizeM2: initial?.sizeM2?.toString() ?? "",
     purchasePrice: initial?.purchasePrice?.toString() ?? "",
     purchaseMonth: initial?.purchaseMonth ?? "",
+    ownershipSharePct: initial?.ownershipSharePct?.toString() ?? "100",
+    origin: initial?.origin ?? "self",
+    expiresOn: initial?.expiresOn ?? "",
   });
   const opt = (s: string) => (s.trim() === "" ? null : Number(s));
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) =>
@@ -127,6 +130,9 @@ export function AssetDialog({
         monthlyPayment: isLiability ? opt(form.monthlyPayment) : null,
         fundId: hasFees ? form.fundId : null,
         fundSource: hasFees ? form.fundSource : null,
+        ownershipSharePct: Math.min(100, Math.max(0, Number(form.ownershipSharePct) || 0)),
+        origin: form.origin as AssetInput["origin"],
+        expiresOn: form.expiresOn || null,
         ...(isHome && {
           city: form.city || null,
           street: form.street || null,
@@ -269,6 +275,19 @@ export function AssetDialog({
                 value={form.manualValue}
                 onChange={(e) => set("manualValue", e.target.value)}
               />
+            </div>
+          )}
+          {!priced && !isLiability && (
+            <div className="space-y-1.5">
+              <Label htmlFor="asset-expiry">{t("fieldExpiresOn")}</Label>
+              <Input
+                id="asset-expiry"
+                type="date"
+                dir="ltr"
+                value={form.expiresOn}
+                onChange={(e) => set("expiresOn", e.target.value)}
+              />
+              <p className="text-caption text-muted-foreground">{t("fieldExpiresOnHint")}</p>
             </div>
           )}
 
@@ -460,6 +479,41 @@ export function AssetDialog({
               )}
             </>
           )}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="asset-ownership">{t("fieldOwnership")}</Label>
+              <Input
+                id="asset-ownership"
+                type="number"
+                inputMode="decimal"
+                min="0"
+                max="100"
+                step="any"
+                dir="ltr"
+                value={form.ownershipSharePct}
+                onChange={(e) => set("ownershipSharePct", e.target.value)}
+              />
+              <p className="text-caption text-muted-foreground">{t("fieldOwnershipHint")}</p>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="asset-origin">{t("fieldOrigin")}</Label>
+              <Select
+                value={form.origin}
+                onValueChange={(v) => v && set("origin", v as typeof form.origin)}
+              >
+                <SelectTrigger id="asset-origin" aria-label={t("fieldOrigin")}>
+                  <SelectValue>{(v: string) => t(`origin.${v}`)}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {(["self", "joint", "gift", "inherited", "other"] as const).map((value) => (
+                    <SelectItem key={value} value={value}>
+                      {t(`origin.${value}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
         </form>
         <DialogFooter>
           <IconButton showLabel label={tc("cancel")} variant="outline" onClick={onClose}>

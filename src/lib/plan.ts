@@ -1,6 +1,9 @@
 import { parseKids, type KidPlan } from "./kids";
 import { normalizeBudgetSchedule, type BudgetSchedule } from "./finance-period";
 import { parsePet, type PetSettings } from "./pet";
+import { projectBalance } from "./project-balance";
+
+export { projectBalance };
 
 /** Advisor checks on top of net worth: fees, debts, goals, allocation. Pure functions so they can be tested. */
 
@@ -16,24 +19,6 @@ export const BENCHMARK_FEES: Record<string, { deposit: number; balance: number }
   study_fund: { deposit: 0, balance: 0.6 },
   provident: { deposit: 0, balance: 0.6 },
 };
-
-/** Balance after `years` with monthly deposits, given yearly gross return and fees in percent. */
-export function projectBalance(
-  balance: number,
-  monthlyDeposit: number,
-  years: number,
-  grossReturn: number,
-  feeDepositPct: number,
-  feeBalancePct: number,
-): number {
-  const monthly = Math.pow(1 + grossReturn - feeBalancePct / 100, 1 / 12) - 1;
-  let b = balance;
-  // Capped at 100 years: a typed 1e9 years would otherwise loop billions of times and freeze the page.
-  const months = Math.min(1200, Math.round(years * 12));
-  for (let m = 0; m < months; m++)
-    b = b * (1 + monthly) + monthlyDeposit * (1 - feeDepositPct / 100);
-  return b;
-}
 
 /** What your fees cost by retirement compared with benchmark fees (positive = you lose that much). */
 export function feeCost(

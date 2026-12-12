@@ -6,9 +6,19 @@ import { cashBetween } from "../../finance/facts";
 import type { PeriodRange } from "@/lib/period";
 import type { CostType, NeedType, OverviewCategoryRow, OverviewTotals } from "@/lib/types";
 
-export function getPeriodTotals(workspaceId: number, r: PeriodRange): OverviewTotals {
+function excludeClause(column: string, accounts: string[]) {
+  return accounts.length
+    ? { sql: ` AND ${column} NOT IN (${accounts.map(() => "?").join(",")})`, params: accounts }
+    : { sql: "", params: [] as string[] };
+}
+
+export function getPeriodTotals(
+  workspaceId: number,
+  r: PeriodRange,
+  excludeAccounts: string[] = [],
+): OverviewTotals {
   // Same rule as Home and the budget: refunds reduce spending, transfers are neutral.
-  const totals = cashBetween(workspaceId, r.from, r.to);
+  const totals = cashBetween(workspaceId, r.from, r.to, excludeAccounts);
   return {
     income: totals.income,
     expenses: totals.spend,
@@ -22,17 +32,23 @@ const monthOf = (startDay: number) =>
   [`substr(date(t.date, ?), 1, 7)`, `-${startDay - 1} days`] as const;
 
 /** Income and expenses per YYYY-MM inside the range. */
-export function getMonthlyFlow(workspaceId: number, r: PeriodRange, startDay = 1) {
+export function getMonthlyFlow(
+  workspaceId: number,
+  r: PeriodRange,
+  startDay = 1,
+  excludeAccounts: string[] = [],
+) {
   const [month, shift] = monthOf(startDay);
+  const excluded = excludeClause("t.account_number", excludeAccounts);
   const rows = roundSums(
     getDb()
       .prepare(
         `SELECT ${month} as month,
          COALESCE(SUM(CASE WHEN t.flow_type = 'income' THEN t.cash_amount END), 0) as income,
          COALESCE(SUM(CASE WHEN t.flow_type <> 'income' THEN -t.cash_amount END), 0) as expenses
-       FROM v_cash_rows t WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ? GROUP BY month`,
+       FROM v_cash_rows t WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ?${excluded.sql} GROUP BY month`,
       )
-      .all(shift, workspaceId, r.from, r.to) as {
+      .all(shift, workspaceId, r.from, r.to, ...excluded.params) as {
       month: string;
       income: number;
       expenses: number;
@@ -45,16 +61,21 @@ export function getMonthlyFlow(workspaceId: number, r: PeriodRange, startDay = 1
 }
 
 /** Expense split by 50/30/20 bucket and by fixed/variable/unplanned. Uncategorised spend is reported apart. */
-export function getSpendingTypeSplit(workspaceId: number, r: PeriodRange) {
+export function getSpendingTypeSplit(
+  workspaceId: number,
+  r: PeriodRange,
+  excludeAccounts: string[] = [],
+) {
+  const excluded = excludeClause("t.account_number", excludeAccounts);
   const rows = roundSums(
     getDb()
       .prepare(
         `SELECT c.need_type as needType, c.cost_type as costType, SUM(t.spend) as amount
        FROM v_spend_rows t LEFT JOIN categories c ON c.id = t.category_id
-       WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ?
+       WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ?${excluded.sql}
        GROUP BY c.need_type, c.cost_type`,
       )
-      .all(workspaceId, r.from, r.to) as {
+      .all(workspaceId, r.from, r.to, ...excluded.params) as {
       needType: NeedType | null;
       costType: CostType | null;
       amount: number;
@@ -82,9 +103,11 @@ export function getCategoryRows(
   previous: PeriodRange,
   lastYear: PeriodRange,
   startDay = 1,
+  excludeAccounts: string[] = [],
 ): OverviewCategoryRow[] {
   const db = getDb();
   const [month, shift] = monthOf(startDay);
+  const excluded = excludeClause("t.account_number", excludeAccounts);
   const sumBy = (from: string, to: string, byMonth: boolean) =>
     roundSums(
       db
@@ -92,10 +115,10 @@ export function getCategoryRows(
           `SELECT COALESCE(c.parent_id, c.id) as key${byMonth ? `, ${month} as month, c.need_type as needType` : ""},
            SUM(t.spend) as amount
          FROM v_spend_rows t JOIN categories c ON c.id = t.category_id
-         WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ?
-         GROUP BY key${byMonth ? ", month, needType" : ""}`,
+         WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ?${excluded.sql}
+         GROUP BY 1${byMonth ? ", month, needType" : ""}`,
         )
-        .all(...(byMonth ? [shift] : []), workspaceId, from, to) as {
+        .all(...(byMonth ? [shift] : []), workspaceId, from, to, ...excluded.params) as {
         key: number;
         month?: string;
         needType?: NeedType;

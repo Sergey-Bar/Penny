@@ -29,8 +29,8 @@ test("with two profiles, a new session starts at who's using, and picking one go
     await fresh.goto("/");
     await expect(fresh).toHaveURL(/\/profiles$/);
     await fresh.getByRole("button", { name: "נועה" }).click();
-    // Home opens on Focus unless the detailed dashboard was chosen.
-    await expect(fresh).toHaveURL(/\/focus$/);
+    // One Home: the saved view switches inside it, so picking a profile lands on /.
+    await expect(fresh).toHaveURL(/\/$/);
     await fresh.close();
   } finally {
     // Leave one profile behind, or every later session opens on the picker.

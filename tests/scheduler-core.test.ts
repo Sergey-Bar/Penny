@@ -21,12 +21,23 @@ vi.mock("@/server/sync/orchestrator", () => ({
   },
 }));
 
+const alerts = vi.hoisted(() => ({ calls: [] as number[], fail: false }));
+vi.mock("@/server/markets/price-alerts-run", () => ({
+  evaluateWorkspacePriceAlerts: async (workspaceId: number) => {
+    alerts.calls.push(workspaceId);
+    if (alerts.fail) throw new Error("quotes offline");
+    return { evaluated: 1, triggered: 0, delivered: false };
+  },
+}));
+
 const MIN = 60_000;
 const KEYS = [
   "auto_sync_last_attempt",
   "auto_sync_retry_ids",
   "auto_sync_retries",
   "auto_sync_time",
+  "auto_sync_time_2",
+  "price_alert_last_bucket",
 ];
 
 function summary(workspaceId = 1): Summary {
@@ -57,6 +68,8 @@ beforeAll(async () => {
 });
 beforeEach(() => {
   orch.calls.length = 0;
+  alerts.calls.length = 0;
+  alerts.fail = false;
   orch.run = async (workspaceId) => summary(workspaceId);
   for (const key of KEYS) db.prepare("DELETE FROM settings WHERE key = ?").run(key);
   db.prepare("DELETE FROM workspace_settings WHERE key = 'backend_v2'").run();
@@ -76,6 +89,22 @@ const dueFull = () =>
   settings.setGlobalSetting("auto_sync_last_attempt", String(Date.now() - 3 * 24 * 60 * MIN));
 
 describe("scheduler tick", () => {
+  it("evaluates price alerts hourly even when auto-sync is off", async () => {
+    await scheduler.runSchedulerTick();
+    expect(alerts.calls.length).toBeGreaterThan(0);
+    const first = alerts.calls.length;
+    await scheduler.runSchedulerTick();
+    expect(alerts.calls.length).toBe(first);
+  });
+
+  it("logs a failed price-alert pass and still runs the bank schedule", async () => {
+    alerts.fail = true;
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await scheduler.runSchedulerTick();
+    expect(error).toHaveBeenCalledWith("[scheduler] price alerts failed:", expect.any(String));
+    expect(alerts.calls.length).toBeGreaterThan(0);
+  });
+
   it("a run that throws is still recorded as an attempt, so it does not retry every minute", async () => {
     dueFull();
     settings.setGlobalSetting("auto_sync_retry_ids", "[5]");
@@ -177,6 +206,24 @@ describe("scheduler tick", () => {
     expect(Number(get("auto_sync_last_attempt"))).toBe(at.getTime());
     expect(orch.calls).toEqual([]);
   });
+
+  it("does nothing in demo mode", async () => {
+    process.env.PENNY_DEMO = "1";
+    try {
+      await scheduler.runSchedulerTick();
+    } finally {
+      delete process.env.PENNY_DEMO;
+    }
+    expect(orch.calls).toEqual([]);
+  });
+
+  it("does nothing when automatic sync is disabled", async () => {
+    settings.setGlobalSetting("auto_sync_enabled", "false");
+    const last = get("auto_sync_last_attempt");
+    await scheduler.runSchedulerTick();
+    expect(orch.calls).toEqual([]);
+    expect(get("auto_sync_last_attempt")).toBe(last);
+  });
 });
 
 describe("settings", () => {
@@ -194,6 +241,24 @@ describe("settings", () => {
     const late = new Date(scheduler.getNextRunAt()!);
     expect(late.getTime()).toBeGreaterThan(Date.now());
     expect(late.getTime() - Date.now()).toBeLessThanOrEqual(24 * 60 * MIN);
+  });
+
+  it("returns no next run when automatic sync is off", () => {
+    settings.setGlobalSetting("auto_sync_enabled", "false");
+    expect(scheduler.getNextRunAt()).toBeNull();
+  });
+
+  it("uses the earlier of two daily times and ignores a malformed second time", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-24T10:00:00Z"));
+    settings.setGlobalSetting("auto_sync_enabled", "true");
+    settings.setGlobalSetting("auto_sync_time", "23:59");
+    settings.setGlobalSetting("auto_sync_time_2", "18:00");
+    const earlier = new Date(scheduler.getNextRunAt()!);
+    settings.setGlobalSetting("auto_sync_time_2", "not-a-time");
+    const later = new Date(scheduler.getNextRunAt()!);
+    expect(earlier.getTime()).toBeLessThan(later.getTime());
+    expect(later.getTime() - Date.now()).toBeLessThanOrEqual(24 * 60 * MIN);
   });
 });
 
@@ -247,6 +312,7 @@ describe("initScheduler", () => {
     handlers.get("exit")!();
     expect(state.intervalId).toBeNull();
     expect(vi.getTimerCount()).toBe(0);
+    handlers.get("exit")!();
 
     scheduler.reschedule();
     handlers.get("SIGTERM")!();

@@ -63,12 +63,13 @@ export interface ScheduleState {
 
 export type DueRun = "full" | "retry" | null;
 
-export function dueRun(time: string, state: ScheduleState, now = new Date()): DueRun {
+export function dueRun(time: string | string[], state: ScheduleState, now = new Date()): DueRun {
   // One full run per slot, however many slots were missed while the computer was off.
   // An hour of slack: on the night clocks go back, the computed slot moves an hour later than
   // yesterday's real one and would otherwise look missed.
-  if (state.lastAttemptMs == null || state.lastAttemptMs < lastSlotMs(time, now) - 3600 * 1000)
-    return "full";
+  const times = (Array.isArray(time) ? time : [time]).filter(Boolean);
+  const latestSlot = Math.max(...times.map((slot) => lastSlotMs(slot, now)));
+  if (state.lastAttemptMs == null || state.lastAttemptMs < latestSlot - 3600 * 1000) return "full";
   const delays = retryDelaysMs();
   if (!state.retryPending || state.retries >= delays.length) return null;
   return now.getTime() >= state.lastAttemptMs + delays[state.retries] ? "retry" : null;

@@ -58,6 +58,86 @@ export interface InsightDraft {
   status?: InsightStatus | "new";
 }
 
+type EvidenceIssueCode =
+  | "no_evidence"
+  | "missing_source"
+  | "missing_as_of"
+  | "bad_as_of"
+  | "missing_formula"
+  | "bad_confidence"
+  | "bad_href";
+
+export interface EvidenceIssue {
+  code: EvidenceIssueCode;
+  message: string;
+  evidenceIndex?: number;
+}
+
+const AS_OF = /^\d{4}-\d{2}(?:-\d{2})?$/;
+
+/**
+ * The evidence contract: no insight without at least one source, an as-of date, and a formula or
+ * citation for every number it shows. The feed uses this before it renders a card, so an invented
+ * or ungrounded number is dropped instead of being shown.
+ */
+export function validateInsightEvidence(draft: InsightDraft): EvidenceIssue[] {
+  const issues: EvidenceIssue[] = [];
+  if (!Array.isArray(draft.evidence) || draft.evidence.length === 0) {
+    issues.push({ code: "no_evidence", message: "Insight has no evidence" });
+    return issues;
+  }
+  if (!Number.isFinite(draft.confidence) || draft.confidence < 0 || draft.confidence > 1) {
+    issues.push({ code: "bad_confidence", message: "Insight confidence must be between 0 and 1" });
+  }
+  draft.evidence.forEach((evidence, index) => {
+    if (!evidence.id || !evidence.label || !evidence.kind) {
+      issues.push({
+        code: "missing_source",
+        message: "Evidence needs a kind, id and label",
+        evidenceIndex: index,
+      });
+    }
+    if (!evidence.asOf) {
+      issues.push({
+        code: "missing_as_of",
+        message: "Evidence needs an as-of date",
+        evidenceIndex: index,
+      });
+    } else if (!AS_OF.test(evidence.asOf)) {
+      issues.push({
+        code: "bad_as_of",
+        message: `Evidence as-of must be YYYY-MM or YYYY-MM-DD, got ${evidence.asOf}`,
+        evidenceIndex: index,
+      });
+    }
+    if (
+      !Number.isFinite(evidence.confidence) ||
+      evidence.confidence < 0 ||
+      evidence.confidence > 1
+    ) {
+      issues.push({
+        code: "bad_confidence",
+        message: "Evidence confidence must be between 0 and 1",
+        evidenceIndex: index,
+      });
+    }
+    if (!evidence.href || !evidence.href.startsWith("/")) {
+      issues.push({
+        code: "bad_href",
+        message: "Evidence must link to a local surface",
+        evidenceIndex: index,
+      });
+    }
+  });
+  if (draft.impactIls !== null && !draft.evidence.some((evidence) => evidence.formula?.trim())) {
+    issues.push({
+      code: "missing_formula",
+      message: "An insight with a money impact needs a formula or citation",
+    });
+  }
+  return issues;
+}
+
 const qualityOf = (confidence: number): 1 | 2 | 3 | 4 | 5 =>
   confidence >= 0.85 ? 5 : confidence >= 0.7 ? 4 : confidence >= 0.5 ? 3 : 1;
 
@@ -672,7 +752,12 @@ export function selectInsights(
   const selected: InsightDraft[] = [];
 
   const ranked = drafts
-    .filter((draft) => draft.evidence.length > 0 && draft.qualityScore >= minQuality)
+    .filter(
+      (draft) =>
+        draft.evidence.length > 0 &&
+        draft.qualityScore >= minQuality &&
+        validateInsightEvidence(draft).length === 0,
+    )
     .slice()
     .sort((a, b) => scoreOf(b) - scoreOf(a));
 

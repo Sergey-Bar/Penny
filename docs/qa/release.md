@@ -1,10 +1,13 @@
 # Release QA
 
 A release is a commit that has passed every gate below on `main`, three nightly runs in a row, and
-a signed tag. No gate is waived for a release; a gate that cannot run blocks it.
+a signed tag. No gate is waived for a release; a gate that cannot run blocks it. The review record
+and reviewer counts follow [`code-review-rubric.md`](code-review-rubric.md).
 
 ## Before tagging
 
+- [ ] The code-review record names the commit, the reviewers and the rubric outcome; a sensitive
+      path has CODEOWNER + independent approval or the release is marked single-maintainer (DOC-08).
 - [ ] `npm run qa:all` is green on `main` and on the release commit.
 - [ ] `npm run e2e:p0` is green for every journey in `docs/qa/p0-flows.md`, and `npm run e2e:rest`
       passes in all other projects, including `a11y`.
@@ -64,6 +67,8 @@ Only then does the desktop matrix build:
 - The database migration must be backward compatible for one version, or the release notes must
   say the rollback needs a backup restore.
 - After a rollback, open a `needs-repro` issue with the failing gate and the log.
+- The per-migration backup, forward-fix, prefix check and restore rehearsal are in
+  [migrations.md](migrations.md).
 
 ## v1.1.3 candidate record (2026-12-04)
 
@@ -101,6 +106,7 @@ SHA256SUMS, SBOM, source archives and SLSA attestation (installer checksum verif
 Still not executed: external penetration test and the destructive Windows VM install scenarios
 (Task Scheduler/hosts/update rollback), which need an isolated Windows VM. The plaintext-database
 risk remains accepted with the documented compensating controls and 2027-06-01 expiry.
+
 ## v1.2.0 (2026-12-06)
 
 - Branch `release/v1.2.0-p0`; code review and ledger in `docs/qa/code-review-v1.2.md` and

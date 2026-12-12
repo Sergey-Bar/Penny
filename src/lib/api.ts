@@ -1213,6 +1213,14 @@ export function updateCategorySpendingType(
   });
 }
 
+export function updateCategoryVatDeductible(categoryId: number, vatDeductible: boolean) {
+  return fetchJSON<{ success: boolean }>(`/api/categories/${categoryId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ vatDeductible }),
+  });
+}
+
 export function createCategory(input: {
   name: string;
   kind: CategoryKindFilter;
@@ -1526,6 +1534,14 @@ export function getInsights() {
   return fetchJSON<InsightsPayload>("/api/insights");
 }
 
+export function reviewRecurring(merchant: string, action: "keep" | "ignore") {
+  return fetchJSON<{ ok: true }>("/api/insights/recurring/review", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ merchant, action }),
+  });
+}
+
 export function listRules() {
   return fetchJSON<Rule[]>("/api/rules");
 }
@@ -1582,10 +1598,18 @@ export function previewRule(rule: Omit<Rule, "id">) {
 }
 
 export function createRuleWithPast(rule: Omit<Rule, "id">, applyToPast: boolean) {
-  return fetchJSON<{ id: number; applied: number }>("/api/rules", {
+  return fetchJSON<{ id: number; applied: number; undoToken: string | null }>("/api/rules", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ ...rule, applyToPast }),
+  });
+}
+
+export function undoRuleApplication(token: string) {
+  return fetchJSON<{ ok: true }>("/api/rules/undo", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token }),
   });
 }
 
@@ -1730,6 +1754,8 @@ export function deleteTag(tag: string) {
 export function getCurrencies() {
   return fetchJSON<{
     base: string;
+    baseRate: number | null;
+    baseAsOf: string | null;
     currencies: {
       currency: string;
       transactions: number;
@@ -1841,8 +1867,9 @@ export async function importStatement(
   dryRun = false,
   source: ImportSource = "bank",
   fileName?: string,
+  currency?: string,
 ) {
-  const payload = { account, rows, dryRun, source, fileName };
+  const payload = { account, rows, dryRun, source, fileName, currency };
   type Result = {
     ready: number;
     duplicates: number;
@@ -2228,6 +2255,7 @@ export function putPreference(
 export type AccessPayload = {
   enabled: boolean;
   user: { id: number; name: string; username: string; isAdmin: boolean } | null;
+  twoFactor: { enabled: boolean; recoveryCodesLeft: number; enabledAt: string | null } | null;
   users: { id: number; name: string; username: string; isAdmin: number; disabled: number }[];
   members: { userId: number; workspaceId: number; role: "viewer" | "editor" }[];
   audit: {
@@ -2242,7 +2270,15 @@ export function getAccess() {
   return fetchJSON<AccessPayload>("/api/access");
 }
 export function accessAction(body: Record<string, unknown>) {
-  return fetchJSON<{ success?: boolean; id?: number }>("/api/access", {
+  return fetchJSON<{
+    success?: boolean;
+    id?: number;
+    twoFactor?: boolean;
+    challenge?: string;
+    secret?: string;
+    otpauthUrl?: string;
+    recoveryCodes?: string[];
+  }>("/api/access", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -2445,4 +2481,375 @@ export function getManualRecurringCandidates(id: number) {
   return fetchJSON<{
     candidates: { id: number; date: string; amount: number; description: string }[];
   }>(`/api/recurring/manual/${id}`);
+}
+
+export type VaultDocument = {
+  id: number;
+  name: string;
+  category:
+    "identity" | "tax" | "property" | "insurance" | "pension" | "contract" | "receipt" | "other";
+  mime: string;
+  size: number;
+  sha256: string;
+  createdAt: string;
+  expiresAt: string | null;
+  tags: string[];
+  owner: string | null;
+  linkedType: "account" | "policy" | "property" | "person" | null;
+  linkedId: number | null;
+};
+export function getVaultDocuments() {
+  return fetchJSON<{ documents: VaultDocument[]; expiring: VaultDocument[] }>("/api/vault");
+}
+export function uploadVaultDocument(
+  file: File,
+  category: string,
+  meta: {
+    name?: string;
+    tags?: string;
+    expiresAt?: string;
+    owner?: string;
+    linkedType?: "account" | "policy" | "property" | "person";
+    linkedId?: number;
+  } = {},
+) {
+  const form = new FormData();
+  form.set("file", file);
+  form.set("category", category);
+  if (meta.name) form.set("name", meta.name);
+  if (meta.tags) form.set("tags", meta.tags);
+  if (meta.expiresAt) form.set("expiresAt", meta.expiresAt);
+  if (meta.owner) form.set("owner", meta.owner);
+  if (meta.linkedType) form.set("linkedType", meta.linkedType);
+  if (meta.linkedId) form.set("linkedId", String(meta.linkedId));
+  return fetchJSON<VaultDocument>("/api/vault", { method: "POST", body: form });
+}
+export function deleteVaultDocument(id: number) {
+  return fetchJSON<{ success: boolean }>(`/api/vault/${id}`, { method: "DELETE" });
+}
+
+export type TaxLot = {
+  id: number;
+  assetId: number | null;
+  name: string;
+  symbol: string | null;
+  acquiredAt: string;
+  quantity: number;
+  soldQuantity: number;
+  remainingQuantity: number;
+  costIls: number;
+  feesIls: number;
+  cpiFactor: number;
+  notes: string | null;
+};
+export type TaxSale = {
+  id: number;
+  lotId: number;
+  name: string;
+  symbol: string | null;
+  soldAt: string;
+  quantity: number;
+  proceedsIls: number;
+  feesIls: number;
+  cpiFactor: number;
+  withholdingPct: number;
+  costIls: number;
+  indexedCostIls: number;
+  gainIls: number;
+  realGainIls: number;
+  taxIls: number;
+  notes: string | null;
+};
+export type TaxDividend = {
+  id: number;
+  name: string;
+  paidAt: string;
+  grossIls: number;
+  taxWithheldIls: number;
+  notes: string | null;
+};
+export type TaxSummary = {
+  proceeds: number;
+  cost: number;
+  indexedCost: number;
+  gain: number;
+  realGain: number;
+  tax: number;
+  dividendsGross: number;
+  dividendsTax: number;
+  lots: number;
+  remainingCost: number;
+};
+export function getTaxCenter() {
+  return fetchJSON<{
+    summary: TaxSummary;
+    lots: TaxLot[];
+    sales: TaxSale[];
+    dividends: TaxDividend[];
+  }>("/api/tax/summary");
+}
+export function createTaxLot(input: Record<string, unknown>) {
+  return fetchJSON<TaxLot>("/api/tax/lots", jsonBody("POST", input));
+}
+export function sellTaxLots(input: Record<string, unknown>) {
+  return fetchJSON<{ sales: TaxSale[]; unallocated: number }>(
+    "/api/tax/sales",
+    jsonBody("POST", input),
+  );
+}
+export function createTaxDividend(input: Record<string, unknown>) {
+  return fetchJSON<TaxDividend>("/api/tax/dividends", jsonBody("POST", input));
+}
+
+export type ResourceSnapshot = {
+  id: number;
+  label: string | null;
+  takenAt: string;
+  netWorth: number;
+  liquidValue: number;
+  lockedValue: number;
+  householdShare: number;
+  items: {
+    assetId: number;
+    name: string;
+    type: string;
+    isLiability: boolean;
+    value: number;
+    ownershipSharePct: number;
+    origin: string;
+    valueAsOf: string | null;
+  }[];
+};
+export function getResourceSnapshots() {
+  return fetchJSON<{ snapshots: ResourceSnapshot[] }>("/api/household/snapshots");
+}
+export function takeResourceSnapshot(label?: string) {
+  return fetchJSON<ResourceSnapshot>("/api/household/snapshots", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ label }),
+  });
+}
+
+export type ExternalPayment = {
+  id: number;
+  date: string;
+  description: string;
+  category: string;
+  amount: number;
+  paidBy: string;
+  householdSharePct: number;
+  householdShare: number;
+  notes: string | null;
+};
+export type ExternalPaymentSummary = {
+  total: number;
+  householdShare: number;
+  byCategory: { category: string; total: number; householdShare: number }[];
+};
+export function getExternalPayments() {
+  return fetchJSON<{ payments: ExternalPayment[]; summary: ExternalPaymentSummary }>(
+    "/api/household/external-payments",
+  );
+}
+export function createExternalPayment(input: Record<string, unknown>) {
+  return fetchJSON<ExternalPayment>("/api/household/external-payments", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+}
+export function deleteExternalPayment(id: number) {
+  return fetchJSON<{ success: boolean }>(`/api/household/external-payments/${id}`, {
+    method: "DELETE",
+  });
+}
+
+export type ChildSupport = {
+  id: number;
+  payer: string;
+  recipient: string;
+  startDate: string;
+  baseMonthly: number;
+  annualIndexPct: number;
+  notes: string | null;
+  payments: { id: number; paidAt: string; amount: number; notes: string | null }[];
+  schedule: {
+    months: number;
+    currentMonthly: number;
+    expected: number;
+    paid: number;
+    arrears: number;
+  };
+};
+export function getChildSupport() {
+  return fetchJSON<{ arrangements: ChildSupport[] }>("/api/household/child-support");
+}
+export function createChildSupport(input: Record<string, unknown>) {
+  return fetchJSON<ChildSupport>("/api/household/child-support", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+}
+export function deleteChildSupport(id: number) {
+  return fetchJSON<{ success: boolean }>(`/api/household/child-support/${id}`, {
+    method: "DELETE",
+  });
+}
+export function addChildSupportPayment(id: number, input: Record<string, unknown>) {
+  return fetchJSON<{ success: boolean }>(`/api/household/child-support/${id}/payments`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+}
+
+export type CareCost = {
+  id: number;
+  person: string;
+  date: string;
+  category: string;
+  amount: number;
+  benefit: number;
+  outOfPocket: number;
+  notes: string | null;
+};
+export type CareSummary = {
+  total: number;
+  benefit: number;
+  outOfPocket: number;
+  byCategory: { category: string; total: number; outOfPocket: number }[];
+};
+export function getCareCosts() {
+  return fetchJSON<{ costs: CareCost[]; summary: CareSummary }>("/api/household/care-costs");
+}
+export function createCareCost(input: Record<string, unknown>) {
+  return fetchJSON<CareCost>("/api/household/care-costs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+}
+export function deleteCareCost(id: number) {
+  return fetchJSON<{ success: boolean }>(`/api/household/care-costs/${id}`, { method: "DELETE" });
+}
+
+export interface McpDraft {
+  id: number;
+  tool: string;
+  args: Record<string, unknown>;
+  status: "pending" | "approved" | "rejected";
+  createdAt: string;
+}
+
+export function getMcpDrafts() {
+  return fetchJSON<{ enabled: boolean; drafts: McpDraft[] }>("/api/mcp/drafts?status=pending");
+}
+
+export function decideMcpDraft(id: number, action: "approve" | "reject") {
+  return fetchJSON<{ draft: McpDraft; applied: boolean }>(`/api/mcp/drafts/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action }),
+  });
+}
+
+export interface HouseholdShareAccount {
+  id: number;
+  label: string;
+  kind: string;
+  currency: string;
+  visibility: "private" | "totals" | "shared";
+  ownerMemberId: string | null;
+}
+
+export function getHouseholdShares() {
+  return fetchJSON<{ accounts: HouseholdShareAccount[] }>("/api/household/shares");
+}
+
+export function setHouseholdShare(body: {
+  accountId: number;
+  visibility: "private" | "totals" | "shared";
+  ownerMemberId?: string | null;
+}) {
+  return fetchJSON<{
+    share: { accountId: number; visibility: string; ownerMemberId: string | null };
+  }>("/api/household/shares", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export interface WorkspaceSplitPreview {
+  accounts: { total: number; moving: number; staying: number };
+  transactions: { total: number; moving: number; staying: number };
+  assets: { total: number; moving: number; staying: number };
+  goals: { total: number; moving: number; staying: number };
+  membersRemoved: { userId: number; name: string }[];
+  warnings: string[];
+}
+
+export function previewWorkspaceSplit(accountIds: number[]) {
+  return fetchJSON<{ preview: WorkspaceSplitPreview }>("/api/workspaces/split", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ preview: true, accountIds }),
+  });
+}
+
+export function applyWorkspaceSplit(accountIds: number[], name: string) {
+  return fetchJSON<{ workspaceId: number; workspaceName: string; moved: WorkspaceSplitPreview }>(
+    "/api/workspaces/split",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ accountIds, name }),
+    },
+  );
+}
+
+export interface ManagedPersonRow {
+  id: number;
+  workspaceId: number;
+  personName: string;
+  guardianRole: "viewer" | "editor" | "guardian";
+  poaDate: string | null;
+  poaStatus: "none" | "pending" | "active" | "expired";
+  reviewDate: string | null;
+  reminder: { due: boolean; reason: string; daysLeft: number | null };
+}
+
+export function getManagedPeople() {
+  return fetchJSON<{ people: ManagedPersonRow[] }>("/api/managed");
+}
+
+export function createManagedPerson(body: {
+  personName: string;
+  poaDate?: string;
+  poaStatus?: string;
+  reviewDate?: string;
+}) {
+  return fetchJSON<{ person: ManagedPersonRow }>("/api/managed", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function saveAiConfig(body: Record<string, unknown>) {
+  return fetchJSON<{ success: boolean }>("/api/setup/ai", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function testAiConfig(body: Record<string, unknown>) {
+  return fetchJSON<{ ok: boolean; mappings?: number }>("/api/setup/ai/test", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
 }

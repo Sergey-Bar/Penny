@@ -17,6 +17,7 @@ import {
 } from "@/lib/api";
 import { shekels } from "@/lib/money";
 import type { DocumentKind } from "@/lib/documents";
+import { McpDraftsCard } from "./mcp-drafts-card";
 
 const KINDS: DocumentKind[] = [
   "statement",
@@ -65,6 +66,9 @@ export function InboxView() {
 
   return (
     <div className="grid gap-4 xl:grid-cols-3">
+      <div className="space-y-4 xl:col-span-3">
+        <McpDraftsCard />
+      </div>
       <div className="space-y-4 xl:col-span-1">
         <CardShell label={t("upload")} className="h-auto">
           <div className="space-y-3">

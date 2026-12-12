@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getMonthlyAverages, getPersonalInflation } from "@/server/db/queries/fi";
 import { getAssetsPayload } from "@/server/markets/portfolio";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import { viewerExcludedAccounts } from "@/server/lib/account-privacy";
 import type { AssetType, FiPayload } from "@/lib/types";
 
 /** Holdings whose losses offset capital gains. */
@@ -12,9 +13,10 @@ export const dynamic = "force-dynamic";
 
 export const GET = handle("fi", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
+  const hidden = viewerExcludedAccounts(request, workspaceId).hidden;
   const assets = await getAssetsPayload(workspaceId);
   const payload: FiPayload = {
-    ...getMonthlyAverages(workspaceId),
+    ...getMonthlyAverages(workspaceId, undefined, hidden),
     netWorth: assets.totals.netWorth,
     liquidNetWorth: assets.totals.liquidNetWorth,
     hasAssets: assets.assets.length > 0,
@@ -25,7 +27,7 @@ export const GET = handle("fi", async (request: Request) => {
       .filter((a) => !a.isLiability && TAXABLE.includes(a.type) && (a.gainIls ?? 0) < 0)
       .reduce((s, a) => s - a.gainIls!, 0),
     deferredTax: assets.totals.deferredTax,
-    inflation: getPersonalInflation(workspaceId),
+    inflation: getPersonalInflation(workspaceId, undefined, hidden),
   };
   return NextResponse.json(payload);
 });

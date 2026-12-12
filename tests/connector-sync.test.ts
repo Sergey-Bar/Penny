@@ -86,7 +86,7 @@ describe("connector sync adapters", () => {
     expect(result).toMatchObject({ success: false });
   });
 
-  it("fails a Moneytor save with a user-visible warning when the FX rate is missing", async () => {
+  it("keeps a Moneytor EUR amount and warns when the FX rate is missing", async () => {
     handler = (url) => {
       if (url.includes("/api/v1/assets"))
         return json({
@@ -110,8 +110,14 @@ describe("connector sync adapters", () => {
     const result = await connectMoneytor(1, { apiToken: "t" }, new Date("2026-05-01"), fetchImpl, {
       rates: usdRates,
     });
-    expect(result.success).toBe(false);
-    expect(result.errorMessage).toMatch(/No EUR.*ILS rate/);
+    expect(result.success).toBe(true);
+    expect(result.accounts[0].transactions[0]).toMatchObject({
+      originalAmount: -10,
+      originalCurrency: "EUR",
+      chargedAmount: -10,
+      chargedCurrency: "EUR",
+    });
+    expect(result.warning).toMatch(/No EUR.*ILS rate/);
   });
 
   it("syncs Moneytor assets and transactions", async () => {
@@ -175,6 +181,98 @@ describe("connector sync adapters", () => {
       chargedAmount: -40,
       chargedCurrency: "ILS",
     });
+  });
+
+  it("converts a Financy USD balance and transaction to ILS and keeps the original", async () => {
+    handler = (url) => {
+      if (url.endsWith("/oauth/token")) return json({ access_token: "t", expires_in: 60 });
+      if (url.endsWith("/v2/connections"))
+        return json({ connections: [{ id: "c1", status: "active" }] });
+      if (url.includes("/v2/data/accounts"))
+        return json({
+          accounts: [
+            {
+              id: "a-usd",
+              connectionId: "c1",
+              name: "USD account",
+              currency: "USD",
+              type: "bank",
+              balance: 100,
+            },
+          ],
+        });
+      return json({
+        transactions: [
+          {
+            id: "t-usd",
+            accountId: "a-usd",
+            date: "2026-05-02",
+            description: "Shop USD",
+            amount: -10,
+            currency: "USD",
+            status: "completed",
+          },
+        ],
+      });
+    };
+    const result = await connectFinancy(
+      1,
+      { clientId: "id", clientSecret: "secret" },
+      new Date("2026-05-01"),
+      fetchImpl,
+    );
+    expect(result.success).toBe(true);
+    expect(result.accounts[0].balance).toBe(400);
+    expect(result.accounts[0].transactions[0]).toMatchObject({
+      originalAmount: -10,
+      originalCurrency: "USD",
+      chargedAmount: -40,
+      chargedCurrency: "ILS",
+    });
+  });
+
+  it("keeps a non-bank Moneytor asset out of cash and flags it for review", async () => {
+    handler = (url) => {
+      if (url.includes("/api/v1/assets"))
+        return json({
+          assets: [
+            { id: "m1", kind: "bank", name: "Checking", currency: "USD", value: 100 },
+            { id: "m3", kind: "pension", name: "Pension", currency: "ILS", value: 5000 },
+          ],
+        });
+      return json({ transactions: [] });
+    };
+    const result = await connectMoneytor(1, { apiToken: "t" }, new Date("2026-05-01"), fetchImpl, {
+      rates: usdRates,
+    });
+    expect(result.success).toBe(true);
+    expect(result.accounts[0].balance).toBe(400);
+    expect(result.accounts[1].balance).toBeUndefined();
+    expect(result.warning).toMatch(/non-bank Moneytor asset/);
+  });
+
+  it("converts a PayPal USD balance to ILS", async () => {
+    handler = (url) => {
+      if (url.endsWith("/v1/oauth2/token")) return json({ access_token: "t", expires_in: 3600 });
+      if (url.includes("/v1/reporting/balances"))
+        return json({
+          balances: [
+            {
+              available_balance: { currency_code: "USD", value: "100" },
+              total_balance: { currency_code: "USD", value: "100" },
+            },
+          ],
+        });
+      return json({ total_pages: 1, transaction_details: [] });
+    };
+    const result = await connectPayPal(
+      1,
+      { clientId: "id", clientSecret: "secret" },
+      new Date("2026-05-01"),
+      fetchImpl,
+    );
+    expect(result.success).toBe(true);
+    expect(result.accounts[0].balance).toBe(400);
   });
 
   it("syncs PayPal balances and transactions", async () => {

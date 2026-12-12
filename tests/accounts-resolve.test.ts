@@ -219,9 +219,12 @@ describe("linked account balances", () => {
       asOf: "2026-12-01",
     });
 
-    // The same day keeps the existing row too; only a newer day replaces it.
+    // The same day keeps the more specific writer: a hand-entered balance beats the scrape.
     write(75, "manual", "2026-12-01");
-    expect(accounts.getAccountBalance(1, account.id)?.balance).toBe(200);
+    expect(accounts.getAccountBalance(1, account.id)).toMatchObject({
+      balance: 75,
+      source: "manual",
+    });
     write(300, "file", "2026-12-02");
     expect(accounts.getAccountBalance(1, account.id)).toMatchObject({
       balance: 300,

@@ -1,11 +1,12 @@
 import "server-only";
 
-import Database from "better-sqlite3";
 import fs from "fs";
+import type Database from "better-sqlite3";
 import { runMigrations } from "./migrate";
 import { dataDir, dbPath } from "../lib/data-dir";
 import { ensureDemoData } from "../demo/seed";
 import { closeMetricsDb } from "../observability/metrics";
+import { openDatabase } from "./encryption";
 
 const DB_DIR = dataDir();
 const DB_PATH = dbPath(DB_DIR);
@@ -15,7 +16,7 @@ function createDatabase(): Database.Database {
     fs.mkdirSync(DB_DIR, { recursive: true });
   }
 
-  const db = new Database(DB_PATH);
+  const db = openDatabase(DB_PATH);
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
   db.pragma("busy_timeout = 5000");

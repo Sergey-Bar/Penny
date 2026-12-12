@@ -61,6 +61,13 @@ describe("applyRules", () => {
         ?.kind,
     ).toBe("transfer");
   });
+  it("never matches every merchant when the value normalizes to nothing", () => {
+    const rule = { id: 1, field: "merchant" as const, op: "contains" as const, value: "." };
+    expect(
+      applyRules({ description: "Any merchant", chargedAmount: -10, accountNumber: "1" }, [rule]),
+    ).toBeNull();
+  });
+
   it("skips an invalid regex instead of throwing", () => {
     expect(
       applyRules(txn, [r({ field: "merchant", op: "regex", value: "(", categoryId: 1 })]),

@@ -4,6 +4,9 @@ import { FutureHero } from "@/components/ui/page-hero";
 import { InvestmentsView } from "@/components/investments/investments-view";
 import { VolatileHoldings } from "@/components/fi/volatile-holdings";
 import { InvestmentCards } from "@/components/investments/investment-cards";
+import { PortfolioAnalyticsCard } from "@/components/investments/portfolio-analytics-card";
+import { EquityAlternativesCard } from "@/components/investments/equity-alternatives-card";
+import { CorporateActionsCard } from "@/components/investments/corporate-actions-card";
 import { ProviderFilterBar } from "@/components/investments/provider-filter-bar";
 
 import { requireOnboardingComplete } from "@/server/lib/active-workspace";
@@ -19,6 +22,15 @@ export default async function Page() {
         <ProviderFilterBar />
         <div className="mb-4 md:mb-6">
           <InvestmentCards />
+        </div>
+        <div className="mb-4 md:mb-6">
+          <PortfolioAnalyticsCard />
+        </div>
+        <div className="mb-4 md:mb-6">
+          <EquityAlternativesCard />
+        </div>
+        <div className="mb-4 md:mb-6">
+          <CorporateActionsCard />
         </div>
         <div className="mb-4 md:mb-6">
           <FutureHero />

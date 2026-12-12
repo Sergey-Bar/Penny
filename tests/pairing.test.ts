@@ -49,6 +49,10 @@ beforeAll(async () => {
       txn("B1", "העברה ללאומי", -1000, "2026-11-05"),
       txn("B1", "החזר הלוואה", -900, "2026-11-01"),
       txn("B1", "הלוואה", 20000, "2026-10-01"),
+      // Equal salary and rent on the same day must never be read as one internal transfer.
+      txn("B1", "משכורת אוגוסט", 4321, "2026-08-02"),
+      // Equal amounts with no description evidence are left for a person, not silently paired.
+      txn("B1", "abc", -777, "2026-08-03"),
     ],
     "hapoalim",
     hapoalim,
@@ -56,7 +60,17 @@ beforeAll(async () => {
   );
 
   const runL = createSyncRun(ws, "leumi", leumi, "2026-10-01");
-  insertTransactions(ws, [txn("L1", "העברה מהפועלים", 1000, "2026-11-06")], "leumi", leumi, runL);
+  insertTransactions(
+    ws,
+    [
+      txn("L1", "העברה מהפועלים", 1000, "2026-11-06"),
+      txn("L1", "שכר דירה", -4321, "2026-08-02"),
+      txn("L1", "xyz", 777, "2026-08-03"),
+    ],
+    "leumi",
+    leumi,
+    runL,
+  );
 
   const runC = createSyncRun(ws, "isracard", isracard, "2026-10-01");
   insertTransactions(
@@ -103,6 +117,28 @@ describe("reconcileFlows", () => {
     expect(out.transfer_pair_id).toBe(out.id);
     expect(facts.incomeBetween(ws, "2026-11-01", "2026-11-30")).toBe(15000);
     expect(facts.spendBetween(ws, "2026-11-01", "2026-11-30")).toBe(900);
+  });
+
+  it("does not pair salary and rent that happen to share an amount", () => {
+    expect(row("משכורת אוגוסט").flow_type).toBe("income");
+    expect(row("שכר דירה").flow_type).toBe("expense");
+  });
+
+  it("keeps an amount-and-date match without description evidence for review", () => {
+    const negative = db
+      .prepare(
+        "SELECT needs_review AS needsReview FROM transactions WHERE workspace_id = ? AND description = 'abc'",
+      )
+      .get(ws) as { needsReview: number };
+    const positive = db
+      .prepare(
+        "SELECT needs_review AS needsReview FROM transactions WHERE workspace_id = ? AND description = 'xyz'",
+      )
+      .get(ws) as { needsReview: number };
+    expect(negative.needsReview).toBe(1);
+    expect(positive.needsReview).toBe(1);
+    expect(row("abc").flow_type).toBe("expense");
+    expect(row("xyz").flow_type).toBe("income");
   });
 
   it("links a refund to its purchase so the month nets to zero instead of counting income", () => {

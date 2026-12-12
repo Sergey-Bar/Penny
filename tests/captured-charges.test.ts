@@ -1,10 +1,8 @@
 import { describe, it, expect } from "vitest";
 import Database from "better-sqlite3";
 import { runMigrations } from "@/server/db/migrate";
-import {
-  createCapturedCharge,
-  matchCapturedCharges,
-} from "@/server/db/queries/manual-transactions";
+import { createCapturedCharge } from "@/server/db/queries/manual-transactions";
+import { matchCapturedCharges } from "@/server/db/queries/captured-charges";
 
 function fixture() {
   const db = new Database(":memory:");

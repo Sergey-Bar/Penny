@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import Database from "better-sqlite3";
 import { describe, expect, it } from "vitest";
 
 // The Home cache invalidates on the app connection's total_changes(). If HTTP metrics write through
@@ -10,6 +9,7 @@ import { describe, expect, it } from "vitest";
 process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-metrics-conn-"));
 
 const { closeDb, getDb } = await import("@/server/db");
+const { probeDatabase } = await import("@/server/db/encryption");
 const { recordMetric } = await import("@/server/observability/metrics");
 const { dataDir, dbPath } = await import("@/server/lib/data-dir");
 
@@ -23,7 +23,7 @@ describe("metrics connection", () => {
     const after = (app.prepare("SELECT total_changes() AS n").get() as { n: number }).n;
     expect(after).toBe(before);
 
-    const observer = new Database(dbPath(dataDir()), { readonly: true });
+    const observer = probeDatabase(dbPath(dataDir()));
     try {
       const row = observer
         .prepare("SELECT count AS n FROM metrics_daily WHERE name='test_metric'")
@@ -36,7 +36,7 @@ describe("metrics connection", () => {
 
   it("closeDb releases the metrics connection too", () => {
     closeDb();
-    const observer = new Database(dbPath(dataDir()));
+    const observer = probeDatabase(dbPath(dataDir()));
     try {
       expect(observer.prepare("SELECT 1").get()).toEqual({ "1": 1 });
     } finally {

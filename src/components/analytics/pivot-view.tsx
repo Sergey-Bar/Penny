@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronDown } from "lucide-react";
 import { getPivot } from "@/lib/api";
-import { pivotTotals, type PivotRow } from "@/lib/pivot";
+import { pivotCsv, pivotTotals, type PivotRow } from "@/lib/pivot";
 import { shekels } from "@/lib/money";
 import { translateCategoryName } from "@/lib/i18n-data";
 import { Segmented } from "@/components/ui/segmented";
@@ -87,6 +87,15 @@ export function PivotView() {
     percent && rowTotal > 0 ? `${Math.round((value / rowTotal) * 100)}%` : money(value);
   const totals = pivotTotals(rows, q.data.months.length);
   const grand = totals.reduce((s, x) => s + x, 0);
+  const exportCsv = () => {
+    const blob = new Blob([pivotCsv(q.data.months, rows)], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `penny-pivot-${q.data.months.at(-1) ?? "export"}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   const line = (r: PivotRow, depth: 0 | 1) => {
     const max = Math.max(...r.amounts, 1);
@@ -187,6 +196,9 @@ export function PivotView() {
           </select>
           <Button variant="outline" size="sm" onClick={saveView}>
             {t("saveView")}
+          </Button>
+          <Button variant="outline" size="sm" onClick={exportCsv} disabled={rows.length === 0}>
+            {t("exportCsv")}
           </Button>
         </div>
       </div>

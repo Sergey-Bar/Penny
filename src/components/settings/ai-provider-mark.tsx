@@ -34,11 +34,19 @@ const MARKS = {
   },
 } as const;
 
-export type AiMarkId = keyof typeof MARKS | "openai";
+export type AiMarkId =
+  keyof typeof MARKS | "openai" | "openai_compatible" | "gemini_api" | "bedrock" | "vertex";
 
 /** Neutral tile with the provider's mark in the current text color, so it follows light/dark. */
 export function AiProviderMark({ id, size = 36 }: { id: AiMarkId; size?: number }) {
-  const m = MARKS[id === "openai" ? "codex" : id];
+  const alias: Record<string, keyof typeof MARKS> = {
+    openai: "codex",
+    openai_compatible: "codex",
+    gemini_api: "gemini",
+    bedrock: "codex",
+    vertex: "gemini",
+  };
+  const m = MARKS[(alias[id] ?? id) as keyof typeof MARKS];
   return (
     <span
       role="img"

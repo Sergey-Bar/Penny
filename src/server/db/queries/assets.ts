@@ -4,6 +4,7 @@ import { getDb } from "../index";
 import { israelDay } from "@/server/lib/date-utils";
 import { israelToday } from "@/lib/dates";
 import { balanceDrift } from "@/lib/balance-drift";
+import { upsertBalance } from "./balance-upsert";
 import { LIABILITY_TYPES, type AssetInput, type AssetType } from "@/lib/types";
 
 export interface AssetRow extends AssetInput {
@@ -17,9 +18,12 @@ const COLUMNS = `id, name, type, currency, symbol, quantity, manual_value as man
   cost_basis as costBasis, liquid, is_liability as isLiability, note, fee_deposit as feeDeposit,
   fee_balance as feeBalance, monthly_deposit as monthlyDeposit, interest_rate as interestRate, monthly_payment as monthlyPayment,
   fund_id as fundId, fund_source as fundSource, city, street, rooms, size_m2 as sizeM2,
-  purchase_price as purchasePrice, purchase_month as purchaseMonth, cost_fx as costFx, details`;
+  purchase_price as purchasePrice, purchase_month as purchaseMonth, cost_fx as costFx,
+  ownership_share_pct as ownershipSharePct, origin, expires_on as expiresOn, details`;
 
 const isLiabilityType = (t: AssetType) => (LIABILITY_TYPES as readonly string[]).includes(t);
+const clampShare = (value: number | undefined) =>
+  Math.min(100, Math.max(0, Number.isFinite(value) ? Number(value) : 100));
 
 const homeValues = (a: AssetInput) => [
   a.city ?? null,
@@ -46,8 +50,8 @@ export function createAssets(workspaceId: number, inputs: AssetInput[]): number 
   const stmt = db.prepare(
     `INSERT INTO assets (workspace_id, name, type, currency, symbol, quantity, manual_value, cost_basis, liquid, is_liability, note,
        fee_deposit, fee_balance, monthly_deposit, interest_rate, monthly_payment, fund_id, fund_source,
-       city, street, rooms, size_m2, purchase_price, purchase_month, cost_fx)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       city, street, rooms, size_m2, purchase_price, purchase_month, cost_fx, ownership_share_pct, origin, expires_on)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
   db.transaction(() => {
     for (const a of inputs) {
@@ -71,6 +75,9 @@ export function createAssets(workspaceId: number, inputs: AssetInput[]): number 
         a.fundId ?? null,
         a.fundSource ?? null,
         ...homeValues(a),
+        clampShare(a.ownershipSharePct),
+        a.origin ?? "self",
+        a.expiresOn ?? null,
       );
     }
   })();
@@ -84,7 +91,9 @@ export function updateAsset(workspaceId: number, id: number, a: AssetInput): boo
         `UPDATE assets SET name = ?, type = ?, currency = ?, symbol = ?, quantity = ?, manual_value = ?,
            cost_basis = ?, liquid = ?, is_liability = ?, note = ?, fee_deposit = ?, fee_balance = ?,
            monthly_deposit = ?, interest_rate = ?, monthly_payment = ?, fund_id = ?, fund_source = ?,
-           city = ?, street = ?, rooms = ?, size_m2 = ?, purchase_price = ?, purchase_month = ?, cost_fx = ?
+           city = ?, street = ?, rooms = ?, size_m2 = ?, purchase_price = ?, purchase_month = ?, cost_fx = ?,
+           ownership_share_pct = COALESCE(?, ownership_share_pct), origin = COALESCE(?, origin),
+           expires_on = ?
          WHERE workspace_id = ? AND id = ?`,
       )
       .run(
@@ -106,6 +115,9 @@ export function updateAsset(workspaceId: number, id: number, a: AssetInput): boo
         a.fundId ?? null,
         a.fundSource ?? null,
         ...homeValues(a),
+        a.ownershipSharePct == null ? null : clampShare(a.ownershipSharePct),
+        a.origin ?? null,
+        a.expiresOn ?? null,
         workspaceId,
         id,
       ).changes > 0
@@ -218,24 +230,7 @@ export function saveAccountBalances(
   const removeUnlinked = db.prepare(
     "DELETE FROM account_balances WHERE workspace_id = ? AND provider = ? AND account_number = ? AND account_id IS NULL",
   );
-  // Stamp the writer so undoing an older file import cannot roll a newer synced balance back.
-  const upsertLinked = db.prepare(
-    `INSERT INTO account_balances
-       (workspace_id, provider, account_number, account_id, balance, drift, source, as_of, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, 'sync', ?, datetime('now'))
-     ON CONFLICT(workspace_id, account_id) WHERE account_id IS NOT NULL DO UPDATE SET
-       provider = excluded.provider, account_number = excluded.account_number,
-       balance = excluded.balance, drift = excluded.drift,
-       source = 'sync', as_of = excluded.as_of, updated_at = excluded.updated_at`,
-  );
-  const upsertLegacy = db.prepare(
-    `INSERT INTO account_balances
-       (workspace_id, provider, account_number, balance, drift, source, as_of, updated_at)
-     VALUES (?, ?, ?, ?, ?, 'sync', ?, datetime('now'))
-     ON CONFLICT(workspace_id, provider, account_number) WHERE account_id IS NULL DO UPDATE SET
-       balance = excluded.balance, drift = excluded.drift,
-       source = 'sync', as_of = excluded.as_of, updated_at = excluded.updated_at`,
-  );
+  // One balance-write rule for every source (see balance-upsert.ts).
   const today = israelDay(new Date().toISOString());
   db.transaction(() => {
     for (const a of accounts) {
@@ -263,18 +258,17 @@ export function saveAccountBalances(
           );
       // A second sync the same day can't re-check (no clean day boundary), so it keeps the day's finding.
       const drift = checked ?? (prevDay === today ? (prev?.drift ?? null) : null);
-      if (accountId == null) {
-        upsertLegacy.run(workspaceId, provider, a.accountNumber, a.balance, drift, today);
-      } else {
-        upsertLinked.run(
-          workspaceId,
-          provider,
-          a.accountNumber,
-          accountId,
-          a.balance,
-          drift,
-          today,
-        );
+      upsertBalance(db, {
+        workspaceId,
+        accountId,
+        provider,
+        accountNumber: a.accountNumber,
+        balance: a.balance,
+        drift,
+        source: "sync",
+        asOf: today,
+      });
+      if (accountId != null) {
         // The current bank balance replaces the unlinked value, including manually entered values.
         removeUnlinked.run(workspaceId, provider, a.accountNumber);
       }

@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { AppShell } from "@/components/layout/app-shell";
 import { Dashboard } from "@/components/dashboard/dashboard";
 import { BudgetHistoryCard } from "@/components/dashboard/budget-history-card";
+import { BudgetInsightsCard } from "@/components/budget/budget-insights-card";
 import { ContextTips } from "@/components/tips/tips";
 
 import { requireOnboardingComplete } from "@/server/lib/active-workspace";
@@ -24,6 +25,9 @@ export default async function BudgetPage() {
           </Link>
         </div>
         <BudgetHistoryCard />
+        <div className="mt-4">
+          <BudgetInsightsCard />
+        </div>
         <div className="mt-4">
           <ContextTips categories={["debt", "emergency", "budget"]} limit={1} />
         </div>

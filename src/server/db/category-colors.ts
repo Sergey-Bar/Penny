@@ -1,7 +1,7 @@
 import type Database from "better-sqlite3";
 import { childColor } from "@/lib/category-colors";
 import { CATEGORY_PARENTS, NEW_LEAVES } from "./category-hierarchy";
-import { SEED_CATEGORIES } from "./queries/workspaces";
+import { SEED_CATEGORIES } from "./seed-categories";
 
 /** Migration that runs applyFamilyColors on existing installs. */
 export const FAMILY_COLORS_MIGRATION = "050_category_family_colors.sql";

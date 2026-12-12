@@ -1,6 +1,6 @@
 # Penny documentation
 
-Back to the [README](../README.en.md) ([בעברית](../README.md)). The docs are in English; the README and CONTRIBUTING also come in Hebrew.
+Back to the [README](../README.en.md) ([בעברית](../README.md)). The docs are in English, with a Hebrew index at [README.he.md](README.he.md). The README, CONTRIBUTING and ROADMAP also come in Hebrew.
 
 ## Using Penny
 
@@ -23,6 +23,12 @@ Back to the [README](../README.en.md) ([בעברית](../README.md)). The docs a
 |---|---|
 | [../CONTRIBUTING.en.md](../CONTRIBUTING.en.md) | How to send a PR and what CI checks ([עברית](../CONTRIBUTING.md)) |
 | [testing.md](testing.md) | The five test layers and how to run them |
+| [architecture.md](architecture.md) | Module layers, domain map and the decisions behind them |
+| [schema.md](schema.md) | Table map, core ER diagram and data rules |
+| [api/README.md](api/README.md) | API contract, error envelope, authz policy and versioning |
+| [components.md](components.md) | Shared component catalogue and UI rules |
+| [qa/code-health.md](qa/code-health.md) | Code health scorecard: size, coverage, duplication, cycles |
+| [qa/runbooks.md](qa/runbooks.md) | First checks and runbooks for incidents, migrations, backups, jobs and the frontend |
 | [backend-operations.md](backend-operations.md) | Runbook: background jobs, integrity, backups, rollout |
 | [pip-operations.md](pip-operations.md) | Runbook for Pip, the household agent |
 | [../SECURITY.md](../SECURITY.md) | Reporting a vulnerability, and the project's security policy |
@@ -41,4 +47,4 @@ For maintainers and the curious. These are working notes and may lag the code.
 | [strategy/](strategy) | Product direction, market research and gap register |
 | [data-sources-research.md](data-sources-research.md) | Options for fresher data without scraping |
 | [std.md](std.md) | System test documentation (generated) |
-| [usability-test.he.md](usability-test.he.md) | Usability test script (Hebrew) |
+| [usability-test.en.md](usability-test.en.md) | Usability test script (English, [עברית](usability-test.he.md)) |

@@ -74,7 +74,8 @@ Status: **Covered**, **Partial**, **Missing**, **Debt** (works but needs a plann
 
 | Gap | Status | Epic |
 |---|---|---|
-| OS keychain instead of a key file | Missing | E4 |
+| OS keychain instead of a key file | Built | E4 |
+| Linux/Docker owner-only key fallback | By design | E4 |
 | SQLCipher for the database | Missing | E4 |
 | Key rotation and re-encryption | Missing | E4 |
 | Migration rollback and downgrade test | Partial | E2 |
@@ -112,7 +113,7 @@ Status: **Covered**, **Partial**, **Missing**, **Debt** (works but needs a plann
 
 | Gap | Status | Epic |
 |---|---|---|
-| OS keychain for the encryption key | Missing | E4 |
+| OS keychain for the encryption key | Built | E4 |
 | SQLCipher at rest | Missing | E4 |
 | Scraper process or container isolation | Missing | E4 |
 | External penetration test | Missing | E4 |
@@ -296,7 +297,7 @@ Status: **Covered**, **Partial**, **Missing**, **Debt** (works but needs a plann
 
 **Outcome:** Secrets are in the OS keychain, the database is encrypted at rest, scrapers are isolated and the authz matrix is enforced.
 **Build:**
-- [ ] OS keychain for the key, with a migration path.
+- [x] OS keychain for the key, with a migration path.
 - [ ] SQLCipher or an equivalent at-rest plan.
 - [ ] Scraper process or container isolation.
 - [ ] Key rotation, backup re-wrap and recovery.
@@ -492,7 +493,7 @@ Known risks and defect classes from the current quality audit:
 
 | Risk | Severity | Why it matters | Action |
 |---|---|---|---|
-| Key file instead of OS keychain | P1 | A disk copy plus the key file decrypts secrets | E4 |
+| OS keychain unavailable (Docker/Linux) | P2 | The owner-only file is the documented fallback; full-disk encryption is required | E4 |
 | Plaintext SQLite instead of SQLCipher | P1 | A disk copy exposes transactions | E4 |
 | Scraper shares the server process | P1 | A compromised scraper can read the database | E4 |
 | No external penetration test | P2 | No independent adversarial result | E4 |

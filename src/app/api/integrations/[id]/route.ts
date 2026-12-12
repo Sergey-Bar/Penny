@@ -3,13 +3,20 @@ import { NextResponse } from "next/server";
 import {
   deleteBankCredentials,
   getBankCredentials,
-  getBankCredentialMeta,
   getRequiresManualTwoFactor,
+  setCredentialShare,
   setRequiresManualTwoFactor,
   updateCredentialField,
+  type CredentialVisibility,
 } from "@/server/db/queries/bank-credentials";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
+import {
+  canManageCredential,
+  credentialViewer,
+  visibleCredentialMeta,
+} from "@/server/lib/credential-access";
 import { BANK_PROVIDERS } from "@/lib/types";
+import { writeAudit } from "@/server/audit/audit";
 
 function parseCredentialId(id: string): number | null {
   const credentialId = Number(id);
@@ -27,15 +34,9 @@ export const GET = handle(
       return NextResponse.json({ error: "invalid id" }, { status: 400 });
     }
 
-    const meta = getBankCredentialMeta(workspaceId, credentialId);
+    const meta = visibleCredentialMeta(request, workspaceId, credentialId);
     if (!meta) {
-      return NextResponse.json({
-        credentials: null,
-        label: null,
-        provider: null,
-        requiresManualTwoFactor: false,
-        hasTwoFactorToken: false,
-      });
+      return NextResponse.json({ error: "not found" }, { status: 404 });
     }
 
     const credentials = getBankCredentials(workspaceId, credentialId);
@@ -82,18 +83,45 @@ export const PATCH = handle(
       return NextResponse.json({ error: "invalid id" }, { status: 400 });
     }
 
-    if (!getBankCredentialMeta(workspaceId, credentialId)) {
+    const meta = visibleCredentialMeta(request, workspaceId, credentialId);
+    if (!meta) {
       return NextResponse.json({ error: "not found" }, { status: 404 });
     }
 
     let body: {
       requiresManualTwoFactor?: boolean;
       resetTwoFactorToken?: boolean;
+      visibility?: CredentialVisibility;
+      ownerProfileId?: string | null;
     };
     try {
       body = (await readJson(request)) as typeof body;
     } catch {
       return NextResponse.json({ success: false, message: "Invalid JSON body." }, { status: 400 });
+    }
+
+    if (body.visibility !== undefined || body.ownerProfileId !== undefined) {
+      if (!canManageCredential(credentialViewer(request, workspaceId), meta)) {
+        return NextResponse.json({ error: "forbidden" }, { status: 403 });
+      }
+      if (
+        body.visibility !== undefined &&
+        body.visibility !== "private" &&
+        body.visibility !== "shared"
+      ) {
+        return NextResponse.json({ error: "invalid visibility" }, { status: 400 });
+      }
+      if (
+        body.ownerProfileId !== undefined &&
+        body.ownerProfileId !== null &&
+        typeof body.ownerProfileId !== "string"
+      ) {
+        return NextResponse.json({ error: "invalid owner" }, { status: 400 });
+      }
+      setCredentialShare(workspaceId, credentialId, {
+        visibility: body.visibility,
+        ownerProfileId: body.ownerProfileId,
+      });
     }
 
     if (typeof body.requiresManualTwoFactor === "boolean") {
@@ -103,6 +131,20 @@ export const PATCH = handle(
       updateCredentialField(workspaceId, credentialId, "otpLongTermToken", null);
     }
 
+    writeAudit({
+      workspaceId,
+      actor: "user",
+      action: "credential.update",
+      entityType: "bank_credentials",
+      entityId: String(credentialId),
+      after: {
+        requiresManualTwoFactor:
+          typeof body.requiresManualTwoFactor === "boolean" ? body.requiresManualTwoFactor : null,
+        resetTwoFactorToken: body.resetTwoFactorToken === true,
+        visibility: body.visibility ?? null,
+        ownerProfileId: body.ownerProfileId ?? null,
+      },
+    });
     return NextResponse.json({ success: true });
   },
 );
@@ -117,7 +159,19 @@ export const DELETE = handle(
       return NextResponse.json({ error: "invalid id" }, { status: 400 });
     }
 
+    const meta = visibleCredentialMeta(request, workspaceId, credentialId);
+    if (!meta) {
+      return NextResponse.json({ error: "not found" }, { status: 404 });
+    }
     deleteBankCredentials(workspaceId, credentialId);
+    writeAudit({
+      workspaceId,
+      actor: "user",
+      action: "credential.delete",
+      entityType: "bank_credentials",
+      entityId: String(credentialId),
+      before: { provider: meta.provider, label: meta.label },
+    });
     return NextResponse.json({ success: true });
   },
 );

@@ -50,9 +50,13 @@ export interface BusinessReport {
 }
 
 // Only rows where a business share was set: charged_amount differs from the household amount.
-const BASE = `FROM category_transactions t LEFT JOIN categories c ON c.id = t.category_id
-  WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ? AND t.status = 'completed' AND t.is_excluded = 0
-    AND t.charged_amount != t.personal_amount`;
+const BASE = `FROM category_transactions t
+LEFT JOIN transactions tx ON tx.id = t.id
+LEFT JOIN categories c ON c.id = t.category_id
+WHERE t.workspace_id = ? AND t.date >= ? AND t.date <= ? AND t.status = 'completed' AND t.is_excluded = 0
+AND tx.deleted_at IS NULL
+AND UPPER(COALESCE(t.charged_currency, t.original_currency, 'ILS')) = 'ILS'
+AND t.charged_amount != t.personal_amount`;
 
 const EXPENSE_SHARE =
   "SUM(CASE WHEN t.kind = 'expense' THEN -(t.charged_amount - t.personal_amount) ELSE 0 END)";

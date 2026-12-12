@@ -26,15 +26,19 @@ import {
 import { useHousehold } from "@/hooks/use-household";
 import { useProfiles } from "@/components/layout/workspace-switcher";
 import { ProfileAvatar } from "@/components/profiles/profile-avatar";
+import { MemberBudgetsCard } from "./member-budgets-card";
 import { profileName } from "@/lib/profile-avatar";
 import {
   INCOME_SHAPES,
+  HOUSEHOLD_STRUCTURES,
   LIFE_EVENTS,
   MEMBER_ROLES,
   MONEY_STYLES,
   RELATIONSHIP_STATUSES,
   newId,
   shouldSuggestGentle,
+  structureChecks,
+  type HouseholdStructure,
   type IncomeShape,
   type LifeEventType,
   type MemberRole,
@@ -59,7 +63,9 @@ export function HouseholdSettings() {
           {shouldSuggestGentle(household) && <GentleSuggestion />}
           <ProfilesCard />
           <MembersCard />
+          <MemberBudgetsCard />
           <MoneyShapeCard />
+          <StructureCard />
           <FamilyStatusCard />
           <GentleModeCard />
           <LifeEventsCard />
@@ -248,6 +254,41 @@ function MembersCard() {
           </Button>
         </div>
       </SettingList>
+    </SettingCard>
+  );
+}
+
+function StructureCard() {
+  const t = useTranslations("household.structure");
+  const { household, save } = useHousehold();
+  return (
+    <SettingCard title={t("title")} description={t("description")}>
+      <div className="space-y-3">
+        <Select
+          value={household.structure ?? ""}
+          onValueChange={(value) => value && save({ structure: value as HouseholdStructure })}
+        >
+          <SelectTrigger id="household-structure" aria-label={t("title")} className="w-56">
+            <SelectValue placeholder={t("placeholder")}>
+              {(value: string) => t(`names.${value}`)}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {HOUSEHOLD_STRUCTURES.map((value) => (
+              <SelectItem key={value} value={value}>
+                {t(`names.${value}`)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {household.structure && (
+          <ul className="list-disc space-y-1 ps-5 text-sm text-muted-foreground">
+            {structureChecks(household.structure).map((check) => (
+              <li key={check}>{t(`checks.${household.structure}.${check}`)}</li>
+            ))}
+          </ul>
+        )}
+      </div>
     </SettingCard>
   );
 }

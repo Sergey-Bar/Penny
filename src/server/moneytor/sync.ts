@@ -2,7 +2,7 @@ import "server-only";
 
 import { israelToday } from "@/server/lib/date-utils";
 import { utcDay } from "@/lib/dates";
-import { convertToIls } from "@/lib/fx-convert";
+import { convertToIls, normalizeCharge } from "@/lib/fx-convert";
 import type { DailyRates } from "@/lib/fx-markup";
 import { linkExternalAccount } from "@/server/lib/external-identity";
 import { redact } from "@/server/lib/redact";
@@ -15,17 +15,11 @@ import {
   type MoneytorTransaction,
 } from "./client";
 
-function chargedInIls(amount: number, currency: string, date: string, rates: DailyRates): number {
-  const code = currency.trim().toUpperCase() || "ILS";
-  const converted = convertToIls(amount, code, rates, date.slice(0, 10));
-  if (converted == null) throw new Error(`No ${code}→ILS rate for ${date.slice(0, 10)}.`);
-  return converted;
-}
-
 function mapMoneytorTransaction(txn: MoneytorTransaction, rates: DailyRates): ScrapedTransaction {
   const currency = txn.currency.toUpperCase();
   const chargedCurrency = (txn.chargedCurrency ?? currency).toUpperCase();
   const chargedAmount = txn.chargedAmount ?? txn.amount;
+  const charge = normalizeCharge(chargedAmount, chargedCurrency, rates, txn.date.slice(0, 10));
   return {
     type: "normal",
     identifier: txn.id,
@@ -33,8 +27,8 @@ function mapMoneytorTransaction(txn: MoneytorTransaction, rates: DailyRates): Sc
     processedDate: txn.date,
     originalAmount: txn.amount,
     originalCurrency: currency,
-    chargedAmount: chargedInIls(chargedAmount, chargedCurrency, txn.date, rates),
-    chargedCurrency: "ILS",
+    chargedAmount: charge.chargedAmount,
+    chargedCurrency: charge.chargedCurrency,
     description: txn.description,
     memo: txn.memo ?? undefined,
     status: txn.status,
@@ -59,14 +53,13 @@ export async function connectMoneytor(
     fetchImpl,
   );
   try {
+    const today = options.today ?? israelToday();
     const assets = await client.assets();
     if (assets.length === 0)
       return { success: false, accounts: [], errorMessage: "Moneytor returned no assets." };
 
-    const accounts = new Map<
-      string,
-      { number: string; balance?: number; transactions: ScrapedTransaction[] }
-    >();
+    const accounts = new Map<string, { number: string; transactions: ScrapedTransaction[] }>();
+    const heldForReview: string[] = [];
     for (const asset of assets) {
       const linked = linkExternalAccount({
         workspaceId,
@@ -78,9 +71,13 @@ export async function connectMoneytor(
         label: asset.name,
         kind: accountKind(asset),
       });
+      const kind = accountKind(asset);
+      // A pension, study fund or other non-bank asset is not cash. Keep its transactions under the
+      // linked account, but never write its value to the cash balance; the household can add it as
+      // an asset after review.
+      if (kind === "other") heldForReview.push(`${asset.name} (${asset.currency})`);
       accounts.set(asset.id, {
         number: linked.account.number,
-        balance: asset.value,
         transactions: [],
       });
     }
@@ -89,32 +86,67 @@ export async function connectMoneytor(
       from: utcDay(startDate),
       to: israelToday(),
     });
+    const balanceCurrencies = assets
+      .filter((asset) => accountKind(asset) !== "other")
+      .map((asset) => asset.currency.toUpperCase());
     const rates =
       options.rates ??
       (await dailyRates(
-        [...new Set(transactions.map((txn) => txn.chargedCurrency ?? txn.currency))],
-        options.today ?? israelToday(),
+        [
+          ...new Set([
+            ...transactions.map((txn) => (txn.chargedCurrency ?? txn.currency).toUpperCase()),
+            ...balanceCurrencies,
+          ]),
+        ],
+        today,
       ));
+    const warnings: string[] = [];
     for (const txn of transactions) {
       const account = accounts.get(txn.assetId);
-      if (account) account.transactions.push(mapMoneytorTransaction(txn, rates));
+      if (account) {
+        const mapped = mapMoneytorTransaction(txn, rates);
+        if (mapped.chargedCurrency !== "ILS") {
+          warnings.push(
+            `No ${mapped.chargedCurrency}→ILS rate for ${txn.date.slice(0, 10)}; kept ${mapped.chargedCurrency}.`,
+          );
+        }
+        account.transactions.push(mapped);
+      }
     }
 
-    const scraped: ScrapedAccount[] = [...accounts.values()].map((account) => ({
-      accountNumber: account.number,
-      balance: account.balance,
-      transactions: account.transactions,
-    }));
+    const scraped: ScrapedAccount[] = assets.map((asset) => {
+      const account = accounts.get(asset.id)!;
+      const kind = accountKind(asset);
+      let balance: number | undefined;
+      if (kind !== "other") {
+        const code = asset.currency.toUpperCase();
+        balance =
+          code === "ILS"
+            ? asset.value
+            : (convertToIls(asset.value, code, rates, today) ?? undefined);
+        if (balance == null) {
+          warnings.push(`No ${code}→ILS rate for the ${asset.name} balance.`);
+        }
+      }
+      return {
+        accountNumber: account.number,
+        balance,
+        transactions: account.transactions,
+      };
+    });
     const total = scraped.reduce((sum, account) => sum + account.transactions.length, 0);
     console.log(`[moneytor] success: ${scraped.length} asset(s), ${total} transaction(s)`);
+    if (truncated)
+      warnings.push("Moneytor history was truncated at the page limit; run the sync again later.");
+    if (heldForReview.length > 0) {
+      warnings.push(
+        `${heldForReview.length} non-bank Moneytor asset(s) were not added to cash and need review: ${heldForReview.join(", ")}.`,
+      );
+    }
     return {
       success: true,
       accounts: scraped,
-      ...(truncated
-        ? {
-            warning: "Moneytor history was truncated at the page limit; run the sync again later.",
-          }
-        : {}),
+      ...(warnings.length > 0 ? { warning: warnings.join(" ") } : {}),
     };
   } catch (error) {
     if (error instanceof MoneytorError) {

@@ -5,8 +5,15 @@ import path from "node:path";
 import Database from "better-sqlite3";
 import { closeDb, getDb } from "@/server/db";
 import { backupBeforeMigration, backupDir, snapshotTo } from "@/server/db/backup";
+import {
+  databaseKey,
+  databaseKeyBase64,
+  databaseKeyFromBase64,
+  databaseKeyStore,
+  probeDatabaseWithKey,
+} from "@/server/db/encryption";
 import { dataDir, dbPath } from "@/server/lib/data-dir";
-import { getKey, keyPath, setKeyInMemory, writeOwnerOnly } from "@/server/lib/encryption";
+import { dataKeyStore, getKey, setKeyInMemory, writeOwnerOnly } from "@/server/lib/encryption";
 import { isLockEnabled } from "@/server/lib/app-lock";
 import { requireRelink } from "@/server/bot/config";
 import { resetFolderImportDir } from "@/server/lib/folder-import";
@@ -102,6 +109,9 @@ export function createBackup(passphrase: string): {
     database: snapshotDatabase(db).toString("base64"),
     // The raw 32-byte key, also when the app lock keeps it only in memory: without it saved logins are unreadable.
     encryptionKey: currentKey()?.toString("base64") ?? null,
+    // The SQLCipher key, so a backup restores on another install and not only where .db-key exists.
+    databaseKey: databaseKeyBase64(),
+    databaseEncrypted: true,
     files: collectDataFiles(dataDir()),
   };
   return {
@@ -132,13 +142,17 @@ export function listBackups(): BackupFileInfo[] {
 }
 
 /** Opens the restored bytes in a temp file to be sure they are a Penny database before touching ours. */
-function opensAsPennyDatabase(bytes: Buffer): boolean {
-  // readBackup already refused anything without the SQLite header.
+function opensAsPennyDatabase(bytes: Buffer, keyHex: string | null, encrypted: boolean): boolean {
   const dir = secureTempDir("restore");
   const file = path.join(dir, "check.db");
   try {
     fs.writeFileSync(file, bytes, { mode: 0o600 });
-    const probe = new Database(file, { readonly: true, fileMustExist: true });
+    const probe = encrypted
+      ? keyHex
+        ? probeDatabaseWithKey(file, keyHex)
+        : null
+      : new Database(file, { readonly: true, fileMustExist: true });
+    if (!probe) return false;
     try {
       const tables = probe.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as {
         name: string;
@@ -180,7 +194,10 @@ export interface RestoreResult {
 export function applyBackup(file: Buffer, passphrase: string): RestoreResult {
   const payload = readBackup(file, passphrase);
   const database = Buffer.from(payload.database, "base64");
-  if (!opensAsPennyDatabase(database)) throw new Error("badFile");
+  const encrypted = payload.databaseEncrypted === true;
+  const backupDbKey = databaseKeyFromBase64(payload.databaseKey);
+  if (encrypted && !backupDbKey) throw new Error("badFile");
+  if (!opensAsPennyDatabase(database, backupDbKey, encrypted)) throw new Error("badFile");
 
   const key = backupKey(payload.encryptionKey);
   // With the lock on, the key lives wrapped by the passphrase, which a restore doesn't have. A different key
@@ -189,12 +206,15 @@ export function applyBackup(file: Buffer, passphrase: string): RestoreResult {
     throw new Error("lockOn");
 
   const db = getDb();
+  const oldDbKey = databaseKey();
+  const replaceDbKey = encrypted && backupDbKey != null && backupDbKey !== oldDbKey;
   const preRestoreBackup = backupBeforeMigration(db, "restore");
   const oldKey = currentKey();
   const replaceKey = key && !isLockEnabled() && !key.equals(oldKey ?? Buffer.alloc(0)) ? key : null;
   // The replaced key goes beside the copy of the replaced database: that copy is unreadable without it.
   if (replaceKey && oldKey && preRestoreBackup)
     writeOwnerOnly(`${preRestoreBackup}.key`, oldKey.toString("hex"));
+  if (replaceDbKey && preRestoreBackup) writeOwnerOnly(`${preRestoreBackup}.dbkey`, oldDbKey);
   const target = dbPath();
   // Written beside the target first, so a full disk fails here, before the live file is touched.
   const staged = `${target}.restore-tmp`;
@@ -204,6 +224,7 @@ export function applyBackup(file: Buffer, passphrase: string): RestoreResult {
     fs.writeFileSync(staged, database);
     closeDb();
     for (const suffix of ["-wal", "-shm"]) fs.rmSync(`${target}${suffix}`, { force: true });
+    if (replaceDbKey && backupDbKey) databaseKeyStore().write(backupDbKey);
     // One rename: the live file is either the old database or the restored one, never missing.
     fs.renameSync(staged, target);
     swapped = true;
@@ -213,7 +234,7 @@ export function applyBackup(file: Buffer, passphrase: string): RestoreResult {
     // Credentials in the backup were encrypted with this key, so the restored database needs it, stored the way
     // getOrCreateKey reads it (hex text) and loaded into memory now.
     if (replaceKey) {
-      writeOwnerOnly(keyPath(), replaceKey.toString("hex"));
+      dataKeyStore().write(replaceKey.toString("hex"));
       setKeyInMemory(replaceKey);
     }
   } catch (e) {
@@ -221,11 +242,12 @@ export function applyBackup(file: Buffer, passphrase: string): RestoreResult {
     console.error("[restore] restored database rejected, putting the previous one back:", e);
     closeDb();
     for (const suffix of ["", "-wal", "-shm"]) fs.rmSync(`${target}${suffix}`, { force: true });
+    if (replaceDbKey) databaseKeyStore().write(oldDbKey);
     if (preRestoreBackup) fs.copyFileSync(preRestoreBackup, target);
     /* v8 ignore start -- only reachable if a key appeared between the swap and the rollback */
     if (replaceKey) {
-      if (oldKey) writeOwnerOnly(keyPath(), oldKey.toString("hex"));
-      else fs.rmSync(keyPath(), { force: true });
+      if (oldKey) dataKeyStore().write(oldKey.toString("hex"));
+      else dataKeyStore().remove();
       setKeyInMemory(oldKey ?? undefined);
     }
     /* v8 ignore stop */

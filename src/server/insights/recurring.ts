@@ -27,6 +27,8 @@ export interface Series {
   /** Date of the most recent charge, YYYY-MM-DD. */
   lastDate: string;
   status: "candidate" | "suggested";
+  /** Next review date after the household pressed "keep"; absent when never reviewed. */
+  reviewAfter?: string;
   priceChange?: { from: number; to: number; date: string };
   /** Days from the latest charge to the card bill it landed on; set for card charges so forecasts bill it right. */
   billingLagDays?: number;

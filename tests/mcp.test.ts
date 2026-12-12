@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { MCP_READ_PATHS } from "@/proxy";
+import { MCP_READ_PATHS, MCP_WRITE_PATHS } from "@/proxy";
 import {
   callApi,
   dataDir,
@@ -294,14 +294,83 @@ describe("MCP and the app lock", () => {
       seen.push({ path: new URL(url).pathname, method: init?.method ?? "GET" });
       return jsonResponse({});
     };
-    for (const handler of Object.values(TOOL_HANDLERS))
+    const reads = Object.entries(TOOL_HANDLERS).filter(([name]) => name !== "penny_suggest_write");
+    for (const [, handler] of reads)
       await (handler as (a: unknown, d: unknown) => Promise<string>)({}, { ...base, fetchImpl });
-    expect(seen.length).toBeGreaterThanOrEqual(TOOLS.length);
+    expect(seen.length).toBeGreaterThanOrEqual(TOOLS.length - 1);
     for (const call of seen) {
       expect(call.method).toBe("GET");
       expect(MCP_READ_PATHS.has(call.path), call.path).toBe(true);
     }
     expect(new Set(seen.map((c) => c.path))).toEqual(new Set(MCP_READ_PATHS));
+  });
+
+  it("drafts a write with a POST; the app refuses it while writes are off", async () => {
+    const seen: { path: string; method: string; body: string | null }[] = [];
+    const fetchImpl = async (url: string, init?: Init & { method?: string; body?: string }) => {
+      seen.push({
+        path: new URL(url).pathname,
+        method: init?.method ?? "GET",
+        body: init?.body ?? null,
+      });
+      return jsonResponse({ draft: { id: 7, tool: "penny_add_tag" } }, 201);
+    };
+    const text = await TOOL_HANDLERS.penny_suggest_write(
+      { tool: "penny_add_tag", args: { transactionId: 1, tags: ["coffee"] } },
+      { ...base, fetchImpl },
+    );
+    expect(seen.map((call) => `${call.method} ${call.path}`)).toEqual(["POST /api/mcp/drafts"]);
+    expect(JSON.parse(seen[0].body ?? "{}")).toEqual({
+      tool: "penny_add_tag",
+      args: { transactionId: 1, tags: ["coffee"] },
+    });
+    expect(text).toContain("waiting for approval");
+    expect(text).toContain("nothing has been changed");
+    expect(MCP_WRITE_PATHS.has("/api/mcp/drafts")).toBe(true);
+  });
+
+  it("surfaces the app's 'writes are off' refusal in plain words", async () => {
+    const fetchImpl = async () => jsonResponse({ error: "MCP writes are disabled" }, 403);
+    await expect(
+      TOOL_HANDLERS.penny_suggest_write(
+        { tool: "penny_add_tag", args: { transactionId: 1, tags: ["x"] } },
+        { ...base, fetchImpl },
+      ),
+    ).rejects.toThrow(/Settings > AI > MCP write/);
+  });
+
+  it("refuses the draft tool while writes are off", async () => {
+    const reply = rpc(
+      await handleMessage(
+        {
+          jsonrpc: "2.0",
+          id: 9,
+          method: "tools/call",
+          params: { name: "penny_suggest_write", arguments: {} },
+        },
+        { ...base, fetchImpl: async () => jsonResponse({ enabled: false }) },
+      ),
+    );
+    expect(reply?.result?.isError).toBe(true);
+    expect(reply?.result?.content?.[0]?.text).toContain("MCP writes are off");
+  });
+
+  it("lists the draft tool only while writes are on", async () => {
+    const off = rpc(
+      await handleMessage(
+        { jsonrpc: "2.0", id: 1, method: "tools/list" },
+        { ...base, fetchImpl: async () => jsonResponse({ enabled: false }) },
+      ),
+    );
+    expect(off?.result?.tools?.some((tool) => tool.name === "penny_suggest_write")).toBe(false);
+    const on = rpc(
+      await handleMessage(
+        { jsonrpc: "2.0", id: 2, method: "tools/list" },
+        { ...base, writesEnabled: true },
+      ),
+    );
+    expect(on?.result?.tools?.some((tool) => tool.name === "penny_suggest_write")).toBe(true);
+    expect(on?.result?.tools?.some((tool) => tool.name === "penny_overview")).toBe(true);
   });
 
   it("sends the token from the data folder, and nothing when there is none", async () => {
@@ -386,9 +455,14 @@ describe("MCP protocol", () => {
   });
 
   it("lists every read tool with a JSON schema", async () => {
-    const reply = rpc(await handleMessage({ jsonrpc: "2.0", id: 2, method: "tools/list" }));
+    const reply = rpc(
+      await handleMessage(
+        { jsonrpc: "2.0", id: 2, method: "tools/list" },
+        { writesEnabled: false },
+      ),
+    );
     const tools = reply?.result?.tools ?? [];
-    expect(tools).toHaveLength(TOOLS.length);
+    expect(tools).toHaveLength(TOOLS.length - 1);
     for (const tool of tools) {
       expect(tool.inputSchema.type).toBe("object");
       expect(tool.description.length).toBeGreaterThan(10);

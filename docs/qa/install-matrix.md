@@ -51,3 +51,18 @@ copy `hosts`, and restore in `finally`.
 | 16  | Uninstall          | `npm run uninstall`                                                           | `data/` is kept; no task or hosts block remains                                                | `data/` checksum; hosts copy                                          |
 | 17  | Destructive target | `PENNY_DIR=/`, a drive root, `$HOME`, the repo, or a non-Penny non-empty folder | The installer refuses before deleting anything                                                | `tests/install/installer-safety.test.ts`                              |
 | 18  | Stray `$null`      | Run the `.sh`/`.bat` installers from an empty CWD                             | No `$null` file is created; PowerShell redirection stays inside a `-File` script               | `tests/install/cwd-artifacts.test.ts`                                 |
+
+## Installed PWA (phone)
+
+The browser automation checks the install prerequisites on Chromium: manifest
+(`/manifest.webmanifest`), a registered active service worker scoped to `/`, offline.html (200),
+shortcuts and the maskable icon. `scripts/parity/pwa-check.mjs` prints the result.
+
+| # | Scenario | Steps | Expected | Evidence |
+|---|---|---|---|---|
+| 19 | Android install | Chrome -> Penny -> Install app | Standalone window, icon, shortcuts, offline.html after airplane mode | `pwa-check.mjs` output; no `/api` in the cache |
+| 20 | iPhone install | Safari -> Share -> Add to Home Screen | Standalone window, safe-area padding, same data | Screenshot without real data |
+| 21 | Offline read | Airplane mode after first load | Offline shell, clear "no connection" state, no stale financial data | Offline screenshot |
+| 22 | Restore | Restore the encrypted backup on a second device | Same household data, sync log visible | Restore test plus screenshot |
+
+Physical-device rows 20-22 are part of the release checklist; row 19 is automated in Chromium.

@@ -16,7 +16,7 @@ const aud = "aud-tag-123";
 const host = "penny.example.com";
 const tsHost = "penny.tailnet.ts.net";
 const tsUser = "owner@example.com";
-const serveMarker = "tailscale.com/s/serve-headers";
+const serveMarker = "https://tailscale.com/s/serve-headers";
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const jwk = publicKey.export({ format: "jwk" }) as Jwk;
 jwk.kid = "proxy-test";
@@ -160,6 +160,23 @@ describe("proxy: remote access", () => {
         proxy(tailscaleReq({ "tailscale-user-login": tsUser, "tailscale-headers-info": "spoof" }))
           .status,
       ).toBe(403);
+      // Serve v1.102.3 sends the full URL; the old scheme-less value is not the marker any more.
+      expect(
+        proxy(
+          tailscaleReq({
+            "tailscale-user-login": tsUser,
+            "tailscale-headers-info": "tailscale.com/s/serve-headers",
+          }),
+        ).status,
+      ).toBe(403);
+      expect(
+        proxy(
+          tailscaleReq({
+            "tailscale-user-login": tsUser,
+            "tailscale-headers-info": serveMarker,
+          }),
+        ).status,
+      ).toBe(200);
     } finally {
       setNamedEnv();
     }

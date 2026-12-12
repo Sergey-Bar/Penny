@@ -10,7 +10,7 @@ import { initAccessJwks, verifyAccessJwtSync } from "./access-jwt";
 const REFRESH_MS = 30 * 60_000;
 
 /** The marker Tailscale Serve injects when its own headers are trustworthy. */
-export const TAILSCALE_SERVE_MARKER = "tailscale.com/s/serve-headers";
+export const TAILSCALE_SERVE_MARKER = "https://tailscale.com/s/serve-headers";
 
 export async function initRemoteAccess(): Promise<void> {
   const config = getRemoteAccess();

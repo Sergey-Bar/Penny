@@ -30,8 +30,8 @@ export function computeCashAhead(ws: number, today: string): CashAhead {
   const incomeSoFar = (
     getDb()
       .prepare(
-        `SELECT COALESCE(SUM(charged_amount), 0) as total FROM transactions
-       WHERE workspace_id = ? AND kind = 'income' AND status = 'completed' AND is_excluded = 0 AND date >= ? AND date <= ?`,
+        `SELECT COALESCE(SUM(personal_amount), 0) as total FROM v_income_rows
+       WHERE workspace_id = ? AND date >= ? AND date <= ?`,
       )
       .get(ws, monthStart, today) as { total: number }
   ).total;
@@ -40,7 +40,10 @@ export function computeCashAhead(ws: number, today: string): CashAhead {
     getDb()
       .prepare(
         `SELECT ABS(charged_amount) as amount FROM transactions
-       WHERE workspace_id = ? AND date = ? AND kind = 'transfer' AND charged_amount < 0 AND provider IN (${BANKS.map(() => "?").join(",")})`,
+       WHERE workspace_id = ? AND date = ? AND kind = 'transfer' AND charged_amount < 0
+         AND deleted_at IS NULL
+         AND UPPER(COALESCE(charged_currency, original_currency, 'ILS')) = 'ILS'
+         AND provider IN (${BANKS.map(() => "?").join(",")})`,
       )
       .all(ws, today, ...BANKS) as { amount: number }[]
   ).map((r) => r.amount);
