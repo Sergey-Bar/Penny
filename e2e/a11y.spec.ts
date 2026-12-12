@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { CORE_ROUTES } from "./fixtures/core-routes";
+import { RELEASE_ROUTES } from "./fixtures/release-routes";
 
 // L4 accessibility sweep in a real browser. Colour contrast is covered by
 // tests/theme-contrast.test.ts against the token pairs, because axe needs painted layout and the
@@ -22,7 +22,7 @@ for (const theme of ["light", "dark"] as const) {
   test.describe(`a11y ${theme}`, () => {
     test.use({ colorScheme: theme });
 
-    for (const route of CORE_ROUTES) {
+    for (const route of RELEASE_ROUTES) {
       test(`${route} has no serious or critical violations`, async ({ page }) => {
         const response = await page.goto(route);
         expect(response?.status(), `${route} must render, not redirect to an error page`).toBe(200);
@@ -150,7 +150,7 @@ test.describe("200% zoom on a desktop", () => {
   // test cannot.
   test.use({ viewport: { width: 640, height: 450 } });
 
-  for (const route of CORE_ROUTES) {
+  for (const route of RELEASE_ROUTES) {
     test(`${route} reflows without a sideways page scroll`, async ({ page }) => {
       const response = await page.goto(route);
       expect(response?.status(), `${route} must render`).toBe(200);

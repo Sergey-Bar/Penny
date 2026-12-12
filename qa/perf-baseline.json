@@ -13,7 +13,9 @@
     "maxRegressionPercent": 10,
     "minRegressionMs": 5,
     "bundleKb": 6000,
-    "lcpMs": 2500
+    "lcpMs": 2000,
+    "inpMs": 200,
+    "cls": 0.1
   },
   "endpoints": {
     "/api/home": { "p95Ms": 69 },

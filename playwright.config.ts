@@ -15,6 +15,10 @@ const CHANNEL = process.env.PENNY_E2E_CHANNEL === "chromium" ? undefined : ("chr
 const SCRIPT = process.env.npm_lifecycle_event;
 // The second PR invocation runs immediately after the first built the same commit.
 const BUILD = process.env.PENNY_E2E_SKIP_BUILD === "1" ? "" : "npx next build && ";
+// The 3-browser release matrix is opt-in: local PR runs stay Chromium-only and cheap.
+const MATRIX = process.env.PENNY_BROWSER_MATRIX === "1";
+const A11Y_MATRIX = process.env.PENNY_A11Y_MATRIX === "1";
+const ZOOM = process.env.PENNY_ZOOM === "1";
 
 // Runs against a production server with its own empty data folder, so tests never touch your real database.
 // Project order is a dependency chain, not a preference:
@@ -121,6 +125,52 @@ export default defineConfig({
       testMatch: /auth\.spec\.ts$/,
       use: { ...devices["Desktop Chrome"], channel: CHANNEL },
     },
+    ...(MATRIX
+      ? [
+          {
+            name: "desktop-webkit",
+            testMatch: /release-routes\.spec\.ts$/,
+            use: { ...devices["Desktop Safari"] },
+          },
+          {
+            name: "iphone-webkit",
+            testMatch: /release-routes\.spec\.ts$/,
+            use: { ...devices["iPhone 13"] },
+          },
+          {
+            name: "desktop-firefox",
+            testMatch: /release-routes\.spec\.ts$/,
+            use: { ...devices["Desktop Firefox"] },
+          },
+        ]
+      : []),
+    ...(A11Y_MATRIX
+      ? [
+          {
+            name: "a11y-webkit",
+            testMatch: /a11y\.spec\.ts$/,
+            use: { ...devices["Desktop Safari"] },
+          },
+          {
+            name: "a11y-firefox",
+            testMatch: /a11y\.spec\.ts$/,
+            use: { ...devices["Desktop Firefox"] },
+          },
+        ]
+      : []),
+    ...(ZOOM
+      ? [
+          {
+            name: "desktop-zoom",
+            testMatch: /zoom\.spec\.ts$/,
+            use: {
+              ...devices["Desktop Chrome"],
+              channel: CHANNEL,
+              viewport: { width: 720, height: 450 },
+            },
+          },
+        ]
+      : []),
   ],
   webServer: {
     // A production build: dev mode recompiles and reloads pages mid-test.

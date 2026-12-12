@@ -8,24 +8,61 @@ test.beforeAll(async ({ playwright }) => {
   await api.dispose();
 });
 
-const ROUTES = ["/", "/transactions", "/budget"];
-const LCP_BUDGET_MS = 2500;
+const ROUTES = ["/", "/transactions", "/budget", "/overview", "/investments"];
+const LCP_BUDGET_MS = 2_000;
+const CLS_BUDGET = 0.1;
+const INP_BUDGET_MS = 200;
 
-test("@p0 LCP stays under 2.5s on the core routes", async ({ page }) => {
+type VitalsWindow = Window & {
+  __pennyLcp: number;
+  __pennyCls: number;
+  __pennyEvents: number[];
+};
+
+test("@p0 LCP, CLS and INP stay inside the v2.2 bar on the five main screens", async ({ page }) => {
   await page.addInitScript(() => {
-    const target = window as unknown as { __pennyLcp: number };
+    const target = window as unknown as VitalsWindow;
     target.__pennyLcp = 0;
+    target.__pennyCls = 0;
+    target.__pennyEvents = [];
     new PerformanceObserver((list) => {
       for (const entry of list.getEntries())
         target.__pennyLcp = Math.max(target.__pennyLcp, entry.startTime);
     }).observe({ type: "largest-contentful-paint", buffered: true });
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as (PerformanceEntry & {
+        value?: number;
+        hadRecentInput?: boolean;
+      })[]) {
+        if (!entry.hadRecentInput) target.__pennyCls += entry.value ?? 0;
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) target.__pennyEvents.push(entry.duration);
+    }).observe({
+      type: "event",
+      buffered: true,
+      durationThreshold: 40,
+    } as unknown as PerformanceObserverInit);
   });
 
   for (const route of ROUTES) {
     await page.goto(route, { waitUntil: "load" });
     await page.waitForTimeout(500);
-    const lcp = await page.evaluate(() => (window as unknown as { __pennyLcp: number }).__pennyLcp);
-    expect(lcp, `${route} reported an LCP`).toBeGreaterThan(0);
-    expect(lcp, `${route} LCP`).toBeLessThan(LCP_BUDGET_MS);
+    // One harmless interaction gives the event-timing observer something to measure.
+    await page.mouse.click(2, 2);
+    await page.waitForTimeout(100);
+    const vitals = await page.evaluate(() => {
+      const target = window as unknown as VitalsWindow;
+      return {
+        lcp: target.__pennyLcp,
+        cls: target.__pennyCls,
+        inp: target.__pennyEvents.length ? Math.max(...target.__pennyEvents) : 0,
+      };
+    });
+    expect(vitals.lcp, `${route} reported an LCP`).toBeGreaterThan(0);
+    expect(vitals.lcp, `${route} LCP ${vitals.lcp}ms`).toBeLessThan(LCP_BUDGET_MS);
+    expect(vitals.cls, `${route} CLS ${vitals.cls}`).toBeLessThanOrEqual(CLS_BUDGET);
+    expect(vitals.inp, `${route} INP ${vitals.inp}ms`).toBeLessThanOrEqual(INP_BUDGET_MS);
   }
 });
