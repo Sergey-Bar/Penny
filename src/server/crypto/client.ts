@@ -216,11 +216,35 @@ const KRAKEN_ALIASES: Record<string, string> = {
 };
 
 /**
+ * Kraken's oldest assets carry an X (crypto) or Z (fiat) prefix. Later listings do not, and some of
+ * them start with X or Z themselves (ZEUS, ZETA), so only these codes lose their first letter.
+ */
+const KRAKEN_PREFIXED = new Set([
+  "XETC",
+  "XETH",
+  "XLTC",
+  "XMLN",
+  "XREP",
+  "XXBT",
+  "XXDG",
+  "XXLM",
+  "XXMR",
+  "XXRP",
+  "XZEC",
+  "ZAUD",
+  "ZCAD",
+  "ZEUR",
+  "ZGBP",
+  "ZJPY",
+  "ZUSD",
+]);
+
+/**
  * Kraken marks staked, earning and held balances with a suffix ("DOT.S", "XBT.F", "USD.HOLD"), and
  * bonded staking adds the lock length ("DOT28.S"). They are the same asset as the spot balance.
  */
 function krakenAsset(asset: string): string {
   const [base, suffix] = asset.split(".", 2);
   const code = suffix === "S" ? base.replace(/\d+$/, "") : base;
-  return KRAKEN_ALIASES[code] ?? code.replace(/^[XZ](?=[A-Z]{3,4}$)/, "");
+  return KRAKEN_ALIASES[code] ?? (KRAKEN_PREFIXED.has(code) ? code.slice(1) : code);
 }
