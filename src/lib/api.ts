@@ -1589,6 +1589,14 @@ export function unapproveTransaction(id: number) {
   });
 }
 
+export function rejectTransactionCategory(id: number) {
+  return fetchJSON<{ success: boolean }>(`/api/transactions/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ reject: true }),
+  });
+}
+
 export function previewRule(rule: Omit<Rule, "id">) {
   return fetchJSON<{ count: number; sample: string[] }>("/api/rules/preview", {
     method: "POST",

@@ -46,6 +46,7 @@ export async function categorizeWithAI(
   existingProvider?: AIProvider,
 ): Promise<AICategorizeResult> {
   const settings = getAppSettings(workspaceId);
+  const mode = settings.categorizationMode;
   let aiProvider: ReturnType<typeof createAIProvider> = existingProvider ?? null;
   if (!existingProvider) {
     try {
@@ -128,7 +129,8 @@ export async function categorizeWithAI(
           });
           reviewFlags.push({
             id: transaction.id,
-            needsReview: confidence == null || confidence <= 4,
+            // Hybrid and review never let a model write unseen: every AI category is a suggestion.
+            needsReview: mode !== "auto" || confidence == null || confidence <= 4,
           });
         }
         if (updates.length > 0) {

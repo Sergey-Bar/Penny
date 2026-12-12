@@ -7,6 +7,7 @@ let getDb: typeof import("@/server/db/index").getDb;
 let categorizeLocally: typeof import("@/server/sync/categorize-local").categorizeLocally;
 let normalizeMerchant: typeof import("@/server/lib/merchant-memory").normalizeMerchant;
 let runId = 1;
+let hashSeq = 0;
 
 beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-categorize-local-"));
@@ -40,7 +41,7 @@ function addTransaction(description: string): number {
          VALUES (1, 'LOCAL-1', '2024-02-01', '2024-02-01', -10, 'ILS', -10, 'ILS', ?, 'normal',
                  'completed', 'leumi', ?, ?, 0, 'expense', NULL)`,
       )
-      .run(description, runId, `hash-${description}`).lastInsertRowid,
+      .run(description, runId, `hash-${description}-${hashSeq++}`).lastInsertRowid,
   );
 }
 
@@ -147,5 +148,56 @@ describe("categorizeLocally foreign memory", () => {
     expect(
       db.prepare("SELECT category_id AS categoryId FROM transactions WHERE id = ?").get(txn),
     ).toEqual({ categoryId: null });
+  });
+});
+
+describe("categorizeLocally modes", () => {
+  function setMode(mode: string) {
+    getDb()
+      .prepare(
+        `INSERT INTO workspace_settings (workspace_id, key, value, updated_at)
+         VALUES (1, 'categorization_mode', ?, datetime('now'))
+         ON CONFLICT(workspace_id, key) DO UPDATE SET value = excluded.value`,
+      )
+      .run(mode);
+  }
+
+  function row(id: number) {
+    return getDb()
+      .prepare(
+        "SELECT category_id AS categoryId, category_origin AS origin, needs_review AS needsReview FROM transactions WHERE id = ?",
+      )
+      .get(id) as { categoryId: number | null; origin: string | null; needsReview: number };
+  }
+
+  it("hybrid writes a dictionary hit and sends merchant memory to review", () => {
+    const db = getDb();
+    setMode("hybrid");
+    const dictionary = addTransaction("שופרסל דיל");
+    const memory = addTransaction("מרקאט");
+    expect(categorizeLocally(1)).toBeGreaterThanOrEqual(2);
+    expect(row(dictionary)).toMatchObject({ origin: "dictionary", needsReview: 0 });
+    expect(row(memory)).toMatchObject({ origin: "memory", needsReview: 1 });
+    const reasons = db
+      .prepare("SELECT category_reasons_json AS reasons FROM transactions WHERE id = ?")
+      .get(memory) as { reasons: string };
+    expect(JSON.parse(reasons.reasons)).toContainEqual({ code: "suggestedForReview" });
+  });
+
+  it("review queues every inferred category", () => {
+    setMode("review");
+    const dictionary = addTransaction("שופרסל דיל");
+    const memory = addTransaction("מרקאט");
+    expect(categorizeLocally(1)).toBeGreaterThanOrEqual(2);
+    expect(row(dictionary).needsReview).toBe(1);
+    expect(row(memory).needsReview).toBe(1);
+  });
+
+  it("auto writes merchant memory without a review flag", () => {
+    setMode("auto");
+    const memory = addTransaction("מרקאט");
+    expect(categorizeLocally(1)).toBeGreaterThanOrEqual(1);
+    expect(row(memory)).toMatchObject({ origin: "memory", needsReview: 0 });
+    setMode("hybrid");
   });
 });

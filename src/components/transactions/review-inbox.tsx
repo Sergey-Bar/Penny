@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { memoBaseline } from "@/lib/review-memo";
 import { toast } from "sonner";
-import { ArrowRightLeft, Check, CheckCheck } from "lucide-react";
+import { ArrowRightLeft, Check, CheckCheck, X } from "lucide-react";
 import { CardShell } from "@/components/home/card-shell";
 import { IconButton } from "@/components/ui/icon-button";
 import { DataState } from "@/components/ui/data-state";
@@ -13,6 +13,7 @@ import {
   approveTransactionCategory,
   getCategories,
   getReviewInbox,
+  rejectTransactionCategory,
   setTransactionKind,
   unapproveTransaction,
   updateTransactionCategory,
@@ -25,6 +26,22 @@ import type { TransactionWithCategory } from "@/lib/types";
 import type { Locale } from "@/i18n/routing";
 
 /** Review inbox: one row at a time, keyboard first, undo instead of confirm. */
+const SOURCE_KEYS = {
+  user: "sourceUser",
+  file: "sourceFile",
+  dictionary: "sourceDictionary",
+  rule: "sourceRule",
+  memory: "sourceMemory",
+  pattern: "sourceLocalModel",
+  ai: "sourceAI",
+} as const;
+
+function confidencePercent(value: number | null | undefined): number | null {
+  if (value == null || !Number.isFinite(value)) return null;
+  // The local engine stores 0–1; the AI lane stores its 0–10 score.
+  return Math.round(value > 1 ? value * 10 : value * 100);
+}
+
 export function ReviewInbox() {
   const t = useTranslations("review");
   const tCat = useTranslations("categoriesSeeded");
@@ -39,6 +56,7 @@ export function ReviewInbox() {
   const memoQueues = useRef(new Map<number, Promise<void>>());
   const pendingMemos = useRef(new Map<number, string>());
   const listRef = useRef<HTMLUListElement>(null);
+  const lastUndo = useRef<(() => void) | null>(null);
 
   const rows = (inbox.data?.transactions ?? []).filter((r) => !hidden.has(r.id));
   const current = Math.min(active, Math.max(rows.length - 1, 0));
@@ -90,18 +108,31 @@ export function ReviewInbox() {
       return;
     }
     refresh();
-    if (ids.length > 1) {
-      toast(t("approvedMany", { count: ids.length }), {
-        action: {
-          label: t("undo"),
-          onClick: () => {
-            void Promise.all(ids.map(unapproveTransaction)).then(() => {
-              hide(ids, false);
-              refresh();
-            });
-          },
-        },
+    const undo = () => {
+      void Promise.all(ids.map(unapproveTransaction)).then(() => {
+        hide(ids, false);
+        refresh();
       });
+    };
+    lastUndo.current = undo;
+    toast(t("approvedMany", { count: ids.length }), {
+      action: {
+        label: t("undo"),
+        onClick: undo,
+      },
+    });
+  };
+
+  const reject = async (row: TransactionWithCategory) => {
+    hide([row.id], true);
+    focusRow(current);
+    try {
+      await rejectTransactionCategory(row.id);
+      refresh();
+      toast(t("rejected"));
+    } catch {
+      hide([row.id], false);
+      toast.error(t("failed"));
     }
   };
 
@@ -179,6 +210,8 @@ export function ReviewInbox() {
     else if (key === "k" || e.key === "ArrowUp") focusRow(current - 1);
     else if (key === "a" && e.shiftKey) void approve(rows.filter((r) => selected.has(r.id)));
     else if ((key === "a" || e.key === "Enter") && row) void approve([row]);
+    else if (key === "r" && row) void reject(row);
+    else if (key === "z" && lastUndo.current) lastUndo.current();
     else if (key === "c" && row) focusPicker(row.id);
     else if (key === "x" && row) toggle(row.id);
     else return;
@@ -229,6 +262,12 @@ export function ReviewInbox() {
             (c) => c.kind === (r.kind === "income" ? "income" : "expense"),
           );
           const isSelected = selected.has(r.id);
+          const origin =
+            r.categoryOrigin ??
+            (r.categorySource === "ai" ? "ai" : r.categorySource === "user" ? "user" : null);
+          const sourceKey =
+            origin && origin in SOURCE_KEYS ? SOURCE_KEYS[origin as keyof typeof SOURCE_KEYS] : null;
+          const percent = confidencePercent(r.categoryConfidence ?? r.aiConfidence);
           return (
             <li
               key={r.id}
@@ -254,8 +293,21 @@ export function ReviewInbox() {
                   {r.description}
                 </bdi>
                 <span className="text-footnote text-muted-foreground">
-                  {formatDate(r.date)} · {r.categoryId == null ? t("noCategory") : t("unsure")}
+                  {formatDate(r.date)}
+                  {r.categoryId == null
+                    ? ` · ${t("noCategory")}`
+                    : r.categoryName
+                      ? ` · ${t("suggestedCategory", {
+                          category: translateCategoryName(r.categoryName, tCat),
+                        })}`
+                      : ""}
                 </span>
+                {sourceKey && (
+                  <span className="block text-caption text-muted-foreground">
+                    {t("suggestedBy", { source: t(sourceKey) })}
+                    {percent != null ? ` · ${t("confidence", { percent })}` : ""}
+                  </span>
+                )}
               </div>
               <span className="tabular-nums" dir="ltr">
                 {formatCurrency(r.chargedAmount, "ILS", locale)}
@@ -288,12 +340,11 @@ export function ReviewInbox() {
                   </option>
                 ))}
               </select>
-              <IconButton
-                label={t("approve")}
-                disabled={r.categoryId == null}
-                onClick={() => void approve([r])}
-              >
+              <IconButton label={t("approve")} disabled={r.categoryId == null} onClick={() => void approve([r])}>
                 <Check className="size-4" aria-hidden />
+              </IconButton>
+              <IconButton label={t("reject")} onClick={() => void reject(r)}>
+                <X className="size-4" aria-hidden />
               </IconButton>
             </li>
           );

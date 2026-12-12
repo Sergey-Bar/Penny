@@ -1,8 +1,11 @@
 import "server-only";
 
 import { categorizeRow } from "@/lib/import/categorize";
+import { planCategorization } from "@/lib/import/categorize-policy";
+import { getAppSettings } from "@/server/db/queries/settings";
 import { getAllCategories } from "@/server/db/queries/categories";
 import {
+  batchSetNeedsReview,
   batchUpdateCategories,
   getTransactionsForCategorization,
   getUncategorizedIdsByKind,
@@ -21,6 +24,7 @@ import {
  */
 export function categorizeLocally(workspaceId: number): number {
   let done = 0;
+  const mode = getAppSettings(workspaceId).categorizationMode;
   for (const kind of ["expense", "income"] as const) {
     const ids = getUncategorizedIdsByKind(workspaceId, kind);
     if (ids.length === 0) continue;
@@ -61,6 +65,7 @@ export function categorizeLocally(workspaceId: number): number {
       confidence: number;
       reasons: unknown;
     }[] = [];
+    const reviewFlags: { id: number; needsReview: boolean }[] = [];
     const learned: string[] = [];
     for (const t of txns) {
       const remembered = memory.get(t.description);
@@ -73,20 +78,24 @@ export function categorizeLocally(workspaceId: number): number {
         },
         { categories, memoryCategories },
       );
-      if (decision.categoryId == null) continue;
-      // Every deterministic source categorizeRow applies here is at or above the 0.7 threshold;
-      // AI decisions are never applied in this local pass.
+      const plan = planCategorization(decision, mode);
+      if (plan.categoryId == null) continue;
+      const reasons = plan.needsReview
+        ? [...decision.reasons, { code: "suggestedForReview" as const }]
+        : decision.reasons;
       updates.push({
         id: t.id,
-        categoryId: decision.categoryId,
+        categoryId: plan.categoryId,
         origin: decision.source,
         confidence: decision.confidence,
-        reasons: decision.reasons,
+        reasons,
       });
+      reviewFlags.push({ id: t.id, needsReview: plan.needsReview });
       if (decision.source === "memory") learned.push(normalizeMerchant(t.description));
     }
     if (updates.length === 0) continue;
     batchUpdateCategories(workspaceId, updates);
+    batchSetNeedsReview(workspaceId, reviewFlags);
     if (learned.length) incrementMerchantHits(workspaceId, learned);
     done += updates.length;
   }

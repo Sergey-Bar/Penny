@@ -2,6 +2,7 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 import { getDb } from "../index";
+import { getAppSettings } from "./settings";
 import { applyRules, isSafeRegex, type Rule, type TxnKind } from "@/server/rules/engine";
 import { normalizeMerchant } from "@/server/rules/normalize";
 
@@ -90,6 +91,8 @@ export function deleteRule(workspaceId: number, id: number): void {
 export function applyRulesToSyncRun(workspaceId: number, syncRunId: number): number {
   const rules = listRules(workspaceId);
   if (rules.length === 0) return 0;
+  // Review mode treats an automated rule like any other suggestion: the row lands in the inbox.
+  const reviewMode = getAppSettings(workspaceId).categorizationMode === "review";
 
   const db = getDb();
   const rows = db
@@ -111,6 +114,7 @@ export function applyRulesToSyncRun(workspaceId: number, syncRunId: number): num
          category_source = CASE WHEN ? IS NULL THEN category_source ELSE 'user' END,
          category_origin = CASE WHEN ? IS NULL THEN category_origin ELSE 'rule' END,
          kind = COALESCE(?, kind),
+         needs_review = CASE WHEN ? IS NULL THEN needs_review ELSE ? END,
          updated_at = datetime('now')
      WHERE id = ? AND workspace_id = ?`,
   );
@@ -125,6 +129,8 @@ export function applyRulesToSyncRun(workspaceId: number, syncRunId: number): num
         hit.categoryId ?? null,
         hit.categoryId ?? null,
         hit.kind ?? null,
+        hit.categoryId ?? null,
+        reviewMode ? 1 : 0,
         row.id,
         workspaceId,
       );

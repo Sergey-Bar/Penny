@@ -100,6 +100,30 @@ describe("ReviewInbox", () => {
     );
   });
 
+  it("shows the suggestion source and rejects it from the keyboard", async () => {
+    const fetch = reviewFetch([
+      makeRow({ categoryOrigin: "memory", categoryConfidence: 0.9 }),
+    ]);
+    renderWithQuery(<ReviewInbox />);
+
+    expect(await screen.findByText("Coffee")).toBeInTheDocument();
+    expect(screen.getByText(/review\.suggestedBy/)).toBeInTheDocument();
+    expect(screen.getByText(/review\.confidence/)).toBeInTheDocument();
+
+    const list = screen.getByRole("list", { name: "review.listLabel" });
+    fireEvent.keyDown(list, { key: "r" });
+
+    await waitFor(() =>
+      expect(fetch).toHaveBeenCalledWith(
+        "/api/transactions/7",
+        expect.objectContaining({
+          method: "PATCH",
+          body: JSON.stringify({ reject: true }),
+        }),
+      ),
+    );
+  });
+
   it("approves the focused row from the keyboard", async () => {
     const fetch = reviewFetch([makeRow()]);
     renderWithQuery(<ReviewInbox />);

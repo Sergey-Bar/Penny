@@ -110,6 +110,7 @@ export default function GeneralSettingsPage() {
           <InstallAppCard />
           <NotificationChannelsCard settings={settings} />
           <BenefitsPersonalizationCard settings={settings} />
+          <CategorizationModeCard settings={settings} />
           <RestartOnboardingCard />
         </>
       ) : isError ? (
@@ -382,6 +383,51 @@ function BenefitsPersonalizationCard({ settings }: { settings: AppSettings }) {
             disabled={mutation.isPending}
             onCheckedChange={(value) => mutation.mutate({ benefitPersonalization: value })}
           />
+        </SettingRow>
+      </SettingList>
+    </SettingCard>
+  );
+}
+
+function CategorizationModeCard({ settings }: { settings: AppSettings }) {
+  const t = useTranslations("settings.general");
+  const mutation = useAutosave(["transactions"]);
+  const mode = settings.categorizationMode;
+  const labels = {
+    hybrid: "categorizationHybrid",
+    review: "categorizationReview",
+    auto: "categorizationAuto",
+  } as const;
+  const hints = {
+    hybrid: "categorizationHybridHint",
+    review: "categorizationReviewHint",
+    auto: "categorizationAutoHint",
+  } as const;
+  return (
+    <SettingCard title={t("categorizationTitle")} description={t("categorizationDescription")}>
+      <SettingList>
+        <SettingRow label={t("categorizationMode")} hint={t(hints[mode])}>
+          <Select
+            value={mode}
+            disabled={mutation.isPending}
+            onValueChange={(value) =>
+              value &&
+              mutation.mutate({
+                categorizationMode: value as AppSettings["categorizationMode"],
+              })
+            }
+          >
+            <SelectTrigger className="w-48" aria-label={t("categorizationMode")}>
+              <SelectValue>{(value: string) => t(labels[value as keyof typeof labels])}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {(["hybrid", "review", "auto"] as const).map((value) => (
+                <SelectItem key={value} value={value}>
+                  {t(labels[value])}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </SettingRow>
       </SettingList>
     </SettingCard>

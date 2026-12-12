@@ -8,6 +8,7 @@ let q: Q;
 let db: ReturnType<typeof import("@/server/db/index").getDb>;
 let ws: number;
 let run: number;
+let cred: number;
 
 beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-rules-"));
@@ -16,7 +17,7 @@ beforeAll(async () => {
   const { createSyncRun } = await import("@/server/db/queries/sync-runs");
   const { insertTransactions } = await import("@/server/db/queries/transactions");
   ws = (db.prepare("SELECT id FROM workspaces LIMIT 1").get() as { id: number }).id;
-  const cred = db
+  cred = db
     .prepare(
       "INSERT INTO bank_credentials (workspace_id, provider, label, credentials_encrypted, iv, auth_tag) VALUES (?, 'isracard', 'T', x'00', x'00', x'00')",
     )
@@ -69,6 +70,50 @@ describe("applyRulesToSyncRun", () => {
     expect(() => q.createRule(ws, { field: "merchant", op: "regex", value: "(a+)+$" })).toThrow(
       /unsafe/i,
     );
+  });
+
+  it("queues a rule category for review in review mode", async () => {
+    const { setWorkspaceSetting } = await import("@/server/db/queries/settings");
+    const { insertTransactions } = await import("@/server/db/queries/transactions");
+    const cat = (
+      db
+        .prepare("SELECT id FROM categories WHERE workspace_id = ? AND kind = 'expense' LIMIT 1")
+        .get(ws) as { id: number }
+    ).id;
+    setWorkspaceSetting(ws, "categorization_mode", "review");
+    q.createRule(ws, {
+      field: "merchant",
+      op: "contains",
+      value: "REVIEWRULE",
+      categoryId: cat,
+    });
+    insertTransactions(
+      ws,
+      [
+        {
+          accountNumber: "1",
+          type: "normal" as const,
+          date: "2026-10-02T00:00:00.000Z",
+          processedDate: "2026-10-02T00:00:00.000Z",
+          originalAmount: -20,
+          chargedAmount: -20,
+          originalCurrency: "ILS",
+          status: "completed" as const,
+          description: "REVIEWRULE SHOP",
+        },
+      ],
+      "isracard",
+      cred,
+      run,
+    );
+    q.applyRulesToSyncRun(ws, run);
+    const row = db
+      .prepare(
+        "SELECT category_id AS categoryId, needs_review AS needsReview FROM transactions WHERE description = 'REVIEWRULE SHOP'",
+      )
+      .get() as { categoryId: number | null; needsReview: number };
+    expect(row).toMatchObject({ categoryId: cat, needsReview: 1 });
+    setWorkspaceSetting(ws, "categorization_mode", "hybrid");
   });
 });
 

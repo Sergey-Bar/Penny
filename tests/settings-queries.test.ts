@@ -42,6 +42,7 @@ describe("settings defaults and readers", () => {
       notifyTelegram: true,
       notifyDigest: true,
       notifyDesktop: true,
+      categorizationMode: "hybrid",
       language: "he",
       household: EMPTY_HOUSEHOLD,
     });
@@ -164,6 +165,7 @@ describe("settings updates", () => {
       monthlyTarget: 1234.6,
       autoSyncEnabled: false,
       autoSyncTime: "05:45",
+      categorizationMode: "review",
       language: "en",
     });
 
@@ -184,6 +186,7 @@ describe("settings updates", () => {
       monthlyTarget: 1235,
       autoSyncEnabled: false,
       autoSyncTime: "05:45",
+      categorizationMode: "review",
       language: "en",
     });
   });
@@ -198,6 +201,11 @@ describe("settings updates", () => {
     expect(() => s.updateAppSettings(ws, { ollamaUrl: "ftp://example.com" })).toThrow();
     expect(() => s.updateAppSettings(ws, { billReminderDays: -1 })).toThrow("0-14");
     expect(() => s.updateAppSettings(ws, { billReminderDays: 15 })).toThrow("0-14");
+    expect(() =>
+      s.updateAppSettings(ws, {
+        categorizationMode: "sometimes" as unknown as "auto",
+      }),
+    ).toThrow("hybrid, review or auto");
     expect(() => s.updateAppSettings(ws, { notifyQuietStart: "9:00" })).toThrow("HH:MM");
     expect(() => s.updateAppSettings(ws, { notifyQuietEnd: "24:00" })).toThrow("HH:MM");
     expect(() => s.updateAppSettings(ws, { paydayDay: Number.NaN })).toThrow("1-28");

@@ -5,6 +5,10 @@ import { getWorkspace, updateWorkspace } from "./workspaces";
 import { updateProfile } from "./profiles";
 import { normalizeOllamaUrl, OLLAMA_URL_ERROR } from "@/lib/url-guard";
 import { recommendedSetupVersion } from "@/lib/recommended-setup";
+import {
+  DEFAULT_CATEGORIZATION_MODE,
+  parseCategorizationMode,
+} from "@/lib/import/categorize-policy";
 import type { AppSettings } from "@/lib/types";
 import {
   EMPTY_HOUSEHOLD,
@@ -93,6 +97,9 @@ export function getAppSettings(workspaceId: number, profileName?: string): AppSe
     notifyDigest: getWorkspaceSetting(workspaceId, "notify_digest") !== "false",
     notifyDesktop: getWorkspaceSetting(workspaceId, "notify_desktop") !== "false",
     benefitPersonalization: getWorkspaceSetting(workspaceId, "benefit_personalization") !== "false",
+    categorizationMode: parseCategorizationMode(
+      getWorkspaceSetting(workspaceId, "categorization_mode") ?? DEFAULT_CATEGORIZATION_MODE,
+    ),
     language: storedLang === "en" ? "en" : storedLang === "ru" ? "ru" : "he",
     mcpWrite: getGlobalSetting("mcp_write") === "true",
     baseCurrency: /^[A-Z]{3}$/.test(getGlobalSetting("base_currency") ?? "")
@@ -206,6 +213,16 @@ export function updateAppSettings(
       ["benefit_personalization", settings.benefitPersonalization],
     ] as const) {
       if (value !== undefined) setWorkspaceSetting(workspaceId, key, value ? "true" : "false");
+    }
+    if (settings.categorizationMode !== undefined) {
+      if (
+        settings.categorizationMode !== "hybrid" &&
+        settings.categorizationMode !== "review" &&
+        settings.categorizationMode !== "auto"
+      ) {
+        throw new Error("categorizationMode must be hybrid, review or auto");
+      }
+      setWorkspaceSetting(workspaceId, "categorization_mode", settings.categorizationMode);
     }
     if (settings.paydayDay !== undefined) {
       if (typeof settings.paydayDay !== "number" || !Number.isFinite(settings.paydayDay)) {

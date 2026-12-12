@@ -1,4 +1,5 @@
 import type { Household } from "./household";
+import type { CategorizationMode } from "./import/categorize-policy";
 export interface Workspace {
   id: number;
   name: string;
@@ -45,6 +46,10 @@ interface Transaction {
   installmentTotal: number | null;
   categoryId: number | null;
   categorySource: "ai" | "user" | null;
+  /** The deterministic lane that proposed or wrote the category: user, rule, memory, dictionary, pattern, ai. */
+  categoryOrigin?: string | null;
+  /** How sure the engine was when it proposed the category, 0–1. */
+  categoryConfidence?: number | null;
   aiConfidence: number | null;
   provider: string;
   credentialId: number | null;
@@ -384,6 +389,8 @@ export interface AppSettings {
   notifyDesktop: boolean;
   /** Local-only benefit matching in the Benefits tab; the general catalog stays available when off. */
   benefitPersonalization: boolean;
+  /** How Penny applies inferred categories: hybrid writes certain sources, review queues them all. */
+  categorizationMode: CategorizationMode;
   language: "en" | "he" | "ru";
   /** Global opt-in for the MCP draft tools; off by default. */
   mcpWrite: boolean;

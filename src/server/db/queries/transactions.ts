@@ -851,6 +851,8 @@ interface TransactionRow {
   installment_total: number | null;
   category_id: number | null;
   category_source: string | null;
+  category_origin?: string | null;
+  category_confidence?: number | null;
   ai_confidence: number | null;
   provider: string;
   credential_id: number | null;
@@ -888,6 +890,8 @@ function mapTransactionRow(row: unknown): TransactionWithCategory {
     installmentTotal: r.installment_total,
     categoryId: r.category_id,
     categorySource: r.category_source as "ai" | "user" | null,
+    categoryOrigin: r.category_origin ?? null,
+    categoryConfidence: r.category_confidence ?? null,
     aiConfidence: r.ai_confidence,
     provider: r.provider,
     credentialId: r.credential_id ?? null,
@@ -931,11 +935,27 @@ export function setTransactionNeedsReview(workspaceId: number, id: number, value
     .run(value ? 1 : 0, workspaceId, id);
 }
 
+/** Dismiss a suggestion: clear the proposed category but keep the merchant memory. */
+export function rejectTransactionSuggestion(workspaceId: number, id: number): boolean {
+  return (
+    getDb()
+      .prepare(
+        `UPDATE transactions
+         SET category_id = NULL, category_source = NULL, category_origin = 'none',
+             category_confidence = NULL, needs_review = 0, updated_at = datetime('now')
+         WHERE workspace_id = ? AND id = ? AND needs_review = 1`,
+      )
+      .run(workspaceId, id).changes > 0
+  );
+}
+
 interface TransactionContext {
   id: number;
   description: string;
   categoryId: number | null;
   categorySource: "ai" | "user" | null;
+  categoryOrigin?: string | null;
+  categoryConfidence?: number | null;
   kind: "expense" | "income" | "transfer";
   provider: string;
 }
@@ -944,7 +964,8 @@ export function getTransactionContext(workspaceId: number, id: number): Transact
   const row = getDb()
     .prepare(
       `SELECT id, description, category_id as categoryId,
-              category_source as categorySource, kind, provider
+              category_source as categorySource, category_origin as categoryOrigin,
+              category_confidence as categoryConfidence, kind, provider
        FROM transactions WHERE workspace_id = ? AND id = ?`,
     )
     .get(workspaceId, id) as TransactionContext | undefined;
