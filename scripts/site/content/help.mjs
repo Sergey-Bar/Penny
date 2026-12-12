@@ -172,7 +172,11 @@ const help = {
         h: "Deep documentation",
         p: "The reference layer: how Penny works, how every number is calculated, and what each term means.",
         links: [
-          ["docs.html", "Documentation hub", "36 deep pages in eight topics, with search, tables and formulas."],
+          [
+            "docs.html",
+            "Documentation hub",
+            "36 deep pages in eight topics, with search, tables and formulas.",
+          ],
           [
             "docs-how-numbers-are-calculated.html",
             "How the numbers are calculated",
