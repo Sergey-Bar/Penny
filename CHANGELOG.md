@@ -2,6 +2,43 @@
 
 All notable changes to Penny. Versions follow [Semantic Versioning](https://semver.org/); dates are Israel time.
 
+## [2.1.0] - 2026-12-12
+
+**The short version.** Penny 2.1 is a stability checkpoint: key and credential ownership, scraper
+isolation, a single architecture map, the release center with stable/beta channels, and internal
+security evidence. No new household-facing feature was added on top of 2.0.
+
+### Added
+
+- **Release center** at `/settings/releases`: installed version, latest release, update status,
+  stable/beta channel and the upgrade path in one place. `PATCH /api/update` stores the channel and
+  beta reads pre-releases with full semver precedence.
+
+### Changed
+
+- **Credential ownership (DB-02/DB-03):** `src/server/lib/key-store.ts`,
+  `src/server/lib/owner-only-file.ts` and `src/server/db/rotate-key.ts` cover OS keychain, an
+  owner-only fallback and key rotation; `check:credential-ownership` is 4/4.
+- **Scraper isolation (SEC-03):** `src/server/scrapers/isolate.ts` and `worker.mjs` isolate every
+  scraper process; `check:scraper-isolation` is 10/10.
+- **Architecture map (ARCH-01):** `check:architecture` reports 1,252 files, 0 cycles and 0 layer
+  violations; the domain map is `docs/architecture.md`.
+- **Security evidence:** Trivy lockfile/Dockerfile/image scans are clean, and ZAP baseline (281 URLs)
+  and API (230 URLs) finished with 0 FAIL and 0 WARN. The record is
+  `docs/qa/internal-security-validation.md`.
+
+### Fixed
+
+- Kraken staked and earning balances are counted under their coin instead of disappearing.
+- The website revalidates live GitHub stats on reload instead of serving a stale count.
+- The issue mirror accepts closed phase epics, so `check:issues` no longer fails on a finished phase.
+
+### Notes
+
+- This release is a checkpoint. The external studies, real-device pass and external penetration test
+  remain deferred in `docs/qa/deferred-2027.md`; they are not claimed here.
+- No database migration.
+
 ## [2.0.0] - 2026-12-10
 
 **The short version.** Penny 2.0 is the release where the numbers, the privacy and the plan all agree. All **132** v2 issues are closed with evidence. The ledger is `docs/qa/v2-issue-ledger.json`; the release record is `docs/qa/v2-release.md`.
