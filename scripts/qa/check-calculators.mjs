@@ -9,15 +9,19 @@
  *   source/date row (non-empty sources and an ISO date)
  *
  * Adding a calculator without all of them fails here; the registry is the scope limit.
+ * The site catalogue is checked too, so every one of the 36 public calculators keeps
+ * a canonical page in both languages.
  */
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const DOMAIN_FILES = ["savings.ts", "loans.ts", "income.ts", "planning.ts"].map((file) =>
   path.join(ROOT, "src", "lib", "calculators", file),
 );
 const CALC_FILE = path.join(ROOT, "src", "lib", "calculators.ts");
+const SITE_CONTENT = path.join(ROOT, "scripts", "site", "content", "calculators.mjs");
 const errors = [];
 const rows = [];
 
@@ -92,11 +96,27 @@ for (const slug of calcSlugs) {
   if (!seen.has(slug)) errors.push(`${slug}: app route has no registry row`);
 }
 
+const { CALCULATORS: siteCalculators } = await import(pathToFileURL(SITE_CONTENT).href);
+const siteSlugs = new Set();
+for (const calculator of siteCalculators) {
+  if (!calculator.slug) {
+    errors.push(`${calculator.id}: site catalogue row has no slug`);
+    continue;
+  }
+  if (siteSlugs.has(calculator.slug)) errors.push(`${calculator.slug}: duplicate site slug`);
+  siteSlugs.add(calculator.slug);
+  for (const dir of ["", "en"]) {
+    const page = path.join(ROOT, "website", dir, "calculators", `${calculator.slug}.html`);
+    if (!fs.existsSync(page))
+      errors.push(`${calculator.slug}: missing canonical page ${path.relative(ROOT, page)}`);
+  }
+}
+
 if (errors.length) {
   for (const error of errors) console.error(`check:calculators: ${error}`);
   process.exit(1);
 }
 
 console.log(
-  `check:calculators: ${rows.length} calculators, each with app route, public pages, golden fixture, source and date`,
+  `check:calculators: ${rows.length} app calculators with route, fixture, source and date; ${siteCalculators.length} canonical site pages in both languages`,
 );

@@ -3,22 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Monthly payment — calculator · Penny</title>
-<meta name="description" content="Fixed-rate loan, level monthly payment, no indexation or fees.">
+<title>Loan — calculator · Penny</title>
+<meta name="description" content="What does this loan really cost? Monthly Spitzer payment, total paid and full interest over the term.">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/calculators/loan.html">
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/calculators/loan.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/calculators/loan.html">
 <link rel="alternate" hreflang="x-default" href="https://sergey-bar.github.io/Penny/calculators/loan.html">
-<meta property="og:title" content="Monthly payment — calculator · Penny">
-<meta property="og:description" content="Fixed-rate loan, level monthly payment, no indexation or fees.">
+<meta property="og:title" content="Loan — calculator · Penny">
+<meta property="og:description" content="What does this loan really cost? Monthly Spitzer payment, total paid and full interest over the term.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sergey-bar.github.io/Penny/en/calculators/loan.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Monthly payment","applicationCategory":"FinanceApplication","operatingSystem":"Any","url":"https://sergey-bar.github.io/Penny/en/calculators/loan.html","inLanguage":"en","description":"Fixed-rate loan, level monthly payment, no indexation or fees.","offers":{"@type":"Offer","price":"0","priceCurrency":"ILS"},"isAccessibleForFree":true}</script>
+<meta property="og:site_name" content="Penny">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="he_IL">
+<meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Loan — calculator · Penny">
+<meta name="twitter:description" content="What does this loan really cost? Monthly Spitzer payment, total paid and full interest over the term.">
+<meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-en.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Loan","applicationCategory":"FinanceApplication","operatingSystem":"Any","url":"https://sergey-bar.github.io/Penny/en/calculators/loan.html","inLanguage":"en","description":"What does this loan really cost? Monthly Spitzer payment, total paid and full interest over the term.","offers":{"@type":"Offer","price":"0","priceCurrency":"ILS"},"isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Calculators","item":"https://sergey-bar.github.io/Penny/en/calculators.html"},{"@type":"ListItem","position":2,"name":"Debt","item":"https://sergey-bar.github.io/Penny/en/calculators.html"},{"@type":"ListItem","position":3,"name":"Loan","item":"https://sergey-bar.github.io/Penny/en/calculators/loan.html"}]}]}</script>
 <link rel="stylesheet" href="../../assets/site-shell.css">
 <style>
-.calc-wrap{max-width:46rem;margin:0 auto;padding:2rem 1rem 4rem}
+.calc-wrap{max-width:52rem;margin:0 auto;padding:2rem 1rem 4rem}
+.calc-crumbs{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;font-size:.9rem;color:var(--muted,#555)}
+.calc-crumbs a{color:inherit}
+.calc-lead{font-size:1.15rem;line-height:1.6;color:var(--muted,#555);margin:.5rem 0 1.5rem}
 .calc-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;margin:1.5rem 0}
 .calc-field{display:flex;flex-direction:column;gap:.35rem;font-weight:600}
+.calc-field small{font-weight:400;color:var(--muted,#555)}
 .calc-field input{font:inherit;font-weight:400;padding:.65rem .75rem;border:1px solid var(--border,#c9c9d4);border-radius:.65rem;background:var(--surface,#fff);color:inherit}
 .calc-result{border:1px solid var(--border,#c9c9d4);border-radius:1rem;padding:1rem 1.25rem;background:var(--surface,#fff)}
 .calc-primary{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;margin:0 0 .75rem;font-size:1.1rem}
@@ -28,13 +41,22 @@
 .calc-note{color:var(--muted,#555);font-size:.95rem;line-height:1.6}
 .calc-actions{display:flex;gap:.75rem;margin:1rem 0}
 .calc-actions button{font:inherit;padding:.6rem 1.1rem;border-radius:999px;border:1px solid var(--border,#c9c9d4);background:transparent;color:inherit;cursor:pointer}
+.calc-related{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.75rem;margin-top:1.5rem}
+.calc-related a{display:block;padding:.85rem 1rem;border:1px solid var(--border,#e4e4ec);border-radius:.85rem;color:inherit;text-decoration:none}
+.calc-related small{display:block;color:var(--muted,#555);margin-top:.25rem}
+.calc-docs a{margin-inline-end:.75rem}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <main id="main" class="calc-wrap">
-  <p><a href="../../">Penny</a></p>
-  <h1>Monthly payment</h1>
+  <nav class="calc-crumbs" aria-label="Breadcrumb">
+    <a href="../../">Penny</a><span aria-hidden="true">/</span>
+    <a href="../../calculators.html">Calculators</a><span aria-hidden="true">/</span>
+    <span aria-current="page">Loan</span>
+  </nav>
+  <h1>Loan</h1>
+  <p class="calc-lead">What does this loan really cost? Monthly Spitzer payment, total paid and full interest over the term.</p>
   <p class="calc-note">A local calculator. Nothing leaves this page, no account is needed and no file is uploaded. An estimate only, not financial advice.</p>
   <form class="calc-form" data-calculator="loan" data-locale="en">
         <label class="calc-field" for="f-amount"><span>Loan amount</span><input id="f-amount" name="amount" type="number" value="50000" step="1000" inputmode="decimal" min="0"></label>
@@ -43,17 +65,20 @@
   </form>
   <div class="calc-actions"><button type="button" data-calc-reset>Example values</button></div>
   <div class="calc-result" id="calc-result" aria-live="polite">
-    <p class="calc-primary"><span>Monthly payment</span><strong>₪967</strong></p>
+    <p class="calc-primary"><span>Monthly payment</span><strong >₪967</strong></p>
         <dl class="calc-rows">
-          <div class="calc-row"><dt>Total paid</dt><dd>₪57,998</dd></div>
-          <div class="calc-row"><dt>Interest</dt><dd>₪7,998</dd></div>
+          <div class="calc-row"><dt>Total paid</dt><dd data-site-out="totalPaid">₪57,998</dd></div>
+          <div class="calc-row"><dt>Interest</dt><dd data-site-out="interest">₪7,998</dd></div>
         </dl>
   </div>
   <h2>Assumptions</h2>
   <ul class="calc-note">
-          <li>Fixed-rate loan, level monthly payment, no indexation or fees.</li>
+    <li>Fixed-rate loan, level monthly payment, no indexation or fees.</li>
   </ul>
   <p class="calc-note">Sources and checked date: <a href="https://github.com/Sergey-Bar/Penny" rel="noreferrer">Penny estimate using the Spitzer method, not a bank quote</a> · 2026-12-12</p>
+  <p class="calc-docs"><a href="../../docs-accounts.html">Accounts</a><a href="../../docs-how-numbers-are-calculated.html">How the numbers are calculated</a></p>
+  <p><a class="btn btn-primary" href="../../install.html">Install Penny</a></p>
+  <aside class="calc-related" aria-label="Related calculators"><h2>Related calculators</h2><a href="./debt.html"><b>Debt payoff plan</b><small>Which debt to close first, and when will I be free?</small></a><a href="./credit.html"><b>Credit payoff</b><small>When will the card or overdraft debt end?</small></a></aside>
 </main>
 <script src="../../assets/calculators/calc.js" defer></script>
 </body>

@@ -22,7 +22,11 @@ const features = (
 const guides = (await load("guides.mjs")).default;
 const faq = (await load("faq.mjs")).default;
 const calcContent = await load("calculators.mjs");
-const CALCULATORS = calcContent.CALCULATORS as { id: string; interactive?: boolean }[];
+const CALCULATORS = calcContent.CALCULATORS as {
+  id: string;
+  slug: string;
+  interactive?: boolean;
+}[];
 const learnArticles = JSON.parse(
   readFileSync(path.join(contentDir, "learn-articles.json"), "utf8"),
 ) as { slug: string; topic: string; title: Record<string, string> }[];
@@ -280,21 +284,54 @@ describe("generated documentation site", () => {
     }
   });
 
-  it("writes a landing page for every calculator in both languages", () => {
+  it("writes a canonical landing page for every calculator in both languages", () => {
+    for (const lang of ["he", "en"] as const) {
+      const dir = lang === "en" ? "en" : "";
+      for (const calculator of CALCULATORS) {
+        const file = path.join(site, dir, "calculators", `${calculator.slug}.html`);
+        expect(existsSync(file), `${lang} ${calculator.slug}`).toBe(true);
+        const html = readFileSync(file, "utf8");
+        expect(html).toContain('id="calc-result"');
+        expect(html).toContain("data-locale=");
+        expect(html).toMatch(/"@type":\s*"WebApplication"/);
+        expect(html).toMatch(/"@type":\s*"BreadcrumbList"/);
+        expect(html).toContain('rel="canonical"');
+      }
+    }
+  });
+
+  it("redirects the old flat calculator URLs to the canonical pages", () => {
     for (const lang of ["he", "en"] as const) {
       const dir = lang === "en" ? "en" : "";
       for (const calculator of CALCULATORS) {
         const file = path.join(site, dir, `calculator-${calculator.id}.html`);
         expect(existsSync(file), `${lang} ${calculator.id}`).toBe(true);
         const html = readFileSync(file, "utf8");
-        expect(html).toContain(`data-calc-panel="${calculator.id}"`);
-        expect(html).toContain('data-live="true"');
-        expect(html).toContain("data-calc-stage");
-        expect(html).toMatch(/"@type":\s*"WebApplication"/);
-        expect(html).toMatch(/"@type":\s*"BreadcrumbList"/);
-        expect(html).toContain("site-calculators.js");
+        expect(html).toContain('content="noindex,follow"');
+        expect(html).toContain(`/calculators/${calculator.slug}.html`);
       }
     }
+  });
+
+  it("links every calculator panel to its canonical page", () => {
+    for (const dir of ["", "en"] as const) {
+      const html = readFileSync(path.join(site, dir, "calculators.html"), "utf8");
+      expect(html.match(/data-calc-panel="/g)?.length).toBe(CALCULATORS.length);
+      expect(html.match(/class="calc-permalink"/g)?.length).toBe(CALCULATORS.length);
+      for (const calculator of CALCULATORS)
+        expect(html, calculator.slug).toContain(`href="calculators/${calculator.slug}.html"`);
+    }
+  });
+
+  it("lists each calculator exactly once per language in the sitemap", () => {
+    const sitemap = readFileSync(path.join(site, "sitemap.xml"), "utf8");
+    for (const calculator of CALCULATORS) {
+      expect(sitemap).toContain(`/calculators/${calculator.slug}.html`);
+      expect(sitemap).not.toContain(`/calculator-${calculator.id}.html`);
+    }
+    expect(sitemap.match(/<loc>[^<]*\/calculators\/[^<]+\.html<\/loc>/g)?.length).toBe(
+      CALCULATORS.length * 2,
+    );
   });
 
   it("keeps the static contributor count equal to the rendered list", () => {
@@ -324,8 +361,11 @@ describe("generated documentation site", () => {
     const glossary = readFileSync(path.join(site, "docs-glossary.html"), "utf8");
     expect(glossary).toMatch(/"@type":\s*"DefinedTermSet"/);
     const sitemap = readFileSync(path.join(site, "sitemap.xml"), "utf8");
-    expect(sitemap).toContain("calculator-mortgage.html");
+    expect(sitemap).toContain("calculators/mortgage.html");
+    expect(sitemap).not.toContain("calculator-mortgage.html");
     expect(sitemap).toContain("<lastmod>");
+    for (const entry of sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g))
+      expect(entry[1]).toContain("<lastmod>");
     const notFound = readFileSync(path.join(site, "404.html"), "utf8");
     expect(notFound).toContain('content="noindex');
   });
@@ -396,10 +436,53 @@ describe("generated documentation site", () => {
     }
   });
 
+  it("keeps every indexable page metadata unique and complete", () => {
+    const titles = new Map<string, string[]>();
+    const descriptions = new Map<string, string[]>();
+    for (const file of htmlFiles(site)) {
+      if (path.basename(file).startsWith("google")) continue;
+      const html = readFileSync(file, "utf8");
+      if (/<meta[^>]+name="robots"[^>]+content="[^"]*noindex/i.test(html)) continue;
+      const rel = path.relative(root, file);
+      const siteRel = path.relative(site, file).replaceAll("\\", "/");
+      const expectedUrl = `https://sergey-bar.github.io/Penny/${
+        siteRel === "index.html" ? "" : siteRel.replace(/\/index\.html$/, "/")
+      }`;
+      const title = html
+        .match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]
+        .replace(/\s+/g, " ")
+        .trim();
+      const description = html
+        .match(/<meta[^>]+name="description"[^>]+content="([^"]*)"/i)?.[1]
+        ?.trim();
+      expect(title, rel).toBeTruthy();
+      expect(description, rel).toBeTruthy();
+      expect(html, rel).toMatch(/rel="canonical"/);
+      expect(html.match(/<link[^>]+rel="canonical"[^>]+href="([^"]*)"/i)?.[1], rel).toBe(
+        expectedUrl,
+      );
+      expect(html, rel).toMatch(/hreflang="he"/);
+      expect(html, rel).toMatch(/hreflang="en"/);
+      for (const block of html.matchAll(
+        /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,
+      ))
+        expect(() => JSON.parse(block[1]), rel).not.toThrow();
+      titles.set(title!, [...(titles.get(title!) ?? []), rel]);
+      descriptions.set(description!, [...(descriptions.get(description!) ?? []), rel]);
+    }
+    expect([...titles].filter(([, files]) => files.length > 1)).toEqual([]);
+    expect([...descriptions].filter(([, files]) => files.length > 1)).toEqual([]);
+  });
+
   it("points every internal link in a documentation page at a file that exists", () => {
-    const pagesOnDisk = htmlFiles(site).filter((f) =>
-      /^(docs|learn|calculators|calculator-)/.test(path.basename(f)),
-    );
+    const pagesOnDisk = htmlFiles(site).filter((f) => {
+      const rel = path.relative(site, f).replaceAll("\\", "/");
+      return (
+        /^(docs|learn|calculators|calculator-)/.test(path.basename(f)) ||
+        rel.startsWith("calculators/") ||
+        rel.includes("/calculators/")
+      );
+    });
     expect(pagesOnDisk.length).toBeGreaterThanOrEqual(74);
     const missing: string[] = [];
     for (const file of pagesOnDisk) {

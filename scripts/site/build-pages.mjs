@@ -121,6 +121,7 @@ const LANGS = {
     arrow: "←",
     features: "פיצ'רים",
     guides: "מדריכים",
+    guideOne: "מדריך",
     compare: "השוואות",
     crumbs: "מיקום באתר",
     know: "טוב לדעת",
@@ -228,7 +229,7 @@ const LANGS = {
     product: {
       kicker: "המוצר",
       title: "כל הכסף של הבית, על המחשב שלכם.",
-      lead: "Penny היא אפליקציה מקומית לניהול כסף של משק בית בישראל. היא מושכת תנועות מבנקים וכרטיסים, שומרת אותן במחשב, ומציגה תקציב, תחזית, שווי נקי, פנסיה וכלים ישראליים — בלי חשבון ענן.",
+      lead: "Penny מחזירה לכם שליטה על הכסף: היא מושכת תנועות מבנקים וכרטיסים, מסדרת אותן, ומחברת תקציב, תחזית, שווי נקי, פנסיה וכלים ישראליים לתמונה אחת — בלי חשבון ענן ובלי למסור את הנתונים לאף אחד.",
       principles: [
         ["הכל מקומי", "המסד, המפתחות והגיבויים במחשב שלכם. אין חשבון משתמש ואין שרת של Penny."],
         [
@@ -444,6 +445,7 @@ const LANGS = {
     arrow: "→",
     features: "Features",
     guides: "Guides",
+    guideOne: "Guide",
     compare: "Compare",
     crumbs: "Breadcrumb",
     know: "Good to know",
@@ -552,7 +554,7 @@ const LANGS = {
     product: {
       kicker: "The product",
       title: "The household's whole money picture, on your computer.",
-      lead: "Penny is a local app for managing an Israeli household's money. It pulls transactions from banks and cards, keeps them on your computer, and shows budgets, forecasts, net worth, pension and Israeli tools — with no cloud account.",
+      lead: "Penny gives you back control of your money: it pulls transactions from banks and cards, sorts them, and connects budget, forecast, net worth, pension and Israeli tools into one picture — with no cloud account and no data handed to anyone.",
       principles: [
         [
           "All local",
@@ -799,6 +801,12 @@ const plain = (html) =>
     )
     .out.replace(/&amp;/g, "&")
     .replace(/‏/g, "");
+const esc = (text) =>
+  String(text)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 // JSON that sits inside a <script> element must not be able to close it.
 const jsonLd = (data) => JSON.stringify(data).replace(/</g, "\\u003c");
 // A search result shows about 160 characters: a longer description ends at its last full sentence that fits.
@@ -889,6 +897,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
   // ---- pieces borrowed from the hand-written pages ----
   const feat = read(t.dir + "features.html");
   const head = feat.slice(0, feat.indexOf("</head>"));
+  const ogImage = grab(head, /<meta property="og:image" content="([^"]+)"/, "og image")[1];
   const chrome = grab(feat, /<a class="skip"[\s\S]*?<\/header>\n/, "top bar")[0].replace(
     / aria-current="page"/g,
     "",
@@ -940,6 +949,14 @@ for (const [lang, t] of Object.entries(LANGS)) {
       .replace(/(<meta name="description" content=")[^"]*/, `$1${clip(plain(desc))}`)
       .replace(/(<meta property="og:title" content=")[^"]*/, `$1${plain(title)} · Penny`)
       .replace(/(<meta property="og:description" content=")[^"]*/, `$1${clip(plain(desc))}`)
+      .replace(
+        /(<meta name="viewport"[^>]*>)/,
+        `$1\n    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">`,
+      )
+      .replace(
+        /(<meta name="twitter:card"[^>]*>)/,
+        `$1\n    <meta name="twitter:title" content="${plain(title)} · Penny">\n    <meta name="twitter:description" content="${clip(plain(desc))}">\n    <meta name="twitter:image" content="${ogImage}">\n    <meta name="twitter:image:alt" content="${plain(title)}">`,
+      )
       .replace(/Penny\/((?:en\/)?)features\.html"/g, `Penny/$1${file}"`);
     let bar = chrome.replace(/features\.html" hreflang/g, `${file}" hreflang`);
     const foot = footer.replace(/features\.html" hreflang/g, `${file}" hreflang`);
@@ -1226,7 +1243,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
     const docsSection = featureDocs(p.docs);
     shell({
       file,
-      title: card.title,
+      title: `${card.title} — ${t.feature}`,
       desc: c.desc,
       current: "features",
       ld: (() => {
@@ -1385,7 +1402,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
     ];
     shell({
       file,
-      title: c.title,
+      title: `${c.title} — ${t.guideOne}`,
       desc: c.desc,
       current: "docs.html",
       ld: guideLd(file, c),
@@ -1676,7 +1693,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
     else if (live && out.rows[out.primary] == null)
       note = out.primary === "years" ? calc.over100 : calc.never;
     return `<section class="calc-panel" id="calc-${c.id}" data-calc-panel="${c.id}" data-live="${live}"${standalone || c.id === "compound" ? "" : " hidden"}>
-      <div class="calc-panel-head"><span class="calc-badge ${live ? "is-live" : "is-app"}">${live ? calc.live : calc.inApp}</span><h2>${x.title}</h2><p class="calc-q">${x.q}</p><p class="calc-what">${x.what}</p>${standalone ? "" : `<a class="calc-permalink" href="calculator-${c.id}.html">${calc.openFull}</a>`}</div>
+      <div class="calc-panel-head"><span class="calc-badge ${live ? "is-live" : "is-app"}">${live ? calc.live : calc.inApp}</span><h2>${x.title}</h2><p class="calc-q">${x.q}</p><p class="calc-what">${x.what}</p>${standalone ? "" : `<a class="calc-permalink" href="calculators/${c.slug}.html">${calc.openFull}</a>`}</div>
       ${
         live
           ? `<div class="calc-work"><form class="calc-form" data-calc-form><div class="cf-grid">${(CALC_FIELDS[c.id] ?? []).map((f) => calcField(c, f)).join("")}</div><button type="button" class="cf-reset" data-calc-reset>${calc.reset}</button></form><div class="calc-result" aria-live="polite"><span class="calc-result-label">${calc.result}</span><p class="calc-primary" data-calc-primary>${calcValue(c, out.primary, out.rows[out.primary])}</p><p class="calc-note" data-calc-note>${note}</p><dl class="calc-out">${rows}</dl></div></div>`
@@ -1725,7 +1742,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       `      <p class="dx-meta"><span>${CALCULATORS.length} ${calc.total}</span><span>${Object.keys(CALC_FIELDS).length} ${calc.liveCount}</span><span>${calc.disclaimer}</span></p>\n      <div class="calc-hero-cta"><a class="btn btn-primary" href="install.html">${calc.install}</a><a class="btn btn-ghost" href="#calc-search">${calc.search}</a></div>\n`,
     ) +
     `  <section class="calc-search-band" id="calc-search"><div class="wrap"><label class="calc-search"><span class="sr">${calc.searchAria}</span><input type="search" data-calc-search data-empty="${calc.noResults}" placeholder="${calc.searchHint}" autocomplete="off" aria-controls="calc-index-groups" aria-describedby="calc-status"></label><p class="calc-status" id="calc-status" data-calc-status data-results="${calc.count}" aria-live="polite"></p></div></section>\n` +
-    `  <div class="wrap calc-layout">\n    <aside class="calc-index" aria-label="${calc.title}"><details class="calc-index-fold" open><summary>${calc.groupLabel} <span>${CALCULATORS.length}</span></summary><div id="calc-index-groups" data-calc-groups>${calcIndex}</div></details></aside>\n    <div class="calc-stage" data-calc-stage data-never="${calc.never}" data-over100="${calc.over100}" data-buy-cheaper="${calc.buyCheaper}" data-lease-cheaper="${calc.leaseCheaper}" data-default-note="${calc.defaultNote}">${CALCULATORS.map(calcPanel).join("")}</div>\n  </div>\n` +
+    `  <div class="wrap calc-layout">\n    <aside class="calc-index" aria-label="${calc.title}"><details class="calc-index-fold" open><summary>${calc.groupLabel} <span>${CALCULATORS.length}</span></summary><div id="calc-index-groups" data-calc-groups>${calcIndex}</div></details></aside>\n    <div class="calc-stage" data-calc-stage data-never="${calc.never}" data-over100="${calc.over100}" data-buy-cheaper="${calc.buyCheaper}" data-lease-cheaper="${calc.leaseCheaper}" data-default-note="${calc.defaultNote}">${CALCULATORS.map((c) => calcPanel(c)).join("")}</div>\n  </div>\n` +
     `  <section class="calc-choose"><div class="wrap"><div class="dx-group-head"><h2>${calc.choose}</h2><p>${calc.chooseLead}</p></div><div class="calc-questions">${calcQuestions.map(([id, q]) => `<button type="button" data-calc-target="${id}">${q}</button>`).join("")}</div></div></section>\n` +
     endBand([
       ["install.html", calc.install],
@@ -1756,7 +1773,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
               "@type": "ListItem",
               position: i + 1,
               name: plain(c[lang].title),
-              url: ORIGIN + t.dir + `calculator-${c.id}.html`,
+              url: ORIGIN + t.dir + `calculators/${c.slug}.html`,
             })),
           },
         },
@@ -1776,68 +1793,16 @@ for (const [lang, t] of Object.entries(LANGS)) {
     body: calcPage(),
   });
 
-  // A crawlable landing page for every calculator, with the live calculator and the explanation.
+  // The canonical calculator page lives under /calculators/<slug>.html (built by site:calculators).
+  // Keep the old flat URLs as noindex redirects for links already in the wild; they never enter the sitemap.
   for (const c of CALCULATORS) {
     const file = `calculator-${c.id}.html`;
-    const group = CALC_GROUPS.find((g) => g.id === c.group);
-    const related = CALCULATORS.filter((x) => x.group === c.group && x.id !== c.id).slice(0, 4);
-    const crumb = `      <nav class="crumbs" aria-label="${t.crumbs}"><a href="calculators.html">${calc.title}</a><span aria-hidden="true">/</span><a href="calculators.html#group-${c.group}">${group?.[lang].h ?? ""}</a><span aria-hidden="true">/</span><span aria-current="page">${c[lang].title}</span></nav>\n`;
-    shell({
-      file,
-      title: `${c[lang].title} — ${calc.single} | Penny`,
-      desc: `${c[lang].q} ${c[lang].what}`,
-      current: "calculators.html",
-      ld: {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "WebApplication",
-            name: plain(c[lang].title),
-            description: clip(plain(`${c[lang].q} ${c[lang].what}`)),
-            applicationCategory: "FinanceApplication",
-            operatingSystem: "Any",
-            inLanguage: lang,
-            url: ORIGIN + t.dir + file,
-            offers: { "@type": "Offer", price: "0", priceCurrency: "ILS" },
-            isPartOf: { "@type": "WebSite", name: "Penny", url: ORIGIN + t.dir },
-          },
-          {
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              {
-                "@type": "ListItem",
-                position: 1,
-                name: plain(calc.title),
-                item: ORIGIN + t.dir + "calculators.html",
-              },
-              {
-                "@type": "ListItem",
-                position: 2,
-                name: plain(c[lang].title),
-                item: ORIGIN + t.dir + file,
-              },
-            ],
-          },
-        ],
-      },
-      body:
-        pageHead(
-          crumb,
-          c[lang].title,
-          c[lang].q,
-          `      <p class="dx-meta"><span>${group?.[lang].h ?? ""}</span><span>${calc.live}</span></p>\n`,
-        ) +
-        `  <div class="wrap calc-standalone">\n` +
-        `    <div class="calc-standalone-main">\n` +
-        `<div class="calc-stage" data-calc-stage data-never="${calc.never}" data-over100="${calc.over100}" data-buy-cheaper="${calc.buyCheaper}" data-lease-cheaper="${calc.leaseCheaper}" data-default-note="${calc.defaultNote}">${calcPanel(c, true)}</div>\n` +
-        `      <section class="calc-standalone-info"><h2>${calc.inputs}</h2><ul class="ticks">${(CALC_FIELDS[c.id] ?? []).map((f) => `<li><b>${f[lang]}</b>${f.unit ? ` (${f.unit})` : ""}</li>`).join("")}</ul><p class="calc-disclaimer">${calc.disclaimer}</p><a class="btn btn-primary" href="install.html">${calc.install}</a></section>\n` +
-        `    </div>\n` +
-        (related.length
-          ? `    <aside class="calc-related" aria-label="${calc.related}"><h2>${calc.related}</h2><div class="calc-related-list">${related.map((x) => `<a href="calculator-${x.id}.html"><b>${x[lang].title}</b><small>${x[lang].q}</small></a>`).join("")}</div></aside>\n`
-          : "") +
-        `  </div>\n` +
-        `<script type="module" src="${t.up}assets/site-calculators.js?v=1"></script>\n`,
-    });
+    const target = `${ORIGIN}${t.dir}calculators/${c.slug}.html`;
+    const title = `${plain(c[lang].title)} — ${calc.single}`;
+    write(
+      t.dir + file,
+      `<!doctype html>\n<html lang="${lang}" dir="${lang === "he" ? "rtl" : "ltr"}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(title)} · Penny</title>\n<link rel="canonical" href="${esc(target)}">\n<meta name="robots" content="noindex,follow">\n<meta http-equiv="refresh" content="0; url=${esc(target)}">\n<script>location.replace(${JSON.stringify(target)});</script>\n</head>\n<body>\n<p>${lang === "he" ? "המחשבון עבר לכתובת חדשה" : "This calculator moved"}: <a href="${esc(target)}">${esc(plain(c[lang].title))}</a></p>\n</body>\n</html>\n`,
+    );
   }
 
   // ---- deep documentation: one hub with search, and one reference page per entry (site-docs.css, prefix dx-) ----
@@ -2023,7 +1988,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       `      </nav>\n`;
     shell({
       file,
-      title: c.title,
+      title: `${c.title} — ${t.docs.navReference}`,
       desc: c.desc,
       current: "docs.html",
       ld: docLd(p, c, file),
@@ -2213,7 +2178,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       desc: plain(c[lang].what),
       section: plain(CALC_GROUPS.find((g) => g.id === c.group)?.[lang].h ?? ""),
       headings: [plain(c[lang].q)],
-      url: `calculator-${c.id}.html`,
+      url: `calculators/${c.slug}.html`,
     });
 
   // The knowledge base: quick start, one search over every type, all guides, the reference, all answers, learning and the glossary.
@@ -2594,6 +2559,19 @@ for (const file of new Set(built))
     const entry = `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${DOCS_UPDATED}-01</lastmod>\n    <xhtml:link rel="alternate" hreflang="he" href="${ORIGIN}${file}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${ORIGIN}en/${file}"/>\n  </url>\n`;
     map = map.replace("</urlset>", entry + "</urlset>");
   }
+// The flat calculator URLs are noindex redirects now; their canonical pages own the sitemap.
+const flatCalculatorUrls = new Set();
+for (const c of CALCULATORS)
+  for (const dir of ["", "en/"]) flatCalculatorUrls.add(`${ORIGIN}${dir}calculator-${c.id}.html`);
+map = map.replace(/(<url>\r?\n[\s\S]*?<\/url>\r?\n?)/g, (block) => {
+  const loc = block.match(/<loc>([^<]+)<\/loc>/)?.[1];
+  return loc && flatCalculatorUrls.has(loc) ? "" : block;
+});
+// Every entry carries a lastmod; a sitemap without a freshness signal is only half a sitemap.
+map = map.replace(
+  /(<url>\r?\n\s*<loc>[^<]+<\/loc>\r?\n)(?!\s*<lastmod>)/g,
+  `$1    <lastmod>${DOCS_UPDATED}-01</lastmod>\n`,
+);
 write("sitemap.xml", map);
 
 // ---- every page that links the design layer links the bundle, with a content hash ----
