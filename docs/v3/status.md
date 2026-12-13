@@ -25,8 +25,12 @@
   lifecycle; Core Server database compose; upgrade state machine, runner, HTTP service, localized
   progress UI, backup and rollback; bearer sync API with idempotency, advisory locks, money-review
   conflicts and device auth.
-- **Phase 2 first slice:** `@penny/design` semantic tokens and contrast helpers; `/control/tower`
-  transaction grid with filters, saved views, bulk hide/show/categorize/approve, undo and axe test.
+- **Phase 2 first slice:** `@penny/design` semantic tokens, Penny Glass surfaces with a solid
+  fallback, and `/control/tower` transaction grid with filters, saved views, bulk
+  hide/show/categorize/approve, undo and axe test.
+- **Phase 4 finance depth:** pure `@penny/core` tax, pension, Monte Carlo and daily-analytics
+  engines with 2026 Israeli rules, the `/v3/planning` UI and a 15-flag registry. See
+  `docs/v3/finance-depth.md`; external tax filing, pension imports and advice remain out of scope.
 - **Shared packages:** `@penny/core` exact money/date/FX/safe-to-spend; `@penny/contracts` API,
   money and sync Zod schemas; npm workspaces and package-boundary checks.
 - **Fresh-install v3:** no in-place upgrade gate; `PENNY_V3=1` serves the PostgreSQL app at `/v3`,

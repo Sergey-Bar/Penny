@@ -9,6 +9,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./tokens": "./src/tokens.ts",
+    "./glass": "./src/glass.ts",
     "./contrast": "./src/contrast.ts"
   }
 }

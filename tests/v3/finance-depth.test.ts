@@ -1,0 +1,268 @@
+﻿import { describe, expect, it } from "vitest";
+import {
+  capitalGains,
+  dividends,
+  monthlyIncomeTax,
+  nationalInsuranceEmployee,
+  netSalary,
+  rentalTax,
+  selfEmployedBreakdown,
+  taxCenter,
+} from "@penny/core/tax";
+import { IL } from "@penny/core/il";
+import {
+  annuityFactor,
+  monthlyAnnuity,
+  projectPension,
+  projectStudyFund,
+  retirementIncome,
+  severanceEstimate,
+} from "@penny/core/pension";
+import { monteCarlo } from "@penny/core/monte-carlo";
+import { dailyAnalytics } from "@penny/core/daily-analytics";
+import { darkGlass, glassCssVariables, glassSurfaceCss, lightGlass } from "@penny/design/glass";
+import { contrastRatio, meetsWcag } from "@penny/design/contrast";
+
+describe("Israeli tax 2026", () => {
+  it("uses the published monthly brackets", () => {
+    expect(IL.taxBracketsMonthly.map(([upTo]) => upTo)).toEqual([
+      7_010,
+      10_060,
+      19_000,
+      25_100,
+      46_690,
+      60_130,
+      Infinity,
+    ]);
+    expect(monthlyIncomeTax(20_000)).toBe(3_226);
+    expect(monthlyIncomeTax(100_000)).toBeGreaterThan(monthlyIncomeTax(20_000));
+  });
+
+  it("turns a salary into a net breakdown before savings", () => {
+    const result = netSalary({
+      grossMonthly: 20_000,
+      creditPoints: 2.25,
+      pensionPct: 6,
+      studyPct: 2.5,
+    });
+    expect(result.incomeTax).toBe(2_443.85);
+    expect(result.nationalInsurance).toBe(1_825.46);
+    expect(result.credits).toBe(544.5);
+    expect(result.pensionCredit).toBe(237.65);
+    expect(result.netMonthly).toBe(14_030.69);
+    expect(result.effectiveTaxRate).toBeCloseTo(21.35, 1);
+  });
+
+  it("caps National Insurance at the 2026 ceiling", () => {
+    expect(nationalInsuranceEmployee(IL.bituach.ceiling)).toBe(5_708.91);
+    expect(nationalInsuranceEmployee(IL.bituach.ceiling * 2)).toBe(5_708.91);
+  });
+
+  it("applies capital-gains base tax and surtax once", () => {
+    const result = capitalGains(100_000, 700_000);
+    expect(result.baseTax).toBe(25_000);
+    expect(result.surtax).toBe(2_353.2);
+    expect(result.totalTax).toBe(27_353.2);
+    expect(result.net).toBe(72_646.8);
+    expect(dividends(50_000).totalTax).toBe(12_500);
+    expect(rentalTax({ grossMonthly: 6_000 }).monthlyTax).toBe(600);
+  });
+
+  it("estimates self-employment tax without pretending it is a return", () => {
+    const result = selfEmployedBreakdown({ profitMonthly: 20_000, creditPoints: 2.25 });
+    expect(result.incomeTax).toBeGreaterThan(0);
+    expect(result.nationalInsurance).toBeGreaterThan(0);
+    expect(result.mandatoryPension).toBeGreaterThan(1_000);
+    expect(result.netMonthly).toBeLessThan(20_000);
+  });
+
+  it("aggregates salary, rent, self-employment and capital income", () => {
+    const result = taxCenter({
+      salary: { grossMonthly: 20_000, creditPoints: 2.25 },
+      selfEmployment: { profitMonthly: 5_000, months: 12 },
+      rental: { grossMonthly: 6_000, track: "flat" },
+      capitalGains: { proceeds: 120_000, costBasis: 20_000 },
+      dividends: 10_000,
+    });
+    expect(result.grossAnnual).toBeGreaterThan(300_000);
+    expect(result.totalTax).toBeGreaterThan(result.incomeTax);
+    expect(result.netAnnual).toBeLessThan(result.grossAnnual);
+    expect(result.effectiveRate).toBeGreaterThan(0);
+  });
+});
+
+describe("pension layer", () => {
+  it("compounds contributions and charges the balance fee", () => {
+    const zeroReturn = projectPension({
+      currentBalance: 100_000,
+      employeeMonthly: 1_000,
+      employerMonthly: 1_000,
+      annualReturnPct: 0,
+      annualFeePct: 0,
+      years: 1,
+    });
+    expect(zeroReturn.balance).toBe(124_000);
+    expect(zeroReturn.contributions).toBe(24_000);
+
+    const withReturn = projectPension({
+      currentBalance: 100_000,
+      employeeMonthly: 1_000,
+      employerMonthly: 1_000,
+      annualReturnPct: 6,
+      annualFeePct: 0.5,
+      years: 20,
+    });
+    expect(withReturn.balance).toBeGreaterThan(zeroReturn.balance);
+    expect(withReturn.growth).toBeGreaterThan(0);
+  });
+
+  it("prices a simple annuity", () => {
+    expect(annuityFactor(10, 0)).toBe(120);
+    expect(monthlyAnnuity(120_000, 10, 0)).toBe(1_000);
+  });
+
+  it("applies the severance exemption caps", () => {
+    const result = severanceEstimate({
+      amount: 300_000,
+      lastMonthlySalary: 20_000,
+      years: 5,
+      taxRatePct: 40,
+    });
+    expect(result.cap).toBe(68_750);
+    expect(result.exempt).toBe(68_750);
+    expect(result.taxable).toBe(231_250);
+    expect(result.tax).toBe(92_500);
+    expect(result.net).toBe(207_500);
+  });
+
+  it("keeps the study-fund six-year rule and retirement gap explicit", () => {
+    const fund = projectStudyFund({
+      currentBalance: 20_000,
+      monthlyDeposit: 1_000,
+      annualReturnPct: 4,
+      years: 6,
+    });
+    expect(fund.liquidInYears).toBe(6);
+    expect(fund.balance).toBeGreaterThan(80_000);
+
+    const income = retirementIncome({
+      pensionBalance: 1_200_000,
+      annuityYears: 20,
+      annualReturnPct: 4,
+      desiredMonthly: 12_000,
+    });
+    expect(income.totalMonthly).toBeGreaterThan(0);
+    expect(income.gapMonthly).toBeGreaterThan(0);
+    expect(income.fundedPct).toBeLessThan(100);
+  });
+});
+
+describe("Monte Carlo", () => {
+  it("is deterministic for a fixed seed", () => {
+    const input = {
+      initial: 100_000,
+      monthlyContribution: 2_000,
+      years: 20,
+      expectedAnnualReturnPct: 6,
+      annualVolatilityPct: 15,
+      simulations: 1_000,
+      seed: 7,
+    };
+    expect(monteCarlo(input)).toEqual(monteCarlo(input));
+  });
+
+  it("orders the percentiles and reports a real median", () => {
+    const result = monteCarlo({
+      initial: 100_000,
+      monthlyContribution: 2_000,
+      years: 20,
+      expectedAnnualReturnPct: 6,
+      annualVolatilityPct: 15,
+      simulations: 2_000,
+      seed: 7,
+      goal: 1_000_000,
+      inflationPct: 2.5,
+    });
+    expect(result.p10).toBeLessThanOrEqual(result.p50);
+    expect(result.p50).toBeLessThanOrEqual(result.p90);
+    expect(result.realP50).toBeLessThan(result.p50);
+    expect(result.goalProbability).toBeGreaterThanOrEqual(0);
+    expect(result.goalProbability).toBeLessThanOrEqual(1);
+  });
+
+  it("is exact when there is no return and no volatility", () => {
+    const result = monteCarlo({
+      initial: 10_000,
+      monthlyContribution: 0,
+      years: 1,
+      expectedAnnualReturnPct: 0,
+      annualVolatilityPct: 0,
+      simulations: 100,
+      seed: 1,
+    });
+    expect(result.p10).toBe(10_000);
+    expect(result.p50).toBe(10_000);
+    expect(result.p90).toBe(10_000);
+  });
+});
+
+describe("daily analytics", () => {
+  const result = dailyAnalytics({
+    transactions: [
+      { date: "2026-01-01", amount: 10_000, category: "Income" },
+      { date: "2026-01-02", amount: -100, category: "Food", payee: "Shop" },
+      { date: "2026-01-05", amount: -300, category: "Food", payee: "Shop" },
+      { date: "2026-01-20", amount: -500, category: "Transport", payee: "Rail" },
+    ],
+    from: "2026-01-01",
+    to: "2026-01-31",
+    balance: 4_000,
+  });
+
+  it("fills every day and splits spend from income", () => {
+    expect(result.days).toBe(31);
+    expect(result.totalSpend).toBe(900);
+    expect(result.totalIncome).toBe(10_000);
+    expect(result.net).toBe(9_100);
+    expect(result.averageDailySpend).toBeCloseTo(29.03, 2);
+  });
+
+  it("projects month end and keeps a runway", () => {
+    expect(result.projectedMonthEnd).toBe(900);
+    expect(result.runwayDays).toBeGreaterThan(0);
+  });
+
+  it("ranks categories and payees by spend", () => {
+    expect(result.byCategory[0].label).toBe("Transport");
+    expect(result.byCategory[0].amount).toBe(500);
+    expect(result.byPayee[0].label).toBe("Rail");
+    expect(result.anomalies.length).toBeGreaterThanOrEqual(0);
+  });
+
+  it("rejects reversed ranges", () => {
+    expect(() =>
+      dailyAnalytics({ transactions: [], from: "2026-02-01", to: "2026-01-01" }),
+    ).toThrow();
+  });
+});
+
+describe("Penny Glass", () => {
+  it("keeps text readable on the solid fallback", () => {
+    expect(meetsWcag(contrastRatio(lightGlass.text, lightGlass.fallbackSurface))).toBe(true);
+    expect(meetsWcag(contrastRatio(darkGlass.text, darkGlass.fallbackSurface))).toBe(true);
+    expect(
+      meetsWcag(contrastRatio(lightGlass.mutedText, lightGlass.fallbackSurface), "AA", true),
+    ).toBe(true);
+  });
+
+  it("emits the variables and a safe fallback declaration", () => {
+    const css = glassCssVariables("light");
+    expect(css).toContain("--glass-fallback:");
+    expect(css).toContain("--glass-blur: 18px");
+    const surface = glassSurfaceCss("dark");
+    expect(surface.indexOf("background: #18201d")).toBeLessThan(
+      surface.indexOf("background: rgba(24, 32, 29"),
+    );
+    expect(surface).toContain("backdrop-filter: blur(20px)");
+  });
+});
