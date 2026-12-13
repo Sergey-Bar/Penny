@@ -41,6 +41,7 @@ export const GROUPS = [
 export const CALCULATORS = [
   {
     id: "budget",
+    slug: "budget",
     group: "month",
     interactive: true,
     app: "/calculators/budget",
@@ -58,6 +59,7 @@ export const CALCULATORS = [
   },
   {
     id: "net",
+    slug: "net",
     group: "month",
     app: "/calculators/net",
     docs: ["tax-and-benefits", "israeli-tools"],
@@ -74,6 +76,7 @@ export const CALCULATORS = [
   },
   {
     id: "creditPoints",
+    slug: "credit-points",
     group: "month",
     app: "/calculators/credit-points",
     docs: ["tax-and-benefits"],
@@ -90,6 +93,7 @@ export const CALCULATORS = [
   },
   {
     id: "rights",
+    slug: "rights",
     group: "month",
     app: "/calculators/rights",
     docs: ["tax-and-benefits"],
@@ -106,6 +110,7 @@ export const CALCULATORS = [
   },
   {
     id: "bankFees",
+    slug: "bank-fees",
     group: "month",
     app: "/calculators/bank-fees",
     docs: ["money-on-the-table"],
@@ -122,6 +127,7 @@ export const CALCULATORS = [
   },
   {
     id: "emergency",
+    slug: "emergency",
     group: "safety",
     interactive: true,
     app: "/calculators/emergency",
@@ -139,6 +145,7 @@ export const CALCULATORS = [
   },
   {
     id: "insurance",
+    slug: "insurance",
     group: "safety",
     app: "/insurance",
     docs: ["insurance-and-family-document"],
@@ -155,6 +162,7 @@ export const CALCULATORS = [
   },
   {
     id: "lostMoney",
+    slug: "lost-money",
     group: "safety",
     app: "/calculators/lost-money",
     docs: ["pension", "money-on-the-table"],
@@ -171,6 +179,7 @@ export const CALCULATORS = [
   },
   {
     id: "debt",
+    slug: "debt",
     group: "debt",
     app: "/calculators/debt",
     docs: ["budgets", "transactions"],
@@ -187,6 +196,7 @@ export const CALCULATORS = [
   },
   {
     id: "credit",
+    slug: "credit",
     group: "debt",
     interactive: true,
     app: "/calculators/credit",
@@ -204,6 +214,7 @@ export const CALCULATORS = [
   },
   {
     id: "loan",
+    slug: "loan",
     group: "debt",
     interactive: true,
     app: "/calculators/loan",
@@ -221,6 +232,7 @@ export const CALCULATORS = [
   },
   {
     id: "goal",
+    slug: "goal",
     group: "goals",
     interactive: true,
     app: "/calculators/goal",
@@ -238,6 +250,7 @@ export const CALCULATORS = [
   },
   {
     id: "inflation",
+    slug: "inflation",
     group: "goals",
     interactive: true,
     app: "/calculators/inflation",
@@ -255,6 +268,7 @@ export const CALCULATORS = [
   },
   {
     id: "vacation",
+    slug: "vacation",
     group: "goals",
     app: "/journey#vacation",
     docs: ["budgets", "forecast-and-insights"],
@@ -271,6 +285,7 @@ export const CALCULATORS = [
   },
   {
     id: "growth",
+    slug: "growth",
     group: "invest",
     interactive: true,
     app: "/calculators/growth",
@@ -288,6 +303,7 @@ export const CALCULATORS = [
   },
   {
     id: "compound",
+    slug: "compound",
     group: "invest",
     interactive: true,
     app: "/calculators/growth",
@@ -305,6 +321,7 @@ export const CALCULATORS = [
   },
   {
     id: "fees",
+    slug: "fees",
     group: "invest",
     app: "/calculators/fees",
     docs: ["pension", "retirement-tools"],
@@ -321,6 +338,7 @@ export const CALCULATORS = [
   },
   {
     id: "deposits",
+    slug: "deposits",
     group: "invest",
     app: "/calculators/deposits",
     docs: ["tax-and-benefits", "pension"],
@@ -337,6 +355,7 @@ export const CALCULATORS = [
   },
   {
     id: "lossOffset",
+    slug: "lossOffset",
     group: "invest",
     app: "/calculators/lossOffset",
     docs: ["tax-and-benefits", "investments-and-markets"],
@@ -353,6 +372,7 @@ export const CALCULATORS = [
   },
   {
     id: "track",
+    slug: "track",
     group: "invest",
     app: "/calculators/track",
     docs: ["retirement-tools", "pension"],
@@ -369,6 +389,7 @@ export const CALCULATORS = [
   },
   {
     id: "clearingHouse",
+    slug: "clearing-house",
     group: "invest",
     app: "/calculators/clearing-house",
     docs: ["retirement-tools", "pension"],
@@ -401,6 +422,7 @@ export const CALCULATORS = [
   },
   {
     id: "mortgage",
+    slug: "mortgage",
     group: "decisions",
     interactive: true,
     app: "/calculators/mortgage",
@@ -418,6 +440,7 @@ export const CALCULATORS = [
   },
   {
     id: "rentBuy",
+    slug: "rent-buy",
     group: "decisions",
     app: "/fi",
     docs: ["mortgage-and-home", "net-worth-and-goals"],
@@ -434,6 +457,7 @@ export const CALCULATORS = [
   },
   {
     id: "leaseBuy",
+    slug: "leaseBuy",
     group: "decisions",
     interactive: true,
     app: "/calculators/leaseBuy",
@@ -451,6 +475,7 @@ export const CALCULATORS = [
   },
   {
     id: "severance",
+    slug: "severance",
     group: "decisions",
     app: "/calculators/severance",
     docs: ["retirement-tools", "pension"],
@@ -467,6 +492,7 @@ export const CALCULATORS = [
   },
   {
     id: "renovation",
+    slug: "renovation",
     group: "decisions",
     app: "/calculators/renovation",
     docs: ["mortgage-and-home", "budgets"],
@@ -483,6 +509,7 @@ export const CALCULATORS = [
   },
   {
     id: "car",
+    slug: "car",
     group: "decisions",
     app: "/car",
     docs: ["mortgage-and-home", "budgets"],
@@ -499,6 +526,7 @@ export const CALCULATORS = [
   },
   {
     id: "discountedHome",
+    slug: "discounted-home",
     group: "decisions",
     app: "/discounted-home",
     docs: ["mortgage-and-home", "net-worth-and-goals"],
@@ -515,6 +543,7 @@ export const CALCULATORS = [
   },
   {
     id: "reserve",
+    slug: "reserve",
     group: "decisions",
     app: "/calculators/reserve",
     docs: ["tax-and-benefits"],
@@ -531,6 +560,7 @@ export const CALCULATORS = [
   },
   {
     id: "fire",
+    slug: "fire",
     group: "freedom",
     interactive: true,
     app: "/fi",
@@ -548,6 +578,7 @@ export const CALCULATORS = [
   },
   {
     id: "annuity",
+    slug: "annuity",
     group: "freedom",
     app: "/calculators/annuity",
     docs: ["retirement-tools", "pension"],
@@ -985,6 +1016,7 @@ Object.assign(RESULTS, {
 const investmentTools = [
   {
     id: "gemel",
+    slug: "gemel",
     group: "invest",
     interactive: true,
     app: "/investments?tab=tools",
@@ -1002,6 +1034,7 @@ const investmentTools = [
   },
   {
     id: "broker",
+    slug: "broker",
     group: "invest",
     interactive: true,
     app: "/investments?tab=tools",
@@ -1019,6 +1052,7 @@ const investmentTools = [
   },
   {
     id: "switch",
+    slug: "switch",
     group: "invest",
     interactive: true,
     app: "/investments?tab=tools",
@@ -1036,6 +1070,7 @@ const investmentTools = [
   },
   {
     id: "rental",
+    slug: "rental",
     group: "invest",
     interactive: true,
     app: "/investments?tab=tools",
@@ -1053,6 +1088,7 @@ const investmentTools = [
   },
   {
     id: "moneyMarket",
+    slug: "money-market",
     group: "invest",
     interactive: true,
     app: "/investments?tab=tools",

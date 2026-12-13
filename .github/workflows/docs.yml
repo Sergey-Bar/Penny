@@ -30,13 +30,22 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "1"
+
       - name: Release contract
         run: npm run check:release
 
-      # The generated pages (build-pages, then build-offers) are committed. Rebuild them and fail when they drift from
-      # scripts/site/content, so a source edit cannot ship a stale site.
+      # The generated pages (build-pages, the calculator pages, then build-offers) are committed. Rebuild them and
+      # fail when they drift from scripts/site/content, so a source edit cannot ship a stale site.
       - name: Check generated pages are current
-        run: npm run site:build && python3 scripts/site/build-offers.py website && git diff --exit-code -- website
+        run: npm run site:build && python3 scripts/site/build-offers.py website && npm run check:seo && git diff --exit-code -- website
 
       # Plain static files: nothing to build.
       - name: Upload artifact

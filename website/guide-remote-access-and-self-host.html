@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>גישה מרחוק ושרת ביתי · Penny</title>
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<title>גישה מרחוק ושרת ביתי — מדריך · Penny</title>
 <meta name="description" content="Tailscale Serve, מנהרה עם Cloudflare Access, אישור משתמשים, מנעול וחזרה לאחור.">
-<meta property="og:title" content="גישה מרחוק ושרת ביתי · Penny">
+<meta property="og:title" content="גישה מרחוק ושרת ביתי — מדריך · Penny">
 <meta property="og:description" content="Tailscale Serve, מנהרה עם Cloudflare Access, אישור משתמשים, מנעול וחזרה לאחור.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2315141a'/%3E%3Crect x='10' y='11' width='4' height='10' rx='2' fill='white'/%3E%3Crect x='18' y='11' width='4' height='10' rx='2' fill='white'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/rubik-hebrew.woff2" as="font" type="font/woff2" crossorigin>
@@ -29,6 +30,10 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: כל הכסף של הבית, במחשב שלכם">
 <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="גישה מרחוק ושרת ביתי — מדריך · Penny">
+    <meta name="twitter:description" content="Tailscale Serve, מנהרה עם Cloudflare Access, אישור משתמשים, מנעול וחזרה לאחור.">
+    <meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-he.jpg">
+    <meta name="twitter:image:alt" content="גישה מרחוק ושרת ביתי — מדריך">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"HowTo","name":"איך נותנים גישה מרחוק בלי לפתוח את הבית.","description":"Tailscale Serve, מנהרה עם Cloudflare Access, אישור משתמשים, מנעול וחזרה לאחור.","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/guide-remote-access-and-self-host.html","author":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/"},"step":[{"@type":"HowToStep","position":1,"name":"מפעילים את המנעול","text":"אי אפשר להפעיל גישה מרחוק בלי מנעול אפליקציה. מגדירים סיסמה או PIN, ושומרים קוד שחזור במקום בטוח.","url":"https://sergey-bar.github.io/Penny/guide-remote-access-and-self-host.html#step-1"},{"@type":"HowToStep","position":2,"name":"בוחרים מסלול","text":"לשרת ביתי דלוק תמיד, Tailscale Serve הוא המסלול המומלץ. למשק בית עם דומיין, מנהרה בשם עם Cloudflare Access.","url":"https://sergey-bar.github.io/Penny/guide-remote-access-and-self-host.html#step-2"},{"@type":"HowToStep","position":3,"name":"מגדירים ב-Penny","text":"בהגדרות ← פרטיות ← גישה מרחוק בוחרים את המצב, מזינים hostname ומשתמשים מורשים, ושומרים. Penny דורשת את כותרות הזהות של Tailscale או JWT של Access.","url":"https://sergey-bar.github.io/Penny/guide-remote-access-and-self-host.html#step-3"},{"@type":"HowToStep","position":4,"name":"בודקים מהמכשיר השני","text":"פותחים את הכתובת מהטלפון או מהמחשב השני, מאמתים מול ספק הזהות, ומזינים את סיסמת המנעול. אם משהו נכשל, קוראים את השגיאה ולא מכבים את המנעול.","url":"https://sergey-bar.github.io/Penny/guide-remote-access-and-self-host.html#step-4"},{"@type":"HowToStep","position":5,"name":"יודעים לחזור לאחור","text":"מפסיקים את המנהרה ב-Cloudflare או מריצים tailscale serve reset, ומוחקים data/remote-access.json. אין לפתוח Funnel או port forwarding.","url":"https://sergey-bar.github.io/Penny/guide-remote-access-and-self-host.html#step-5"}]},{"@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/guide-remote-access-and-self-host.html","mainEntity":[{"@type":"Question","name":"אפשר להשתמש ב-Funnel?","acceptedAnswer":{"@type":"Answer","text":"לא. Penny תומכת ב-Tailscale Serve בלבד."}},{"@type":"Question","name":"מה קורה אם שוכחים סיסמה?","acceptedAnswer":{"@type":"Answer","text":"קוד שחזור או גיבוי; גישה מרחוק אינה עוקפת את המנעול."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"מדריכים","item":"https://sergey-bar.github.io/Penny/guides.html"},{"@type":"ListItem","position":2,"name":"גישה מרחוק ושרת ביתי","item":"https://sergey-bar.github.io/Penny/guide-remote-access-and-self-host.html"}]}]}</script>
 </head>
 <body>
