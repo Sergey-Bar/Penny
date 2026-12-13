@@ -179,6 +179,19 @@ export async function checksumTable(
     fetch: (after: string[] | null, limit: number) => Promise<Record<string, unknown>[]>,
   ) => {
     const hash = crypto.createHash("sha256");
+    if (keys.length === 0) {
+      // Tables without a primary key (metrics_daily) have no stable database order; hash a sorted
+      // set so the same rows verify regardless of how SQLite/Postgres return them.
+      const batch = await fetch(null, 1_000_000);
+      const lines = batch
+        .slice(0, maxRows)
+        .map((row) =>
+          columns.map((column) => canonicalValue(column, row[column.name])).join("\u0001"),
+        );
+      lines.sort();
+      for (const line of lines) hash.update("\u0000" + line + "\n");
+      return { hash: hash.digest("hex"), rows: lines.length };
+    }
     let after: string[] | null = null;
     let rows = 0;
     for (;;) {
