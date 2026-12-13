@@ -20,11 +20,14 @@ const labels = stage
   : {};
 
 const value = (key, n) => {
+  if (typeof n === "string") return n;
   if (key === "months" || key === "years") {
     if (n == null) return key === "years" ? labels.over100 : labels.never;
     return String(Math.ceil(n));
   }
-  if (key === "covered") return (Number(n) || 0).toFixed(1);
+  if (key === "covered" || key === "breakEven") return (Number(n) || 0).toFixed(1);
+  if (key === "yield" || key === "cashOnCash" || key === "netPct")
+    return `${(Number(n) || 0).toFixed(1)}%`;
   return money.format(Number.isFinite(n) ? n : 0);
 };
 
@@ -62,7 +65,7 @@ const read = (panel) =>
 const render = (panel) => {
   if (panel.dataset.live !== "true") return;
   const id = panel.dataset.calcPanel;
-  const result = compute(id, read(panel));
+  const result = compute(id, read(panel), lang);
   const primary = result.rows[result.primary];
   const primaryEl = panel.querySelector("[data-calc-primary]");
   if (primaryEl)

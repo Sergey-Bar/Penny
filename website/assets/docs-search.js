@@ -392,4 +392,11 @@ if (input && results) {
       focusSearch();
     }
   });
+  // WebSite SearchAction and shareable links: docs.html?q=... opens with the query already running.
+  const initialQuery = new URLSearchParams(location.search).get("q");
+  if (initialQuery) {
+    input.value = initialQuery;
+    if (suggest) suggest.hidden = true;
+    void run();
+  }
 }
