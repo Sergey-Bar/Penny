@@ -2560,15 +2560,13 @@ for (const file of new Set(built))
     map = map.replace("</urlset>", entry + "</urlset>");
   }
 // The flat calculator URLs are noindex redirects now; their canonical pages own the sitemap.
+const flatCalculatorUrls = new Set();
 for (const c of CALCULATORS)
-  for (const dir of ["", "en/"]) {
-    const loc = `${ORIGIN}${dir}calculator-${c.id}.html`;
-    const escaped = loc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    map = map.replace(
-      new RegExp(`  <url>\\n    <loc>${escaped}</loc>[\\s\\S]*?  </url>\\n`, "g"),
-      "",
-    );
-  }
+  for (const dir of ["", "en/"]) flatCalculatorUrls.add(`${ORIGIN}${dir}calculator-${c.id}.html`);
+map = map.replace(/(<url>\r?\n[\s\S]*?<\/url>\r?\n?)/g, (block) => {
+  const loc = block.match(/<loc>([^<]+)<\/loc>/)?.[1];
+  return loc && flatCalculatorUrls.has(loc) ? "" : block;
+});
 // Every entry carries a lastmod; a sitemap without a freshness signal is only half a sitemap.
 map = map.replace(
   /(<url>\r?\n\s*<loc>[^<]+<\/loc>\r?\n)(?!\s*<lastmod>)/g,

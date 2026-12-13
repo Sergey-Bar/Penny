@@ -85,8 +85,19 @@ const esc = (value) =>
     .replaceAll('"', "&quot;");
 
 const plain = (html) =>
-  String(html)
-    .replace(/<[^>]*>/g, "")
+  [...String(html)]
+    .reduce(
+      (state, character) =>
+        character === "<"
+          ? { ...state, tag: true }
+          : character === ">"
+            ? { ...state, tag: false }
+            : state.tag
+              ? state
+              : { ...state, out: state.out + character },
+      { out: "", tag: false },
+    )
+    .out.replace(/&amp;/g, "&")
     .trim();
 
 const clip = (text, max = 165) => {
