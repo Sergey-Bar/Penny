@@ -5,6 +5,9 @@
     "node": ">=22"
   },
   "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "predev": "npm run security:deps",
     "dev": "next dev -H 127.0.0.1 -p 3000",
@@ -61,6 +64,19 @@
     "health:report": "node scripts/qa/code-health.mjs",
     "check:release": "node scripts/release/check.mjs",
     "release:notes": "node scripts/release/check.mjs --notes",
+    "v3:inventory": "node scripts/v3/inventory.mjs",
+    "check:v3:inventory": "node scripts/v3/inventory.mjs --check",
+    "v3:baseline": "node scripts/v3/generate-baseline.mjs",
+    "check:v3:baseline": "node scripts/v3/generate-baseline.mjs --check",
+    "check:v3:phase0": "node scripts/v3/check-phase0.mjs",
+    "test:v3": "vitest run --project v3",
+    "v3:db:migrate": "tsx packages/db/src/cli/migrate.ts",
+    "v3:db:bootstrap": "tsx packages/db/src/cli/bootstrap.ts",
+    "v3:db:seed": "tsx packages/db/src/cli/seed.ts",
+    "v3:db:etl": "tsx packages/db/src/cli/etl.ts",
+    "v3:db:verify": "tsx packages/db/src/cli/verify.ts",
+    "v3:upgrade": "tsx packages/db/src/cli/upgrade.ts",
+    "v3:sync": "tsx packages/db/src/cli/sync-server.ts",
     "sync:tokens": "node scripts/sync-tokens.mjs",
     "check:test-focus": "node scripts/check-test-focus.mjs",
     "check:encoding": "node scripts/check-encoding.mjs",
@@ -203,10 +219,12 @@
     "happy-dom": "21.0.4",
     "knip": "6.48.0",
     "openapi-diff": "0.24.1",
+    "pg": "8.23.1",
     "prettier": "3.10.1",
     "proxy-agent": "8.0.3",
     "shadcn": "4.23.1",
     "tailwindcss": "4.3.5",
+    "tsx": "4.23.16",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   },

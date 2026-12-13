@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files
 .env*
+!deploy/v3/.env.example
 !.env.example
 
 # local data (sqlite db, encryption key); the shared benefits catalog is tracked

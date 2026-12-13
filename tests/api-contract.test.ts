@@ -21,6 +21,7 @@ const SKIP: { match: string; reason: string }[] = [
   { match: "/api/currencies", reason: "fetches exchange rates" },
   { match: "/api/setup/bank/test", reason: "launches Chromium to test a bank login" },
   { match: "/api/backup", reason: "writes an archive instead of validating a body" },
+  { match: "/api/v3", reason: "requires the PostgreSQL v3 database; covered by test:v3" },
 ];
 
 const isSkipped = (apiPath: string) => SKIP.some((s) => apiPath.startsWith(s.match));

@@ -8,7 +8,8 @@ const layout = readFileSync("src/app/layout.tsx", "utf8");
 describe("PWA install and offline shell (E9)", () => {
   it("declares a standalone, scoped manifest with icons and shortcuts", () => {
     expect(manifestSource).toContain('display: "standalone"');
-    expect(manifestSource).toContain('start_url: "/"');
+    expect(manifestSource).toMatch(/start_url: startUrl/);
+    expect(manifestSource).toContain('"/v3"');
     expect(manifestSource).toContain('scope: "/"');
     expect(manifestSource).toContain("icon-192.png");
     expect(manifestSource).toContain("icon-maskable-512.png");

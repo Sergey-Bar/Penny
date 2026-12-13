@@ -1,0 +1,428 @@
+import crypto from "node:crypto";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  appliedMigrations,
+  authorizeDevice,
+  bootstrapAppRole,
+  checkPostgresMigrations,
+  createDeviceSession,
+  createAccount,
+  createAsset,
+  createBudget,
+  createGoal,
+  createManualTransaction,
+  createPgClient,
+  decideSyncConflict,
+  ensureWorkspace,
+  getHouseholdSummary,
+  getObligationsSummary,
+  getPipSummary,
+  getPlanSummary,
+  listAccounts,
+  getTodaySummary,
+  getWealthSummary,
+  listCategories,
+  listTransactions,
+  etlAll,
+  revokeDeviceToken,
+  runPostgresMigrations,
+  setTransactionCategory,
+  setTransactionExcluded,
+  startMigrationRun,
+  verifyAll,
+  type SqlClient,
+} from "../../packages/db/src";
+import { createDatabase, dropDatabase, startTestPostgres, type TestPostgres } from "./pg-container";
+import { buildSqliteFixture } from "./fixture";
+
+describe("Penny v3 PostgreSQL schema and ETL", () => {
+  let postgres: TestPostgres;
+  let schemaDb = "";
+  let etlDb = "";
+  let resumeDb = "";
+  let client: SqlClient;
+  let etlClient: SqlClient;
+  let resumeClient: SqlClient;
+
+  beforeAll(async () => {
+    postgres = await startTestPostgres();
+    schemaDb = `penny_v3_schema_${Date.now()}`;
+    const schemaUrl = await createDatabase(postgres.adminUrl, schemaDb);
+    client = createPgClient({ connectionString: schemaUrl, max: 4 });
+    await runPostgresMigrations(client);
+  });
+
+  afterAll(async () => {
+    await client?.close();
+    await etlClient?.close();
+    await resumeClient?.close();
+    if (etlDb) await dropDatabase(postgres.adminUrl, etlDb);
+    if (resumeDb) await dropDatabase(postgres.adminUrl, resumeDb);
+    if (schemaDb) await dropDatabase(postgres.adminUrl, schemaDb);
+    await postgres?.stop();
+  });
+
+  it("applies every migration once and records it", async () => {
+    const status = await checkPostgresMigrations(client);
+    expect(status).toEqual({ ok: true, pending: [], changed: [] });
+    const applied = await appliedMigrations(client);
+    expect(applied.map((migration) => migration.name)).toEqual([
+      "0001_baseline.sql",
+      "0002_views.sql",
+      "0003_rls.sql",
+      "0004_triggers.sql",
+      "0005_etl.sql",
+      "0006_sync.sql",
+      "0007_sync_versions.sql",
+    ]);
+
+    const second = await runPostgresMigrations(client);
+    expect(second.applied).toEqual([]);
+    expect(second.skipped).toHaveLength(7);
+  });
+
+  it("creates the frozen surface plus v3 bookkeeping", async () => {
+    const tables = await client.get<{ n: string }>(
+      `SELECT count(*)::text AS n FROM information_schema.tables
+        WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`,
+    );
+    expect(Number(tables?.n)).toBe(128);
+    const views = await client.get<{ n: string }>(
+      "SELECT count(*)::text AS n FROM information_schema.views WHERE table_schema = 'public'",
+    );
+    expect(Number(views?.n)).toBe(4);
+    const triggers = await client.get<{ n: string }>(
+      `SELECT count(*)::text AS n FROM information_schema.triggers WHERE trigger_schema = 'public'`,
+    );
+    expect(Number(triggers?.n)).toBe(8);
+    const policies = await client.get<{ n: string }>(
+      "SELECT count(*)::text AS n FROM pg_policies WHERE schemaname = 'public'",
+    );
+    expect(Number(policies?.n)).toBe(101);
+  });
+
+  it("uses numeric money, boolean flags, a generated personal amount and deferrable FKs", async () => {
+    const money = await client.get<{
+      data_type: string;
+      numeric_precision: number;
+      numeric_scale: number;
+    }>(
+      `SELECT data_type, numeric_precision, numeric_scale FROM information_schema.columns
+        WHERE table_name = 'transactions' AND column_name = 'charged_amount'`,
+    );
+    expect(money).toMatchObject({ data_type: "numeric", numeric_precision: 18, numeric_scale: 2 });
+
+    const flag = await client.get<{ data_type: string }>(
+      `SELECT data_type FROM information_schema.columns
+        WHERE table_name = 'transactions' AND column_name = 'is_excluded'`,
+    );
+    expect(flag?.data_type).toBe("boolean");
+
+    const generated = await client.get<{ data_type: string; is_generated: string }>(
+      `SELECT data_type, is_generated FROM information_schema.columns
+        WHERE table_name = 'transactions' AND column_name = 'personal_amount'`,
+    );
+    expect(generated).toMatchObject({ data_type: "numeric", is_generated: "ALWAYS" });
+
+    const fk = await client.get<{ condeferrable: boolean }>(
+      `SELECT condeferrable FROM pg_constraint WHERE conname = 'fk_transactions_1'`,
+    );
+    expect(fk?.condeferrable).toBe(true);
+  });
+
+  it("isolates rows by workspace with RLS for the application role", async () => {
+    await bootstrapAppRole(client);
+    await client.query(
+      "INSERT INTO workspaces (id, name, slug) VALUES (1, 'A', 'a'), (2, 'B', 'b')",
+    );
+    await client.query(
+      `INSERT INTO accounts (workspace_id, provider, kind, number, label, currency)
+       VALUES (1, 'bank-a', 'bank', '111', 'A account', 'ILS'),
+              (2, 'bank-b', 'bank', '222', 'B account', 'ILS')`,
+    );
+
+    const visible = await client.transaction(async (tx) => {
+      await tx.query("SET LOCAL ROLE penny_app");
+      await tx.query("SELECT set_config('app.current_workspace', '1', true)");
+      return tx.all<{ workspace_id: string }>(
+        "SELECT workspace_id FROM accounts ORDER BY workspace_id",
+      );
+    });
+    expect(visible).toEqual([{ workspace_id: "1" }]);
+
+    await expect(
+      client.transaction(async (tx) => {
+        await tx.query("SET LOCAL ROLE penny_app");
+        await tx.query("SELECT set_config('app.current_workspace', '1', true)");
+        await tx.query(
+          `INSERT INTO accounts (workspace_id, provider, kind, number, label, currency)
+           VALUES (2, 'bank-c', 'bank', '333', 'Leak', 'ILS')`,
+        );
+      }),
+    ).rejects.toThrow(/row-level security/i);
+  });
+
+  it("creates, authorizes and revokes a scoped device token", async () => {
+    const deviceId = crypto.randomUUID();
+    const session = await client.transaction(async (tx) => {
+      await tx.query("SELECT set_config('app.current_workspace', '1', true)");
+      return createDeviceSession(tx, {
+        workspaceId: 1,
+        deviceId,
+        name: "Test phone",
+        platform: "ios",
+        publicKey: Buffer.from("test-public-key"),
+        keyId: "key-1",
+        scopes: ["sync:read", "sync:write"],
+      });
+    });
+
+    await expect(authorizeDevice(client, session.token)).resolves.toMatchObject({
+      workspaceId: "1",
+      deviceId,
+      scopes: ["sync:read", "sync:write"],
+    });
+    await expect(authorizeDevice(client, "pnd_not-a-token")).resolves.toBeNull();
+
+    await expect(revokeDeviceToken(client, session.token)).resolves.toBe(true);
+    await expect(authorizeDevice(client, session.token)).resolves.toBeNull();
+
+    expect(
+      decideSyncConflict({ entityType: "transactions", baseVersion: 1, serverVersion: 2 }),
+    ).toBe("review");
+    expect(
+      decideSyncConflict({ entityType: "workspace_theme", baseVersion: 1, serverVersion: 2 }),
+    ).toBe("apply");
+  });
+
+  it("copies a SQLite fixture, rounds money once and verifies counts and checksums", async () => {
+    etlDb = `penny_v3_etl_${Date.now()}`;
+    const etlUrl = await createDatabase(postgres.adminUrl, etlDb);
+    etlClient = createPgClient({ connectionString: etlUrl, max: 4 });
+    await runPostgresMigrations(etlClient);
+
+    const sqlite = buildSqliteFixture();
+    try {
+      const report = await etlAll(etlClient, sqlite, { source: "sqlite:fixture" });
+      const transactions = report.tables.find((table) => table.table === "transactions");
+      expect(transactions?.inserted).toBe(1);
+      expect(report.missingSourceTables).not.toContain("transactions");
+
+      const money = await etlClient.get<{ charged_amount: string }>(
+        "SELECT charged_amount::text FROM transactions WHERE id = 1",
+      );
+      expect(money?.charged_amount).toBe("-12.35");
+
+      const flags = await etlClient.get<{ is_excluded: boolean; needs_review: boolean }>(
+        "SELECT is_excluded, needs_review FROM transactions WHERE id = 1",
+      );
+      expect(flags).toEqual({ is_excluded: false, needs_review: false });
+
+      const reasons = await etlClient.get<{ reasons: unknown }>(
+        "SELECT category_reasons_json AS reasons FROM transactions WHERE id = 1",
+      );
+      expect(reasons?.reasons).toEqual({ why: "weekly shop" });
+
+      const verification = await verifyAll(etlClient, sqlite);
+      expect(verification.mismatches).toEqual([]);
+      expect(verification.ok).toBe(true);
+
+      const second = await etlAll(etlClient, sqlite, { source: "sqlite:fixture" });
+      const secondTransactions = second.tables.find((table) => table.table === "transactions");
+      expect(secondTransactions?.inserted).toBe(0);
+
+      const next = await etlClient.get<{ n: string }>(
+        "SELECT nextval(pg_get_serial_sequence('transactions', 'id'))::text AS n",
+      );
+      expect(Number(next?.n)).toBe(2);
+    } finally {
+      sqlite.close();
+    }
+  });
+
+  it("reads and writes the core v3 repositories on Postgres", async () => {
+    const boot = await ensureWorkspace(etlClient, {
+      name: "Fresh install",
+      slug: `fresh-${Date.now()}`,
+      profileName: "Owner",
+    });
+    expect(boot.workspaceId).toBeTruthy();
+    expect(boot.profileId).toBeTruthy();
+    expect(boot.categoriesCreated).toBeGreaterThan(0);
+    expect((await listCategories(etlClient, boot.workspaceId)).length).toBe(boot.categoriesCreated);
+
+    const summary = await getTodaySummary(etlClient, "1", {
+      from: "2026-01-01",
+      to: "2026-01-31",
+    });
+    expect(summary.accounts).toHaveLength(1);
+    expect(summary.month.income).toBe("0.00");
+    expect(summary.month.expense).toBe("12.35");
+    expect(summary.month.net).toBe("-12.35");
+    expect(summary.netWorth).toBe("12.35");
+
+    const plan = await getPlanSummary(etlClient, "1", "2026-01");
+    expect(plan).toMatchObject({ period: "2026-01", budgetsTotal: "0", lines: [] });
+    const wealth = await getWealthSummary(etlClient, "1");
+    expect(wealth).toMatchObject({
+      accounts: "12.35",
+      assets: "0.00",
+      liabilities: "0.00",
+      netWorth: "12.35",
+      holdings: 0,
+    });
+    const obligations = await getObligationsSummary(etlClient, "1");
+    expect(obligations).toMatchObject({
+      lent: "0",
+      borrowed: "0",
+      insuranceCount: 0,
+      commitmentsCount: 0,
+    });
+    const household = await getHouseholdSummary(etlClient, "1");
+    expect(household.profiles).toHaveLength(1);
+    expect(household.profiles[0]).toMatchObject({ name: "Owner" });
+    const pip = await getPipSummary(etlClient, "1");
+    expect(pip).toMatchObject({ threads: 0, lastThreadAt: null });
+
+    const list = await listTransactions(etlClient, "1", { from: "2026-01-01", to: "2026-01-31" });
+    expect(list.total).toBe(1);
+    expect(list.transactions[0]).toMatchObject({
+      description: "Supermarket",
+      chargedAmount: "-12.35",
+      categoryName: "Groceries",
+      isExcluded: false,
+    });
+
+    expect(await setTransactionCategory(etlClient, "1", 1, 2)).toBe(true);
+    const updated = await etlClient.get<{ category_id: string; needs_review: boolean }>(
+      "SELECT category_id::text AS category_id, needs_review FROM transactions WHERE id = 1",
+    );
+    expect(updated).toEqual({ category_id: "2", needs_review: false });
+
+    expect(await setTransactionExcluded(etlClient, "1", 1, true)).toBe(true);
+    const hidden = await listTransactions(etlClient, "1", { hidden: true });
+    expect(hidden.total).toBe(1);
+
+    const audit = await etlClient.get<{ n: string }>(
+      "SELECT count(*)::text AS n FROM audit_log WHERE entity_type = 'transactions'",
+    );
+    expect(Number(audit?.n)).toBe(2);
+
+    const accounts = await listAccounts(etlClient, "1");
+    expect(accounts).toHaveLength(1);
+    const created = await createManualTransaction(etlClient, "1", {
+      accountNumber: "123",
+      date: "2026-02-01",
+      description: "Manual entry",
+      amount: "25.00",
+      kind: "expense",
+      categoryId: 1,
+    });
+    expect(created.id).toBeGreaterThan(0);
+    const afterManual = await listTransactions(etlClient, "1", { search: "Manual entry" });
+    expect(afterManual.total).toBe(1);
+    expect(afterManual.transactions[0]).toMatchObject({
+      chargedAmount: "-25.00",
+      description: "Manual entry",
+    });
+    const auditAfter = await etlClient.get<{ n: string }>(
+      "SELECT count(*)::text AS n FROM audit_log WHERE entity_type = 'transactions'",
+    );
+    expect(Number(auditAfter?.n)).toBe(3);
+
+    const cash = await createAccount(etlClient, "1", {
+      label: "Cash",
+      kind: "bank",
+      currency: "ILS",
+    });
+    expect(cash).toMatchObject({ label: "Cash", kind: "bank", currency: "ILS" });
+    await createManualTransaction(etlClient, "1", {
+      accountNumber: cash.number,
+      date: "2026-02-02",
+      description: "Cash expense",
+      amount: "10.00",
+      kind: "expense",
+      categoryId: 1,
+    });
+    expect(await listAccounts(etlClient, "1")).toHaveLength(2);
+    const wealthAfter = await getWealthSummary(etlClient, "1");
+    expect(wealthAfter.accounts).toBe("2.35");
+    expect(wealthAfter.netWorth).toBe("2.35");
+
+    const goal = await createGoal(etlClient, "1", {
+      name: "Trip",
+      targetAmount: "5000.00",
+      targetDate: "2027-01-01",
+    });
+    expect(goal.id).toBeGreaterThan(0);
+    const planAfter = await getPlanSummary(etlClient, "1", "2026-01");
+    expect(planAfter.goals).toMatchObject({ count: 1, target: "5000.00", saved: "0.00" });
+
+    const asset = await createAsset(etlClient, "1", { name: "Car", value: "90000.00" });
+    expect(asset.id).toBeGreaterThan(0);
+    const wealthWithAsset = await getWealthSummary(etlClient, "1");
+    expect(wealthWithAsset.assets).toBe("90000.00");
+    expect(wealthWithAsset.netWorth).toBe("90002.35");
+
+    const budget = await createBudget(etlClient, "1", {
+      categoryId: 1,
+      monthlyAmount: "1200.00",
+      period: "2026-01",
+    });
+    expect(budget.budgetId).toBeGreaterThan(0);
+    const planWithBudget = await getPlanSummary(etlClient, "1", "2026-01");
+    expect(planWithBudget.budgetsTotal).toBe("1200.00");
+    expect(planWithBudget.lines).toHaveLength(1);
+    expect(planWithBudget.lines[0]).toMatchObject({ categoryId: 1, amount: "1200.00" });
+  });
+
+  it("resumes a failed ETL from the last table checkpoint", async () => {
+    resumeDb = `penny_v3_resume_${Date.now()}`;
+    const resumeUrl = await createDatabase(postgres.adminUrl, resumeDb);
+    resumeClient = createPgClient({ connectionString: resumeUrl, max: 4 });
+    await runPostgresMigrations(resumeClient);
+
+    const runId = await startMigrationRun(resumeClient, "sqlite:fixture", "postgres");
+    const sqlite = buildSqliteFixture();
+    let firstTable = "";
+    try {
+      await expect(
+        etlAll(resumeClient, sqlite, {
+          source: "sqlite:fixture",
+          resumeRunId: runId,
+          onTableDone: (result) => {
+            if (result.inserted === 0) return;
+            firstTable = result.table;
+            throw new Error("simulated crash");
+          },
+        }),
+      ).rejects.toThrow("simulated crash");
+
+      const checkpoints = await resumeClient.all<{ table_name: string; rows_copied: string }>(
+        "SELECT table_name, rows_copied::text AS rows_copied FROM migration_checkpoints WHERE run_id = $1",
+        [runId],
+      );
+      expect(firstTable).not.toBe("");
+      const failedTable = checkpoints.find((checkpoint) => checkpoint.table_name === firstTable);
+      expect(failedTable).toBeDefined();
+      expect(Number(failedTable?.rows_copied)).toBeGreaterThan(0);
+
+      const resumed = await etlAll(resumeClient, sqlite, {
+        source: "sqlite:fixture",
+        resumeRunId: runId,
+      });
+      expect(resumed.runId).toBe(runId);
+      const verification = await verifyAll(resumeClient, sqlite);
+      expect(verification.mismatches).toEqual([]);
+      expect(verification.ok).toBe(true);
+
+      const run = await resumeClient.get<{ status: string }>(
+        "SELECT status FROM migration_runs WHERE id = $1",
+        [runId],
+      );
+      expect(run?.status).toBe("completed");
+    } finally {
+      sqlite.close();
+    }
+  });
+});

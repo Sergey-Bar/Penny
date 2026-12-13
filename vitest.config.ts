@@ -30,7 +30,7 @@ export default defineConfig({
         test: {
           name: "unit",
           include: ["tests/**/*.test.ts"],
-          exclude: ["tests/components/**", "tests/fuzz/**"],
+          exclude: ["tests/components/**", "tests/fuzz/**", "tests/v3/**"],
           environment: "node",
           setupFiles: ["tests/setup-data-dir.ts"],
           testTimeout,
@@ -58,6 +58,18 @@ export default defineConfig({
           setupFiles: ["tests/setup-data-dir.ts"],
           testTimeout,
           hookTimeout,
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "v3",
+          include: ["tests/v3/**/*.test.ts"],
+          environment: "node",
+          setupFiles: ["tests/setup-data-dir.ts"],
+          testTimeout: 180_000,
+          hookTimeout: 180_000,
+          fileParallelism: false,
         },
       },
     ],

@@ -1,18 +1,26 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": [
-    "scripts/**/*.{mjs,cjs,js,ts}",
-    "desktop/**/*.{cjs,mjs,js}",
-    "tests/**/*.{ts,tsx}",
-    "e2e/**/*.{ts,tsx}"
-  ],
-  "project": [
-    "src/**/*.{ts,tsx}",
-    "scripts/**/*.{mjs,cjs,js,ts}",
-    "desktop/**/*.{cjs,mjs,js}",
-    "tests/**/*.{ts,tsx}",
-    "e2e/**/*.{ts,tsx}"
-  ],
+  "workspaces": {
+    ".": {
+      "entry": [
+        "scripts/**/*.{mjs,cjs,js,ts}",
+        "desktop/**/*.{cjs,mjs,js}",
+        "tests/**/*.{ts,tsx}",
+        "e2e/**/*.{ts,tsx}"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx}",
+        "scripts/**/*.{mjs,cjs,js,ts}",
+        "desktop/**/*.{cjs,mjs,js}",
+        "tests/**/*.{ts,tsx}",
+        "e2e/**/*.{ts,tsx}"
+      ]
+    },
+    "packages/*": {
+      "entry": ["src/index.ts"],
+      "project": ["src/**/*.ts"]
+    }
+  },
   "ignoreDependencies": [
     "tailwindcss",
     "tw-animate-css",

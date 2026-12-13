@@ -16,6 +16,8 @@ export const dynamic = "force-dynamic";
 
 /** The only Home. `?view=today|focus|full` selects the saved view; old /today and /focus redirect here. */
 export default async function Home({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
+  // A fresh v3 install is a PostgreSQL app; it must not touch the legacy SQLite workspace first.
+  if (process.env.PENNY_V3 === "1") redirect("/v3");
   // A new install (or one that stopped half way) goes to first-run onboarding; it can be skipped from there.
   const workspaceId = await activeWorkspaceId();
   if (onboardingStep(workspaceId)) redirect("/setup");
