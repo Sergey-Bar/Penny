@@ -8,15 +8,15 @@ tax return or investment advice.
 
 ## What runs today
 
-| Area | Module | Rules and tests |
-| --- | --- | --- |
-| Israeli tax 2026 | `packages/core/src/tax.ts` | Monthly brackets, credit point, §45A pension credit, employee and self-employed National Insurance, capital gains + 3% surtax, dividends, 10% rental track, one annual `taxCenter` total. Constants come from `packages/core/src/il.ts`. |
-| Pension layer | `packages/core/src/pension.ts` | Monthly-compounded pension projection with balance fee, annuity factor and monthly annuity, §9(7a) severance caps, six-year study-fund liquidity, retirement-income gap. |
-| Monte Carlo | `packages/core/src/monte-carlo.ts` | Seeded Mulberry32 + Box-Muller, monthly normal returns, p10/p25/p50/p75/p90, mean, goal probability and real median. The same seed and inputs always return the same result. |
-| Daily analytics | `packages/core/src/daily-analytics.ts` | Filled daily series, spend/income split, 30-day burn rate, month-end projection, runway days, category/payee ranking and >2σ spend anomalies. The v3 Today page feeds it real Postgres transactions. |
-| Safe to spend | `packages/core/src/safe-to-spend.ts` | Existing rule kept as the only spendable-cash calculation; tax and projections do not create a second number. |
-| Penny Glass | `packages/design/src/glass.ts` | Light/dark translucent surfaces, a solid fallback that is always painted first, CSS variables and a contrast-tested text color. |
-| Feature flags | `src/lib/feature-flag-registry.ts` | 15 named gates with env names, defaults, owner and gate description; the server resolves workspace → env → default. |
+| Area             | Module                                 | Rules and tests                                                                                                                                                                                                                          |
+| ---------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Israeli tax 2026 | `packages/core/src/tax.ts`             | Monthly brackets, credit point, §45A pension credit, employee and self-employed National Insurance, capital gains + 3% surtax, dividends, 10% rental track, one annual `taxCenter` total. Constants come from `packages/core/src/il.ts`. |
+| Pension layer    | `packages/core/src/pension.ts`         | Monthly-compounded pension projection with balance fee, annuity factor and monthly annuity, §9(7a) severance caps, six-year study-fund liquidity, retirement-income gap.                                                                 |
+| Monte Carlo      | `packages/core/src/monte-carlo.ts`     | Seeded Mulberry32 + Box-Muller, monthly normal returns, p10/p25/p50/p75/p90, mean, goal probability and real median. The same seed and inputs always return the same result.                                                             |
+| Daily analytics  | `packages/core/src/daily-analytics.ts` | Filled daily series, spend/income split, 30-day burn rate, month-end projection, runway days, category/payee ranking and >2σ spend anomalies. The v3 Today page feeds it real Postgres transactions.                                     |
+| Safe to spend    | `packages/core/src/safe-to-spend.ts`   | Existing rule kept as the only spendable-cash calculation; tax and projections do not create a second number.                                                                                                                            |
+| Penny Glass      | `packages/design/src/glass.ts`         | Light/dark translucent surfaces, a solid fallback that is always painted first, CSS variables and a contrast-tested text color.                                                                                                          |
+| Feature flags    | `src/lib/feature-flag-registry.ts`     | 15 named gates with env names, defaults, owner and gate description; the server resolves workspace → env → default.                                                                                                                      |
 
 The UI at `/v3/planning` uses those modules directly in the browser. It has no API route, no upload
 and no server call for the numbers. Russian users see the English fallback until the native review

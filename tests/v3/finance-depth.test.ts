@@ -20,6 +20,8 @@ import {
 } from "@penny/core/pension";
 import { monteCarlo } from "@penny/core/monte-carlo";
 import { dailyAnalytics } from "@penny/core/daily-analytics";
+import { money } from "@penny/core/money";
+import { safeToSpend } from "@penny/core/safe-to-spend";
 import { darkGlass, glassCssVariables, glassSurfaceCss, lightGlass } from "@penny/design/glass";
 import { contrastRatio, meetsWcag } from "@penny/design/contrast";
 
@@ -154,6 +156,46 @@ describe("pension layer", () => {
     expect(income.totalMonthly).toBeGreaterThan(0);
     expect(income.gapMonthly).toBeGreaterThan(0);
     expect(income.fundedPct).toBeLessThan(100);
+  });
+});
+
+describe("safe to spend", () => {
+  it("protects commitments, the buffer and goals before dividing by days", () => {
+    const result = safeToSpend({
+      income: money("ILS", 1_000_000n),
+      committed: money("ILS", 400_000n),
+      buffer: money("ILS", 100_000n),
+      goals: money("ILS", 200_000n),
+      daysRemaining: 10,
+    });
+    expect(result.available.minor).toBe(300_000n);
+    expect(result.perDay.minor).toBe(30_000n);
+    expect(result.overspent).toBe(false);
+  });
+
+  it("returns zero instead of a negative spendable amount", () => {
+    const result = safeToSpend({
+      income: money("ILS", 500_000n),
+      committed: money("ILS", 600_000n),
+      buffer: money("ILS", 0n),
+      goals: money("ILS", 0n),
+      daysRemaining: 7,
+    });
+    expect(result.available.minor).toBe(0n);
+    expect(result.perDay.minor).toBe(0n);
+    expect(result.overspent).toBe(true);
+  });
+
+  it("rejects a zero-day window", () => {
+    expect(() =>
+      safeToSpend({
+        income: money("ILS", 1n),
+        committed: money("ILS", 0n),
+        buffer: money("ILS", 0n),
+        goals: money("ILS", 0n),
+        daysRemaining: 0,
+      }),
+    ).toThrow(/positive integer/);
   });
 });
 
