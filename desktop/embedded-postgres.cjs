@@ -199,7 +199,7 @@ function createEmbeddedPostgres(options = {}) {
       }
 
       const port = options.port ?? (await freePort());
-      const socketOption = process.platform === "win32" ? "" : " -c unix_socket_directories=''";
+      const socketOption = platform === "win32" ? "" : " -c unix_socket_directories=''";
       const start = runner(
         dir,
         "pg_ctl",

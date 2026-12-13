@@ -95,6 +95,7 @@ export class UpgradeRunner {
   private journalPath: string | null;
   private copyStartedAt = 0;
   private tableRows = new Map<string, number>();
+  private sourceDb: Database.Database | null = null;
 
   constructor(options: UpgradeRunnerOptions) {
     this.options = options;
@@ -199,6 +200,10 @@ export class UpgradeRunner {
   }
 
   async close(): Promise<void> {
+    if (this.sourceDb) {
+      this.sourceDb.close();
+      this.sourceDb = null;
+    }
     if (this.ownsClient) await this.client.close();
   }
 
@@ -286,8 +291,10 @@ export class UpgradeRunner {
           },
         });
         this.emit({ type: "COPY_OK", at: new Date().toISOString() });
-      } finally {
+        this.sourceDb = db;
+      } catch (error) {
         db.close();
+        throw error;
       }
     } catch (error) {
       this.fail("COPY_FAILED", error, false, true);
@@ -295,9 +302,12 @@ export class UpgradeRunner {
   }
 
   private async verify(): Promise<void> {
-    const db = new Database(this.options.sourcePath, { readonly: true, fileMustExist: true });
+    const db =
+      this.sourceDb ??
+      new Database(this.options.sourcePath, { readonly: true, fileMustExist: true });
+    const owned = !this.sourceDb;
     try {
-      if (this.options.sourceKey) db.pragma(`key = "x'${this.options.sourceKey}"`);
+      if (owned && this.options.sourceKey) db.pragma(`key = "x'${this.options.sourceKey}"`);
       const report = await verifyAll(this.client, db);
       if (!report.ok) {
         this.emit({
@@ -320,7 +330,7 @@ export class UpgradeRunner {
     } catch (error) {
       this.fail("VERIFY_FAILED", error, true, true);
     } finally {
-      db.close();
+      if (owned) db.close();
     }
   }
 

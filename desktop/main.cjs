@@ -2,7 +2,6 @@
 // No Node install, no terminal. Data lives in the per-user app folder; scrapers use the installed Chrome or Edge.
 const { app, BrowserWindow, shell, dialog } = require("electron");
 const { spawn } = require("node:child_process");
-const crypto = require("node:crypto");
 const fs = require("node:fs");
 const net = require("node:net");
 const path = require("node:path");
@@ -152,8 +151,9 @@ async function start() {
       return app.quit();
     }
   }
-  const bootstrapToken = crypto.randomBytes(24).toString("hex");
   const migrationsDir = path.join(serverDir, "packages", "db", "migrations-postgres");
+  const legacySqlite = path.join(dataDir, "penny.db");
+  const legacyEnv = fs.existsSync(legacySqlite) ? { PENNY_LEGACY_SQLITE_PATH: legacySqlite } : {};
 
   server = spawn(process.execPath, [entry], {
     cwd: serverDir,
@@ -171,7 +171,8 @@ async function start() {
       PENNY_DATABASE_URL: databaseUrl,
       PENNY_V3: "1",
       PENNY_WORKSPACE_ID: process.env.PENNY_WORKSPACE_ID ?? "1",
-      PENNY_BOOTSTRAP_TOKEN: bootstrapToken,
+      PENNY_V3_BOOTSTRAP: "1",
+      ...legacyEnv,
       ...(fs.existsSync(migrationsDir) ? { PENNY_V3_MIGRATIONS_DIR: migrationsDir } : {}),
       ...(browser ? { PUPPETEER_EXECUTABLE_PATH: browser } : {}),
     },
@@ -230,39 +231,32 @@ async function start() {
   await win.loadURL(loadingPage());
   win.show();
 
-  if (!(await waitFor(`${url}/api/health`))) {
+  if (!(await waitFor(`${url}/api/health`, 600000))) {
     dialog.showErrorBox("Penny", "Penny did not start in time. Try opening it again.");
     return app.quit();
   }
-  if (!(await bootstrapV3(url, bootstrapToken))) return app.quit();
+  await showMigrationNotice();
   await warnOnVersionMismatch(url);
   await win.loadURL(url);
 }
 
-/** Applies the v3 schema and creates the first workspace before the first page renders. */
-async function bootstrapV3(base, token) {
+/** Shows the one-time result of a successful legacy import. */
+async function showMigrationNotice() {
   try {
-    const response = await fetch(`${base}/api/v3/bootstrap`, {
-      method: "POST",
-      headers: {
-        "x-penny-bootstrap": token,
-        origin: base,
-        referer: `${base}/v3`,
-      },
-      signal: AbortSignal.timeout(120_000),
+    const file = path.join(dataDir, "migration", "status.json");
+    const stat = fs.statSync(file);
+    if (Date.now() - stat.mtimeMs > 10 * 60 * 1000) return;
+    const status = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (status.status !== "migrated") return;
+    await dialog.showMessageBox({
+      type: "info",
+      title: "Penny 3.0",
+      message: "הנתונים מ-Penny 2.x הועברו ל-PostgreSQL.",
+      detail: `${status.migration?.tables ?? 0} טבלאות, ${status.migration?.inserted ?? 0} רשומות. גיבוי נשמר בתיקיית הגיבויים.`,
+      buttons: ["המשך"],
     });
-    if (!response.ok) {
-      throw new Error(`${response.status}: ${(await response.text()).slice(0, 500)}`);
-    }
-    const result = await response.json();
-    console.info("[desktop] v3 ready", result);
-    return true;
-  } catch (error) {
-    dialog.showErrorBox(
-      "Penny",
-      `Penny could not prepare its database. ${error instanceof Error ? error.message : error}`,
-    );
-    return false;
+  } catch {
+    // A fresh install has no status file.
   }
 }
 

@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import type Database from "better-sqlite3";
 import type { SqlClient } from "../client";
 import { targetTables, type TargetColumn } from "./sqlite";
+import { canonicalIsraelTimestamp } from "./time";
 
 export interface TableCount {
   table: string;
@@ -47,15 +48,27 @@ function canonicalJson(value: unknown): string {
   return JSON.stringify(value);
 }
 
-function canonicalTimestamp(value: unknown): string {
-  if (value instanceof Date) return value.toISOString();
+const ETL_ONLY_TABLES = new Set([
+  "_migrations",
+  "migration_runs",
+  "migration_checkpoints",
+  "devices",
+  "device_tokens",
+  "sync_changes",
+  "sync_cursors",
+  "sync_conflicts",
+  "sync_entities",
+]);
+
+function canonicalDate(value: unknown): string {
   const text = String(value).trim();
-  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/.test(text)) {
-    const parsed = new Date(`${text.replace(" ", "T")}Z`);
-    if (!Number.isNaN(parsed.getTime())) return parsed.toISOString();
-  }
-  const parsed = new Date(text);
-  return Number.isNaN(parsed.getTime()) ? text : parsed.toISOString();
+  if (/^\d{4}-\d{2}$/.test(text)) return `${text}-01`;
+  if (/^\d{4}$/.test(text)) return `${text}-01-01`;
+  return text.slice(0, 10);
+}
+
+function canonicalTimestamp(value: unknown): string {
+  return canonicalIsraelTimestamp(value);
 }
 
 export function canonicalValue(column: TargetColumn, value: unknown): string {
@@ -81,7 +94,7 @@ export function canonicalValue(column: TargetColumn, value: unknown): string {
         ? value.toString("hex")
         : Buffer.from(String(value)).toString("hex");
     case "date":
-      return value instanceof Date ? value.toISOString().slice(0, 10) : String(value).slice(0, 10);
+      return value instanceof Date ? value.toISOString().slice(0, 10) : canonicalDate(value);
     case "timestamp with time zone":
     case "timestamp without time zone":
       return canonicalTimestamp(value);
@@ -106,7 +119,9 @@ export async function verifyCounts(
       .all()
       .map((row) => (row as { name: string }).name),
   );
-  const wanted = tables ?? targets.map((table) => table.name);
+  const wanted = (tables ?? targets.map((table) => table.name)).filter(
+    (table) => !ETL_ONLY_TABLES.has(table),
+  );
   const results: TableCount[] = [];
   for (const table of wanted) {
     if (!sourceTables.has(table)) continue;
