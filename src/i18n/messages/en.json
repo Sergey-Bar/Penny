@@ -6795,6 +6795,8 @@
     "allowanceRecipientUnknown": "Child allowance recipient not set"
   },
   "manualTxn": {
+      "shareTitle": "Save a shared charge",
+      "shareLead": "Review the details, choose an account and save. Nothing is saved until you confirm.",
     "payback": "Payback or refund",
     "paybackHint": "When a friend pays you back (a Bit credit, say), linking the two rows takes the credit out of income and reduces the expense instead.",
     "paybackPick": "Choose the matching transaction",
@@ -9364,6 +9366,14 @@
     "plan": "Plan",
     "planning": "Financial planning",
     "planningLead": "Tax center, pension and retirement, and Monte Carlo ranges in one place. Estimates only, not advice.",
+    "dailyTitle": "Daily spend",
+    "dailyLead": "Daily pace, month-end projection and what went off pattern.",
+    "dailyBurn": "Average daily spend (30 days)",
+    "dailyProjected": "Month-end projection",
+    "dailyAnomalies": "Unusual days",
+    "dailyTop": "Where the money went",
+    "dailyEmpty": "No transactions this month yet.",
+    "dailyChart": "Spend by day",
     "wealth": "Wealth",
     "obligations": "Obligations",
     "household": "Household",

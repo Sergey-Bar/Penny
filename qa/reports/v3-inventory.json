@@ -5142,7 +5142,7 @@
     ]
   },
   "pages": {
-    "pageCount": 124,
+    "pageCount": 125,
     "redirectCount": 9,
     "pages": [
       {
@@ -5983,6 +5983,14 @@
         "redirects": [
           "/"
         ],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/share",
+        "file": "src/app/share/page.tsx",
+        "redirect": null,
+        "redirects": [],
         "redirectOnly": false,
         "dynamic": false
       },

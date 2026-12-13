@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { formatMoney, formatPercent } from "@/lib/money";
 import { useLocale, useTranslations } from "next-intl";
 import { monteCarlo } from "@penny/core/monte-carlo";
 import { projectPension, retirementIncome, severanceEstimate } from "@penny/core/pension";
@@ -66,20 +67,8 @@ function Section({
 export function PlanningLab() {
   const t = useTranslations("planningLab");
   const locale = useLocale();
-  const numberLocale = locale === "he" ? "he-IL" : locale === "ru" ? "ru-RU" : "en-US";
-  const money = useMemo(
-    () =>
-      new Intl.NumberFormat(numberLocale, {
-        style: "currency",
-        currency: "ILS",
-        maximumFractionDigits: 0,
-      }),
-    [numberLocale],
-  );
-  const pct = useMemo(
-    () => new Intl.NumberFormat(numberLocale, { maximumFractionDigits: 1 }),
-    [numberLocale],
-  );
+  const money = (value: number) => formatMoney(value, { locale });
+  const pct = (value: number) => formatPercent(value, locale);
 
   const [salary, setSalary] = useState({
     grossMonthly: 20_000,
@@ -191,10 +180,10 @@ export function PlanningLab() {
           <NumberField label={t("tax.dividends")} value={dividends} onChange={setDividends} />
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat label={t("tax.grossAnnual")} value={money.format(tax.grossAnnual)} />
-          <Stat label={t("tax.totalTax")} value={money.format(tax.totalTax)} />
-          <Stat label={t("tax.netAnnual")} value={money.format(tax.netAnnual)} />
-          <Stat label={t("tax.effectiveRate")} value={`${pct.format(tax.effectiveRate)}%`} />
+          <Stat label={t("tax.grossAnnual")} value={money(tax.grossAnnual)} />
+          <Stat label={t("tax.totalTax")} value={money(tax.totalTax)} />
+          <Stat label={t("tax.netAnnual")} value={money(tax.netAnnual)} />
+          <Stat label={t("tax.effectiveRate")} value={pct(tax.effectiveRate)} />
         </div>
       </Section>
 
@@ -244,19 +233,13 @@ export function PlanningLab() {
           />
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat
-            label={t("pension.projectedBalance")}
-            value={money.format(pensionProjection.balance)}
-          />
-          <Stat
-            label={t("pension.contributions")}
-            value={money.format(pensionProjection.contributions)}
-          />
-          <Stat label={t("pension.growth")} value={money.format(pensionProjection.growth)} />
-          <Stat label={t("pension.monthlyPension")} value={money.format(income.pensionMonthly)} />
-          <Stat label={t("pension.totalMonthly")} value={money.format(income.totalMonthly)} />
-          <Stat label={t("pension.gap")} value={money.format(income.gapMonthly)} />
-          <Stat label={t("pension.funded")} value={`${pct.format(income.fundedPct)}%`} />
+          <Stat label={t("pension.projectedBalance")} value={money(pensionProjection.balance)} />
+          <Stat label={t("pension.contributions")} value={money(pensionProjection.contributions)} />
+          <Stat label={t("pension.growth")} value={money(pensionProjection.growth)} />
+          <Stat label={t("pension.monthlyPension")} value={money(income.pensionMonthly)} />
+          <Stat label={t("pension.totalMonthly")} value={money(income.totalMonthly)} />
+          <Stat label={t("pension.gap")} value={money(income.gapMonthly)} />
+          <Stat label={t("pension.funded")} value={pct(income.fundedPct)} />
         </div>
         <h3 className="pt-2 text-sm font-semibold">{t("pension.severanceTitle")}</h3>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -283,10 +266,10 @@ export function PlanningLab() {
           />
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat label={t("pension.exempt")} value={money.format(severanceResult.exempt)} />
-          <Stat label={t("pension.taxable")} value={money.format(severanceResult.taxable)} />
-          <Stat label={t("pension.tax")} value={money.format(severanceResult.tax)} />
-          <Stat label={t("pension.net")} value={money.format(severanceResult.net)} />
+          <Stat label={t("pension.exempt")} value={money(severanceResult.exempt)} />
+          <Stat label={t("pension.taxable")} value={money(severanceResult.taxable)} />
+          <Stat label={t("pension.tax")} value={money(severanceResult.tax)} />
+          <Stat label={t("pension.net")} value={money(severanceResult.net)} />
         </div>
       </Section>
 
@@ -332,15 +315,15 @@ export function PlanningLab() {
           />
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat label={t("monteCarlo.p10")} value={money.format(mc.p10)} />
-          <Stat label={t("monteCarlo.p50")} value={money.format(mc.p50)} />
-          <Stat label={t("monteCarlo.p90")} value={money.format(mc.p90)} />
-          <Stat label={t("monteCarlo.realP50")} value={money.format(mc.realP50)} />
+          <Stat label={t("monteCarlo.p10")} value={money(mc.p10)} />
+          <Stat label={t("monteCarlo.p50")} value={money(mc.p50)} />
+          <Stat label={t("monteCarlo.p90")} value={money(mc.p90)} />
+          <Stat label={t("monteCarlo.realP50")} value={money(mc.realP50)} />
           <Stat
             label={t("monteCarlo.goalProbability")}
-            value={mc.goalProbability === null ? "—" : `${pct.format(mc.goalProbability * 100)}%`}
+            value={mc.goalProbability === null ? "—" : pct(mc.goalProbability * 100)}
           />
-          <Stat label={t("monteCarlo.deposited")} value={money.format(mc.deposited)} />
+          <Stat label={t("monteCarlo.deposited")} value={money(mc.deposited)} />
         </div>
         <p className="text-xs text-muted-foreground">{t("monteCarlo.note")}</p>
       </Section>
