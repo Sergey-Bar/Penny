@@ -37,6 +37,11 @@
   offline mutation queue remain open.
 - **Release contract:** app and workspace packages are at `3.0.0`; `docs/qa/v3.0-release.md` is the
   single skip register and explicitly withholds the GA tag.
+- **Desktop Embedded Postgres:** the Windows installer now bundles PostgreSQL 17.12, owns the
+  cluster under the per-user data folder, starts it on loopback, applies the v3 schema through
+  `/api/v3/bootstrap`, creates the first workspace and opens `/v3`. The bootstrap is authenticated
+  with a per-launch token; the app stops the cluster on quit. macOS binaries and the v2->v3 data
+  migration remain open.
 - **Shared packages:** `@penny/core` exact money/date/FX/safe-to-spend; `@penny/contracts` API,
   money and sync Zod schemas; npm workspaces and package-boundary checks.
 - **Fresh-install v3:** no in-place upgrade gate; `PENNY_V3=1` serves the PostgreSQL app at `/v3`,

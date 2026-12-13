@@ -133,6 +133,7 @@ jobs:
       - run: npm run security:deps
       - run: npm run security:signatures
       # Tests run in the gate job; the desktop job only packages the already-tested commit.
+      - run: node scripts/fetch-postgres.mjs
       - run: npm run desktop:build
       - name: Collect the installers
         shell: bash
