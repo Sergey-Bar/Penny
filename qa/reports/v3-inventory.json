@@ -1,0 +1,6214 @@
+{
+  "asOf": "2026-12-13",
+  "source": "src/server/db/migrations replayed into in-memory SQLite; src/app routes; src/lib/navigation.ts",
+  "migrations": 130,
+  "migrationNames": [
+    "001_initial.sql",
+    "002_recommended_model.sql",
+    "003_pastel_categories.sql",
+    "004_budgets.sql",
+    "005_distinct_category_colors.sql",
+    "006_remove_other_category.sql",
+    "007_transfers.sql",
+    "008_kinds.sql",
+    "009_review.sql",
+    "010_brighter_categories.sql",
+    "011_more_categories.sql",
+    "012_budget_mode.sql",
+    "013_workspaces.sql",
+    "014_category_descriptions.sql",
+    "015_ai_confidence_and_corrections.sql",
+    "016_category_hierarchy.sql",
+    "017_seed_category_parents.sql",
+    "018_fees_and_taxes.sql",
+    "019_two_factor.sql",
+    "020_excluded.sql",
+    "020_multiple_bank_credentials.sql",
+    "021_rules.sql",
+    "022_category_spending_type.sql",
+    "023_assets.sql",
+    "024_financial_plan.sql",
+    "025_automation.sql",
+    "026_funds.sql",
+    "027_correction_count.sql",
+    "028_periodic.sql",
+    "029_renewals.sql",
+    "030_tags_owner_cash.sql",
+    "032_property.sql",
+    "033_legacy.sql",
+    "034_settle.sql",
+    "035_workspace_avatar.sql",
+    "036_transaction_edits.sql",
+    "037_financial_control.sql",
+    "038_household_access.sql",
+    "039_control_automation.sql",
+    "040_goal_rule_direction.sql",
+    "041_transaction_tasks.sql",
+    "042_home_is_fixed.sql",
+    "043_loan_deposits_are_transfers.sql",
+    "044_pension_connections.sql",
+    "045_israeli_categories.sql",
+    "046_profiles.sql",
+    "047_household_preferences.sql",
+    "048_category_hierarchy.sql",
+    "049_goal_details.sql",
+    "050_category_family_colors.sql",
+    "051_category_colors_saturated.sql",
+    "052_profile_pip.sql",
+    "053_policy_cover.sql",
+    "054_insurance_module.sql",
+    "055_planned_items.sql",
+    "056_business_share.sql",
+    "057_pension_reports.sql",
+    "058_sheet_imports.sql",
+    "059_payback_links.sql",
+    "060_payback_business_share.sql",
+    "061_payback_share_follows.sql",
+    "062_flow_types.sql",
+    "063_flow_matches.sql",
+    "064_budget_periods.sql",
+    "065_market_watchlist.sql",
+    "066_asset_cost_fx.sql",
+    "067_transaction_receipts.sql",
+    "068_holding_trades.sql",
+    "069_expense_shares.sql",
+    "070_credit_scores.sql",
+    "071_savings_done.sql",
+    "072_balance_drift.sql",
+    "073_israel_days.sql",
+    "074_share_snapshot.sql",
+    "075_max_card_bills.sql",
+    "076_txn_account_amount_index.sql",
+    "077_profile_photo.sql",
+    "078_import_file_name.sql",
+    "079_device_tokens.sql",
+    "080_reconcile.sql",
+    "081_import_v2.sql",
+    "082_backend_jobs.sql",
+    "083_pip.sql",
+    "084_pension_sync_logs.sql",
+    "085_pension_multi_connections.sql",
+    "087_asset_snapshots_details.sql",
+    "088_import_dedup_account_identity.sql",
+    "089_account_balance_identity.sql",
+    "090_insight_state.sql",
+    "091_insurance_claim_status.sql",
+    "092_document_inbox.sql",
+    "093_calendar_reminders.sql",
+    "094_decision_log.sql",
+    "095_document_inbox_ai.sql",
+    "096_home_query_indexes.sql",
+    "098_external_identity.sql",
+    "099_budget_line_meta.sql",
+    "100_payees.sql",
+    "101_transaction_deleted_at.sql",
+    "102_goal_account_links.sql",
+    "103_session_meta.sql",
+    "104_price_alerts.sql",
+    "105_access_ip_attempts.sql",
+    "106_description_source.sql",
+    "107_drop_duplicate_indexes.sql",
+    "108_currency_views.sql",
+    "109_vat_deductible.sql",
+    "110_onboarding_progress.sql",
+    "110_person_loans.sql",
+    "111_demo_workspaces.sql",
+    "112_price_alert_delivery.sql",
+    "113_report_view.sql",
+    "114_flow_trigger_fix.sql",
+    "115_two_factor.sql",
+    "116_vault.sql",
+    "117_vault_metadata.sql",
+    "119_tax_center.sql",
+    "120_ownership_origin.sql",
+    "121_resource_snapshots.sql",
+    "122_external_payments.sql",
+    "123_child_support.sql",
+    "124_care_costs.sql",
+    "125_mcp_drafts.sql",
+    "126_account_shares.sql",
+    "127_managed_persons.sql",
+    "128_asset_expiry.sql",
+    "129_insurance_beneficiary.sql",
+    "130_credential_consent.sql",
+    "131_credential_owner.sql",
+    "132_member_budgets.sql"
+  ],
+  "schema": {
+    "tables": [
+      {
+        "name": "access_attempts",
+        "columns": [
+          "username",
+          "failures",
+          "blocked_until"
+        ],
+        "foreignKeys": [],
+        "indexes": [
+          "sqlite_autoindex_access_attempts_1"
+        ]
+      },
+      {
+        "name": "access_audit",
+        "columns": [
+          "id",
+          "user_id",
+          "action",
+          "workspace_id",
+          "created_at"
+        ],
+        "foreignKeys": [],
+        "indexes": []
+      },
+      {
+        "name": "access_ip_attempts",
+        "columns": [
+          "ip",
+          "failures",
+          "blocked_until"
+        ],
+        "foreignKeys": [],
+        "indexes": [
+          "sqlite_autoindex_access_ip_attempts_1"
+        ]
+      },
+      {
+        "name": "account_aliases",
+        "columns": [
+          "workspace_id",
+          "account_id",
+          "alias",
+          "normalized_alias"
+        ],
+        "foreignKeys": [
+          {
+            "from": "account_id",
+            "table": "accounts",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "sqlite_autoindex_account_aliases_1"
+        ]
+      },
+      {
+        "name": "account_balances",
+        "columns": [
+          "workspace_id",
+          "provider",
+          "account_number",
+          "balance",
+          "updated_at",
+          "drift",
+          "account_id",
+          "source",
+          "as_of"
+        ],
+        "foreignKeys": [
+          {
+            "from": "account_id",
+            "table": "accounts",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_account_balances_account",
+          "idx_account_balances_legacy",
+          "idx_account_balances_workspace"
+        ]
+      },
+      {
+        "name": "account_shares",
+        "columns": [
+          "id",
+          "workspace_id",
+          "account_id",
+          "owner_member_id",
+          "visibility",
+          "updated_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "account_id",
+            "table": "accounts",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_account_shares_workspace",
+          "sqlite_autoindex_account_shares_1"
+        ]
+      },
+      {
+        "name": "accounts",
+        "columns": [
+          "id",
+          "workspace_id",
+          "provider",
+          "kind",
+          "number",
+          "label",
+          "currency",
+          "is_manual",
+          "archived",
+          "created_at",
+          "updated_at",
+          "ownership_share_pct",
+          "origin"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_accounts_number",
+          "idx_accounts_workspace",
+          "sqlite_autoindex_accounts_1"
+        ]
+      },
+      {
+        "name": "app_users",
+        "columns": [
+          "id",
+          "name",
+          "username",
+          "password_hash",
+          "is_admin",
+          "disabled",
+          "totp_secret",
+          "totp_enabled",
+          "totp_last_step",
+          "totp_recovery",
+          "totp_enabled_at"
+        ],
+        "foreignKeys": [],
+        "indexes": [
+          "sqlite_autoindex_app_users_1"
+        ]
+      },
+      {
+        "name": "asset_snapshots",
+        "columns": [
+          "asset_id",
+          "date",
+          "value_ils",
+          "cost_basis_ils",
+          "value_native",
+          "currency"
+        ],
+        "foreignKeys": [
+          {
+            "from": "asset_id",
+            "table": "assets",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "sqlite_autoindex_asset_snapshots_1"
+        ]
+      },
+      {
+        "name": "assets",
+        "columns": [
+          "id",
+          "workspace_id",
+          "name",
+          "type",
+          "currency",
+          "symbol",
+          "quantity",
+          "manual_value",
+          "cost_basis",
+          "liquid",
+          "is_liability",
+          "note",
+          "created_at",
+          "fee_deposit",
+          "fee_balance",
+          "monthly_deposit",
+          "interest_rate",
+          "monthly_payment",
+          "fund_id",
+          "fund_source",
+          "city",
+          "street",
+          "rooms",
+          "size_m2",
+          "purchase_price",
+          "purchase_month",
+          "details",
+          "cost_fx",
+          "ownership_share_pct",
+          "origin",
+          "expires_on"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_assets_workspace"
+        ]
+      },
+      {
+        "name": "audit_log",
+        "columns": [
+          "id",
+          "workspace_id",
+          "actor",
+          "action",
+          "entity_type",
+          "entity_id",
+          "request_id",
+          "before_json",
+          "after_json",
+          "amount_cents",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_audit_workspace_created"
+        ]
+      },
+      {
+        "name": "bank_credentials",
+        "columns": [
+          "id",
+          "workspace_id",
+          "provider",
+          "label",
+          "credentials_encrypted",
+          "iv",
+          "auth_tag",
+          "requires_manual_two_factor",
+          "created_at",
+          "updated_at",
+          "consented_at",
+          "consented_by",
+          "credential_owner_profile_id",
+          "credential_visibility"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_bank_credentials_owner",
+          "idx_bank_credentials_workspace",
+          "sqlite_autoindex_bank_credentials_1"
+        ]
+      },
+      {
+        "name": "budget_lines",
+        "columns": [
+          "id",
+          "workspace_id",
+          "period",
+          "category_id",
+          "base_amount",
+          "carry_in",
+          "moves",
+          "created_at",
+          "updated_at",
+          "goal_amount",
+          "goal_due"
+        ],
+        "foreignKeys": [
+          {
+            "from": "category_id",
+            "table": "categories",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_budget_lines_period",
+          "sqlite_autoindex_budget_lines_1"
+        ]
+      },
+      {
+        "name": "budget_periods",
+        "columns": [
+          "id",
+          "workspace_id",
+          "period",
+          "start_day",
+          "from_date",
+          "to_date",
+          "status",
+          "closed_at",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_budget_periods_workspace",
+          "sqlite_autoindex_budget_periods_1"
+        ]
+      },
+      {
+        "name": "budgets",
+        "columns": [
+          "id",
+          "workspace_id",
+          "category_id",
+          "monthly_amount",
+          "is_auto",
+          "created_at",
+          "updated_at",
+          "rollover_rule",
+          "group_label",
+          "account_scope"
+        ],
+        "foreignKeys": [
+          {
+            "from": "category_id",
+            "table": "categories",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_budgets_category",
+          "sqlite_autoindex_budgets_1"
+        ]
+      },
+      {
+        "name": "calendar_reminders",
+        "columns": [
+          "id",
+          "workspace_id",
+          "title",
+          "date",
+          "end_date",
+          "kind",
+          "notes",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_calendar_reminders_workspace_date"
+        ]
+      },
+      {
+        "name": "care_costs",
+        "columns": [
+          "id",
+          "workspace_id",
+          "person",
+          "date",
+          "category",
+          "amount",
+          "benefit",
+          "notes",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_care_costs_workspace"
+        ]
+      },
+      {
+        "name": "categories",
+        "columns": [
+          "id",
+          "workspace_id",
+          "parent_id",
+          "name",
+          "color",
+          "icon",
+          "kind",
+          "budget_mode",
+          "description",
+          "need_type",
+          "cost_type",
+          "key",
+          "vat_deductible"
+        ],
+        "foreignKeys": [
+          {
+            "from": "parent_id",
+            "table": "categories",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_categories_key",
+          "idx_categories_kind",
+          "idx_categories_parent",
+          "idx_categories_workspace",
+          "sqlite_autoindex_categories_1"
+        ]
+      },
+      {
+        "name": "category_corrections",
+        "columns": [
+          "id",
+          "workspace_id",
+          "merchant_key",
+          "description",
+          "ai_category_id",
+          "user_category_id",
+          "kind",
+          "created_at",
+          "times"
+        ],
+        "foreignKeys": [
+          {
+            "from": "user_category_id",
+            "table": "categories",
+            "to": "id"
+          },
+          {
+            "from": "ai_category_id",
+            "table": "categories",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_corrections_unique",
+          "idx_corrections_workspace_kind"
+        ]
+      },
+      {
+        "name": "child_support",
+        "columns": [
+          "id",
+          "workspace_id",
+          "payer",
+          "recipient",
+          "start_date",
+          "base_monthly",
+          "annual_index_pct",
+          "notes",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_child_support_workspace"
+        ]
+      },
+      {
+        "name": "child_support_payments",
+        "columns": [
+          "id",
+          "support_id",
+          "paid_at",
+          "amount",
+          "notes",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "support_id",
+            "table": "child_support",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_child_support_payments_support"
+        ]
+      },
+      {
+        "name": "commitments",
+        "columns": [
+          "id",
+          "workspace_id",
+          "name",
+          "amount",
+          "next_date",
+          "cadence",
+          "source",
+          "status",
+          "trial_end",
+          "series_key",
+          "previous_amount",
+          "updated_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": []
+      },
+      {
+        "name": "control_audit",
+        "columns": [
+          "id",
+          "workspace_id",
+          "action",
+          "before_json",
+          "after_json",
+          "created_at",
+          "actor_id"
+        ],
+        "foreignKeys": [
+          {
+            "from": "actor_id",
+            "table": "app_users",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": []
+      },
+      {
+        "name": "credit_scores",
+        "columns": [
+          "id",
+          "workspace_id",
+          "date",
+          "bureau",
+          "score",
+          "note",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_credit_scores_ws"
+        ]
+      },
+      {
+        "name": "decision_log",
+        "columns": [
+          "id",
+          "workspace_id",
+          "insight_key",
+          "action",
+          "expected_impact",
+          "decided_at",
+          "review_at",
+          "outcome",
+          "measured_at",
+          "note"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_decision_log_workspace"
+        ]
+      },
+      {
+        "name": "device_tokens",
+        "columns": [
+          "id",
+          "workspace_id",
+          "name",
+          "token_hash",
+          "created_at",
+          "last_used_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_device_tokens_ws",
+          "sqlite_autoindex_device_tokens_1"
+        ]
+      },
+      {
+        "name": "dismissed_suggestions",
+        "columns": [
+          "workspace_id",
+          "key",
+          "dismissed_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "sqlite_autoindex_dismissed_suggestions_1"
+        ]
+      },
+      {
+        "name": "document_inbox",
+        "columns": [
+          "id",
+          "workspace_id",
+          "profile_id",
+          "file_name",
+          "original_name",
+          "mime",
+          "size",
+          "sha256",
+          "kind",
+          "status",
+          "confidence",
+          "extraction_json",
+          "result_json",
+          "error",
+          "created_at",
+          "reviewed_at",
+          "applied_at",
+          "consent",
+          "used_ai"
+        ],
+        "foreignKeys": [
+          {
+            "from": "profile_id",
+            "table": "profiles",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_document_inbox_workspace_status",
+          "sqlite_autoindex_document_inbox_1"
+        ]
+      },
+      {
+        "name": "excluded_merchants",
+        "columns": [
+          "id",
+          "workspace_id",
+          "provider",
+          "merchant_key",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_excluded_merchants_lookup",
+          "sqlite_autoindex_excluded_merchants_1"
+        ]
+      },
+      {
+        "name": "expense_shares",
+        "columns": [
+          "id",
+          "workspace_id",
+          "transaction_id",
+          "person",
+          "amount",
+          "settled_at",
+          "created_at",
+          "description",
+          "date"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_expense_shares_person",
+          "idx_expense_shares_txn"
+        ]
+      },
+      {
+        "name": "external_account_links",
+        "columns": [
+          "id",
+          "workspace_id",
+          "account_id",
+          "source",
+          "connection_id",
+          "external_account_id",
+          "institution",
+          "currency",
+          "last_seen_at",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "account_id",
+            "table": "accounts",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_external_account_links_account",
+          "idx_external_account_links_connection",
+          "sqlite_autoindex_external_account_links_1"
+        ]
+      },
+      {
+        "name": "external_payments",
+        "columns": [
+          "id",
+          "workspace_id",
+          "date",
+          "description",
+          "category",
+          "amount",
+          "paid_by",
+          "household_share_pct",
+          "notes",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_external_payments_workspace"
+        ]
+      },
+      {
+        "name": "flow_matches",
+        "columns": [
+          "id",
+          "workspace_id",
+          "kind",
+          "primary_txn_id",
+          "other_txn_id",
+          "before_json",
+          "status",
+          "created_at",
+          "cancelled_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_flow_matches_active",
+          "idx_flow_matches_workspace"
+        ]
+      },
+      {
+        "name": "funds_cache",
+        "columns": [
+          "source",
+          "payload",
+          "fetched_at"
+        ],
+        "foreignKeys": [],
+        "indexes": [
+          "sqlite_autoindex_funds_cache_1"
+        ]
+      },
+      {
+        "name": "generic_descriptions",
+        "columns": [
+          "workspace_id",
+          "pattern",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "sqlite_autoindex_generic_descriptions_1"
+        ]
+      },
+      {
+        "name": "goal_account_links",
+        "columns": [
+          "goal_id",
+          "account_id",
+          "share_pct",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "account_id",
+            "table": "accounts",
+            "to": "id"
+          },
+          {
+            "from": "goal_id",
+            "table": "goals",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_goal_account_links_account",
+          "sqlite_autoindex_goal_account_links_1"
+        ]
+      },
+      {
+        "name": "goal_links",
+        "columns": [
+          "transaction_id",
+          "goal_id",
+          "contribution",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "goal_id",
+            "table": "goals",
+            "to": "id"
+          },
+          {
+            "from": "transaction_id",
+            "table": "transactions",
+            "to": "id"
+          }
+        ],
+        "indexes": []
+      },
+      {
+        "name": "goal_rules",
+        "columns": [
+          "id",
+          "workspace_id",
+          "goal_id",
+          "account",
+          "description",
+          "direction",
+          "from_date",
+          "enabled",
+          "automatic",
+          "transaction_sign"
+        ],
+        "foreignKeys": [
+          {
+            "from": "goal_id",
+            "table": "goals",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": []
+      },
+      {
+        "name": "goals",
+        "columns": [
+          "id",
+          "workspace_id",
+          "name",
+          "target_amount",
+          "target_date",
+          "saved_amount"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_goals_workspace"
+        ]
+      },
+      {
+        "name": "holding_trades",
+        "columns": [
+          "id",
+          "workspace_id",
+          "asset_id",
+          "date",
+          "kind",
+          "quantity",
+          "price",
+          "fee",
+          "note",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "asset_id",
+            "table": "assets",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_holding_trades_asset"
+        ]
+      },
+      {
+        "name": "idempotency_keys",
+        "columns": [
+          "workspace_id",
+          "key",
+          "method",
+          "path",
+          "request_hash",
+          "status",
+          "response_status",
+          "response_json",
+          "created_at",
+          "completed_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "sqlite_autoindex_idempotency_keys_1"
+        ]
+      },
+      {
+        "name": "import_batch_rows",
+        "columns": [
+          "id",
+          "batch_id",
+          "transaction_id",
+          "row_index",
+          "status",
+          "reason_code",
+          "reason_detail",
+          "raw_json",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "transaction_id",
+            "table": "transactions",
+            "to": "id"
+          },
+          {
+            "from": "batch_id",
+            "table": "import_batches",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_import_batch_rows_txn",
+          "sqlite_autoindex_import_batch_rows_1"
+        ]
+      },
+      {
+        "name": "import_batches",
+        "columns": [
+          "id",
+          "workspace_id",
+          "account_id",
+          "sync_run_id",
+          "legacy_sheet_import_id",
+          "group_id",
+          "chunk_index",
+          "origin",
+          "file_name",
+          "file_sha256",
+          "file_size",
+          "source_format",
+          "profile_fingerprint",
+          "mapping_json",
+          "header_json",
+          "status",
+          "added",
+          "duplicates",
+          "skipped",
+          "errors",
+          "balance_as_of",
+          "balance_value",
+          "client_token",
+          "created_at",
+          "updated_at",
+          "post_commit_status",
+          "post_commit_error"
+        ],
+        "foreignKeys": [
+          {
+            "from": "sync_run_id",
+            "table": "sync_runs",
+            "to": "id"
+          },
+          {
+            "from": "account_id",
+            "table": "accounts",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_import_batches_client_token",
+          "idx_import_batches_group",
+          "idx_import_batches_group_chunk",
+          "idx_import_batches_sha",
+          "idx_import_batches_ws_created"
+        ]
+      },
+      {
+        "name": "import_pending",
+        "columns": [
+          "id",
+          "workspace_id",
+          "path",
+          "file_name",
+          "file_sha256",
+          "size",
+          "mtime_ms",
+          "detected_format",
+          "reason_code",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_import_pending_ws_status",
+          "sqlite_autoindex_import_pending_1"
+        ]
+      },
+      {
+        "name": "import_profiles",
+        "columns": [
+          "workspace_id",
+          "profile_key",
+          "profile_json",
+          "updated_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "sqlite_autoindex_import_profiles_1"
+        ]
+      },
+      {
+        "name": "insight_snapshots",
+        "columns": [
+          "workspace_id",
+          "kind",
+          "as_of",
+          "payload_json",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "sqlite_autoindex_insight_snapshots_1"
+        ]
+      },
+      {
+        "name": "insight_state",
+        "columns": [
+          "workspace_id",
+          "key",
+          "status",
+          "snoozed_until",
+          "updated_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_insight_state_workspace",
+          "sqlite_autoindex_insight_state_1"
+        ]
+      },
+      {
+        "name": "insurance_documents",
+        "columns": [
+          "id",
+          "workspace_id",
+          "policy_id",
+          "file_name",
+          "original_name",
+          "mime",
+          "size",
+          "kind",
+          "uploaded_at",
+          "claim_status"
+        ],
+        "foreignKeys": [
+          {
+            "from": "policy_id",
+            "table": "insurance_policies",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_insurance_documents_policy",
+          "idx_insurance_documents_workspace"
+        ]
+      },
+      {
+        "name": "insurance_policies",
+        "columns": [
+          "id",
+          "workspace_id",
+          "name",
+          "kind",
+          "provider",
+          "monthly_premium",
+          "renewal_month",
+          "insured",
+          "policy_number",
+          "payment_account",
+          "match_pattern",
+          "start_date",
+          "end_date",
+          "coverage",
+          "deductible",
+          "agent_name",
+          "agent_phone",
+          "notes",
+          "archived",
+          "updated_at",
+          "beneficiary"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_policies_archived",
+          "idx_policies_workspace"
+        ]
+      },
+      {
+        "name": "job_attempts",
+        "columns": [
+          "job_id",
+          "attempt",
+          "started_at",
+          "finished_at",
+          "status",
+          "error_code",
+          "duration_ms"
+        ],
+        "foreignKeys": [
+          {
+            "from": "job_id",
+            "table": "jobs",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "sqlite_autoindex_job_attempts_1"
+        ]
+      },
+      {
+        "name": "jobs",
+        "columns": [
+          "id",
+          "workspace_id",
+          "type",
+          "lane",
+          "idempotency_key",
+          "payload_version",
+          "payload_json",
+          "state_json",
+          "status",
+          "priority",
+          "run_after",
+          "attempts",
+          "max_attempts",
+          "lease_owner",
+          "lease_expires_at",
+          "heartbeat_at",
+          "shadow",
+          "last_error_code",
+          "last_error",
+          "created_at",
+          "updated_at",
+          "completed_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_jobs_claim",
+          "idx_jobs_global_idempotency",
+          "idx_jobs_lease",
+          "idx_jobs_workspace_status",
+          "idx_jobs_ws_idempotency"
+        ]
+      },
+      {
+        "name": "legacy_notes",
+        "columns": [
+          "workspace_id",
+          "data",
+          "updated_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": []
+      },
+      {
+        "name": "managed_persons",
+        "columns": [
+          "id",
+          "workspace_id",
+          "person_name",
+          "guardian_user_id",
+          "guardian_role",
+          "poa_date",
+          "poa_status",
+          "review_date",
+          "notes",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "guardian_user_id",
+            "table": "app_users",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "sqlite_autoindex_managed_persons_1"
+        ]
+      },
+      {
+        "name": "manual_recurring",
+        "columns": [
+          "id",
+          "workspace_id",
+          "name",
+          "account",
+          "currency",
+          "cadence",
+          "amount",
+          "day_of_month",
+          "start_date",
+          "deleted_at",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_manual_recurring_ws"
+        ]
+      },
+      {
+        "name": "manual_recurring_txns",
+        "columns": [
+          "series_id",
+          "transaction_id"
+        ],
+        "foreignKeys": [
+          {
+            "from": "transaction_id",
+            "table": "transactions",
+            "to": "id"
+          },
+          {
+            "from": "series_id",
+            "table": "manual_recurring",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_manual_recurring_txns_txn",
+          "sqlite_autoindex_manual_recurring_txns_1"
+        ]
+      },
+      {
+        "name": "market_watchlist",
+        "columns": [
+          "workspace_id",
+          "symbol",
+          "added_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "sqlite_autoindex_market_watchlist_1"
+        ]
+      },
+      {
+        "name": "mcp_drafts",
+        "columns": [
+          "id",
+          "workspace_id",
+          "tool",
+          "args_json",
+          "status",
+          "created_at",
+          "decided_at",
+          "decided_by",
+          "applied_at",
+          "undo_json"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_mcp_drafts_workspace"
+        ]
+      },
+      {
+        "name": "member_budgets",
+        "columns": [
+          "id",
+          "workspace_id",
+          "member_id",
+          "category_id",
+          "monthly_amount",
+          "created_at",
+          "updated_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "category_id",
+            "table": "categories",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_member_budgets_member",
+          "sqlite_autoindex_member_budgets_1"
+        ]
+      },
+      {
+        "name": "merchant_categories",
+        "columns": [
+          "id",
+          "workspace_id",
+          "merchant_key",
+          "category_id",
+          "kind",
+          "source",
+          "hit_count",
+          "created_at",
+          "updated_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "category_id",
+            "table": "categories",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_merchant_categories_key",
+          "sqlite_autoindex_merchant_categories_1"
+        ]
+      },
+      {
+        "name": "metrics_daily",
+        "columns": [
+          "day",
+          "name",
+          "labels_json",
+          "count",
+          "sum"
+        ],
+        "foreignKeys": [],
+        "indexes": [
+          "idx_metrics_day_name",
+          "sqlite_autoindex_metrics_daily_1"
+        ]
+      },
+      {
+        "name": "net_worth_daily",
+        "columns": [
+          "workspace_id",
+          "date",
+          "net_worth"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "sqlite_autoindex_net_worth_daily_1"
+        ]
+      },
+      {
+        "name": "net_worth_manual",
+        "columns": [
+          "workspace_id",
+          "date",
+          "net_worth"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "sqlite_autoindex_net_worth_manual_1"
+        ]
+      },
+      {
+        "name": "onboarding_events",
+        "columns": [
+          "id",
+          "workspace_id",
+          "step",
+          "event",
+          "duration_ms",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "onboarding_events_workspace_time"
+        ]
+      },
+      {
+        "name": "onboarding_progress",
+        "columns": [
+          "workspace_id",
+          "version",
+          "current_step",
+          "step_statuses",
+          "answers",
+          "started_at",
+          "updated_at",
+          "completed_at",
+          "skipped_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": []
+      },
+      {
+        "name": "payee_aliases",
+        "columns": [
+          "id",
+          "workspace_id",
+          "payee_id",
+          "source_key",
+          "raw_pattern",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "payee_id",
+            "table": "payees",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_payee_aliases_payee",
+          "idx_payee_aliases_workspace_pattern",
+          "sqlite_autoindex_payee_aliases_1"
+        ]
+      },
+      {
+        "name": "payees",
+        "columns": [
+          "id",
+          "workspace_id",
+          "name",
+          "default_category_id",
+          "default_kind",
+          "created_at",
+          "updated_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "default_category_id",
+            "table": "categories",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_payees_default_category",
+          "idx_payees_workspace",
+          "sqlite_autoindex_payees_1"
+        ]
+      },
+      {
+        "name": "pending_file_cleanup",
+        "columns": [
+          "id",
+          "path",
+          "attempts",
+          "last_error",
+          "created_at"
+        ],
+        "foreignKeys": [],
+        "indexes": [
+          "sqlite_autoindex_pending_file_cleanup_1"
+        ]
+      },
+      {
+        "name": "pension_connections",
+        "columns": [
+          "id",
+          "workspace_id",
+          "fund_id",
+          "label",
+          "credentials_encrypted",
+          "iv",
+          "auth_tag",
+          "session_encrypted",
+          "session_iv",
+          "session_auth_tag",
+          "last_sync_at",
+          "last_error",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_pension_connections_ws"
+        ]
+      },
+      {
+        "name": "pension_reports",
+        "columns": [
+          "id",
+          "workspace_id",
+          "as_of",
+          "member",
+          "source",
+          "file_name",
+          "issued_at",
+          "total_savings",
+          "products",
+          "summary",
+          "imported_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_pension_reports_workspace",
+          "sqlite_autoindex_pension_reports_1"
+        ]
+      },
+      {
+        "name": "pension_sync_logs",
+        "columns": [
+          "id",
+          "workspace_id",
+          "connection_id",
+          "fund_id",
+          "status",
+          "message",
+          "accounts_count",
+          "started_at",
+          "completed_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_pension_sync_logs_ws"
+        ]
+      },
+      {
+        "name": "periodic_dismissed",
+        "columns": [
+          "workspace_id",
+          "auto_key"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "sqlite_autoindex_periodic_dismissed_1"
+        ]
+      },
+      {
+        "name": "periodic_expenses",
+        "columns": [
+          "id",
+          "workspace_id",
+          "name",
+          "amount",
+          "every_months",
+          "next_due",
+          "saved_so_far",
+          "auto_key"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_periodic_workspace"
+        ]
+      },
+      {
+        "name": "person_loan_events",
+        "columns": [
+          "id",
+          "workspace_id",
+          "loan_id",
+          "date",
+          "amount",
+          "kind",
+          "transaction_id",
+          "note",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "transaction_id",
+            "table": "transactions",
+            "to": "id"
+          },
+          {
+            "from": "loan_id",
+            "table": "person_loans",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_person_loan_events_loan",
+          "idx_person_loan_events_transaction",
+          "idx_person_loan_events_workspace"
+        ]
+      },
+      {
+        "name": "person_loans",
+        "columns": [
+          "id",
+          "workspace_id",
+          "person",
+          "direction",
+          "principal",
+          "currency",
+          "start_date",
+          "note",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_person_loans_workspace"
+        ]
+      },
+      {
+        "name": "pip_agent_runs",
+        "columns": [
+          "id",
+          "workspace_id",
+          "thread_id",
+          "request_id",
+          "provider",
+          "model",
+          "status",
+          "steps",
+          "tool_call_count",
+          "prompt_tokens",
+          "completion_tokens",
+          "cost_micros",
+          "latency_ms",
+          "error_code",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "thread_id",
+            "table": "pip_threads",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_pip_agent_runs_workspace_created"
+        ]
+      },
+      {
+        "name": "pip_approvals",
+        "columns": [
+          "id",
+          "workspace_id",
+          "thread_id",
+          "action",
+          "risk_tier",
+          "status",
+          "payload_json",
+          "created_at",
+          "resolved_at",
+          "resolved_by"
+        ],
+        "foreignKeys": [
+          {
+            "from": "thread_id",
+            "table": "pip_threads",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_pip_approvals_workspace_status"
+        ]
+      },
+      {
+        "name": "pip_briefings",
+        "columns": [
+          "id",
+          "workspace_id",
+          "as_of",
+          "locale",
+          "payload_json",
+          "status",
+          "channel",
+          "delivered_at",
+          "feedback",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_pip_briefings_unique",
+          "idx_pip_briefings_workspace_created"
+        ]
+      },
+      {
+        "name": "pip_consents",
+        "columns": [
+          "workspace_id",
+          "provider",
+          "scopes_json",
+          "granted",
+          "updated_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "sqlite_autoindex_pip_consents_1"
+        ]
+      },
+      {
+        "name": "pip_eval_runs",
+        "columns": [
+          "id",
+          "workspace_id",
+          "suite",
+          "total",
+          "passed",
+          "failed",
+          "payload_json",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_pip_eval_runs_created"
+        ]
+      },
+      {
+        "name": "pip_feedback",
+        "columns": [
+          "id",
+          "workspace_id",
+          "thread_id",
+          "message_id",
+          "helpful",
+          "reason",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "message_id",
+            "table": "pip_messages",
+            "to": "id"
+          },
+          {
+            "from": "thread_id",
+            "table": "pip_threads",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_pip_feedback_message",
+          "idx_pip_feedback_workspace_created"
+        ]
+      },
+      {
+        "name": "pip_memory",
+        "columns": [
+          "id",
+          "workspace_id",
+          "profile_id",
+          "kind",
+          "key",
+          "value_json",
+          "source",
+          "confidence",
+          "expires_at",
+          "created_at",
+          "updated_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "profile_id",
+            "table": "profiles",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_pip_memory_expiry",
+          "idx_pip_memory_key",
+          "idx_pip_memory_workspace"
+        ]
+      },
+      {
+        "name": "pip_messages",
+        "columns": [
+          "id",
+          "thread_id",
+          "workspace_id",
+          "role",
+          "content",
+          "evidence_json",
+          "status",
+          "request_id",
+          "provider",
+          "model",
+          "prompt_tokens",
+          "completion_tokens",
+          "cost_micros",
+          "created_at",
+          "expires_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          },
+          {
+            "from": "thread_id",
+            "table": "pip_threads",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_pip_messages_expiry",
+          "idx_pip_messages_thread_created",
+          "idx_pip_messages_workspace_created"
+        ]
+      },
+      {
+        "name": "pip_threads",
+        "columns": [
+          "id",
+          "workspace_id",
+          "profile_id",
+          "title",
+          "locale",
+          "autonomy_level",
+          "status",
+          "created_at",
+          "updated_at",
+          "last_message_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "profile_id",
+            "table": "profiles",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_pip_threads_profile",
+          "idx_pip_threads_workspace_updated"
+        ]
+      },
+      {
+        "name": "pip_tool_calls",
+        "columns": [
+          "id",
+          "thread_id",
+          "message_id",
+          "workspace_id",
+          "tool_name",
+          "risk_tier",
+          "arguments_json",
+          "result_json",
+          "evidence_id",
+          "status",
+          "duration_ms",
+          "error_code",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          },
+          {
+            "from": "message_id",
+            "table": "pip_messages",
+            "to": "id"
+          },
+          {
+            "from": "thread_id",
+            "table": "pip_threads",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_pip_tool_calls_evidence",
+          "idx_pip_tool_calls_thread_created",
+          "idx_pip_tool_calls_workspace_created"
+        ]
+      },
+      {
+        "name": "planned_items",
+        "columns": [
+          "id",
+          "workspace_id",
+          "description",
+          "amount",
+          "date",
+          "account",
+          "account_kind",
+          "installments",
+          "match_pattern",
+          "category_id",
+          "owner",
+          "notes",
+          "status",
+          "matched_txn_id",
+          "rejected_txn_ids",
+          "created_at",
+          "updated_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "matched_txn_id",
+            "table": "transactions",
+            "to": "id"
+          },
+          {
+            "from": "category_id",
+            "table": "categories",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_planned_matched",
+          "idx_planned_workspace_status"
+        ]
+      },
+      {
+        "name": "price_alerts",
+        "columns": [
+          "id",
+          "workspace_id",
+          "symbol",
+          "direction",
+          "price",
+          "active",
+          "triggered_at",
+          "created_at",
+          "delivered_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_price_alerts_workspace",
+          "sqlite_autoindex_price_alerts_1"
+        ]
+      },
+      {
+        "name": "profiles",
+        "columns": [
+          "id",
+          "workspace_id",
+          "name",
+          "avatar_emoji",
+          "avatar_color",
+          "created_at",
+          "avatar_photo"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "profiles_workspace"
+        ]
+      },
+      {
+        "name": "property_index_cache",
+        "columns": [
+          "series",
+          "payload",
+          "fetched_at"
+        ],
+        "foreignKeys": [],
+        "indexes": []
+      },
+      {
+        "name": "provider_health",
+        "columns": [
+          "workspace_id",
+          "credential_id",
+          "consecutive_failures",
+          "cooldown_until",
+          "last_error_code",
+          "updated_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "credential_id",
+            "table": "bank_credentials",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "sqlite_autoindex_provider_health_1"
+        ]
+      },
+      {
+        "name": "quotes_cache",
+        "columns": [
+          "symbol",
+          "payload",
+          "fetched_at"
+        ],
+        "foreignKeys": [],
+        "indexes": [
+          "sqlite_autoindex_quotes_cache_1"
+        ]
+      },
+      {
+        "name": "reconcile_dismissed",
+        "columns": [
+          "workspace_id",
+          "txn_a",
+          "txn_b",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "sqlite_autoindex_reconcile_dismissed_1"
+        ]
+      },
+      {
+        "name": "reconcile_undo",
+        "columns": [
+          "token",
+          "workspace_id",
+          "before_json",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "sqlite_autoindex_reconcile_undo_1"
+        ]
+      },
+      {
+        "name": "resource_snapshots",
+        "columns": [
+          "id",
+          "workspace_id",
+          "label",
+          "taken_at",
+          "net_worth",
+          "liquid_value",
+          "locked_value",
+          "household_share",
+          "detail_json",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_resource_snapshots_workspace"
+        ]
+      },
+      {
+        "name": "rules",
+        "columns": [
+          "id",
+          "workspace_id",
+          "field",
+          "op",
+          "value",
+          "category_id",
+          "kind",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "category_id",
+            "table": "categories",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_rules_workspace"
+        ]
+      },
+      {
+        "name": "runtime_locks",
+        "columns": [
+          "name",
+          "owner",
+          "acquired_at",
+          "heartbeat_at",
+          "expires_at",
+          "meta_json"
+        ],
+        "foreignKeys": [],
+        "indexes": [
+          "sqlite_autoindex_runtime_locks_1"
+        ]
+      },
+      {
+        "name": "savings_done",
+        "columns": [
+          "workspace_id",
+          "key",
+          "yearly",
+          "done_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "sqlite_autoindex_savings_done_1"
+        ]
+      },
+      {
+        "name": "settings",
+        "columns": [
+          "key",
+          "value",
+          "updated_at"
+        ],
+        "foreignKeys": [],
+        "indexes": [
+          "sqlite_autoindex_settings_1"
+        ]
+      },
+      {
+        "name": "settle_entries",
+        "columns": [
+          "id",
+          "workspace_id",
+          "counterpart",
+          "date",
+          "amount",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_settle_entries_workspace"
+        ]
+      },
+      {
+        "name": "sheet_import_rows",
+        "columns": [
+          "sheet_import_id",
+          "transaction_id"
+        ],
+        "foreignKeys": [
+          {
+            "from": "sheet_import_id",
+            "table": "sheet_imports",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "sqlite_autoindex_sheet_import_rows_1"
+        ]
+      },
+      {
+        "name": "sheet_imports",
+        "columns": [
+          "id",
+          "workspace_id",
+          "created_at",
+          "added",
+          "skipped"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_sheet_imports_workspace"
+        ]
+      },
+      {
+        "name": "sync_runs",
+        "columns": [
+          "id",
+          "workspace_id",
+          "provider",
+          "started_at",
+          "completed_at",
+          "status",
+          "error_message",
+          "transactions_added",
+          "transactions_updated",
+          "scrape_from_date",
+          "created_at",
+          "credential_id",
+          "file_name",
+          "post_processing_status",
+          "post_processing_error_code"
+        ],
+        "foreignKeys": [
+          {
+            "from": "credential_id",
+            "table": "bank_credentials",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_sync_runs_credential",
+          "idx_sync_runs_workspace"
+        ]
+      },
+      {
+        "name": "synced_preferences",
+        "columns": [
+          "workspace_id",
+          "profile",
+          "key",
+          "value",
+          "revision",
+          "updated_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "sqlite_autoindex_synced_preferences_1"
+        ]
+      },
+      {
+        "name": "tax_dividends",
+        "columns": [
+          "id",
+          "workspace_id",
+          "asset_id",
+          "name",
+          "paid_at",
+          "gross_ils",
+          "tax_withheld_ils",
+          "notes",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "asset_id",
+            "table": "assets",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_tax_dividends_workspace"
+        ]
+      },
+      {
+        "name": "tax_lots",
+        "columns": [
+          "id",
+          "workspace_id",
+          "asset_id",
+          "name",
+          "symbol",
+          "acquired_at",
+          "quantity",
+          "cost_ils",
+          "fees_ils",
+          "cpi_factor",
+          "notes",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "asset_id",
+            "table": "assets",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_tax_lots_workspace"
+        ]
+      },
+      {
+        "name": "tax_sales",
+        "columns": [
+          "id",
+          "workspace_id",
+          "lot_id",
+          "sold_at",
+          "quantity",
+          "proceeds_ils",
+          "fees_ils",
+          "cpi_factor",
+          "withholding_pct",
+          "notes",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "lot_id",
+            "table": "tax_lots",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_tax_sales_workspace"
+        ]
+      },
+      {
+        "name": "transaction_allocations",
+        "columns": [
+          "transaction_id",
+          "position",
+          "category_id",
+          "amount_cents"
+        ],
+        "foreignKeys": [
+          {
+            "from": "category_id",
+            "table": "categories",
+            "to": "id"
+          },
+          {
+            "from": "transaction_id",
+            "table": "transactions",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_allocations_transaction_amount",
+          "sqlite_autoindex_transaction_allocations_1"
+        ]
+      },
+      {
+        "name": "transaction_edit_history",
+        "columns": [
+          "token",
+          "workspace_id",
+          "before_json",
+          "after_json",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "sqlite_autoindex_transaction_edit_history_1"
+        ]
+      },
+      {
+        "name": "transaction_links",
+        "columns": [
+          "id",
+          "workspace_id",
+          "credit_id",
+          "expense_id",
+          "prev_kind",
+          "prev_category_id",
+          "created_at",
+          "prev_business_share_pct"
+        ],
+        "foreignKeys": [
+          {
+            "from": "expense_id",
+            "table": "transactions",
+            "to": "id"
+          },
+          {
+            "from": "credit_id",
+            "table": "transactions",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_transaction_links_expense",
+          "sqlite_autoindex_transaction_links_1"
+        ]
+      },
+      {
+        "name": "transaction_receipts",
+        "columns": [
+          "id",
+          "workspace_id",
+          "transaction_id",
+          "file_name",
+          "original_name",
+          "mime",
+          "size",
+          "uploaded_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_transaction_receipts_txn"
+        ]
+      },
+      {
+        "name": "transaction_tags",
+        "columns": [
+          "workspace_id",
+          "transaction_id",
+          "tag"
+        ],
+        "foreignKeys": [
+          {
+            "from": "transaction_id",
+            "table": "transactions",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_transaction_tags_workspace_tag",
+          "sqlite_autoindex_transaction_tags_1"
+        ]
+      },
+      {
+        "name": "transaction_tasks",
+        "columns": [
+          "transaction_id",
+          "user_id",
+          "done",
+          "updated_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "user_id",
+            "table": "app_users",
+            "to": "id"
+          },
+          {
+            "from": "transaction_id",
+            "table": "transactions",
+            "to": "id"
+          }
+        ],
+        "indexes": []
+      },
+      {
+        "name": "transactions",
+        "columns": [
+          "id",
+          "workspace_id",
+          "account_number",
+          "date",
+          "processed_date",
+          "original_amount",
+          "original_currency",
+          "charged_amount",
+          "charged_currency",
+          "description",
+          "memo",
+          "type",
+          "status",
+          "identifier",
+          "installment_number",
+          "installment_total",
+          "category_id",
+          "category_source",
+          "provider",
+          "sync_run_id",
+          "dedup_hash",
+          "dedup_sequence",
+          "kind",
+          "needs_review",
+          "created_at",
+          "updated_at",
+          "ai_confidence",
+          "is_excluded",
+          "credential_id",
+          "owner",
+          "business_share_pct",
+          "flow_type",
+          "linked_txn_id",
+          "transfer_pair_id",
+          "linked_planned_id",
+          "pairing_locked",
+          "account_id",
+          "origin",
+          "import_batch_id",
+          "import_row_index",
+          "kind_source",
+          "memo_source",
+          "category_origin",
+          "adopted_at",
+          "merchant_key",
+          "merchant_key_version",
+          "category_confidence",
+          "category_reasons_json",
+          "dedup_hash_legacy",
+          "external_source",
+          "external_id",
+          "payee_id",
+          "deleted_at",
+          "description_source"
+        ],
+        "foreignKeys": [
+          {
+            "from": "payee_id",
+            "table": "payees",
+            "to": "id"
+          },
+          {
+            "from": "import_batch_id",
+            "table": "import_batches",
+            "to": "id"
+          },
+          {
+            "from": "account_id",
+            "table": "accounts",
+            "to": "id"
+          },
+          {
+            "from": "credential_id",
+            "table": "bank_credentials",
+            "to": "id"
+          },
+          {
+            "from": "sync_run_id",
+            "table": "sync_runs",
+            "to": "id"
+          },
+          {
+            "from": "category_id",
+            "table": "categories",
+            "to": "id"
+          },
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_transactions_account_amount",
+          "idx_transactions_category",
+          "idx_transactions_credential",
+          "idx_transactions_date",
+          "idx_transactions_dedup_hash",
+          "idx_transactions_dedup_legacy",
+          "idx_transactions_deleted",
+          "idx_transactions_external_id",
+          "idx_transactions_flow_type",
+          "idx_transactions_home_rows",
+          "idx_transactions_import_batch",
+          "idx_transactions_kind",
+          "idx_transactions_linked",
+          "idx_transactions_needs_review",
+          "idx_transactions_origin",
+          "idx_transactions_payee",
+          "idx_transactions_transfer_pair",
+          "idx_transactions_workspace_date",
+          "idx_transactions_workspace_excluded",
+          "idx_transactions_workspace_open",
+          "idx_transactions_ws_account_date",
+          "idx_transactions_ws_category_date",
+          "idx_transactions_ws_date_excluded",
+          "idx_transactions_ws_flow_date",
+          "idx_transactions_ws_merchant",
+          "sqlite_autoindex_transactions_1"
+        ]
+      },
+      {
+        "name": "two_factor_challenges",
+        "columns": [
+          "token_hash",
+          "user_id",
+          "ip",
+          "attempts",
+          "expires_at",
+          "created_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "user_id",
+            "table": "app_users",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_two_factor_challenges_expires",
+          "sqlite_autoindex_two_factor_challenges_1"
+        ]
+      },
+      {
+        "name": "user_sessions",
+        "columns": [
+          "token_hash",
+          "user_id",
+          "expires_at",
+          "created_at",
+          "last_seen_at",
+          "user_agent",
+          "ip"
+        ],
+        "foreignKeys": [
+          {
+            "from": "user_id",
+            "table": "app_users",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_user_sessions_user",
+          "sqlite_autoindex_user_sessions_1"
+        ]
+      },
+      {
+        "name": "vault_documents",
+        "columns": [
+          "id",
+          "workspace_id",
+          "name",
+          "category",
+          "mime",
+          "size",
+          "sha256",
+          "created_at",
+          "deleted_at",
+          "expires_at",
+          "tags",
+          "owner",
+          "linked_type",
+          "linked_id"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "idx_vault_documents_expiry",
+          "idx_vault_documents_workspace"
+        ]
+      },
+      {
+        "name": "workspace_member_links",
+        "columns": [
+          "user_id",
+          "workspace_id",
+          "member_id"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          },
+          {
+            "from": "user_id",
+            "table": "app_users",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "sqlite_autoindex_workspace_member_links_1"
+        ]
+      },
+      {
+        "name": "workspace_members",
+        "columns": [
+          "user_id",
+          "workspace_id",
+          "role"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          },
+          {
+            "from": "user_id",
+            "table": "app_users",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "sqlite_autoindex_workspace_members_1"
+        ]
+      },
+      {
+        "name": "workspace_settings",
+        "columns": [
+          "workspace_id",
+          "key",
+          "value",
+          "updated_at"
+        ],
+        "foreignKeys": [
+          {
+            "from": "workspace_id",
+            "table": "workspaces",
+            "to": "id"
+          }
+        ],
+        "indexes": [
+          "sqlite_autoindex_workspace_settings_1"
+        ]
+      },
+      {
+        "name": "workspaces",
+        "columns": [
+          "id",
+          "name",
+          "slug",
+          "created_at",
+          "updated_at",
+          "avatar_emoji",
+          "avatar_color",
+          "is_demo"
+        ],
+        "foreignKeys": [],
+        "indexes": [
+          "idx_workspaces_is_demo",
+          "sqlite_autoindex_workspaces_1"
+        ]
+      }
+    ],
+    "views": [
+      "category_transactions",
+      "v_cash_rows",
+      "v_income_rows",
+      "v_spend_rows"
+    ],
+    "triggers": [
+      "clear_allocations_on_category_change",
+      "clear_allocations_on_kind_change",
+      "goal_account_links_share_insert",
+      "goal_account_links_share_update",
+      "transaction_links_delete",
+      "transaction_links_share_update",
+      "trg_transactions_flow_insert",
+      "trg_transactions_flow_update"
+    ],
+    "indexes": [
+      "idx_account_balances_account",
+      "idx_account_balances_legacy",
+      "idx_account_balances_workspace",
+      "idx_account_shares_workspace",
+      "idx_accounts_number",
+      "idx_accounts_workspace",
+      "idx_allocations_transaction_amount",
+      "idx_assets_workspace",
+      "idx_audit_workspace_created",
+      "idx_bank_credentials_owner",
+      "idx_bank_credentials_workspace",
+      "idx_budget_lines_period",
+      "idx_budget_periods_workspace",
+      "idx_budgets_category",
+      "idx_calendar_reminders_workspace_date",
+      "idx_care_costs_workspace",
+      "idx_categories_key",
+      "idx_categories_kind",
+      "idx_categories_parent",
+      "idx_categories_workspace",
+      "idx_child_support_payments_support",
+      "idx_child_support_workspace",
+      "idx_corrections_unique",
+      "idx_corrections_workspace_kind",
+      "idx_credit_scores_ws",
+      "idx_decision_log_workspace",
+      "idx_device_tokens_ws",
+      "idx_document_inbox_workspace_status",
+      "idx_excluded_merchants_lookup",
+      "idx_expense_shares_person",
+      "idx_expense_shares_txn",
+      "idx_external_account_links_account",
+      "idx_external_account_links_connection",
+      "idx_external_payments_workspace",
+      "idx_flow_matches_active",
+      "idx_flow_matches_workspace",
+      "idx_goal_account_links_account",
+      "idx_goals_workspace",
+      "idx_holding_trades_asset",
+      "idx_import_batch_rows_txn",
+      "idx_import_batches_client_token",
+      "idx_import_batches_group",
+      "idx_import_batches_group_chunk",
+      "idx_import_batches_sha",
+      "idx_import_batches_ws_created",
+      "idx_import_pending_ws_status",
+      "idx_insight_state_workspace",
+      "idx_insurance_documents_policy",
+      "idx_insurance_documents_workspace",
+      "idx_jobs_claim",
+      "idx_jobs_global_idempotency",
+      "idx_jobs_lease",
+      "idx_jobs_workspace_status",
+      "idx_jobs_ws_idempotency",
+      "idx_manual_recurring_txns_txn",
+      "idx_manual_recurring_ws",
+      "idx_mcp_drafts_workspace",
+      "idx_member_budgets_member",
+      "idx_merchant_categories_key",
+      "idx_metrics_day_name",
+      "idx_payee_aliases_payee",
+      "idx_payee_aliases_workspace_pattern",
+      "idx_payees_default_category",
+      "idx_payees_workspace",
+      "idx_pension_connections_ws",
+      "idx_pension_reports_workspace",
+      "idx_pension_sync_logs_ws",
+      "idx_periodic_workspace",
+      "idx_person_loan_events_loan",
+      "idx_person_loan_events_transaction",
+      "idx_person_loan_events_workspace",
+      "idx_person_loans_workspace",
+      "idx_pip_agent_runs_workspace_created",
+      "idx_pip_approvals_workspace_status",
+      "idx_pip_briefings_unique",
+      "idx_pip_briefings_workspace_created",
+      "idx_pip_eval_runs_created",
+      "idx_pip_feedback_message",
+      "idx_pip_feedback_workspace_created",
+      "idx_pip_memory_expiry",
+      "idx_pip_memory_key",
+      "idx_pip_memory_workspace",
+      "idx_pip_messages_expiry",
+      "idx_pip_messages_thread_created",
+      "idx_pip_messages_workspace_created",
+      "idx_pip_threads_profile",
+      "idx_pip_threads_workspace_updated",
+      "idx_pip_tool_calls_evidence",
+      "idx_pip_tool_calls_thread_created",
+      "idx_pip_tool_calls_workspace_created",
+      "idx_planned_matched",
+      "idx_planned_workspace_status",
+      "idx_policies_archived",
+      "idx_policies_workspace",
+      "idx_price_alerts_workspace",
+      "idx_resource_snapshots_workspace",
+      "idx_rules_workspace",
+      "idx_settle_entries_workspace",
+      "idx_sheet_imports_workspace",
+      "idx_sync_runs_credential",
+      "idx_sync_runs_workspace",
+      "idx_tax_dividends_workspace",
+      "idx_tax_lots_workspace",
+      "idx_tax_sales_workspace",
+      "idx_transaction_links_expense",
+      "idx_transaction_receipts_txn",
+      "idx_transaction_tags_workspace_tag",
+      "idx_transactions_account_amount",
+      "idx_transactions_category",
+      "idx_transactions_credential",
+      "idx_transactions_date",
+      "idx_transactions_dedup_hash",
+      "idx_transactions_dedup_legacy",
+      "idx_transactions_deleted",
+      "idx_transactions_external_id",
+      "idx_transactions_flow_type",
+      "idx_transactions_home_rows",
+      "idx_transactions_import_batch",
+      "idx_transactions_kind",
+      "idx_transactions_linked",
+      "idx_transactions_needs_review",
+      "idx_transactions_origin",
+      "idx_transactions_payee",
+      "idx_transactions_transfer_pair",
+      "idx_transactions_workspace_date",
+      "idx_transactions_workspace_excluded",
+      "idx_transactions_workspace_open",
+      "idx_transactions_ws_account_date",
+      "idx_transactions_ws_category_date",
+      "idx_transactions_ws_date_excluded",
+      "idx_transactions_ws_flow_date",
+      "idx_transactions_ws_merchant",
+      "idx_two_factor_challenges_expires",
+      "idx_user_sessions_user",
+      "idx_vault_documents_expiry",
+      "idx_vault_documents_workspace",
+      "idx_workspaces_is_demo",
+      "onboarding_events_workspace_time",
+      "profiles_workspace"
+    ]
+  },
+  "api": {
+    "routeCount": 228,
+    "methods": {
+      "GET": 159,
+      "POST": 120,
+      "DELETE": 49,
+      "PATCH": 23,
+      "PUT": 20
+    },
+    "routes": [
+      {
+        "route": "/api/access",
+        "file": "src/app/api/access/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/access/sessions",
+        "file": "src/app/api/access/sessions/route.ts",
+        "methods": [
+          "DELETE",
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/accounts/[id]",
+        "file": "src/app/api/accounts/[id]/route.ts",
+        "methods": [
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/activity",
+        "file": "src/app/api/activity/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/aggregators",
+        "file": "src/app/api/aggregators/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/ai/agents",
+        "file": "src/app/api/ai/agents/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/ai/ollama/models",
+        "file": "src/app/api/ai/ollama/models/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/ai/ollama/pull",
+        "file": "src/app/api/ai/ollama/pull/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/alerts",
+        "file": "src/app/api/alerts/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/ask",
+        "file": "src/app/api/ask/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/assets",
+        "file": "src/app/api/assets/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/assets/[id]",
+        "file": "src/app/api/assets/[id]/route.ts",
+        "methods": [
+          "DELETE",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/assets/[id]/trades",
+        "file": "src/app/api/assets/[id]/trades/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/assets/history",
+        "file": "src/app/api/assets/history/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/assets/trades/[tradeId]",
+        "file": "src/app/api/assets/trades/[tradeId]/route.ts",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "route": "/api/backup",
+        "file": "src/app/api/backup/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/backup/auto",
+        "file": "src/app/api/backup/auto/route.ts",
+        "methods": [
+          "GET",
+          "PATCH",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/backup/restore",
+        "file": "src/app/api/backup/restore/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/balance-forecast",
+        "file": "src/app/api/balance-forecast/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/budgets",
+        "file": "src/app/api/budgets/route.ts",
+        "methods": [
+          "GET",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/budgets/members",
+        "file": "src/app/api/budgets/members/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/budgets/moves",
+        "file": "src/app/api/budgets/moves/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/budgets/period",
+        "file": "src/app/api/budgets/period/route.ts",
+        "methods": [
+          "GET",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/budgets/smoothing",
+        "file": "src/app/api/budgets/smoothing/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/budgets/suggest",
+        "file": "src/app/api/budgets/suggest/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/business",
+        "file": "src/app/api/business/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/business/export",
+        "file": "src/app/api/business/export/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/business/profile",
+        "file": "src/app/api/business/profile/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/business/vat",
+        "file": "src/app/api/business/vat/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/calendar",
+        "file": "src/app/api/calendar/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/cash-ahead",
+        "file": "src/app/api/cash-ahead/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/cashflow-health",
+        "file": "src/app/api/cashflow-health/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/categories",
+        "file": "src/app/api/categories/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/categories/[id]",
+        "file": "src/app/api/categories/[id]/route.ts",
+        "methods": [
+          "DELETE",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/categories/[id]/detail",
+        "file": "src/app/api/categories/[id]/detail/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/categories/budget-modes",
+        "file": "src/app/api/categories/budget-modes/route.ts",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/categorize/apply",
+        "file": "src/app/api/categorize/apply/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/categorize/preview",
+        "file": "src/app/api/categorize/preview/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/control",
+        "file": "src/app/api/control/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/credit-scores",
+        "file": "src/app/api/credit-scores/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/credit-scores/[id]",
+        "file": "src/app/api/credit-scores/[id]/route.ts",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "route": "/api/currencies",
+        "file": "src/app/api/currencies/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/data/export",
+        "file": "src/app/api/data/export/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/data/transactions",
+        "file": "src/app/api/data/transactions/route.ts",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "route": "/api/data/wipe",
+        "file": "src/app/api/data/wipe/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/demo",
+        "file": "src/app/api/demo/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/demo/reset",
+        "file": "src/app/api/demo/reset/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/device-tokens",
+        "file": "src/app/api/device-tokens/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/diagnostics",
+        "file": "src/app/api/diagnostics/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/e2e/reset",
+        "file": "src/app/api/e2e/reset/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/excluded-merchants",
+        "file": "src/app/api/excluded-merchants/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/excluded-merchants/[id]",
+        "file": "src/app/api/excluded-merchants/[id]/route.ts",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "route": "/api/fi",
+        "file": "src/app/api/fi/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/flow-matches",
+        "file": "src/app/api/flow-matches/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/flow-matches/[id]",
+        "file": "src/app/api/flow-matches/[id]/route.ts",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "route": "/api/funds",
+        "file": "src/app/api/funds/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/health",
+        "file": "src/app/api/health/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/health/ready",
+        "file": "src/app/api/health/ready/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/home",
+        "file": "src/app/api/home/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/household/care-costs",
+        "file": "src/app/api/household/care-costs/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/household/care-costs/[id]",
+        "file": "src/app/api/household/care-costs/[id]/route.ts",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "route": "/api/household/child-support",
+        "file": "src/app/api/household/child-support/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/household/child-support/[id]",
+        "file": "src/app/api/household/child-support/[id]/route.ts",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "route": "/api/household/child-support/[id]/payments",
+        "file": "src/app/api/household/child-support/[id]/payments/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/household/external-payments",
+        "file": "src/app/api/household/external-payments/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/household/external-payments/[id]",
+        "file": "src/app/api/household/external-payments/[id]/route.ts",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "route": "/api/household/shares",
+        "file": "src/app/api/household/shares/route.ts",
+        "methods": [
+          "GET",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/household/snapshots",
+        "file": "src/app/api/household/snapshots/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/import",
+        "file": "src/app/api/import/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/import/accounts",
+        "file": "src/app/api/import/accounts/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/import/batch/[id]",
+        "file": "src/app/api/import/batch/[id]/route.ts",
+        "methods": [
+          "DELETE",
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/import/batch/[id]/reclassify",
+        "file": "src/app/api/import/batch/[id]/reclassify/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/import/batches",
+        "file": "src/app/api/import/batches/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/import/document",
+        "file": "src/app/api/import/document/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/import/flag",
+        "file": "src/app/api/import/flag/route.ts",
+        "methods": [
+          "GET",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/import/folder",
+        "file": "src/app/api/import/folder/route.ts",
+        "methods": [
+          "GET",
+          "PATCH",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/import/forget",
+        "file": "src/app/api/import/forget/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/import/group/[groupId]",
+        "file": "src/app/api/import/group/[groupId]/route.ts",
+        "methods": [
+          "DELETE",
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/import/inbox",
+        "file": "src/app/api/import/inbox/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/import/parse",
+        "file": "src/app/api/import/parse/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/import/parse/[parseId]",
+        "file": "src/app/api/import/parse/[parseId]/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/import/pending",
+        "file": "src/app/api/import/pending/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/import/pending/[id]",
+        "file": "src/app/api/import/pending/[id]/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/import/preview",
+        "file": "src/app/api/import/preview/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/import/profiles",
+        "file": "src/app/api/import/profiles/route.ts",
+        "methods": [
+          "GET",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/import/save",
+        "file": "src/app/api/import/save/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/import/sheet",
+        "file": "src/app/api/import/sheet/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/import/sheet/suggest",
+        "file": "src/app/api/import/sheet/suggest/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/import/suggest",
+        "file": "src/app/api/import/suggest/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/import/text",
+        "file": "src/app/api/import/text/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/inbox",
+        "file": "src/app/api/inbox/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/inbox/[id]",
+        "file": "src/app/api/inbox/[id]/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/insights",
+        "file": "src/app/api/insights/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/insights/recurring/review",
+        "file": "src/app/api/insights/recurring/review/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/insurance",
+        "file": "src/app/api/insurance/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/insurance/[id]",
+        "file": "src/app/api/insurance/[id]/route.ts",
+        "methods": [
+          "DELETE",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/insurance/[id]/documents",
+        "file": "src/app/api/insurance/[id]/documents/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/insurance/documents/[docId]",
+        "file": "src/app/api/insurance/documents/[docId]/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/integrations",
+        "file": "src/app/api/integrations/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/integrations/[id]",
+        "file": "src/app/api/integrations/[id]/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/integrations/[id]/wise-statement",
+        "file": "src/app/api/integrations/[id]/wise-statement/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/integrations/email",
+        "file": "src/app/api/integrations/email/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/integrations/email/poll",
+        "file": "src/app/api/integrations/email/poll/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/lan",
+        "file": "src/app/api/lan/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/legacy",
+        "file": "src/app/api/legacy/route.ts",
+        "methods": [
+          "GET",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/legacy/export",
+        "file": "src/app/api/legacy/export/route.ts",
+        "methods": [
+          "GET",
+          "PATCH",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/life",
+        "file": "src/app/api/life/route.ts",
+        "methods": [
+          "GET",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/lock",
+        "file": "src/app/api/lock/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/lock/unlock",
+        "file": "src/app/api/lock/unlock/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/managed",
+        "file": "src/app/api/managed/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/managed/[id]",
+        "file": "src/app/api/managed/[id]/route.ts",
+        "methods": [
+          "GET",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/managed/[id]/report",
+        "file": "src/app/api/managed/[id]/report/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/markets",
+        "file": "src/app/api/markets/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/markets/watchlist",
+        "file": "src/app/api/markets/watchlist/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/mcp/drafts",
+        "file": "src/app/api/mcp/drafts/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/mcp/drafts/[id]",
+        "file": "src/app/api/mcp/drafts/[id]/route.ts",
+        "methods": [
+          "GET",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/notifications",
+        "file": "src/app/api/notifications/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/ops/jobs/[id]/cancel",
+        "file": "src/app/api/ops/jobs/[id]/cancel/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/ops/jobs/[id]/retry",
+        "file": "src/app/api/ops/jobs/[id]/retry/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/ops/metrics",
+        "file": "src/app/api/ops/metrics/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/ops/rotate-key",
+        "file": "src/app/api/ops/rotate-key/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/ops/status",
+        "file": "src/app/api/ops/status/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/overdraft",
+        "file": "src/app/api/overdraft/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/overview",
+        "file": "src/app/api/overview/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/payees",
+        "file": "src/app/api/payees/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/pension",
+        "file": "src/app/api/pension/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/pension/report",
+        "file": "src/app/api/pension/report/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/periodic",
+        "file": "src/app/api/periodic/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "POST",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/person-loans",
+        "file": "src/app/api/person-loans/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "PATCH",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/pip/briefing",
+        "file": "src/app/api/pip/briefing/route.ts",
+        "methods": [
+          "GET",
+          "POST",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/pip/chat",
+        "file": "src/app/api/pip/chat/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/pip/consent",
+        "file": "src/app/api/pip/consent/route.ts",
+        "methods": [
+          "GET",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/pip/data",
+        "file": "src/app/api/pip/data/route.ts",
+        "methods": [
+          "DELETE",
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/pip/eval",
+        "file": "src/app/api/pip/eval/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/pip/kill",
+        "file": "src/app/api/pip/kill/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/pip/memory",
+        "file": "src/app/api/pip/memory/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "POST",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/pip/status",
+        "file": "src/app/api/pip/status/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/pip/threads",
+        "file": "src/app/api/pip/threads/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/pip/threads/[id]",
+        "file": "src/app/api/pip/threads/[id]/route.ts",
+        "methods": [
+          "DELETE",
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/pip/threads/[id]/feedback",
+        "file": "src/app/api/pip/threads/[id]/feedback/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/pip/what-sees",
+        "file": "src/app/api/pip/what-sees/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/pivot",
+        "file": "src/app/api/pivot/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/plan",
+        "file": "src/app/api/plan/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "POST",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/planned",
+        "file": "src/app/api/planned/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/planned/[id]",
+        "file": "src/app/api/planned/[id]/route.ts",
+        "methods": [
+          "DELETE",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/planned/act",
+        "file": "src/app/api/planned/act/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/preferences",
+        "file": "src/app/api/preferences/route.ts",
+        "methods": [
+          "GET",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/profiles",
+        "file": "src/app/api/profiles/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/profiles/[id]",
+        "file": "src/app/api/profiles/[id]/route.ts",
+        "methods": [
+          "DELETE",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/quick-add",
+        "file": "src/app/api/quick-add/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/recap",
+        "file": "src/app/api/recap/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/receipts/[id]",
+        "file": "src/app/api/receipts/[id]/route.ts",
+        "methods": [
+          "DELETE",
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/reconciliation",
+        "file": "src/app/api/reconciliation/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/recurring/manual",
+        "file": "src/app/api/recurring/manual/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/recurring/manual/[id]",
+        "file": "src/app/api/recurring/manual/[id]/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/remote-access",
+        "file": "src/app/api/remote-access/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/reports/net-worth-drivers",
+        "file": "src/app/api/reports/net-worth-drivers/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/resilience",
+        "file": "src/app/api/resilience/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/rules",
+        "file": "src/app/api/rules/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/rules/[id]",
+        "file": "src/app/api/rules/[id]/route.ts",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "route": "/api/rules/preview",
+        "file": "src/app/api/rules/preview/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/rules/undo",
+        "file": "src/app/api/rules/undo/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/savings-done",
+        "file": "src/app/api/savings-done/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/settings",
+        "file": "src/app/api/settings/route.ts",
+        "methods": [
+          "GET",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/setup/ai",
+        "file": "src/app/api/setup/ai/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/setup/ai/test",
+        "file": "src/app/api/setup/ai/test/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/setup/bank",
+        "file": "src/app/api/setup/bank/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/setup/bank/test",
+        "file": "src/app/api/setup/bank/test/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/setup/onboarding",
+        "file": "src/app/api/setup/onboarding/route.ts",
+        "methods": [
+          "GET",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/setup/recommended",
+        "file": "src/app/api/setup/recommended/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/setup/status",
+        "file": "src/app/api/setup/status/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/shares",
+        "file": "src/app/api/shares/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/shares/[id]",
+        "file": "src/app/api/shares/[id]/route.ts",
+        "methods": [
+          "DELETE",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/spend-change",
+        "file": "src/app/api/spend-change/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/suggestions",
+        "file": "src/app/api/suggestions/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/summary",
+        "file": "src/app/api/summary/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/sync",
+        "file": "src/app/api/sync/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/sync/logs",
+        "file": "src/app/api/sync/logs/route.ts",
+        "methods": [
+          "DELETE",
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/sync/otp",
+        "file": "src/app/api/sync/otp/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/tax/dividends",
+        "file": "src/app/api/tax/dividends/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/tax/lots",
+        "file": "src/app/api/tax/lots/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/tax/sales",
+        "file": "src/app/api/tax/sales/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/tax/summary",
+        "file": "src/app/api/tax/summary/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/telegram",
+        "file": "src/app/api/telegram/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "PATCH",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/today",
+        "file": "src/app/api/today/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/trackers/spend",
+        "file": "src/app/api/trackers/spend/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/transactions",
+        "file": "src/app/api/transactions/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/transactions/[id]",
+        "file": "src/app/api/transactions/[id]/route.ts",
+        "methods": [
+          "PATCH",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/transactions/[id]/exclude",
+        "file": "src/app/api/transactions/[id]/exclude/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/transactions/[id]/payback",
+        "file": "src/app/api/transactions/[id]/payback/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/transactions/[id]/receipts",
+        "file": "src/app/api/transactions/[id]/receipts/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/transactions/[id]/shares",
+        "file": "src/app/api/transactions/[id]/shares/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/transactions/cash",
+        "file": "src/app/api/transactions/cash/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/transactions/edit",
+        "file": "src/app/api/transactions/edit/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/transactions/generic",
+        "file": "src/app/api/transactions/generic/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/transactions/kids",
+        "file": "src/app/api/transactions/kids/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/transactions/manual",
+        "file": "src/app/api/transactions/manual/route.ts",
+        "methods": [
+          "DELETE",
+          "PATCH",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/transactions/merchants",
+        "file": "src/app/api/transactions/merchants/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/transactions/owners",
+        "file": "src/app/api/transactions/owners/route.ts",
+        "methods": [
+          "GET",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/transactions/reconcile",
+        "file": "src/app/api/transactions/reconcile/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/transactions/settle",
+        "file": "src/app/api/transactions/settle/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "POST",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/transactions/summary",
+        "file": "src/app/api/transactions/summary/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/transactions/tags",
+        "file": "src/app/api/transactions/tags/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/trash",
+        "file": "src/app/api/trash/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/update",
+        "file": "src/app/api/update/route.ts",
+        "methods": [
+          "GET",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/v3/accounts",
+        "file": "src/app/api/v3/accounts/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/assets",
+        "file": "src/app/api/v3/assets/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/categories",
+        "file": "src/app/api/v3/categories/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/goals",
+        "file": "src/app/api/v3/goals/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/health",
+        "file": "src/app/api/v3/health/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/household",
+        "file": "src/app/api/v3/household/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/obligations",
+        "file": "src/app/api/v3/obligations/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/pip",
+        "file": "src/app/api/v3/pip/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/plan",
+        "file": "src/app/api/v3/plan/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/plan/budget",
+        "file": "src/app/api/v3/plan/budget/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/today",
+        "file": "src/app/api/v3/today/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/transactions",
+        "file": "src/app/api/v3/transactions/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/transactions/[id]/approve",
+        "file": "src/app/api/v3/transactions/[id]/approve/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/transactions/[id]/category",
+        "file": "src/app/api/v3/transactions/[id]/category/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/transactions/[id]/exclude",
+        "file": "src/app/api/v3/transactions/[id]/exclude/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/transactions/manual",
+        "file": "src/app/api/v3/transactions/manual/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/wealth",
+        "file": "src/app/api/v3/wealth/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/vault",
+        "file": "src/app/api/vault/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/vault/[id]",
+        "file": "src/app/api/vault/[id]/route.ts",
+        "methods": [
+          "DELETE",
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/wellbeing",
+        "file": "src/app/api/wellbeing/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/workspaces",
+        "file": "src/app/api/workspaces/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/workspaces/[id]",
+        "file": "src/app/api/workspaces/[id]/route.ts",
+        "methods": [
+          "DELETE",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/workspaces/split",
+        "file": "src/app/api/workspaces/split/route.ts",
+        "methods": [
+          "POST"
+        ]
+      }
+    ]
+  },
+  "pages": {
+    "pageCount": 123,
+    "redirectCount": 9,
+    "pages": [
+      {
+        "route": "/",
+        "file": "src/app/page.tsx",
+        "redirect": "/v3",
+        "redirects": [
+          "/v3",
+          "/setup"
+        ],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/access",
+        "file": "src/app/access/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/accessibility",
+        "file": "src/app/accessibility/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/accounts",
+        "file": "src/app/accounts/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/accounts/[id]",
+        "file": "src/app/accounts/[id]/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": true
+      },
+      {
+        "route": "/accounts/portfolios",
+        "file": "src/app/accounts/portfolios/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/ask",
+        "file": "src/app/ask/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/beneficiaries",
+        "file": "src/app/beneficiaries/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/benefits",
+        "file": "src/app/benefits/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/budget",
+        "file": "src/app/budget/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/budget/goals",
+        "file": "src/app/budget/goals/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/business",
+        "file": "src/app/business/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/calculators",
+        "file": "src/app/calculators/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/calculators/[slug]",
+        "file": "src/app/calculators/[slug]/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": true
+      },
+      {
+        "route": "/calculators/annuity",
+        "file": "src/app/calculators/annuity/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/calculators/bank-fees",
+        "file": "src/app/calculators/bank-fees/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/calculators/clearing-house",
+        "file": "src/app/calculators/clearing-house/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/calculators/credit-points",
+        "file": "src/app/calculators/credit-points/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/calculators/debt",
+        "file": "src/app/calculators/debt/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/calculators/deposits",
+        "file": "src/app/calculators/deposits/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/calculators/growth",
+        "file": "src/app/calculators/growth/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/calculators/lossOffset",
+        "file": "src/app/calculators/lossOffset/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/calculators/lost-money",
+        "file": "src/app/calculators/lost-money/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/calculators/mortgage",
+        "file": "src/app/calculators/mortgage/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/calculators/renovation",
+        "file": "src/app/calculators/renovation/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/calculators/reserve",
+        "file": "src/app/calculators/reserve/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/calculators/rights",
+        "file": "src/app/calculators/rights/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/calculators/severance",
+        "file": "src/app/calculators/severance/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/calculators/track",
+        "file": "src/app/calculators/track/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/calendar",
+        "file": "src/app/calendar/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/car",
+        "file": "src/app/car/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/control",
+        "file": "src/app/control/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/control/tower",
+        "file": "src/app/control/tower/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/debt",
+        "file": "src/app/debt/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/discounted-home",
+        "file": "src/app/discounted-home/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/fi",
+        "file": "src/app/fi/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/fi/planning",
+        "file": "src/app/fi/planning/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/focus",
+        "file": "src/app/focus/page.tsx",
+        "redirect": "/?view=focus",
+        "redirects": [
+          "/?view=focus"
+        ],
+        "redirectOnly": true,
+        "dynamic": false
+      },
+      {
+        "route": "/groups",
+        "file": "src/app/groups/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/help",
+        "file": "src/app/help/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/household",
+        "file": "src/app/household/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/household/roommates",
+        "file": "src/app/household/roommates/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/housing",
+        "file": "src/app/housing/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/inbox",
+        "file": "src/app/inbox/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/insights",
+        "file": "src/app/insights/page.tsx",
+        "redirect": "/overview?tab=ahead",
+        "redirects": [
+          "/overview?tab=ahead"
+        ],
+        "redirectOnly": true,
+        "dynamic": false
+      },
+      {
+        "route": "/insurance",
+        "file": "src/app/insurance/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/investments",
+        "file": "src/app/investments/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/journal",
+        "file": "src/app/journal/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/journey",
+        "file": "src/app/journey/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/learn",
+        "file": "src/app/learn/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/learn/[slug]",
+        "file": "src/app/learn/[slug]/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": true
+      },
+      {
+        "route": "/life",
+        "file": "src/app/life/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/loans",
+        "file": "src/app/loans/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/loans/schedule",
+        "file": "src/app/loans/schedule/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/lock",
+        "file": "src/app/lock/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/markets",
+        "file": "src/app/markets/page.tsx",
+        "redirect": "/investments#markets",
+        "redirects": [
+          "/investments#markets"
+        ],
+        "redirectOnly": true,
+        "dynamic": false
+      },
+      {
+        "route": "/more",
+        "file": "src/app/more/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/net-worth",
+        "file": "src/app/net-worth/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/optimizations",
+        "file": "src/app/optimizations/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/overview",
+        "file": "src/app/overview/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/payslip",
+        "file": "src/app/payslip/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/pension",
+        "file": "src/app/pension/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/pivot",
+        "file": "src/app/pivot/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/planned",
+        "file": "src/app/planned/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/profiles",
+        "file": "src/app/profiles/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/recap",
+        "file": "src/app/recap/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/reconciliation",
+        "file": "src/app/reconciliation/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/recurring",
+        "file": "src/app/recurring/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/reports",
+        "file": "src/app/reports/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/reports/cash-flow",
+        "file": "src/app/reports/cash-flow/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/reports/contributions",
+        "file": "src/app/reports/contributions/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/reports/investment-projection",
+        "file": "src/app/reports/investment-projection/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/reports/net-worth-drivers",
+        "file": "src/app/reports/net-worth-drivers/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/reports/trends",
+        "file": "src/app/reports/trends/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/reviews",
+        "file": "src/app/reviews/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/rights",
+        "file": "src/app/rights/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/rules",
+        "file": "src/app/rules/page.tsx",
+        "redirect": "/settings/rules",
+        "redirects": [
+          "/settings/rules"
+        ],
+        "redirectOnly": true,
+        "dynamic": false
+      },
+      {
+        "route": "/settings",
+        "file": "src/app/settings/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/settings/accessibility",
+        "file": "src/app/settings/accessibility/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/settings/account-groups",
+        "file": "src/app/settings/account-groups/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/settings/aggregators",
+        "file": "src/app/settings/aggregators/page.tsx",
+        "redirect": "/settings/connections?tab=add",
+        "redirects": [
+          "/settings/connections?tab=add"
+        ],
+        "redirectOnly": true,
+        "dynamic": false
+      },
+      {
+        "route": "/settings/ai",
+        "file": "src/app/settings/ai/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/settings/appearance",
+        "file": "src/app/settings/appearance/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/settings/bank",
+        "file": "src/app/settings/bank/page.tsx",
+        "redirect": "/settings/connections",
+        "redirects": [
+          "/settings/connections"
+        ],
+        "redirectOnly": true,
+        "dynamic": false
+      },
+      {
+        "route": "/settings/categories",
+        "file": "src/app/settings/categories/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/settings/connections",
+        "file": "src/app/settings/connections/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/settings/currencies",
+        "file": "src/app/settings/currencies/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/settings/data",
+        "file": "src/app/settings/data/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/settings/devices",
+        "file": "src/app/settings/devices/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/settings/general",
+        "file": "src/app/settings/general/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/settings/household",
+        "file": "src/app/settings/household/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/settings/language",
+        "file": "src/app/settings/language/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/settings/legacy",
+        "file": "src/app/settings/legacy/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/settings/payees",
+        "file": "src/app/settings/payees/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/settings/pip",
+        "file": "src/app/settings/pip/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/settings/privacy",
+        "file": "src/app/settings/privacy/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/settings/releases",
+        "file": "src/app/settings/releases/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/settings/remote",
+        "file": "src/app/settings/remote/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/settings/rules",
+        "file": "src/app/settings/rules/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/settings/sync-logs",
+        "file": "src/app/settings/sync-logs/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/settings/tags",
+        "file": "src/app/settings/tags/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/settings/telegram",
+        "file": "src/app/settings/telegram/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/setup",
+        "file": "src/app/setup/page.tsx",
+        "redirect": "/",
+        "redirects": [
+          "/"
+        ],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/status",
+        "file": "src/app/status/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/subscriptions",
+        "file": "src/app/subscriptions/page.tsx",
+        "redirect": "/recurring",
+        "redirects": [
+          "/recurring"
+        ],
+        "redirectOnly": true,
+        "dynamic": false
+      },
+      {
+        "route": "/tax",
+        "file": "src/app/tax/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/tips",
+        "file": "src/app/tips/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/today",
+        "file": "src/app/today/page.tsx",
+        "redirect": "/?view=today",
+        "redirects": [
+          "/?view=today"
+        ],
+        "redirectOnly": true,
+        "dynamic": false
+      },
+      {
+        "route": "/trackers",
+        "file": "src/app/trackers/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/transactions",
+        "file": "src/app/transactions/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/trash",
+        "file": "src/app/trash/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/trust",
+        "file": "src/app/trust/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3",
+        "file": "src/app/v3/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/household",
+        "file": "src/app/v3/household/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/money",
+        "file": "src/app/v3/money/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/obligations",
+        "file": "src/app/v3/obligations/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/pip",
+        "file": "src/app/v3/pip/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/plan",
+        "file": "src/app/v3/plan/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/wealth",
+        "file": "src/app/v3/wealth/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/vault",
+        "file": "src/app/vault/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/ventures",
+        "file": "src/app/ventures/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/welcome",
+        "file": "src/app/welcome/page.tsx",
+        "redirect": "/setup?step=profile",
+        "redirects": [
+          "/setup?step=profile"
+        ],
+        "redirectOnly": true,
+        "dynamic": false
+      },
+      {
+        "route": "/wellbeing",
+        "file": "src/app/wellbeing/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      }
+    ]
+  },
+  "navigation": {
+    "hrefCount": 52,
+    "hrefs": [
+      "/",
+      "/accounts",
+      "/accounts/portfolios",
+      "/ask",
+      "/beneficiaries",
+      "/benefits",
+      "/budget",
+      "/business",
+      "/calculators",
+      "/calendar",
+      "/car",
+      "/control/tower",
+      "/debt",
+      "/fi",
+      "/groups",
+      "/help",
+      "/household",
+      "/housing",
+      "/inbox",
+      "/insurance",
+      "/investments",
+      "/journal",
+      "/journey",
+      "/learn",
+      "/life",
+      "/loans",
+      "/markets",
+      "/more",
+      "/net-worth",
+      "/optimizations",
+      "/overview",
+      "/payslip",
+      "/pension",
+      "/pivot",
+      "/planned",
+      "/recap",
+      "/reconciliation",
+      "/recurring",
+      "/reports",
+      "/reviews",
+      "/rights",
+      "/settings",
+      "/settings/connections?tab=import",
+      "/status",
+      "/tax",
+      "/trackers",
+      "/transactions",
+      "/trash",
+      "/trust",
+      "/vault",
+      "/ventures",
+      "/wellbeing"
+    ]
+  }
+}

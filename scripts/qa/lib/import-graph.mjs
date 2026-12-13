@@ -38,10 +38,14 @@ export function walkSource(root, dirs = ["src"]) {
 export function resolveImport(root, from, specifier) {
   let base;
   if (specifier.startsWith("@/")) base = path.join(root, "src", specifier.slice(2));
-  else if (specifier.startsWith(".")) base = path.resolve(path.dirname(from), specifier);
+  else if (specifier.startsWith("@penny/")) {
+    const [, name, ...rest] = specifier.split("/");
+    base = path.join(root, "packages", name, "src", ...rest);
+  } else if (specifier.startsWith(".")) base = path.resolve(path.dirname(from), specifier);
   else return null;
   const candidates = [base, ...EXTENSIONS.map((ext) => base + ext)];
   for (const ext of EXTENSIONS) candidates.push(path.join(base, `index${ext}`));
+  for (const ext of EXTENSIONS) candidates.push(path.join(base, `src`, `index${ext}`));
   return (
     candidates.find((candidate) => fs.existsSync(candidate) && fs.statSync(candidate).isFile()) ??
     null
@@ -133,12 +137,12 @@ function buildFrom(root, dirs, includeDeferred) {
  * Runtime import graph for cycle detection. Deferred dynamic imports are excluded by explicit rule:
  * they do not create a module-initialization cycle.
  */
-export function buildGraph(root, dirs = ["src"]) {
+export function buildGraph(root, dirs = ["src", "packages"]) {
   return buildFrom(root, dirs, false);
 }
 
 /** Full runtime graph, including deferred dynamic imports, for layer-direction checks. */
-export function buildFullGraph(root, dirs = ["src"]) {
+export function buildFullGraph(root, dirs = ["src", "packages"]) {
   return buildFrom(root, dirs, true);
 }
 
@@ -177,9 +181,15 @@ export const LAYER_RULES = [
   {
     name: "lib-purity",
     from: /^src\/lib\//,
-    forbidden: [/^src\/server\//, /^src\/components\//, /^src\/app\//],
+    forbidden: [
+      /^src\/server\//,
+      /^src\/components\//,
+      /^src\/app\//,
+      /^packages\/db\//,
+      /^packages\/design\//,
+    ],
     except: [/^src\/lib\/api\.ts$/],
-    reason: "src/lib is pure and may not import server, components or app code",
+    reason: "src/lib is pure and may not import server, components, app, db or design code",
   },
   {
     name: "server-isolation",
@@ -191,16 +201,37 @@ export const LAYER_RULES = [
   {
     name: "ui-isolation",
     from: /^src\/components\//,
-    forbidden: [/^src\/server\//],
+    forbidden: [/^src\/server\//, /^packages\/db\//],
     except: [],
-    reason: "src/components may not import server code",
+    reason: "src/components may not import server or db code",
   },
   {
     name: "hooks-isolation",
     from: /^src\/hooks\//,
-    forbidden: [/^src\/server\//],
+    forbidden: [/^src\/server\//, /^packages\/db\//],
     except: [],
-    reason: "src/hooks may not import server code",
+    reason: "src/hooks may not import server or db code",
+  },
+  {
+    name: "contracts-core-purity",
+    from: /^packages\/(contracts|core)\//,
+    forbidden: [/^packages\/db\//, /^packages\/design\//, /^src\//],
+    except: [],
+    reason: "contracts and core are pure and may not import db, design, server or app code",
+  },
+  {
+    name: "db-isolation",
+    from: /^packages\/db\//,
+    forbidden: [/^src\/components\//, /^src\/app\//, /^packages\/design\//],
+    except: [],
+    reason: "packages/db is server-only and may not import UI, route or design code",
+  },
+  {
+    name: "design-isolation",
+    from: /^packages\/design\//,
+    forbidden: [/^packages\/db\//, /^src\/server\//, /^src\/app\//],
+    except: [],
+    reason: "packages/design may not import db, server or route code",
   },
 ];
 

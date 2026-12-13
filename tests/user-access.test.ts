@@ -74,6 +74,12 @@ it("viewers cannot mutate financial data and editors cannot reach admin routes",
   expect(allowedMemberRoute("/api/pip/consent", "POST", "editor")).toBe(true);
   expect(allowedMemberRoute("/api/pip/status", "GET", "viewer")).toBe(true);
   expect(allowedMemberRoute("/api/pip/chat", "POST", "viewer")).toBe(true);
+  expect(allowedMemberRoute("/api/v3/health", "GET", "viewer")).toBe(true);
+  expect(allowedMemberRoute("/api/v3/health", "POST", "viewer")).toBe(true);
+  expect(allowedMemberRoute("/api/v3/today", "GET", "viewer")).toBe(true);
+  expect(allowedMemberRoute("/api/v3/today", "GET", "editor")).toBe(true);
+  expect(allowedMemberRoute("/api/v3/transactions", "POST", "viewer")).toBe(false);
+  expect(allowedMemberRoute("/api/v3/transactions", "POST", "editor")).toBe(true);
 });
 it("protects routes in proxy, including missing credentials and forged workspace headers", () => {
   const id = createUser("Member", "member", "another-passphrase-123");

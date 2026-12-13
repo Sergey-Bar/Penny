@@ -275,6 +275,11 @@ export function allowedMemberRoute(path: string, method: string, role: "viewer" 
     path === "/api/preferences"
   )
     return true;
+  // The v3 PostgreSQL surface: reads for every member, writes for editors. Health is open.
+  if (/^\/api\/v3(\/|$)/.test(path)) {
+    if (path === "/api/v3/health") return true;
+    return method === "GET" || role === "editor";
+  }
   // Member budgets are a household-wide admin setting, not a member read like /api/budgets.
   if (/^\/api\/budgets\/members(\/|$)/.test(path)) return false;
   if (/^\/api\/pip(\/|$)/.test(path)) {

@@ -71,7 +71,7 @@ const fromHash = () => {
     return;
   }
   if (hash === "search") return;
-  if (["overview", "guides", "reference", "answers", "glossary"].includes(hash))
+  if (["overview", "guides", "reference", "answers", "learn", "glossary"].includes(hash))
     activate(hash, { hash: false });
 };
 
@@ -392,4 +392,11 @@ if (input && results) {
       focusSearch();
     }
   });
+  // WebSite SearchAction and shareable links: docs.html?q=... opens with the query already running.
+  const initialQuery = new URLSearchParams(location.search).get("q");
+  if (initialQuery) {
+    input.value = initialQuery;
+    if (suggest) suggest.hidden = true;
+    void run();
+  }
 }

@@ -1,0 +1,530 @@
+// Shared formulas for the calculators that run on the website. Both the page build (for the
+// no-JS preview) and the browser import this file, so the numbers cannot drift between them.
+// Estimates only. Tax and regulatory rules stay in the app, where the valid year is explicit.
+
+export const monthlyRate = (annualPct) => Math.pow(1 + annualPct / 100, 1 / 12) - 1;
+
+export function payment(amount, annualPct, years) {
+  const n = Math.max(1, Math.round(years * 12));
+  const r = annualPct / 100 / 12;
+  if (amount <= 0 || n <= 0) return 0;
+  return r === 0 ? amount / n : (amount * r) / (1 - Math.pow(1 + r, -n));
+}
+
+export function growth(initial, monthly, years, annualPct) {
+  const r = monthlyRate(annualPct);
+  const months = Math.max(0, Math.round(years * 12));
+  let balance = initial;
+  for (let m = 0; m < months; m++) balance = balance * (1 + r) + monthly;
+  const deposited = initial + monthly * months;
+  return { balance, deposited, earned: balance - deposited };
+}
+
+const TAX_BRACKETS = [
+  [7_010, 0.1],
+  [10_060, 0.14],
+  [19_000, 0.2],
+  [25_100, 0.31],
+  [46_690, 0.35],
+  [60_130, 0.47],
+  [Infinity, 0.5],
+];
+const CREDIT_POINT_MONTHLY = 242;
+const NI = { reducedUpTo: 7_703, ceiling: 51_910, reduced: 0.0427, full: 0.1217 };
+
+function bracketTax(income) {
+  let tax = 0;
+  let from = 0;
+  for (const [upTo, rate] of TAX_BRACKETS) {
+    if (income <= from) break;
+    tax += (Math.min(income, upTo) - from) * rate;
+    from = upTo;
+  }
+  return tax;
+}
+
+function bituachLeumi(income) {
+  const base = Math.min(Math.max(income, 0), NI.ceiling);
+  const low = Math.min(base, NI.reducedUpTo);
+  return low * NI.reduced + (base - low) * NI.full;
+}
+
+function netSalary(v) {
+  const gross = v.gross;
+  const pension = gross * (v.pension / 100);
+  const study = gross * (v.study / 100);
+  const credits = v.points * CREDIT_POINT_MONTHLY;
+  const pensionCredit = 0.35 * Math.min(pension, 0.07 * Math.min(gross, 9_700));
+  const incomeTax = Math.max(0, bracketTax(gross) - credits - pensionCredit);
+  const bituach = bituachLeumi(gross);
+  return {
+    net: gross - incomeTax - bituach - pension - study,
+    incomeTax,
+    bituach,
+    pension,
+    study,
+    credits,
+  };
+}
+
+function payoff(d1, r1, m1, d2, r2, m2, budget) {
+  let a = d1;
+  let b = d2;
+  let months = 0;
+  let interest = 0;
+  const highFirst = r1 >= r2;
+  while ((a > 0.5 || b > 0.5) && months < 600) {
+    const ia = a * (r1 / 100 / 12);
+    const ib = b * (r2 / 100 / 12);
+    interest += ia + ib;
+    const minA = Math.min(a + ia, m1);
+    const minB = Math.min(b + ib, m2);
+    let left = Math.max(0, budget - minA - minB);
+    let nextA = Math.max(0, a + ia - minA);
+    let nextB = Math.max(0, b + ib - minB);
+    if (highFirst) {
+      const extra = Math.min(left, nextA);
+      nextA -= extra;
+      left -= extra;
+      nextB = Math.max(0, nextB - left);
+    } else {
+      const extra = Math.min(left, nextB);
+      nextB -= extra;
+      left -= extra;
+      nextA = Math.max(0, nextA - left);
+    }
+    a = nextA;
+    b = nextB;
+    months += 1;
+  }
+  return {
+    months: a <= 0.5 && b <= 0.5 ? months : null,
+    interest,
+    order: highFirst ? "1 → 2" : "2 → 1",
+  };
+}
+
+function remainingMortgage(amount, annualPct, years, afterYears) {
+  const pay = payment(amount, annualPct, years);
+  const r = annualPct / 100 / 12;
+  let balance = amount;
+  const n = Math.min(Math.round(years * 12), Math.round(afterYears * 12));
+  for (let m = 0; m < n; m++) balance = balance * (1 + r) - pay;
+  return Math.max(0, balance);
+}
+
+export function compute(id, v, lang = "he") {
+  const he = lang !== "en";
+  switch (id) {
+    case "budget":
+      return {
+        primary: "savings",
+        rows: { needs: v.net * 0.5, wants: v.net * 0.3, savings: v.net * 0.2 },
+      };
+    case "emergency": {
+      const target = v.expenses * v.months;
+      return {
+        primary: "target",
+        rows: {
+          target,
+          gap: Math.max(0, target - v.saved),
+          covered: v.expenses > 0 ? v.saved / v.expenses : 0,
+        },
+      };
+    }
+    case "net": {
+      const out = netSalary(v);
+      return {
+        primary: "net",
+        rows: {
+          net: out.net,
+          incomeTax: out.incomeTax,
+          bituach: out.bituach,
+          pension: out.pension,
+          study: out.study,
+        },
+      };
+    }
+    case "creditPoints": {
+      const tax = Math.max(0, bracketTax(v.gross) - v.points * CREDIT_POINT_MONTHLY);
+      return {
+        primary: "refund",
+        rows: {
+          refund: v.withheld - tax,
+          tax,
+          credits: v.points * CREDIT_POINT_MONTHLY,
+        },
+      };
+    }
+    case "rights": {
+      const rows = [];
+      if (v.income < 12_000)
+        rows.push([
+          he ? "מענק עבודה" : "Work grant",
+          he
+            ? "בדקו זכאות לפי הכנסה ומצב משפחתי."
+            : "Check eligibility by income and family status.",
+        ]);
+      if (v.children > 0)
+        rows.push([
+          he ? "חיסכון לילדים" : "Child savings",
+          he ? "בדקו את החשבון וחברו את ההפקדה." : "Check the account and the matching deposit.",
+        ]);
+      if (v.reserve > 0)
+        rows.push([
+          he ? "תשלום מילואים" : "Reserve pay",
+          he ? "הגישו דיווח ימי מילואים למעסיק." : "Report the reserve days to the employer.",
+        ]);
+      if (v.rent > 0)
+        rows.push([
+          he ? "הנחת ארנונה" : "Arnona discount",
+          he ? "בדקו הנחות ברשות המקומית." : "Check discounts at the municipality.",
+        ]);
+      const first = rows[0] ?? [
+        he ? "אין זכות בולטת" : "No obvious right",
+        he ? "הזינו הכנסה, ילדים או מילואים." : "Enter income, children or reserve days.",
+      ];
+      return { primary: "right", rows: { right: first[0], action: first[1] } };
+    }
+    case "bankFees":
+      return {
+        primary: "saving",
+        rows: { saving: Math.max(0, (v.paid - v.basic) * 12), paid: v.paid * 12 },
+      };
+    case "insurance":
+      return {
+        primary: "saving",
+        rows: {
+          saving: v.duplicates * v.premium * 12,
+          action: he
+            ? v.duplicates > 0
+              ? "בדקו אם שני הכיסויים נדרשים; בקשו מסלול אחד."
+              : "אין כפילות שזוהתה."
+            : v.duplicates > 0
+              ? "Check whether both covers are needed; ask for one."
+              : "No duplicate detected.",
+        },
+      };
+    case "lostMoney":
+      return {
+        primary: "where",
+        rows: {
+          where: he
+            ? v.funds + v.policies + v.study > 0
+              ? "מסלקה פנסיונית, קופות גמל וקרנות השתלמות"
+              : "אין סימן לקופה נשכחת"
+            : v.funds + v.policies + v.study > 0
+              ? "Pension clearing house, provident and study funds"
+              : "No sign of a forgotten fund",
+          action: he
+            ? "בדקו דוח מסלקה ודרשו דיווח עדכני."
+            : "Check the clearing-house report and ask for a current statement.",
+        },
+      };
+    case "debt": {
+      const out = payoff(v.balance1, v.rate1, v.min1, v.balance2, v.rate2, v.min2, v.budget);
+      return {
+        primary: "months",
+        rows: {
+          months: out.months,
+          interest: out.interest,
+          order: out.order,
+        },
+      };
+    }
+    case "credit": {
+      const r = v.rate / 100 / 12;
+      if (v.payment <= v.balance * r)
+        return { primary: "months", rows: { months: null, interest: null } };
+      const months =
+        r === 0
+          ? Math.ceil(v.balance / v.payment)
+          : Math.ceil(-Math.log(1 - (v.balance * r) / v.payment) / Math.log(1 + r));
+      return {
+        primary: "months",
+        rows: { months, interest: Math.max(0, v.payment * months - v.balance) },
+      };
+    }
+    case "loan": {
+      const monthly = payment(v.amount, v.rate, v.years);
+      const total = monthly * Math.max(1, Math.round(v.years * 12));
+      return { primary: "monthly", rows: { monthly, total, interest: total - v.amount } };
+    }
+    case "goal": {
+      const n = Math.max(1, Math.round(v.months));
+      const r = monthlyRate(v.ret);
+      const gap = v.target - v.saved * Math.pow(1 + r, n);
+      const monthly =
+        gap <= 0 ? 0 : Math.abs(r) < 1e-12 ? gap / n : (gap * r) / (Math.pow(1 + r, n) - 1);
+      return { primary: "monthly", rows: { monthly, deposited: monthly * n } };
+    }
+    case "inflation": {
+      const f = Math.pow(1 + v.infl / 100, v.years);
+      return { primary: "realValue", rows: { realValue: v.amount / f, needed: v.amount * f } };
+    }
+    case "growth":
+    case "compound": {
+      const g = growth(v.initial, v.monthly, v.years, v.ret);
+      return { primary: "balance", rows: g };
+    }
+    case "fees": {
+      const months = Math.max(0, Math.round(v.years * 12));
+      const r = monthlyRate(v.ret);
+      const withF = { balance: v.balance };
+      const noF = { balance: v.balance };
+      for (let m = 0; m < months; m++) {
+        withF.balance =
+          withF.balance * (1 + r - v.feeBalance / 100 / 12) + v.monthly * (1 - v.feeDeposit / 100);
+        noF.balance = noF.balance * (1 + r) + v.monthly;
+      }
+      return {
+        primary: "cost",
+        rows: {
+          withFees: withF.balance,
+          withoutFees: noF.balance,
+          cost: noF.balance - withF.balance,
+        },
+      };
+    }
+    case "deposits": {
+      const benefit = 0.35 * Math.min(v.pension, 0.07 * Math.min(v.salary, 9_700)) * 12;
+      return {
+        primary: "benefit",
+        rows: { benefit, ceiling: 0.07 * Math.min(v.salary, 9_700) * 12 },
+      };
+    }
+    case "lossOffset": {
+      const before = Math.max(0, v.gains) * 0.25;
+      const after = Math.max(0, v.gains - v.losses) * 0.25;
+      return {
+        primary: "saved",
+        rows: { saved: before - after, taxAfter: after, carry: Math.max(0, v.losses - v.gains) },
+      };
+    }
+    case "track": {
+      const risk = Math.max(0, Math.min(2, Math.round(v.risk)));
+      const labels = he
+        ? {
+            bonds: "אג״ח",
+            general: "כללי",
+            ageBased: "לפי גיל",
+            stocks: "מנייתי",
+            sp500: "מדד S&P 500",
+            self: "ניהול עצמי",
+          }
+        : {
+            bonds: "Bonds",
+            general: "General",
+            ageBased: "Age-based",
+            stocks: "Equity",
+            sp500: "S&P 500",
+            self: "Self-managed",
+          };
+      const order =
+        v.horizon < 3
+          ? ["bonds", "general"]
+          : v.horizon < 8 || risk === 0
+            ? ["general", "ageBased", "bonds"]
+            : risk === 2
+              ? v.horizon >= 15
+                ? ["sp500", "stocks", "ageBased"]
+                : ["stocks", "sp500", "ageBased"]
+              : ["ageBased", "sp500", "general"];
+      if (v.balance >= 200_000 && risk > 0 && v.horizon >= 10) order.push("self");
+      return {
+        primary: "first",
+        rows: { first: labels[order[0]], second: labels[order[1]] },
+      };
+    }
+    case "clearingHouse": {
+      const total = v.pension + v.study;
+      return {
+        primary: "total",
+        rows: {
+          total,
+          action: he
+            ? v.policies > 2
+              ? "בדקו כפילות כיסויים בדוח."
+              : "בדקו יתרות, דמי ניהול וכיסויים."
+            : v.policies > 2
+              ? "Check duplicate cover in the report."
+              : "Check balances, fees and cover.",
+        },
+      };
+    }
+    case "gemel": {
+      const g = growth(0, v.monthly, v.years, v.ret - v.fee);
+      const p = growth(0, v.monthly, v.years, v.ret - 0.15);
+      const portfolio = p.balance - Math.max(0, p.earned) * 0.25;
+      return {
+        primary: "gemel",
+        rows: { gemel: g.balance, portfolio, diff: g.balance - portfolio },
+      };
+    }
+    case "broker": {
+      const a = growth(0, v.monthly, v.years, v.ret - v.feeA).balance;
+      const b = growth(0, v.monthly, v.years, v.ret - v.feeB).balance;
+      return { primary: "diff", rows: { a, b, diff: b - a } };
+    }
+    case "switch": {
+      const now = growth(v.balance, 0, v.years, v.ret - v.feeNow).balance;
+      const next = growth(v.balance, 0, v.years, v.ret - v.feeNew).balance;
+      return { primary: "saving", rows: { now, next, saving: next - now } };
+    }
+    case "rental": {
+      const loan = Math.max(0, v.price - v.equity);
+      const pay = payment(loan, v.rate, v.years);
+      const cash = v.rent - v.costs - pay;
+      return {
+        primary: "cash",
+        rows: {
+          yield: v.price > 0 ? (v.rent * 12) / v.price : 0,
+          cash,
+          cashOnCash: v.equity > 0 ? (cash * 12) / v.equity : 0,
+        },
+      };
+    }
+    case "moneyMarket": {
+      const gross = v.amount * (v.rate / 100);
+      const tax = gross * (v.tax / 100);
+      return {
+        primary: "net",
+        rows: {
+          gross,
+          net: gross - tax,
+          netPct: v.amount > 0 ? ((gross - tax) / v.amount) * 100 : 0,
+        },
+      };
+    }
+    case "mortgage": {
+      const tracks = [
+        [v.primeAmount, v.primeRate],
+        [v.fixedAmount, v.fixedRate],
+        [v.otherAmount, v.otherRate],
+      ];
+      let monthly = 0;
+      let total = 0;
+      for (const [amount, rate] of tracks) {
+        const pay = payment(amount, rate, v.years);
+        monthly += pay;
+        total += pay * Math.max(1, Math.round(v.years * 12));
+      }
+      const principal = v.primeAmount + v.fixedAmount + v.otherAmount;
+      return {
+        primary: "monthly",
+        rows: { monthly, total, interest: Math.max(0, total - principal) },
+      };
+    }
+    case "rentBuy": {
+      const loan = Math.max(0, v.price - v.down);
+      const pay = payment(loan, v.rate, v.years);
+      const remaining = remainingMortgage(loan, v.rate, v.years, v.horizon);
+      const buy = v.price * Math.pow(1 + v.appreciation / 100, v.horizon) - remaining;
+      const monthlyGap = Math.max(0, pay + (v.price * 0.01) / 12 - v.rent);
+      const rent = v.down * Math.pow(1 + v.invest / 100, v.horizon) + monthlyGap * 12 * v.horizon;
+      return { primary: "diff", rows: { buy, rent, diff: buy - rent } };
+    }
+    case "leaseBuy": {
+      const months = Math.max(1, Math.round(v.years * 12));
+      const resale = v.price * (v.residual / 100);
+      const interest = payment(v.price, v.rate, v.years) * months - v.price;
+      const buy = v.price - resale + Math.max(0, interest);
+      const lease = v.leaseUpfront + v.leaseMonthly * months;
+      return {
+        primary: "diff",
+        rows: { buy, lease, diff: lease - buy },
+        note: lease < buy ? "lease" : "buy",
+      };
+    }
+    case "severance": {
+      const exempt = Math.min(v.amount, 13_750 * v.service, 1.5 * v.salary * v.service);
+      const tax = Math.max(0, v.amount - exempt) * (v.tax / 100);
+      const net = v.amount - tax;
+      const factor = Math.pow(1 + v.ret / 100, v.years);
+      const keep = v.amount * factor;
+      const take = net + (net * factor - net) * 0.75;
+      return {
+        primary: "keep",
+        rows: { exempt, tax, keep, take },
+      };
+    }
+    case "renovation": {
+      const total = v.base * (1 + v.buffer / 100);
+      const loan = Math.max(0, total - v.savings);
+      const monthly = payment(loan, v.rate, v.years);
+      return {
+        primary: "total",
+        rows: {
+          total,
+          loan,
+          monthly,
+          interest: Math.max(0, monthly * Math.max(1, v.years * 12) - loan),
+        },
+      };
+    }
+    case "car": {
+      const depreciation = v.price * (1 - v.resale / 100);
+      const energy = (v.km * v.years * v.consumption * v.fuel) / 100;
+      const fixed = (v.insurance + v.maintenance + v.license) * v.years;
+      const total = depreciation + energy + fixed;
+      return {
+        primary: "total",
+        rows: {
+          total,
+          perYear: total / Math.max(1, v.years),
+          perKm: v.km * v.years > 0 ? total / (v.km * v.years) : 0,
+        },
+      };
+    }
+    case "discountedHome": {
+      const market = v.market * Math.pow(1 + v.appreciation / 100, v.wait);
+      const discounted = v.discounted + v.rent * 12 * v.wait;
+      return {
+        primary: "benefit",
+        rows: { benefit: market - discounted, discounted, market },
+      };
+    }
+    case "reserve":
+      return {
+        primary: "gross",
+        rows: { gross: v.days * v.daily, perDay: v.daily },
+      };
+    case "vacation": {
+      const monthly = Math.max(0, (v.cost - v.saved) / Math.max(1, v.months));
+      return { primary: "monthly", rows: { monthly, total: v.cost } };
+    }
+    case "annuity": {
+      const annuity = v.factor > 0 ? v.balance / v.factor : 0;
+      const lumpNet = v.balance * (1 - v.tax / 100);
+      const months = Math.max(0, Math.round((v.until - v.age) * 12));
+      const r = monthlyRate(v.ret);
+      const lump =
+        months > 0
+          ? r === 0
+            ? lumpNet / months
+            : (lumpNet * r) / (1 - Math.pow(1 + r, -months))
+          : 0;
+      return {
+        primary: "annuity",
+        rows: {
+          annuity,
+          lump,
+          breakEven: annuity > 0 ? v.age + lumpNet / annuity / 12 : null,
+        },
+      };
+    }
+    case "fire": {
+      const target = (v.spend * 12) / (v.withdraw / 100);
+      const r = monthlyRate(v.ret);
+      let balance = v.saved;
+      let months = 0;
+      while (balance < target && months < 1200) {
+        balance = balance * (1 + r) + v.monthly;
+        months += 1;
+      }
+      return { primary: "target", rows: { target, years: months >= 1200 ? null : months / 12 } };
+    }
+    default:
+      return { primary: null, rows: {} };
+  }
+}

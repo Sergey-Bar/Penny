@@ -26,6 +26,7 @@ import { GlobalOtpDialog } from "@/components/layout/global-otp-dialog";
 import { SectionTabs } from "./section-tabs";
 import { AnalyticsNav } from "@/components/analytics/analytics-nav";
 import { PipDock } from "@/components/pip/pip-dock";
+import { InstallPrompt } from "@/components/pwa/install-prompt";
 
 /** Lives in the root layout so the collapsed state survives page changes. */
 export function SidebarRoot({
@@ -67,6 +68,7 @@ export function PersistentShell({ children }: { children: ReactNode }) {
       <SidebarInset id="main-content" tabIndex={-1} className="mobile-dock-content">
         <UpdateBanner />
         <DemoBanner />
+        <InstallPrompt />
         <TopBar />
         {inHub ? (
           <div className="flex items-start gap-2 md:ps-6 lg:ps-8">

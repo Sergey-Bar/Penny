@@ -66,6 +66,20 @@ const VERSION = JSON.parse(fs.readFileSync(path.join(HERE, "../../package.json")
 const DOCS_UPDATED = "2026-12";
 const ISSUE_URL = "https://github.com/Sergey-Bar/Penny/issues/new/choose";
 const docBySlug = Object.fromEntries(docs.map((p) => [p.slug, p]));
+const calcContent = await import(pathToFileURL(path.join(CONTENT, "calculators.mjs")).href);
+const CALC_GROUPS = calcContent.GROUPS;
+const CALCULATORS = calcContent.CALCULATORS;
+const CALC_FIELDS = calcContent.FIELDS;
+const CALC_RESULTS = calcContent.RESULTS;
+const calcById = Object.fromEntries(CALCULATORS.map((c) => [c.id, c]));
+const learnArticles = JSON.parse(
+  fs.readFileSync(path.join(CONTENT, "learn-articles.json"), "utf8"),
+);
+const calcCore = await import(pathToFileURL(path.join(SITE, "assets/calc-core.js")).href);
+const LEARN_TOPICS = ["basics", "debt", "investing", "home", "car", "retirement", "family"];
+const learnByTopic = Object.fromEntries(
+  LEARN_TOPICS.map((topic) => [topic, learnArticles.filter((a) => a.topic === topic)]),
+);
 const FAQ_DOCS = {
   install: "runs-anywhere",
   troubleshooting: "troubleshooting",
@@ -107,6 +121,7 @@ const LANGS = {
     arrow: "←",
     features: "פיצ'רים",
     guides: "מדריכים",
+    guideOne: "מדריך",
     compare: "השוואות",
     crumbs: "מיקום באתר",
     know: "טוב לדעת",
@@ -152,25 +167,129 @@ const LANGS = {
       h1: "מדריכים, צעד אחר צעד.",
       lead: "כל מדריך עונה על שאלה אחת, מההתחלה ועד הסוף, עם הצעדים לפי הסדר.",
     },
+    calc: {
+      title: "מחשבונים פיננסיים",
+      desc: "כל המחשבונים הפיננסיים של Penny במקום אחד: משכנתא, הלוואה, חיסכון, פנסיה, פרישה, רכב, שיפוץ, מס ועוד. כל 36 המחשבונים חיים באתר, וכולם גם באפליקציה.",
+      h1: "כל מחשבון פיננסי, במקום אחד.",
+      lead: "36 מחשבונים לפי שלב בחיים: מהחודש השוטף ועד פרישה. כולם רצים כאן באתר, וכולם גם באפליקציה עם הנתונים שלכם.",
+      search: "חיפוש מחשבון",
+      searchHint: "משכנתא, פנסיה, חוב, חופשה…",
+      searchAria: "חיפוש בכל המחשבונים",
+      live: "מחשבון חי",
+      inApp: "באפליקציה",
+      inputs: "מה מכניסים",
+      result: "התוצאה",
+      reset: "איפוס",
+      how: "איך זה מחושב",
+      docs: "לעומק",
+      install: "להתקין את Penny",
+      installLead:
+        "המחשבון באתר הוא תצוגה מקדימה. באפליקציה הוא רץ על הנתונים האמיתיים שלכם, עם שמירה והיסטוריה.",
+      disclaimer: "הערכה בלבד, לא ייעוץ פיננסי או מס. המספרים הרגולטוריים מסומנים לפי שנת התוקף.",
+      choose: "איזה מחשבון מתאים לי?",
+      chooseLead: "בחרו את השאלה שמעסיקה אתכם עכשיו.",
+      openCalc: "פתיחת המחשבון",
+      openFull: "לעמוד המחשבון",
+      related: "מחשבונים קשורים",
+      noResults: "לא נמצא מחשבון מתאים. נסו מילה אחרת.",
+      groupLabel: "נושאים",
+      total: "מחשבונים בסך הכול",
+      liveCount: "מחשבונים חיים",
+      count: "מחשבונים",
+      single: "מחשבון",
+      relatedDocs: "התיעוד שמאחורי המחשבון",
+      appNote: "באפליקציה: הנתונים, השמירה וההיסטוריה",
+      never: "ההחזר לא מכסה את הריבית",
+      over100: "מעל 100 שנה",
+      buyCheaper: "קנייה זולה ב־",
+      leaseCheaper: "ליסינג זול ב־",
+      defaultNote: "מבוסס על הקלט שלכם. המחשבון באפליקציה משתמש בנתונים האמיתיים.",
+    },
+    learn: {
+      nav: "למידה",
+      title: "ללמוד כספים",
+      desc: "18 מאמרים קצרים ופרקטיים על כספים: קרן חירום, מינוס, השקעות, משכנתא, פנסיה, מס, ביטוח ומשפחה.",
+      h1: "ללמוד כספים, בלי מילים גדולות.",
+      lead: "18 מאמרים קצרים, כל אחד עם רעיון אחד, דוגמה ומה לעשות הלאה. לא ייעוץ אישי — ידע שאפשר להשתמש בו.",
+      minutes: "דק׳ קריאה",
+      takeaway: "בשורה התחתונה",
+      calculator: "המחשבון שמתאים לזה",
+      source: "מקור המאמר",
+      noCalc: "אין כאן מחשבון מתאים?",
+      topics: {
+        basics: "יסודות",
+        debt: "חובות",
+        investing: "השקעות",
+        home: "בית ומשכנתא",
+        car: "רכב",
+        retirement: "פנסיה ופרישה",
+        family: "משפחה",
+      },
+    },
+    product: {
+      kicker: "המוצר",
+      title: "כל הכסף של הבית, על המחשב שלכם.",
+      lead: "Penny מחזירה לכם שליטה על הכסף: היא מושכת תנועות מבנקים וכרטיסים, מסדרת אותן, ומחברת תקציב, תחזית, שווי נקי, פנסיה וכלים ישראליים לתמונה אחת — בלי חשבון ענן ובלי למסור את הנתונים לאף אחד.",
+      principles: [
+        ["הכל מקומי", "המסד, המפתחות והגיבויים במחשב שלכם. אין חשבון משתמש ואין שרת של Penny."],
+        [
+          "תמונה אחת",
+          "חשבונות, תנועות, תקציב, נכסים ופנסיה יושבים על אותם נתונים, ולא על חמישה קבצי אקסל.",
+        ],
+        [
+          "לא רק דוח",
+          "תחזית יתרה, התראות, כללים וסוכן שקורא את המספרים — כדי שתדעו מה לעשות, לא רק מה קרה.",
+        ],
+        ["קוד פתוח", "אפשר לבדוק, להריץ לבד, לתרום, ולא להיות נעולים אצל ספק אחד."],
+      ],
+      flowTitle: "איך זה זורם",
+      flow: [
+        ["מקורות", "בנק, כרטיס, קובץ, דוח פנסיה או תנועה ידנית."],
+        ["מסד מקומי", "SQLite מוצפן בתיקיית הנתונים, עם גיבוי לפני שינוי."],
+        ["מנוע", "נרמול, סיווג, תקציב, תחזית, שווי נקי ו-FI."],
+        ["תמונה ופעולה", "מסך אחד, חיפוש, התראות וסוכן בקריאה בלבד."],
+      ],
+      mapTitle: "מה יש בפנים",
+      mapLead: "שמונה אזורי מוצר, שכולם מחוברים לאותם נתונים.",
+      map: [
+        ["נתונים ותנועות", "סנכרון, ייבוא, כללים וסיווג.", "data"],
+        ["תכנון", "תקציב, תחזית ותובנות.", "planning"],
+        ["שווי ועתיד", "שווי נקי, יעדים, פנסיה והשקעות.", "wealth"],
+        ["כלים ישראליים", "מס, משכנתא, פרישה וזכויות.", "israeli"],
+        ["משק בית", "פרופילים, פיצול וחלק עסקי.", "household"],
+        ["אוטומציה", "Pip, סוכן AI, MCP וטלגרם.", "automation"],
+        ["תפעול ופרטיות", "אבטחה, גיבוי, התקנה ונגישות.", "operations"],
+        ["מחשבונים", "36 מחשבונים לפי שלב בחיים.", "calculators.html"],
+      ],
+      notTitle: "מה Penny לא",
+      not: [
+        "לא שירות ענן: אין סנכרון בין מכשירים ואין גיבוי לשרת שלנו.",
+        "לא ייעוץ פיננסי, מס או פנסיוני; המחשבונים הם מידע כללי.",
+        "לא מערכת הנהלת חשבונות עסקית; החלק העסקי הוא דוח בתוך הבית.",
+        "לא כל בנק אוטומטית: 18 גופים בסנכרון, והשאר דרך קובץ.",
+      ],
+      cta: "להתקין את Penny",
+      cta2: "למה זה מקומי?",
+    },
     docs: {
-      title: "מרכז הידע",
-      desc: "מרכז הידע של Penny: כל המדריכים, כל התשובות וכל עמודי האסמכתא במקום אחד. חיפוש אחד, מסלולים לפי מטרה, ומילון מונחים מלא.",
-      h1: "מרכז הידע.",
+      title: "מרכז מידע",
+      desc: "מרכז מידע של Penny: כל המדריכים, כל התשובות וכל עמודי האסמכתא במקום אחד. חיפוש אחד, מסלולים לפי מטרה, ומילון מונחים מלא.",
+      h1: "מרכז מידע.",
       lead: "כל מה שצריך כדי לעבוד עם Penny, בלי לנחש איפה להתחיל: מדריכים צעד אחר צעד, אסמכתא לכל מספר, 61 תשובות ומילון. חיפוש אחד על הכל.",
-      hub: "מרכז הידע",
+      hub: "מרכז מידע",
       search: "חיפוש בכל הידע",
       searchHint: "בנק, תקציב, פנסיה, גיבוי, MCP…",
       searchAria: "חיפוש בכל המדריכים, האסמכתאות והתשובות",
       suggestLabel: "נסו:",
       suggestions: ["התקנה", "בנק", "תקציב", "פנסיה", "גיבוי", "MCP"],
-      navHome: "מרכז הידע",
+      navHome: "מרכז מידע",
       navQuick: "התחלה מהירה",
       navGuides: "מדריכים",
       navReference: "אסמכתא",
       navAnswers: "תשובות",
       navGlossary: "מילון",
       navSearch: "חיפוש",
-      heroKicker: "Penny · מרכז הידע",
+      heroKicker: "Penny · מרכז מידע",
       heroShot: "מהאפליקציה",
       tabOverview: "סקירה",
       browseTitle: "מה תמצאו כאן",
@@ -235,9 +354,18 @@ const LANGS = {
         guide: "מדריכים",
         reference: "אסמכתא",
         answer: "תשובות",
+        learn: "למידה",
+        calculator: "מחשבונים",
         term: "מילון",
       },
-      kinds: { guide: "מדריך", reference: "אסמכתא", answer: "תשובה", term: "מונח" },
+      kinds: {
+        guide: "מדריך",
+        reference: "אסמכתא",
+        answer: "תשובה",
+        learn: "מאמר",
+        calculator: "מחשבון",
+        term: "מונח",
+      },
       questions: "שאלות",
       openAll: "לכל המדריכים",
       shortcut: "לחיצה על / או Ctrl+K מפעילה חיפוש",
@@ -317,6 +445,7 @@ const LANGS = {
     arrow: "→",
     features: "Features",
     guides: "Guides",
+    guideOne: "Guide",
     compare: "Compare",
     crumbs: "Breadcrumb",
     know: "Good to know",
@@ -362,25 +491,133 @@ const LANGS = {
       h1: "Guides, step by step.",
       lead: "Each guide answers one question from start to finish, with the steps in order.",
     },
+    calc: {
+      title: "Financial calculators",
+      desc: "Every Penny financial calculator in one place: mortgage, loan, savings, pension, retirement, car, renovation, tax and more. All 36 run live on the site and in the app.",
+      h1: "Every financial calculator, in one place.",
+      lead: "36 calculators by life stage, from the current month to retirement. All of them run live here and in the app on your own data.",
+      search: "Search calculators",
+      searchHint: "Mortgage, pension, debt, holiday…",
+      searchAria: "Search every calculator",
+      live: "Live calculator",
+      inApp: "In the app",
+      inputs: "Inputs",
+      result: "Result",
+      reset: "Reset",
+      how: "How it is calculated",
+      docs: "Deeper",
+      install: "Install Penny",
+      installLead:
+        "The calculator on the site is a preview. In the app it runs on your real data, with saving and history.",
+      disclaimer:
+        "An estimate only, not financial or tax advice. Regulatory figures are marked with their valid year.",
+      choose: "Which calculator fits me?",
+      chooseLead: "Pick the question on your mind right now.",
+      openCalc: "Open calculator",
+      openFull: "Calculator page",
+      related: "Related calculators",
+      noResults: "No matching calculator. Try another word.",
+      groupLabel: "Topics",
+      total: "calculators in total",
+      liveCount: "live calculators",
+      count: "calculators",
+      single: "Calculator",
+      relatedDocs: "The documentation behind it",
+      appNote: "In the app: your data, saving and history",
+      never: "The payment does not cover the interest",
+      over100: "Over 100 years",
+      buyCheaper: "Buying is cheaper by ",
+      leaseCheaper: "Leasing is cheaper by ",
+      defaultNote: "Based on your inputs. The calculator in the app uses your real data.",
+    },
+    learn: {
+      nav: "Learn",
+      title: "Learn finance",
+      desc: "18 short, practical articles on money: emergency fund, overdraft, investing, mortgage, pension, tax, insurance and family.",
+      h1: "Learn finance, without the big words.",
+      lead: "18 short articles, each with one idea, an example and what to do next. Not personal advice — knowledge you can use.",
+      minutes: "min read",
+      takeaway: "The bottom line",
+      calculator: "The calculator for this",
+      source: "Article source",
+      noCalc: "No calculator for this?",
+      topics: {
+        basics: "Basics",
+        debt: "Debt",
+        investing: "Investing",
+        home: "Home and mortgage",
+        car: "Car",
+        retirement: "Pension and retirement",
+        family: "Family",
+      },
+    },
+    product: {
+      kicker: "The product",
+      title: "The household's whole money picture, on your computer.",
+      lead: "Penny gives you back control of your money: it pulls transactions from banks and cards, sorts them, and connects budget, forecast, net worth, pension and Israeli tools into one picture — with no cloud account and no data handed to anyone.",
+      principles: [
+        [
+          "All local",
+          "The database, keys and backups stay on your computer. No user account and no Penny server.",
+        ],
+        [
+          "One picture",
+          "Accounts, transactions, budgets, assets and pension sit on the same data, not five spreadsheets.",
+        ],
+        [
+          "More than a report",
+          "A balance forecast, alerts, rules and an agent that reads the numbers — so you know what to do, not only what happened.",
+        ],
+        ["Open source", "Inspect it, self-host it, contribute, and avoid lock-in to one vendor."],
+      ],
+      flowTitle: "How it flows",
+      flow: [
+        ["Sources", "Bank, card, file, pension report or a manual transaction."],
+        ["Local database", "Encrypted SQLite in the data folder, with a backup before a change."],
+        ["Engine", "Normalize, categorize, budget, forecast, net worth and FI."],
+        ["Picture and action", "One screen, search, alerts and a read-only agent."],
+      ],
+      mapTitle: "What is inside",
+      mapLead: "Eight product areas, all connected to the same data.",
+      map: [
+        ["Data and transactions", "Sync, import, rules and categorization.", "data"],
+        ["Planning", "Budgets, forecast and insights.", "planning"],
+        ["Net worth and the future", "Net worth, goals, pension and investments.", "wealth"],
+        ["Israeli tools", "Tax, mortgage, retirement and rights.", "israeli"],
+        ["Household", "Profiles, splitting and the business share.", "household"],
+        ["Automation", "Pip, an AI agent, MCP and Telegram.", "automation"],
+        ["Operations and privacy", "Security, backup, install and accessibility.", "operations"],
+        ["Calculators", "36 calculators by life stage.", "calculators.html"],
+      ],
+      notTitle: "What Penny is not",
+      not: [
+        "Not a cloud service: no sync between devices and no backup to our server.",
+        "Not financial, tax or pension advice; the calculators are general information.",
+        "Not business bookkeeping; the business share is a report inside the household.",
+        "Not every bank automatically: 18 institutions sync, the rest come in as a file.",
+      ],
+      cta: "Install Penny",
+      cta2: "Why local?",
+    },
     docs: {
-      title: "Knowledge base",
+      title: "Knowledge center",
       desc: "Penny's knowledge base: every guide, every answer and every reference page in one place. One search, paths by goal, and a full glossary.",
-      h1: "Knowledge base.",
+      h1: "Knowledge center.",
       lead: "Everything needed to work with Penny, without guessing where to start: step-by-step guides, the reference for every number, 61 answers and a glossary. One search over all of it.",
-      hub: "Knowledge base",
+      hub: "Knowledge center",
       search: "Search everything",
       searchHint: "Bank, budget, pension, backup, MCP…",
       searchAria: "Search every guide, reference page and answer",
       suggestLabel: "Try:",
       suggestions: ["Install", "Bank", "Budget", "Pension", "Backup", "MCP"],
-      navHome: "Knowledge base",
+      navHome: "Knowledge center",
       navQuick: "Quick start",
       navGuides: "Guides",
       navReference: "Reference",
       navAnswers: "Answers",
       navGlossary: "Glossary",
       navSearch: "Search",
-      heroKicker: "Penny · Knowledge base",
+      heroKicker: "Penny · Knowledge center",
       heroShot: "From the app",
       tabOverview: "Overview",
       browseTitle: "What is here",
@@ -448,9 +685,18 @@ const LANGS = {
         guide: "Guides",
         reference: "Reference",
         answer: "Answers",
+        learn: "Learn",
+        calculator: "Calculators",
         term: "Glossary",
       },
-      kinds: { guide: "Guide", reference: "Reference", answer: "Answer", term: "Term" },
+      kinds: {
+        guide: "Guide",
+        reference: "Reference",
+        answer: "Answer",
+        learn: "Article",
+        calculator: "Calculator",
+        term: "Term",
+      },
       questions: "questions",
       openAll: "All guides",
       shortcut: "Press / or Ctrl+K to search",
@@ -555,6 +801,12 @@ const plain = (html) =>
     )
     .out.replace(/&amp;/g, "&")
     .replace(/‏/g, "");
+const esc = (text) =>
+  String(text)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 // JSON that sits inside a <script> element must not be able to close it.
 const jsonLd = (data) => JSON.stringify(data).replace(/</g, "\\u003c");
 // A search result shows about 160 characters: a longer description ends at its last full sentence that fits.
@@ -583,7 +835,8 @@ const bundleCss = () => {
     lf("assets/site-features.css") +
     lf("assets/site-offers.css") +
     lf("assets/site-guides.css") +
-    lf("assets/site-docs.css")
+    lf("assets/site-docs.css") +
+    lf("assets/site-calculators.css")
   );
 };
 const bundle = bundleCss();
@@ -644,6 +897,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
   // ---- pieces borrowed from the hand-written pages ----
   const feat = read(t.dir + "features.html");
   const head = feat.slice(0, feat.indexOf("</head>"));
+  const ogImage = grab(head, /<meta property="og:image" content="([^"]+)"/, "og image")[1];
   const chrome = grab(feat, /<a class="skip"[\s\S]*?<\/header>\n/, "top bar")[0].replace(
     / aria-current="page"/g,
     "",
@@ -695,6 +949,14 @@ for (const [lang, t] of Object.entries(LANGS)) {
       .replace(/(<meta name="description" content=")[^"]*/, `$1${clip(plain(desc))}`)
       .replace(/(<meta property="og:title" content=")[^"]*/, `$1${plain(title)} · Penny`)
       .replace(/(<meta property="og:description" content=")[^"]*/, `$1${clip(plain(desc))}`)
+      .replace(
+        /(<meta name="viewport"[^>]*>)/,
+        `$1\n    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">`,
+      )
+      .replace(
+        /(<meta name="twitter:card"[^>]*>)/,
+        `$1\n    <meta name="twitter:title" content="${plain(title)} · Penny">\n    <meta name="twitter:description" content="${clip(plain(desc))}">\n    <meta name="twitter:image" content="${ogImage}">\n    <meta name="twitter:image:alt" content="${plain(title)}">`,
+      )
       .replace(/Penny\/((?:en\/)?)features\.html"/g, `Penny/$1${file}"`);
     let bar = chrome.replace(/features\.html" hreflang/g, `${file}" hreflang`);
     const foot = footer.replace(/features\.html" hreflang/g, `${file}" hreflang`);
@@ -728,7 +990,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       pageHead.replace(/(<link rel="stylesheet" href="[^"]*assets\/site)/, `${preload}$1`) +
         `<script type="application/ld+json">${jsonLd(ld || pageLd(file, title, desc))}</script>\n` +
         `</head>\n<body>\n${bar}\n${NOTE}<main id="main">\n${body}</main>\n\n${foot}\n` +
-        `<script type="module" src="${t.up}assets/site-chrome.js?v=4"></script>\n<script type="module" src="${t.up}theme.js?v=0.5.0-29"></script>\n<script type="module" src="${t.up}site.js?v=1.2.0-2"></script>\n<script type="module" src="${t.up}os-lead.js"></script>\n</body>\n</html>\n`,
+        `<script type="module" src="${t.up}assets/site-chrome.js?v=4"></script>\n<script type="module" src="${t.up}theme.js?v=0.5.0-29"></script>\n<script type="module" src="${t.up}site.js?v=1.2.0-2"></script>\n<script type="module" src="${t.up}assets/site-docs-nav.js?v=1"></script>\n<script type="module" src="${t.up}os-lead.js"></script>\n</body>\n</html>\n`,
     );
   };
   // ---- the other hand-written pages: the same top bar, footer and stylesheet as every other page ----
@@ -981,10 +1243,36 @@ for (const [lang, t] of Object.entries(LANGS)) {
     const docsSection = featureDocs(p.docs);
     shell({
       file,
-      title: card.title,
+      title: `${card.title} — ${t.feature}`,
       desc: c.desc,
       current: "features",
-      ld: faqLd(file, c.faq),
+      ld: (() => {
+        const faq = faqLd(file, c.faq);
+        if (faq) delete faq["@context"];
+        return {
+          "@context": "https://schema.org",
+          "@graph": [
+            ...(faq ? [faq] : []),
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                {
+                  "@type": "ListItem",
+                  position: 1,
+                  name: plain(t.features),
+                  item: ORIGIN + t.dir + "features.html",
+                },
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: plain(card.title),
+                  item: ORIGIN + t.dir + file,
+                },
+              ],
+            },
+          ],
+        };
+      })(),
       body:
         pageHead(crumbs("features.html", t.features, card.title), c.h1, c.intro, cta, heroVisual) +
         alternate(
@@ -1008,6 +1296,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       ["guides", "docs.html#guides", dx.navGuides],
       ["reference", "docs.html#reference", dx.navReference],
       ["answers", "docs.html#answers", dx.navAnswers],
+      ["learn", "docs.html#learn", t.learn.nav],
       ["glossary", "docs.html#glossary", dx.navGlossary],
     ];
     return (
@@ -1063,6 +1352,43 @@ for (const [lang, t] of Object.entries(LANGS)) {
     `  <section class="end-band">\n    <div class="wrap">\n      <div class="end-cta">\n        <div>\n          <h2>${g.stuck[0]}</h2>\n          <p>${g.stuck[1]}</p>\n        </div>\n        <div class="cta">${links.map(([href, text], k) => `<a class="btn btn-lg ${k ? "btn-ghost" : "btn-primary"}" href="${href}">${text}</a>`).join("")}</div>\n      </div>\n    </div>\n  </section>\n\n`;
   const topics = (items) =>
     `  <nav class="faq-topics gx-topics" aria-label="${lang === "he" ? "נושאים" : "Topics"}">\n    ${items.map(([id, h]) => `<a href="#${id}">${h}</a>`).join("\n    ")}\n  </nav>\n\n`;
+  const guideLd = (file, c) => {
+    const faq = faqLd(file, c.faq);
+    if (faq) delete faq["@context"];
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "HowTo",
+          name: plain(c.h1),
+          description: clip(plain(c.desc)),
+          inLanguage: lang,
+          url: ORIGIN + t.dir + file,
+          author: { "@type": "Organization", name: "Penny", url: ORIGIN + t.dir },
+          step: c.sections.map((s, i) => ({
+            "@type": "HowToStep",
+            position: i + 1,
+            name: plain(s.h),
+            text: clip(plain(s.p), 500),
+            url: ORIGIN + t.dir + file + `#step-${i + 1}`,
+          })),
+        },
+        ...(faq ? [faq] : []),
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: plain(t.guides),
+              item: ORIGIN + t.dir + "guides.html",
+            },
+            { "@type": "ListItem", position: 2, name: plain(c.title), item: ORIGIN + t.dir + file },
+          ],
+        },
+      ],
+    };
+  };
   guides.forEach((p) => {
     const c = p[lang];
     if (!c.time || !c.needs?.length || !g.levels[p.level] || !g.groups[p.group])
@@ -1076,10 +1402,10 @@ for (const [lang, t] of Object.entries(LANGS)) {
     ];
     shell({
       file,
-      title: c.title,
+      title: `${c.title} — ${t.guideOne}`,
       desc: c.desc,
       current: "docs.html",
-      ld: faqLd(file, c.faq),
+      ld: guideLd(file, c),
       body:
         pageHead(crumbs("guides.html", t.guides, c.title), c.h1, c.intro, gMeta(p)) +
         kbBar("guides") +
@@ -1283,7 +1609,33 @@ for (const [lang, t] of Object.entries(LANGS)) {
     title: fq.title,
     desc: fq.desc,
     current: "faq.html",
-    ld: faqLd("faq.html", faqItems),
+    ld: (() => {
+      const faq = faqLd("faq.html", faqItems);
+      if (faq) delete faq["@context"];
+      return {
+        "@context": "https://schema.org",
+        "@graph": [
+          ...(faq ? [faq] : []),
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: plain(dx.hub),
+                item: ORIGIN + t.dir + "docs.html",
+              },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: plain(dx.faq),
+                item: ORIGIN + t.dir + "faq.html",
+              },
+            ],
+          },
+        ],
+      };
+    })(),
     body:
       kbBar("answers") +
       faqBody +
@@ -1292,6 +1644,166 @@ for (const [lang, t] of Object.entries(LANGS)) {
         ["help.html", g.toHelp],
       ]),
   });
+
+  // ---- calculators: a live catalogue with an index and working previews (site-calculators.css) ----
+  const calc = t.calc;
+  const calcMoney = (n) =>
+    new Intl.NumberFormat(lang === "he" ? "he-IL" : "en-US", {
+      style: "currency",
+      currency: "ILS",
+      maximumFractionDigits: 0,
+    }).format(Number.isFinite(n) ? n : 0);
+  const calcValue = (c, key, n) => {
+    if (typeof n === "string") return n;
+    if (["months", "years"].includes(key)) {
+      if (n == null) return key === "years" ? calc.over100 : calc.never;
+      return `${Math.ceil(n)}`;
+    }
+    if (["covered", "breakEven"].includes(key)) return `${(Number(n) || 0).toFixed(1)}`;
+    if (["yield", "cashOnCash", "netPct"].includes(key)) return `${(Number(n) || 0).toFixed(1)}%`;
+    return calcMoney(n);
+  };
+  const calcField = (c, f) =>
+    `<label class="cf-field" for="cf-${c.id}-${f.k}"><span>${f[lang]}</span><span class="cf-input"><input id="cf-${c.id}-${f.k}" data-calc-field="${f.k}" data-default="${f.v}" type="number" inputmode="decimal" min="0" step="${f.step}" value="${f.v}"><small>${f.unit}</small></span></label>`;
+  const calcDocs = (c) =>
+    (c.docs ?? [])
+      .map((slug) => {
+        const d = docBySlug[slug];
+        return d ? `<a href="docs-${slug}.html">${d[lang].title}</a>` : "";
+      })
+      .join("");
+  const calcPanel = (c, standalone = false) => {
+    const x = c[lang];
+    const live = Boolean(c.interactive);
+    const defaults = Object.fromEntries((CALC_FIELDS[c.id] ?? []).map((f) => [f.k, f.v]));
+    const out = live ? calcCore.compute(c.id, defaults, lang) : { primary: null, rows: {} };
+    const rows = live
+      ? (CALC_RESULTS[c.id] ?? [])
+          .map(
+            ([k, he, en]) =>
+              `<div><dt>${lang === "he" ? he : en}</dt><dd data-calc-out="${k}">${calcValue(c, k, out.rows[k])}</dd></div>`,
+          )
+          .join("")
+      : "";
+    let note = calc.defaultNote;
+    if (live && c.id === "leaseBuy")
+      note =
+        (out.note === "lease" ? calc.leaseCheaper : calc.buyCheaper) +
+        calcMoney(Math.abs(out.rows.diff));
+    else if (live && out.rows[out.primary] == null)
+      note = out.primary === "years" ? calc.over100 : calc.never;
+    return `<section class="calc-panel" id="calc-${c.id}" data-calc-panel="${c.id}" data-live="${live}"${standalone || c.id === "compound" ? "" : " hidden"}>
+      <div class="calc-panel-head"><span class="calc-badge ${live ? "is-live" : "is-app"}">${live ? calc.live : calc.inApp}</span><h2>${x.title}</h2><p class="calc-q">${x.q}</p><p class="calc-what">${x.what}</p>${standalone ? "" : `<a class="calc-permalink" href="calculators/${c.slug}.html">${calc.openFull}</a>`}</div>
+      ${
+        live
+          ? `<div class="calc-work"><form class="calc-form" data-calc-form><div class="cf-grid">${(CALC_FIELDS[c.id] ?? []).map((f) => calcField(c, f)).join("")}</div><button type="button" class="cf-reset" data-calc-reset>${calc.reset}</button></form><div class="calc-result" aria-live="polite"><span class="calc-result-label">${calc.result}</span><p class="calc-primary" data-calc-primary>${calcValue(c, out.primary, out.rows[out.primary])}</p><p class="calc-note" data-calc-note>${note}</p><dl class="calc-out">${rows}</dl></div></div>`
+          : `<div class="calc-app-panel"><p>${calc.appNote}</p><a class="btn btn-primary" href="install.html">${calc.install}</a></div>`
+      }
+      <details class="calc-how"><summary>${calc.how}</summary><p>${calc.disclaimer}</p><div class="calc-docs">${calcDocs(c)}</div></details>
+    </section>`;
+  };
+  const calcIndex = CALC_GROUPS.map((group) => {
+    const items = CALCULATORS.filter((c) => c.group === group.id);
+    if (!items.length) return "";
+    return (
+      `<div class="calc-group" data-calc-group><h2>${group[lang].h}</h2><p>${group[lang].p}</p><ul>` +
+      items
+        .map(
+          (c) =>
+            `<li><button type="button" data-calc-target="${c.id}" data-calc-search-text="${plain(`${c[lang].title} ${c[lang].q} ${c[lang].what}`).toLocaleLowerCase()}"${c.id === "compound" ? ' aria-current="true"' : ""}><span>${c[lang].title}</span><small>${c[lang].q}</small></button></li>`,
+        )
+        .join("") +
+      `</ul></div>`
+    );
+  }).join("");
+  const calcQuestions =
+    lang === "he"
+      ? [
+          ["debt", "אני במינוס"],
+          ["mortgage", "אני קונה דירה"],
+          ["fire", "אני רוצה לפרוש"],
+          ["net", "כמה נטו מהברוטו?"],
+          ["severance", "אני מחליף עבודה"],
+          ["annuity", "אני לפני פרישה"],
+        ]
+      : [
+          ["debt", "I am overdrawn"],
+          ["mortgage", "I am buying a home"],
+          ["fire", "I want to retire"],
+          ["net", "Net from gross?"],
+          ["severance", "I am changing jobs"],
+          ["annuity", "I am near retirement"],
+        ];
+  const calcPage = () =>
+    pageHead(
+      "",
+      calc.h1,
+      calc.lead,
+      `      <p class="dx-meta"><span>${CALCULATORS.length} ${calc.total}</span><span>${Object.keys(CALC_FIELDS).length} ${calc.liveCount}</span><span>${calc.disclaimer}</span></p>\n      <div class="calc-hero-cta"><a class="btn btn-primary" href="install.html">${calc.install}</a><a class="btn btn-ghost" href="#calc-search">${calc.search}</a></div>\n`,
+    ) +
+    `  <section class="calc-search-band" id="calc-search"><div class="wrap"><label class="calc-search"><span class="sr">${calc.searchAria}</span><input type="search" data-calc-search data-empty="${calc.noResults}" placeholder="${calc.searchHint}" autocomplete="off" aria-controls="calc-index-groups" aria-describedby="calc-status"></label><p class="calc-status" id="calc-status" data-calc-status data-results="${calc.count}" aria-live="polite"></p></div></section>\n` +
+    `  <div class="wrap calc-layout">\n    <aside class="calc-index" aria-label="${calc.title}"><details class="calc-index-fold" open><summary>${calc.groupLabel} <span>${CALCULATORS.length}</span></summary><div id="calc-index-groups" data-calc-groups>${calcIndex}</div></details></aside>\n    <div class="calc-stage" data-calc-stage data-never="${calc.never}" data-over100="${calc.over100}" data-buy-cheaper="${calc.buyCheaper}" data-lease-cheaper="${calc.leaseCheaper}" data-default-note="${calc.defaultNote}">${CALCULATORS.map((c) => calcPanel(c)).join("")}</div>\n  </div>\n` +
+    `  <section class="calc-choose"><div class="wrap"><div class="dx-group-head"><h2>${calc.choose}</h2><p>${calc.chooseLead}</p></div><div class="calc-questions">${calcQuestions.map(([id, q]) => `<button type="button" data-calc-target="${id}">${q}</button>`).join("")}</div></div></section>\n` +
+    endBand([
+      ["install.html", calc.install],
+      ["docs.html", t.docs.hub],
+    ]) +
+    `<script type="module" src="${t.up}assets/site-calculators.js?v=1"></script>\n`;
+
+  shell({
+    file: "calculators.html",
+    title: calc.title,
+    desc: calc.desc,
+    current: "calculators.html",
+    ld: {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "CollectionPage",
+          inLanguage: lang,
+          url: ORIGIN + t.dir + "calculators.html",
+          name: plain(calc.title),
+          description: clip(plain(calc.desc)),
+          dateModified: "2026-12-13",
+          isPartOf: { "@type": "WebSite", name: "Penny", url: ORIGIN + t.dir },
+          mainEntity: {
+            "@type": "ItemList",
+            numberOfItems: CALCULATORS.length,
+            itemListElement: CALCULATORS.map((c, i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              name: plain(c[lang].title),
+              url: ORIGIN + t.dir + `calculators/${c.slug}.html`,
+            })),
+          },
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: plain(calc.title),
+              item: ORIGIN + t.dir + "calculators.html",
+            },
+          ],
+        },
+      ],
+    },
+    body: calcPage(),
+  });
+
+  // The canonical calculator page lives under /calculators/<slug>.html (built by site:calculators).
+  // Keep the old flat URLs as noindex redirects for links already in the wild; they never enter the sitemap.
+  for (const c of CALCULATORS) {
+    const file = `calculator-${c.id}.html`;
+    const target = `${ORIGIN}${t.dir}calculators/${c.slug}.html`;
+    const title = `${plain(c[lang].title)} — ${calc.single}`;
+    write(
+      t.dir + file,
+      `<!doctype html>\n<html lang="${lang}" dir="${lang === "he" ? "rtl" : "ltr"}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(title)} · Penny</title>\n<link rel="canonical" href="${esc(target)}">\n<meta name="robots" content="noindex,follow">\n<meta http-equiv="refresh" content="0; url=${esc(target)}">\n<script>location.replace(${JSON.stringify(target)});</script>\n</head>\n<body>\n<p>${lang === "he" ? "המחשבון עבר לכתובת חדשה" : "This calculator moved"}: <a href="${esc(target)}">${esc(plain(c[lang].title))}</a></p>\n</body>\n</html>\n`,
+    );
+  }
 
   // ---- deep documentation: one hub with search, and one reference page per entry (site-docs.css, prefix dx-) ----
   const docHref = (slug) => `docs-${slug}.html`;
@@ -1401,9 +1913,46 @@ for (const [lang, t] of Object.entries(LANGS)) {
         description: clip(plain(c.desc)),
         inLanguage: lang,
         url: ORIGIN + t.dir + file,
+        dateModified: "2026-12-13",
+        author: { "@type": "Organization", name: "Penny", url: ORIGIN + t.dir },
+        publisher: { "@type": "Organization", name: "Penny", url: ORIGIN + t.dir },
         isPartOf: { "@type": "WebSite", name: "Penny", url: ORIGIN + t.dir },
       },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: plain(dx.hub),
+            item: ORIGIN + t.dir + "docs.html",
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: plain(sectionTitle(p)),
+            item: ORIGIN + t.dir + `docs.html#${p.section}`,
+          },
+          { "@type": "ListItem", position: 3, name: plain(c.title), item: ORIGIN + t.dir + file },
+        ],
+      },
     ];
+    if (p.slug === "glossary") {
+      const terms = c.sections
+        .filter((s) => s.table)
+        .flatMap((s) => s.table.rows)
+        .map((row) => ({
+          "@type": "DefinedTerm",
+          name: plain(row[0]),
+          description: clip(plain(row[1]), 200),
+        }));
+      graph.push({
+        "@type": "DefinedTermSet",
+        name: plain(c.title),
+        url: ORIGIN + t.dir + file,
+        hasDefinedTerm: terms,
+      });
+    }
     const faq = faqLd(file, c.faq);
     if (faq) {
       delete faq["@context"];
@@ -1439,7 +1988,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       `      </nav>\n`;
     shell({
       file,
-      title: c.title,
+      title: `${c.title} — ${t.docs.navReference}`,
       desc: c.desc,
       current: "docs.html",
       ld: docLd(p, c, file),
@@ -1479,7 +2028,160 @@ for (const [lang, t] of Object.entries(LANGS)) {
     });
   });
 
-  // The knowledge base: quick start, one search over every type, all guides, the reference, all answers and the glossary.
+  // ---- learning articles: the financial education layer, generated from src/content/learn.ts ----
+  const learnHref = (slug) => `learn-${slug}.html`;
+  const learnTopicLabel = (topic) => t.learn.topics[topic] ?? topic;
+  const learnCalcHref = (href) => {
+    const clean = href.replace(/^\/(?:calculators\/)?/, "");
+    const aliases = {
+      "credit-points": "creditPoints",
+      "lost-money": "lostMoney",
+      "bank-fees": "bankFees",
+      "discounted-home": "discountedHome",
+      fi: "fire",
+    };
+    const id = aliases[clean] ?? clean;
+    return calcById[id] ? `calculators.html#${id}` : "calculators.html";
+  };
+  const LEARN_DOCS = {
+    basics: ["how-penny-works", "budgets"],
+    debt: ["transactions", "budgets"],
+    investing: ["investments-and-markets", "pension"],
+    home: ["mortgage-and-home", "net-worth-and-goals"],
+    car: ["mortgage-and-home"],
+    retirement: ["pension", "retirement-tools"],
+    family: ["household-and-profiles", "insurance-and-family-document"],
+  };
+  const learnDocs = (article) =>
+    (LEARN_DOCS[article.topic] ?? [])
+      .map((slug) => {
+        const d = docBySlug[slug];
+        return d ? `<a href="docs-${slug}.html">${d[lang].title}</a>` : "";
+      })
+      .join("");
+  const learnSide = (current) =>
+    `      <aside class="dx-side learn-side" aria-label="${t.learn.title}">\n        <details class="dx-side-fold">\n          <summary>${t.learn.title}</summary>\n` +
+    LEARN_TOPICS.map(
+      (topic) =>
+        `          <div class="dx-side-group"><h2>${learnTopicLabel(topic)}</h2><ul>${learnByTopic[
+          topic
+        ]
+          .map(
+            (a) =>
+              `<li><a href="${learnHref(a.slug)}"${a.slug === current ? ' aria-current="page"' : ""}>${a.title[lang]}</a></li>`,
+          )
+          .join("")}</ul></div>\n`,
+    ).join("") +
+    `        </details>\n      </aside>\n`;
+  learnArticles.forEach((article, index) => {
+    const file = learnHref(article.slug);
+    const prev = learnArticles[index - 1];
+    const next = learnArticles[index + 1];
+    const topic = learnTopicLabel(article.topic);
+    const crumb = `      <nav class="crumbs" aria-label="${t.crumbs}"><a href="docs.html">${dx.hub}</a><span aria-hidden="true">/</span><a href="docs.html#learn">${t.learn.nav}</a><span aria-hidden="true">/</span><span aria-current="page">${article.title[lang]}</span></nav>\n`;
+    const pager =
+      `      <nav class="dx-pager" aria-label="${t.learn.title}">\n` +
+      (prev
+        ? `        <a class="dx-prev" href="${learnHref(prev.slug)}"><small>${dx.prev}</small><span>${prev.title[lang]}</span></a>\n`
+        : `        <span></span>\n`) +
+      (next
+        ? `        <a class="dx-next" href="${learnHref(next.slug)}"><small>${dx.next}</small><span>${next.title[lang]}</span></a>\n`
+        : `        <span></span>\n`) +
+      `      </nav>\n`;
+    shell({
+      file,
+      title: article.title[lang],
+      desc: article.summary[lang],
+      current: "docs.html",
+      ld: {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Article",
+            headline: plain(article.title[lang]),
+            description: clip(plain(article.summary[lang])),
+            inLanguage: lang,
+            url: ORIGIN + t.dir + file,
+            dateModified: "2026-12-13",
+            author: { "@type": "Organization", name: "Penny", url: ORIGIN + t.dir },
+            publisher: { "@type": "Organization", name: "Penny", url: ORIGIN + t.dir },
+            isPartOf: { "@type": "WebSite", name: "Penny", url: ORIGIN + t.dir },
+          },
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: plain(dx.hub),
+                item: ORIGIN + t.dir + "docs.html",
+              },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: plain(t.learn.nav),
+                item: ORIGIN + t.dir + "docs.html#learn",
+              },
+              {
+                "@type": "ListItem",
+                position: 3,
+                name: plain(article.title[lang]),
+                item: ORIGIN + t.dir + file,
+              },
+            ],
+          },
+        ],
+      },
+      body:
+        pageHead(
+          crumb,
+          article.title[lang],
+          article.summary[lang],
+          `      <p class="dx-meta"><span>${topic}</span><span>${article.minutes} ${t.learn.minutes}</span></p>\n`,
+        ) +
+        kbBar("learn") +
+        `  <div class="wrap learn-layout">\n` +
+        learnSide(article.slug) +
+        `    <article class="learn-article"><div class="learn-body">\n` +
+        article.sections
+          .map(
+            (section) =>
+              `      <section class="learn-sec"><h2>${section.heading[lang]}</h2>${section.body.map((p) => `<p>${p[lang]}</p>`).join("")}</section>\n`,
+          )
+          .join("") +
+        `      <div class="learn-takeaway"><h2>${t.learn.takeaway}</h2><p>${article.takeaway[lang]}</p></div>\n` +
+        (article.calculator
+          ? `      <a class="learn-calc" href="${learnCalcHref(article.calculator.href)}"><span>${t.learn.calculator}</span><b>${article.calculator.label[lang]}</b></a>\n`
+          : "") +
+        `      <div class="learn-docs"><span>${dx.relatedDocs}</span>${learnDocs(article)}<a href="calculators.html">${t.calc.title}</a></div>\n` +
+        `      <p class="learn-source"><a href="https://github.com/Sergey-Bar/Penny/blob/main/src/content/learn.ts" rel="noopener">${t.learn.source}</a></p>\n` +
+        pager +
+        `    </div></article>\n  </div>\n`,
+    });
+    searchIndex.push({
+      lang,
+      kind: "learn",
+      kindLabel: t.learn.nav,
+      title: plain(article.title[lang]),
+      desc: plain(article.summary[lang]),
+      section: topic,
+      headings: article.sections.map((s) => plain(s.heading[lang])),
+      url: file,
+    });
+  });
+  for (const c of CALCULATORS)
+    searchIndex.push({
+      lang,
+      kind: "calculator",
+      kindLabel: t.calc.count,
+      title: plain(c[lang].title),
+      desc: plain(c[lang].what),
+      section: plain(CALC_GROUPS.find((g) => g.id === c.group)?.[lang].h ?? ""),
+      headings: [plain(c[lang].q)],
+      url: `calculators/${c.slug}.html`,
+    });
+
+  // The knowledge base: quick start, one search over every type, all guides, the reference, all answers, learning and the glossary.
   const faqCount = fq.topics.reduce((n, topic) => n + topic.questions.length, 0);
   const glossaryDoc = docBySlug.glossary[lang];
   const glossaryTerms = glossaryDoc.sections
@@ -1500,6 +2202,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       ["guides", dx.navGuides, guides.length],
       ["reference", dx.navReference, docs.length],
       ["answers", dx.navAnswers, faqCount],
+      ["learn", t.learn.nav, learnArticles.length],
       ["glossary", dx.navGlossary, glossaryTerms.length],
     ]
       .map(
@@ -1509,21 +2212,81 @@ for (const [lang, t] of Object.entries(LANGS)) {
       .join("\n") +
     `\n    </div>\n  </nav>\n\n`;
   const browseItems = [
-    ["guides", dx.navGuides, guides.length, dx.statsGuides, dx.browseGuides],
-    ["reference", dx.navReference, docs.length, dx.statsReference, dx.browseReference],
-    ["answers", dx.navAnswers, faqCount, dx.statsAnswers, dx.browseAnswers],
-    ["glossary", dx.navGlossary, glossaryTerms.length, dx.statsTerms, dx.browseGlossary],
+    {
+      id: "guides",
+      label: dx.navGuides,
+      count: guides.length,
+      unit: dx.statsGuides,
+      desc: dx.browseGuides,
+      tab: true,
+    },
+    {
+      id: "reference",
+      label: dx.navReference,
+      count: docs.length,
+      unit: dx.statsReference,
+      desc: dx.browseReference,
+      tab: true,
+    },
+    {
+      id: "answers",
+      label: dx.navAnswers,
+      count: faqCount,
+      unit: dx.statsAnswers,
+      desc: dx.browseAnswers,
+      tab: true,
+    },
+    {
+      id: "learn",
+      label: t.learn.nav,
+      count: learnArticles.length,
+      unit: t.learn.nav,
+      desc: t.learn.desc,
+      tab: true,
+    },
+    {
+      id: "calculators",
+      label: t.calc.title,
+      count: CALCULATORS.length,
+      unit: t.calc.total,
+      desc: t.calc.lead,
+      tab: false,
+      href: "calculators.html",
+    },
+    {
+      id: "glossary",
+      label: dx.navGlossary,
+      count: glossaryTerms.length,
+      unit: dx.statsTerms,
+      desc: dx.browseGlossary,
+      tab: true,
+    },
   ];
   const browseBand =
     `  <section class="kb-browse" aria-labelledby="browse-title"><div class="wrap"><div class="dx-group-head"><h2 id="browse-title">${dx.browseTitle}</h2><p>${dx.browseLead}</p></div><div class="kb-browse-grid">` +
     browseItems
       .map(
-        ([id, label, count, unit, desc]) =>
-          `<a class="kb-browse-card" href="#${id}" data-kb-tab-link="${id}"><span class="kb-browse-count">${count}</span><span><b>${label}</b><small>${unit}</small><p>${desc}</p></span></a>`,
+        (item) =>
+          `<a class="kb-browse-card" href="${item.href ?? `#${item.id}`}"${item.tab ? ` data-kb-tab-link="${item.id}"` : ""}><span class="kb-browse-count">${item.count}</span><span><b>${item.label}</b><small>${item.unit}</small><p>${item.desc}</p></span></a>`,
       )
       .join("") +
     `</div></div></section>\n\n`;
 
+  const productBand =
+    `  <section class="kb-product" id="product"><div class="wrap">\n    <div class="kb-product-head"><p class="dx-kicker">${t.product.kicker}</p><h2>${t.product.title}</h2><p>${t.product.lead}</p></div>\n    <div class="kb-principles">` +
+    t.product.principles.map(([h, p]) => `<article><h3>${h}</h3><p>${p}</p></article>`).join("") +
+    `</div>\n    <div class="kb-flow"><h3>${t.product.flowTitle}</h3><ol>` +
+    t.product.flow
+      .map(([h, p], i) => `<li><span>${i + 1}</span><div><b>${h}</b><p>${p}</p></div></li>`)
+      .join("") +
+    `</ol></div>\n    <div class="kb-map"><h3>${t.product.mapTitle}</h3><p>${t.product.mapLead}</p><div class="kb-map-grid">` +
+    t.product.map
+      .map(([h, p, href]) => {
+        const url = href.endsWith(".html") ? href : `docs.html#${href}`;
+        return `<a href="${url}"><b>${h}</b><small>${p}</small></a>`;
+      })
+      .join("") +
+    `</div></div>\n    <div class="kb-not"><h3>${t.product.notTitle}</h3><ul class="ticks">${t.product.not.map((x) => `<li>${x}</li>`).join("")}</ul></div>\n    <div class="kb-hero-cta"><a class="btn btn-primary" href="install.html">${t.product.cta}</a><a class="btn btn-ghost" href="docs-privacy-and-security.html">${t.product.cta2}</a></div>\n  </div></section>\n\n`;
   const searchBand =
     `  <section class="dx-search-band" id="search">\n    <div class="wrap">\n      <label class="dx-search"><span class="sr">${dx.search}</span><input type="search" placeholder="${dx.searchHint}" data-docs-search autocomplete="off" aria-controls="dx-results" aria-describedby="dx-status"></label>\n      <div class="dx-search-note"><p class="dx-status" id="dx-status" data-docs-status aria-live="polite"></p><p class="dx-shortcut">${dx.shortcut}</p></div>\n      <p class="dx-suggest" data-docs-suggestions><span>${dx.suggestLabel}</span>${dx.suggestions.map((q) => `<button type="button" data-docs-suggest="${q}">${q}</button>`).join("")}</p>\n      <div class="dx-filters" data-docs-filters hidden>\n` +
     Object.entries(dx.filters)
@@ -1532,7 +2295,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
           `<button type="button" data-docs-filter="${kind}"${i === 0 ? ' aria-pressed="true"' : ""}>${label}</button>`,
       )
       .join("\n") +
-    `\n      </div>\n      <div class="dx-results" id="dx-results" data-docs-results data-results-label="${dx.results}" data-empty-label="${dx.noResults}" data-searching-label="${dx.searching}" data-kind-guide="${dx.kinds.guide}" data-kind-reference="${dx.kinds.reference}" data-kind-answer="${dx.kinds.answer}" data-kind-term="${dx.kinds.term}" hidden></div>\n    </div>\n  </section>\n\n`;
+    `\n      </div>\n      <div class="dx-results" id="dx-results" data-docs-results data-results-label="${dx.results}" data-empty-label="${dx.noResults}" data-searching-label="${dx.searching}" data-kind-guide="${dx.kinds.guide}" data-kind-reference="${dx.kinds.reference}" data-kind-answer="${dx.kinds.answer}" data-kind-learn="${dx.kinds.learn}" data-kind-calculator="${dx.kinds.calculator}" data-kind-term="${dx.kinds.term}" hidden></div>\n    </div>\n  </section>\n\n`;
 
   const quickSteps = [
     ["guide-install-step-by-step.html", "install.html"],
@@ -1644,6 +2407,26 @@ for (const [lang, t] of Object.entries(LANGS)) {
       .join("") +
     `      <p class="dx-all"><a class="more" href="docs-glossary.html"><span>${dx.navGlossary}</span></a></p>\n    </div>\n  </section>\n\n`;
 
+  const learnBand =
+    `  <section class="dx-band" id="learn">\n    <div class="wrap">\n      <div class="dx-group-head"><h2>${t.learn.h1}</h2><p>${t.learn.lead}</p></div>\n      <nav class="dx-chip-nav" aria-label="${t.learn.title}">` +
+    LEARN_TOPICS.map(
+      (topic) =>
+        `<a href="#learn-topic-${topic}">${t.learn.topics[topic]} <span class="dx-chip-n">${learnByTopic[topic].length}</span></a>`,
+    ).join("") +
+    `</nav>\n` +
+    LEARN_TOPICS.map(
+      (topic) =>
+        `      <div class="dx-guide-group" id="learn-topic-${topic}"><h3>${t.learn.topics[topic]}</h3><p>${learnByTopic[topic].length} ${t.learn.nav}</p><div class="dx-cards">\n` +
+        learnByTopic[topic]
+          .map(
+            (article) =>
+              `        <a class="dx-card" href="learn-${article.slug}.html"><span class="dx-kind">${t.learn.nav}</span><h3>${article.title[lang]}</h3><p>${article.summary[lang]}</p><span class="dx-card-meta">${article.minutes} ${t.learn.minutes}</span></a>\n`,
+          )
+          .join("") +
+        `      </div></div>\n`,
+    ).join("") +
+    `    </div>\n  </section>\n\n`;
+
   const hubLinks =
     `  <section class="dx-more-band">\n    <div class="wrap dx-more">\n      <a class="dx-more-link" href="guides.html"><span>${t.guides}</span><p>${g.toGuides}</p></a>\n` +
     `      <a class="dx-more-link" href="help.html"><span>${t.gx.toHelp}</span><p>${dx.navHome}</p></a>\n` +
@@ -1692,23 +2475,68 @@ for (const [lang, t] of Object.entries(LANGS)) {
     title: dx.title,
     desc: dx.desc,
     current: "docs.html",
-    ld: {
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      inLanguage: lang,
-      url: ORIGIN + t.dir + "docs.html",
-      name: plain(dx.title),
-      description: clip(plain(dx.desc)),
-      isPartOf: { "@type": "WebSite", name: "Penny", url: ORIGIN + t.dir },
-    },
+    ld: (() => {
+      const faq = faqLd("docs.html", faqItems);
+      if (faq) delete faq["@context"];
+      return {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "CollectionPage",
+            inLanguage: lang,
+            url: ORIGIN + t.dir + "docs.html",
+            name: plain(dx.title),
+            description: clip(plain(dx.desc)),
+            dateModified: "2026-12-13",
+            isPartOf: { "@type": "WebSite", name: "Penny", url: ORIGIN + t.dir },
+            mainEntity: {
+              "@type": "ItemList",
+              itemListElement: [
+                {
+                  "@type": "ListItem",
+                  position: 1,
+                  name: plain(dx.navGuides),
+                  url: ORIGIN + t.dir + "guides.html",
+                },
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: plain(t.learn.nav),
+                  url: ORIGIN + t.dir + "docs.html#learn",
+                },
+                {
+                  "@type": "ListItem",
+                  position: 3,
+                  name: plain(dx.navGlossary),
+                  url: ORIGIN + t.dir + "docs-glossary.html",
+                },
+              ],
+            },
+          },
+          ...(faq ? [faq] : []),
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: plain(dx.hub),
+                item: ORIGIN + t.dir + "docs.html",
+              },
+            ],
+          },
+        ],
+      };
+    })(),
     body:
       kbHero +
       kbTabs +
       searchBand +
-      `<div class="kb-panel is-active" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-kb-panel="overview">${quickBand}${pathBand}${browseBand}</div>\n` +
+      `<div class="kb-panel is-active" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-kb-panel="overview">${productBand}${quickBand}${pathBand}${browseBand}</div>\n` +
       `<div class="kb-panel" id="panel-guides" role="tabpanel" aria-labelledby="tab-guides" data-kb-panel="guides" hidden>${guidesBand}</div>\n` +
       `<div class="kb-panel" id="panel-reference" role="tabpanel" aria-labelledby="tab-reference" data-kb-panel="reference" hidden>${referenceBand}</div>\n` +
       `<div class="kb-panel" id="panel-answers" role="tabpanel" aria-labelledby="tab-answers" data-kb-panel="answers" hidden>${answersBand}</div>\n` +
+      `<div class="kb-panel" id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" data-kb-panel="learn" hidden>${learnBand}</div>\n` +
       `<div class="kb-panel" id="panel-glossary" role="tabpanel" aria-labelledby="tab-glossary" data-kb-panel="glossary" hidden>${glossaryBand}</div>\n` +
       hubLinks +
       `<noscript><style>.kb-panel[hidden]{display:block!important}.kb-tabs{display:none!important}</style></noscript>\n` +
@@ -1728,9 +2556,22 @@ for (const file of new Set(built))
   for (const dir of ["", "en/"]) {
     const loc = `${ORIGIN}${dir}${file}`;
     if (map.includes(`<loc>${loc}</loc>`)) continue;
-    const entry = `  <url>\n    <loc>${loc}</loc>\n    <xhtml:link rel="alternate" hreflang="he" href="${ORIGIN}${file}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${ORIGIN}en/${file}"/>\n  </url>\n`;
+    const entry = `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${DOCS_UPDATED}-01</lastmod>\n    <xhtml:link rel="alternate" hreflang="he" href="${ORIGIN}${file}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${ORIGIN}en/${file}"/>\n  </url>\n`;
     map = map.replace("</urlset>", entry + "</urlset>");
   }
+// The flat calculator URLs are noindex redirects now; their canonical pages own the sitemap.
+const flatCalculatorUrls = new Set();
+for (const c of CALCULATORS)
+  for (const dir of ["", "en/"]) flatCalculatorUrls.add(`${ORIGIN}${dir}calculator-${c.id}.html`);
+map = map.replace(/(<url>\r?\n[\s\S]*?<\/url>\r?\n?)/g, (block) => {
+  const loc = block.match(/<loc>([^<]+)<\/loc>/)?.[1];
+  return loc && flatCalculatorUrls.has(loc) ? "" : block;
+});
+// Every entry carries a lastmod; a sitemap without a freshness signal is only half a sitemap.
+map = map.replace(
+  /(<url>\r?\n\s*<loc>[^<]+<\/loc>\r?\n)(?!\s*<lastmod>)/g,
+  `$1    <lastmod>${DOCS_UPDATED}-01</lastmod>\n`,
+);
 write("sitemap.xml", map);
 
 // ---- every page that links the design layer links the bundle, with a content hash ----

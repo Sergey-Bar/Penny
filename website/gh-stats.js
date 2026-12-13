@@ -6,7 +6,17 @@ const KEY = "penny-gh-stats-v2";
 const CACHE_MS = 2 * 60 * 1000;
 const boxes = document.querySelectorAll("[data-gh-stats]");
 // Coding agents commit under ordinary user accounts, so GitHub lists them as people. They are not contributors here.
-const AI_ACCOUNTS = new Set(["claude", "copilot", "codex", "cursoragent", "devin-ai-integration", "google-labs-jules", "openhands-agent", "sweep-ai", "aider"]);
+const AI_ACCOUNTS = new Set([
+  "claude",
+  "copilot",
+  "codex",
+  "cursoragent",
+  "devin-ai-integration",
+  "google-labs-jules",
+  "openhands-agent",
+  "sweep-ai",
+  "aider",
+]);
 
 const isReload = (() => {
   try {
@@ -39,7 +49,7 @@ function fresh(path) {
 async function get(path) {
   const response = await fetch(fresh(path), {
     cache: "no-store",
-    headers: { Accept: "application/vnd.github+json", "Cache-Control": "no-cache" },
+    headers: { Accept: "application/vnd.github+json" },
   });
   if (!response.ok) throw new Error(String(response.status));
   return response.json();
@@ -74,7 +84,8 @@ async function loadStats() {
         total + release.assets.reduce((sum, asset) => sum + asset.download_count, 0),
       0,
     );
-    next.version = releases.value.find((release) => !release.draft && !release.prerelease)?.tag_name ?? null;
+    next.version =
+      releases.value.find((release) => !release.draft && !release.prerelease)?.tag_name ?? null;
   }
   if (repo.status !== "fulfilled" && releases.status !== "fulfilled") return; // keep cache or snapshot
   next.at = Date.now();
@@ -88,13 +99,11 @@ if (boxes.length) loadStats().catch(() => {}); // no numbers beats wrong numbers
 // contributor shows up without a site change. Bots are left out. The cached list renders first, then revalidates;
 // a hard reload always revalidates.
 const people = document.querySelector("[data-contributors]");
-const PEOPLE_KEY = "penny-gh-people-3";
+const PEOPLE_KEY = "penny-gh-people-4";
 
 function renderPeople(list) {
   if (!people || !list.length) return;
   const he = document.documentElement.lang.startsWith("he");
-  for (const el of document.querySelectorAll('[data-gh="contributors"]'))
-    el.textContent = list.length.toLocaleString(he ? "he" : "en");
   const snapshot = new Map(
     [...people.querySelectorAll("a")].flatMap((anchor) => {
       const login = decodeURIComponent(anchor.href.split("/").pop() || "");
@@ -130,9 +139,12 @@ function renderPeople(list) {
     item.append(anchor);
     return item;
   });
-  // Keep a snapshot entry until GitHub's cached contributors API catches up with the merge.
+  // Keep a snapshot entry until GitHub's cached contributors API catches up with the merge,
+  // and make the visible count match the list that is actually rendered.
   for (const [login, item] of snapshot) if (!seen.has(login)) items.push(item);
   people.replaceChildren(...items);
+  for (const el of document.querySelectorAll('[data-gh="contributors"]'))
+    el.textContent = items.length.toLocaleString(he ? "he" : "en");
 }
 
 async function loadPeople() {
@@ -141,11 +153,14 @@ async function loadPeople() {
   if (cached && !isReload && Date.now() - cached.at < CACHE_MS) return;
   const response = await fetch(fresh("/contributors?per_page=100"), {
     cache: "no-store",
-    headers: { Accept: "application/vnd.github+json", "Cache-Control": "no-cache" },
+    headers: { Accept: "application/vnd.github+json" },
   });
   if (!response.ok) throw new Error(String(response.status));
   const list = (await response.json())
-    .filter((contributor) => contributor.type === "User" && !AI_ACCOUNTS.has(contributor.login.toLowerCase()))
+    .filter(
+      (contributor) =>
+        contributor.type === "User" && !AI_ACCOUNTS.has(contributor.login.toLowerCase()),
+    )
     .map((contributor) => ({
       login: contributor.login,
       avatar: contributor.avatar_url,

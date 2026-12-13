@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files
 .env*
+!deploy/v3/.env.example
 !.env.example
 
 # local data (sqlite db, encryption key); the shared benefits catalog is tracked
@@ -75,6 +76,9 @@ next-env.d.ts
 /qa/*
 !/qa/README.md
 !/qa/perf-baseline.json
+!/qa/reports/
+/qa/reports/*
+!/qa/reports/v3-inventory.json
 
 # Docker statement drop folder
 /imports/
