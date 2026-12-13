@@ -128,21 +128,39 @@ export class CryptoClient {
       .filter((row) => row.asset && row.amount !== 0);
   }
 
+  /**
+   * Coinbase returns 49 accounts per page by default (at most 250) and says `has_next` with a
+   * `cursor` for the rest; a wallet with more coins than one page must be read to the end.
+   */
   private async coinbaseBalances(): Promise<CryptoBalance[]> {
     const path = "/api/v3/brokerage/accounts";
-    const timestamp = Math.floor(Date.now() / 1000).toString();
-    const signature = hmac("sha256", this.config.apiSecret, `${timestamp}GET${path}`);
-    const payload = record(
-      await this.get(`${this.base}${path}`, {
-        headers: {
-          "CB-ACCESS-KEY": this.config.apiKey,
-          "CB-ACCESS-SIGN": signature,
-          "CB-ACCESS-TIMESTAMP": timestamp,
-          "CB-ACCESS-PASSPHRASE": this.config.passphrase ?? "",
-        },
-      }),
-    );
-    const accounts = Array.isArray(payload.accounts) ? payload.accounts : [];
+    const accounts: unknown[] = [];
+    const seen = new Set<string>();
+    let cursor = "";
+    for (;;) {
+      // The signature covers the path only; query parameters are not part of it.
+      const timestamp = Math.floor(Date.now() / 1000).toString();
+      const signature = hmac("sha256", this.config.apiSecret, `${timestamp}GET${path}`);
+      const query = new URLSearchParams({ limit: "250" });
+      if (cursor) query.set("cursor", cursor);
+      const payload = record(
+        await this.get(`${this.base}${path}?${query}`, {
+          headers: {
+            "CB-ACCESS-KEY": this.config.apiKey,
+            "CB-ACCESS-SIGN": signature,
+            "CB-ACCESS-TIMESTAMP": timestamp,
+            "CB-ACCESS-PASSPHRASE": this.config.passphrase ?? "",
+          },
+        }),
+      );
+      if (Array.isArray(payload.accounts)) accounts.push(...payload.accounts);
+      const next = typeof payload.cursor === "string" ? payload.cursor : "";
+      if (payload.has_next !== true || !next) break;
+      if (seen.has(next))
+        throw new CryptoError("bad_response", "Coinbase repeated an accounts page cursor");
+      seen.add(next);
+      cursor = next;
+    }
     return accounts
       .map((row) => record(row))
       .map((row) => {
