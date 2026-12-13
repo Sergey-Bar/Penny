@@ -41,6 +41,8 @@ export const metadata: Metadata = {
   title: "Penny",
   description: "Personal finance tracker with AI-powered categorization",
   applicationName: "Penny",
+  manifest: "/manifest.webmanifest",
+  formatDetection: { telephone: false, email: false, address: false },
   appleWebApp: { capable: true, title: "Penny", statusBarStyle: "default" },
   // Declaring `icons` replaces the file-based icon.svg link, so name it here too:
   // without it the tab has no icon and every load asks for /favicon.ico (404).

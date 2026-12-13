@@ -1,0 +1,18 @@
+{
+  "name": "@penny/contracts",
+  "version": "3.0.0-alpha.0",
+  "private": true,
+  "description": "Penny v3 API, money and sync contracts",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./errors": "./src/errors.ts",
+    "./money": "./src/money.ts",
+    "./sync": "./src/sync.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

@@ -41,7 +41,8 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     "*": ["data/**", "reports/**", "research_notes/**", "docs/**", "tests/**", "e2e/**", "scripts/**", "desktop/**", "dist-desktop/**", ".claude/**", "*.md", "Dockerfile", "docker-compose.yml", "*.bat", "*.ps1", "*.tsbuildinfo"],
   },
-  serverExternalPackages: ["better-sqlite3", "israeli-bank-scrapers", "@sergienko4/israeli-bank-scrapers", "israeli-pension-scrapers", "puppeteer", "puppeteer-extra", "puppeteer-extra-plugin-stealth"],
+  transpilePackages: ["@penny/core", "@penny/db", "@penny/contracts", "@penny/design"],
+  serverExternalPackages: ["better-sqlite3", "pg", "pg-boss", "israeli-bank-scrapers", "@sergienko4/israeli-bank-scrapers", "israeli-pension-scrapers", "puppeteer", "puppeteer-extra", "puppeteer-extra-plugin-stealth"],
   devIndicators: false,
   experimental: {
     // The proxy buffers each request body, and its 10MB default would reject large backups and

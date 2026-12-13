@@ -1,0 +1,126 @@
+import crypto from "node:crypto";
+import type { SqlClient } from "../client";
+
+export const DEVICE_TOKEN_PREFIX = "pnd_";
+export const DEVICE_TOKEN_PATTERN = /^pnd_[A-Za-z0-9_-]{43}$/;
+
+export interface DevicePrincipal {
+  deviceId: string;
+  workspaceId: string;
+  scopes: string[];
+  expiresAt: string;
+}
+
+export interface CreateDeviceSessionInput {
+  workspaceId: number | bigint;
+  deviceId: string;
+  name: string;
+  platform: "ios" | "android" | "desktop" | "web";
+  publicKey: Buffer;
+  keyId: string;
+  scopes: string[];
+  ttlSeconds?: number;
+}
+
+export function createDeviceToken(): string {
+  return `${DEVICE_TOKEN_PREFIX}${crypto.randomBytes(32).toString("base64url")}`;
+}
+
+export function hashDeviceToken(token: string): string {
+  return crypto.createHash("sha256").update(token).digest("hex");
+}
+
+export function isDeviceTokenShape(token: string): boolean {
+  return DEVICE_TOKEN_PATTERN.test(token);
+}
+
+/**
+ * Creates the device plus its one-time token. The caller must already be inside `withWorkspace`;
+ * devices and device_tokens are RLS-scoped. The lookup row is intentionally outside RLS because the
+ * token is presented before a workspace context exists; it stores only a hash, ids, scopes and times.
+ */
+export async function createDeviceSession(
+  client: SqlClient,
+  input: CreateDeviceSessionInput,
+): Promise<{ token: string; tokenId: string; expiresAt: string }> {
+  const token = createDeviceToken();
+  const tokenHash = hashDeviceToken(token);
+  const ttl = input.ttlSeconds ?? 90 * 24 * 60 * 60;
+  const expiresAt = new Date(Date.now() + ttl * 1000).toISOString();
+  await client.query(
+    `INSERT INTO devices (id, workspace_id, name, platform, public_key, key_id)
+     VALUES ($1, $2, $3, $4, $5, $6)`,
+    [
+      input.deviceId,
+      String(input.workspaceId),
+      input.name,
+      input.platform,
+      input.publicKey,
+      input.keyId,
+    ],
+  );
+  const row = await client.get<{ id: string }>(
+    `INSERT INTO device_tokens (workspace_id, device_id, name, token_hash, scopes, expires_at)
+     VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+    [String(input.workspaceId), input.deviceId, input.name, tokenHash, input.scopes, expiresAt],
+  );
+  if (!row) throw new Error("[sync] could not create a device token");
+  await client.query(
+    `INSERT INTO device_token_lookup (token_hash, workspace_id, device_id, scopes, expires_at)
+     VALUES ($1, $2, $3, $4, $5)`,
+    [tokenHash, String(input.workspaceId), input.deviceId, input.scopes, expiresAt],
+  );
+  return { token, tokenId: row.id, expiresAt };
+}
+
+export async function authorizeDevice(
+  client: SqlClient,
+  token: string,
+): Promise<DevicePrincipal | null> {
+  if (!isDeviceTokenShape(token)) return null;
+  const tokenHash = hashDeviceToken(token);
+  const row = await client.get<{
+    device_id: string;
+    workspace_id: string;
+    scopes: string[];
+    expires_at: Date;
+    revoked_at: Date | null;
+  }>(
+    `UPDATE device_token_lookup
+        SET last_used_at = now()
+      WHERE token_hash = $1 AND revoked_at IS NULL AND expires_at > now()
+      RETURNING device_id, workspace_id, scopes, expires_at, revoked_at`,
+    [tokenHash],
+  );
+  if (!row) return null;
+  return {
+    deviceId: row.device_id,
+    workspaceId: row.workspace_id,
+    scopes: row.scopes ?? [],
+    expiresAt:
+      row.expires_at instanceof Date ? row.expires_at.toISOString() : String(row.expires_at),
+  };
+}
+
+export async function revokeDeviceToken(client: SqlClient, token: string): Promise<boolean> {
+  const tokenHash = hashDeviceToken(token);
+  const lookup = await client.get<{ device_id: string }>(
+    "UPDATE device_token_lookup SET revoked_at = now() WHERE token_hash = $1 AND revoked_at IS NULL RETURNING device_id",
+    [tokenHash],
+  );
+  if (!lookup) return false;
+  await client.query("UPDATE device_tokens SET revoked_at = now() WHERE token_hash = $1", [
+    tokenHash,
+  ]);
+  return true;
+}
+
+export async function revokeDevice(client: SqlClient, deviceId: string): Promise<void> {
+  await client.query("UPDATE devices SET revoked_at = now() WHERE id = $1", [deviceId]);
+  await client.query("UPDATE device_tokens SET revoked_at = now() WHERE device_id = $1", [
+    deviceId,
+  ]);
+  await client.query("UPDATE device_token_lookup SET revoked_at = now() WHERE device_id = $1", [
+    deviceId,
+  ]);
+}

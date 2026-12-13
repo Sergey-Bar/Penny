@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: penny
+      POSTGRES_USER: penny_owner
+      POSTGRES_PASSWORD: ${POSTGRES_OWNER_PASSWORD:?set POSTGRES_OWNER_PASSWORD in deploy/v3/.env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U penny_owner -d penny"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [internal]
+
+  migrate:
+    build:
+      context: ../..
+      dockerfile: deploy/v3/Dockerfile.migrate
+    command:
+      - npx
+      - tsx
+      - packages/db/src/cli/migrate.ts
+      - postgres://penny_owner:${POSTGRES_OWNER_PASSWORD}@postgres:5432/penny
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [internal]
+    restart: "no"
+
+  bootstrap:
+    build:
+      context: ../..
+      dockerfile: deploy/v3/Dockerfile.migrate
+    command:
+      - npx
+      - tsx
+      - packages/db/src/cli/bootstrap.ts
+      - postgres://penny_owner:${POSTGRES_OWNER_PASSWORD}@postgres:5432/penny
+      - ${POSTGRES_APP_PASSWORD:?set POSTGRES_APP_PASSWORD in deploy/v3/.env}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks: [internal]
+    restart: "no"
+
+volumes:
+  postgres-data:
+    name: penny-v3-postgres-data
+
+networks:
+  internal:
+    driver: bridge

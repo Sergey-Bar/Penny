@@ -115,6 +115,41 @@ jobs:
       - run: npx next typegen
       - run: npm test
 
+  # PostgreSQL 17 is the v3 primary engine. This job is blocking: the schema, RLS, ETL and sync
+  # suites must pass against a real cluster, not only a local Docker container.
+  v3-db:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: penny
+          POSTGRES_DB: penny
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d penny"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PENNY_TEST_PG_URL: postgres://postgres:penny@127.0.0.1:5432/penny
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "1"
+      - run: npx next typegen
+      - run: npm run check:v3:inventory
+      - run: npm run check:v3:baseline
+      - run: npm run test:v3
+
   # A new critical advisory should never reach main unnoticed. High and moderate findings are
   # triaged in SECURITY.md; criticals are not negotiable.
   dependencies:

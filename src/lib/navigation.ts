@@ -146,6 +146,7 @@ const EXTRA_NAV_PAGES = [
   item("/housing", "housing", Building2),
   item("/payslip", "payslip", ScrollText),
   item("/settings/connections?tab=import", "import", Wand2),
+  item("/control/tower", "controlTower", Table2),
   item("/more", "more", Grid2X2),
   item("/vault", "vault", LockKeyhole),
   item("/household", "household", Users),
