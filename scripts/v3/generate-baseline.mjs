@@ -355,7 +355,11 @@ function readSourceSchema() {
     })),
     views: objects.filter((object) => object.type === "view").map((object) => object.name),
     triggers: objects.filter((object) => object.type === "trigger").map((object) => object.name),
-    indexes: indexes.map((index) => ({ name: index.name, table: index.tbl_name, sql: index.sql })),
+    indexes: indexes.map((index) => ({
+      name: index.name,
+      table: index.tbl_name,
+      sql: index.sql.replace(/\r\n/g, "\n"),
+    })),
   };
   db.close();
   return { schema, indexes: manifest.indexes, manifest };

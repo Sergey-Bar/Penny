@@ -11349,12 +11349,12 @@
     {
       "name": "idx_account_balances_account",
       "table": "account_balances",
-      "sql": "CREATE UNIQUE INDEX idx_account_balances_account\r\n  ON account_balances(workspace_id, account_id) WHERE account_id IS NOT NULL"
+      "sql": "CREATE UNIQUE INDEX idx_account_balances_account\n  ON account_balances(workspace_id, account_id) WHERE account_id IS NOT NULL"
     },
     {
       "name": "idx_account_balances_legacy",
       "table": "account_balances",
-      "sql": "CREATE UNIQUE INDEX idx_account_balances_legacy\r\n  ON account_balances(workspace_id, provider, account_number) WHERE account_id IS NULL"
+      "sql": "CREATE UNIQUE INDEX idx_account_balances_legacy\n  ON account_balances(workspace_id, provider, account_number) WHERE account_id IS NULL"
     },
     {
       "name": "idx_account_balances_workspace",
@@ -11379,7 +11379,7 @@
     {
       "name": "idx_allocations_transaction_amount",
       "table": "transaction_allocations",
-      "sql": "CREATE INDEX idx_allocations_transaction_amount\r\n  ON transaction_allocations(transaction_id, amount_cents DESC)"
+      "sql": "CREATE INDEX idx_allocations_transaction_amount\n  ON transaction_allocations(transaction_id, amount_cents DESC)"
     },
     {
       "name": "idx_assets_workspace",
@@ -11394,7 +11394,7 @@
     {
       "name": "idx_bank_credentials_owner",
       "table": "bank_credentials",
-      "sql": "CREATE INDEX idx_bank_credentials_owner\r\n  ON bank_credentials(workspace_id, credential_owner_profile_id)"
+      "sql": "CREATE INDEX idx_bank_credentials_owner\n  ON bank_credentials(workspace_id, credential_owner_profile_id)"
     },
     {
       "name": "idx_bank_credentials_workspace",
@@ -11419,7 +11419,7 @@
     {
       "name": "idx_calendar_reminders_workspace_date",
       "table": "calendar_reminders",
-      "sql": "CREATE INDEX idx_calendar_reminders_workspace_date\r\n  ON calendar_reminders(workspace_id, date)"
+      "sql": "CREATE INDEX idx_calendar_reminders_workspace_date\n  ON calendar_reminders(workspace_id, date)"
     },
     {
       "name": "idx_care_costs_workspace",
@@ -11459,12 +11459,12 @@
     {
       "name": "idx_corrections_unique",
       "table": "category_corrections",
-      "sql": "CREATE UNIQUE INDEX idx_corrections_unique\r\n  ON category_corrections(workspace_id, merchant_key, ai_category_id)"
+      "sql": "CREATE UNIQUE INDEX idx_corrections_unique\n  ON category_corrections(workspace_id, merchant_key, ai_category_id)"
     },
     {
       "name": "idx_corrections_workspace_kind",
       "table": "category_corrections",
-      "sql": "CREATE INDEX idx_corrections_workspace_kind\r\n  ON category_corrections(workspace_id, kind, created_at DESC)"
+      "sql": "CREATE INDEX idx_corrections_workspace_kind\n  ON category_corrections(workspace_id, kind, created_at DESC)"
     },
     {
       "name": "idx_credit_scores_ws",
@@ -11474,7 +11474,7 @@
     {
       "name": "idx_decision_log_workspace",
       "table": "decision_log",
-      "sql": "CREATE INDEX idx_decision_log_workspace\r\n  ON decision_log(workspace_id, decided_at DESC)"
+      "sql": "CREATE INDEX idx_decision_log_workspace\n  ON decision_log(workspace_id, decided_at DESC)"
     },
     {
       "name": "idx_device_tokens_ws",
@@ -11484,12 +11484,12 @@
     {
       "name": "idx_document_inbox_workspace_status",
       "table": "document_inbox",
-      "sql": "CREATE INDEX idx_document_inbox_workspace_status\r\n  ON document_inbox(workspace_id, status, created_at DESC)"
+      "sql": "CREATE INDEX idx_document_inbox_workspace_status\n  ON document_inbox(workspace_id, status, created_at DESC)"
     },
     {
       "name": "idx_excluded_merchants_lookup",
       "table": "excluded_merchants",
-      "sql": "CREATE INDEX idx_excluded_merchants_lookup\r\n  ON excluded_merchants(workspace_id, provider, merchant_key)"
+      "sql": "CREATE INDEX idx_excluded_merchants_lookup\n  ON excluded_merchants(workspace_id, provider, merchant_key)"
     },
     {
       "name": "idx_expense_shares_person",
@@ -11509,7 +11509,7 @@
     {
       "name": "idx_external_account_links_connection",
       "table": "external_account_links",
-      "sql": "CREATE INDEX idx_external_account_links_connection\r\n  ON external_account_links(workspace_id, source, connection_id)"
+      "sql": "CREATE INDEX idx_external_account_links_connection\n  ON external_account_links(workspace_id, source, connection_id)"
     },
     {
       "name": "idx_external_payments_workspace",
@@ -11519,7 +11519,7 @@
     {
       "name": "idx_flow_matches_active",
       "table": "flow_matches",
-      "sql": "CREATE UNIQUE INDEX idx_flow_matches_active\r\n  ON flow_matches(workspace_id, kind, primary_txn_id) WHERE status = 'active'"
+      "sql": "CREATE UNIQUE INDEX idx_flow_matches_active\n  ON flow_matches(workspace_id, kind, primary_txn_id) WHERE status = 'active'"
     },
     {
       "name": "idx_flow_matches_workspace",
@@ -11599,7 +11599,7 @@
     {
       "name": "idx_jobs_global_idempotency",
       "table": "jobs",
-      "sql": "CREATE UNIQUE INDEX idx_jobs_global_idempotency\r\n  ON jobs(type, idempotency_key)\r\n  WHERE workspace_id IS NULL AND idempotency_key IS NOT NULL"
+      "sql": "CREATE UNIQUE INDEX idx_jobs_global_idempotency\n  ON jobs(type, idempotency_key)\n  WHERE workspace_id IS NULL AND idempotency_key IS NOT NULL"
     },
     {
       "name": "idx_jobs_lease",
@@ -11614,7 +11614,7 @@
     {
       "name": "idx_jobs_ws_idempotency",
       "table": "jobs",
-      "sql": "CREATE UNIQUE INDEX idx_jobs_ws_idempotency\r\n  ON jobs(workspace_id, type, idempotency_key)\r\n  WHERE workspace_id IS NOT NULL AND idempotency_key IS NOT NULL"
+      "sql": "CREATE UNIQUE INDEX idx_jobs_ws_idempotency\n  ON jobs(workspace_id, type, idempotency_key)\n  WHERE workspace_id IS NOT NULL AND idempotency_key IS NOT NULL"
     },
     {
       "name": "idx_manual_recurring_txns_txn",
@@ -11709,7 +11709,7 @@
     {
       "name": "idx_pip_agent_runs_workspace_created",
       "table": "pip_agent_runs",
-      "sql": "CREATE INDEX idx_pip_agent_runs_workspace_created\r\n  ON pip_agent_runs(workspace_id, created_at DESC)"
+      "sql": "CREATE INDEX idx_pip_agent_runs_workspace_created\n  ON pip_agent_runs(workspace_id, created_at DESC)"
     },
     {
       "name": "idx_pip_approvals_workspace_status",
@@ -11719,12 +11719,12 @@
     {
       "name": "idx_pip_briefings_unique",
       "table": "pip_briefings",
-      "sql": "CREATE UNIQUE INDEX idx_pip_briefings_unique\r\n  ON pip_briefings(workspace_id, as_of, channel, locale)"
+      "sql": "CREATE UNIQUE INDEX idx_pip_briefings_unique\n  ON pip_briefings(workspace_id, as_of, channel, locale)"
     },
     {
       "name": "idx_pip_briefings_workspace_created",
       "table": "pip_briefings",
-      "sql": "CREATE INDEX idx_pip_briefings_workspace_created\r\n  ON pip_briefings(workspace_id, created_at DESC)"
+      "sql": "CREATE INDEX idx_pip_briefings_workspace_created\n  ON pip_briefings(workspace_id, created_at DESC)"
     },
     {
       "name": "idx_pip_eval_runs_created",
@@ -11749,7 +11749,7 @@
     {
       "name": "idx_pip_memory_key",
       "table": "pip_memory",
-      "sql": "CREATE UNIQUE INDEX idx_pip_memory_key\r\n  ON pip_memory(workspace_id, COALESCE(profile_id, 0), kind, key)"
+      "sql": "CREATE UNIQUE INDEX idx_pip_memory_key\n  ON pip_memory(workspace_id, COALESCE(profile_id, 0), kind, key)"
     },
     {
       "name": "idx_pip_memory_workspace",
@@ -11779,7 +11779,7 @@
     {
       "name": "idx_pip_threads_workspace_updated",
       "table": "pip_threads",
-      "sql": "CREATE INDEX idx_pip_threads_workspace_updated\r\n  ON pip_threads(workspace_id, status, last_message_at DESC, id DESC)"
+      "sql": "CREATE INDEX idx_pip_threads_workspace_updated\n  ON pip_threads(workspace_id, status, last_message_at DESC, id DESC)"
     },
     {
       "name": "idx_pip_tool_calls_evidence",
@@ -11909,17 +11909,17 @@
     {
       "name": "idx_transactions_dedup_legacy",
       "table": "transactions",
-      "sql": "CREATE INDEX idx_transactions_dedup_legacy\r\n  ON transactions(workspace_id, dedup_hash_legacy, dedup_sequence)"
+      "sql": "CREATE INDEX idx_transactions_dedup_legacy\n  ON transactions(workspace_id, dedup_hash_legacy, dedup_sequence)"
     },
     {
       "name": "idx_transactions_deleted",
       "table": "transactions",
-      "sql": "CREATE INDEX idx_transactions_deleted ON transactions(workspace_id, deleted_at)\r\n  WHERE deleted_at IS NOT NULL"
+      "sql": "CREATE INDEX idx_transactions_deleted ON transactions(workspace_id, deleted_at)\n  WHERE deleted_at IS NOT NULL"
     },
     {
       "name": "idx_transactions_external_id",
       "table": "transactions",
-      "sql": "CREATE UNIQUE INDEX idx_transactions_external_id\r\n  ON transactions(workspace_id, external_source, external_id)\r\n  WHERE external_id IS NOT NULL"
+      "sql": "CREATE UNIQUE INDEX idx_transactions_external_id\n  ON transactions(workspace_id, external_source, external_id)\n  WHERE external_id IS NOT NULL"
     },
     {
       "name": "idx_transactions_flow_type",
@@ -11929,7 +11929,7 @@
     {
       "name": "idx_transactions_home_rows",
       "table": "transactions",
-      "sql": "CREATE INDEX idx_transactions_home_rows\r\n  ON transactions(workspace_id, status, is_excluded, flow_type, date)"
+      "sql": "CREATE INDEX idx_transactions_home_rows\n  ON transactions(workspace_id, status, is_excluded, flow_type, date)"
     },
     {
       "name": "idx_transactions_import_batch",
@@ -11974,12 +11974,12 @@
     {
       "name": "idx_transactions_workspace_excluded",
       "table": "transactions",
-      "sql": "CREATE INDEX idx_transactions_workspace_excluded\r\n  ON transactions(workspace_id, is_excluded)"
+      "sql": "CREATE INDEX idx_transactions_workspace_excluded\n  ON transactions(workspace_id, is_excluded)"
     },
     {
       "name": "idx_transactions_workspace_open",
       "table": "transactions",
-      "sql": "CREATE INDEX idx_transactions_workspace_open\r\n  ON transactions(workspace_id) WHERE deleted_at IS NULL"
+      "sql": "CREATE INDEX idx_transactions_workspace_open\n  ON transactions(workspace_id) WHERE deleted_at IS NULL"
     },
     {
       "name": "idx_transactions_ws_account_date",
@@ -12034,7 +12034,7 @@
     {
       "name": "onboarding_events_workspace_time",
       "table": "onboarding_events",
-      "sql": "CREATE INDEX onboarding_events_workspace_time\r\n  ON onboarding_events (workspace_id, created_at)"
+      "sql": "CREATE INDEX onboarding_events_workspace_time\n  ON onboarding_events (workspace_id, created_at)"
     },
     {
       "name": "profiles_workspace",
