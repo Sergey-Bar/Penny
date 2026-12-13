@@ -2,6 +2,62 @@
 
 All notable changes to Penny. Versions follow [Semantic Versioning](https://semver.org/); dates are Israel time.
 
+## [3.0.0] - 2026-12-13
+
+**The short version.** Penny 3.0 is the PostgreSQL + PWA generation: a fresh v3 install, household
+hubs on Postgres, an encrypted device sync API, and the planning depth a household needs — a 2026
+Israeli tax center, a pension/severance layer, Monte Carlo ranges, daily cash-flow analytics and one
+safe-to-spend rule. The v2.2 app stays available while the remaining legacy routes are ported.
+
+**This is not a GA tag.** The signing, external penetration test, legal review, native Russian
+review and beta evidence in `docs/qa/v3.0-release.md` are still open. No v3.0.0 tag is implied.
+
+### Added
+
+- **PostgreSQL v3 runtime:** fresh-install schema, RLS, snapshots, ETL from the v2 database, pg-boss
+  queue, Core Server compose and an upgrade/rollback state machine.
+- **v3 hubs and API:** Today, Money/Control Tower, Plan, Wealth, Obligations, Household and Pip read
+  Postgres; `/api/v3/*` covers accounts, transactions, categories, goals, budgets, assets and the
+  bearer device sync API with idempotency and conflict review.
+- **PWA client:** install manifest, offline shell, service worker, shortcuts, safe-area insets,
+  install prompt and iOS Add-to-Home-Screen instructions.
+- **Finance depth in `@penny/core`:**
+  - 2026 Israeli tax engine: monthly brackets, credit points, §45A pension credit, employee and
+    self-employed National Insurance, capital gains + surtax, dividends, 10% rental track and one
+    annual `taxCenter`.
+  - Pension engine: monthly-compounded balance with fees, annuity factor, monthly annuity, §9(7a)
+    severance caps, six-year study-fund liquidity and retirement-income gap.
+  - Deterministic Monte Carlo: seeded paths, p10/p25/p50/p75/p90, goal probability and real median.
+  - Daily analytics: filled daily series, 30-day burn rate, month-end projection, runway, spend
+    anomalies and category/payee ranking.
+- **Planning UI:** `/v3/planning` runs the tax, pension/severance and Monte Carlo planners locally,
+  with no upload and no second safe-to-spend number.
+- **Penny Glass:** light/dark translucent tokens with a contrast-tested solid fallback and CSS
+  variables.
+- **Feature registry:** 15 named gates with env names, defaults, owner and gate description.
+- **Website:** 36 canonical calculator pages in Hebrew and English, one URL per calculator, a
+  complete sitemap with `lastmod`, and a new `check:seo` gate.
+
+### Changed
+
+- The 2026 Israeli rules live once in `packages/core/src/il.ts`; `src/lib/il-defaults.ts` re-exports
+  them, so the app, v3 engines and tests cannot drift.
+- `site:build` now rebuilds the canonical calculator pages as well, and CI runs the drift check.
+
+### Migration
+
+- v3 is a fresh PostgreSQL install, not an in-place upgrade: run the v3 migrations and the fresh
+  seed, then set `PENNY_DATABASE_URL`. The v2.2 SQLite app remains the rollback path.
+- No automatic cutover is claimed; the legacy route surface is ported domain by domain.
+
+### Notes
+
+- External signing, notarization, penetration testing and legal/privacy review are not included.
+- The Russian UI falls back to English until the native review line in `docs/qa/v3.0-release.md`
+  clears; a full translation is not claimed.
+- Estimates in the tax, pension and Monte Carlo planners are planning aids, not advice or a tax
+  return.
+
 ## [2.2.0] - 2026-12-12
 
 **The short version.** Penny 2.2 adds depth without adding surface: one calculator core shared by
