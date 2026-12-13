@@ -19,8 +19,9 @@ tax return or investment advice.
 | Feature flags    | `src/lib/feature-flag-registry.ts`     | 15 named gates with env names, defaults, owner and gate description; the server resolves workspace → env → default.                                                                                                                      |
 
 The UI at `/v3/planning` uses those modules directly in the browser. It has no API route, no upload
-and no server call for the numbers. Russian users see the English fallback until the native review
-line in `docs/qa/v3.0-release.md` is cleared.
+and no server call for the numbers. Russian copy is included for the new planning, daily and share
+surfaces, but it is not natively reviewed; the rest of the Russian locale still falls back to
+English until the review line in `docs/qa/v3.0-release.md` clears.
 
 ## Sources
 
