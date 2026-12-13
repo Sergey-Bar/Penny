@@ -111,6 +111,22 @@ describe("crypto read-only adapter", () => {
     expect(stuck.calls.length).toBe(2);
   });
 
+  it("rejects a Coinbase page that says has_next but gives no cursor", async () => {
+    const { fn, calls } = mock(() =>
+      json({
+        accounts: [{ currency: "BTC", available_balance: { currency: "BTC", value: "1" } }],
+        has_next: true,
+        cursor: "",
+      }),
+    );
+    const client = new CryptoClient(
+      { exchange: "coinbase", apiKey: "key", apiSecret: "secret", baseUrl: "https://coinbase.test" },
+      fn,
+    );
+    await expect(client.balances()).rejects.toMatchObject({ code: "bad_response" });
+    expect(calls.length).toBe(1);
+  });
+
   it("reads Kraken balances and surfaces its error list", async () => {
     const ok = new CryptoClient(
       { exchange: "kraken", apiKey: "key", apiSecret: Buffer.from("secret").toString("base64") },

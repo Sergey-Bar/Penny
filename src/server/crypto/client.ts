@@ -155,7 +155,9 @@ export class CryptoClient {
       );
       if (Array.isArray(payload.accounts)) accounts.push(...payload.accounts);
       const next = typeof payload.cursor === "string" ? payload.cursor : "";
-      if (payload.has_next !== true || !next) break;
+      if (payload.has_next !== true) break;
+      if (!next)
+        throw new CryptoError("bad_response", "Coinbase gave no cursor for the next page");
       if (seen.has(next))
         throw new CryptoError("bad_response", "Coinbase repeated an accounts page cursor");
       seen.add(next);
