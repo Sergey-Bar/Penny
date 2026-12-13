@@ -168,9 +168,9 @@ const LANGS = {
     },
     calc: {
       title: "מחשבונים פיננסיים",
-      desc: "כל המחשבונים הפיננסיים של Penny במקום אחד: משכנתא, הלוואה, חיסכון, פנסיה, פרישה, רכב, שיפוץ, מס ועוד. אחד עשר מחשבונים חיים באתר, וכולם באפליקציה.",
+      desc: "כל המחשבונים הפיננסיים של Penny במקום אחד: משכנתא, הלוואה, חיסכון, פנסיה, פרישה, רכב, שיפוץ, מס ועוד. כל 36 המחשבונים חיים באתר, וכולם גם באפליקציה.",
       h1: "כל מחשבון פיננסי, במקום אחד.",
-      lead: "32 מחשבונים לפי שלב בחיים: מהחודש השוטף ועד פרישה. אחד עשר מהם רצים כאן באתר, וכולם מחכים באפליקציה עם הנתונים שלכם.",
+      lead: "36 מחשבונים לפי שלב בחיים: מהחודש השוטף ועד פרישה. כולם רצים כאן באתר, וכולם גם באפליקציה עם הנתונים שלכם.",
       search: "חיפוש מחשבון",
       searchHint: "משכנתא, פנסיה, חוב, חופשה…",
       searchAria: "חיפוש בכל המחשבונים",
@@ -188,11 +188,14 @@ const LANGS = {
       choose: "איזה מחשבון מתאים לי?",
       chooseLead: "בחרו את השאלה שמעסיקה אתכם עכשיו.",
       openCalc: "פתיחת המחשבון",
+      openFull: "לעמוד המחשבון",
+      related: "מחשבונים קשורים",
       noResults: "לא נמצא מחשבון מתאים. נסו מילה אחרת.",
       groupLabel: "נושאים",
       total: "מחשבונים בסך הכול",
       liveCount: "מחשבונים חיים",
       count: "מחשבונים",
+      single: "מחשבון",
       relatedDocs: "התיעוד שמאחורי המחשבון",
       appNote: "באפליקציה: הנתונים, השמירה וההיסטוריה",
       never: "ההחזר לא מכסה את הריבית",
@@ -255,7 +258,7 @@ const LANGS = {
         ["משק בית", "פרופילים, פיצול וחלק עסקי.", "household"],
         ["אוטומציה", "Pip, סוכן AI, MCP וטלגרם.", "automation"],
         ["תפעול ופרטיות", "אבטחה, גיבוי, התקנה ונגישות.", "operations"],
-        ["מחשבונים", "32 מחשבונים לפי שלב בחיים.", "calculators.html"],
+        ["מחשבונים", "36 מחשבונים לפי שלב בחיים.", "calculators.html"],
       ],
       notTitle: "מה Penny לא",
       not: [
@@ -488,9 +491,9 @@ const LANGS = {
     },
     calc: {
       title: "Financial calculators",
-      desc: "Every Penny financial calculator in one place: mortgage, loan, savings, pension, retirement, car, renovation, tax and more. Eleven run live on the site; all of them run in the app.",
+      desc: "Every Penny financial calculator in one place: mortgage, loan, savings, pension, retirement, car, renovation, tax and more. All 36 run live on the site and in the app.",
       h1: "Every financial calculator, in one place.",
-      lead: "32 calculators by life stage, from the current month to retirement. Eleven run live here, and all of them run in the app on your own data.",
+      lead: "36 calculators by life stage, from the current month to retirement. All of them run live here and in the app on your own data.",
       search: "Search calculators",
       searchHint: "Mortgage, pension, debt, holiday…",
       searchAria: "Search every calculator",
@@ -509,11 +512,14 @@ const LANGS = {
       choose: "Which calculator fits me?",
       chooseLead: "Pick the question on your mind right now.",
       openCalc: "Open calculator",
+      openFull: "Calculator page",
+      related: "Related calculators",
       noResults: "No matching calculator. Try another word.",
       groupLabel: "Topics",
       total: "calculators in total",
       liveCount: "live calculators",
       count: "calculators",
+      single: "Calculator",
       relatedDocs: "The documentation behind it",
       appNote: "In the app: your data, saving and history",
       never: "The payment does not cover the interest",
@@ -579,7 +585,7 @@ const LANGS = {
         ["Household", "Profiles, splitting and the business share.", "household"],
         ["Automation", "Pip, an AI agent, MCP and Telegram.", "automation"],
         ["Operations and privacy", "Security, backup, install and accessibility.", "operations"],
-        ["Calculators", "32 calculators by life stage.", "calculators.html"],
+        ["Calculators", "36 calculators by life stage.", "calculators.html"],
       ],
       notTitle: "What Penny is not",
       not: [
@@ -1223,7 +1229,33 @@ for (const [lang, t] of Object.entries(LANGS)) {
       title: card.title,
       desc: c.desc,
       current: "features",
-      ld: faqLd(file, c.faq),
+      ld: (() => {
+        const faq = faqLd(file, c.faq);
+        if (faq) delete faq["@context"];
+        return {
+          "@context": "https://schema.org",
+          "@graph": [
+            ...(faq ? [faq] : []),
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                {
+                  "@type": "ListItem",
+                  position: 1,
+                  name: plain(t.features),
+                  item: ORIGIN + t.dir + "features.html",
+                },
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: plain(card.title),
+                  item: ORIGIN + t.dir + file,
+                },
+              ],
+            },
+          ],
+        };
+      })(),
       body:
         pageHead(crumbs("features.html", t.features, card.title), c.h1, c.intro, cta, heroVisual) +
         alternate(
@@ -1303,6 +1335,43 @@ for (const [lang, t] of Object.entries(LANGS)) {
     `  <section class="end-band">\n    <div class="wrap">\n      <div class="end-cta">\n        <div>\n          <h2>${g.stuck[0]}</h2>\n          <p>${g.stuck[1]}</p>\n        </div>\n        <div class="cta">${links.map(([href, text], k) => `<a class="btn btn-lg ${k ? "btn-ghost" : "btn-primary"}" href="${href}">${text}</a>`).join("")}</div>\n      </div>\n    </div>\n  </section>\n\n`;
   const topics = (items) =>
     `  <nav class="faq-topics gx-topics" aria-label="${lang === "he" ? "נושאים" : "Topics"}">\n    ${items.map(([id, h]) => `<a href="#${id}">${h}</a>`).join("\n    ")}\n  </nav>\n\n`;
+  const guideLd = (file, c) => {
+    const faq = faqLd(file, c.faq);
+    if (faq) delete faq["@context"];
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "HowTo",
+          name: plain(c.h1),
+          description: clip(plain(c.desc)),
+          inLanguage: lang,
+          url: ORIGIN + t.dir + file,
+          author: { "@type": "Organization", name: "Penny", url: ORIGIN + t.dir },
+          step: c.sections.map((s, i) => ({
+            "@type": "HowToStep",
+            position: i + 1,
+            name: plain(s.h),
+            text: clip(plain(s.p), 500),
+            url: ORIGIN + t.dir + file + `#step-${i + 1}`,
+          })),
+        },
+        ...(faq ? [faq] : []),
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: plain(t.guides),
+              item: ORIGIN + t.dir + "guides.html",
+            },
+            { "@type": "ListItem", position: 2, name: plain(c.title), item: ORIGIN + t.dir + file },
+          ],
+        },
+      ],
+    };
+  };
   guides.forEach((p) => {
     const c = p[lang];
     if (!c.time || !c.needs?.length || !g.levels[p.level] || !g.groups[p.group])
@@ -1319,7 +1388,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       title: c.title,
       desc: c.desc,
       current: "docs.html",
-      ld: faqLd(file, c.faq),
+      ld: guideLd(file, c),
       body:
         pageHead(crumbs("guides.html", t.guides, c.title), c.h1, c.intro, gMeta(p)) +
         kbBar("guides") +
@@ -1523,7 +1592,33 @@ for (const [lang, t] of Object.entries(LANGS)) {
     title: fq.title,
     desc: fq.desc,
     current: "faq.html",
-    ld: faqLd("faq.html", faqItems),
+    ld: (() => {
+      const faq = faqLd("faq.html", faqItems);
+      if (faq) delete faq["@context"];
+      return {
+        "@context": "https://schema.org",
+        "@graph": [
+          ...(faq ? [faq] : []),
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: plain(dx.hub),
+                item: ORIGIN + t.dir + "docs.html",
+              },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: plain(dx.faq),
+                item: ORIGIN + t.dir + "faq.html",
+              },
+            ],
+          },
+        ],
+      };
+    })(),
     body:
       kbBar("answers") +
       faqBody +
@@ -1542,11 +1637,13 @@ for (const [lang, t] of Object.entries(LANGS)) {
       maximumFractionDigits: 0,
     }).format(Number.isFinite(n) ? n : 0);
   const calcValue = (c, key, n) => {
+    if (typeof n === "string") return n;
     if (["months", "years"].includes(key)) {
       if (n == null) return key === "years" ? calc.over100 : calc.never;
-      return key === "years" ? `${Math.ceil(n)}` : `${Math.ceil(n)}`;
+      return `${Math.ceil(n)}`;
     }
-    if (key === "covered") return `${(Number(n) || 0).toFixed(1)}`;
+    if (["covered", "breakEven"].includes(key)) return `${(Number(n) || 0).toFixed(1)}`;
+    if (["yield", "cashOnCash", "netPct"].includes(key)) return `${(Number(n) || 0).toFixed(1)}%`;
     return calcMoney(n);
   };
   const calcField = (c, f) =>
@@ -1558,11 +1655,11 @@ for (const [lang, t] of Object.entries(LANGS)) {
         return d ? `<a href="docs-${slug}.html">${d[lang].title}</a>` : "";
       })
       .join("");
-  const calcPanel = (c) => {
+  const calcPanel = (c, standalone = false) => {
     const x = c[lang];
     const live = Boolean(c.interactive);
     const defaults = Object.fromEntries((CALC_FIELDS[c.id] ?? []).map((f) => [f.k, f.v]));
-    const out = live ? calcCore.compute(c.id, defaults) : { primary: null, rows: {} };
+    const out = live ? calcCore.compute(c.id, defaults, lang) : { primary: null, rows: {} };
     const rows = live
       ? (CALC_RESULTS[c.id] ?? [])
           .map(
@@ -1578,8 +1675,8 @@ for (const [lang, t] of Object.entries(LANGS)) {
         calcMoney(Math.abs(out.rows.diff));
     else if (live && out.rows[out.primary] == null)
       note = out.primary === "years" ? calc.over100 : calc.never;
-    return `<section class="calc-panel" id="calc-${c.id}" data-calc-panel="${c.id}" data-live="${live}"${c.id === "compound" ? "" : " hidden"}>
-      <div class="calc-panel-head"><span class="calc-badge ${live ? "is-live" : "is-app"}">${live ? calc.live : calc.inApp}</span><h2>${x.title}</h2><p class="calc-q">${x.q}</p><p class="calc-what">${x.what}</p></div>
+    return `<section class="calc-panel" id="calc-${c.id}" data-calc-panel="${c.id}" data-live="${live}"${standalone || c.id === "compound" ? "" : " hidden"}>
+      <div class="calc-panel-head"><span class="calc-badge ${live ? "is-live" : "is-app"}">${live ? calc.live : calc.inApp}</span><h2>${x.title}</h2><p class="calc-q">${x.q}</p><p class="calc-what">${x.what}</p>${standalone ? "" : `<a class="calc-permalink" href="calculator-${c.id}.html">${calc.openFull}</a>`}</div>
       ${
         live
           ? `<div class="calc-work"><form class="calc-form" data-calc-form><div class="cf-grid">${(CALC_FIELDS[c.id] ?? []).map((f) => calcField(c, f)).join("")}</div><button type="button" class="cf-reset" data-calc-reset>${calc.reset}</button></form><div class="calc-result" aria-live="polite"><span class="calc-result-label">${calc.result}</span><p class="calc-primary" data-calc-primary>${calcValue(c, out.primary, out.rows[out.primary])}</p><p class="calc-note" data-calc-note>${note}</p><dl class="calc-out">${rows}</dl></div></div>`
@@ -1643,15 +1740,105 @@ for (const [lang, t] of Object.entries(LANGS)) {
     current: "calculators.html",
     ld: {
       "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      inLanguage: lang,
-      url: ORIGIN + t.dir + "calculators.html",
-      name: plain(calc.title),
-      description: clip(plain(calc.desc)),
-      isPartOf: { "@type": "WebSite", name: "Penny", url: ORIGIN + t.dir },
+      "@graph": [
+        {
+          "@type": "CollectionPage",
+          inLanguage: lang,
+          url: ORIGIN + t.dir + "calculators.html",
+          name: plain(calc.title),
+          description: clip(plain(calc.desc)),
+          dateModified: "2026-12-13",
+          isPartOf: { "@type": "WebSite", name: "Penny", url: ORIGIN + t.dir },
+          mainEntity: {
+            "@type": "ItemList",
+            numberOfItems: CALCULATORS.length,
+            itemListElement: CALCULATORS.map((c, i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              name: plain(c[lang].title),
+              url: ORIGIN + t.dir + `calculator-${c.id}.html`,
+            })),
+          },
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: plain(calc.title),
+              item: ORIGIN + t.dir + "calculators.html",
+            },
+          ],
+        },
+      ],
     },
     body: calcPage(),
   });
+
+  // A crawlable landing page for every calculator, with the live calculator and the explanation.
+  for (const c of CALCULATORS) {
+    const file = `calculator-${c.id}.html`;
+    const group = CALC_GROUPS.find((g) => g.id === c.group);
+    const related = CALCULATORS.filter((x) => x.group === c.group && x.id !== c.id).slice(0, 4);
+    const crumb = `      <nav class="crumbs" aria-label="${t.crumbs}"><a href="calculators.html">${calc.title}</a><span aria-hidden="true">/</span><a href="calculators.html#group-${c.group}">${group?.[lang].h ?? ""}</a><span aria-hidden="true">/</span><span aria-current="page">${c[lang].title}</span></nav>\n`;
+    shell({
+      file,
+      title: `${c[lang].title} — ${calc.single} | Penny`,
+      desc: `${c[lang].q} ${c[lang].what}`,
+      current: "calculators.html",
+      ld: {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            name: plain(c[lang].title),
+            description: clip(plain(`${c[lang].q} ${c[lang].what}`)),
+            applicationCategory: "FinanceApplication",
+            operatingSystem: "Any",
+            inLanguage: lang,
+            url: ORIGIN + t.dir + file,
+            offers: { "@type": "Offer", price: "0", priceCurrency: "ILS" },
+            isPartOf: { "@type": "WebSite", name: "Penny", url: ORIGIN + t.dir },
+          },
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: plain(calc.title),
+                item: ORIGIN + t.dir + "calculators.html",
+              },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: plain(c[lang].title),
+                item: ORIGIN + t.dir + file,
+              },
+            ],
+          },
+        ],
+      },
+      body:
+        pageHead(
+          crumb,
+          c[lang].title,
+          c[lang].q,
+          `      <p class="dx-meta"><span>${group?.[lang].h ?? ""}</span><span>${calc.live}</span></p>\n`,
+        ) +
+        `  <div class="wrap calc-standalone">\n` +
+        `    <div class="calc-standalone-main">\n` +
+        `<div class="calc-stage" data-calc-stage data-never="${calc.never}" data-over100="${calc.over100}" data-buy-cheaper="${calc.buyCheaper}" data-lease-cheaper="${calc.leaseCheaper}" data-default-note="${calc.defaultNote}">${calcPanel(c, true)}</div>\n` +
+        `      <section class="calc-standalone-info"><h2>${calc.inputs}</h2><ul class="ticks">${(CALC_FIELDS[c.id] ?? []).map((f) => `<li><b>${f[lang]}</b>${f.unit ? ` (${f.unit})` : ""}</li>`).join("")}</ul><p class="calc-disclaimer">${calc.disclaimer}</p><a class="btn btn-primary" href="install.html">${calc.install}</a></section>\n` +
+        `    </div>\n` +
+        (related.length
+          ? `    <aside class="calc-related" aria-label="${calc.related}"><h2>${calc.related}</h2><div class="calc-related-list">${related.map((x) => `<a href="calculator-${x.id}.html"><b>${x[lang].title}</b><small>${x[lang].q}</small></a>`).join("")}</div></aside>\n`
+          : "") +
+        `  </div>\n` +
+        `<script type="module" src="${t.up}assets/site-calculators.js?v=1"></script>\n`,
+    });
+  }
 
   // ---- deep documentation: one hub with search, and one reference page per entry (site-docs.css, prefix dx-) ----
   const docHref = (slug) => `docs-${slug}.html`;
@@ -1761,9 +1948,46 @@ for (const [lang, t] of Object.entries(LANGS)) {
         description: clip(plain(c.desc)),
         inLanguage: lang,
         url: ORIGIN + t.dir + file,
+        dateModified: "2026-12-13",
+        author: { "@type": "Organization", name: "Penny", url: ORIGIN + t.dir },
+        publisher: { "@type": "Organization", name: "Penny", url: ORIGIN + t.dir },
         isPartOf: { "@type": "WebSite", name: "Penny", url: ORIGIN + t.dir },
       },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: plain(dx.hub),
+            item: ORIGIN + t.dir + "docs.html",
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: plain(sectionTitle(p)),
+            item: ORIGIN + t.dir + `docs.html#${p.section}`,
+          },
+          { "@type": "ListItem", position: 3, name: plain(c.title), item: ORIGIN + t.dir + file },
+        ],
+      },
     ];
+    if (p.slug === "glossary") {
+      const terms = c.sections
+        .filter((s) => s.table)
+        .flatMap((s) => s.table.rows)
+        .map((row) => ({
+          "@type": "DefinedTerm",
+          name: plain(row[0]),
+          description: clip(plain(row[1]), 200),
+        }));
+      graph.push({
+        "@type": "DefinedTermSet",
+        name: plain(c.title),
+        url: ORIGIN + t.dir + file,
+        hasDefinedTerm: terms,
+      });
+    }
     const faq = faqLd(file, c.faq);
     if (faq) {
       delete faq["@context"];
@@ -1906,12 +2130,42 @@ for (const [lang, t] of Object.entries(LANGS)) {
       current: "docs.html",
       ld: {
         "@context": "https://schema.org",
-        "@type": "Article",
-        headline: plain(article.title[lang]),
-        description: clip(plain(article.summary[lang])),
-        inLanguage: lang,
-        url: ORIGIN + t.dir + file,
-        isPartOf: { "@type": "WebSite", name: "Penny", url: ORIGIN + t.dir },
+        "@graph": [
+          {
+            "@type": "Article",
+            headline: plain(article.title[lang]),
+            description: clip(plain(article.summary[lang])),
+            inLanguage: lang,
+            url: ORIGIN + t.dir + file,
+            dateModified: "2026-12-13",
+            author: { "@type": "Organization", name: "Penny", url: ORIGIN + t.dir },
+            publisher: { "@type": "Organization", name: "Penny", url: ORIGIN + t.dir },
+            isPartOf: { "@type": "WebSite", name: "Penny", url: ORIGIN + t.dir },
+          },
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: plain(dx.hub),
+                item: ORIGIN + t.dir + "docs.html",
+              },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: plain(t.learn.nav),
+                item: ORIGIN + t.dir + "docs.html#learn",
+              },
+              {
+                "@type": "ListItem",
+                position: 3,
+                name: plain(article.title[lang]),
+                item: ORIGIN + t.dir + file,
+              },
+            ],
+          },
+        ],
       },
       body:
         pageHead(
@@ -1959,7 +2213,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       desc: plain(c[lang].what),
       section: plain(CALC_GROUPS.find((g) => g.id === c.group)?.[lang].h ?? ""),
       headings: [plain(c[lang].q)],
-      url: `calculators.html#${c.id}`,
+      url: `calculator-${c.id}.html`,
     });
 
   // The knowledge base: quick start, one search over every type, all guides, the reference, all answers, learning and the glossary.
@@ -2256,15 +2510,59 @@ for (const [lang, t] of Object.entries(LANGS)) {
     title: dx.title,
     desc: dx.desc,
     current: "docs.html",
-    ld: {
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      inLanguage: lang,
-      url: ORIGIN + t.dir + "docs.html",
-      name: plain(dx.title),
-      description: clip(plain(dx.desc)),
-      isPartOf: { "@type": "WebSite", name: "Penny", url: ORIGIN + t.dir },
-    },
+    ld: (() => {
+      const faq = faqLd("docs.html", faqItems);
+      if (faq) delete faq["@context"];
+      return {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "CollectionPage",
+            inLanguage: lang,
+            url: ORIGIN + t.dir + "docs.html",
+            name: plain(dx.title),
+            description: clip(plain(dx.desc)),
+            dateModified: "2026-12-13",
+            isPartOf: { "@type": "WebSite", name: "Penny", url: ORIGIN + t.dir },
+            mainEntity: {
+              "@type": "ItemList",
+              itemListElement: [
+                {
+                  "@type": "ListItem",
+                  position: 1,
+                  name: plain(dx.navGuides),
+                  url: ORIGIN + t.dir + "guides.html",
+                },
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: plain(t.learn.nav),
+                  url: ORIGIN + t.dir + "docs.html#learn",
+                },
+                {
+                  "@type": "ListItem",
+                  position: 3,
+                  name: plain(dx.navGlossary),
+                  url: ORIGIN + t.dir + "docs-glossary.html",
+                },
+              ],
+            },
+          },
+          ...(faq ? [faq] : []),
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: plain(dx.hub),
+                item: ORIGIN + t.dir + "docs.html",
+              },
+            ],
+          },
+        ],
+      };
+    })(),
     body:
       kbHero +
       kbTabs +
@@ -2293,7 +2591,7 @@ for (const file of new Set(built))
   for (const dir of ["", "en/"]) {
     const loc = `${ORIGIN}${dir}${file}`;
     if (map.includes(`<loc>${loc}</loc>`)) continue;
-    const entry = `  <url>\n    <loc>${loc}</loc>\n    <xhtml:link rel="alternate" hreflang="he" href="${ORIGIN}${file}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${ORIGIN}en/${file}"/>\n  </url>\n`;
+    const entry = `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${DOCS_UPDATED}-01</lastmod>\n    <xhtml:link rel="alternate" hreflang="he" href="${ORIGIN}${file}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${ORIGIN}en/${file}"/>\n  </url>\n`;
     map = map.replace("</urlset>", entry + "</urlset>");
   }
 write("sitemap.xml", map);

@@ -676,3 +676,399 @@ export const RESULTS = {
 
 FIELDS.growth = FIELDS.compound;
 RESULTS.growth = RESULTS.compound;
+
+// Every remaining calculator is usable on the site too. The advanced app calculators use a
+// streamlined set of inputs here; the deep docs and the app keep the full working.
+Object.assign(FIELDS, {
+  net: [
+    { k: "gross", he: "ברוטו חודשי", en: "Monthly gross", v: 18000, step: 500, unit: "₪" },
+    { k: "points", he: "נקודות זיכוי", en: "Credit points", v: 2.25, step: 0.25, unit: "" },
+    { k: "pension", he: "הפרשה לפנסיה", en: "Pension", v: 6, step: 0.5, unit: "%" },
+    { k: "study", he: "קרן השתלמות", en: "Study fund", v: 2.5, step: 0.5, unit: "%" },
+  ],
+  creditPoints: [
+    { k: "gross", he: "ברוטו חודשי", en: "Monthly gross", v: 18000, step: 500, unit: "₪" },
+    { k: "points", he: "נקודות זיכוי", en: "Credit points", v: 2.25, step: 0.25, unit: "" },
+    { k: "withheld", he: "מס שנוכה", en: "Tax withheld", v: 2200, step: 100, unit: "₪" },
+  ],
+  rights: [
+    { k: "income", he: "הכנסה חודשית", en: "Monthly income", v: 9000, step: 500, unit: "₪" },
+    { k: "children", he: "ילדים", en: "Children", v: 1, step: 1, unit: "" },
+    { k: "reserve", he: "ימי מילואים", en: "Reserve days", v: 0, step: 1, unit: "" },
+    { k: "rent", he: "שכירות חודשית", en: "Monthly rent", v: 0, step: 100, unit: "₪" },
+  ],
+  bankFees: [
+    { k: "paid", he: "עמלה ששילמתם", en: "Fee you paid", v: 45, step: 5, unit: "₪" },
+    { k: "basic", he: "מסלול בסיסי", en: "Basic track", v: 10, step: 1, unit: "₪" },
+  ],
+  insurance: [
+    { k: "policies", he: "פוליסות", en: "Policies", v: 2, step: 1, unit: "" },
+    { k: "duplicates", he: "כיסויים כפולים", en: "Duplicate covers", v: 1, step: 1, unit: "" },
+    { k: "premium", he: "פרמיה חודשית", en: "Monthly premium", v: 350, step: 10, unit: "₪" },
+  ],
+  lostMoney: [
+    { k: "funds", he: "קופות ישנות", en: "Old funds", v: 1, step: 1, unit: "" },
+    { k: "policies", he: "פוליסות ישנות", en: "Old policies", v: 0, step: 1, unit: "" },
+    { k: "study", he: "קרנות השתלמות", en: "Study funds", v: 0, step: 1, unit: "" },
+  ],
+  debt: [
+    { k: "balance1", he: "חוב 1 — יתרה", en: "Debt 1 balance", v: 12000, step: 500, unit: "₪" },
+    { k: "rate1", he: "חוב 1 — ריבית", en: "Debt 1 rate", v: 12, step: 0.5, unit: "%" },
+    { k: "min1", he: "חוב 1 — מינימום", en: "Debt 1 minimum", v: 400, step: 50, unit: "₪" },
+    { k: "balance2", he: "חוב 2 — יתרה", en: "Debt 2 balance", v: 30000, step: 500, unit: "₪" },
+    { k: "rate2", he: "חוב 2 — ריבית", en: "Debt 2 rate", v: 7, step: 0.5, unit: "%" },
+    { k: "min2", he: "חוב 2 — מינימום", en: "Debt 2 minimum", v: 700, step: 50, unit: "₪" },
+    { k: "budget", he: "תקציב לחודש", en: "Monthly budget", v: 2200, step: 100, unit: "₪" },
+  ],
+  fees: [
+    { k: "balance", he: "יתרה", en: "Balance", v: 300000, step: 10000, unit: "₪" },
+    { k: "monthly", he: "הפקדה חודשית", en: "Monthly deposit", v: 2500, step: 100, unit: "₪" },
+    { k: "years", he: "שנים", en: "Years", v: 25, step: 1, unit: "" },
+    { k: "ret", he: "תשואה שנתית", en: "Annual return", v: 5, step: 0.5, unit: "%" },
+    { k: "feeDeposit", he: "דמי הפקדה", en: "Deposit fee", v: 1.5, step: 0.1, unit: "%" },
+    { k: "feeBalance", he: "דמי יתרה", en: "Balance fee", v: 0.3, step: 0.1, unit: "%" },
+  ],
+  deposits: [
+    { k: "salary", he: "משכורת חודשית", en: "Monthly salary", v: 20000, step: 500, unit: "₪" },
+    { k: "pension", he: "הפקדה לפנסיה", en: "Pension deposit", v: 1200, step: 100, unit: "₪" },
+    { k: "study", he: "הפקדה להשתלמות", en: "Study fund deposit", v: 500, step: 50, unit: "₪" },
+  ],
+  lossOffset: [
+    { k: "gains", he: "רווח ריאלי", en: "Real gain", v: 40000, step: 1000, unit: "₪" },
+    { k: "losses", he: "הפסד ריאלי", en: "Real loss", v: 10000, step: 1000, unit: "₪" },
+  ],
+  track: [
+    { k: "age", he: "גיל", en: "Age", v: 40, step: 1, unit: "" },
+    { k: "horizon", he: "שנים עד הפרישה", en: "Years to retirement", v: 20, step: 1, unit: "" },
+    { k: "risk", he: "סובלנות לסיכון (0–2)", en: "Risk tolerance (0–2)", v: 1, step: 1, unit: "" },
+    { k: "balance", he: "יתרה", en: "Balance", v: 200000, step: 10000, unit: "₪" },
+  ],
+  clearingHouse: [
+    { k: "pension", he: "יתרת פנסיה", en: "Pension balance", v: 500000, step: 10000, unit: "₪" },
+    { k: "study", he: "יתרת השתלמות", en: "Study fund balance", v: 100000, step: 5000, unit: "₪" },
+    { k: "policies", he: "פוליסות", en: "Policies", v: 3, step: 1, unit: "" },
+  ],
+  rentBuy: [
+    { k: "price", he: "מחיר דירה", en: "Home price", v: 2500000, step: 50000, unit: "₪" },
+    { k: "down", he: "הון עצמי", en: "Equity", v: 750000, step: 25000, unit: "₪" },
+    { k: "rate", he: "ריבית משכנתה", en: "Mortgage rate", v: 4.8, step: 0.1, unit: "%" },
+    { k: "years", he: "שנות משכנתה", en: "Mortgage years", v: 25, step: 1, unit: "" },
+    { k: "rent", he: "שכירות חודשית", en: "Monthly rent", v: 7000, step: 100, unit: "₪" },
+    { k: "appreciation", he: "עליית ערך", en: "Appreciation", v: 3, step: 0.5, unit: "%" },
+    { k: "invest", he: "תשואת חלופה", en: "Alternative return", v: 5, step: 0.5, unit: "%" },
+    { k: "horizon", he: "שנים להשוואה", en: "Years", v: 15, step: 1, unit: "" },
+  ],
+  severance: [
+    { k: "amount", he: "סכום הפיצויים", en: "Severance", v: 120000, step: 5000, unit: "₪" },
+    { k: "service", he: "שנות עבודה", en: "Years of service", v: 6, step: 1, unit: "" },
+    { k: "salary", he: "משכורת אחרונה", en: "Last salary", v: 18000, step: 500, unit: "₪" },
+    { k: "years", he: "שנים עד פרישה", en: "Years to retirement", v: 25, step: 1, unit: "" },
+    { k: "ret", he: "תשואה שנתית", en: "Annual return", v: 5, step: 0.5, unit: "%" },
+    { k: "tax", he: "שיעור מס שולי", en: "Marginal tax", v: 31, step: 1, unit: "%" },
+  ],
+  renovation: [
+    { k: "base", he: "עלות השיפוץ", en: "Renovation cost", v: 180000, step: 5000, unit: "₪" },
+    { k: "buffer", he: "ביטחון", en: "Buffer", v: 15, step: 1, unit: "%" },
+    { k: "savings", he: "מהחסכון", en: "From savings", v: 60000, step: 5000, unit: "₪" },
+    { k: "rate", he: "ריבית הלוואה", en: "Loan rate", v: 8, step: 0.5, unit: "%" },
+    { k: "years", he: "שנות הלוואה", en: "Loan years", v: 5, step: 1, unit: "" },
+  ],
+  car: [
+    { k: "price", he: "מחיר הרכב", en: "Car price", v: 150000, step: 5000, unit: "₪" },
+    { k: "years", he: "שנים", en: "Years", v: 5, step: 1, unit: "" },
+    { k: "km", he: "ק״מ בשנה", en: "Km per year", v: 15000, step: 1000, unit: "" },
+    { k: "fuel", he: "מחיר דלק", en: "Fuel price", v: 7.2, step: 0.1, unit: "₪" },
+    {
+      k: "consumption",
+      he: "ליטר ל-100 ק״מ",
+      en: "Litres per 100 km",
+      v: 7.5,
+      step: 0.1,
+      unit: "",
+    },
+    { k: "insurance", he: "ביטוח בשנה", en: "Insurance/year", v: 5500, step: 100, unit: "₪" },
+    { k: "maintenance", he: "תחזוקה בשנה", en: "Maintenance/year", v: 3500, step: 100, unit: "₪" },
+    { k: "license", he: "אגרה בשנה", en: "License/year", v: 1300, step: 100, unit: "₪" },
+    { k: "resale", he: "ערך מכירה", en: "Resale value", v: 55, step: 1, unit: "%" },
+  ],
+  discountedHome: [
+    { k: "market", he: "מחיר שוק", en: "Market price", v: 2500000, step: 50000, unit: "₪" },
+    {
+      k: "discounted",
+      he: "מחיר מוזל",
+      en: "Discounted price",
+      v: 2100000,
+      step: 50000,
+      unit: "₪",
+    },
+    { k: "wait", he: "שנים עד מסירה", en: "Years to keys", v: 3, step: 0.5, unit: "" },
+    { k: "rent", he: "שכירות בשוק", en: "Market rent", v: 7000, step: 100, unit: "₪" },
+    { k: "appreciation", he: "עליית ערך", en: "Appreciation", v: 3, step: 0.5, unit: "%" },
+  ],
+  reserve: [
+    { k: "days", he: "ימי מילואים", en: "Reserve days", v: 10, step: 1, unit: "" },
+    { k: "daily", he: "תשלום יומי", en: "Daily pay", v: 500, step: 10, unit: "₪" },
+  ],
+  vacation: [
+    { k: "cost", he: "עלות החופשה", en: "Trip cost", v: 12000, step: 500, unit: "₪" },
+    { k: "months", he: "חודשים", en: "Months", v: 12, step: 1, unit: "" },
+    { k: "saved", he: "כבר נחסך", en: "Already saved", v: 0, step: 500, unit: "₪" },
+  ],
+  annuity: [
+    { k: "balance", he: "יתרה", en: "Balance", v: 1200000, step: 50000, unit: "₪" },
+    { k: "factor", he: "מקדם המרה", en: "Conversion factor", v: 200, step: 1, unit: "" },
+    { k: "age", he: "גיל היום", en: "Age today", v: 67, step: 1, unit: "" },
+    { k: "until", he: "עד גיל", en: "Until age", v: 87, step: 1, unit: "" },
+    { k: "ret", he: "תשואה", en: "Return", v: 4, step: 0.5, unit: "%" },
+    { k: "tax", he: "מס על ההיוון", en: "Tax on lump", v: 0, step: 1, unit: "%" },
+  ],
+  gemel: [
+    { k: "monthly", he: "הפקדה חודשית", en: "Monthly deposit", v: 2000, step: 100, unit: "₪" },
+    { k: "years", he: "שנים", en: "Years", v: 20, step: 1, unit: "" },
+    { k: "ret", he: "תשואה", en: "Return", v: 5, step: 0.5, unit: "%" },
+    { k: "fee", he: "דמי ניהול", en: "Management fee", v: 0.5, step: 0.1, unit: "%" },
+  ],
+  broker: [
+    { k: "monthly", he: "הפקדה חודשית", en: "Monthly deposit", v: 2000, step: 100, unit: "₪" },
+    { k: "years", he: "שנים", en: "Years", v: 10, step: 1, unit: "" },
+    { k: "ret", he: "תשואה", en: "Return", v: 5, step: 0.5, unit: "%" },
+    { k: "feeA", he: "ברוקר א׳", en: "Broker A", v: 0.3, step: 0.05, unit: "%" },
+    { k: "feeB", he: "ברוקר ב׳", en: "Broker B", v: 0.15, step: 0.05, unit: "%" },
+  ],
+  switch: [
+    { k: "balance", he: "יתרה", en: "Balance", v: 300000, step: 10000, unit: "₪" },
+    { k: "years", he: "שנים", en: "Years", v: 20, step: 1, unit: "" },
+    { k: "ret", he: "תשואה", en: "Return", v: 5, step: 0.5, unit: "%" },
+    { k: "feeNow", he: "דמי ניהול היום", en: "Fee today", v: 0.8, step: 0.1, unit: "%" },
+    { k: "feeNew", he: "דמי ניהול חדשים", en: "New fee", v: 0.5, step: 0.1, unit: "%" },
+  ],
+  rental: [
+    { k: "price", he: "מחיר הנכס", en: "Property price", v: 2000000, step: 50000, unit: "₪" },
+    { k: "rent", he: "שכירות חודשית", en: "Monthly rent", v: 6000, step: 100, unit: "₪" },
+    { k: "costs", he: "הוצאות חודשיות", en: "Monthly costs", v: 800, step: 50, unit: "₪" },
+    { k: "rate", he: "ריבית משכנתה", en: "Mortgage rate", v: 4.8, step: 0.1, unit: "%" },
+    { k: "years", he: "שנות משכנתה", en: "Mortgage years", v: 25, step: 1, unit: "" },
+    { k: "equity", he: "הון עצמי", en: "Equity", v: 600000, step: 10000, unit: "₪" },
+  ],
+  moneyMarket: [
+    { k: "amount", he: "סכום", en: "Amount", v: 100000, step: 5000, unit: "₪" },
+    { k: "rate", he: "תשואה שנתית", en: "Annual yield", v: 4.2, step: 0.1, unit: "%" },
+    { k: "tax", he: "מס על הרווח", en: "Tax on gain", v: 25, step: 1, unit: "%" },
+  ],
+});
+
+Object.assign(RESULTS, {
+  net: [
+    ["net", "נטו", "Net"],
+    ["incomeTax", "מס הכנסה", "Income tax"],
+    ["bituach", "ביטוח לאומי", "National Insurance"],
+    ["pension", "פנסיה", "Pension"],
+    ["study", "קרן השתלמות", "Study fund"],
+  ],
+  creditPoints: [
+    ["refund", "החזר משוער", "Estimated refund"],
+    ["tax", "מס אחרי זיכויים", "Tax after credits"],
+    ["credits", "שווי נקודות", "Points value"],
+  ],
+  rights: [
+    ["right", "הזכות הבאה", "Next right"],
+    ["action", "מה לעשות", "What to do"],
+  ],
+  bankFees: [
+    ["saving", "חיסכון בשנה", "Yearly saving"],
+    ["paid", "עמלה בשנה", "Yearly fees"],
+  ],
+  insurance: [
+    ["saving", "עלות כפילות בשנה", "Duplicate cost/year"],
+    ["action", "הצעד הבא", "Next step"],
+  ],
+  lostMoney: [
+    ["where", "איפה לחפש", "Where to look"],
+    ["action", "הצעד הבא", "Next step"],
+  ],
+  debt: [
+    ["months", "חודשים לסגירה", "Months to close"],
+    ["interest", "ריבית", "Interest"],
+    ["order", "סדר סגירה", "Payoff order"],
+  ],
+  fees: [
+    ["withFees", "עם דמי ניהול", "With fees"],
+    ["withoutFees", "בלי דמי ניהול", "Without fees"],
+    ["cost", "עלות דמי הניהול", "Fee cost"],
+  ],
+  deposits: [
+    ["benefit", "הטבת מס שנתית", "Yearly tax benefit"],
+    ["ceiling", "תקרת הפקדה", "Deposit ceiling"],
+  ],
+  lossOffset: [
+    ["saved", "חיסכון במס", "Tax saved"],
+    ["taxAfter", "מס אחרי קיזוז", "Tax after offset"],
+    ["carry", "הפסד להעברה", "Loss carried"],
+  ],
+  track: [
+    ["first", "מסלול ראשון", "First track"],
+    ["second", "מסלול שני", "Second track"],
+  ],
+  clearingHouse: [
+    ["total", "סך החיסכון", "Total savings"],
+    ["action", "מה לבדוק", "What to check"],
+  ],
+  rentBuy: [
+    ["buy", "נטו בקנייה", "Net from buying"],
+    ["rent", "נטו בשכירות", "Net from renting"],
+    ["diff", "הפרש", "Difference"],
+  ],
+  severance: [
+    ["exempt", "פטור ממס", "Tax exempt"],
+    ["tax", "מס עכשיו", "Tax now"],
+    ["keep", "אם משאירים", "If kept"],
+    ["take", "אם מושכים", "If withdrawn"],
+  ],
+  renovation: [
+    ["total", "עלות כולל ביטחון", "Total with buffer"],
+    ["loan", "הלוואה", "Loan"],
+    ["monthly", "החזר חודשי", "Monthly"],
+    ["interest", "ריבית", "Interest"],
+  ],
+  car: [
+    ["total", "עלות כוללת", "Total cost"],
+    ["perYear", "עלות בשנה", "Cost per year"],
+    ["perKm", "עלות לק״מ", "Cost per km"],
+  ],
+  discountedHome: [
+    ["benefit", "הטבה נטו", "Net benefit"],
+    ["discounted", "מסלול מוזל", "Discounted path"],
+    ["market", "מסלול שוק", "Market path"],
+  ],
+  reserve: [
+    ["gross", "תשלום מילואים", "Reserve pay"],
+    ["perDay", "ליום", "Per day"],
+  ],
+  vacation: [
+    ["monthly", "לחודש", "Per month"],
+    ["total", "יעד", "Target"],
+  ],
+  annuity: [
+    ["annuity", "קצבה חודשית", "Monthly annuity"],
+    ["lump", "היוון חודשי", "Monthly lump"],
+    ["breakEven", "גיל איזון", "Break-even age"],
+  ],
+  gemel: [
+    ["gemel", "קופת גמל", "Provident fund"],
+    ["portfolio", "תיק עצמאי", "Portfolio"],
+    ["diff", "הפרש", "Difference"],
+  ],
+  broker: [
+    ["a", "ברוקר א׳", "Broker A"],
+    ["b", "ברוקר ב׳", "Broker B"],
+    ["diff", "הפרש", "Difference"],
+  ],
+  switch: [
+    ["now", "היום", "Today"],
+    ["next", "אחרי מעבר", "After switch"],
+    ["saving", "חיסכון", "Saving"],
+  ],
+  rental: [
+    ["yield", "תשואה על המחיר", "Yield on price"],
+    ["cash", "תזרים", "Cash flow"],
+    ["cashOnCash", "תשואה על ההון", "Cash on cash"],
+  ],
+  moneyMarket: [
+    ["gross", "רווח לפני מס", "Gain before tax"],
+    ["net", "רווח אחרי מס", "Gain after tax"],
+    ["netPct", "תשואה נטו", "Net yield"],
+  ],
+});
+
+// The app groups five investment tools under one "more calculators" page. On the site each one is
+// its own working calculator, so the tab really contains every tool.
+const investmentTools = [
+  {
+    id: "gemel",
+    group: "invest",
+    interactive: true,
+    app: "/investments?tab=tools",
+    docs: ["retirement-tools", "investments-and-markets"],
+    he: {
+      title: "גמל להשקעה או תיק",
+      q: "קופת גמל להשקעה או תיק עצמאי?",
+      what: "משווה צבירה בקופת גמל להשקעה לתיק עצמאי, כולל דמי ניהול ומיסוי.",
+    },
+    en: {
+      title: "Provident fund or portfolio",
+      q: "Investment provident fund or a self-managed portfolio?",
+      what: "Compares an investment provident fund with a self-managed portfolio, including fees and tax.",
+    },
+  },
+  {
+    id: "broker",
+    group: "invest",
+    interactive: true,
+    app: "/investments?tab=tools",
+    docs: ["investments-and-markets"],
+    he: {
+      title: "השוואת ברוקרים",
+      q: "איזה ברוקר זול יותר?",
+      what: "משווה שתי עמלות ניהול על אותה הפקדה ואותו טווח.",
+    },
+    en: {
+      title: "Broker comparison",
+      q: "Which broker is cheaper?",
+      what: "Compares two management fees on the same deposit and horizon.",
+    },
+  },
+  {
+    id: "switch",
+    group: "invest",
+    interactive: true,
+    app: "/investments?tab=tools",
+    docs: ["retirement-tools", "pension"],
+    he: {
+      title: "מעבר קרן",
+      q: "כמה לחסוך במעבר לקרן זולה?",
+      what: "מראה את ההפרש בצבירה בין דמי הניהול היום לדמי ניהול חדשים.",
+    },
+    en: {
+      title: "Fund switch",
+      q: "How much does a cheaper fund save?",
+      what: "Shows the accumulation difference between today's fee and a new fee.",
+    },
+  },
+  {
+    id: "rental",
+    group: "invest",
+    interactive: true,
+    app: "/investments?tab=tools",
+    docs: ["mortgage-and-home", "investments-and-markets"],
+    he: {
+      title: "תשואת דירה",
+      q: "מה התשואה והתזרים על דירה להשקעה?",
+      what: "תשואה על מחיר, תזרים חודשי אחרי משכנתה והוצאות, ותשואה על ההון.",
+    },
+    en: {
+      title: "Rental yield",
+      q: "What is the yield and cash flow on a rental?",
+      what: "Yield on price, monthly cash flow after mortgage and costs, and cash on cash.",
+    },
+  },
+  {
+    id: "moneyMarket",
+    group: "invest",
+    interactive: true,
+    app: "/investments?tab=tools",
+    docs: ["investments-and-markets"],
+    he: {
+      title: "קרן כספית",
+      q: "כמה ישאירו הקרן הכספית והמס?",
+      what: "רווח לפני ואחרי מס על קרן כספית, ותשואה נטו.",
+    },
+    en: {
+      title: "Money-market fund",
+      q: "What will a money-market fund leave after tax?",
+      what: "Gain before and after tax on a money-market fund, and the net yield.",
+    },
+  },
+];
+const investToolsIndex = CALCULATORS.findIndex((c) => c.id === "investTools");
+if (investToolsIndex !== -1) CALCULATORS.splice(investToolsIndex, 1, ...investmentTools);
+for (const calculator of CALCULATORS) calculator.interactive = true;
