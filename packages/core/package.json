@@ -1,6 +1,6 @@
 {
   "name": "@penny/core",
-  "version": "3.0.0-alpha.0",
+  "version": "3.0.0",
   "private": true,
   "description": "Penny v3 pure money, date, FX and planning rules",
   "type": "module",
@@ -11,7 +11,13 @@
     "./money": "./src/money.ts",
     "./dates": "./src/dates.ts",
     "./fx": "./src/fx.ts",
+    "./il": "./src/il.ts",
+    "./tax": "./src/tax.ts",
+    "./pension": "./src/pension.ts",
+    "./monte-carlo": "./src/monte-carlo.ts",
+    "./daily-analytics": "./src/daily-analytics.ts",
     "./safe-to-spend": "./src/safe-to-spend.ts",
-    "./seed-categories": "./src/seed-categories.ts"
+    "./seed-categories": "./src/seed-categories.ts",
+    "./share-target": "./src/share-target.ts"
   }
 }

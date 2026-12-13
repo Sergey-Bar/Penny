@@ -5142,7 +5142,7 @@
     ]
   },
   "pages": {
-    "pageCount": 123,
+    "pageCount": 125,
     "redirectCount": 9,
     "pages": [
       {
@@ -5987,6 +5987,14 @@
         "dynamic": false
       },
       {
+        "route": "/share",
+        "file": "src/app/share/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
         "route": "/status",
         "file": "src/app/status/page.tsx",
         "redirect": null,
@@ -6105,6 +6113,14 @@
       {
         "route": "/v3/plan",
         "file": "src/app/v3/plan/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/planning",
+        "file": "src/app/v3/planning/page.tsx",
         "redirect": null,
         "redirects": [],
         "redirectOnly": false,

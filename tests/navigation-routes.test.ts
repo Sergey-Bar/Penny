@@ -42,10 +42,12 @@ const NOT_A_HUB_ROW = [
   "/v3",
   "/v3/money",
   "/v3/plan",
+  "/v3/planning",
   "/v3/wealth",
   "/v3/obligations",
   "/v3/household",
   "/v3/pip",
+  "/share",
 ];
 
 function reachable(route: string): boolean {

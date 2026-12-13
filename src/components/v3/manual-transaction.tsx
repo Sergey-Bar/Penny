@@ -22,13 +22,19 @@ function todayInIsrael(): string {
   }).format(new Date());
 }
 
-export function ManualTransactionForm() {
+export function ManualTransactionForm({
+  initialDescription = "",
+  initialAmount = "",
+}: {
+  initialDescription?: string;
+  initialAmount?: string;
+} = {}) {
   const t = useTranslations("manualTxn");
   const a = useTranslations("accountForm");
   const queryClient = useQueryClient();
   const [date, setDate] = useState(todayInIsrael);
-  const [description, setDescription] = useState("");
-  const [amount, setAmount] = useState("");
+  const [description, setDescription] = useState(initialDescription);
+  const [amount, setAmount] = useState(initialAmount);
   const [kind, setKind] = useState<"expense" | "income">("expense");
   const [account, setAccount] = useState("");
   const [categoryId, setCategoryId] = useState("");

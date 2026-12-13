@@ -1,6 +1,6 @@
 {
   "name": "@penny/design",
-  "version": "3.0.0-alpha.0",
+  "version": "3.0.0",
   "private": true,
   "description": "Penny v3 semantic design tokens and contrast helpers",
   "type": "module",
@@ -9,6 +9,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./tokens": "./src/tokens.ts",
+    "./glass": "./src/glass.ts",
     "./contrast": "./src/contrast.ts"
   }
 }
