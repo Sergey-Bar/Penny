@@ -14,7 +14,7 @@ const help = {
         h: "תיעוד מעמיק",
         p: "שכבת האסמכתא: איך Penny עובדת, איך כל מספר מחושב, ומה כל מונח אומר.",
         links: [
-          ["docs.html", "מרכז הידע", "36 עמודי עומק בשמונה נושאים, עם חיפוש, טבלאות ונוסחאות."],
+          ["docs.html", "מרכז מידע", "36 עמודי עומק בשמונה נושאים, עם חיפוש, טבלאות ונוסחאות."],
           [
             "docs-how-numbers-are-calculated.html",
             "איך המספרים מחושבים",
@@ -174,7 +174,7 @@ const help = {
         links: [
           [
             "docs.html",
-            "Knowledge base",
+            "Knowledge center",
             "36 deep pages in eight topics, with search, tables and formulas.",
           ],
           [

@@ -71,7 +71,7 @@ const fromHash = () => {
     return;
   }
   if (hash === "search") return;
-  if (["overview", "guides", "reference", "answers", "glossary"].includes(hash))
+  if (["overview", "guides", "reference", "answers", "learn", "glossary"].includes(hash))
     activate(hash, { hash: false });
 };
 
