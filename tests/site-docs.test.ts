@@ -21,6 +21,11 @@ const features = (
 ).flatMap((m) => m.default);
 const guides = (await load("guides.mjs")).default;
 const faq = (await load("faq.mjs")).default;
+const calcContent = await load("calculators.mjs");
+const CALCULATORS = calcContent.CALCULATORS as { id: string; interactive?: boolean }[];
+const learnArticles = JSON.parse(
+  readFileSync(path.join(contentDir, "learn-articles.json"), "utf8"),
+) as { slug: string; topic: string; title: Record<string, string> }[];
 type LangDepth = {
   sections?: { h: string; p: string; list?: string[] }[];
   faq?: [string, string][];
@@ -210,6 +215,8 @@ describe("generated documentation site", () => {
       expect(count("reference"), `${lang} reference`).toBe(36);
       expect(count("guide"), `${lang} guides`).toBe(guides.length);
       expect(count("answer"), `${lang} answers`).toBe(faqCount);
+      expect(count("learn"), `${lang} articles`).toBe(learnArticles.length);
+      expect(count("calculator"), `${lang} calculators`).toBe(CALCULATORS.length);
       expect(count("term"), `${lang} terms`).toBeGreaterThan(20);
       for (const entry of entries) {
         expect(entry.title.length).toBeGreaterThan(0);
@@ -228,11 +235,20 @@ describe("generated documentation site", () => {
       expect(html).toContain('id="guides"');
       expect(html).toContain('id="reference"');
       expect(html).toContain('id="answers"');
+      expect(html).toContain('id="learn"');
       expect(html).toContain('id="glossary"');
+      expect(html).toContain('id="product"');
       expect(html).toContain('class="kb-tabs"');
       expect(html).toContain('data-kb-panel="overview"');
       expect(html).toContain('data-kb-panel="answers"');
+      expect(html).toContain('data-kb-panel="learn"');
+      expect(html).toContain('href="calculators.html"');
       expect(html).toContain("data-docs-filter");
+      for (const article of learnArticles) {
+        expect(html, `${lang} ${article.slug} link`).toContain(`learn-${article.slug}.html`);
+        expect(html, `${lang} ${article.slug} title`).toContain(article.title[lang]);
+      }
+
       for (const guide of guides) {
         expect(html, `${lang} ${guide.slug} card`).toContain(`guide-${guide.slug}.html`);
         expect(html, `${lang} ${guide.slug} title`).toContain(guide[lang].h1);
@@ -245,23 +261,80 @@ describe("generated documentation site", () => {
     }
   });
 
+  it("ships the calculators tab with every calculator and live previews", () => {
+    const live = CALCULATORS.filter((c) => c.interactive).length;
+    for (const lang of ["he", "en"] as const) {
+      const dir = lang === "en" ? "en" : "";
+      const html = readFileSync(path.join(site, dir, "calculators.html"), "utf8");
+      expect([...html.matchAll(/data-calc-panel="/g)]).toHaveLength(CALCULATORS.length);
+      expect([...html.matchAll(/data-live="true"/g)]).toHaveLength(live);
+      for (const calculator of CALCULATORS) {
+        expect(html, `${lang} ${calculator.id}`).toContain(`id="calc-${calculator.id}"`);
+        expect(html, `${lang} ${calculator.id} target`).toContain(
+          `data-calc-target="${calculator.id}"`,
+        );
+      }
+      expect(html).toContain("data-calc-search");
+      expect(html).toContain('href="docs.html"');
+    }
+  });
+
+  it("writes a learning page for every article in both languages", () => {
+    for (const lang of ["he", "en"] as const) {
+      const dir = lang === "en" ? "en" : "";
+      for (const article of learnArticles) {
+        const file = path.join(site, dir, `learn-${article.slug}.html`);
+        expect(existsSync(file), `${lang} ${article.slug}`).toBe(true);
+        const html = readFileSync(file, "utf8");
+        expect(html).toContain(article.title[lang]);
+        expect(html).toContain('class="learn-takeaway"');
+        expect(html).toContain('class="learn-calc"');
+        expect(html).toContain("site-docs-nav.js");
+      }
+    }
+  });
+
   it("ships the documentation stylesheet inside the shared bundle", () => {
     const css = readFileSync(path.join(site, "assets", "site-docs.css"), "utf8");
     expect(css.length).toBeGreaterThan(10000);
-    for (const selector of [".dx-layout", ".kb-hero", ".kb-tabs", ".kb-answers-layout"])
+    for (const selector of [
+      ".dx-layout",
+      ".kb-hero",
+      ".kb-tabs",
+      ".kb-answers-layout",
+      ".kb-product",
+      ".learn-layout",
+    ])
       expect(css, selector).toContain(selector);
     const bundle = readFileSync(path.join(site, "assets", "site.bundle.css"), "utf8");
     expect(bundle).toContain(".kb-hero");
     expect(bundle).toContain(".dx-layout");
+    expect(bundle).toContain(".calc-panel");
+    expect(bundle).toContain(".learn-layout");
   });
 
   it("puts the documentation tab in the main navigation", () => {
     for (const lang of ["he", "en"] as const) {
       const dir = lang === "en" ? "en" : "";
-      for (const file of ["features.html", "index.html", "faq.html", "guides.html", "docs.html"]) {
+      for (const file of [
+        "features.html",
+        "index.html",
+        "faq.html",
+        "guides.html",
+        "docs.html",
+        "calculators.html",
+      ]) {
         const html = readFileSync(path.join(site, dir, file), "utf8");
         expect(html, `${lang} ${file}`).toContain('<li><a href="docs.html"');
+        expect(html, `${lang} ${file}`).toContain('<li><a href="calculators.html"');
       }
+      const featuresHtml = readFileSync(path.join(site, dir, "features.html"), "utf8");
+      const nav = featuresHtml.slice(featuresHtml.indexOf('<ul class="nav-links">'));
+      const navBlock = nav.slice(0, nav.indexOf("</nav>"));
+      expect(navBlock).toContain('href="docs.html"');
+      expect(navBlock).toContain('href="calculators.html"');
+      expect(navBlock).not.toContain('href="faq.html"');
+      expect(navBlock).not.toContain("#demo");
       const guideHtml = readFileSync(
         path.join(site, dir, "guide-install-step-by-step.html"),
         "utf8",
@@ -273,7 +346,9 @@ describe("generated documentation site", () => {
   });
 
   it("points every internal link in a documentation page at a file that exists", () => {
-    const pagesOnDisk = htmlFiles(site).filter((f) => path.basename(f).startsWith("docs"));
+    const pagesOnDisk = htmlFiles(site).filter((f) =>
+      /^(docs|learn|calculators)/.test(path.basename(f)),
+    );
     expect(pagesOnDisk.length).toBeGreaterThanOrEqual(74);
     const missing: string[] = [];
     for (const file of pagesOnDisk) {
