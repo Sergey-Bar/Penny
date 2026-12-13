@@ -31,6 +31,12 @@
 - **Phase 4 finance depth:** pure `@penny/core` tax, pension, Monte Carlo and daily-analytics
   engines with 2026 Israeli rules, the `/v3/planning` UI and a 15-flag registry. See
   `docs/v3/finance-depth.md`; external tax filing, pension imports and advice remain out of scope.
+- **Phase 2/4 PWA and daily surface:** `/v3` now renders a real-transaction daily-spend card
+  (burn, month-end projection, anomalies, top categories), and `/share` is a PWA share target that
+  opens the normal confirm form with the parsed amount and merchant. Push subscriptions and the
+  offline mutation queue remain open.
+- **Release contract:** app and workspace packages are at `3.0.0`; `docs/qa/v3.0-release.md` is the
+  single skip register and explicitly withholds the GA tag.
 - **Shared packages:** `@penny/core` exact money/date/FX/safe-to-spend; `@penny/contracts` API,
   money and sync Zod schemas; npm workspaces and package-boundary checks.
 - **Fresh-install v3:** no in-place upgrade gate; `PENNY_V3=1` serves the PostgreSQL app at `/v3`,
