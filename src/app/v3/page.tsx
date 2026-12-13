@@ -1,5 +1,9 @@
 import { getTranslations } from "next-intl/server";
-import { dailyAnalytics, type DailyAnalytics } from "@penny/core/daily-analytics";
+import {
+  dailyAnalytics,
+  toDailyTransactions,
+  type DailyAnalytics,
+} from "@penny/core/daily-analytics";
 import { israelToday, monthKey } from "@penny/core/dates";
 import { getTodaySummary, listTransactions } from "@penny/db";
 import { DailySpendCard } from "@/components/v3/daily-spend-card";
@@ -29,13 +33,7 @@ export default async function V3TodayPage() {
     daily = dailyAnalytics({
       from,
       to: today,
-      transactions: ledger.transactions.map((row) => ({
-        date: row.date,
-        amount: row.kind === "income" ? Number(row.chargedAmount) : -Number(row.chargedAmount),
-        category: row.categoryName ?? undefined,
-        payee: row.description,
-        excluded: row.isExcluded || row.flowType === "transfer",
-      })),
+      transactions: toDailyTransactions(ledger.transactions),
     });
   } catch {
     daily = null;

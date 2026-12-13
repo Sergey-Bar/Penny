@@ -19,7 +19,7 @@ import {
   severanceEstimate,
 } from "@penny/core/pension";
 import { monteCarlo } from "@penny/core/monte-carlo";
-import { dailyAnalytics } from "@penny/core/daily-analytics";
+import { dailyAnalytics, toDailyTransactions } from "@penny/core/daily-analytics";
 import { money } from "@penny/core/money";
 import { safeToSpend } from "@penny/core/safe-to-spend";
 import { darkGlass, glassCssVariables, glassSurfaceCss, lightGlass } from "@penny/design/glass";
@@ -281,6 +281,39 @@ describe("daily analytics", () => {
     expect(result.anomalies.length).toBeGreaterThanOrEqual(0);
   });
 
+  it("normalises signed ledger rows without double-negating expenses", () => {
+    const mapped = toDailyTransactions([
+      {
+        date: new Date("2026-12-12T00:00:00.000Z"),
+        chargedAmount: "-150.00",
+        description: "Shop",
+        categoryName: "Food",
+        flowType: "expense",
+      },
+      {
+        date: "2026-12-01",
+        chargedAmount: "18500.00",
+        description: "Salary",
+        flowType: "income",
+      },
+      {
+        date: "2026-12-04",
+        chargedAmount: "-500.00",
+        description: "Move",
+        flowType: "transfer",
+      },
+    ]);
+    expect(mapped.map((row) => row.amount)).toEqual([-150, 18_500, -500]);
+    expect(mapped[0].date).toBe("2026-12-12");
+    expect(mapped[2].excluded).toBe(true);
+    const analytics = dailyAnalytics({
+      transactions: mapped,
+      from: "2026-12-01",
+      to: "2026-12-12",
+    });
+    expect(analytics.totalSpend).toBe(150);
+    expect(analytics.totalIncome).toBe(18_500);
+  });
   it("rejects reversed ranges", () => {
     expect(() =>
       dailyAnalytics({ transactions: [], from: "2026-02-01", to: "2026-01-01" }),
