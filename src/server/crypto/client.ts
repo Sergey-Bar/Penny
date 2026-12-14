@@ -92,6 +92,9 @@ export class CryptoClient {
     const raw = await response.text();
     if (response.status === 401 || response.status === 403)
       throw new CryptoError("unauthorized", `Exchange rejected the key (HTTP ${response.status})`);
+    // Binance, Coinbase and Kraken answer 429 when a key or IP sends too many requests; it passes.
+    if (response.status === 429)
+      throw new CryptoError("unavailable", "Exchange rate limit reached (HTTP 429)", true);
     if (!response.ok)
       throw new CryptoError(
         "unavailable",
