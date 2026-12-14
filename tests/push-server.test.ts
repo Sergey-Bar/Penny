@@ -51,6 +51,14 @@ describe("push server", () => {
     });
   });
 
+  it("reads an existing VAPID file instead of generating a new pair", async () => {
+    const file = path.join(process.env.PENNY_DATA_DIR!, "push-vapid.json");
+    fs.writeFileSync(file, JSON.stringify({ publicKey: "existing", privateKey: "secret" }));
+    const { publicVapidKey } = await loadPush();
+    expect(publicVapidKey()).toBe("existing");
+    expect(webpush.generateVAPIDKeys).not.toHaveBeenCalled();
+  });
+
   it("sends a JSON payload with VAPID details", async () => {
     const { sendPush } = await loadPush();
     await sendPush(
