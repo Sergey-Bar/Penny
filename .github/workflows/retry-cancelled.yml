@@ -1,0 +1,37 @@
+name: Retry cancelled runner jobs
+
+# GitHub-hosted macOS jobs can be cancelled about 15 minutes after queueing when no runner is
+# acquired. The job never runs a step, so it is safe to retry it instead of treating the release as
+# a code failure. Only jobs with zero started steps are retried, and only for the first two attempts.
+on:
+  # zizmor: ignore[dangerous-triggers] this workflow never checks out or runs event code; it only
+  # reads the failed run's job metadata and asks GitHub to rerun jobs that never acquired a runner.
+  workflow_run:
+    workflows: ["CI", "Release"]
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  retry:
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retry jobs cancelled before a runner was assigned
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          ids=$(gh api --paginate \
+            "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion == "cancelled" and (.steps | length) == 0) | .id')
+          [ -n "$ids" ] || exit 0
+          for id in $ids; do
+            echo "Retrying job ${id}: cancelled before a runner was assigned"
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/jobs/${id}/rerun"
+          done
