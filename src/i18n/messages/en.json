@@ -917,6 +917,8 @@
       "noResults": "No settings match.",
       "needsAttention": "Needs attention",
       "general": "General",
+    "notifications": "Browser notifications",
+    "notificationsLead": "A short update about sync, a reached goal or something that needs attention — with no amounts in the notification.",
       "appearance": "Appearance",
       "bank": "Accounts & import",
       "ai": "AI provider",
@@ -9357,6 +9359,23 @@
       "deposited": "Deposited",
       "note": "A distribution over 5,000 deterministic paths, seed 42."
     }
+  },
+  "pushSettings": {
+    "title": "Browser notifications",
+    "lead": "Enable notifications for a short update. No amounts are included.",
+    "loading": "Checking permission…",
+    "unsupported": "This browser does not support push notifications.",
+    "denied": "Permission is blocked. You can re-enable it in the browser settings.",
+    "on": "Notifications are active on this device.",
+    "off": "Notifications are off.",
+    "enable": "Enable notifications",
+    "disable": "Disable notifications",
+    "test": "Send a test notification",
+    "enabled": "Notifications enabled.",
+    "disabled": "Notifications disabled.",
+    "testSent": "Test notification sent.",
+    "error": "We could not update notifications.",
+    "privacy": "The permission stays in your browser; you can revoke it at any time."
   },
   "v3": {
     "title": "Penny v3",
