@@ -4,6 +4,8 @@ name: Retry cancelled runner jobs
 # acquired. The job never runs a step, so it is safe to retry it instead of treating the release as
 # a code failure. Only jobs with zero started steps are retried, and only for the first two attempts.
 on:
+  # zizmor: ignore[dangerous-triggers] this workflow never checks out or runs event code; it only
+  # reads the failed run's job metadata and asks GitHub to rerun jobs that never acquired a runner.
   workflow_run:
     workflows: ["CI", "Release"]
     types: [completed]
