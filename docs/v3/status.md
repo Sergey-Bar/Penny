@@ -45,7 +45,8 @@ review, real devices and beta evidence remain open in `docs/qa/v3.0-release.md`.
   under the per-user data folder, starts it on loopback, applies the v3 schema before serving and
   opens `/v3`. A first run with an existing `penny.db` makes a verified backup, imports the legacy
   data, verifies counts and surfaces any checksum warning before the first page. The app stops the
-  cluster on quit. macOS binaries and signed installers remain open.
+  cluster on quit. macOS DMGs now carry both arm64 and x64 PostgreSQL payloads; a real-Mac
+  smoke and signed installers remain open.
 - **Fresh-install v3:** no in-place upgrade gate; `PENNY_V3=1` serves the PostgreSQL app at `/v3`,
   seeds a household and 63 default categories, and the PWA manifest starts there.
 - **v3 Postgres runtime:** Today dashboard, `/v3/money` Control Tower with `source="v3"`, and
@@ -64,7 +65,7 @@ The v3 core path runs on PostgreSQL: `/api/v3/*` and every `/v3` hub read Postgr
 Plan, Wealth, Obligations, Household, Pip), transaction/category writes use Postgres with audit, and
 a fresh install seeds a household plus 63 categories. The remaining port is the legacy v2.2 route
 surface: 179 source files still call the synchronous SQLite layer. The domain-by-domain async port,
-the live upgrade hooks and the macOS/bundled signed binaries remain.
+the live upgrade hooks and the macOS real-device smoke and signed binaries remain.
 
 ### Phase 3 (PWA delivered, native no longer required)
 
@@ -92,8 +93,9 @@ and legal evidence is still required before a market GA. No tag or release is cl
    redirect to a real Postgres page and keep the v2.2 app available until it is replaced.
 2. Finish the PWA surface: offline mutation queue and the remaining Today/Money/Plan/Wealth/
    Obligations/Household/Pip screens.
-3. Verify the macOS PostgreSQL binaries on macOS ARM64 and x64, or ship the desktop profile as
-   Windows-only while documenting macOS as source/Docker. Never publish an unverified DMG.
+3. Run the macOS DMG on Apple Silicon and Intel machines. The package now ships both
+   `darwin-arm64` and `darwin-x64` PostgreSQL payloads, but a real-Mac smoke is still required
+   before claiming macOS support; if it fails, ship Windows-only and document macOS as source/Docker.
 4. Complete the penetration test, privacy/legal review and native Russian review, then tag v3.0.0
    from the release workflow with its SBOM, checksums and evidence.
 5. Run a patch release only after the signed tag exists; never reuse a v3.0.0 tag. See
