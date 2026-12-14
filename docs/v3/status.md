@@ -2,7 +2,7 @@
 
 **Branch:** `main` · **Date:** 2026-12-14.
 **Not a market GA:** v3.0.0 is published as the final self-hosted/PWA engineering release, and
-3.0.2 is the current bug-fix patch. The tag is SSH-signed and GitHub-verified. External signing,
+3.0.1 and 3.0.2 are published bug-fix patches. The tags are SSH-signed and GitHub-verified. External signing,
 penetration testing, legal review, native Russian review, real devices and beta evidence remain
 open in `docs/qa/v3.0-release.md`.
 
@@ -96,7 +96,7 @@ and legal evidence is still required before a market GA. No tag or release is cl
 3. Run the macOS DMG on Apple Silicon and Intel machines. The package now ships both
    `darwin-arm64` and `darwin-x64` PostgreSQL payloads, but a real-Mac smoke is still required
    before claiming macOS support; if it fails, ship Windows-only and document macOS as source/Docker.
-4. Complete the penetration test, privacy/legal review and native Russian review, then tag v3.0.2
-   from the release workflow with its SBOM, checksums and evidence.
+4. Complete the penetration test, privacy/legal review and native Russian review, then decide the
+   next v3 patch tag instead of reusing a published one.
 5. Run a patch release only after the signed tag exists; never reuse a v3.0.0 tag. See
    `docs/v3/final-release.md`.
