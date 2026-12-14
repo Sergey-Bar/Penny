@@ -73,6 +73,75 @@ describe("crypto read-only adapter", () => {
     });
   });
 
+  it("reads every page of Coinbase accounts, not only the first 49", async () => {
+    const page = (currency: string, value: string) => ({
+      currency,
+      available_balance: { currency, value },
+    });
+    const { fn, calls } = mock((url) => {
+      const cursor = new URL(url).searchParams.get("cursor");
+      if (!cursor) return json({ accounts: [page("BTC", "0.25")], has_next: true, cursor: "c1" });
+      if (cursor === "c1")
+        return json({ accounts: [page("ETH", "0")], has_next: true, cursor: "c2" });
+      return json({ accounts: [page("SOL", "3")], has_next: false, cursor: "" });
+    });
+    const client = new CryptoClient(
+      {
+        exchange: "coinbase",
+        apiKey: "key",
+        apiSecret: "secret",
+        baseUrl: "https://coinbase.test",
+      },
+      fn,
+    );
+    await expect(client.balances()).resolves.toEqual([
+      { asset: "BTC", amount: 0.25 },
+      { asset: "SOL", amount: 3 },
+    ]);
+    expect(calls.map((call) => new URL(call.url).search)).toEqual([
+      "?limit=250",
+      "?limit=250&cursor=c1",
+      "?limit=250&cursor=c2",
+    ]);
+
+    // A cursor that comes back unchanged would loop forever; stop instead.
+    const stuck = mock(() =>
+      json({ accounts: [page("BTC", "1")], has_next: true, cursor: "same" }),
+    );
+    const looping = new CryptoClient(
+      {
+        exchange: "coinbase",
+        apiKey: "key",
+        apiSecret: "secret",
+        baseUrl: "https://coinbase.test",
+      },
+      stuck.fn,
+    );
+    await expect(looping.balances()).rejects.toMatchObject({ code: "bad_response" });
+    expect(stuck.calls.length).toBe(2);
+  });
+
+  it("rejects a Coinbase page that says has_next but gives no cursor", async () => {
+    const { fn, calls } = mock(() =>
+      json({
+        accounts: [{ currency: "BTC", available_balance: { currency: "BTC", value: "1" } }],
+        has_next: true,
+        cursor: "",
+      }),
+    );
+    const client = new CryptoClient(
+      {
+        exchange: "coinbase",
+        apiKey: "key",
+        apiSecret: "secret",
+        baseUrl: "https://coinbase.test",
+      },
+      fn,
+    );
+    await expect(client.balances()).rejects.toMatchObject({ code: "bad_response" });
+    expect(calls.length).toBe(1);
+  });
+
   it("reads Kraken balances and surfaces its error list", async () => {
     const ok = new CryptoClient(
       { exchange: "kraken", apiKey: "key", apiSecret: Buffer.from("secret").toString("base64") },
