@@ -90,3 +90,6 @@ next-env.d.ts
 data/pension-debug/
 data/.db-key
 data/penny.db.pre-cipher
+
+# bundled PostgreSQL binaries (fetched at build time)
+/desktop/postgres/

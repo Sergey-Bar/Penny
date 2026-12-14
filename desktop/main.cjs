@@ -5,6 +5,7 @@ const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const net = require("node:net");
 const path = require("node:path");
+const { createEmbeddedPostgres } = require("./embedded-postgres.cjs");
 const { downloadUpdate, shouldCheckForUpdates } = require("./update.cjs");
 const { isAppUrl, isSafeExternal } = require("./navigation.cjs");
 
@@ -14,6 +15,7 @@ app.setPath("userData", path.join(app.getPath("appData"), "Penny"));
 
 let server = null;
 let win = null;
+let embedded = null;
 /** A downloaded, checksum-verified installer waiting to run. */
 let pendingUpdate = null;
 
@@ -128,6 +130,31 @@ async function start() {
   }
   const browser = findBrowser();
 
+  // v3 ships its own PostgreSQL 17 cluster. The cluster lives under the app's data folder, listens
+  // on loopback and is stopped with the app; Core Server users can point PENNY_DATABASE_URL elsewhere.
+  let databaseUrl = process.env.PENNY_DATABASE_URL;
+  if (!databaseUrl) {
+    const postgres = createEmbeddedPostgres({
+      resourcesPath: app.isPackaged ? process.resourcesPath : __dirname,
+      dataRoot: dataDir,
+      logger: (message) => console.error("[postgres]", message),
+    });
+    try {
+      const started = await postgres.ensureStarted();
+      embedded = postgres;
+      databaseUrl = started.connectionString;
+    } catch (error) {
+      dialog.showErrorBox(
+        "Penny",
+        `Penny could not start its local database. ${error instanceof Error ? error.message : error}`,
+      );
+      return app.quit();
+    }
+  }
+  const migrationsDir = path.join(serverDir, "packages", "db", "migrations-postgres");
+  const legacySqlite = path.join(dataDir, "penny.db");
+  const legacyEnv = fs.existsSync(legacySqlite) ? { PENNY_LEGACY_SQLITE_PATH: legacySqlite } : {};
+
   server = spawn(process.execPath, [entry], {
     cwd: serverDir,
     env: {
@@ -141,6 +168,12 @@ async function start() {
       PENNY_RESTARTABLE: "1",
       PENNY_INSTALL: "desktop",
       PENNY_DATA_DIR: dataDir,
+      PENNY_DATABASE_URL: databaseUrl,
+      PENNY_V3: "1",
+      PENNY_WORKSPACE_ID: process.env.PENNY_WORKSPACE_ID ?? "1",
+      PENNY_V3_BOOTSTRAP: "1",
+      ...legacyEnv,
+      ...(fs.existsSync(migrationsDir) ? { PENNY_V3_MIGRATIONS_DIR: migrationsDir } : {}),
       ...(browser ? { PUPPETEER_EXECUTABLE_PATH: browser } : {}),
     },
     stdio: ["ignore", "pipe", "pipe"],
@@ -198,12 +231,33 @@ async function start() {
   await win.loadURL(loadingPage());
   win.show();
 
-  if (!(await waitFor(`${url}/api/health`))) {
+  if (!(await waitFor(`${url}/api/health`, 600000))) {
     dialog.showErrorBox("Penny", "Penny did not start in time. Try opening it again.");
     return app.quit();
   }
+  await showMigrationNotice();
   await warnOnVersionMismatch(url);
   await win.loadURL(url);
+}
+
+/** Shows the one-time result of a successful legacy import. */
+async function showMigrationNotice() {
+  try {
+    const file = path.join(dataDir, "migration", "status.json");
+    const stat = fs.statSync(file);
+    if (Date.now() - stat.mtimeMs > 10 * 60 * 1000) return;
+    const status = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (status.status !== "migrated") return;
+    await dialog.showMessageBox({
+      type: "info",
+      title: "Penny 3.0",
+      message: "הנתונים מ-Penny 2.x הועברו ל-PostgreSQL.",
+      detail: `${status.migration?.tables ?? 0} טבלאות, ${status.migration?.inserted ?? 0} רשומות. גיבוי נשמר בתיקיית הגיבויים.`,
+      buttons: ["המשך"],
+    });
+  } catch {
+    // A fresh install has no status file.
+  }
 }
 
 /** The shell and the bundled server must report the same build; a mismatch explains a wrong update banner. */
@@ -289,6 +343,14 @@ app.whenReady().then(async () => {
 app.on("before-quit", () => {
   app.isQuitting = true;
   if (server && !server.killed) server.kill();
+  if (embedded) {
+    try {
+      embedded.stop();
+    } catch (error) {
+      console.error("[postgres] stop", error instanceof Error ? error.message : error);
+    }
+    embedded = null;
+  }
   runInstaller(false);
 });
 app.on("window-all-closed", () => app.quit());

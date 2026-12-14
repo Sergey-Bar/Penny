@@ -58,6 +58,28 @@ export interface DailyAnalyticsInput {
   today?: string;
 }
 
+/** The rows the v3 ledger returns: signed charged amounts, a Date or ISO date, optional category. */
+export interface LedgerRowLike {
+  date: string | Date;
+  chargedAmount: string | number;
+  description: string;
+  categoryName?: string | null;
+  isExcluded?: boolean;
+  flowType?: string;
+}
+
+/** Normalise the ledger to the signed convention the engine uses (expense negative, income positive). */
+export function toDailyTransactions(rows: readonly LedgerRowLike[]): DailyTransaction[] {
+  return rows.map((row) => ({
+    date:
+      typeof row.date === "string" ? row.date.slice(0, 10) : row.date.toISOString().slice(0, 10),
+    amount: Number(row.chargedAmount),
+    category: row.categoryName ?? undefined,
+    payee: row.description,
+    excluded: Boolean(row.isExcluded) || row.flowType === "transfer",
+  }));
+}
+
 function dayOf(value: string): string {
   return value.slice(0, 10);
 }

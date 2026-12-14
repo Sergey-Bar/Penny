@@ -1,5 +1,10 @@
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  // Desktop first-run: apply the v3 schema (and import a legacy v2 SQLite file) before any route.
+  if (process.env.PENNY_V3_BOOTSTRAP === "1") {
+    const { bootstrapV3 } = await import("@/server/v3/bootstrap");
+    await bootstrapV3();
+  }
   const { installProcessHandlers, runEach } = await import("@/server/lib/startup");
   installProcessHandlers();
   await runEach({

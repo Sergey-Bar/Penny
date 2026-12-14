@@ -74,11 +74,12 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
       "0005_etl.sql",
       "0006_sync.sql",
       "0007_sync_versions.sql",
+      "0008_timestamp_bigint.sql",
     ]);
 
     const second = await runPostgresMigrations(client);
     expect(second.applied).toEqual([]);
-    expect(second.skipped).toHaveLength(7);
+    expect(second.skipped).toHaveLength(8);
   });
 
   it("creates the frozen surface plus v3 bookkeeping", async () => {

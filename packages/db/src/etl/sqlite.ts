@@ -1,6 +1,7 @@
 import DatabaseCtor from "better-sqlite3";
 import type Database from "better-sqlite3";
 import type { SqlClient, SqlValue } from "../client";
+import { israelWallTimeToIso } from "./time";
 
 export interface TargetColumn {
   name: string;
@@ -158,8 +159,18 @@ function normalizeForTarget(column: TargetColumn, value: unknown): SqlValue {
       return typeof value === "string" ? value : JSON.stringify(value);
     case "bytea":
       return Buffer.isBuffer(value) ? value : Buffer.from(String(value));
-    case "date":
-    case "timestamp with time zone":
+    case "date": {
+      const text = String(value).trim();
+      if (!text) return column.nullable ? null : text;
+      // Household data often stores a month ("2027-10") for a goal or a policy; Postgres wants a day.
+      if (/^\d{4}-\d{2}$/.test(text)) return `${text}-01`;
+      if (/^\d{4}$/.test(text)) return `${text}-01-01`;
+      return text;
+    }
+    case "timestamp with time zone": {
+      const text = String(value).trim();
+      return israelWallTimeToIso(text) ?? text;
+    }
     case "timestamp without time zone":
       return String(value);
     default:
@@ -250,7 +261,14 @@ export async function etlTable(
       for (const column of insertColumns) values.push(normalizeForTarget(column, row[column.name]));
       lastKey = String(row._penny_key);
     }
-    const result = await client.query(insertSql(rows.length), values);
+    let result;
+    try {
+      result = await client.query(insertSql(rows.length), values);
+    } catch (error) {
+      throw new Error(
+        `[etl] ${table.name}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
     inserted += result.rowCount ?? 0;
     sourceRows += rows.length;
     options.onProgress?.({ table: table.name, rows: sourceRows, lastKey });
