@@ -10,6 +10,10 @@ beforeAll(() => {
 describe("support file", () => {
   it("describes the setup without any money data or secrets", async () => {
     const db = (await import("@/server/db")).getDb();
+    fs.writeFileSync(
+      path.join(process.env.PENNY_DATA_DIR!, "push-vapid.json"),
+      JSON.stringify({ publicKey: "public", privateKey: "VAPID-PRIVATE-SECRET" }),
+    );
     const ws = (db.prepare("SELECT id FROM workspaces LIMIT 1").get() as { id: number }).id;
     const run = Number(
       db
@@ -26,7 +30,14 @@ describe("support file", () => {
     const report = JSON.parse(text);
     expect(report.data.transactions).toBe(1);
     expect(report.recentSyncs[0].status).toBe("failed");
-    for (const leak of ["SECRET MERCHANT", "12345.67", "hunter2", "123456789", "12-345-678901"])
+    for (const leak of [
+      "SECRET MERCHANT",
+      "12345.67",
+      "hunter2",
+      "123456789",
+      "12-345-678901",
+      "VAPID-PRIVATE-SECRET",
+    ])
       expect(text).not.toContain(leak);
   });
 

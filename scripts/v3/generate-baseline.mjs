@@ -511,7 +511,7 @@ if (check) {
     [MANIFEST_PATH, manifestText],
   ]) {
     if (!fs.existsSync(file)) problems.push(`missing ${path.relative(ROOT, file)}`);
-    else if (fs.readFileSync(file, "utf8") !== expected)
+    else if (fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n") !== expected)
       problems.push(`${path.relative(ROOT, file)} is stale`);
   }
   if (problems.length > 0) {

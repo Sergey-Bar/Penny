@@ -138,6 +138,8 @@ The details: [docs/security.md](docs/security.md).
 
 **Do I need AI?** No. Sorting, budgets and forecasts work without it. AI (Claude, or a local Ollama model) only improves sorting and answers free-form questions.
 
+**Is v3 available?** v3.0.0 is the final self-hosted/PWA engineering release, not a market GA. It runs on PostgreSQL 17, and the v2.2 SQLite app remains the rollback path. The Windows installer includes an embedded cluster; macOS stays source/Docker until its binaries are verified. Signed installers, external security/legal review and beta evidence are still open, as listed in the [v3 release notes](docs/v3/final-release.md).
+
 More answers in the [FAQ](https://sergey-bar.github.io/Penny/en/faq.html) and the [guides](https://sergey-bar.github.io/Penny/en/guides.html).
 
 ## Documentation
@@ -150,6 +152,7 @@ All docs are in [docs](docs/README.md) (in English, with a [Hebrew index](docs/R
 | [Importing files](docs/importing.md) | Excel and CSV from your bank, and the pension report |
 | [Features](docs/features.md) | The full list |
 | [Security and privacy](docs/security.md) | What is stored, what leaves the machine, and how it is protected |
+| [v3.0.0 release and recovery](docs/v3/final-release.md) | PostgreSQL/PWA scope, gates, upgrade, rollback and open external items |
 | [Connect an AI agent](docs/mcp.md) | A read-only MCP server |
 | [Testing](docs/testing.md) | How the project is tested |
 

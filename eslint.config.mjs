@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     ".claude/**",
     ".playwright-mcp/**",
     "dist-desktop/**",
+    // Downloaded PostgreSQL distribution (fetch-postgres.mjs); not project source.
+    "desktop/postgres/**",
     ".std/**",
     "coverage/**",
     // Vendored BoopFace (MIT), copied from node_modules as published.
