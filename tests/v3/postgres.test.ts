@@ -22,9 +22,13 @@ import {
   getTodaySummary,
   getWealthSummary,
   listCategories,
+  listPushSubscriptions,
   listTransactions,
   etlAll,
   revokeDeviceToken,
+  savePushSubscription,
+  MAX_PUSH_SUBSCRIPTIONS,
+  targetTables,
   runPostgresMigrations,
   setTransactionCategory,
   setTransactionExcluded,
@@ -43,6 +47,7 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
   let client: SqlClient;
   let etlClient: SqlClient;
   let resumeClient: SqlClient;
+  const versionClients: { db: string; client: SqlClient }[] = [];
 
   beforeAll(async () => {
     postgres = await startTestPostgres();
@@ -56,6 +61,10 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
     await client?.close();
     await etlClient?.close();
     await resumeClient?.close();
+    for (const entry of versionClients) {
+      await entry.client.close();
+      await dropDatabase(postgres.adminUrl, entry.db);
+    }
     if (etlDb) await dropDatabase(postgres.adminUrl, etlDb);
     if (resumeDb) await dropDatabase(postgres.adminUrl, resumeDb);
     if (schemaDb) await dropDatabase(postgres.adminUrl, schemaDb);
@@ -74,11 +83,14 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
       "0005_etl.sql",
       "0006_sync.sql",
       "0007_sync_versions.sql",
+      "0008_timestamp_bigint.sql",
+      "0009_push_subscriptions.sql",
+      "0010_push_subscription_scope.sql",
     ]);
 
     const second = await runPostgresMigrations(client);
     expect(second.applied).toEqual([]);
-    expect(second.skipped).toHaveLength(7);
+    expect(second.skipped).toHaveLength(10);
   });
 
   it("creates the frozen surface plus v3 bookkeeping", async () => {
@@ -86,7 +98,7 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
       `SELECT count(*)::text AS n FROM information_schema.tables
         WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`,
     );
-    expect(Number(tables?.n)).toBe(128);
+    expect(Number(tables?.n)).toBe(129);
     const views = await client.get<{ n: string }>(
       "SELECT count(*)::text AS n FROM information_schema.views WHERE table_schema = 'public'",
     );
@@ -98,7 +110,7 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
     const policies = await client.get<{ n: string }>(
       "SELECT count(*)::text AS n FROM pg_policies WHERE schemaname = 'public'",
     );
-    expect(Number(policies?.n)).toBe(101);
+    expect(Number(policies?.n)).toBe(102);
   });
 
   it("uses numeric money, boolean flags, a generated personal amount and deferrable FKs", async () => {
@@ -160,6 +172,84 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
         );
       }),
     ).rejects.toThrow(/row-level security/i);
+  });
+
+  it("forces RLS on every table that carries a workspace_id", async () => {
+    const missing = await client.all<{ table: string }>(
+      `SELECT c.relname AS table
+         FROM pg_class c
+         JOIN pg_namespace n ON n.oid = c.relnamespace
+         JOIN information_schema.columns col
+           ON col.table_schema = n.nspname AND col.table_name = c.relname
+        WHERE n.nspname = 'public' AND c.relkind = 'r'
+          AND col.column_name = 'workspace_id'
+          AND (NOT c.relrowsecurity OR NOT c.relforcerowsecurity)
+        ORDER BY c.relname`,
+    );
+    // The token lookup is the reviewed exception: it is read before a workspace context exists and
+    // stores only a token hash, ids, scopes and times, never household values. It stays listed
+    // explicitly so a new unprotected table cannot appear silently.
+    expect(missing.map((row) => row.table)).toEqual(["device_token_lookup"]);
+  });
+
+  it("scopes push subscriptions to a workspace and caps the fan-out", async () => {
+    await client.query(
+      "INSERT INTO workspaces (id, name, slug) VALUES (3, 'C', 'c'), (4, 'D', 'd')",
+    );
+    const shared = "https://fcm.googleapis.com/fcm/send/shared";
+    expect(
+      await savePushSubscription(client, "3", { endpoint: shared, p256dh: "p3", auth: "a3" }),
+    ).toBe(true);
+    // The same browser endpoint may be registered by a second workspace, but it must not move
+    // or rewrite the first workspace's row.
+    expect(
+      await savePushSubscription(client, "4", { endpoint: shared, p256dh: "p4", auth: "a4" }),
+    ).toBe(true);
+    const first = await listPushSubscriptions(client, "3");
+    expect(first).toHaveLength(1);
+    expect(first[0]).toMatchObject({ endpoint: shared, p256dh: "p3", auth: "a3" });
+    const second = await listPushSubscriptions(client, "4");
+    expect(second).toHaveLength(1);
+    expect(second[0]).toMatchObject({ endpoint: shared, p256dh: "p4", auth: "a4" });
+
+    const visible = await client.transaction(async (tx) => {
+      await tx.query("SET LOCAL ROLE penny_app");
+      await tx.query("SELECT set_config('app.current_workspace', '3', true)");
+      return tx.all<{ workspace_id: string }>("SELECT workspace_id FROM push_subscriptions");
+    });
+    expect(visible).toEqual([{ workspace_id: "3" }]);
+    await expect(
+      client.transaction(async (tx) => {
+        await tx.query("SET LOCAL ROLE penny_app");
+        await tx.query("SELECT set_config('app.current_workspace', '3', true)");
+        await tx.query(
+          `INSERT INTO push_subscriptions (workspace_id, endpoint, p256dh, auth)
+           VALUES (4, 'https://fcm.googleapis.com/fcm/send/leak', 'p', 'a')`,
+        );
+      }),
+    ).rejects.toThrow(/row-level security/i);
+
+    for (let index = 1; index < MAX_PUSH_SUBSCRIPTIONS; index += 1) {
+      await expect(
+        savePushSubscription(client, "3", {
+          endpoint: `https://fcm.googleapis.com/fcm/send/cap-${index}`,
+          p256dh: "p",
+          auth: "a",
+        }),
+      ).resolves.toBe(true);
+    }
+    expect(
+      await savePushSubscription(client, "3", {
+        endpoint: "https://fcm.googleapis.com/fcm/send/over-cap",
+        p256dh: "p",
+        auth: "a",
+      }),
+    ).toBe(false);
+    // Refreshing an existing endpoint still works at the cap.
+    await expect(
+      savePushSubscription(client, "3", { endpoint: shared, p256dh: "p3-new", auth: "a3-new" }),
+    ).resolves.toBe(true);
+    expect((await listPushSubscriptions(client, "3")).length).toBe(MAX_PUSH_SUBSCRIPTIONS);
   });
 
   it("creates, authorizes and revokes a scoped device token", async () => {
@@ -235,6 +325,30 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
         "SELECT nextval(pg_get_serial_sequence('transactions', 'id'))::text AS n",
       );
       expect(Number(next?.n)).toBe(2);
+    } finally {
+      sqlite.close();
+    }
+  });
+
+  it.each([
+    { label: "v2.0", through: 127 },
+    { label: "v2.1", through: 132 },
+  ])("copies a $label SQLite fixture and verifies it", async ({ through }) => {
+    const dbName = `penny_v3_${through}_${Date.now()}`;
+    const url = await createDatabase(postgres.adminUrl, dbName);
+    const legacy = createPgClient({ connectionString: url, max: 4 });
+    versionClients.push({ db: dbName, client: legacy });
+    await runPostgresMigrations(legacy);
+
+    const sqlite = buildSqliteFixture({ throughMigration: through, transactions: 3 });
+    try {
+      const report = await etlAll(legacy, sqlite, { source: `sqlite:fixture-${through}` });
+      const transactions = report.tables.find((table) => table.table === "transactions");
+      expect(transactions?.sourceRows).toBe(3);
+      expect(transactions?.inserted).toBe(3);
+      const verification = await verifyAll(legacy, sqlite);
+      expect(verification.mismatches).toEqual([]);
+      expect(verification.ok).toBe(true);
     } finally {
       sqlite.close();
     }
@@ -425,4 +539,72 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
       sqlite.close();
     }
   });
+
+  it("resumes after a crash at every table checkpoint", async () => {
+    const sqlite = buildSqliteFixture({ transactions: 5 });
+    const sourceTables = sqlite
+      .prepare(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
+      )
+      .all()
+      .map((row) => (row as { name: string }).name)
+      .filter((name) => {
+        const count = sqlite.prepare(`SELECT count(*) AS n FROM "${name}"`).get() as { n: number };
+        return count.n > 0;
+      });
+    const targetNames = new Set((await targetTables(client)).map((table) => table.name));
+    const seeded = sourceTables.filter((name) => targetNames.has(name));
+    expect(seeded.length).toBeGreaterThan(5);
+    try {
+      for (const [index, table] of seeded.entries()) {
+        const dbName = `penny_v3_every_${index}_${Date.now()}`;
+        const url = await createDatabase(postgres.adminUrl, dbName);
+        const every = createPgClient({ connectionString: url, max: 4 });
+        try {
+          await runPostgresMigrations(every);
+          const runId = await startMigrationRun(
+            every,
+            "sqlite:fixture-every-checkpoint",
+            "postgres",
+          );
+          await expect(
+            etlAll(every, sqlite, {
+              source: "sqlite:fixture-every-checkpoint",
+              resumeRunId: runId,
+              onTableDone: (result) => {
+                if (result.table === table) throw new Error(`simulated crash at ${table}`);
+              },
+            }),
+          ).rejects.toThrow(`simulated crash at ${table}`);
+
+          const checkpoints = await every.all<{ table_name: string; rows_copied: string }>(
+            "SELECT table_name, rows_copied::text AS rows_copied FROM migration_checkpoints WHERE run_id = $1",
+            [runId],
+          );
+          const checkpoint = checkpoints.find((entry) => entry.table_name === table);
+          expect(checkpoint, table).toBeDefined();
+          expect(Number(checkpoint?.rows_copied), table).toBeGreaterThan(0);
+
+          const resumed = await etlAll(every, sqlite, {
+            source: "sqlite:fixture-every-checkpoint",
+            resumeRunId: runId,
+          });
+          expect(resumed.runId).toBe(runId);
+          const verification = await verifyAll(every, sqlite);
+          expect(verification.mismatches, table).toEqual([]);
+          expect(verification.ok, table).toBe(true);
+          const run = await every.get<{ status: string }>(
+            "SELECT status FROM migration_runs WHERE id = $1",
+            [runId],
+          );
+          expect(run?.status).toBe("completed");
+        } finally {
+          await every.close();
+          await dropDatabase(postgres.adminUrl, dbName);
+        }
+      }
+    } finally {
+      sqlite.close();
+    }
+  }, 600_000);
 });

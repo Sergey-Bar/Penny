@@ -39,7 +39,7 @@
 
 ## 3. Current state
 
-**Version:** `2.2.0` (2026-12-12).
+**Version:** `3.0.0` (2026-12-14).
 
 **Already strong:**
 - 18 Israeli banks and card companies, file import, OFX, smart sheets.
@@ -50,14 +50,14 @@
 - Full Hebrew RTL, English, accessibility, privacy mode.
 
 **Missing for 10/10:**
-- A real Israeli tax center: capital gains, dividends, withholding, "what if I sell".
-- Pension as a separate asset layer: liquidity, lock-in, impact on FIRE and net worth.
+- Tax center: engine and `/v3/planning` estimate are in; withholding reconciliation, documents and "what if I sell" on real holdings remain.
+- Pension layer: projection, severance and retirement-gap engine are in; linking real pension accounts and FIRE/net-worth impact remain.
 - Manual investments without a ticker, commodities, dividends and share splits.
-- Retirement planning with Monte Carlo, life events and exit points.
-- Daily analytics: payees, accounts, anomalies, smart calendar.
-- Tag-based budgeting, safe-to-spend, quiet alerts.
+- Retirement planning: Monte Carlo ranges are in; life events and exit points remain.
+- Daily analytics: daily-spend card is live on Today; smart calendar and account drilldown remain.
+- Tag-based budgeting, safe-to-spend wiring on the dashboard, quiet alerts.
 - Outside contributors: 10 starter issues, bilingual guide, Issue templates, Project sync.
-- Accessibility, PWA, backup verification and test coverage in money paths.
+- Accessibility: PWA share target and browser push subscriptions are in; the offline queue, backup verification and money-path coverage remain.
 
 **Why this is a 10/10 roadmap:**
 - 53 epics: 23 foundational, 14 life-stage (L1-L15 without L10) and 16 engineering. The foundational epics have a starting file, a test command and 3 "done" conditions; the L and E epics still need them.

@@ -27,6 +27,22 @@ fs.cpSync(
   path.join(standalone, "src", "server", "db", "migrations"),
   { recursive: true },
 );
+// The v3 bootstrap route applies these from the packaged server.
+fs.cpSync(
+  path.join(root, "packages", "db", "migrations-postgres"),
+  path.join(standalone, "packages", "db", "migrations-postgres"),
+  { recursive: true },
+);
+if (
+  !fs.existsSync(path.join(root, "desktop", "postgres", "bin")) &&
+  !fs.existsSync(
+    path.join(root, "desktop", "postgres", `${process.platform}-${process.arch}`, "bin"),
+  )
+) {
+  throw new Error(
+    "desktop/postgres binaries are missing; run node scripts/fetch-postgres.mjs first",
+  );
+}
 
 // Tracing can miss data files the server-external packages load at runtime (e.g. playwright-core/browsers.json),
 // so copy those packages and their dependencies in full. Everything else keeps Next's trimmed copy.
@@ -78,7 +94,15 @@ for (const link of walk(links)) {
 console.log("3/4 Checking the package holds no user data…");
 // Tracing follows reads relative to the project folder and can copy the whole repo into the build: user data, docs,
 // tests, the website, an earlier installer. Keep only what the server runs on; this is the build copy, never the user's folder.
-const KEEP = new Set(["server.js", "package.json", "node_modules", ".next", "public", "src"]);
+const KEEP = new Set([
+  "server.js",
+  "package.json",
+  "node_modules",
+  ".next",
+  "public",
+  "src",
+  "packages",
+]);
 for (const entry of fs.readdirSync(standalone)) {
   if (!KEEP.has(entry)) fs.rmSync(path.join(standalone, entry), { recursive: true, force: true });
 }

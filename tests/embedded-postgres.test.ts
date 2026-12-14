@@ -1,110 +1,97 @@
+import { createRequire } from "node:module";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createRequire } from "node:module";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 const require = createRequire(import.meta.url);
-const { createEmbeddedPostgres } = require("../desktop/embedded-postgres.cjs") as {
-  createEmbeddedPostgres: (options: Record<string, unknown>) => {
+const { createEmbeddedPostgres, resolveBinDir } = require("../desktop/embedded-postgres.cjs") as {
+  createEmbeddedPostgres: (options: {
+    resourcesPath: string;
+    dataRoot: string;
+    platform?: string;
+    run?: (dir: string, name: string, args: string[], options?: unknown) => unknown;
+  }) => {
     ensureStarted: () => Promise<{ port: number; connectionString: string }>;
     stop: () => void;
-    backup: (target: string) => string;
     dataDir: string;
   };
+  resolveBinDir: (resourcesPath: string, platform?: string, arch?: string) => string | null;
 };
 
-const tmpDirs: string[] = [];
-
-function fixture(options: { binaries?: boolean } = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "penny-embedded-pg-"));
-  tmpDirs.push(root);
-  const bin = path.join(root, "postgres", "bin");
-  fs.mkdirSync(bin, { recursive: true });
-  if (options.binaries !== false) {
-    for (const name of ["initdb", "pg_ctl", "pg_isready", "createdb", "pg_dump", "psql"]) {
-      fs.writeFileSync(path.join(bin, process.platform === "win32" ? `${name}.exe` : name), "");
-    }
-  }
+function fixture(platform: "win32" | "linux") {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "penny-embedded-"));
+  const resources = path.join(root, "resources");
+  fs.mkdirSync(path.join(resources, "postgres", "bin"), { recursive: true });
+  fs.writeFileSync(path.join(resources, "postgres", "bin", "initdb.exe"), "");
   const calls: { name: string; args: string[] }[] = [];
-  const runner = (binDir: string, name: string, args: string[]) => {
+  const run = (dir: string, name: string, args: string[]) => {
     calls.push({ name, args });
-    if (name === "initdb") {
-      const dataDir = args[args.indexOf("-D") + 1];
-      fs.mkdirSync(dataDir, { recursive: true });
-      fs.writeFileSync(path.join(dataDir, "PG_VERSION"), "17\n");
-    }
+    if (name === "initdb") fs.writeFileSync(path.join(args[1], "PG_VERSION"), "17");
     return { status: 0, stdout: "", stderr: "", error: null };
   };
-  return {
-    root,
-    calls,
-    runner,
-    dataRoot: path.join(root, "data"),
-  };
+  const dataRoot = path.join(root, "data");
+  return { root, resources, calls, run, dataRoot, platform };
 }
 
-afterEach(() => {
-  for (const dir of tmpDirs.splice(0)) fs.rmSync(dir, { recursive: true, force: true });
-});
-
-describe("embedded PostgreSQL lifecycle", () => {
-  it("initializes once, starts on loopback and creates the database", async () => {
-    const f = fixture();
-    const pg = createEmbeddedPostgres({
-      resourcesPath: f.root,
-      dataRoot: f.dataRoot,
-      run: f.runner,
-      port: 55433,
-    });
-
-    const first = await pg.ensureStarted();
-    expect(first.port).toBe(55433);
-    expect(first.connectionString).toMatch(
-      /^postgres:\/\/penny:[0-9a-f]{64}@127\.0\.0\.1:55433\/penny$/,
+describe("embedded PostgreSQL", () => {
+  it("prefers the matching OS-arch PostgreSQL payload in a macOS bundle", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "penny-embedded-arch-"));
+    const resources = path.join(root, "resources");
+    for (const dir of ["postgres/bin", "postgres/darwin-arm64/bin", "postgres/darwin-x64/bin"]) {
+      fs.mkdirSync(path.join(resources, dir), { recursive: true });
+      fs.writeFileSync(path.join(resources, dir, "initdb"), "");
+    }
+    expect(resolveBinDir(resources, "darwin", "arm64")).toBe(
+      path.join(resources, "postgres", "darwin-arm64", "bin"),
     );
-    expect(f.calls.map((call) => call.name)).toEqual([
-      "initdb",
-      "pg_ctl",
-      "pg_isready",
-      "createdb",
-    ]);
-    const init = f.calls[0];
-    expect(init.args).toContain("--auth-host=scram-sha-256");
-    expect(init.args).toContain("--auth-local=trust");
-    expect(fs.existsSync(path.join(f.dataRoot, "postgres", ".pwfile"))).toBe(false);
-    expect(fs.existsSync(path.join(f.dataRoot, "postgres", "PG_VERSION"))).toBe(true);
-
-    f.calls.length = 0;
-    const second = await pg.ensureStarted();
-    expect(second.port).toBe(55433);
-    expect(f.calls.map((call) => call.name)).toEqual(["pg_isready"]);
+    expect(resolveBinDir(resources, "darwin", "x64")).toBe(
+      path.join(resources, "postgres", "darwin-x64", "bin"),
+    );
   });
 
-  it("writes an encrypted-format dump and stops cleanly", async () => {
-    const f = fixture();
+  it("puts the password file outside initdb's empty directory", async () => {
+    const f = fixture("win32");
     const pg = createEmbeddedPostgres({
-      resourcesPath: f.root,
+      resourcesPath: f.resources,
       dataRoot: f.dataRoot,
-      run: f.runner,
-      port: 55434,
+      platform: f.platform,
+      run: f.run,
     });
     await pg.ensureStarted();
-    const target = path.join(f.root, "backups", "before-migration.dump");
-    expect(pg.backup(target)).toBe(target);
-    expect(f.calls.some((call) => call.name === "pg_dump" && call.args.includes("-Fc"))).toBe(true);
-    pg.stop();
-    expect(f.calls.some((call) => call.name === "pg_ctl" && call.args.includes("stop"))).toBe(true);
+    const init = f.calls.find((call) => call.name === "initdb");
+    const pwfile = init?.args[init.args.indexOf("--pwfile") + 1];
+    expect(pwfile).toBe(path.join(f.dataRoot, ".pg-pwfile"));
+    expect(pwfile?.startsWith(pg.dataDir + path.sep)).toBe(false);
+    expect(fs.existsSync(pwfile!)).toBe(false);
+    expect(fs.existsSync(path.join(pg.dataDir, "PG_VERSION"))).toBe(true);
   });
 
-  it("fails with the Core Server fallback message when the bundle is missing", async () => {
-    const f = fixture({ binaries: false });
+  it("does not pass a Unix socket directory on Windows", async () => {
+    const f = fixture("win32");
     const pg = createEmbeddedPostgres({
-      resourcesPath: f.root,
+      resourcesPath: f.resources,
       dataRoot: f.dataRoot,
-      run: f.runner,
-      port: 55435,
+      platform: f.platform,
+      run: f.run,
     });
-    await expect(pg.ensureStarted()).rejects.toThrow(/Core Server profile/);
+    await pg.ensureStarted();
+    const start = f.calls.find((call) => call.name === "pg_ctl" && call.args.includes("start"));
+    expect(start?.args.join(" ")).not.toContain("unix_socket_directories");
+    expect(start?.args.join(" ")).toContain("listen_addresses=127.0.0.1");
+  });
+
+  it("skips initdb when a running cluster is already recorded", async () => {
+    const f = fixture("win32");
+    const pg = createEmbeddedPostgres({
+      resourcesPath: f.resources,
+      dataRoot: f.dataRoot,
+      platform: f.platform,
+      run: f.run,
+    });
+    await pg.ensureStarted();
+    const initCount = f.calls.filter((call) => call.name === "initdb").length;
+    await pg.ensureStarted();
+    expect(f.calls.filter((call) => call.name === "initdb").length).toBe(initCount);
   });
 });

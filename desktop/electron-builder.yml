@@ -7,6 +7,7 @@ files:
   - desktop/main.cjs
   - desktop/update.cjs
   - desktop/navigation.cjs
+  - desktop/embedded-postgres.cjs
   - package.json
   # The shell uses only Electron and Node built-ins; the app's own packages ship under resources/server.
   - "!node_modules{,/**/*}"
@@ -14,7 +15,10 @@ extraResources:
   - from: .next/standalone
     to: server
     filter: ["**/*"]
-# node_modules are copied in by the hook (extraResources always skips them).
+  - from: desktop/postgres
+    to: postgres
+    filter: ["**/*"]
+  # node_modules are copied in by the hook (extraResources always skips them).
 afterPack: desktop/after-pack.cjs
 npmRebuild: false
 asar: true

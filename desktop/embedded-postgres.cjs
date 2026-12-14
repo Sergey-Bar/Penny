@@ -8,12 +8,16 @@ const { spawnSync } = require("node:child_process");
 
 const LOG_ROTATE_BYTES = 5 * 1024 * 1024;
 
-function resolveBinDir(resourcesPath, platform = process.platform) {
+function resolveBinDir(resourcesPath, platform = process.platform, arch = process.arch) {
   const candidates = [
+    path.join(resourcesPath, "postgres", `${platform}-${arch}`, "bin"),
     path.join(resourcesPath, "postgres", "bin"),
-    path.join(resourcesPath, "postgres", `${platform}-${process.arch}`, "bin"),
   ];
-  return candidates.find((candidate) => fs.existsSync(path.join(candidate, executableName("initdb", platform)))) ?? null;
+  return (
+    candidates.find((candidate) =>
+      fs.existsSync(path.join(candidate, executableName("initdb", platform))),
+    ) ?? null
+  );
 }
 
 function executableName(name, platform = process.platform) {
@@ -163,7 +167,10 @@ function createEmbeddedPostgres(options = {}) {
         }
       }
       if (!fs.existsSync(path.join(dataDir, "PG_VERSION"))) {
-        const pwfile = path.join(dataDir, ".pwfile");
+        // initdb insists on an empty directory; a failed first start may have left a log there.
+        fs.rmSync(dataDir, { recursive: true, force: true });
+        ensureDir(dataDir);
+        const pwfile = path.join(dataRoot, ".pg-pwfile");
         writeOwnerOnly(pwfile, password());
         try {
           const init = runner(
@@ -192,6 +199,7 @@ function createEmbeddedPostgres(options = {}) {
       }
 
       const port = options.port ?? (await freePort());
+      const socketOption = platform === "win32" ? "" : " -c unix_socket_directories=''";
       const start = runner(
         dir,
         "pg_ctl",
@@ -201,7 +209,7 @@ function createEmbeddedPostgres(options = {}) {
           "-l",
           logFile,
           "-o",
-          `-p ${port} -c listen_addresses=127.0.0.1 -c unix_socket_directories=''`,
+          `-p ${port} -c listen_addresses=127.0.0.1${socketOption}`,
           "-w",
           "start",
         ],
@@ -211,14 +219,26 @@ function createEmbeddedPostgres(options = {}) {
         throw new Error(`PostgreSQL did not start: ${start.stderr || start.stdout || start.error}`);
       }
 
-      const ready = runner(dir, "pg_isready", ["-h", "127.0.0.1", "-p", String(port), "-U", "penny"]);
+      const ready = runner(dir, "pg_isready", [
+        "-h",
+        "127.0.0.1",
+        "-p",
+        String(port),
+        "-U",
+        "penny",
+      ]);
       if (ready.status !== 0) {
         throw new Error(`PostgreSQL is not ready: ${ready.stderr || ready.stdout}`);
       }
 
-      const created = runner(dir, "createdb", ["-h", "127.0.0.1", "-p", String(port), "-U", "penny", "penny"], {
-        env: { PGPASSWORD: password() },
-      });
+      const created = runner(
+        dir,
+        "createdb",
+        ["-h", "127.0.0.1", "-p", String(port), "-U", "penny", "penny"],
+        {
+          env: { PGPASSWORD: password() },
+        },
+      );
       if (created.status !== 0 && !/already exists/i.test(created.stderr)) {
         logger(`createdb reported: ${created.stderr.trim()}`);
       }
@@ -271,10 +291,22 @@ function createEmbeddedPostgres(options = {}) {
       const result = runner(
         dir,
         "psql",
-        ["-h", "127.0.0.1", "-p", String(info.port), "-U", "penny", "-d", "penny", "-c", `ALTER ROLE penny PASSWORD '${next}'`],
+        [
+          "-h",
+          "127.0.0.1",
+          "-p",
+          String(info.port),
+          "-U",
+          "penny",
+          "-d",
+          "penny",
+          "-c",
+          `ALTER ROLE penny PASSWORD '${next}'`,
+        ],
         { env: { PGPASSWORD: old } },
       );
-      if (result.status !== 0) throw new Error(`password rotation failed: ${result.stderr || result.stdout}`);
+      if (result.status !== 0)
+        throw new Error(`password rotation failed: ${result.stderr || result.stdout}`);
       store.set(passwordName, next);
       return true;
     },

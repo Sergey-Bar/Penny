@@ -147,6 +147,8 @@ npm run dev      # http://127.0.0.1:3000
 
 **האם חייבים AI?** לא. הסיווג, התקציב והתחזיות עובדים גם בלי. AI (Claude, או Ollama מקומי) רק משפר את הסיווג ועונה על שאלות בשפה חופשית.
 
+**האם v3 זמינה?** v3.0.0 היא גרסת ההנדסה האחרונה ל-self-hosted/PWA, לא market GA. היא רצה על PostgreSQL 17, ואפליקציית ה-SQLite v2.2 נשארת מסלול ה-rollback. מתקין Windows כולל cluster מוטמע; macOS נשאר source/Docker עד שהבינריים יאומתו. חתימת מתקינים, סקירת אבטחה ומשפט חיצונית וראיות בטא עדיין פתוחות, כמפורט ב[הערות השחרור של v3](docs/v3/final-release.md).
+
 עוד תשובות ב[דף השאלות](https://sergey-bar.github.io/Penny/faq.html) וב[מדריכים](https://sergey-bar.github.io/Penny/guides.html).
 
 ## תיעוד
@@ -159,6 +161,7 @@ npm run dev      # http://127.0.0.1:3000
 | [ייבוא קבצים](docs/importing.md) | קבצי Excel ו-CSV מהבנק, ודוח פנסיה |
 | [כל היכולות](docs/features.md) | הרשימה המלאה |
 | [אבטחה ופרטיות](docs/security.md) | מה נשמר, מה יוצא החוצה ואיך זה מוגן |
+| [גרסת v3.0.0 ושחזור](docs/v3/final-release.md) | היקף PostgreSQL/PWA, שערים, שדרוג, rollback ופריטים חיצוניים פתוחים |
 | [חיבור סוכן AI](docs/mcp.md) | שרת MCP לקריאה בלבד |
 | [בדיקות](docs/testing.md) | איך הפרויקט נבדק |
 

@@ -8,7 +8,13 @@ export default async function V3PipPage() {
   const t = await getTranslations("v3");
   const h = await getTranslations("v3hubs");
   const db = v3Database();
-  if (!db) return <p className="text-sm text-muted-foreground">{t("setupTitle")}</p>;
+  if (!db)
+    return (
+      <div className="space-y-2">
+        <h1 className="text-2xl font-semibold tracking-tight">{t("pip")}</h1>
+        <p className="text-sm text-muted-foreground">{t("setupTitle")}</p>
+      </div>
+    );
   const pip = await getPipSummary(db, process.env.PENNY_WORKSPACE_ID ?? "1");
   return (
     <div className="space-y-6">

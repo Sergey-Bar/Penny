@@ -1,6 +1,12 @@
 import { getTranslations } from "next-intl/server";
+import {
+  dailyAnalytics,
+  toDailyTransactions,
+  type DailyAnalytics,
+} from "@penny/core/daily-analytics";
 import { israelToday, monthKey } from "@penny/core/dates";
-import { getTodaySummary } from "@penny/db";
+import { getTodaySummary, listTransactions } from "@penny/db";
+import { DailySpendCard } from "@/components/v3/daily-spend-card";
 import { Money } from "@/components/ui/money";
 import { v3Database } from "@/server/v3/db";
 
@@ -18,6 +24,19 @@ export default async function V3TodayPage() {
     summary = await getTodaySummary(db, workspaceId, { from: `${monthKey(today)}-01`, to: today });
   } catch {
     return <Setup t={t} />;
+  }
+
+  let daily: DailyAnalytics | null = null;
+  try {
+    const from = `${monthKey(today)}-01`;
+    const ledger = await listTransactions(db, workspaceId, { from, to: today, limit: 500 });
+    daily = dailyAnalytics({
+      from,
+      to: today,
+      transactions: toDailyTransactions(ledger.transactions),
+    });
+  } catch {
+    daily = null;
   }
 
   return (
@@ -61,6 +80,8 @@ export default async function V3TodayPage() {
           </ul>
         )}
       </section>
+
+      <DailySpendCard analytics={daily} />
 
       <section className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl border border-border bg-card p-5">

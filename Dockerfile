@@ -12,7 +12,13 @@ ENV NEXT_TELEMETRY_DISABLED=1 \
     PUPPETEER_SKIP_DOWNLOAD=true
 
 FROM base AS build
+# npm workspaces need every package manifest before npm ci, or the lockfile cannot link
+# @penny/core and @penny/db and the Next build fails after COPY . .
 COPY package.json package-lock.json ./
+COPY packages/contracts/package.json packages/contracts/
+COPY packages/core/package.json packages/core/
+COPY packages/db/package.json packages/db/
+COPY packages/design/package.json packages/design/
 # No dependency install scripts: better-sqlite3 and sharp ship prebuilt binaries, and Chromium comes from Debian.
 RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY . .

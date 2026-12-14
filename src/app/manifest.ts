@@ -24,6 +24,11 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#1f7a5c",
     categories: ["finance", "productivity", "utilities"],
     prefer_related_applications: false,
+    share_target: {
+      action: "/share",
+      method: "GET",
+      params: { title: "title", text: "text", url: "url" },
+    },
     icons: [
       {
         src: "/icons/icon-192.png",

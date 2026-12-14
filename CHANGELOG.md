@@ -2,6 +2,100 @@
 
 All notable changes to Penny. Versions follow [Semantic Versioning](https://semver.org/); dates are Israel time.
 
+## [3.0.0] - 2026-12-14
+
+**The short version.** Penny 3.0 is the PostgreSQL + PWA generation: a fresh v3 install, household
+hubs on Postgres, an encrypted device sync API, browser push subscriptions, and the planning depth a
+household needs. The v2.2 app stays available while the remaining legacy routes are ported.
+
+**Release type.** Final self-hosted/PWA engineering release; not market GA. External signing,
+penetration test, legal, Russian native review, devices and beta remain open in
+`docs/qa/v3.0-release.md`. No market GA or 10/10 claim is made.
+
+### Added
+
+- **PostgreSQL v3 runtime:** fresh-install schema, RLS, snapshots, ETL from the v2 database, pg-boss
+  queue, Core Server compose and an upgrade/rollback state machine.
+- **v3 hubs and API:** Today, Money/Control Tower, Plan, Wealth, Obligations, Household and Pip read
+  Postgres; `/api/v3/*` covers accounts, transactions, categories, goals, budgets, assets and the
+  bearer device sync API with idempotency and conflict review.
+- **PWA client:** install manifest, offline shell, service worker, shortcuts, safe-area insets,
+  install prompt and iOS Add-to-Home-Screen instructions.
+- **Browser push subscriptions:** `/settings/notifications` registers the browser, stores one
+  subscription per workspace and sends a test. Endpoints are limited to known push providers
+  (FCM, Mozilla, Apple, Windows), the fan-out is capped at 10 browsers, subscribe/test are
+  rate-limited, 404/410 endpoints are dropped, the VAPID key file is 0600, and the payload carries
+  only the title, body, relative URL and tag. A workspace cannot claim or rewrite another
+  workspace's endpoint.
+- **v3 stability gates:** the release workflow has a blocking `v3-db` job with PostgreSQL 17 that
+  runs the suite at 100k and 1M ETL rows and runs `restore:v3`; `publish` depends on it. The suite
+  replays v2.0/v2.1 fixtures, crashes at every non-empty table checkpoint, resumes, and verifies
+  counts and checksums. `restore:v3` restores a real `pg_dump -Fc` with `pg_restore` into a fresh
+  database and verifies counts, checksums and RLS.
+- **Finance depth in `@penny/core`:**
+  - 2026 Israeli tax engine: monthly brackets, credit points, §45A pension credit, employee and
+    self-employed National Insurance, capital gains + surtax, dividends, 10% rental track and one
+    annual `taxCenter`.
+  - Pension engine: monthly-compounded balance with fees, annuity factor, monthly annuity, §9(7a)
+    severance caps, six-year study-fund liquidity and retirement-income gap.
+  - Deterministic Monte Carlo: seeded paths, p10/p25/p50/p75/p90, goal probability and real median.
+  - Daily analytics: filled daily series, 30-day burn rate, month-end projection, runway, spend
+    anomalies and category/payee ranking.
+- **Planning UI:** `/v3/planning` runs the tax, pension/severance and Monte Carlo planners locally,
+  with no upload and no second safe-to-spend number.
+- **Penny Glass:** light/dark translucent tokens with a contrast-tested solid fallback and CSS
+  variables.
+- **Feature registry:** 15 named gates with env names, defaults, owner and gate description.
+- **Website:** 36 canonical calculator pages in Hebrew and English, one URL per calculator, a
+  complete sitemap with `lastmod`, and a new `check:seo` gate.
+
+### Changed
+
+- The 2026 Israeli rules live once in `packages/core/src/il.ts`; `src/lib/il-defaults.ts` re-exports
+  them, so the app, v3 engines and tests cannot drift.
+- `site:build` now rebuilds the canonical calculator pages as well, and CI runs the drift check.
+- The push branch was merged into `main` before this release candidate; the PWA surface and the
+  stable download links are part of the same release contract.
+
+### Security
+
+- Push subscribe rejects arbitrary HTTPS endpoints, private hosts and URL userinfo, which closes
+  the server-side request forgery path through a stored endpoint.
+- The push uniqueness key is `(workspace_id, endpoint)`; a workspace can register its own browser
+  but cannot reassign another workspace's row.
+- Push payloads are built from an allowlist of fields. Amounts, account names, merchant names and
+  internal identifiers are never serialized into a notification.
+- VAPID private keys are written and re-tightened to owner-only mode.
+
+### Migration
+
+- v3 is a fresh PostgreSQL install, not an in-place upgrade: run the v3 migrations and the fresh
+  seed, then set `PENNY_DATABASE_URL`. The v2.2 SQLite app remains the rollback path.
+- Existing v2.2 households can run `npm run v3:db:etl` and `npm run v3:db:verify` into a fresh
+  database; the SQLite file is not modified.
+- The Windows installer owns an embedded PostgreSQL cluster, runs the first-run ETL from `penny.db`
+  and opens `/v3`. The app stops the cluster on quit.
+- No automatic cutover is claimed; the legacy route surface is ported domain by domain.
+
+### Known limits
+
+- 179 legacy SQLite call sites are not ported; they stay on the v2.2 rollback runtime.
+- Planning engines use manual inputs, not real pension/tax/household data.
+- The offline mutation queue and live upgrade hooks are not in this release.
+- macOS PostgreSQL binaries are not verified on a real Mac; the DMG packages both arm64 and x64
+  payloads, but the installer must be smoke-tested before claiming macOS support.
+- PITR is operator-owned: Penny ships a dump/restore drill, not a point-in-time recovery service.
+- Signed installers, notarization, penetration testing, legal/privacy review, native Russian review,
+  real devices, Open Banking contracts, store submission and beta evidence remain open.
+
+### Notes
+
+- External signing, notarization, penetration testing and legal/privacy review are not included.
+- The Russian UI falls back to English until the native review line in `docs/qa/v3.0-release.md`
+  clears; a full translation is not claimed.
+- Estimates in the tax, pension and Monte Carlo planners are planning aids, not advice or a tax
+  return.
+
 ## [2.2.0] - 2026-12-12
 
 **The short version.** Penny 2.2 adds depth without adding surface: one calculator core shared by

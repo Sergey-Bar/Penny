@@ -55,6 +55,12 @@ describe("OpenAPI document", () => {
     }
   });
 
+  it("never publishes a VAPID private key or a device token", () => {
+    const text = fs.readFileSync(SPEC, "utf8").toLowerCase();
+    for (const secret of ["privatekey", "vapid", "pnd_"])
+      expect(text, secret).not.toContain(secret);
+  });
+
   it("documents file uploads as multipart instead of JSON", () => {
     for (const [apiPath, policy] of Object.entries(ROUTE_POLICIES)) {
       if (!policy.requestBodyContentType) continue;
