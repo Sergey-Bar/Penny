@@ -152,7 +152,7 @@ All docs are in [docs](docs/README.md) (in English, with a [Hebrew index](docs/R
 | [Importing files](docs/importing.md) | Excel and CSV from your bank, and the pension report |
 | [Features](docs/features.md) | The full list |
 | [Security and privacy](docs/security.md) | What is stored, what leaves the machine, and how it is protected |
-| [v3.0.0 release and recovery](docs/v3/final-release.md) | PostgreSQL/PWA scope, gates, upgrade, rollback and open external items |
+| [v3 release and recovery](docs/v3/final-release.md) | PostgreSQL/PWA scope, gates, upgrade, rollback and open external items |
 | [Connect an AI agent](docs/mcp.md) | A read-only MCP server |
 | [Testing](docs/testing.md) | How the project is tested |
 

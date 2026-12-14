@@ -161,7 +161,7 @@ npm run dev      # http://127.0.0.1:3000
 | [ייבוא קבצים](docs/importing.md) | קבצי Excel ו-CSV מהבנק, ודוח פנסיה |
 | [כל היכולות](docs/features.md) | הרשימה המלאה |
 | [אבטחה ופרטיות](docs/security.md) | מה נשמר, מה יוצא החוצה ואיך זה מוגן |
-| [גרסת v3.0.0 ושחזור](docs/v3/final-release.md) | היקף PostgreSQL/PWA, שערים, שדרוג, rollback ופריטים חיצוניים פתוחים |
+| [גרסת v3 ושחזור](docs/v3/final-release.md) | היקף PostgreSQL/PWA, שערים, שדרוג, rollback ופריטים חיצוניים פתוחים |
 | [חיבור סוכן AI](docs/mcp.md) | שרת MCP לקריאה בלבד |
 | [בדיקות](docs/testing.md) | איך הפרויקט נבדק |
 

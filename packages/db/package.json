@@ -1,6 +1,6 @@
-{
+﻿{
   "name": "@penny/db",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "private": true,
   "description": "Penny v3 PostgreSQL schema, client, migrations and ETL",
   "main": "src/index.ts",
@@ -12,8 +12,8 @@
     "verify": "tsx src/cli/verify.ts"
   },
   "dependencies": {
-    "@penny/contracts": "3.0.0",
-    "@penny/core": "3.0.0",
+    "@penny/contracts": "3.0.1",
+    "@penny/core": "3.0.1",
     "pg": "8.23.1",
     "pg-boss": "12.41.0"
   },
@@ -22,3 +22,4 @@
     "better-sqlite3": "npm:better-sqlite3-multiple-ciphers@13.2.0"
   }
 }
+

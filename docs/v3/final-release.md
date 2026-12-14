@@ -1,9 +1,13 @@
-# Penny v3.0.0 final engineering release
+# Penny v3 final engineering release
 
-**Status:** 2026-12-14. v3.0.0 is the final self-hosted/PWA engineering release. It is not a
-market GA: external signing, penetration testing, legal/privacy review, native Russian review and
-real-device/beta evidence remain open in `docs/qa/v3.0-release.md`. No tag or GitHub release is
-created by this document.
+**Status:** 2026-12-14. v3.0.0 was published as the final self-hosted/PWA engineering release;
+3.0.1 is the current bug-fix patch. It is not a market GA: external signing, penetration testing,
+legal/privacy review, native Russian review and real-device/beta evidence remain open in
+`docs/qa/v3.0-release.md`. The release workflow is the only publisher; this document is the operator
+handoff.
+
+**Patch 3.0.1:** adds Coinbase accounts pagination and the release-image, full-route H1 and macOS
+payload fixes. No schema or migration changes. The contract below applies to the patch tag too.
 
 ## What is in scope
 
