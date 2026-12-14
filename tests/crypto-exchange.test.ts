@@ -178,6 +178,31 @@ describe("crypto read-only adapter", () => {
     expect(calls.length).toBe(1);
   });
 
+  it("retries an exchange that answers HTTP 429 for too many requests", async () => {
+    const tooMany = mock(() => json({ code: -1003, msg: "Too many requests" }, 429)).fn;
+    const credentials = [
+      { exchange: "binance", apiKey: "key", apiSecret: "secret" },
+      { exchange: "coinbase", apiKey: "key", apiSecret: "secret", passphrase: "pass" },
+      { exchange: "kraken", apiKey: "key", apiSecret: Buffer.from("secret").toString("base64") },
+    ];
+    for (const config of credentials) {
+      await expect(new CryptoClient(config, tooMany).balances()).rejects.toMatchObject({
+        code: "unavailable",
+        retryable: true,
+      });
+    }
+    // A malformed request is still not retried.
+    const badRequest = mock(() => json({ code: -1102, msg: "Bad request" }, 400)).fn;
+    await expect(new CryptoClient(credentials[0], badRequest).balances()).rejects.toMatchObject({
+      code: "unavailable",
+      retryable: false,
+    });
+
+    // The sync job retries a retryable failure later.
+    const result = await connectCrypto(1, credentials[0], new Date(), tooMany);
+    expect(result).toMatchObject({ success: false, retryable: true });
+  });
+
   it("reads Kraken balances and surfaces its error list", async () => {
     const ok = new CryptoClient(
       { exchange: "kraken", apiKey: "key", apiSecret: Buffer.from("secret").toString("base64") },
