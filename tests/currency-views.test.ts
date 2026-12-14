@@ -1,10 +1,18 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import Database from "better-sqlite3";
 
 const MIGRATIONS = path.join(process.cwd(), "src/server/db/migrations");
+
+interface Template {
+  dir: string;
+  file: string;
+}
+
+let full: Template;
+let ordered: Template;
 
 function applyMigrations(db: Database.Database, upTo = "999") {
   for (const file of fs
@@ -14,11 +22,39 @@ function applyMigrations(db: Database.Database, upTo = "999") {
     db.exec(fs.readFileSync(path.join(MIGRATIONS, file), "utf8"));
 }
 
-function migratedDb() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "penny-currency-views-"));
-  const db = new Database(path.join(dir, "penny.db"));
+/** Migrating 130 files takes long enough on Windows CI to trip a test timeout; build it once. */
+function makeTemplate(upTo: string, label: string): Template {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `penny-currency-views-${label}-`));
+  const file = path.join(dir, "penny.db");
+  const db = new Database(file);
   db.pragma("foreign_keys = ON");
-  applyMigrations(db);
+  applyMigrations(db, upTo);
+  db.close();
+  return { dir, file };
+}
+
+function fromTemplate(template: Template, label: string) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `penny-currency-views-${label}-`));
+  const file = path.join(dir, "penny.db");
+  fs.copyFileSync(template.file, file);
+  const db = new Database(file);
+  db.pragma("foreign_keys = ON");
+  return { db, dir };
+}
+
+beforeAll(() => {
+  full = makeTemplate("999", "full");
+  ordered = makeTemplate("107", "107");
+}, 300_000);
+
+afterAll(() => {
+  for (const template of [full, ordered]) {
+    if (template) fs.rmSync(template.dir, { recursive: true, force: true });
+  }
+});
+
+function migratedDb() {
+  const { db, dir } = fromTemplate(full, "spend");
   db.prepare(
     "INSERT INTO sync_runs (workspace_id, provider, started_at, status, scrape_from_date) VALUES (1, 'file', '2026-11-01', 'completed', '2026-11-01')",
   ).run();
@@ -65,33 +101,29 @@ describe("currency-guarded spending views", () => {
   });
 
   it("keeps the guarded views when 108 runs after 062 and 101", { timeout: 180_000 }, () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "penny-currency-views-order-"));
-    const db = new Database(path.join(dir, "penny.db"));
+    const { db, dir } = fromTemplate(ordered, "order");
     try {
-      applyMigrations(db, "107");
       db.exec(fs.readFileSync(path.join(MIGRATIONS, "108_currency_views.sql"), "utf8"));
       db.exec(fs.readFileSync(path.join(MIGRATIONS, "113_report_view.sql"), "utf8"));
       db.exec(fs.readFileSync(path.join(MIGRATIONS, "114_flow_trigger_fix.sql"), "utf8"));
 
-      const ordered = db
+      const orderedViews = db
         .prepare(
           "SELECT name, sql FROM sqlite_master WHERE type = 'view' AND name IN ('v_spend_rows','v_cash_rows') ORDER BY name",
         )
         .all();
 
-      const freshDir = fs.mkdtempSync(path.join(os.tmpdir(), "penny-currency-views-fresh-"));
-      const fresh = new Database(path.join(freshDir, "penny.db"));
+      const fresh = fromTemplate(full, "fresh");
       try {
-        applyMigrations(fresh);
-        const expected = fresh
+        const expected = fresh.db
           .prepare(
             "SELECT name, sql FROM sqlite_master WHERE type = 'view' AND name IN ('v_spend_rows','v_cash_rows') ORDER BY name",
           )
           .all();
-        expect(ordered).toEqual(expected);
+        expect(orderedViews).toEqual(expected);
       } finally {
-        fresh.close();
-        fs.rmSync(freshDir, { recursive: true, force: true });
+        fresh.db.close();
+        fs.rmSync(fresh.dir, { recursive: true, force: true });
       }
     } finally {
       db.close();
