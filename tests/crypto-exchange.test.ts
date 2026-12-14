@@ -199,7 +199,12 @@ describe("crypto read-only adapter", () => {
     });
 
     // The sync job retries a retryable failure later.
-    const result = await connectCrypto(1, credentials[0], new Date(), tooMany);
+    const binance: Record<string, string> = {
+      exchange: "binance",
+      apiKey: "key",
+      apiSecret: "secret",
+    };
+    const result = await connectCrypto(1, binance, new Date(), tooMany);
     expect(result).toMatchObject({ success: false, retryable: true });
   });
 

@@ -1,6 +1,6 @@
 {
   "name": "@penny/contracts",
-  "version": "3.0.3",
+  "version": "3.0.4",
   "private": true,
   "description": "Penny v3 API, money and sync contracts",
   "type": "module",
