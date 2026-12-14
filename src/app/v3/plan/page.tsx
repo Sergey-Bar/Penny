@@ -12,7 +12,13 @@ export default async function V3PlanPage() {
   const t = await getTranslations("v3");
   const h = await getTranslations("v3hubs");
   const db = v3Database();
-  if (!db) return <p className="text-sm text-muted-foreground">{t("setupTitle")}</p>;
+  if (!db)
+    return (
+      <div className="space-y-2">
+        <h1 className="text-2xl font-semibold tracking-tight">{t("plan")}</h1>
+        <p className="text-sm text-muted-foreground">{t("setupTitle")}</p>
+      </div>
+    );
   const period = monthKey(israelToday());
   const plan = await getPlanSummary(db, process.env.PENNY_WORKSPACE_ID ?? "1", period);
   return (

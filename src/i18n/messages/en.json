@@ -5380,7 +5380,9 @@
       "debt": "Debt",
       "payslip": "Payslip",
       "car": "Car",
-      "cashAhead": "Cash ahead"
+      "cashAhead": "Cash ahead",
+      "tax": "Tax",
+      "pension": "Pension"
     },
     "rows": {
       "duplicateCover": { "title": "Duplicate cover", "body": "Compare policies by insured, kind and premium; keep the overlap warning and cancel only after the new cover starts." },
