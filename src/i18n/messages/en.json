@@ -917,8 +917,8 @@
       "noResults": "No settings match.",
       "needsAttention": "Needs attention",
       "general": "General",
-    "notifications": "Browser notifications",
-    "notificationsLead": "A short update about sync, a reached goal or something that needs attention — with no amounts in the notification.",
+      "notifications": "Browser notifications",
+      "notificationsLead": "A short update about sync, a reached goal or something that needs attention — with no amounts in the notification.",
       "appearance": "Appearance",
       "bank": "Accounts & import",
       "ai": "AI provider",
@@ -997,17 +997,17 @@
       "channelDesktopHint": "The in-app bell and browser alerts.",
       "benefitsTitle": "Benefits matching",
       "benefitsDescription": "Personalized benefit matches run on this device only. Turning this off hides matches; the general catalog stays available.",
-    "benefitsPersonalized": "Personalized matches",
-    "benefitsPersonalizedHint": "Turn off to stop matching your transactions, assets and policies to partner offers.",
-    "categorizationTitle": "Category suggestions",
-    "categorizationDescription": "Choose how Penny applies categories it infers from the merchant, a rule or the AI. You can always change a category later.",
-    "categorizationMode": "Mode",
-    "categorizationHybrid": "Hybrid (recommended)",
-    "categorizationHybridHint": "Writes high-confidence dictionary and rule matches; everything else waits in Review.",
-    "categorizationReview": "Review everything",
-    "categorizationReviewHint": "No inferred category is written. Every suggestion waits for your approval.",
-    "categorizationAuto": "Automatic",
-    "categorizationAutoHint": "Writes every confident suggestion; the source and an undo stay available.",
+      "benefitsPersonalized": "Personalized matches",
+      "benefitsPersonalizedHint": "Turn off to stop matching your transactions, assets and policies to partner offers.",
+      "categorizationTitle": "Category suggestions",
+      "categorizationDescription": "Choose how Penny applies categories it infers from the merchant, a rule or the AI. You can always change a category later.",
+      "categorizationMode": "Mode",
+      "categorizationHybrid": "Hybrid (recommended)",
+      "categorizationHybridHint": "Writes high-confidence dictionary and rule matches; everything else waits in Review.",
+      "categorizationReview": "Review everything",
+      "categorizationReviewHint": "No inferred category is written. Every suggestion waits for your approval.",
+      "categorizationAuto": "Automatic",
+      "categorizationAutoHint": "Writes every confident suggestion; the source and an undo stay available.",
       "install": "Install Penny",
       "installHint": "Add Penny to your home screen so it opens like an app and keeps the last screen offline.",
       "installAction": "Install",
@@ -5380,62 +5380,223 @@
       "debt": "Debt",
       "payslip": "Payslip",
       "car": "Car",
-      "cashAhead": "Cash ahead"
+      "cashAhead": "Cash ahead",
+      "tax": "Tax",
+      "pension": "Pension"
     },
     "rows": {
-      "duplicateCover": { "title": "Duplicate cover", "body": "Compare policies by insured, kind and premium; keep the overlap warning and cancel only after the new cover starts." },
-      "unusedBenefits": { "title": "Unused benefits", "body": "Review the benefits hub for matched offers and mark the ones you already used or do not need." },
-      "smallClaims": { "title": "Small claim", "body": "Collect the invoice, contract, payment proof and correspondence in the vault, then use the official small-claims service." },
-      "chargeback": { "title": "Card chargeback", "body": "Find the transaction, keep the receipt and contact the card issuer; a chargeback is filed with the issuer, not with Penny." },
-      "warranty": { "title": "Warranty", "body": "Store the receipt and warranty document with the purchase date; the retailer or importer handles the claim." },
-      "subscription": { "title": "Subscription", "body": "Review the recurring list, keep the cancellation confirmation, and watch the next charge." },
-      "appStore": { "title": "App-store refund", "body": "Use the store’s refund flow and keep the request/response in the vault; the store, not Penny, decides." },
-      "unauthorizedCharge": { "title": "Unauthorized charge", "body": "Block the card with the issuer, keep the transaction and file a dispute; change the password if the account was exposed." },
-      "scamRecovery": { "title": "Scam recovery", "body": "Contact the bank and the police, keep every message and transfer proof, and do not pay a “recovery” fee." },
-      "survivorBenefits": { "title": "Survivor benefits", "body": "Check survivors/widowhood benefits and update the household status; keep the death certificate and letters in the vault." },
-      "inheritance": { "title": "Inheritance and probate", "body": "Store the will, probate order and asset list in the estate vault; the estate professional handles the legal process." },
-      "funeralCosts": { "title": "Funeral costs", "body": "Record the funeral costs and any cover payout in the budget and transactions, and keep the invoices." },
-      "estateReview": { "title": "Estate review", "body": "Use the beneficiary review to list policies, estate documents and the last review date." },
-      "absorptionBasket": { "title": "Absorption basket", "body": "Check the benefit catalogue and the absorption timeline; keep the letters and payment slips in the vault." },
-      "rentHelp": { "title": "Rent help", "body": "Compare rent and the rent-vs-buy path, and check the benefit catalogue for rent assistance." },
-      "ulpan": { "title": "Ulpan and training", "body": "Check the benefit catalogue and learning content; keep the course invoices and certificates in the vault." },
-      "aliyahTax": { "title": "Tax and customs", "body": "Use the tax centre and keep the immigrant tax/customs letters with the documents." },
-      "customs": { "title": "Customs", "body": "Store the shipment, customs and exemption documents; the official service decides." },
-      "aliyahMortgage": { "title": "Mortgage", "body": "Use the mortgage calculator and housing cockpit; the bank decides the terms." },
-      "daycare": { "title": "Daycare", "body": "Check the benefit catalogue and keep the registration/invoices in the vault." },
-      "afterSchool": { "title": "After-school", "body": "Check the benefit catalogue and the family budget; keep the invoices." },
-      "creditPoints": { "title": "Credit points", "body": "Use the tax tools to check credit points and the refund path." },
-      "arnona": { "title": "Arnona", "body": "Track the municipal bill and payment date in the government-obligations center." },
-      "rent": { "title": "Rent", "body": "Compare rent and the rent-vs-buy path in the housing cockpit." },
-      "familyMortgage": { "title": "Mortgage", "body": "Use the mortgage calculator; the bank decides the terms." },
-      "scholarships": { "title": "Scholarships", "body": "Check the benefit catalogue and the learning content; keep the application and award letter." },
-      "tuition": { "title": "Tuition", "body": "Put tuition in the budget and keep the invoice/receipt." },
-      "studentLoan": { "title": "Student loan", "body": "Track the balance and rate in the debt cockpit." },
-      "studyFund": { "title": "Study fund", "body": "Review the study-fund balance and tax rules in Pension/Learn." },
-      "training": { "title": "Training", "body": "Check the benefit catalogue for retraining/training support." },
-      "unemployment": { "title": "Unemployment", "body": "Check unemployment benefits and keep the employment letters in the vault." },
-      "workGrant": { "title": "Work grant", "body": "Check the work-grant eligibility and application path in Benefits." },
-      "retraining": { "title": "Retraining", "body": "Check retraining support and keep course invoices/certificates." },
-      "maternity": { "title": "Maternity", "body": "Decode the payslip and check maternity benefit rules; keep the medical letters." },
-      "sickPay": { "title": "Sick pay", "body": "Decode the payslip and keep the sick-leave confirmation." },
-      "severance": { "title": "Severance", "body": "Check the tax treatment in the tax tools and keep the termination letter." },
-      "disability": { "title": "Disability", "body": "Check disability benefits and keep the medical/eligibility letters." },
-      "longTermCare": { "title": "Long-term care", "body": "Review LTC cover and the benefit catalogue; keep the policy and assessment." },
-      "healthBasket": { "title": "Health basket", "body": "Check the benefit catalogue and keep the referrals and invoices." },
-      "fertility": { "title": "Fertility", "body": "Check fertility benefits/cover and keep the medical documents." },
-      "dental": { "title": "Dental", "body": "Review dental cover and keep the treatment invoices." },
-      "caregiver": { "title": "Caregiver", "body": "Check caregiver benefits and keep the assessment letters." },
-      "purchaseTax": { "title": "Purchase tax", "body": "Use the housing purchase-tax brackets; the Tax Authority decides." },
-      "betterment": { "title": "Betterment", "body": "Use the sale-proceeds/betterment note; the Tax Authority decides." },
-      "propertyArnona": { "title": "Arnona", "body": "Track the municipal bill and discount in the government-obligations center." },
-      "disabilityVehicle": { "title": "Disability vehicle", "body": "Review car costs and keep the disability/vehicle documents in the vault." },
-      "interestCaps": { "title": "Interest caps", "body": "Track loan rates in the debt cockpit; the lender decides the terms." },
-      "savingsSafety": { "title": "Savings safety", "body": "Keep cash ahead and emergency cover visible; no deposit guarantee is implied." },
-      "vacation": { "title": "Vacation pay", "body": "Decode the payslip vacation line and keep the balance/approval." },
-      "convalescence": { "title": "Convalescence pay", "body": "Decode the payslip convalescence line and keep the entitlement record." },
-      "workSeverance": { "title": "Severance", "body": "Check the tax treatment and keep the termination/settlement letter." },
-      "workStudyFund": { "title": "Study fund", "body": "Review the study-fund balance and tax rules in Pension/Learn." },
-      "workPension": { "title": "Pension", "body": "Review pension balances, fees and tracks in Pension." }
+      "duplicateCover": {
+        "title": "Duplicate cover",
+        "body": "Compare policies by insured, kind and premium; keep the overlap warning and cancel only after the new cover starts."
+      },
+      "unusedBenefits": {
+        "title": "Unused benefits",
+        "body": "Review the benefits hub for matched offers and mark the ones you already used or do not need."
+      },
+      "smallClaims": {
+        "title": "Small claim",
+        "body": "Collect the invoice, contract, payment proof and correspondence in the vault, then use the official small-claims service."
+      },
+      "chargeback": {
+        "title": "Card chargeback",
+        "body": "Find the transaction, keep the receipt and contact the card issuer; a chargeback is filed with the issuer, not with Penny."
+      },
+      "warranty": {
+        "title": "Warranty",
+        "body": "Store the receipt and warranty document with the purchase date; the retailer or importer handles the claim."
+      },
+      "subscription": {
+        "title": "Subscription",
+        "body": "Review the recurring list, keep the cancellation confirmation, and watch the next charge."
+      },
+      "appStore": {
+        "title": "App-store refund",
+        "body": "Use the store’s refund flow and keep the request/response in the vault; the store, not Penny, decides."
+      },
+      "unauthorizedCharge": {
+        "title": "Unauthorized charge",
+        "body": "Block the card with the issuer, keep the transaction and file a dispute; change the password if the account was exposed."
+      },
+      "scamRecovery": {
+        "title": "Scam recovery",
+        "body": "Contact the bank and the police, keep every message and transfer proof, and do not pay a “recovery” fee."
+      },
+      "survivorBenefits": {
+        "title": "Survivor benefits",
+        "body": "Check survivors/widowhood benefits and update the household status; keep the death certificate and letters in the vault."
+      },
+      "inheritance": {
+        "title": "Inheritance and probate",
+        "body": "Store the will, probate order and asset list in the estate vault; the estate professional handles the legal process."
+      },
+      "funeralCosts": {
+        "title": "Funeral costs",
+        "body": "Record the funeral costs and any cover payout in the budget and transactions, and keep the invoices."
+      },
+      "estateReview": {
+        "title": "Estate review",
+        "body": "Use the beneficiary review to list policies, estate documents and the last review date."
+      },
+      "absorptionBasket": {
+        "title": "Absorption basket",
+        "body": "Check the benefit catalogue and the absorption timeline; keep the letters and payment slips in the vault."
+      },
+      "rentHelp": {
+        "title": "Rent help",
+        "body": "Compare rent and the rent-vs-buy path, and check the benefit catalogue for rent assistance."
+      },
+      "ulpan": {
+        "title": "Ulpan and training",
+        "body": "Check the benefit catalogue and learning content; keep the course invoices and certificates in the vault."
+      },
+      "aliyahTax": {
+        "title": "Tax and customs",
+        "body": "Use the tax centre and keep the immigrant tax/customs letters with the documents."
+      },
+      "customs": {
+        "title": "Customs",
+        "body": "Store the shipment, customs and exemption documents; the official service decides."
+      },
+      "aliyahMortgage": {
+        "title": "Mortgage",
+        "body": "Use the mortgage calculator and housing cockpit; the bank decides the terms."
+      },
+      "daycare": {
+        "title": "Daycare",
+        "body": "Check the benefit catalogue and keep the registration/invoices in the vault."
+      },
+      "afterSchool": {
+        "title": "After-school",
+        "body": "Check the benefit catalogue and the family budget; keep the invoices."
+      },
+      "creditPoints": {
+        "title": "Credit points",
+        "body": "Use the tax tools to check credit points and the refund path."
+      },
+      "arnona": {
+        "title": "Arnona",
+        "body": "Track the municipal bill and payment date in the government-obligations center."
+      },
+      "rent": {
+        "title": "Rent",
+        "body": "Compare rent and the rent-vs-buy path in the housing cockpit."
+      },
+      "familyMortgage": {
+        "title": "Mortgage",
+        "body": "Use the mortgage calculator; the bank decides the terms."
+      },
+      "scholarships": {
+        "title": "Scholarships",
+        "body": "Check the benefit catalogue and the learning content; keep the application and award letter."
+      },
+      "tuition": {
+        "title": "Tuition",
+        "body": "Put tuition in the budget and keep the invoice/receipt."
+      },
+      "studentLoan": {
+        "title": "Student loan",
+        "body": "Track the balance and rate in the debt cockpit."
+      },
+      "studyFund": {
+        "title": "Study fund",
+        "body": "Review the study-fund balance and tax rules in Pension/Learn."
+      },
+      "training": {
+        "title": "Training",
+        "body": "Check the benefit catalogue for retraining/training support."
+      },
+      "unemployment": {
+        "title": "Unemployment",
+        "body": "Check unemployment benefits and keep the employment letters in the vault."
+      },
+      "workGrant": {
+        "title": "Work grant",
+        "body": "Check the work-grant eligibility and application path in Benefits."
+      },
+      "retraining": {
+        "title": "Retraining",
+        "body": "Check retraining support and keep course invoices/certificates."
+      },
+      "maternity": {
+        "title": "Maternity",
+        "body": "Decode the payslip and check maternity benefit rules; keep the medical letters."
+      },
+      "sickPay": {
+        "title": "Sick pay",
+        "body": "Decode the payslip and keep the sick-leave confirmation."
+      },
+      "severance": {
+        "title": "Severance",
+        "body": "Check the tax treatment in the tax tools and keep the termination letter."
+      },
+      "disability": {
+        "title": "Disability",
+        "body": "Check disability benefits and keep the medical/eligibility letters."
+      },
+      "longTermCare": {
+        "title": "Long-term care",
+        "body": "Review LTC cover and the benefit catalogue; keep the policy and assessment."
+      },
+      "healthBasket": {
+        "title": "Health basket",
+        "body": "Check the benefit catalogue and keep the referrals and invoices."
+      },
+      "fertility": {
+        "title": "Fertility",
+        "body": "Check fertility benefits/cover and keep the medical documents."
+      },
+      "dental": {
+        "title": "Dental",
+        "body": "Review dental cover and keep the treatment invoices."
+      },
+      "caregiver": {
+        "title": "Caregiver",
+        "body": "Check caregiver benefits and keep the assessment letters."
+      },
+      "purchaseTax": {
+        "title": "Purchase tax",
+        "body": "Use the housing purchase-tax brackets; the Tax Authority decides."
+      },
+      "betterment": {
+        "title": "Betterment",
+        "body": "Use the sale-proceeds/betterment note; the Tax Authority decides."
+      },
+      "propertyArnona": {
+        "title": "Arnona",
+        "body": "Track the municipal bill and discount in the government-obligations center."
+      },
+      "disabilityVehicle": {
+        "title": "Disability vehicle",
+        "body": "Review car costs and keep the disability/vehicle documents in the vault."
+      },
+      "interestCaps": {
+        "title": "Interest caps",
+        "body": "Track loan rates in the debt cockpit; the lender decides the terms."
+      },
+      "savingsSafety": {
+        "title": "Savings safety",
+        "body": "Keep cash ahead and emergency cover visible; no deposit guarantee is implied."
+      },
+      "vacation": {
+        "title": "Vacation pay",
+        "body": "Decode the payslip vacation line and keep the balance/approval."
+      },
+      "convalescence": {
+        "title": "Convalescence pay",
+        "body": "Decode the payslip convalescence line and keep the entitlement record."
+      },
+      "workSeverance": {
+        "title": "Severance",
+        "body": "Check the tax treatment and keep the termination/settlement letter."
+      },
+      "workStudyFund": {
+        "title": "Study fund",
+        "body": "Review the study-fund balance and tax rules in Pension/Learn."
+      },
+      "workPension": {
+        "title": "Pension",
+        "body": "Review pension balances, fees and tracks in Pension."
+      }
     }
   },
   "statusMatrix": {
@@ -5443,15 +5604,36 @@
     "hint": "The financial tools that fit each household status, in one matrix.",
     "disclaimer": "A coverage map, not legal advice, an eligibility determination or a claim. Confirm with the official service.",
     "rows": {
-      "employee": { "title": "Employee", "body": "Take-home pay, payslip checks, budget and pension." },
-      "selfEmployed": { "title": "Self-employed", "body": "Ledger, VAT, tax reserve, documents and accountant export." },
-      "student": { "title": "Student", "body": "Benefits, budget, learning and the study-fund rules." },
-      "reservist": { "title": "Reservist", "body": "Reserve pay/grant, lost income, benefits and documents." },
-      "newImmigrant": { "title": "New immigrant / returning resident", "body": "Absorption timeline, tax and benefit rules." },
-      "unemployed": { "title": "Unemployed", "body": "Benefits, cash-ahead view and a tightened budget." },
+      "employee": {
+        "title": "Employee",
+        "body": "Take-home pay, payslip checks, budget and pension."
+      },
+      "selfEmployed": {
+        "title": "Self-employed",
+        "body": "Ledger, VAT, tax reserve, documents and accountant export."
+      },
+      "student": {
+        "title": "Student",
+        "body": "Benefits, budget, learning and the study-fund rules."
+      },
+      "reservist": {
+        "title": "Reservist",
+        "body": "Reserve pay/grant, lost income, benefits and documents."
+      },
+      "newImmigrant": {
+        "title": "New immigrant / returning resident",
+        "body": "Absorption timeline, tax and benefit rules."
+      },
+      "unemployed": {
+        "title": "Unemployed",
+        "body": "Benefits, cash-ahead view and a tightened budget."
+      },
       "retiree": { "title": "Retiree", "body": "Pension, benefits and tax." },
       "disability": { "title": "Disability", "body": "Benefits, insurance cover and documents." },
-      "survivor": { "title": "Survivor", "body": "Beneficiary review, insurance and estate documents." },
+      "survivor": {
+        "title": "Survivor",
+        "body": "Beneficiary review, insurance and estate documents."
+      },
       "parent": { "title": "Parent", "body": "Child benefits, budget and the family journey." }
     },
     "links": {
@@ -6797,8 +6979,8 @@
     "allowanceRecipientUnknown": "Child allowance recipient not set"
   },
   "manualTxn": {
-      "shareTitle": "Save a shared charge",
-      "shareLead": "Review the details, choose an account and save. Nothing is saved until you confirm.",
+    "shareTitle": "Save a shared charge",
+    "shareLead": "Review the details, choose an account and save. Nothing is saved until you confirm.",
     "payback": "Payback or refund",
     "paybackHint": "When a friend pays you back (a Bit credit, say), linking the two rows takes the credit out of income and reduces the expense instead.",
     "paybackPick": "Choose the matching transaction",
@@ -7268,7 +7450,7 @@
       "accounts": "Accounts",
       "transactions": "Transactions",
       "budget": "Budget",
-    "plan": "Plan",
+      "plan": "Plan",
       "wealth": "Wealth",
       "insights": "Insights",
       "benefits": "Benefits",
