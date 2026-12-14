@@ -89,6 +89,7 @@
     "setup": "node scripts/setup.mjs",
     "backup": "node scripts/backup.mjs",
     "restore:drill": "node scripts/restore-drill.mjs",
+    "restore:v3": "vitest run --project v3 tests/v3/restore-drill.test.ts",
     "bench:backend": "node scripts/bench-backend.mjs",
     "uninstall": "node scripts/uninstall.mjs",
     "service:install": "node scripts/service/install.mjs install",

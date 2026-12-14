@@ -75,6 +75,45 @@ jobs:
           trivyignores: .trivyignore
           exit-code: "1"
 
+  # PostgreSQL 17 is the v3 primary engine. A release without the schema, RLS, ETL and push
+  # suites against a real cluster is not a release, so this job blocks publish.
+  v3-db:
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: penny
+          POSTGRES_DB: penny
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d penny"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PENNY_TEST_PG_URL: postgres://postgres:penny@127.0.0.1:5432/penny
+      PENNY_V3_ETL_ROWS: "100000,1000000"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "1"
+      - run: npx next typegen
+      - run: npm run check:v3:inventory
+      - run: npm run check:v3:baseline
+      - run: npm run test:v3
+      - run: npm run restore:v3
+
   # Same pinned Linux image as the PR visual gate; a release cannot ship an unreviewed screen diff.
   visual:
     needs: [gate, trivy-image]
@@ -167,7 +206,7 @@ jobs:
           subject-path: artifacts/*
 
   publish:
-    needs: [desktop, attest]
+    needs: [desktop, attest, v3-db]
     runs-on: ubuntu-latest
     # Signing and publishing wait for the owner approval in the release environment.
     environment: release

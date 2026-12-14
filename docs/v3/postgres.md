@@ -1,29 +1,31 @@
 # Penny v3 PostgreSQL layer
 
-**Status:** Phase 1 foundation, 2026-12-13. The Postgres schema, ETL, RLS, migration runner and
-regression tests exist and pass against PostgreSQL 17. The v2.2 app routes still read SQLite; the
-domain-by-domain repository port is the remaining Phase 1 work.
+**Status:** Phase 1 foundation, 2026-12-14. The Postgres schema, ETL, RLS, migration runner,
+restore drill and regression tests exist and pass against PostgreSQL 17. The v2.2 app routes still
+read SQLite; the domain-by-domain repository port is the remaining Phase 1 work. PITR is not claimed:
+continuous WAL archiving belongs to the operator.
 
 ## What exists
 
-| Piece                                                 | Location                                      | Evidence                                      |
-| ----------------------------------------------------- | --------------------------------------------- | --------------------------------------------- |
-| Baseline, views, RLS, triggers, ETL bookkeeping, sync | `packages/db/migrations-postgres/0001`-`0006` | applied to PostgreSQL 17 in `npm run test:v3` |
-| Generator for the baseline                            | `scripts/v3/generate-baseline.mjs`            | `npm run check:v3:baseline`                   |
-| SQL client, transaction and workspace context         | `packages/db/src/client.ts`                   | 1,000-row fixture and RLS tests               |
-| Migration runner with checksums                       | `packages/db/src/migrate.ts`                  | second run skips, edited history fails        |
-| SQLite to Postgres ETL and verification               | `packages/db/src/etl/*`                       | counts and checksums equal on the fixture     |
-| Application role bootstrap                            | `packages/db/src/bootstrap.ts`                | non-superuser, `NOBYPASSRLS`, DML only        |
-| pg-boss queue wrapper                                 | `packages/db/src/queue.ts`                    | typechecked, wired to ADR 0006                |
-| Core Server database tier                             | `deploy/v3/docker-compose.yml`                | migrations + bootstrap run as one-shots       |
+| Piece                                                       | Location                                      | Evidence                                                           |
+| ----------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------ |
+| Baseline, views, RLS, triggers, ETL bookkeeping, sync, push | `packages/db/migrations-postgres/0001`-`0010` | applied to PostgreSQL 17 in `npm run test:v3`                      |
+| Generator for the baseline                                  | `scripts/v3/generate-baseline.mjs`            | `npm run check:v3:baseline`                                        |
+| SQL client, transaction and workspace context               | `packages/db/src/client.ts`                   | 1,000-row fixture and RLS tests                                    |
+| Migration runner with checksums                             | `packages/db/src/migrate.ts`                  | second run skips, edited history fails                             |
+| SQLite to Postgres ETL and verification                     | `packages/db/src/etl/*`                       | v2.0/v2.1 fixtures, 100k/1M rows, counts and checksums equal       |
+| Application role bootstrap                                  | `packages/db/src/bootstrap.ts`                | non-superuser, `NOBYPASSRLS`, DML only                             |
+| pg-boss queue wrapper                                       | `packages/db/src/queue.ts`                    | typechecked, wired to ADR 0006                                     |
+| Core Server database tier                                   | `deploy/v3/docker-compose.yml`                | migrations + bootstrap run as one-shots                            |
+| v3 restore drill                                            | `tests/v3/restore-drill.test.ts`              | `npm run restore:v3`: pg_dump -Fc, pg_restore, RLS and checksums   |
 
 ## Schema
 
 The baseline is generated from the frozen v2.2 migration set: **130 migrations -> 119 tables**, 4
 views, 8 triggers and 139 indexes. The v3 additions add `_migrations`, `migration_runs`,
-`migration_checkpoints`, `devices`, `device_token_lookup`, `sync_changes`, `sync_cursors` and
-`sync_conflicts` (the existing `device_tokens` table is extended rather than recreated). The full
-test database has 127 base tables and 100 RLS policies.
+`migration_checkpoints`, `devices`, `device_token_lookup`, `sync_changes`, `sync_cursors`,
+`sync_conflicts` and `push_subscriptions` (the existing `device_tokens` table is extended rather than
+recreated). The test database has 129 base tables and 102 RLS policies.
 
 Type policy:
 
@@ -50,6 +52,9 @@ workspace_id = NULLIF(current_setting('app.current_workspace', true), '')::bigin
 The application connects as `penny_app` (non-superuser, `NOBYPASSRLS`). `withWorkspace` sets the
 setting for a transaction. `bootstrapAppRole` grants only DML and sequence usage.
 
+`push_subscriptions` uses the same policy and a unique `(workspace_id, endpoint)` index, so a browser
+endpoint can be registered by its own workspace but cannot be moved or rewritten by another one.
+
 Exception: `device_token_lookup` has no RLS because a device token is presented before a workspace
 context exists. It stores a SHA-256 hash, ids, scopes and times, never a token or household value.
 This is recorded in the threat model.
@@ -61,6 +66,11 @@ This is recorded in the threat model.
 `npm run v3:db:verify -- <sqlite> <postgres-url>` compares counts and a canonical SHA-256 checksum
 of every row. Money is rounded once to the target scale; JSON is canonicalized; booleans are mapped;
 generated columns are excluded from the copy and recomputed by Postgres.
+
+The suite replays a v2.0 migration set (through `127`) and the v2.1/v2.2 set (through `132`), kills
+the ETL at every non-empty table checkpoint and resumes it, and runs 100,000 and 1,000,000 transaction
+rows with counts and checksums. The release gate records duration, RSS and database size in
+`qa/reports/v3-etl-*.json`; a slow run is not silently skipped.
 
 Run it on a fresh target, never on a live household database:
 
@@ -76,16 +86,34 @@ npm run v3:db:verify -- "$PENNY_SQLITE_PATH" "$PENNY_DATABASE_URL"
 databases, and covers:
 
 - migrations applied once, checksum history rejected on edit;
-- 127 tables, 4 views, 8 triggers, 100 policies;
+- 129 tables, 4 views, 8 triggers, 102 policies;
 - numeric money, boolean flags, generated `personal_amount`, deferrable FK;
-- RLS visibility and a cross-workspace insert rejection as `penny_app`;
+- RLS visibility and cross-workspace insert rejection as `penny_app`, including push rows;
 - SQLite fixture ETL: 119 tables, 12.345 -> 12.35, false flags, JSONB, checksums equal, idempotent
   rerun, sequence reset;
+- v2.0 and v2.1 fixture replay with counts and checksums;
+- crash/resume at every non-empty table checkpoint;
+- 100k/1M rows when `PENNY_V3_ETL_ROWS` is set (CI runs 100k, the release gate runs both);
+- push subscription cross-workspace isolation, duplicate endpoint handling and the 10-browser cap;
 - device token create/authorize/revoke and the money-review conflict policy;
-- upgrade state machine, live upgrade service, backup, progress and rollback.
+- upgrade state machine, live upgrade service, backup, progress and rollback;
+- real `pg_dump`/`pg_restore` restore into a fresh database, verified counts, checksums and RLS.
 
-The suite is not in `qa:all` yet because it needs Docker or a PostgreSQL service; the CI job must
-provide one before the gate becomes blocking.
+`test:v3` is not part of `qa:all` because it needs Docker or a PostgreSQL service. It is a blocking
+job in CI (`v3-db`) and in the release workflow, where `publish` depends on it.
+
+## Restore and PITR
+
+Run both drills before a tag:
+
+```bash
+npm run restore:drill   # v2.2 SQLite portable backup, the rollback path
+npm run restore:v3      # PostgreSQL pg_dump/pg_restore into a fresh database
+```
+
+PITR is not implemented by Penny. An operator who needs point-in-time recovery must configure WAL
+archiving and `archive_command` on the PostgreSQL cluster and test their own restore procedure. The
+release notes and this file claim a dump/restore drill only.
 
 ## Remaining before Phase 1 is green
 
@@ -93,7 +121,7 @@ provide one before the gate becomes blocking.
    route runtime. This is the 179-file repository port, domain by domain.
 2. Wire the upgrade service's live hooks (stop app, switch config, start app, health) for the
    desktop and Core profiles.
-3. Add the v2.0/v2.1 fixtures, 100k/1M row runs, crash/resume at every checkpoint, and the PITR
-   drill to the migration matrix.
-4. Bundle verified PostgreSQL binaries for the desktop installers and sign/notarize them.
-5. Make the v3 database test part of CI with a PostgreSQL service and keep it blocking.
+3. Bundle verified PostgreSQL binaries for the macOS installers and sign/notarize them; keep the
+   Windows installer as the verified desktop path until then.
+4. Complete the external security/legal evidence before a market GA. The engineering-level v3.0.0
+   release does not claim it.

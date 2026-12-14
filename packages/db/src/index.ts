@@ -60,6 +60,7 @@ export {
 } from "./repositories/hubs";
 export { createJobQueue, type JobQueue, type PennyJob } from "./queue";
 export {
+  MAX_PUSH_SUBSCRIPTIONS,
   savePushSubscription,
   deletePushSubscription,
   listPushSubscriptions,

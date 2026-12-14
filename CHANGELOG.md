@@ -2,15 +2,15 @@
 
 All notable changes to Penny. Versions follow [Semantic Versioning](https://semver.org/); dates are Israel time.
 
-## [3.0.0] - 2026-12-13
+## [3.0.0] - 2026-12-14
 
 **The short version.** Penny 3.0 is the PostgreSQL + PWA generation: a fresh v3 install, household
-hubs on Postgres, an encrypted device sync API, and the planning depth a household needs — a 2026
-Israeli tax center, a pension/severance layer, Monte Carlo ranges, daily cash-flow analytics and one
-safe-to-spend rule. The v2.2 app stays available while the remaining legacy routes are ported.
+hubs on Postgres, an encrypted device sync API, browser push subscriptions, and the planning depth a
+household needs. The v2.2 app stays available while the remaining legacy routes are ported.
 
-**This is not a GA tag.** The signing, external penetration test, legal review, native Russian
-review and beta evidence in `docs/qa/v3.0-release.md` are still open. No v3.0.0 tag is implied.
+**Release type.** Final self-hosted/PWA engineering release; not market GA. External signing,
+penetration test, legal, Russian native review, devices and beta remain open in
+`docs/qa/v3.0-release.md`. No market GA or 10/10 claim is made.
 
 ### Added
 
@@ -21,6 +21,17 @@ review and beta evidence in `docs/qa/v3.0-release.md` are still open. No v3.0.0 
   bearer device sync API with idempotency and conflict review.
 - **PWA client:** install manifest, offline shell, service worker, shortcuts, safe-area insets,
   install prompt and iOS Add-to-Home-Screen instructions.
+- **Browser push subscriptions:** `/settings/notifications` registers the browser, stores one
+  subscription per workspace and sends a test. Endpoints are limited to known push providers
+  (FCM, Mozilla, Apple, Windows), the fan-out is capped at 10 browsers, subscribe/test are
+  rate-limited, 404/410 endpoints are dropped, the VAPID key file is 0600, and the payload carries
+  only the title, body, relative URL and tag. A workspace cannot claim or rewrite another
+  workspace's endpoint.
+- **v3 stability gates:** the release workflow has a blocking `v3-db` job with PostgreSQL 17 that
+  runs the suite at 100k and 1M ETL rows and runs `restore:v3`; `publish` depends on it. The suite
+  replays v2.0/v2.1 fixtures, crashes at every non-empty table checkpoint, resumes, and verifies
+  counts and checksums. `restore:v3` restores a real `pg_dump -Fc` with `pg_restore` into a fresh
+  database and verifies counts, checksums and RLS.
 - **Finance depth in `@penny/core`:**
   - 2026 Israeli tax engine: monthly brackets, credit points, §45A pension credit, employee and
     self-employed National Insurance, capital gains + surtax, dividends, 10% rental track and one
@@ -43,12 +54,38 @@ review and beta evidence in `docs/qa/v3.0-release.md` are still open. No v3.0.0 
 - The 2026 Israeli rules live once in `packages/core/src/il.ts`; `src/lib/il-defaults.ts` re-exports
   them, so the app, v3 engines and tests cannot drift.
 - `site:build` now rebuilds the canonical calculator pages as well, and CI runs the drift check.
+- The push branch was merged into `main` before this release candidate; the PWA surface and the
+  stable download links are part of the same release contract.
+
+### Security
+
+- Push subscribe rejects arbitrary HTTPS endpoints, private hosts and URL userinfo, which closes
+  the server-side request forgery path through a stored endpoint.
+- The push uniqueness key is `(workspace_id, endpoint)`; a workspace can register its own browser
+  but cannot reassign another workspace's row.
+- Push payloads are built from an allowlist of fields. Amounts, account names, merchant names and
+  internal identifiers are never serialized into a notification.
+- VAPID private keys are written and re-tightened to owner-only mode.
 
 ### Migration
 
 - v3 is a fresh PostgreSQL install, not an in-place upgrade: run the v3 migrations and the fresh
   seed, then set `PENNY_DATABASE_URL`. The v2.2 SQLite app remains the rollback path.
+- Existing v2.2 households can run `npm run v3:db:etl` and `npm run v3:db:verify` into a fresh
+  database; the SQLite file is not modified.
+- The Windows installer owns an embedded PostgreSQL cluster, runs the first-run ETL from `penny.db`
+  and opens `/v3`. The app stops the cluster on quit.
 - No automatic cutover is claimed; the legacy route surface is ported domain by domain.
+
+### Known limits
+
+- 179 legacy SQLite call sites are not ported; they stay on the v2.2 rollback runtime.
+- Planning engines use manual inputs, not real pension/tax/household data.
+- The offline mutation queue and live upgrade hooks are not in this release.
+- macOS PostgreSQL binaries are not verified here; the DMG must not be published until they are.
+- PITR is operator-owned: Penny ships a dump/restore drill, not a point-in-time recovery service.
+- Signed installers, notarization, penetration testing, legal/privacy review, native Russian review,
+  real devices, Open Banking contracts, store submission and beta evidence remain open.
 
 ### Notes
 

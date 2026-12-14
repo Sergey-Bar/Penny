@@ -4,6 +4,8 @@ import pg from "pg";
 export interface TestPostgres {
   url: string;
   adminUrl: string;
+  /** Present when the test started its own Docker container, so pg_dump/restore can run inside it. */
+  container?: string;
   stop: () => Promise<void>;
 }
 
@@ -23,12 +25,12 @@ async function sleep(ms: number): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export async function startTestPostgres(): Promise<TestPostgres> {
-  const provided = process.env.PENNY_TEST_PG_URL;
-  if (provided) {
-    return { url: provided, adminUrl: provided, stop: async () => {} };
-  }
+export function dockerExec(container: string, args: string[]): string {
+  return docker(["exec", container, ...args]);
+}
 
+/** Starts a disposable postgres:17-alpine container regardless of PENNY_TEST_PG_URL. */
+export async function startDockerPostgres(): Promise<TestPostgres> {
   const name = `penny-v3-test-${process.pid}-${Date.now()}`;
   try {
     docker([
@@ -80,8 +82,17 @@ export async function startTestPostgres(): Promise<TestPostgres> {
   return {
     url: `postgres://postgres:penny@127.0.0.1:${port}/penny`,
     adminUrl,
+    container: name,
     stop: async () => stopTestPostgres(name),
   };
+}
+
+export async function startTestPostgres(): Promise<TestPostgres> {
+  const provided = process.env.PENNY_TEST_PG_URL;
+  if (provided) {
+    return { url: provided, adminUrl: provided, stop: async () => {} };
+  }
+  return startDockerPostgres();
 }
 
 async function stopTestPostgres(name: string): Promise<void> {

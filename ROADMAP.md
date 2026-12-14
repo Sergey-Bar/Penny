@@ -39,7 +39,7 @@
 
 ## 3. Current state
 
-**Version:** `3.0.0` (2026-12-13).
+**Version:** `3.0.0` (2026-12-14).
 
 **Already strong:**
 - 18 Israeli banks and card companies, file import, OFX, smart sheets.
@@ -57,7 +57,7 @@
 - Daily analytics: daily-spend card is live on Today; smart calendar and account drilldown remain.
 - Tag-based budgeting, safe-to-spend wiring on the dashboard, quiet alerts.
 - Outside contributors: 10 starter issues, bilingual guide, Issue templates, Project sync.
-- Accessibility: PWA share target is in; push notifications, offline queue, backup verification and money-path coverage remain.
+- Accessibility: PWA share target and browser push subscriptions are in; the offline queue, backup verification and money-path coverage remain.
 
 **Why this is a 10/10 roadmap:**
 - 53 epics: 23 foundational, 14 life-stage (L1-L15 without L10) and 16 engineering. The foundational epics have a starting file, a test command and 3 "done" conditions; the L and E epics still need them.
