@@ -86,7 +86,12 @@ describe("crypto read-only adapter", () => {
       return json({ accounts: [page("SOL", "3")], has_next: false, cursor: "" });
     });
     const client = new CryptoClient(
-      { exchange: "coinbase", apiKey: "key", apiSecret: "secret", baseUrl: "https://coinbase.test" },
+      {
+        exchange: "coinbase",
+        apiKey: "key",
+        apiSecret: "secret",
+        baseUrl: "https://coinbase.test",
+      },
       fn,
     );
     await expect(client.balances()).resolves.toEqual([
@@ -104,7 +109,12 @@ describe("crypto read-only adapter", () => {
       json({ accounts: [page("BTC", "1")], has_next: true, cursor: "same" }),
     );
     const looping = new CryptoClient(
-      { exchange: "coinbase", apiKey: "key", apiSecret: "secret", baseUrl: "https://coinbase.test" },
+      {
+        exchange: "coinbase",
+        apiKey: "key",
+        apiSecret: "secret",
+        baseUrl: "https://coinbase.test",
+      },
       stuck.fn,
     );
     await expect(looping.balances()).rejects.toMatchObject({ code: "bad_response" });
@@ -120,7 +130,12 @@ describe("crypto read-only adapter", () => {
       }),
     );
     const client = new CryptoClient(
-      { exchange: "coinbase", apiKey: "key", apiSecret: "secret", baseUrl: "https://coinbase.test" },
+      {
+        exchange: "coinbase",
+        apiKey: "key",
+        apiSecret: "secret",
+        baseUrl: "https://coinbase.test",
+      },
       fn,
     );
     await expect(client.balances()).rejects.toMatchObject({ code: "bad_response" });
