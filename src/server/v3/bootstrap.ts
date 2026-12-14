@@ -15,6 +15,7 @@ export interface V3BootstrapResult {
     tables: number;
     inserted: number;
     backup: string | null;
+    warnings?: string;
   };
 }
 
