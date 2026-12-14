@@ -70,7 +70,8 @@ describe("push server", () => {
         mode: 0o644,
       });
       fs.chmodSync(file, 0o644);
-      await loadPush();
+      const { publicVapidKey } = await loadPush();
+      expect(publicVapidKey()).toBe("existing");
       expect(fs.statSync(file).mode & 0o777).toBe(0o600);
     },
   );
