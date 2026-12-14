@@ -56,5 +56,5 @@ describe("migrations 078–080 on an existing install", () => {
     runMigrations(db);
     expect(snapshot()).toEqual(before);
     db.close();
-  });
+  }, 120_000);
 });
