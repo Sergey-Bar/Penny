@@ -194,6 +194,35 @@ describe("crypto read-only adapter", () => {
     await expect(bad.balances()).rejects.toMatchObject({ code: "unauthorized" });
   });
 
+  it("reports a Kraken outage or rate limit as retryable, not as a refused key", async () => {
+    const kraken = (error: string[]) => mock(() => json({ error })).fn;
+    const credentials = {
+      exchange: "kraken",
+      apiKey: "key",
+      apiSecret: Buffer.from("secret").toString("base64"),
+    };
+    for (const error of [
+      "EService:Unavailable",
+      "EService:Busy",
+      "EAPI:Rate limit exceeded",
+      "EGeneral:Temporary lockout",
+    ]) {
+      const client = new CryptoClient(credentials, kraken([error]));
+      await expect(client.balances()).rejects.toMatchObject({
+        code: "unavailable",
+        retryable: true,
+      });
+    }
+    await expect(
+      new CryptoClient(credentials, kraken(["EGeneral:Permission denied"])).balances(),
+    ).rejects.toMatchObject({ code: "unauthorized", retryable: false });
+
+    // The sync job retries a retryable failure; a refused key is not retried.
+    const outage = kraken(["EService:Unavailable"]);
+    const result = await connectCrypto(1, credentials, new Date(), outage);
+    expect(result).toMatchObject({ success: false, retryable: true });
+  });
+
   it("reports Kraken's NANO balance as XNO, the ticker Binance uses", async () => {
     const client = new CryptoClient(
       { exchange: "kraken", apiKey: "key", apiSecret: Buffer.from("secret").toString("base64") },

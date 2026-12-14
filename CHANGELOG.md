@@ -2,6 +2,26 @@
 
 All notable changes to Penny. Versions follow [Semantic Versioning](https://semver.org/); dates are Israel time.
 
+## [3.0.3] - 2026-12-14
+
+**The short version.** Patch for Kraken. A temporary service outage or rate limit is now retried
+instead of telling the user their key was refused.
+
+### Fixed
+
+- Kraken returns HTTP 200 with an `error` list. `EService:*`, `EAPI:Rate limit exceeded`,
+  `EGeneral:Temporary lockout` and `EGeneral:Internal error` now raise `unavailable` with
+  `retryable: true`, so the sync job retries instead of setting `noRetry`. `EAPI:Invalid key`,
+  `EAPI:Invalid signature`, `EGeneral:Permission denied` and the other key errors stay
+  `unauthorized` and are not retried.
+
+### Notes
+
+- No schema or migration changes.
+- v3.0.0-v3.0.2 remain published; 3.0.3 is the recommended bug-fix patch.
+- External signing, penetration testing, legal review, native Russian review, devices/beta,
+  Open Banking, store submission and PITR remain open in `docs/qa/v3.0-release.md`.
+
 ## [3.0.2] - 2026-12-14
 
 **The short version.** Patch for Coinbase balances. Funds reserved by open orders are part of the
