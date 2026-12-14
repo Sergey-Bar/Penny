@@ -121,6 +121,42 @@ describe("crypto read-only adapter", () => {
     expect(stuck.calls.length).toBe(2);
   });
 
+  it("counts Coinbase funds on hold in open orders with the available balance", async () => {
+    const client = new CryptoClient(
+      {
+        exchange: "coinbase",
+        apiKey: "key",
+        apiSecret: "secret",
+        baseUrl: "https://coinbase.test",
+      },
+      mock(() =>
+        json({
+          accounts: [
+            {
+              currency: "BTC",
+              available_balance: { currency: "BTC", value: "0.25" },
+              hold: { currency: "BTC", value: "0.15" },
+            },
+            {
+              currency: "ETH",
+              available_balance: { currency: "ETH", value: "0" },
+              hold: { currency: "ETH", value: "2" },
+            },
+            {
+              currency: "SOL",
+              available_balance: { currency: "SOL", value: "0" },
+              hold: { currency: "SOL", value: "0" },
+            },
+          ],
+        }),
+      ).fn,
+    );
+    await expect(client.balances()).resolves.toEqual([
+      { asset: "BTC", amount: 0.4 },
+      { asset: "ETH", amount: 2 },
+    ]);
+  });
+
   it("rejects a Coinbase page that says has_next but gives no cursor", async () => {
     const { fn, calls } = mock(() =>
       json({

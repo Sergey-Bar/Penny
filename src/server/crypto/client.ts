@@ -165,10 +165,11 @@ export class CryptoClient {
     return accounts
       .map((row) => record(row))
       .map((row) => {
+        // Funds reserved by open orders sit in `hold`, outside `available_balance`; both are owned.
         const available = record(row.available_balance);
         return {
           asset: String(available.currency ?? row.currency ?? ""),
-          amount: num(available.value),
+          amount: num(available.value) + num(record(row.hold).value),
         };
       })
       .filter((row) => row.asset && row.amount !== 0);

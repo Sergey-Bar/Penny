@@ -2,7 +2,7 @@
 
 **Branch:** `main` · **Date:** 2026-12-14.
 **Not a market GA:** v3.0.0 is published as the final self-hosted/PWA engineering release, and
-3.0.1 is the current bug-fix patch. The tag is SSH-signed and GitHub-verified. External signing,
+3.0.2 is the current bug-fix patch. The tag is SSH-signed and GitHub-verified. External signing,
 penetration testing, legal review, native Russian review, real devices and beta evidence remain
 open in `docs/qa/v3.0-release.md`.
 
@@ -10,11 +10,11 @@ open in `docs/qa/v3.0-release.md`.
 
 | Gate                                       | Result                                                                                                                     |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `npm run qa:all`                           | pass on the v3.0.1 candidate                                                                                               |
+| `npm run qa:all`                           | pass on the v3.0.2 candidate                                                                                               |
 | `npm run test:v3`                          | PostgreSQL 17: schema, RLS incl. push, ETL v2.0/v2.1, 100k/1M, crash/resume, repositories, sync, upgrade, pg restore drill |
 | `npm run restore:v3`                       | real `pg_dump -Fc` / `pg_restore` into a fresh database with counts, checksums and RLS                                     |
 | `npm run build`                            | Next production build includes `/v3`, `/v3/money`, `/v3/planning` and `/share`                                             |
-| `npm run check:release`                    | v3.0.1 contract: package, lock, sonar, ROADMAP, CHANGELOG and website agree                                                |
+| `npm run check:release`                    | v3.0.2 contract: package, lock, sonar, ROADMAP, CHANGELOG and website agree                                                |
 | `npm run check:docs` / `check:docs-parity` | every link and bilingual heading pair resolves                                                                             |
 | `npm run check:architecture`               | 0 cycles and 0 layer violations                                                                                            |
 
@@ -39,7 +39,7 @@ open in `docs/qa/v3.0-release.md`.
   Push delivery drops 404/410 endpoints, only accepts known push providers, caps the fan-out per
   workspace, rate-limits subscribe/test, runs the VAPID file at 0600 and never puts amounts or
   account names in the payload. The offline mutation queue remains open.
-- **Release contract:** app and workspace packages are at `3.0.1`; `docs/qa/v3.0-release.md` is the
+- **Release contract:** app and workspace packages are at `3.0.2`; `docs/qa/v3.0-release.md` is the
   single skip register and explicitly withholds the GA tag.
 - **Desktop Embedded Postgres:** the Windows installer bundles PostgreSQL 17.12, owns the cluster
   under the per-user data folder, starts it on loopback, applies the v3 schema before serving and
@@ -96,7 +96,7 @@ and legal evidence is still required before a market GA. No tag or release is cl
 3. Run the macOS DMG on Apple Silicon and Intel machines. The package now ships both
    `darwin-arm64` and `darwin-x64` PostgreSQL payloads, but a real-Mac smoke is still required
    before claiming macOS support; if it fails, ship Windows-only and document macOS as source/Docker.
-4. Complete the penetration test, privacy/legal review and native Russian review, then tag v3.0.1
+4. Complete the penetration test, privacy/legal review and native Russian review, then tag v3.0.2
    from the release workflow with its SBOM, checksums and evidence.
 5. Run a patch release only after the signed tag exists; never reuse a v3.0.0 tag. See
    `docs/v3/final-release.md`.

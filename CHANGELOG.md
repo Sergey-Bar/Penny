@@ -2,6 +2,25 @@
 
 All notable changes to Penny. Versions follow [Semantic Versioning](https://semver.org/); dates are Israel time.
 
+## [3.0.2] - 2026-12-14
+
+**The short version.** Patch for Coinbase balances. Funds reserved by open orders are part of the
+holding and now sync with the available balance.
+
+### Fixed
+
+- The Coinbase reader adds `hold` to `available_balance` for each account. A coin fully reserved by
+  an open limit order is no longer dropped as a zero balance, and a wallet no longer under-reports
+  the amount it owns. The existing zero-balance filter still drops an account whose available and
+  held amounts are both zero.
+
+### Notes
+
+- No schema or migration changes.
+- v3.0.0 and v3.0.1 remain published; 3.0.2 is the recommended bug-fix patch.
+- External signing, penetration testing, legal review, native Russian review, devices/beta,
+  Open Banking, store submission and PITR remain open in `docs/qa/v3.0-release.md`.
+
 ## [3.0.1] - 2026-12-14
 
 **The short version.** Recommended patch for 3.0.0. Coinbase wallets with more than one page of
