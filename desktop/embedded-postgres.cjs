@@ -8,10 +8,10 @@ const { spawnSync } = require("node:child_process");
 
 const LOG_ROTATE_BYTES = 5 * 1024 * 1024;
 
-function resolveBinDir(resourcesPath, platform = process.platform) {
+function resolveBinDir(resourcesPath, platform = process.platform, arch = process.arch) {
   const candidates = [
+    path.join(resourcesPath, "postgres", `${platform}-${arch}`, "bin"),
     path.join(resourcesPath, "postgres", "bin"),
-    path.join(resourcesPath, "postgres", `${platform}-${process.arch}`, "bin"),
   ];
   return (
     candidates.find((candidate) =>

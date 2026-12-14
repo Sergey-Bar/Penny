@@ -5,7 +5,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 const require = createRequire(import.meta.url);
-const { createEmbeddedPostgres } = require("../desktop/embedded-postgres.cjs") as {
+const { createEmbeddedPostgres, resolveBinDir } = require("../desktop/embedded-postgres.cjs") as {
   createEmbeddedPostgres: (options: {
     resourcesPath: string;
     dataRoot: string;
@@ -16,6 +16,7 @@ const { createEmbeddedPostgres } = require("../desktop/embedded-postgres.cjs") a
     stop: () => void;
     dataDir: string;
   };
+  resolveBinDir: (resourcesPath: string, platform?: string, arch?: string) => string | null;
 };
 
 function fixture(platform: "win32" | "linux") {
@@ -34,6 +35,21 @@ function fixture(platform: "win32" | "linux") {
 }
 
 describe("embedded PostgreSQL", () => {
+  it("prefers the matching OS-arch PostgreSQL payload in a macOS bundle", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "penny-embedded-arch-"));
+    const resources = path.join(root, "resources");
+    for (const dir of ["postgres/bin", "postgres/darwin-arm64/bin", "postgres/darwin-x64/bin"]) {
+      fs.mkdirSync(path.join(resources, dir), { recursive: true });
+      fs.writeFileSync(path.join(resources, dir, "initdb"), "");
+    }
+    expect(resolveBinDir(resources, "darwin", "arm64")).toBe(
+      path.join(resources, "postgres", "darwin-arm64", "bin"),
+    );
+    expect(resolveBinDir(resources, "darwin", "x64")).toBe(
+      path.join(resources, "postgres", "darwin-x64", "bin"),
+    );
+  });
+
   it("puts the password file outside initdb's empty directory", async () => {
     const f = fixture("win32");
     const pg = createEmbeddedPostgres({

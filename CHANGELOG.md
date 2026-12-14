@@ -82,7 +82,8 @@ penetration test, legal, Russian native review, devices and beta remain open in
 - 179 legacy SQLite call sites are not ported; they stay on the v2.2 rollback runtime.
 - Planning engines use manual inputs, not real pension/tax/household data.
 - The offline mutation queue and live upgrade hooks are not in this release.
-- macOS PostgreSQL binaries are not verified here; the DMG must not be published until they are.
+- macOS PostgreSQL binaries are not verified on a real Mac; the DMG packages both arm64 and x64
+  payloads, but the installer must be smoke-tested before claiming macOS support.
 - PITR is operator-owned: Penny ships a dump/restore drill, not a point-in-time recovery service.
 - Signed installers, notarization, penetration testing, legal/privacy review, native Russian review,
   real devices, Open Banking contracts, store submission and beta evidence remain open.

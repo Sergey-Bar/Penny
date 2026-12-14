@@ -33,8 +33,15 @@ fs.cpSync(
   path.join(standalone, "packages", "db", "migrations-postgres"),
   { recursive: true },
 );
-if (!fs.existsSync(path.join(root, "desktop", "postgres", "bin"))) {
-  throw new Error("desktop/postgres/bin is missing; run node scripts/fetch-postgres.mjs first");
+if (
+  !fs.existsSync(path.join(root, "desktop", "postgres", "bin")) &&
+  !fs.existsSync(
+    path.join(root, "desktop", "postgres", `${process.platform}-${process.arch}`, "bin"),
+  )
+) {
+  throw new Error(
+    "desktop/postgres binaries are missing; run node scripts/fetch-postgres.mjs first",
+  );
 }
 
 // Tracing can miss data files the server-external packages load at runtime (e.g. playwright-core/browsers.json),
