@@ -2,6 +2,32 @@
 
 All notable changes to Penny. Versions follow [Semantic Versioning](https://semver.org/); dates are Israel time.
 
+## [3.0.1] - 2026-12-14
+
+**The short version.** Recommended patch for 3.0.0. Coinbase wallets with more than one page of
+accounts now sync every holding, and the release image, full route tier and both macOS PostgreSQL
+payloads are fixed.
+
+### Fixed
+
+- Coinbase Advanced Trade accounts are read to the last page (`limit=250` plus the `cursor` loop),
+  so a wallet with more than 49 accounts no longer loses every coin after the first page. A missing
+  or repeated cursor fails with `bad_response` instead of hanging or looping.
+- The release Docker image builds from a clean checkout: the four workspace manifests are copied
+  before `npm ci`, so `@penny/core` and `@penny/db` link correctly.
+- `/settings/notifications` and the five v3 hub fallbacks each render one H1 under the full route
+  tier; the duplicate settings heading and the missing `consumerRights.links.tax`/`pension` labels
+  are fixed.
+- macOS DMGs package both `darwin-arm64` and `darwin-x64` PostgreSQL payloads, and the release
+  workflow checks both before upload. A real-Mac smoke remains an external item.
+
+### Notes
+
+- No schema or migration changes since 3.0.0.
+- v3.0.0 remains the PostgreSQL/PWA release; 3.0.1 is the recommended bug-fix patch.
+- External signing, penetration testing, legal review, native Russian review, devices/beta,
+  Open Banking, store submission and PITR remain open in `docs/qa/v3.0-release.md`.
+
 ## [3.0.0] - 2026-12-14
 
 **The short version.** Penny 3.0 is the PostgreSQL + PWA generation: a fresh v3 install, household
