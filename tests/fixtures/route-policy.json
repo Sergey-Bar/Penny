@@ -2046,6 +2046,27 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/v3/push/config": {
+    "methods": ["GET"],
+    "roles": { "GET": ["admin", "editor", "viewer"] },
+    "workspaceScoped": false,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/push/subscribe": {
+    "methods": ["POST", "DELETE"],
+    "roles": { "POST": ["editor"], "DELETE": ["editor"] },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/push/test": {
+    "methods": ["POST"],
+    "roles": { "POST": ["editor"] },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/v3/health": {
     "methods": ["GET"],
     "roles": {

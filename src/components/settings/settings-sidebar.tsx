@@ -16,6 +16,7 @@ import {
   HeartHandshake,
   Lock,
   Accessibility,
+  Bell,
   ChevronRight,
   PanelLeftClose,
   PanelLeftOpen,
@@ -139,6 +140,12 @@ export const SETTINGS_GROUPS: NavGroup[] = [
         labelKey: "syncLogs",
         Icon: ScrollText,
         match: (p) => p.startsWith("/settings/sync-logs"),
+      },
+      {
+        href: "/settings/notifications",
+        labelKey: "notifications",
+        Icon: Bell,
+        match: (p) => p.startsWith("/settings/notifications"),
       },
       {
         href: "/settings/legacy",

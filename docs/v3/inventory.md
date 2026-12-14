@@ -14,9 +14,9 @@ by hand. `npm run check:v3:inventory` fails when the committed copy is stale.
 | Views | 4 |
 | Triggers | 8 |
 | Indexes | 139 |
-| API route files | 228 |
-| API methods | DELETE 49 · GET 159 · PATCH 23 · POST 120 · PUT 20 |
-| Pages | 125 |
+| API route files | 231 |
+| API methods | DELETE 50 · GET 160 · PATCH 23 · POST 122 · PUT 20 |
+| Pages | 126 |
 | Thin redirect pages | 9 |
 | Navigation hrefs | 52 |
 
@@ -374,7 +374,7 @@ routes that expose more than one method.
 | `/api/transactions` | 17 |
 | `/api/trash` | 1 |
 | `/api/update` | 1 |
-| `/api/v3` | 17 |
+| `/api/v3` | 20 |
 | `/api/vault` | 2 |
 | `/api/wellbeing` | 1 |
 | `/api/workspaces` | 3 |
@@ -599,6 +599,9 @@ routes that expose more than one method.
 | `/api/v3/pip` | GET |
 | `/api/v3/plan` | GET |
 | `/api/v3/plan/budget` | POST |
+| `/api/v3/push/config` | GET |
+| `/api/v3/push/subscribe` | DELETE, POST |
+| `/api/v3/push/test` | POST |
 | `/api/v3/today` | GET |
 | `/api/v3/transactions` | GET |
 | `/api/v3/transactions/[id]/approve` | POST |
@@ -712,6 +715,7 @@ routes that expose more than one method.
 | `/settings/household` | `src/app/settings/household/page.tsx` |  |
 | `/settings/language` | `src/app/settings/language/page.tsx` |  |
 | `/settings/legacy` | `src/app/settings/legacy/page.tsx` |  |
+| `/settings/notifications` | `src/app/settings/notifications/page.tsx` |  |
 | `/settings/payees` | `src/app/settings/payees/page.tsx` |  |
 | `/settings/pip` | `src/app/settings/pip/page.tsx` |  |
 | `/settings/privacy` | `src/app/settings/privacy/page.tsx` |  |

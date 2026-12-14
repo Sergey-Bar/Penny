@@ -3391,11 +3391,11 @@
     ]
   },
   "api": {
-    "routeCount": 228,
+    "routeCount": 231,
     "methods": {
-      "GET": 159,
-      "POST": 120,
-      "DELETE": 49,
+      "GET": 160,
+      "POST": 122,
+      "DELETE": 50,
       "PATCH": 23,
       "PUT": 20
     },
@@ -5044,6 +5044,28 @@
         ]
       },
       {
+        "route": "/api/v3/push/config",
+        "file": "src/app/api/v3/push/config/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/push/subscribe",
+        "file": "src/app/api/v3/push/subscribe/route.ts",
+        "methods": [
+          "DELETE",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/push/test",
+        "file": "src/app/api/v3/push/test/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
         "route": "/api/v3/today",
         "file": "src/app/api/v3/today/route.ts",
         "methods": [
@@ -5142,7 +5164,7 @@
     ]
   },
   "pages": {
-    "pageCount": 125,
+    "pageCount": 126,
     "redirectCount": 9,
     "pages": [
       {
@@ -5899,6 +5921,14 @@
       {
         "route": "/settings/legacy",
         "file": "src/app/settings/legacy/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/settings/notifications",
+        "file": "src/app/settings/notifications/page.tsx",
         "redirect": null,
         "redirects": [],
         "redirectOnly": false,

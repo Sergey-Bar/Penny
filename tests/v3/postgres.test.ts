@@ -75,11 +75,12 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
       "0006_sync.sql",
       "0007_sync_versions.sql",
       "0008_timestamp_bigint.sql",
+      "0009_push_subscriptions.sql",
     ]);
 
     const second = await runPostgresMigrations(client);
     expect(second.applied).toEqual([]);
-    expect(second.skipped).toHaveLength(8);
+    expect(second.skipped).toHaveLength(9);
   });
 
   it("creates the frozen surface plus v3 bookkeeping", async () => {
@@ -87,7 +88,7 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
       `SELECT count(*)::text AS n FROM information_schema.tables
         WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`,
     );
-    expect(Number(tables?.n)).toBe(128);
+    expect(Number(tables?.n)).toBe(129);
     const views = await client.get<{ n: string }>(
       "SELECT count(*)::text AS n FROM information_schema.views WHERE table_schema = 'public'",
     );
@@ -99,7 +100,7 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
     const policies = await client.get<{ n: string }>(
       "SELECT count(*)::text AS n FROM pg_policies WHERE schemaname = 'public'",
     );
-    expect(Number(policies?.n)).toBe(101);
+    expect(Number(policies?.n)).toBe(102);
   });
 
   it("uses numeric money, boolean flags, a generated personal amount and deferrable FKs", async () => {
