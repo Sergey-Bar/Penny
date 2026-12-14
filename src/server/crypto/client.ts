@@ -201,11 +201,14 @@ export class CryptoClient {
         body,
       }),
     );
-    if (Array.isArray(payload.error) && payload.error.length > 0)
-      throw new CryptoError(
-        "unauthorized",
-        `Kraken refused the key: ${redact(payload.error.join(", "))}`,
-      );
+    if (Array.isArray(payload.error) && payload.error.length > 0) {
+      const errors = payload.error.map(String);
+      const detail = redact(errors.join(", "));
+      // An outage or a rate limit says nothing about the key, and a later sync can succeed.
+      if (errors.every((error) => KRAKEN_TRANSIENT.test(error)))
+        throw new CryptoError("unavailable", `Kraken is unavailable right now: ${detail}`, true);
+      throw new CryptoError("unauthorized", `Kraken refused the key: ${detail}`);
+    }
     // Spot, staked and earning balances of a coin come under separate codes; one row per coin.
     const totals = new Map<string, number>();
     for (const [code, value] of Object.entries(record(payload.result))) {
@@ -217,6 +220,15 @@ export class CryptoClient {
       .filter((row) => row.amount !== 0);
   }
 }
+
+/**
+ * Kraken answers HTTP 200 with an error list. These errors come from Kraken's side or from
+ * request pacing (EService:Unavailable, EService:Busy, EAPI:Rate limit exceeded,
+ * EGeneral:Temporary lockout, EGeneral:Internal error); the rest (EAPI:Invalid key,
+ * EGeneral:Permission denied ...) need the user to act.
+ */
+const KRAKEN_TRANSIENT =
+  /^(EService:|EAPI:Rate limit exceeded|EGeneral:Temporary lockout|EGeneral:Internal error)/;
 
 const KRAKEN_ALIASES: Record<string, string> = {
   XXBT: "BTC",
