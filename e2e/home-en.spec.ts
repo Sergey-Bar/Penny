@@ -354,6 +354,93 @@ test("the download sheet leads with this machine's file, in English", async ({ p
   await expect(dialog.locator(".download-others")).toHaveText("Other systems");
 });
 
+test("the download sheet picks the Intel Mac file when Chromium reports x86", async ({ page }) => {
+  await mockLatestRelease(page);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "userAgentData", {
+      get: () => ({
+        platform: "macOS",
+        getHighEntropyValues: async () => ({ architecture: "x86" }),
+      }),
+    });
+    Object.defineProperty(navigator, "platform", { get: () => "MacIntel" });
+  });
+  await page.goto(PAGE);
+  await page.waitForLoadState("networkidle");
+  await page.locator(".ch-1 .start-go").hover();
+  await page.locator(".ch-1 .opt-download").click();
+  const card = page.locator("#download-dialog .download-option.is-recommended");
+  await expect(card).toHaveAttribute("data-os", "mac");
+  await expect(card).toHaveAttribute("data-arch", "x64");
+  await expect(card.locator(".download-rec")).toHaveText("Right for your computer");
+  await expect(card.locator(".download-meta")).toHaveText("v1.2.0 · x64");
+});
+
+test("the download sheet calls Apple silicon the common Mac build when the chip is hidden", async ({
+  page,
+}) => {
+  await mockLatestRelease(page);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "userAgentData", { get: () => undefined });
+    Object.defineProperty(navigator, "platform", { get: () => "MacIntel" });
+  });
+  await page.goto(PAGE);
+  await page.waitForLoadState("networkidle");
+  await page.locator(".ch-1 .start-go").hover();
+  await page.locator(".ch-1 .opt-download").click();
+  const card = page.locator("#download-dialog .download-option.is-recommended");
+  await expect(card).toHaveAttribute("data-os", "mac");
+  await expect(card).toHaveAttribute("data-arch", "arm64");
+  await expect(card.locator(".download-rec")).toHaveText("Most Macs");
+  await expect(card.locator(".download-cta")).toHaveText("Download for macOS");
+});
+
+test("the install sheet puts the matching Mac chip first when the browser exposes it", async ({
+  page,
+}) => {
+  await mockLatestRelease(page);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "userAgentData", {
+      get: () => ({
+        platform: "macOS",
+        getHighEntropyValues: async () => ({ architecture: "x86" }),
+      }),
+    });
+    Object.defineProperty(navigator, "platform", { get: () => "MacIntel" });
+  });
+  await page.goto("/en/install.html");
+  await page.waitForLoadState("networkidle");
+  await page.locator("[data-download-open]:visible").first().click();
+  await expect
+    .poll(() =>
+      page.locator("#download-dialog .download-option").first().getAttribute("data-download-file"),
+    )
+    .toBe("mac-x64");
+});
+
+async function mockLatestRelease(page: Page) {
+  const dl = "https://github.com/Sergey-Bar/Penny/releases/download/v1.2.0/";
+  await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases/latest", (r) =>
+    r.fulfill({
+      json: {
+        tag_name: "v1.2.0",
+        assets: [
+          "Penny-Setup-1.2.0.exe",
+          "Penny-1.2.0-arm64.dmg",
+          "Penny-1.2.0-x64.dmg",
+          "SHA256SUMS.txt",
+        ].map((name) => ({
+          name,
+          browser_download_url: dl + name,
+        })),
+      },
+    }),
+  );
+  await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases/tags/**", (r) =>
+    r.fulfill({ json: { assets: [] } }),
+  );
+}
+
 test("motion controls: English labels, pause holds a demo, restart plays it again", async ({
   page,
 }) => {

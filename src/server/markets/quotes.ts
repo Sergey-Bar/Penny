@@ -49,8 +49,14 @@ export function parseChart(symbol: string, json: unknown, now = israelNoon()): Q
   const prevClose = closes.length >= 2 ? closes[closes.length - 2] : null;
   const yearStart = new Date(now.getFullYear(), 0, 1).getTime();
   const firstThisYear = points.findIndex((p) => p.t >= yearStart);
-  // The last close before 1 Jan is the YTD base.
-  const ytdBase = firstThisYear > 0 ? closes[firstThisYear - 1] : (closes[0] ?? null);
+  // The last close before 1 Jan is the YTD base. Until the year's first session (1 Jan and the
+  // days after it before markets open) every close is from last year, so the base is the latest.
+  const ytdBase =
+    firstThisYear > 0
+      ? closes[firstThisYear - 1]
+      : firstThisYear < 0
+        ? (closes.at(-1) ?? null)
+        : (closes[0] ?? null);
   const change = (base: number | null) => (base ? price / base - 1 : null);
   const step = Math.max(1, Math.floor(closes.length / 52));
 

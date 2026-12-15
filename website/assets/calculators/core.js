@@ -1,8 +1,8 @@
-define("lib/calculators/types", ["require", "exports"], function (require, exports) {
+define("src/lib/calculators/types", ["require", "exports"], function (require, exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
 });
-define("lib/il-defaults", ["require", "exports"], function (require, exports) {
+define("packages/core/src/il", ["require", "exports"], function (require, exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.IL = void 0;
@@ -43,6 +43,10 @@ define("lib/il-defaults", ["require", "exports"], function (require, exports) {
         creditPointMonthly: 242,
         /** Tax on real capital gains for an individual (Ordinance §91); 30% for a substantial shareholder. */
         capitalGainsTax: 0.25,
+        /** Additional 3% surtax on annual income above ₪721,560 (2026). Apply once, after the base tax. */
+        surtax: { thresholdAnnual: 721_560, rate: 0.03 },
+        /** The 10% flat track on gross residential rent (Income Tax Ordinance §122). */
+        rentalFlatRate: 0.1,
         /** Legal caps on pension fees, % from deposits / % of balance. */
         pensionFeeCap: { deposit: 6, balance: 0.5 },
         /** Years back a tax refund can be claimed (form 135). */
@@ -202,7 +206,13 @@ define("lib/il-defaults", ["require", "exports"], function (require, exports) {
         severanceExemptPerYear: 13_750,
     };
 });
-define("lib/project-balance", ["require", "exports"], function (require, exports) {
+define("src/lib/il-defaults", ["require", "exports", "packages/core/src/il"], function (require, exports, il_1) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.IL = void 0;
+    Object.defineProperty(exports, "IL", { enumerable: true, get: function () { return il_1.IL; } });
+});
+define("src/lib/project-balance", ["require", "exports"], function (require, exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.projectBalance = projectBalance;
@@ -217,7 +227,7 @@ define("lib/project-balance", ["require", "exports"], function (require, exports
         return b;
     }
 });
-define("lib/kids", ["require", "exports", "lib/il-defaults", "lib/project-balance"], function (require, exports, il_defaults_1, project_balance_1) {
+define("src/lib/kids", ["require", "exports", "src/lib/il-defaults", "src/lib/project-balance"], function (require, exports, il_defaults_1, project_balance_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.KID_TRACKS = exports.STATE_MONTHLY_PER_CHILD = void 0;
@@ -333,7 +343,7 @@ define("lib/kids", ["require", "exports", "lib/il-defaults", "lib/project-balanc
     }
 });
 // Shared by server and client: no server-only imports here.
-define("lib/dates", ["require", "exports"], function (require, exports) {
+define("src/lib/dates", ["require", "exports"], function (require, exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.toLocalISODate = toLocalISODate;
@@ -418,7 +428,7 @@ define("lib/dates", ["require", "exports"], function (require, exports) {
         return new Date(y, m - 1, d, 12);
     }
 });
-define("lib/balance-forecast", ["require", "exports", "lib/dates"], function (require, exports, dates_1) {
+define("src/lib/balance-forecast", ["require", "exports", "src/lib/dates"], function (require, exports, dates_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.addDays = void 0;
@@ -660,7 +670,7 @@ define("lib/balance-forecast", ["require", "exports", "lib/dates"], function (re
         return (n) => (n >= hi && n > lo ? 2 : n >= lo && n > sorted[0] ? 1 : 0);
     }
 });
-define("lib/finance-period", ["require", "exports", "lib/balance-forecast"], function (require, exports, balance_forecast_1) {
+define("src/lib/finance-period", ["require", "exports", "src/lib/balance-forecast"], function (require, exports, balance_forecast_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.isRolloverRule = exports.ROLLOVER_RULES = void 0;
@@ -940,7 +950,7 @@ define("lib/finance-period", ["require", "exports", "lib/balance-forecast"], fun
  * the same hue at stepped lightness (plus a small hue nudge after six), so siblings stay
  * distinguishable but read as one family. Pure, shared by the server and the client.
  */
-define("lib/category-colors", ["require", "exports"], function (require, exports) {
+define("src/lib/category-colors", ["require", "exports"], function (require, exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.hexToOklch = hexToOklch;
@@ -1001,7 +1011,7 @@ define("lib/category-colors", ["require", "exports"], function (require, exports
         return Array.from({ length: count }, (_, i) => childColor(parentHex, i));
     }
 });
-define("lib/pet-skins", ["require", "exports"], function (require, exports) {
+define("src/lib/pet-skins", ["require", "exports"], function (require, exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.SKIN_VARIANTS = exports.PET_SKIN_LOOKS = void 0;
@@ -1253,7 +1263,7 @@ define("lib/pet-skins", ["require", "exports"], function (require, exports) {
     };
 });
 /** Pocket Pal: a small household pet whose mood comes from the finances. Pure. */
-define("lib/pet", ["require", "exports", "lib/category-colors", "lib/pet-skins"], function (require, exports, category_colors_1, pet_skins_1) {
+define("src/lib/pet", ["require", "exports", "src/lib/category-colors", "src/lib/pet-skins"], function (require, exports, category_colors_1, pet_skins_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.PET_ACTION = exports.PET_COLORS = exports.PET_SKINS = exports.PET_SIZES = exports.petToday = exports.petNeedsCare = exports.petTodo = exports.petKey = void 0;
@@ -1399,7 +1409,7 @@ define("lib/pet", ["require", "exports", "lib/category-colors", "lib/pet-skins"]
         caring: "inspect",
     };
 });
-define("lib/plan", ["require", "exports", "lib/kids", "lib/finance-period", "lib/pet", "lib/project-balance"], function (require, exports, kids_1, finance_period_1, pet_1, project_balance_2) {
+define("src/lib/plan", ["require", "exports", "src/lib/kids", "src/lib/finance-period", "src/lib/pet", "src/lib/project-balance"], function (require, exports, kids_1, finance_period_1, pet_1, project_balance_2) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.DEFAULT_PLAN = exports.EMPTY_PROFILE = exports.HOME_STYLES = exports.CLASS_OF = exports.ALLOCATION_CLASSES = exports.GOAL_COLORS = exports.BENCHMARK_FEES = exports.projectBalance = void 0;
@@ -1595,7 +1605,7 @@ define("lib/plan", ["require", "exports", "lib/kids", "lib/finance-period", "lib
         };
     }
 });
-define("lib/tools", ["require", "exports", "lib/plan", "lib/il-defaults"], function (require, exports, plan_1, il_defaults_2) {
+define("src/lib/tools", ["require", "exports", "src/lib/plan", "src/lib/il-defaults"], function (require, exports, plan_1, il_defaults_2) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.CAPITAL_GAINS_TAX = void 0;
@@ -1754,7 +1764,7 @@ define("lib/tools", ["require", "exports", "lib/plan", "lib/il-defaults"], funct
         return { net, gain: net - amount };
     }
 });
-define("lib/calculators", ["require", "exports", "lib/tools"], function (require, exports, tools_1) {
+define("src/lib/calculators", ["require", "exports", "src/lib/tools"], function (require, exports, tools_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.RENO_COSTS = exports.CALC_SLUGS = void 0;
@@ -1929,7 +1939,7 @@ define("lib/calculators", ["require", "exports", "lib/tools"], function (require
         };
     }
 });
-define("lib/net-salary", ["require", "exports", "lib/il-defaults"], function (require, exports, il_defaults_3) {
+define("src/lib/net-salary", ["require", "exports", "src/lib/il-defaults"], function (require, exports, il_defaults_3) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.bracketTax = bracketTax;
@@ -1973,7 +1983,7 @@ define("lib/net-salary", ["require", "exports", "lib/il-defaults"], function (re
     }
 });
 // Household profile and life events — stored as one JSON workspace setting.
-define("lib/household", ["require", "exports"], function (require, exports) {
+define("src/lib/household", ["require", "exports"], function (require, exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.EMPTY_HOUSEHOLD = exports.HARD_EVENTS = exports.LIFE_EVENTS = exports.HOUSEHOLD_STRUCTURES = exports.RELATIONSHIP_STATUSES = exports.MONEY_STYLES = exports.INCOME_SHAPES = exports.MEMBER_ROLES = void 0;
@@ -2152,7 +2162,7 @@ define("lib/household", ["require", "exports"], function (require, exports) {
         return structure ? STRUCTURE_CHECKS[structure] : [];
     }
 });
-define("lib/tax-benefits", ["require", "exports", "lib/il-defaults", "lib/net-salary", "lib/household"], function (require, exports, il_defaults_4, net_salary_1, household_1) {
+define("src/lib/tax-benefits", ["require", "exports", "src/lib/il-defaults", "src/lib/net-salary", "src/lib/household"], function (require, exports, il_defaults_4, net_salary_1, household_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.FORM_135_URL = exports.CREDIT_STRUCTURES = void 0;
@@ -2374,7 +2384,7 @@ define("lib/tax-benefits", ["require", "exports", "lib/il-defaults", "lib/net-sa
         };
     }
 });
-define("lib/calculators/util", ["require", "exports"], function (require, exports) {
+define("src/lib/calculators/util", ["require", "exports"], function (require, exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.money = exports.n = void 0;
@@ -2390,7 +2400,7 @@ define("lib/calculators/util", ["require", "exports"], function (require, export
     });
     exports.money = money;
 });
-define("lib/calculators/savings", ["require", "exports", "lib/calculators", "lib/plan", "lib/tax-benefits", "lib/calculators/util"], function (require, exports, calculators_1, plan_2, tax_benefits_1, util_1) {
+define("src/lib/calculators/savings", ["require", "exports", "src/lib/calculators", "src/lib/plan", "src/lib/tax-benefits", "src/lib/calculators/util"], function (require, exports, calculators_1, plan_2, tax_benefits_1, util_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.capitalLossOffset = exports.goal = exports.inflationCalculator = exports.fees = exports.compound = void 0;
@@ -2724,7 +2734,7 @@ define("lib/calculators/savings", ["require", "exports", "lib/calculators", "lib
         },
     };
 });
-define("lib/calculators/loans", ["require", "exports", "lib/plan", "lib/calculators", "lib/calculators/util"], function (require, exports, plan_3, calculators_2, util_2) {
+define("src/lib/calculators/loans", ["require", "exports", "src/lib/plan", "src/lib/calculators", "src/lib/calculators/util"], function (require, exports, plan_3, calculators_2, util_2) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.leaseBuy = exports.credit = exports.mortgageCalculator = exports.loanCalculator = void 0;
@@ -3034,7 +3044,7 @@ define("lib/calculators/loans", ["require", "exports", "lib/plan", "lib/calculat
         },
     };
 });
-define("lib/calculators/income", ["require", "exports", "lib/calculators", "lib/il-defaults", "lib/net-salary", "lib/calculators/util"], function (require, exports, calculators_3, il_defaults_5, net_salary_2, util_3) {
+define("src/lib/calculators/income", ["require", "exports", "src/lib/calculators", "src/lib/il-defaults", "src/lib/net-salary", "src/lib/calculators/util"], function (require, exports, calculators_3, il_defaults_5, net_salary_2, util_3) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.budget = exports.net = void 0;
@@ -3162,7 +3172,7 @@ define("lib/calculators/income", ["require", "exports", "lib/calculators", "lib/
     };
 });
 /** Financial independence math, after HaExolidit's "עד מתי?!", "חיסכון אגרסיבי" and "הרכב כמגרסה" sheets. */
-define("lib/fi", ["require", "exports"], function (require, exports) {
+define("src/lib/fi", ["require", "exports"], function (require, exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.fiNumber = fiNumber;
@@ -3313,7 +3323,7 @@ define("lib/fi", ["require", "exports"], function (require, exports) {
         return { lean: variant(0.7), regular, fat: variant(1.5), coast };
     }
 });
-define("lib/retirement", ["require", "exports", "lib/tools"], function (require, exports, tools_2) {
+define("src/lib/retirement", ["require", "exports", "src/lib/tools"], function (require, exports, tools_2) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.annuityVsLump = annuityVsLump;
@@ -3389,7 +3399,7 @@ define("lib/retirement", ["require", "exports", "lib/tools"], function (require,
         return notes;
     }
 });
-define("lib/calculators/planning", ["require", "exports", "lib/calculators", "lib/fi", "lib/il-defaults", "lib/retirement", "lib/calculators/util"], function (require, exports, calculators_4, fi_1, il_defaults_6, retirement_1, util_4) {
+define("src/lib/calculators/planning", ["require", "exports", "src/lib/calculators", "src/lib/fi", "src/lib/il-defaults", "src/lib/retirement", "src/lib/calculators/util"], function (require, exports, calculators_4, fi_1, il_defaults_6, retirement_1, util_4) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.severance = exports.annuity = exports.fire = exports.emergency = void 0;
@@ -3719,7 +3729,7 @@ define("lib/calculators/planning", ["require", "exports", "lib/calculators", "li
         },
     };
 });
-define("lib/calculators/registry", ["require", "exports", "lib/calculators/savings", "lib/calculators/loans", "lib/calculators/income", "lib/calculators/planning"], function (require, exports, savings_1, loans_1, income_1, planning_1) {
+define("src/lib/calculators/registry", ["require", "exports", "src/lib/calculators/savings", "src/lib/calculators/loans", "src/lib/calculators/income", "src/lib/calculators/planning"], function (require, exports, savings_1, loans_1, income_1, planning_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.CALCULATOR_SLUGS = exports.CALCULATORS = void 0;
@@ -3755,7 +3765,7 @@ define("lib/calculators/registry", ["require", "exports", "lib/calculators/savin
         return Object.fromEntries(calculator.fields.map((field) => [field.id, field.defaultValue]));
     }
 });
-define("lib/calculators/public", ["require", "exports", "lib/calculators/registry"], function (require, exports, registry_1) {
+define("src/lib/calculators/public", ["require", "exports", "src/lib/calculators/registry"], function (require, exports, registry_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.getCalculator = exports.computeCalculator = exports.CALCULATOR_SLUGS = void 0;

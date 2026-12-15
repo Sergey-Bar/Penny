@@ -4,10 +4,11 @@
     "module": "AMD",
     "moduleResolution": "node",
     "outFile": "website/assets/calculators/core.js",
-    "rootDir": "src",
+    "rootDir": ".",
     "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["src/*"],
+      "@penny/core/il": ["packages/core/src/il.ts"]
     },
     "strict": true,
     "skipLibCheck": true,
