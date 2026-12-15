@@ -57,7 +57,7 @@ function readSchema() {
   db.pragma("foreign_keys = ON");
   const migrations = readMigrations();
   for (const file of migrations) {
-    const sql = fs.readFileSync(path.join(MIGRATIONS_DIR, file), "utf8");
+    const sql = fs.readFileSync(path.join(MIGRATIONS_DIR, file), "utf8").replace(/\r\n/g, "\n");
     db.exec(sql);
   }
 
@@ -298,10 +298,10 @@ const markdown = renderMarkdown(report);
 if (check) {
   const problems = [];
   if (!fs.existsSync(JSON_PATH)) problems.push(`missing ${path.relative(ROOT, JSON_PATH)}`);
-  else if (fs.readFileSync(JSON_PATH, "utf8") !== json)
+  else if (fs.readFileSync(JSON_PATH, "utf8").replace(/\r\n/g, "\n") !== json)
     problems.push("qa/reports/v3-inventory.json is stale");
   if (!fs.existsSync(MD_PATH)) problems.push(`missing ${path.relative(ROOT, MD_PATH)}`);
-  else if (fs.readFileSync(MD_PATH, "utf8") !== markdown)
+  else if (fs.readFileSync(MD_PATH, "utf8").replace(/\r\n/g, "\n") !== markdown)
     problems.push("docs/v3/inventory.md is stale");
   if (problems.length > 0) {
     console.error(`check:v3:inventory: ${problems.join("; ")}`);
