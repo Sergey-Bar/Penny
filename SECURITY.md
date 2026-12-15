@@ -4,6 +4,14 @@ Penny is designed to run **only on your own machine**. The threat model
 below assumes you are not deploying this as a hosted service. If you do
 deploy it, almost none of the assumptions hold.
 
+**Two runtimes (2026-12):** v3 uses PostgreSQL 17 with workspace RLS as the
+`penny_app` role; bank, AI and Telegram secrets are AES-256-GCM envelopes and the
+key stays in the OS keychain or an owner-only file. Penny does not encrypt the
+PostgreSQL files, so the host disk or volume **must** be encrypted. The
+SQLite/SQLCipher asset table below describes the v2.2 rollback runtime that still
+serves the legacy routes. Details: [docs/security.md](docs/security.md) and
+[docs/v3/threat-model.md](docs/v3/threat-model.md).
+
 ## Assets
 
 | Asset              | Location                                   | How it's protected                                                                          |
