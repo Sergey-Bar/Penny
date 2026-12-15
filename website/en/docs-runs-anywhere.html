@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <title>Where Penny runs — Reference · Penny</title>
-<meta name="description" content="Windows and macOS with self-update, an auto-start service, Docker, and a phone on the home network as a PWA.">
+<meta name="description" content="Windows installer with self-update, macOS via source or Docker until the DMG is verified, an auto-start service, Docker, and a phone on the home network as a PWA.">
 <meta property="og:title" content="Where Penny runs — Reference · Penny">
-<meta property="og:description" content="Windows and macOS with self-update, an auto-start service, Docker, and a phone on the home network as a PWA.">
+<meta property="og:description" content="Windows installer with self-update, macOS via source or Docker until the DMG is verified, an auto-start service, Docker, and a phone on the home network as a PWA.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2315141a'/%3E%3Crect x='10' y='11' width='4' height='10' rx='2' fill='white'/%3E%3Crect x='18' y='11' width='4' height='10' rx='2' fill='white'/%3E%3C/svg%3E">
 <link rel="preload" href="../assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme: light)">
@@ -30,10 +30,10 @@
 <meta property="og:image:alt" content="Penny: all your household money, on your computer">
 <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Where Penny runs — Reference · Penny">
-    <meta name="twitter:description" content="Windows and macOS with self-update, an auto-start service, Docker, and a phone on the home network as a PWA.">
+    <meta name="twitter:description" content="Windows installer with self-update, macOS via source or Docker until the DMG is verified, an auto-start service, Docker, and a phone on the home network as a PWA.">
     <meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
     <meta name="twitter:image:alt" content="Where Penny runs — Reference">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Where Penny runs","description":"Windows and macOS with self-update, an auto-start service, Docker, and a phone on the home network as a PWA.","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-runs-anywhere.html","dateModified":"2026-12-13","author":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"publisher":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knowledge center","item":"https://sergey-bar.github.io/Penny/en/docs.html"},{"@type":"ListItem","position":2,"name":"Operations, privacy and troubleshooting","item":"https://sergey-bar.github.io/Penny/en/docs.html#operations"},{"@type":"ListItem","position":3,"name":"Where Penny runs","item":"https://sergey-bar.github.io/Penny/en/docs-runs-anywhere.html"}]},{"@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-runs-anywhere.html","mainEntity":[{"@type":"Question","name":"What is best for most people?","acceptedAnswer":{"@type":"Answer","text":"The Desktop app on Windows or macOS."}},{"@type":"Question","name":"Does Docker keep data after an update?","acceptedAnswer":{"@type":"Answer","text":"Yes, in the penny-data volume. Deleting the volume deletes it."}},{"@type":"Question","name":"Can I use it from my phone?","acceptedAnswer":{"@type":"Answer","text":"Yes, on the home network with an access code. For internet access there is remote access."}},{"@type":"Question","name":"Do I need Node.js for the normal install?","acceptedAnswer":{"@type":"Answer","text":"No. Only for a source install or the service."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Where Penny runs","description":"Windows installer with self-update, macOS via source or Docker until the DMG is verified, an auto-start service, Docker, and a phone on the home network as a PWA.","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-runs-anywhere.html","dateModified":"2026-12-13","author":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"publisher":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knowledge center","item":"https://sergey-bar.github.io/Penny/en/docs.html"},{"@type":"ListItem","position":2,"name":"Operations, privacy and troubleshooting","item":"https://sergey-bar.github.io/Penny/en/docs.html#operations"},{"@type":"ListItem","position":3,"name":"Where Penny runs","item":"https://sergey-bar.github.io/Penny/en/docs-runs-anywhere.html"}]},{"@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-runs-anywhere.html","mainEntity":[{"@type":"Question","name":"What is best for most people?","acceptedAnswer":{"@type":"Answer","text":"The Windows desktop installer; on macOS use source or Docker until the DMG is verified."}},{"@type":"Question","name":"Does Docker keep data after an update?","acceptedAnswer":{"@type":"Answer","text":"Yes, in the penny-data volume. Deleting the volume deletes it."}},{"@type":"Question","name":"Can I use it from my phone?","acceptedAnswer":{"@type":"Answer","text":"Yes, on the home network with an access code. For internet access there is remote access."}},{"@type":"Question","name":"Do I need Node.js for the normal install?","acceptedAnswer":{"@type":"Answer","text":"No. Only for a source install or the service."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -130,7 +130,7 @@
       <div class="dx-body">
       <section class="dx-sec" id="s-1">
         <h2>Desktop app</h2>
-        <p>Windows and macOS. Install the installer and open the app. Windows self-updates; on macOS you download a new version and run it over the old one. The data stays in the app's folder.</p>
+        <p>On Windows, run the installer and open the app; it self-updates and the data stays in the app's folder. On macOS, use source or Docker until the published DMG passes a real-Mac smoke; the DMG is unsigned and unverified.</p>
       </section>
       <section class="dx-sec" id="s-2">
         <h2>Local service</h2>
@@ -153,7 +153,7 @@
       <section class="dx-sec dx-faq" id="faq">
         <h2>Common questions</h2>
         <div class="faq">
-          <details><summary>What is best for most people?</summary><p>The Desktop app on Windows or macOS.</p></details>
+          <details><summary>What is best for most people?</summary><p>The Windows desktop installer; on macOS use source or Docker until the DMG is verified.</p></details>
           <details><summary>Does Docker keep data after an update?</summary><p>Yes, in the penny-data volume. Deleting the volume deletes it.</p></details>
           <details><summary>Can I use it from my phone?</summary><p>Yes, on the home network with an access code. For internet access there is remote access.</p></details>
           <details><summary>Do I need Node.js for the normal install?</summary><p>No. Only for a source install or the service.</p></details>
@@ -178,7 +178,7 @@
       </div>
       <h2>Guides</h2>
       <div class="feat-grid">
-        <a class="feat" href="guide-install-step-by-step.html"><h2>How to install on Windows, Mac or Docker.</h2><p>Download, install and first launch on every system, what to do about the unsigned-app warning, and how to update…</p></a>
+        <a class="feat" href="guide-install-step-by-step.html"><h2>How to install on Windows, Docker, or macOS from source.</h2><p>Download, install and first launch, what to do about the unsigned-app warning, and how to update without losing data.</p></a>
         <a class="feat" href="guide-remote-access-and-self-host.html"><h2>How to allow remote access without opening the home.</h2><p>Tailscale Serve, a tunnel with Cloudflare Access, user approval, the lock and rollback.</p></a>
       </div>
   <section id="related">

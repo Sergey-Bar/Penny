@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <title>מחשב, Docker וטלפון — יכולת · Penny</title>
-<meta name="description" content="אפשר להריץ כאפליקציה ל-Windows ול-Mac, כשירות ברקע, ב-Docker על שרת ביתי או נאס, ובטלפון ברשת הביתית או דרך Tailscale. מחוץ לבית, בוט הטלגרם מעדכן.">
+<meta name="description" content="אפשר להריץ כאפליקציה ל-Windows, ב-macOS דרך source או Docker עד אימות ה-DMG, כשירות ברקע, ב-Docker על שרת ביתי או נאס, ובטלפון ברשת הביתית או דרך Tailscale.">
 <meta property="og:title" content="מחשב, Docker וטלפון — יכולת · Penny">
-<meta property="og:description" content="אפשר להריץ כאפליקציה ל-Windows ול-Mac, כשירות ברקע, ב-Docker על שרת ביתי או נאס, ובטלפון ברשת הביתית או דרך Tailscale. מחוץ לבית, בוט הטלגרם מעדכן.">
+<meta property="og:description" content="אפשר להריץ כאפליקציה ל-Windows, ב-macOS דרך source או Docker עד אימות ה-DMG, כשירות ברקע, ב-Docker על שרת ביתי או נאס, ובטלפון ברשת הביתית או דרך Tailscale.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2315141a'/%3E%3Crect x='10' y='11' width='4' height='10' rx='2' fill='white'/%3E%3Crect x='18' y='11' width='4' height='10' rx='2' fill='white'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/rubik-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -31,10 +31,10 @@
 <meta property="og:image:alt" content="Penny: כל הכסף של הבית, במחשב שלכם">
 <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="מחשב, Docker וטלפון — יכולת · Penny">
-    <meta name="twitter:description" content="אפשר להריץ כאפליקציה ל-Windows ול-Mac, כשירות ברקע, ב-Docker על שרת ביתי או נאס, ובטלפון ברשת הביתית או דרך Tailscale. מחוץ לבית, בוט הטלגרם מעדכן.">
+    <meta name="twitter:description" content="אפשר להריץ כאפליקציה ל-Windows, ב-macOS דרך source או Docker עד אימות ה-DMG, כשירות ברקע, ב-Docker על שרת ביתי או נאס, ובטלפון ברשת הביתית או דרך Tailscale.">
     <meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-he.jpg">
     <meta name="twitter:image:alt" content="מחשב, Docker וטלפון — יכולת">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-desktop-docker-phone.html","mainEntity":[{"@type":"Question","name":"יש אפליקציה לטלפון?","acceptedAnswer":{"@type":"Answer","text":"אין אפליקציה בחנות, אבל אפשר לפתוח את האפליקציה מהטלפון ברשת הביתית או ב-tailnet פרטי של Tailscale (בהפעלה מפורשת ועם נעילה) ולהתקין אותה למסך הבית. מחוץ לבית, בוט הטלגרם מעדכן אתכם."}},{"@type":"Question","name":"צריך להבין במחשבים?","acceptedAnswer":{"@type":"Answer","text":"לא. ב-Windows וב-Mac מורידים קובץ התקנה ומפעילים, בלי טרמינל."}},{"@type":"Question","name":"מה עדיף, אפליקציה או Docker?","acceptedAnswer":{"@type":"Answer","text":"לרוב הבתים, האפליקציה. Docker מתאים ללינוקס, לשרת ביתי או לנאס, ולמי שרוצה את האפליקציה מבודדת מהמחשב."}},{"@type":"Question","name":"המחשב חייב להיות דולק כל הזמן?","acceptedAnswer":{"@type":"Answer","text":"לא, אבל הסנכרון והבוט פועלים רק כשהוא דולק. מי שרוצה שזה ירוץ תמיד מתקין על מחשב שתמיד דולק."}},{"@type":"Question","name":"Docker שומר נתונים אחרי עדכון?","acceptedAnswer":{"@type":"Answer","text":"כן, ב-volume penny-data; מחיקת ה-volume מוחקת אותם."}},{"@type":"Question","name":"אפשר להשתמש מהטלפון?","acceptedAnswer":{"@type":"Answer","text":"כן, ברשת הביתית עם קוד גישה; לגישה מהאינטרנט יש remote access."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"פיצ'רים","item":"https://sergey-bar.github.io/Penny/features.html"},{"@type":"ListItem","position":2,"name":"מחשב, Docker וטלפון","item":"https://sergey-bar.github.io/Penny/feature-desktop-docker-phone.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-desktop-docker-phone.html","mainEntity":[{"@type":"Question","name":"יש אפליקציה לטלפון?","acceptedAnswer":{"@type":"Answer","text":"אין אפליקציה בחנות, אבל אפשר לפתוח את האפליקציה מהטלפון ברשת הביתית או ב-tailnet פרטי של Tailscale (בהפעלה מפורשת ועם נעילה) ולהתקין אותה למסך הבית. מחוץ לבית, בוט הטלגרם מעדכן אתכם."}},{"@type":"Question","name":"צריך להבין במחשבים?","acceptedAnswer":{"@type":"Answer","text":"לא. ב-Windows מורידים קובץ התקנה ומפעילים, בלי טרמינל; ב-macOS משתמשים ב-source או Docker עד אימות ה-DMG."}},{"@type":"Question","name":"מה עדיף, אפליקציה או Docker?","acceptedAnswer":{"@type":"Answer","text":"לרוב הבתים, האפליקציה. Docker מתאים ללינוקס, לשרת ביתי או לנאס, ולמי שרוצה את האפליקציה מבודדת מהמחשב."}},{"@type":"Question","name":"המחשב חייב להיות דולק כל הזמן?","acceptedAnswer":{"@type":"Answer","text":"לא, אבל הסנכרון והבוט פועלים רק כשהוא דולק. מי שרוצה שזה ירוץ תמיד מתקין על מחשב שתמיד דולק."}},{"@type":"Question","name":"Docker שומר נתונים אחרי עדכון?","acceptedAnswer":{"@type":"Answer","text":"כן, ב-volume penny-data; מחיקת ה-volume מוחקת אותם."}},{"@type":"Question","name":"אפשר להשתמש מהטלפון?","acceptedAnswer":{"@type":"Answer","text":"כן, ברשת הביתית עם קוד גישה; לגישה מהאינטרנט יש remote access."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"פיצ'רים","item":"https://sergey-bar.github.io/Penny/features.html"},{"@type":"ListItem","position":2,"name":"מחשב, Docker וטלפון","item":"https://sergey-bar.github.io/Penny/feature-desktop-docker-phone.html"}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -96,7 +96,7 @@
         <div class="card">
           <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
           <h2>אפליקציה למחשב</h2>
-          <p>קובצי התקנה ל-Windows ול-Mac, בלי טרמינל. ב-Windows היא מתעדכנת לבד, וב-Mac מופיע באנר כשיש גרסה חדשה. <a href="install.html">להורדה ולהוראות</a>.</p>
+          <p>מתקין Windows, בלי טרמינל, עם עדכון עצמי. ב-macOS עובדים דרך source או Docker עד שה-DMG יעבור בדיקת חומרה אמיתית; ה-DMG מפורסם אבל אינו חתום ואינו מאומת. <a href="install.html">להורדה ולהוראות</a>.</p>
         </div>
         <div class="card">
           <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9M6.4 6.4a8 8 0 1 0 11.2 0"/></svg></div>
@@ -152,7 +152,7 @@
       <h2>שאלות ותשובות</h2>
       <div class="faq">
         <details><summary>יש אפליקציה לטלפון?</summary><p>אין אפליקציה בחנות, אבל אפשר לפתוח את האפליקציה מהטלפון ברשת הביתית או ב-tailnet פרטי של Tailscale (בהפעלה מפורשת ועם נעילה) ולהתקין אותה למסך הבית. מחוץ לבית, בוט הטלגרם מעדכן אתכם.</p></details>
-        <details><summary>צריך להבין במחשבים?</summary><p>לא. ב-Windows וב-Mac מורידים קובץ התקנה ומפעילים, בלי טרמינל.</p></details>
+        <details><summary>צריך להבין במחשבים?</summary><p>לא. ב-Windows מורידים קובץ התקנה ומפעילים, בלי טרמינל; ב-macOS משתמשים ב-source או Docker עד אימות ה-DMG.</p></details>
         <details><summary>מה עדיף, אפליקציה או Docker?</summary><p>לרוב הבתים, האפליקציה. Docker מתאים ללינוקס, לשרת ביתי או לנאס, ולמי שרוצה את האפליקציה מבודדת מהמחשב.</p></details>
         <details><summary>המחשב חייב להיות דולק כל הזמן?</summary><p>לא, אבל הסנכרון והבוט פועלים רק כשהוא דולק. מי שרוצה שזה ירוץ תמיד מתקין על מחשב שתמיד דולק.</p></details>
         <details><summary>Docker שומר נתונים אחרי עדכון?</summary><p>כן, ב-volume penny-data; מחיקת ה-volume מוחקת אותם.</p></details>
@@ -167,7 +167,7 @@
         <h2>תיעוד קשור</h2>
       </div>
       <div class="feat-grid">
-        <a class="feat" href="docs-runs-anywhere.html"><h3>איפה Penny רצה</h3><p>Windows ו-macOS עם עדכון עצמי, שירות הפעלה אוטומטית, Docker, וטלפון ברשת הביתית כ-PWA.</p></a>
+        <a class="feat" href="docs-runs-anywhere.html"><h3>איפה Penny רצה</h3><p>מתקין Windows עם עדכון עצמי, macOS דרך source או Docker עד אימות ה-DMG, שירות הפעלה אוטומטית, Docker, וטלפון ברשת הביתית כ-PWA.</p></a>
         <a class="feat" href="docs-troubleshooting.html"><h3>פתרון תקלות</h3><p>התקנה, סנכרון ו-OTP, Docker, פורט תפוס, עדכון, מיקומי נתונים, גיבוי ושחזור, לוגים וקובץ תמיכה.</p></a>
         <a class="feat" href="docs-remote-access.html"><h3>גישה מרחוק</h3><p>Tailscale Serve, מנהרה עם Cloudflare Access, מנהרה מהירה לפיתוח, אימות, מנעול וחזרה לאחור.</p></a>
         <a class="feat" href="docs-glossary.html"><h3>מילון מונחים</h3><p>מונחים פיננסיים ומוצריים בעברית ובאנגלית, עם ההגדרה שמשמשת את Penny והקישור לעמוד העמוק.</p></a>

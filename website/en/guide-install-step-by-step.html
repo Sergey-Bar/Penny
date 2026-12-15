@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <title>Install step by step — Guide · Penny</title>
-<meta name="description" content="Download, install and first launch on every system, what to do about the unsigned-app warning, and how to update without losing data.">
+<meta name="description" content="Download, install and first launch, what to do about the unsigned-app warning, and how to update without losing data.">
 <meta property="og:title" content="Install step by step — Guide · Penny">
-<meta property="og:description" content="Download, install and first launch on every system, what to do about the unsigned-app warning, and how to update without losing data.">
+<meta property="og:description" content="Download, install and first launch, what to do about the unsigned-app warning, and how to update without losing data.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2315141a'/%3E%3Crect x='10' y='11' width='4' height='10' rx='2' fill='white'/%3E%3Crect x='18' y='11' width='4' height='10' rx='2' fill='white'/%3E%3C/svg%3E">
 <link rel="preload" href="../assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme: light)">
@@ -30,10 +30,10 @@
 <meta property="og:image:alt" content="Penny: all your household money, on your computer">
 <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Install step by step — Guide · Penny">
-    <meta name="twitter:description" content="Download, install and first launch on every system, what to do about the unsigned-app warning, and how to update without losing data.">
+    <meta name="twitter:description" content="Download, install and first launch, what to do about the unsigned-app warning, and how to update without losing data.">
     <meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
     <meta name="twitter:image:alt" content="Install step by step — Guide">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"HowTo","name":"How to install on Windows, Mac or Docker.","description":"Download, install and first launch on every system, what to do about the unsigned-app warning, and how to update without losing data.","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/guide-install-step-by-step.html","author":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"step":[{"@type":"HowToStep","position":1,"name":"Windows: download and run","text":"Download the installer from the download page and run it. No Node.js or anything else needed. If SmartScreen warns about an unsigned app, click More info, then Run anyway.","url":"https://sergey-bar.github.io/Penny/en/guide-install-step-by-step.html#step-1"},{"@type":"HowToStep","position":2,"name":"Mac: drag to Applications","text":"Download the dmg that matches your chip. Not sure which? The Apple menu, About This Mac, tells you. Open the file and drag the app to Applications.","url":"https://sergey-bar.github.io/Penny/en/guide-install-step-by-step.html#step-2"},{"@type":"HowToStep","position":3,"name":"Linux, home server or NAS: Docker","text":"One terminal command checks Docker is installed and running, downloads the latest version and starts it. When it is ready, http://127.0.0.1:41234 opens. Copy the exact command from the install page.","url":"https://sergey-bar.github.io/Penny/en/guide-install-step-by-step.html#step-3"},{"@type":"HowToStep","position":4,"name":"Go through the tour","text":"On first launch a short tour sets up your profile, a bank or file, a monthly goal and budgets. You can skip any step and come back to it from Settings.","url":"https://sergey-bar.github.io/Penny/en/guide-install-step-by-step.html#step-4"},{"@type":"HowToStep","position":5,"name":"Update without losing data","text":"On Windows the update downloads itself and asks to restart. On Mac a banner appears and you run the new installer over the old one. On Docker you rerun the same command, and your data and key are backed up before the update.","url":"https://sergey-bar.github.io/Penny/en/guide-install-step-by-step.html#step-5"}]},{"@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/guide-install-step-by-step.html","mainEntity":[{"@type":"Question","name":"Why is there an unsigned-app warning?","acceptedAnswer":{"@type":"Answer","text":"The app isn't signed with a developer certificate yet. The code is open to inspect on GitHub, and the warning only shows on first launch."}},{"@type":"Question","name":"Can I install it on several computers?","acceptedAnswer":{"@type":"Answer","text":"Yes, but each computer has its own data. To move data between them use backup and restore."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Guides","item":"https://sergey-bar.github.io/Penny/en/guides.html"},{"@type":"ListItem","position":2,"name":"Install step by step","item":"https://sergey-bar.github.io/Penny/en/guide-install-step-by-step.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"HowTo","name":"How to install on Windows, Docker, or macOS from source.","description":"Download, install and first launch, what to do about the unsigned-app warning, and how to update without losing data.","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/guide-install-step-by-step.html","author":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"step":[{"@type":"HowToStep","position":1,"name":"Windows: download and run","text":"Download the installer from the download page and run it. No Node.js or anything else needed. If SmartScreen warns about an unsigned app, click More info, then Run anyway.","url":"https://sergey-bar.github.io/Penny/en/guide-install-step-by-step.html#step-1"},{"@type":"HowToStep","position":2,"name":"Mac: not yet verified","text":"macOS is not yet verified on real hardware, so the DMG is not the supported path. Use source or Docker. If you test the published DMG, treat it as unsigned and unsupported.","url":"https://sergey-bar.github.io/Penny/en/guide-install-step-by-step.html#step-2"},{"@type":"HowToStep","position":3,"name":"Linux, home server or NAS: Docker","text":"One terminal command checks Docker is installed and running, downloads the latest version and starts it. When it is ready, http://127.0.0.1:41234 opens. Copy the exact command from the install page.","url":"https://sergey-bar.github.io/Penny/en/guide-install-step-by-step.html#step-3"},{"@type":"HowToStep","position":4,"name":"Go through the tour","text":"On first launch a short tour sets up your profile, a bank or file, a monthly goal and budgets. You can skip any step and come back to it from Settings.","url":"https://sergey-bar.github.io/Penny/en/guide-install-step-by-step.html#step-4"},{"@type":"HowToStep","position":5,"name":"Update without losing data","text":"On Windows the update downloads itself and asks to restart. On macOS you update through source or Docker as you installed. On Docker you rerun the same command, and your data and key are backed up before the update.","url":"https://sergey-bar.github.io/Penny/en/guide-install-step-by-step.html#step-5"}]},{"@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/guide-install-step-by-step.html","mainEntity":[{"@type":"Question","name":"Why is there an unsigned-app warning?","acceptedAnswer":{"@type":"Answer","text":"The app isn't signed with a developer certificate yet. The code is open to inspect on GitHub, and the warning only shows on first launch."}},{"@type":"Question","name":"Can I install it on several computers?","acceptedAnswer":{"@type":"Answer","text":"Yes, but each computer has its own data. To move data between them use backup and restore."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Guides","item":"https://sergey-bar.github.io/Penny/en/guides.html"},{"@type":"ListItem","position":2,"name":"Install step by step","item":"https://sergey-bar.github.io/Penny/en/guide-install-step-by-step.html"}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -80,12 +80,12 @@
   <div class="page-head">
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="guides.html">Guides</a><span aria-hidden="true">/</span><span aria-current="page">Install step by step</span></nav>
-      <h1>How to install on Windows, Mac or Docker.</h1>
-      <p class="lead">By the end of this guide Penny is open and the first-run tour has started. On Windows and Mac you never need a terminal.</p>
+      <h1>How to install on Windows, Docker, or macOS from source.</h1>
+      <p class="lead">By the end of this guide Penny is open and the first-run tour has started. On Windows you never need a terminal; on macOS use source or Docker until the DMG is verified.</p>
       <dl class="gx-meta">
         <div><dt>Time</dt><dd>About 5 minutes</dd></div>
         <div><dt>Level</dt><dd>Beginner</dd></div>
-        <div class="gx-needs"><dt>You need</dt><dd><ul><li>A Windows or Mac computer, or Linux with Docker</li><li>Chrome or Edge installed</li></ul></dd></div>
+        <div class="gx-needs"><dt>You need</dt><dd><ul><li>A Windows computer, or macOS/Linux with Docker or source</li><li>Chrome or Edge installed</li></ul></dd></div>
       </dl>
     </div>
   </div>
@@ -108,7 +108,7 @@
       <summary>On this page</summary>
       <ol>
         <li><a href="#step-1">Windows: download and run</a></li>
-        <li><a href="#step-2">Mac: drag to Applications</a></li>
+        <li><a href="#step-2">Mac: not yet verified</a></li>
         <li><a href="#step-3">Linux, home server or NAS: Docker</a></li>
         <li><a href="#step-4">Go through the tour</a></li>
         <li><a href="#step-5">Update without losing data</a></li>
@@ -125,9 +125,9 @@
         </li>
         <li class="gx-step" id="step-2">
           <span class="gx-n" aria-hidden="true">2</span>
-          <h2>Mac: drag to Applications</h2>
-          <p>Download the dmg that matches your chip. Not sure which? The Apple menu, <b>About This Mac</b>, tells you. Open the file and drag the app to Applications.</p>
-          <ul class="ticks"><li>On first launch macOS blocks an unsigned app: open <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b></li><li>If macOS says the app is damaged, run <code>xattr -cr /Applications/Penny.app</code> in Terminal and open it again</li></ul>
+          <h2>Mac: not yet verified</h2>
+          <p>macOS is not yet verified on real hardware, so the DMG is not the supported path. Use source or Docker. If you test the published DMG, treat it as unsigned and unsupported.</p>
+          <ul class="ticks"><li>If you test the DMG, macOS blocks an unsigned app on first launch: open <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b></li><li>If macOS says the app is damaged, run <code>xattr -cr /Applications/Penny.app</code> in Terminal and open it again</li></ul>
         </li>
         <li class="gx-step" id="step-3">
           <span class="gx-n" aria-hidden="true">3</span>
@@ -142,7 +142,7 @@
         <li class="gx-step" id="step-5">
           <span class="gx-n" aria-hidden="true">5</span>
           <h2>Update without losing data</h2>
-          <p>On Windows the update downloads itself and asks to restart. On Mac a banner appears and you run the new installer over the old one. On Docker you rerun the same command, and your data and key are backed up before the update.</p>
+          <p>On Windows the update downloads itself and asks to restart. On macOS you update through source or Docker as you installed. On Docker you rerun the same command, and your data and key are backed up before the update.</p>
         </li>
       </ol>
       <section id="know" class="gx-know">
@@ -191,7 +191,7 @@
         <h2>Related documentation</h2>
       </div>
       <div class="feat-grid">
-        <a class="feat" href="docs-runs-anywhere.html"><h3>Where Penny runs</h3><p>Windows and macOS with self-update, an auto-start service, Docker, and a phone on the home network as a PWA.</p></a>
+        <a class="feat" href="docs-runs-anywhere.html"><h3>Where Penny runs</h3><p>Windows installer with self-update, macOS via source or Docker until the DMG is verified, an auto-start service, Docker, and a phone on the home network as a PWA.</p></a>
         <a class="feat" href="docs-how-penny-works.html"><h3>How Penny works</h3><p>The local-first model: where data comes from, where it is stored, what leaves the computer and when, and how Desktop, a local service and Docker run.</p></a>
       </div>
     </div>

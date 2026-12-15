@@ -29,7 +29,7 @@ const faq = {
         questions: [
           [
             "מה צריך לפני שמתחילים?",
-            "מחשב Windows או Mac, או לינוקס עם Docker, ודפדפן Chrome או Edge מותקן, כי הסנכרון עם הבנק משתמש בו. צריך גם דרך לחבר חשבון: בנק נתמך, בנקאות פתוחה או קובץ תנועות.",
+            "מחשב Windows, או macOS/לינוקס עם Docker או source, ודפדפן Chrome או Edge מותקן, כי הסנכרון עם הבנק משתמש בו. צריך גם דרך לחבר חשבון: בנק נתמך, בנקאות פתוחה או קובץ תנועות.",
           ],
           [
             "איך מתקינים ב-Windows?",
@@ -37,7 +37,7 @@ const faq = {
           ],
           [
             "איך מתקינים ב-Mac?",
-            "מורידים את קובץ ה-dmg שמתאים למעבד (Apple silicon או Intel), פותחים וגוררים את האפליקציה ל-Applications. בפתיחה הראשונה נכנסים להגדרות המערכת, פרטיות ואבטחה, ולוחצים לפתוח בכל זאת.",
+            "macOS עדיין לא אומת על חומרה אמיתית. משתמשים ב-source או ב-Docker; קובץ ה-DMG מפורסם אבל אינו חתום ואינו נתמך עד שבדיקת Mac אמיתי תעבור.",
           ],
           [
             "יש גרסה ללינוקס, לשרת ביתי או לנאס?",
@@ -45,7 +45,7 @@ const faq = {
           ],
           [
             "איך מעדכנים, והנתונים נשמרים?",
-            "ב-Windows העדכון יורד לבד ומבקש הפעלה מחדש. ב-Mac מופיע באנר, ומריצים את קובץ ההתקנה החדש מעל הישן. ב-Docker מריצים שוב את אותה פקודה. בכל המקרים הנתונים נשארים.",
+            "ב-Windows העדכון יורד לבד ומבקש הפעלה מחדש. ב-macOS מעדכנים דרך source או Docker כמו בהתקנה. ב-Docker מריצים שוב את אותה פקודה. בכל המקרים הנתונים נשארים.",
           ],
           [
             "איפה הנתונים נשמרים במחשב?",
@@ -376,7 +376,7 @@ const faq = {
         questions: [
           [
             "What do I need before I start?",
-            "A Windows or Mac computer, or Linux with Docker, plus Chrome or Edge installed, since bank sync uses it. You also need a way to connect an account: a supported bank, open banking or a transactions file.",
+            "A Windows computer, or macOS/Linux with Docker or source, plus Chrome or Edge installed, since bank sync uses it. You also need a way to connect an account: a supported bank, open banking or a transactions file.",
           ],
           [
             "How do I install on Windows?",
@@ -384,7 +384,7 @@ const faq = {
           ],
           [
             "How do I install on Mac?",
-            "Download the dmg for your chip (Apple silicon or Intel), open it and drag the app to Applications. On first launch open System Settings, Privacy &amp; Security, and click Open Anyway.",
+            "macOS is not yet verified on real hardware. Use source or Docker; the published DMG is unsigned and unsupported until a real-Mac smoke passes.",
           ],
           [
             "Is there a version for Linux, a home server or a NAS?",
@@ -392,7 +392,7 @@ const faq = {
           ],
           [
             "How do I update, and is my data kept?",
-            "On Windows the update downloads itself and asks to restart. On Mac a banner appears and you run the new installer over the old one. On Docker you rerun the same command. Your data stays in every case.",
+            "On Windows the update downloads itself and asks to restart. On macOS you update through source or Docker as you installed. On Docker you rerun the same command. Your data stays in every case.",
           ],
           [
             "Where is my data stored?",
