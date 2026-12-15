@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ofxDate, parseOfx } from "@/lib/import/ofx";
 import { readImportSource } from "@/lib/import/read";
+import { toOfx } from "@/lib/ofx";
 
 describe("OFX/QFX import", () => {
   it("reads a SGML 1.x statement with signed amounts and fit ids", () => {
@@ -115,6 +116,54 @@ DATA:OFXSGML
     expect(ofxDate("20260231")).toBeNull();
     expect(ofxDate("20260229")).toBeNull();
     expect(ofxDate("20240229")).toBe("2024-02-29");
+  });
+
+  it("decodes escaped text, so a name with & or < reads back as written", () => {
+    const statement = parseOfx(`<OFX><CURDEF>USD</CURDEF><STMTTRN>
+<DTPOSTED>20260502</DTPOSTED>
+<TRNAMT>-30.00</TRNAMT>
+<FITID>f1</FITID>
+<NAME>AT&amp;T</NAME>
+<MEMO>Plan &lt;family&gt; &#8211; &#x5D0;</MEMO>
+</STMTTRN></OFX>`);
+    expect(statement.transactions[0]).toMatchObject({
+      description: "AT&T · Plan <family> \u2013 \u05D0",
+      memo: "Plan <family> \u2013 \u05D0",
+    });
+  });
+
+  it("leaves invalid character refs as written, blanks encoded whitespace, keeps FITID raw", () => {
+    const statement = parseOfx(`<OFX><CURDEF>USD</CURDEF><STMTTRN>
+<DTPOSTED>20260502</DTPOSTED>
+<TRNAMT>-30.00</TRNAMT>
+<FITID>f&amp;1</FITID>
+<NAME>A &#xD800; B &#1; C &#xFFFF; D &#x110000; E &#x1F600;</NAME>
+<MEMO>&#32;&#x20;</MEMO>
+</STMTTRN></OFX>`);
+    expect(statement.transactions[0]).toMatchObject({
+      fitId: "f&amp;1",
+      description: "A &#xD800; B &#1; C &#xFFFF; D &#x110000; E \u{1F600}",
+      memo: null,
+    });
+  });
+
+  it("reads back Penny's own OFX export without leftover entities", () => {
+    const exported = toOfx(
+      [
+        {
+          number: "12-345",
+          kind: "bank",
+          currency: "ILS",
+          txns: [{ id: 7, date: "2026-05-02", amount: -42.5, name: "Marks & Spencer" }],
+        },
+      ],
+      "2026-05-03",
+    );
+    expect(exported).toContain("Marks &amp; Spencer");
+    const statement = parseOfx(exported);
+    expect(statement.transactions).toEqual([
+      expect.objectContaining({ fitId: "penny-7", amount: -42.5, description: "Marks & Spencer" }),
+    ]);
   });
 
   it("reads a comma decimal separator", () => {
