@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CryptoClient, CryptoError } from "@/server/crypto/client";
+import { CryptoClient, CryptoError, quoteSymbol } from "@/server/crypto/client";
 import { connectCrypto } from "@/server/crypto/sync";
 import { saveBankSecurities } from "@/server/db/queries/assets";
 import { getDb } from "@/server/db";
@@ -377,6 +377,31 @@ describe("crypto read-only adapter", () => {
       .get(retired!.id) as { n: number };
     expect(history.n).toBeGreaterThan(0);
     cleanUp();
+  });
+
+  it("prices a coin by its USD pair, not by the stock ticker of the same letters", () => {
+    // On Yahoo, BTC and ETH are Grayscale's mini trust ETFs; Bitcoin itself is BTC-USD.
+    expect(quoteSymbol("BTC")).toBe("BTC-USD");
+    expect(quoteSymbol("ETH")).toBe("ETH-USD");
+    expect(quoteSymbol("XNO")).toBe("XNO-USD");
+    expect(quoteSymbol("usdt")).toBe("USDT-USD");
+    // Fiat cash has no quote; it is worth its amount in its own currency.
+    expect(quoteSymbol("USD")).toBeNull();
+    expect(quoteSymbol("ILS")).toBeNull();
+  });
+
+  it("syncs each coin under the symbol that quotes it and fiat cash at its amount", async () => {
+    const result = await connectCrypto(
+      1,
+      { exchange: "kraken", apiKey: "key", apiSecret: Buffer.from("secret").toString("base64") },
+      new Date(),
+      mock(() => json({ error: [], result: { XXBT: "0.5", NANO: "12.5", ZUSD: "10" } })).fn,
+    );
+    expect(result.success).toBe(true);
+    const by = (code: string) => result.securities?.find((s) => s.equityNumber === code);
+    expect(by("BTC")).toMatchObject({ symbol: "BTC-USD", quantity: 0.5 });
+    expect(by("XNO")).toMatchObject({ symbol: "XNO-USD", quantity: 12.5 });
+    expect(by("USD")).toMatchObject({ symbol: null, currency: "USD", value: 10 });
   });
 
   it("accepts only the three exchanges", () => {
