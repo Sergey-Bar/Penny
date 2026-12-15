@@ -4,7 +4,7 @@
 
 **85 items** · 60 epics · 24 good first · 10 P0 · 67 P1
 
-> This board is generated from `docs/roadmap/roadmap.json`. Edit the JSON, run `node docs/roadmap/tools/build-board.mjs`, and open `board.html` locally. GitHub Issues are the public mirror; the JSON is the local source of truth.
+> Historical v1.x board generated from `docs/roadmap/roadmap.json`. The current work register is `docs/roadmap/PLAN-2027.md` plus the generated `docs/roadmap/issues-2027.json`; GitHub Issues are its public mirror. This board is kept for history and is not a second status source.
 
 ## Ready now
 

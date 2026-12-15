@@ -6,6 +6,8 @@
 
 > **One line:** The product roadmap says what a household needs. This document says what the app needs to be trusted, fast, secure, maintainable and shippable as a 10/10 MVP OP.
 
+> **Historical v1.x gap register (2026-12-02):** rows marked Missing or Partial here may have been delivered in v2/v3. Current delivery status is `docs/v3/status.md`; the current work register is `docs/roadmap/PLAN-2027.md` plus `docs/roadmap/issues-2027.json`. Do not read this table as live status.
+
 > **Rule:** No licence assumption, no cloud dependency, no over-engineering. Build the smallest system that is correct, observable, tested and repairable.
 
 ---

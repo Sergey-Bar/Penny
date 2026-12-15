@@ -3,7 +3,7 @@
     "updated":  "2026-12-03",
     "repo":  "Sergey-Bar/Penny",
     "project":  "https://github.com/users/Sergey-Bar/projects/2",
-    "note":  "Local source of truth. Edit this file, run tools/build-board.mjs, then mirror to GitHub when possible.",
+    "note":  "Historical v1.x board. The current work register is docs/roadmap/PLAN-2027.md plus docs/roadmap/issues-2027.json. Edit this file only for archive history, then run tools/build-board.mjs.",
     "items":  [
                   {
                       "id":  "C1.1",

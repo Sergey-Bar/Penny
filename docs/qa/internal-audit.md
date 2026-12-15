@@ -1,6 +1,10 @@
-# Internal program audit (Wave 7)
+# Internal program audit (Wave 7, historical)
 
 Date: 2026-12-11 · Branch: `feat/code-health-audit`
+
+> **Historical snapshot.** This audit predates the v3.0.0-v3.0.5 releases. Its "do not merge"
+> instruction applied to that local branch only and is superseded by the published releases and
+> `docs/qa/v3.0-release.md`. Do not use this page as the current merge gate.
 
 This is the internal A–Z audit. It records what is actually built and evidenced, not what the issue
 register's baseline said before the work. External issues are not listed here; they have packs in
@@ -68,10 +72,11 @@ register's baseline said before the work. External issues are not listed here; t
 | OPS-02 | A flake history needs nightly runs on `main`; the CI job exists but the history is time-based. |
 | OPS-03 baselines | New routes/locales need baselines generated in the pinned Linux Playwright image, not on this Windows worktree. |
 
-## Merge gate (not met)
+## Merge gate at the time (historical, superseded)
 
-`qa:all` is green on this branch, but the plan's gate is the internal program complete. It is not:
-34 items are done, 9 are partial and 3 are blocked. **Do not push or merge to main yet.**
+`qa:all` was green on that branch, but the plan's gate was the internal program complete. It was
+not: 34 items were done, 9 partial and 3 blocked, so the branch stayed local. The v3.0.0-v3.0.5
+releases later shipped on `main` with their own gate evidence in `docs/qa/v3.0-release.md`.
 
 The remaining work needs decisions or resources the repository cannot create:
 

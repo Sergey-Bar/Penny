@@ -2,13 +2,18 @@
 
 This folder holds the working documents behind [ROADMAP.md](../../ROADMAP.md) (English, canonical) and [ROADMAP.he.md](../../ROADMAP.he.md) (Hebrew translation).
 
+**Current work register:** [PLAN-2027.md](PLAN-2027.md) plus the generated [issues-2027.json](issues-2027.json) register and [ISSUES-2027.md](ISSUES-2027.md). `ROADMAP.md` is the public summary. `roadmap.json`, `BOARD.md` and `board.html` are the historical v1.x board; they are not a second status source.
+
 | File | Use it for |
 |---|---|
-| [roadmap.json](roadmap.json) | Local source of truth: 84 items with status, priority, size, release and GitHub links |
-| [board.html](board.html) | Offline interactive board. Open it locally, no server and no account |
-| [BOARD.md](BOARD.md) | Markdown board generated from `roadmap.json` |
+| [PLAN-2027.md](PLAN-2027.md) | The current plan and gap register: phases, dimensions, exit gates and issue schema |
+| [issues-2027.json](issues-2027.json) | Generated issue register: the local work source of truth; GitHub is the public mirror |
+| [ISSUES-2027.md](ISSUES-2027.md) | Human-readable render of the 2027 register |
+| [roadmap.json](roadmap.json) | Historical v1.x board data, kept for history. Not the current register |
+| [board.html](board.html) | Historical offline board. Open it locally, no server and no account |
+| [BOARD.md](BOARD.md) | Historical Markdown board generated from `roadmap.json` |
 | [tools/build-board.mjs](tools/build-board.mjs) | Regenerate `BOARD.md` and `board.html` |
-| [LIFE-STAGES.md](LIFE-STAGES.md) | 12 life stages, 100 gaps, market parity and 14 life-stage epics |
+| [LIFE-STAGES.md](LIFE-STAGES.md) | 14 life stages (L1-L14), 100 gaps, market parity and 14 life-stage epics |
 | [ENGINEERING.md](ENGINEERING.md) | Backend, frontend, data, security, performance, testing, release and 16 engineering epics |
 | [FEATURES.he.md](FEATURES.he.md) | The 29 foundational epics in Hebrew, with steps and tests |
 | [FEATURES.en.md](FEATURES.en.md) | The 29 foundational epics in English |
@@ -19,10 +24,10 @@ This folder holds the working documents behind [ROADMAP.md](../../ROADMAP.md) (E
 
 ## The one-minute version
 
-1. **`roadmap.json`** is the local source of truth.
-2. **`board.html`** is the local view. It works offline.
-3. **GitHub Issues and Projects** are the public mirror.
-4. **The roadmap** is the story.
+1. **`PLAN-2027.md` plus `issues-2027.json`** is the work source of truth.
+2. **`ROADMAP.md`** is the public summary. It does not carry daily status.
+3. **GitHub Issues** are the public mirror of the register.
+4. **`roadmap.json` and `board.html`** are the historical v1.x board.
 5. **One epic** is a parent issue with 2-4 child issues.
 6. **One child issue** is one PR. **One PR** is one concern.
 
@@ -38,10 +43,20 @@ This folder holds the working documents behind [ROADMAP.md](../../ROADMAP.md) (E
 
 ## Maintenance rule
 
-Edit `roadmap.json`, then run:
+Current work: edit `PLAN-2027.md`, then rebuild the register:
+
+```bash
+node scripts/roadmap/issues.mjs --build --render
+npm run check:roadmap-sync
+npm run check:issues
+```
+
+The generated register, `ISSUES-2027.md` and the issue bodies are committed in the same change.
+The historical v1.x board is rebuilt only when its archive data changes:
 
 ```bash
 node docs/roadmap/tools/build-board.mjs
 ```
 
-Commit the JSON, `BOARD.md` and `board.html`. Mirror to GitHub Issues and the Project when the API is available. The local board never needs a licence, an API key or a network connection.
+`npm run check:roadmap-sync` is the guard against a second ledger; it fails on a missing milestone,
+duplicate id or count drift.

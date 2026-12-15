@@ -866,21 +866,21 @@ const pages = [
     he: {
       title: "התקנה צעד אחר צעד",
       time: "כ-5 דקות",
-      needs: ["מחשב Windows או Mac, או לינוקס עם Docker", "Chrome או Edge מותקן"],
-      h1: "איך מתקינים ב-Windows, ב-Mac או ב-Docker.",
-      desc: "הורדה, התקנה ופתיחה ראשונה בכל מערכת, מה עושים עם אזהרת אפליקציה לא חתומה, ואיך מעדכנים בלי לאבד נתונים.",
+      needs: ["מחשב Windows, או macOS/לינוקס עם Docker או source", "Chrome או Edge מותקן"],
+      h1: "איך מתקינים ב-Windows, ב-Docker, וב-macOS דרך source.",
+      desc: "הורדה, התקנה ופתיחה ראשונה, מה עושים עם אזהרת אפליקציה לא חתומה, ואיך מעדכנים בלי לאבד נתונים.",
       intro:
-        "בסוף המדריך האפליקציה פתוחה אצלכם וההיכרות הראשונה מתחילה. ב-Windows וב-Mac לא צריך טרמינל.",
+        "בסוף המדריך האפליקציה פתוחה אצלכם וההיכרות הראשונה מתחילה. ב-Windows לא צריך טרמינל; ב-macOS עובדים דרך source או Docker עד אימות ה-DMG.",
       sections: [
         {
           h: "Windows: מורידים ומריצים",
           p: `מורידים את קובץ ההתקנה מ<a href="install.html">דף ההורדה</a> ומריצים אותו. לא צריך Node.js או שום דבר אחר. אם SmartScreen מזהיר על אפליקציה לא חתומה, לוחצים <b>מידע נוסף</b> ואז <b>הפעל בכל זאת</b>.`,
         },
         {
-          h: "Mac: גוררים ל-Applications",
-          p: "מורידים את קובץ ה-dmg שמתאים למעבד. לא בטוחים איזה? בתפריט התפוח, <b>אודות ה-Mac</b>, כתוב איזה שבב יש לכם. פותחים את הקובץ וגוררים את האפליקציה ל-Applications.",
+          h: "Mac: עדיין לא מאומת",
+          p: "macOS עדיין לא אומת על חומרה אמיתית, ולכן ה-DMG אינו הנתיב הנתמך. משתמשים ב-source או ב-Docker. אם אתם בודקים את ה-DMG המפורסם, התייחסו אליו כאפליקציה לא חתומה ולא נתמכת.",
           list: [
-            "בפתיחה הראשונה macOS חוסם אפליקציה לא חתומה: נכנסים ל<b>הגדרות המערכת ← פרטיות ואבטחה</b> ולוחצים <b>לפתוח בכל זאת</b>",
+            "אם מנסים את ה-DMG, בפתיחה הראשונה macOS חוסם אפליקציה לא חתומה: נכנסים ל<b>הגדרות המערכת ← פרטיות ואבטחה</b> ולוחצים <b>לפתוח בכל זאת</b>",
             "אם macOS אומר שהאפליקציה פגומה, מריצים בטרמינל <code>xattr -cr /Applications/Penny.app</code> ופותחים שוב",
           ],
         },
@@ -894,7 +894,7 @@ const pages = [
         },
         {
           h: "מעדכנים בלי לאבד נתונים",
-          p: "ב-Windows העדכון יורד לבד ומבקש הפעלה מחדש. ב-Mac מופיע באנר, ומריצים את קובץ ההתקנה החדש מעל הישן. ב-Docker מריצים שוב את אותה פקודה, והנתונים והמפתח מגובים לפני העדכון.",
+          p: "ב-Windows העדכון יורד לבד ומבקש הפעלה מחדש. ב-macOS מעדכנים דרך source או Docker כמו בהתקנה. ב-Docker מריצים שוב את אותה פקודה, והנתונים והמפתח מגובים לפני העדכון.",
         },
       ],
       know: [
@@ -918,21 +918,24 @@ const pages = [
     en: {
       title: "Install step by step",
       time: "About 5 minutes",
-      needs: ["A Windows or Mac computer, or Linux with Docker", "Chrome or Edge installed"],
-      h1: "How to install on Windows, Mac or Docker.",
-      desc: "Download, install and first launch on every system, what to do about the unsigned-app warning, and how to update without losing data.",
+      needs: [
+        "A Windows computer, or macOS/Linux with Docker or source",
+        "Chrome or Edge installed",
+      ],
+      h1: "How to install on Windows, Docker, or macOS from source.",
+      desc: "Download, install and first launch, what to do about the unsigned-app warning, and how to update without losing data.",
       intro:
-        "By the end of this guide Penny is open and the first-run tour has started. On Windows and Mac you never need a terminal.",
+        "By the end of this guide Penny is open and the first-run tour has started. On Windows you never need a terminal; on macOS use source or Docker until the DMG is verified.",
       sections: [
         {
           h: "Windows: download and run",
           p: `Download the installer from the <a href="install.html">download page</a> and run it. No Node.js or anything else needed. If SmartScreen warns about an unsigned app, click <b>More info</b>, then <b>Run anyway</b>.`,
         },
         {
-          h: "Mac: drag to Applications",
-          p: "Download the dmg that matches your chip. Not sure which? The Apple menu, <b>About This Mac</b>, tells you. Open the file and drag the app to Applications.",
+          h: "Mac: not yet verified",
+          p: "macOS is not yet verified on real hardware, so the DMG is not the supported path. Use source or Docker. If you test the published DMG, treat it as unsigned and unsupported.",
           list: [
-            "On first launch macOS blocks an unsigned app: open <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>",
+            "If you test the DMG, macOS blocks an unsigned app on first launch: open <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>",
             "If macOS says the app is damaged, run <code>xattr -cr /Applications/Penny.app</code> in Terminal and open it again",
           ],
         },
@@ -946,7 +949,7 @@ const pages = [
         },
         {
           h: "Update without losing data",
-          p: "On Windows the update downloads itself and asks to restart. On Mac a banner appears and you run the new installer over the old one. On Docker you rerun the same command, and your data and key are backed up before the update.",
+          p: "On Windows the update downloads itself and asks to restart. On macOS you update through source or Docker as you installed. On Docker you rerun the same command, and your data and key are backed up before the update.",
         },
       ],
       know: [

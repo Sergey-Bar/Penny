@@ -4,24 +4,28 @@ The quick start is in the [README](../README.en.md). This page has every option 
 
 ## Requirements
 
-- **Windows 10/11, macOS 13+ or Ubuntu 22+** (with systemd)
+- **Windows 10/11 or Ubuntu 22+** (with systemd). **macOS 13+** runs from source or Docker until the
+  published DMG passes a real-Mac smoke.
 - **Node.js 22+**, only when installing from source
-- To build the desktop app from source (optional): `npm run desktop:build`. The ready-made installers need no Node.js.
+- To build the desktop app from source (optional): `npm run desktop:build`. The Windows installer needs no Node.js.
 - Bank accounts with **2FA disabled** for automatic sync (One Zero is the exception). Without that, use statement files.
 
-## Desktop app (recommended)
+## Desktop app (Windows supported)
 
 Download, install, open. No Node.js, no terminal. Bank sync uses the Chrome or Edge you already have.
 
 | System | File in the [latest release](https://github.com/Sergey-Bar/Penny/releases/latest) | First launch |
 |---|---|---|
 | Windows 10/11 | `Penny-Setup-<version>.exe` | If SmartScreen warns about an unsigned app: **More info → Run anyway** |
-| Mac with Apple silicon (M1 and newer) | `Penny-<version>-arm64.dmg` | Drag to Applications. First open: **System Settings → Privacy & Security → Open Anyway** |
-| Mac with Intel | `Penny-<version>-x64.dmg` | Same as above |
+| Mac with Apple silicon (M1 and newer) | `Penny-<version>-arm64.dmg` | **Unverified.** Use source or Docker until a real-Mac smoke passes; the DMG is unsigned |
+| Mac with Intel | `Penny-<version>-x64.dmg` | Same; the DMG is published for testing, not as the supported installer |
 
-If macOS says the app is damaged, run `xattr -cr /Applications/Penny.app` in Terminal and open it again.
+The macOS DMGs have not passed a real-device smoke and are not notarized. If you test one and macOS
+says the app is damaged, run `xattr -cr /Applications/Penny.app` in Terminal and open it again.
 
-Data lives in `%APPDATA%\Penny\data` (Windows) or `~/Library/Application Support/Penny/data` (Mac). Windows downloads updates itself and asks to restart; on a Mac, Penny shows a banner and you run the new installer over the old one. Your data stays.
+Data lives in `%APPDATA%\Penny\data` (Windows) or `~/Library/Application Support/Penny/data` (Mac).
+Windows downloads updates itself and asks to restart. macOS stays on source/Docker updates until the
+DMG is verified. Your data stays.
 
 ## Docker
 

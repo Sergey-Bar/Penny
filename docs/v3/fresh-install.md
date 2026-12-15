@@ -37,7 +37,7 @@ Screen" opens the PostgreSQL app. Without it, the v2.2 SQLite app is unchanged.
 
 | Surface                                            | Status                                                                                |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Schema, RLS, migrations                            | PostgreSQL 17, 7 migrations, 128 base tables, 101 policies                            |
+| Schema, RLS, migrations                            | PostgreSQL 17, migrations 0001-0010, 129 base tables, 102 policies                     |
 | Accounts, categories, transactions, budgets, goals | read/write repositories in `@penny/db`                                                |
 | Today dashboard                                    | `/v3`, server-rendered from Postgres                                                  |
 | Transaction grid                                   | `/v3/money`, the Control Tower with `source="v3"`                                     |

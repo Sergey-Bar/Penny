@@ -118,7 +118,11 @@ export const PAGES = [
             caption: "אפשרויות הרצה",
             head: ["אריזה", "מתאים ל", "כתובת"],
             rows: [
-              ["אפליקציית Desktop", "Windows ו-macOS, עדכון עצמי ב-Windows", "127.0.0.1:41234"],
+              [
+                "אפליקציית Desktop",
+                "מתקין Windows עם עדכון עצמי; macOS דרך source/Docker עד אימות ה-DMG",
+                "127.0.0.1:41234",
+              ],
               ["שירות מקומי", "מחשב ביתי דלוק תמיד", "penny.localhost:41234"],
               ["Docker", "Linux, שרת ביתי, בידוד", "127.0.0.1:41234"],
               ["טלפון ברשת הביתית", "קריאה בלבד ב-Wi-Fi עם קוד גישה", "כתובת ה-LAN של המחשב"],
@@ -222,7 +226,11 @@ export const PAGES = [
             caption: "Run options",
             head: ["Package", "Best for", "Address"],
             rows: [
-              ["Desktop app", "Windows and macOS; self-update on Windows", "127.0.0.1:41234"],
+              [
+                "Desktop app",
+                "Windows installer with self-update; macOS via source/Docker until the DMG is verified",
+                "127.0.0.1:41234",
+              ],
               ["Local service", "An always-on home computer", "penny.localhost:41234"],
               ["Docker", "Linux, a home server, isolation", "127.0.0.1:41234"],
               [

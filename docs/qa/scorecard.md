@@ -3,8 +3,9 @@
 Each row is green only when the evidence exists on `main`. This file is the honest snapshot, not
 a target list. Update it with the measured value and the run, not with a claim.
 
-Last updated: 2026-12-08. v1.4.0 is released on `main` at `a753bcf1`; the measured delta and the
-release run are in `docs/qa/release.md` and below.
+**Historical snapshot through v1.4.0 (2026-12-08)**, kept as the v1.x quality record. The current
+release evidence is the v3.0.5 gate matrix in `docs/qa/v3.0-release.md` and the operator contract in
+`docs/v3/final-release.md`; do not read this scorecard as the current v3 status.
 
 | #   | Dimension             | Target                                                                  | Status  | Evidence                                                                                                                                                                                                                                                                          | Remaining work                                                                                                                                                    |
 | --- | --------------------- | ----------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -49,11 +49,11 @@ Also: 25+ calculators (mortgage, tax credit points, rent vs. buy), household pro
 
 **Easiest, the desktop app:**
 
-1. Download the installer for Windows or Mac from the [latest release](https://github.com/Sergey-Bar/Penny/releases/latest) and run it.
+1. Download the Windows installer from the [latest release](https://github.com/Sergey-Bar/Penny/releases/latest) and run it. On macOS, use source or Docker until the published DMG passes a real-Mac smoke; the DMGs are unsigned and unverified.
 2. Connect a bank or credit card, or drop in a file you downloaded from the bank.
 3. That's it. From here your transactions update every day.
 
-On Windows the app updates itself. The installer is unsigned, so Windows or macOS may warn you on first launch; the steps are in [docs/install.md](docs/install.md).
+On Windows the app updates itself. The Windows installer is unsigned, so Windows may warn you on first launch; the steps are in [docs/install.md](docs/install.md).
 
 **Want a look first?** The [browser demo](https://penny-finance-demo.vercel.app) shows a made-up household with nothing to install. The same on your own machine: `npm run demo`.
 

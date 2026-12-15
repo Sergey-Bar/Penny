@@ -1,13 +1,31 @@
-# Penny security and privacy review (2026-11)
+# Penny security and privacy review (2026-12)
 
-Scope: a single-user, local-first app. Next.js 16 server on 127.0.0.1, better-sqlite3 database
-and encryption key in `PENNY_DATA_DIR`, bank scraping through Puppeteer, optional Telegram bot and AI.
-Attackers considered: a hostile website open in the same browser, another device on the LAN,
-malware or a person with read access to the disk or a backup, a cloud provider seeing prompts,
-someone looking at the screen. Out of scope: an attacker running code as the same OS user (game over
-for any local app without an OS-level secret store).
+Scope: a single-user, local-first app with two runtimes. The v3 runtime is Next.js 16 on
+127.0.0.1 or an operator host, PostgreSQL 17 as the primary database, `@penny/db` with workspace
+RLS, credentials encrypted as application-level envelopes, and the key in the OS keychain or an
+owner-only file. The v2.2 runtime is the synchronous SQLite/SQLCipher layer that still serves the
+179 legacy source files and stays the rollback path. Bank scraping through Puppeteer, optional
+Telegram, AI and phone access are shared. Attackers considered: a hostile website open in the same
+browser, another device on the LAN, malware or a person with read access to the disk or a backup, a
+cloud provider seeing prompts, someone looking at the screen. Out of scope: an attacker running
+code as the same OS user (game over for any local app without an OS-level secret store).
 
 Legend: **Fixed** = changed in this commit. **OK** = already in place. **Open** = documented, not built.
+
+## 0. Runtime and data stores (v3 primary, v2.2 rollback)
+
+| Runtime | Surface | Database | At rest |
+| --- | --- | --- | --- |
+| v3 | `/v3` hubs and `/api/v3/*`; fresh installs and the Windows embedded cluster | PostgreSQL 17, `penny_app` with `NOBYPASSRLS`, every `workspace_id` table under `FORCE ROW LEVEL SECURITY` | Penny does not encrypt the PostgreSQL files; the host disk or volume **must** be encrypted. Credential fields are AES-256-GCM envelopes and the key stays in the OS keychain or `<data>/.encryption-key` (0600/owner ACL) |
+| v2.2 | Legacy routes that still import `@/server/db`; rollback only | SQLite through `better-sqlite3-multiple-ciphers` (SQLCipher), separate `.db-key` | Sections 4, 9 and 10 below describe the SQLCipher, portable-backup and wipe behavior |
+
+The v3 ETL copies the SQLite household into a fresh PostgreSQL database in FK order with per-table
+checkpoints, row counts and a canonical checksum; it never writes back to the rollback file. The
+`device_token_lookup` table is the one reviewed pre-workspace table without RLS; it holds a
+SHA-256 token hash, never a token or household value. The PostgreSQL password is a credential, not
+disk encryption (ADR 0008, `docs/v3/core-server.md`); PITR is operator-owned and not claimed. Backup
+and restore evidence is `npm run restore:v3` (real `pg_dump -Fc` / `pg_restore`). Details:
+`docs/v3/postgres.md`, `docs/v3/threat-model.md`.
 
 ## 1. Network exposure
 
@@ -114,7 +132,10 @@ use the owner-only file in the data volume. `PENNY_KEYCHAIN=off` forces the file
 error is not silently treated as a missing key: the server refuses to start rather than generate a
 new key and lose the saved credentials. Wipe removes both the OS entries and the files.
 
-## 4. Database at rest (`src/server/db/encryption.ts`)
+## 4. Database at rest (v2.2 SQLite rollback, `src/server/db/encryption.ts`)
+
+This section describes the SQLite rollback runtime. The v3 PostgreSQL files are protected by
+disk/volume encryption and workspace RLS, not SQLCipher (see section 0).
 
 Transactions, balances, merchants and notes are encrypted with SQLCipher through
 `better-sqlite3-multiple-ciphers` (installed as the `better-sqlite3` alias). The key is a random
@@ -233,11 +254,19 @@ Evidence: `tests/email-ingest.test.ts`, `src/server/email/*`, `src/lib/email-ing
 
 ## 9. Backups and exports
 
-CSV/XLSX exports and copies of the data folder are plaintext and the folder copy includes the key.
-**Built:** password-protected backup (AES-GCM with an scrypt-derived key, `.pennybak` file, Settings → Data).
+**v3:** the database backup is a `pg_dump -Fc` file (`restore:v3` restores it into a fresh
+database and verifies counts, checksums and RLS). Keep the dump encrypted and off the host; the
+PostgreSQL password is not encryption. PITR is operator-owned.
+
+**v2.2:** CSV/XLSX exports and copies of the data folder are plaintext and the folder copy includes
+the key. **Built:** password-protected backup (AES-GCM with an scrypt-derived key, `.pennybak` file, Settings → Data).
 The export card warns that CSV/OFX files are plaintext and points to the encrypted backup. **Fixed.** The privacy page already warns that a folder backup contains the key.
 
-## 10. Deletion
+## 10. Deletion (v2.2 until the v3 export/wipe port lands)
+
+The v3 read path has no separate wipe surface yet; the v2.2 wipe and portable backup remain the
+supported export/wipe path while the legacy port is open. Do not delete the only SQLite rollback
+copy before a verified v3 restore.
 
 Settings, Data has "delete everything" for transactions, sync history and category memory; bank
 connections are removed per bank. The new Privacy & security page links to it.

@@ -1071,7 +1071,7 @@ const depth = {
           h: "מתחת למכסה המנוע",
           p: "אותה אפליקציה רצה ב-Desktop, כשירות מקומי או ב-Docker, וכל אריזה משתמשת באותו API מקומי ובאותו מסד. הטלפון פותח את האתר ברשת הביתית, לא דרך האינטרנט.",
           list: [
-            "Windows ו-macOS; ב-Windows עדכון עצמי.",
+            "מתקין Windows עם עדכון עצמי; macOS דרך source/Docker עד אימות ה-DMG.",
             "שירות עולה עם המחשב: LaunchAgent, systemd או Task Scheduler.",
             "Docker שומר את הנתונים ב-volume בשם penny-data.",
           ],
@@ -1102,7 +1102,7 @@ const depth = {
           h: "Under the hood",
           p: "The same app runs as Desktop, a local service or Docker, and every package uses the same local API and database. A phone opens the site on the home network, not over the internet.",
           list: [
-            "Windows and macOS; self-update on Windows.",
+            "Windows installer with self-update; macOS via source/Docker until the DMG is verified.",
             "A service starts with the computer: LaunchAgent, systemd or Task Scheduler.",
             "Docker keeps data in a volume named penny-data.",
           ],

@@ -19,7 +19,20 @@ Destructive scenarios (Task Scheduler, hosts file, Docker volumes, an update rol
 isolated VM or a disposable CI job. On a real machine, back up `data/`, export the scheduled task XML,
 copy `hosts`, and restore in `finally`.
 
-## Windows source install
+## v3 runtime (PostgreSQL 17)
+
+The v3 path is the current primary runtime. The v2.2 rows below stay as the rollback contract.
+
+| #   | Scenario                | Command / precondition                                                                                                  | Expected                                                                                                       | Evidence / cleanup                                                            |
+| --- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| V1  | Fresh v3 database       | `npm run v3:db:migrate -- "$PENNY_DATABASE_URL"`, then `v3:db:bootstrap` as the owner                                   | 129 base tables, 4 views, 8 triggers and 102 RLS policies; `penny_app` is `NOBYPASSRLS` and DML-only             | `npm run test:v3`; `qa/reports/v3-inventory.json`                              |
+| V2  | Windows embedded PG     | Run the installer on a clean Windows VM; first run starts the embedded PostgreSQL 17 cluster on loopback                | `/v3` opens, a household and 63 categories are seeded, the cluster stops on quit                               | Installer smoke report; `tests/embedded-postgres.test.ts`; signed installer still external |
+| V3  | Docker Core Server v3   | `deploy/v3`: `docker compose up -d postgres`, `run --rm migrate`, `run --rm bootstrap`                                  | Postgres is not published; migrations and bootstrap succeed; the app joins when the repository port lands       | `deploy/v3/docker-compose.yml`; `npm run test:v3`                              |
+| V4  | v2.2 -> v3 ETL cutover  | Make a verified SQLite backup, run `npm run v3:db:etl -- <sqlite> <postgres-url>`, then `v3:db:verify`                  | Counts and canonical checksums equal; `penny.db` is unchanged and stays the rollback file                      | ETL report; `npm run restore:drill` for rollback                               |
+| V5  | v3 restore              | `npm run restore:v3`                                                                                                    | `pg_dump -Fc` and `pg_restore` into a fresh database; counts, checksums and RLS verified                       | `qa/reports/v3-restore-drill.json`                                             |
+| V6  | macOS                   | DMG with both `darwin-arm64` and `darwin-x64` PostgreSQL payloads; run on real Apple Silicon and Intel Macs             | App starts, embedded PG initializes, `/v3` serves; if the smoke fails, ship Windows-only and say so             | Real-Mac smoke is external; DMG payload presence is automated                  |
+
+## Windows source install (v2.2 rollback runtime)
 
 | #   | Scenario          | Precondition / command                                                                                               | Expected                                                                                 | Evidence / cleanup                                                    |
 | --- | ----------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |

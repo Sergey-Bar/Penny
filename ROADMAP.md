@@ -1,6 +1,6 @@
 ﻿# Roadmap 2027
 
-**Status:** living document · **Updated:** 2026-12-07 · **Version:** 1.1
+**Status:** public summary · **Updated:** 2026-12-15 · **Version:** 2.0
 **Managed repo:** `Sergey-Bar/Penny` · **Example fork:** `IsraelShok/Penny`
 
 > **One line:** Penny already connects banks, budgets, tracks pensions and answers money questions. The next step is to turn it from a place that shows numbers into a place that helps a household decide, with a community that can build it with us.
@@ -26,7 +26,7 @@
 
 | Layer | What it is | What it is not |
 |---|---|---|
-| GitHub Issues | Source of truth for tasks, discussion, owner, PR link | Not the visual board |
+| GitHub Issues | Public mirror of the work register: tasks, discussion, owner, PR link | Not the local register |
 | GitHub Projects | Status, priority, category, size, release view | Not the text source of truth |
 | ROADMAP.md | Narrative, order and instructions | Not daily status tracking |
 | CHANGELOG.md | What actually shipped | Not a plan |
@@ -56,14 +56,14 @@
 - Retirement planning: Monte Carlo ranges are in; life events and exit points remain.
 - Daily analytics: daily-spend card is live on Today; smart calendar and account drilldown remain.
 - Tag-based budgeting, safe-to-spend wiring on the dashboard, quiet alerts.
-- Outside contributors: 10 starter issues, bilingual guide, Issue templates, Project sync.
+- Outside contributors: 24 starter issues, bilingual guide, Issue templates, Project sync.
 - Accessibility: PWA share target and browser push subscriptions are in; the offline queue, backup verification and money-path coverage remain.
 
 **Why this is a 10/10 roadmap:**
-- 53 epics: 23 foundational, 14 life-stage (L1-L15 without L10) and 16 engineering. The foundational epics have a starting file, a test command and 3 "done" conditions; the L and E epics still need them.
+- 59 epics: 29 foundational, 14 life-stage (L1-L14) and 16 engineering. The foundational epics have a starting file, a test command and 3 "done" conditions; the L and E epics still need them.
 - Merged on 2026-12-03 to remove duplicates: C8.2 into E9, C8.1 into E14, C8.5 into E4, C2.4 into E3, C2.3 into E15, C7.3 into L6, and L10 split into C6.1, C6.2 and C6.3. C1.1 is done.
 - Every epic is split into child issues (GitHub sub-issues), and every child is one PR.
-- One source of truth for Status: the Project. One narrative: this document.
+- One work register: `docs/roadmap/PLAN-2027.md` plus `docs/roadmap/issues-2027.json`. GitHub Issues are its public mirror and the Project a view. This document is the public narrative, not a second status.
 - 24 starter tasks: 18 code tasks with a file and a test, and 6 official-source briefs.
 - Success measures, anti-goals, and privacy and security rules.
 - Hebrew and English, RTL, and every number has a source or an as-of date.
@@ -340,7 +340,7 @@ Penny is ahead on: 18 Israeli banks and cards, pension and study funds, Israeli 
 5. One public Project called `Penny Roadmap`, when available.
 6. Fields: Status, Category, Priority, Size, Difficulty, Skill, Life stage, Release, Official source.
 7. 9 views: Roadmap, Board, Good First, Help Wanted, By Category, By Life Stage, My Work, Blocked, Recently Done.
-8. Milestones: v1.2, v1.3, v1.4, v1.5, v1.6, v2.0.
+8. Milestones: v2.0, v2.1, v2.2, v2.3 and v4.0.
 
 **Full guide:** [ISSUE-PROJECTS](docs/roadmap/ISSUE-PROJECTS.md) and [local board](docs/roadmap/board.html).
 
