@@ -1013,23 +1013,30 @@ function initStartCta(cta) {
 }
 
 /**
- * site.js puts this machine's rows first and names its system on the sheet (data-os): one row is marked. For a Mac the
- * chip decides, as in os-lead.js: Chromium can tell an Intel Mac (x86) apart; anything else keeps Apple silicon,
- * the same file the hero leads with.
+ * site.js puts this machine's rows first and names its system on the sheet (data-os). For a Mac the
+ * chip decides when the browser exposes it: Chromium can tell Intel (x86) from Apple silicon. Safari
+ * and Firefox cannot, so the Apple silicon file is offered as the common Mac build instead of being
+ * labelled as the exact match.
  */
 async function initDownload(dialog) {
   const os = dialog?.dataset.os;
   const rows = os ? [...dialog.querySelectorAll(`.download-option[data-os="${os}"]`)] : [];
   let row = rows[0];
   if (!row) return;
+  let certain = os !== "mac";
   // Watching starts before the async architecture lookup below, so a sheet opened meanwhile is not missed.
   let onOpen = null;
   const sized = new MutationObserver(() => { if (dialog.open) onOpen?.(); });
   sized.observe(dialog, { attributes: true, attributeFilter: ["open"] });
   if (os === "mac") {
-    const arch = await navigator.userAgentData?.getHighEntropyValues?.(["architecture"]).then((v) => v.architecture, () => null);
-    const intel = arch === "x86" && rows.find((r) => r.dataset.downloadFile === "mac-x64");
-    if (intel) row.before((row = intel));
+    const arch = dialog.dataset.arch || await navigator.userAgentData?.getHighEntropyValues?.(["architecture"])
+      .then((v) => v.architecture === "x86" ? "x64" : v.architecture === "arm" ? "arm64" : null, () => null);
+    const exact = arch && rows.find((r) => r.dataset.arch === arch);
+    if (exact) {
+      row = exact;
+      certain = true;
+      if (rows[0] !== row) row.parentNode.insertBefore(row, rows[0]);
+    }
   }
   // The file for this machine becomes the large card: what it is, its version, arch and (once GitHub answers) size.
   row.classList.add("is-recommended");
@@ -1038,7 +1045,10 @@ async function initDownload(dialog) {
   const version = () => dialog.querySelector(".download-ver")?.textContent.trim().match(/^v\d.*/)?.[0];
   const copy = row.querySelector(".download-copy");
   const meta = Object.assign(document.createElement("span"), { className: "download-meta", dir: "ltr", textContent: [version(), row.dataset.arch].filter(Boolean).join(" · ") });
-  copy.prepend(Object.assign(document.createElement("span"), { className: "download-rec", textContent: he ? "מתאים למחשב שלכם" : "Right for your computer" }));
+  const label = certain
+    ? he ? "מתאים למחשב שלכם" : "Right for your computer"
+    : he ? "הגרסה הנפוצה ל-Mac" : "Most Macs";
+  copy.prepend(Object.assign(document.createElement("span"), { className: "download-rec", textContent: label }));
   copy.append(meta);
   row.append(Object.assign(document.createElement("span"), { className: "download-cta", textContent: he ? `הורדה ל-${name}` : `Download for ${name}` }));
   row.nextElementSibling?.before(Object.assign(document.createElement("p"), { className: "download-others", textContent: he ? "מערכות אחרות" : "Other systems" }));

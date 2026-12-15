@@ -74,7 +74,7 @@ function loadCore() {
     entry.factory(...args);
     return exports;
   };
-  return requireModule("lib/calculators/public");
+  return requireModule("src/lib/calculators/public");
 }
 
 const esc = (value) =>
@@ -539,7 +539,7 @@ const APP_CONTROLLER = `(function(){
   function run(){
     var form=document.querySelector("[data-calculator]"); if(!form) return;
     var locale=form.getAttribute("data-locale")==="he"?"he":"en";
-    var def=req("lib/calculators/public").getCalculator(form.getAttribute("data-calculator"));
+    var def=req("src/lib/calculators/public").getCalculator(form.getAttribute("data-calculator"));
     if(!def) return;
     function inputs(){var out={}; for(var i=0;i<def.fields.length;i++){var f=def.fields[i]; var el=form.querySelector("[name='"+f.id+"']"); var v=el?Number(el.value):f.defaultValue; out[f.id]=Number.isFinite(v)?v:f.defaultValue;} return out;}
     function update(){render(def,def.compute(inputs()),locale);}

@@ -2,6 +2,34 @@
 
 All notable changes to Penny. Versions follow [Semantic Versioning](https://semver.org/); dates are Israel time.
 
+## [3.0.5] - 2026-12-15
+
+**TL;DR**
+
+- New Year markets no longer show a 12-month move as YTD before the first session.
+- The website now picks the right Mac file when the browser exposes the chip.
+- Safari and Firefox cannot expose it, so they say "Most Macs" instead of pretending.
+- The download sheet asks GitHub for the latest release every 5 minutes, not every hour.
+
+### Fixed
+
+- `parseChart` uses the last close of the old year as the YTD base until the new year's first
+  session. On 1 January, and on the days before the first US session, `changeYtd` is about zero
+  instead of repeating the 12-month change. A series that starts this year keeps its first close as
+  the base.
+- The download sheet reads `architecture` from User-Agent Client Hints on Chromium, puts
+  `mac-x64` first on an Intel Mac and `mac-arm64` first on Apple silicon, and falls back to "Most
+  Macs" when the browser hides the chip. Other systems keep the exact `data-os` match.
+- The latest-release cache is 5 minutes and uses `cache: "no-store"`, so a freshly published patch
+  appears on the site without a one-hour stale window.
+
+### Notes
+
+- No schema or migration changes.
+- v3.0.0-v3.0.4 remain published; 3.0.5 is the recommended bug-fix patch.
+- External signing, penetration testing, legal review, native Russian review, devices/beta,
+  Open Banking, store submission and PITR remain open in `docs/qa/v3.0-release.md`.
+
 ## [3.0.4] - 2026-12-14
 
 **The short version.** Patch for exchange rate limits. A 429 from Binance, Coinbase or Kraken is

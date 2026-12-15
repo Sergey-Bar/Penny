@@ -156,10 +156,22 @@ if (downloadDialog) {
   const os = /android|iphone|ipad/i.test(navigator.userAgent) || (mac && navigator.maxTouchPoints > 1) ? null
     : mac ? "mac" : /linux|x11|cros|chrome os/i.test(ua) ? "linux" : /win/i.test(ua) ? "win" : null;
   const options = downloadDialog.querySelector(".download-options");
-  if (os && options) {
+  // Put this system first, then the exact chip when the browser exposes it. Safari and Firefox on
+  // macOS cannot tell Intel from Apple silicon, so both Mac rows stay visible instead of guessing.
+  const reorder = (arch) => {
+    if (!os || !options) return;
     const matching = [...options.querySelectorAll(`[data-os="${os}"]`)];
-    options.prepend(...matching);
-    downloadDialog.dataset.os = os; // a page can mark the row picked for this machine
+    const exact = arch ? matching.filter((row) => row.dataset.arch === arch) : [];
+    options.prepend(...exact, ...matching.filter((row) => !exact.includes(row)));
+    downloadDialog.dataset.os = os;
+    if (arch) downloadDialog.dataset.arch = arch;
+  };
+  reorder(null);
+  if (mac && navigator.userAgentData?.getHighEntropyValues) {
+    navigator.userAgentData.getHighEntropyValues(["architecture"]).then((values) => {
+      const arch = values.architecture === "x86" ? "x64" : values.architecture === "arm" ? "arm64" : null;
+      if (arch) reorder(arch);
+    }).catch(() => {});
   }
   for (const trigger of document.querySelectorAll("[data-download-open]"))
     trigger.addEventListener("click", (event) => {
@@ -182,9 +194,10 @@ const RELEASE_KEY = "penny.latest-release";
 const latestRelease = async () => {
   try {
     const cached = JSON.parse(sessionStorage.getItem(RELEASE_KEY) || "null");
-    if (cached && Date.now() - cached.at < 3_600_000) return cached.release;
+    if (cached && Date.now() - cached.at < 300_000) return cached.release;
   } catch {}
   const r = await fetch("https://api.github.com/repos/Sergey-Bar/Penny/releases/latest", {
+    cache: "no-store",
     headers: { Accept: "application/vnd.github+json" },
   });
   if (!r.ok) throw new Error(String(r.status));
