@@ -54,7 +54,7 @@
 | [v3/core-server.md](v3/core-server.md)           | Core Server, סודות, גיבויים וגבולות                    |
 | [v3/upgrade-service.md](v3/upgrade-service.md)   | שירות השדרוג, התקדמות, טוקן וחזרה                      |
 | [v3/sync.md](v3/sync.md)                         | טוקני מכשיר, סנכרון בסמכות השרת ומדיניות קונפליקט      |
-| [v3/final-release.md](v3/final-release.md)       | היקף v3.0.0, שערים, שדרוג, rollback, מדיניות patch ופריטים חיצוניים |
+| [v3/final-release.md](v3/final-release.md)       | היקף v3.0.0-v3.0.5, שערים, שדרוג, rollback, מדיניות patch ופריטים חיצוניים |
 
 ## עיצוב ומחקר
 

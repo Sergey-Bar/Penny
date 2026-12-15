@@ -56,7 +56,7 @@ Back to the [README](../README.en.md) ([בעברית](../README.md)). The docs a
 | [v3/core-server.md](v3/core-server.md)           | Core Server compose, secrets, backups and boundaries                         |
 | [v3/upgrade-service.md](v3/upgrade-service.md)   | Upgrade state machine, progress UI, token and rollback                       |
 | [v3/sync.md](v3/sync.md)                         | Device tokens, server-authoritative sync and conflict policy                 |
-| [v3/final-release.md](v3/final-release.md)       | v3.0.0 scope, gates, upgrade, rollback, patch policy and open external items |
+| [v3/final-release.md](v3/final-release.md)       | v3.0.0-v3.0.5 scope, gates, upgrade, rollback, patch policy and open external items |
 
 ## Design and research
 

@@ -1,7 +1,7 @@
 # Penny v3 final engineering release
 
-**Status:** 2026-12-14. v3.0.0 was published as the final self-hosted/PWA engineering release;
-3.0.1, 3.0.2, 3.0.3 and 3.0.4 are published bug-fix patches, and 3.0.5 is the current patch. It is not a market GA: external signing, penetration
+**Status:** 2026-12-15. v3.0.0 was published as the final self-hosted/PWA engineering release;
+3.0.1-3.0.5 are published bug-fix patches. It is not a market GA: external signing, penetration
 testing, legal/privacy review, native Russian review and real-device/beta evidence remain open in
 `docs/qa/v3.0-release.md`. The release workflow is the only publisher; this document is the operator
 handoff.
