@@ -1,8 +1,9 @@
 # Penny v3 sync and device authentication
 
-**Status:** Phase 1 foundation, 2026-12-13. Schema, token lifecycle, conflict policy, RLS and a
-loopback sync API are implemented and tested. The mobile client and conflict-resolution UI are
-Phase 3 work.
+**Status:** Phase 1 foundation, updated 2026-12-15. Schema, token lifecycle, conflict policy, RLS,
+the loopback sync API and the conflict-resolution endpoint are implemented and tested. The offline
+queue client (IndexedDB, ordering, retry/backoff, recovery) is in `src/lib/sync`. The mobile/browser
+conflict UI and device pairing screen are Phase 3 work.
 
 ## Model
 
@@ -64,10 +65,25 @@ The table and policy counts include the sync surface.
 - `POST /api/sync/push` validates the shared contract, locks the entity, applies a non-conflicting
   change or writes an open money conflict, appends `sync_changes` and upserts the device cursor. A
   replayed idempotency key returns the original seq without a second write.
-- `GET /api/sync/pull?cursor=N&limit=200` returns changes after N with `hasMore` and updates the
-  cursor.
-- `GET /api/sync/conflicts` lists open conflicts for the device workspace.
+- `GET /api/sync/pull?cursor=N&limit=200` returns **applied** changes after N with `hasMore` and
+  updates the cursor. Review and rejected rows never reach another device.
+- `GET /api/sync/conflicts` lists open conflicts in camelCase with `op`, the queued `payload` and
+  both versions, so the client can show what would be accepted or discarded.
+- `POST /api/sync/conflicts/:id/resolve` takes `{ "resolution": "accept_local" | "keep_server" }`.
+  `accept_local` writes the queued payload as the next server version, appends an applied change,
+  advances the device cursor and audits the decision; `keep_server` rejects the queued change and
+  marks the original review row rejected. Both are idempotent. If the entity moved again after the
+  conflict, the row is refreshed and the call answers 409 `conflict_moved` instead of overwriting the
+  newer value. Only the device that owns the conflict can resolve it.
 - `GET /health` is unauthenticated and loopback-scoped.
+
+The offline queue lives in `src/lib/sync/queue.ts` with an IndexedDB adapter
+(`indexeddb.ts`) and the HTTP transport (`client.ts`). Keys are generated with the same
+LAN-safe UUID helper as the rest of the app; flush is FIFO, a conflict blocks only later changes for
+that entity, retryable failures back off with jitter, exhausted rows become visible failures, and
+`recover()` turns a crash-left `inflight` row back into work. Resolving a conflict fails later queued
+rows for the same entity whose base version is now stale, so nothing is silently replayed onto a
+newer value.
 
 Every authenticated call checks the token hash, expiry and revoke, then sets
 `app.current_workspace` for RLS. A token from another device is rejected with 403. Entity changes are
@@ -75,6 +91,6 @@ serialized with a transaction-scoped advisory lock.
 
 ## Remaining
 
-- Conflict resolution endpoint and UI; a resolved money conflict writes an audit record.
-- Push notification registration, remote wipe and device list UI.
-- Mobile offline cache and queued writes (Phase 3).
+- Conflict UI and device pairing/list UI on top of the queue client and resolve endpoint.
+- Push notification registration and remote wipe.
+- Wire the queue into the browser/mobile forms and package the mobile client (Phase 3).

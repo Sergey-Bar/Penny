@@ -20,7 +20,11 @@ describe("sync API", () => {
   let token = "";
   let deviceId = "";
 
-  const auth = () => ({ authorization: `Bearer ${token}`, "content-type": "application/json" });
+  const authFor = (value: string) => ({
+    authorization: `Bearer ${value}`,
+    "content-type": "application/json",
+  });
+  const auth = () => authFor(token);
 
   beforeAll(async () => {
     postgres = await startTestPostgres();
@@ -155,14 +159,241 @@ describe("sync API", () => {
     const conflicts = await fetch(`${api.url}/api/sync/conflicts`, { headers: auth() });
     const conflictBody = await conflicts.json();
     expect(conflictBody.conflicts).toHaveLength(1);
-    expect(conflictBody.conflicts[0]).toMatchObject({
-      entity_type: "transactions",
-      entity_id: "42",
-      base_version: "0",
-      server_version: "1",
+    const conflict = conflictBody.conflicts[0];
+    expect(conflict).toMatchObject({
+      entityType: "transactions",
+      entityId: "42",
+      baseVersion: 0,
+      serverVersion: 1,
+      op: "upsert",
+      payload: { amount: "99.00" },
       reason: "money_version_changed",
       status: "open",
+      deviceId,
+      resolvedAt: null,
     });
+
+    const kept = await fetch(`${api.url}/api/sync/conflicts/${conflict.id}/resolve`, {
+      method: "POST",
+      headers: auth(),
+      body: JSON.stringify({ resolution: "keep_server" }),
+    });
+    expect(kept.status).toBe(200);
+    expect(await kept.json()).toEqual({ conflictId: conflict.id, status: "rejected" });
+
+    const after = await fetch(`${api.url}/api/sync/conflicts`, { headers: auth() });
+    expect((await after.json()).conflicts).toEqual([]);
+    const audit = await withWorkspace(client, 1, (tx) =>
+      tx.get<{ n: string }>(
+        "SELECT count(*)::text AS n FROM audit_log WHERE action = 'sync.conflict.keep_server'",
+      ),
+    );
+    expect(audit?.n).toBe("1");
+
+    const pull = await fetch(`${api.url}/api/sync/pull?cursor=0`, { headers: auth() });
+    const pulled = await pull.json();
+    expect(pulled.records.filter((row: { entityId: string }) => row.entityId === "42")).toEqual([
+      expect.objectContaining({
+        entityId: "42",
+        version: 1,
+        payload: { amount: "10.00" },
+      }),
+    ]);
+  });
+
+  it("accepts the local value as the next server version and writes an audit", async () => {
+    const push = async (key: string, payload: Record<string, unknown>) => {
+      const response = await fetch(`${api.url}/api/sync/push`, {
+        method: "POST",
+        headers: auth(),
+        body: JSON.stringify({
+          deviceId,
+          changes: [
+            {
+              entityType: "transactions",
+              entityId: "43",
+              baseVersion: 0,
+              version: 1,
+              op: "upsert",
+              payload,
+              idempotencyKey: key,
+            },
+          ],
+        }),
+      });
+      return response.json();
+    };
+    expect((await push("device-1-txn-43-a", { amount: "20.00" })).results[0].status).toBe(
+      "applied",
+    );
+    const stale = await push("device-1-txn-43-b", { amount: "25.00" });
+    expect(stale.results[0].status).toBe("review");
+    const conflictId = stale.results[0].conflictId as string;
+
+    const resolve = () =>
+      fetch(`${api.url}/api/sync/conflicts/${conflictId}/resolve`, {
+        method: "POST",
+        headers: auth(),
+        body: JSON.stringify({ resolution: "accept_local" }),
+      });
+
+    const accepted = await resolve();
+    expect(accepted.status).toBe(200);
+    const acceptedBody = await accepted.json();
+    expect(acceptedBody).toMatchObject({
+      conflictId,
+      status: "resolved",
+      version: 2,
+    });
+    expect(acceptedBody.seq).toMatch(/^\d+$/);
+
+    const again = await resolve();
+    expect(again.status).toBe(200);
+    expect(await again.json()).toEqual(acceptedBody);
+
+    const conflicts = await fetch(`${api.url}/api/sync/conflicts`, { headers: auth() });
+    expect((await conflicts.json()).conflicts).toEqual([]);
+
+    const pull = await fetch(`${api.url}/api/sync/pull?cursor=0`, { headers: auth() });
+    const pulled = await pull.json();
+    expect(pulled.records.filter((row: { entityId: string }) => row.entityId === "43")).toEqual([
+      expect.objectContaining({
+        entityId: "43",
+        version: 1,
+        payload: { amount: "20.00" },
+      }),
+      expect.objectContaining({
+        entityId: "43",
+        version: 2,
+        payload: { amount: "25.00" },
+      }),
+    ]);
+
+    const audit = await withWorkspace(client, 1, (tx) =>
+      tx.get<{ n: string }>(
+        "SELECT count(*)::text AS n FROM audit_log WHERE action = 'sync.conflict.accept_local'",
+      ),
+    );
+    expect(audit?.n).toBe("1");
+  });
+
+  it("refreshes a conflict that moved again instead of overwriting", async () => {
+    const push = async (key: string, baseVersion: number, version: number, amount: string) => {
+      const response = await fetch(`${api.url}/api/sync/push`, {
+        method: "POST",
+        headers: auth(),
+        body: JSON.stringify({
+          deviceId,
+          changes: [
+            {
+              entityType: "transactions",
+              entityId: "44",
+              baseVersion,
+              version,
+              op: "upsert",
+              payload: { amount },
+              idempotencyKey: key,
+            },
+          ],
+        }),
+      });
+      return response.json();
+    };
+    expect((await push("device-1-txn-44-a", 0, 1, "10.00")).results[0].status).toBe("applied");
+    const stale = await push("device-1-txn-44-b", 0, 1, "11.00");
+    expect(stale.results[0].status).toBe("review");
+    const conflictId = stale.results[0].conflictId as string;
+    expect((await push("device-1-txn-44-c", 1, 2, "12.00")).results[0].status).toBe("applied");
+
+    const moved = await fetch(`${api.url}/api/sync/conflicts/${conflictId}/resolve`, {
+      method: "POST",
+      headers: auth(),
+      body: JSON.stringify({ resolution: "accept_local" }),
+    });
+    expect(moved.status).toBe(409);
+    expect(await moved.json()).toMatchObject({ code: "conflict_moved", serverVersion: 2 });
+
+    const conflicts = await fetch(`${api.url}/api/sync/conflicts`, { headers: auth() });
+    expect((await conflicts.json()).conflicts[0]).toMatchObject({
+      entityId: "44",
+      serverVersion: 2,
+      status: "open",
+    });
+
+    const kept = await fetch(`${api.url}/api/sync/conflicts/${conflictId}/resolve`, {
+      method: "POST",
+      headers: auth(),
+      body: JSON.stringify({ resolution: "keep_server" }),
+    });
+    expect(kept.status).toBe(200);
+    expect(await kept.json()).toEqual({ conflictId, status: "rejected" });
+  });
+
+  it("rejects a resolution from another device", async () => {
+    const otherId = crypto.randomUUID();
+    const other = await withWorkspace(client, 1, (tx) =>
+      createDeviceSession(tx, {
+        workspaceId: 1,
+        deviceId: otherId,
+        name: "Tablet",
+        platform: "android",
+        publicKey: Buffer.from("other-public-key"),
+        keyId: `key-${otherId}`,
+        scopes: ["sync:read", "sync:write"],
+      }),
+    );
+    const pushed = await fetch(`${api.url}/api/sync/push`, {
+      method: "POST",
+      headers: auth(),
+      body: JSON.stringify({
+        deviceId,
+        changes: [
+          {
+            entityType: "transactions",
+            entityId: "45",
+            baseVersion: 0,
+            version: 1,
+            op: "upsert",
+            payload: { amount: "5.00" },
+            idempotencyKey: "device-1-txn-45-a",
+          },
+        ],
+      }),
+    });
+    expect((await pushed.json()).results[0].status).toBe("applied");
+    const stale = await fetch(`${api.url}/api/sync/push`, {
+      method: "POST",
+      headers: auth(),
+      body: JSON.stringify({
+        deviceId,
+        changes: [
+          {
+            entityType: "transactions",
+            entityId: "45",
+            baseVersion: 0,
+            version: 1,
+            op: "upsert",
+            payload: { amount: "6.00" },
+            idempotencyKey: "device-1-txn-45-b",
+          },
+        ],
+      }),
+    });
+    const conflictId = (await stale.json()).results[0].conflictId as string;
+
+    const denied = await fetch(`${api.url}/api/sync/conflicts/${conflictId}/resolve`, {
+      method: "POST",
+      headers: authFor(other.token),
+      body: JSON.stringify({ resolution: "accept_local" }),
+    });
+    expect(denied.status).toBe(403);
+
+    const invalid = await fetch(`${api.url}/api/sync/conflicts/${conflictId}/resolve`, {
+      method: "POST",
+      headers: auth(),
+      body: JSON.stringify({ resolution: "merge" }),
+    });
+    expect(invalid.status).toBe(400);
   });
 
   it("rejects a missing or revoked token and a mismatched device", async () => {

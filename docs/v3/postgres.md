@@ -9,7 +9,7 @@ continuous WAL archiving belongs to the operator.
 
 | Piece                                                       | Location                                      | Evidence                                                           |
 | ----------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------ |
-| Baseline, views, RLS, triggers, ETL bookkeeping, sync, push | `packages/db/migrations-postgres/0001`-`0010` | applied to PostgreSQL 17 in `npm run test:v3`                      |
+| Baseline, views, RLS, triggers, ETL bookkeeping, sync, push, conflict op | `packages/db/migrations-postgres/0001`-`0011` | applied to PostgreSQL 17 in `npm run test:v3` |
 | Generator for the baseline                                  | `scripts/v3/generate-baseline.mjs`            | `npm run check:v3:baseline`                                        |
 | SQL client, transaction and workspace context               | `packages/db/src/client.ts`                   | 1,000-row fixture and RLS tests                                    |
 | Migration runner with checksums                             | `packages/db/src/migrate.ts`                  | second run skips, edited history fails                             |
