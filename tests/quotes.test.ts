@@ -39,6 +39,21 @@ describe("parseChart", () => {
     expect(q.series.at(-1)).toBe(120);
   });
 
+  it("measures YTD from the last close of the old year before the new year's first session", () => {
+    const q = parseChart(
+      "^GSPC",
+      chart(
+        "USD",
+        120,
+        [100, 90, 110, 120],
+        ["2026-01-02", "2026-06-30", "2026-12-29", "2026-12-30"],
+      ),
+      new Date(2027, 0, 1),
+    )!;
+    expect(q.changeYtd).toBeCloseTo(0);
+    expect(q.change12m).toBeCloseTo(0.2);
+  });
+
   it("converts Tel Aviv agorot to shekels", () => {
     const q = parseChart(
       "TEVA.TA",
