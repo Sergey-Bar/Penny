@@ -16,14 +16,16 @@ enforces:
 - Require status checks (below) and require branches to be up to date before merging, so a green PR
   must also be conflict-free.
 - Require linear history; squash-only merges; block force pushes and branch deletion.
-- The owner keeps a pull-request-only bypass until a second maintainer can approve; the bypass does
-  not open direct pushes to `main`.
+- The owner merges a sensitive-path contribution with the repository **admin override** after every
+  required check passes. GitHub does not let the sole owner approve their own code-owner review, and
+  the ruleset bypass does not satisfy that review, so this is the honest sole-maintainer path. It
+  cannot open a direct push to `main`.
 - **Merge queue: off.** Branches-up-to-date and required checks are the control.
 
 When a second maintainer is added, turn on one approval, approval of the last push, and
-conversation resolution, and remove the owner bypass. Signed commits stay optional until the
-contributor flow proves they are not a barrier. Until then, the owner bypass is recorded as an
-accepted gap in `docs/qa/security-findings.md`.
+conversation resolution, and remove the owner admin override. Signed commits stay optional until the
+contributor flow proves they are not a barrier. Until then, the override is recorded as an accepted
+gap in `docs/qa/security-findings.md`.
 
 ## Required status checks
 
