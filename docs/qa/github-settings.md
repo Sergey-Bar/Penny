@@ -5,21 +5,25 @@ updates this file.
 
 ## Branch protection for `main`
 
-Sole-maintainer mode, verified 2026-12-03. The repository has one maintainer, so a separate approval
-would deadlock every PR. The active ruleset `main-protection` (id 27269280) enforces:
+Sole-maintainer mode, verified 2026-12-15. The repository has one maintainer, so a required
+approval on every PR would deadlock the owner. The active ruleset `main-protection` (id 27269280)
+enforces:
 
 - Require a pull request before merging.
-- No required approvals and no CODEOWNERS gate while there is one maintainer.
+- No minimum approval count while there is one maintainer. **CODEOWNERS review is required** for
+  the sensitive paths in `.github/CODEOWNERS` (money, security, migrations, release and container
+  launch paths), with stale reviews dismissed on push.
 - Require status checks (below) and require branches to be up to date before merging, so a green PR
   must also be conflict-free.
-- Require linear history; block force pushes and branch deletion.
-- Keep `.github/CODEOWNERS` as the map of sensitive paths. The owner reviews them directly; the
-  CODEOWNERS gate becomes required when a second maintainer is added.
+- Require linear history; squash-only merges; block force pushes and branch deletion.
+- The owner keeps a pull-request-only bypass until a second maintainer can approve; the bypass does
+  not open direct pushes to `main`.
 - **Merge queue: off.** Branches-up-to-date and required checks are the control.
 
-When a second maintainer is added, turn on one approval, CODEOWNERS review, dismissal of stale
-approvals, approval of the last push, and conversation resolution, and remove the owner bypass.
-Signed commits stay optional until the contributor flow proves they are not a barrier.
+When a second maintainer is added, turn on one approval, approval of the last push, and
+conversation resolution, and remove the owner bypass. Signed commits stay optional until the
+contributor flow proves they are not a barrier. Until then, the owner bypass is recorded as an
+accepted gap in `docs/qa/security-findings.md`.
 
 ## Required status checks
 
@@ -29,6 +33,7 @@ Signed commits stay optional until the contributor flow proves they are not a ba
 | `test-windows`      | `ci.yml`                | unit tests on Windows                                                                                                      |
 | `e2e`               | `ci.yml`                | Playwright P0, the rest of the suite, desktop and a11y                                                                     |
 | `visual`            | `ci.yml`                | 80 screenshots compared in the pinned Playwright Linux image                                                               |
+| `v3-db`             | `ci.yml`                | PostgreSQL 17 schema, RLS, ETL, push, crash/resume and `restore:v3` against a real cluster; the release workflow gates `publish` on its own `v3-db` job too |
 | `build`             | `ci.yml`                | production build                                                                                                           |
 | `analyze`           | `codeql.yml`            | JavaScript/TypeScript analysis                                                                                             |
 | `trivy`             | `ci.yml`                | filesystem, secret and misconfiguration scan                                                                               |
