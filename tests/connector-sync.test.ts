@@ -427,7 +427,7 @@ describe("connector sync adapters", () => {
       fetchImpl,
     );
     expect(result.success).toBe(true);
-    expect(result.securities?.[0].symbol).toBe("BTC");
+    expect(result.securities?.[0].symbol).toBe("BTC-USD");
   });
 
   it("returns a failed result on provider errors", async () => {
