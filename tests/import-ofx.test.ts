@@ -132,6 +132,21 @@ DATA:OFXSGML
     });
   });
 
+  it("leaves invalid character refs as written, blanks encoded whitespace, keeps FITID raw", () => {
+    const statement = parseOfx(`<OFX><CURDEF>USD</CURDEF><STMTTRN>
+<DTPOSTED>20260502</DTPOSTED>
+<TRNAMT>-30.00</TRNAMT>
+<FITID>f&amp;1</FITID>
+<NAME>A &#xD800; B &#1; C &#xFFFF; D &#x110000; E &#x1F600;</NAME>
+<MEMO>&#32;&#x20;</MEMO>
+</STMTTRN></OFX>`);
+    expect(statement.transactions[0]).toMatchObject({
+      fitId: "f&amp;1",
+      description: "A &#xD800; B &#1; C &#xFFFF; D &#x110000; E \u{1F600}",
+      memo: null,
+    });
+  });
+
   it("reads back Penny's own OFX export without leftover entities", () => {
     const exported = toOfx(
       [

@@ -24,20 +24,31 @@ export interface OfxStatement {
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 
+/** XML 1.0 Char: a reference to anything else (surrogates, most controls, U+FFFE/FFFF) stays as written. */
+const isXmlChar = (code: number) =>
+  code === 0x9 ||
+  code === 0xa ||
+  code === 0xd ||
+  (code >= 0x20 && code <= 0xd7ff) ||
+  (code >= 0xe000 && code <= 0xfffd) ||
+  (code >= 0x10000 && code <= 0x10ffff);
+
 /** Both dialects escape text the XML way ("AT&amp;T", Penny's own export included); read it back once. */
 const decode = (s: string) =>
   s.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (whole, ref: string) => {
     const key = ref.toLowerCase();
     if (key.startsWith("#")) {
       const code = key[1] === "x" ? parseInt(key.slice(2), 16) : parseInt(key.slice(1), 10);
-      return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+      return isXmlChar(code) ? String.fromCodePoint(code) : whole;
     }
     return ENTITIES[key];
   });
 
-const tag = (block: string, name: string): string | null => {
+/** FITID is an opaque key, not text: it stays raw so it matches rows imported before decoding. */
+const tag = (block: string, name: string, raw = false): string | null => {
   const match = block.match(new RegExp(`<${name}>\\s*([^<\\r\\n]*)`, "i"));
-  return decode(match?.[1]?.trim() ?? "") || null;
+  const value = match?.[1]?.trim() ?? "";
+  return (raw ? value : decode(value).trim()) || null;
 };
 
 /** OFX dates: YYYYMMDD[HHMMSS[.sss]][zone]. Keep the calendar day the issuer wrote. */
@@ -77,7 +88,7 @@ export function parseOfx(content: string): OfxStatement {
       .filter((part): part is string => Boolean(part))
       .join(" · ");
     transactions.push({
-      fitId: tag(block, "FITID"),
+      fitId: tag(block, "FITID", true),
       date,
       amount: value,
       currency,
