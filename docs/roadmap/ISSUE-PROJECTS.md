@@ -1,8 +1,8 @@
 # Issues and Projects: the operating system
 
-**In one line:** `roadmap.json` is the local source of truth. `board.html` is the local view. GitHub Issues and Projects are the public mirror. `ROADMAP.md` is the story. Status lives in one place only.
+**In one line:** `PLAN-2027.md` plus `issues-2027.json` is the work source of truth. `ROADMAP.md` is the public summary. GitHub Issues are the public mirror. `roadmap.json` and `board.html` are the historical v1.x board. Status lives in one place only.
 
-**בעברית:** `roadmap.json` הוא מקור האמת המקומי. `board.html` הוא הלוח המקומי. GitHub Issues ו-Projects הם המראה הציבורית. `ROADMAP.md` הוא הסיפור. סטטוס חי רק במקום אחד.
+**בעברית:** `PLAN-2027.md` ו-`issues-2027.json` הם מקור האמת לעבודה. `ROADMAP.md` הוא הסיכום הציבורי. GitHub Issues הם המראה הציבורית. `roadmap.json` ו-`board.html` הם הלוח ההיסטורי של v1.x. סטטוס חי רק במקום אחד.
 
 ---
 
@@ -12,16 +12,16 @@ Use **local first**, with GitHub as a mirror.
 
 | Layer | Owns | Does not own |
 |---|---|---|
-| `roadmap.json` | Local status, priority, size, category, life stage, release, GitHub link | Discussion, PR history |
-| `board.html` and `BOARD.md` | Local board, generated from the JSON | Source data, public discussion |
+| `PLAN-2027.md` and `issues-2027.json` | Local status, priority, size, milestone, acceptance and evidence | Discussion, PR history |
+| `roadmap.json`, `board.html`, `BOARD.md` | Historical v1.x board, kept for history | Current status |
 | Issues | The public task, discussion, owner, PR link, history, sub-issues | Local status |
 | Projects | The public view when the API is available | The local source of truth |
 | ROADMAP.md | Narrative, order, instructions, links | Daily status |
 | CHANGELOG.md | What shipped | Plans |
-| Milestones | Public release grouping (v1.2, v1.3, v1.4, v1.5, v1.6, v2.0) | A second status field |
+| Milestones | Public release grouping (v2.0-v2.3, v4.0) | A second status field |
 
 **Why local first:** an open source, local-first product should not depend on a financial licence, an open banking API or a GitHub rate limit to plan its work.
-**Why not Issues only:** no offline board, no local source, weak grouping, API dependency.
+**Why not Issues only:** no offline register, no local source, weak grouping, API dependency.
 **Why not Projects only:** drafts have no good discussion, no PR link, no sub-issues, no search.
 **Why not status in both:** two sources of truth become two different truths. The local JSON wins for status; GitHub is a mirror.
 

@@ -9,23 +9,34 @@ A one-page map of the modules and the decisions behind them. The folder conventi
 Browser / PWA
   -> Next.js app router (src/app, src/components)
   -> API routes (src/app/api) with the one handle wrapper and error envelope
-  -> domain services (src/server/*)
-  -> SQLite via better-sqlite3 / SQLCipher (src/server/db)
+     -> /api/v3/* and the /v3 hubs: PostgreSQL 17 through @penny/db
+     -> legacy v2.2 routes: SQLite through src/server/db
+  -> domain services (src/server/*, packages/core)
+  -> @penny/db SqlClient (packages/db) with workspace RLS as `penny_app`
+  -> PostgreSQL 17 primary (Docker, Core Server or embedded on Windows)
   -> archive, keys and documents in data/
 ```
+
+The v3 runtime is PostgreSQL. `packages/db` owns the schema, migrations, ETL, repositories, sync and
+push tables; every v3 query runs inside a workspace transaction so RLS applies. The 179 legacy
+source files that still call the synchronous SQLite layer keep the v2.2 app as the rollback runtime:
+that file is read-only for v3 purposes and is copied into PostgreSQL by the ETL before the switch.
+The Windows installer owns an embedded PostgreSQL 17 cluster; Docker and Core Server run PostgreSQL
+as a service or compose tier (`deploy/v3`, `docs/v3/postgres.md`, `docs/v3/core-server.md`).
 
 The app is local-first. No hosted service is required, and every external connection (bank, AI,
 Telegram, phone access) is opt-in and has a local fallback.
 
 ## Layers
 
-| Layer            | Path                 | May depend on                 | Must not depend on            |
-| ---------------- | -------------------- | ----------------------------- | ----------------------------- |
-| Primitives       | `src/lib`            | other `src/lib` modules       | `src/server`, `src/app`        |
-| Server           | `src/server`         | `src/lib`                     | `src/app`, `src/components`    |
-| UI               | `src/components`     | `src/lib`, design tokens      | `src/server`                   |
-| Routes / pages   | `src/app`            | all of the above              | none by layer rule             |
-| Shared contract  | `tests/fixtures`     | nothing                       | product code                   |
+| Layer            | Path                       | May depend on                 | Must not depend on            |
+| ---------------- | -------------------------- | ----------------------------- | ----------------------------- |
+| Primitives       | `src/lib`, `packages/core` | other primitive modules       | `src/server`, `src/app`        |
+| Database         | `packages/db`              | `packages/core`, `src/lib`    | `src/app`, `src/components`    |
+| Server           | `src/server`               | `src/lib`, `packages/db`      | `src/app`, `src/components`    |
+| UI               | `src/components`           | `src/lib`, design tokens      | `src/server`, `packages/db`    |
+| Routes / pages   | `src/app`                  | all of the above              | none by layer rule             |
+| Shared contract  | `tests/fixtures`           | nothing                       | product code                   |
 
 `src/lib/api.ts` is the browser client barrel over `src/lib/api/*` and is the one exception to the
 "lib may not import server" rule: it is the client boundary, not a server module.
@@ -52,9 +63,19 @@ from `src/lib` to `src/server` anywhere else is a violation.
 
 ## Domain modules
 
+- `packages/db` - PostgreSQL schema and migrations, `SqlClient`, workspace RLS, SQLite-to-Postgres
+  ETL, repositories, sync tables and push subscriptions.
+- `packages/core` - pure finance engines: tax, pension, Monte Carlo and daily analytics, with the
+  versioned Israeli constants.
+- `packages/design` - semantic tokens and the Penny Glass surfaces shared by the app and website.
+- `src/app/v3` and `src/app/api/v3` - the v3 hubs and versioned API; each route has a policy,
+  OpenAPI entry and audit for mutations.
+- `src/server/v3` - v3 bootstrap, first-run household/category seed, ETL entry and upgrade service.
+- `src/server/push.ts` and `src/lib/push-*` - VAPID keys, provider allowlist, subscriptions and
+  delivery; payloads carry no amounts or account names.
 - `src/server/finance` - facts, normalized views, integrity, pairing, reconciliation.
 - `src/server/db/queries` - one query module per domain; the balance write rule lives in
-  `balance-upsert.ts`.
+  `balance-upsert.ts`. These are the legacy v2.2 writers until the port completes.
 - `src/server/sync` - providers, scheduler, orchestration, source freshness.
 - `src/server/import` and `src/server/lib/import` - the v2 import path; the legacy path is retired
   by `MC-05`.
@@ -63,7 +84,7 @@ from `src/lib` to `src/server` anywhere else is a violation.
 - `src/server/ai`, `src/server/pip` - AI providers, evidence, memory and retention.
 - `src/server/export` - the readable workspace export.
 
-## Depth modules (v2.2)
+## Legacy v2.2 modules (rollback)
 
 - `src/lib/api.ts` is a compatibility barrel over `src/lib/api/*`; `core.ts` owns `fetchJSON`,
   headers, idempotency and the error envelope, and the resource modules import it.
@@ -87,7 +108,10 @@ from `src/lib` to `src/server` anywhere else is a violation.
 | [0001](adr/0001-pip-architecture.md) | PIP architecture and evidence |
 | [0002](adr/0002-cloudflare-remote-access.md) | Cloudflare remote access |
 | [0003](adr/0003-tailscale-proxy.md) | Tailscale proxy |
-| `SECURITY.md` | Threat model, SQLCipher, app lock, network surface |
+| `SECURITY.md` | Threat model, app lock, network surface, known audit findings |
+| `docs/v3/postgres.md` | PostgreSQL schema, RLS, ETL, restore and PITR boundary |
+| `docs/v3/status.md` | v3 delivery status and the remaining legacy port |
+| `docs/v3/threat-model.md` | v3 data classes, boundaries and failure modes |
 | `docs/qa/security-findings.md` | Accepted risks with owner and expiry |
 | `docs/qa/migrations.md` | Forward-only migration and restore path |
 | `docs/qa/data-retention.md` | Retention and subject requests |
@@ -96,9 +120,11 @@ from `src/lib` to `src/server` anywhere else is a violation.
 
 1. A page or component calls the API client, never a database module.
 2. The API route validates, enforces the manifest policy and calls one domain service.
-3. The domain service reads a normalized view or the one facts module, and writes through a query
-   module.
-4. A migration ships with a backup path, a foreign-key check and an export/wipe/restore note.
+3. A v3 service reads through `@penny/db` inside a workspace transaction; a legacy v2.2 service
+   reads a normalized view or the one facts module and writes through a query module.
+4. A migration ships with a backup path, a foreign-key check and an export/wipe/restore note. A
+   PostgreSQL migration is forward-only and checksummed; the v2.2 SQLite file is the rollback.
 5. A changed executable file ships with a test; a changed delete, export or balance path ships with
    the matching gate (`check:data-integrity`, `check:export-wipe`, `check:source-freshness`).
-6. `npm run qa:all` is the release gate; the roadmap and issue live status is separate.
+6. `npm run qa:all` is the release gate and `npm run test:v3` is the PostgreSQL gate; the roadmap
+   and issue live status is separate.

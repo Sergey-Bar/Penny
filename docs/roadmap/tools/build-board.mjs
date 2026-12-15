@@ -60,7 +60,7 @@ const md = [
   "",
   `**${counts.total} items** · ${counts.epics} epics · ${counts.goodFirst} good first · ${counts.p0} P0 · ${counts.p1} P1`,
   "",
-  "> This board is generated from `docs/roadmap/roadmap.json`. Edit the JSON, run `node docs/roadmap/tools/build-board.mjs`, and open `board.html` locally. GitHub Issues are the public mirror; the JSON is the local source of truth.",
+  "> Historical v1.x board generated from `docs/roadmap/roadmap.json`. The current work register is `docs/roadmap/PLAN-2027.md` plus the generated `docs/roadmap/issues-2027.json`; GitHub Issues are its public mirror. This board is kept for history and is not a second status source.",
   "",
   "## Ready now",
   "",
@@ -76,7 +76,7 @@ const md = [
   mdTable(items.filter((i) => i.status === "Done")),
   "## Read more",
   "",
-  "- [Roadmap](../ROADMAP.md)",
+  "- [Roadmap](../../ROADMAP.md)",
   "- [Life stages and 360 coverage](LIFE-STAGES.md)",
   "- [Foundational epics](FEATURES.en.md)",
   "- [Contributor playbook](CONTRIBUTOR-PLAYBOOK.md)",
@@ -164,7 +164,7 @@ footer { max-width: 1400px; margin: 0 auto; padding: 0 20px 32px; color: var(--m
 <body>
 <header>
   <h1>Penny Roadmap</h1>
-  <p class="sub">Local board generated from <code>docs/roadmap/roadmap.json</code>. Updated ${esc(data.updated)}.</p>
+  <p class="sub">Historical v1.x board generated from <code>docs/roadmap/roadmap.json</code>. Updated ${esc(data.updated)}. The current register is <code>docs/roadmap/PLAN-2027.md</code> plus <code>docs/roadmap/issues-2027.json</code>.</p>
   <ul class="stats">
     <li>${counts.total} items</li>
     <li>${counts.epics} epics</li>

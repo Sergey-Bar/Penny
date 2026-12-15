@@ -26,7 +26,7 @@
 
 | Layer | What it is | What it is not |
 |---|---|---|
-| GitHub Issues | Source of truth for tasks, discussion, owner, PR link | Not the visual board |
+| GitHub Issues | Public mirror of the work register: tasks, discussion, owner, PR link | Not the local register |
 | GitHub Projects | Status, priority, category, size, release view | Not the text source of truth |
 | ROADMAP.md | Narrative, order and instructions | Not daily status tracking |
 | CHANGELOG.md | What actually shipped | Not a plan |
@@ -56,14 +56,14 @@
 - Retirement planning: Monte Carlo ranges are in; life events and exit points remain.
 - Daily analytics: daily-spend card is live on Today; smart calendar and account drilldown remain.
 - Tag-based budgeting, safe-to-spend wiring on the dashboard, quiet alerts.
-- Outside contributors: 10 starter issues, bilingual guide, Issue templates, Project sync.
+- Outside contributors: 24 starter issues, bilingual guide, Issue templates, Project sync.
 - Accessibility: PWA share target and browser push subscriptions are in; the offline queue, backup verification and money-path coverage remain.
 
 **Why this is a 10/10 roadmap:**
-- 53 epics: 23 foundational, 14 life-stage (L1-L15 without L10) and 16 engineering. The foundational epics have a starting file, a test command and 3 "done" conditions; the L and E epics still need them.
+- 59 epics: 29 foundational, 14 life-stage (L1-L14) and 16 engineering. The foundational epics have a starting file, a test command and 3 "done" conditions; the L and E epics still need them.
 - Merged on 2026-12-03 to remove duplicates: C8.2 into E9, C8.1 into E14, C8.5 into E4, C2.4 into E3, C2.3 into E15, C7.3 into L6, and L10 split into C6.1, C6.2 and C6.3. C1.1 is done.
 - Every epic is split into child issues (GitHub sub-issues), and every child is one PR.
-- One source of truth for Status: the Project. One narrative: this document.
+- One work register: `docs/roadmap/PLAN-2027.md` plus `docs/roadmap/issues-2027.json`. GitHub Issues are its public mirror and the Project a view. This document is the public narrative, not a second status.
 - 24 starter tasks: 18 code tasks with a file and a test, and 6 official-source briefs.
 - Success measures, anti-goals, and privacy and security rules.
 - Hebrew and English, RTL, and every number has a source or an as-of date.
