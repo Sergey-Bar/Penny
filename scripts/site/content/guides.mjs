@@ -918,7 +918,10 @@ const pages = [
     en: {
       title: "Install step by step",
       time: "About 5 minutes",
-      needs: ["A Windows computer, or macOS/Linux with Docker or source", "Chrome or Edge installed"],
+      needs: [
+        "A Windows computer, or macOS/Linux with Docker or source",
+        "Chrome or Edge installed",
+      ],
       h1: "How to install on Windows, Docker, or macOS from source.",
       desc: "Download, install and first launch, what to do about the unsigned-app warning, and how to update without losing data.",
       intro:

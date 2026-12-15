@@ -460,7 +460,10 @@ export const PAGES = [
         },
       ],
       faq: [
-        ["מה מומלץ לרוב המשתמשים?", "מתקין Desktop ב-Windows; ב-macOS source או Docker עד אימות ה-DMG."],
+        [
+          "מה מומלץ לרוב המשתמשים?",
+          "מתקין Desktop ב-Windows; ב-macOS source או Docker עד אימות ה-DMG.",
+        ],
         ["Docker שומר נתונים אחרי עדכון?", "כן, ב-volume penny-data. מחיקת ה-volume מוחקת אותם."],
         ["אפשר להשתמש מהטלפון?", "כן, ברשת הביתית עם קוד גישה. לגישה מהאינטרנט יש remote access."],
         ["צריך Node.js להתקנה הרגילה?", "לא. רק להתקנה מהמקור או לשירות."],
@@ -513,7 +516,10 @@ export const PAGES = [
         },
       ],
       faq: [
-        ["What is best for most people?", "The Windows desktop installer; on macOS use source or Docker until the DMG is verified."],
+        [
+          "What is best for most people?",
+          "The Windows desktop installer; on macOS use source or Docker until the DMG is verified.",
+        ],
         [
           "Does Docker keep data after an update?",
           "Yes, in the penny-data volume. Deleting the volume deletes it.",
