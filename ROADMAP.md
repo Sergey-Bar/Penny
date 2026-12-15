@@ -1,6 +1,6 @@
 ﻿# Roadmap 2027
 
-**Status:** living document · **Updated:** 2026-12-07 · **Version:** 1.1
+**Status:** public summary · **Updated:** 2026-12-15 · **Version:** 2.0
 **Managed repo:** `Sergey-Bar/Penny` · **Example fork:** `IsraelShok/Penny`
 
 > **One line:** Penny already connects banks, budgets, tracks pensions and answers money questions. The next step is to turn it from a place that shows numbers into a place that helps a household decide, with a community that can build it with us.
@@ -340,7 +340,7 @@ Penny is ahead on: 18 Israeli banks and cards, pension and study funds, Israeli 
 5. One public Project called `Penny Roadmap`, when available.
 6. Fields: Status, Category, Priority, Size, Difficulty, Skill, Life stage, Release, Official source.
 7. 9 views: Roadmap, Board, Good First, Help Wanted, By Category, By Life Stage, My Work, Blocked, Recently Done.
-8. Milestones: v1.2, v1.3, v1.4, v1.5, v1.6, v2.0.
+8. Milestones: v2.0, v2.1, v2.2, v2.3 and v4.0.
 
 **Full guide:** [ISSUE-PROJECTS](docs/roadmap/ISSUE-PROJECTS.md) and [local board](docs/roadmap/board.html).
 

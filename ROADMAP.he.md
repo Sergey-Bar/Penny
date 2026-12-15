@@ -1,6 +1,6 @@
 # מפת דרכים 2027
 
-**סטטוס:** מסמך חי · **עודכן:** 2026-12-02 · **גרסה:** 1.0
+**סטטוס:** סיכום ציבורי · **עודכן:** 2026-12-15 · **גרסה:** 2.0
 **ריפו לניהול:** `Sergey-Bar/Penny` · **Fork לדוגמה:** `IsraelShok/Penny`
 
 > **בשורה אחת:** Penny כבר מחברת בנקים, מתקצבת, עוקבת אחרי פנסיה ועונה על שאלות כסף. השלב הבא הוא להפוך אותה ממקום שמראה מספרים למקום שמקבל החלטות, עם קהילה שיכולה לבנות איתנו.
@@ -341,7 +341,7 @@
 4. שדות: Status, Category, Priority, Size, Difficulty, Skill, Release, Owner, Official source.
 5. 9 תצוגות: Roadmap, Board, Good First, Help Wanted, By Category, By Life Stage, My Work, Blocked, Recently Done.
 6. אוטומציות: הוספה לפי `roadmap`, סגירה ל-Done, PR מקושר ל-In review.
-7. אבני דרך: v1.2, v1.3, v1.4, v1.5, v1.6, v2.0.
+7. אבני דרך: v2.0, v2.1, v2.2, v2.3 ו-v4.0.
 
 **המדריך המלא:** [ISSUE-PROJECTS](docs/roadmap/ISSUE-PROJECTS.md).
 
