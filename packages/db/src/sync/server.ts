@@ -1,8 +1,14 @@
 import http from "node:http";
-import type { SyncPushRequest } from "@penny/contracts";
-import { withWorkspace, type SqlClient } from "../client";
+import { syncConflictResolutionSchema, type SyncPushRequest } from "@penny/contracts";
+import type { SqlClient } from "../client";
 import { authorizeDevice } from "./auth";
-import { pullChanges, pushChanges, SyncError } from "./service";
+import {
+  listSyncConflicts,
+  pullChanges,
+  pushChanges,
+  resolveSyncConflict,
+  SyncError,
+} from "./service";
 
 export interface SyncApiOptions {
   client: SqlClient;
@@ -110,20 +116,34 @@ async function handle(
   }
 
   if (url.pathname === "/api/sync/conflicts" && req.method === "GET") {
-    if (!principal.scopes.includes("sync:read")) {
-      return json(res, 403, { error: "The device token lacks sync:read", code: "forbidden" });
+    const conflicts = await listSyncConflicts(options.client, principal);
+    return json(res, 200, { conflicts });
+  }
+
+  const resolve = url.pathname.match(/^\/api\/sync\/conflicts\/([^/]+)\/resolve$/);
+  if (resolve && req.method === "POST") {
+    const payload = await body(req, maxBodyBytes);
+    const parsed = syncConflictResolutionSchema.safeParse(payload);
+    if (!parsed.success) {
+      return json(res, 400, {
+        error: parsed.error.issues.map((issue) => issue.message).join("; "),
+        code: "validation_failed",
+      });
     }
-    const rows = await withWorkspace(options.client, principal.workspaceId, (tx) =>
-      tx.all(
-        `SELECT id, entity_type, entity_id, base_version, server_version, reason, status, created_at
-           FROM sync_conflicts
-          WHERE workspace_id = $1 AND status = 'open'
-          ORDER BY created_at DESC
-          LIMIT 200`,
-        [principal.workspaceId],
-      ),
+    const outcome = await resolveSyncConflict(
+      options.client,
+      principal,
+      decodeURIComponent(resolve[1] ?? ""),
+      parsed.data.resolution,
     );
-    return json(res, 200, { conflicts: rows });
+    if (outcome.moved) {
+      return json(res, 409, {
+        error: "The entity changed again; review the refreshed conflict",
+        code: "conflict_moved",
+        serverVersion: outcome.serverVersion,
+      });
+    }
+    return json(res, 200, outcome.result);
   }
 
   return json(res, 404, { error: "not_found", code: "not_found" });

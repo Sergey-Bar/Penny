@@ -87,10 +87,13 @@ export {
   type SyncDecision,
 } from "./sync/conflicts";
 export {
+  listSyncConflicts,
   pullChanges,
   pushChanges,
+  resolveSyncConflict,
   SyncError,
   validateSyncChange,
+  type SyncConflictResolutionOutcome,
   type SyncPullResult,
 } from "./sync/service";
 export { startSyncApi, type SyncApi, type SyncApiOptions } from "./sync/server";

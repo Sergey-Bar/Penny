@@ -57,13 +57,28 @@ export const syncPullResponseSchema = z.object({
 
 export const syncConflictSchema = z.object({
   id: z.string().uuid(),
+  deviceId: z.string().uuid().nullable(),
   entityType: z.string(),
   entityId: z.string(),
   baseVersion: z.number().int().nonnegative(),
-  serverVersion: z.number().int().positive(),
+  serverVersion: z.number().int().nonnegative(),
+  op: z.enum(["upsert", "delete"]),
+  payload: z.record(z.string(), z.unknown()).nullable(),
   reason: z.string(),
   status: z.enum(["open", "resolved", "rejected"]),
   createdAt: z.string().datetime(),
+  resolvedAt: z.string().datetime().nullable(),
+});
+
+export const syncConflictResolutionSchema = z.object({
+  resolution: z.enum(["accept_local", "keep_server"]),
+});
+
+export const syncConflictResolutionResultSchema = z.object({
+  conflictId: z.string().uuid(),
+  status: z.enum(["resolved", "rejected"]),
+  seq: z.string().regex(/^\d+$/).optional(),
+  version: z.number().int().positive().optional(),
 });
 
 export type SyncChangeDto = z.infer<typeof syncChangeSchema>;
@@ -71,3 +86,5 @@ export type SyncPushRequest = z.infer<typeof syncPushRequestSchema>;
 export type SyncPushResponse = z.infer<typeof syncPushResponseSchema>;
 export type SyncPullResponse = z.infer<typeof syncPullResponseSchema>;
 export type SyncConflictDto = z.infer<typeof syncConflictSchema>;
+export type SyncConflictResolution = z.infer<typeof syncConflictResolutionSchema>;
+export type SyncConflictResolutionResult = z.infer<typeof syncConflictResolutionResultSchema>;

@@ -309,7 +309,7 @@ function readSourceSchema() {
   db.pragma("foreign_keys = ON");
   const migrations = readMigrations();
   for (const file of migrations) {
-    db.exec(fs.readFileSync(path.join(MIGRATIONS_DIR, file), "utf8"));
+    db.exec(fs.readFileSync(path.join(MIGRATIONS_DIR, file), "utf8").replace(/\r\n/g, "\n"));
   }
   const objects = db
     .prepare(
@@ -511,8 +511,11 @@ if (check) {
     [MANIFEST_PATH, manifestText],
   ]) {
     if (!fs.existsSync(file)) problems.push(`missing ${path.relative(ROOT, file)}`);
-    else if (fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n") !== expected)
+    else if (
+      fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n") !== expected.replace(/\r\n/g, "\n")
+    ) {
       problems.push(`${path.relative(ROOT, file)} is stale`);
+    }
   }
   if (problems.length > 0) {
     console.error(`check:v3:baseline: ${problems.join("; ")}`);
