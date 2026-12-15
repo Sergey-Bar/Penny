@@ -1,8 +1,8 @@
 # Penny v3.0 implementation status
 
-**Branch:** `main` · **Date:** 2026-12-14.
+**Branch:** `main` · **Date:** 2026-12-15.
 **Not a market GA:** v3.0.0 is published as the final self-hosted/PWA engineering release, and
-3.0.1, 3.0.2, 3.0.3 and 3.0.4 are published bug-fix patches, and 3.0.5 is the current patch. The tags are SSH-signed and GitHub-verified. External signing,
+3.0.1-3.0.5 are published bug-fix patches. The tags are SSH-signed and GitHub-verified. External signing,
 penetration testing, legal review, native Russian review, real devices and beta evidence remain
 open in `docs/qa/v3.0-release.md`.
 
