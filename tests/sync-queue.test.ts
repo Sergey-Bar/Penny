@@ -3,8 +3,14 @@ import {
   MemoryQueueStorage,
   MutationQueue,
   SyncTransportError,
-  type QueueStorage,
+  isRetryableSyncError,
+  type FlushSummary,
+  type MutationQueueOptions,
+  type PushOutcome,
+  type QueueSnapshot,
   type QueuedMutation,
+  type QueuedMutationState,
+  type QueueStorage,
   type SyncTransport,
 } from "@/lib/sync";
 
@@ -66,7 +72,7 @@ describe("MutationQueue", () => {
     clock += 1;
     await queue.enqueue(baseChange({ entityId: "c" }));
 
-    const summary = await queue.flush();
+    const summary: FlushSummary = await queue.flush();
     expect(summary).toEqual({ applied: 3, conflicts: 0, failed: 0, remaining: 0 });
     expect(pushed).toEqual(["a", "b", "c"]);
     expect(await queue.list()).toEqual([]);
@@ -206,6 +212,19 @@ describe("MutationQueue", () => {
       ["fresh", "pending"],
     ]);
     expect(rows[0]?.lastError).toBe("conflict_resolved");
+  });
+
+  it("exposes the public option and snapshot types and classifies retryable errors", async () => {
+    const options: MutationQueueOptions = { maxAttempts: 3 };
+    const outcome: PushOutcome = { status: "applied", seq: "1" };
+    const state: QueuedMutationState = "pending";
+    const queue = new MutationQueue(new MemoryQueueStorage(), fakeTransport(), options);
+    const snapshot: QueueSnapshot = await queue.snapshot();
+    expect(snapshot).toMatchObject({ total: 0, pending: 0, conflicts: 0, failed: 0 });
+    expect(outcome.status).toBe("applied");
+    expect(state).toBe("pending");
+    expect(isRetryableSyncError(new Error("network"))).toBe(true);
+    expect(isRetryableSyncError(new SyncTransportError("bad request", false))).toBe(false);
   });
 
   it("retries a failed row and discards it on request", async () => {

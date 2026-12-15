@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createIndexedDbStorage } from "@/lib/sync/indexeddb";
-import type { QueuedMutation } from "@/lib/sync/queue";
+import { createIndexedDbStorage, type QueuedMutation } from "@/lib/sync";
 
 type Handler = (() => void) | null;
 

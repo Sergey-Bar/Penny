@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { SyncApiClient } from "@/lib/sync/client";
-import { SyncTransportError } from "@/lib/sync/queue";
+import { SyncApiClient, SyncTransportError } from "@/lib/sync";
 
 const change = {
   entityType: "transactions",
