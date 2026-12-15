@@ -22,9 +22,22 @@ export interface OfxStatement {
   transactions: OfxTransaction[];
 }
 
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+
+/** Both dialects escape text the XML way ("AT&amp;T", Penny's own export included); read it back once. */
+const decode = (s: string) =>
+  s.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (whole, ref: string) => {
+    const key = ref.toLowerCase();
+    if (key.startsWith("#")) {
+      const code = key[1] === "x" ? parseInt(key.slice(2), 16) : parseInt(key.slice(1), 10);
+      return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+    }
+    return ENTITIES[key];
+  });
+
 const tag = (block: string, name: string): string | null => {
   const match = block.match(new RegExp(`<${name}>\\s*([^<\\r\\n]*)`, "i"));
-  return match?.[1]?.trim() || null;
+  return decode(match?.[1]?.trim() ?? "") || null;
 };
 
 /** OFX dates: YYYYMMDD[HHMMSS[.sss]][zone]. Keep the calendar day the issuer wrote. */
