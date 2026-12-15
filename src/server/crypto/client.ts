@@ -1,6 +1,7 @@
 import "server-only";
 
 import crypto from "node:crypto";
+import { currencyInfo } from "@/lib/currencies";
 import { redact } from "@/server/lib/redact";
 
 /**
@@ -222,6 +223,16 @@ export class CryptoClient {
       .map(([asset, amount]) => ({ asset, amount }))
       .filter((row) => row.amount !== 0);
   }
+}
+
+/**
+ * The Yahoo Finance symbol that prices one unit of a balance. A bare coin code is a stock ticker
+ * there (BTC and ETH are Grayscale's mini trust ETFs), so a coin is quoted by its USD pair
+ * (BTC-USD, XNO-USD). Fiat cash has no quote: it is worth its amount in its own currency.
+ */
+export function quoteSymbol(asset: string): string | null {
+  const code = asset.trim().toUpperCase();
+  return currencyInfo(code)?.kind === "fiat" ? null : `${code}-USD`;
 }
 
 /**

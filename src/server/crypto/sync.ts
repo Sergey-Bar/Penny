@@ -3,7 +3,7 @@ import "server-only";
 import { linkExternalAccount } from "@/server/lib/external-identity";
 import { redact } from "@/server/lib/redact";
 import type { ScrapeResult, ScrapedSecurity } from "@/server/scrapers/types";
-import { CryptoClient, CryptoError } from "./client";
+import { CryptoClient, CryptoError, quoteSymbol } from "./client";
 
 /** Crypto read-only: balances become holdings. Trades are intentionally not fetched in 1.0. */
 export async function connectCrypto(
@@ -36,19 +36,23 @@ export async function connectCrypto(
       kind: "other",
     });
     const accountNumber = linked.account.number;
-    const securities: ScrapedSecurity[] = balances.map((balance) => ({
-      accountNumber,
-      equityNumber: balance.asset,
-      name: `${balance.asset} (${client.exchange})`,
-      type: "stock",
-      currency: "ILS",
-      symbol: balance.asset,
-      quantity: balance.amount,
-      value: balance.valueIls ?? 0,
-      valueIls: balance.valueIls ?? null,
-      costBasis: null,
-      details: { exchange: client.exchange, quantity: balance.amount },
-    }));
+    const securities: ScrapedSecurity[] = balances.map((balance) => {
+      const symbol = quoteSymbol(balance.asset);
+      return {
+        accountNumber,
+        equityNumber: balance.asset,
+        name: `${balance.asset} (${client.exchange})`,
+        type: "stock",
+        // A coin is priced by its live quote; fiat cash is its amount in its own currency.
+        currency: symbol ? "ILS" : balance.asset,
+        symbol,
+        quantity: balance.amount,
+        value: symbol ? (balance.valueIls ?? 0) : balance.amount,
+        valueIls: symbol ? (balance.valueIls ?? null) : null,
+        costBasis: null,
+        details: { exchange: client.exchange, quantity: balance.amount },
+      };
+    });
     return {
       success: true,
       accounts: [{ accountNumber, transactions: [], balanceOnly: true }],
