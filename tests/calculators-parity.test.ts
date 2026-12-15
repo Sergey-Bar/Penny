@@ -37,7 +37,7 @@ function loadPublicCore(): PublicCore {
     );
     return exports;
   };
-  return requireModule("lib/calculators/public") as unknown as PublicCore;
+  return requireModule("src/lib/calculators/public") as unknown as PublicCore;
 }
 
 describe("calculator app and public site parity", () => {
