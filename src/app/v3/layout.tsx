@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
+import { OfflineQueueStatus } from "@/components/v3/offline-queue-status";
 
 export default async function V3Layout({ children }: { children: React.ReactNode }) {
   const t = await getTranslations("v3");
@@ -34,6 +35,7 @@ export default async function V3Layout({ children }: { children: React.ReactNode
             ))}
           </nav>
           <div className="ms-auto flex items-center gap-2 text-sm">
+            <OfflineQueueStatus />
             <Link
               href="/settings"
               className="rounded-full px-3 py-2 text-muted-foreground hover:bg-hover"

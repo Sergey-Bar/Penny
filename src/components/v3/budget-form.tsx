@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 
 export function BudgetForm() {
   const t = useTranslations("budgetForm");
+  const q = useTranslations("offlineQueue");
   const router = useRouter();
   const categories = useQuery({ queryKey: ["categories", "v3"], queryFn: getV3Categories });
   const [categoryId, setCategoryId] = useState("");
@@ -22,8 +23,11 @@ export function BudgetForm() {
     if (!valid || saving) return;
     setSaving(true);
     try {
-      await createV3Budget({ categoryId: Number(categoryId), monthlyAmount: amount });
-      toast.success(t("created"));
+      const result = await createV3Budget({
+        categoryId: Number(categoryId),
+        monthlyAmount: amount,
+      });
+      toast.success(result.queued ? q("queued") : t("created"));
       setAmount("");
       router.refresh();
     } catch {
