@@ -9451,6 +9451,25 @@
     "device": "מכשיר",
     "created": "בתור"
   },
+  "offlineQueue": {
+    "title": "שינויים לא מקוונים",
+    "pending": "{count} בהמתנה",
+    "failed": "{count} נכשלו",
+    "syncNow": "סנכרון עכשיו",
+    "syncing": "מסנכרן…",
+    "retry": "ניסיון חוזר",
+    "discard": "מחיקה",
+    "failedHint": "לא נשמר. נסו שוב או מחקו.",
+    "memoryOnly": "הדפדפן הזה לא שומר שינויים בהמתנה בין רענונים.",
+    "empty": "אין שינויים בהמתנה.",
+    "queued": "נשמר מקומית. יישלח כשהחיבור יחזור.",
+    "labels": {
+      "transaction": "תנועה",
+      "budget": "תקציב",
+      "goal": "מטרה",
+      "asset": "נכס"
+    }
+  },
   "v3hubs": {
     "planPeriod": "תקופה",
     "budgeted": "מתוקצב",

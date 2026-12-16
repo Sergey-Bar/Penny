@@ -31,6 +31,7 @@ export function ManualTransactionForm({
 } = {}) {
   const t = useTranslations("manualTxn");
   const a = useTranslations("accountForm");
+  const q = useTranslations("offlineQueue");
   const queryClient = useQueryClient();
   const [date, setDate] = useState(todayInIsrael);
   const [description, setDescription] = useState(initialDescription);
@@ -56,7 +57,7 @@ export function ManualTransactionForm({
     if (!canSubmit || submitting) return;
     setSubmitting(true);
     try {
-      await createV3ManualTransaction({
+      const result = await createV3ManualTransaction({
         accountNumber,
         date,
         description: description.trim(),
@@ -64,7 +65,7 @@ export function ManualTransactionForm({
         kind,
         categoryId: categoryId ? Number(categoryId) : null,
       });
-      toast.success(t("added"));
+      toast.success(result.queued ? q("queued") : t("added"));
       setDescription("");
       setAmount("");
       void queryClient.invalidateQueries({ queryKey: ["control-tower"] });

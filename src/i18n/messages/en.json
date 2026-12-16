@@ -9451,6 +9451,25 @@
     "device": "Device",
     "created": "Queued"
   },
+  "offlineQueue": {
+    "title": "Offline changes",
+    "pending": "{count} waiting",
+    "failed": "{count} failed",
+    "syncNow": "Sync now",
+    "syncing": "Syncing…",
+    "retry": "Retry",
+    "discard": "Discard",
+    "failedHint": "Not saved. Retry or discard.",
+    "memoryOnly": "This browser is not keeping queued changes across reloads.",
+    "empty": "No queued changes.",
+    "queued": "Saved offline. It will be sent when the connection returns.",
+    "labels": {
+      "transaction": "Transaction",
+      "budget": "Budget",
+      "goal": "Goal",
+      "asset": "Asset"
+    }
+  },
   "v3hubs": {
     "planPeriod": "Period",
     "budgeted": "Budgeted",

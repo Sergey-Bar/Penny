@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 
 export function AssetForm() {
   const t = useTranslations("assetForm");
+  const q = useTranslations("offlineQueue");
   const router = useRouter();
   const [name, setName] = useState("");
   const [value, setValue] = useState("");
@@ -21,8 +22,12 @@ export function AssetForm() {
     if (!valid || saving) return;
     setSaving(true);
     try {
-      await createV3Asset({ name: name.trim(), value, isLiability: liability });
-      toast.success(t("created"));
+      const result = await createV3Asset({
+        name: name.trim(),
+        value,
+        isLiability: liability,
+      });
+      toast.success(result.queued ? q("queued") : t("created"));
       setName("");
       setValue("");
       setLiability(false);

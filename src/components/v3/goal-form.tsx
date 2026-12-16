@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 
 export function GoalForm() {
   const t = useTranslations("goalForm");
+  const q = useTranslations("offlineQueue");
   const router = useRouter();
   const [name, setName] = useState("");
   const [target, setTarget] = useState("");
@@ -21,8 +22,12 @@ export function GoalForm() {
       return;
     setSaving(true);
     try {
-      await createV3Goal({ name: name.trim(), targetAmount: target, targetDate: date || null });
-      toast.success(t("created"));
+      const result = await createV3Goal({
+        name: name.trim(),
+        targetAmount: target,
+        targetDate: date || null,
+      });
+      toast.success(result.queued ? q("queued") : t("created"));
       setName("");
       setTarget("");
       setDate("");

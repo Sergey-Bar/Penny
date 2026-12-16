@@ -1,4 +1,5 @@
 import { fetchJSON } from "@/lib/api/core";
+import { mutateWithOfflineQueue, type MutationResult } from "@/lib/offline";
 import type { TransactionKindFilter } from "@/lib/api/transactions";
 import type { Category, TransactionWithCategory } from "@/lib/types";
 import { getActiveWorkspaceIdSync } from "@/lib/workspace-store";
@@ -170,12 +171,18 @@ export interface ManualTransactionInput {
   categoryId?: number | null;
 }
 
-export function createV3ManualTransaction(input: ManualTransactionInput) {
-  return fetchJSON<{ id: number }>("/api/v3/transactions/manual", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...headers() },
-    body: JSON.stringify(input),
-  });
+export function createV3ManualTransaction(
+  input: ManualTransactionInput,
+): Promise<MutationResult<{ id: number }>> {
+  return mutateWithOfflineQueue<{ id: number }>(
+    "/api/v3/transactions/manual",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...headers() },
+      body: JSON.stringify(input),
+    },
+    { label: "transaction" },
+  );
 }
 export function createV3Account(input: {
   label: string;
@@ -195,34 +202,46 @@ export function createV3Goal(input: {
   name: string;
   targetAmount: string;
   targetDate?: string | null;
-}) {
-  return fetchJSON<{ id: number }>("/api/v3/goals", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...headers() },
-    body: JSON.stringify(input),
-  });
+}): Promise<MutationResult<{ id: number }>> {
+  return mutateWithOfflineQueue<{ id: number }>(
+    "/api/v3/goals",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...headers() },
+      body: JSON.stringify(input),
+    },
+    { label: "goal" },
+  );
 }
 export function createV3Asset(input: {
   name: string;
   value: string;
   isLiability?: boolean;
   type?: string;
-}) {
-  return fetchJSON<{ id: number }>("/api/v3/assets", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...headers() },
-    body: JSON.stringify(input),
-  });
+}): Promise<MutationResult<{ id: number }>> {
+  return mutateWithOfflineQueue<{ id: number }>(
+    "/api/v3/assets",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...headers() },
+      body: JSON.stringify(input),
+    },
+    { label: "asset" },
+  );
 }
 
 export function createV3Budget(input: {
   categoryId: number;
   monthlyAmount: string;
   period?: string;
-}) {
-  return fetchJSON<{ budgetId: number; lineId: number }>("/api/v3/plan/budget", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...headers() },
-    body: JSON.stringify(input),
-  });
+}): Promise<MutationResult<{ budgetId: number; lineId: number }>> {
+  return mutateWithOfflineQueue<{ budgetId: number; lineId: number }>(
+    "/api/v3/plan/budget",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...headers() },
+      body: JSON.stringify(input),
+    },
+    { label: "budget" },
+  );
 }
