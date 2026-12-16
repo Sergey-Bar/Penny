@@ -25,6 +25,9 @@ async function sleep(ms: number): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+const TEST_IMAGE =
+  process.env.PENNY_TEST_PG_IMAGE ?? "public.ecr.aws/docker/library/postgres:17-alpine";
+
 export function dockerExec(container: string, args: string[]): string {
   return docker(["exec", container, ...args]);
 }
@@ -45,11 +48,11 @@ export async function startDockerPostgres(): Promise<TestPostgres> {
       "POSTGRES_DB=penny",
       "-p",
       "127.0.0.1::5432",
-      "postgres:17-alpine",
+      TEST_IMAGE,
     ]);
   } catch (error) {
     throw new Error(
-      "Penny v3 database tests need Docker (postgres:17-alpine) or PENNY_TEST_PG_URL. " +
+      "Penny v3 database tests need Docker (public.ecr.aws/docker/library/postgres:17-alpine) or PENNY_TEST_PG_URL. " +
         `Docker error: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
