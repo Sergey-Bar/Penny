@@ -75,10 +75,12 @@ export {
   createDeviceToken,
   hashDeviceToken,
   isDeviceTokenShape,
+  listDevices,
   revokeDevice,
   revokeDeviceToken,
   type CreateDeviceSessionInput,
   type DevicePrincipal,
+  type DeviceSummary,
 } from "./sync/auth";
 export {
   conflictReason,

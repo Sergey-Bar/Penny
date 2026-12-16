@@ -1,7 +1,9 @@
 import { getTranslations } from "next-intl/server";
 import type { SyncConflictDto } from "@penny/contracts";
-import { listWorkspaceConflicts } from "@penny/db";
+import { listDevices, listWorkspaceConflicts, withWorkspace } from "@penny/db";
+import type { DeviceSummary } from "@penny/db";
 import { SyncConflicts } from "@/components/v3/sync-conflicts";
+import { SyncDevices } from "@/components/v3/sync-devices";
 import { v3Database } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
@@ -11,11 +13,14 @@ export default async function V3SyncPage() {
   const db = v3Database();
   const workspaceId = process.env.PENNY_WORKSPACE_ID ?? "1";
   let conflicts: SyncConflictDto[] | null = null;
+  let devices: DeviceSummary[] | null = null;
   if (db) {
     try {
       conflicts = await listWorkspaceConflicts(db, workspaceId);
+      devices = await withWorkspace(db, workspaceId, (tx) => listDevices(tx));
     } catch {
       conflicts = null;
+      devices = null;
     }
   }
 
@@ -26,8 +31,11 @@ export default async function V3SyncPage() {
         <p className="max-w-3xl text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
-      {conflicts ? (
-        <SyncConflicts initial={conflicts} />
+      {conflicts && devices ? (
+        <>
+          <SyncDevices initial={devices} />
+          <SyncConflicts initial={conflicts} />
+        </>
       ) : (
         <p className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
           {t("setup")}

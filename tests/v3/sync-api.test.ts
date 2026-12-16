@@ -3,8 +3,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   createDeviceSession,
   createPgClient,
+  listDevices,
   listWorkspaceConflicts,
   resolveWorkspaceConflict,
+  revokeDevice,
   revokeDeviceToken,
   runPostgresMigrations,
   startSyncApi,
@@ -419,6 +421,35 @@ describe("sync API", () => {
       ),
     );
     expect(audit?.actor).toBe("user");
+  });
+
+  it("lists device metadata without the token or its hash and revokes a device", async () => {
+    const otherId = crypto.randomUUID();
+    await withWorkspace(client, 1, (tx) =>
+      createDeviceSession(tx, {
+        workspaceId: 1,
+        deviceId: otherId,
+        name: "Tablet",
+        platform: "android",
+        publicKey: Buffer.from("tablet-public-key"),
+        keyId: `key-${otherId}`,
+        scopes: ["sync:read", "sync:write"],
+      }),
+    );
+
+    const devices = await withWorkspace(client, 1, (tx) => listDevices(tx));
+    const tablet = devices.find((device) => device.id === otherId);
+    expect(tablet).toMatchObject({
+      name: "Tablet",
+      platform: "android",
+      keyId: `key-${otherId}`,
+    });
+    expect(tablet?.tokens[0]?.scopes).toEqual(["sync:read", "sync:write"]);
+    expect(JSON.stringify(devices)).not.toMatch(/pnd_|token_hash|hashDeviceToken/);
+
+    await withWorkspace(client, 1, (tx) => revokeDevice(tx, otherId));
+    const after = await withWorkspace(client, 1, (tx) => listDevices(tx));
+    expect(after.some((device) => device.id === otherId)).toBe(false);
   });
 
   it("rejects a missing or revoked token and a mismatched device", async () => {

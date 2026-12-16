@@ -2129,6 +2129,25 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/v3/devices": {
+    "methods": ["GET", "POST"],
+    "roles": {
+      "GET": ["admin", "editor", "viewer"],
+      "POST": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/devices/[id]": {
+    "methods": ["DELETE"],
+    "roles": {
+      "DELETE": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/v3/transactions": {
     "methods": ["GET"],
     "roles": {
