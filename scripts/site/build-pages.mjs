@@ -10,6 +10,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { transform as transformCss } from "lightningcss";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SITE = path.join(HERE, "../../website");
@@ -849,25 +850,52 @@ const { darkShot } = await import(pathToFileURL(path.join(SITE, "assets/site-chr
 
 // ---- one render-blocking stylesheet instead of a chain: styles.css goes in the `legacy` layer (as site.css's @import did),
 // then site.css, so the cascade is the same. Its relative url()s were relative to website/; the bundle sits in assets/. ----
+const minifyCss = (code, filename) =>
+  transformCss({ code: Buffer.from(code), filename, minify: true }).code.toString();
 const bundleCss = () => {
   const lf = (f) => fs.readFileSync(path.join(SITE, f), "utf8").replace(/\r\n/g, "\n");
   const own = lf("assets/site.css");
   if (!/^@layer base, legacy;\n/m.test(own)) throw new Error("build-pages: site.css lost its layer order");
-  // The legacy sheet and the offers components are only loaded by the offer pages, so the shared bundle stays small.
-  const legacy = `@layer legacy {\n${lf("styles.css").replace(/url\("assets\//g, 'url("')}\n}\n` + lf("assets/site-offers.css");
-  const base =
-    own +
-    lf("assets/site-shell.css") + // the top bar, accessibility menu and floating stack, shared with the homepage
-    lf("assets/site-features.css") +
-    lf("assets/site-guides.css") +
-    lf("assets/site-docs.css") +
-    lf("assets/site-calculators.css");
-  return { base, legacy };
+  const sheets = {
+    // The shared, render-blocking base: the token system, type, top bar and floating stack.
+    base: own + lf("assets/site-shell.css"),
+    // Page-type sheets are loaded only by the pages that use them.
+    features: lf("assets/site-features.css"),
+    guides: lf("assets/site-guides.css"),
+    docs: lf("assets/site-docs.css"),
+    calculators: lf("assets/site-calculators.css"),
+    // The legacy component sheet and the offers components load only on offer and comparison pages.
+    legacy: `@layer legacy {\n${lf("styles.css").replace(/url\("assets\//g, 'url("')}\n}\n` + lf("assets/site-offers.css"),
+  };
+  return Object.fromEntries(
+    Object.entries(sheets).map(([name, code]) => [
+      name,
+      {
+        css: minifyCss(code, `site.${name}.css`),
+        hash: crypto.createHash("sha1").update(code).digest("hex").slice(0, 8),
+      },
+    ]),
+  );
 };
-const { base: bundle, legacy: legacyBundle } = bundleCss();
-fs.writeFileSync(path.join(SITE, "assets/site.bundle.css"), bundle);
-fs.writeFileSync(path.join(SITE, "assets/site.legacy.css"), legacyBundle);
-const BUNDLE_V = crypto.createHash("sha1").update(bundle).digest("hex").slice(0, 8);
+const css = bundleCss();
+const writeCss = (name) => {
+  const file = name === "base" ? "site.bundle.css" : `site.${name}.css`;
+  fs.writeFileSync(path.join(SITE, "assets", file), css[name].css);
+  return css[name].hash;
+};
+const BUNDLE_V = writeCss("base");
+const CSS_V = Object.fromEntries(Object.keys(css).filter((n) => n !== "base").map((n) => [n, writeCss(n)]));
+
+// Which page-type sheets a page needs, by file name. Offers pages are regenerated later and load legacy themselves.
+const CSS_FOR = (file) => {
+  if (/^(?:feature-|features\.html$)/.test(file)) return ["features"];
+  if (/^(?:guide-|guides\.html$)/.test(file)) return ["guides"];
+  if (/^(?:docs|faq\.html$)/.test(file)) return ["docs"];
+  if (/^(?:calculator|calculators\.html$)/.test(file)) return ["calculators"];
+  if (/^(?:compare(?:-[^/]+)?\.html|install\.html$)/.test(file)) return ["legacy"];
+  if (/^help\.html$/.test(file)) return ["features", "guides"];
+  return [];
+};
 
 // The phone menu lists the features the way the desktop menu does (Telegram, AI and MCP included), copied from that menu so
 // the two never drift; the home-page section links it once had for them are gone.
@@ -2600,8 +2628,7 @@ map = map.replace(
 );
 write("sitemap.xml", map);
 
-// ---- every page that links the design layer links the bundle, with a content hash ----
-const LEGACY_PAGES = /^(compare(?:-[^/]+)?\.html)$/;
+// ---- every page links the shared base with a content hash, plus only the page-type sheets it uses ----
 for (const dir of ["", "en/"])
   for (const f of fs.readdirSync(path.join(SITE, dir)).filter((x) => x.endsWith(".html"))) {
     const h = read(dir + f);
@@ -2609,10 +2636,17 @@ for (const dir of ["", "en/"])
       /assets\/site(?:\.bundle)?\.css\?v=[^"]*/,
       `assets/site.bundle.css?v=${BUNDLE_V}`,
     );
-    if (LEGACY_PAGES.test(f) && !out.includes("site.legacy.css")) {
+    // Drop a previous run's type links before adding the current set.
+    out = out.replace(
+      /\n<link rel="stylesheet" href="(?:\.\.\/)?assets\/site\.(?:features|guides|docs|calculators|legacy)\.css(?:\?v=[^"]*)?">/g,
+      "",
+    );
+    const types = CSS_FOR(f);
+    if (types.length) {
       out = out.replace(
         /(<link rel="stylesheet" href="((?:\.\.\/)?assets\/)site\.bundle\.css\?v=[^"]*">)/,
-        `$1\n<link rel="stylesheet" href="$2site.legacy.css">`,
+        (link, _all, prefix) =>
+          `${link}\n${types.map((type) => `<link rel="stylesheet" href="${prefix}site.${type}.css?v=${CSS_V[type]}">`).join("\n")}`,
       );
     }
     if (out !== h) write(dir + f, out);

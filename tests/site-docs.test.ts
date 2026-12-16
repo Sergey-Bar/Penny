@@ -388,7 +388,7 @@ describe("generated documentation site", () => {
     }
   });
 
-  it("ships the documentation stylesheet inside the shared bundle", () => {
+  it("ships documentation styles as a page-type sheet linked only by docs pages", () => {
     const css = readFileSync(path.join(site, "assets", "site-docs.css"), "utf8");
     expect(css.length).toBeGreaterThan(10000);
     for (const selector of [
@@ -401,10 +401,9 @@ describe("generated documentation site", () => {
     ])
       expect(css, selector).toContain(selector);
     const bundle = readFileSync(path.join(site, "assets", "site.bundle.css"), "utf8");
-    expect(bundle).toContain(".kb-hero");
-    expect(bundle).toContain(".dx-layout");
-    expect(bundle).toContain(".calc-panel");
-    expect(bundle).toContain(".learn-layout");
+    expect(bundle).not.toContain(".kb-hero");
+    for (const file of ["docs.html", "en/docs.html", "docs-how-penny-works.html"])
+      expect(readFileSync(path.join(site, file), "utf8"), file).toContain("site.docs.css");
   });
 
   it("puts the documentation tab in the main navigation", () => {

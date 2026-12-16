@@ -34,7 +34,7 @@ const TRUST = [
   "roadmap",
 ];
 const LANGS = ["", "en/", "ru/"];
-const LIMITS = { trustPage: 200 * 1024, html: 250 * 1024, bundle: 200 * 1024, legacy: 260 * 1024 };
+const LIMITS = { trustPage: 200 * 1024, html: 250 * 1024, base: 60 * 1024, type: 40 * 1024, legacy: 200 * 1024 };
 const size = (file) => fs.statSync(file).size;
 const problems = [];
 let maxTrust = { file: "", bytes: 0 };
@@ -78,8 +78,13 @@ if (largest.bytes > LIMITS.html)
   problems.push(`${largest.f}: ${Math.round(largest.bytes / 1024)} KB over ${LIMITS.html / 1024} KB`);
 
 const bundle = path.join(SITE, "assets/site.bundle.css");
-if (fs.existsSync(bundle) && size(bundle) > LIMITS.bundle)
-  problems.push(`assets/site.bundle.css: ${Math.round(size(bundle) / 1024)} KB over ${LIMITS.bundle / 1024} KB`);
+if (fs.existsSync(bundle) && size(bundle) > LIMITS.base)
+  problems.push(`assets/site.bundle.css: ${Math.round(size(bundle) / 1024)} KB over ${LIMITS.base / 1024} KB`);
+for (const name of ["features", "guides", "docs", "calculators"]) {
+  const file = path.join(SITE, `assets/site.${name}.css`);
+  if (fs.existsSync(file) && size(file) > LIMITS.type)
+    problems.push(`assets/site.${name}.css: ${Math.round(size(file) / 1024)} KB over ${LIMITS.type / 1024} KB`);
+}
 const legacy = path.join(SITE, "assets/site.legacy.css");
 if (fs.existsSync(legacy) && size(legacy) > LIMITS.legacy)
   problems.push(`assets/site.legacy.css: ${Math.round(size(legacy) / 1024)} KB over ${LIMITS.legacy / 1024} KB`);
@@ -89,5 +94,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `check:site-weight: trust max ${maxTrust.file} ${Math.round(maxTrust.bytes / 1024)} KB (limit ${LIMITS.trustPage / 1024} KB); largest page ${largest.f} ${Math.round(largest.bytes / 1024)} KB; base bundle ${Math.round(size(bundle) / 1024)} KB; legacy ${Math.round(size(legacy) / 1024)} KB (offers/compare only).`,
+  `check:site-weight: trust max ${maxTrust.file} ${Math.round(maxTrust.bytes / 1024)} KB (limit ${LIMITS.trustPage / 1024} KB); largest page ${largest.f} ${Math.round(largest.bytes / 1024)} KB; base CSS ${Math.round(size(bundle) / 1024)} KB (limit ${LIMITS.base / 1024}) + type sheets; legacy ${Math.round(size(legacy) / 1024)} KB.`,
 );
