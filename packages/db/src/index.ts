@@ -82,13 +82,11 @@ export {
   type DevicePrincipal,
   type DeviceSummary,
 } from "./sync/auth";
-export { chooseWorkspaceId, type WorkspaceChoiceInput } from "./workspace-policy";
+export { chooseWorkspaceId } from "./workspace-policy";
 export {
   listWorkspaceDevices,
   pairWorkspaceDevice,
   revokeWorkspaceDevice,
-  type PairDeviceResult,
-  type RevokeDeviceResult,
 } from "./sync/device-service";
 export {
   conflictReason,

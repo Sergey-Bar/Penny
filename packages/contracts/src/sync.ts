@@ -93,4 +93,3 @@ export type SyncPullResponse = z.infer<typeof syncPullResponseSchema>;
 export type SyncConflictDto = z.infer<typeof syncConflictSchema>;
 export type SyncConflictResolution = z.infer<typeof syncConflictResolutionSchema>;
 export type SyncConflictResolutionResult = z.infer<typeof syncConflictResolutionResultSchema>;
-export type DeviceCreateInput = z.infer<typeof deviceCreateSchema>;
