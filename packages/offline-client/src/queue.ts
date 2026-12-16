@@ -1,5 +1,3 @@
-import { randomId } from "@/lib/random-id";
-
 export type OfflineMethod = "POST" | "PATCH" | "PUT" | "DELETE";
 type OfflineRequestState = "pending" | "inflight" | "failed";
 
@@ -107,7 +105,7 @@ export class OfflineQueue {
     this.jitter = options.jitter ?? Math.random;
   }
 
-  async enqueue(input: OfflineRequestInput, idempotencyKey = randomId()): Promise<QueuedRequest> {
+  async enqueue(input: OfflineRequestInput, idempotencyKey: string): Promise<QueuedRequest> {
     const existing = (await this.storage.all()).find((row) => row.id === idempotencyKey);
     if (existing) return existing;
     const now = this.now();

@@ -1,7 +1,7 @@
 import { ApiError, fetchJSON } from "@/lib/api/core";
 import { randomId } from "@/lib/random-id";
 import { getActiveProfileIdSync, getActiveWorkspaceIdSync } from "@/lib/workspace-store";
-import type { OfflineMethod } from "./queue";
+import type { OfflineMethod } from "@penny/offline-client";
 import { emitOfflineQueueChange, getOfflineQueue } from "./singleton";
 
 export type MutationResult<T> = { queued: true; id: string } | { queued: false; data: T };

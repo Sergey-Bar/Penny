@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createOfflineIndexedDbStorage } from "@/lib/offline/indexeddb";
-import type { QueuedRequest } from "@/lib/offline/queue";
+import { createOfflineIndexedDbStorage, type QueuedRequest } from "@penny/offline-client";
 
 type Handler = (() => void) | null;
 

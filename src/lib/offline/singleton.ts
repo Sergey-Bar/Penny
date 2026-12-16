@@ -1,5 +1,8 @@
-import { createOfflineIndexedDbStorage } from "./indexeddb";
-import { MemoryOfflineStorage, OfflineQueue } from "./queue";
+import {
+  createOfflineIndexedDbStorage,
+  MemoryOfflineStorage,
+  OfflineQueue,
+} from "@penny/offline-client";
 
 export const OFFLINE_QUEUE_EVENT = "penny:offline-queue-change";
 

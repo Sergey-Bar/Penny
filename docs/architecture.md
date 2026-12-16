@@ -75,8 +75,10 @@ from `src/lib` to `src/server` anywhere else is a violation.
   delivery; payloads carry no amounts or account names.
 - `src/lib/sync` - the device sync queue, IndexedDB adapter and typed sync API client; the server
   side is `packages/db/src/sync` with the versioned conflict-resolution endpoint.
-- `src/lib/offline` - the durable first-party HTTP mutation queue (same idempotency key on the first
-  attempt and replay), its IndexedDB adapter and the visible queue state for the v3 forms.
+- `packages/offline-client` - the reusable durable HTTP mutation queue and IndexedDB storage (same
+  idempotency key on the first attempt and replay).
+- `src/lib/offline` - the app-side helper that captures the idempotency key, workspace and profile,
+  plus the singleton and visible queue state for the v3 forms.
 - `src/server/finance` - facts, normalized views, integrity, pairing, reconciliation.
 - `src/server/db/queries` - one query module per domain; the balance write rule lives in
   `balance-upsert.ts`. These are the legacy v2.2 writers until the port completes.

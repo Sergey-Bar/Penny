@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { MemoryOfflineStorage, OfflineQueue } from "@/lib/offline/queue";
+import { MemoryOfflineStorage, OfflineQueue } from "@penny/offline-client";
 
 function input(overrides: Record<string, unknown> = {}) {
   return {
@@ -117,7 +117,7 @@ describe("OfflineQueue", () => {
       baseDelayMs: 10,
       jitter: () => 0,
     });
-    await queue.enqueue(input());
+    await queue.enqueue(input(), "key-1");
     await queue.flush();
     clock = 10;
     expect(await queue.flush()).toEqual({ applied: 0, failed: 1, remaining: 0 });
@@ -137,7 +137,7 @@ describe("OfflineQueue", () => {
       baseDelayMs: 10,
       jitter: () => 0,
     });
-    await queue.enqueue(input());
+    await queue.enqueue(input(), "key-1");
     await queue.flush();
     clock = 10;
     expect(await queue.flush()).toEqual({ applied: 1, failed: 0, remaining: 0 });
@@ -146,7 +146,7 @@ describe("OfflineQueue", () => {
       fetchImpl: vi.fn(async () => json(409, { code: "idempotency_conflict" })),
       now: () => 100,
     });
-    await conflict.enqueue(input());
+    await conflict.enqueue(input(), "key-1");
     expect(await conflict.flush()).toEqual({ applied: 0, failed: 1, remaining: 0 });
   });
 
