@@ -128,27 +128,48 @@ export async function getV3Transactions(params: {
   };
 }
 
-export function setV3TransactionCategory(id: number, categoryId: number) {
-  return fetchJSON<{ success: boolean }>(`/api/v3/transactions/${id}/category`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...headers() },
-    body: JSON.stringify({ categoryId }),
-  });
+export function setV3TransactionCategory(
+  id: number,
+  categoryId: number,
+): Promise<MutationResult<{ success: boolean }>> {
+  return mutateWithOfflineQueue<{ success: boolean }>(
+    `/api/v3/transactions/${id}/category`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...headers() },
+      body: JSON.stringify({ categoryId }),
+    },
+    { label: "transaction" },
+  );
 }
 
-export function setV3TransactionExcluded(id: number, excluded: boolean) {
-  return fetchJSON<{ success: boolean }>(`/api/v3/transactions/${id}/exclude`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...headers() },
-    body: JSON.stringify({ excluded }),
-  });
+export function setV3TransactionExcluded(
+  id: number,
+  excluded: boolean,
+): Promise<MutationResult<{ success: boolean }>> {
+  return mutateWithOfflineQueue<{ success: boolean }>(
+    `/api/v3/transactions/${id}/exclude`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...headers() },
+      body: JSON.stringify({ excluded }),
+    },
+    { label: "transaction" },
+  );
 }
-export function setV3TransactionReviewed(id: number, approved: boolean) {
-  return fetchJSON<{ success: boolean }>(`/api/v3/transactions/${id}/approve`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...headers() },
-    body: JSON.stringify({ approved }),
-  });
+export function setV3TransactionReviewed(
+  id: number,
+  approved: boolean,
+): Promise<MutationResult<{ success: boolean }>> {
+  return mutateWithOfflineQueue<{ success: boolean }>(
+    `/api/v3/transactions/${id}/approve`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...headers() },
+      body: JSON.stringify({ approved }),
+    },
+    { label: "transaction" },
+  );
 }
 export interface V3Account {
   id: number;

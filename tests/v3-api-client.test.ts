@@ -126,26 +126,41 @@ describe("v3 API client", () => {
     const mapped = await getV3Transactions({ kind: "income" });
     expect(mapped.transactions.map((row) => row.kind)).toEqual(["income", "transfer"]);
 
-    core.fetchJSON.mockResolvedValue({ success: true });
+    offline.mutateWithOfflineQueue.mockResolvedValue({ queued: false, data: { success: true } });
     await setV3TransactionCategory(9, 3);
     await setV3TransactionExcluded(9, true);
     await setV3TransactionReviewed(9, true);
 
-    expect(core.fetchJSON).toHaveBeenNthCalledWith(2, "/api/v3/transactions/9/category", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-workspace-id": "5" },
-      body: JSON.stringify({ categoryId: 3 }),
-    });
-    expect(core.fetchJSON).toHaveBeenNthCalledWith(3, "/api/v3/transactions/9/exclude", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-workspace-id": "5" },
-      body: JSON.stringify({ excluded: true }),
-    });
-    expect(core.fetchJSON).toHaveBeenNthCalledWith(4, "/api/v3/transactions/9/approve", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-workspace-id": "5" },
-      body: JSON.stringify({ approved: true }),
-    });
+    expect(offline.mutateWithOfflineQueue).toHaveBeenNthCalledWith(
+      1,
+      "/api/v3/transactions/9/category",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-workspace-id": "5" },
+        body: JSON.stringify({ categoryId: 3 }),
+      },
+      { label: "transaction" },
+    );
+    expect(offline.mutateWithOfflineQueue).toHaveBeenNthCalledWith(
+      2,
+      "/api/v3/transactions/9/exclude",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-workspace-id": "5" },
+        body: JSON.stringify({ excluded: true }),
+      },
+      { label: "transaction" },
+    );
+    expect(offline.mutateWithOfflineQueue).toHaveBeenNthCalledWith(
+      3,
+      "/api/v3/transactions/9/approve",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-workspace-id": "5" },
+        body: JSON.stringify({ approved: true }),
+      },
+      { label: "transaction" },
+    );
   });
 
   it("reads accounts and queues the offline-capable creates", async () => {

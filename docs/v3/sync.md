@@ -99,5 +99,6 @@ audit actor is `user`. The device API keeps its stricter token and device-owners
 
 - Device pairing/list UI and the dedicated mobile client on top of the queue client.
 - Push notification registration and remote wipe.
-- Wire the separate first-party HTTP queue into the remaining edit/toggle controls and package the
-  mobile client (Phase 3). The v3 manual transaction, budget, goal and asset creates are wired.
+- Wire the separate first-party HTTP queue into the remaining edit controls and package the mobile
+  client (Phase 3). The v3 manual transaction, budget, goal and asset creates and the transaction
+  categorise/exclude/approve toggles are wired.
