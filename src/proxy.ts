@@ -163,6 +163,7 @@ export function proxy(request: NextRequest) {
       return path.startsWith("/api/")
         ? finish(NextResponse.json({ error: "sign-in-required" }, { status: 401 }))
         : NextResponse.redirect(new URL("/access", request.url));
+    requestHeaders.set("x-penny-user", String(user.id));
     if (path.startsWith("/api/")) {
       const raw = request.headers.get("x-workspace-id");
       const ws = !raw ? defaultWorkspace(user) : Number(raw);

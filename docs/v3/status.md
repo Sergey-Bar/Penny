@@ -40,8 +40,8 @@ open in `docs/qa/v3.0-release.md`.
   Push delivery drops 404/410 endpoints, only accepts known push providers, caps the fan-out per
   workspace, rate-limits subscribe/test, runs the VAPID file at 0600 and never puts amounts or
   account names in the payload. The queue client, conflict-resolution endpoint, owner `/v3/sync`
-  page, a durable HTTP queue for the v3 forms and device pairing/list are in; mobile packaging
-  remains open.
+  page, a durable HTTP queue for the v3 forms and [device pairing/list](../../src/app/api/v3/devices/route.ts)
+  are in ([API tests](../../tests/v3/devices-api.test.ts)); mobile packaging remains open.
 - **Release contract:** app and workspace packages are at `3.0.5`; `docs/qa/v3.0-release.md` is the
   single skip register and explicitly withholds the GA tag.
 - **Desktop Embedded Postgres:** the Windows installer bundles PostgreSQL 17.12, owns the cluster
@@ -75,8 +75,10 @@ the live upgrade hooks and the macOS real-device smoke and signed binaries remai
 The client is an installable PWA: standalone display, safe-area insets, offline shell, manifest,
 service worker, install prompt and iOS Add-to-Home-Screen instructions. Web push subscriptions and
 delivery are in. The owner conflict page and the visible offline queue for transaction, budget, goal
-and asset creates, the transaction categorise/exclude/approve toggles and device pairing/list are in;
-the dedicated mobile client and the remaining hub screens are still open. No App
+and asset creates, the transaction categorise/exclude/approve toggles and
+[device pairing/list](../../src/app/api/v3/devices/route.ts) are in
+([tests](../../tests/v3/devices-api.test.ts)); the dedicated mobile client and the remaining hub
+screens are still open. No App
 Store/Play/signing identity is required for v3.0.0; it is a self-hosted/PWA release, not a store app.
 
 ### Phase 4-5 (not started)

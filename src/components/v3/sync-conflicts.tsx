@@ -18,13 +18,19 @@ function valueText(value: unknown): string {
   return JSON.stringify(value);
 }
 
-export function SyncConflicts({ initial }: { initial: SyncConflictDto[] }) {
+export function SyncConflicts({
+  initial,
+  workspaceId,
+}: {
+  initial: SyncConflictDto[];
+  workspaceId: string;
+}) {
   const t = useTranslations("v3Sync");
   const locale = useLocale();
+  const ws = { "x-workspace-id": workspaceId };
   const [conflicts, setConflicts] = useState(initial);
   const [decision, setDecision] = useState<PendingDecision | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [notice, setNotice] = useState<"local" | "server" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const date = new Intl.DateTimeFormat(locale === "he" ? "he-IL" : "en-GB", {
     dateStyle: "medium",
@@ -32,20 +38,21 @@ export function SyncConflicts({ initial }: { initial: SyncConflictDto[] }) {
   });
 
   async function refresh() {
-    const body = await fetchJSON<{ conflicts: SyncConflictDto[] }>("/api/v3/sync/conflicts");
+    const body = await fetchJSON<{ conflicts: SyncConflictDto[] }>("/api/v3/sync/conflicts", {
+      headers: ws,
+    });
     setConflicts(body.conflicts);
   }
 
   async function resolve(conflict: SyncConflictDto, resolution: PendingDecision["resolution"]) {
     setBusy(conflict.id);
     setError(null);
-    setNotice(null);
     try {
-      await fetchJSON(
-        `/api/v3/sync/conflicts/${conflict.id}/resolve`,
-        jsonInit("POST", { resolution }),
-      );
-      setNotice(resolution === "accept_local" ? "local" : "server");
+      const init = jsonInit("POST", { resolution });
+      await fetchJSON(`/api/v3/sync/conflicts/${conflict.id}/resolve`, {
+        ...init,
+        headers: { ...init.headers, ...ws },
+      });
       setDecision(null);
       await refresh();
     } catch (caught) {
@@ -74,11 +81,6 @@ export function SyncConflicts({ initial }: { initial: SyncConflictDto[] }) {
   return (
     <div className="space-y-4">
       <div aria-live="polite" className="text-sm">
-        {notice ? (
-          <p className="rounded-xl border border-border bg-card px-3 py-2">
-            {t(notice === "local" ? "resolvedLocal" : "resolvedServer")}
-          </p>
-        ) : null}
         {error ? (
           <p className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-destructive">
             {error}

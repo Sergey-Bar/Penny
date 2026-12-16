@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
+  authorizeDevice,
   createDeviceSession,
   createPgClient,
   listDevices,
@@ -437,7 +438,7 @@ describe("sync API", () => {
       }),
     );
 
-    const devices = await withWorkspace(client, 1, (tx) => listDevices(tx));
+    const devices = await withWorkspace(client, 1, (tx) => listDevices(tx, 1));
     const tablet = devices.find((device) => device.id === otherId);
     expect(tablet).toMatchObject({
       name: "Tablet",
@@ -447,9 +448,59 @@ describe("sync API", () => {
     expect(tablet?.tokens[0]?.scopes).toEqual(["sync:read", "sync:write"]);
     expect(JSON.stringify(devices)).not.toMatch(/pnd_|token_hash|hashDeviceToken/);
 
-    await withWorkspace(client, 1, (tx) => revokeDevice(tx, otherId));
-    const after = await withWorkspace(client, 1, (tx) => listDevices(tx));
+    await withWorkspace(client, 1, (tx) => revokeDevice(tx, otherId, 1));
+    const after = await withWorkspace(client, 1, (tx) => listDevices(tx, 1));
     expect(after.some((device) => device.id === otherId)).toBe(false);
+  });
+
+  it("derives device and token activity from a successful authentication", async () => {
+    const id = crypto.randomUUID();
+    const session = await withWorkspace(client, 1, (tx) =>
+      createDeviceSession(tx, {
+        workspaceId: 1,
+        deviceId: id,
+        name: "Watch",
+        platform: "android",
+        publicKey: Buffer.from("watch-public-key"),
+        keyId: `key-${id}`,
+        scopes: ["sync:read"],
+      }),
+    );
+    const before = await withWorkspace(client, 1, (tx) => listDevices(tx, 1));
+    expect(before.find((device) => device.id === id)?.lastSeenAt).toBeNull();
+
+    expect(await authorizeDevice(client, session.token)).not.toBeNull();
+    const after = await withWorkspace(client, 1, (tx) => listDevices(tx, 1));
+    const device = after.find((row) => row.id === id);
+    expect(device?.lastSeenAt).not.toBeNull();
+    expect(device?.tokens[0]?.lastUsedAt).not.toBeNull();
+  });
+
+  it("refuses to revoke another workspace's device or token", async () => {
+    await client.query(
+      "INSERT INTO workspaces (id, name, slug) VALUES (2, 'Other', 'other') ON CONFLICT (id) DO NOTHING",
+    );
+    const id = crypto.randomUUID();
+    const session = await withWorkspace(client, 2, (tx) =>
+      createDeviceSession(tx, {
+        workspaceId: 2,
+        deviceId: id,
+        name: "Other phone",
+        platform: "ios",
+        publicKey: Buffer.from("other-public-key"),
+        keyId: `key-${id}`,
+        scopes: ["sync:read", "sync:write"],
+      }),
+    );
+
+    expect(await withWorkspace(client, 1, (tx) => revokeDevice(tx, id, 1))).toBe(false);
+    expect(await authorizeDevice(client, session.token)).not.toBeNull();
+    expect(
+      (await withWorkspace(client, 1, (tx) => listDevices(tx, 1))).some((row) => row.id === id),
+    ).toBe(false);
+
+    expect(await withWorkspace(client, 2, (tx) => revokeDevice(tx, id, 2))).toBe(true);
+    expect(await authorizeDevice(client, session.token)).toBeNull();
   });
 
   it("rejects a missing or revoked token and a mismatched device", async () => {

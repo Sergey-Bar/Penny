@@ -54,7 +54,7 @@ describe("SyncConflicts", () => {
     fetchJSON
       .mockResolvedValueOnce({ conflictId: conflict.id, status: "resolved", version: 2, seq: "9" })
       .mockResolvedValueOnce({ conflicts: [] });
-    const { container } = render(<SyncConflicts initial={[conflict]} />);
+    const { container } = render(<SyncConflicts initial={[conflict]} workspaceId="1" />);
 
     expect(screen.getByText("99.00")).toBeInTheDocument();
     expect(screen.getByText("Coffee")).toBeInTheDocument();
@@ -81,17 +81,19 @@ describe("SyncConflicts", () => {
     fetchJSON
       .mockRejectedValueOnce(new ApiError("moved", 409, "conflict_moved"))
       .mockResolvedValueOnce({ conflicts: [conflict] });
-    render(<SyncConflicts initial={[conflict]} />);
+    render(<SyncConflicts initial={[conflict]} workspaceId="1" />);
 
     fireEvent.click(screen.getByRole("button", { name: "v3Sync.keepServer" }));
     fireEvent.click(screen.getByRole("button", { name: "v3Sync.confirm" }));
 
     await waitFor(() => expect(screen.getByText("v3Sync.moved")).toBeInTheDocument());
-    expect(fetchJSON).toHaveBeenNthCalledWith(2, "/api/v3/sync/conflicts");
+    expect(fetchJSON).toHaveBeenNthCalledWith(2, "/api/v3/sync/conflicts", {
+      headers: { "x-workspace-id": "1" },
+    });
   });
 
   it("renders the empty state without any actions", () => {
-    render(<SyncConflicts initial={[]} />);
+    render(<SyncConflicts initial={[]} workspaceId="1" />);
     expect(screen.getByText("v3Sync.empty")).toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });

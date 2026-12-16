@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Copy, MonitorSmartphone, ShieldOff } from "lucide-react";
+import { toast } from "sonner";
 import type { DeviceSummary } from "@penny/db";
 import { fetchJSON, jsonInit } from "@/lib/api/core";
 import { Button } from "@/components/ui/button";
@@ -16,36 +17,47 @@ interface PairedDevice {
   expiresAt: string;
 }
 
-export function SyncDevices({ initial }: { initial: DeviceSummary[] }) {
+export function SyncDevices({
+  initial,
+  workspaceId,
+}: {
+  initial: DeviceSummary[];
+  workspaceId: string;
+}) {
   const t = useTranslations("v3Devices");
   const locale = useLocale();
+  const ws = { "x-workspace-id": workspaceId };
   const [devices, setDevices] = useState(initial);
   const [name, setName] = useState("");
   const [platform, setPlatform] = useState<Platform>("ios");
   const [paired, setPaired] = useState<PairedDevice | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [confirmRevoke, setConfirmRevoke] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+  const date = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Jerusalem",
+  });
 
   async function refresh() {
-    const body = await fetchJSON<{ devices: DeviceSummary[] }>("/api/v3/devices");
+    const body = await fetchJSON<{ devices: DeviceSummary[] }>("/api/v3/devices", {
+      headers: ws,
+    });
     setDevices(body.devices);
   }
 
   async function create() {
     setBusy("create");
-    setError(null);
     try {
-      const body = await fetchJSON<PairedDevice>(
-        "/api/v3/devices",
-        jsonInit("POST", { name: name.trim(), platform }),
-      );
+      const body = await fetchJSON<PairedDevice>("/api/v3/devices", {
+        ...jsonInit("POST", { name: name.trim(), platform }),
+        headers: { "content-type": "application/json", ...ws },
+      });
       setPaired(body);
       setName("");
-      await refresh();
+      void refresh().catch(() => toast(t("refreshFailed")));
     } catch {
-      setError(t("failed"));
+      toast.error(t("failed"));
     } finally {
       setBusy(null);
     }
@@ -53,24 +65,24 @@ export function SyncDevices({ initial }: { initial: DeviceSummary[] }) {
 
   async function revoke(id: string) {
     setBusy(id);
-    setError(null);
     try {
-      await fetchJSON(`/api/v3/devices/${id}`, { method: "DELETE" });
+      await fetchJSON(`/api/v3/devices/${id}`, { method: "DELETE", headers: ws });
       setConfirmRevoke(null);
-      await refresh();
+      if (paired?.deviceId === id) setPaired(null);
+      void refresh().catch(() => toast(t("refreshFailed")));
     } catch {
-      setError(t("failed"));
+      toast.error(t("failed"));
     } finally {
       setBusy(null);
     }
   }
 
   async function copy() {
-    if (!paired) return;
     try {
-      await navigator.clipboard.writeText(paired.token);
+      await navigator.clipboard.writeText(paired!.token);
+      toast.success(t("copied"));
     } catch {
-      setError(t("failed"));
+      toast.error(t("failed"));
     }
   }
 
@@ -79,14 +91,6 @@ export function SyncDevices({ initial }: { initial: DeviceSummary[] }) {
       <div>
         <h2 className="text-lg font-semibold tracking-tight">{t("title")}</h2>
         <p className="max-w-3xl text-sm text-muted-foreground">{t("subtitle")}</p>
-      </div>
-
-      <div aria-live="polite" className="text-sm">
-        {error ? (
-          <p className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-destructive">
-            {error}
-          </p>
-        ) : null}
       </div>
 
       <div className="rounded-2xl border border-border bg-card p-4">
@@ -114,7 +118,7 @@ export function SyncDevices({ initial }: { initial: DeviceSummary[] }) {
               ))}
             </select>
           </label>
-          <Button size="sm" onClick={() => void create()} disabled={busy !== null || !name.trim()}>
+          <Button size="sm" onClick={() => void create()} disabled={busy !== null}>
             {t("create")}
           </Button>
         </div>
@@ -178,6 +182,7 @@ export function SyncDevices({ initial }: { initial: DeviceSummary[] }) {
                       variant="outline"
                       onClick={() => void revoke(device.id)}
                       disabled={busy === device.id}
+                      autoFocus
                     >
                       {t("confirm")}
                     </Button>

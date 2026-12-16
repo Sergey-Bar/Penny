@@ -115,14 +115,39 @@ export async function revokeDeviceToken(client: SqlClient, token: string): Promi
   return true;
 }
 
-export async function revokeDevice(client: SqlClient, deviceId: string): Promise<void> {
-  await client.query("UPDATE devices SET revoked_at = now() WHERE id = $1", [deviceId]);
-  await client.query("UPDATE device_tokens SET revoked_at = now() WHERE device_id = $1", [
-    deviceId,
-  ]);
-  await client.query("UPDATE device_token_lookup SET revoked_at = now() WHERE device_id = $1", [
-    deviceId,
-  ]);
+/**
+ * Revokes one device only inside the given workspace. Returns false when the device is not in that
+ * workspace, so a caller cannot revoke another workspace's bearer tokens by knowing its UUID. The
+ * lookup table is intentionally outside RLS, so the workspace filter is explicit there too.
+ */
+export async function revokeDevice(
+  client: SqlClient,
+  deviceId: string,
+  workspaceId: string | number | bigint,
+): Promise<boolean> {
+  const workspace = String(workspaceId);
+  const revoked = await client.get<{ id: string }>(
+    `UPDATE devices SET revoked_at = now()
+      WHERE id = $1 AND workspace_id = $2 AND revoked_at IS NULL
+      RETURNING id`,
+    [deviceId, workspace],
+  );
+  if (!revoked) {
+    const existing = await client.get<{ id: string }>(
+      "SELECT id FROM devices WHERE id = $1 AND workspace_id = $2",
+      [deviceId, workspace],
+    );
+    if (!existing) return false;
+  }
+  await client.query(
+    "UPDATE device_tokens SET revoked_at = now() WHERE device_id = $1 AND workspace_id = $2",
+    [deviceId, workspace],
+  );
+  await client.query(
+    "UPDATE device_token_lookup SET revoked_at = now() WHERE device_id = $1 AND workspace_id = $2",
+    [deviceId, workspace],
+  );
+  return true;
 }
 
 interface DeviceTokenSummary {
@@ -166,15 +191,28 @@ function iso(value: Date | string): string {
  * RLS-scoped. Token hashes and the raw token are never returned, because the token is shown once at
  * pairing time.
  */
-export async function listDevices(client: SqlClient): Promise<DeviceSummary[]> {
+export async function listDevices(
+  client: SqlClient,
+  workspaceId: string | number | bigint,
+): Promise<DeviceSummary[]> {
+  const workspace = String(workspaceId);
   const rows = await client.all<DeviceRow>(
-    `SELECT d.id, d.name, d.platform, d.key_id, d.created_at, d.last_seen_at,
-            t.id AS token_id, t.name AS token_name, t.scopes, t.expires_at, t.last_used_at
+    `SELECT d.id, d.name, d.platform, d.key_id, d.created_at,
+            COALESCE(
+              d.last_seen_at,
+              (SELECT max(l2.last_used_at) FROM device_token_lookup l2
+                WHERE l2.device_id = d.id AND l2.workspace_id = $1)
+            ) AS last_seen_at,
+            t.id AS token_id, t.name AS token_name, t.scopes, t.expires_at,
+            COALESCE(t.last_used_at, l.last_used_at) AS last_used_at
        FROM devices d
        LEFT JOIN device_tokens t
          ON t.device_id = d.id AND t.revoked_at IS NULL AND t.expires_at > now()
-      WHERE d.revoked_at IS NULL
+       LEFT JOIN device_token_lookup l
+         ON l.token_hash = t.token_hash AND l.workspace_id = $1
+      WHERE d.workspace_id = $1 AND d.revoked_at IS NULL
       ORDER BY d.created_at DESC, d.id, t.created_at DESC`,
+    [workspace],
   );
   const devices = new Map<string, DeviceSummary>();
   for (const row of rows) {

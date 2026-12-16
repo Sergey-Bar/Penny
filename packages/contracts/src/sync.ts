@@ -81,6 +81,11 @@ export const syncConflictResolutionResultSchema = z.object({
   version: z.number().int().positive().optional(),
 });
 
+export const deviceCreateSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  platform: z.enum(["ios", "android", "desktop", "web"]),
+});
+
 export type SyncChangeDto = z.infer<typeof syncChangeSchema>;
 export type SyncPushRequest = z.infer<typeof syncPushRequestSchema>;
 export type SyncPushResponse = z.infer<typeof syncPushResponseSchema>;
@@ -88,3 +93,4 @@ export type SyncPullResponse = z.infer<typeof syncPullResponseSchema>;
 export type SyncConflictDto = z.infer<typeof syncConflictSchema>;
 export type SyncConflictResolution = z.infer<typeof syncConflictResolutionSchema>;
 export type SyncConflictResolutionResult = z.infer<typeof syncConflictResolutionResultSchema>;
+export type DeviceCreateInput = z.infer<typeof deviceCreateSchema>;

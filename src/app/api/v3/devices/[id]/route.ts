@@ -1,9 +1,7 @@
 import { NextResponse } from "next/server";
-import { revokeDevice, withWorkspace } from "@penny/db";
+import { revokeWorkspaceDevice } from "@penny/db";
 import { handle } from "@/server/lib/api-error";
 import { v3Database, v3WorkspaceId } from "@/server/v3/db";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const dynamic = "force-dynamic";
 
@@ -18,22 +16,21 @@ export const DELETE = handle(
       );
     }
     const { id } = await params;
-    if (!UUID.test(id)) {
+    const result = await revokeWorkspaceDevice(
+      db,
+      v3WorkspaceId(request),
+      id,
+      request.headers.get("x-penny-user") ?? "user",
+    );
+    if (result === "invalid") {
       return NextResponse.json(
         { error: "invalid device id", code: "bad_request" },
         { status: 400 },
       );
     }
-    const workspaceId = v3WorkspaceId(request);
-    await withWorkspace(db, workspaceId, async (tx) => {
-      await revokeDevice(tx, id);
-      await tx.query(
-        `INSERT INTO audit_log
-           (workspace_id, actor, action, entity_type, entity_id, before_json, after_json)
-         VALUES ($1, 'user', 'device.revoke', 'devices', $2, '{}'::jsonb, '{}'::jsonb)`,
-        [workspaceId, id],
-      );
-    });
+    if (result === "not_found") {
+      return NextResponse.json({ error: "Unknown device", code: "not_found" }, { status: 404 });
+    }
     return NextResponse.json({ success: true });
   },
 );

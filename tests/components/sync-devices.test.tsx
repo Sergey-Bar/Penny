@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SyncDevices } from "@/components/v3/sync-devices";
 import { expectNoSeriousA11yViolations } from "./helpers";
@@ -65,7 +66,7 @@ describe("SyncDevices", () => {
         expiresAt: "2027-01-15T10:00:00.000Z",
       })
       .mockResolvedValueOnce({ devices: [tablet] });
-    const { container } = render(<SyncDevices initial={[]} />);
+    const { container } = render(<SyncDevices initial={[]} workspaceId="1" />);
 
     fireEvent.change(screen.getByLabelText("v3Devices.name"), {
       target: { value: "Tablet" },
@@ -79,6 +80,7 @@ describe("SyncDevices", () => {
       expect.objectContaining({
         method: "POST",
         body: JSON.stringify({ name: "Tablet", platform: "ios" }),
+        headers: { "content-type": "application/json", "x-workspace-id": "1" },
       }),
     );
     expect(await screen.findByText("Tablet")).toBeInTheDocument();
@@ -87,7 +89,7 @@ describe("SyncDevices", () => {
 
   it("requires confirmation before revoking a device", async () => {
     fetchJSON.mockResolvedValueOnce({ success: true }).mockResolvedValueOnce({ devices: [] });
-    render(<SyncDevices initial={[tablet]} />);
+    render(<SyncDevices initial={[tablet]} workspaceId="1" />);
 
     fireEvent.click(screen.getByRole("button", { name: "v3Devices.revoke" }));
     fireEvent.click(screen.getByRole("button", { name: "v3Devices.confirm" }));
@@ -96,14 +98,39 @@ describe("SyncDevices", () => {
       expect(fetchJSON).toHaveBeenNthCalledWith(
         1,
         `/api/v3/devices/${tablet.id}`,
-        expect.objectContaining({ method: "DELETE" }),
+        expect.objectContaining({
+          method: "DELETE",
+          headers: { "x-workspace-id": "1" },
+        }),
       ),
     );
     expect(await screen.findByText("v3Devices.empty")).toBeInTheDocument();
   });
 
+  it("opens and confirms revocation from the keyboard without deleting early", async () => {
+    fetchJSON.mockResolvedValueOnce({ success: true }).mockResolvedValueOnce({ devices: [] });
+    render(<SyncDevices initial={[tablet]} workspaceId="1" />);
+    const user = userEvent.setup();
+
+    const revoke = screen.getByRole("button", { name: "v3Devices.revoke" });
+    revoke.focus();
+    await user.keyboard("{Enter}");
+    const confirm = screen.getByRole("button", { name: "v3Devices.confirm" });
+    expect(confirm).toHaveFocus();
+    expect(fetchJSON).not.toHaveBeenCalled();
+
+    await user.keyboard("{Enter}");
+    await waitFor(() =>
+      expect(fetchJSON).toHaveBeenNthCalledWith(
+        1,
+        `/api/v3/devices/${tablet.id}`,
+        expect.objectContaining({ method: "DELETE" }),
+      ),
+    );
+  });
+
   it("renders the empty state", () => {
-    render(<SyncDevices initial={[]} />);
+    render(<SyncDevices initial={[]} workspaceId="1" />);
     expect(screen.getByText("v3Devices.empty")).toBeInTheDocument();
   });
 });

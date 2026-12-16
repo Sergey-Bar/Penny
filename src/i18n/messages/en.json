@@ -9478,6 +9478,7 @@
     "expires": "Token expires",
     "never": "Never",
     "failed": "Could not save. Try again.",
+    "refreshFailed": "Saved, but the device list could not refresh.",
     "revoked": "Device revoked.",
     "paired": "Device paired."
   },
