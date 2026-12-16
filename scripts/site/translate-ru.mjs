@@ -194,6 +194,19 @@ function finish(html, rel, blocks) {
   out = out.replace(/<link rel="alternate" hreflang="(?:he|en|ru|x-default)"[^>]*>\n?/g, "");
   out = out.replace("</head>", `${links}\n</head>`);
   out = out.replace(/("inLanguage"\s*:\s*)"en"/g, '$1"ru"');
+  // Point the copied language switcher at the right trees and mark Russian as current.
+  const relHe = rel === "index.html" ? "../" : `../${rel}`;
+  const relEn = rel === "index.html" ? "../en/" : `../en/${rel}`;
+  const relRu = rel === "index.html" ? "./" : rel;
+  for (const [lang, href] of [
+    ["he", relHe],
+    ["en", relEn],
+    ["ru", relRu],
+  ])
+    out = out.replace(new RegExp(`(<a[^>]*data-lang="${lang}"[^>]*href=")[^"]*(")`, "g"), `$1${href}$2`);
+  out = out.replace(/(<a[^>]*data-lang="(?:he|en|ru)"[^>]*?) aria-current="true"/g, "$1");
+  out = out.replace(/(<a[^>]*data-lang="ru"[^>]*?)(>)/g, '$1 aria-current="true"$2');
+  out = out.replace(/<span data-lang-value>[^<]*<\/span>/g, '<span data-lang-value>Русский</span>');
   // The Russian catalogue is a concise page; deep links go straight to the translated calculator.
   const calcPrefix = `${"../".repeat(depth)}calculators/`;
   out = out.replace(/href="calculators\.html#([A-Za-z0-9]+)"/g, (m, id) =>
