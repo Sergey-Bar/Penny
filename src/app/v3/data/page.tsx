@@ -58,6 +58,18 @@ export default async function V3DataPage({
       </section>
 
       <section className="rounded-2xl border border-border bg-card p-4">
+        <h2 className="text-lg font-semibold">{t("diagnosticsTitle")}</h2>
+        <p className="mb-3 max-w-3xl text-sm text-muted-foreground">{t("diagnosticsHint")}</p>
+        <a
+          href="/api/v3/diagnostics"
+          download
+          className="inline-flex items-center rounded-xl border border-border bg-background px-3 py-2 text-sm font-medium hover:bg-hover"
+        >
+          {t("diagnosticsDownload")}
+        </a>
+      </section>
+
+      <section className="rounded-2xl border border-border bg-card p-4">
         <h2 className="text-lg font-semibold">{t("wipeTitle")}</h2>
         <p className="max-w-3xl text-sm text-muted-foreground">{t("wipeHint")}</p>
         <p className="mt-2 text-sm font-medium">{t("preview", { count: preview.totalRows })}</p>

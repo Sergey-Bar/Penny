@@ -2129,6 +2129,15 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/v3/diagnostics": {
+    "methods": ["GET"],
+    "roles": {
+      "GET": ["admin", "editor", "viewer"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/v3/data/export": {
     "methods": ["GET"],
     "roles": {
