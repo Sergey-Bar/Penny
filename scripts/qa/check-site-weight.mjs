@@ -34,7 +34,7 @@ const TRUST = [
   "roadmap",
 ];
 const LANGS = ["", "en/", "ru/"];
-const LIMITS = { trustPage: 200 * 1024, html: 250 * 1024, bundle: 380 * 1024 };
+const LIMITS = { trustPage: 200 * 1024, html: 250 * 1024, bundle: 200 * 1024, legacy: 260 * 1024 };
 const size = (file) => fs.statSync(file).size;
 const problems = [];
 let maxTrust = { file: "", bytes: 0 };
@@ -80,11 +80,14 @@ if (largest.bytes > LIMITS.html)
 const bundle = path.join(SITE, "assets/site.bundle.css");
 if (fs.existsSync(bundle) && size(bundle) > LIMITS.bundle)
   problems.push(`assets/site.bundle.css: ${Math.round(size(bundle) / 1024)} KB over ${LIMITS.bundle / 1024} KB`);
+const legacy = path.join(SITE, "assets/site.legacy.css");
+if (fs.existsSync(legacy) && size(legacy) > LIMITS.legacy)
+  problems.push(`assets/site.legacy.css: ${Math.round(size(legacy) / 1024)} KB over ${LIMITS.legacy / 1024} KB`);
 
 if (problems.length) {
   for (const problem of problems) console.error(`check:site-weight: ${problem}`);
   process.exit(1);
 }
 console.log(
-  `check:site-weight: trust max ${maxTrust.file} ${Math.round(maxTrust.bytes / 1024)} KB (limit ${LIMITS.trustPage / 1024} KB); largest page ${largest.f} ${Math.round(largest.bytes / 1024)} KB; bundle ${Math.round(size(bundle) / 1024)} KB.`,
+  `check:site-weight: trust max ${maxTrust.file} ${Math.round(maxTrust.bytes / 1024)} KB (limit ${LIMITS.trustPage / 1024} KB); largest page ${largest.f} ${Math.round(largest.bytes / 1024)} KB; base bundle ${Math.round(size(bundle) / 1024)} KB; legacy ${Math.round(size(legacy) / 1024)} KB (offers/compare only).`,
 );

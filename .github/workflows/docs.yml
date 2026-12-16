@@ -6,11 +6,21 @@ on:
     paths:
       - 'website/**'
       - 'scripts/site/**'
+      - 'scripts/qa/**'
+      - 'CHANGELOG*.md'
+      - 'package.json'
+      - 'e2e/site-trust.spec.ts'
+      - 'playwright.site.config.ts'
       - '.github/workflows/docs.yml'
   pull_request:
     paths:
       - 'website/**'
       - 'scripts/site/**'
+      - 'scripts/qa/**'
+      - 'CHANGELOG*.md'
+      - 'package.json'
+      - 'e2e/site-trust.spec.ts'
+      - 'playwright.site.config.ts'
       - '.github/workflows/docs.yml'
   workflow_dispatch:
 
@@ -40,7 +50,7 @@ jobs:
           PUPPETEER_SKIP_DOWNLOAD: "1"
 
       - name: Release contract
-        run: npm run check:release
+        run: npm run check:release && npm run check:changelog
 
       # The generated pages (build-pages, the calculator pages, then build-offers) are committed. Rebuild them and
       # fail when they drift from scripts/site/content, so a source edit cannot ship a stale site.

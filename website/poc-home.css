@@ -558,6 +558,12 @@ html.js .hero-board.map-failed .hub-wrap { display: none; }
 .ch-1 .proof-tests button { width: 100%; padding: 0; border: 0; background: none; color: inherit; }
 .ch-1 .proof-tests span { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--ink-2) 40%, transparent); text-underline-offset: 0.25em; transition: color 160ms var(--ease), text-decoration-color 160ms var(--ease); }
 @media (hover: hover) { .ch-1 .proof-tests button:hover span { color: var(--ink); text-decoration-color: currentColor; } .ch-1 .proof-tests button:hover b { color: var(--brand-fg); } }
+/* The proof band: four verifiable claims and the three pages that evidence them. */
+.trust-note { display: flex; gap: 12px 22px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin: 18px 0 0; padding: 14px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink-2); font-size: 0.92rem; }
+.trust-note p { margin: 0; }
+.trust-note nav { display: flex; gap: 16px; flex-wrap: wrap; }
+.trust-note a { color: var(--ink); font-weight: 600; text-decoration: none; }
+.trust-note a:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 760px) {
   .ch-1 .proof { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 0; }
   .ch-1 .proof li:nth-child(odd) { border: 0; }

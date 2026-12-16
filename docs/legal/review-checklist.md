@@ -41,6 +41,7 @@ Run this before a release that changes a legal, privacy, security or trust page.
 - [ ] `npm run check:links` resolves every local link and fragment.
 - [ ] `npm run check:site-weight` keeps the trust pages under 200 KB and the bundle under its ceiling.
 - [ ] `npm run check:ru` reports the trust set complete and the product coverage percentage.
+- [ ] `npm run check:changelog` confirms the latest version in the canonical, Hebrew and Russian notes.
 - [ ] `npm run e2e:site` passes (axe, phone overflow, language links, Pip panel).
 - [ ] `npm run check:encoding` passes.
 - [ ] `npm run site:build` then `git diff --exit-code -- website` is clean in CI.

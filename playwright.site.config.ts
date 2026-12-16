@@ -14,6 +14,7 @@ export default defineConfig({
     ...devices["Desktop Chrome"],
     channel: CHANNEL,
     locale: "he-IL",
+    reducedMotion: "reduce",
     trace: "retain-on-failure",
   },
 });

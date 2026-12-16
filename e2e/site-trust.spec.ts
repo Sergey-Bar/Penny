@@ -83,6 +83,38 @@ for (const path of PAGES) {
   });
 }
 
+// The rest of the static site: one page per template type, including the English calculator tree.
+const APP_PAGES = [
+  "index.html",
+  "en/index.html",
+  "feature-bank-sync.html",
+  "guide-backup-and-move-computers.html",
+  "docs.html",
+  "guides.html",
+  "calculators.html",
+  "compare-bank-app.html",
+  "benefits.html",
+  "faq.html",
+  "help.html",
+  "calculators/mortgage.html",
+  "en/calculators/mortgage.html",
+  "ru/index.html",
+  "ru/features.html",
+  "ru/install.html",
+  "ru/calculators.html",
+];
+
+for (const path of APP_PAGES) {
+  test(`${path} has no WCAG A/AA violation`, async ({ page }) => {
+    await page.goto(`/${path}`);
+    await expect(page.locator("h1")).toHaveCount(1);
+    const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+    expect(
+      axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
+    ).toEqual([]);
+  });
+}
+
 test("trust pages do not overflow a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const path of ["privacy.html", "privacy-rights.html", "en/privacy.html", "ru/privacy.html"]) {

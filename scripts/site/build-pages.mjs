@@ -852,21 +852,21 @@ const { darkShot } = await import(pathToFileURL(path.join(SITE, "assets/site-chr
 const bundleCss = () => {
   const lf = (f) => fs.readFileSync(path.join(SITE, f), "utf8").replace(/\r\n/g, "\n");
   const own = lf("assets/site.css");
-  const imp = /^@layer base, legacy;\n/m; // the legacy sheet goes right after the layer order, where the @import was
-  if (!imp.test(own)) throw new Error("build-pages: site.css lost its layer order");
-  const legacy = lf("styles.css").replace(/url\("assets\//g, 'url("');
-  return (
-    own.replace(imp, (m) => `${m}@layer legacy {\n${legacy}\n}\n`) +
+  if (!/^@layer base, legacy;\n/m.test(own)) throw new Error("build-pages: site.css lost its layer order");
+  // The legacy sheet and the offers components are only loaded by the offer pages, so the shared bundle stays small.
+  const legacy = `@layer legacy {\n${lf("styles.css").replace(/url\("assets\//g, 'url("')}\n}\n` + lf("assets/site-offers.css");
+  const base =
+    own +
     lf("assets/site-shell.css") + // the top bar, accessibility menu and floating stack, shared with the homepage
     lf("assets/site-features.css") +
-    lf("assets/site-offers.css") +
     lf("assets/site-guides.css") +
     lf("assets/site-docs.css") +
-    lf("assets/site-calculators.css")
-  );
+    lf("assets/site-calculators.css");
+  return { base, legacy };
 };
-const bundle = bundleCss();
+const { base: bundle, legacy: legacyBundle } = bundleCss();
 fs.writeFileSync(path.join(SITE, "assets/site.bundle.css"), bundle);
+fs.writeFileSync(path.join(SITE, "assets/site.legacy.css"), legacyBundle);
 const BUNDLE_V = crypto.createHash("sha1").update(bundle).digest("hex").slice(0, 8);
 
 // The phone menu lists the features the way the desktop menu does (Telegram, AI and MCP included), copied from that menu so
@@ -2601,13 +2601,20 @@ map = map.replace(
 write("sitemap.xml", map);
 
 // ---- every page that links the design layer links the bundle, with a content hash ----
+const LEGACY_PAGES = /^(compare(?:-[^/]+)?\.html)$/;
 for (const dir of ["", "en/"])
   for (const f of fs.readdirSync(path.join(SITE, dir)).filter((x) => x.endsWith(".html"))) {
     const h = read(dir + f);
-    const out = h.replace(
+    let out = h.replace(
       /assets\/site(?:\.bundle)?\.css\?v=[^"]*/,
       `assets/site.bundle.css?v=${BUNDLE_V}`,
     );
+    if (LEGACY_PAGES.test(f) && !out.includes("site.legacy.css")) {
+      out = out.replace(
+        /(<link rel="stylesheet" href="((?:\.\.\/)?assets\/)site\.bundle\.css\?v=[^"]*">)/,
+        `$1\n<link rel="stylesheet" href="$2site.legacy.css">`,
+      );
+    }
     if (out !== h) write(dir + f, out);
   }
 console.log(

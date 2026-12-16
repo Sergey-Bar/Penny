@@ -219,7 +219,7 @@ main { display: block; overflow-x: clip; }
 .page-head .lead:last-child { margin-bottom: 0; }
 .page-head .cta { gap: 12px; }
 .crumbs { align-items: center; gap: 8px; margin: 0 0 22px; color: var(--ink-3); font-size: 14px; font-weight: 500; }
-.crumbs a { color: var(--ink-2); text-decoration: none; }
+.crumbs a { color: var(--ink-2); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .crumbs a:hover { color: var(--ink); text-decoration: underline; }
 .crumbs [aria-current] { color: var(--ink); }
 
