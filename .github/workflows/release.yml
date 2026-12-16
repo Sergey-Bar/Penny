@@ -83,7 +83,7 @@ jobs:
     timeout-minutes: 45
     services:
       postgres:
-        image: postgres:17-alpine
+        image: public.ecr.aws/docker/library/postgres:17-alpine
         env:
           POSTGRES_PASSWORD: penny
           POSTGRES_DB: penny
@@ -332,3 +332,4 @@ jobs:
           image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME}"
           encoded="$(node -p 'encodeURIComponent(process.argv[1])' "$image")"
           curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL&imgURL=$encoded"
+
