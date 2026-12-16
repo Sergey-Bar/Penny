@@ -32,7 +32,7 @@ export default [
         },
         {
           h: "שפות",
-          html: "<p>האתר זמין בעברית, אנגלית ורוסית בעמודי האמון והמשפט. עמודי המוצר והתיעוד מתורגמים לעברית ואנגלית, והשלמת הרוסית היא יעד מתועד.</p>",
+          html: "<p>האתר זמין בעברית, אנגלית ורוסית. עמודי התוכן והמחשבונים תורגמו לרוסית בעזרת כלי תרגום, עם הערת \"תרגום אוטומטי\" בכל עמוד; עברית ואנגלית נכתבות ביד. סקירה אנושית של המונחים הפיננסיים ברוסית נמשכת.</p>",
         },
         {
           h: "איך מאמתים",
@@ -71,7 +71,7 @@ export default [
         },
         {
           h: "Languages",
-          html: "<p>Trust and legal pages are available in Hebrew, English and Russian. Product and documentation pages are translated into Hebrew and English, with completing Russian as a tracked goal.</p>",
+          html: "<p>The site is available in Hebrew, English and Russian. Product and calculator pages were translated with a translation service and carry an \"automatic translation\" note on every page; Hebrew and English are written by hand. Human review of the Russian financial terms is ongoing.</p>",
         },
         {
           h: "How to verify",
@@ -110,7 +110,7 @@ export default [
         },
         {
           h: "Языки",
-          html: "<p>Страницы доверия и права доступны на иврите, английском и русском. Продуктовые страницы и документация переведены на иврит и английский, завершение русского — отслеживаемая цель.</p>",
+          html: "<p>Сайт доступен на иврите, английском и русском. Продуктовые страницы и калькуляторы переведены сервисом перевода и несут пометку «Автоматический перевод» на каждой странице; иврит и английский написаны вручную. Проверка русских финансовых терминов носителем продолжается.</p>",
         },
         {
           h: "Как проверить",
@@ -696,7 +696,7 @@ export default [
         },
         {
           h: "הבא",
-          html: "<ul><li>שיפור דיוק התחזית והתקציב.</li><li>הרחבת כיסוי הבנקים והקבצים.</li><li>כלים לפנסיה, מס ומשכנתא.</li><li>תרגום רוסי מלא לעמודי המוצר.</li></ul>",
+          html: "<ul><li>שיפור דיוק התחזית והתקציב.</li><li>הרחבת כיסוי הבנקים והקבצים.</li><li>כלים לפנסיה, מס ומשכנתא.</li><li>סקירה אנושית של התרגום הרוסי ומונחי הכספים.</li></ul>",
         },
         {
           h: "אחר כך",
@@ -735,7 +735,7 @@ export default [
         },
         {
           h: "Next",
-          html: "<ul><li>Improve forecast and budget accuracy.</li><li>Broaden bank and file coverage.</li><li>Pension, tax and mortgage tools.</li><li>Full Russian translation of product pages.</li></ul>",
+          html: "<ul><li>Improve forecast and budget accuracy.</li><li>Broaden bank and file coverage.</li><li>Pension, tax and mortgage tools.</li><li>Native review of the Russian translation and money terms.</li></ul>",
         },
         {
           h: "Later",
@@ -774,7 +774,7 @@ export default [
         },
         {
           h: "Далее",
-          html: "<ul><li>Точность прогноза и бюджета.</li><li>Расширение покрытия банков и файлов.</li><li>Инструменты пенсии, налогов и ипотеки.</li><li>Полный русский перевод продуктовых страниц.</li></ul>",
+          html: "<ul><li>Точность прогноза и бюджета.</li><li>Расширение покрытия банков и файлов.</li><li>Инструменты пенсии, налогов и ипотеки.</li><li>Проверка русского перевода и финансовых терминов носителем.</li></ul>",
         },
         {
           h: "Позже",

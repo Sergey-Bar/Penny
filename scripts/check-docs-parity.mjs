@@ -66,10 +66,15 @@ for (const page of pages.missingInHe) problems.push(`website/en page ${page} has
 const heSet = new Set(hePages);
 const enSet = new Set(enPages);
 const ruPages = htmlPages(SITE_RU);
+const ruSet = new Set(ruPages);
 for (const page of ruPages) {
   if (!heSet.has(page)) problems.push(`website/ru page ${page} has no Hebrew twin`);
   if (!enSet.has(page)) problems.push(`website/ru page ${page} has no English twin`);
 }
+// Full three-way parity for the site. The demo app under en/demo is a separate product surface.
+for (const page of enPages)
+  if (!page.startsWith("demo/") && !ruSet.has(page))
+    problems.push(`website/en page ${page} has no Russian twin`);
 
 if (problems.length) {
   console.error(`Docs parity failed with ${problems.length} problem(s):`);

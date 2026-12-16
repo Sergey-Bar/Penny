@@ -179,7 +179,10 @@ function render(page) {
     ],
   };
   const sections = page.sections
-    .map((s, i) => `<section aria-labelledby="s${i + 1}"><h2 id="s${i + 1}">${esc(s.h)}</h2>${s.html}</section>`)
+    .map((s, i) => {
+      const id = s.id ?? `s${i + 1}`;
+      return `<section aria-labelledby="${id}"><h2 id="${id}">${esc(s.h)}</h2>${s.html}</section>`;
+    })
     .join("\n");
   return `${head(page)}
 <body>

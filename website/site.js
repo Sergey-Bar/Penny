@@ -115,7 +115,7 @@ const markLang = (v) => {
 let savedLang = null;
 try { savedLang = localStorage.getItem(LANG); } catch {}
 for (const b of document.querySelectorAll('[data-lang="auto"]')) b.hidden = false;
-markLang(savedLang === "he" || savedLang === "en" ? savedLang : "auto");
+markLang(savedLang === "he" || savedLang === "en" || savedLang === "ru" ? savedLang : "auto");
 document.addEventListener("click", (e) => {
   const a = e.target.closest("a[hreflang], [data-lang]");
   if (!a) return;

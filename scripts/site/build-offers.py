@@ -776,9 +776,9 @@ def write_page(lang, d, file, title, desc, main_html, crumb=None):
               'hreflang="x-default" href="%sfeatures.html">' % ORIGIN, '<meta property="og:url" content="%s%sfeatures.html">' % (ORIGIN, d)]:
         assert a in s, a
         s = s.replace(a, a.replace('features.html', file))
-    # A copied features head may carry a Russian alternate. Only the offers page has a Russian twin.
+    # A copied features head may carry a Russian alternate. Add the right one when this page has a Russian twin.
     s = re.sub(r'<link rel="alternate" hreflang="ru"[^>]*>\n?', '', s)
-    if file == 'benefits.html':
+    if os.path.exists('ru/' + file):
         s = s.replace('</head>', '<link rel="alternate" hreflang="ru" href="%sru/%s">\n</head>' % (ORIGIN, file))
     s = re.sub(r'<script type="application/ld\+json">.*?</script>\n?', '', s, flags=re.S)
     # The features hub's map scripts have nothing to act on here: the same lean script set as the other subpages.

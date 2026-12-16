@@ -102,6 +102,11 @@ const APP_PAGES = [
   "ru/features.html",
   "ru/install.html",
   "ru/calculators.html",
+  "ru/feature-bank-sync.html",
+  "ru/docs-budgets.html",
+  "ru/guide-backup-and-move-computers.html",
+  "ru/compare-bank-app.html",
+  "ru/calculators/mortgage.html",
 ];
 
 for (const path of APP_PAGES) {

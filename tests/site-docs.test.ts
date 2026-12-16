@@ -325,14 +325,14 @@ describe("generated documentation site", () => {
     }
   });
 
-  it("lists each calculator exactly once per language in the sitemap", () => {
+  it("lists each calculator exactly once in each language in the sitemap", () => {
     const sitemap = readFileSync(path.join(site, "sitemap.xml"), "utf8");
     for (const calculator of CALCULATORS) {
       expect(sitemap).toContain(`/calculators/${calculator.slug}.html`);
       expect(sitemap).not.toContain(`/calculator-${calculator.id}.html`);
     }
     expect(sitemap.match(/<loc>[^<]*\/calculators\/[^<]+\.html<\/loc>/g)?.length).toBe(
-      CALCULATORS.length * 2,
+      CALCULATORS.length * 3,
     );
   });
 

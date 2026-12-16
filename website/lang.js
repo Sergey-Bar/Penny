@@ -12,14 +12,17 @@
   if (pick !== "he" && pick !== "en" && pick !== "ru") {
     if (/bot|crawl|spider|lighthouse|preview/i.test(navigator.userAgent)) return; // crawlers index each language as served
     if (here !== "he") return; // Auto only offers a translation to visitors who land on the Hebrew default; a shared link is never bounced
-    // Russian is published for the trust pages only, so Auto never sends a visitor to /ru/ until the whole site exists there.
-    // An explicit Russian choice is still honoured above.
+    // The whole site is published in /ru/ now, so Auto may choose Russian.
     var langs = navigator.languages || [navigator.language || ""];
     pick = langs.some(function (l) {
-      return /^(he|iw)\b/i.test(l);
+      return /^ru\b/i.test(l);
     })
-      ? "he"
-      : "en";
+      ? "ru"
+      : langs.some(function (l) {
+            return /^(he|iw)\b/i.test(l);
+          })
+        ? "he"
+        : "en";
   }
   if (pick === here) return;
   var prefix = pick === "he" ? "" : pick + "/";

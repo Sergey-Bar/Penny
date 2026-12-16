@@ -42,7 +42,9 @@ const pages = (dir, recursive = false) =>
       return entry.name.endsWith(".html") ? [path.relative(SITE, full).replaceAll("\\", "/")] : [];
     });
 
-const he = pages(SITE).filter((p) => !p.startsWith("en/") && !p.startsWith("ru/"));
+const he = pages(SITE).filter(
+  (p) => !p.startsWith("en/") && !p.startsWith("ru/") && !/^google[^/]*\.html$/.test(p),
+);
 const ru = new Set(
   fs
     .readdirSync(path.join(SITE, "ru"))
@@ -57,7 +59,7 @@ if (missingTrust.length) {
 const translated = he.filter((page) => ru.has(page)).length;
 const percent = Math.round((translated / he.length) * 100);
 // Ratchet: every slice that adds Russian pages raises this floor; it never drops while the rest is translated.
-const floor = Number(process.env.PENNY_RU_MIN ?? 17);
+const floor = Number(process.env.PENNY_RU_MIN ?? 100);
 if (percent < floor) {
   console.error(`check:ru: coverage ${percent}% is below the ${floor}% floor.`);
   process.exit(1);
