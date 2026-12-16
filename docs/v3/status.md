@@ -39,8 +39,8 @@ open in `docs/qa/v3.0-release.md`.
   is a share target, and `/settings/notifications` stores one browser subscription per workspace.
   Push delivery drops 404/410 endpoints, only accepts known push providers, caps the fan-out per
   workspace, rate-limits subscribe/test, runs the VAPID file at 0600 and never puts amounts or
-  account names in the payload. The queue client and conflict-resolution endpoint are in; the
-  conflict UI and mobile packaging remain open.
+  account names in the payload. The queue client, conflict-resolution endpoint and owner `/v3/sync`
+  page are in; device pairing and mobile packaging remain open.
 - **Release contract:** app and workspace packages are at `3.0.5`; `docs/qa/v3.0-release.md` is the
   single skip register and explicitly withholds the GA tag.
 - **Desktop Embedded Postgres:** the Windows installer bundles PostgreSQL 17.12, owns the cluster
@@ -73,8 +73,8 @@ the live upgrade hooks and the macOS real-device smoke and signed binaries remai
 
 The client is an installable PWA: standalone display, safe-area insets, offline shell, manifest,
 service worker, install prompt and iOS Add-to-Home-Screen instructions. Web push subscriptions and
-delivery are in. The queue client is in; its browser/mobile UI and the remaining hub screens are
-still open. No App
+delivery are in. The owner conflict page is in; device pairing, the mobile client and the remaining
+hub screens are still open. No App
 Store/Play/signing identity is required for v3.0.0; it is a self-hosted/PWA release, not a store app.
 
 ### Phase 4-5 (not started)
@@ -94,7 +94,7 @@ and legal evidence is still required before a market GA. No tag or release is cl
 
 1. Port the remaining legacy query modules to `@penny/db` domain by domain; move each `/v3` hub
    redirect to a real Postgres page and keep the v2.2 app available until it is replaced.
-2. Finish the PWA surface: wire the offline queue into the forms, add the conflict UI and the
+2. Finish the PWA surface: wire the offline queue into the forms, add device pairing and the
    remaining Today/Money/Plan/Wealth/Obligations/Household/Pip screens.
 3. Run the macOS DMG on Apple Silicon and Intel machines. The package now ships both
    `darwin-arm64` and `darwin-x64` PostgreSQL payloads, but a real-Mac smoke is still required

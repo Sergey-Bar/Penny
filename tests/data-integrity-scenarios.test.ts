@@ -25,6 +25,13 @@ let incomeCategory = 0;
 let syncRunId = 0;
 let bankAccountId = 0;
 
+/** `date('now')` in SQLite is UTC; the scenario must not expire as the calendar moves. */
+const daysAgo = (days: number) => {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() - days);
+  return date.toISOString().slice(0, 10);
+};
+
 type TxnOptions = {
   charged?: number;
   kind?: string;
@@ -334,8 +341,8 @@ describe("DI-01 data-integrity scenario matrix", () => {
   });
 
   it("marks only the stale pending row for review", () => {
-    const stale = insertTxn({ status: "pending", date: "2026-01-01" });
-    const fresh = insertTxn({ status: "pending", date: "2026-12-01" });
+    const stale = insertTxn({ status: "pending", date: daysAgo(15) });
+    const fresh = insertTxn({ status: "pending", date: daysAgo(1) });
     holder.db.prepare("UPDATE transactions SET needs_review = 0").run();
 
     repairIntegrity(workspaceId);

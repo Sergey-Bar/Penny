@@ -3,6 +3,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   createDeviceSession,
   createPgClient,
+  listWorkspaceConflicts,
+  resolveWorkspaceConflict,
   revokeDeviceToken,
   runPostgresMigrations,
   startSyncApi,
@@ -394,6 +396,29 @@ describe("sync API", () => {
       body: JSON.stringify({ resolution: "merge" }),
     });
     expect(invalid.status).toBe(400);
+  });
+
+  it("lets the local owner list and resolve a conflict without a device token", async () => {
+    const conflicts = await listWorkspaceConflicts(client, "1");
+    const conflict = conflicts.find((row) => row.entityId === "45");
+    expect(conflict).toBeDefined();
+    const resolved = await resolveWorkspaceConflict(
+      client,
+      "1",
+      conflict?.id ?? "",
+      "keep_server",
+      "user",
+    );
+    expect(resolved).toMatchObject({ moved: false, result: { status: "rejected" } });
+    expect((await listWorkspaceConflicts(client, "1")).some((row) => row.id === conflict?.id)).toBe(
+      false,
+    );
+    const audit = await withWorkspace(client, 1, (tx) =>
+      tx.get<{ actor: string }>(
+        "SELECT actor FROM audit_log WHERE action = 'sync.conflict.keep_server' ORDER BY id DESC LIMIT 1",
+      ),
+    );
+    expect(audit?.actor).toBe("user");
   });
 
   it("rejects a missing or revoked token and a mismatched device", async () => {

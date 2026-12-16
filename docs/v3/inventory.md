@@ -14,9 +14,9 @@ by hand. `npm run check:v3:inventory` fails when the committed copy is stale.
 | Views | 4 |
 | Triggers | 8 |
 | Indexes | 139 |
-| API route files | 231 |
-| API methods | DELETE 50 · GET 160 · PATCH 23 · POST 122 · PUT 20 |
-| Pages | 126 |
+| API route files | 233 |
+| API methods | DELETE 50 · GET 161 · PATCH 23 · POST 123 · PUT 20 |
+| Pages | 127 |
 | Thin redirect pages | 9 |
 | Navigation hrefs | 52 |
 
@@ -374,7 +374,7 @@ routes that expose more than one method.
 | `/api/transactions` | 17 |
 | `/api/trash` | 1 |
 | `/api/update` | 1 |
-| `/api/v3` | 20 |
+| `/api/v3` | 22 |
 | `/api/vault` | 2 |
 | `/api/wellbeing` | 1 |
 | `/api/workspaces` | 3 |
@@ -602,6 +602,8 @@ routes that expose more than one method.
 | `/api/v3/push/config` | GET |
 | `/api/v3/push/subscribe` | DELETE, POST |
 | `/api/v3/push/test` | POST |
+| `/api/v3/sync/conflicts` | GET |
+| `/api/v3/sync/conflicts/[id]/resolve` | POST |
 | `/api/v3/today` | GET |
 | `/api/v3/transactions` | GET |
 | `/api/v3/transactions/[id]/approve` | POST |
@@ -743,6 +745,7 @@ routes that expose more than one method.
 | `/v3/pip` | `src/app/v3/pip/page.tsx` |  |
 | `/v3/plan` | `src/app/v3/plan/page.tsx` |  |
 | `/v3/planning` | `src/app/v3/planning/page.tsx` |  |
+| `/v3/sync` | `src/app/v3/sync/page.tsx` |  |
 | `/v3/wealth` | `src/app/v3/wealth/page.tsx` |  |
 | `/vault` | `src/app/vault/page.tsx` |  |
 | `/ventures` | `src/app/ventures/page.tsx` |  |

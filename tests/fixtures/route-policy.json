@@ -2076,6 +2076,22 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/v3/sync/conflicts": {
+    "methods": ["GET"],
+    "roles": {
+      "GET": ["admin", "editor", "viewer"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/sync/conflicts/[id]/resolve": {
+    "methods": ["POST"],
+    "roles": { "POST": ["admin", "editor"] },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/v3/today": {
     "methods": ["GET"],
     "roles": {

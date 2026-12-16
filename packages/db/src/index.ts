@@ -88,9 +88,11 @@ export {
 } from "./sync/conflicts";
 export {
   listSyncConflicts,
+  listWorkspaceConflicts,
   pullChanges,
   pushChanges,
   resolveSyncConflict,
+  resolveWorkspaceConflict,
   SyncError,
   validateSyncChange,
   type SyncConflictResolutionOutcome,

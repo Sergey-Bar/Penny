@@ -3391,10 +3391,10 @@
     ]
   },
   "api": {
-    "routeCount": 231,
+    "routeCount": 233,
     "methods": {
-      "GET": 160,
-      "POST": 122,
+      "GET": 161,
+      "POST": 123,
       "DELETE": 50,
       "PATCH": 23,
       "PUT": 20
@@ -5066,6 +5066,20 @@
         ]
       },
       {
+        "route": "/api/v3/sync/conflicts",
+        "file": "src/app/api/v3/sync/conflicts/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/sync/conflicts/[id]/resolve",
+        "file": "src/app/api/v3/sync/conflicts/[id]/resolve/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
         "route": "/api/v3/today",
         "file": "src/app/api/v3/today/route.ts",
         "methods": [
@@ -5164,7 +5178,7 @@
     ]
   },
   "pages": {
-    "pageCount": 126,
+    "pageCount": 127,
     "redirectCount": 9,
     "pages": [
       {
@@ -6151,6 +6165,14 @@
       {
         "route": "/v3/planning",
         "file": "src/app/v3/planning/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/sync",
+        "file": "src/app/v3/sync/page.tsx",
         "redirect": null,
         "redirects": [],
         "redirectOnly": false,
