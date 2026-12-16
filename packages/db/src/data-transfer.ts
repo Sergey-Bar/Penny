@@ -195,7 +195,7 @@ export async function previewWorkspaceWipe(
   });
 }
 
-export interface WipeResult extends WipePreview {
+interface WipeResult extends WipePreview {
   deletedRows: number;
 }
 
@@ -247,3 +247,4 @@ export async function wipeWorkspaceData(
   });
   return { kind: "wiped", result };
 }
+
