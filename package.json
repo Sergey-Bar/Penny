@@ -32,6 +32,8 @@
     "security:outdated": "npm outdated",
     "docs:screenshots": "node scripts/capture-docs-screenshots.mjs",
     "docs:openapi": "node scripts/generate-openapi.mjs",
+    "metrics:downloads": "node scripts/metrics/release-downloads.mjs",
+    "metrics:usage": "node scripts/metrics/fetch-usage.mjs",
     "check:openapi": "node scripts/generate-openapi.mjs --check",
     "check:openapi:break": "node scripts/check-openapi-break.mjs",
     "check:deps": "node scripts/qa/check-deps.mjs",

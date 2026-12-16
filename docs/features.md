@@ -8,7 +8,7 @@ Israeli banks have poor exports, global budgeting apps don't understand shekels,
 
 Penny runs on your laptop. It pulls transactions straight from your banks and credit cards, keeps them in one SQLite file you can copy and back up, and lets an AI of your choice sort them into categories, or none at all. Then it helps with the questions that actually matter in Israel: am I on track this month, do I have a safety net, am I paying too much in fees, and am I getting every tax benefit I'm owed.
 
-Nothing leaves your machine except the calls you choose: to your bank, to an AI provider if you pick a cloud one, and through the tunnel if you turn on remote access.
+Nothing leaves your machine except the calls you choose: to your bank, to an AI provider if you pick a cloud one, and through the tunnel if you turn on remote access. The optional pseudonymous usage count (one daily heartbeat with five fields, on after a first-run notice, off with one switch) and the update check are the default calls in official builds; neither sends financial data.
 
 ## Who it's for
 

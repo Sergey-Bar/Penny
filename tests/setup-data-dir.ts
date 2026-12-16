@@ -5,6 +5,10 @@ import { afterAll } from "vitest";
 
 // A test that does not pick a data folder would otherwise open ./data, which on a developer's machine
 // is their real database and key. Each test file that sets PENNY_DATA_DIR itself still wins.
+// No test may call the maintainer's collector. A test that exercises the feature sets its own URL.
+delete process.env.PENNY_USAGE_STATS_URL;
+if (process.env.PENNY_USAGE_STATS === undefined) process.env.PENNY_USAGE_STATS = "0";
+
 let owned: string | undefined;
 if (!process.env.PENNY_DATA_DIR) {
   owned = fs.mkdtempSync(path.join(os.tmpdir(), "penny-test-"));

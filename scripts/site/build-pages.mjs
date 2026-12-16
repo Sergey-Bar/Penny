@@ -63,6 +63,27 @@ const docsModules = await Promise.all(
 const docSections = docsModules.flatMap((m) => m.SECTIONS ?? []).sort((a, b) => a.order - b.order);
 const docs = docsModules.flatMap((m) => m.PAGES ?? []).sort((a, b) => a.order - b.order);
 const VERSION = JSON.parse(fs.readFileSync(path.join(HERE, "../../package.json"), "utf8")).version;
+// Committed daily snapshot from the collector; the browser never calls it, so the build is deterministic.
+const USAGE = JSON.parse(fs.readFileSync(path.join(SITE, "assets/usage.json"), "utf8"));
+const usageValue = (value, locale) =>
+  value == null
+    ? locale === "he-IL"
+      ? "בקרוב"
+      : "early access"
+    : new Intl.NumberFormat(locale).format(value);
+const usageAsOf = String(USAGE.generatedAt).slice(0, 10);
+const bakeUsage = (html, locale) => {
+  let out = html;
+  for (const key of ["households30d", "households7d", "installsTotal"]) {
+    const pattern = new RegExp(`(<[^>]+data-usage="${key}"[^>]*>)[\\s\\S]*?(</[^>]+>)`);
+    if (!pattern.test(out))
+      throw new Error(`build-pages: no [data-usage="${key}"] in the homepage`);
+    out = out.replace(pattern, `$1${usageValue(USAGE[key], locale)}$2`);
+  }
+  const asOfPattern = /(<[^>]+data-usage-asof[^>]*datetime=")[^"]*("[^>]*>)[\s\S]*?(<\/[^>]+>)/;
+  if (!asOfPattern.test(out)) throw new Error("build-pages: no [data-usage-asof] in the homepage");
+  return out.replace(asOfPattern, `$1${usageAsOf}$2${usageAsOf}$3`);
+};
 const DOCS_UPDATED = "2026-12";
 const ISSUE_URL = "https://github.com/Sergey-Bar/Penny/issues/new/choose";
 const docBySlug = Object.fromEntries(docs.map((p) => [p.slug, p]));
@@ -229,9 +250,12 @@ const LANGS = {
     product: {
       kicker: "המוצר",
       title: "כל הכסף של הבית, על המחשב שלכם.",
-      lead: "Penny מחזירה לכם שליטה על הכסף: היא מושכת תנועות מבנקים וכרטיסים, מסדרת אותן, ומחברת תקציב, תחזית, שווי נקי, פנסיה וכלים ישראליים לתמונה אחת — בלי חשבון ענן ובלי למסור את הנתונים לאף אחד.",
+      lead: "Penny מחזירה לכם שליטה על הכסף: היא מושכת תנועות מבנקים וכרטיסים, מסדרת אותן, ומחברת תקציב, תחזית, שווי נקי, פנסיה וכלים ישראליים לתמונה אחת — בלי חשבון ענן ובלי למסור את הנתונים הפיננסיים לאף אחד.",
       principles: [
-        ["הכל מקומי", "המסד, המפתחות והגיבויים במחשב שלכם. אין חשבון משתמש ואין שרת של Penny."],
+        [
+          "הכל מקומי",
+          "המסד, המפתחות והגיבויים במחשב שלכם. אין חשבון משתמש ואין שרת שאוסף את הנתונים הפיננסיים; ספירת שימוש אקראית אפשר לכבות.",
+        ],
         [
           "תמונה אחת",
           "חשבונות, תנועות, תקציב, נכסים ופנסיה יושבים על אותם נתונים, ולא על חמישה קבצי אקסל.",
@@ -312,7 +336,7 @@ const LANGS = {
       quickLead: "שלושה צעדים, כל אחד עם מדריך משלו. אפשר לעצור באמצע ולחזור.",
       quickTldrTitle: "אם יש לך 60 שניות",
       quickTldr: [
-        "הכל נשמר במחשב שלך. אין חשבון ענן ואין שרת של Penny.",
+        "הכל נשמר במחשב שלך. אין חשבון ענן ואין שרת שאוסף את הנתונים הפיננסיים.",
         "18 בנקים וחברות אשראי מסונכרנים; השאר נכנסים בקובץ.",
         "תקציב, תחזית, שווי נקי ופנסיה יושבים על אותם נתונים.",
         "כל התיעוד באתר הזה, עם חיפוש אחד.",
@@ -554,11 +578,11 @@ const LANGS = {
     product: {
       kicker: "The product",
       title: "The household's whole money picture, on your computer.",
-      lead: "Penny gives you back control of your money: it pulls transactions from banks and cards, sorts them, and connects budget, forecast, net worth, pension and Israeli tools into one picture — with no cloud account and no data handed to anyone.",
+      lead: "Penny gives you back control of your money: it pulls transactions from banks and cards, sorts them, and connects budget, forecast, net worth, pension and Israeli tools into one picture — with no cloud account and no financial data handed to anyone.",
       principles: [
         [
           "All local",
-          "The database, keys and backups stay on your computer. No user account and no Penny server.",
+          "The database, keys and backups stay on your computer. No user account and no server that collects your financial data; the pseudonymous usage count can be turned off.",
         ],
         [
           "One picture",
@@ -640,7 +664,7 @@ const LANGS = {
       quickLead: "Three steps, each with its own guide. You can stop halfway and come back.",
       quickTldrTitle: "If you have 60 seconds",
       quickTldr: [
-        "Everything stays on your computer. No cloud account and no Penny server.",
+        "Everything stays on your computer. No cloud account and no server that collects your financial data.",
         "18 banks and card companies sync; the rest come in as a file.",
         "Budgets, forecast, net worth and pension sit on the same data.",
         "All the documentation on this site, with one search.",
@@ -909,10 +933,8 @@ for (const [lang, t] of Object.entries(LANGS)) {
       (_, up) => `href="${up || "./"}" hreflang`,
     );
     const h = read(t.dir + "index.html");
-    write(
-      t.dir + "index.html",
-      h.replace(/<a class="skip"[\s\S]*?<\/header>\n/, () => bar),
-    );
+    const withChrome = h.replace(/<a class="skip"[\s\S]*?<\/header>\n/, () => bar);
+    write(t.dir + "index.html", bakeUsage(withChrome, lang === "he" ? "he-IL" : "en-US"));
   }
   // The footer and the download sheet after it. [data-download-open] opens the sheet; without JS it is the install page.
   const FOOTER =

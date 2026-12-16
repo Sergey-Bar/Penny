@@ -1912,6 +1912,25 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/usage": {
+    "methods": ["GET", "PATCH"],
+    "roles": {
+      "GET": ["admin"],
+      "PATCH": ["admin"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1024,
+    "rateLimit": null
+  },
+  "/api/usage/ping": {
+    "methods": ["POST"],
+    "roles": {
+      "POST": ["admin", "editor", "viewer"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1024,
+    "rateLimit": null
+  },
   "/api/wellbeing": {
     "methods": ["GET", "POST"],
     "roles": {

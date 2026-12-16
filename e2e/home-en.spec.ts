@@ -165,6 +165,16 @@ for (const colorScheme of ["light", "dark"] as const) {
   });
 }
 
+test("usage numbers are baked and survive a GitHub failure", async ({ page }) => {
+  await page.route("https://api.github.com/**", (route) => route.abort());
+  await page.goto(PAGE);
+  await page.waitForLoadState("networkidle");
+  const usage = page.locator('.hero-stats [data-usage="households30d"]');
+  await expect(usage).toBeVisible();
+  await expect(usage).toHaveText(/^(\d[\d,]*|early access)$/);
+  await expect(page.locator("footer [data-usage]").first()).toBeVisible();
+});
+
 test("the hero's call to action: hover opens two icon options and the whole group stays centred", async ({
   page,
 }) => {

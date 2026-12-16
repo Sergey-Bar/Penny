@@ -3,7 +3,8 @@
 This is the plain-language retention policy behind `docs/security.md` and the Privacy & security
 page. It describes what Penny keeps, where it lives, how long it stays and how a household gets it
 back or deletes it. Everything is local unless the household turns on a cloud AI provider, Telegram
-or remote access.
+or remote access. The optional pseudonymous usage count is the one collector outside the computer;
+it keeps only the daily pseudonymous rows in the table below.
 
 ## Retention table
 
@@ -23,6 +24,7 @@ or remote access.
 | Automatic encrypted backups                      | the configured folder                     | Newest 7 of Penny's own files                                 | auto-backup rotation, owner deletes the folder  |
 | Portable backups the household downloads         | the household's chosen location           | Until the household deletes the file                          | household                                       |
 | Logs                                             | `data/logs` and `*.log`                   | Until rotation or full wipe                                  | log rotation, full wipe                         |
+| Usage heartbeat (collector)                      | Cloudflare D1 `daily`                     | 400 days, then a scheduled delete                            | cron delete; "reset identifier" starts a new hash |
 
 Deleting a workspace cascades to every workspace table. `access_audit` has no foreign key and is
 deleted explicitly. A full wipe removes the database, the key files, logs, backups under `data/` and

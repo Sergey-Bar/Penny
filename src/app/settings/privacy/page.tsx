@@ -14,11 +14,18 @@ import { LanAccessCard } from "@/components/settings/lan-access-card";
 import { RemoteAccessCard } from "@/components/settings/remote-access-card";
 import { DeviceTokensCard } from "@/components/settings/device-tokens-card";
 import { UpdateCheckCard } from "@/components/settings/update-check-card";
+import { UsageStatsCard } from "@/components/settings/usage-stats-card";
 import { InfoTip } from "@/components/ui/info-tip";
 import { dataDir } from "@/server/lib/data-dir";
 
 const STORED = ["storedTransactions", "storedCredentials", "storedKey", "storedSettings"] as const;
-const LEAVES = ["leavesBanks", "leavesAi", "leavesTelegram", "leavesUpdate"] as const;
+const LEAVES = [
+  "leavesBanks",
+  "leavesAi",
+  "leavesTelegram",
+  "leavesUpdate",
+  "leavesUsage",
+] as const;
 
 export default async function PrivacySettingsPage() {
   const t = await getTranslations("settings.privacy");
@@ -48,6 +55,8 @@ export default async function PrivacySettingsPage() {
       <DeviceTokensCard />
 
       <UpdateCheckCard />
+
+      <UsageStatsCard />
 
       <SettingCard title={t("dataTitle")}>
         <SettingList>

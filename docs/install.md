@@ -57,6 +57,7 @@ or plain `docker compose up -d --build`.
 - Published on `127.0.0.1` only. The database and encryption key live in the `penny-data` volume and survive updates. Backups taken before an update are in the volume under `/data/backups` (newest five kept).
 - Settings go in `.env` (copy `.env.example`).
 - Penny shows a banner (and a Telegram message, if set up) when a newer release exists. Nothing is installed automatically; `PENNY_UPDATE_CHECK=0` turns the check off.
+- The optional usage count sends one heartbeat per install per day after a one-time notice. `PENNY_USAGE_STATS_URL` is empty in local builds (the feature is unavailable); `PENNY_USAGE_STATS=0` is a hard kill. See [security.md](security.md#12c-pseudonymous-usage-count).
 - **Statement files:** drop exports into `imports/` next to `docker-compose.yml`.
 - **Ollama on the host:** set `PENNY_ALLOW_REMOTE_OLLAMA=1` and use `http://host.docker.internal:11434`.
 - **Egress allowlist (optional):** `docker compose -f docker-compose.yml -f docker/egress/compose.yml up -d --build` lets the container reach only the hosts in `docker/egress/allowlist.txt`. See [security.md](security.md#12a-docker-egress-allowlist-optional-off-by-default).

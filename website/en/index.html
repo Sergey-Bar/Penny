@@ -238,7 +238,7 @@
                     >
                   </div>
                 </div>
-                <ul class="hero-stats" data-gh-stats aria-label="The project on GitHub">
+                <ul class="hero-stats" data-gh-stats aria-label="Penny by the numbers">
                   <li class="hero-fact"><span>Open source</span></li>
                   <li>
                     <a class="hero-stars" href="https://github.com/Sergey-Bar/Penny/stargazers"
@@ -257,7 +257,7 @@
                     >
                   </li>
                   <li>
-                    <a href="https://github.com/Sergey-Bar/Penny/releases"
+                    <a href="privacy.html"
                       ><svg
                         viewBox="0 0 24 24"
                         fill="none"
@@ -267,8 +267,9 @@
                         stroke-linejoin="round"
                         aria-hidden="true"
                       >
-                        <path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14" /></svg
-                      ><b data-gh="downloads">532</b><span>downloads</span></a
+                        <path d="M3 12h4l3 7 4-14 3 7h4" /></svg
+                      ><b data-usage="households30d">early access</b
+                      ><span>active households (30 days)</span></a
                     >
                   </li>
                   <li>
@@ -2548,6 +2549,13 @@
                   ><span>Asks GitHub for the newest version, and can be turned off</span
                   ><em class="opt">On by default</em>
                 </li>
+                <li>
+                  <b>Usage count</b
+                  ><span
+                    >One daily heartbeat: a random install ID, version, install type and first-run
+                    flag. No IP, OS, account or amounts, and can be turned off</span
+                  ><em class="opt">On by default</em>
+                </li>
               </ul>
             </details>
             <ul class="facts">
@@ -2615,7 +2623,6 @@
             <ul class="repo-activity" data-gh-stats aria-label="Published on GitHub" hidden>
               <li><b data-gh="version"></b><span>Latest release</span></li>
               <li><b data-gh="stars"></b><span>GitHub stars</span></li>
-              <li><b data-gh="downloads"></b><span>Downloads</span></li>
             </ul>
             <ul class="people" aria-label="Project contributors" data-contributors>
               <li>
@@ -3866,6 +3873,18 @@
           <p>All the household's money, in one picture. Open source under the MIT license.</p>
           <a href="../" hreflang="he" lang="he">עברית</a>
         </div>
+        <div class="foot-usage">
+          <ul class="repo-activity usage-facts" aria-label="Penny by the numbers">
+            <li><b data-usage="installsTotal">early access</b><span>installs (13 months)</span></li>
+            <li><b data-usage="households7d">early access</b><span>active this week</span></li>
+          </ul>
+          <p class="usage-note">
+            Counts come from installs that share the usage count (a random install ID, not linked to
+            your name). Turn it off with one switch in
+            <a href="privacy.html">Settings → Privacy</a>. As of
+            <time data-usage-asof datetime="2026-12-16">2026-12-16</time>.
+          </p>
+        </div>
         <nav class="foot-cols" aria-label="Footer">
           <details class="foot-col" open>
             <summary role="heading" aria-level="2">Features</summary>
@@ -3967,7 +3986,8 @@
     <script type="module" src="../assets/showcase.js?v=31-poc"></script>
     <script type="module" src="../assets/hub-live.js?v=0.5.0-44-poc"></script>
     <script type="module" src="../os-lead.js"></script>
-    <script type="module" src="../gh-stats.js?v=5"></script>
+    <script type="module" src="../gh-stats.js?v=6"></script>
+    <script type="module" src="../usage-stats.js?v=1"></script>
     <script type="module" src="../poc-home.js"></script>
   </body>
 </html>
