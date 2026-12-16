@@ -121,7 +121,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17-alpine
+        image: public.ecr.aws/docker/library/postgres:17-alpine
         env:
           POSTGRES_PASSWORD: penny
           POSTGRES_DB: penny
@@ -378,3 +378,4 @@ jobs:
           name: install-docker
           path: qa/reports/install-*.json
           if-no-files-found: ignore
+
