@@ -82,8 +82,9 @@ and asset creates, the transaction categorise/exclude/approve toggles and
 and a previewed, typed-confirmation [wipe](../../src/app/api/v3/data/wipe/route.ts)
 ([tests](../../tests/v3/data-transfer.test.ts)) and a redacted
 [diagnostics bundle](../../src/app/api/v3/diagnostics/route.ts)
-([tests](../../tests/v3/diagnostics.test.ts)) are in; the dedicated mobile client and the
-remaining hub screens are still open. No App
+([tests](../../tests/v3/diagnostics.test.ts)) are in; 36k/100k/1M scale evidence is filed and the
+[maintenance and index runbook](maintenance.md) is in; the dedicated mobile client and the remaining
+hub screens are still open. No App
 Store/Play/signing identity is required for v3.0.0; it is a self-hosted/PWA release, not a store app.
 
 ### Phase 4-5 (not started)

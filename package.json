@@ -93,6 +93,7 @@
     "restore:drill": "node scripts/restore-drill.mjs",
     "restore:v3": "vitest run --project v3 tests/v3/restore-drill.test.ts",
     "bench:backend": "node scripts/bench-backend.mjs",
+    "bench:v3": "vitest run --project v3 tests/v3/scale.test.ts",
     "uninstall": "node scripts/uninstall.mjs",
     "service:install": "node scripts/service/install.mjs install",
     "service:uninstall": "node scripts/service/install.mjs uninstall",
