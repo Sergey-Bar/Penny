@@ -2,8 +2,9 @@
 
 **Status:** Phase 1 foundation, updated 2026-12-15. Schema, token lifecycle, conflict policy, RLS,
 the loopback sync API and the conflict-resolution endpoint are implemented and tested. The offline
-queue client (IndexedDB, ordering, retry/backoff, recovery) is in `src/lib/sync`. The mobile/browser
-conflict UI and device pairing screen are Phase 3 work.
+queue client (IndexedDB, ordering, retry/backoff, recovery) is in `src/lib/sync`, and the local owner
+can review and resolve conflicts at `/v3/sync`. Device pairing and the dedicated mobile client are
+Phase 3 work.
 
 ## Model
 
@@ -89,8 +90,13 @@ Every authenticated call checks the token hash, expiry and revoke, then sets
 `app.current_workspace` for RLS. A token from another device is rejected with 403. Entity changes are
 serialized with a transaction-scoped advisory lock.
 
+The local owner UI uses `GET /api/v3/sync/conflicts` and
+`POST /api/v3/sync/conflicts/:id/resolve` inside the app. It calls `listWorkspaceConflicts` and
+`resolveWorkspaceConflict` directly, so the owner can decide for any device in the workspace; the
+audit actor is `user`. The device API keeps its stricter token and device-ownership checks.
+
 ## Remaining
 
-- Conflict UI and device pairing/list UI on top of the queue client and resolve endpoint.
+- Device pairing/list UI and the dedicated mobile client on top of the queue client.
 - Push notification registration and remote wipe.
 - Wire the queue into the browser/mobile forms and package the mobile client (Phase 3).

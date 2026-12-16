@@ -290,14 +290,12 @@ export async function pullChanges(
   });
 }
 
-export async function listSyncConflicts(
+/** Open conflicts for a workspace, used by the owner UI and the device API. */
+export async function listWorkspaceConflicts(
   client: SqlClient,
-  principal: DevicePrincipal,
+  workspaceId: string,
 ): Promise<SyncConflictDto[]> {
-  if (!principal.scopes.includes("sync:read")) {
-    throw new SyncError("The device token lacks sync:read", 403, "forbidden");
-  }
-  return withWorkspace(client, principal.workspaceId, async (tx) => {
+  return withWorkspace(client, workspaceId, async (tx) => {
     const rows = await tx.all<ConflictRow>(
       `SELECT id, device_id, entity_type, entity_id, base_version::text AS base_version,
               server_version::text AS server_version, op, payload, reason, status,
@@ -306,10 +304,20 @@ export async function listSyncConflicts(
         WHERE workspace_id = $1 AND status = 'open'
         ORDER BY created_at DESC
         LIMIT 200`,
-      [principal.workspaceId],
+      [workspaceId],
     );
     return rows.map(toConflictDto);
   });
+}
+
+export async function listSyncConflicts(
+  client: SqlClient,
+  principal: DevicePrincipal,
+): Promise<SyncConflictDto[]> {
+  if (!principal.scopes.includes("sync:read")) {
+    throw new SyncError("The device token lacks sync:read", 403, "forbidden");
+  }
+  return listWorkspaceConflicts(client, principal.workspaceId);
 }
 
 export type SyncConflictResolutionOutcome =
@@ -331,11 +339,33 @@ export async function resolveSyncConflict(
   if (!principal.scopes.includes("sync:write")) {
     throw new SyncError("The device token lacks sync:write", 403, "forbidden");
   }
+  return resolveWorkspaceConflict(
+    client,
+    principal.workspaceId,
+    conflictId,
+    resolution,
+    `device:${principal.deviceId}`,
+    principal.deviceId,
+  );
+}
+
+/**
+ * Owner-side resolution. It does not require a device token, so the local app can resolve a
+ * conflict from any device in its workspace; `actor` records who decided.
+ */
+export async function resolveWorkspaceConflict(
+  client: SqlClient,
+  workspaceId: string,
+  conflictId: string,
+  resolution: SyncConflictResolution["resolution"],
+  actor = "user",
+  enforceDeviceId?: string,
+): Promise<SyncConflictResolutionOutcome> {
   if (!UUID.test(conflictId)) {
     throw new SyncError("Invalid conflict id", 400, "bad_request");
   }
 
-  return withWorkspace(client, principal.workspaceId, async (tx) => {
+  return withWorkspace(client, workspaceId, async (tx) => {
     const row = await tx.get<ConflictRow>(
       `SELECT id, device_id, entity_type, entity_id, base_version::text AS base_version,
               server_version::text AS server_version, op, payload, reason, status,
@@ -343,10 +373,10 @@ export async function resolveSyncConflict(
          FROM sync_conflicts
         WHERE workspace_id = $1 AND id = $2
         FOR UPDATE`,
-      [principal.workspaceId, conflictId],
+      [workspaceId, conflictId],
     );
     if (!row) throw new SyncError("Conflict not found", 404, "not_found");
-    if (row.device_id !== principal.deviceId) {
+    if (enforceDeviceId && row.device_id !== enforceDeviceId) {
       throw new SyncError("The conflict belongs to another device", 403, "forbidden");
     }
 
@@ -358,7 +388,7 @@ export async function resolveSyncConflict(
         `SELECT seq::text AS seq, version::text AS version
            FROM sync_changes
           WHERE workspace_id = $1 AND idempotency_key = $2`,
-        [principal.workspaceId, `resolve:${conflictId}`],
+        [workspaceId, `resolve:${conflictId}`],
       );
       return {
         moved: false,
@@ -375,13 +405,13 @@ export async function resolveSyncConflict(
       `SELECT version::text AS version FROM sync_entities
         WHERE workspace_id = $1 AND entity_type = $2 AND entity_id = $3
         FOR UPDATE`,
-      [principal.workspaceId, row.entity_type, row.entity_id],
+      [workspaceId, row.entity_type, row.entity_id],
     );
     const serverVersion = entity ? Number(entity.version) : 0;
     if (serverVersion > Number(row.server_version)) {
       await tx.query(
         `UPDATE sync_conflicts SET server_version = $3 WHERE workspace_id = $1 AND id = $2`,
-        [principal.workspaceId, conflictId, serverVersion],
+        [workspaceId, conflictId, serverVersion],
       );
       return { moved: true, serverVersion };
     }
@@ -400,7 +430,7 @@ export async function resolveSyncConflict(
          VALUES ($1, $2, $3, $4)
          ON CONFLICT (workspace_id, entity_type, entity_id)
          DO UPDATE SET version = EXCLUDED.version, updated_at = now()`,
-        [principal.workspaceId, row.entity_type, row.entity_id, nextVersion],
+        [workspaceId, row.entity_type, row.entity_id, nextVersion],
       );
       const inserted = await tx.get<{ seq: string }>(
         `INSERT INTO sync_changes
@@ -409,8 +439,8 @@ export async function resolveSyncConflict(
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'applied')
          RETURNING seq::text AS seq`,
         [
-          principal.workspaceId,
-          principal.deviceId,
+          workspaceId,
+          row.device_id,
           row.entity_type,
           row.entity_id,
           serverVersion,
@@ -424,21 +454,23 @@ export async function resolveSyncConflict(
       await tx.query(
         `UPDATE sync_conflicts SET status = 'resolved', resolved_at = now()
           WHERE workspace_id = $1 AND id = $2`,
-        [principal.workspaceId, conflictId],
+        [workspaceId, conflictId],
       );
-      await tx.query(
-        `INSERT INTO sync_cursors (device_id, workspace_id, last_seq, updated_at)
-         VALUES ($1, $2, $3, now())
-         ON CONFLICT (device_id) DO UPDATE SET last_seq = EXCLUDED.last_seq, updated_at = now()`,
-        [principal.deviceId, principal.workspaceId, inserted.seq],
-      );
+      if (row.device_id) {
+        await tx.query(
+          `INSERT INTO sync_cursors (device_id, workspace_id, last_seq, updated_at)
+           VALUES ($1, $2, $3, now())
+           ON CONFLICT (device_id) DO UPDATE SET last_seq = EXCLUDED.last_seq, updated_at = now()`,
+          [row.device_id, workspaceId, inserted.seq],
+        );
+      }
       await tx.query(
         `INSERT INTO audit_log
            (workspace_id, actor, action, entity_type, entity_id, before_json, after_json)
          VALUES ($1, $2, 'sync.conflict.accept_local', $3, $4, $5, $6)`,
         [
-          principal.workspaceId,
-          `device:${principal.deviceId}`,
+          workspaceId,
+          actor,
           row.entity_type,
           row.entity_id,
           before,
@@ -459,20 +491,20 @@ export async function resolveSyncConflict(
     await tx.query(
       `UPDATE sync_conflicts SET status = 'rejected', resolved_at = now()
         WHERE workspace_id = $1 AND id = $2`,
-      [principal.workspaceId, conflictId],
+      [workspaceId, conflictId],
     );
     await tx.query(
       `UPDATE sync_changes SET result = 'rejected'
         WHERE workspace_id = $1 AND conflict_id = $2`,
-      [principal.workspaceId, conflictId],
+      [workspaceId, conflictId],
     );
     await tx.query(
       `INSERT INTO audit_log
          (workspace_id, actor, action, entity_type, entity_id, before_json, after_json)
        VALUES ($1, $2, 'sync.conflict.keep_server', $3, $4, $5, $6)`,
       [
-        principal.workspaceId,
-        `device:${principal.deviceId}`,
+        workspaceId,
+        actor,
         row.entity_type,
         row.entity_id,
         before,
