@@ -56,6 +56,12 @@ if (missingTrust.length) {
 }
 const translated = he.filter((page) => ru.has(page)).length;
 const percent = Math.round((translated / he.length) * 100);
+// Ratchet: every slice that adds Russian pages raises this floor; it never drops while the rest is translated.
+const floor = Number(process.env.PENNY_RU_MIN ?? 17);
+if (percent < floor) {
+  console.error(`check:ru: coverage ${percent}% is below the ${floor}% floor.`);
+  process.exit(1);
+}
 console.log(
-  `check:ru: ${translated}/${he.length} root pages translated (${percent}%); all ${TRUST.length} trust pages are in /ru/.`,
+  `check:ru: ${translated}/${he.length} root pages translated (${percent}%, floor ${floor}%); all ${TRUST.length} trust pages are in /ru/.`,
 );
