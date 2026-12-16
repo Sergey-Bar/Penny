@@ -125,7 +125,7 @@ export async function revokeDevice(client: SqlClient, deviceId: string): Promise
   ]);
 }
 
-export interface DeviceTokenSummary {
+interface DeviceTokenSummary {
   id: string;
   name: string;
   scopes: string[];
