@@ -351,6 +351,7 @@ function pageHtml(c, locale, defined) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<script src="${prefix}/lang.js?v=3"></script>
 <link rel="canonical" href="${esc(canonical)}">
 <link rel="alternate" hreflang="he" href="${SITE}/calculators/${c.slug}.html">
 <link rel="alternate" hreflang="en" href="${SITE}/en/calculators/${c.slug}.html">

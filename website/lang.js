@@ -26,7 +26,11 @@
   }
   if (pick === here) return;
   var prefix = pick === "he" ? "" : pick + "/";
-  var file = location.pathname.split("/").pop() || "index.html";
-  var base = here === "he" ? "" : "../";
-  location.replace(base + prefix + file + location.search + location.hash);
+  // Keep the full path (including calculators/<slug>.html), not just the file name.
+  var path = location.pathname;
+  var at = path.indexOf("/Penny/");
+  var root = at >= 0 ? "/Penny/" : "/";
+  var rel = at >= 0 ? path.slice(at + 7) : path.slice(1);
+  rel = rel.replace(/^(?:en|ru)\//, "");
+  location.replace(root + prefix + rel + location.search + location.hash);
 })();

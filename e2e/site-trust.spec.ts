@@ -145,6 +145,18 @@ test("the language switcher never links to a missing translation", async ({ page
   }
 });
 
+test("a saved Russian choice keeps the calculator path", async ({ page }) => {
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem("penny.site.lang", "ru");
+    } catch {
+      /* storage blocked */
+    }
+  });
+  await page.goto("/en/calculators/mortgage.html");
+  await expect(page).toHaveURL(/\/ru\/calculators\/mortgage\.html$/);
+});
+
 test("Pip opens a panel with a page tip and closes with Escape", async ({ page }) => {
   await page.goto("/install.html");
   const btn = page.locator(".pip-btn");
