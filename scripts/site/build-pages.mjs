@@ -389,6 +389,7 @@ const LANGS = {
         learn: "מאמר",
         calculator: "מחשבון",
         term: "מונח",
+        legal: "אמון ומשפט",
       },
       questions: "שאלות",
       openAll: "לכל המדריכים",
@@ -720,6 +721,7 @@ const LANGS = {
         learn: "Article",
         calculator: "Calculator",
         term: "Term",
+        legal: "Trust & legal",
       },
       questions: "questions",
       openAll: "All guides",
@@ -2216,7 +2218,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
         url: `docs-glossary.html#s-${i + 1}`,
       })),
     );
-  const kbHero = `  <section class="kb-hero">\n    <div class="wrap kb-hero-grid">\n      <div class="kb-hero-copy">\n        <p class="kb-kicker">${dx.heroKicker}</p>\n        <h1>${dx.h1}</h1>\n        <p class="kb-hero-lead">${dx.lead}</p>\n        <div class="kb-hero-cta"><a class="btn btn-primary" href="#overview" data-kb-tab-link="overview">${dx.navQuick}</a><a class="btn btn-ghost" href="#search">${dx.navSearch}</a></div>\n        <p class="kb-stats"><span><b>${guides.length}</b> ${dx.statsGuides}</span><span><b>${docs.length}</b> ${dx.statsReference}</span><span><b>${faqCount}</b> ${dx.statsAnswers}</span><span><b>${glossaryTerms.length}</b> ${dx.statsTerms}</span></p>\n        <p class="kb-updated">${dx.updated}: ${DOCS_UPDATED} · ${dx.version} ${VERSION}</p>\n      </div>\n      <figure class="kb-hero-shot"><img src="demo/${lang}/home.webp" alt="" width="1200" height="800" loading="eager" fetchpriority="high"><figcaption>${dx.heroShot}</figcaption></figure>\n    </div>\n  </section>\n\n`;
+  const kbHero = `  <section class="kb-hero">\n    <div class="wrap kb-hero-grid">\n      <div class="kb-hero-copy">\n        <p class="kb-kicker">${dx.heroKicker}</p>\n        <h1>${dx.h1}</h1>\n        <p class="kb-hero-lead">${dx.lead}</p>\n        <div class="kb-hero-cta"><a class="btn btn-primary" href="#overview" data-kb-tab-link="overview">${dx.navQuick}</a><a class="btn btn-ghost" href="#search">${dx.navSearch}</a></div>\n        <p class="kb-stats"><span><b>${guides.length}</b> ${dx.statsGuides}</span><span><b>${docs.length}</b> ${dx.statsReference}</span><span><b>${faqCount}</b> ${dx.statsAnswers}</span><span><b>${glossaryTerms.length}</b> ${dx.statsTerms}</span></p>\n        <p class="kb-updated">${dx.updated}: ${DOCS_UPDATED} · ${dx.version} ${VERSION}</p>\n      </div>\n      <figure class="kb-hero-shot"><img src="${t.up}demo/${lang}/home.webp" alt="" width="1200" height="800" loading="eager" fetchpriority="high"><figcaption>${dx.heroShot}</figcaption></figure>\n    </div>\n  </section>\n\n`;
   const kbTabs =
     `  <nav class="kb-tabs" role="tablist" aria-label="${dx.hub}">\n    <div class="wrap kb-tabs-in">\n` +
     [
@@ -2317,7 +2319,9 @@ for (const [lang, t] of Object.entries(LANGS)) {
           `<button type="button" data-docs-filter="${kind}"${i === 0 ? ' aria-pressed="true"' : ""}>${label}</button>`,
       )
       .join("\n") +
-    `\n      </div>\n      <div class="dx-results" id="dx-results" data-docs-results data-results-label="${dx.results}" data-empty-label="${dx.noResults}" data-searching-label="${dx.searching}" data-kind-guide="${dx.kinds.guide}" data-kind-reference="${dx.kinds.reference}" data-kind-answer="${dx.kinds.answer}" data-kind-learn="${dx.kinds.learn}" data-kind-calculator="${dx.kinds.calculator}" data-kind-term="${dx.kinds.term}" hidden></div>\n    </div>\n  </section>\n\n`;
+    `\n      </div>\n      <div class="dx-results" id="dx-results" data-docs-results data-results-label="${dx.results}" data-empty-label="${dx.noResults}" data-searching-label="${dx.searching}" data-kind-guide="${dx.kinds.guide}"            data-kind-reference="${dx.kinds.reference}" data-kind-answer="${dx.kinds.answer}"                           
+           data-kind-learn="${dx.kinds.learn}" data-kind-calculator="${dx.kinds.calculator}"                           
+           data-kind-term="${dx.kinds.term}" data-kind-legal="${dx.kinds.legal}" hidden></div>\n    </div>\n  </section>\n\n`;
 
   const quickSteps = [
     ["guide-install-step-by-step.html", "install.html"],

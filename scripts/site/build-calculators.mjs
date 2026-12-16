@@ -259,7 +259,8 @@ function pageHtml(c, locale, defined) {
   const he = locale === "he";
   const lang = he ? "he" : "en";
   const dir = he ? "rtl" : "ltr";
-  const prefix = he ? ".." : "../..";
+  const prefix = he ? ".." : "../.."; // assets live at the site root
+  const pagePrefix = ".."; // pages live in the same language tree as this calculator
   const canonical = he
     ? `${SITE}/calculators/${c.slug}.html`
     : `${SITE}/en/calculators/${c.slug}.html`;
@@ -292,7 +293,7 @@ function pageHtml(c, locale, defined) {
     : (c.docs ?? [])
         .map((slug) => {
           const doc = docBySlug[slug];
-          return doc ? `<a href="${prefix}/docs-${slug}.html">${esc(doc[locale].title)}</a>` : "";
+          return doc ? `<a href="${pagePrefix}/docs-${slug}.html">${esc(doc[locale].title)}</a>` : "";
         })
         .join(" · ");
   const asOf = defined.appDef?.asOf ?? AS_OF;
@@ -389,14 +390,17 @@ function pageHtml(c, locale, defined) {
 .calc-related a{display:block;padding:.85rem 1rem;border:1px solid var(--border,#e4e4ec);border-radius:.85rem;color:inherit;text-decoration:none}
 .calc-related small{display:block;color:var(--muted,#555);margin-top:.25rem}
 .calc-docs a{margin-inline-end:.75rem}
+.calc-legal{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--border,#e4e4ec);color:var(--muted,#555);font-size:.85rem;line-height:1.55}
+.calc-legal nav{display:flex;flex-wrap:wrap;gap:.35rem 1rem;margin-bottom:.45rem}
+.calc-legal a{color:inherit}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">${he ? "דלג לתוכן" : "Skip to content"}</a>
 <main id="main" class="calc-wrap">
   <nav class="calc-crumbs" aria-label="${he ? "מיקום באתר" : "Breadcrumb"}">
-    <a href="${prefix}/">Penny</a><span aria-hidden="true">/</span>
-    <a href="${prefix}/calculators.html">${he ? "מחשבונים" : "Calculators"}</a><span aria-hidden="true">/</span>
+    <a href="${pagePrefix}/">Penny</a><span aria-hidden="true">/</span>
+    <a href="${pagePrefix}/calculators.html">${he ? "מחשבונים" : "Calculators"}</a><span aria-hidden="true">/</span>
     <span aria-current="page">${esc(c[locale].title)}</span>
   </nav>
   <h1>${esc(c[locale].title)}</h1>
@@ -419,12 +423,12 @@ function pageHtml(c, locale, defined) {
       ? `<p class="calc-docs">${(c.docs ?? [])
           .map((slug) => {
             const doc = docBySlug[slug];
-            return doc ? `<a href="${prefix}/docs-${slug}.html">${esc(doc[locale].title)}</a>` : "";
+            return doc ? `<a href="${pagePrefix}/docs-${slug}.html">${esc(doc[locale].title)}</a>` : "";
           })
           .join("")}</p>`
       : ""
   }
-  <p><a class="btn btn-primary" href="${prefix}/install.html">${he ? "להתקין את Penny" : "Install Penny"}</a></p>
+  <p><a class="btn btn-primary" href="${pagePrefix}/install.html">${he ? "להתקין את Penny" : "Install Penny"}</a></p>
   ${
     related.length
       ? `<aside class="calc-related" aria-label="${he ? "מחשבונים קשורים" : "Related calculators"}"><h2>${he ? "מחשבונים קשורים" : "Related calculators"}</h2>${related
@@ -436,6 +440,17 @@ function pageHtml(c, locale, defined) {
       : ""
   }
 </main>
+<footer class="calc-legal">
+  <nav aria-label="${he ? "אמון ומשפט" : "Trust & Legal"}">
+    <a href="${pagePrefix}/trust.html">${he ? "מרכז האמון" : "Trust center"}</a>
+    <a href="${pagePrefix}/privacy.html">${he ? "פרטיות" : "Privacy"}</a>
+    <a href="${pagePrefix}/terms.html">${he ? "תנאים" : "Terms"}</a>
+    <a href="${pagePrefix}/security.html">${he ? "אבטחה" : "Security"}</a>
+    <a href="${pagePrefix}/accessibility.html">${he ? "נגישות" : "Accessibility"}</a>
+    <a href="${pagePrefix}/verify.html">${he ? "אימות הורדה" : "Verify a download"}</a>
+  </nav>
+  <p>${he ? "Penny היא תוכנה שאתם מריצים בעצמכם, לא שירות פיננסי מורשה. הערכות בלבד, לא ייעוץ." : "Penny is self-hosted software, not a licensed financial service. Estimates only, not advice."}</p>
+</footer>
 ${controller}
 </body>
 </html>

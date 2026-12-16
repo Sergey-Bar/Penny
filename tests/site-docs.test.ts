@@ -222,6 +222,8 @@ describe("generated documentation site", () => {
       expect(count("learn"), `${lang} articles`).toBe(learnArticles.length);
       expect(count("calculator"), `${lang} calculators`).toBe(CALCULATORS.length);
       expect(count("term"), `${lang} terms`).toBeGreaterThan(20);
+      // Trust and legal pages are indexed so one search finds every policy.
+      expect(count("legal"), `${lang} trust pages`).toBe(18);
       for (const entry of entries) {
         expect(entry.title.length).toBeGreaterThan(0);
         expect(entry.desc.length).toBeGreaterThan(0);
@@ -351,7 +353,8 @@ describe("generated documentation site", () => {
     expect(home).toMatch(/"@type":\s*"SoftwareApplication"/);
     expect(home).toMatch(/"@type":\s*"SearchAction"/);
     expect(home).toMatch(/name="robots"[^>]*content="index,follow/);
-    expect(home).not.toContain("מה חדש");
+    // The footer links the changelog; the hero itself does not advertise it.
+    expect(home).toContain('href="whats-new.html"');
     const hub = readFileSync(path.join(site, "docs.html"), "utf8");
     expect(hub).toMatch(/"@type":\s*"FAQPage"/);
     expect(hub).toMatch(/"@type":\s*"ItemList"/);

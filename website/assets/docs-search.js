@@ -145,7 +145,10 @@ if (input && results) {
       guide: results.dataset.kindGuide || "Guide",
       reference: results.dataset.kindReference || "Reference",
       answer: results.dataset.kindAnswer || "Answer",
+      learn: results.dataset.kindLearn || "Article",
+      calculator: results.dataset.kindCalculator || "Calculator",
       term: results.dataset.kindTerm || "Term",
+      legal: results.dataset.kindLegal || "Trust & legal",
     },
   };
   let pages = null;
