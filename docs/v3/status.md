@@ -75,8 +75,8 @@ the live upgrade hooks and the macOS real-device smoke and signed binaries remai
 The client is an installable PWA: standalone display, safe-area insets, offline shell, manifest,
 service worker, install prompt and iOS Add-to-Home-Screen instructions. Web push subscriptions and
 delivery are in. The owner conflict page and the visible offline queue for transaction, budget, goal
-and asset forms are in; device pairing, the mobile client and the remaining hub screens are still
-open. No App
+and asset creates plus the transaction categorise/exclude/approve toggles are in; device pairing, the
+mobile client and the remaining hub screens are still open. No App
 Store/Play/signing identity is required for v3.0.0; it is a self-hosted/PWA release, not a store app.
 
 ### Phase 4-5 (not started)
@@ -96,8 +96,8 @@ and legal evidence is still required before a market GA. No tag or release is cl
 
 1. Port the remaining legacy query modules to `@penny/db` domain by domain; move each `/v3` hub
    redirect to a real Postgres page and keep the v2.2 app available until it is replaced.
-2. Finish the PWA surface: add device pairing, wire the queue into the remaining edit/toggle
-   controls, and finish the Today/Money/Plan/Wealth/Obligations/Household/Pip screens.
+2. Finish the PWA surface: add device pairing, wire the queue into the remaining edit controls, and
+   finish the Today/Money/Plan/Wealth/Obligations/Household/Pip screens.
 3. Run the macOS DMG on Apple Silicon and Intel machines. The package now ships both
    `darwin-arm64` and `darwin-x64` PostgreSQL payloads, but a real-Mac smoke is still required
    before claiming macOS support; if it fails, ship Windows-only and document macOS as source/Docker.
