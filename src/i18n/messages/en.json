@@ -9451,6 +9451,37 @@
     "device": "Device",
     "created": "Queued"
   },
+  "v3Devices": {
+    "title": "Paired devices",
+    "subtitle": "Devices that can sync through the loopback sync API. Pairing returns a token once; store it on the device.",
+    "name": "Device name",
+    "platform": "Platform",
+    "platforms": {
+      "ios": "iPhone",
+      "android": "Android",
+      "desktop": "Desktop",
+      "web": "Web"
+    },
+    "create": "Create token",
+    "creating": "Creating…",
+    "tokenTitle": "One-time token",
+    "tokenHint": "Copy this now. It is shown once and stored only as a hash.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "revoke": "Revoke",
+    "confirmRevoke": "Revoke this device and all its tokens?",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "empty": "No paired devices.",
+    "created": "Created",
+    "lastSeen": "Last seen",
+    "expires": "Token expires",
+    "never": "Never",
+    "failed": "Could not save. Try again.",
+    "refreshFailed": "Saved, but the device list could not refresh.",
+    "revoked": "Device revoked.",
+    "paired": "Device paired."
+  },
   "offlineQueue": {
     "title": "Offline changes",
     "pending": "{count} waiting",

@@ -12,7 +12,7 @@ export interface DevicePrincipal {
 }
 
 export interface CreateDeviceSessionInput {
-  workspaceId: number | bigint;
+  workspaceId: number | bigint | string;
   deviceId: string;
   name: string;
   platform: "ios" | "android" | "desktop" | "web";
@@ -115,12 +115,129 @@ export async function revokeDeviceToken(client: SqlClient, token: string): Promi
   return true;
 }
 
-export async function revokeDevice(client: SqlClient, deviceId: string): Promise<void> {
-  await client.query("UPDATE devices SET revoked_at = now() WHERE id = $1", [deviceId]);
-  await client.query("UPDATE device_tokens SET revoked_at = now() WHERE device_id = $1", [
-    deviceId,
-  ]);
-  await client.query("UPDATE device_token_lookup SET revoked_at = now() WHERE device_id = $1", [
-    deviceId,
-  ]);
+/**
+ * Revokes one device only inside the given workspace. Returns false when the device is not in that
+ * workspace, so a caller cannot revoke another workspace's bearer tokens by knowing its UUID. The
+ * lookup table is intentionally outside RLS, so the workspace filter is explicit there too.
+ */
+export async function revokeDevice(
+  client: SqlClient,
+  deviceId: string,
+  workspaceId: string | number | bigint,
+): Promise<boolean> {
+  const workspace = String(workspaceId);
+  const revoked = await client.get<{ id: string }>(
+    `UPDATE devices SET revoked_at = now()
+      WHERE id = $1 AND workspace_id = $2 AND revoked_at IS NULL
+      RETURNING id`,
+    [deviceId, workspace],
+  );
+  if (!revoked) {
+    const existing = await client.get<{ id: string }>(
+      "SELECT id FROM devices WHERE id = $1 AND workspace_id = $2",
+      [deviceId, workspace],
+    );
+    if (!existing) return false;
+  }
+  await client.query(
+    "UPDATE device_tokens SET revoked_at = now() WHERE device_id = $1 AND workspace_id = $2",
+    [deviceId, workspace],
+  );
+  await client.query(
+    "UPDATE device_token_lookup SET revoked_at = now() WHERE device_id = $1 AND workspace_id = $2",
+    [deviceId, workspace],
+  );
+  return true;
+}
+
+interface DeviceTokenSummary {
+  id: string;
+  name: string;
+  scopes: string[];
+  expiresAt: string;
+  lastUsedAt: string | null;
+}
+
+export interface DeviceSummary {
+  id: string;
+  name: string;
+  platform: string;
+  keyId: string;
+  createdAt: string;
+  lastSeenAt: string | null;
+  tokens: DeviceTokenSummary[];
+}
+
+interface DeviceRow {
+  id: string;
+  name: string;
+  platform: string;
+  key_id: string;
+  created_at: Date | string;
+  last_seen_at: Date | string | null;
+  token_id: string | null;
+  token_name: string | null;
+  scopes: string[] | null;
+  expires_at: Date | string | null;
+  last_used_at: Date | string | null;
+}
+
+function iso(value: Date | string): string {
+  return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
+}
+
+/**
+ * Lists live devices and their active token metadata. Call inside `withWorkspace`; both tables are
+ * RLS-scoped. Token hashes and the raw token are never returned, because the token is shown once at
+ * pairing time.
+ */
+export async function listDevices(
+  client: SqlClient,
+  workspaceId: string | number | bigint,
+): Promise<DeviceSummary[]> {
+  const workspace = String(workspaceId);
+  const rows = await client.all<DeviceRow>(
+    `SELECT d.id, d.name, d.platform, d.key_id, d.created_at,
+            COALESCE(
+              d.last_seen_at,
+              (SELECT max(l2.last_used_at) FROM device_token_lookup l2
+                WHERE l2.device_id = d.id AND l2.workspace_id = $1)
+            ) AS last_seen_at,
+            t.id AS token_id, t.name AS token_name, t.scopes, t.expires_at,
+            COALESCE(t.last_used_at, l.last_used_at) AS last_used_at
+       FROM devices d
+       LEFT JOIN device_tokens t
+         ON t.device_id = d.id AND t.revoked_at IS NULL AND t.expires_at > now()
+       LEFT JOIN device_token_lookup l
+         ON l.token_hash = t.token_hash AND l.workspace_id = $1
+      WHERE d.workspace_id = $1 AND d.revoked_at IS NULL
+      ORDER BY d.created_at DESC, d.id, t.created_at DESC`,
+    [workspace],
+  );
+  const devices = new Map<string, DeviceSummary>();
+  for (const row of rows) {
+    let device = devices.get(row.id);
+    if (!device) {
+      device = {
+        id: row.id,
+        name: row.name,
+        platform: row.platform,
+        keyId: row.key_id,
+        createdAt: iso(row.created_at),
+        lastSeenAt: row.last_seen_at ? iso(row.last_seen_at) : null,
+        tokens: [],
+      };
+      devices.set(row.id, device);
+    }
+    if (row.token_id && row.token_name && row.expires_at) {
+      device.tokens.push({
+        id: row.token_id,
+        name: row.token_name,
+        scopes: row.scopes ?? [],
+        expiresAt: iso(row.expires_at),
+        lastUsedAt: row.last_used_at ? iso(row.last_used_at) : null,
+      });
+    }
+  }
+  return [...devices.values()];
 }

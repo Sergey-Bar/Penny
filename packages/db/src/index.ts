@@ -75,11 +75,19 @@ export {
   createDeviceToken,
   hashDeviceToken,
   isDeviceTokenShape,
+  listDevices,
   revokeDevice,
   revokeDeviceToken,
   type CreateDeviceSessionInput,
   type DevicePrincipal,
+  type DeviceSummary,
 } from "./sync/auth";
+export { chooseWorkspaceId } from "./workspace-policy";
+export {
+  listWorkspaceDevices,
+  pairWorkspaceDevice,
+  revokeWorkspaceDevice,
+} from "./sync/device-service";
 export {
   conflictReason,
   decideSyncConflict,

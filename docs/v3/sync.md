@@ -3,8 +3,9 @@
 **Status:** Phase 1 foundation, updated 2026-12-15. Schema, token lifecycle, conflict policy, RLS,
 the loopback sync API and the conflict-resolution endpoint are implemented and tested. The offline
 queue client (IndexedDB, ordering, retry/backoff, recovery) is in `src/lib/sync`, and the local owner
-can review and resolve conflicts at `/v3/sync`. Device pairing and the dedicated mobile client are
-Phase 3 work.
+can review and resolve conflicts and pair devices at [the owner page](../../src/app/v3/sync/page.tsx),
+backed by the [device routes](../../src/app/api/v3/devices/route.ts) and
+[their tests](../../tests/v3/devices-api.test.ts). The dedicated mobile client is Phase 3 work.
 
 ## Model
 
@@ -95,9 +96,18 @@ The local owner UI uses `GET /api/v3/sync/conflicts` and
 `resolveWorkspaceConflict` directly, so the owner can decide for any device in the workspace; the
 audit actor is `user`. The device API keeps its stricter token and device-ownership checks.
 
+The owner device routes are `GET/POST /api/v3/devices` and `DELETE /api/v3/devices/:id`. Pairing
+returns the token once (stored only as a hash), lists live devices without hashes, and audits both
+create and revoke with the acting app user. The phone must reach the loopback listener through a
+separately configured transport; publishing the app port does not expose the sync listener. The
+current token is bearer-only — device-key proof is future work — so anyone holding it has the
+recorded scopes until revocation or expiry. A workspace is capped at 20 live devices. Removing an
+editor does not revoke the devices they paired; the owner must revoke them. The app never shows the
+token again.
+
 ## Remaining
 
-- Device pairing/list UI and the dedicated mobile client on top of the queue client.
+- The dedicated mobile client on top of the queue client.
 - Push notification registration and remote wipe.
 - Wire the separate first-party HTTP queue into the remaining edit controls and package the mobile
   client (Phase 3). The v3 manual transaction, budget, goal and asset creates and the transaction

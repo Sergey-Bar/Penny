@@ -3391,11 +3391,11 @@
     ]
   },
   "api": {
-    "routeCount": 235,
+    "routeCount": 237,
     "methods": {
-      "GET": 162,
-      "POST": 124,
-      "DELETE": 50,
+      "GET": 163,
+      "POST": 125,
+      "DELETE": 51,
       "PATCH": 24,
       "PUT": 20
     },
@@ -5007,6 +5007,21 @@
         "file": "src/app/api/v3/categories/route.ts",
         "methods": [
           "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/devices",
+        "file": "src/app/api/v3/devices/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/devices/[id]",
+        "file": "src/app/api/v3/devices/[id]/route.ts",
+        "methods": [
+          "DELETE"
         ]
       },
       {
