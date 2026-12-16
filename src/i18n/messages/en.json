@@ -9412,6 +9412,7 @@
     "household": "Household",
     "pip": "Pip",
     "sync": "Sync",
+    "data": "Data",
     "settings": "Settings",
     "setupTitle": "Connect PostgreSQL",
     "setupBody": "Start the database, run the v3 migrations and the fresh-install seed, then set PENNY_DATABASE_URL.",
@@ -9450,6 +9451,20 @@
     "moved": "The record changed again. The conflict was refreshed; review it before deciding.",
     "device": "Device",
     "created": "Queued"
+  },
+  "v3Data": {
+    "title": "Data",
+    "subtitle": "Export a readable copy of this workspace, or reset its financial data from a clean slate.",
+    "exportTitle": "Export",
+    "exportHint": "Downloads a JSON copy of the workspace. Credentials, device tokens, push endpoints and settings are excluded.",
+    "export": "Download JSON",
+    "wipeTitle": "Delete workspace data",
+    "wipeHint": "Removes transactions, accounts, budgets, goals, assets, sync history and devices. The workspace, people profiles and category seed stay.",
+    "preview": "{count} rows are in scope.",
+    "confirmLabel": "Type delete to confirm",
+    "confirmHint": "This cannot be undone. Export first if you need a copy.",
+    "wipeButton": "Delete data",
+    "confirmError": "The confirmation did not match. Nothing was deleted."
   },
   "v3Devices": {
     "title": "Paired devices",

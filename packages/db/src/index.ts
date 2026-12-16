@@ -83,6 +83,7 @@ export {
   type DeviceSummary,
 } from "./sync/auth";
 export { chooseWorkspaceId } from "./workspace-policy";
+export { exportWorkspaceData, previewWorkspaceWipe, wipeWorkspaceData } from "./data-transfer";
 export {
   listWorkspaceDevices,
   pairWorkspaceDevice,

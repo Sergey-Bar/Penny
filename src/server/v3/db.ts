@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createPgClient, type SqlClient } from "@penny/db";
+import { ApiError } from "@/server/lib/api-error";
 
 declare global {
   var __pennyV3Db: SqlClient | undefined;
@@ -17,6 +18,12 @@ export function v3Database(): SqlClient | null {
     });
   }
   return globalThis.__pennyV3Db;
+}
+
+export function requireV3Database(): SqlClient {
+  const db = v3Database();
+  if (!db) throw new ApiError("PostgreSQL is not configured", 503, "db_unavailable");
+  return db;
 }
 
 export function v3WorkspaceId(request: Request): string {

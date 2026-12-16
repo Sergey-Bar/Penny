@@ -77,8 +77,11 @@ service worker, install prompt and iOS Add-to-Home-Screen instructions. Web push
 delivery are in. The owner conflict page and the visible offline queue for transaction, budget, goal
 and asset creates, the transaction categorise/exclude/approve toggles and
 [device pairing/list](../../src/app/api/v3/devices/route.ts) are in
-([tests](../../tests/v3/devices-api.test.ts)); the dedicated mobile client and the remaining hub
-screens are still open. No App
+([tests](../../tests/v3/devices-api.test.ts)) and a
+[data page](../../src/app/v3/data/page.tsx) with [JSON export](../../src/app/api/v3/data/export/route.ts)
+and a previewed, typed-confirmation [wipe](../../src/app/api/v3/data/wipe/route.ts)
+([tests](../../tests/v3/data-transfer.test.ts)) are in; the dedicated mobile client and the
+remaining hub screens are still open. No App
 Store/Play/signing identity is required for v3.0.0; it is a self-hosted/PWA release, not a store app.
 
 ### Phase 4-5 (not started)
