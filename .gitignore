@@ -79,6 +79,7 @@ next-env.d.ts
 !/qa/reports/
 /qa/reports/*
 !/qa/reports/v3-inventory.json
+!/qa/reports/v3-scale-*.json
 
 # Docker statement drop folder
 /imports/
@@ -93,3 +94,4 @@ data/penny.db.pre-cipher
 
 # bundled PostgreSQL binaries (fetched at build time)
 /desktop/postgres/
+
