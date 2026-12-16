@@ -9455,6 +9455,7 @@
   "v3Data": {
     "title": "Data",
     "subtitle": "Export a readable copy of this workspace, or reset its financial data from a clean slate.",
+    "setup": "Connect PostgreSQL to export or reset workspace data.",
     "exportTitle": "Export",
     "exportHint": "Downloads a JSON copy of the workspace. Credentials, device tokens, push endpoints and settings are excluded.",
     "export": "Download JSON",

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { previewWorkspaceWipe, wipeWorkspaceData } from "@penny/db";
 import { Button } from "@/components/ui/button";
 import { pageWorkspaceId } from "@/server/v3/page-workspace";
-import { requireV3Database } from "@/server/v3/db";
+import { requireV3Database, v3Database } from "@/server/v3/db";
 
 async function wipeAction(formData: FormData) {
   "use server";
@@ -20,7 +20,14 @@ export default async function V3DataPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const t = await getTranslations("v3Data");
-  const db = requireV3Database();
+  const db = v3Database();
+  if (!db) {
+    return (
+      <p className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
+        {t("setup")}
+      </p>
+    );
+  }
   const workspaceId = await pageWorkspaceId();
   const preview = await previewWorkspaceWipe(db, workspaceId);
   const params = await searchParams;
