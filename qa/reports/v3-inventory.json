@@ -3391,10 +3391,10 @@
     ]
   },
   "api": {
-    "routeCount": 237,
+    "routeCount": 239,
     "methods": {
-      "GET": 163,
-      "POST": 125,
+      "GET": 164,
+      "POST": 126,
       "DELETE": 51,
       "PATCH": 24,
       "PUT": 20
@@ -5010,6 +5010,20 @@
         ]
       },
       {
+        "route": "/api/v3/data/export",
+        "file": "src/app/api/v3/data/export/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/data/wipe",
+        "file": "src/app/api/v3/data/wipe/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
         "route": "/api/v3/devices",
         "file": "src/app/api/v3/devices/route.ts",
         "methods": [
@@ -5208,7 +5222,7 @@
     ]
   },
   "pages": {
-    "pageCount": 127,
+    "pageCount": 128,
     "redirectCount": 9,
     "pages": [
       {
@@ -6149,6 +6163,17 @@
         "file": "src/app/v3/page.tsx",
         "redirect": null,
         "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/data",
+        "file": "src/app/v3/data/page.tsx",
+        "redirect": "/v3/data?error=confirm",
+        "redirects": [
+          "/v3/data?error=confirm",
+          "/v3/data"
+        ],
         "redirectOnly": false,
         "dynamic": false
       },

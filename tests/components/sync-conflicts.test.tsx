@@ -86,10 +86,11 @@ describe("SyncConflicts", () => {
     fireEvent.click(screen.getByRole("button", { name: "v3Sync.keepServer" }));
     fireEvent.click(screen.getByRole("button", { name: "v3Sync.confirm" }));
 
-    await waitFor(() => expect(screen.getByText("v3Sync.moved")).toBeInTheDocument());
-    expect(fetchJSON).toHaveBeenNthCalledWith(2, "/api/v3/sync/conflicts", {
-      headers: { "x-workspace-id": "1" },
-    });
+    await waitFor(() =>
+      expect(fetchJSON).toHaveBeenNthCalledWith(2, "/api/v3/sync/conflicts", {
+        headers: { "x-workspace-id": "1" },
+      }),
+    );
   });
 
   it("renders the empty state without any actions", () => {

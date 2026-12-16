@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const create = vi.hoisted(() => vi.fn());
 vi.mock("@penny/db", () => ({ createPgClient: create }));
 
-import { v3Database, v3WorkspaceId } from "@/server/v3/db";
+import { requireV3Database, v3Database, v3WorkspaceId } from "@/server/v3/db";
 
 const request = (headers: Record<string, string> = {}) =>
   new Request("http://localhost/api/v3/today", { headers });
@@ -32,6 +32,20 @@ describe("v3 server database helper", () => {
       max: 3,
       applicationName: "penny-v3-api",
     });
+  });
+
+  it("requireV3Database fails closed and returns the configured client", () => {
+    expect(() => requireV3Database()).toThrow();
+    try {
+      requireV3Database();
+    } catch (error) {
+      expect(error).toMatchObject({ status: 503, code: "db_unavailable" });
+    }
+
+    process.env.PENNY_DATABASE_URL = "postgres://penny@localhost/penny";
+    const client = { get: vi.fn() };
+    create.mockReturnValue(client);
+    expect(requireV3Database()).toBe(client);
   });
 
   it("defaults the pool size to 8 when no override is set", () => {

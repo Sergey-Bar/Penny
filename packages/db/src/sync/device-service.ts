@@ -21,7 +21,7 @@ export async function pairWorkspaceDevice(
   client: SqlClient,
   workspaceId: string | number | bigint,
   input: unknown,
-  actor = "user",
+  actor: string | null = null,
 ): Promise<PairDeviceResult> {
   const parsed = deviceCreateSchema.safeParse(input);
   if (!parsed.success) return { ok: false };
@@ -48,7 +48,7 @@ export async function pairWorkspaceDevice(
        VALUES ($1, $2, 'device.create', 'devices', $3, '{}'::jsonb, $4)`,
       [
         String(workspaceId),
-        actor,
+        actor ?? "user",
         deviceId,
         JSON.stringify({
           name: parsed.data.name,
@@ -71,7 +71,7 @@ export async function revokeWorkspaceDevice(
   client: SqlClient,
   workspaceId: string | number | bigint,
   deviceId: string,
-  actor = "user",
+  actor: string | null = null,
 ): Promise<RevokeDeviceResult> {
   if (!UUID.test(deviceId)) return "invalid";
   return withWorkspace(client, workspaceId, async (tx) => {
@@ -80,7 +80,7 @@ export async function revokeWorkspaceDevice(
       `INSERT INTO audit_log
          (workspace_id, actor, action, entity_type, entity_id, before_json, after_json)
        VALUES ($1, $2, 'device.revoke', 'devices', $3, '{}'::jsonb, '{}'::jsonb)`,
-      [String(workspaceId), actor, deviceId],
+      [String(workspaceId), actor ?? "user", deviceId],
     );
     return "revoked";
   });

@@ -15,6 +15,7 @@ export default async function V3Layout({ children }: { children: React.ReactNode
     ["/v3/household", t("household")],
     ["/v3/pip", t("pip")],
     ["/v3/sync", t("sync")],
+    ["/v3/data", t("data")],
   ] as const;
   return (
     <div className="min-h-dvh bg-background text-foreground">

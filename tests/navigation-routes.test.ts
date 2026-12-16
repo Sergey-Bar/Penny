@@ -48,6 +48,7 @@ const NOT_A_HUB_ROW = [
   "/v3/household",
   "/v3/pip",
   "/v3/sync",
+  "/v3/data",
   "/share",
 ];
 

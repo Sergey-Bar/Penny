@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { SyncConflictDto, SyncConflictResolution } from "@penny/contracts";
+import { toast } from "sonner";
 import { ApiError, fetchJSON, jsonInit } from "@/lib/api/core";
 import { Button } from "@/components/ui/button";
 
@@ -31,7 +32,6 @@ export function SyncConflicts({
   const [conflicts, setConflicts] = useState(initial);
   const [decision, setDecision] = useState<PendingDecision | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const date = new Intl.DateTimeFormat(locale === "he" ? "he-IL" : "en-GB", {
     dateStyle: "medium",
     timeStyle: "short",
@@ -46,7 +46,6 @@ export function SyncConflicts({
 
   async function resolve(conflict: SyncConflictDto, resolution: PendingDecision["resolution"]) {
     setBusy(conflict.id);
-    setError(null);
     try {
       const init = jsonInit("POST", { resolution });
       await fetchJSON(`/api/v3/sync/conflicts/${conflict.id}/resolve`, {
@@ -57,10 +56,10 @@ export function SyncConflicts({
       await refresh();
     } catch (caught) {
       if (caught instanceof ApiError && caught.code === "conflict_moved") {
-        setError(t("moved"));
+        toast.error(t("moved"));
         await refresh();
       } else {
-        setError(t("failed"));
+        toast.error(t("failed"));
       }
     } finally {
       setBusy(null);
@@ -80,14 +79,6 @@ export function SyncConflicts({
 
   return (
     <div className="space-y-4">
-      <div aria-live="polite" className="text-sm">
-        {error ? (
-          <p className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-destructive">
-            {error}
-          </p>
-        ) : null}
-      </div>
-
       <ul className="space-y-3">
         {conflicts.map((conflict) => (
           <li
