@@ -1,0 +1,51 @@
+name: Download metrics
+
+# Internal reporting only. Nothing is committed and the public site never renders downloads.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  downloads:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Collect release downloads
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/metrics/release-downloads.mjs --json > "$RUNNER_TEMP/downloads.json"
+
+      - name: Add the table to the run summary
+        run: |
+          node - "$RUNNER_TEMP/downloads.json" "$GITHUB_STEP_SUMMARY" <<'NODE'
+          const fs = require("node:fs");
+          const [input, summary] = process.argv.slice(2);
+          const data = JSON.parse(fs.readFileSync(input, "utf8"));
+          const lines = [
+            "## Release downloads (internal)",
+            "",
+            "Downloads are downloads, not installs. Re-downloads, CI runs and mirrors all count.",
+            "",
+            "| Release | Published | Downloads |",
+            "| --- | --- | ---: |",
+            ...data.releases.map(
+              (r) =>
+                `| ${r.tag}${r.prerelease ? " (pre)" : ""} | ${(r.publishedAt || "").slice(0, 10) || "-"} | ${r.downloads.toLocaleString("en-US")} |`,
+            ),
+            "",
+            `**Total across the listed releases:** ${data.totalDownloads.toLocaleString("en-US")}`,
+            "",
+          ];
+          fs.appendFileSync(summary, `${lines.join("\n")}\n`);
+          NODE

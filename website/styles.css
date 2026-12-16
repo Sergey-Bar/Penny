@@ -457,6 +457,9 @@ footer .disclaimer { grid-column: 1 / -1; padding-top: 24px; border-top: 1px sol
 footer a { color: var(--ink-2); }
 footer a:hover { color: var(--ink); }
 footer .disclaimer { flex-basis: 100%; font-size: 0.84rem; margin: 0; }
+.foot-usage { grid-column: 1 / -1; display: grid; gap: 8px; }
+.foot-usage .repo-activity { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 32rem; margin: 0; }
+.foot-usage .usage-note { margin: 0; max-width: 46rem; color: var(--ink-2); font-size: 0.84rem; }
 
 /* Legal pages (privacy, terms) */
 .legal { max-width: 46rem; padding: 48px 0 80px; }

@@ -244,7 +244,7 @@
                     >
                   </div>
                 </div>
-                <ul class="hero-stats" data-gh-stats aria-label="הפרויקט ב־GitHub">
+                <ul class="hero-stats" data-gh-stats aria-label="Penny במספרים">
                   <li class="hero-fact"><span>קוד פתוח</span></li>
                   <li>
                     <a class="hero-stars" href="https://github.com/Sergey-Bar/Penny/stargazers"
@@ -263,7 +263,7 @@
                     >
                   </li>
                   <li>
-                    <a href="https://github.com/Sergey-Bar/Penny/releases"
+                    <a href="privacy.html"
                       ><svg
                         viewBox="0 0 24 24"
                         fill="none"
@@ -273,8 +273,9 @@
                         stroke-linejoin="round"
                         aria-hidden="true"
                       >
-                        <path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14" /></svg
-                      ><b data-gh="downloads">532</b><span>הורדות</span></a
+                        <path d="M3 12h4l3 7 4-14 3 7h4" /></svg
+                      ><b data-usage="households30d">בקרוב</b
+                      ><span>משקי בית פעילים (30 יום)</span></a
                     >
                   </li>
                   <li>
@@ -2482,6 +2483,11 @@
                   <b>בדיקת עדכונים</b><span>שואלת את GitHub אם יש גרסה חדשה, ואפשר לכבות</span
                   ><em class="opt">פעיל כברירת מחדל</em>
                 </li>
+                <li>
+                  <b>ספירת שימוש</b
+                  ><span>פעימה יומית אחת: מזהה התקנה אקראי, גרסה, סוג התקנה והאם זו הפעימה הראשונה. בלי IP, מערכת הפעלה, חשבון או סכומים, ואפשר לכבות</span
+                  ><em class="opt">פעיל כברירת מחדל</em>
+                </li>
               </ul>
             </details>
             <ul class="facts">
@@ -2542,7 +2548,6 @@
             <ul class="repo-activity" data-gh-stats aria-label="נתוני הפרויקט מ־GitHub" hidden>
               <li><b data-gh="version"></b><span>גרסה אחרונה</span></li>
               <li><b data-gh="stars"></b><span>כוכבים ב־GitHub</span></li>
-              <li><b data-gh="downloads"></b><span>הורדות</span></li>
             </ul>
             <ul class="people" aria-label="התורמים לפרויקט" data-contributors>
               <li>
@@ -3732,6 +3737,17 @@
           <p>כל הכסף של הבית, בתמונה אחת. קוד פתוח ברישיון MIT.</p>
           <a href="en/" hreflang="en" lang="en">English</a>
         </div>
+        <div class="foot-usage">
+          <ul class="repo-activity usage-facts" aria-label="Penny במספרים">
+            <li><b data-usage="installsTotal">בקרוב</b><span>התקנות (13 חודשים)</span></li>
+            <li><b data-usage="households7d">בקרוב</b><span>פעילים השבוע</span></li>
+          </ul>
+          <p class="usage-note">
+            המספרים מגיעים מהתקנות שמשתפות את ספירת השימוש (מזהה התקנה אקראי, לא מקושר לשם שלכם).
+            אפשר לכבות במתג אחד ב<a href="privacy.html">הגדרות → פרטיות</a>. עודכן
+            <time data-usage-asof datetime="2026-12-16">2026-12-16</time>.
+          </p>
+        </div>
         <nav class="foot-cols" aria-label="כותרת תחתונה">
           <details class="foot-col" open>
             <summary role="heading" aria-level="2">פיצ'רים</summary>
@@ -3826,7 +3842,8 @@
     <script type="module" src="assets/showcase.js?v=31-poc"></script>
     <script type="module" src="assets/hub-live.js?v=0.5.0-44-poc"></script>
     <script type="module" src="os-lead.js"></script>
-    <script type="module" src="gh-stats.js?v=5"></script>
+    <script type="module" src="gh-stats.js?v=6"></script>
+    <script type="module" src="usage-stats.js?v=1"></script>
     <script type="module" src="poc-home.js"></script>
   </body>
 </html>

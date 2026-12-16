@@ -27,8 +27,8 @@ const SKIP: { match: string; reason: string }[] = [
 const isSkipped = (apiPath: string) => SKIP.some((s) => apiPath.startsWith(s.match));
 
 // Answers "no suggestions" to an unreadable table instead of rejecting it: an empty table
-// and a broken body mean the same thing here.
-const TOLERANT_EMPTY = new Set(["/api/import/sheet/suggest"]);
+// and a broken body mean the same thing here. The usage heartbeat takes no body at all.
+const TOLERANT_EMPTY = new Set(["/api/import/sheet/suggest", "/api/usage/ping"]);
 
 const modules = import.meta.glob("../src/app/api/**/route.ts") as Record<
   string,

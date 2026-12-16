@@ -3391,12 +3391,12 @@
     ]
   },
   "api": {
-    "routeCount": 233,
+    "routeCount": 235,
     "methods": {
-      "GET": 161,
-      "POST": 123,
+      "GET": 162,
+      "POST": 124,
       "DELETE": 50,
-      "PATCH": 23,
+      "PATCH": 24,
       "PUT": 20
     },
     "routes": [
@@ -4970,6 +4970,21 @@
         "methods": [
           "GET",
           "PATCH"
+        ]
+      },
+      {
+        "route": "/api/usage",
+        "file": "src/app/api/usage/route.ts",
+        "methods": [
+          "GET",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/usage/ping",
+        "file": "src/app/api/usage/ping/route.ts",
+        "methods": [
+          "POST"
         ]
       },
       {

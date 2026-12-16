@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="../lang.js?v=2"></script>
-<link rel="stylesheet" href="../assets/site.bundle.css?v=b39c5b33">
+<link rel="stylesheet" href="../assets/site.bundle.css?v=c0924609">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -53,25 +53,26 @@
 </header>
 <main id="main" class="wrap legal">
 <h1>Privacy policy</h1>
-<p>Updated: 24 November 2026</p>
+<p>Updated: 15 December 2026</p>
 
-<p>In short: Penny collects nothing about you. There is no server, no user account and no tracking.</p>
+<p>In short: your financial data stays on your computer and is not sent to us. There is no user account. A pseudonymous usage count runs once a day and one switch turns it off.</p>
 <h2>This website</h2>
 <ul>
 <li>No cookies, no analytics and no ads.</li>
 <li>The font is hosted on this site itself, not loaded from Google Fonts or any other outside service.</li>
-<li>The star and download counts load from GitHub, so GitHub sees your IP address.</li>
+<li>The star count loads from GitHub, so GitHub sees your IP address. The usage-count numbers come from a daily snapshot built into the site, never from your visit.</li>
 <li>The site and the downloads are hosted on GitHub, under <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</li>
 </ul>
 <h2>The app</h2>
 <ul>
 <li>All data stays on your computer, in one file. Bank passwords are encrypted.</li>
-<li>No telemetry and no usage reporting. The app reaches out only for what you turn on:
+<li>No telemetry about your financial data. The app reaches out only for what you turn on, and for the usage count after its notice:
   <ul>
   <li>The banks and card companies you connected, during a sync.</li>
   <li>A cloud AI provider, if you chose one. With no AI, or Ollama on your computer, no transaction leaves.</li>
   <li>Telegram, if you connected a bot.</li>
   <li>GitHub, to check for a new version. You can turn it off (PENNY_UPDATE_CHECK=0).</li>
+  <li>The usage count on the project's collector: one daily heartbeat with five fields - a random install ID, version, install type and whether this is the first heartbeat. No IP, OS, account, profile, household or amounts. Turn it off in Settings → Privacy, and reset the identifier.</li>
   <li>Public data for what you added: stock and currency prices from Yahoo Finance, provident fund data from data.gov.il and the home price index from the Central Bureau of Statistics. Only the symbol or series name is sent, nothing about you.</li>
   </ul></li>
 <li>Automatic backups are written to the folder you chose, encrypted with your passphrase.</li>

@@ -62,7 +62,7 @@ export const PAGES = [
       faq: [
         [
           "Penny שולחת נתונים לשרת שלה?",
-          "אין שרת של Penny. יש רק קריאות יזומות לבנק, לספק AI או לטלגרם.",
+          "אין שרת שאוסף את הנתונים הפיננסיים. יש קריאות יזומות לבנק, לספק AI או לטלגרם, ורק אם הפעלתם אותן. בנוסף יש ספירת שימוש אנונימית-למחצה: פעימה יומית עם חמישה שדות, אחרי הודעה חד-פעמית, שאפשר לכבות.",
         ],
         [
           "המנעול מצפין את המסד?",
@@ -131,7 +131,7 @@ export const PAGES = [
       faq: [
         [
           "Does Penny send data to its server?",
-          "There is no Penny server. There are only calls you initiate to a bank, an AI provider or Telegram.",
+          "There is no server that collects your financial data. There are calls you initiate to a bank, an AI provider or Telegram, and only if you turn them on. There is also a pseudonymous usage count: one daily heartbeat with five fields, after a one-time notice, and it can be turned off.",
         ],
         [
           "Does the lock encrypt the database?",

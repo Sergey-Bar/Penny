@@ -112,7 +112,9 @@ policy; it names the new assets, boundaries and abuse cases that the release mus
 
 ## 8. Privacy and data lifecycle
 
-- No sale of data, no mandatory cloud, no hidden analytics. Opt-in feedback is local-first.
+- No sale of data, no mandatory cloud, no hidden analytics. The optional pseudonymous usage
+  count is disclosed on first run, is opt-out, sends only the five documented fields, and carries
+  no IP, OS, content, profile or household data. Opt-in feedback is local-first.
 - Export, wipe and account deletion cover PostgreSQL, documents, caches and backups in scope. A
   deletion receipt is produced.
 - Backups have a retention window and an owner. A restored backup is a new copy and follows the same

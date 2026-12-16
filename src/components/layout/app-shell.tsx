@@ -6,6 +6,8 @@ import { AppSidebar } from "./app-sidebar";
 import { PageWheelNav } from "./page-wheel-nav";
 import { AlertNotifier } from "./alert-notifier";
 import { UpdateBanner } from "./update-banner";
+import { UsageNoticeBanner } from "./usage-notice-banner";
+import { UsagePing } from "./usage-ping";
 import { DemoBanner } from "@/components/demo/demo-banner";
 import { BottomBar } from "./bottom-bar";
 import { TopBar } from "./top-bar";
@@ -67,6 +69,8 @@ export function PersistentShell({ children }: { children: ReactNode }) {
       <AppSidebar />
       <SidebarInset id="main-content" tabIndex={-1} className="mobile-dock-content">
         <UpdateBanner />
+        <UsageNoticeBanner />
+        <UsagePing />
         <DemoBanner />
         <InstallPrompt />
         <TopBar />

@@ -41,9 +41,11 @@ RUN apt-get update \
  && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
            /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 ARG PENNY_COMMIT=unknown
+ARG PENNY_USAGE_STATS_URL=""
 ENV NODE_ENV=production \
     PENNY_DATA_DIR=/data \
     PENNY_INSTALL=docker \
+    PENNY_USAGE_STATS_URL=${PENNY_USAGE_STATS_URL} \
     PENNY_COMMIT=${PENNY_COMMIT} \
     PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
 COPY --from=build --chown=node:node /app /app

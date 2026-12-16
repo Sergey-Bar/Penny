@@ -84,7 +84,7 @@ export const PAGES = [
       sections: [
         {
           h: "מה זה Penny",
-          p: "אפליקציה לניהול כסף של משק בית בישראל: היא מושכת תנועות מבנקים וכרטיסים או מייבאת קבצים, שומרת אותן במסד נתונים מקומי, ומציגה תקציב, תחזית, שווי נקי, פנסיה וכלים ישראליים. אין חשבון משתמש בענן ואין שרת של Penny. כל עותק הוא התקנה עצמאית.",
+          p: "אפליקציה לניהול כסף של משק בית בישראל: היא מושכת תנועות מבנקים וכרטיסים או מייבאת קבצים, שומרת אותן במסד נתונים מקומי, ומציגה תקציב, תחזית, שווי נקי, פנסיה וכלים ישראליים. אין חשבון משתמש בענן ואין שרת שאוסף את הנתונים הפיננסיים; ספירת שימוש אקראית אפשר לכבות. כל עותק הוא התקנה עצמאית.",
         },
         {
           h: "local-first: הנתונים במחשב",
@@ -163,7 +163,7 @@ export const PAGES = [
         ],
         [
           "Penny שולחת נתונים לשיווק?",
-          "לא. אין אנליטיקה במוצר. קישורי שותפים באתר מסומנים, והתאמת הטבות רצה מקומית.",
+          "לא. הנתונים שלכם אינם נשלחים לשיווק או למכירה. יש ספירת שימוש אנונימית-למחצה (חמישה שדות, פעם ביום, אחרי הודעה חד-פעמית ואפשר לכבות), וקישורי שותפים באתר מסומנים. התאמת הטבות רצה מקומית.",
         ],
       ],
       sources: [
@@ -180,7 +180,7 @@ export const PAGES = [
       sections: [
         {
           h: "What Penny is",
-          p: "A personal finance app for Israeli households: it pulls transactions from banks and cards or imports files, stores them in a local database, and shows budgets, a forecast, net worth, pension and Israeli tools. There is no cloud account and no Penny server. Every copy is its own install.",
+          p: "A personal finance app for Israeli households: it pulls transactions from banks and cards or imports files, stores them in a local database, and shows budgets, a forecast, net worth, pension and Israeli tools. There is no cloud account and no server that collects your financial data; the pseudonymous usage count can be turned off. Every copy is its own install.",
         },
         {
           h: "Local-first: the data stays on the machine",
@@ -275,7 +275,7 @@ export const PAGES = [
         ],
         [
           "Does Penny send data for marketing?",
-          "No. The product has no analytics. Website affiliate links are disclosed, and benefit matching runs locally.",
+          "No. Your data is not sent for marketing or sold. There is a pseudonymous usage count (five fields, once a day, after a one-time notice, and it can be turned off), and website affiliate links are disclosed. Benefit matching runs locally.",
         ],
       ],
       sources: [

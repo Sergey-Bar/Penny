@@ -1,4 +1,5 @@
-// Live GitHub numbers (stars, total release downloads, counted like the README badge, latest version) for every [data-gh-stats] box on the page.
+// Live GitHub numbers (stars and latest version) for every [data-gh-stats] box on the page.
+// Downloads are internal reporting only and never rendered on the site.
 // The page ships a snapshot. The cached copy is rendered immediately, then revalidated. A hard reload always
 // revalidates, so a stale tab or a cached GitHub response cannot leave the site on older numbers.
 const REPO = "Sergey-Bar/Penny";
@@ -56,9 +57,7 @@ async function get(path) {
 }
 
 function renderStats(stats) {
-  const formatter = new Intl.NumberFormat(document.documentElement.lang, {
-    notation: stats.downloads >= 10_000 ? "compact" : "standard",
-  });
+  const formatter = new Intl.NumberFormat(document.documentElement.lang);
   for (const box of boxes) {
     for (const el of box.querySelectorAll("[data-gh]")) {
       if (!(el.dataset.gh in stats)) continue; // filled elsewhere (the contributor count)
@@ -79,11 +78,6 @@ async function loadStats() {
   const next = { ...(cached || {}) };
   if (repo.status === "fulfilled") next.stars = repo.value.stargazers_count;
   if (releases.status === "fulfilled") {
-    next.downloads = releases.value.reduce(
-      (total, release) =>
-        total + release.assets.reduce((sum, asset) => sum + asset.download_count, 0),
-      0,
-    );
     next.version =
       releases.value.find((release) => !release.draft && !release.prerelease)?.tag_name ?? null;
   }

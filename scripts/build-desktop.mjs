@@ -114,6 +114,15 @@ for (const bad of ["data", "reports", "research_notes", ".claude"]) {
     );
 }
 
+// Official builds bake the collector URL into the packaged shell; forks and local builds leave it
+// empty, so they never call the maintainer's collector.
+const usageUrl = process.env.PENNY_USAGE_STATS_URL?.trim();
+if (usageUrl)
+  fs.writeFileSync(
+    path.join(standalone, "usage-config.json"),
+    `${JSON.stringify({ url: usageUrl })}\n`,
+  );
+
 console.log("4/4 Packaging the installer…");
 // --publish never: the release workflow uploads the installers itself; a tag alone would make electron-builder try to.
 run("npx electron-builder --config desktop/electron-builder.yml --publish never");

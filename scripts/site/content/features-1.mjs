@@ -656,11 +656,11 @@ const pages = [
       h1: "הנתונים שלכם לא יוצאים מהבית.",
       desc: "הכול רץ על המחשב שלכם בלבד: האפליקציה מאזינה רק ל-127.0.0.1, מצפינה את סיסמאות הבנק ב-AES-256-GCM, ננעלת בסיסמה, PIN או מפתח גישה, ומגבה בהצפנה.",
       intro:
-        "זו תוכנה על המחשב שלכם, לא שירות. אין חשבון משתמש, אין שרת שלנו, ואין מעקב. הנתונים נשמרים בקובץ אחד שאפשר לגבות, לייצא או למחוק.",
+        "זו תוכנה על המחשב שלכם, לא שירות. אין חשבון משתמש ואין שרת שאוסף את הנתונים הפיננסיים. יש ספירת שימוש אנונימית-למחצה, פעם ביום, אחרי הודעה חד-פעמית, שאפשר לכבות במתג אחד. הנתונים נשמרים בקובץ אחד שאפשר לגבות, לייצא או למחוק.",
       sections: [
         {
           h: "מה נשאר בבית, ומה יוצא",
-          p: "האפליקציה מאזינה רק לכתובת 127.0.0.1 וחוסמת בקשות מאתרים אחרים. זה כל מה שיוצא החוצה אי פעם, ורק כי הפעלתם אותו.",
+          p: "האפליקציה מאזינה רק לכתובת 127.0.0.1 וחוסמת בקשות מאתרים אחרים. זה כל מה שיוצא החוצה אי פעם: כמעט הכול רק כי הפעלתם אותו, ובנוסף ספירת השימוש שאחרי ההודעה, שאפשר לכבות.",
           embed: "ledger",
         },
         {
@@ -708,7 +708,7 @@ const pages = [
         ],
         [
           "מישהו מאיתנו יכול לראות את הנתונים שלי?",
-          "לא. אין שרת, אין חשבון משתמש ואין מעקב. הכול נשמר בקובץ על המחשב שלכם.",
+          "לא. אין שרת שאוסף את הנתונים הפיננסיים ואין חשבון משתמש. הכול נשמר בקובץ על המחשב שלכם. ספירת השימוש שולחת רק חמישה שדות אקראיים, ואפשר לכבות אותה.",
         ],
         [
           "מה קורה אם המחשב מתקלקל?",
@@ -724,11 +724,11 @@ const pages = [
       h1: "Your data doesn't leave home.",
       desc: "Penny runs only on your own computer: it listens on 127.0.0.1 alone, encrypts bank passwords with AES-256-GCM, locks with a passphrase, PIN or passkey, and backs up encrypted.",
       intro:
-        "Penny is software on your computer, not a service. There is no user account, no server of ours and no tracking. Your data lives in one file you can back up, export or delete.",
+        "Penny is software on your computer, not a service. There is no user account and no server that collects your financial data. A pseudonymous usage count sends five fields once a day after a one-time notice, and one switch turns it off. Your data lives in one file you can back up, export or delete.",
       sections: [
         {
           h: "What stays home, and what leaves",
-          p: "Penny listens only on 127.0.0.1 and blocks requests from other sites. Here is everything that ever leaves, and only when you turn it on.",
+          p: "Penny listens only on 127.0.0.1 and blocks requests from other sites. Here is everything that ever leaves: almost all of it only when you turn it on, plus the usage count after its notice, which you can turn off.",
           embed: "ledger",
         },
         {
@@ -776,7 +776,7 @@ const pages = [
         ],
         [
           "Can anyone at Penny see my data?",
-          "No. There is no server, no user account and no tracking. Everything is stored in a file on your computer.",
+          "No. There is no server that collects your financial data and no user account. Everything is stored in a file on your computer. The usage count sends only five pseudonymous fields, and it can be turned off.",
         ],
         [
           "What if my computer breaks?",

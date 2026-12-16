@@ -2,6 +2,28 @@
 
 All notable changes to Penny. Versions follow [Semantic Versioning](https://semver.org/); dates are Israel time.
 
+## [Unreleased]
+
+**Pseudonymous usage count.** The project can now see how many households are active without a
+user database. One heartbeat per install per UTC day, after a one-time notice; the payload is exactly
+`schema`, `installId` (random 128-bit, made locally), `version`, `install` and `firstRun`. No IP, OS,
+locale, timezone, workspace, profile, household, accounts, transactions, amounts, names or free text.
+
+- Settings → Privacy has the switch, the "what is sent" details and "Reset identifier"; the first-run
+  banner offers "Turn off" and "Continue". Absent `usage_stats` means on after the notice.
+- The collector is a separate Cloudflare Worker + D1, deployed independently; its URL comes from a
+  repository variable and is never hardcoded. It stores `HMAC(installId, pepper)` per install per day,
+  deletes rows older than 400 days, disables edge logs, and exposes only rounded aggregates
+  (`floor to 5`, below 10 is `null`).
+- The website hero shows active households (30 days); the footer shows installs (13 months) and
+  active this week from a committed daily snapshot (`website/assets/usage.json`). Visitors never call
+  the collector. Downloads stay internal (`npm run metrics:downloads`).
+- Build plumbing: `PENNY_USAGE_STATS_URL` is empty by default (feature unavailable), `PENNY_USAGE_STATS=0`
+  is a hard kill, official installers take the URL from a repository variable, and the strict-egress
+  Docker profile does not allowlist the collector.
+- Privacy copy, `docs/security.md` 12c, the threat model, retention table, install guide and website
+  pages now describe the count instead of claiming there is no server or reporting at all.
+
 ## [3.0.5] - 2026-12-15
 
 **TL;DR**

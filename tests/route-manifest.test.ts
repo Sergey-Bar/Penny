@@ -88,9 +88,10 @@ describe("route manifest: declarations carry real policy", () => {
     expect(ROUTE_POLICIES["/api/quick-add"].rateLimit).toEqual({ limit: 20, windowMs: 60_000 });
   });
 
-  it("gives import and the vault their larger body limits and every other route the default", () => {
+  it("gives import, the vault and usage their own body limits and every other route the default", () => {
     const IMPORT_LIMIT = 16 * 1024 * 1024;
     const VAULT_LIMIT = 40 * 1024 * 1024 + 1024 * 1024;
+    const USAGE_LIMIT = 1024;
     const DEFAULT_LIMIT = 1024 * 1024;
     for (const [route, policy] of Object.entries(ROUTE_POLICIES)) {
       const expected =
@@ -98,7 +99,9 @@ describe("route manifest: declarations carry real policy", () => {
           ? VAULT_LIMIT
           : route.startsWith("/api/import")
             ? IMPORT_LIMIT
-            : DEFAULT_LIMIT;
+            : route === "/api/usage" || route === "/api/usage/ping"
+              ? USAGE_LIMIT
+              : DEFAULT_LIMIT;
       expect(policy.bodyLimitBytes, route).toBe(expected);
     }
   });

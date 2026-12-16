@@ -20,6 +20,9 @@ services:
       PENNY_DISABLE_CHROMIUM_SANDBOX: "1"
       # Tell the user (in the app and Telegram) when a newer release exists. Nothing is installed automatically. 0 turns it off.
       PENNY_UPDATE_CHECK: ${PENNY_UPDATE_CHECK:-1}
+      # Pseudonymous usage count: empty means unavailable; 0 hard-kills it. Official builds set it.
+      PENNY_USAGE_STATS_URL: ${PENNY_USAGE_STATS_URL:-}
+      PENNY_USAGE_STATS: ${PENNY_USAGE_STATS:-}
     volumes:
       # The database, encryption key and backups. scripts/docker/start and update move an older install's data here once.
       # The key is the Compose volume below; its real name is ${PENNY_VOLUME_NAME}.

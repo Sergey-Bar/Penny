@@ -329,6 +329,31 @@ cached per day, fetched on demand, and can be blocked by turning off egress (the
 these hosts commented out). This is why the README says the update check is not the only default
 network call.
 
+## 12c. Pseudonymous usage count
+
+`src/server/usage/stats.ts` sends at most one heartbeat per install per UTC day, and only after a
+one-time notice in the app. The first heartbeat waits until `usage_notice_seen` is set; the switch in
+Settings → Privacy writes `usage_stats=off`, and `PENNY_USAGE_STATS=0` kills the feature in the build.
+
+The payload has exactly five fields: `schema`, a random 128-bit `installId` made locally, the version,
+`install` (`desktop`/`docker`/`source`) and `firstRun`. It never contains an IP address, OS, locale,
+timezone, architecture, workspace, profile, household, accounts, transactions, amounts, names or free
+text, and the install ID is never derived from hardware, account or workspace data. The deadline is
+10 s; a failure retries no sooner than the next UTC day and keeps a one-hour in-memory guard. A failed
+send does not advance the day marker or the first-run marker.
+
+The collector is a separate self-owned Cloudflare Worker with D1 (Workers Logs and observability off,
+no `console.log` of the body, IP or headers, and edge rate limiting). It stores one pseudonymous row per
+install per UTC day as `HMAC-SHA256(installId, PEPPER)`, plus the version, install kind and first-run
+flag; no raw install ID, IP, User-Agent or request body. Rows older than 400 days are deleted by a cron
+trigger. "Reset identifier" in Settings generates a new random ID and clears the markers, breaking the
+link to past rows. The public `/v1/public` endpoint returns only rounded aggregates (floor to the nearest
+5; below 10 returns `null`) with `Cache-Control: public, max-age=300` and no hashes, versions or
+per-install rows.
+
+The collector host is not in `docker/egress/allowlist.txt`, so the strict-egress Docker profile blocks it
+by design. Offer values are unrelated to this count and are never affected by it.
+
 ## 13. Desktop self-update
 
 The Windows app installs an update only when the installer's SHA-256 is in the release's `SHA256SUMS.txt`

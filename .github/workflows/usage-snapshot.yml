@@ -1,0 +1,80 @@
+name: Usage snapshot
+
+# One snapshot per day, baked into the committed pages. Visitors never call the collector.
+on:
+  schedule:
+    - cron: "20 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: usage-snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: No summary URL configured
+        if: vars.PENNY_USAGE_SUMMARY_URL == ''
+        run: echo "::notice::PENNY_USAGE_SUMMARY_URL is empty; forks and local setups keep the last snapshot."
+
+      - name: Checkout
+        if: vars.PENNY_USAGE_SUMMARY_URL != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: vars.PENNY_USAGE_SUMMARY_URL != ''
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        if: vars.PENNY_USAGE_SUMMARY_URL != ''
+        run: npm ci --ignore-scripts
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "1"
+
+      - name: Fetch the rounded public summary
+        if: vars.PENNY_USAGE_SUMMARY_URL != ''
+        run: npm run metrics:usage
+        env:
+          PENNY_USAGE_SUMMARY_URL: ${{ vars.PENNY_USAGE_SUMMARY_URL }}
+
+      # A failed fetch leaves the previous usage.json and pages untouched (the script exits first).
+      - name: Bake the snapshot into the pages
+        if: vars.PENNY_USAGE_SUMMARY_URL != ''
+        run: npm run site:build
+
+      - name: Rebuild offers
+        if: vars.PENNY_USAGE_SUMMARY_URL != ''
+        run: python3 scripts/site/build-offers.py website
+
+      - name: Commit, or open a PR when main is protected
+        if: vars.PENNY_USAGE_SUMMARY_URL != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain -- website)" ]; then
+            echo "No snapshot change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add website
+          git commit -m "chore(site): refresh the usage snapshot"
+          if git push origin HEAD:main; then
+            exit 0
+          fi
+          git push origin HEAD:usage-snapshot --force
+          gh pr create \
+            --base main \
+            --head usage-snapshot \
+            --title "chore(site): refresh the usage snapshot" \
+            --body "Automated daily usage snapshot: website/assets/usage.json and the regenerated homepages." \
+            || echo "A usage-snapshot PR is already open."

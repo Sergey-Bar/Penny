@@ -107,6 +107,16 @@ async function start() {
     dialog.showErrorBox("Penny", `The app files are missing (${entry}). Reinstall Penny.`);
     return app.quit();
   }
+
+  // Official installers carry the usage-count collector URL from the build; forks do not.
+  let buildUsageUrl = "";
+  try {
+    const usage = JSON.parse(fs.readFileSync(path.join(serverDir, "usage-config.json"), "utf8"));
+    if (typeof usage?.url === "string") buildUsageUrl = usage.url;
+  } catch {
+    // No config: the usage count is unavailable, which is the intended local-build behavior.
+  }
+  const usageUrl = process.env.PENNY_USAGE_STATS_URL || buildUsageUrl;
   const dataDir = path.join(app.getPath("userData"), "data");
   fs.mkdirSync(dataDir, { recursive: true });
   // Phone access (Settings > Privacy) listens on the network, on a fixed port so the phone URL stays the same.
@@ -167,6 +177,7 @@ async function start() {
       PENNY_LISTEN_HOST: host,
       PENNY_RESTARTABLE: "1",
       PENNY_INSTALL: "desktop",
+      ...(usageUrl ? { PENNY_USAGE_STATS_URL: usageUrl } : {}),
       PENNY_DATA_DIR: dataDir,
       PENNY_DATABASE_URL: databaseUrl,
       PENNY_V3: "1",

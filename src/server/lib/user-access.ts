@@ -272,7 +272,9 @@ export function allowedMemberRoute(path: string, method: string, role: "viewer" 
   if (
     /^\/api\/access(\/|$)/.test(path) ||
     (path === "/api/workspaces" && method === "GET") ||
-    path === "/api/preferences"
+    path === "/api/preferences" ||
+    // Any household member may send the install heartbeat; the server gate keeps one row per day.
+    (path === "/api/usage/ping" && method === "POST")
   )
     return true;
   // The v3 PostgreSQL surface: reads for every member, writes for editors. Health is open.
