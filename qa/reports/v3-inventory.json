@@ -3391,13 +3391,13 @@
     ]
   },
   "api": {
-    "routeCount": 252,
+    "routeCount": 253,
     "methods": {
-      "GET": 169,
+      "GET": 170,
       "POST": 132,
       "DELETE": 55,
       "PATCH": 26,
-      "PUT": 21
+      "PUT": 22
     },
     "routes": [
       {
@@ -5145,6 +5145,14 @@
         "file": "src/app/api/v3/planned/act/route.ts",
         "methods": [
           "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/preferences",
+        "file": "src/app/api/v3/preferences/route.ts",
+        "methods": [
+          "GET",
+          "PUT"
         ]
       },
       {
