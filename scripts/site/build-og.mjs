@@ -21,7 +21,11 @@ const pages = (
 pages.push({ slug: "whats-new", en: { title: "What's new in Penny" } });
 
 const esc = (s) =>
-  String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 const hue = (s) => [...s].reduce((n, c) => (n * 31 + c.codePointAt(0)) % 360, 7);
 
 fs.mkdirSync(OUT, { recursive: true });
@@ -52,7 +56,9 @@ for (const page of pages) {
   <text x="80" y="560" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#ffffff" opacity=".68">Local-first, open source. Not a licensed financial service.</text>
 </svg>`;
   for (const lang of ["he", "en", "ru"]) {
-    await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(path.join(OUT, `${page.slug}-${lang}.png`));
+    await sharp(Buffer.from(svg))
+      .png({ compressionLevel: 9 })
+      .toFile(path.join(OUT, `${page.slug}-${lang}.png`));
   }
 }
 console.log(`Generated ${pages.length * 3} OG images in website/assets/og/.`);

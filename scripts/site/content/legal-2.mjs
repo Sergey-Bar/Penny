@@ -15,7 +15,7 @@ const PAGES = [
         "האתר: אפס עוגיות, אפס כלי ניתוח, אפס פרסומות.",
         "העדפות תצוגה נשמרות ב-localStorage של הדפדפן.",
         "האפליקציה: עוגיית הפעלה ועוגיית שפה, חיוניות בלבד.",
-        "אין מה למכור או לשתף, ולכן אין \"Do Not Sell\" שצריך להפעיל.",
+        'אין מה למכור או לשתף, ולכן אין "Do Not Sell" שצריך להפעיל.',
       ],
       sections: [
         {
@@ -24,7 +24,7 @@ const PAGES = [
         },
         {
           h: "האתר: אפס עוגיות",
-          html: "<p>אין עוגיות, אין פיקסלים ואין סקריפטים של צד שלישי למעט קריאה ל-GitHub API. אין באנר כי אין מה להסכים לו.</p><div class=\"table-scroll\"><table><caption>מפתחות מקומיים באתר</caption><thead><tr><th scope=\"col\">מפתח</th><th scope=\"col\">מטרה</th><th scope=\"col\">סוג</th><th scope=\"col\">משך</th></tr></thead><tbody><tr><th scope=\"row\"><code>penny.site.theme</code></th><td>ערכת נושא</td><td>localStorage</td><td>עד מחיקה</td></tr><tr><th scope=\"row\"><code>penny.site.lang</code></th><td>בחירת שפה</td><td>localStorage</td><td>עד מחיקה</td></tr><tr><th scope=\"row\"><code>penny.site.motion</code></th><td>עצירת אנימציות</td><td>localStorage</td><td>עד מחיקה</td></tr><tr><th scope=\"row\"><code>penny.site.pip.hidden</code></th><td>הסתרת פיפ לביקור</td><td>sessionStorage</td><td>עד סגירת הלשונית</td></tr><tr><th scope=\"row\"><code>penny.a11y.*</code></th><td>הגדרות נגישות באתר</td><td>localStorage</td><td>עד מחיקה</td></tr></tbody></table></div>",
+          html: '<p>אין עוגיות, אין פיקסלים ואין סקריפטים של צד שלישי למעט קריאה ל-GitHub API. אין באנר כי אין מה להסכים לו.</p><div class="table-scroll"><table><caption>מפתחות מקומיים באתר</caption><thead><tr><th scope="col">מפתח</th><th scope="col">מטרה</th><th scope="col">סוג</th><th scope="col">משך</th></tr></thead><tbody><tr><th scope="row"><code>penny.site.theme</code></th><td>ערכת נושא</td><td>localStorage</td><td>עד מחיקה</td></tr><tr><th scope="row"><code>penny.site.lang</code></th><td>בחירת שפה</td><td>localStorage</td><td>עד מחיקה</td></tr><tr><th scope="row"><code>penny.site.motion</code></th><td>עצירת אנימציות</td><td>localStorage</td><td>עד מחיקה</td></tr><tr><th scope="row"><code>penny.site.pip.hidden</code></th><td>הסתרת פיפ לביקור</td><td>sessionStorage</td><td>עד סגירת הלשונית</td></tr><tr><th scope="row"><code>penny.a11y.*</code></th><td>הגדרות נגישות באתר</td><td>localStorage</td><td>עד מחיקה</td></tr></tbody></table></div>',
         },
         {
           h: "האפליקציה",
@@ -67,7 +67,7 @@ const PAGES = [
         },
         {
           h: "Website: zero cookies",
-          html: "<p>No cookies, no pixels and no third-party scripts other than a GitHub API call. There is no banner because there is nothing to consent to.</p><div class=\"table-scroll\"><table><caption>Local keys on the site</caption><thead><tr><th scope=\"col\">Key</th><th scope=\"col\">Purpose</th><th scope=\"col\">Type</th><th scope=\"col\">Lifetime</th></tr></thead><tbody><tr><th scope=\"row\"><code>penny.site.theme</code></th><td>Theme</td><td>localStorage</td><td>Until cleared</td></tr><tr><th scope=\"row\"><code>penny.site.lang</code></th><td>Language choice</td><td>localStorage</td><td>Until cleared</td></tr><tr><th scope=\"row\"><code>penny.site.motion</code></th><td>Stop animations</td><td>localStorage</td><td>Until cleared</td></tr><tr><th scope=\"row\"><code>penny.site.pip.hidden</code></th><td>Hide Pip for this visit</td><td>sessionStorage</td><td>Until the tab closes</td></tr><tr><th scope=\"row\"><code>penny.a11y.*</code></th><td>Site accessibility settings</td><td>localStorage</td><td>Until cleared</td></tr></tbody></table></div>",
+          html: '<p>No cookies, no pixels and no third-party scripts other than a GitHub API call. There is no banner because there is nothing to consent to.</p><div class="table-scroll"><table><caption>Local keys on the site</caption><thead><tr><th scope="col">Key</th><th scope="col">Purpose</th><th scope="col">Type</th><th scope="col">Lifetime</th></tr></thead><tbody><tr><th scope="row"><code>penny.site.theme</code></th><td>Theme</td><td>localStorage</td><td>Until cleared</td></tr><tr><th scope="row"><code>penny.site.lang</code></th><td>Language choice</td><td>localStorage</td><td>Until cleared</td></tr><tr><th scope="row"><code>penny.site.motion</code></th><td>Stop animations</td><td>localStorage</td><td>Until cleared</td></tr><tr><th scope="row"><code>penny.site.pip.hidden</code></th><td>Hide Pip for this visit</td><td>sessionStorage</td><td>Until the tab closes</td></tr><tr><th scope="row"><code>penny.a11y.*</code></th><td>Site accessibility settings</td><td>localStorage</td><td>Until cleared</td></tr></tbody></table></div>',
         },
         {
           h: "The app",
@@ -110,7 +110,7 @@ const PAGES = [
         },
         {
           h: "Сайт: ноль cookie",
-          html: "<p>Нет cookie, пикселей и сторонних скриптов, кроме запроса к GitHub API. Баннера нет, потому что соглашаться не с чем.</p><div class=\"table-scroll\"><table><caption>Локальные ключи на сайте</caption><thead><tr><th scope=\"col\">Ключ</th><th scope=\"col\">Назначение</th><th scope=\"col\">Тип</th><th scope=\"col\">Срок</th></tr></thead><tbody><tr><th scope=\"row\"><code>penny.site.theme</code></th><td>Тема</td><td>localStorage</td><td>До очистки</td></tr><tr><th scope=\"row\"><code>penny.site.lang</code></th><td>Выбор языка</td><td>localStorage</td><td>До очистки</td></tr><tr><th scope=\"row\"><code>penny.site.motion</code></th><td>Остановка анимаций</td><td>localStorage</td><td>До очистки</td></tr><tr><th scope=\"row\"><code>penny.site.pip.hidden</code></th><td>Скрыть Pip на визит</td><td>sessionStorage</td><td>До закрытия вкладки</td></tr><tr><th scope=\"row\"><code>penny.a11y.*</code></th><td>Настройки доступности сайта</td><td>localStorage</td><td>До очистки</td></tr></tbody></table></div>",
+          html: '<p>Нет cookie, пикселей и сторонних скриптов, кроме запроса к GitHub API. Баннера нет, потому что соглашаться не с чем.</p><div class="table-scroll"><table><caption>Локальные ключи на сайте</caption><thead><tr><th scope="col">Ключ</th><th scope="col">Назначение</th><th scope="col">Тип</th><th scope="col">Срок</th></tr></thead><tbody><tr><th scope="row"><code>penny.site.theme</code></th><td>Тема</td><td>localStorage</td><td>До очистки</td></tr><tr><th scope="row"><code>penny.site.lang</code></th><td>Выбор языка</td><td>localStorage</td><td>До очистки</td></tr><tr><th scope="row"><code>penny.site.motion</code></th><td>Остановка анимаций</td><td>localStorage</td><td>До очистки</td></tr><tr><th scope="row"><code>penny.site.pip.hidden</code></th><td>Скрыть Pip на визит</td><td>sessionStorage</td><td>До закрытия вкладки</td></tr><tr><th scope="row"><code>penny.a11y.*</code></th><td>Настройки доступности сайта</td><td>localStorage</td><td>До очистки</td></tr></tbody></table></div>',
         },
         {
           h: "Приложение",
@@ -154,7 +154,7 @@ const PAGES = [
       sections: [
         {
           h: "קבלה והגדרות",
-          html: "<p>בשימוש באתר או באפליקציה אתם מסכימים לתנאים. אם אינכם מסכימים, אל תשתמשו. \"התוכנה\" היא קוד Penny; \"האתר\" הוא העמודים האלה; \"אנחנו\" הוא מפעיל הפרויקט היחיד.</p>",
+          html: '<p>בשימוש באתר או באפליקציה אתם מסכימים לתנאים. אם אינכם מסכימים, אל תשתמשו. "התוכנה" היא קוד Penny; "האתר" הוא העמודים האלה; "אנחנו" הוא מפעיל הפרויקט היחיד.</p>',
         },
         {
           h: "רישיון MIT וסימנים",
@@ -178,11 +178,11 @@ const PAGES = [
         },
         {
           h: "עדכונים, בטא והתקנה",
-          html: "<p>אנו עשויים לפרסם עדכונים, כולל בטא, ללא התחייבות לזמינות. קובץ ההתקנה אינו חתום בקוד; יש לאמת SHA-256 לפני הרצה. ראו <a href=\"verify.html\">אימות הורדה</a>.</p>",
+          html: '<p>אנו עשויים לפרסם עדכונים, כולל בטא, ללא התחייבות לזמינות. קובץ ההתקנה אינו חתום בקוד; יש לאמת SHA-256 לפני הרצה. ראו <a href="verify.html">אימות הורדה</a>.</p>',
         },
         {
           h: "אחריות והגבלת אחריות",
-          html: "<p>התוכנה והאתר ניתנים \"כפי שהם\", בלי אחריות מפורשת או משתמעת, כולל התאמה למטרה. במידה המרבית המותרת בחוק, לא נהיה אחראים לנזק עקיף, תוצאתי או כספי. אין הגבלה על אחריות שאינה ניתנת להגבלה, וזכויות צרכניות מחייבות נשמרות.</p>",
+          html: '<p>התוכנה והאתר ניתנים "כפי שהם", בלי אחריות מפורשת או משתמעת, כולל התאמה למטרה. במידה המרבית המותרת בחוק, לא נהיה אחראים לנזק עקיף, תוצאתי או כספי. אין הגבלה על אחריות שאינה ניתנת להגבלה, וזכויות צרכניות מחייבות נשמרות.</p>',
         },
         {
           h: "פיצוי, דין וסעיפים",
@@ -237,7 +237,7 @@ const PAGES = [
         },
         {
           h: "Updates, beta and installation",
-          html: "<p>We may publish updates, including beta, without a commitment to availability. The installer is not code-signed; verify the SHA-256 before running it. See <a href=\"verify.html\">verify a download</a>.</p>",
+          html: '<p>We may publish updates, including beta, without a commitment to availability. The installer is not code-signed; verify the SHA-256 before running it. See <a href="verify.html">verify a download</a>.</p>',
         },
         {
           h: "Warranty and liability",
@@ -296,7 +296,7 @@ const PAGES = [
         },
         {
           h: "Обновления, бета и установка",
-          html: "<p>Мы можем выпускать обновления, включая бета, без обязательства доступности. Установщик не подписан кодом; проверьте SHA-256 перед запуском. См. <a href=\"verify.html\">проверка загрузки</a>.</p>",
+          html: '<p>Мы можем выпускать обновления, включая бета, без обязательства доступности. Установщик не подписан кодом; проверьте SHA-256 перед запуском. См. <a href="verify.html">проверка загрузки</a>.</p>',
         },
         {
           h: "Гарантии и ответственность",

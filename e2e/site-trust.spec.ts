@@ -128,7 +128,12 @@ for (const path of APP_PAGES) {
 
 test("trust pages do not overflow a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const path of ["privacy.html", "privacy-rights.html", "en/privacy.html", "ru/privacy.html"]) {
+  for (const path of [
+    "privacy.html",
+    "privacy-rights.html",
+    "en/privacy.html",
+    "ru/privacy.html",
+  ]) {
     await page.goto(`/${path}`);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -147,7 +152,11 @@ test("Russian mobile menu fits and the preference labels are localized", async (
     if (!menu || !download) return null;
     const m = menu.getBoundingClientRect();
     const d = download.getBoundingClientRect();
-    return { overflow: menu.scrollWidth - menu.clientWidth, menuRight: m.right, downloadRight: d.right };
+    return {
+      overflow: menu.scrollWidth - menu.clientWidth,
+      menuRight: m.right,
+      downloadRight: d.right,
+    };
   });
   expect(box).not.toBeNull();
   expect(box!.overflow).toBeLessThanOrEqual(1);
@@ -171,17 +180,23 @@ test("Russian footer has five balanced columns", async ({ page }) => {
 
 test("Russian search labels are localized", async ({ page }) => {
   await page.goto("/ru/docs.html");
-  await expect(page.locator("[data-results-label]")).toHaveAttribute("data-results-label", "Результаты");
+  await expect(page.locator("[data-results-label]")).toHaveAttribute(
+    "data-results-label",
+    "Результаты",
+  );
   await expect(page.locator("[data-kind-term]")).toHaveAttribute("data-kind-term", "Термин");
-  await expect(page.locator("[data-docs-suggest]").first()).toHaveAttribute("data-docs-suggest", "Установить");
+  await expect(page.locator("[data-docs-suggest]").first()).toHaveAttribute(
+    "data-docs-suggest",
+    "Установить",
+  );
 });
 
 test("the language switcher never links to a missing translation", async ({ page, request }) => {
   for (const path of ["trust.html", "en/trust.html", "ru/trust.html"]) {
     await page.goto(`/${path}`);
-    const hrefs = await page.locator(".trust-lang a").evaluateAll((links) =>
-      links.map((a) => (a as HTMLAnchorElement).href),
-    );
+    const hrefs = await page
+      .locator(".trust-lang a")
+      .evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
     expect(hrefs).toHaveLength(3);
     for (const href of hrefs) {
       const res = await request.get(href);

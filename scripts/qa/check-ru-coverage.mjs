@@ -34,13 +34,11 @@ const TRUST = [
   "roadmap",
 ];
 const pages = (dir, recursive = false) =>
-  fs
-    .readdirSync(dir, { withFileTypes: true })
-    .flatMap((entry) => {
-      const full = path.join(dir, entry.name);
-      if (entry.isDirectory()) return recursive && entry.name !== "assets" ? pages(full, true) : [];
-      return entry.name.endsWith(".html") ? [path.relative(SITE, full).replaceAll("\\", "/")] : [];
-    });
+  fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) return recursive && entry.name !== "assets" ? pages(full, true) : [];
+    return entry.name.endsWith(".html") ? [path.relative(SITE, full).replaceAll("\\", "/")] : [];
+  });
 
 const he = pages(SITE).filter(
   (p) => !p.startsWith("en/") && !p.startsWith("ru/") && !/^google[^/]*\.html$/.test(p),

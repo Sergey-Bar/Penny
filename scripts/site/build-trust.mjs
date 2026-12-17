@@ -17,12 +17,25 @@ const ORIGIN = "https://sergey-bar.github.io/Penny/";
 const REPO = "https://github.com/Sergey-Bar/Penny";
 
 const LANGS = {
-  he: { prefix: "", up: "", html: "he", dir: "rtl", locale: "he_IL", name: "\u05e2\u05d1\u05e8\u05d9\u05ea" },
+  he: {
+    prefix: "",
+    up: "",
+    html: "he",
+    dir: "rtl",
+    locale: "he_IL",
+    name: "\u05e2\u05d1\u05e8\u05d9\u05ea",
+  },
   en: { prefix: "en/", up: "../", html: "en", dir: "ltr", locale: "en_US", name: "English" },
-  ru: { prefix: "ru/", up: "../", html: "ru", dir: "ltr", locale: "ru_RU", name: "\u0420\u0443\u0441\u0441\u043a\u0438\u0439" },
+  ru: {
+    prefix: "ru/",
+    up: "../",
+    html: "ru",
+    dir: "ltr",
+    locale: "ru_RU",
+    name: "\u0420\u0443\u0441\u0441\u043a\u0438\u0439",
+  },
 };
 const LANG_KEYS = Object.keys(LANGS);
-
 
 const LABEL_KEY = {
   "privacy-rights": "privacyRights",
@@ -42,7 +55,6 @@ const modules = await Promise.all(
 const PAGES = modules.flat();
 const bySlug = Object.fromEntries(PAGES.map((p) => [p.slug, p]));
 const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version;
-
 
 const esc = (s) =>
   String(s)
@@ -178,7 +190,12 @@ function footer(lang) {
   const product =
     lang === "ru"
       ? ""
-      : `<li><strong>${UI[lang].product}</strong><ul class="trust-foot-links">${["features.html", "install.html", "calculators.html", "docs.html"]
+      : `<li><strong>${UI[lang].product}</strong><ul class="trust-foot-links">${[
+          "features.html",
+          "install.html",
+          "calculators.html",
+          "docs.html",
+        ]
           .map((f) => `<li><a href="${LANGS[lang].up}${f}">${f.replace(".html", "")}</a></li>`)
           .join("")}</ul></li>`;
   const home = lang === "he" ? "./" : lang === "en" ? "./" : "../";
@@ -278,10 +295,27 @@ ${footer(lang)}
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Penny", item: homeUrl(lang) },
           ...(page.slug === "trust"
-            ? [{ "@type": "ListItem", position: 2, name: UI[lang].trust, item: canonical(lang, "trust") }]
+            ? [
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: UI[lang].trust,
+                  item: canonical(lang, "trust"),
+                },
+              ]
             : [
-                { "@type": "ListItem", position: 2, name: UI[lang].trust, item: canonical(lang, "trust") },
-                { "@type": "ListItem", position: 3, name: c.title, item: canonical(lang, page.slug) },
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: UI[lang].trust,
+                  item: canonical(lang, "trust"),
+                },
+                {
+                  "@type": "ListItem",
+                  position: 3,
+                  name: c.title,
+                  item: canonical(lang, page.slug),
+                },
               ]),
         ],
       },
@@ -301,7 +335,9 @@ const mdInline = (s) =>
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, text, href) => {
       // The changelog links repo docs and issues; on the site they must point at GitHub, not at website/docs.
-      const target = /^(https?:|#|mailto:)/.test(href) ? href : `${REPO}/blob/main/${href.replace(/^\.?\//, "")}`;
+      const target = /^(https?:|#|mailto:)/.test(href)
+        ? href
+        : `${REPO}/blob/main/${href.replace(/^\.?\//, "")}`;
       return `<a href="${target}">${text}</a>`;
     });
 function parseChangelog(md) {

@@ -24,19 +24,19 @@ const PAGES = [
         },
         {
           h: "מה אנחנו מחזיקים ומה נשאר אצלכם",
-          html: "<span id=\"choices\"></span><p>אנחנו מחזיקים רק את ספירת השימוש הפסבדונימית: HMAC של מזהה התקנה, יום, גרסה, סוג התקנה ודגל פעימה ראשונה — עד 400 יום. כל השאר, כולל תנועות, סכומים, שמות וחשבונות, נשאר במכשיר ואינו נגיש לנו.</p>",
+          html: '<span id="choices"></span><p>אנחנו מחזיקים רק את ספירת השימוש הפסבדונימית: HMAC של מזהה התקנה, יום, גרסה, סוג התקנה ודגל פעימה ראשונה — עד 400 יום. כל השאר, כולל תנועות, סכומים, שמות וחשבונות, נשאר במכשיר ואינו נגיש לנו.</p>',
         },
         {
           h: "מטריצת זכויות",
-          html: "<div class=\"table-scroll\"><table><caption>זכויות לפי דין</caption><thead><tr><th scope=\"col\">זכות</th><th scope=\"col\">GDPR/UK</th><th scope=\"col\">CCPA/CPRA</th><th scope=\"col\">ישראל</th></tr></thead><tbody><tr><th scope=\"row\">גישה</th><td>כן</td><td>כן</td><td>כן</td></tr><tr><th scope=\"row\">תיקון</th><td>כן</td><td>כן</td><td>כן</td></tr><tr><th scope=\"row\">מחיקה</th><td>כן</td><td>כן</td><td>כן</td></tr><tr><th scope=\"row\">ניוד</th><td>כן</td><td>כן</td><td>מוגבל</td></tr><tr><th scope=\"row\">התנגדות</th><td>כן</td><td>כן</td><td>כן</td></tr><tr><th scope=\"row\">ביטול הסכמה</th><td>כן</td><td>—</td><td>כן</td></tr></tbody></table></div><p>בפועל: ייצוא ומחיקה באפליקציה; כיבוי ואיפוס הספירה בהגדרות.</p>",
+          html: '<div class="table-scroll"><table><caption>זכויות לפי דין</caption><thead><tr><th scope="col">זכות</th><th scope="col">GDPR/UK</th><th scope="col">CCPA/CPRA</th><th scope="col">ישראל</th></tr></thead><tbody><tr><th scope="row">גישה</th><td>כן</td><td>כן</td><td>כן</td></tr><tr><th scope="row">תיקון</th><td>כן</td><td>כן</td><td>כן</td></tr><tr><th scope="row">מחיקה</th><td>כן</td><td>כן</td><td>כן</td></tr><tr><th scope="row">ניוד</th><td>כן</td><td>כן</td><td>מוגבל</td></tr><tr><th scope="row">התנגדות</th><td>כן</td><td>כן</td><td>כן</td></tr><tr><th scope="row">ביטול הסכמה</th><td>כן</td><td>—</td><td>כן</td></tr></tbody></table></div><p>בפועל: ייצוא ומחיקה באפליקציה; כיבוי ואיפוס הספירה בהגדרות.</p>',
         },
         {
           h: "גבולות אימות ולוחות זמנים",
-          html: "<p>המזהה פסבדונימי ואינו מקושר לחשבון, ולכן אין חיפוש לפי שם או דוא\"ל. אנחנו מגיבים תוך 30 יום (או 45 לפי CCPA) לאחר אימות סביר. אפשר להשתמש בסוכן מורשה.</p>",
+          html: '<p>המזהה פסבדונימי ואינו מקושר לחשבון, ולכן אין חיפוש לפי שם או דוא"ל. אנחנו מגיבים תוך 30 יום (או 45 לפי CCPA) לאחר אימות סביר. אפשר להשתמש בסוכן מורשה.</p>',
         },
         {
           h: "אין מכירה, שיתוף או תמריץ",
-          html: "<p>אין מכירה או שיתוף של מידע אישי, אין פרסום ממוקד, אין מידע רגיש בספירה ואין תמריץ כספי. אין צורך ב-\"Do Not Sell or Share\" באתר, אבל ההצהרה מופיעה כאן ובמדיניות.</p>",
+          html: '<p>אין מכירה או שיתוף של מידע אישי, אין פרסום ממוקד, אין מידע רגיש בספירה ואין תמריץ כספי. אין צורך ב-"Do Not Sell or Share" באתר, אבל ההצהרה מופיעה כאן ובמדיניות.</p>',
         },
         {
           h: "תלונות",
@@ -67,11 +67,11 @@ const PAGES = [
         },
         {
           h: "What we hold and what stays with you",
-          html: "<span id=\"choices\"></span><p>We hold only the pseudonymous usage count: an HMAC of the install ID, the day, version, install type and a first-run flag — for up to 400 days. Everything else, including transactions, amounts, names and accounts, stays on the device and is not accessible to us.</p>",
+          html: '<span id="choices"></span><p>We hold only the pseudonymous usage count: an HMAC of the install ID, the day, version, install type and a first-run flag — for up to 400 days. Everything else, including transactions, amounts, names and accounts, stays on the device and is not accessible to us.</p>',
         },
         {
           h: "Rights matrix",
-          html: "<div class=\"table-scroll\"><table><caption>Rights by law</caption><thead><tr><th scope=\"col\">Right</th><th scope=\"col\">GDPR/UK</th><th scope=\"col\">CCPA/CPRA</th><th scope=\"col\">Israel</th></tr></thead><tbody><tr><th scope=\"row\">Access</th><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><th scope=\"row\">Correction</th><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><th scope=\"row\">Deletion</th><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><th scope=\"row\">Portability</th><td>Yes</td><td>Yes</td><td>Limited</td></tr><tr><th scope=\"row\">Objection</th><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><th scope=\"row\">Withdraw consent</th><td>Yes</td><td>—</td><td>Yes</td></tr></tbody></table></div><p>In practice: export and delete in the app; turn off and reset the count in Settings.</p>",
+          html: '<div class="table-scroll"><table><caption>Rights by law</caption><thead><tr><th scope="col">Right</th><th scope="col">GDPR/UK</th><th scope="col">CCPA/CPRA</th><th scope="col">Israel</th></tr></thead><tbody><tr><th scope="row">Access</th><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><th scope="row">Correction</th><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><th scope="row">Deletion</th><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><th scope="row">Portability</th><td>Yes</td><td>Yes</td><td>Limited</td></tr><tr><th scope="row">Objection</th><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><th scope="row">Withdraw consent</th><td>Yes</td><td>—</td><td>Yes</td></tr></tbody></table></div><p>In practice: export and delete in the app; turn off and reset the count in Settings.</p>',
         },
         {
           h: "Verification limits and timelines",
@@ -110,11 +110,11 @@ const PAGES = [
         },
         {
           h: "Что у нас и что у вас",
-          html: "<span id=\"choices\"></span><p>У нас только псевдонимный счётчик: HMAC идентификатора установки, день, версия, тип установки и флаг первой отправки — до 400 дней. Всё остальное, включая транзакции, суммы, имена и счета, остаётся на устройстве и нам недоступно.</p>",
+          html: '<span id="choices"></span><p>У нас только псевдонимный счётчик: HMAC идентификатора установки, день, версия, тип установки и флаг первой отправки — до 400 дней. Всё остальное, включая транзакции, суммы, имена и счета, остаётся на устройстве и нам недоступно.</p>',
         },
         {
           h: "Матрица прав",
-          html: "<div class=\"table-scroll\"><table><caption>Права по закону</caption><thead><tr><th scope=\"col\">Право</th><th scope=\"col\">GDPR/UK</th><th scope=\"col\">CCPA/CPRA</th><th scope=\"col\">Израиль</th></tr></thead><tbody><tr><th scope=\"row\">Доступ</th><td>Да</td><td>Да</td><td>Да</td></tr><tr><th scope=\"row\">Исправление</th><td>Да</td><td>Да</td><td>Да</td></tr><tr><th scope=\"row\">Удаление</th><td>Да</td><td>Да</td><td>Да</td></tr><tr><th scope=\"row\">Переносимость</th><td>Да</td><td>Да</td><td>Ограничено</td></tr><tr><th scope=\"row\">Возражение</th><td>Да</td><td>Да</td><td>Да</td></tr><tr><th scope=\"row\">Отзыв согласия</th><td>Да</td><td>—</td><td>Да</td></tr></tbody></table></div><p>На практике: экспорт и удаление в приложении; отключение и сброс счётчика в настройках.</p>",
+          html: '<div class="table-scroll"><table><caption>Права по закону</caption><thead><tr><th scope="col">Право</th><th scope="col">GDPR/UK</th><th scope="col">CCPA/CPRA</th><th scope="col">Израиль</th></tr></thead><tbody><tr><th scope="row">Доступ</th><td>Да</td><td>Да</td><td>Да</td></tr><tr><th scope="row">Исправление</th><td>Да</td><td>Да</td><td>Да</td></tr><tr><th scope="row">Удаление</th><td>Да</td><td>Да</td><td>Да</td></tr><tr><th scope="row">Переносимость</th><td>Да</td><td>Да</td><td>Ограничено</td></tr><tr><th scope="row">Возражение</th><td>Да</td><td>Да</td><td>Да</td></tr><tr><th scope="row">Отзыв согласия</th><td>Да</td><td>—</td><td>Да</td></tr></tbody></table></div><p>На практике: экспорт и удаление в приложении; отключение и сброс счётчика в настройках.</p>',
         },
         {
           h: "Ограничения проверки и сроки",
@@ -154,7 +154,7 @@ const PAGES = [
       sections: [
         {
           h: "מיפוי",
-          html: "<div class=\"table-scroll\"><table><caption>ספקים</caption><thead><tr><th scope=\"col\">ספק</th><th scope=\"col\">מטרה</th><th scope=\"col\">נתונים</th><th scope=\"col\">אזור</th></tr></thead><tbody><tr><th scope=\"row\">GitHub</th><td>Pages, API, releases</td><td>IP, בקשות דפדפן</td><td>ארה\"ב / גלובלי</td></tr><tr><th scope=\"row\">Cloudflare</th><td>קולקטור ספירה, Tunnel/Access אופציונלי</td><td>HMAC מזהה, יום, גרסה</td><td>גלובלי</td></tr><tr><th scope=\"row\">ספק AI (Anthropic, OpenAI, Google, Bedrock)</th><td>שאלות אופציונליות</td><td>הטקסט שנשלח</td><td>לפי הספק</td></tr><tr><th scope=\"row\">Ollama מקומי</th><td>AI מקומי</td><td>נשאר במחשב</td><td>מקומי</td></tr><tr><th scope=\"row\">Telegram</th><td>בוט אופציונלי</td><td>הודעות הבוט</td><td>גלובלי</td></tr><tr><th scope=\"row\">Yahoo Finance, data.gov.il, הלמ\"ס</th><td>נתוני שוק</td><td>סימול/שם סדרה</td><td>גלובלי/ישראל</td></tr><tr><th scope=\"row\">ספק דמו</th><td>הדגמה ציבורית</td><td>נתוני דמו בלבד</td><td>לפי המארח</td></tr></tbody></table></div>",
+          html: '<div class="table-scroll"><table><caption>ספקים</caption><thead><tr><th scope="col">ספק</th><th scope="col">מטרה</th><th scope="col">נתונים</th><th scope="col">אזור</th></tr></thead><tbody><tr><th scope="row">GitHub</th><td>Pages, API, releases</td><td>IP, בקשות דפדפן</td><td>ארה"ב / גלובלי</td></tr><tr><th scope="row">Cloudflare</th><td>קולקטור ספירה, Tunnel/Access אופציונלי</td><td>HMAC מזהה, יום, גרסה</td><td>גלובלי</td></tr><tr><th scope="row">ספק AI (Anthropic, OpenAI, Google, Bedrock)</th><td>שאלות אופציונליות</td><td>הטקסט שנשלח</td><td>לפי הספק</td></tr><tr><th scope="row">Ollama מקומי</th><td>AI מקומי</td><td>נשאר במחשב</td><td>מקומי</td></tr><tr><th scope="row">Telegram</th><td>בוט אופציונלי</td><td>הודעות הבוט</td><td>גלובלי</td></tr><tr><th scope="row">Yahoo Finance, data.gov.il, הלמ"ס</th><td>נתוני שוק</td><td>סימול/שם סדרה</td><td>גלובלי/ישראל</td></tr><tr><th scope="row">ספק דמו</th><td>הדגמה ציבורית</td><td>נתוני דמו בלבד</td><td>לפי המארח</td></tr></tbody></table></div>',
         },
         {
           h: "העברות שיוזם המשתמש",
@@ -185,7 +185,7 @@ const PAGES = [
       sections: [
         {
           h: "Map",
-          html: "<div class=\"table-scroll\"><table><caption>Providers</caption><thead><tr><th scope=\"col\">Provider</th><th scope=\"col\">Purpose</th><th scope=\"col\">Data</th><th scope=\"col\">Region</th></tr></thead><tbody><tr><th scope=\"row\">GitHub</th><td>Pages, API, releases</td><td>IP, browser requests</td><td>US / global</td></tr><tr><th scope=\"row\">Cloudflare</th><td>Usage collector, optional Tunnel/Access</td><td>HMAC ID, day, version</td><td>Global</td></tr><tr><th scope=\"row\">AI provider (Anthropic, OpenAI, Google, Bedrock)</th><td>Optional questions</td><td>The text you send</td><td>Per provider</td></tr><tr><th scope=\"row\">Local Ollama</th><td>Local AI</td><td>Stays on the device</td><td>Local</td></tr><tr><th scope=\"row\">Telegram</th><td>Optional bot</td><td>Bot messages</td><td>Global</td></tr><tr><th scope=\"row\">Yahoo Finance, data.gov.il, CBS</th><td>Market data</td><td>Symbol/series name</td><td>Global/Israel</td></tr><tr><th scope=\"row\">Demo host</th><td>Public demo</td><td>Demo data only</td><td>Per host</td></tr></tbody></table></div>",
+          html: '<div class="table-scroll"><table><caption>Providers</caption><thead><tr><th scope="col">Provider</th><th scope="col">Purpose</th><th scope="col">Data</th><th scope="col">Region</th></tr></thead><tbody><tr><th scope="row">GitHub</th><td>Pages, API, releases</td><td>IP, browser requests</td><td>US / global</td></tr><tr><th scope="row">Cloudflare</th><td>Usage collector, optional Tunnel/Access</td><td>HMAC ID, day, version</td><td>Global</td></tr><tr><th scope="row">AI provider (Anthropic, OpenAI, Google, Bedrock)</th><td>Optional questions</td><td>The text you send</td><td>Per provider</td></tr><tr><th scope="row">Local Ollama</th><td>Local AI</td><td>Stays on the device</td><td>Local</td></tr><tr><th scope="row">Telegram</th><td>Optional bot</td><td>Bot messages</td><td>Global</td></tr><tr><th scope="row">Yahoo Finance, data.gov.il, CBS</th><td>Market data</td><td>Symbol/series name</td><td>Global/Israel</td></tr><tr><th scope="row">Demo host</th><td>Public demo</td><td>Demo data only</td><td>Per host</td></tr></tbody></table></div>',
         },
         {
           h: "User-initiated transfers",
@@ -216,7 +216,7 @@ const PAGES = [
       sections: [
         {
           h: "Карта",
-          html: "<div class=\"table-scroll\"><table><caption>Поставщики</caption><thead><tr><th scope=\"col\">Поставщик</th><th scope=\"col\">Цель</th><th scope=\"col\">Данные</th><th scope=\"col\">Регион</th></tr></thead><tbody><tr><th scope=\"row\">GitHub</th><td>Pages, API, releases</td><td>IP, запросы браузера</td><td>США / глобально</td></tr><tr><th scope=\"row\">Cloudflare</th><td>Сборщик счётчика, опционально Tunnel/Access</td><td>HMAC ID, день, версия</td><td>Глобально</td></tr><tr><th scope=\"row\">Поставщик AI (Anthropic, OpenAI, Google, Bedrock)</th><td>Необязательные вопросы</td><td>Отправленный текст</td><td>По поставщику</td></tr><tr><th scope=\"row\">Локальный Ollama</th><td>Локальный AI</td><td>Остаётся на устройстве</td><td>Локально</td></tr><tr><th scope=\"row\">Telegram</th><td>Необязательный бот</td><td>Сообщения бота</td><td>Глобально</td></tr><tr><th scope=\"row\">Yahoo Finance, data.gov.il, CBS</th><td>Рыночные данные</td><td>Символ/имя серии</td><td>Глобально/Израиль</td></tr><tr><th scope=\"row\">Хост демо</th><td>Публичное демо</td><td>Только демо-данные</td><td>По хосту</td></tr></tbody></table></div>",
+          html: '<div class="table-scroll"><table><caption>Поставщики</caption><thead><tr><th scope="col">Поставщик</th><th scope="col">Цель</th><th scope="col">Данные</th><th scope="col">Регион</th></tr></thead><tbody><tr><th scope="row">GitHub</th><td>Pages, API, releases</td><td>IP, запросы браузера</td><td>США / глобально</td></tr><tr><th scope="row">Cloudflare</th><td>Сборщик счётчика, опционально Tunnel/Access</td><td>HMAC ID, день, версия</td><td>Глобально</td></tr><tr><th scope="row">Поставщик AI (Anthropic, OpenAI, Google, Bedrock)</th><td>Необязательные вопросы</td><td>Отправленный текст</td><td>По поставщику</td></tr><tr><th scope="row">Локальный Ollama</th><td>Локальный AI</td><td>Остаётся на устройстве</td><td>Локально</td></tr><tr><th scope="row">Telegram</th><td>Необязательный бот</td><td>Сообщения бота</td><td>Глобально</td></tr><tr><th scope="row">Yahoo Finance, data.gov.il, CBS</th><td>Рыночные данные</td><td>Символ/имя серии</td><td>Глобально/Израиль</td></tr><tr><th scope="row">Хост демо</th><td>Публичное демо</td><td>Только демо-данные</td><td>По хосту</td></tr></tbody></table></div>',
         },
         {
           h: "Передачи по инициативе пользователя",
@@ -256,15 +256,15 @@ const PAGES = [
         },
         {
           h: "טענה, ראיה, בדיקה",
-          html: "<div class=\"table-scroll\"><table><caption>ראיות</caption><thead><tr><th scope=\"col\">טענה</th><th scope=\"col\">ראיה</th><th scope=\"col\">נבדק</th></tr></thead><tbody><tr><th scope=\"row\">בלי אנליטיקה</th><td>אין סקריפטים חיצוניים; בדיקת רשת</td><td>2026-12-16</td></tr><tr><th scope=\"row\">קוד פתוח</th><td><a href=\"https://github.com/Sergey-Bar/Penny\">GitHub</a></td><td>2026-12-16</td></tr><tr><th scope=\"row\">הורדות חתומות</th><td>SHA256SUMS, SLSA, SBOM</td><td>2026-12-16</td></tr><tr><th scope=\"row\">ספירה בת 5 שדות</th><td>CHANGELOG + קוד</td><td>2026-12-16</td></tr></tbody></table></div>",
+          html: '<div class="table-scroll"><table><caption>ראיות</caption><thead><tr><th scope="col">טענה</th><th scope="col">ראיה</th><th scope="col">נבדק</th></tr></thead><tbody><tr><th scope="row">בלי אנליטיקה</th><td>אין סקריפטים חיצוניים; בדיקת רשת</td><td>2026-12-16</td></tr><tr><th scope="row">קוד פתוח</th><td><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></td><td>2026-12-16</td></tr><tr><th scope="row">הורדות חתומות</th><td>SHA256SUMS, SLSA, SBOM</td><td>2026-12-16</td></tr><tr><th scope="row">ספירה בת 5 שדות</th><td>CHANGELOG + קוד</td><td>2026-12-16</td></tr></tbody></table></div>',
         },
         {
           h: "כל המדיניות",
-          html: "<ul><li><a href=\"privacy.html\">פרטיות</a> · <a href=\"cookies.html\">עוגיות</a> · <a href=\"terms.html\">תנאים</a> · <a href=\"disclaimer.html\">מעמד משפטי</a></li><li><a href=\"risk.html\">סיכונים</a> · <a href=\"security.html\">אבטחה</a> · <a href=\"accessibility.html\">נגישות</a></li><li><a href=\"privacy-rights.html\">זכויות פרטיות</a> · <a href=\"subprocessors.html\">ספקי משנה</a> · <a href=\"licenses.html\">רישיונות</a></li></ul>",
+          html: '<ul><li><a href="privacy.html">פרטיות</a> · <a href="cookies.html">עוגיות</a> · <a href="terms.html">תנאים</a> · <a href="disclaimer.html">מעמד משפטי</a></li><li><a href="risk.html">סיכונים</a> · <a href="security.html">אבטחה</a> · <a href="accessibility.html">נגישות</a></li><li><a href="privacy-rights.html">זכויות פרטיות</a> · <a href="subprocessors.html">ספקי משנה</a> · <a href="licenses.html">רישיונות</a></li></ul>',
         },
         {
           h: "אימות ואירוח",
-          html: "<p>האתר ב-GitHub Pages ללא כותרות אבטחה מתקדמות; זו מגבלה מוצהרת. הורדות ניתנות לאימות ב-<a href=\"verify.html\">עמוד האימות</a>. <code>security.txt</code> מפרסם את ערוץ הדיווח.</p>",
+          html: '<p>האתר ב-GitHub Pages ללא כותרות אבטחה מתקדמות; זו מגבלה מוצהרת. הורדות ניתנות לאימות ב-<a href="verify.html">עמוד האימות</a>. <code>security.txt</code> מפרסם את ערוץ הדיווח.</p>',
         },
         {
           h: "מה אנחנו לא טוענים",
@@ -295,15 +295,15 @@ const PAGES = [
         },
         {
           h: "Claim, evidence, checked",
-          html: "<div class=\"table-scroll\"><table><caption>Evidence</caption><thead><tr><th scope=\"col\">Claim</th><th scope=\"col\">Evidence</th><th scope=\"col\">Checked</th></tr></thead><tbody><tr><th scope=\"row\">No analytics</th><td>No third-party scripts; network check</td><td>2026-12-16</td></tr><tr><th scope=\"row\">Open source</th><td><a href=\"https://github.com/Sergey-Bar/Penny\">GitHub</a></td><td>2026-12-16</td></tr><tr><th scope=\"row\">Signed downloads</th><td>SHA256SUMS, SLSA, SBOM</td><td>2026-12-16</td></tr><tr><th scope=\"row\">Five-field count</th><td>CHANGELOG + code</td><td>2026-12-16</td></tr></tbody></table></div>",
+          html: '<div class="table-scroll"><table><caption>Evidence</caption><thead><tr><th scope="col">Claim</th><th scope="col">Evidence</th><th scope="col">Checked</th></tr></thead><tbody><tr><th scope="row">No analytics</th><td>No third-party scripts; network check</td><td>2026-12-16</td></tr><tr><th scope="row">Open source</th><td><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></td><td>2026-12-16</td></tr><tr><th scope="row">Signed downloads</th><td>SHA256SUMS, SLSA, SBOM</td><td>2026-12-16</td></tr><tr><th scope="row">Five-field count</th><td>CHANGELOG + code</td><td>2026-12-16</td></tr></tbody></table></div>',
         },
         {
           h: "All policies",
-          html: "<ul><li><a href=\"privacy.html\">Privacy</a> · <a href=\"cookies.html\">Cookies</a> · <a href=\"terms.html\">Terms</a> · <a href=\"disclaimer.html\">Legal status</a></li><li><a href=\"risk.html\">Risk</a> · <a href=\"security.html\">Security</a> · <a href=\"accessibility.html\">Accessibility</a></li><li><a href=\"privacy-rights.html\">Privacy rights</a> · <a href=\"subprocessors.html\">Subprocessors</a> · <a href=\"licenses.html\">Licenses</a></li></ul>",
+          html: '<ul><li><a href="privacy.html">Privacy</a> · <a href="cookies.html">Cookies</a> · <a href="terms.html">Terms</a> · <a href="disclaimer.html">Legal status</a></li><li><a href="risk.html">Risk</a> · <a href="security.html">Security</a> · <a href="accessibility.html">Accessibility</a></li><li><a href="privacy-rights.html">Privacy rights</a> · <a href="subprocessors.html">Subprocessors</a> · <a href="licenses.html">Licenses</a></li></ul>',
         },
         {
           h: "Verification and hosting",
-          html: "<p>The site is on GitHub Pages without advanced security headers; this is a disclosed limitation. Downloads can be verified on the <a href=\"verify.html\">verify page</a>. <code>security.txt</code> publishes the reporting channel.</p>",
+          html: '<p>The site is on GitHub Pages without advanced security headers; this is a disclosed limitation. Downloads can be verified on the <a href="verify.html">verify page</a>. <code>security.txt</code> publishes the reporting channel.</p>',
         },
         {
           h: "What we do not claim",
@@ -334,15 +334,15 @@ const PAGES = [
         },
         {
           h: "Утверждение, доказательство, проверка",
-          html: "<div class=\"table-scroll\"><table><caption>Доказательства</caption><thead><tr><th scope=\"col\">Утверждение</th><th scope=\"col\">Доказательство</th><th scope=\"col\">Проверено</th></tr></thead><tbody><tr><th scope=\"row\">Без аналитики</th><td>Нет сторонних скриптов; проверка сети</td><td>2026-12-16</td></tr><tr><th scope=\"row\">Открытый код</th><td><a href=\"https://github.com/Sergey-Bar/Penny\">GitHub</a></td><td>2026-12-16</td></tr><tr><th scope=\"row\">Подписанные загрузки</th><td>SHA256SUMS, SLSA, SBOM</td><td>2026-12-16</td></tr><tr><th scope=\"row\">Счётчик из пяти полей</th><td>CHANGELOG + код</td><td>2026-12-16</td></tr></tbody></table></div>",
+          html: '<div class="table-scroll"><table><caption>Доказательства</caption><thead><tr><th scope="col">Утверждение</th><th scope="col">Доказательство</th><th scope="col">Проверено</th></tr></thead><tbody><tr><th scope="row">Без аналитики</th><td>Нет сторонних скриптов; проверка сети</td><td>2026-12-16</td></tr><tr><th scope="row">Открытый код</th><td><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></td><td>2026-12-16</td></tr><tr><th scope="row">Подписанные загрузки</th><td>SHA256SUMS, SLSA, SBOM</td><td>2026-12-16</td></tr><tr><th scope="row">Счётчик из пяти полей</th><td>CHANGELOG + код</td><td>2026-12-16</td></tr></tbody></table></div>',
         },
         {
           h: "Все политики",
-          html: "<ul><li><a href=\"privacy.html\">Конфиденциальность</a> · <a href=\"cookies.html\">Cookie</a> · <a href=\"terms.html\">Условия</a> · <a href=\"disclaimer.html\">Правовой статус</a></li><li><a href=\"risk.html\">Риски</a> · <a href=\"security.html\">Безопасность</a> · <a href=\"accessibility.html\">Доступность</a></li><li><a href=\"privacy-rights.html\">Права</a> · <a href=\"subprocessors.html\">Субпроцессоры</a> · <a href=\"licenses.html\">Лицензии</a></li></ul>",
+          html: '<ul><li><a href="privacy.html">Конфиденциальность</a> · <a href="cookies.html">Cookie</a> · <a href="terms.html">Условия</a> · <a href="disclaimer.html">Правовой статус</a></li><li><a href="risk.html">Риски</a> · <a href="security.html">Безопасность</a> · <a href="accessibility.html">Доступность</a></li><li><a href="privacy-rights.html">Права</a> · <a href="subprocessors.html">Субпроцессоры</a> · <a href="licenses.html">Лицензии</a></li></ul>',
         },
         {
           h: "Проверка и хостинг",
-          html: "<p>Сайт на GitHub Pages без расширенных заголовков безопасности; это раскрытое ограничение. Загрузки можно проверить на <a href=\"verify.html\">странице проверки</a>. <code>security.txt</code> публикует канал сообщений.</p>",
+          html: '<p>Сайт на GitHub Pages без расширенных заголовков безопасности; это раскрытое ограничение. Загрузки можно проверить на <a href="verify.html">странице проверки</a>. <code>security.txt</code> публикует канал сообщений.</p>',
         },
         {
           h: "Чего мы не заявляем",

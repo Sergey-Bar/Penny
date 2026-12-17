@@ -57,7 +57,8 @@ for (const slug of REQUIRED) {
     if (!og.startsWith(ORIGIN) || !fs.existsSync(path.join(SITE, og.slice(ORIGIN.length))))
       problems.push(`${rel}: og:image is missing`);
     for (const hreflang of ["he", "en", "ru", "x-default"])
-      if (!html.includes(`hreflang="${hreflang}"`)) problems.push(`${rel}: no hreflang=${hreflang}`);
+      if (!html.includes(`hreflang="${hreflang}"`))
+        problems.push(`${rel}: no hreflang=${hreflang}`);
     if (!html.includes(`"@type":"${"WebPage"}"`) && !html.includes('"@type":"CollectionPage"'))
       problems.push(`${rel}: no WebPage JSON-LD`);
     if (!html.includes('"dateModified"')) problems.push(`${rel}: no dateModified`);

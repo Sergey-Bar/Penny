@@ -18,13 +18,21 @@ const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const SITE = path.join(ROOT, "website");
 
 const RULES = [
-  { name: "anonymous for the install ID", re: /\banonymous\b/gi, allow: /semi-anonymous|pseudonymous/i },
+  {
+    name: "anonymous for the install ID",
+    re: /\banonymous\b/gi,
+    allow: /semi-anonymous|pseudonymous/i,
+  },
   { name: "אנונימי for the install ID", re: /אנונימי/g, allow: /למחצה/ },
   { name: "bank-grade", re: /\bbank[-\s]?grade\b/gi },
   { name: "military-grade", re: /\bmilitary[-\s]?grade\b/gi },
   { name: "end-to-end encrypted", re: /\bend[-\s]to[-\s]end\b[^.]{0,20}\bencrypt/gi },
   { name: "GDPR compliant", re: /\bGDPR[-\s]?compliant\b/gi },
-  { name: "ISO 27001 certification", re: /\bISO[-\s]?27001\b/gi, allow: /not|no |never|אין|לא|не /i },
+  {
+    name: "ISO 27001 certification",
+    re: /\bISO[-\s]?27001\b/gi,
+    allow: /not|no |never|אין|לא|не /i,
+  },
   { name: "certified compliant", re: /\bcertified\b[^.]{0,20}\b(compliant|secure|GDPR)\b/gi },
   { name: "guaranteed returns", re: /\bguarantee(d)?\b[^.]{0,20}\b(returns?|profit|results?)\b/gi },
   { name: "risk-free", re: /\brisk[-\s]?free\b/gi },
@@ -32,9 +40,20 @@ const RULES = [
   { name: "we keep your money safe", re: /\bwe (keep|protect) your (money|funds) safe\b/gi },
   { name: "your money is insured", re: /\byour (money|funds) (is|are) insured\b/gi },
   // These are only risky when said about Penny itself; competitor copy and "consult a licensed adviser" are fine.
-  { name: "Penny as an open banking provider", re: /\bopen[-\s]?banking provider\b/gi, aboutPenny: true },
-  { name: "Penny as a licensed service", re: /\b(Penny|we|our project)\b[^.]{0,40}\b(licensed|regulated)\b/gi, allow: /not|no |never|without|forbidden|presenting|אינו|לא|не |без/i },
-  { name: "financial advisor", re: /\b(Penny|we)\b[^.]{0,30}\b(financial advisor|portfolio manager)\b/gi },
+  {
+    name: "Penny as an open banking provider",
+    re: /\bopen[-\s]?banking provider\b/gi,
+    aboutPenny: true,
+  },
+  {
+    name: "Penny as a licensed service",
+    re: /\b(Penny|we|our project)\b[^.]{0,40}\b(licensed|regulated)\b/gi,
+    allow: /not|no |never|without|forbidden|presenting|אינו|לא|не |без/i,
+  },
+  {
+    name: "financial advisor",
+    re: /\b(Penny|we)\b[^.]{0,30}\b(financial advisor|portfolio manager)\b/gi,
+  },
 ];
 
 const NEGATORS =

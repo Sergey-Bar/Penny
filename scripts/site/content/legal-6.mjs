@@ -32,11 +32,11 @@ const PAGES = [
         },
         {
           h: "שפות",
-          html: "<p>האתר זמין בעברית, אנגלית ורוסית. עמודי התוכן והמחשבונים תורגמו לרוסית בעזרת כלי תרגום, עם הערת \"תרגום אוטומטי\" בכל עמוד; עברית ואנגלית נכתבות ביד. סקירה אנושית של המונחים הפיננסיים ברוסית נמשכת.</p>",
+          html: '<p>האתר זמין בעברית, אנגלית ורוסית. עמודי התוכן והמחשבונים תורגמו לרוסית בעזרת כלי תרגום, עם הערת "תרגום אוטומטי" בכל עמוד; עברית ואנגלית נכתבות ביד. סקירה אנושית של המונחים הפיננסיים ברוסית נמשכת.</p>',
         },
         {
           h: "איך מאמתים",
-          html: "<p>קוד המקור ב-<a href=\"https://github.com/Sergey-Bar/Penny\">GitHub</a>, הגרסאות עם חתימות, והראיות מרוכזות ב<a href=\"trust.html\">מרכז האמון</a>. אם טענה חסרה מקור, אפשר לפתוח תקלה.</p>",
+          html: '<p>קוד המקור ב-<a href="https://github.com/Sergey-Bar/Penny">GitHub</a>, הגרסאות עם חתימות, והראיות מרוכזות ב<a href="trust.html">מרכז האמון</a>. אם טענה חסרה מקור, אפשר לפתוח תקלה.</p>',
         },
         {
           h: "מה זה אומר בשבילכם",
@@ -71,11 +71,11 @@ const PAGES = [
         },
         {
           h: "Languages",
-          html: "<p>The site is available in Hebrew, English and Russian. Product and calculator pages were translated with a translation service and carry an \"automatic translation\" note on every page; Hebrew and English are written by hand. Human review of the Russian financial terms is ongoing.</p>",
+          html: '<p>The site is available in Hebrew, English and Russian. Product and calculator pages were translated with a translation service and carry an "automatic translation" note on every page; Hebrew and English are written by hand. Human review of the Russian financial terms is ongoing.</p>',
         },
         {
           h: "How to verify",
-          html: "<p>Source code on <a href=\"https://github.com/Sergey-Bar/Penny\">GitHub</a>, signed releases, and evidence collected in the <a href=\"trust.html\">trust center</a>. If a claim lacks a source, open an issue.</p>",
+          html: '<p>Source code on <a href="https://github.com/Sergey-Bar/Penny">GitHub</a>, signed releases, and evidence collected in the <a href="trust.html">trust center</a>. If a claim lacks a source, open an issue.</p>',
         },
         {
           h: "What this means for you",
@@ -114,7 +114,7 @@ const PAGES = [
         },
         {
           h: "Как проверить",
-          html: "<p>Исходный код на <a href=\"https://github.com/Sergey-Bar/Penny\">GitHub</a>, подписанные выпуски и доказательства в <a href=\"trust.html\">центре доверия</a>. Если у утверждения нет источника, откройте issue.</p>",
+          html: '<p>Исходный код на <a href="https://github.com/Sergey-Bar/Penny">GitHub</a>, подписанные выпуски и доказательства в <a href="trust.html">центре доверия</a>. Если у утверждения нет источника, откройте issue.</p>',
         },
         {
           h: "Что это значит для вас",
@@ -254,7 +254,7 @@ const PAGES = [
       title: "מצב השירות",
       desc: "ל-Penny אין שירות מרכזי. מה יכול להיכשל: GitHub, הדמו, בדיקת עדכון, נתוני שוק, AI וטלגרם. בלי SLA.",
       h1: "מצב השירות",
-      lead: "ל-Penny אין שרת מרכזי שמחזיק את הנתונים שלכם. לכן אין \"מצב מערכת\" אחד, אבל יש תלויות חיצוניות שאפשר לבדוק.",
+      lead: 'ל-Penny אין שרת מרכזי שמחזיק את הנתונים שלכם. לכן אין "מצב מערכת" אחד, אבל יש תלויות חיצוניות שאפשר לבדוק.',
       short: [
         "אין שירות מרכזי ואין מסד נתונים שלנו.",
         "GitHub מארח את האתר וההורדות.",
@@ -362,11 +362,11 @@ const PAGES = [
     "1.0",
     {
       title: "מחיר",
-      desc: "Penny חינמית: 0 ש\"ח, רישיון MIT, בלי מנוי. עלויות אופציונליות: AI בענן, אחסון, חשמל. אין עלויות נסתרות.",
+      desc: 'Penny חינמית: 0 ש"ח, רישיון MIT, בלי מנוי. עלויות אופציונליות: AI בענן, אחסון, חשמל. אין עלויות נסתרות.',
       h1: "מחיר",
       lead: "Penny עצמה חינמית. אין מנוי ואין תשלום חובה. יש עלויות אופציונליות של ספקים חיצוניים.",
       short: [
-        "התוכנה: 0 ש\"ח, רישיון MIT.",
+        'התוכנה: 0 ש"ח, רישיון MIT.',
         "אין מנוי, אין תשלום חובה ואין נעילה.",
         "AI בענן, אחסון וגיבוי ענן — בתשלום הספק.",
         "קישורי שותפים מסומנים ולא משפיעים על דירוג.",
@@ -492,7 +492,7 @@ const PAGES = [
         },
         {
           h: "3. חתימה ו-provenance",
-          html: "<pre><code>gh attestation verify FILE --repo Sergey-Bar/Penny</code></pre><p>אם החתימה או ה-provenance לא מתאימים, אל תריצו. פרטים ב-<a href=\"security.html\">מדיניות האבטחה</a>.</p>",
+          html: '<pre><code>gh attestation verify FILE --repo Sergey-Bar/Penny</code></pre><p>אם החתימה או ה-provenance לא מתאימים, אל תריצו. פרטים ב-<a href="security.html">מדיניות האבטחה</a>.</p>',
         },
         {
           h: "4. SBOM",
@@ -527,7 +527,7 @@ const PAGES = [
         },
         {
           h: "3. Signature and provenance",
-          html: "<pre><code>gh attestation verify FILE --repo Sergey-Bar/Penny</code></pre><p>If the signature or provenance does not match, do not run it. Details in the <a href=\"security.html\">security policy</a>.</p>",
+          html: '<pre><code>gh attestation verify FILE --repo Sergey-Bar/Penny</code></pre><p>If the signature or provenance does not match, do not run it. Details in the <a href="security.html">security policy</a>.</p>',
         },
         {
           h: "4. SBOM",
@@ -562,7 +562,7 @@ const PAGES = [
         },
         {
           h: "3. Подпись и provenance",
-          html: "<pre><code>gh attestation verify FILE --repo Sergey-Bar/Penny</code></pre><p>Если подпись или provenance не совпадают, не запускайте. Подробности — в <a href=\"security.html\">политике безопасности</a>.</p>",
+          html: '<pre><code>gh attestation verify FILE --repo Sergey-Bar/Penny</code></pre><p>Если подпись или provenance не совпадают, не запускайте. Подробности — в <a href="security.html">политике безопасности</a>.</p>',
         },
         {
           h: "4. SBOM",
@@ -704,7 +704,7 @@ const PAGES = [
         },
         {
           h: "מה נשלח",
-          html: "<p>גרסאות שפורסמו מתועדות ב<a href=\"whats-new.html\">מה חדש</a> וב-CHANGELOG.md. אין הבטחה שגרסה עתידית תגיע.</p>",
+          html: '<p>גרסאות שפורסמו מתועדות ב<a href="whats-new.html">מה חדש</a> וב-CHANGELOG.md. אין הבטחה שגרסה עתידית תגיע.</p>',
         },
         {
           h: "מה לא נעשה בלי רישיון",
@@ -743,7 +743,7 @@ const PAGES = [
         },
         {
           h: "Shipped",
-          html: "<p>Released versions are documented in <a href=\"whats-new.html\">What's new</a> and CHANGELOG.md. There is no promise that a future version will ship.</p>",
+          html: '<p>Released versions are documented in <a href="whats-new.html">What\'s new</a> and CHANGELOG.md. There is no promise that a future version will ship.</p>',
         },
         {
           h: "Not doing without a licence",
@@ -782,7 +782,7 @@ const PAGES = [
         },
         {
           h: "Выпущено",
-          html: "<p>Выпущенные версии описаны в <a href=\"whats-new.html\">Что нового</a> и CHANGELOG.md. Обещания будущего выпуска нет.</p>",
+          html: '<p>Выпущенные версии описаны в <a href="whats-new.html">Что нового</a> и CHANGELOG.md. Обещания будущего выпуска нет.</p>',
         },
         {
           h: "Не делаем без лицензии",

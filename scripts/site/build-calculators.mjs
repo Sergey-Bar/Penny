@@ -295,7 +295,9 @@ function pageHtml(c, locale, defined) {
     : (c.docs ?? [])
         .map((slug) => {
           const doc = docBySlug[slug];
-          return doc ? `<a href="${pagePrefix}/docs-${slug}.html">${esc(doc[locale].title)}</a>` : "";
+          return doc
+            ? `<a href="${pagePrefix}/docs-${slug}.html">${esc(doc[locale].title)}</a>`
+            : "";
         })
         .join(" · ");
   const asOf = defined.appDef?.asOf ?? AS_OF;
@@ -426,7 +428,9 @@ function pageHtml(c, locale, defined) {
       ? `<p class="calc-docs">${(c.docs ?? [])
           .map((slug) => {
             const doc = docBySlug[slug];
-            return doc ? `<a href="${pagePrefix}/docs-${slug}.html">${esc(doc[locale].title)}</a>` : "";
+            return doc
+              ? `<a href="${pagePrefix}/docs-${slug}.html">${esc(doc[locale].title)}</a>`
+              : "";
           })
           .join("")}</p>`
       : ""

@@ -22,7 +22,7 @@ const walk = (dir) =>
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) return SKIP_DIRS.has(entry.name) ? [] : walk(full);
     return entry.name.endsWith(".html") ? [full] : [];
-});
+  });
 
 const cache = new Map();
 const read = (file) => {
@@ -37,7 +37,16 @@ const isFile = (file) => {
   }
 };
 
-const JS_TABS = new Set(["overview", "guides", "reference", "answers", "learn", "glossary", "search", "quick"]);
+const JS_TABS = new Set([
+  "overview",
+  "guides",
+  "reference",
+  "answers",
+  "learn",
+  "glossary",
+  "search",
+  "quick",
+]);
 const anchors = (html) => ({
   ids: [...html.matchAll(/\sid=["']([^"']+)["']/g)].map((m) => m[1]),
   calc: [...html.matchAll(/\sdata-calc-panel=["']([^"']+)["']/g)].map((m) => m[1]),
@@ -67,9 +76,7 @@ function resolveUrl(raw, fromFile) {
 
   const [beforeHash, rawHash = ""] = url.split("#");
   const [clean] = beforeHash.split("?");
-  let target = absolute
-    ? path.join(SITE, clean)
-    : path.resolve(path.dirname(fromFile), clean);
+  let target = absolute ? path.join(SITE, clean) : path.resolve(path.dirname(fromFile), clean);
   if (!target.startsWith(SITE)) return { outside: raw };
   if (clean === "" || clean.endsWith("/")) target = path.join(target, "index.html");
   return { target, hash: rawHash ? decodeURIComponent(rawHash) : "" };
@@ -99,7 +106,9 @@ for (const file of files) {
       continue;
     }
     if (!isFile(resolved.target)) {
-      problems.push(`${rel}: missing ${raw} -> ${path.relative(SITE, resolved.target).replaceAll("\\", "/")}`);
+      problems.push(
+        `${rel}: missing ${raw} -> ${path.relative(SITE, resolved.target).replaceAll("\\", "/")}`,
+      );
       continue;
     }
     if (resolved.hash && resolved.target.endsWith(".html")) {
@@ -110,14 +119,18 @@ for (const file of files) {
         target.calc.includes(resolved.hash) ||
         (isDocs(resolved.target) && JS_TABS.has(resolved.hash));
       if (!known)
-        problems.push(`${rel}: ${raw} has no #${resolved.hash} in ${path.relative(SITE, resolved.target)}`);
+        problems.push(
+          `${rel}: ${raw} has no #${resolved.hash} in ${path.relative(SITE, resolved.target)}`,
+        );
     }
   }
 }
 
 if (problems.length) {
   for (const problem of problems) console.error(`check:links: ${problem}`);
-  console.error(`check:links: ${problems.length} broken internal link(s) across ${files.length} pages.`);
+  console.error(
+    `check:links: ${problems.length} broken internal link(s) across ${files.length} pages.`,
+  );
   process.exit(1);
 }
 console.log(`check:links: ${files.length} pages, every local link and fragment resolves.`);

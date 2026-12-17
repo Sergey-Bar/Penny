@@ -41,7 +41,9 @@ const FORCE = new Set([
 
 const rawCache = fs.existsSync(CACHE_FILE) ? JSON.parse(fs.readFileSync(CACHE_FILE, "utf8")) : {};
 // Cache keys are line-ending-normalized so a CRLF checkout and an LF checkout share the same translations.
-const cache = Object.fromEntries(Object.entries(rawCache).map(([k, v]) => [k.replace(/\r\n?/g, "\n"), v]));
+const cache = Object.fromEntries(
+  Object.entries(rawCache).map(([k, v]) => [k.replace(/\r\n?/g, "\n"), v]),
+);
 const { CALCULATORS } = await import(new URL("./content/calculators.mjs", import.meta.url).href);
 const CALC_SLUG = Object.fromEntries(CALCULATORS.map((c) => [c.id, c.slug]));
 const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -90,7 +92,11 @@ const shouldTranslateAttr = (name, value, tag) => {
     return k === "description" || META_TEXT.has(k);
   }
   if (name.startsWith("data-")) {
-    if (/^data-(?:calc-target|default|src|href|id|key|type|lang|theme|panel|field|out|live|count|count-suffix|reveal|hub|variant|live|tests-open)$/.test(name))
+    if (
+      /^data-(?:calc-target|default|src|href|id|key|type|lang|theme|panel|field|out|live|count|count-suffix|reveal|hub|variant|live|tests-open)$/.test(
+        name,
+      )
+    )
       return false;
     return value.length > 12 && /\s/.test(value.trim());
   }
@@ -169,7 +175,9 @@ async function fetchBatch(texts) {
 async function translate(segs) {
   const missing = [...new Set(segs.map((s) => s.core).filter((core) => !(core in cache)))];
   if (missing.length && !FETCH) {
-    console.warn(`translate: ${missing.length} segment(s) missing from the cache; keeping the English text for this build`);
+    console.warn(
+      `translate: ${missing.length} segment(s) missing from the cache; keeping the English text for this build`,
+    );
     for (const core of missing) {
       console.warn(`translate: missing -> ${JSON.stringify(core.slice(0, 160))}`);
       cache[core] = core;
@@ -261,7 +269,10 @@ function finish(html, rel, blocks) {
     /(<div class="foot-brand">[\s\S]*?)<a [^>]*hreflang="he"[^>]*>עברית<\/a>/,
     (_m, pre) => `${pre}<a href="${enHref}" hreflang="en" lang="en">English</a>`,
   );
-  out = out.replace(/<meta property="og:locale" content="[^"]*">/, '<meta property="og:locale" content="ru_RU">');
+  out = out.replace(
+    /<meta property="og:locale" content="[^"]*">/,
+    '<meta property="og:locale" content="ru_RU">',
+  );
   out = out.replaceAll('data-kind-reference="Ссылка"', 'data-kind-reference="Справочник"');
   out = out.replaceAll('data-kind-term="Срок"', 'data-kind-term="Термин"');
   out = out.replace(
@@ -288,10 +299,13 @@ function finish(html, rel, blocks) {
     ["en", relEn],
     ["ru", relRu],
   ])
-    out = out.replace(new RegExp(`(<a[^>]*data-lang="${lang}"[^>]*href=")[^"]*(")`, "g"), `$1${href}$2`);
+    out = out.replace(
+      new RegExp(`(<a[^>]*data-lang="${lang}"[^>]*href=")[^"]*(")`, "g"),
+      `$1${href}$2`,
+    );
   out = out.replace(/(<a[^>]*data-lang="(?:he|en|ru)"[^>]*?) aria-current="true"/g, "$1");
   out = out.replace(/(<a[^>]*data-lang="ru"[^>]*?)(>)/g, '$1 aria-current="true"$2');
-  out = out.replace(/<span data-lang-value>[^<]*<\/span>/g, '<span data-lang-value>Русский</span>');
+  out = out.replace(/<span data-lang-value>[^<]*<\/span>/g, "<span data-lang-value>Русский</span>");
   out = out.replaceAll('data-locale="en"', 'data-locale="ru"');
   // The Russian catalogue is a concise page; deep links go straight to the translated calculator.
   const calcPrefix = `${"../".repeat(depth)}calculators/`;
@@ -304,9 +318,9 @@ function finish(html, rel, blocks) {
   return restore(out, blocks);
 }
 
-const files = walk(EN).filter(
-  (rel) => !ONLY || rel === ONLY,
-).filter((rel) => !MATCH || MATCH.test(rel));
+const files = walk(EN)
+  .filter((rel) => !ONLY || rel === ONLY)
+  .filter((rel) => !MATCH || MATCH.test(rel));
 let done = 0;
 for (const rel of files) {
   const target = path.join(SITE, "ru", rel);
@@ -339,23 +353,35 @@ for (const rel of allRu) {
   const ru = ruUrl(rel);
   if (!locs.has(ru)) {
     const alt = ["he", "en", "ru"]
-      .map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${l === "he" ? heUrl(rel) : l === "en" ? enUrl(rel) : ru}"/>\n`)
+      .map(
+        (l) =>
+          `    <xhtml:link rel="alternate" hreflang="${l}" href="${l === "he" ? heUrl(rel) : l === "en" ? enUrl(rel) : ru}"/>\n`,
+      )
       .join("");
-    sitemap = sitemap.replace("</urlset>", `  <url>\n    <loc>${ru}</loc>\n    <lastmod>2026-12-16</lastmod>\n${alt}  </url>\n</urlset>`);
+    sitemap = sitemap.replace(
+      "</urlset>",
+      `  <url>\n    <loc>${ru}</loc>\n    <lastmod>2026-12-16</lastmod>\n${alt}  </url>\n</urlset>`,
+    );
     locs.add(ru);
   }
   for (const loc of [heUrl(rel), enUrl(rel)]) {
     const re = new RegExp(`(<url>\\s*<loc>${escRe(loc)}</loc>[\\s\\S]*?)(\\s*</url>)`);
     const block = sitemap.match(re)?.[0] ?? "";
     if (block && !block.includes(`hreflang="ru" href="${ru}"`))
-      sitemap = sitemap.replace(re, `$1\n    <xhtml:link rel="alternate" hreflang="ru" href="${ru}"/>$2`);
+      sitemap = sitemap.replace(
+        re,
+        `$1\n    <xhtml:link rel="alternate" hreflang="ru" href="${ru}"/>$2`,
+      );
   }
   for (const file of [rel, `en/${rel}`]) {
     const twinPath = path.join(SITE, file);
     if (!fs.existsSync(twinPath)) continue;
     const html = fs.readFileSync(twinPath, "utf8");
     if (html.includes('hreflang="ru"')) continue;
-    fs.writeFileSync(twinPath, html.replace("</head>", `<link rel="alternate" hreflang="ru" href="${ru}">\n</head>`));
+    fs.writeFileSync(
+      twinPath,
+      html.replace("</head>", `<link rel="alternate" hreflang="ru" href="${ru}">\n</head>`),
+    );
   }
 }
 // Remove any flat calculator, demo or 404 entries a previous run added.
@@ -365,4 +391,6 @@ sitemap = sitemap.replace(
 );
 fs.writeFileSync(path.join(SITE, "sitemap.xml"), sitemap);
 
-console.log(`translate: ${done} pages written; ${Object.keys(cache).length} cached segments; ${allRu.length} Russian pages.`);
+console.log(
+  `translate: ${done} pages written; ${Object.keys(cache).length} cached segments; ${allRu.length} Russian pages.`,
+);

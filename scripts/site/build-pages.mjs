@@ -857,7 +857,8 @@ const minifyCss = (code, filename) =>
 const bundleCss = () => {
   const lf = (f) => fs.readFileSync(path.join(SITE, f), "utf8").replace(/\r\n/g, "\n");
   const own = lf("assets/site.css");
-  if (!/^@layer base, legacy;\n/m.test(own)) throw new Error("build-pages: site.css lost its layer order");
+  if (!/^@layer base, legacy;\n/m.test(own))
+    throw new Error("build-pages: site.css lost its layer order");
   const sheets = {
     // The shared, render-blocking base: the token system, type, top bar and floating stack.
     base: own + lf("assets/site-shell.css"),
@@ -867,7 +868,9 @@ const bundleCss = () => {
     docs: lf("assets/site-docs.css"),
     calculators: lf("assets/site-calculators.css"),
     // The legacy component sheet and the offers components load only on offer and comparison pages.
-    legacy: `@layer legacy {\n${lf("styles.css").replace(/url\("assets\//g, 'url("')}\n}\n` + lf("assets/site-offers.css"),
+    legacy:
+      `@layer legacy {\n${lf("styles.css").replace(/url\("assets\//g, 'url("')}\n}\n` +
+      lf("assets/site-offers.css"),
   };
   return Object.fromEntries(
     Object.entries(sheets).map(([name, code]) => [
@@ -886,7 +889,11 @@ const writeCss = (name) => {
   return css[name].hash;
 };
 const BUNDLE_V = writeCss("base");
-const CSS_V = Object.fromEntries(Object.keys(css).filter((n) => n !== "base").map((n) => [n, writeCss(n)]));
+const CSS_V = Object.fromEntries(
+  Object.keys(css)
+    .filter((n) => n !== "base")
+    .map((n) => [n, writeCss(n)]),
+);
 
 // Which page-type sheets a page needs, by file name. Offers pages are regenerated later and load legacy themselves.
 const CSS_FOR = (file) => {

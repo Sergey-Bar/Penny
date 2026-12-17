@@ -24,4 +24,6 @@ if (problems.length) {
   for (const problem of problems) console.error(`check:changelog: ${problem}`);
   process.exit(1);
 }
-console.log(`check:changelog: ${version} is present in the canonical, Hebrew and Russian changelogs.`);
+console.log(
+  `check:changelog: ${version} is present in the canonical, Hebrew and Russian changelogs.`,
+);
