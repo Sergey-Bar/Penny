@@ -17,7 +17,7 @@ describe("v3 planned API client", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("uses the v3 paths and payloads", async () => {
-    const fetchMock = vi.fn(async () => answer({ success: true }));
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => answer({ success: true }));
     vi.stubGlobal("fetch", fetchMock);
 
     await getPlanned();
