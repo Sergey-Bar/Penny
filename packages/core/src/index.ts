@@ -8,6 +8,8 @@ export * from "./pension";
 export * from "./monte-carlo";
 export * from "./daily-analytics";
 export * from "./recap";
+export * from "./planned";
+export * from "./providers";
 export * from "./period";
 export * from "./share-target";
 export * from "./seed-categories";

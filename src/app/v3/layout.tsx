@@ -9,6 +9,7 @@ export default async function V3Layout({ children }: { children: React.ReactNode
     ["/v3", t("today")],
     ["/v3/money", t("money")],
     ["/v3/recap", t("recap")],
+    ["/v3/planned", t("planned")],
     ["/v3/plan", t("plan")],
     ["/v3/planning", t("planning")],
     ["/v3/wealth", t("wealth")],
