@@ -3391,9 +3391,9 @@
     ]
   },
   "api": {
-    "routeCount": 240,
+    "routeCount": 241,
     "methods": {
-      "GET": 165,
+      "GET": 166,
       "POST": 126,
       "DELETE": 51,
       "PATCH": 24,
@@ -5117,6 +5117,13 @@
         ]
       },
       {
+        "route": "/api/v3/recap",
+        "file": "src/app/api/v3/recap/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
         "route": "/api/v3/sync/conflicts",
         "file": "src/app/api/v3/sync/conflicts/route.ts",
         "methods": [
@@ -5229,7 +5236,7 @@
     ]
   },
   "pages": {
-    "pageCount": 128,
+    "pageCount": 129,
     "redirectCount": 9,
     "pages": [
       {
@@ -6227,6 +6234,14 @@
       {
         "route": "/v3/planning",
         "file": "src/app/v3/planning/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/recap",
+        "file": "src/app/v3/recap/page.tsx",
         "redirect": null,
         "redirects": [],
         "redirectOnly": false,

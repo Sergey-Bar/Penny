@@ -54,6 +54,11 @@ open in `docs/qa/v3.0-release.md`.
   seeds a household and 63 default categories, and the PWA manifest starts there.
 - **v3 Postgres runtime:** Today dashboard, `/v3/money` Control Tower with `source="v3"`, and
   `/api/v3/{health,today,categories,transactions}` with category/exclude/approve mutations and audit.
+- **Legacy port (first domain):** Recap reads PostgreSQL through `getRecap` inside a workspace
+  transaction (RLS), `/api/v3/recap` is in the route policy and OpenAPI, `/v3/recap` renders month
+  and year modes, and `tests/v3/recap.test.ts` proves SQLite-vs-Postgres parity.
+  `npm run check:legacy-port` keeps the 244-file register at `docs/v3/legacy-port.json` shrinking
+  only.
 - **PWA:** install manifest and shortcuts, service worker with offline shell, cache-first hashed
   assets, push/notification click handlers, Chrome install prompt and iOS Share instructions.
 - **CI and release gates:** CI keeps the blocking `v3-db` job, and the release workflow now has a
@@ -67,8 +72,10 @@ open in `docs/qa/v3.0-release.md`.
 The v3 core path runs on PostgreSQL: `/api/v3/*` and every `/v3` hub read Postgres (Today, Money,
 Plan, Wealth, Obligations, Household, Pip), transaction/category writes use Postgres with audit, and
 a fresh install seeds a household plus 63 categories. The remaining port is the legacy v2.2 route
-surface: 179 source files still call the synchronous SQLite layer. The domain-by-domain async port,
-the live upgrade hooks and the macOS real-device smoke and signed binaries remain.
+surface registered in `docs/v3/legacy-port.md`: 244 source files at the 2026-12-17 re-baseline, with
+Recap ported (`packages/db/src/repositories/recap.ts`, `/api/v3/recap`, `/v3/recap` and SQLite-vs-
+Postgres parity in `tests/v3/recap.test.ts`). The domain-by-domain async port, the live upgrade hooks
+and the macOS real-device smoke and signed binaries remain.
 
 ### Phase 3 (PWA delivered, native no longer required)
 
@@ -103,8 +110,9 @@ and legal evidence is still required before a market GA. No tag or release is cl
 
 ## Next safe steps
 
-1. Port the remaining legacy query modules to `@penny/db` domain by domain; move each `/v3` hub
-   redirect to a real Postgres page and keep the v2.2 app available until it is replaced.
+1. Port the remaining legacy query modules to `@penny/db` domain by domain (the register is
+   `docs/v3/legacy-port.md`; Planned is next); move each `/v3` hub redirect to a real Postgres page
+   and keep the v2.2 app available until it is replaced.
 2. Finish the PWA surface: wire the queue into the remaining edit controls, package the mobile
    client, and finish the Today/Money/Plan/Wealth/Obligations/Household/Pip screens.
 3. Run the macOS DMG on Apple Silicon and Intel machines. The package now ships both

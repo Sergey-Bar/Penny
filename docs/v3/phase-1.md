@@ -30,7 +30,8 @@ foundation below is implemented, tested and committed.
 
 ## Remaining before green
 
-1. Port the 179 SQLite call sites to the async `SqlClient` domain by domain, keeping the v2.2 app
+1. Port the SQLite call sites registered in `docs/v3/legacy-port.md` (244 at the 2026-12-17
+   re-baseline; Recap ported) to the async `SqlClient` domain by domain, keeping the v2.2 app
    available until cutover.
 2. Wire the upgrade live hooks (stop, switch config, start, health, rollback) for desktop and Core.
 3. Add v2.0/v2.1 fixtures, 100k/1M rows, crash/resume at every checkpoint and the PITR/restore drill.

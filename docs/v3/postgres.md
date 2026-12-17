@@ -119,7 +119,8 @@ release notes and this file claim a dump/restore drill only.
 ## Remaining before Phase 1 is green
 
 1. Port each repository/query module to the async `SqlClient` and remove the SQLite path from the
-   route runtime. This is the 179-file repository port, domain by domain.
+   route runtime. This is the repository port tracked in `docs/v3/legacy-port.md` (244 files at the
+   2026-12-17 re-baseline), domain by domain.
 2. Wire the upgrade service's live hooks (stop app, switch config, start app, health) for the
    desktop and Core profiles.
 3. Bundle verified PostgreSQL binaries for the macOS installers and sign/notarize them; keep the
