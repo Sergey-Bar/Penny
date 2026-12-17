@@ -39,7 +39,9 @@ const FORCE = new Set([
   "guides.html",
 ]);
 
-const cache = fs.existsSync(CACHE_FILE) ? JSON.parse(fs.readFileSync(CACHE_FILE, "utf8")) : {};
+const rawCache = fs.existsSync(CACHE_FILE) ? JSON.parse(fs.readFileSync(CACHE_FILE, "utf8")) : {};
+// Cache keys are line-ending-normalized so a CRLF checkout and an LF checkout share the same translations.
+const cache = Object.fromEntries(Object.entries(rawCache).map(([k, v]) => [k.replace(/\r\n?/g, "\n"), v]));
 const { CALCULATORS } = await import(new URL("./content/calculators.mjs", import.meta.url).href);
 const CALC_SLUG = Object.fromEntries(CALCULATORS.map((c) => [c.id, c.slug]));
 const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -111,7 +113,7 @@ function extract(html) {
         if (skip > 0 && !/^<\/?(?:code|pre|kbd|samp|svg|math|textarea)\b/i.test(part)) return part;
         return part.replace(/(\s)([a-zA-Z-:]+)="([^"]*)"/g, (all, sp, name, value) => {
           if (skip > 0 || !shouldTranslateAttr(name, value, part)) return all;
-          const core = value.trim();
+          const core = value.trim().replace(/\r\n?/g, "\n");
           if (!/[A-Za-z]/.test(core)) return all;
           const id = segs.push({ core }) - 1;
           return `${sp}${name}="\u0001A${id}\u0001"`;
@@ -121,7 +123,7 @@ function extract(html) {
       if (part.includes("\u0000") || part.includes("\u0001")) return part;
       const lead = part.match(/^\s*/)[0];
       const trail = part.match(/\s*$/)[0];
-      const core = part.slice(lead.length, part.length - trail.length);
+      const core = part.slice(lead.length, part.length - trail.length).replace(/\r\n?/g, "\n");
       if (!/[A-Za-z]/.test(core) || core.includes("\u0001")) return part;
       const id = segs.push({ core }) - 1;
       return `${lead}\u0001T${id}\u0001${trail}`;
