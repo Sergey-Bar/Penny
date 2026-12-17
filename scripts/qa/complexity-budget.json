@@ -2,8 +2,8 @@
   "version": 1,
   "lineHardCap": 1000,
   "decisionHardCap": 500,
-  "totalDecisions": 33214,
+  "totalDecisions": 33551,
   "totalHeadroom": 0.01,
-  "note": "ARCH-02 split all seven god files, so the shrink list is empty. The v3.0 baseline re-records the PostgreSQL/PWA surface, the desktop import and the PWA push settings, all added after the previous 32796 figure. New files still fail the hard caps, and the total may not rise above the 1% headroom; the push work stays inside the re-recorded baseline.",
+  "note": "ARCH-02 split all seven god files, so the shrink list is empty. The v3.0 baseline re-records the PostgreSQL/PWA surface, the desktop import, the PWA push settings and the Binance Simple Earn fold (LD codes), all added after the previous 32796 figure. New files still fail the hard caps; the push work stays inside the re-recorded baseline.",
   "files": {}
 }
