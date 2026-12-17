@@ -2659,7 +2659,12 @@
     "previewCount": "{count, plural, =0 {This rule won't change any existing transactions} one {This rule will apply to # existing transaction} other {This rule will apply to # existing transactions}}",
     "previewSample": "For example:",
     "applyToPast": "Also apply to existing transactions",
-    "appliedPast": "{count, plural, one {Applied to # existing transaction} other {Applied to # existing transactions}}"
+    "appliedPast": "{count, plural, one {Applied to # existing transaction} other {Applied to # existing transactions}}",
+    "excludedTitle": "Excluded merchants",
+    "excludedDescription": "Charges from these merchants are left out of spending.",
+    "excludedEmpty": "No excluded merchants yet.",
+    "deleteExcluded": "Remove {merchant}",
+    "excludedDeleted": "Excluded merchant removed"
   },
   "bankSync": {
     "connecting": "Connecting…",
@@ -9398,6 +9403,7 @@
     "money": "Money",
     "recap": "Recap",
     "planned": "Planned",
+    "rules": "Rules",
     "plan": "Plan",
     "planning": "Financial planning",
     "planningLead": "Tax center, pension and retirement, and Monte Carlo ranges in one place. Estimates only, not advice.",

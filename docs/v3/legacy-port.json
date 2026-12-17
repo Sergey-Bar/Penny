@@ -46,8 +46,17 @@
     },
     "rules": {
       "order": 3,
-      "status": "pending",
-      "surfaces": [],
+      "status": "ported",
+      "surfaces": [
+        "src/app/api/v3/rules/route.ts",
+        "src/app/api/v3/rules/[id]/route.ts",
+        "src/app/api/v3/rules/preview/route.ts",
+        "src/app/api/v3/rules/undo/route.ts",
+        "src/app/api/v3/excluded-merchants/route.ts",
+        "src/app/api/v3/excluded-merchants/[id]/route.ts",
+        "src/app/v3/rules/page.tsx",
+        "packages/db/src/repositories/rules.ts"
+      ],
       "files": [
         "src/app/api/excluded-merchants/[id]/route.ts",
         "src/app/api/excluded-merchants/route.ts",

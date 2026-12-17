@@ -2304,6 +2304,61 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/v3/rules": {
+    "methods": ["GET", "POST"],
+    "roles": {
+      "GET": ["admin", "editor", "viewer"],
+      "POST": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/rules/[id]": {
+    "methods": ["DELETE"],
+    "roles": {
+      "DELETE": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/rules/preview": {
+    "methods": ["POST"],
+    "roles": {
+      "POST": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/rules/undo": {
+    "methods": ["POST"],
+    "roles": {
+      "POST": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/excluded-merchants": {
+    "methods": ["GET"],
+    "roles": {
+      "GET": ["admin", "editor", "viewer"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/excluded-merchants/[id]": {
+    "methods": ["DELETE"],
+    "roles": {
+      "DELETE": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/v3/transactions/manual": {
     "methods": ["POST"],
     "roles": {

@@ -40,7 +40,7 @@ rather than ported screen by screen.
 | ----------------------------- | -----------: | ------- |
 | recap                         |            1 | ported  |
 | planned                       |           16 | ported  |
-| rules                         |            6 | pending |
+| rules                         |            6 | ported  |
 | categories-settings           |           19 | pending |
 | summary-reports               |           47 | pending |
 | connections                   |           23 | pending |
@@ -90,3 +90,19 @@ run, so the register, not the prose, is authoritative.
 - Parity evidence: `tests/v3/planned.test.ts` ETLs a seeded SQLite workspace and compares
   `plannedPayload` with `getPlannedPayload`, then covers create/update/status/delete, link/unlink,
   candidate rejection, automatic matching, audit rows, validation and workspace isolation.
+
+### Rules
+
+- Repository: `packages/db/src/repositories/rules.ts` (`listRules`, `createRule`, `deleteRule`,
+  `previewRule`, `applyRuleToPastWithUndo`, `undoRuleApplication`, `listExcludedMerchants`,
+  `deleteExcludedMerchant`) inside workspace transactions. Every mutation writes one `audit_log`
+  row; a retroactive apply stores a one-day `reconcile_undo` snapshot and is undoable.
+- Shared engine: `@penny/core/rules` and `@penny/core/merchant-normalize`; `src/server/rules/*` and
+  `src/lib/merchant-normalize.ts` re-export them, so the v2.2 and v3 engines cannot diverge.
+- API: `/api/v3/rules`, `/api/v3/rules/[id]`, `/api/v3/rules/preview`, `/api/v3/rules/undo`,
+  `/api/v3/excluded-merchants` and `/api/v3/excluded-merchants/[id]`, all in the route policy and
+  OpenAPI.
+- Surface: `/v3/rules` reuses the shared rules UI in v3 mode and adds the excluded-merchant list.
+- Parity evidence: `tests/v3/rules.test.ts` compares the rule list and preview, applies and undoes
+  the same past rows on SQLite and PostgreSQL, and checks audit, validation and excluded-merchant
+  deletion; `tests/v3-rules-api.test.ts` covers the v3 client.

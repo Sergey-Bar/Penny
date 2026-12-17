@@ -74,6 +74,20 @@ export {
   type PlannedInput,
   type PlannedQuery,
 } from "./repositories/planned";
+export {
+  applyRuleToPastWithUndo,
+  createRule,
+  deleteExcludedMerchant,
+  deleteRule,
+  listExcludedMerchants,
+  listRules,
+  previewRule,
+  RuleError,
+  undoRuleApplication,
+  type ExcludedMerchant,
+  type NewRule,
+  type RuleFailure,
+} from "./repositories/rules";
 export { createJobQueue, type JobQueue, type PennyJob } from "./queue";
 export {
   MAX_PUSH_SUBSCRIPTIONS,

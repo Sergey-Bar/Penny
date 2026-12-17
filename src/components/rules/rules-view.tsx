@@ -18,12 +18,60 @@ import {
   previewRule,
   undoRuleApplication,
 } from "@/lib/api";
+import {
+  createRule as createV3Rule,
+  createRuleWithPast as createV3RuleWithPast,
+  deleteRule as deleteV3Rule,
+  getCategories as getV3Categories,
+  listRules as listV3Rules,
+  previewRule as previewV3Rule,
+  undoRuleApplication as undoV3RuleApplication,
+} from "@/lib/api/v3-rules";
 import { translateCategoryName } from "@/lib/i18n-data";
-import type { Rule } from "@/server/rules/engine";
+import type { Rule } from "@penny/core/rules";
 
 const selectClass = "h-11 w-full rounded-md border border-input bg-background px-3 text-sm";
 
-export function RulesView() {
+type RuleInput = Omit<Rule, "id">;
+interface RulesApi {
+  listRules: () => Promise<Rule[]>;
+  createRule: (rule: RuleInput) => Promise<{ id: number }>;
+  createRuleWithPast: (
+    rule: RuleInput,
+    applyToPast: boolean,
+  ) => Promise<{ id: number; applied: number; undoToken: string | null }>;
+  deleteRule: (id: number) => Promise<void>;
+  previewRule: (rule: RuleInput) => Promise<{ count: number; sample: string[] }>;
+  undoRuleApplication: (token: string) => Promise<unknown>;
+  getCategories: () => Promise<{ id: number; name: string }[]>;
+}
+
+const LEGACY_RULES_API: RulesApi = {
+  listRules,
+  createRule,
+  createRuleWithPast,
+  deleteRule,
+  previewRule,
+  undoRuleApplication,
+  getCategories: () => getCategories("expense"),
+};
+const V3_RULES_API: RulesApi = {
+  listRules: listV3Rules,
+  createRule: createV3Rule,
+  createRuleWithPast: createV3RuleWithPast,
+  deleteRule: deleteV3Rule,
+  previewRule: previewV3Rule,
+  undoRuleApplication: undoV3RuleApplication,
+  getCategories: getV3Categories,
+};
+
+export function RulesView({
+  mode = "legacy",
+}: {
+  /** "v3" reads the PostgreSQL routes; "legacy" keeps the v2.2 routes. */
+  mode?: "legacy" | "v3";
+} = {}) {
+  const api = mode === "v3" ? V3_RULES_API : LEGACY_RULES_API;
   const t = useTranslations("rules");
   const tCat = useTranslations("categoriesSeeded");
   const [rules, setRules] = useState<Rule[]>([]);
@@ -44,13 +92,14 @@ export function RulesView() {
     if (!draftReady) return;
     let stale = false;
     const timer = setTimeout(() => {
-      previewRule({
-        field,
-        op,
-        value,
-        categoryId: categoryId ? Number(categoryId) : undefined,
-        kind: (kind || undefined) as Rule["kind"],
-      })
+      api
+        .previewRule({
+          field,
+          op,
+          value,
+          categoryId: categoryId ? Number(categoryId) : undefined,
+          kind: (kind || undefined) as Rule["kind"],
+        })
         .then((p) => !stale && setPreview(p))
         .catch(() => !stale && setPreview(null));
     }, 300);
@@ -58,20 +107,22 @@ export function RulesView() {
       stale = true;
       clearTimeout(timer);
     };
-  }, [draftReady, field, op, value, categoryId, kind]);
+  }, [api, draftReady, field, op, value, categoryId, kind]);
 
   const refresh = useCallback(() => {
-    listRules()
+    api
+      .listRules()
       .then(setRules)
       .catch(() => setError(true));
-  }, []);
+  }, [api]);
 
   useEffect(() => {
     refresh();
-    getCategories("expense")
+    api
+      .getCategories()
       .then((c) => setCategories(c))
       .catch(() => {});
-  }, [refresh]);
+  }, [api, refresh]);
 
   const preview = draftReady ? fetchedPreview : null;
 
@@ -87,7 +138,7 @@ export function RulesView() {
       return;
     }
     try {
-      const { applied, undoToken } = await createRuleWithPast(
+      const { applied, undoToken } = await api.createRuleWithPast(
         {
           field,
           op,
@@ -103,7 +154,8 @@ export function RulesView() {
             ? {
                 label: t("undo"),
                 onClick: () =>
-                  void undoRuleApplication(undoToken)
+                  void api
+                    .undoRuleApplication(undoToken)
                     .then(refresh)
                     .catch((e: unknown) => toast.error(e instanceof Error ? e.message : String(e))),
               }
@@ -119,19 +171,20 @@ export function RulesView() {
 
   // Deleting acts at once; Undo recreates the same rule.
   async function remove(rule: Rule) {
-    await deleteRule(rule.id);
+    await api.deleteRule(rule.id);
     refresh();
     toast(t("deleted"), {
       action: {
         label: t("undo"),
         onClick: () =>
-          void createRule({
-            field: rule.field,
-            op: rule.op,
-            value: rule.value,
-            categoryId: rule.categoryId,
-            kind: rule.kind,
-          })
+          void api
+            .createRule({
+              field: rule.field,
+              op: rule.op,
+              value: rule.value,
+              categoryId: rule.categoryId,
+              kind: rule.kind,
+            })
             .then(refresh)
             // The rule stays deleted: say so instead of leaving the undo looking done.
             .catch((e: unknown) => toast.error(e instanceof Error ? e.message : String(e))),
