@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updated": "2026-12-17",
-  "baselineFiles": 244,
+  "baselineFiles": 243,
   "domains": {
     "recap": {
       "order": 1,
@@ -11,12 +11,20 @@
         "src/app/v3/recap/page.tsx",
         "packages/db/src/repositories/recap.ts"
       ],
-      "files": ["src/app/api/recap/route.ts"]
+      "files": [
+        "src/app/api/recap/route.ts"
+      ]
     },
     "planned": {
       "order": 2,
-      "status": "pending",
-      "surfaces": [],
+      "status": "ported",
+      "surfaces": [
+        "src/app/api/v3/planned/route.ts",
+        "src/app/api/v3/planned/[id]/route.ts",
+        "src/app/api/v3/planned/act/route.ts",
+        "src/app/v3/planned/page.tsx",
+        "packages/db/src/repositories/planned.ts"
+      ],
       "files": [
         "src/app/api/budgets/members/route.ts",
         "src/app/api/budgets/moves/route.ts",
@@ -33,8 +41,7 @@
         "src/app/api/recurring/manual/[id]/route.ts",
         "src/app/api/recurring/manual/route.ts",
         "src/server/calendar/reminders.ts",
-        "src/server/db/queries/goal-accounts.ts",
-        "src/server/lib/planned-input.ts"
+        "src/server/db/queries/goal-accounts.ts"
       ]
     },
     "rules": {

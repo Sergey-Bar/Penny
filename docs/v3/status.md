@@ -54,11 +54,16 @@ open in `docs/qa/v3.0-release.md`.
   seeds a household and 63 default categories, and the PWA manifest starts there.
 - **v3 Postgres runtime:** Today dashboard, `/v3/money` Control Tower with `source="v3"`, and
   `/api/v3/{health,today,categories,transactions}` with category/exclude/approve mutations and audit.
-- **Legacy port (first domain):** Recap reads PostgreSQL through `getRecap` inside a workspace
+- **Legacy port (Recap, read-first):** Recap reads PostgreSQL through `getRecap` inside a workspace
   transaction (RLS), `/api/v3/recap` is in the route policy and OpenAPI, `/v3/recap` renders month
   and year modes, and `tests/v3/recap.test.ts` proves SQLite-vs-Postgres parity.
-  `npm run check:legacy-port` keeps the 244-file register at `docs/v3/legacy-port.json` shrinking
-  only.
+- **Legacy port (Planned, first write domain):** `packages/db/src/repositories/planned.ts` keeps
+  the full payload (payments, card timing, candidates, totals) and writes create/update/status/
+  delete/link/unlink/reject/match in workspace transactions with one audit row each;
+  `/api/v3/planned`, `/api/v3/planned/[id]`, `/api/v3/planned/act` and `/v3/planned` are live, and
+  `tests/v3/planned.test.ts` proves payload parity plus every mutation. The parser left the legacy
+  register, which is now 243 files at `docs/v3/legacy-port.json`; `npm run check:legacy-port` keeps
+  it shrinking.
 - **PWA:** install manifest and shortcuts, service worker with offline shell, cache-first hashed
   assets, push/notification click handlers, Chrome install prompt and iOS Share instructions.
 - **CI and release gates:** CI keeps the blocking `v3-db` job, and the release workflow now has a
@@ -72,10 +77,11 @@ open in `docs/qa/v3.0-release.md`.
 The v3 core path runs on PostgreSQL: `/api/v3/*` and every `/v3` hub read Postgres (Today, Money,
 Plan, Wealth, Obligations, Household, Pip), transaction/category writes use Postgres with audit, and
 a fresh install seeds a household plus 63 categories. The remaining port is the legacy v2.2 route
-surface registered in `docs/v3/legacy-port.md`: 244 source files at the 2026-12-17 re-baseline, with
-Recap ported (`packages/db/src/repositories/recap.ts`, `/api/v3/recap`, `/v3/recap` and SQLite-vs-
-Postgres parity in `tests/v3/recap.test.ts`). The domain-by-domain async port, the live upgrade hooks
-and the macOS real-device smoke and signed binaries remain.
+surface registered in `docs/v3/legacy-port.md`: 243 source files after the Planned port (244 at the
+2026-12-17 re-baseline), with Recap and Planned ported
+(`packages/db/src/repositories/recap.ts` + `planned.ts`, `/api/v3/recap` + `/api/v3/planned`,
+`/v3/recap` + `/v3/planned`, and the parity tests). The domain-by-domain async port, the live upgrade
+hooks and the macOS real-device smoke and signed binaries remain.
 
 ### Phase 3 (PWA delivered, native no longer required)
 

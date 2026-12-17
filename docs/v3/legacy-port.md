@@ -1,6 +1,6 @@
 # Legacy port register
 
-**Status:** live · **Re-baselined:** 2026-12-17 · **Register:** `docs/v3/legacy-port.json` · **Gate:** `npm run check:legacy-port`
+**Status:** live · **Re-baselined:** 2026-12-17 · **Baseline:** 243 files · **Register:** `docs/v3/legacy-port.json` · **Gate:** `npm run check:legacy-port`
 
 The v2.2 SQLite layer (`@/server/db` and its submodules) is the rollback runtime, not a v3
 dependency. This register is the one allowlist of source files that may still import it. It is
@@ -39,7 +39,7 @@ rather than ported screen by screen.
 | Domain                        | Legacy files | Status  |
 | ----------------------------- | -----------: | ------- |
 | recap                         |            1 | ported  |
-| planned                       |           17 | pending |
+| planned                       |           16 | ported  |
 | rules                         |            6 | pending |
 | categories-settings           |           19 | pending |
 | summary-reports               |           47 | pending |
@@ -51,7 +51,7 @@ rather than ported screen by screen.
 | tax-rights                    |            5 | pending |
 | ai-mcp                        |           16 | pending |
 | platform-support              |           47 | pending |
-| **Total**                     |      **244** |         |
+| **Total**                     |      **243** |         |
 
 The earlier 179 and 210 counts were stale pre-baseline numbers. The gate re-counts the tree on every
 run, so the register, not the prose, is authoritative.
@@ -70,3 +70,23 @@ run, so the register, not the prose, is authoritative.
 - Parity evidence: `tests/v3/recap.test.ts` replays the SQLite fixture through the ETL and compares
   `getRecap` on PostgreSQL with the pure engine fed by the legacy SQLite query, for both month and
   year mode.
+
+### Planned (first write domain)
+
+- Repository: `packages/db/src/repositories/planned.ts` (`getPlannedPayload`, `savePlannedItem`,
+  `setPlannedStatus`, `deletePlannedItem`, `linkPlannedItem`, `unlinkPlannedItem`,
+  `rejectPlannedCandidate`, `matchPlanned`, `listHouseholdMembers`) inside workspace transactions.
+  Every mutation writes one `audit_log` row; link/unlink, status restore and candidate rejection
+  provide the inverse path.
+- API: `/api/v3/planned` (GET/POST), `/api/v3/planned/[id]` (PATCH/DELETE) and
+  `/api/v3/planned/act` (match/link/reject/unlink), all in the route policy and OpenAPI.
+- Surface: `/v3/planned` (`src/app/v3/planned/page.tsx` and `src/components/v3/planned-page.tsx`),
+  linked from the v3 navigation.
+- Shared engine: `@penny/core/planned` (payments, card timing, candidates, spend),
+  `@penny/core/providers` (bank vs card) and the legacy `src/lib/planned.ts` re-export; the v2.2
+  parser uses the `@penny/db` input type.
+- Allowlist shrink: `src/server/lib/planned-input.ts` no longer imports the legacy layer, so the
+  register dropped from 244 to 243 files.
+- Parity evidence: `tests/v3/planned.test.ts` ETLs a seeded SQLite workspace and compares
+  `plannedPayload` with `getPlannedPayload`, then covers create/update/status/delete, link/unlink,
+  candidate rejection, automatic matching, audit rows, validation and workspace isolation.

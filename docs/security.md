@@ -4,7 +4,7 @@ Scope: a single-user, local-first app with two runtimes. The v3 runtime is Next.
 127.0.0.1 or an operator host, PostgreSQL 17 as the primary database, `@penny/db` with workspace
 RLS, credentials encrypted as application-level envelopes, and the key in the OS keychain or an
 owner-only file. The v2.2 runtime is the synchronous SQLite/SQLCipher layer that still serves the
-legacy files registered in `docs/v3/legacy-port.md` (244 at the 2026-12-17 re-baseline) and stays
+legacy files registered in `docs/v3/legacy-port.md` (243 after the Planned port) and stays
 the rollback path. Bank scraping through Puppeteer, optional
 Telegram, AI and phone access are shared. Attackers considered: a hostile website open in the same
 browser, another device on the LAN, malware or a person with read access to the disk or a backup, a
@@ -15,10 +15,10 @@ Legend: **Fixed** = changed in this commit. **OK** = already in place. **Open** 
 
 ## 0. Runtime and data stores (v3 primary, v2.2 rollback)
 
-| Runtime | Surface | Database | At rest |
-| --- | --- | --- | --- |
-| v3 | `/v3` hubs and `/api/v3/*`; fresh installs and the Windows embedded cluster | PostgreSQL 17, `penny_app` with `NOBYPASSRLS`, every `workspace_id` table under `FORCE ROW LEVEL SECURITY` | Penny does not encrypt the PostgreSQL files; the host disk or volume **must** be encrypted. Credential fields are AES-256-GCM envelopes and the key stays in the OS keychain or `<data>/.encryption-key` (0600/owner ACL) |
-| v2.2 | Legacy routes that still import `@/server/db`; rollback only | SQLite through `better-sqlite3-multiple-ciphers` (SQLCipher), separate `.db-key` | Sections 4, 9 and 10 below describe the SQLCipher, portable-backup and wipe behavior |
+| Runtime | Surface                                                                     | Database                                                                                                   | At rest                                                                                                                                                                                                                   |
+| ------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v3      | `/v3` hubs and `/api/v3/*`; fresh installs and the Windows embedded cluster | PostgreSQL 17, `penny_app` with `NOBYPASSRLS`, every `workspace_id` table under `FORCE ROW LEVEL SECURITY` | Penny does not encrypt the PostgreSQL files; the host disk or volume **must** be encrypted. Credential fields are AES-256-GCM envelopes and the key stays in the OS keychain or `<data>/.encryption-key` (0600/owner ACL) |
+| v2.2    | Legacy routes that still import `@/server/db`; rollback only                | SQLite through `better-sqlite3-multiple-ciphers` (SQLCipher), separate `.db-key`                           | Sections 4, 9 and 10 below describe the SQLCipher, portable-backup and wipe behavior                                                                                                                                      |
 
 The v3 ETL copies the SQLite household into a fresh PostgreSQL database in FK order with per-table
 checkpoints, row counts and a canonical checksum; it never writes back to the rollback file. The
@@ -30,16 +30,16 @@ and restore evidence is `npm run restore:v3` (real `pg_dump -Fc` / `pg_restore`)
 
 ## 1. Network exposure
 
-| Item | Status |
-|---|---|
-| Bind address: `next dev/start -H 127.0.0.1`; Docker publishes to `127.0.0.1` | OK |
-| Phone access (off by default): binds `0.0.0.0`, requires the app lock, plain HTTP on the home network | **Built**, documented in SECURITY.md |
-| DNS rebinding: `src/proxy.ts` rejects any `Host` not in the localhost list (`src/lib/host-guard.ts`, `PENNY_ALLOWED_HOSTS` to extend) | OK |
-| CSRF: every POST/PUT/PATCH/DELETE under `/api` needs an `Origin` (or `Referer`) equal to the host; `Origin: null` is rejected | OK, now tested (`tests/proxy.test.ts`) |
-| Cross-site reads and side-effect GETs (`<img src=/api/...>`): any `/api` request with `Sec-Fetch-Site: cross-site` or `same-site` is rejected | **Fixed** |
-| Host + Origin checks are the boundary when the app lock is off | OK |
+| Item                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Status                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Bind address: `next dev/start -H 127.0.0.1`; Docker publishes to `127.0.0.1`                                                                                                                                                                                                                                                                                                                                                                                  | OK                                                  |
+| Phone access (off by default): binds `0.0.0.0`, requires the app lock, plain HTTP on the home network                                                                                                                                                                                                                                                                                                                                                         | **Built**, documented in SECURITY.md                |
+| DNS rebinding: `src/proxy.ts` rejects any `Host` not in the localhost list (`src/lib/host-guard.ts`, `PENNY_ALLOWED_HOSTS` to extend)                                                                                                                                                                                                                                                                                                                         | OK                                                  |
+| CSRF: every POST/PUT/PATCH/DELETE under `/api` needs an `Origin` (or `Referer`) equal to the host; `Origin: null` is rejected                                                                                                                                                                                                                                                                                                                                 | OK, now tested (`tests/proxy.test.ts`)              |
+| Cross-site reads and side-effect GETs (`<img src=/api/...>`): any `/api` request with `Sec-Fetch-Site: cross-site` or `same-site` is rejected                                                                                                                                                                                                                                                                                                                 | **Fixed**                                           |
+| Host + Origin checks are the boundary when the app lock is off                                                                                                                                                                                                                                                                                                                                                                                                | OK                                                  |
 | Phone quick-add `POST /api/quick-add`: the one path that skips the session cookie, lock gate and Origin check; needs `Authorization: Bearer` with a per-device token (32 random bytes, stored as SHA-256, shown once, revocable). Host allowlist and cross-site rejection still apply; cookies and `x-workspace-id` are stripped, the token names the workspace. A browser cannot attach the header cross-origin without a preflight, which is never answered | **Built**, tested (`tests/quick-add-route.test.ts`) |
-| App lock (optional, off by default) | **Built** |
+| App lock (optional, off by default)                                                                                                                                                                                                                                                                                                                                                                                                                           | **Built**                                           |
 
 **App lock** (`src/server/lib/app-lock.ts`, Settings, Privacy & security). Passphrase of 8+ characters
 or a PIN of 8+ digits, hashed with `crypto.scrypt` (r=8, p=1, N=2^17 for new locks, N=2^15 for lock
@@ -90,16 +90,16 @@ when LAN access is off so a LAN client cannot forge that host.
 
 ## 2. XSS and browser hardening (`next.config.ts`)
 
-| Item | Status |
-|---|---|
-| CSP `default-src 'self'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'` | OK |
-| `object-src 'none'`; dropped `fonts.googleapis.com`/`gstatic` (next/font self-hosts) and `api.anthropic.com`/`:11434` from `connect-src` (only the server calls them) | **Fixed** |
-| `'unsafe-eval'` only in development | **Fixed** |
+| Item                                                                                                                                                                                                                                                      | Status          |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| CSP `default-src 'self'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`                                                                                                                                                               | OK              |
+| `object-src 'none'`; dropped `fonts.googleapis.com`/`gstatic` (next/font self-hosts) and `api.anthropic.com`/`:11434` from `connect-src` (only the server calls them)                                                                                     | **Fixed**       |
+| `'unsafe-eval'` only in development                                                                                                                                                                                                                       | **Fixed**       |
 | `script-src 'unsafe-inline'` remains. Next 16 supports per-request nonces via the proxy, but that makes every page dynamic. Inline-script XSS still needs an injection point; React escapes output and the app uses no `dangerouslySetInnerHTML` on data. | Open (accepted) |
-| `Referrer-Policy: no-referrer` (was `strict-origin-when-cross-origin`) | **Fixed** |
-| `Permissions-Policy` extended (usb, serial, hid, bluetooth, midi, display-capture, topics) | **Fixed** |
-| `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `X-DNS-Prefetch-Control: off` | **Fixed** |
-| `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` | OK |
+| `Referrer-Policy: no-referrer` (was `strict-origin-when-cross-origin`)                                                                                                                                                                                    | **Fixed**       |
+| `Permissions-Policy` extended (usb, serial, hid, bluetooth, midi, display-capture, topics)                                                                                                                                                                | **Fixed**       |
+| `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `X-DNS-Prefetch-Control: off`                                                                                                                                     | **Fixed**       |
+| `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`                                                                                                                                                                                                | OK              |
 
 ## 3. Secrets at rest (`src/server/lib/encryption.ts`)
 
@@ -179,14 +179,14 @@ Errors are logged as `name: message` only, no stacks.
 
 ## 6. Telegram bot (`src/server/bot`)
 
-| Item | Status |
-|---|---|
-| Linking: one-time 48-bit random code, compared with `timingSafeEqual`, deleted after use | OK |
-| Only the linked chat gets answers (`handleCommand` returns null for others) | OK |
-| Token encrypted in settings | OK |
-| Rate limit: Telegram itself rate-limits; non-owner chats get no reply, so there is nothing to brute force once linked | OK |
+| Item                                                                                                                                           | Status    |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| Linking: one-time 48-bit random code, compared with `timingSafeEqual`, deleted after use                                                       | OK        |
+| Only the linked chat gets answers (`handleCommand` returns null for others)                                                                    | OK        |
+| Token encrypted in settings                                                                                                                    | OK        |
+| Rate limit: Telegram itself rate-limits; non-owner chats get no reply, so there is nothing to brute force once linked                          | OK        |
 | "הסתרת סכומים בטלגרם" (Settings, Telegram, off by default) replaces every amount in bot replies with "•••"; messages sit on Telegram's servers | **Built** |
-| While the app is locked after a restart, the bot answers only that the app is locked | **Built** |
+| While the app is locked after a restart, the bot answers only that the app is locked                                                           | **Built** |
 
 ## 7. AI providers (`src/server/ai`)
 
@@ -203,7 +203,7 @@ The MCP server (scripts/mcp.mjs) is a local stdio server. It reads only the GET 
 
 Writes are a global opt-in (mcp_write, off by default, Settings > AI > MCP write). When on, the server advertises one extra tool, penny_suggest_write, with five allowed tools: set a category, add a manual cash transaction, create a rule, add a note, add tags. Every call creates a pending row in mcp_drafts; **nothing is applied until a person approves it in the Inbox**. Approval calls the same query the screen uses and writes one `audit_log` row with `actor: mcp` plus an undo payload. Rejecting writes nothing.
 
-There is no delete, no money movement, no settings change and no credential access. The proxy allows the token on GET /api/mcp/drafts, POST /api/mcp/drafts and PATCH /api/mcp/drafts/:id only; the routes themselves refuse everything with the flag off. Tests: 	ests/mcp.test.ts, 	ests/mcp-drafts.test.ts.
+There is no delete, no money movement, no settings change and no credential access. The proxy allows the token on GET /api/mcp/drafts, POST /api/mcp/drafts and PATCH /api/mcp/drafts/:id only; the routes themselves refuse everything with the flag off. Tests: ests/mcp.test.ts, ests/mcp-drafts.test.ts.
 
 ## 8. Screen privacy
 
