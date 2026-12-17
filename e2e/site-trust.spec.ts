@@ -214,8 +214,8 @@ test("home footer is a five-column grid and the theme labels match the language"
           const y = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
           if (x * y > 100) overlaps++;
         }
-      const menu = [...document.querySelectorAll("details.pref-menu")].find((d) =>
-        d.querySelector(".theme"),
+      const menu = [...document.querySelectorAll<HTMLDetailsElement>("details.pref-menu")].find(
+        (d) => d.querySelector(".theme"),
       );
       if (menu) menu.open = true;
       const labels = menu

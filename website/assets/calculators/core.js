@@ -1,3 +1,17 @@
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __exportStar = (this && this.__exportStar) || function(m, exports) {
+    for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
+};
 define("src/lib/calculators/types", ["require", "exports"], function (require, exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
@@ -1050,7 +1064,7 @@ define("src/lib/finance-period", ["require", "exports", "packages/core/src/perio
  * the same hue at stepped lightness (plus a small hue nudge after six), so siblings stay
  * distinguishable but read as one family. Pure, shared by the server and the client.
  */
-define("src/lib/category-colors", ["require", "exports"], function (require, exports) {
+define("packages/core/src/category-colors", ["require", "exports"], function (require, exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.hexToOklch = hexToOklch;
@@ -1110,6 +1124,15 @@ define("src/lib/category-colors", ["require", "exports"], function (require, exp
     function familySwatches(parentHex, count = CHILD_L.length) {
         return Array.from({ length: count }, (_, i) => childColor(parentHex, i));
     }
+});
+define("src/lib/category-colors", ["require", "exports", "packages/core/src/category-colors"], function (require, exports, category_colors_1) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    /**
+     * Category colors now live in `@penny/core/category-colors` so the v3 repository and the UI share
+     * one palette and one child-shade algorithm. This module stays as the app-facing re-export.
+     */
+    __exportStar(category_colors_1, exports);
 });
 define("src/lib/pet-skins", ["require", "exports"], function (require, exports) {
     "use strict";
@@ -1363,7 +1386,7 @@ define("src/lib/pet-skins", ["require", "exports"], function (require, exports) 
     };
 });
 /** Pocket Pal: a small household pet whose mood comes from the finances. Pure. */
-define("src/lib/pet", ["require", "exports", "src/lib/category-colors", "src/lib/pet-skins"], function (require, exports, category_colors_1, pet_skins_1) {
+define("src/lib/pet", ["require", "exports", "src/lib/category-colors", "src/lib/pet-skins"], function (require, exports, category_colors_2, pet_skins_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.PET_ACTION = exports.PET_COLORS = exports.PET_SKINS = exports.PET_SIZES = exports.petToday = exports.petNeedsCare = exports.petTodo = exports.petKey = void 0;
@@ -1469,7 +1492,7 @@ define("src/lib/pet", ["require", "exports", "src/lib/category-colors", "src/lib
         if (!variants || !/^#[0-9a-f]{6}$/i.test(color))
             return skin;
         const lab = (hex) => {
-            const o = (0, category_colors_1.hexToOklch)(hex);
+            const o = (0, category_colors_2.hexToOklch)(hex);
             const r = (o.h * Math.PI) / 180;
             return [o.l, o.c * Math.cos(r), o.c * Math.sin(r)];
         };
