@@ -3391,10 +3391,10 @@
     ]
   },
   "api": {
-    "routeCount": 253,
+    "routeCount": 254,
     "methods": {
-      "GET": 170,
-      "POST": 132,
+      "GET": 171,
+      "POST": 133,
       "DELETE": 55,
       "PATCH": 26,
       "PUT": 22
@@ -5101,6 +5101,14 @@
         "file": "src/app/api/v3/obligations/route.ts",
         "methods": [
           "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/payees",
+        "file": "src/app/api/v3/payees/route.ts",
+        "methods": [
+          "GET",
+          "POST"
         ]
       },
       {
