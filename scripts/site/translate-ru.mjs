@@ -21,7 +21,7 @@ const ORIGIN = "https://sergey-bar.github.io/Penny/";
 const args = process.argv.slice(2);
 const FETCH = args.includes("--fetch");
 const ONLY = args.includes("--only") ? args[args.indexOf("--only") + 1] : null;
-const MATCH = args.includes("--match") ? new RegExp(args[args.indexOf("--match") + 1]) : null;
+const PREFIX = args.includes("--prefix") ? args[args.indexOf("--prefix") + 1] : null;
 const BATCH = 15;
 const MARK = "\n@@PENNYSEG@@\n";
 const SKIP = new Set(["code", "pre", "kbd", "samp", "svg", "math", "textarea"]);
@@ -60,8 +60,8 @@ const protect = (html) => {
   const blocks = [];
   const keep = (m) => `\u0000B${blocks.push(m) - 1}\u0000`;
   let out = html
-    .replace(/<script[\s\S]*?<\/script>/gi, keep)
-    .replace(/<style[\s\S]*?<\/style>/gi, keep)
+    .replace(/<script[\s\S]*?<\/script\s*>/gi, keep)
+    .replace(/<style[\s\S]*?<\/style\s*>/gi, keep)
     .replace(/<!--[\s\S]*?-->/g, keep);
   return { out, blocks };
 };
@@ -320,7 +320,7 @@ function finish(html, rel, blocks) {
 
 const files = walk(EN)
   .filter((rel) => !ONLY || rel === ONLY)
-  .filter((rel) => !MATCH || MATCH.test(rel));
+  .filter((rel) => !PREFIX || rel.startsWith(PREFIX));
 let done = 0;
 for (const rel of files) {
   const target = path.join(SITE, "ru", rel);

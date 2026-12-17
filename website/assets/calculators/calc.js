@@ -21,6 +21,7 @@
     if(unit==="years") return new Intl.NumberFormat(tag).format(value)+" "+(locale==="he"?"שנים":locale==="ru"?"лет":"years");
     return new Intl.NumberFormat(tag,{maximumFractionDigits:2}).format(value);
   }
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
   function label(def,key,locale){var e=def.labels[key]; if(!e) return key; return locale==="he"?e.he:e.en;}
   function render(def, out, locale){
     var box=document.getElementById("calc-result"); if(!box) return;
@@ -31,12 +32,12 @@
       if(dt) existing[dd.getAttribute("data-site-out")]=dt.textContent;
     }
     var primarySpan=box.querySelector(".calc-primary span");
-    var primaryLabel=primarySpan?primarySpan.textContent:label(def,out.primary.key,locale);
+    var primaryLabel=esc(primarySpan?primarySpan.textContent:label(def,out.primary.key,locale));
     var rows=out.rows.map(function(row){
-      var text=existing[row.key]||label(def,row.key,locale);
-      return '<div class="calc-row"><dt>'+text+'</dt><dd data-site-out="'+row.key+'">'+format(row.value,row.unit,locale)+'</dd></div>';
+      var text=esc(existing[row.key]||label(def,row.key,locale));
+      return '<div class="calc-row"><dt>'+text+'</dt><dd data-site-out="'+esc(row.key)+'">'+esc(format(row.value,row.unit,locale))+'</dd></div>';
     }).join("");
-    box.innerHTML='<p class="calc-primary"><span>'+primaryLabel+'</span><strong>'+format(out.primary.value,out.primary.unit,locale)+'</strong></p><dl class="calc-rows">'+rows+'</dl>';
+    box.innerHTML='<p class="calc-primary"><span>'+primaryLabel+'</span><strong>'+esc(format(out.primary.value,out.primary.unit,locale))+'</strong></p><dl class="calc-rows">'+rows+'</dl>';
   }
   function run(){
     var form=document.querySelector("[data-calculator]"); if(!form) return;
