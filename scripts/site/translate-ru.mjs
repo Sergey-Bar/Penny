@@ -60,8 +60,8 @@ const protect = (html) => {
   const blocks = [];
   const keep = (m) => `\u0000B${blocks.push(m) - 1}\u0000`;
   let out = html
-    .replace(/<script[\s\S]*?<\/script\s*>/gi, keep)
-    .replace(/<style[\s\S]*?<\/style\s*>/gi, keep)
+    .replace(/<script[\s\S]*?<\/script[^>]*>/gi, keep)
+    .replace(/<style[\s\S]*?<\/style[^>]*>/gi, keep)
     .replace(/<!--[\s\S]*?-->/g, keep);
   return { out, blocks };
 };
