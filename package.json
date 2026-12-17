@@ -12,7 +12,7 @@
     "predev": "npm run security:deps",
     "dev": "next dev -H 127.0.0.1 -p 3000",
     "demo": "node scripts/demo.mjs",
-    "site:build": "node scripts/site/build-pages.mjs && node scripts/site/build-calculators.mjs && node scripts/site/build-trust.mjs && node scripts/site/build-ru.mjs && node scripts/site/translate-ru.mjs",
+    "site:build": "node scripts/site/build-pages.mjs && node scripts/site/build-calculators.mjs && node scripts/site/build-trust.mjs && node scripts/site/translate-ru.mjs",
     "site:trust": "node scripts/site/build-trust.mjs",
     "site:og": "node scripts/site/build-og.mjs",
     "translate:ru": "node scripts/site/translate-ru.mjs --fetch",

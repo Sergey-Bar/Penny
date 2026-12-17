@@ -71,10 +71,9 @@ for (const page of ruPages) {
   if (!heSet.has(page)) problems.push(`website/ru page ${page} has no Hebrew twin`);
   if (!enSet.has(page)) problems.push(`website/ru page ${page} has no English twin`);
 }
-// Full three-way parity for the site. The demo app under en/demo is a separate product surface.
+// Full three-way parity for the site, including the small demo page.
 for (const page of enPages)
-  if (!page.startsWith("demo/") && !ruSet.has(page))
-    problems.push(`website/en page ${page} has no Russian twin`);
+  if (!ruSet.has(page)) problems.push(`website/en page ${page} has no Russian twin`);
 
 if (problems.length) {
   console.error(`Docs parity failed with ${problems.length} problem(s):`);

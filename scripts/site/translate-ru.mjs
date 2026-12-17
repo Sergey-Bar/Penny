@@ -23,6 +23,19 @@ const MATCH = args.includes("--match") ? new RegExp(args[args.indexOf("--match")
 const BATCH = 15;
 const MARK = "\n@@PENNYSEG@@\n";
 const SKIP = new Set(["code", "pre", "kbd", "samp", "svg", "math", "textarea"]);
+// These pages have a full English original and must be full Russian pages, not the earlier concise landing.
+const FORCE = new Set([
+  "index.html",
+  "features.html",
+  "install.html",
+  "docs.html",
+  "calculators.html",
+  "faq.html",
+  "help.html",
+  "benefits.html",
+  "compare.html",
+  "guides.html",
+]);
 
 const cache = fs.existsSync(CACHE_FILE) ? JSON.parse(fs.readFileSync(CACHE_FILE, "utf8")) : {};
 const { CALCULATORS } = await import(new URL("./content/calculators.mjs", import.meta.url).href);
@@ -33,7 +46,7 @@ const walk = (dir, base = "") =>
   fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
     const rel = base ? `${base}/${entry.name}` : entry.name;
-    if (entry.isDirectory()) return entry.name === "demo" ? [] : walk(full, rel);
+    if (entry.isDirectory()) return walk(full, rel);
     return entry.name.endsWith(".html") ? [rel] : [];
   });
 
@@ -226,7 +239,7 @@ for (const rel of files) {
   const target = path.join(SITE, "ru", rel);
   if (fs.existsSync(target)) {
     const existing = fs.readFileSync(target, "utf8");
-    if (!existing.includes('data-machine="1"')) continue; // human-written: keep it
+    if (!existing.includes('data-machine="1"') && !FORCE.has(rel)) continue; // keep human trust/legal pages
   }
   const enHtml = fs.readFileSync(path.join(EN, rel), "utf8");
   const { out: protectedHtml, blocks } = protect(enHtml);
@@ -248,8 +261,8 @@ const allRu = walk(path.join(SITE, "ru"));
 let sitemap = fs.readFileSync(path.join(SITE, "sitemap.xml"), "utf8");
 const locs = new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
 for (const rel of allRu) {
-  // Flat calculator files are noindex redirects, and 404 is not a page; neither belongs in the sitemap.
-  if (rel === "404.html" || /^calculator-/.test(rel)) continue;
+  // Flat calculator files and the demo are noindex; 404 is not a page. None belongs in the sitemap.
+  if (rel === "404.html" || /^calculator-/.test(rel) || rel.startsWith("demo/")) continue;
   const ru = ruUrl(rel);
   if (!locs.has(ru)) {
     const alt = ["he", "en", "ru"]
@@ -272,9 +285,9 @@ for (const rel of allRu) {
     fs.writeFileSync(twinPath, html.replace("</head>", `<link rel="alternate" hreflang="ru" href="${ru}">\n</head>`));
   }
 }
-// Remove any flat calculator or 404 entries a previous run added.
+// Remove any flat calculator, demo or 404 entries a previous run added.
 sitemap = sitemap.replace(
-  /  <url>\s*<loc>https:\/\/sergey-bar\.github\.io\/Penny\/ru\/(?:calculator-[^<]+|404\.html)<\/loc>[\s\S]*?<\/url>\n/g,
+  /  <url>\s*<loc>https:\/\/sergey-bar\.github\.io\/Penny\/ru\/(?:calculator-[^<]+|demo\/[^<]+|404\.html)<\/loc>[\s\S]*?<\/url>\n/g,
   "",
 );
 fs.writeFileSync(path.join(SITE, "sitemap.xml"), sitemap);

@@ -102,6 +102,12 @@ const APP_PAGES = [
   "ru/features.html",
   "ru/install.html",
   "ru/calculators.html",
+  "ru/docs.html",
+  "ru/faq.html",
+  "ru/help.html",
+  "ru/benefits.html",
+  "ru/compare.html",
+  "ru/guides.html",
   "ru/feature-bank-sync.html",
   "ru/docs-budgets.html",
   "ru/guide-backup-and-move-computers.html",
@@ -155,6 +161,15 @@ test("a saved Russian choice keeps the calculator path", async ({ page }) => {
   });
   await page.goto("/en/calculators/mortgage.html");
   await expect(page).toHaveURL(/\/ru\/calculators\/mortgage\.html$/);
+});
+
+test("Russian calculator and knowledge-center tabs still switch", async ({ page }) => {
+  await page.goto("/ru/calculators.html");
+  await page.locator('[data-calc-target="budget"]').click();
+  await expect(page.locator('[data-calc-panel="budget"]')).toBeVisible();
+  await page.goto("/ru/docs.html");
+  await page.locator('[data-kb-tab="guides"]').click();
+  await expect(page.locator("#tab-guides")).toBeVisible();
 });
 
 test("Pip opens a panel with a page tip and closes with Escape", async ({ page }) => {
