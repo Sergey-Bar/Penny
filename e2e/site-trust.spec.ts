@@ -191,7 +191,9 @@ test("Russian search labels are localized", async ({ page }) => {
   );
 });
 
-test("home footer is a five-column grid and the theme labels match the language", async ({ page }) => {
+test("home footer is a five-column grid and the theme labels match the language", async ({
+  page,
+}) => {
   const cases = [
     { path: "/", theme: ["לפי המערכת", "בהיר", "כהה"] },
     { path: "/en/", theme: ["System", "Light", "Dark"] },
@@ -219,8 +221,8 @@ test("home footer is a five-column grid and the theme labels match the language"
       );
       if (menu) menu.open = true;
       const labels = menu
-        ? [...menu.querySelectorAll(".theme button")].map(
-            (b) => getComputedStyle(b, "::after").content.replace(/^"|"$/g, ""),
+        ? [...menu.querySelectorAll(".theme button")].map((b) =>
+            getComputedStyle(b, "::after").content.replace(/^"|"$/g, ""),
           )
         : [];
       return {
