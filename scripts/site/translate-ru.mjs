@@ -166,7 +166,14 @@ async function fetchBatch(texts) {
 
 async function translate(segs) {
   const missing = [...new Set(segs.map((s) => s.core).filter((core) => !(core in cache)))];
-  if (missing.length && !FETCH) throw new Error(`translate: ${missing.length} segment(s) missing from the cache; run with --fetch`);
+  if (missing.length && !FETCH) {
+    console.warn(`translate: ${missing.length} segment(s) missing from the cache; keeping the English text for this build`);
+    for (const core of missing) {
+      console.warn(`translate: missing -> ${JSON.stringify(core.slice(0, 160))}`);
+      cache[core] = core;
+    }
+    return;
+  }
   for (let i = 0; i < missing.length; i += BATCH) {
     const batch = missing.slice(i, i + BATCH);
     const out = await fetchBatch(batch);
