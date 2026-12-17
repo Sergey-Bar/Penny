@@ -16,6 +16,7 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 const PAIRS = path.join(ROOT, "docs", "i18n", "pairs.json");
 const SITE = path.join(ROOT, "website");
 const SITE_EN = path.join(SITE, "en");
+const SITE_RU = path.join(SITE, "ru");
 
 function read(relative) {
   return fs.readFileSync(path.join(ROOT, relative), "utf8");
@@ -50,19 +51,36 @@ for (const pair of pairs) {
 
 // Verification token files are served as-is and have no translation.
 const isPage = (page) =>
-  !page.startsWith("en/") && !page.startsWith("assets/") && !/^google[^/]*\.html$/.test(page);
+  !page.startsWith("en/") &&
+  !page.startsWith("ru/") &&
+  !page.startsWith("assets/") &&
+  !/^google[^/]*\.html$/.test(page);
 const hePages = htmlPages(SITE).filter(isPage);
 const enPages = htmlPages(SITE_EN);
 const pages = diffPageSets(hePages, enPages);
 for (const page of pages.missingInEn) problems.push(`website page ${page} has no website/en twin`);
 for (const page of pages.missingInHe) problems.push(`website/en page ${page} has no Hebrew twin`);
 
+// Russian is a third locale. Every Russian page must have both a Hebrew and an English twin, so a
+// partial Russian tree can never ship a page that the other two languages do not have.
+const heSet = new Set(hePages);
+const enSet = new Set(enPages);
+const ruPages = htmlPages(SITE_RU);
+const ruSet = new Set(ruPages);
+for (const page of ruPages) {
+  if (!heSet.has(page)) problems.push(`website/ru page ${page} has no Hebrew twin`);
+  if (!enSet.has(page)) problems.push(`website/ru page ${page} has no English twin`);
+}
+// Full three-way parity for the site, including the small demo page.
+for (const page of enPages)
+  if (!ruSet.has(page)) problems.push(`website/en page ${page} has no Russian twin`);
+
 if (problems.length) {
-  console.error(`Bilingual docs parity failed with ${problems.length} problem(s):`);
+  console.error(`Docs parity failed with ${problems.length} problem(s):`);
   for (const problem of problems) console.error(`- ${problem}`);
   process.exit(1);
 }
 
 console.log(
-  `Bilingual docs parity: ${pairs.length} document pairs and ${hePages.length} website pages have both languages.`,
+  `Docs parity: ${pairs.length} document pairs and ${hePages.length} website pages have both languages; ${ruPages.length} Russian pages have both twins.`,
 );

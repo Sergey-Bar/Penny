@@ -10,6 +10,9 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { transform as transformCss } from "lightningcss";
+import { installWriteRetry } from "../lib/fs-retry.mjs";
+installWriteRetry();
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SITE = path.join(HERE, "../../website");
@@ -389,6 +392,7 @@ const LANGS = {
         learn: "מאמר",
         calculator: "מחשבון",
         term: "מונח",
+        legal: "אמון ומשפט",
       },
       questions: "שאלות",
       openAll: "לכל המדריכים",
@@ -720,6 +724,7 @@ const LANGS = {
         learn: "Article",
         calculator: "Calculator",
         term: "Term",
+        legal: "Trust & legal",
       },
       questions: "questions",
       openAll: "All guides",
@@ -847,25 +852,52 @@ const { darkShot } = await import(pathToFileURL(path.join(SITE, "assets/site-chr
 
 // ---- one render-blocking stylesheet instead of a chain: styles.css goes in the `legacy` layer (as site.css's @import did),
 // then site.css, so the cascade is the same. Its relative url()s were relative to website/; the bundle sits in assets/. ----
+const minifyCss = (code, filename) =>
+  transformCss({ code: Buffer.from(code), filename, minify: true }).code.toString();
 const bundleCss = () => {
   const lf = (f) => fs.readFileSync(path.join(SITE, f), "utf8").replace(/\r\n/g, "\n");
   const own = lf("assets/site.css");
-  const imp = /^@layer base, legacy;\n/m; // the legacy sheet goes right after the layer order, where the @import was
-  if (!imp.test(own)) throw new Error("build-pages: site.css lost its layer order");
-  const legacy = lf("styles.css").replace(/url\("assets\//g, 'url("');
-  return (
-    own.replace(imp, (m) => `${m}@layer legacy {\n${legacy}\n}\n`) +
-    lf("assets/site-shell.css") + // the top bar, accessibility menu and floating stack, shared with the homepage
-    lf("assets/site-features.css") +
-    lf("assets/site-offers.css") +
-    lf("assets/site-guides.css") +
-    lf("assets/site-docs.css") +
-    lf("assets/site-calculators.css")
+  if (!/^@layer base, legacy;\n/m.test(own)) throw new Error("build-pages: site.css lost its layer order");
+  const sheets = {
+    // The shared, render-blocking base: the token system, type, top bar and floating stack.
+    base: own + lf("assets/site-shell.css"),
+    // Page-type sheets are loaded only by the pages that use them.
+    features: lf("assets/site-features.css"),
+    guides: lf("assets/site-guides.css"),
+    docs: lf("assets/site-docs.css"),
+    calculators: lf("assets/site-calculators.css"),
+    // The legacy component sheet and the offers components load only on offer and comparison pages.
+    legacy: `@layer legacy {\n${lf("styles.css").replace(/url\("assets\//g, 'url("')}\n}\n` + lf("assets/site-offers.css"),
+  };
+  return Object.fromEntries(
+    Object.entries(sheets).map(([name, code]) => [
+      name,
+      {
+        css: minifyCss(code, `site.${name}.css`),
+        hash: crypto.createHash("sha1").update(code).digest("hex").slice(0, 8),
+      },
+    ]),
   );
 };
-const bundle = bundleCss();
-fs.writeFileSync(path.join(SITE, "assets/site.bundle.css"), bundle);
-const BUNDLE_V = crypto.createHash("sha1").update(bundle).digest("hex").slice(0, 8);
+const css = bundleCss();
+const writeCss = (name) => {
+  const file = name === "base" ? "site.bundle.css" : `site.${name}.css`;
+  fs.writeFileSync(path.join(SITE, "assets", file), css[name].css);
+  return css[name].hash;
+};
+const BUNDLE_V = writeCss("base");
+const CSS_V = Object.fromEntries(Object.keys(css).filter((n) => n !== "base").map((n) => [n, writeCss(n)]));
+
+// Which page-type sheets a page needs, by file name. Offers pages are regenerated later and load legacy themselves.
+const CSS_FOR = (file) => {
+  if (/^(?:feature-|features\.html$)/.test(file)) return ["features"];
+  if (/^(?:guide-|guides\.html$)/.test(file)) return ["guides"];
+  if (/^(?:docs|faq\.html$)/.test(file)) return ["docs"];
+  if (/^(?:calculator|calculators\.html$)/.test(file)) return ["calculators"];
+  if (/^(?:compare(?:-[^/]+)?\.html|install\.html$)/.test(file)) return ["legacy"];
+  if (/^help\.html$/.test(file)) return ["features", "guides"];
+  return [];
+};
 
 // The phone menu lists the features the way the desktop menu does (Telegram, AI and MCP included), copied from that menu so
 // the two never drift; the home-page section links it once had for them are gone.
@@ -2216,7 +2248,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
         url: `docs-glossary.html#s-${i + 1}`,
       })),
     );
-  const kbHero = `  <section class="kb-hero">\n    <div class="wrap kb-hero-grid">\n      <div class="kb-hero-copy">\n        <p class="kb-kicker">${dx.heroKicker}</p>\n        <h1>${dx.h1}</h1>\n        <p class="kb-hero-lead">${dx.lead}</p>\n        <div class="kb-hero-cta"><a class="btn btn-primary" href="#overview" data-kb-tab-link="overview">${dx.navQuick}</a><a class="btn btn-ghost" href="#search">${dx.navSearch}</a></div>\n        <p class="kb-stats"><span><b>${guides.length}</b> ${dx.statsGuides}</span><span><b>${docs.length}</b> ${dx.statsReference}</span><span><b>${faqCount}</b> ${dx.statsAnswers}</span><span><b>${glossaryTerms.length}</b> ${dx.statsTerms}</span></p>\n        <p class="kb-updated">${dx.updated}: ${DOCS_UPDATED} · ${dx.version} ${VERSION}</p>\n      </div>\n      <figure class="kb-hero-shot"><img src="demo/${lang}/home.webp" alt="" width="1200" height="800" loading="eager" fetchpriority="high"><figcaption>${dx.heroShot}</figcaption></figure>\n    </div>\n  </section>\n\n`;
+  const kbHero = `  <section class="kb-hero">\n    <div class="wrap kb-hero-grid">\n      <div class="kb-hero-copy">\n        <p class="kb-kicker">${dx.heroKicker}</p>\n        <h1>${dx.h1}</h1>\n        <p class="kb-hero-lead">${dx.lead}</p>\n        <div class="kb-hero-cta"><a class="btn btn-primary" href="#overview" data-kb-tab-link="overview">${dx.navQuick}</a><a class="btn btn-ghost" href="#search">${dx.navSearch}</a></div>\n        <p class="kb-stats"><span><b>${guides.length}</b> ${dx.statsGuides}</span><span><b>${docs.length}</b> ${dx.statsReference}</span><span><b>${faqCount}</b> ${dx.statsAnswers}</span><span><b>${glossaryTerms.length}</b> ${dx.statsTerms}</span></p>\n        <p class="kb-updated">${dx.updated}: ${DOCS_UPDATED} · ${dx.version} ${VERSION}</p>\n      </div>\n      <figure class="kb-hero-shot"><img src="${t.up}demo/${lang}/home.webp" alt="" width="1200" height="800" loading="eager" fetchpriority="high"><figcaption>${dx.heroShot}</figcaption></figure>\n    </div>\n  </section>\n\n`;
   const kbTabs =
     `  <nav class="kb-tabs" role="tablist" aria-label="${dx.hub}">\n    <div class="wrap kb-tabs-in">\n` +
     [
@@ -2317,7 +2349,9 @@ for (const [lang, t] of Object.entries(LANGS)) {
           `<button type="button" data-docs-filter="${kind}"${i === 0 ? ' aria-pressed="true"' : ""}>${label}</button>`,
       )
       .join("\n") +
-    `\n      </div>\n      <div class="dx-results" id="dx-results" data-docs-results data-results-label="${dx.results}" data-empty-label="${dx.noResults}" data-searching-label="${dx.searching}" data-kind-guide="${dx.kinds.guide}" data-kind-reference="${dx.kinds.reference}" data-kind-answer="${dx.kinds.answer}" data-kind-learn="${dx.kinds.learn}" data-kind-calculator="${dx.kinds.calculator}" data-kind-term="${dx.kinds.term}" hidden></div>\n    </div>\n  </section>\n\n`;
+    `\n      </div>\n      <div class="dx-results" id="dx-results" data-docs-results data-results-label="${dx.results}" data-empty-label="${dx.noResults}" data-searching-label="${dx.searching}" data-kind-guide="${dx.kinds.guide}"            data-kind-reference="${dx.kinds.reference}" data-kind-answer="${dx.kinds.answer}"                           
+           data-kind-learn="${dx.kinds.learn}" data-kind-calculator="${dx.kinds.calculator}"                           
+           data-kind-term="${dx.kinds.term}" data-kind-legal="${dx.kinds.legal}" hidden></div>\n    </div>\n  </section>\n\n`;
 
   const quickSteps = [
     ["guide-install-step-by-step.html", "install.html"],
@@ -2596,14 +2630,27 @@ map = map.replace(
 );
 write("sitemap.xml", map);
 
-// ---- every page that links the design layer links the bundle, with a content hash ----
+// ---- every page links the shared base with a content hash, plus only the page-type sheets it uses ----
 for (const dir of ["", "en/"])
   for (const f of fs.readdirSync(path.join(SITE, dir)).filter((x) => x.endsWith(".html"))) {
     const h = read(dir + f);
-    const out = h.replace(
+    let out = h.replace(
       /assets\/site(?:\.bundle)?\.css\?v=[^"]*/,
       `assets/site.bundle.css?v=${BUNDLE_V}`,
     );
+    // Drop a previous run's type links before adding the current set.
+    out = out.replace(
+      /\n<link rel="stylesheet" href="(?:\.\.\/)?assets\/site\.(?:features|guides|docs|calculators|legacy)\.css(?:\?v=[^"]*)?">/g,
+      "",
+    );
+    const types = CSS_FOR(f);
+    if (types.length) {
+      out = out.replace(
+        /(<link rel="stylesheet" href="((?:\.\.\/)?assets\/)site\.bundle\.css\?v=[^"]*">)/,
+        (link, _all, prefix) =>
+          `${link}\n${types.map((type) => `<link rel="stylesheet" href="${prefix}site.${type}.css?v=${CSS_V[type]}">`).join("\n")}`,
+      );
+    }
     if (out !== h) write(dir + f, out);
   }
 console.log(

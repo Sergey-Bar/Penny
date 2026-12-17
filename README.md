@@ -189,6 +189,10 @@ npx tsc --noEmit && npm run lint && npm run format:check && npm test
 
 מה השתנה בכל גרסה: [CHANGELOG.md](CHANGELOG.md).
 
+## אמון ומשפט
+
+המדיניות המלאה באתר: [מרכז האמון](https://sergey-bar.github.io/Penny/trust.html), [פרטיות](https://sergey-bar.github.io/Penny/privacy.html), [תנאים](https://sergey-bar.github.io/Penny/terms.html), [אבטחה](https://sergey-bar.github.io/Penny/security.html), [נגישות](https://sergey-bar.github.io/Penny/accessibility.html), [מה חדש](https://sergey-bar.github.io/Penny/whats-new.html) ו[מפת דרכים](https://sergey-bar.github.io/Penny/roadmap.html). English: [trust center](https://sergey-bar.github.io/Penny/en/trust.html). Penny אינה שירות פיננסי מורשה; נוסח הטענות המאושר: [docs/legal/claims.md](docs/legal/claims.md).
+
 ## רישיון ותודות
 
 MIT. ראו [LICENSE](LICENSE) ו-[NOTICE.md](NOTICE.md).

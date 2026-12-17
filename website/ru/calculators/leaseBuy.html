@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru" dir="ltr" data-machine="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сдать в аренду или купить — калькулятор · Penny</title>
+<meta name="description" content="Арендовать машину или купить? Общая стоимость в обоих направлениях: цена минус перепродажа и проценты, а также авансовые и ежемесячные платежи.">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<script src="../../lang.js?v=3"></script>
+<link rel="canonical" href="https://sergey-bar.github.io/Penny/ru/calculators/leaseBuy.html">
+<meta property="og:title" content="Сдать в аренду или купить — калькулятор · Penny">
+<meta property="og:description" content="Арендовать машину или купить? Общая стоимость в обоих направлениях: цена минус перепродажа и проценты, а также авансовые и ежемесячные платежи.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sergey-bar.github.io/Penny/ru/calculators/leaseBuy.html">
+<meta property="og:site_name" content="Penny">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="he_IL">
+<meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Сдать в аренду или купить — калькулятор · Penny">
+<meta name="twitter:description" content="Арендовать машину или купить? Общая стоимость в обоих направлениях: цена минус перепродажа и проценты, а также авансовые и ежемесячные платежи.">
+<meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-en.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Lease or buy","applicationCategory":"FinanceApplication","operatingSystem":"Any","url":"https://sergey-bar.github.io/Penny/en/calculators/leaseBuy.html","inLanguage":"en","description":"Lease a car or buy it? Total cost both ways: price minus resale and interest, versus upfront and monthly payments.","offers":{"@type":"Offer","price":"0","priceCurrency":"ILS"},"isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Calculators","item":"https://sergey-bar.github.io/Penny/en/calculators.html"},{"@type":"ListItem","position":2,"name":"Big decisions","item":"https://sergey-bar.github.io/Penny/en/calculators.html"},{"@type":"ListItem","position":3,"name":"Lease or buy","item":"https://sergey-bar.github.io/Penny/en/calculators/leaseBuy.html"}]}]}</script>
+<link rel="stylesheet" href="../../assets/site-shell.css">
+<style>
+.calc-wrap{max-width:52rem;margin:0 auto;padding:2rem 1rem 4rem}
+.calc-crumbs{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;font-size:.9rem;color:var(--muted,#555)}
+.calc-crumbs a{color:inherit}
+.calc-lead{font-size:1.15rem;line-height:1.6;color:var(--muted,#555);margin:.5rem 0 1.5rem}
+.calc-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;margin:1.5rem 0}
+.calc-field{display:flex;flex-direction:column;gap:.35rem;font-weight:600}
+.calc-field small{font-weight:400;color:var(--muted,#555)}
+.calc-field input{font:inherit;font-weight:400;padding:.65rem .75rem;border:1px solid var(--border,#c9c9d4);border-radius:.65rem;background:var(--surface,#fff);color:inherit}
+.calc-result{border:1px solid var(--border,#c9c9d4);border-radius:1rem;padding:1rem 1.25rem;background:var(--surface,#fff)}
+.calc-primary{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;margin:0 0 .75rem;font-size:1.1rem}
+.calc-primary strong{font-size:1.6rem}
+.calc-row{display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0;border-top:1px solid var(--border,#e4e4ec)}
+.calc-row dt,.calc-row dd{margin:0}
+.calc-note{color:var(--muted,#555);font-size:.95rem;line-height:1.6}
+.calc-actions{display:flex;gap:.75rem;margin:1rem 0}
+.calc-actions button{font:inherit;padding:.6rem 1.1rem;border-radius:999px;border:1px solid var(--border,#c9c9d4);background:transparent;color:inherit;cursor:pointer}
+.calc-related{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.75rem;margin-top:1.5rem}
+.calc-related a{display:block;padding:.85rem 1rem;border:1px solid var(--border,#e4e4ec);border-radius:.85rem;color:inherit;text-decoration:none}
+.calc-related small{display:block;color:var(--muted,#555);margin-top:.25rem}
+.calc-docs a{margin-inline-end:.75rem}
+.calc-legal{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--border,#e4e4ec);color:var(--muted,#555);font-size:.85rem;line-height:1.55}
+.calc-legal nav{display:flex;flex-wrap:wrap;gap:.35rem 1rem;margin-bottom:.45rem}
+.calc-legal a{color:inherit}
+</style>
+<link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/calculators/leaseBuy.html">
+<link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/calculators/leaseBuy.html">
+<link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/calculators/leaseBuy.html">
+<link rel="alternate" hreflang="x-default" href="https://sergey-bar.github.io/Penny/calculators/leaseBuy.html">
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержимому</a>
+<main id="main" class="calc-wrap">
+  <nav class="calc-crumbs" aria-label="хлебные крошки">
+    <a href="../">Penny</a><span aria-hidden="true">/</span>
+    <a href="../calculators.html">Калькуляторы</a><span aria-hidden="true">/</span>
+    <span aria-current="page">Арендуйте или купите</span>
+  </nav>
+  <h1>Арендуйте или купите</h1>
+  <p class="calc-lead">Арендовать машину или купить? Общая стоимость в обоих направлениях: цена минус перепродажа и проценты, а также авансовые и ежемесячные платежи.</p>
+  <p class="calc-note">Местный калькулятор. Ничто не покидает эту страницу, учетная запись не требуется и файлы не загружаются. Только оценка, а не финансовый совет.</p>
+  <form class="calc-form" data-calculator="leaseBuy" data-locale="ru">
+        <label class="calc-field" for="f-price"><span>Цена автомобиля</span><input id="f-price" name="price" type="number" value="150000" step="1000" inputmode="decimal" min="0"></label>
+        <label class="calc-field" for="f-residual"><span>Стоимость перепродажи (%)</span><input id="f-residual" name="residual" type="number" value="55" step="1" inputmode="decimal" min="0" max="100"></label>
+        <label class="calc-field" for="f-years"><span>Годы</span><input id="f-years" name="years" type="number" value="3" step="1" inputmode="decimal" min="1" max="10"></label>
+        <label class="calc-field" for="f-rate"><span>Финансовая ставка (%)</span><input id="f-rate" name="rate" type="number" value="5" step="0.1" inputmode="decimal" min="0" max="30"></label>
+        <label class="calc-field" for="f-leaseMonthly"><span>Арендная плата</span><input id="f-leaseMonthly" name="leaseMonthly" type="number" value="2400" step="100" inputmode="decimal" min="0"></label>
+        <label class="calc-field" for="f-leaseUpfront"><span>Аренда вперед</span><input id="f-leaseUpfront" name="leaseUpfront" type="number" value="10000" step="1000" inputmode="decimal" min="0"></label>
+  </form>
+  <div class="calc-actions"><button type="button" data-calc-reset>Примеры значений</button></div>
+  <div class="calc-result" id="calc-result" aria-live="polite">
+    <p class="calc-primary"><span>Разница между арендой и покупкой</span><strong >₪17,057</strong></p>
+        <dl class="calc-rows">
+          <div class="calc-row"><dt>Стоимость покупки</dt><dd data-site-out="buyTotal">₪79,343</dd></div>
+          <div class="calc-row"><dt>Стоимость аренды</dt><dd data-site-out="leaseTotal">₪96,400</dd></div>
+          <div class="calc-row"><dt>Купить в месяц</dt><dd data-site-out="buyMonthly">₪2,204</dd></div>
+        </dl>
+  </div>
+  <h2>Предположения</h2>
+  <ul class="calc-note">
+    <li>Только полная стоимость из собственного кармана. Топливо, обслуживание и страховка не включены; некоторые договоры аренды включают их.</li>
+  </ul>
+  <p class="calc-note">Источники и проверенная дата: <a href="https://github.com/Sergey-Bar/Penny" rel="noreferrer">Оценка пенни с использованием метода Спитцера, а не банковской котировки</a> · 2026-12-12</p>
+  <p class="calc-docs"><a href="../docs-mortgage-and-home.html">Ипотека и дом</a></p>
+  <p><a class="btn btn-primary" href="../install.html">Установить Penny</a></p>
+  <aside class="calc-related" aria-label="Сопутствующие калькуляторы"><h2>Сопутствующие калькуляторы</h2><a href="./mortgage.html"><b>Ипотека</b><small>Каким будет ежемесячный платеж по ипотеке?</small></a><a href="./rent-buy.html"><b>Арендовать или купить</b><small>Купить дом или продолжать снимать?</small></a><a href="./severance.html"><b>Выходное пособие при смене места работы</b><small>Отозвать выходное пособие или оставить его в фонде?</small></a><a href="./renovation.html"><b>Бюджет ремонта</b><small>Сколько на самом деле стоит ремонт и как его профинансировать?</small></a></aside>
+<p class="mt-note" style="margin:28px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--ink-3);font-size:.85rem">Автоматический перевод. <a href="../../en/calculators/leaseBuy.html">Полная версия на английском</a>.</p>
+</main>
+<footer class="calc-legal">
+  <nav aria-label="Доверие и право">
+    <a href="../trust.html">Центр доверия</a>
+    <a href="../privacy.html">Конфиденциальность</a>
+    <a href="../terms.html">Условия</a>
+    <a href="../security.html">Безопасность</a>
+    <a href="../accessibility.html">Доступность</a>
+    <a href="../verify.html">Подтвердить загрузку</a>
+  </nav>
+  <p>Penny — это самостоятельное программное обеспечение, а не лицензированная финансовая услуга. Только оценки, а не советы.</p>
+</footer>
+<script src="../../assets/calculators/calc.js" defer></script>
+</body>
+</html>

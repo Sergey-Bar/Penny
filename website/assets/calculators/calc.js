@@ -14,21 +14,34 @@
   function format(value, unit, locale){
     if(typeof value==="string") return value;
     if(value==null) return "—";
-    if(unit==="currency") return new Intl.NumberFormat(locale==="he"?"he-IL":"en-US",{style:"currency",currency:"ILS",maximumFractionDigits:0}).format(value);
-    if(unit==="percent") return new Intl.NumberFormat(locale).format(value)+"%";
-    if(unit==="months") return new Intl.NumberFormat(locale).format(value)+" "+(locale==="he"?"חודשים":"months");
-    if(unit==="years") return new Intl.NumberFormat(locale).format(value)+" "+(locale==="he"?"שנים":"years");
-    return new Intl.NumberFormat(locale,{maximumFractionDigits:2}).format(value);
+    var tag=locale==="he"?"he-IL":locale==="ru"?"ru-RU":"en-US";
+    if(unit==="currency") return new Intl.NumberFormat(tag,{style:"currency",currency:"ILS",maximumFractionDigits:0}).format(value);
+    if(unit==="percent") return new Intl.NumberFormat(tag).format(value)+"%";
+    if(unit==="months") return new Intl.NumberFormat(tag).format(value)+" "+(locale==="he"?"חודשים":locale==="ru"?"мес.":"months");
+    if(unit==="years") return new Intl.NumberFormat(tag).format(value)+" "+(locale==="he"?"שנים":locale==="ru"?"лет":"years");
+    return new Intl.NumberFormat(tag,{maximumFractionDigits:2}).format(value);
   }
-  function label(def,key,locale){var e=def.labels[key];return e?(locale==="he"?e.he:e.en):key;}
+  function label(def,key,locale){var e=def.labels[key]; if(!e) return key; return locale==="he"?e.he:e.en;}
   function render(def, out, locale){
     var box=document.getElementById("calc-result"); if(!box) return;
-    var rows=out.rows.map(function(row){return '<div class="calc-row"><dt>'+label(def,row.key,locale)+'</dt><dd>'+format(row.value,row.unit,locale)+'</dd></div>';}).join("");
-    box.innerHTML='<p class="calc-primary"><span>'+label(def,out.primary.key,locale)+'</span><strong>'+format(out.primary.value,out.primary.unit,locale)+'</strong></p><dl class="calc-rows">'+rows+'</dl>';
+    // The generated page is already localized; keep its labels when the live result replaces the markup.
+    var existing={}, old=box.querySelectorAll("[data-site-out]");
+    for(var i=0;i<old.length;i++){
+      var dd=old[i], row=dd.closest(".calc-row"), dt=row&&row.querySelector("dt");
+      if(dt) existing[dd.getAttribute("data-site-out")]=dt.textContent;
+    }
+    var primarySpan=box.querySelector(".calc-primary span");
+    var primaryLabel=primarySpan?primarySpan.textContent:label(def,out.primary.key,locale);
+    var rows=out.rows.map(function(row){
+      var text=existing[row.key]||label(def,row.key,locale);
+      return '<div class="calc-row"><dt>'+text+'</dt><dd data-site-out="'+row.key+'">'+format(row.value,row.unit,locale)+'</dd></div>';
+    }).join("");
+    box.innerHTML='<p class="calc-primary"><span>'+primaryLabel+'</span><strong>'+format(out.primary.value,out.primary.unit,locale)+'</strong></p><dl class="calc-rows">'+rows+'</dl>';
   }
   function run(){
     var form=document.querySelector("[data-calculator]"); if(!form) return;
-    var locale=form.getAttribute("data-locale")==="he"?"he":"en";
+    var attr=form.getAttribute("data-locale");
+    var locale=attr==="he"?"he":attr==="ru"?"ru":"en";
     var def=req("src/lib/calculators/public").getCalculator(form.getAttribute("data-calculator"));
     if(!def) return;
     function inputs(){var out={}; for(var i=0;i<def.fields.length;i++){var f=def.fields[i]; var el=form.querySelector("[name='"+f.id+"']"); var v=el?Number(el.value):f.defaultValue; out[f.id]=Number.isFinite(v)?v:f.defaultValue;} return out;}
