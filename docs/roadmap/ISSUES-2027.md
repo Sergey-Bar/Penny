@@ -5,9 +5,9 @@ The JSON register `docs/roadmap/issues-2027.json` is the local source of truth; 
 
 ## Summary
 
-- Gap issues: 268
-- Active: 248 · Duplicate register rows: 20
-- P0: 62 · P1: 162 · P2: 44 · P3: 0
+- Gap issues: 269
+- Active: 249 · Duplicate register rows: 20
+- P0: 62 · P1: 163 · P2: 44 · P3: 0
 - Out of scope records: 2 (A11Y-07 Arabic, PLAT-07 native app)
 
 ## Phase epics
@@ -16,7 +16,7 @@ The JSON register `docs/roadmap/issues-2027.json` is the local source of truth; 
 |---|---|---|---|
 | 0 | v2.0 | [#426](https://github.com/Sergey-Bar/Penny/issues/426) | 32 |
 | 1 | v2.1 | [#427](https://github.com/Sergey-Bar/Penny/issues/427) | 69 |
-| 2 | v2.2 | [#428](https://github.com/Sergey-Bar/Penny/issues/428) | 31 |
+| 2 | v2.2 | [#428](https://github.com/Sergey-Bar/Penny/issues/428) | 32 |
 | 3 | v2.3 | [#429](https://github.com/Sergey-Bar/Penny/issues/429) | 55 |
 | 4 | v2.4 | [#430](https://github.com/Sergey-Bar/Penny/issues/430) | 47 |
 | 5 | v3.0 | [#431](https://github.com/Sergey-Bar/Penny/issues/431) | 25 |
@@ -156,6 +156,7 @@ The JSON register `docs/roadmap/issues-2027.json` is the local source of truth; 
 | IN-06 | P1 | S | [#556](https://github.com/Sergey-Bar/Penny/issues/556) SMS/Wallet/Shortcuts are documented but not a first-class pending source | area:import |
 | IN-07 | P1 | S | [#557](https://github.com/Sergey-Bar/Penny/issues/557) Pension clearing-house and Har HaBituach need real samples | area:import |
 | IN-08 | P1 | S | [#558](https://github.com/Sergey-Bar/Penny/issues/558) Broker and foreign-account coverage uneven | area:import |
+| IN-13 | P1 | M | [#776](https://github.com/Sergey-Bar/Penny/issues/776) MAX card sync fails on a new transaction type and page selector | area:import |
 | P-01 | P1 | M | [#559](https://github.com/Sergey-Bar/Penny/issues/559) International bank sync providers | area:parity |
 | P-02 | P1 | S | [#560](https://github.com/Sergey-Bar/Penny/issues/560) PDF statement AI parsing | area:parity |
 | P-20 | P1 | S | [#561](https://github.com/Sergey-Bar/Penny/issues/561) Bank connection UI states | area:parity |

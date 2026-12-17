@@ -2074,6 +2074,14 @@
       "priority": "P2",
       "size": "S"
     },
+    "IN-13": {
+      "number": 776,
+      "url": "https://github.com/Sergey-Bar/Penny/issues/776",
+      "title": "MAX card sync fails on a new transaction type and page selector",
+      "phase": 2,
+      "priority": "P1",
+      "size": "M"
+    },
     "P-12": {
       "number": 689,
       "url": "https://github.com/Sergey-Bar/Penny/issues/689",

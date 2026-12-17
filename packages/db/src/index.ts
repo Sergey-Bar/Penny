@@ -58,6 +58,7 @@ export {
   type PlanSummary,
   type WealthSummary,
 } from "./repositories/hubs";
+export { getRecap, type RecapQuery, type RecapResult } from "./repositories/recap";
 export { createJobQueue, type JobQueue, type PennyJob } from "./queue";
 export {
   MAX_PUSH_SUBSCRIPTIONS,

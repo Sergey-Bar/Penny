@@ -4,6 +4,7 @@ const state = vi.hoisted(() => ({
   db: {} as Record<string, unknown> | null,
   repo: {
     getTodaySummary: vi.fn(),
+    getRecap: vi.fn(),
     listCategories: vi.fn(),
     listTransactions: vi.fn(),
     setTransactionCategory: vi.fn(),
@@ -20,6 +21,7 @@ vi.mock("@/server/v3/db", () => ({
 vi.mock("@penny/db", () => state.repo);
 
 import { GET as health } from "@/app/api/v3/health/route";
+import { GET as recap } from "@/app/api/v3/recap/route";
 import { GET as today } from "@/app/api/v3/today/route";
 import { GET as categories } from "@/app/api/v3/categories/route";
 import { GET as transactions } from "@/app/api/v3/transactions/route";
@@ -73,6 +75,32 @@ describe("v3 API routes", () => {
       "1",
       expect.objectContaining({ search: "market", kind: "expense", hidden: true, limit: 10 }),
     );
+  });
+
+  it("validates the recap query and passes the workspace through", async () => {
+    state.repo.getRecap.mockResolvedValue({
+      mode: "month",
+      recap: { month: "2026-02", spent: 0 },
+    });
+    expect((await recap(new Request("http://localhost/api/v3/recap?month=2026-02"))).status).toBe(
+      200,
+    );
+    expect(state.repo.getRecap).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      expect.objectContaining({
+        month: "2026-02",
+        year: undefined,
+        today: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      }),
+    );
+
+    expect((await recap(new Request("http://localhost/api/v3/recap?month=2026-13"))).status).toBe(
+      400,
+    );
+    expect((await recap(new Request("http://localhost/api/v3/recap?year=26"))).status).toBe(400);
+    state.db = null;
+    expect((await recap(new Request("http://localhost/api/v3/recap"))).status).toBe(503);
   });
 
   it("answers 503 without a database and 500 on a repository failure", async () => {
