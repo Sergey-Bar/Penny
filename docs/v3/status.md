@@ -64,6 +64,12 @@ open in `docs/qa/v3.0-release.md`.
   `tests/v3/planned.test.ts` proves payload parity plus every mutation. The parser left the legacy
   register, which is now 243 files at `docs/v3/legacy-port.json`; `npm run check:legacy-port` keeps
   it shrinking.
+- **Legacy port (Rules):** `packages/db/src/repositories/rules.ts` serves the rule list and preview
+  and writes create/delete/apply/undo plus excluded-merchant deletion in workspace transactions,
+  with one audit row per mutation and a one-day `reconcile_undo` snapshot for retroactive applies.
+  `/api/v3/rules`, `/api/v3/rules/[id]`, `/api/v3/rules/preview`, `/api/v3/rules/undo`,
+  `/api/v3/excluded-merchants` and `/v3/rules` are live; `tests/v3/rules.test.ts` proves list,
+  preview, apply/undo and excluded-merchant parity.
 - **PWA:** install manifest and shortcuts, service worker with offline shell, cache-first hashed
   assets, push/notification click handlers, Chrome install prompt and iOS Share instructions.
 - **CI and release gates:** CI keeps the blocking `v3-db` job, and the release workflow now has a
@@ -78,10 +84,10 @@ The v3 core path runs on PostgreSQL: `/api/v3/*` and every `/v3` hub read Postgr
 Plan, Wealth, Obligations, Household, Pip), transaction/category writes use Postgres with audit, and
 a fresh install seeds a household plus 63 categories. The remaining port is the legacy v2.2 route
 surface registered in `docs/v3/legacy-port.md`: 243 source files after the Planned port (244 at the
-2026-12-17 re-baseline), with Recap and Planned ported
-(`packages/db/src/repositories/recap.ts` + `planned.ts`, `/api/v3/recap` + `/api/v3/planned`,
-`/v3/recap` + `/v3/planned`, and the parity tests). The domain-by-domain async port, the live upgrade
-hooks and the macOS real-device smoke and signed binaries remain.
+2026-12-17 re-baseline), with Recap, Planned and Rules ported
+(`packages/db/src/repositories/recap.ts` + `planned.ts` + `rules.ts`, the matching `/api/v3` routes
+and `/v3/recap`, `/v3/planned`, `/v3/rules`, and the parity tests). The domain-by-domain async port,
+the live upgrade hooks and the macOS real-device smoke and signed binaries remain.
 
 ### Phase 3 (PWA delivered, native no longer required)
 
@@ -117,8 +123,8 @@ and legal evidence is still required before a market GA. No tag or release is cl
 ## Next safe steps
 
 1. Port the remaining legacy query modules to `@penny/db` domain by domain (the register is
-   `docs/v3/legacy-port.md`; Planned is next); move each `/v3` hub redirect to a real Postgres page
-   and keep the v2.2 app available until it is replaced.
+   `docs/v3/legacy-port.md`; Categories/Settings is next); move each `/v3` hub redirect to a real
+   Postgres page and keep the v2.2 app available until it is replaced.
 2. Finish the PWA surface: wire the queue into the remaining edit controls, package the mobile
    client, and finish the Today/Money/Plan/Wealth/Obligations/Household/Pip screens.
 3. Run the macOS DMG on Apple Silicon and Intel machines. The package now ships both

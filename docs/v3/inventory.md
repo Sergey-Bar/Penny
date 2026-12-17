@@ -14,9 +14,9 @@ by hand. `npm run check:v3:inventory` fails when the committed copy is stale.
 | Views | 4 |
 | Triggers | 8 |
 | Indexes | 139 |
-| API route files | 244 |
-| API methods | DELETE 52 · GET 167 · PATCH 25 · POST 128 · PUT 20 |
-| Pages | 130 |
+| API route files | 250 |
+| API methods | DELETE 54 · GET 169 · PATCH 25 · POST 131 · PUT 20 |
+| Pages | 131 |
 | Thin redirect pages | 9 |
 | Navigation hrefs | 52 |
 
@@ -375,7 +375,7 @@ routes that expose more than one method.
 | `/api/trash` | 1 |
 | `/api/update` | 1 |
 | `/api/usage` | 2 |
-| `/api/v3` | 31 |
+| `/api/v3` | 37 |
 | `/api/vault` | 2 |
 | `/api/wellbeing` | 1 |
 | `/api/workspaces` | 3 |
@@ -600,6 +600,8 @@ routes that expose more than one method.
 | `/api/v3/devices` | GET, POST |
 | `/api/v3/devices/[id]` | DELETE |
 | `/api/v3/diagnostics` | GET |
+| `/api/v3/excluded-merchants` | GET |
+| `/api/v3/excluded-merchants/[id]` | DELETE |
 | `/api/v3/goals` | POST |
 | `/api/v3/health` | GET |
 | `/api/v3/household` | GET |
@@ -614,6 +616,10 @@ routes that expose more than one method.
 | `/api/v3/push/subscribe` | DELETE, POST |
 | `/api/v3/push/test` | POST |
 | `/api/v3/recap` | GET |
+| `/api/v3/rules` | GET, POST |
+| `/api/v3/rules/[id]` | DELETE |
+| `/api/v3/rules/preview` | POST |
+| `/api/v3/rules/undo` | POST |
 | `/api/v3/sync/conflicts` | GET |
 | `/api/v3/sync/conflicts/[id]/resolve` | POST |
 | `/api/v3/today` | GET |
@@ -760,6 +766,7 @@ routes that expose more than one method.
 | `/v3/planned` | `src/app/v3/planned/page.tsx` |  |
 | `/v3/planning` | `src/app/v3/planning/page.tsx` |  |
 | `/v3/recap` | `src/app/v3/recap/page.tsx` |  |
+| `/v3/rules` | `src/app/v3/rules/page.tsx` |  |
 | `/v3/sync` | `src/app/v3/sync/page.tsx` |  |
 | `/v3/wealth` | `src/app/v3/wealth/page.tsx` |  |
 | `/vault` | `src/app/vault/page.tsx` |  |

@@ -13,6 +13,14 @@ const state = vi.hoisted(() => ({
     linkPlannedItem: vi.fn(),
     unlinkPlannedItem: vi.fn(),
     rejectPlannedCandidate: vi.fn(),
+    listRules: vi.fn(),
+    createRule: vi.fn(),
+    applyRuleToPastWithUndo: vi.fn(),
+    deleteRule: vi.fn(),
+    previewRule: vi.fn(),
+    undoRuleApplication: vi.fn(),
+    listExcludedMerchants: vi.fn(),
+    deleteExcludedMerchant: vi.fn(),
     listCategories: vi.fn(),
     listTransactions: vi.fn(),
     setTransactionCategory: vi.fn(),
@@ -32,6 +40,12 @@ import { GET as health } from "@/app/api/v3/health/route";
 import { GET as plannedGet, POST as plannedPost } from "@/app/api/v3/planned/route";
 import { DELETE as plannedDelete, PATCH as plannedPatch } from "@/app/api/v3/planned/[id]/route";
 import { POST as plannedAct } from "@/app/api/v3/planned/act/route";
+import { GET as rules, POST as createRuleRoute } from "@/app/api/v3/rules/route";
+import { DELETE as deleteRuleRoute } from "@/app/api/v3/rules/[id]/route";
+import { POST as previewRuleRoute } from "@/app/api/v3/rules/preview/route";
+import { POST as undoRuleRoute } from "@/app/api/v3/rules/undo/route";
+import { GET as excludedMerchants } from "@/app/api/v3/excluded-merchants/route";
+import { DELETE as deleteExcludedMerchant } from "@/app/api/v3/excluded-merchants/[id]/route";
 import { GET as recap } from "@/app/api/v3/recap/route";
 import { GET as today } from "@/app/api/v3/today/route";
 import { GET as categories } from "@/app/api/v3/categories/route";
@@ -207,6 +221,60 @@ describe("v3 API routes", () => {
 
     state.db = null;
     expect((await plannedGet(new Request("http://localhost/api/v3/planned"))).status).toBe(503);
+  });
+
+  it("serves and validates the rules surface", async () => {
+    state.db = {};
+    state.repo.listRules.mockResolvedValue([]);
+    expect((await rules(new Request("http://localhost/api/v3/rules"))).status).toBe(200);
+
+    state.repo.createRule.mockResolvedValue(7);
+    state.repo.applyRuleToPastWithUndo.mockResolvedValue({ applied: 0, undoToken: null });
+    expect(
+      (
+        await createRuleRoute(
+          jsonRequest({ field: "merchant", op: "contains", value: "wolt", kind: "expense" }),
+        )
+      ).status,
+    ).toBe(201);
+    expect(
+      (await createRuleRoute(jsonRequest({ field: "merchant", op: "contains", kind: "expense" })))
+        .status,
+    ).toBe(400);
+
+    state.repo.previewRule.mockResolvedValue({ count: 1, sample: ["Wolt"] });
+    expect((await previewRuleRoute(jsonRequest({ rule: {} }))).status).toBe(400);
+    state.repo.undoRuleApplication.mockResolvedValue({ ok: true });
+    expect(
+      (await undoRuleRoute(jsonRequest({ token: "00000000-0000-0000-0000-000000000000" }))).status,
+    ).toBe(200);
+
+    state.repo.deleteRule.mockResolvedValue(true);
+    expect(
+      (
+        await deleteRuleRoute(
+          new Request("http://localhost/api/v3/rules/7", { method: "DELETE" }),
+          ctx("7"),
+        )
+      ).status,
+    ).toBe(204);
+
+    state.repo.listExcludedMerchants.mockResolvedValue([]);
+    expect(
+      (await excludedMerchants(new Request("http://localhost/api/v3/excluded-merchants"))).status,
+    ).toBe(200);
+    state.repo.deleteExcludedMerchant.mockResolvedValue(true);
+    expect(
+      (
+        await deleteExcludedMerchant(
+          new Request("http://localhost/api/v3/excluded-merchants/3", { method: "DELETE" }),
+          ctx("3"),
+        )
+      ).status,
+    ).toBe(200);
+
+    state.db = null;
+    expect((await rules(new Request("http://localhost/api/v3/rules"))).status).toBe(503);
   });
 
   it("answers 503 without a database and 500 on a repository failure", async () => {
