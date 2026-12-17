@@ -85,7 +85,7 @@ const faq = {
           ],
           [
             "לאן הנתונים שלי הולכים?",
-            'התנועות, התקציבים והיתרות נשמרים במסד נתונים במחשב שלכם. מידע יוצא רק לפי חיבורים שתבחרו להפעיל, למשל בנקאות פתוחה, AI בענן או טלגרם. <a href="privacy.html">תרשים הפרטיות</a> מפרט מה עובר בכל חיבור.',
+            'התנועות, התקציבים והיתרות נשמרים במסד נתונים במחשב שלכם. מידע יוצא רק לפי חיבורים שתבחרו להפעיל, למשל בנקאות פתוחה, AI בענן או טלגרם. <a href="privacy.html">מדיניות הפרטיות</a> מפרטת מה עובר בכל חיבור.',
           ],
           [
             "מה קורה אם המחשב מתקלקל?",
@@ -432,7 +432,7 @@ const faq = {
           ],
           [
             "Where does my data go?",
-            'Transactions, budgets and balances are stored in a database on your computer. Data leaves only through connections you choose to enable, such as open banking, cloud AI or Telegram. The <a href="privacy.html">privacy diagram</a> shows what each connection transfers.',
+            'Transactions, budgets and balances are stored in a database on your computer. Data leaves only through connections you choose to enable, such as open banking, cloud AI or Telegram. The <a href="privacy.html">privacy policy</a> lists what each connection transfers.',
           ],
           [
             "What if my computer breaks?",

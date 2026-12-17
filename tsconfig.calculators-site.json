@@ -8,7 +8,8 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/*"],
-      "@penny/core/il": ["packages/core/src/il.ts"]
+      "@penny/core/il": ["packages/core/src/il.ts"],
+      "@penny/core/period": ["packages/core/src/period.ts"]
     },
     "strict": true,
     "skipLibCheck": true,

@@ -222,6 +222,8 @@ describe("generated documentation site", () => {
       expect(count("learn"), `${lang} articles`).toBe(learnArticles.length);
       expect(count("calculator"), `${lang} calculators`).toBe(CALCULATORS.length);
       expect(count("term"), `${lang} terms`).toBeGreaterThan(20);
+      // Trust and legal pages are indexed so one search finds every policy.
+      expect(count("legal"), `${lang} trust pages`).toBe(18);
       for (const entry of entries) {
         expect(entry.title.length).toBeGreaterThan(0);
         expect(entry.desc.length).toBeGreaterThan(0);
@@ -323,14 +325,14 @@ describe("generated documentation site", () => {
     }
   });
 
-  it("lists each calculator exactly once per language in the sitemap", () => {
+  it("lists each calculator exactly once in each language in the sitemap", () => {
     const sitemap = readFileSync(path.join(site, "sitemap.xml"), "utf8");
     for (const calculator of CALCULATORS) {
       expect(sitemap).toContain(`/calculators/${calculator.slug}.html`);
       expect(sitemap).not.toContain(`/calculator-${calculator.id}.html`);
     }
     expect(sitemap.match(/<loc>[^<]*\/calculators\/[^<]+\.html<\/loc>/g)?.length).toBe(
-      CALCULATORS.length * 2,
+      CALCULATORS.length * 3,
     );
   });
 
@@ -351,7 +353,8 @@ describe("generated documentation site", () => {
     expect(home).toMatch(/"@type":\s*"SoftwareApplication"/);
     expect(home).toMatch(/"@type":\s*"SearchAction"/);
     expect(home).toMatch(/name="robots"[^>]*content="index,follow/);
-    expect(home).not.toContain("מה חדש");
+    // The footer links the changelog; the hero itself does not advertise it.
+    expect(home).toContain('href="whats-new.html"');
     const hub = readFileSync(path.join(site, "docs.html"), "utf8");
     expect(hub).toMatch(/"@type":\s*"FAQPage"/);
     expect(hub).toMatch(/"@type":\s*"ItemList"/);
@@ -385,7 +388,7 @@ describe("generated documentation site", () => {
     }
   });
 
-  it("ships the documentation stylesheet inside the shared bundle", () => {
+  it("ships documentation styles as a page-type sheet linked only by docs pages", () => {
     const css = readFileSync(path.join(site, "assets", "site-docs.css"), "utf8");
     expect(css.length).toBeGreaterThan(10000);
     for (const selector of [
@@ -398,10 +401,9 @@ describe("generated documentation site", () => {
     ])
       expect(css, selector).toContain(selector);
     const bundle = readFileSync(path.join(site, "assets", "site.bundle.css"), "utf8");
-    expect(bundle).toContain(".kb-hero");
-    expect(bundle).toContain(".dx-layout");
-    expect(bundle).toContain(".calc-panel");
-    expect(bundle).toContain(".learn-layout");
+    expect(bundle).not.toContain(".kb-hero");
+    for (const file of ["docs.html", "en/docs.html", "docs-how-penny-works.html"])
+      expect(readFileSync(path.join(site, file), "utf8"), file).toContain("site.docs.css");
   });
 
   it("puts the documentation tab in the main navigation", () => {
