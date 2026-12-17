@@ -1,3 +1,8 @@
+import {
+  budgetMonthByKey as coreBudgetMonthByKey,
+  budgetMonthRange as coreBudgetMonthRange,
+  shiftBudgetMonthKey as coreShiftBudgetMonthKey,
+} from "@penny/core/period";
 import { addDays, dayDiff, monthDay } from "./balance-forecast";
 
 /**
@@ -139,30 +144,17 @@ export function resolvePeriod(input: ResolvePeriodInput = {}): ResolvedPeriod {
   return { key: firstMonth, from: resolvedFrom, to: resolvedTo, basis, label };
 }
 
-export function shiftBudgetMonthKey(key: string, offset: number): string {
-  const [year, month] = key.split("-").map(Number);
-  const index = year * 12 + (month - 1) + offset;
-  return `${Math.floor(index / 12)}-${pad((((index % 12) + 12) % 12) + 1)}`;
-}
+/** Household-month arithmetic is shared with `@penny/db` through `@penny/core/period`. */
+export const shiftBudgetMonthKey = coreShiftBudgetMonthKey;
 
 /** The period that starts in the calendar month `key`. */
 export function budgetMonthByKey(startDay: number, key: string): BudgetMonth {
-  const day = clampDay(startDay);
-  const [year, month] = key.split("-").map(Number);
-  const from = monthDay(year, month - 1, day);
-  const next = monthDay(year, month, day);
-  return { key: `${year}-${pad(month)}`, from, to: addDays(next, -1) };
+  return coreBudgetMonthByKey(startDay, key);
 }
 
 /** The period containing `today`, shifted back `offset` periods (0 = current). */
 export function budgetMonthRange(startDay: number, today: string, offset = 0): BudgetMonth {
-  const day = clampDay(startDay);
-  const [year, month, date] = today.split("-").map(Number);
-  let index = year * 12 + (month - 1);
-  if (date < day) index -= 1;
-  index += offset;
-  const key = `${Math.floor(index / 12)}-${pad((((index % 12) + 12) % 12) + 1)}`;
-  return budgetMonthByKey(day, key);
+  return coreBudgetMonthRange(startDay, today, offset);
 }
 
 /** How much of the period has passed, 0..100. A period that has not started reads 0. */

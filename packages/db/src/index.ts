@@ -58,6 +58,22 @@ export {
   type PlanSummary,
   type WealthSummary,
 } from "./repositories/hubs";
+export { getRecap, type RecapQuery, type RecapResult } from "./repositories/recap";
+export {
+  deletePlannedItem,
+  getPlannedPayload,
+  linkPlannedItem,
+  listHouseholdMembers,
+  matchPlanned,
+  PlannedError,
+  rejectPlannedCandidate,
+  savePlannedItem,
+  setPlannedStatus,
+  unlinkPlannedItem,
+  type PlannedFailure,
+  type PlannedInput,
+  type PlannedQuery,
+} from "./repositories/planned";
 export { createJobQueue, type JobQueue, type PennyJob } from "./queue";
 export {
   MAX_PUSH_SUBSCRIPTIONS,

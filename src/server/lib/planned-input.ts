@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { PlannedInput } from "@/server/db/queries/planned";
+import type { PlannedInput } from "@penny/db";
 import { PLANNED_STATUSES, type PlannedStatus } from "@/lib/planned";
 import { assertCanonicalAmount } from "@/lib/money-contract";
 

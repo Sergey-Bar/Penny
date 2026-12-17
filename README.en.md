@@ -176,6 +176,10 @@ Most wanted: more banks, AI providers, and tax and pension data with an official
 
 What changed in each release: [CHANGELOG.md](CHANGELOG.md).
 
+## Trust and legal
+
+The full policies live on the site: [trust center](https://sergey-bar.github.io/Penny/en/trust.html), [privacy](https://sergey-bar.github.io/Penny/en/privacy.html), [terms](https://sergey-bar.github.io/Penny/en/terms.html), [security](https://sergey-bar.github.io/Penny/en/security.html), [accessibility](https://sergey-bar.github.io/Penny/en/accessibility.html), [what's new](https://sergey-bar.github.io/Penny/en/whats-new.html) and [roadmap](https://sergey-bar.github.io/Penny/en/roadmap.html). Hebrew: [trust center](https://sergey-bar.github.io/Penny/trust.html). Penny is not a licensed financial service; the approved claims wording is in [docs/legal/claims.md](docs/legal/claims.md).
+
 ## License and thanks
 
 MIT. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).

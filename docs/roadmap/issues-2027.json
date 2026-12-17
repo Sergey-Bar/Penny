@@ -2,20 +2,20 @@
   "schema": 1,
   "release": "2027",
   "plan": "docs/roadmap/PLAN-2027.md",
-  "generatedAt": "2026-12-10T03:34:47.509Z",
+  "generatedAt": "2026-12-17T15:00:13.456Z",
   "repo": "Sergey-Bar/Penny",
   "counts": {
-    "total": 268,
+    "total": 269,
     "outOfScope": 2,
     "byPriority": {
       "P0": 62,
-      "P1": 162,
+      "P1": 163,
       "P2": 44
     },
     "byPhase": {
       "0": 32,
       "1": 69,
-      "2": 31,
+      "2": 32,
       "3": 55,
       "4": 47,
       "5": 25,
@@ -2108,6 +2108,22 @@
       "section": "10.2 Ingestion and sources",
       "area": "area:import",
       "size": "S",
+      "milestone": "v2.2",
+      "duplicateOf": [],
+      "status": "active"
+    },
+    {
+      "id": "IN-13",
+      "title": "MAX card sync fails on a new transaction type and page selector",
+      "baseline": "Missing",
+      "closure": "Parser handles the new type; selector fixture and explicit failure state; regression test",
+      "phaseRaw": "2",
+      "priority": "P1",
+      "phase": 2,
+      "outOfScope": false,
+      "section": "10.2 Ingestion and sources",
+      "area": "area:import",
+      "size": "M",
       "milestone": "v2.2",
       "duplicateOf": [],
       "status": "active"

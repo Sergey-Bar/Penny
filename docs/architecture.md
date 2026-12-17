@@ -18,8 +18,10 @@ Browser / PWA
 ```
 
 The v3 runtime is PostgreSQL. `packages/db` owns the schema, migrations, ETL, repositories, sync and
-push tables; every v3 query runs inside a workspace transaction so RLS applies. The 179 legacy
-source files that still call the synchronous SQLite layer keep the v2.2 app as the rollback runtime:
+push tables; every v3 query runs inside a workspace transaction so RLS applies. The legacy source
+files registered in `docs/v3/legacy-port.md` (243 after the Planned port; 244 at the 2026-12-17
+re-baseline) that
+still call the synchronous SQLite layer keep the v2.2 app as the rollback runtime:
 that file is read-only for v3 purposes and is copied into PostgreSQL by the ETL before the switch.
 The Windows installer owns an embedded PostgreSQL 17 cluster; Docker and Core Server run PostgreSQL
 as a service or compose tier (`deploy/v3`, `docs/v3/postgres.md`, `docs/v3/core-server.md`).
@@ -29,14 +31,14 @@ Telegram, phone access) is opt-in and has a local fallback.
 
 ## Layers
 
-| Layer            | Path                       | May depend on                 | Must not depend on            |
-| ---------------- | -------------------------- | ----------------------------- | ----------------------------- |
-| Primitives       | `src/lib`, `packages/core` | other primitive modules       | `src/server`, `src/app`        |
-| Database         | `packages/db`              | `packages/core`, `src/lib`    | `src/app`, `src/components`    |
-| Server           | `src/server`               | `src/lib`, `packages/db`      | `src/app`, `src/components`    |
-| UI               | `src/components`           | `src/lib`, design tokens      | `src/server`, `packages/db`    |
-| Routes / pages   | `src/app`                  | all of the above              | none by layer rule             |
-| Shared contract  | `tests/fixtures`           | nothing                       | product code                   |
+| Layer           | Path                       | May depend on              | Must not depend on          |
+| --------------- | -------------------------- | -------------------------- | --------------------------- |
+| Primitives      | `src/lib`, `packages/core` | other primitive modules    | `src/server`, `src/app`     |
+| Database        | `packages/db`              | `packages/core`, `src/lib` | `src/app`, `src/components` |
+| Server          | `src/server`               | `src/lib`, `packages/db`   | `src/app`, `src/components` |
+| UI              | `src/components`           | `src/lib`, design tokens   | `src/server`, `packages/db` |
+| Routes / pages  | `src/app`                  | all of the above           | none by layer rule          |
+| Shared contract | `tests/fixtures`           | nothing                    | product code                |
 
 `src/lib/api.ts` is the browser client barrel over `src/lib/api/*` and is the one exception to the
 "lib may not import server" rule: it is the client boundary, not a server module.
@@ -109,18 +111,18 @@ from `src/lib` to `src/server` anywhere else is a violation.
 
 ## Key decisions
 
-| ADR / decision | Topic |
-| -------------- | ----- |
-| [0001](adr/0001-pip-architecture.md) | PIP architecture and evidence |
-| [0002](adr/0002-cloudflare-remote-access.md) | Cloudflare remote access |
-| [0003](adr/0003-tailscale-proxy.md) | Tailscale proxy |
-| `SECURITY.md` | Threat model, app lock, network surface, known audit findings |
-| `docs/v3/postgres.md` | PostgreSQL schema, RLS, ETL, restore and PITR boundary |
-| `docs/v3/status.md` | v3 delivery status and the remaining legacy port |
-| `docs/v3/threat-model.md` | v3 data classes, boundaries and failure modes |
-| `docs/qa/security-findings.md` | Accepted risks with owner and expiry |
-| `docs/qa/migrations.md` | Forward-only migration and restore path |
-| `docs/qa/data-retention.md` | Retention and subject requests |
+| ADR / decision                               | Topic                                                         |
+| -------------------------------------------- | ------------------------------------------------------------- |
+| [0001](adr/0001-pip-architecture.md)         | PIP architecture and evidence                                 |
+| [0002](adr/0002-cloudflare-remote-access.md) | Cloudflare remote access                                      |
+| [0003](adr/0003-tailscale-proxy.md)          | Tailscale proxy                                               |
+| `SECURITY.md`                                | Threat model, app lock, network surface, known audit findings |
+| `docs/v3/postgres.md`                        | PostgreSQL schema, RLS, ETL, restore and PITR boundary        |
+| `docs/v3/status.md`                          | v3 delivery status and the remaining legacy port              |
+| `docs/v3/threat-model.md`                    | v3 data classes, boundaries and failure modes                 |
+| `docs/qa/security-findings.md`               | Accepted risks with owner and expiry                          |
+| `docs/qa/migrations.md`                      | Forward-only migration and restore path                       |
+| `docs/qa/data-retention.md`                  | Retention and subject requests                                |
 
 ## How a change flows
 

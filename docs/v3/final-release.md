@@ -19,9 +19,9 @@ the patch tags too.
 - Windows installer with embedded PostgreSQL; macOS is source/Docker unless its binaries are
   verified and documented otherwise.
 
-Out of scope: the 179-file legacy repository port, planning engines on real household data, the
-offline mutation queue, live upgrade hooks, Open Banking contracts, store submission, Russian
-native review and a market GA claim.
+Out of scope: the legacy repository port (tracked in `docs/v3/legacy-port.md`), planning engines on
+real household data, the offline mutation queue, live upgrade hooks, Open Banking contracts, store
+submission, Russian native review and a market GA claim.
 
 ## Gates
 

@@ -24,7 +24,21 @@ const store = (area, key, value) => {
 if (store(sessionStorage, HIDE) !== "1") {
   const T = he
     ? {
-        fallback: "פיפ", label: (n) => `${n}, חיית המחמד של האפליקציה. לחיצה פותחת אותו`, hide: "להסתיר", close: "סגירה",
+        fallback: "פיפ", label: (n) => `${n}, חיית המחמד של האפליקציה. לחיצה פותחת את הפאנל`, hide: "להסתיר", close: "סגירה",
+        panelTitle: "פיפ",
+        tipTitle: "טיפ לעמוד הזה",
+        quickTitle: "קישורים מהירים",
+        quick: [["הורדה", "install.html"], ["מרכז מידע", "docs.html"], ["שאלות נפוצות", "faq.html"], ["דיווח על תקלה", "https://github.com/Sergey-Bar/Penny/issues"]],
+        note: "אני שומר רק את העדפת ההסתרה שלך. בלי ניתוח תנועה ובלי מעקב.",
+        tip: () => {
+          const p = location.pathname;
+          if (/(privacy|terms|security|trust|cookies|disclaimer|risk|accessibility|subprocessors|licenses|about|contact|status|pricing|verify|whats-new|roadmap)/.test(p)) return "זה עמוד מדיניות. אני לא נותן ייעוץ פיננסי או משפטי.";
+          if (/install/.test(p)) return "הקובץ אינו חתום בקוד. אמתו SHA-256 לפני הרצה.";
+          if (/(docs|guides|faq|help)/.test(p)) return "חיפוש אחד מוצא מדריך, תשובה ומונח.";
+          if (/calculator/.test(p)) return "הערכה בלבד. בדקו מול המקור הרשמי.";
+          if (/compare/.test(p)) return "התאריכים בעמוד הם תאריך הבדיקה; מחירים משתנים.";
+          return "אני רק המסכה. המספרים חיים באפליקציה שעל המחשב שלכם.";
+        },
         lines: (n) => [
           `היי, אני ${n}. באפליקציה אני עוקב אחרי התקציב ואומר מה דורש טיפול.`,
           "העיניים שלי עוקבות אחרי העכבר.",
@@ -33,7 +47,21 @@ if (store(sessionStorage, HIDE) !== "1") {
         ],
       }
     : {
-        fallback: "Pip", label: (n) => `${n}, the app's pet. Click to open`, hide: "Hide", close: "Close",
+        fallback: "Pip", label: (n) => `${n}, the app's pet. Click to open the panel`, hide: "Hide", close: "Close",
+        panelTitle: "Pip",
+        tipTitle: "Tip for this page",
+        quickTitle: "Quick links",
+        quick: [["Download", "install.html"], ["Knowledge center", "docs.html"], ["FAQ", "faq.html"], ["Report a bug", "https://github.com/Sergey-Bar/Penny/issues"]],
+        note: "I store only your hide preference. No analytics, no tracking.",
+        tip: () => {
+          const p = location.pathname;
+          if (/(privacy|terms|security|trust|cookies|disclaimer|risk|accessibility|subprocessors|licenses|about|contact|status|pricing|verify|whats-new|roadmap)/.test(p)) return "This is a policy page. I do not give financial or legal advice.";
+          if (/install/.test(p)) return "The installer is not code-signed. Verify the SHA-256 before running it.";
+          if (/(docs|guides|faq|help)/.test(p)) return "One search finds a guide, an answer and a term.";
+          if (/calculator/.test(p)) return "An estimate only. Check the official source.";
+          if (/compare/.test(p)) return "Dates on the page are the checked date; prices change.";
+          return "I am just the mascot. The numbers live in the app on your computer.";
+        },
         lines: (n) => [
           `Hi, I'm ${n}. In the app I watch the budget and say what needs attention.`,
           "My eyes follow your pointer.",
@@ -64,17 +92,40 @@ if (store(sessionStorage, HIDE) !== "1") {
   for (const [k, v] of Object.entries({ "auto-sleep": "0", "wake-on": "activity", "aria-hidden": "true" })) face.setAttribute(k, v);
   btn.append(face);
 
-  // The bubble: one line, a close button and a way to hide Pip for the visit.
-  const line = el("p", { className: "pip-line" });
-  line.setAttribute("role", "status");
+  // The panel: a page tip, quick links, a privacy note, a close and a way to hide Pip for the visit.
+  const panelId = "pip-panel";
   const hideBtn = el("button", { type: "button", className: "pip-link", textContent: T.hide });
   const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   const bubbleX = el("button", { type: "button", className: "pip-close pip-bubble-x", innerHTML: X });
-  const bubble = el("div", { className: "pip-bubble", hidden: true }, bubbleX, line, el("div", { className: "pip-row" }, hideBtn));
+  const tip = el("p", { className: "pip-tip", textContent: T.tip() });
+  const quick = el(
+    "ul",
+    { className: "pip-links" },
+    ...T.quick.map(([text, href]) => el("li", {}, el("a", { href, textContent: text }))),
+  );
+  const panel = el(
+    "div",
+    { className: "pip-bubble pip-panel", id: panelId, hidden: true },
+    el("div", { className: "pip-head" }, el("h2", { textContent: T.panelTitle }), bubbleX),
+    el("p", { className: "pip-kicker", textContent: T.tipTitle }),
+    tip,
+    el("p", { className: "pip-kicker", textContent: T.quickTitle }),
+    quick,
+    el("p", { className: "pip-note", textContent: T.note }),
+    el("div", { className: "pip-row" }, hideBtn),
+  );
 
   bubbleX.setAttribute("aria-label", T.close);
-  wrap.append(bubble, btn);
+  btn.setAttribute("aria-controls", panelId);
+  btn.setAttribute("aria-expanded", "false");
+  btn.setAttribute("aria-haspopup", "true");
+  wrap.append(btn, panel);
   document.body.append(wrap);
+  const setOpen = (open) => {
+    panel.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+    if (open) tip.textContent = T.tip();
+  };
 
   /** Size, colour and motion on the face. */
   function apply() {
@@ -104,33 +155,27 @@ if (store(sessionStorage, HIDE) !== "1") {
   apply();
   narrow.addEventListener("change", apply);
 
-  let n = 0;
-  let timer;
-  const closeBubble = () => {
-    bubble.hidden = true;
-    clearTimeout(timer);
-  };
+  const closeBubble = () => setOpen(false);
   btn.addEventListener("click", () => {
     if (!awake) {
       awake = true;
       apply();
     }
     react("love");
-    const lines = T.lines(name());
-    line.textContent = lines[n++ % lines.length];
-    bubble.hidden = false;
-    clearTimeout(timer);
-    timer = setTimeout(closeBubble, 9000);
+    setOpen(panel.hidden);
   });
   btn.addEventListener("dblclick", () => react("random"));
   bubbleX.addEventListener("click", () => { closeBubble(); btn.focus(); });
+  document.addEventListener("pointerdown", (e) => {
+    if (!panel.hidden && !wrap.contains(e.target)) closeBubble();
+  });
   hideBtn.addEventListener("click", () => {
     store(sessionStorage, HIDE, "1");
     wrap.remove();
   });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    if (!bubble.hidden) {
+    if (!panel.hidden) {
       closeBubble();
       btn.focus();
     }

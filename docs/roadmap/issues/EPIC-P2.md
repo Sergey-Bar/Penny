@@ -1,7 +1,7 @@
 <!-- roadmap-key: EPIC-P2 -->
 # Phase 2 epic - Every source, every shekel (v2.2)
 
-**Roadmap phase:** 2 · **Milestone:** v2.2 · **Issues:** 31
+**Roadmap phase:** 2 · **Milestone:** v2.2 · **Issues:** 32
 
 ## Goal
 A household can get its money in from any realistic source, and a failure is visible before the numbers lie.
@@ -33,6 +33,7 @@ The Phase 1 exit gate is true. A milestone closes when its gate is true, not whe
 | IN-06 | P1 | S | [SMS/Wallet/Shortcuts are documented but not a first-class pending source](https://github.com/Sergey-Bar/Penny/issues/556) |
 | IN-07 | P1 | S | [Pension clearing-house and Har HaBituach need real samples](https://github.com/Sergey-Bar/Penny/issues/557) |
 | IN-08 | P1 | S | [Broker and foreign-account coverage uneven](https://github.com/Sergey-Bar/Penny/issues/558) |
+| IN-13 | P1 | M | [MAX card sync fails on a new transaction type and page selector](https://github.com/Sergey-Bar/Penny/issues/776) |
 | P-01 | P1 | M | [International bank sync providers](https://github.com/Sergey-Bar/Penny/issues/559) |
 | P-02 | P1 | S | [PDF statement AI parsing](https://github.com/Sergey-Bar/Penny/issues/560) |
 | P-20 | P1 | S | [Bank connection UI states](https://github.com/Sergey-Bar/Penny/issues/561) |

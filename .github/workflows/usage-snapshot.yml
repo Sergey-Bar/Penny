@@ -56,6 +56,10 @@ jobs:
         if: vars.PENNY_USAGE_SUMMARY_URL != ''
         run: python3 scripts/site/build-offers.py website
 
+      - name: Refresh the Russian mirror of the offer pages
+        if: vars.PENNY_USAGE_SUMMARY_URL != ''
+        run: node scripts/site/translate-ru.mjs
+
       - name: Commit, or open a PR when main is protected
         if: vars.PENNY_USAGE_SUMMARY_URL != ''
         env:

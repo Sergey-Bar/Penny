@@ -54,6 +54,16 @@ open in `docs/qa/v3.0-release.md`.
   seeds a household and 63 default categories, and the PWA manifest starts there.
 - **v3 Postgres runtime:** Today dashboard, `/v3/money` Control Tower with `source="v3"`, and
   `/api/v3/{health,today,categories,transactions}` with category/exclude/approve mutations and audit.
+- **Legacy port (Recap, read-first):** Recap reads PostgreSQL through `getRecap` inside a workspace
+  transaction (RLS), `/api/v3/recap` is in the route policy and OpenAPI, `/v3/recap` renders month
+  and year modes, and `tests/v3/recap.test.ts` proves SQLite-vs-Postgres parity.
+- **Legacy port (Planned, first write domain):** `packages/db/src/repositories/planned.ts` keeps
+  the full payload (payments, card timing, candidates, totals) and writes create/update/status/
+  delete/link/unlink/reject/match in workspace transactions with one audit row each;
+  `/api/v3/planned`, `/api/v3/planned/[id]`, `/api/v3/planned/act` and `/v3/planned` are live, and
+  `tests/v3/planned.test.ts` proves payload parity plus every mutation. The parser left the legacy
+  register, which is now 243 files at `docs/v3/legacy-port.json`; `npm run check:legacy-port` keeps
+  it shrinking.
 - **PWA:** install manifest and shortcuts, service worker with offline shell, cache-first hashed
   assets, push/notification click handlers, Chrome install prompt and iOS Share instructions.
 - **CI and release gates:** CI keeps the blocking `v3-db` job, and the release workflow now has a
@@ -67,8 +77,11 @@ open in `docs/qa/v3.0-release.md`.
 The v3 core path runs on PostgreSQL: `/api/v3/*` and every `/v3` hub read Postgres (Today, Money,
 Plan, Wealth, Obligations, Household, Pip), transaction/category writes use Postgres with audit, and
 a fresh install seeds a household plus 63 categories. The remaining port is the legacy v2.2 route
-surface: 179 source files still call the synchronous SQLite layer. The domain-by-domain async port,
-the live upgrade hooks and the macOS real-device smoke and signed binaries remain.
+surface registered in `docs/v3/legacy-port.md`: 243 source files after the Planned port (244 at the
+2026-12-17 re-baseline), with Recap and Planned ported
+(`packages/db/src/repositories/recap.ts` + `planned.ts`, `/api/v3/recap` + `/api/v3/planned`,
+`/v3/recap` + `/v3/planned`, and the parity tests). The domain-by-domain async port, the live upgrade
+hooks and the macOS real-device smoke and signed binaries remain.
 
 ### Phase 3 (PWA delivered, native no longer required)
 
@@ -82,8 +95,9 @@ and asset creates, the transaction categorise/exclude/approve toggles and
 and a previewed, typed-confirmation [wipe](../../src/app/api/v3/data/wipe/route.ts)
 ([tests](../../tests/v3/data-transfer.test.ts)) and a redacted
 [diagnostics bundle](../../src/app/api/v3/diagnostics/route.ts)
-([tests](../../tests/v3/diagnostics.test.ts)) are in; 36k/100k/1M scale evidence is filed and the
-[maintenance and index runbook](maintenance.md) is in; the dedicated mobile client and the remaining
+([tests](../../tests/v3/diagnostics.test.ts)) are in; 36k/100k/1M scale evidence is filed, the
+[maintenance and index runbook](maintenance.md) and the [money contract](money-contract.md) with its
+golden fixture matrix are in; the dedicated mobile client and the remaining
 hub screens are still open. No App
 Store/Play/signing identity is required for v3.0.0; it is a self-hosted/PWA release, not a store app.
 
@@ -102,8 +116,9 @@ and legal evidence is still required before a market GA. No tag or release is cl
 
 ## Next safe steps
 
-1. Port the remaining legacy query modules to `@penny/db` domain by domain; move each `/v3` hub
-   redirect to a real Postgres page and keep the v2.2 app available until it is replaced.
+1. Port the remaining legacy query modules to `@penny/db` domain by domain (the register is
+   `docs/v3/legacy-port.md`; Planned is next); move each `/v3` hub redirect to a real Postgres page
+   and keep the v2.2 app available until it is replaced.
 2. Finish the PWA surface: wire the queue into the remaining edit controls, package the mobile
    client, and finish the Today/Money/Plan/Wealth/Obligations/Household/Pip screens.
 3. Run the macOS DMG on Apple Silicon and Intel machines. The package now ships both
