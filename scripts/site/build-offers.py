@@ -776,14 +776,24 @@ def write_page(lang, d, file, title, desc, main_html, crumb=None):
               'hreflang="x-default" href="%sfeatures.html">' % ORIGIN, '<meta property="og:url" content="%s%sfeatures.html">' % (ORIGIN, d)]:
         assert a in s, a
         s = s.replace(a, a.replace('features.html', file))
+    # A copied features head may carry a Russian alternate. Add the right one when this page has a Russian twin.
+    s = re.sub(r'<link rel="alternate" hreflang="ru"[^>]*>\n?', '', s)
+    if os.path.exists('ru/' + file):
+        s = s.replace('</head>', '<link rel="alternate" hreflang="ru" href="%sru/%s">\n</head>' % (ORIGIN, file))
     s = re.sub(r'<script type="application/ld\+json">.*?</script>\n?', '', s, flags=re.S)
     # The features hub's map scripts have nothing to act on here: the same lean script set as the other subpages.
     s = re.sub(r'<script type="module" src="[^"]*assets/(?:hub-map|hub-live|reveal)\.js[^"]*"></script>\n?', '', s)
     if lang == 'he': main_html = shekel_first(main_html)
     i, j = s.index('<main id="main">'), s.index('</main>') + len('</main>')
     s = s[:i] + main_html + s[j:]
-    # The offers stylesheet (ox-) is part of the shared bundle (build-pages.mjs), so no second request.
-    assert re.search(r'<link rel="stylesheet" href="[^"]*assets/site\.bundle\.css\?v=', s), 'bundle link in features.html'
+    # The offers components and the legacy component sheet are kept out of the shared bundle; load them here only.
+    m = re.search(r'<link rel="stylesheet" href="((?:\.\./)?assets/)site\.bundle\.css\?v=[^"]*">', s)
+    assert m, 'bundle link in features.html'
+    s = s.replace(
+        m.group(0),
+        m.group(0) + '\n<link rel="stylesheet" href="%ssite.legacy.css">' % m.group(1),
+        1,
+    )
     s = re.sub(r'(data-lang="(?:he|en)" href="[^"]*?)features\.html', lambda m: m.group(1) + file, s)
     s = re.sub(r'features\.html(" hreflang="(?:he|en)" lang=)', lambda m: file + m.group(1), s)  # the footer's language link
     # The top bar marks the offers section as the current one, not "Features".

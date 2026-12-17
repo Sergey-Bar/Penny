@@ -1,25 +1,10 @@
 import "server-only";
 
-import type { BankProvider } from "@/lib/types";
+import { isBankProvider } from "@penny/core/providers";
+
+export { isBankProvider };
 
 export type TransactionKind = "expense" | "income" | "transfer";
-
-const BANK_PROVIDERS_SET: ReadonlySet<BankProvider> = new Set<BankProvider>([
-  "hapoalim",
-  "leumi",
-  "mizrahi",
-  "discount",
-  "mercantile",
-  "beinleumi",
-  "otsarHahayal",
-  "pagi",
-  "yahav",
-  "massad",
-  "union",
-  "oneZero",
-  "openBanking",
-  "wise",
-]);
 
 const CREDIT_CARD_PAYMENT_PATTERNS: readonly RegExp[] = [
   /ויזה/i,
@@ -51,10 +36,6 @@ const CREDIT_CARD_PAYMENT_PATTERNS: readonly RegExp[] = [
 ];
 
 const LOAN_DEPOSIT = /הלוואה|הלוואת|\bloan\b/i;
-
-export function isBankProvider(provider: string): provider is BankProvider {
-  return BANK_PROVIDERS_SET.has(provider as BankProvider);
-}
 
 function matchesTransferPattern(description: string): boolean {
   const normalized = description.replace(/\s+/g, " ").trim();

@@ -16,6 +16,10 @@
     "./pension": "./src/pension.ts",
     "./monte-carlo": "./src/monte-carlo.ts",
     "./daily-analytics": "./src/daily-analytics.ts",
+    "./recap": "./src/recap.ts",
+    "./planned": "./src/planned.ts",
+    "./providers": "./src/providers.ts",
+    "./period": "./src/period.ts",
     "./safe-to-spend": "./src/safe-to-spend.ts",
     "./seed-categories": "./src/seed-categories.ts",
     "./share-target": "./src/share-target.ts"

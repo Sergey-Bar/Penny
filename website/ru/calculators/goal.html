@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru" dir="ltr" data-machine="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Цель сбережений — калькулятор · Penny</title>
+<meta name="description" content="Сколько в месяц идти к цели? Ежемесячный депозит для цели из сегодняшних сбережений, оставшихся месяцев и годового дохода.">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<script src="../../lang.js?v=3"></script>
+<link rel="canonical" href="https://sergey-bar.github.io/Penny/ru/calculators/goal.html">
+<meta property="og:title" content="Цель сбережений — калькулятор · Penny">
+<meta property="og:description" content="Сколько в месяц идти к цели? Ежемесячный депозит для цели из сегодняшних сбережений, оставшихся месяцев и годового дохода.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sergey-bar.github.io/Penny/ru/calculators/goal.html">
+<meta property="og:site_name" content="Penny">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="he_IL">
+<meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Цель сбережений — калькулятор · Penny">
+<meta name="twitter:description" content="Сколько в месяц идти к цели? Ежемесячный депозит для цели из сегодняшних сбережений, оставшихся месяцев и годового дохода.">
+<meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-en.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Savings goal","applicationCategory":"FinanceApplication","operatingSystem":"Any","url":"https://sergey-bar.github.io/Penny/en/calculators/goal.html","inLanguage":"en","description":"How much a month to reach the goal? The monthly deposit for a target from today's savings, the months left and an annual return.","offers":{"@type":"Offer","price":"0","priceCurrency":"ILS"},"isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Calculators","item":"https://sergey-bar.github.io/Penny/en/calculators.html"},{"@type":"ListItem","position":2,"name":"Goals","item":"https://sergey-bar.github.io/Penny/en/calculators.html"},{"@type":"ListItem","position":3,"name":"Savings goal","item":"https://sergey-bar.github.io/Penny/en/calculators/goal.html"}]}]}</script>
+<link rel="stylesheet" href="../../assets/site-shell.css">
+<style>
+.calc-wrap{max-width:52rem;margin:0 auto;padding:2rem 1rem 4rem}
+.calc-crumbs{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;font-size:.9rem;color:var(--muted,#555)}
+.calc-crumbs a{color:inherit}
+.calc-lead{font-size:1.15rem;line-height:1.6;color:var(--muted,#555);margin:.5rem 0 1.5rem}
+.calc-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;margin:1.5rem 0}
+.calc-field{display:flex;flex-direction:column;gap:.35rem;font-weight:600}
+.calc-field small{font-weight:400;color:var(--muted,#555)}
+.calc-field input{font:inherit;font-weight:400;padding:.65rem .75rem;border:1px solid var(--border,#c9c9d4);border-radius:.65rem;background:var(--surface,#fff);color:inherit}
+.calc-result{border:1px solid var(--border,#c9c9d4);border-radius:1rem;padding:1rem 1.25rem;background:var(--surface,#fff)}
+.calc-primary{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;margin:0 0 .75rem;font-size:1.1rem}
+.calc-primary strong{font-size:1.6rem}
+.calc-row{display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0;border-top:1px solid var(--border,#e4e4ec)}
+.calc-row dt,.calc-row dd{margin:0}
+.calc-note{color:var(--muted,#555);font-size:.95rem;line-height:1.6}
+.calc-actions{display:flex;gap:.75rem;margin:1rem 0}
+.calc-actions button{font:inherit;padding:.6rem 1.1rem;border-radius:999px;border:1px solid var(--border,#c9c9d4);background:transparent;color:inherit;cursor:pointer}
+.calc-related{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.75rem;margin-top:1.5rem}
+.calc-related a{display:block;padding:.85rem 1rem;border:1px solid var(--border,#e4e4ec);border-radius:.85rem;color:inherit;text-decoration:none}
+.calc-related small{display:block;color:var(--muted,#555);margin-top:.25rem}
+.calc-docs a{margin-inline-end:.75rem}
+.calc-legal{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--border,#e4e4ec);color:var(--muted,#555);font-size:.85rem;line-height:1.55}
+.calc-legal nav{display:flex;flex-wrap:wrap;gap:.35rem 1rem;margin-bottom:.45rem}
+.calc-legal a{color:inherit}
+</style>
+<link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/calculators/goal.html">
+<link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/calculators/goal.html">
+<link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/calculators/goal.html">
+<link rel="alternate" hreflang="x-default" href="https://sergey-bar.github.io/Penny/calculators/goal.html">
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержимому</a>
+<main id="main" class="calc-wrap">
+  <nav class="calc-crumbs" aria-label="хлебные крошки">
+    <a href="../">Penny</a><span aria-hidden="true">/</span>
+    <a href="../calculators.html">Калькуляторы</a><span aria-hidden="true">/</span>
+    <span aria-current="page">Цель экономии</span>
+  </nav>
+  <h1>Цель экономии</h1>
+  <p class="calc-lead">Сколько в месяц идти к цели? Ежемесячный депозит для цели из сегодняшних сбережений, оставшихся месяцев и годового дохода.</p>
+  <p class="calc-note">Местный калькулятор. Ничто не покидает эту страницу, учетная запись не требуется и файлы не загружаются. Только оценка, а не финансовый совет.</p>
+  <form class="calc-form" data-calculator="goal" data-locale="ru">
+        <label class="calc-field" for="f-target"><span>Цель</span><input id="f-target" name="target" type="number" value="100000" step="1000" inputmode="decimal" min="0"></label>
+        <label class="calc-field" for="f-saved"><span>Пока сохранено</span><input id="f-saved" name="saved" type="number" value="10000" step="1000" inputmode="decimal" min="0"></label>
+        <label class="calc-field" for="f-months"><span>Месяцы</span><input id="f-months" name="months" type="number" value="36" step="1" inputmode="decimal" min="1" max="1200"></label>
+        <label class="calc-field" for="f-ret"><span>Годовая доходность (%)</span><input id="f-ret" name="ret" type="number" value="3" step="0.1" inputmode="decimal" min="-100" max="100"></label>
+  </form>
+  <div class="calc-actions"><button type="button" data-calc-reset>Примеры значений</button></div>
+  <div class="calc-result" id="calc-result" aria-live="polite">
+    <p class="calc-primary"><span>Обязательный ежемесячный депозит</span><strong >₪2,369</strong></p>
+        <dl class="calc-rows">
+          <div class="calc-row"><dt>Всего внесено</dt><dd data-site-out="deposited">₪85,287</dd></div>
+        </dl>
+  </div>
+  <h2>Предположения</h2>
+  <ul class="calc-note">
+    <li>Месячная ставка, полученная из годового дохода; депозиты в конце месяца.</li>
+  </ul>
+  <p class="calc-note">Источники и проверенная дата: <a href="https://github.com/Sergey-Bar/Penny" rel="noreferrer">Оценка за копейки, а не финансовый совет</a> · 2026-12-12</p>
+  <p class="calc-docs"><a href="../docs-net-worth-and-goals.html">Капитал и цели</a><a href="../docs-budgets.html">Бюджеты</a></p>
+  <p><a class="btn btn-primary" href="../install.html">Установить Penny</a></p>
+  <aside class="calc-related" aria-label="Сопутствующие калькуляторы"><h2>Сопутствующие калькуляторы</h2><a href="./inflation.html"><b>Инфляция</b><small>Сколько будут стоить эти деньги через несколько лет?</small></a><a href="./vacation.html"><b>Планирование отпуска</b><small>Сколько откладывать каждый месяц до поездки?</small></a></aside>
+<p class="mt-note" style="margin:28px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--ink-3);font-size:.85rem">Автоматический перевод. <a href="../../en/calculators/goal.html">Полная версия на английском</a>.</p>
+</main>
+<footer class="calc-legal">
+  <nav aria-label="Доверие и право">
+    <a href="../trust.html">Центр доверия</a>
+    <a href="../privacy.html">Конфиденциальность</a>
+    <a href="../terms.html">Условия</a>
+    <a href="../security.html">Безопасность</a>
+    <a href="../accessibility.html">Доступность</a>
+    <a href="../verify.html">Подтвердить загрузку</a>
+  </nav>
+  <p>Penny — это самостоятельное программное обеспечение, а не лицензированная финансовая услуга. Только оценки, а не советы.</p>
+</footer>
+<script src="../../assets/calculators/calc.js" defer></script>
+</body>
+</html>

@@ -47,6 +47,13 @@ import {
   savePlannedItem,
   setPlannedItemStatus,
 } from "@/lib/api";
+import {
+  deletePlannedItem as deleteV3PlannedItem,
+  getPlanned as getV3Planned,
+  plannedAction as plannedV3Action,
+  savePlannedItem as saveV3PlannedItem,
+  setPlannedItemStatus as setV3PlannedItemStatus,
+} from "@/lib/api/v3-planned";
 import { formatDate } from "@/lib/formatters";
 import { shekels } from "@/lib/money";
 import type { PlannedItemView, PlannedPayload } from "@/lib/planned";
@@ -110,23 +117,57 @@ function itemOf(draft: Draft) {
   };
 }
 
-export function PlannedPage() {
+export function PlannedPage({
+  mode = "legacy",
+  initialData,
+  categories: categoriesProp,
+  members: membersProp,
+}: {
+  /** "v3" reads the PostgreSQL routes; "legacy" keeps the v2.2 routes. */
+  mode?: "legacy" | "v3";
+  initialData?: PlannedPayload;
+  categories?: { id: number; name: string; parentId: number | null }[];
+  members?: { id: string; name: string }[];
+} = {}) {
+  const isV3 = mode === "v3";
+  const api = isV3
+    ? {
+        getPlanned: getV3Planned,
+        savePlannedItem: saveV3PlannedItem,
+        deletePlannedItem: deleteV3PlannedItem,
+        setPlannedItemStatus: setV3PlannedItemStatus,
+        plannedAction: plannedV3Action,
+      }
+    : {
+        getPlanned,
+        savePlannedItem,
+        deletePlannedItem,
+        setPlannedItemStatus,
+        plannedAction,
+      };
+  const queryKey = isV3 ? ["v3-planned"] : ["planned"];
   const t = useTranslations("planned");
   const locale = useLocale();
   const queryClient = useQueryClient();
-  const query = useQuery({ queryKey: ["planned"], queryFn: getPlanned });
-  const settings = useQuery({ queryKey: ["settings"], queryFn: getSettings, staleTime: 60_000 });
-  const categories = useQuery({
+  const query = useQuery({ queryKey, queryFn: api.getPlanned, initialData });
+  const settings = useQuery({
+    queryKey: ["settings"],
+    queryFn: getSettings,
+    staleTime: 60_000,
+    enabled: !isV3,
+  });
+  const categoriesQuery = useQuery({
     queryKey: ["categories", "expense"],
     queryFn: () => getCategories("expense"),
     staleTime: 60_000,
+    enabled: !isV3,
   });
   const [draft, setDraft] = useState<Draft | null>(null);
   const [deleting, setDeleting] = useState<PlannedItemView | null>(null);
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["planned"] });
+  const refresh = () => queryClient.invalidateQueries({ queryKey });
 
   const save = useMutation({
-    mutationFn: (d: Draft) => savePlannedItem(itemOf(d)),
+    mutationFn: (d: Draft) => api.savePlannedItem(itemOf(d)),
     onSuccess: (_r, d) => {
       void refresh();
       setDraft(null);
@@ -135,7 +176,7 @@ export function PlannedPage() {
     onError: (e: Error) => toast.error(e.message || t("saveFailed")),
   });
   const remove = useMutation({
-    mutationFn: (item: PlannedItemView) => deletePlannedItem(item.id),
+    mutationFn: (item: PlannedItemView) => api.deletePlannedItem(item.id),
     onSuccess: () => {
       void refresh();
       setDeleting(null);
@@ -145,7 +186,7 @@ export function PlannedPage() {
   });
   const status = useMutation({
     mutationFn: ({ item, next }: { item: PlannedItemView; next: "planned" | "cancelled" }) =>
-      setPlannedItemStatus(item.id, next),
+      api.setPlannedItemStatus(item.id, next),
     onSuccess: refresh,
     onError: (e: Error) => toast.error(e.message || t("saveFailed")),
   });
@@ -154,7 +195,7 @@ export function PlannedPage() {
       action: "match" | "link" | "reject" | "unlink";
       itemId?: number;
       txnId?: number;
-    }) => plannedAction(input.action, input),
+    }) => api.plannedAction(input.action, input),
     onSuccess: (res, input) => {
       void refresh();
       if (input.action === "match") {
@@ -175,10 +216,11 @@ export function PlannedPage() {
   }, [query.data, act]);
 
   const data = query.data;
-  const members = settings.data?.household.members ?? [];
+  const members = membersProp ?? settings.data?.household.members ?? [];
+  const categories = categoriesProp ?? categoriesQuery.data ?? [];
   const tCat = useTranslations("categoriesSeeded");
   const categoryName = (id: number | null) => {
-    const name = id == null ? null : categories.data?.find((c) => c.id === id)?.name;
+    const name = id == null ? null : categories.find((c) => c.id === id)?.name;
     return name ? translateCategoryName(name, tCat) : null;
   };
   const ownerName = (owner: string | null) =>
@@ -335,7 +377,7 @@ export function PlannedPage() {
               data={data}
               categoryName={categoryName}
               memberName={(id) => members.find((m) => m.id === id)?.name ?? null}
-              categories={categories.data ?? []}
+              categories={categories}
               members={members}
               saving={save.isPending}
               onSave={(d) => save.mutate(d)}

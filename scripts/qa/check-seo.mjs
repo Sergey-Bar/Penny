@@ -58,6 +58,10 @@ for (const file of htmlFiles(SITE)) {
   else if (canonical !== url) errors.push(`${rel}: canonical ${canonical} != ${url}`);
   if (!hrefs.includes("he")) errors.push(`${rel}: missing hreflang=he`);
   if (!hrefs.includes("en")) errors.push(`${rel}: missing hreflang=en`);
+  if (!hrefs.includes("x-default")) errors.push(`${rel}: missing hreflang=x-default`);
+  // A page that has a Russian twin must point at it. Russian is currently published for the trust pages.
+  if (!rel.startsWith("en/") && fs.existsSync(path.join(SITE, "ru", rel)) && !hrefs.includes("ru"))
+    errors.push(`${rel}: has a /ru/ twin but no hreflang=ru`);
 
   let jsonLd = 0;
   for (const block of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {

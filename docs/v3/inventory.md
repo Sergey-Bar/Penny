@@ -14,9 +14,9 @@ by hand. `npm run check:v3:inventory` fails when the committed copy is stale.
 | Views | 4 |
 | Triggers | 8 |
 | Indexes | 139 |
-| API route files | 240 |
-| API methods | DELETE 51 · GET 165 · PATCH 24 · POST 126 · PUT 20 |
-| Pages | 128 |
+| API route files | 244 |
+| API methods | DELETE 52 · GET 167 · PATCH 25 · POST 128 · PUT 20 |
+| Pages | 130 |
 | Thin redirect pages | 9 |
 | Navigation hrefs | 52 |
 
@@ -375,7 +375,7 @@ routes that expose more than one method.
 | `/api/trash` | 1 |
 | `/api/update` | 1 |
 | `/api/usage` | 2 |
-| `/api/v3` | 27 |
+| `/api/v3` | 31 |
 | `/api/vault` | 2 |
 | `/api/wellbeing` | 1 |
 | `/api/workspaces` | 3 |
@@ -607,9 +607,13 @@ routes that expose more than one method.
 | `/api/v3/pip` | GET |
 | `/api/v3/plan` | GET |
 | `/api/v3/plan/budget` | POST |
+| `/api/v3/planned` | GET, POST |
+| `/api/v3/planned/[id]` | DELETE, PATCH |
+| `/api/v3/planned/act` | POST |
 | `/api/v3/push/config` | GET |
 | `/api/v3/push/subscribe` | DELETE, POST |
 | `/api/v3/push/test` | POST |
+| `/api/v3/recap` | GET |
 | `/api/v3/sync/conflicts` | GET |
 | `/api/v3/sync/conflicts/[id]/resolve` | POST |
 | `/api/v3/today` | GET |
@@ -753,7 +757,9 @@ routes that expose more than one method.
 | `/v3/obligations` | `src/app/v3/obligations/page.tsx` |  |
 | `/v3/pip` | `src/app/v3/pip/page.tsx` |  |
 | `/v3/plan` | `src/app/v3/plan/page.tsx` |  |
+| `/v3/planned` | `src/app/v3/planned/page.tsx` |  |
 | `/v3/planning` | `src/app/v3/planning/page.tsx` |  |
+| `/v3/recap` | `src/app/v3/recap/page.tsx` |  |
 | `/v3/sync` | `src/app/v3/sync/page.tsx` |  |
 | `/v3/wealth` | `src/app/v3/wealth/page.tsx` |  |
 | `/vault` | `src/app/vault/page.tsx` |  |

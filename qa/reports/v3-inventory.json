@@ -3391,12 +3391,12 @@
     ]
   },
   "api": {
-    "routeCount": 240,
+    "routeCount": 244,
     "methods": {
-      "GET": 165,
-      "POST": 126,
-      "DELETE": 51,
-      "PATCH": 24,
+      "GET": 167,
+      "POST": 128,
+      "DELETE": 52,
+      "PATCH": 25,
       "PUT": 20
     },
     "routes": [
@@ -5095,6 +5095,29 @@
         ]
       },
       {
+        "route": "/api/v3/planned",
+        "file": "src/app/api/v3/planned/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/planned/[id]",
+        "file": "src/app/api/v3/planned/[id]/route.ts",
+        "methods": [
+          "DELETE",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/v3/planned/act",
+        "file": "src/app/api/v3/planned/act/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
         "route": "/api/v3/push/config",
         "file": "src/app/api/v3/push/config/route.ts",
         "methods": [
@@ -5114,6 +5137,13 @@
         "file": "src/app/api/v3/push/test/route.ts",
         "methods": [
           "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/recap",
+        "file": "src/app/api/v3/recap/route.ts",
+        "methods": [
+          "GET"
         ]
       },
       {
@@ -5229,7 +5259,7 @@
     ]
   },
   "pages": {
-    "pageCount": 128,
+    "pageCount": 130,
     "redirectCount": 9,
     "pages": [
       {
@@ -6225,8 +6255,24 @@
         "dynamic": false
       },
       {
+        "route": "/v3/planned",
+        "file": "src/app/v3/planned/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
         "route": "/v3/planning",
         "file": "src/app/v3/planning/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/recap",
+        "file": "src/app/v3/recap/page.tsx",
         "redirect": null,
         "redirects": [],
         "redirectOnly": false,
