@@ -1,7 +1,7 @@
 // Trust-adjacent pages: about, contact, status, pricing, verify, licenses, roadmap. Rendered by build-trust.mjs.
 const P = (slug, updated, version, he, en, ru) => ({ slug, updated, version, he, en, ru });
 
-export default [
+const PAGES = [
   P(
     "about",
     "2026-12-16",
@@ -797,3 +797,5 @@ export default [
     },
   ),
 ];
+
+export default PAGES;

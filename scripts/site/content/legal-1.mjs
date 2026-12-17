@@ -2,7 +2,7 @@
 // Facts come from the source, SECURITY.md and CHANGELOG.md. Wording is deliberately conservative and is not legal advice.
 const P = (slug, updated, version, he, en, ru) => ({ slug, updated, version, he, en, ru });
 
-export default [
+const PAGES = [
   P(
     "privacy",
     "2026-12-16",
@@ -162,3 +162,5 @@ export default [
     },
   ),
 ];
+
+export default PAGES;

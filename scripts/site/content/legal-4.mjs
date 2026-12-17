@@ -1,7 +1,7 @@
 // Security, accessibility, privacy rights, subprocessors and the trust center. Rendered by build-trust.mjs in he, en and ru.
 const P = (slug, updated, version, he, en, ru) => ({ slug, updated, version, he, en, ru });
 
-export default [
+const PAGES = [
   P(
     "security",
     "2026-12-16",
@@ -259,3 +259,5 @@ export default [
     },
   ),
 ];
+
+export default PAGES;
