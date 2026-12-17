@@ -84,6 +84,12 @@ html.motion-off .nav .brand-mark span { animation: none !important; }
 .pref-pop .theme button[data-set="system"]::after { content: "לפי המערכת"; }
 .pref-pop .theme button[data-set="light"]::after { content: "בהיר"; }
 .pref-pop .theme button[data-set="dark"]::after { content: "כהה"; }
+:lang(en) .pref-pop .theme button[data-set="system"]::after { content: "System"; }
+:lang(en) .pref-pop .theme button[data-set="light"]::after { content: "Light"; }
+:lang(en) .pref-pop .theme button[data-set="dark"]::after { content: "Dark"; }
+:lang(ru) .pref-pop .theme button[data-set="system"]::after { content: "Системная"; }
+:lang(ru) .pref-pop .theme button[data-set="light"]::after { content: "Светлая"; }
+:lang(ru) .pref-pop .theme button[data-set="dark"]::after { content: "Тёмная"; }
 @media (hover: hover) { .pref-pop :is(.lang-switch :is(a, button), .theme button):not([aria-current], [aria-pressed="true"]):hover { background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink); } }
 /* The appearance controls need theme.js; without it they would do nothing. */
 html:not(.js) :is(.pref-menu:has(.theme), .menu-pref-theme) { display: none; }

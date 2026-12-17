@@ -259,7 +259,10 @@ export async function scrapeBankIsolated(job: ScrapeJob): Promise<ScrapeResult> 
     warnFallback("Node runtime is older than 22.7");
     return inProcess(job);
   }
-  if (!fs.existsSync(workerPath()) || !fs.existsSync(loaderPath())) {
+  if (
+    !fs.existsSync(/*turbopackIgnore: true*/ workerPath()) ||
+    !fs.existsSync(/*turbopackIgnore: true*/ loaderPath())
+  ) {
     if (mode === "required") throw new Error("Scraper isolation worker or loader is missing.");
     warnFallback("worker or loader file is missing");
     return inProcess(job);
@@ -292,7 +295,11 @@ export async function scrapeBankIsolated(job: ScrapeJob): Promise<ScrapeResult> 
 
 /** A smoke check for diagnostics and tests: can the worker import the scraper graph? */
 export async function probeScraperWorker(): Promise<boolean> {
-  if (!supportsTransformTypes() || !fs.existsSync(workerPath()) || !fs.existsSync(loaderPath()))
+  if (
+    !supportsTransformTypes() ||
+    !fs.existsSync(/*turbopackIgnore: true*/ workerPath()) ||
+    !fs.existsSync(/*turbopackIgnore: true*/ loaderPath())
+  )
     return false;
   const outcome = await runChild("", ["--probe"], 30_000);
   return outcome.payload?.ok === true && outcome.payload.probe === true;
