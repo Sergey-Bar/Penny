@@ -169,7 +169,10 @@ const DOMAIN_ORDER = [
   "recap",
   "planned",
   "rules",
-  "categories-settings",
+  "categories",
+  "category-detail",
+  "settings-preferences",
+  "setup-onboarding",
   "summary-reports",
   "connections",
   "import",
@@ -195,7 +198,18 @@ function relative(file) {
   return path.relative(ROOT, file).split(path.sep).join("/");
 }
 
+const EXACT_DOMAINS = [
+  [/^src\/app\/api\/categories\/\[id\]\/detail\//, "category-detail"],
+  [/^src\/app\/api\/categories\//, "categories"],
+  [/^src\/app\/api\/setup\//, "setup-onboarding"],
+  [/^src\/server\/db\/queries\/onboarding\.ts$/, "setup-onboarding"],
+  [/^src\/server\/lib\/(?:active-workspace|onboarding|user-access)\.ts$/, "setup-onboarding"],
+  [/^src\/app\/api\/(?:settings|preferences|currencies|payees)\//, "settings-preferences"],
+  [/^src\/server\/db\/queries\/payees\.ts$/, "settings-preferences"],
+];
+
 function domainFor(file) {
+  for (const [pattern, domain] of EXACT_DOMAINS) if (pattern.test(file)) return domain;
   for (const [pattern, domain] of PREFIXES) if (pattern.test(file)) return domain;
   const api = file.match(/^src\/app\/api\/([^/]+)\//);
   if (api && API_DOMAINS[api[1]]) return API_DOMAINS[api[1]];
