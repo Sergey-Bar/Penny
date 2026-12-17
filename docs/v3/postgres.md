@@ -7,17 +7,17 @@ continuous WAL archiving belongs to the operator.
 
 ## What exists
 
-| Piece                                                       | Location                                      | Evidence                                                           |
-| ----------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------ |
-| Baseline, views, RLS, triggers, ETL bookkeeping, sync, push, conflict op | `packages/db/migrations-postgres/0001`-`0011` | applied to PostgreSQL 17 in `npm run test:v3` |
-| Generator for the baseline                                  | `scripts/v3/generate-baseline.mjs`            | `npm run check:v3:baseline`                                        |
-| SQL client, transaction and workspace context               | `packages/db/src/client.ts`                   | 1,000-row fixture and RLS tests                                    |
-| Migration runner with checksums                             | `packages/db/src/migrate.ts`                  | second run skips, edited history fails                             |
-| SQLite to Postgres ETL and verification                     | `packages/db/src/etl/*`                       | v2.0/v2.1 fixtures, 100k/1M rows, counts and checksums equal       |
-| Application role bootstrap                                  | `packages/db/src/bootstrap.ts`                | non-superuser, `NOBYPASSRLS`, DML only                             |
-| pg-boss queue wrapper                                       | `packages/db/src/queue.ts`                    | typechecked, wired to ADR 0006                                     |
-| Core Server database tier                                   | `deploy/v3/docker-compose.yml`                | migrations + bootstrap run as one-shots                            |
-| v3 restore drill                                            | `tests/v3/restore-drill.test.ts`              | `npm run restore:v3`: pg_dump -Fc, pg_restore, RLS and checksums   |
+| Piece                                                                    | Location                                      | Evidence                                                         |
+| ------------------------------------------------------------------------ | --------------------------------------------- | ---------------------------------------------------------------- |
+| Baseline, views, RLS, triggers, ETL bookkeeping, sync, push, conflict op | `packages/db/migrations-postgres/0001`-`0011` | applied to PostgreSQL 17 in `npm run test:v3`                    |
+| Generator for the baseline                                               | `scripts/v3/generate-baseline.mjs`            | `npm run check:v3:baseline`                                      |
+| SQL client, transaction and workspace context                            | `packages/db/src/client.ts`                   | 1,000-row fixture and RLS tests                                  |
+| Migration runner with checksums                                          | `packages/db/src/migrate.ts`                  | second run skips, edited history fails                           |
+| SQLite to Postgres ETL and verification                                  | `packages/db/src/etl/*`                       | v2.0/v2.1 fixtures, 100k/1M rows, counts and checksums equal     |
+| Application role bootstrap                                               | `packages/db/src/bootstrap.ts`                | non-superuser, `NOBYPASSRLS`, DML only                           |
+| pg-boss queue wrapper                                                    | `packages/db/src/queue.ts`                    | typechecked, wired to ADR 0006                                   |
+| Core Server database tier                                                | `deploy/v3/docker-compose.yml`                | migrations + bootstrap run as one-shots                          |
+| v3 restore drill                                                         | `tests/v3/restore-drill.test.ts`              | `npm run restore:v3`: pg_dump -Fc, pg_restore, RLS and checksums |
 
 ## Schema
 
@@ -38,7 +38,8 @@ Type policy:
 - identifiers are quoted in DDL and FKs are `DEFERRABLE INITIALLY DEFERRED` so the ETL can insert in
   any order and still enforce integrity at commit.
 
-`transactions.personal_amount` is a stored generated column with the same expression as v2.2.
+`transactions.personal_amount` is a stored generated column with the same expression as v2.2; the
+sign, FX, refund, split, joint and balance rules are in [money-contract.md](money-contract.md).
 The four views are created with `security_invoker = true`.
 
 ## RLS

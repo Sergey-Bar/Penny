@@ -104,7 +104,8 @@ export async function getTodaySummary(
                 (SELECT COALESCE(SUM(t.charged_amount), 0)
                    FROM transactions t
                   WHERE t.workspace_id = a.workspace_id AND t.account_number = a.number
-                    AND t.status = 'completed' AND NOT t.is_excluded AND t.deleted_at IS NULL)
+                    AND t.status = 'completed' AND NOT t.is_excluded AND t.deleted_at IS NULL
+                    AND UPPER(COALESCE(t.charged_currency, t.original_currency, 'ILS')) = 'ILS')
               )::text AS balance,
               b.as_of
          FROM accounts a
@@ -120,16 +121,21 @@ export async function getTodaySummary(
       [workspaceId],
     );
 
+    // Use the normalized views, not the raw sign. Refunds net spend, splits and business share use
+    // personal_amount, internal transfers and non-ILS rows stay out, and the same filters feed the
+    // charts. This is the single money contract for the Today summary.
     const month = await tx.get<{ income: string | null; expense: string | null }>(
       `SELECT
-         COALESCE(SUM(CASE WHEN flow_type = 'income' THEN charged_amount ELSE 0 END), 0)::text AS income,
-         COALESCE(SUM(CASE WHEN flow_type IN ('expense', 'fee', 'loan_repayment') THEN -charged_amount ELSE 0 END), 0)::text AS expense
-         FROM transactions
-        WHERE workspace_id = $1
-          AND date >= $2 AND date <= $3
-          AND status = 'completed'
-          AND NOT is_excluded
-          AND deleted_at IS NULL`,
+         COALESCE(
+           (SELECT SUM(personal_amount) FROM v_income_rows
+             WHERE workspace_id = $1 AND date >= $2 AND date <= $3),
+           0
+         )::text AS income,
+         COALESCE(
+           (SELECT SUM(spend) FROM v_spend_rows
+             WHERE workspace_id = $1 AND date >= $2 AND date <= $3),
+           0
+         )::text AS expense`,
       [workspaceId, range.from, range.to],
     );
 
