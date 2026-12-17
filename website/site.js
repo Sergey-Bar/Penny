@@ -1,5 +1,6 @@
 // Page behaviour shared by both languages: the mobile menu, tab sets and copy buttons.
 const he = document.documentElement.lang.startsWith("he");
+const ru = document.documentElement.lang.startsWith("ru");
 
 // Mobile menu: a disclosure. Escape or picking a link closes it and returns focus to the button.
 const menuBtn = document.querySelector(".menu-btn");
@@ -75,9 +76,9 @@ for (const btn of document.querySelectorAll("[data-copy]")) {
     const text = btn.dataset.copy || btn.parentElement.querySelector("pre").textContent.trim(); // a code on the button itself, or the command next to it
     try {
       await navigator.clipboard.writeText(text);
-      btn.textContent = he ? "הועתק" : "Copied";
+      btn.textContent = he ? "הועתק" : ru ? "Скопировано" : "Copied";
     } catch {
-      btn.textContent = he ? "לא הועתק" : "Copy failed";
+      btn.textContent = he ? "לא הועתק" : ru ? "Не скопировано" : "Copy failed";
     }
     setTimeout(() => (btn.textContent = label), 1800);
   });
@@ -115,7 +116,7 @@ const markLang = (v) => {
 let savedLang = null;
 try { savedLang = localStorage.getItem(LANG); } catch {}
 for (const b of document.querySelectorAll('[data-lang="auto"]')) b.hidden = false;
-markLang(savedLang === "he" || savedLang === "en" ? savedLang : "auto");
+markLang(savedLang === "he" || savedLang === "en" || savedLang === "ru" ? savedLang : "auto");
 document.addEventListener("click", (e) => {
   const a = e.target.closest("a[hreflang], [data-lang]");
   if (!a) return;
@@ -242,6 +243,13 @@ const accessibilityText = he ? {
   bigCursor: "סמן גדול", stopMotion: "עצירת אנימציות", focus: "מסגרת מיקוד בולטת",
   hideImages: "הסתרת תמונות וקישוטים", readingGuide: "סרגל קריאה", reset: "איפוס הכול",
   motionSystem: "ההפחתה פעילה לפי הגדרות המכשיר", top: "חזרה לראש העמוד", down: "המשך למטה",
+} : ru ? {
+  open: "Меню доступности", close: "Закрыть меню доступности", title: "Настройки доступности", size: "Размер текста",
+  contrast: "Контрастность", standard: "Стандартная", contrastLight: "Высокая, светлая", contrastDark: "Высокая, тёмная",
+  spacing: "Шире интервал строк и букв", readableFont: "Читаемый шрифт", links: "Выделять ссылки", headings: "Выделять заголовки",
+  bigCursor: "Большой курсор", stopMotion: "Остановить анимации", focus: "Заметная рамка фокуса",
+  hideImages: "Скрыть изображения и декор", readingGuide: "Линейка для чтения", reset: "Сбросить всё",
+  motionSystem: "Задано настройками устройства", top: "К началу страницы", down: "Продолжить вниз",
 } : {
   open: "Accessibility menu", close: "Close accessibility menu", title: "Accessibility settings", size: "Text size",
   contrast: "Contrast", standard: "Standard", contrastLight: "High, light", contrastDark: "High, dark",
@@ -459,7 +467,7 @@ export function floatingCollides() {
 }
 
 // Pip, the app's pet: fetched only once the page is idle, so it never competes with the content.
-(window.requestIdleCallback || setTimeout)(() => import(new URL("assets/pip.js?v=11", import.meta.url)).catch(() => {}));
+(window.requestIdleCallback || setTimeout)(() => import(new URL("assets/pip.js?v=12", import.meta.url)).catch(() => {}));
 
 // FAQ search: hides questions (and whole topics) that don't contain every word typed.
 const faqSearch = document.querySelector("[data-faq-search]");

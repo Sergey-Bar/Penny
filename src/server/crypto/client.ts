@@ -123,13 +123,16 @@ export class CryptoClient {
         "This Binance key can withdraw. Create a read-only key (canWithdraw = false) and connect again.",
       );
     const balances = Array.isArray(payload.balances) ? payload.balances : [];
-    return balances
-      .map((row) => record(row))
-      .map((row) => ({
-        asset: String(row.asset ?? ""),
-        amount: num(row.free) + num(row.locked),
-      }))
-      .filter((row) => row.asset && row.amount !== 0);
+    // A coin in Simple Earn Flexible comes back as its own "LD" code; one row per coin.
+    const totals = new Map<string, number>();
+    for (const row of balances.map((item) => record(item))) {
+      const asset = binanceAsset(String(row.asset ?? ""));
+      if (!asset) continue;
+      totals.set(asset, (totals.get(asset) ?? 0) + num(row.free) + num(row.locked));
+    }
+    return [...totals]
+      .map(([asset, amount]) => ({ asset, amount }))
+      .filter((row) => row.amount !== 0);
   }
 
   /**
@@ -284,6 +287,15 @@ const KRAKEN_PREFIXED = new Set([
   "ZJPY",
   "ZUSD",
 ]);
+
+/**
+ * Binance lists a coin held in Simple Earn Flexible as "LD" + its code ("LDBTC", "LDXNO", "LDUSDT")
+ * in the spot account; it is the same coin as the spot balance. LDO (Lido DAO) is a coin of its own
+ * that only starts with those letters (its Earn balance is "LDLDO").
+ */
+export function binanceAsset(asset: string): string {
+  return asset.startsWith("LD") && asset !== "LDO" && asset.length > 2 ? asset.slice(2) : asset;
+}
 
 /**
  * Kraken marks staked, earning and held balances with a suffix ("DOT.S", "XBT.F", "USD.HOLD"), and

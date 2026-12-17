@@ -15,6 +15,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
+import { installWriteRetry } from "../lib/fs-retry.mjs";
+installWriteRetry();
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const SITE_DIR = path.join(ROOT, "website");
@@ -259,7 +261,8 @@ function pageHtml(c, locale, defined) {
   const he = locale === "he";
   const lang = he ? "he" : "en";
   const dir = he ? "rtl" : "ltr";
-  const prefix = he ? ".." : "../..";
+  const prefix = he ? ".." : "../.."; // assets live at the site root
+  const pagePrefix = ".."; // pages live in the same language tree as this calculator
   const canonical = he
     ? `${SITE}/calculators/${c.slug}.html`
     : `${SITE}/en/calculators/${c.slug}.html`;
@@ -292,7 +295,9 @@ function pageHtml(c, locale, defined) {
     : (c.docs ?? [])
         .map((slug) => {
           const doc = docBySlug[slug];
-          return doc ? `<a href="${prefix}/docs-${slug}.html">${esc(doc[locale].title)}</a>` : "";
+          return doc
+            ? `<a href="${pagePrefix}/docs-${slug}.html">${esc(doc[locale].title)}</a>`
+            : "";
         })
         .join(" · ");
   const asOf = defined.appDef?.asOf ?? AS_OF;
@@ -350,6 +355,7 @@ function pageHtml(c, locale, defined) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<script src="${prefix}/lang.js?v=3"></script>
 <link rel="canonical" href="${esc(canonical)}">
 <link rel="alternate" hreflang="he" href="${SITE}/calculators/${c.slug}.html">
 <link rel="alternate" hreflang="en" href="${SITE}/en/calculators/${c.slug}.html">
@@ -389,14 +395,17 @@ function pageHtml(c, locale, defined) {
 .calc-related a{display:block;padding:.85rem 1rem;border:1px solid var(--border,#e4e4ec);border-radius:.85rem;color:inherit;text-decoration:none}
 .calc-related small{display:block;color:var(--muted,#555);margin-top:.25rem}
 .calc-docs a{margin-inline-end:.75rem}
+.calc-legal{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--border,#e4e4ec);color:var(--muted,#555);font-size:.85rem;line-height:1.55}
+.calc-legal nav{display:flex;flex-wrap:wrap;gap:.35rem 1rem;margin-bottom:.45rem}
+.calc-legal a{color:inherit}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">${he ? "דלג לתוכן" : "Skip to content"}</a>
 <main id="main" class="calc-wrap">
   <nav class="calc-crumbs" aria-label="${he ? "מיקום באתר" : "Breadcrumb"}">
-    <a href="${prefix}/">Penny</a><span aria-hidden="true">/</span>
-    <a href="${prefix}/calculators.html">${he ? "מחשבונים" : "Calculators"}</a><span aria-hidden="true">/</span>
+    <a href="${pagePrefix}/">Penny</a><span aria-hidden="true">/</span>
+    <a href="${pagePrefix}/calculators.html">${he ? "מחשבונים" : "Calculators"}</a><span aria-hidden="true">/</span>
     <span aria-current="page">${esc(c[locale].title)}</span>
   </nav>
   <h1>${esc(c[locale].title)}</h1>
@@ -419,12 +428,14 @@ function pageHtml(c, locale, defined) {
       ? `<p class="calc-docs">${(c.docs ?? [])
           .map((slug) => {
             const doc = docBySlug[slug];
-            return doc ? `<a href="${prefix}/docs-${slug}.html">${esc(doc[locale].title)}</a>` : "";
+            return doc
+              ? `<a href="${pagePrefix}/docs-${slug}.html">${esc(doc[locale].title)}</a>`
+              : "";
           })
           .join("")}</p>`
       : ""
   }
-  <p><a class="btn btn-primary" href="${prefix}/install.html">${he ? "להתקין את Penny" : "Install Penny"}</a></p>
+  <p><a class="btn btn-primary" href="${pagePrefix}/install.html">${he ? "להתקין את Penny" : "Install Penny"}</a></p>
   ${
     related.length
       ? `<aside class="calc-related" aria-label="${he ? "מחשבונים קשורים" : "Related calculators"}"><h2>${he ? "מחשבונים קשורים" : "Related calculators"}</h2>${related
@@ -436,6 +447,17 @@ function pageHtml(c, locale, defined) {
       : ""
   }
 </main>
+<footer class="calc-legal">
+  <nav aria-label="${he ? "אמון ומשפט" : "Trust & Legal"}">
+    <a href="${pagePrefix}/trust.html">${he ? "מרכז האמון" : "Trust center"}</a>
+    <a href="${pagePrefix}/privacy.html">${he ? "פרטיות" : "Privacy"}</a>
+    <a href="${pagePrefix}/terms.html">${he ? "תנאים" : "Terms"}</a>
+    <a href="${pagePrefix}/security.html">${he ? "אבטחה" : "Security"}</a>
+    <a href="${pagePrefix}/accessibility.html">${he ? "נגישות" : "Accessibility"}</a>
+    <a href="${pagePrefix}/verify.html">${he ? "אימות הורדה" : "Verify a download"}</a>
+  </nav>
+  <p>${he ? "Penny היא תוכנה שאתם מריצים בעצמכם, לא שירות פיננסי מורשה. הערכות בלבד, לא ייעוץ." : "Penny is self-hosted software, not a licensed financial service. Estimates only, not advice."}</p>
+</footer>
 ${controller}
 </body>
 </html>
@@ -508,50 +530,7 @@ if (form) {
 }
 `;
 
-const APP_CONTROLLER = `(function(){
-  var modules=Object.create(null), cache=Object.create(null);
-  window.define=function(name,deps,factory){modules[name]={deps:deps,factory:factory};};
-  function req(name){
-    if(cache[name]) return cache[name].exports;
-    var m=modules[name]; if(!m) throw new Error("module "+name);
-    var exp={}; cache[name]={exports:exp};
-    var args=m.deps.map(function(d){return d==="require"?req:d==="exports"?exp:req(d);});
-    m.factory.apply(null,args); return exp;
-  }
-  function load(src, done){
-    var s=document.createElement("script"); s.src=src; s.onload=done; s.onerror=done; document.head.appendChild(s);
-  }
-  function format(value, unit, locale){
-    if(typeof value==="string") return value;
-    if(value==null) return "—";
-    if(unit==="currency") return new Intl.NumberFormat(locale==="he"?"he-IL":"en-US",{style:"currency",currency:"ILS",maximumFractionDigits:0}).format(value);
-    if(unit==="percent") return new Intl.NumberFormat(locale).format(value)+"%";
-    if(unit==="months") return new Intl.NumberFormat(locale).format(value)+" "+(locale==="he"?"חודשים":"months");
-    if(unit==="years") return new Intl.NumberFormat(locale).format(value)+" "+(locale==="he"?"שנים":"years");
-    return new Intl.NumberFormat(locale,{maximumFractionDigits:2}).format(value);
-  }
-  function label(def,key,locale){var e=def.labels[key];return e?(locale==="he"?e.he:e.en):key;}
-  function render(def, out, locale){
-    var box=document.getElementById("calc-result"); if(!box) return;
-    var rows=out.rows.map(function(row){return '<div class="calc-row"><dt>'+label(def,row.key,locale)+'</dt><dd>'+format(row.value,row.unit,locale)+'</dd></div>';}).join("");
-    box.innerHTML='<p class="calc-primary"><span>'+label(def,out.primary.key,locale)+'</span><strong>'+format(out.primary.value,out.primary.unit,locale)+'</strong></p><dl class="calc-rows">'+rows+'</dl>';
-  }
-  function run(){
-    var form=document.querySelector("[data-calculator]"); if(!form) return;
-    var locale=form.getAttribute("data-locale")==="he"?"he":"en";
-    var def=req("src/lib/calculators/public").getCalculator(form.getAttribute("data-calculator"));
-    if(!def) return;
-    function inputs(){var out={}; for(var i=0;i<def.fields.length;i++){var f=def.fields[i]; var el=form.querySelector("[name='"+f.id+"']"); var v=el?Number(el.value):f.defaultValue; out[f.id]=Number.isFinite(v)?v:f.defaultValue;} return out;}
-    function update(){render(def,def.compute(inputs()),locale);}
-    form.addEventListener("input",update);
-    var reset=document.querySelector("[data-calc-reset]");
-    if(reset) reset.addEventListener("click",function(){for(var i=0;i<def.fields.length;i++){var f=def.fields[i]; var el=form.querySelector("[name='"+f.id+"']"); if(el) el.value=String(f.defaultValue);} update();});
-    update();
-  }
-  load(document.currentScript.src.replace(/calc\\.js.*$/,"core.js"), function(){
-    try{run();}catch(e){if(window.console) console.warn("calculator unavailable",e);}
-  });
-})();`;
+const APP_CONTROLLER = fs.readFileSync(path.join(CONTENT, "calc-controller.js"), "utf8");
 
 function main() {
   compile();

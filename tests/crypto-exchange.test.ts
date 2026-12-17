@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CryptoClient, CryptoError, quoteSymbol } from "@/server/crypto/client";
+import { binanceAsset, CryptoClient, CryptoError, quoteSymbol } from "@/server/crypto/client";
 import { connectCrypto } from "@/server/crypto/sync";
 import { saveBankSecurities } from "@/server/db/queries/assets";
 import { getDb } from "@/server/db";
@@ -43,6 +43,31 @@ describe("crypto read-only adapter", () => {
       mock(() => json({ canWithdraw: true, balances: [] })).fn,
     );
     await expect(unsafe.balances()).rejects.toMatchObject({ code: "withdrawal_enabled" });
+  });
+
+  it("adds Binance's Simple Earn Flexible balances to the coin they hold", async () => {
+    const client = new CryptoClient(
+      { exchange: "binance", apiKey: "key", apiSecret: "secret", baseUrl: "https://binance.test" },
+      mock(() =>
+        json({
+          canWithdraw: false,
+          balances: [
+            { asset: "BTC", free: "0.4", locked: "0" },
+            { asset: "LDBTC", free: "0.1", locked: "0" },
+            { asset: "LDXNO", free: "12.5", locked: "0" },
+            { asset: "LDO", free: "3", locked: "0" },
+            { asset: "LDLDO", free: "2", locked: "0" },
+            { asset: "LDUSDT", free: "0", locked: "0" },
+          ],
+        }),
+      ).fn,
+    );
+    await expect(client.balances()).resolves.toEqual([
+      { asset: "BTC", amount: 0.5 },
+      { asset: "XNO", amount: 12.5 },
+      { asset: "LDO", amount: 5 },
+    ]);
+    expect(quoteSymbol(binanceAsset("LDXNO"))).toBe("XNO-USD");
   });
 
   it("reads Coinbase brokerage balances with signed headers", async () => {

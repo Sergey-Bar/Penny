@@ -135,7 +135,7 @@
 .calc-group button small {
   display: block;
   margin-top: 1px;
-  color: var(--ink-3);
+  color: var(--ink-2);
   font-size: 11.5px;
   line-height: 1.35;
 }
@@ -315,7 +315,7 @@
 }
 .calc-result-label {
   display: block;
-  color: var(--ink-3);
+  color: var(--ink-2);
   font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -333,7 +333,7 @@
 .calc-note {
   min-height: 1.3em;
   margin: 6px 0 0;
-  color: var(--ink-3);
+  color: var(--ink-2);
   font-size: 12px;
   line-height: 1.45;
 }

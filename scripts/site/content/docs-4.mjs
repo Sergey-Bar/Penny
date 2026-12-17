@@ -702,7 +702,7 @@ export const PAGES = [
           p: "טבלאות משתמשות ב-caption וב-th scope, וגוללות אופקית כשהן רחבות. הממשק תומך מלא ב-RTL בעברית וב-LTR באנגלית, כולל מספרים ותאריכים.",
           callout: {
             kind: "note",
-            text: "הצהרת הנגישות כוללת את רמת התאימות. אם נתקלתם בבעיה, אפשר לדווח ב-GitHub Issues.",
+            text: 'הצהרת הנגישות כוללת את רמת התאימות. אם נתקלתם בבעיה, אפשר לדווח ב-<a href="https://github.com/Sergey-Bar/Penny/issues">GitHub Issues</a>.',
           },
         },
         {
@@ -717,7 +717,10 @@ export const PAGES = [
       faq: [
         ["איך פותחים את תפריט הנגישות?", "Alt+A, או מההגדרות."],
         ["ההגדרות חלות על כולם?", "לא. הן נשמרות לכל פרופיל בנפרד."],
-        ["יש הצהרת נגישות?", "כן, לפי IS 5568 ו-WCAG 2.2 AA, עם דרך לדווח על בעיה."],
+        [
+          "יש הצהרת נגישות?",
+          'כן, לפי IS 5568 ו-WCAG 2.2 AA, עם <a href="accessibility.html">הצהרת נגישות</a> ודרך לדווח על בעיה.',
+        ],
         ["מצב פרטיות נגיש?", "הוא מסתיר סכומים; הוא אינו מבטל נגישות."],
       ],
       sources: [
@@ -750,7 +753,7 @@ export const PAGES = [
           p: "Tables use a caption and th scope, and scroll horizontally when wide. The interface fully supports RTL in Hebrew and LTR in English, including numbers and dates.",
           callout: {
             kind: "note",
-            text: "The accessibility statement includes the conformance level. If you find a problem, report it on GitHub Issues.",
+            text: 'The accessibility statement includes the conformance level. If you find a problem, report it on <a href="https://github.com/Sergey-Bar/Penny/issues">GitHub Issues</a>.',
           },
         },
         {
@@ -767,7 +770,7 @@ export const PAGES = [
         ["Do the settings apply to everyone?", "No. They are saved per profile."],
         [
           "Is there an accessibility statement?",
-          "Yes, under IS 5568 and WCAG 2.2 AA, with a way to report a problem.",
+          'Yes, under IS 5568 and WCAG 2.2 AA, with an <a href="accessibility.html">accessibility statement</a> and a way to report a problem.',
         ],
         ["Is privacy mode accessible?", "It hides amounts; it does not disable accessibility."],
       ],

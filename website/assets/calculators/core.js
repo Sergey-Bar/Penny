@@ -342,6 +342,121 @@ define("src/lib/kids", ["require", "exports", "src/lib/il-defaults", "src/lib/pr
         }));
     }
 });
+/** Bare ISO business-date helpers. Calendar arithmetic is UTC; "today" needs a named zone. */
+define("packages/core/src/dates", ["require", "exports"], function (require, exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.toLocalISODate = toLocalISODate;
+    exports.utcDay = utcDay;
+    exports.dayNumber = dayNumber;
+    exports.daysBetween = daysBetween;
+    exports.addDays = addDays;
+    exports.monthDate = monthDate;
+    exports.addMonths = addMonths;
+    exports.monthKey = monthKey;
+    exports.endOfMonth = endOfMonth;
+    exports.todayInZone = todayInZone;
+    exports.dayInZone = dayInZone;
+    exports.israelToday = israelToday;
+    exports.israelDay = israelDay;
+    exports.israelNoon = israelNoon;
+    function toLocalISODate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+    }
+    function utcDay(date) {
+        return date.toISOString().slice(0, 10);
+    }
+    function parts(date) {
+        const [year, month, day] = date.slice(0, 10).split("-").map(Number);
+        if (!year || !month || !day)
+            throw new Error(`Invalid ISO date: ${date}`);
+        return [year, month, day];
+    }
+    function dayNumber(date) {
+        const [year, month, day] = parts(date);
+        return Math.round(Date.UTC(year, month - 1, day) / 86_400_000);
+    }
+    function daysBetween(from, to) {
+        return dayNumber(to) - dayNumber(from);
+    }
+    function addDays(date, days) {
+        const [year, month, day] = parts(date);
+        return utcDay(new Date(Date.UTC(year, month - 1, day + days)));
+    }
+    function monthDate(year, month1, day) {
+        const last = new Date(Date.UTC(year, month1, 0)).getUTCDate();
+        return `${year}-${String(month1).padStart(2, "0")}-${String(Math.min(day, last)).padStart(2, "0")}`;
+    }
+    function addMonths(date, months) {
+        const [year, month, day] = parts(date);
+        const index = year * 12 + (month - 1) + months;
+        return monthDate(Math.floor(index / 12), (index % 12) + 1, day);
+    }
+    function monthKey(date, shift = 0) {
+        const [year, month] = parts(date);
+        const index = year * 12 + (month - 1) + shift;
+        return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, "0")}`;
+    }
+    function endOfMonth(date) {
+        const [year, month] = parts(date);
+        return monthDate(year, month, 31);
+    }
+    function todayInZone(timeZone, now = new Date()) {
+        return new Intl.DateTimeFormat("en-CA", { timeZone }).format(now);
+    }
+    function dayInZone(value, timeZone) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(value))
+            return value;
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? value.slice(0, 10) : todayInZone(timeZone, date);
+    }
+    function israelToday(now = new Date()) {
+        return todayInZone("Asia/Jerusalem", now);
+    }
+    function israelDay(value) {
+        return dayInZone(value, "Asia/Jerusalem");
+    }
+    function israelNoon(now = new Date()) {
+        const [year, month, day] = israelToday(now).split("-").map(Number);
+        return new Date(year, month - 1, day, 12);
+    }
+});
+define("packages/core/src/period", ["require", "exports", "packages/core/src/dates"], function (require, exports, dates_1) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.shiftBudgetMonthKey = shiftBudgetMonthKey;
+    exports.budgetMonthByKey = budgetMonthByKey;
+    exports.budgetMonthRange = budgetMonthRange;
+    const clampDay = (day) => Math.max(1, Math.min(28, Math.trunc(Number(day)) || 1));
+    const pad = (n) => String(n).padStart(2, "0");
+    function shiftBudgetMonthKey(key, offset) {
+        const [year, month] = key.split("-").map(Number);
+        const index = year * 12 + (month - 1) + offset;
+        return `${Math.floor(index / 12)}-${pad((((index % 12) + 12) % 12) + 1)}`;
+    }
+    /** The period that starts in the calendar month `key`. */
+    function budgetMonthByKey(startDay, key) {
+        const day = clampDay(startDay);
+        const [year, month] = key.split("-").map(Number);
+        const nextIndex = year * 12 + month;
+        const next = (0, dates_1.monthDate)(Math.floor(nextIndex / 12), (nextIndex % 12) + 1, day);
+        return { key: `${year}-${pad(month)}`, from: (0, dates_1.monthDate)(year, month, day), to: (0, dates_1.addDays)(next, -1) };
+    }
+    /** The period containing `today`, shifted back `offset` periods (0 = current). */
+    function budgetMonthRange(startDay, today, offset = 0) {
+        const day = clampDay(startDay);
+        const [year, month, date] = today.split("-").map(Number);
+        let index = year * 12 + (month - 1);
+        if (date < day)
+            index -= 1;
+        index += offset;
+        const key = `${Math.floor(index / 12)}-${pad((((index % 12) + 12) % 12) + 1)}`;
+        return budgetMonthByKey(day, key);
+    }
+});
 // Shared by server and client: no server-only imports here.
 define("src/lib/dates", ["require", "exports"], function (require, exports) {
     "use strict";
@@ -428,7 +543,7 @@ define("src/lib/dates", ["require", "exports"], function (require, exports) {
         return new Date(y, m - 1, d, 12);
     }
 });
-define("src/lib/balance-forecast", ["require", "exports", "src/lib/dates"], function (require, exports, dates_1) {
+define("src/lib/balance-forecast", ["require", "exports", "src/lib/dates"], function (require, exports, dates_2) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.addDays = void 0;
@@ -442,7 +557,7 @@ define("src/lib/balance-forecast", ["require", "exports", "src/lib/dates"], func
     exports.sizeTier = sizeTier;
     // Client-safe date math on YYYY-MM-DD strings, in UTC so the host timezone never shifts a day.
     const pad = (n) => String(n).padStart(2, "0");
-    const ymd = (y, m0, d) => (0, dates_1.utcDay)(new Date(Date.UTC(y, m0, d)));
+    const ymd = (y, m0, d) => (0, dates_2.utcDay)(new Date(Date.UTC(y, m0, d)));
     const parts = (date) => date.split("-").map(Number);
     const addDays = (date, days) => {
         const [y, m, d] = parts(date);
@@ -670,15 +785,14 @@ define("src/lib/balance-forecast", ["require", "exports", "src/lib/dates"], func
         return (n) => (n >= hi && n > lo ? 2 : n >= lo && n > sorted[0] ? 1 : 0);
     }
 });
-define("src/lib/finance-period", ["require", "exports", "src/lib/balance-forecast"], function (require, exports, balance_forecast_1) {
+define("src/lib/finance-period", ["require", "exports", "packages/core/src/period", "src/lib/balance-forecast"], function (require, exports, period_1, balance_forecast_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
-    exports.isRolloverRule = exports.ROLLOVER_RULES = void 0;
+    exports.isRolloverRule = exports.ROLLOVER_RULES = exports.shiftBudgetMonthKey = void 0;
     exports.isISODate = isISODate;
     exports.calendarMonthRange = calendarMonthRange;
     exports.budgetPeriodRange = budgetPeriodRange;
     exports.resolvePeriod = resolvePeriod;
-    exports.shiftBudgetMonthKey = shiftBudgetMonthKey;
     exports.budgetMonthByKey = budgetMonthByKey;
     exports.budgetMonthRange = budgetMonthRange;
     exports.elapsedPercent = elapsedPercent;
@@ -789,29 +903,15 @@ define("src/lib/finance-period", ["require", "exports", "src/lib/balance-forecas
             : `${monthName(resolvedFrom)} - ${monthName(resolvedTo)}`;
         return { key: firstMonth, from: resolvedFrom, to: resolvedTo, basis, label };
     }
-    function shiftBudgetMonthKey(key, offset) {
-        const [year, month] = key.split("-").map(Number);
-        const index = year * 12 + (month - 1) + offset;
-        return `${Math.floor(index / 12)}-${pad((((index % 12) + 12) % 12) + 1)}`;
-    }
+    /** Household-month arithmetic is shared with `@penny/db` through `@penny/core/period`. */
+    exports.shiftBudgetMonthKey = period_1.shiftBudgetMonthKey;
     /** The period that starts in the calendar month `key`. */
     function budgetMonthByKey(startDay, key) {
-        const day = clampDay(startDay);
-        const [year, month] = key.split("-").map(Number);
-        const from = (0, balance_forecast_1.monthDay)(year, month - 1, day);
-        const next = (0, balance_forecast_1.monthDay)(year, month, day);
-        return { key: `${year}-${pad(month)}`, from, to: (0, balance_forecast_1.addDays)(next, -1) };
+        return (0, period_1.budgetMonthByKey)(startDay, key);
     }
     /** The period containing `today`, shifted back `offset` periods (0 = current). */
     function budgetMonthRange(startDay, today, offset = 0) {
-        const day = clampDay(startDay);
-        const [year, month, date] = today.split("-").map(Number);
-        let index = year * 12 + (month - 1);
-        if (date < day)
-            index -= 1;
-        index += offset;
-        const key = `${Math.floor(index / 12)}-${pad((((index % 12) + 12) % 12) + 1)}`;
-        return budgetMonthByKey(day, key);
+        return (0, period_1.budgetMonthRange)(startDay, today, offset);
     }
     /** How much of the period has passed, 0..100. A period that has not started reads 0. */
     function elapsedPercent(today, from, to) {
