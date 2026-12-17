@@ -172,6 +172,7 @@ const DOMAIN_ORDER = [
   "categories",
   "category-detail",
   "settings-preferences",
+  "preferences",
   "setup-onboarding",
   "summary-reports",
   "connections",
@@ -204,7 +205,8 @@ const EXACT_DOMAINS = [
   [/^src\/app\/api\/setup\//, "setup-onboarding"],
   [/^src\/server\/db\/queries\/onboarding\.ts$/, "setup-onboarding"],
   [/^src\/server\/lib\/(?:active-workspace|onboarding|user-access)\.ts$/, "setup-onboarding"],
-  [/^src\/app\/api\/(?:settings|preferences|currencies|payees)\//, "settings-preferences"],
+  [/^src\/app\/api\/preferences\//, "preferences"],
+  [/^src\/app\/api\/(?:settings|currencies|payees)\//, "settings-preferences"],
   [/^src\/server\/db\/queries\/payees\.ts$/, "settings-preferences"],
 ];
 

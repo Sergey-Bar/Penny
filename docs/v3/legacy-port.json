@@ -98,13 +98,24 @@
       "files": [
         "src/app/api/currencies/route.ts",
         "src/app/api/payees/route.ts",
-        "src/app/api/preferences/route.ts",
         "src/app/api/settings/route.ts",
         "src/server/db/queries/payees.ts"
       ]
     },
-    "setup-onboarding": {
+    "preferences": {
       "order": 7,
+      "status": "ported",
+      "surfaces": [
+        "src/app/api/v3/preferences/route.ts",
+        "src/lib/api/v3-preferences.ts",
+        "packages/db/src/repositories/preferences.ts"
+      ],
+      "files": [
+        "src/app/api/preferences/route.ts"
+      ]
+    },
+    "setup-onboarding": {
+      "order": 8,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -121,7 +132,7 @@
       ]
     },
     "summary-reports": {
-      "order": 8,
+      "order": 9,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -175,7 +186,7 @@
       ]
     },
     "connections": {
-      "order": 9,
+      "order": 10,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -205,7 +216,7 @@
       ]
     },
     "import": {
-      "order": 10,
+      "order": 11,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -239,7 +250,7 @@
       ]
     },
     "documents": {
-      "order": 11,
+      "order": 12,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -250,7 +261,7 @@
       ]
     },
     "pension-insurance-investments": {
-      "order": 12,
+      "order": 13,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -278,7 +289,7 @@
       ]
     },
     "household": {
-      "order": 13,
+      "order": 14,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -296,7 +307,7 @@
       ]
     },
     "tax-rights": {
-      "order": 14,
+      "order": 15,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -308,7 +319,7 @@
       ]
     },
     "ai-mcp": {
-      "order": 15,
+      "order": 16,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -331,7 +342,7 @@
       ]
     },
     "platform-support": {
-      "order": 16,
+      "order": 17,
       "status": "pending",
       "surfaces": [],
       "files": [

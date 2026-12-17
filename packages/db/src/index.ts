@@ -106,6 +106,16 @@ export {
   type NeedType,
   type UpdateCategoryInput,
 } from "./repositories/categories";
+export {
+  getPreference,
+  isPreferenceKey,
+  preferenceProfile,
+  setPreference,
+  PreferenceError,
+  PREFERENCE_KEYS,
+  type PreferenceKey,
+  type PreferenceValue,
+} from "./repositories/preferences";
 export { createJobQueue, type JobQueue, type PennyJob } from "./queue";
 export {
   MAX_PUSH_SUBSCRIPTIONS,

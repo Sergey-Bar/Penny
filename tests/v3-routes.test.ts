@@ -26,6 +26,10 @@ const state = vi.hoisted(() => ({
     updateCategory: vi.fn(),
     deleteCategory: vi.fn(),
     setBudgetModesBulk: vi.fn(),
+    getPreference: vi.fn(),
+    setPreference: vi.fn(),
+    preferenceProfile: vi.fn(),
+    isPreferenceKey: vi.fn(),
     listCategories: vi.fn(),
     listTransactions: vi.fn(),
     setTransactionCategory: vi.fn(),
@@ -60,6 +64,10 @@ import {
   PATCH as updateCategoryRoute,
 } from "@/app/api/v3/categories/[id]/route";
 import { PUT as setBudgetModesRoute } from "@/app/api/v3/categories/budget-modes/route";
+import {
+  GET as getPreferenceRoute,
+  PUT as setPreferenceRoute,
+} from "@/app/api/v3/preferences/route";
 import { GET as recap } from "@/app/api/v3/recap/route";
 import { GET as today } from "@/app/api/v3/today/route";
 import { GET as categories } from "@/app/api/v3/categories/route";
@@ -369,6 +377,45 @@ describe("v3 API routes", () => {
     state.db = null;
     expect(
       (await listCategoriesRoute(new Request("http://localhost/api/v3/categories"))).status,
+    ).toBe(503);
+  });
+
+  it("serves and validates the preferences surface", async () => {
+    state.db = {};
+    state.repo.isPreferenceKey.mockReturnValue(true);
+    state.repo.preferenceProfile.mockResolvedValue("local");
+    state.repo.getPreference.mockResolvedValue({ value: null, revision: 0 });
+    expect(
+      (await getPreferenceRoute(new Request("http://localhost/api/v3/preferences?key=studio")))
+        .status,
+    ).toBe(200);
+    state.repo.isPreferenceKey.mockReturnValue(false);
+    expect(
+      (await getPreferenceRoute(new Request("http://localhost/api/v3/preferences?key=nope")))
+        .status,
+    ).toBe(400);
+
+    state.repo.isPreferenceKey.mockReturnValue(true);
+    state.repo.setPreference.mockResolvedValue(1);
+    expect(
+      (
+        await setPreferenceRoute(
+          jsonRequest({ key: "studio", revision: 0, value: { theme: "dark" } }),
+        )
+      ).status,
+    ).toBe(200);
+    expect(
+      (
+        await setPreferenceRoute(
+          jsonRequest({ key: "studio", revision: -1, value: { theme: "dark" } }),
+        )
+      ).status,
+    ).toBe(400);
+
+    state.db = null;
+    expect(
+      (await getPreferenceRoute(new Request("http://localhost/api/v3/preferences?key=studio")))
+        .status,
     ).toBe(503);
   });
 

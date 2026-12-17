@@ -2295,6 +2295,16 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/v3/preferences": {
+    "methods": ["GET", "PUT"],
+    "roles": {
+      "GET": ["admin", "editor", "viewer"],
+      "PUT": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/v3/planned": {
     "methods": ["GET", "POST"],
     "roles": {

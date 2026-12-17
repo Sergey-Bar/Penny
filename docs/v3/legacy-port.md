@@ -32,8 +32,7 @@ checked into the tree so every port starts by shrinking a known list instead of 
 
 The plan ports the domains in this order: Recap (read-first), Planned (first write), Rules,
 Categories, Category detail, Settings/Preferences, Setup/Onboarding, Summary/Reports, Connections,
-Import, Documents, Pension/Insurance/Investments, Household, Tax/Rights, AI/MCP.
-`platform-support` carries the shared auth, backup, diagnostics, jobs and legacy data-layer modules
+Import, Documents, Pension/Insurance/Investments, Household, Tax/Rights, AI/MCP.`platform-support` carries the shared auth, backup, diagnostics, jobs and legacy data-layer modules
 that are retired with the runtime rather than ported screen by screen.
 
 | Domain                        | Legacy files | Status  |
@@ -43,7 +42,8 @@ that are retired with the runtime rather than ported screen by screen.
 | rules                         |            6 | ported  |
 | categories                    |            3 | ported  |
 | category-detail               |            1 | pending |
-| settings-preferences          |            5 | pending |
+| settings-preferences          |            4 | pending |
+| preferences                   |            1 | ported  |
 | setup-onboarding              |           10 | pending |
 | summary-reports               |           47 | pending |
 | connections                   |           23 | pending |
@@ -125,3 +125,15 @@ run, so the register, not the prose, is authoritative.
   results and audit with the v2.2 queries; `tests/v3-categories-api.test.ts` covers the client.
 - The category detail charts (`category-detail`) and settings/payees/setup flows are tracked as
   their own domains so the core tree is not blocked by them.
+
+### Preferences
+
+- Repository: `packages/db/src/repositories/preferences.ts` (`getPreference`, `setPreference`,
+  `preferenceProfile`) reads and writes `synced_preferences` inside a workspace transaction with the
+  same optimistic revision lock; a conflict is a 409 and the write is audited as `preference.set`.
+- API: `/api/v3/preferences` (GET/PUT) is in the route policy and OpenAPI; the household key is
+  shared, other keys bind to `x-profile-id` and fall back to `local`.
+- Client: `src/lib/api/v3-preferences.ts`.
+- Parity evidence: `tests/v3/preferences.test.ts` compares the legacy and v3 GET/PUT, revision
+  conflict, household resolution and oversized-value rejection; `tests/v3-preferences-api.test.ts`
+  covers the client.
