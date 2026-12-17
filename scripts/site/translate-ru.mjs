@@ -276,7 +276,7 @@ function finish(html, rel, blocks) {
   ]
     .map(([hreflang, href]) => `<link rel="alternate" hreflang="${hreflang}" href="${href}">`)
     .join("\n");
-  out = out.replace(/<link rel="alternate" hreflang="(?:he|en|ru|x-default)"[^>]*>\n?/g, "");
+  out = out.replace(/<link rel="alternate" hreflang="(?:he|en|ru|x-default)"[^>]*>\r?\n?/g, "");
   out = out.replace("</head>", `${links}\n</head>`);
   out = out.replace(/("inLanguage"\s*:\s*)"en"/g, '$1"ru"');
   // Point the copied language switcher at the right trees and mark Russian as current.
@@ -314,13 +314,13 @@ for (const rel of files) {
     const existing = fs.readFileSync(target, "utf8");
     if (!existing.includes('data-machine="1"') && !FORCE.has(rel)) continue; // keep human trust/legal pages
   }
-  const enHtml = fs.readFileSync(path.join(EN, rel), "utf8");
+  const enHtml = fs.readFileSync(path.join(EN, rel), "utf8").replace(/\r\n/g, "\n");
   const { out: protectedHtml, blocks } = protect(enHtml);
   const { html: marked, segs } = extract(protectedHtml);
   await translate(segs);
   let html = marked
-    .replace(/\u0001T(\d+)\u0001/g, (_m, id) => cache[segs[Number(id)].core])
-    .replace(/\u0001A(\d+)\u0001/g, (_m, id) => cache[segs[Number(id)].core]);
+    .replace(/\u0001T(\d+)\u0001/g, (_m, id) => cache[segs[Number(id)].core].replace(/\s+/g, " "))
+    .replace(/\u0001A(\d+)\u0001/g, (_m, id) => cache[segs[Number(id)].core].replace(/\s+/g, " "));
   html = finish(html, rel, blocks);
   const full = path.join(SITE, "ru", rel);
   fs.mkdirSync(path.dirname(full), { recursive: true });
