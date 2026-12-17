@@ -44,6 +44,7 @@ const NOT_A_HUB_ROW = [
   "/v3/recap",
   "/v3/planned",
   "/v3/rules",
+  "/v3/categories",
   "/v3/plan",
   "/v3/planning",
   "/v3/wealth",

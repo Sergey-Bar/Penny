@@ -88,6 +88,24 @@ export {
   type NewRule,
   type RuleFailure,
 } from "./repositories/rules";
+export {
+  CategoryError,
+  createCategory,
+  deleteCategory,
+  listCategoriesV3,
+  setBudgetModesBulk,
+  updateCategory,
+  type CategoryChildRef,
+  type CategoryFailure,
+  type CategoryKind,
+  type CategoryRecord,
+  type BudgetMode,
+  type CostType,
+  type CreateCategoryInput,
+  type DeleteCategoryResult,
+  type NeedType,
+  type UpdateCategoryInput,
+} from "./repositories/categories";
 export { createJobQueue, type JobQueue, type PennyJob } from "./queue";
 export {
   MAX_PUSH_SUBSCRIPTIONS,

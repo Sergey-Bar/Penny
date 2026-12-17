@@ -66,19 +66,48 @@
         "src/app/api/rules/undo/route.ts"
       ]
     },
-    "categories-settings": {
+    "categories": {
       "order": 4,
+      "status": "ported",
+      "surfaces": [
+        "src/app/api/v3/categories/route.ts",
+        "src/app/api/v3/categories/[id]/route.ts",
+        "src/app/api/v3/categories/budget-modes/route.ts",
+        "src/app/v3/categories/page.tsx",
+        "packages/db/src/repositories/categories.ts",
+        "packages/core/src/category-colors.ts"
+      ],
+      "files": [
+        "src/app/api/categories/[id]/route.ts",
+        "src/app/api/categories/budget-modes/route.ts",
+        "src/app/api/categories/route.ts"
+      ]
+    },
+    "category-detail": {
+      "order": 5,
       "status": "pending",
       "surfaces": [],
       "files": [
-        "src/app/api/categories/[id]/detail/route.ts",
-        "src/app/api/categories/[id]/route.ts",
-        "src/app/api/categories/budget-modes/route.ts",
-        "src/app/api/categories/route.ts",
+        "src/app/api/categories/[id]/detail/route.ts"
+      ]
+    },
+    "settings-preferences": {
+      "order": 6,
+      "status": "pending",
+      "surfaces": [],
+      "files": [
         "src/app/api/currencies/route.ts",
         "src/app/api/payees/route.ts",
         "src/app/api/preferences/route.ts",
         "src/app/api/settings/route.ts",
+        "src/server/db/queries/payees.ts"
+      ]
+    },
+    "setup-onboarding": {
+      "order": 7,
+      "status": "pending",
+      "surfaces": [],
+      "files": [
         "src/app/api/setup/ai/route.ts",
         "src/app/api/setup/bank/route.ts",
         "src/app/api/setup/bank/test/route.ts",
@@ -86,14 +115,13 @@
         "src/app/api/setup/recommended/route.ts",
         "src/app/api/setup/status/route.ts",
         "src/server/db/queries/onboarding.ts",
-        "src/server/db/queries/payees.ts",
         "src/server/lib/active-workspace.ts",
         "src/server/lib/onboarding.ts",
         "src/server/lib/user-access.ts"
       ]
     },
     "summary-reports": {
-      "order": 5,
+      "order": 8,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -147,7 +175,7 @@
       ]
     },
     "connections": {
-      "order": 6,
+      "order": 9,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -177,7 +205,7 @@
       ]
     },
     "import": {
-      "order": 7,
+      "order": 10,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -211,7 +239,7 @@
       ]
     },
     "documents": {
-      "order": 8,
+      "order": 11,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -222,7 +250,7 @@
       ]
     },
     "pension-insurance-investments": {
-      "order": 9,
+      "order": 12,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -250,7 +278,7 @@
       ]
     },
     "household": {
-      "order": 10,
+      "order": 13,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -268,7 +296,7 @@
       ]
     },
     "tax-rights": {
-      "order": 11,
+      "order": 14,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -280,7 +308,7 @@
       ]
     },
     "ai-mcp": {
-      "order": 12,
+      "order": 15,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -303,7 +331,7 @@
       ]
     },
     "platform-support": {
-      "order": 13,
+      "order": 16,
       "status": "pending",
       "surfaces": [],
       "files": [

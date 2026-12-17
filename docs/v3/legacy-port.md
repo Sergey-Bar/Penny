@@ -31,17 +31,20 @@ checked into the tree so every port starts by shrinking a known list instead of 
 ## Domain order
 
 The plan ports the domains in this order: Recap (read-first), Planned (first write), Rules,
-Categories/Settings, Summary/Reports, Connections, Import, Documents,
-Pension/Insurance/Investments, Household, Tax/Rights, AI/MCP. `platform-support` carries the shared
-auth, backup, diagnostics, jobs and legacy data-layer modules that are retired with the runtime
-rather than ported screen by screen.
+Categories, Category detail, Settings/Preferences, Setup/Onboarding, Summary/Reports, Connections,
+Import, Documents, Pension/Insurance/Investments, Household, Tax/Rights, AI/MCP.
+`platform-support` carries the shared auth, backup, diagnostics, jobs and legacy data-layer modules
+that are retired with the runtime rather than ported screen by screen.
 
 | Domain                        | Legacy files | Status  |
 | ----------------------------- | -----------: | ------- |
 | recap                         |            1 | ported  |
 | planned                       |           16 | ported  |
 | rules                         |            6 | ported  |
-| categories-settings           |           19 | pending |
+| categories                    |            3 | ported  |
+| category-detail               |            1 | pending |
+| settings-preferences          |            5 | pending |
+| setup-onboarding              |           10 | pending |
 | summary-reports               |           47 | pending |
 | connections                   |           23 | pending |
 | import                        |           27 | pending |
@@ -106,3 +109,19 @@ run, so the register, not the prose, is authoritative.
 - Parity evidence: `tests/v3/rules.test.ts` compares the rule list and preview, applies and undoes
   the same past rows on SQLite and PostgreSQL, and checks audit, validation and excluded-merchant
   deletion; `tests/v3-rules-api.test.ts` covers the v3 client.
+
+### Categories
+
+- Repository: `packages/db/src/repositories/categories.ts` (`listCategoriesV3`, `createCategory`,
+  `updateCategory`, `deleteCategory`, `setBudgetModesBulk`) inside workspace transactions. Every
+  mutation writes one `audit_log` row; delete unassigns transactions and removes budgets and
+  merchant mappings exactly like v2.2.
+- API: `/api/v3/categories` (GET/POST, with kind/leavesOnly), `/api/v3/categories/[id]`
+  (PATCH/DELETE) and `/api/v3/categories/budget-modes` (PUT), all in the route policy and OpenAPI.
+- Surface: `/v3/categories` (`src/components/v3/categories-manager.tsx`) creates groups and leaves,
+  renames/moves, deletes and toggles budgeted/tracking.
+- Shared helper: category colors now live in `@penny/core/category-colors`; the app re-exports.
+- Parity evidence: `tests/v3/categories.test.ts` compares list/create/update/delete/budget-mode
+  results and audit with the v2.2 queries; `tests/v3-categories-api.test.ts` covers the client.
+- The category detail charts (`category-detail`) and settings/payees/setup flows are tracked as
+  their own domains so the core tree is not blocked by them.

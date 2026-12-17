@@ -21,6 +21,11 @@ const state = vi.hoisted(() => ({
     undoRuleApplication: vi.fn(),
     listExcludedMerchants: vi.fn(),
     deleteExcludedMerchant: vi.fn(),
+    listCategoriesV3: vi.fn(),
+    createCategory: vi.fn(),
+    updateCategory: vi.fn(),
+    deleteCategory: vi.fn(),
+    setBudgetModesBulk: vi.fn(),
     listCategories: vi.fn(),
     listTransactions: vi.fn(),
     setTransactionCategory: vi.fn(),
@@ -46,6 +51,15 @@ import { POST as previewRuleRoute } from "@/app/api/v3/rules/preview/route";
 import { POST as undoRuleRoute } from "@/app/api/v3/rules/undo/route";
 import { GET as excludedMerchants } from "@/app/api/v3/excluded-merchants/route";
 import { DELETE as deleteExcludedMerchant } from "@/app/api/v3/excluded-merchants/[id]/route";
+import {
+  GET as listCategoriesRoute,
+  POST as createCategoryRoute,
+} from "@/app/api/v3/categories/route";
+import {
+  DELETE as deleteCategoryRoute,
+  PATCH as updateCategoryRoute,
+} from "@/app/api/v3/categories/[id]/route";
+import { PUT as setBudgetModesRoute } from "@/app/api/v3/categories/budget-modes/route";
 import { GET as recap } from "@/app/api/v3/recap/route";
 import { GET as today } from "@/app/api/v3/today/route";
 import { GET as categories } from "@/app/api/v3/categories/route";
@@ -90,7 +104,7 @@ describe("v3 API routes", () => {
 
   it("serves today, categories and transactions", async () => {
     state.repo.getTodaySummary.mockResolvedValue({ netWorth: "10.00", accounts: [] });
-    state.repo.listCategories.mockResolvedValue([{ id: 1, name: "Groceries" }]);
+    state.repo.listCategoriesV3.mockResolvedValue([{ id: 1, name: "Groceries" }]);
     state.repo.listTransactions.mockResolvedValue({ transactions: [], total: 0 });
 
     expect((await today(new Request("http://localhost/api/v3/today"))).status).toBe(200);
@@ -275,6 +289,87 @@ describe("v3 API routes", () => {
 
     state.db = null;
     expect((await rules(new Request("http://localhost/api/v3/rules"))).status).toBe(503);
+  });
+
+  it("serves and validates the categories surface", async () => {
+    state.db = {};
+    state.repo.listCategoriesV3.mockResolvedValue([]);
+    expect(
+      (await listCategoriesRoute(new Request("http://localhost/api/v3/categories"))).status,
+    ).toBe(200);
+
+    state.repo.createCategory.mockResolvedValue({ id: 7, name: "QA", kind: "expense" });
+    expect((await createCategoryRoute(jsonRequest({ name: "QA", kind: "expense" }))).status).toBe(
+      201,
+    );
+    expect((await createCategoryRoute(jsonRequest({ name: "", kind: "expense" }))).status).toBe(
+      400,
+    );
+    expect((await createCategoryRoute(jsonRequest({ name: "QA", kind: "transfer" }))).status).toBe(
+      400,
+    );
+
+    state.repo.updateCategory.mockResolvedValue({ id: 7, name: "QA2" });
+    expect(
+      (
+        await updateCategoryRoute(
+          new Request("http://localhost/api/v3/categories/7", {
+            method: "PATCH",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ name: "QA2" }),
+          }),
+          ctx("7"),
+        )
+      ).status,
+    ).toBe(200);
+    expect(
+      (
+        await updateCategoryRoute(
+          new Request("http://localhost/api/v3/categories/7", {
+            method: "PATCH",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ budgetMode: "nope" }),
+          }),
+          ctx("7"),
+        )
+      ).status,
+    ).toBe(400);
+
+    state.repo.deleteCategory.mockResolvedValue({
+      ok: false,
+      reason: "has-children",
+      children: [{ id: 8, name: "Child" }],
+    });
+    expect(
+      (
+        await deleteCategoryRoute(
+          new Request("http://localhost/api/v3/categories/7", { method: "DELETE" }),
+          ctx("7"),
+        )
+      ).status,
+    ).toBe(409);
+    state.repo.deleteCategory.mockResolvedValue({
+      ok: true,
+      deletedCategoryId: 7,
+      unassignedTransactionCount: 2,
+    });
+    expect(
+      (
+        await deleteCategoryRoute(
+          new Request("http://localhost/api/v3/categories/7", { method: "DELETE" }),
+          ctx("7"),
+        )
+      ).status,
+    ).toBe(200);
+
+    state.repo.setBudgetModesBulk.mockResolvedValue(undefined);
+    expect((await setBudgetModesRoute(jsonRequest({ budgetedIds: [1, 2] }))).status).toBe(200);
+    expect((await setBudgetModesRoute(jsonRequest({ budgetedIds: ["1"] }))).status).toBe(400);
+
+    state.db = null;
+    expect(
+      (await listCategoriesRoute(new Request("http://localhost/api/v3/categories"))).status,
+    ).toBe(503);
   });
 
   it("answers 503 without a database and 500 on a repository failure", async () => {

@@ -3391,13 +3391,13 @@
     ]
   },
   "api": {
-    "routeCount": 250,
+    "routeCount": 252,
     "methods": {
       "GET": 169,
-      "POST": 131,
-      "DELETE": 54,
-      "PATCH": 25,
-      "PUT": 20
+      "POST": 132,
+      "DELETE": 55,
+      "PATCH": 26,
+      "PUT": 21
     },
     "routes": [
       {
@@ -5006,7 +5006,23 @@
         "route": "/api/v3/categories",
         "file": "src/app/api/v3/categories/route.ts",
         "methods": [
-          "GET"
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/categories/[id]",
+        "file": "src/app/api/v3/categories/[id]/route.ts",
+        "methods": [
+          "DELETE",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/v3/categories/budget-modes",
+        "file": "src/app/api/v3/categories/budget-modes/route.ts",
+        "methods": [
+          "PUT"
         ]
       },
       {
@@ -5302,7 +5318,7 @@
     ]
   },
   "pages": {
-    "pageCount": 131,
+    "pageCount": 132,
     "redirectCount": 9,
     "pages": [
       {
@@ -6241,6 +6257,14 @@
       {
         "route": "/v3",
         "file": "src/app/v3/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/categories",
+        "file": "src/app/v3/categories/page.tsx",
         "redirect": null,
         "redirects": [],
         "redirectOnly": false,
