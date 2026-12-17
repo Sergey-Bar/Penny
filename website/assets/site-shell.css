@@ -102,7 +102,11 @@ html:not(.js) :is(.pref-menu:has(.theme), .menu-pref-theme) { display: none; }
   .nav-links, .nav .hide-md { display: none; }
   .nav-end { margin-inline-start: auto; }
   .menu-btn { display: grid; }
-  .mobile-menu:not([hidden]) { display: grid; gap: 4px; max-height: calc(100dvh - var(--nav-h) - 12px); margin-bottom: 12px; padding: 10px 10px 12px; overflow: auto; overscroll-behavior: contain; border-radius: 22px; background: var(--surface); box-shadow: var(--shadow-2); animation: pop-in 260ms var(--ease); transform-origin: top; }
+  .mobile-menu:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; max-height: calc(100dvh - var(--nav-h) - 12px); margin-bottom: 12px; padding: 10px 10px 12px; overflow: auto; overscroll-behavior: contain; border-radius: 22px; background: var(--surface); box-shadow: var(--shadow-2); animation: pop-in 260ms var(--ease); transform-origin: top; }
+  .mobile-menu [hidden] { display: none !important; }
+  .mobile-menu .menu-more a { overflow-wrap: anywhere; }
+  .mobile-menu :is(.lang-switch, .theme) { flex-wrap: wrap; }
+  .mobile-menu :is(.lang-switch :is(a, button), .theme button) { padding-inline: 8px; }
   .mobile-menu ul { margin: 0; padding: 0; list-style: none; }
   .mobile-menu .menu-main a { display: flex; align-items: center; min-height: 52px; padding-inline: 14px; border-radius: 14px; color: var(--ink); font-size: 21px; font-weight: 600; letter-spacing: -0.015em; text-decoration: none; }
   /* Download: the one call to action of the sheet, full width under the main places. */
@@ -131,6 +135,7 @@ html:not(.js) :is(.pref-menu:has(.theme), .menu-pref-theme) { display: none; }
   .mobile-menu :is(.lang-switch [aria-current], .theme [aria-pressed="true"]) { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1); }
 }
 @media (max-width: 380px) { .mobile-menu .menu-main a, .menu-feat > summary { font-size: 19px; } }
+@media (max-width: 480px) { :lang(ru) .mobile-menu .menu-more { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .menu-feat .feat-index { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- floating: Pip and back to top; the accessibility menu opens from the bar ----------

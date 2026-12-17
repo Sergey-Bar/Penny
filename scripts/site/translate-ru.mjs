@@ -9,6 +9,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { installWriteRetry } from "../lib/fs-retry.mjs";
+installWriteRetry();
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, "../..");
@@ -62,8 +64,23 @@ const protect = (html) => {
 const restore = (html, blocks) => html.replace(/\u0000B(\d+)\u0000/g, (_m, i) => blocks[Number(i)]);
 
 const META_TEXT = new Set(["og:title", "og:description", "twitter:title", "twitter:description"]);
+// Short UI labels that would otherwise be skipped because they have no spaces.
+const UI_TEXT_ATTRS = new Set([
+  "data-results-label",
+  "data-searching-label",
+  "data-empty-label",
+  "data-kind-guide",
+  "data-kind-reference",
+  "data-kind-answer",
+  "data-kind-learn",
+  "data-kind-calculator",
+  "data-kind-term",
+  "data-kind-legal",
+  "data-docs-suggest",
+]);
 const shouldTranslateAttr = (name, value, tag) => {
   if (!/[A-Za-z]/.test(value)) return false;
+  if (UI_TEXT_ATTRS.has(name)) return true;
   if (["alt", "aria-label", "aria-description", "title", "placeholder"].includes(name)) return true;
   if (name === "value" && /^<input\b/i.test(tag)) return true;
   if (name === "content" && /^<meta\b/i.test(tag)) {
@@ -191,7 +208,53 @@ function finish(html, rel, blocks) {
     ["Линукс", "Linux"],
   ])
     out = out.replaceAll(from, to);
+  // Machine translation is literal in a few navigation and footer labels; use the product wording instead.
+  for (const [from, to] of [
+    ["Особенности", "Возможности"],
+    ["Знания", "База знаний"],
+    ["Деньги на столе", "Деньги, которые ждут"],
+    ["Чистая стоимость и цели", "Капитал и цели"],
+    ["Быт и бизнес", "Домохозяйство и бизнес"],
+    ["Рабочий стол, Docker и телефон", "Компьютер, Docker и телефон"],
+    ["Сопоставьте систему", "Системная"],
+    ["Трастовое и юридическое право", "Доверие и право"],
+    ["Трастовое и юридическое", "Доверие и право"],
+    ["Трастовый центр", "Центр доверия"],
+    ["Загрузите и установите", "Скачать и установить"],
+    ["Поднимитесь вверх", "RiseUp"],
+    ["Бритье", "Shavve"],
+    ["Манитор", "Moneytor"],
+    ["Эксель", "Excel"],
+    ["английский", "English"],
+    ["ША-256", "SHA-256"],
+    ["Ша-256", "SHA-256"],
+    [">Окна<", ">Windows<"],
+    ["Яблочный кремний", "Apple Silicon"],
+    ["яблочный кремний", "Apple Silicon"],
+    ["Интел", "Intel"],
+    [">О</a>", ">О проекте</a>"],
+    [">Контакт</a>", ">Контакты</a>"],
+    [">Интерес<", ">Проценты<"],
+    [">Хочет<", ">Желания<"],
+    [">Сохранение<", ">Сбережения<"],
+    [">Чистая прибыль<", ">Чистый доход<"],
+    ["Deeper:", "Подробнее:"],
+    ['aria-label="Свет"', 'aria-label="Светлая"'],
+    ['title="Свет"', 'title="Светлая"'],
+    [">Свет<", ">Светлая<"],
+    ['aria-label="Темный"', 'aria-label="Тёмная"'],
+    ['title="Темный"', 'title="Тёмная"'],
+    [">Темный<", ">Тёмная<"],
+  ])
+    out = out.replaceAll(from, to);
+  // The copied footer brand has one alternate-language link; on Russian pages it should offer English, not Hebrew.
+  out = out.replace(
+    /(<div class="foot-brand">[\s\S]*?)<a [^>]*hreflang="he"[^>]*>עברית<\/a>/,
+    (_m, pre) => `${pre}<a href="${enHref}" hreflang="en" lang="en">English</a>`,
+  );
   out = out.replace(/<meta property="og:locale" content="[^"]*">/, '<meta property="og:locale" content="ru_RU">');
+  out = out.replaceAll('data-kind-reference="Ссылка"', 'data-kind-reference="Справочник"');
+  out = out.replaceAll('data-kind-term="Срок"', 'data-kind-term="Термин"');
   out = out.replace(
     /<meta property="og:locale:alternate" content="[^"]*">/g,
     (_m, offset) => `<meta property="og:locale:alternate" content="${offset ? "he_IL" : "en_US"}">`,
@@ -220,6 +283,7 @@ function finish(html, rel, blocks) {
   out = out.replace(/(<a[^>]*data-lang="(?:he|en|ru)"[^>]*?) aria-current="true"/g, "$1");
   out = out.replace(/(<a[^>]*data-lang="ru"[^>]*?)(>)/g, '$1 aria-current="true"$2');
   out = out.replace(/<span data-lang-value>[^<]*<\/span>/g, '<span data-lang-value>Русский</span>');
+  out = out.replaceAll('data-locale="en"', 'data-locale="ru"');
   // The Russian catalogue is a concise page; deep links go straight to the translated calculator.
   const calcPrefix = `${"../".repeat(depth)}calculators/`;
   out = out.replace(/href="calculators\.html#([A-Za-z0-9]+)"/g, (m, id) =>

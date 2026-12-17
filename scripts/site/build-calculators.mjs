@@ -15,6 +15,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
+import { installWriteRetry } from "../lib/fs-retry.mjs";
+installWriteRetry();
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const SITE_DIR = path.join(ROOT, "website");

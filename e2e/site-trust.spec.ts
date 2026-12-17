@@ -137,6 +137,45 @@ test("trust pages do not overflow a phone", async ({ page }) => {
   }
 });
 
+test("Russian mobile menu fits and the preference labels are localized", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/ru/features.html");
+  await page.locator(".menu-btn").click();
+  const box = await page.evaluate(() => {
+    const menu = document.querySelector(".mobile-menu");
+    const download = menu?.querySelector(".menu-download");
+    if (!menu || !download) return null;
+    const m = menu.getBoundingClientRect();
+    const d = download.getBoundingClientRect();
+    return { overflow: menu.scrollWidth - menu.clientWidth, menuRight: m.right, downloadRight: d.right };
+  });
+  expect(box).not.toBeNull();
+  expect(box!.overflow).toBeLessThanOrEqual(1);
+  expect(box!.downloadRight).toBeLessThanOrEqual(box!.menuRight + 1);
+  const lang = page.locator(".mobile-menu .lang-switch");
+  await expect(lang).toContainText("English");
+  await expect(lang).toContainText("Русский");
+  await page.locator(".a11y-trigger").click();
+  await expect(page.locator("#site-a11y-title")).toHaveText("Настройки доступности");
+});
+
+test("Russian footer has five balanced columns", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/ru/features.html");
+  await expect(page.locator("footer .foot-col")).toHaveCount(5);
+  const footer = page.locator("footer");
+  await expect(footer).toContainText("Доверие и право");
+  await expect(footer).toContainText("Проект");
+  await expect(footer).toContainText("RiseUp");
+});
+
+test("Russian search labels are localized", async ({ page }) => {
+  await page.goto("/ru/docs.html");
+  await expect(page.locator("[data-results-label]")).toHaveAttribute("data-results-label", "Результаты");
+  await expect(page.locator("[data-kind-term]")).toHaveAttribute("data-kind-term", "Термин");
+  await expect(page.locator("[data-docs-suggest]").first()).toHaveAttribute("data-docs-suggest", "Установить");
+});
+
 test("the language switcher never links to a missing translation", async ({ page, request }) => {
   for (const path of ["trust.html", "en/trust.html", "ru/trust.html"]) {
     await page.goto(`/${path}`);

@@ -2,8 +2,8 @@
 // formulas shared with the app. The formulas live in calc-core.js so the build and the browser agree.
 import { compute } from "./calc-core.js";
 
-const lang = document.documentElement.lang === "en" ? "en" : "he";
-const money = new Intl.NumberFormat(lang === "he" ? "he-IL" : "en-US", {
+const lang = document.documentElement.lang === "en" ? "en" : document.documentElement.lang === "ru" ? "ru" : "he";
+const money = new Intl.NumberFormat(lang === "he" ? "he-IL" : lang === "ru" ? "ru-RU" : "en-US", {
   style: "currency",
   currency: "ILS",
   maximumFractionDigits: 0,
@@ -65,7 +65,7 @@ const read = (panel) =>
 const render = (panel) => {
   if (panel.dataset.live !== "true") return;
   const id = panel.dataset.calcPanel;
-  const result = compute(id, read(panel), lang);
+  const result = compute(id, read(panel), lang === "he");
   const primary = result.rows[result.primary];
   const primaryEl = panel.querySelector("[data-calc-primary]");
   if (primaryEl)
