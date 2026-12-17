@@ -14,9 +14,9 @@ by hand. `npm run check:v3:inventory` fails when the committed copy is stale.
 | Views | 4 |
 | Triggers | 8 |
 | Indexes | 139 |
-| API route files | 250 |
-| API methods | DELETE 54 · GET 169 · PATCH 25 · POST 131 · PUT 20 |
-| Pages | 131 |
+| API route files | 252 |
+| API methods | DELETE 55 · GET 169 · PATCH 26 · POST 132 · PUT 21 |
+| Pages | 132 |
 | Thin redirect pages | 9 |
 | Navigation hrefs | 52 |
 
@@ -375,7 +375,7 @@ routes that expose more than one method.
 | `/api/trash` | 1 |
 | `/api/update` | 1 |
 | `/api/usage` | 2 |
-| `/api/v3` | 37 |
+| `/api/v3` | 39 |
 | `/api/vault` | 2 |
 | `/api/wellbeing` | 1 |
 | `/api/workspaces` | 3 |
@@ -594,7 +594,9 @@ routes that expose more than one method.
 | `/api/usage/ping` | POST |
 | `/api/v3/accounts` | GET, POST |
 | `/api/v3/assets` | POST |
-| `/api/v3/categories` | GET |
+| `/api/v3/categories` | GET, POST |
+| `/api/v3/categories/[id]` | DELETE, PATCH |
+| `/api/v3/categories/budget-modes` | PUT |
 | `/api/v3/data/export` | GET |
 | `/api/v3/data/wipe` | POST |
 | `/api/v3/devices` | GET, POST |
@@ -757,6 +759,7 @@ routes that expose more than one method.
 | `/trash` | `src/app/trash/page.tsx` |  |
 | `/trust` | `src/app/trust/page.tsx` |  |
 | `/v3` | `src/app/v3/page.tsx` |  |
+| `/v3/categories` | `src/app/v3/categories/page.tsx` |  |
 | `/v3/data` | `src/app/v3/data/page.tsx` | `/v3/data?error=confirm`, `/v3/data` |
 | `/v3/household` | `src/app/v3/household/page.tsx` |  |
 | `/v3/money` | `src/app/v3/money/page.tsx` |  |

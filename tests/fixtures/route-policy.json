@@ -2121,9 +2121,29 @@
     "rateLimit": null
   },
   "/api/v3/categories": {
-    "methods": ["GET"],
+    "methods": ["GET", "POST"],
     "roles": {
-      "GET": ["admin", "editor", "viewer"]
+      "GET": ["admin", "editor", "viewer"],
+      "POST": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/categories/[id]": {
+    "methods": ["PATCH", "DELETE"],
+    "roles": {
+      "PATCH": ["admin", "editor"],
+      "DELETE": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/categories/budget-modes": {
+    "methods": ["PUT"],
+    "roles": {
+      "PUT": ["admin", "editor"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,

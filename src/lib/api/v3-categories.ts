@@ -1,0 +1,51 @@
+import type { Category } from "@/lib/types";
+import { fetchJSON } from "./core";
+import { getV3Categories } from "./v3";
+
+export function listCategories(): Promise<Category[]> {
+  return getV3Categories();
+}
+
+export function createCategory(input: {
+  name: string;
+  kind: "expense" | "income";
+  parentId?: number | null;
+  color?: string;
+}) {
+  return fetchJSON<Category>("/api/v3/categories", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+}
+
+export function updateCategory(
+  id: number,
+  input: {
+    name?: string;
+    color?: string;
+    parentId?: number | null;
+    budgetMode?: "budgeted" | "tracking";
+  },
+) {
+  return fetchJSON<Category>(`/api/v3/categories/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+}
+
+export function deleteCategory(id: number) {
+  return fetchJSON<{ success: boolean; unassignedTransactionCount: number }>(
+    `/api/v3/categories/${id}`,
+    { method: "DELETE" },
+  );
+}
+
+export function setBudgetModes(budgetedIds: number[]) {
+  return fetchJSON<{ success: boolean }>("/api/v3/categories/budget-modes", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ budgetedIds }),
+  });
+}
