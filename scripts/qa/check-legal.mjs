@@ -23,6 +23,7 @@ const REQUIRED = [
   "disclaimer",
   "risk",
   "security",
+  "privacy-security",
   "accessibility",
   "privacy-rights",
   "subprocessors",

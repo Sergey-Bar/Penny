@@ -40,6 +40,7 @@ const LANG_KEYS = Object.keys(LANGS);
 const LABEL_KEY = {
   "privacy-rights": "privacyRights",
   "whats-new": "whatsNew",
+  "privacy-security": "privacySecurity",
 };
 
 const load = async (name) => (await import(pathToFileURL(path.join(CONTENT, name)).href)).default;
@@ -204,7 +205,7 @@ function footer(lang) {
     <div class="foot-brand"><a class="brand" href="${home}"><span class="brand-mark" aria-hidden="true"><span></span><span></span></span>Penny</a><p>${UI[lang].legalLine}</p></div>
     <nav aria-label="${esc(UI[lang].trustLegal)}">
       <ul class="trust-foot-links">
-        <li><strong>${UI[lang].trustLegal}</strong><ul class="trust-foot-links">${links(["trust", "privacy", "cookies", "terms", "disclaimer", "risk", "security", "accessibility", "privacy-rights", "subprocessors", "licenses"])}</ul></li>
+        <li><strong>${UI[lang].trustLegal}</strong><ul class="trust-foot-links">${links(["trust", "privacy", "cookies", "terms", "disclaimer", "risk", "security", "privacy-security", "accessibility", "privacy-rights", "subprocessors", "licenses"])}</ul></li>
         <li><strong>${UI[lang].project}</strong><ul class="trust-foot-links">${links(["about", "contact", "status", "pricing", "verify", "whats-new", "roadmap"])}</ul></li>
         ${product}
         <li><strong>${UI[lang].community}</strong><ul class="trust-foot-links"><li><a href="${REPO}">GitHub</a></li><li><a href="${REPO}/issues">${esc(UI[lang].reportBug)}</a></li><li><a href="${REPO}/security/advisories/new">${esc(UI[lang].reportSecurity)}</a></li></ul></li>
