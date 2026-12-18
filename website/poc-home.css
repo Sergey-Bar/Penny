@@ -83,8 +83,8 @@ p, li { text-wrap: pretty; }
 :where(h4) { font-size: 1rem; font-weight: 600; line-height: 1.4; }
 
 .wrap { width: var(--wrap); margin-inline: auto; }
-/* #contributors: a heading and a sub-line (user, round 3), then photos only; the names and links stay for assistive tech, and the links show again on focus. */
-.sr, .ch-4 .people :is(b, small), .ch-4 #contributors :is(.repo-activity, .project-links:not(:focus-within), .cta:not(:focus-within)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* #contributors: a heading, a sub-line, contributor photos, and the project links below. */
+.sr, .ch-4 .people :is(b, small), .ch-4 #contributors .repo-activity { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: absolute; z-index: 100; inset-inline-start: 16px; top: -80px; padding: 10px 18px; border-radius: var(--r-pill); background: var(--ink); color: var(--canvas); font-weight: 600; text-decoration: none; box-shadow: var(--shadow-2); }
 .skip:focus { top: 12px; }
 
@@ -1492,6 +1492,13 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
    lifts a photo, rings it in brand, passes one sheen over it and shows the name above it. Past 47 people a quiet "+N"
    disc links to the full list. While a photo loads, or if it fails, its disc stays a calm placeholder. */
 .ch-4 #contributors { padding-block: clamp(56px, 7vw, 96px); }
+.ch-4 .project-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 28px 0 22px; }
+.ch-4 .project-links a { display: grid; gap: 4px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); text-decoration: none; }
+.ch-4 .project-links a:hover { border-color: var(--brand); }
+.ch-4 .project-links strong { font-size: 15px; }
+.ch-4 .project-links span { color: var(--ink-2); font-size: 13px; line-height: 1.45; }
+.ch-4 #contributors .cta { margin-top: 10px; }
+@media (max-width: 700px) { .ch-4 .project-links { grid-template-columns: 1fr; } }
 .ch-4 .people { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: fit-content; max-width: min(100%, 15 * 44px + 14 * 12px + 48px); margin-inline: auto; padding: 18px 24px; border-radius: 34px; background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 70%, transparent), color-mix(in srgb, var(--surface) 30%, transparent)); box-shadow: inset 0 0 0 1px var(--line), 0 24px 48px -32px rgb(0 0 0 / 60%); }
 .ch-4 .people:empty { display: none; }
 .ch-4 .people-head { max-width: 640px; }

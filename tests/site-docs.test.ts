@@ -223,7 +223,7 @@ describe("generated documentation site", () => {
       expect(count("calculator"), `${lang} calculators`).toBe(CALCULATORS.length);
       expect(count("term"), `${lang} terms`).toBeGreaterThan(20);
       // Trust and legal pages are indexed so one search finds every policy.
-      expect(count("legal"), `${lang} trust pages`).toBe(18);
+      expect(count("legal"), `${lang} trust pages`).toBe(19);
       for (const entry of entries) {
         expect(entry.title.length).toBeGreaterThan(0);
         expect(entry.desc.length).toBeGreaterThan(0);

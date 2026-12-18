@@ -32,6 +32,11 @@ export default function whatsNew({ releases, latest, VERSION, UI, REPO }) {
         "גרסה שאינה מסומנת כגרסה יציבה עשויה להיות בטא.",
       ],
       sections: [
+        {
+          h: "גרסה 3.0.5 — עיקרי השינויים",
+          html: "<ul><li>שווקי ראש השנה כבר לא מציגים שינוי של 12 חודשים כ-YTD לפני הסשן הראשון.</li><li>האתר בוחר את קובץ ה-Mac הנכון כשהדפדפן חושף את השבב.</li><li>Safari ו-Firefox לא חושפים אותו, ולכן כתוב \"רוב מחשבי Mac\" ולא הצגה כאילו.</li><li>גיליון ההורדה מבקש מ-GitHub את הגרסה האחרונה כל 5 דקות, לא כל שעה.</li></ul>",
+        },
+
         { h: "גרסאות", html: `<p>${UI.he.changelogNote}</p>` + timeline() },
         {
           h: "איך משוחררת גרסה",
@@ -56,6 +61,11 @@ export default function whatsNew({ releases, latest, VERSION, UI, REPO }) {
         "A version not marked stable may be beta.",
       ],
       sections: [
+        {
+          h: "Highlights in 3.0.5",
+          html: "<ul><li>Holiday markets no longer render a 12-month change as YTD before the first session.</li><li>The website picks the right Mac build when the browser exposes the chip.</li><li>Safari and Firefox do not expose it, so the copy says \"most Macs\" instead of pretending.</li><li>The download sheet asks GitHub for the latest release every 5 minutes, not every hour.</li></ul>",
+        },
+
         { h: "Releases", html: `<p>${UI.en.changelogNote}</p>` + timeline() },
         {
           h: "How releases work",
@@ -80,6 +90,11 @@ export default function whatsNew({ releases, latest, VERSION, UI, REPO }) {
         "Версия без отметки стабильной может быть бета.",
       ],
       sections: [
+        {
+          h: "Главное в 3.0.5",
+          html: "<ul><li>Новогодние рынки больше не показывают 12-месячное изменение как YTD до первой сессии.</li><li>Сайт выбирает правильный файл для Mac, когда браузер сообщает чип.</li><li>Safari и Firefox не сообщают его, поэтому написано «Большинство Mac», а не выдумка.</li><li>Лист загрузки запрашивает у GitHub последний выпуск каждые 5 минут, а не каждый час.</li></ul>",
+        },
+
         { h: "Выпуски", html: `<p>${UI.ru.changelogNote}</p>` + timeline() },
         {
           h: "Как выходят выпуски",
