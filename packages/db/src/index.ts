@@ -130,6 +130,11 @@ export {
   type PayeeMergePreview,
   type PayeeReportRow,
 } from "./repositories/payees";
+export {
+  getBaseCurrency,
+  getCurrencyUsage,
+  type CurrencyUsage,
+} from "./repositories/currencies";
 export { createJobQueue, type JobQueue, type PennyJob } from "./queue";
 export {
   MAX_PUSH_SUBSCRIPTIONS,

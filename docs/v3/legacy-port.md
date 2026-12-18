@@ -42,9 +42,10 @@ that are retired with the runtime rather than ported screen by screen.
 | rules                         |            6 | ported  |
 | categories                    |            3 | ported  |
 | category-detail               |            1 | pending |
-| settings-preferences          |            2 | pending |
+| settings-preferences          |            1 | pending |
 | preferences                   |            1 | ported  |
 | payees                        |            2 | ported  |
+| currencies                    |            1 | ported  |
 | setup-onboarding              |           10 | pending |
 | summary-reports               |           47 | pending |
 | connections                   |           23 | pending |
@@ -150,3 +151,13 @@ run, so the register, not the prose, is authoritative.
 - Parity evidence: `tests/v3/payees.test.ts` compares list/report/preview, then covers create,
   alias, assign, backfill, merge and audit; `tests/v3-payees-api.test.ts` and the route tests cover
   the client and API.
+
+### Currencies
+
+- Repository: `packages/db/src/repositories/currencies.ts` (`getCurrencyUsage`, `getBaseCurrency`)
+  reads transaction/asset currencies and the global base inside a workspace transaction.
+- API: `/api/v3/currencies` prices the used currencies from the existing daily-rate fetcher and
+  nests them under the selected base; route policy and OpenAPI included. The v3 client is
+  `src/lib/api/v3-currencies.ts`.
+- Parity evidence: `tests/v3/currencies.test.ts` compares usage and base with v2.2;
+  `tests/v3-currencies-api.test.ts` and the route tests cover the client and endpoint.

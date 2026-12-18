@@ -174,6 +174,7 @@ const DOMAIN_ORDER = [
   "settings-preferences",
   "preferences",
   "payees",
+  "currencies",
   "setup-onboarding",
   "summary-reports",
   "connections",
@@ -209,7 +210,8 @@ const EXACT_DOMAINS = [
   [/^src\/app\/api\/preferences\//, "preferences"],
   [/^src\/app\/api\/payees\//, "payees"],
   [/^src\/server\/db\/queries\/payees\.ts$/, "payees"],
-  [/^src\/app\/api\/(?:settings|currencies)\//, "settings-preferences"],
+  [/^src\/app\/api\/currencies\//, "currencies"],
+  [/^src\/app\/api\/settings\//, "settings-preferences"],
 ];
 
 function domainFor(file) {
