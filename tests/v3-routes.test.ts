@@ -30,6 +30,14 @@ const state = vi.hoisted(() => ({
     setPreference: vi.fn(),
     preferenceProfile: vi.fn(),
     isPreferenceKey: vi.fn(),
+    listPayees: vi.fn(),
+    createPayee: vi.fn(),
+    addPayeeAlias: vi.fn(),
+    assignPayee: vi.fn(),
+    previewPayeeMerge: vi.fn(),
+    mergePayees: vi.fn(),
+    backfillPayees: vi.fn(),
+    payeeReport: vi.fn(),
     listCategories: vi.fn(),
     listTransactions: vi.fn(),
     setTransactionCategory: vi.fn(),
@@ -68,6 +76,7 @@ import {
   GET as getPreferenceRoute,
   PUT as setPreferenceRoute,
 } from "@/app/api/v3/preferences/route";
+import { GET as payees, POST as payeeAction } from "@/app/api/v3/payees/route";
 import { GET as recap } from "@/app/api/v3/recap/route";
 import { GET as today } from "@/app/api/v3/today/route";
 import { GET as categories } from "@/app/api/v3/categories/route";
@@ -417,6 +426,48 @@ describe("v3 API routes", () => {
       (await getPreferenceRoute(new Request("http://localhost/api/v3/preferences?key=studio")))
         .status,
     ).toBe(503);
+  });
+
+  it("serves and validates the payees surface", async () => {
+    state.db = {};
+    state.repo.listPayees.mockResolvedValue([]);
+    state.repo.payeeReport.mockResolvedValue([]);
+    expect((await payees(new Request("http://localhost/api/v3/payees"))).status).toBe(200);
+    expect(
+      (await payees(new Request("http://localhost/api/v3/payees?from=2026-02-01&to=2026-02-28")))
+        .status,
+    ).toBe(200);
+    expect(state.repo.payeeReport).toHaveBeenCalledWith(
+      expect.anything(),
+      "1",
+      "2026-02-01",
+      "2026-02-28",
+    );
+
+    state.repo.createPayee.mockResolvedValue({ id: 1, name: "Wolt" });
+    expect((await payeeAction(jsonRequest({ action: "create", name: "Wolt" }))).status).toBe(200);
+    state.repo.addPayeeAlias.mockResolvedValue(true);
+    expect(
+      (await payeeAction(jsonRequest({ action: "alias", id: 1, pattern: "wolt" }))).status,
+    ).toBe(200);
+    state.repo.assignPayee.mockResolvedValue(true);
+    expect(
+      (await payeeAction(jsonRequest({ action: "assign", transactionId: 9, payeeId: 1 }))).status,
+    ).toBe(200);
+    state.repo.previewPayeeMerge.mockResolvedValue(null);
+    expect(
+      (await payeeAction(jsonRequest({ action: "merge-preview", id: 1, targetId: 2 }))).status,
+    ).toBe(404);
+    state.repo.mergePayees.mockResolvedValue({ aliases: 0, transactions: 0 });
+    expect((await payeeAction(jsonRequest({ action: "merge", id: 1, targetId: 2 }))).status).toBe(
+      200,
+    );
+    state.repo.backfillPayees.mockResolvedValue({ created: 1, assigned: 2 });
+    expect((await payeeAction(jsonRequest({ action: "backfill" }))).status).toBe(200);
+    expect((await payeeAction(jsonRequest({ action: "unknown" }))).status).toBe(400);
+
+    state.db = null;
+    expect((await payees(new Request("http://localhost/api/v3/payees"))).status).toBe(503);
   });
 
   it("answers 503 without a database and 500 on a repository failure", async () => {

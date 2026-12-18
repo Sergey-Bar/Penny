@@ -116,6 +116,20 @@ export {
   type PreferenceKey,
   type PreferenceValue,
 } from "./repositories/preferences";
+export {
+  addPayeeAlias,
+  assignPayee,
+  backfillPayees,
+  createPayee,
+  listPayees,
+  mergePayees,
+  payeeReport,
+  previewPayeeMerge,
+  PayeeError,
+  type Payee,
+  type PayeeMergePreview,
+  type PayeeReportRow,
+} from "./repositories/payees";
 export { createJobQueue, type JobQueue, type PennyJob } from "./queue";
 export {
   MAX_PUSH_SUBSCRIPTIONS,

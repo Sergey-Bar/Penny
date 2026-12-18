@@ -42,8 +42,9 @@ that are retired with the runtime rather than ported screen by screen.
 | rules                         |            6 | ported  |
 | categories                    |            3 | ported  |
 | category-detail               |            1 | pending |
-| settings-preferences          |            4 | pending |
+| settings-preferences          |            2 | pending |
 | preferences                   |            1 | ported  |
+| payees                        |            2 | ported  |
 | setup-onboarding              |           10 | pending |
 | summary-reports               |           47 | pending |
 | connections                   |           23 | pending |
@@ -137,3 +138,15 @@ run, so the register, not the prose, is authoritative.
 - Parity evidence: `tests/v3/preferences.test.ts` compares the legacy and v3 GET/PUT, revision
   conflict, household resolution and oversized-value rejection; `tests/v3-preferences-api.test.ts`
   covers the client.
+
+### Payees
+
+- Repository: `packages/db/src/repositories/payees.ts` (`listPayees`, `createPayee`,
+  `addPayeeAlias`, `assignPayee`, `previewPayeeMerge`, `mergePayees`, `backfillPayees`,
+  `payeeReport`) inside workspace transactions. Create/alias/assign/merge/backfill write one audit
+  row each.
+- API: `/api/v3/payees` (GET/POST with backfill/create/alias/assign/merge-preview/merge) is in the
+  route policy and OpenAPI; the v3 client is `src/lib/api/v3-payees.ts`.
+- Parity evidence: `tests/v3/payees.test.ts` compares list/report/preview, then covers create,
+  alias, assign, backfill, merge and audit; `tests/v3-payees-api.test.ts` and the route tests cover
+  the client and API.
