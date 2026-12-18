@@ -40,6 +40,9 @@ const state = vi.hoisted(() => ({
     payeeReport: vi.fn(),
     getCurrencyUsage: vi.fn(),
     getBaseCurrency: vi.fn(),
+    getAppSettings: vi.fn(),
+    updateAppSettings: vi.fn(),
+    getProfileName: vi.fn(),
     listCategories: vi.fn(),
     listTransactions: vi.fn(),
     setTransactionCategory: vi.fn(),
@@ -82,6 +85,7 @@ import {
 } from "@/app/api/v3/preferences/route";
 import { GET as payees, POST as payeeAction } from "@/app/api/v3/payees/route";
 import { GET as currencies } from "@/app/api/v3/currencies/route";
+import { GET as getSettingsRoute, PUT as updateSettingsRoute } from "@/app/api/v3/settings/route";
 import { GET as recap } from "@/app/api/v3/recap/route";
 import { GET as today } from "@/app/api/v3/today/route";
 import { GET as categories } from "@/app/api/v3/categories/route";
@@ -496,6 +500,22 @@ describe("v3 API routes", () => {
     expect(body.currencies[0]).toMatchObject({ currency: "USD", rate: 3.7, asOf: "2026-02-19" });
     state.db = null;
     expect((await currencies(new Request("http://localhost/api/v3/currencies"))).status).toBe(503);
+  });
+
+  it("serves and patches the settings surface", async () => {
+    state.db = {};
+    state.repo.getProfileName.mockResolvedValue(null);
+    state.repo.getAppSettings.mockResolvedValue({ monthsToSync: 3, mcpWrite: false });
+    expect((await getSettingsRoute(new Request("http://localhost/api/v3/settings"))).status).toBe(
+      200,
+    );
+    state.repo.updateAppSettings.mockResolvedValue({ monthsToSync: 6, mcpWrite: false });
+    expect((await updateSettingsRoute(jsonRequest({ monthsToSync: 6 }))).status).toBe(200);
+
+    state.db = null;
+    expect((await getSettingsRoute(new Request("http://localhost/api/v3/settings"))).status).toBe(
+      503,
+    );
   });
 
   it("answers 503 without a database and 500 on a repository failure", async () => {

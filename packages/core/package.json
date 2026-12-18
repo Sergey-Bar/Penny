@@ -22,6 +22,7 @@
     "./merchant-normalize": "./src/merchant-normalize.ts",
     "./rules": "./src/rules.ts",
     "./category-colors": "./src/category-colors.ts",
+    "./household": "./src/household.ts",
     "./period": "./src/period.ts",
     "./safe-to-spend": "./src/safe-to-spend.ts",
     "./seed-categories": "./src/seed-categories.ts",

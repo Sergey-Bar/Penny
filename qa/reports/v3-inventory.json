@@ -3391,13 +3391,13 @@
     ]
   },
   "api": {
-    "routeCount": 255,
+    "routeCount": 256,
     "methods": {
-      "GET": 172,
+      "GET": 173,
       "POST": 133,
       "DELETE": 55,
       "PATCH": 26,
-      "PUT": 22
+      "PUT": 23
     },
     "routes": [
       {
@@ -5226,6 +5226,14 @@
         "file": "src/app/api/v3/rules/undo/route.ts",
         "methods": [
           "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/settings",
+        "file": "src/app/api/v3/settings/route.ts",
+        "methods": [
+          "GET",
+          "PUT"
         ]
       },
       {
