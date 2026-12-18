@@ -24,7 +24,7 @@ const ONLY = args.includes("--only") ? args[args.indexOf("--only") + 1] : null;
 const PREFIX = args.includes("--prefix") ? args[args.indexOf("--prefix") + 1] : null;
 const BATCH = 15;
 const MARK = "\n@@PENNYSEG@@\n";
-const SKIP = new Set(["code", "pre", "kbd", "samp", "svg", "math", "textarea"]);
+const SKIP = new Set(["code", "pre", "kbd", "samp", "math", "textarea"]);
 // These pages have a full English original and must be full Russian pages, not the earlier concise landing.
 const FORCE = new Set([
   "index.html",
@@ -215,6 +215,8 @@ function finish(html, rel, blocks) {
   // Keep product and platform names; Google sometimes transliterates them.
   for (const [from, to] of [
     ["Пенни", "Penny"],
+    ["пенни.localhost", "penny.localhost"],
+    ["пенни", "Penny"],
     ["ГитХаб", "GitHub"],
     ["Докер", "Docker"],
     ["Оллама", "Ollama"],
@@ -249,6 +251,28 @@ function finish(html, rel, blocks) {
     ["Яблочный кремний", "Apple Silicon"],
     ["яблочный кремний", "Apple Silicon"],
     ["Интел", "Intel"],
+    ["Электрон", "Electron"],
+    ["Реагировать 19", "React 19"],
+    ["Реагировать", "React"],
+    ["пенни.дб", "penny.db"],
+    ["Грэмми", "grammy"],
+    ["маршрут.ts", "route.ts"],
+    ["источник/сервер", "src/server"],
+    ["ПОЛУЧИТЬ", "GET"],
+    ["студия", "stdio"],
+    ["Клод", "Claude"],
+    ["Местный ИИ", "Локальный AI"],
+    ["Хост, источник, блокировка", "Хост, origin, блокировка"],
+    ["Telegram-серверы", "Серверы Telegram"],
+    ["Синхронизация, правила, статистика", "Данные и правила"],
+    ["Локальный ИИ, если выбран", "Локальный AI"],
+    ["Синхронизация только для чтения", "Только чтение"],
+    ["Синхронизация, только чтение", "Только чтение"],
+    ["Поставщик облачного ИИ", "Облачный AI"],
+    ["Сообщения на ваш телефон", "Сообщения"],
+    ["Claude или любой клиент MCP", "Claude / MCP"],
+    ["Папка резервного копирования", "Папка бэкапа"],
+    ["Секреты SQLite, AES-256-GCM", "SQLite, AES-256-GCM"],
     [">О</a>", ">О проекте</a>"],
     [">Контакт</a>", ">Контакты</a>"],
     [">Интерес<", ">Проценты<"],

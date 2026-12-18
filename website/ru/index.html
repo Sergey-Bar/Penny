@@ -705,7 +705,7 @@
                       viewBox="0 0 270 58"
                       preserveAspectRatio="none"
                       role="img"
-                      aria-label="Monthly balance forecast"
+                      aria-label="Ежемесячный прогноз баланса"
                     >
                       <defs>
                         <linearGradient id="vault-cash-fill" x1="0" y1="0" x2="0" y2="1">
@@ -770,7 +770,7 @@
                     class="vault-chart vault-breakdown"
                     viewBox="0 0 270 58"
                     role="img"
-                    aria-label="Pension and study fund breakdown"
+                    aria-label="Распределение пенсионного и учебного фонда"
                   >
                     <rect class="vault-chart-track" x="1" y="21" width="268" height="16" rx="8" />
                     <rect
@@ -825,7 +825,7 @@
                     class="vault-chart vault-renewal"
                     viewBox="0 0 270 58"
                     role="img"
-                    aria-label="Time remaining until renewal, on a 90-day scale"
+                    aria-label="Время, оставшееся до продления, по шкале 90 дней."
                   >
                     <path class="vault-chart-guide" d="M6 29H264" />
                     <path
@@ -2010,7 +2010,7 @@
               </div>
             </div>
             <p class="coverage-note" data-reveal>
-              <b>Синхронизация только для чтения.</b> Penny читает счета и никогда не переводит деньги.
+              <b>Только чтение.</b> Penny читает счета и никогда не переводит деньги.
               <a href="feature-bank-sync.html">Подробнее о банковской синхронизации</a>
             </p>
             <p class="logo-note">Товарные знаки принадлежат их владельцам; никакой принадлежности.</p>
@@ -2746,17 +2746,10 @@
                   xmlns="http://www.w3.org/2000/svg"
                 >
                   <title id="arch-wide-t">
-                    System map: what runs on your computer and what leaves it
+                    Карта системы: что работает на вашем компьютере, а что покидает его
                   </title>
                   <desc id="arch-wide-d">
-                    The interface, in a browser or Electron, sends HTTP requests to src/proxy.ts,
-                    which checks the host, origin and lock. From there a request goes to a Next.js
-                    route.ts on 127.0.0.1, to the logic in src/server, and as SQL queries to
-                    penny.db. Backups are written encrypted to a folder you choose. An AI agent
-                    connects through a local, read-only MCP server over stdio. Ollama and the
-                    Telegram bot also run on your computer, if you turn them on. Outside the
-                    computer: the banks, for sync; a cloud AI provider and Telegram's servers, only
-                    if you choose them.
+                    Интерфейс в браузере или Electron отправляет HTTP-запросы на src/proxy.ts, который проверяет хост, происхождение и блокировку. Оттуда запрос поступает на Next.js. Route.ts на 127.0.0.1, к логике в src/server и в виде SQL-запросов к Penny.дб. Резервные копии записываются в зашифрованном виде в выбранную вами папку. Агент ИИ подключается через локальный сервер MCP, доступный только для чтения, через stdio. Ollama и Telegram-бот также запускается на вашем компьютере, если вы его включите. За пределами компьютер: банки, для синхронизации; только поставщик облачного ИИ и серверы Telegram если вы выберете их.
                   </desc>
                   <defs>
                     <marker
@@ -2784,7 +2777,7 @@
                   </defs>
                   <path class="arch-zone" d="M1110 180 H10 V572 H1110 Z" />
                   <text class="arch-zone-label" x="1094" y="204" text-anchor="end">
-                    Your computer
+                    Ваш компьютер
                   </text>
                   <path
                     class="arch-edge is-main"
@@ -2836,101 +2829,101 @@
                   <path class="arch-edge" d="M795 480 L795 398" marker-end="url(#arch-wide-a)" />
                   <text class="arch-edge-label" x="900" y="354" text-anchor="middle">HTTP</text>
                   <text class="arch-edge-label" x="265" y="354" text-anchor="middle">SQL</text>
-                  <text class="arch-edge-label" x="485" y="140" text-anchor="middle">Sync</text>
+                  <text class="arch-edge-label" x="485" y="140" text-anchor="middle">Синхронизировать</text>
                   <text class="arch-edge-label" x="357" y="160" text-anchor="end">
-                    If you choose
+                    Если вы выберете
                   </text>
-                  <text class="arch-edge-label" x="177" y="160" text-anchor="end">Alerts</text>
-                  <text class="arch-edge-label" x="135" y="444" text-anchor="end">Encrypted</text>
+                  <text class="arch-edge-label" x="177" y="160" text-anchor="end">Оповещения</text>
+                  <text class="arch-edge-label" x="135" y="444" text-anchor="end">Зашифрованный</text>
                   <text class="arch-edge-label" x="900" y="504" text-anchor="middle">stdio</text>
                   <text class="arch-edge-label" x="785" y="444" text-anchor="end">GET</text>
                   <g class="arch-node is-main">
                     <rect x="930" y="330" width="150" height="68" rx="12" />
-                    <text x="1005" y="360" text-anchor="middle">Browser</text>
+                    <text x="1005" y="360" text-anchor="middle">Браузер</text>
                     <text class="arch-sub" x="1005" y="379" text-anchor="middle">
-                      or Electron · React 19
+                      или Electron · React 19
                     </text>
                   </g>
                   <g class="arch-node is-guard">
                     <rect x="720" y="330" width="150" height="68" rx="12" />
                     <text x="795" y="360" text-anchor="middle">src/proxy.ts</text>
                     <text class="arch-sub" x="795" y="379" text-anchor="middle">
-                      Host, origin, lock
+                      Хост, origin, блокировка
                     </text>
                   </g>
                   <g class="arch-node is-main">
                     <rect x="510" y="330" width="150" height="68" rx="12" />
                     <text x="585" y="360" text-anchor="middle">Next.js</text>
                     <text class="arch-sub" x="585" y="379" text-anchor="middle">
-                      route.ts on 127.0.0.1
+                      route.ts на 127.0.0.1
                     </text>
                   </g>
                   <g class="arch-node is-main">
                     <rect x="300" y="330" width="150" height="68" rx="12" />
                     <text x="375" y="360" text-anchor="middle">src/server</text>
                     <text class="arch-sub" x="375" y="379" text-anchor="middle">
-                      Sync, rules, insights
+                      Данные и правила
                     </text>
                   </g>
                   <g class="arch-node is-data">
                     <rect x="40" y="330" width="190" height="68" rx="12" />
-                    <text x="135" y="360" text-anchor="middle">penny.db</text>
+                    <text x="135" y="360" text-anchor="middle">Penny.дб</text>
                     <text class="arch-sub" x="135" y="379" text-anchor="middle">
-                      SQLite, AES-256-GCM secrets
+                      SQLite, AES-256-GCM
                     </text>
                   </g>
                   <g class="arch-node">
                     <rect x="470" y="205" width="150" height="68" rx="12" />
                     <text x="545" y="235" text-anchor="middle">Ollama</text>
                     <text class="arch-sub" x="545" y="254" text-anchor="middle">
-                      Local AI, if chosen
+                      Локальный AI
                     </text>
                   </g>
                   <g class="arch-node">
                     <rect x="110" y="205" width="150" height="68" rx="12" />
-                    <text x="185" y="235" text-anchor="middle">Telegram bot</text>
+                    <text x="185" y="235" text-anchor="middle">Telegram-бот</text>
                     <text class="arch-sub" x="185" y="254" text-anchor="middle">
-                      grammy, if enabled
+                      grammy, если включено
                     </text>
                   </g>
                   <g class="arch-node is-out">
                     <rect x="500" y="40" width="150" height="68" rx="12" />
-                    <text x="575" y="70" text-anchor="middle">Banks and cards</text>
-                    <text class="arch-sub" x="575" y="89" text-anchor="middle">Read-only sync</text>
+                    <text x="575" y="70" text-anchor="middle">Банки и карты</text>
+                    <text class="arch-sub" x="575" y="89" text-anchor="middle">Только чтение</text>
                   </g>
                   <g class="arch-node is-out">
                     <rect x="290" y="40" width="150" height="68" rx="12" />
-                    <text x="365" y="70" text-anchor="middle">Cloud AI provider</text>
+                    <text x="365" y="70" text-anchor="middle">Облачный AI</text>
                     <text class="arch-sub" x="365" y="89" text-anchor="middle">
-                      Claude, OpenAI and more
+                      Claude, OpenAI и другие
                     </text>
                   </g>
                   <g class="arch-node is-out">
                     <rect x="110" y="40" width="150" height="68" rx="12" />
-                    <text x="185" y="70" text-anchor="middle">Telegram servers</text>
+                    <text x="185" y="70" text-anchor="middle">Серверы Telegram</text>
                     <text class="arch-sub" x="185" y="89" text-anchor="middle">
-                      Messages to your phone
+                      Сообщения
                     </text>
                   </g>
                   <g class="arch-node">
                     <rect x="930" y="480" width="150" height="68" rx="12" />
-                    <text x="1005" y="510" text-anchor="middle">Your AI agent</text>
+                    <text x="1005" y="510" text-anchor="middle">Ваш ИИ-агент</text>
                     <text class="arch-sub" x="1005" y="529" text-anchor="middle">
-                      Claude or any MCP client
+                      Claude / MCP
                     </text>
                   </g>
                   <g class="arch-node">
                     <rect x="720" y="480" width="150" height="68" rx="12" />
-                    <text x="795" y="510" text-anchor="middle">MCP server</text>
+                    <text x="795" y="510" text-anchor="middle">MCP-сервер</text>
                     <text class="arch-sub" x="795" y="529" text-anchor="middle">
-                      stdio, read-only
+                      stdio, только для чтения
                     </text>
                   </g>
                   <g class="arch-node">
                     <rect x="70" y="480" width="150" height="68" rx="12" />
-                    <text x="145" y="510" text-anchor="middle">Backup folder</text>
+                    <text x="145" y="510" text-anchor="middle">Папка бэкапа</text>
                     <text class="arch-sub" x="145" y="529" text-anchor="middle">
-                      Encrypted file
+                      Зашифрованный файл
                     </text>
                   </g></svg
                 ><svg
@@ -2942,17 +2935,10 @@
                   xmlns="http://www.w3.org/2000/svg"
                 >
                   <title id="arch-narrow-t">
-                    System map: what runs on your computer and what leaves it
+                    Карта системы: что работает на вашем компьютере, а что покидает его
                   </title>
                   <desc id="arch-narrow-d">
-                    The interface, in a browser or Electron, sends HTTP requests to src/proxy.ts,
-                    which checks the host, origin and lock. From there a request goes to a Next.js
-                    route.ts on 127.0.0.1, to the logic in src/server, and as SQL queries to
-                    penny.db. Backups are written encrypted to a folder you choose. An AI agent
-                    connects through a local, read-only MCP server over stdio. Ollama and the
-                    Telegram bot also run on your computer, if you turn them on. Outside the
-                    computer: the banks, for sync; a cloud AI provider and Telegram's servers, only
-                    if you choose them.
+                    Интерфейс в браузере или Electron отправляет HTTP-запросы на src/proxy.ts, который проверяет хост, происхождение и блокировку. Оттуда запрос поступает на Next.js. Route.ts на 127.0.0.1, к логике в src/server и в виде SQL-запросов к Penny.дб. Резервные копии записываются в зашифрованном виде в выбранную вами папку. Агент ИИ подключается через локальный сервер MCP, доступный только для чтения, через stdio. Ollama и Telegram-бот также запускается на вашем компьютере, если вы его включите. За пределами компьютер: банки, для синхронизации; только поставщик облачного ИИ и серверы Telegram если вы выберете их.
                   </desc>
                   <defs>
                     <marker
@@ -2980,7 +2966,7 @@
                   </defs>
                   <path class="arch-zone" d="M5 5 H365 V715 H200 V495 H5 Z" />
                   <text class="arch-zone-label" x="358" y="27" text-anchor="end">
-                    Your computer
+                    Ваш компьютер
                   </text>
                   <path
                     class="arch-edge is-main"
@@ -3032,96 +3018,96 @@
                   />
                   <text class="arch-edge-label" x="296" y="134" text-anchor="start">HTTP</text>
                   <text class="arch-edge-label" x="296" y="494" text-anchor="start">SQL</text>
-                  <text class="arch-edge-label" x="296" y="614" text-anchor="start">Encrypted</text>
+                  <text class="arch-edge-label" x="296" y="614" text-anchor="start">Зашифрованный</text>
                   <text class="arch-edge-label" x="90" y="134" text-anchor="start">stdio</text>
                   <text class="arch-edge-label" x="185" y="182" text-anchor="middle">GET</text>
-                  <text class="arch-edge-label" x="90" y="518" text-anchor="start">Alerts</text>
-                  <text class="arch-edge-label" x="168" y="600" text-anchor="middle">Sync</text>
+                  <text class="arch-edge-label" x="90" y="518" text-anchor="start">Оповещения</text>
+                  <text class="arch-edge-label" x="168" y="600" text-anchor="middle">Синхронизировать</text>
                   <g class="arch-node is-main">
                     <rect x="218" y="40" width="140" height="60" rx="12" />
-                    <text x="288" y="66" text-anchor="middle">Browser or Electron</text>
+                    <text x="288" y="66" text-anchor="middle">Браузер или Electron</text>
                     <text class="arch-sub" x="288" y="85" text-anchor="middle">
-                      React 19 interface
+                      React 19 интерфейс
                     </text>
                   </g>
                   <g class="arch-node is-guard">
                     <rect x="218" y="160" width="140" height="60" rx="12" />
                     <text x="288" y="186" text-anchor="middle">src/proxy.ts</text>
                     <text class="arch-sub" x="288" y="205" text-anchor="middle">
-                      Host, origin, lock
+                      Хост, origin, блокировка
                     </text>
                   </g>
                   <g class="arch-node is-main">
                     <rect x="218" y="280" width="140" height="60" rx="12" />
                     <text x="288" y="306" text-anchor="middle">Next.js</text>
                     <text class="arch-sub" x="288" y="325" text-anchor="middle">
-                      route.ts on 127.0.0.1
+                      route.ts на 127.0.0.1
                     </text>
                   </g>
                   <g class="arch-node is-main">
                     <rect x="218" y="400" width="140" height="60" rx="12" />
                     <text x="288" y="426" text-anchor="middle">src/server</text>
                     <text class="arch-sub" x="288" y="445" text-anchor="middle">
-                      Sync, rules, insights
+                      Данные и правила
                     </text>
                   </g>
                   <g class="arch-node is-data">
                     <rect x="218" y="520" width="140" height="60" rx="12" />
-                    <text x="288" y="546" text-anchor="middle">penny.db</text>
+                    <text x="288" y="546" text-anchor="middle">Penny.дб</text>
                     <text class="arch-sub" x="288" y="565" text-anchor="middle">
-                      SQLite, encrypted secrets
+                      SQLite, зашифрованные секреты
                     </text>
                   </g>
                   <g class="arch-node">
                     <rect x="218" y="640" width="140" height="60" rx="12" />
-                    <text x="288" y="666" text-anchor="middle">Backup folder</text>
+                    <text x="288" y="666" text-anchor="middle">Папка бэкапа</text>
                     <text class="arch-sub" x="288" y="685" text-anchor="middle">
-                      Encrypted file
+                      Зашифрованный файл
                     </text>
                   </g>
                   <g class="arch-node">
                     <rect x="12" y="40" width="140" height="60" rx="12" />
-                    <text x="82" y="66" text-anchor="middle">Your AI agent</text>
+                    <text x="82" y="66" text-anchor="middle">Ваш ИИ-агент</text>
                     <text class="arch-sub" x="82" y="85" text-anchor="middle">
-                      Claude or an MCP client
+                      Claude или клиент MCP
                     </text>
                   </g>
                   <g class="arch-node">
                     <rect x="12" y="160" width="140" height="60" rx="12" />
-                    <text x="82" y="186" text-anchor="middle">MCP server</text>
+                    <text x="82" y="186" text-anchor="middle">MCP-сервер</text>
                     <text class="arch-sub" x="82" y="205" text-anchor="middle">
-                      stdio, read-only
+                      stdio, только для чтения
                     </text>
                   </g>
                   <g class="arch-node">
                     <rect x="12" y="280" width="140" height="60" rx="12" />
                     <text x="82" y="306" text-anchor="middle">Ollama</text>
-                    <text class="arch-sub" x="82" y="325" text-anchor="middle">Local AI</text>
+                    <text class="arch-sub" x="82" y="325" text-anchor="middle">Локальный AI</text>
                   </g>
                   <g class="arch-node">
                     <rect x="12" y="400" width="140" height="60" rx="12" />
-                    <text x="82" y="426" text-anchor="middle">Telegram bot</text>
+                    <text x="82" y="426" text-anchor="middle">Telegram-бот</text>
                     <text class="arch-sub" x="82" y="445" text-anchor="middle">grammy</text>
                   </g>
                   <g class="arch-node is-out">
                     <rect x="12" y="530" width="140" height="60" rx="12" />
-                    <text x="82" y="556" text-anchor="middle">Telegram servers</text>
+                    <text x="82" y="556" text-anchor="middle">Серверы Telegram</text>
                     <text class="arch-sub" x="82" y="575" text-anchor="middle">
-                      Messages to your phone
+                      Сообщения
                     </text>
                   </g>
                   <g class="arch-node is-out">
                     <rect x="12" y="620" width="140" height="60" rx="12" />
-                    <text x="82" y="646" text-anchor="middle">Banks and cards</text>
+                    <text x="82" y="646" text-anchor="middle">Банки и карты</text>
                     <text class="arch-sub" x="82" y="665" text-anchor="middle">
-                      Sync, read-only
+                      Только чтение
                     </text>
                   </g>
                   <g class="arch-node is-out">
                     <rect x="12" y="710" width="140" height="60" rx="12" />
-                    <text x="82" y="736" text-anchor="middle">Cloud AI provider</text>
+                    <text x="82" y="736" text-anchor="middle">Облачный AI</text>
                     <text class="arch-sub" x="82" y="755" text-anchor="middle">
-                      Claude, OpenAI and more
+                      Claude, OpenAI и другие
                     </text>
                   </g>
                 </svg>
@@ -3137,7 +3123,7 @@
               </figure>
               <h3 class="tech-h">Путь запроса</h3>
               <ol class="tech-path">
-                <li><b>Браузер или Электрон</b> <span>Реагировать 19</span></li>
+                <li><b>Браузер или Electron</b> <span>React 19</span></li>
                 <li>
                   <b><code dir="ltr">src/proxy.ts</code></b
                   ><span>ворота</span>
@@ -3212,7 +3198,7 @@
                       <code dir="ltr">markets/</code>.
                     </li>
                     <li>
-                      ИИ находится за одним интерфейсом, <code dir="ltr">AIProvider</code>, с реализации для агентов Claude, Ollama и CLI. Бот Telegram работает на Грэмми.
+                      ИИ находится за одним интерфейсом, <code dir="ltr">AIProvider</code>, с реализации для агентов Claude, Ollama и CLI. Бот Telegram работает на grammy.
                     </li>
                   </ul>
                 </li>
