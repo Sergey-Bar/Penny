@@ -27,15 +27,21 @@ describe("sendPipBriefing", () => {
   });
 
   it("does not send (or claim delivery) during quiet hours", async () => {
-    const sendMessage = vi.fn().mockResolvedValue({});
-    globalThis.__pennyBot = { api: { sendMessage } } as never;
-    settings.updateAppSettings(1, {
-      notifyQuietEnabled: true,
-      notifyQuietStart: "00:00",
-      notifyQuietEnd: "23:59",
-    });
-    await expect(bot.sendPipBriefing(1, "hello")).resolves.toBe(false);
-    expect(sendMessage).not.toHaveBeenCalled();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-18T12:00:00Z"));
+    try {
+      const sendMessage = vi.fn().mockResolvedValue({});
+      globalThis.__pennyBot = { api: { sendMessage } } as never;
+      settings.updateAppSettings(1, {
+        notifyQuietEnabled: true,
+        notifyQuietStart: "00:00",
+        notifyQuietEnd: "23:59",
+      });
+      await expect(bot.sendPipBriefing(1, "hello")).resolves.toBe(false);
+      expect(sendMessage).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("returns false for no bot, no chat, empty text or a bad workspace", async () => {
