@@ -2,7 +2,14 @@
 
 All notable changes to Penny. Versions follow [Semantic Versioning](https://semver.org/); dates are Israel time.
 
-## [Unreleased]
+## [3.1.0] - 2026-12-18
+
+**Legacy port (v3.1).** The first eight v2.2 domains now read and write PostgreSQL through `@penny/db` with workspace RLS, audit and SQLite-vs-Postgres parity: Recap, Planned, Rules, Categories, Preferences, Payees, Currencies and Settings. `npm run check:legacy-port` keeps the remaining 212 files in a shrink-only register, so the v2.2 app stays the rollback runtime until the next slices land.
+
+- New v3 surfaces: `/v3/recap`, `/v3/planned`, `/v3/rules` and `/v3/categories`; APIs under `/api/v3/{recap,planned,rules,categories,preferences,payees,currencies,settings}` with route policy and OpenAPI.
+- Every write writes one audit row; planned link/unlink, rules apply/undo and category delete keep their inverse paths.
+- The v3 UI shares the planned, rules and category components with the legacy runtime and adds the category manager, excluded-merchant list and currency/settings clients.
+- 212 legacy files remain across category detail, setup, summary/reports, connections, import, documents, pension/insurance/investments, household, tax/rights, AI/MCP and platform support.
 
 **Pseudonymous usage count.** The project can now see how many households are active without a
 user database. One heartbeat per install per UTC day, after a one-time notice; the payload is exactly
