@@ -291,11 +291,11 @@ test("the contributors project links are visible", async ({ page }) => {
 
 test("What's new shows localized highlights", async ({ page }) => {
   await page.goto("/ru/whats-new.html");
-  await expect(page.locator("body")).toContainText("Главное в 3.0.5");
+  await expect(page.locator("body")).toContainText("Главное в 3.1.0");
   await page.goto("/whats-new.html");
-  await expect(page.locator("body")).toContainText("3.0.5 — עיקרי השינויים");
+  await expect(page.locator("body")).toContainText("3.1.0 — עיקרי השינויים");
   await page.goto("/en/whats-new.html");
-  await expect(page.locator("body")).toContainText("Highlights in 3.0.5");
+  await expect(page.locator("body")).toContainText("Highlights in 3.1.0");
 });
 
 test("the language switcher never links to a missing translation", async ({ page, request }) => {

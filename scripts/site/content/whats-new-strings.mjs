@@ -33,8 +33,8 @@ export default function whatsNew({ releases, latest, VERSION, UI, REPO }) {
       ],
       sections: [
         {
-          h: "גרסה 3.0.5 — עיקרי השינויים",
-          html: '<ul><li>שווקי ראש השנה כבר לא מציגים שינוי של 12 חודשים כ-YTD לפני הסשן הראשון.</li><li>האתר בוחר את קובץ ה-Mac הנכון כשהדפדפן חושף את השבב.</li><li>Safari ו-Firefox לא חושפים אותו, ולכן כתוב "רוב מחשבי Mac" ולא הצגה כאילו.</li><li>גיליון ההורדה מבקש מ-GitHub את הגרסה האחרונה כל 5 דקות, לא כל שעה.</li></ul>',
+          h: `גרסה ${version} — עיקרי השינויים`,
+          html: "<ul><li>שמונה תחומי v2.2 — Recap, Planned, Rules, Categories, Preferences, Payees, Currencies ו-Settings — עברו ל-PostgreSQL עם RLS, audit והשוואת SQLite/Postgres.</li><li>משטחי v3 חדשים: /v3/recap, /v3/planned, /v3/rules ו-/v3/categories, עם API ו-OpenAPI.</li><li>כל כתיבה כותבת שורת audit; 212 קבצי legacy נשארו ב-register המצטמצם.</li><li>ספירת שימוש פסבדונימית: פעימה יומית אחת עם חמישה שדות, כיבוי בהגדרות, קולקטור Cloudflare Worker + D1 עם HMAC ו-400 יום.</li></ul>",
         },
 
         { h: "גרסאות", html: `<p>${UI.he.changelogNote}</p>` + timeline() },
@@ -62,8 +62,8 @@ export default function whatsNew({ releases, latest, VERSION, UI, REPO }) {
       ],
       sections: [
         {
-          h: "Highlights in 3.0.5",
-          html: '<ul><li>Holiday markets no longer render a 12-month change as YTD before the first session.</li><li>The website picks the right Mac build when the browser exposes the chip.</li><li>Safari and Firefox do not expose it, so the copy says "most Macs" instead of pretending.</li><li>The download sheet asks GitHub for the latest release every 5 minutes, not every hour.</li></ul>',
+          h: `Highlights in ${version}`,
+          html: "<ul><li>Eight v2.2 domains — Recap, Planned, Rules, Categories, Preferences, Payees, Currencies and Settings — now read and write PostgreSQL with workspace RLS, audit and SQLite/Postgres parity.</li><li>New v3 surfaces: /v3/recap, /v3/planned, /v3/rules and /v3/categories, with APIs and OpenAPI.</li><li>Every write adds an audit row; 212 legacy files remain in the shrink-only register.</li><li>Pseudonymous usage count: one heartbeat a day with five fields, opt-out in Settings; Cloudflare Worker + D1, HMAC, 400 days and rounded aggregates.</li></ul>",
         },
 
         { h: "Releases", html: `<p>${UI.en.changelogNote}</p>` + timeline() },
@@ -91,8 +91,8 @@ export default function whatsNew({ releases, latest, VERSION, UI, REPO }) {
       ],
       sections: [
         {
-          h: "Главное в 3.0.5",
-          html: "<ul><li>Новогодние рынки больше не показывают 12-месячное изменение как YTD до первой сессии.</li><li>Сайт выбирает правильный файл для Mac, когда браузер сообщает чип.</li><li>Safari и Firefox не сообщают его, поэтому написано «Большинство Mac», а не выдумка.</li><li>Лист загрузки запрашивает у GitHub последний выпуск каждые 5 минут, а не каждый час.</li></ul>",
+          h: `Главное в ${version}`,
+          html: "<ul><li>Восемь доменов v2.2 — Recap, Planned, Rules, Categories, Preferences, Payees, Currencies и Settings — теперь читают и пишут PostgreSQL с RLS, аудитом и паритетом SQLite/Postgres.</li><li>Новые поверхности v3: /v3/recap, /v3/planned, /v3/rules и /v3/categories с API и OpenAPI.</li><li>Каждая запись добавляет строку аудита; 212 legacy-файлов остаются в сокращающемся реестре.</li><li>Псевдонимный счётчик: одна отправка в день с пятью полями, отключение в настройках; Cloudflare Worker + D1, HMAC, 400 дней и округлённые агрегаты.</li></ul>",
         },
 
         { h: "Выпуски", html: `<p>${UI.ru.changelogNote}</p>` + timeline() },
