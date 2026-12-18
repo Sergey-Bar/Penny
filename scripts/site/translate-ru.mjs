@@ -217,6 +217,8 @@ function finish(html, rel, blocks) {
     ["Пенни", "Penny"],
     ["пенни.localhost", "penny.localhost"],
     ["пенни", "Penny"],
+    ["Privacy & security", "Конфиденциальность и безопасность"],
+    ["Privacy &amp; security", "Конфиденциальность и безопасность"],
     ["ГитХаб", "GitHub"],
     ["Докер", "Docker"],
     ["Оллама", "Ollama"],

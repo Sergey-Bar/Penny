@@ -32,6 +32,11 @@ export default function whatsNew({ releases, latest, VERSION, UI, REPO }) {
         "גרסה שאינה מסומנת כגרסה יציבה עשויה להיות בטא.",
       ],
       sections: [
+        {
+          h: `גרסה ${version} — עיקרי השינויים`,
+          html: "<ul><li>שמונה תחומי v2.2 — Recap, Planned, Rules, Categories, Preferences, Payees, Currencies ו-Settings — עברו ל-PostgreSQL עם RLS, audit והשוואת SQLite/Postgres.</li><li>משטחי v3 חדשים: /v3/recap, /v3/planned, /v3/rules ו-/v3/categories, עם API ו-OpenAPI.</li><li>כל כתיבה כותבת שורת audit; 212 קבצי legacy נשארו ב-register המצטמצם.</li><li>ספירת שימוש פסבדונימית: פעימה יומית אחת עם חמישה שדות, כיבוי בהגדרות, קולקטור Cloudflare Worker + D1 עם HMAC ו-400 יום.</li></ul>",
+        },
+
         { h: "גרסאות", html: `<p>${UI.he.changelogNote}</p>` + timeline() },
         {
           h: "איך משוחררת גרסה",
@@ -56,6 +61,11 @@ export default function whatsNew({ releases, latest, VERSION, UI, REPO }) {
         "A version not marked stable may be beta.",
       ],
       sections: [
+        {
+          h: `Highlights in ${version}`,
+          html: "<ul><li>Eight v2.2 domains — Recap, Planned, Rules, Categories, Preferences, Payees, Currencies and Settings — now read and write PostgreSQL with workspace RLS, audit and SQLite/Postgres parity.</li><li>New v3 surfaces: /v3/recap, /v3/planned, /v3/rules and /v3/categories, with APIs and OpenAPI.</li><li>Every write adds an audit row; 212 legacy files remain in the shrink-only register.</li><li>Pseudonymous usage count: one heartbeat a day with five fields, opt-out in Settings; Cloudflare Worker + D1, HMAC, 400 days and rounded aggregates.</li></ul>",
+        },
+
         { h: "Releases", html: `<p>${UI.en.changelogNote}</p>` + timeline() },
         {
           h: "How releases work",
@@ -80,6 +90,11 @@ export default function whatsNew({ releases, latest, VERSION, UI, REPO }) {
         "Версия без отметки стабильной может быть бета.",
       ],
       sections: [
+        {
+          h: `Главное в ${version}`,
+          html: "<ul><li>Восемь доменов v2.2 — Recap, Planned, Rules, Categories, Preferences, Payees, Currencies и Settings — теперь читают и пишут PostgreSQL с RLS, аудитом и паритетом SQLite/Postgres.</li><li>Новые поверхности v3: /v3/recap, /v3/planned, /v3/rules и /v3/categories с API и OpenAPI.</li><li>Каждая запись добавляет строку аудита; 212 legacy-файлов остаются в сокращающемся реестре.</li><li>Псевдонимный счётчик: одна отправка в день с пятью полями, отключение в настройках; Cloudflare Worker + D1, HMAC, 400 дней и округлённые агрегаты.</li></ul>",
+        },
+
         { h: "Выпуски", html: `<p>${UI.ru.changelogNote}</p>` + timeline() },
         {
           h: "Как выходят выпуски",

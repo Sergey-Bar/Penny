@@ -49,6 +49,7 @@ const PAGES = [
   "trust.html",
   "privacy.html",
   "security.html",
+  "privacy-security.html",
   "accessibility.html",
   "privacy-rights.html",
   "subprocessors.html",
@@ -56,9 +57,11 @@ const PAGES = [
   "roadmap.html",
   "en/trust.html",
   "en/privacy.html",
+  "en/privacy-security.html",
   "en/whats-new.html",
   "ru/trust.html",
   "ru/privacy.html",
+  "ru/privacy-security.html",
   "ru/whats-new.html",
 ];
 
@@ -258,6 +261,41 @@ test("Russian home and knowledge center fit a 320px screen", async ({ page }) =>
     expect(data.overflow, path).toBeLessThanOrEqual(1);
     expect(data.offenders, path).toEqual([]);
   }
+});
+
+test("What's new and Privacy & security are real navigation tabs", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  for (const [path, whats, privacy] of [
+    ["/", "מה חדש", "פרטיות ואבטחה"],
+    ["/en/", "What's new", "Privacy & security"],
+    ["/ru/", "Что нового", "Конфиденциальность и безопасность"],
+  ]) {
+    await page.goto(path);
+    const nav = page.locator("header .nav-links");
+    await expect(nav.locator('a[href="whats-new.html"]'), path).toHaveText(whats);
+    await expect(nav.locator('a[href="privacy-security.html"]'), path).toHaveText(privacy);
+  }
+});
+
+test("the contributors project links are visible", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/ru/");
+  const links = page.locator("#contributors .project-links a");
+  await expect(links).toHaveCount(3);
+  await expect(page.locator("#contributors .project-links")).toBeVisible();
+  for (let i = 0; i < 3; i++) {
+    const box = await links.nth(i).boundingBox();
+    expect(box?.width ?? 0).toBeGreaterThan(100);
+  }
+});
+
+test("What's new shows localized highlights", async ({ page }) => {
+  await page.goto("/ru/whats-new.html");
+  await expect(page.locator("body")).toContainText("Главное в 3.1.0");
+  await page.goto("/whats-new.html");
+  await expect(page.locator("body")).toContainText("3.1.0 — עיקרי השינויים");
+  await page.goto("/en/whats-new.html");
+  await expect(page.locator("body")).toContainText("Highlights in 3.1.0");
 });
 
 test("the language switcher never links to a missing translation", async ({ page, request }) => {

@@ -21,6 +21,7 @@ const TRUST = [
   "disclaimer",
   "risk",
   "security",
+  "privacy-security",
   "accessibility",
   "privacy-rights",
   "subprocessors",
