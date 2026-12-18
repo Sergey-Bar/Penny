@@ -42,7 +42,7 @@ that are retired with the runtime rather than ported screen by screen.
 | rules                         |            6 | ported  |
 | categories                    |            3 | ported  |
 | category-detail               |            1 | pending |
-| settings-preferences          |            1 | pending |
+| settings-preferences          |            1 | ported  |
 | preferences                   |            1 | ported  |
 | payees                        |            2 | ported  |
 | currencies                    |            1 | ported  |
@@ -161,3 +161,15 @@ run, so the register, not the prose, is authoritative.
   `src/lib/api/v3-currencies.ts`.
 - Parity evidence: `tests/v3/currencies.test.ts` compares usage and base with v2.2;
   `tests/v3-currencies-api.test.ts` and the route tests cover the client and endpoint.
+
+### Settings
+
+- Repository: `packages/db/src/repositories/settings.ts` (`getAppSettings`, `updateAppSettings`,
+  `getProfileName`) reads and writes the global `settings`, per-workspace `workspace_settings`, the
+  active profile/workspace display name and the household JSON. Updates run in one transaction and
+  write a `settings.update` audit row; field rules mirror v2.2 (1-36 months, 0-14 reminder days,
+  1-28 payday, HH:MM, loopback Ollama, 3-letter base currency, en/he language).
+- API: `/api/v3/settings` (GET/PUT) is in the route policy and OpenAPI; the language cookie and MCP
+  write switch are set here. The v3 client is `src/lib/api/v3-settings.ts`.
+- Parity evidence: `tests/v3/settings.test.ts` compares default GET, a full patch, validation and
+  audit with v2.2; `tests/v3-settings-api.test.ts` and the route tests cover the client and API.

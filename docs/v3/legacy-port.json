@@ -93,8 +93,12 @@
     },
     "settings-preferences": {
       "order": 6,
-      "status": "pending",
-      "surfaces": [],
+      "status": "ported",
+      "surfaces": [
+        "src/app/api/v3/settings/route.ts",
+        "src/lib/api/v3-settings.ts",
+        "packages/db/src/repositories/settings.ts"
+      ],
       "files": [
         "src/app/api/settings/route.ts"
       ]
