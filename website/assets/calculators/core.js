@@ -2106,7 +2106,7 @@ define("src/lib/net-salary", ["require", "exports", "src/lib/il-defaults"], func
     }
 });
 // Household profile and life events — stored as one JSON workspace setting.
-define("src/lib/household", ["require", "exports"], function (require, exports) {
+define("packages/core/src/household", ["require", "exports"], function (require, exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.EMPTY_HOUSEHOLD = exports.HARD_EVENTS = exports.LIFE_EVENTS = exports.HOUSEHOLD_STRUCTURES = exports.RELATIONSHIP_STATUSES = exports.MONEY_STYLES = exports.INCOME_SHAPES = exports.MEMBER_ROLES = void 0;
@@ -2285,7 +2285,16 @@ define("src/lib/household", ["require", "exports"], function (require, exports) 
         return structure ? STRUCTURE_CHECKS[structure] : [];
     }
 });
-define("src/lib/tax-benefits", ["require", "exports", "src/lib/il-defaults", "src/lib/net-salary", "src/lib/household"], function (require, exports, il_defaults_4, net_salary_1, household_1) {
+define("src/lib/household", ["require", "exports", "packages/core/src/household"], function (require, exports, household_1) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    /**
+     * Household parsing now lives in `@penny/core/household` so the v3 settings repository and the
+     * legacy queries share one shape. This module stays as the app-facing re-export.
+     */
+    __exportStar(household_1, exports);
+});
+define("src/lib/tax-benefits", ["require", "exports", "src/lib/il-defaults", "src/lib/net-salary", "src/lib/household"], function (require, exports, il_defaults_4, net_salary_1, household_2) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.FORM_135_URL = exports.CREDIT_STRUCTURES = void 0;
@@ -2302,7 +2311,7 @@ define("src/lib/tax-benefits", ["require", "exports", "src/lib/il-defaults", "sr
     function marginalRate(monthly) {
         return il_defaults_4.IL.taxBracketsMonthly.find(([upTo]) => monthly < upTo)?.[1] ?? 0.5;
     }
-    exports.CREDIT_STRUCTURES = household_1.RELATIONSHIP_STATUSES;
+    exports.CREDIT_STRUCTURES = household_2.RELATIONSHIP_STATUSES;
     exports.FORM_135_URL = "https://www.gov.il/he/service/itc135";
     /**
      * Points payroll usually applies (resident, sex, children) vs everything the answers entitle to.

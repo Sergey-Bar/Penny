@@ -1,7 +1,7 @@
 // Combined Privacy & Security page. Rendered by scripts/site/build-trust.mjs in he, en and ru.
 const P = (slug, updated, version, he, en, ru) => ({ slug, updated, version, he, en, ru });
 
-export default [
+const PAGES = [
   P(
     "privacy-security",
     "2026-12-18",
@@ -161,3 +161,5 @@ export default [
     },
   ),
 ];
+
+export default PAGES;
