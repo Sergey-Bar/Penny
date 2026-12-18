@@ -23,9 +23,12 @@ export default async function V3DataPage({
   const db = v3Database();
   if (!db) {
     return (
-      <p className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
-        {t("setup")}
-      </p>
+      <div className="space-y-2">
+        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <p className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
+          {t("setup")}
+        </p>
+      </div>
     );
   }
   const workspaceId = await pageWorkspaceId();
