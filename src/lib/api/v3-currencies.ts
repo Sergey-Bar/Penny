@@ -1,6 +1,6 @@
 import { fetchJSON } from "./core";
 
-export interface CurrencyRow {
+interface CurrencyRow {
   currency: string;
   transactions: number;
   assets: number;
