@@ -3391,9 +3391,9 @@
     ]
   },
   "api": {
-    "routeCount": 254,
+    "routeCount": 255,
     "methods": {
-      "GET": 171,
+      "GET": 172,
       "POST": 133,
       "DELETE": 55,
       "PATCH": 26,
@@ -5023,6 +5023,13 @@
         "file": "src/app/api/v3/categories/budget-modes/route.ts",
         "methods": [
           "PUT"
+        ]
+      },
+      {
+        "route": "/api/v3/currencies",
+        "file": "src/app/api/v3/currencies/route.ts",
+        "methods": [
+          "GET"
         ]
       },
       {

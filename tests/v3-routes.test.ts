@@ -38,6 +38,8 @@ const state = vi.hoisted(() => ({
     mergePayees: vi.fn(),
     backfillPayees: vi.fn(),
     payeeReport: vi.fn(),
+    getCurrencyUsage: vi.fn(),
+    getBaseCurrency: vi.fn(),
     listCategories: vi.fn(),
     listTransactions: vi.fn(),
     setTransactionCategory: vi.fn(),
@@ -45,6 +47,8 @@ const state = vi.hoisted(() => ({
     setTransactionReviewed: vi.fn(),
   },
 }));
+
+vi.mock("@/server/insights/fx-rates", () => ({ dailyRates: vi.fn() }));
 
 vi.mock("@/server/v3/db", () => ({
   v3Database: () => state.db,
@@ -77,10 +81,12 @@ import {
   PUT as setPreferenceRoute,
 } from "@/app/api/v3/preferences/route";
 import { GET as payees, POST as payeeAction } from "@/app/api/v3/payees/route";
+import { GET as currencies } from "@/app/api/v3/currencies/route";
 import { GET as recap } from "@/app/api/v3/recap/route";
 import { GET as today } from "@/app/api/v3/today/route";
 import { GET as categories } from "@/app/api/v3/categories/route";
 import { GET as transactions } from "@/app/api/v3/transactions/route";
+import { dailyRates } from "@/server/insights/fx-rates";
 import { POST as setCategory } from "@/app/api/v3/transactions/[id]/category/route";
 import { POST as setExcluded } from "@/app/api/v3/transactions/[id]/exclude/route";
 import { POST as setApproved } from "@/app/api/v3/transactions/[id]/approve/route";
@@ -468,6 +474,28 @@ describe("v3 API routes", () => {
 
     state.db = null;
     expect((await payees(new Request("http://localhost/api/v3/payees"))).status).toBe(503);
+  });
+
+  it("prices the currencies in use", async () => {
+    state.db = {};
+    state.repo.getCurrencyUsage.mockResolvedValue([
+      { currency: "USD", transactions: 2, assets: 0 },
+    ]);
+    state.repo.getBaseCurrency.mockResolvedValue("ILS");
+    vi.mocked(dailyRates).mockResolvedValue({
+      USD: [
+        { date: "2026-01-15", close: 3.6 },
+        { date: "2026-02-19", close: 3.7 },
+      ],
+    });
+    const response = await currencies(new Request("http://localhost/api/v3/currencies"));
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.base).toBe("ILS");
+    expect(body.baseRate).toBe(1);
+    expect(body.currencies[0]).toMatchObject({ currency: "USD", rate: 3.7, asOf: "2026-02-19" });
+    state.db = null;
+    expect((await currencies(new Request("http://localhost/api/v3/currencies"))).status).toBe(503);
   });
 
   it("answers 503 without a database and 500 on a repository failure", async () => {
