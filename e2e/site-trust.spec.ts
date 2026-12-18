@@ -191,6 +191,75 @@ test("Russian search labels are localized", async ({ page }) => {
   );
 });
 
+test("home footer is a five-column grid and the theme labels match the language", async ({
+  page,
+}) => {
+  const cases = [
+    { path: "/", theme: ["לפי המערכת", "בהיר", "כהה"] },
+    { path: "/en/", theme: ["System", "Light", "Dark"] },
+    { path: "/ru/", theme: ["Системная", "Светлая", "Тёмная"] },
+  ];
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  for (const testCase of cases) {
+    await page.goto(testCase.path);
+    const layout = await page.evaluate(() => {
+      const foot = document.querySelector("footer");
+      const wrap = foot?.querySelector(".wrap")?.getBoundingClientRect();
+      const cols = foot?.querySelector(".foot-cols")?.getBoundingClientRect();
+      const columns = foot ? [...foot.querySelectorAll(".foot-col")] : [];
+      let overlaps = 0;
+      for (let i = 0; i < columns.length; i++)
+        for (let j = i + 1; j < columns.length; j++) {
+          const a = columns[i].getBoundingClientRect();
+          const b = columns[j].getBoundingClientRect();
+          const x = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+          const y = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+          if (x * y > 100) overlaps++;
+        }
+      const menu = [...document.querySelectorAll<HTMLDetailsElement>("details.pref-menu")].find(
+        (d) => d.querySelector(".theme"),
+      );
+      if (menu) menu.open = true;
+      const labels = menu
+        ? [...menu.querySelectorAll(".theme button")].map((b) =>
+            getComputedStyle(b, "::after").content.replace(/^"|"$/g, ""),
+          )
+        : [];
+      return {
+        count: columns.length,
+        colsWidth: cols?.width ?? 0,
+        wrapWidth: wrap?.width ?? 0,
+        overlaps,
+        labels,
+      };
+    });
+    expect(layout.count, testCase.path).toBe(5);
+    expect(layout.colsWidth, testCase.path).toBeGreaterThan(layout.wrapWidth * 0.75);
+    expect(layout.overlaps, testCase.path).toBe(0);
+    expect(layout.labels, testCase.path).toEqual(testCase.theme);
+  }
+});
+
+test("Russian home and knowledge center fit a 320px screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  for (const path of ["/ru/", "/ru/docs.html", "/ru/features.html"]) {
+    await page.goto(path);
+    const data = await page.evaluate(() => {
+      const vw = innerWidth;
+      const doc = document.documentElement;
+      const offenders = [...document.querySelectorAll(".btn, .proof li, .proof-tests button")]
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          return { left: r.left, right: r.right, text: (el.textContent ?? "").trim().slice(0, 40) };
+        })
+        .filter((r) => r.right > vw + 1 || r.left < -1);
+      return { overflow: doc.scrollWidth - vw, offenders };
+    });
+    expect(data.overflow, path).toBeLessThanOrEqual(1);
+    expect(data.offenders, path).toEqual([]);
+  }
+});
+
 test("the language switcher never links to a missing translation", async ({ page, request }) => {
   for (const path of ["trust.html", "en/trust.html", "ru/trust.html"]) {
     await page.goto(`/${path}`);

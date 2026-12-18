@@ -307,6 +307,14 @@ function finish(html, rel, blocks) {
   out = out.replace(/(<a[^>]*data-lang="ru"[^>]*?)(>)/g, '$1 aria-current="true"$2');
   out = out.replace(/<span data-lang-value>[^<]*<\/span>/g, "<span data-lang-value>Русский</span>");
   out = out.replaceAll('data-locale="en"', 'data-locale="ru"');
+  // Keep a space between a bold label and the Russian word that follows it.
+  out = out.replace(/<\/b>(?=[А-Яа-яЁё])/g, "</b> ");
+  out = out.replaceAll("не связанный с ваше имя", "не связанный с вашим именем");
+  out = out.replaceAll("</b><span>", "</b> <span>");
+  out = out.replaceAll(
+    "не лицензированная финансовая компания. информационная служба.",
+    "не лицензированная финансовая информационная служба.",
+  );
   // The Russian catalogue is a concise page; deep links go straight to the translated calculator.
   const calcPrefix = `${"../".repeat(depth)}calculators/`;
   out = out.replace(/href="calculators\.html#([A-Za-z0-9]+)"/g, (m, id) =>
