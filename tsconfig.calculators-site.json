@@ -10,7 +10,8 @@
       "@/*": ["src/*"],
       "@penny/core/il": ["packages/core/src/il.ts"],
       "@penny/core/period": ["packages/core/src/period.ts"],
-      "@penny/core/category-colors": ["packages/core/src/category-colors.ts"]
+      "@penny/core/category-colors": ["packages/core/src/category-colors.ts"],
+      "@penny/core/household": ["packages/core/src/household.ts"]
     },
     "strict": true,
     "skipLibCheck": true,
