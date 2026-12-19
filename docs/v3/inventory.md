@@ -771,7 +771,7 @@ routes that expose more than one method.
 | `/trust` | `src/app/trust/page.tsx` |  |
 | `/v3` | `src/app/v3/page.tsx` |  |
 | `/v3/categories` | `src/app/v3/categories/page.tsx` |  |
-| `/v3/data` | `src/app/v3/data/page.tsx` | `/v3/data?error=confirm`, `/v3/data` |
+| `/v3/data` | `src/app/v3/data/page.tsx` | `/v3/data?error=forbidden`, `/v3/data?error=confirm`, `/v3/data` |
 | `/v3/household` | `src/app/v3/household/page.tsx` |  |
 | `/v3/money` | `src/app/v3/money/page.tsx` |  |
 | `/v3/obligations` | `src/app/v3/obligations/page.tsx` |  |

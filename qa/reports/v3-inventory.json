@@ -6354,8 +6354,9 @@
       {
         "route": "/v3/data",
         "file": "src/app/v3/data/page.tsx",
-        "redirect": "/v3/data?error=confirm",
+        "redirect": "/v3/data?error=forbidden",
         "redirects": [
+          "/v3/data?error=forbidden",
           "/v3/data?error=confirm",
           "/v3/data"
         ],

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updated": "2026-12-19",
-  "baselineFiles": 243,
+  "baselineFiles": 245,
   "domains": {
     "recap": {
       "order": 1,
@@ -407,7 +407,8 @@
         "src/server/pip/agent.ts",
         "src/server/pip/briefing.ts",
         "src/server/pip/facts.ts",
-        "src/server/pip/repository.ts"
+        "src/server/pip/repository.ts",
+        "src/server/pip/tools.ts"
       ]
     },
     "platform-support": {
@@ -452,6 +453,7 @@
         "src/server/lib/auto-backup.ts",
         "src/server/lib/backend-mode.ts",
         "src/server/lib/credential-access.ts",
+        "src/server/lib/encryption.ts",
         "src/server/lib/feature-flags.ts",
         "src/server/lib/hourly-backup.ts",
         "src/server/lib/http/idempotency.ts",
