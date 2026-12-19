@@ -20,7 +20,8 @@ import en from "@/i18n/messages/en.json";
 
 export const dynamic = "force-dynamic";
 
-const BASE = `t.workspace_id = ? AND t.status = 'completed' AND t.is_excluded = 0 AND t.date >= ? AND t.date <= ?`;
+// Over v_spend_rows / v_income_rows: they drop deleted and foreign-currency rows and carry the personal share.
+const BASE = `t.workspace_id = ? AND t.date >= ? AND t.date <= ?`;
 const day = (y: number, m: number, d: number) =>
   new Intl.DateTimeFormat("en-CA").format(new Date(y, m, d));
 const HE_CATS = he.categoriesSeeded as Record<string, string>;
@@ -71,7 +72,10 @@ export const POST = handle("ask", async (request: Request) => {
     case "spent":
     case "income":
     case "biggest": {
-      const kind = parsed.intent === "income" ? "income" : "expense";
+      const [view, amount] =
+        parsed.intent === "income"
+          ? ["v_income_rows", "t.personal_amount"]
+          : ["v_spend_rows", "t.spend"];
       let filter = "";
       const args: (string | number)[] = [...range];
       let name = "";
@@ -85,15 +89,16 @@ export const POST = handle("ask", async (request: Request) => {
         args.push(`%${parsed.merchant}%`);
         name = parsed.merchant;
       }
-      const where = `${BASE} AND t.kind = '${kind}'${filter}`;
+      const where = `${BASE}${filter}`;
+      // A split expense is one view row per allocation: count and list it once.
       const sum = db
         .prepare(
-          `SELECT COALESCE(SUM(t.charged_amount), 0) as total, COUNT(*) as n FROM transactions t WHERE ${where}`,
+          `SELECT COALESCE(SUM(${amount}), 0) as total, COUNT(DISTINCT t.transaction_id) as n FROM ${view} t WHERE ${where}`,
         )
         .get(...args) as { total: number; n: number };
       const top = db
         .prepare(
-          `SELECT t.date, t.description, t.charged_amount as amount FROM transactions t WHERE ${where} ORDER BY ABS(t.charged_amount) DESC LIMIT 5`,
+          `SELECT t.date, t.description, SUM(${amount}) as amount FROM ${view} t WHERE ${where} GROUP BY t.transaction_id ORDER BY amount DESC LIMIT 5`,
         )
         .all(...args) as { date: string; description: string; amount: number }[];
       const total = Math.abs(sum.total);
@@ -210,11 +215,12 @@ export const POST = handle("ask", async (request: Request) => {
           Number(p.from.slice(5, 7)) +
           1,
       );
+      const span = [ws, p.from, `${p.to}T23:59:59`];
       const r = db
         .prepare(
-          `SELECT COALESCE(SUM(CASE WHEN t.kind = 'income' THEN t.charged_amount END), 0) as income, COALESCE(-SUM(CASE WHEN t.kind = 'expense' THEN t.charged_amount END), 0) as spent FROM transactions t WHERE ${BASE}`,
+          `SELECT (SELECT COALESCE(SUM(t.personal_amount), 0) FROM v_income_rows t WHERE ${BASE}) as income, (SELECT COALESCE(SUM(t.spend), 0) FROM v_spend_rows t WHERE ${BASE}) as spent`,
         )
-        .get(ws, p.from, `${p.to}T23:59:59`) as { income: number; spent: number };
+        .get(...span, ...span) as { income: number; spent: number };
       const saved = (r.income - r.spent) / months;
       const label = periodLabel(p, locale);
       return answer({
@@ -243,20 +249,20 @@ export const POST = handle("ask", async (request: Request) => {
   const agg = [ws, yearAgo, `${todayIso}T23:59:59`];
   const byCategory = db
     .prepare(
-      `SELECT substr(t.date, 1, 7) as month, COALESCE(p.name, c.name, 'Uncategorized') as category, ROUND(-SUM(t.charged_amount)) as total
-      FROM transactions t LEFT JOIN categories c ON c.id = t.category_id LEFT JOIN categories p ON p.id = c.parent_id
-      WHERE ${BASE} AND t.kind = 'expense' GROUP BY month, category ORDER BY month`,
+      `SELECT substr(t.date, 1, 7) as month, COALESCE(p.name, c.name, 'Uncategorized') as category, ROUND(SUM(t.spend)) as total
+      FROM v_spend_rows t LEFT JOIN categories c ON c.id = t.category_id LEFT JOIN categories p ON p.id = c.parent_id
+      WHERE ${BASE} GROUP BY month, category ORDER BY month`,
     )
     .all(...agg);
   const incomeByMonth = db
     .prepare(
-      `SELECT substr(t.date, 1, 7) as month, ROUND(SUM(t.charged_amount)) as total FROM transactions t WHERE ${BASE} AND t.kind = 'income' GROUP BY month`,
+      `SELECT substr(t.date, 1, 7) as month, ROUND(SUM(t.personal_amount)) as total FROM v_income_rows t WHERE ${BASE} GROUP BY month`,
     )
     .all(...agg);
   const topMerchants = topMerchantsForAI(
     db
       .prepare(
-        `SELECT t.description, t.charged_amount as amount FROM transactions t WHERE ${BASE} AND t.kind = 'expense'`,
+        `SELECT t.description, t.personal_amount as amount FROM v_spend_rows t WHERE ${BASE}`,
       )
       .all(...agg) as { description: string; amount: number }[],
   );

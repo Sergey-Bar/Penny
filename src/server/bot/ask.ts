@@ -5,10 +5,37 @@ import { runTool } from "../pip/tools";
 import { buildDeterministicAnswer } from "../pip/answers";
 import { categoriesFact } from "../pip/facts";
 import { israelToday } from "../lib/date-utils";
-import { botDate, botMoney, botLocale, esc, txt } from "./format";
+import { botDate, botMoney, botLocale, esc, txt, HIDDEN } from "./format";
+import { getHideAmounts } from "./config";
 import type { PipToolResult } from "@/lib/pip";
 
-export async function answerForTelegram(workspaceId: number, question: string): Promise<string> {
+/** Every money string the tools formatted becomes ••• in the data and in the summaries built from it. */
+function maskAmounts(results: PipToolResult[]): PipToolResult[] {
+  const seen = new Set<string>();
+  const mask = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(mask);
+    if (!value || typeof value !== "object") return value;
+    return Object.fromEntries(
+      Object.entries(value).map(([key, v]) => {
+        if (key !== "formatted" || typeof v !== "string") return [key, mask(v)];
+        if (v) seen.add(v);
+        return [key, HIDDEN];
+      }),
+    );
+  };
+  const masked = results.map((result) => ({ ...result, data: mask(result.data) }));
+  const longestFirst = [...seen].sort((a, b) => b.length - a.length);
+  return masked.map((result) => ({
+    ...result,
+    summary: longestFirst.reduce((s, f) => s.split(f).join(HIDDEN), result.summary),
+  }));
+}
+
+export async function answerForTelegram(
+  workspaceId: number,
+  question: string,
+  hide: boolean = getHideAmounts(),
+): Promise<string> {
   const locale = botLocale();
   const categoryNames = categoriesFact(workspaceId).categories.map((category) => category.name);
   const plans = planTools({
@@ -39,7 +66,10 @@ export async function answerForTelegram(workspaceId: number, question: string): 
       "לא הצלחתי לקרוא את הנתונים לשאלה הזו. נסו שאלה ממוקדת יותר, או פתחו את האפליקציה.",
       "I could not read the data for that. Try a more focused question, or open the app.",
     );
-  const answer = buildDeterministicAnswer({ locale, results });
+  const answer = buildDeterministicAnswer({
+    locale,
+    results: hide ? maskAmounts(results) : results,
+  });
   const sources = results
     .slice(0, 3)
     .map((result) => `<i>${esc(result.tool)}</i>`)
