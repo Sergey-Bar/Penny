@@ -2158,6 +2158,15 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/v3/categories/[id]/detail": {
+    "methods": ["GET"],
+    "roles": {
+      "GET": ["admin", "editor", "viewer"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/v3/categories/budget-modes": {
     "methods": ["PUT"],
     "roles": {

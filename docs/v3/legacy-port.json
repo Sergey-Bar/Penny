@@ -85,8 +85,13 @@
     },
     "category-detail": {
       "order": 5,
-      "status": "pending",
-      "surfaces": [],
+      "status": "ported",
+      "surfaces": [
+        "src/app/api/v3/categories/[id]/detail/route.ts",
+        "src/lib/api/v3-categories.ts",
+        "packages/db/src/repositories/category-detail.ts",
+        "packages/db/src/repositories/transaction-row.ts"
+      ],
       "files": [
         "src/app/api/categories/[id]/detail/route.ts"
       ]
