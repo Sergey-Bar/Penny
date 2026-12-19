@@ -108,8 +108,9 @@ renders Prometheus text with route/status/class/queue labels only.
 
 Run `npm run v3:worker` (or the same command as a separate service/container) against the owner
 `PENNY_DATABASE_URL`; the HTTP process never schedules jobs. The worker owns pg-boss queues
-(`outbox_dispatch`, `maintenance`, dead-letter `dead_letter`), schedules outbox dispatch every
-minute and maintenance hourly, writes `worker_heartbeats`, drains gracefully on SIGTERM/SIGINT, and
+(`outbox_dispatch`, `maintenance`, `backup_run`, `restore_drill`, dead-letter `dead_letter`), schedules outbox
+dispatch every minute, maintenance hourly, an encrypted verified backup daily and a restore drill
+weekly, writes `worker_heartbeats`, drains gracefully on SIGTERM/SIGINT, and
 runs the same typed job definitions (`packages/db/src/jobs/registry.ts`) with timeout, retry limit,
 backoff, priority, concurrency and dead-letter settings. Maintenance covers expired sessions,
 rate-limit buckets, expired idempotency keys and ANALYZE.

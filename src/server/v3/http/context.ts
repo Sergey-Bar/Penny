@@ -217,7 +217,12 @@ export async function resolveWorkspaceContext(
   if (principal.type === "device" && options.allowDevice !== true) {
     throw new ApiError("A device token cannot call this route", 403, "forbidden");
   }
-  if (options.roles && options.roles.length > 0 && !options.roles.includes(role)) {
+  if (
+    options.roles &&
+    options.roles.length > 0 &&
+    role !== "admin" &&
+    !options.roles.includes(role)
+  ) {
     throw new ApiError("You do not have permission for this", 403, "forbidden");
   }
   return { workspaceId, role, principal, requestId };

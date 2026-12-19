@@ -376,12 +376,14 @@ export {
   type OutboxEvent,
 } from "./jobs/outbox";
 export {
+  backupRunJob,
   defineJob,
   findJobDefinition,
   JOB_SCHEDULES,
   jobRegistry,
   maintenanceJob,
   outboxDispatchJob,
+  restoreDrillJob,
   type JobDefinition,
   type JobOptions,
   type MaintenancePayload,

@@ -8,6 +8,7 @@ import type { WorkspaceRole } from "@penny/contracts";
 import { ApiError, handle } from "@/server/lib/api-error";
 import { v3Database } from "@/server/v3/db";
 import { resolveWorkspaceContext, type WorkspaceContext } from "./context";
+import { rolesForRoute } from "./route-roles";
 import { recordRouteMetric } from "@/server/v3/ops/metrics";
 
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -39,6 +40,8 @@ export interface DefineRouteConfig<TBody, TQuery, TParams, TResult> {
   requireIdempotencyKey?: boolean;
   /** Health routes set false to answer their own database status when PostgreSQL is missing. */
   requiresDatabase?: boolean;
+  /** Defaults to true for GET/HEAD handlers; set false for reads that write an audit or usage row. */
+  readOnly?: boolean;
   status?: number;
   handler: (ctx: RouteContext<TBody, TQuery, TParams>) => Promise<TResult | Response>;
 }
@@ -163,12 +166,13 @@ export function defineRoute<
   const scope = config.route;
   const method = (config.method ?? "GET").toUpperCase();
   const mutating = method !== "GET" && method !== "HEAD";
+  const readOnly = config.readOnly ?? !mutating;
   return handle(scope, async (request, routeContext) => {
     const req = request instanceof Request ? request : new Request("http://localhost/", { method });
     const startedAt = Date.now();
     const workspace = await resolveWorkspaceContext(req, {
       workspace: workspaceMode,
-      roles: config.roles,
+      roles: config.roles ?? rolesForRoute(scope, method),
       allowDevice: config.allowDevice === true,
     });
     const requestId = workspace.requestId;
@@ -309,14 +313,14 @@ export function defineRoute<
                 return { status: result.status, body: parsed };
               },
             ),
-          { signal, readOnly: !mutating },
+          { signal, readOnly },
         );
         response = NextResponse.json(outcome.body ?? null, { status: outcome.status });
         if (outcome.replayed) response.headers.set("Idempotent-Replayed", "true");
       } else {
         const result = await withTx(clientForHandler, input, runHandler, {
           signal,
-          readOnly: !mutating,
+          readOnly,
         });
         response = result;
       }
@@ -354,7 +358,7 @@ export function defineLegacyRoute<A extends unknown[]>(
     if (request) {
       await resolveWorkspaceContext(request, {
         workspace: options.workspace ?? "required",
-        roles: options.roles,
+        roles: options.roles ?? rolesForRoute(scope, request.method),
         allowDevice: options.allowDevice === true,
       });
     }

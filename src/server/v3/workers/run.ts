@@ -1,10 +1,20 @@
+import fs from "node:fs";
+import path from "node:path";
 import {
+  backupRunJob,
   cleanupExpiredSessions,
   cleanupRateLimitBuckets,
+  createEncryptedBackup,
   createPgClient,
   dispatchOutbox,
+  loadBackupKey,
+  markBackupRestored,
+  pruneBackups,
   pruneIdempotencyKeys,
+  restoreDrillJob,
+  runEncryptedRestoreDrill,
   startWorker,
+  verifyEncryptedBackup,
   withWorkspaceTransaction,
   type RunningWorker,
   type SqlClient,
@@ -80,6 +90,65 @@ export async function startV3Worker(options: {
           recordJobMetric("outbox_dispatch", "ok", Date.now() - started);
         } catch (error) {
           recordJobMetric("outbox_dispatch", "error", Date.now() - started);
+          throw error;
+        }
+      },
+      [backupRunJob.name]: async (job) => {
+        const started = Date.now();
+        try {
+          const backupDir = process.env.PENNY_BACKUP_DIR;
+          if (!backupDir) throw new Error("PENNY_BACKUP_DIR is not configured");
+          const key = loadBackupKey();
+          const binDir = process.env.PENNY_PG_BIN_DIR;
+          const data = job.data as { reason?: string };
+          const result = await createEncryptedBackup({
+            connectionString: options.taskConnectionString ?? options.connectionString,
+            backupDir,
+            key,
+            binDir,
+            reason: data.reason ?? "scheduled",
+            client: taskClient,
+          });
+          const verified = await verifyEncryptedBackup(result.filePath, key, { binDir });
+          if (!verified.ok)
+            throw new Error(`backup verification failed: ${verified.error ?? "unknown"}`);
+          await taskClient.query("UPDATE backup_runs SET verified_at = now() WHERE sha256 = $1", [
+            verified.sha256,
+          ]);
+          pruneBackups(backupDir, {
+            keepLatest: Number(process.env.PENNY_BACKUP_KEEP) || 7,
+            maxAgeDays: Number(process.env.PENNY_BACKUP_MAX_AGE_DAYS) || 30,
+          });
+          recordJobMetric("backup_run", "ok", Date.now() - started);
+        } catch (error) {
+          recordJobMetric("backup_run", "error", Date.now() - started);
+          throw error;
+        }
+      },
+      [restoreDrillJob.name]: async () => {
+        const started = Date.now();
+        try {
+          const backupDir = process.env.PENNY_BACKUP_DIR;
+          if (!backupDir) throw new Error("PENNY_BACKUP_DIR is not configured");
+          const key = loadBackupKey();
+          const binDir = process.env.PENNY_PG_BIN_DIR;
+          const files = fs.existsSync(backupDir)
+            ? fs
+                .readdirSync(backupDir)
+                .filter((name) => name.endsWith(".dump.enc"))
+                .map((name) => path.join(backupDir, name))
+                .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)
+            : [];
+          const newest = files[0];
+          if (!newest) throw new Error("No encrypted backup is available for the restore drill");
+          const adminUrl = process.env.PENNY_DATABASE_ADMIN_URL ?? options.connectionString;
+          const drill = await runEncryptedRestoreDrill(adminUrl, newest, key, { binDir });
+          if (!drill.ok) throw new Error(`restore drill failed: ${drill.error ?? "unknown"}`);
+          const verified = await verifyEncryptedBackup(newest, key, { binDir });
+          if (verified.ok) await markBackupRestored(taskClient, { sha256: verified.sha256 });
+          recordJobMetric("restore_drill", "ok", Date.now() - started);
+        } catch (error) {
+          recordJobMetric("restore_drill", "error", Date.now() - started);
           throw error;
         }
       },

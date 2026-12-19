@@ -26,6 +26,9 @@ export const API_ERROR_CODES = [
   "db_timeout",
   "bad_json",
   "bad_money",
+  "workspace-access-denied",
+  "postgres_not_configured",
+  "backup_failed",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

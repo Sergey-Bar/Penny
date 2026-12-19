@@ -11,6 +11,7 @@ import {
 import { SEED_CATEGORIES } from "@penny/core/seed-categories";
 import { DomainError, inWorkspace, type SqlClient } from "../client";
 import { assertExpectedVersion } from "../runtime/concurrency";
+import { enqueueOutboxEvent } from "../jobs/outbox";
 
 export interface WorkspaceBootstrap {
   workspaceId: string;
@@ -97,7 +98,11 @@ export interface TodaySummary {
 /** Parses a money value from the database, answering a typed 400 instead of a 500. */
 function moneyDomain(value: string | number, currency: string): Money {
   try {
-    return moneyFromDecimal(value, currency);
+    const text =
+      typeof value === "string" && value.includes(".")
+        ? value.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "")
+        : value;
+    return moneyFromDecimal(text, currency);
   } catch (error) {
     if (error instanceof MoneyError) {
       throw new DomainError(error.message, error.code, 400);
@@ -673,6 +678,11 @@ export async function createManualTransaction(
         JSON.stringify({ amount, currency: account.currency, kind: input.kind }),
       ],
     );
+    await enqueueOutboxEvent(tx, {
+      workspaceId,
+      topic: "transaction.created",
+      payload: { transactionId: Number(row.id) },
+    });
     return { id: Number(row.id) };
   });
 }
@@ -718,6 +728,11 @@ export async function createAccount(
        VALUES ($1, 'user', 'account.create', 'accounts', $2, $3)`,
       [workspaceId, row.id, JSON.stringify({ label, kind, currency, number })],
     );
+    await enqueueOutboxEvent(tx, {
+      workspaceId,
+      topic: "account.created",
+      payload: { accountId: Number(row.id) },
+    });
     return { id: Number(row.id), number, label, kind, currency };
   });
 }
@@ -760,6 +775,11 @@ export async function createGoal(
        VALUES ($1, 'user', 'goal.create', 'goals', $2, $3)`,
       [workspaceId, row.id, JSON.stringify({ name, target, targetDate: input.targetDate ?? null })],
     );
+    await enqueueOutboxEvent(tx, {
+      workspaceId,
+      topic: "goal.created",
+      payload: { goalId: Number(row.id) },
+    });
     return { id: Number(row.id) };
   });
 }
@@ -806,6 +826,11 @@ export async function createAsset(
         JSON.stringify({ name, value, isLiability: input.isLiability ?? false }),
       ],
     );
+    await enqueueOutboxEvent(tx, {
+      workspaceId,
+      topic: "asset.created",
+      payload: { assetId: Number(row.id) },
+    });
     return { id: Number(row.id) };
   });
 }
@@ -862,6 +887,13 @@ export async function createBudget(
         JSON.stringify({ categoryId: input.categoryId, amount, period: input.period }),
       ],
     );
-    return { budgetId: Number(budget.id), lineId: Number(line.id) };
+    const budgetId = Number(budget.id);
+    const lineId = Number(line.id);
+    await enqueueOutboxEvent(tx, {
+      workspaceId,
+      topic: "budget.upserted",
+      payload: { budgetId, lineId },
+    });
+    return { budgetId, lineId };
   });
 }

@@ -9,6 +9,7 @@ export const GET = defineRoute({
   route: "v3/diagnostics",
   method: "GET",
   roles: ["admin"],
+  readOnly: false,
   handler: async ({ client, workspace, request }) => {
     const bundle = await collectDiagnostics(client, workspace.workspaceId, {
       actor: request.headers.get("x-penny-user") ?? workspace.principal.id,

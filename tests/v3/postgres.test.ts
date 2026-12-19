@@ -116,7 +116,7 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
     const triggers = await client.get<{ n: string }>(
       `SELECT count(*)::text AS n FROM information_schema.triggers WHERE trigger_schema = 'public'`,
     );
-    expect(Number(triggers?.n)).toBe(10);
+    expect(Number(triggers?.n)).toBe(11);
     const policies = await client.get<{ n: string }>(
       "SELECT count(*)::text AS n FROM pg_policies WHERE schemaname = 'public'",
     );

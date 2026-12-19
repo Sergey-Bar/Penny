@@ -109,9 +109,42 @@ export const maintenanceJob = defineJob<MaintenancePayload>("maintenance", {
   },
 });
 
+interface BackupRunPayload {
+  reason?: string;
+}
+
+export const backupRunJob = defineJob<BackupRunPayload>("backup_run", {
+  timeoutSeconds: 900,
+  retryLimit: 2,
+  retryDelaySeconds: 60,
+  concurrency: 1,
+  deadLetter: "dead_letter",
+  parse: (data) => {
+    const object = parseObject(data, "backup_run");
+    if (object.reason !== undefined && typeof object.reason !== "string") {
+      throw new Error("[jobs] backup_run reason must be a string");
+    }
+    return { reason: object.reason as string | undefined };
+  },
+});
+
+export const restoreDrillJob = defineJob<Record<string, never>>("restore_drill", {
+  timeoutSeconds: 900,
+  retryLimit: 1,
+  retryDelaySeconds: 60,
+  concurrency: 1,
+  deadLetter: "dead_letter",
+  parse: (data) => {
+    parseObject(data, "restore_drill");
+    return {};
+  },
+});
+
 export const jobRegistry: JobDefinition<unknown>[] = [
   outboxDispatchJob as JobDefinition<unknown>,
   maintenanceJob as JobDefinition<unknown>,
+  backupRunJob as JobDefinition<unknown>,
+  restoreDrillJob as JobDefinition<unknown>,
 ];
 
 export function findJobDefinition(name: string): JobDefinition<unknown> | undefined {
@@ -124,4 +157,6 @@ export const JOB_SCHEDULES = [
   { name: maintenanceJob.name, cron: "5 * * * *", data: { target: "sessions" } },
   { name: maintenanceJob.name, cron: "15 * * * *", data: { target: "rate_limits" } },
   { name: maintenanceJob.name, cron: "25 * * * *", data: { target: "idempotency" } },
+  { name: backupRunJob.name, cron: "15 3 * * *", data: { reason: "scheduled" } },
+  { name: restoreDrillJob.name, cron: "30 4 * * 0", data: {} },
 ] as const;

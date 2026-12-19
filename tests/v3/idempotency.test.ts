@@ -288,6 +288,14 @@ describe("idempotent mutations", () => {
     expect([a.status, b.status]).toEqual([201, 201]);
     const list = await listTransactions(client, "1", { search: "Concurrent route" });
     expect(list.transactions).toHaveLength(1);
+    const outbox = await withWorkspaceTransaction(client, { workspaceId: "1" }, (tx) =>
+      tx.all<{ topic: string; payload: { transactionId: number } }>(
+        "SELECT topic, payload FROM outbox_events WHERE topic = 'transaction.created'",
+      ),
+    );
+    expect(
+      outbox.filter((event) => event.payload.transactionId === list.transactions[0]?.id),
+    ).toHaveLength(1);
     expect(
       await withWorkspaceTransaction(client, { workspaceId: "1" }, (tx) =>
         tx.get<{ actor: string; action: string }>(
