@@ -375,7 +375,7 @@ function SettingsNavList({ compact }: { compact: boolean }) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={tSidebar("search")}
-            className="min-h-9 w-full rounded-lg border border-border bg-background ps-8 pe-2 text-footnote outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="min-h-9 w-full rounded-lg border border-input bg-background ps-8 pe-2 text-footnote outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </label>
       )}
@@ -456,7 +456,7 @@ export function SettingsIndex() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={tSidebar("search")}
-          className="min-h-10 w-full rounded-lg border border-border bg-background ps-8 pe-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="min-h-10 w-full rounded-lg border border-input bg-background ps-8 pe-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
       </label>
       {visibleGroups.map((group) => (

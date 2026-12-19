@@ -123,7 +123,7 @@ export function TrackersView() {
             <label className="space-y-1.5 text-sm font-medium sm:col-span-1">
               {t("dimension")}
               <select
-                className="min-h-11 w-full rounded-lg border border-border bg-card px-2 text-sm"
+                className="min-h-11 w-full rounded-lg border border-input bg-card px-2 text-sm"
                 value={draft.dimension ?? "category"}
                 onChange={(e) =>
                   setDraft({

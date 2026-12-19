@@ -178,7 +178,7 @@ export function DashboardBoard({
                   </Button>
                   <select
                     aria-label={t("width")}
-                    className="min-h-10 rounded-lg border border-border bg-card px-2 text-sm"
+                    className="min-h-10 rounded-lg border border-input bg-card px-2 text-sm"
                     value={homeTileWidth(prefs, id)}
                     onChange={(event) => setTileWidth(id, event.target.value as HomeTileWidth)}
                   >

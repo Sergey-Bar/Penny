@@ -115,7 +115,7 @@ export function BudgetHistoryCard() {
                         rule: e.target.value as RolloverRule,
                       })
                     }
-                    className="h-9 rounded-md border border-border bg-background px-2 text-sm"
+                    className="h-9 rounded-md border border-input bg-background px-2 text-sm"
                   >
                     {ROLLOVER_RULES.map((rule) => (
                       <option key={rule} value={rule}>

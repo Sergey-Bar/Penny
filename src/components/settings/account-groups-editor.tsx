@@ -73,7 +73,7 @@ export function AccountGroupsEditor() {
                       aria-label={t("moveLabel", { name: item.name })}
                       value={g.key}
                       onChange={(e) => move(item.id, e.target.value as AccountGroupKey, natural)}
-                      className="h-9 rounded-lg border border-border bg-background px-2 text-sm focus-visible:outline-2 focus-visible:outline-ring"
+                      className="h-9 rounded-lg border border-input bg-background px-2 text-sm focus-visible:outline-2 focus-visible:outline-ring"
                     >
                       {ACCOUNT_GROUPS.filter((k) => k !== "liabilities").map((k) => (
                         <option key={k} value={k}>

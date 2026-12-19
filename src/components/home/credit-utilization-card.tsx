@@ -91,7 +91,7 @@ export function CreditUtilization() {
                         step="100"
                         defaultValue={r.limit ?? ""}
                         aria-label={t("limitFor", { name: r.label })}
-                        className="h-11 w-24 rounded-md border border-border bg-background px-2 text-sm tabular-nums focus-visible:outline-2 focus-visible:outline-ring"
+                        className="h-11 w-24 rounded-md border border-input bg-background px-2 text-sm tabular-nums focus-visible:outline-2 focus-visible:outline-ring"
                       />
                       <button
                         type="submit"

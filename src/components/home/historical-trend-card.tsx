@@ -44,7 +44,13 @@ export function HistoricalTrendCard({ data }: Props) {
           </div>
         </div>
 
-        <BarChart data={data} max={max} hoverIdx={hoverIdx} onHover={setHoverIdx} />
+        <BarChart
+          data={data}
+          max={max}
+          hoverIdx={hoverIdx}
+          onHover={setHoverIdx}
+          label={t("last8Months")}
+        />
       </div>
     </CardShell>
   );
@@ -55,11 +61,13 @@ function BarChart({
   max,
   hoverIdx,
   onHover,
+  label,
 }: {
   data: HomeHistoricalTrendPoint[];
   max: number;
   hoverIdx: number | null;
   onHover: (i: number | null) => void;
+  label: string;
 }) {
   const labelLocale = useLocale();
   const width = 100;
@@ -70,7 +78,14 @@ function BarChart({
 
   return (
     <div className="flex flex-col gap-2" onMouseLeave={() => onHover(null)}>
-      <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" className="h-24 w-full">
+      {/* A group, not one image: each bar is its own labelled, focusable value (keyboard, tap, screen reader). */}
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        preserveAspectRatio="none"
+        className="h-24 w-full"
+        role="group"
+        aria-label={label}
+      >
         {data.map((d, i) => {
           const h = max > 0 ? (d.total / max) * (height - 2) : 0;
           const x = i * barWidth + barGap;
@@ -87,14 +102,24 @@ function BarChart({
               fill="currentColor"
               opacity={opacity}
               rx={0.6}
-              className="cursor-pointer text-chart-1 transition-opacity"
+              className="cursor-pointer text-chart-1 transition-opacity focus-visible:outline-2 focus-visible:outline-ring"
+              role="img"
+              aria-label={`${monthName(d.month, labelLocale)} ${formatCurrency(d.total)}`}
+              tabIndex={0}
               onMouseEnter={() => onHover(i)}
+              onFocus={() => onHover(i)}
+              onBlur={() => onHover(null)}
+              onClick={() => onHover(i)}
             />
           );
         })}
       </svg>
       {/* The SVG ignores dir, so the labels run left to right with it. */}
-      <div dir="ltr" className="flex justify-between text-xs text-muted-foreground tabular-nums">
+      <div
+        dir="ltr"
+        className="flex justify-between text-xs text-muted-foreground tabular-nums"
+        aria-hidden
+      >
         {data.map((d) => (
           <span key={d.month} className={d.isCurrent ? "font-medium text-foreground" : ""}>
             {monthName(d.month, labelLocale)}

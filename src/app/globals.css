@@ -548,6 +548,10 @@ details[open]::details-content { block-size: auto; opacity: 1; }
   .tap-target { position: relative; }
   .tap-target::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%; }
   select:not([multiple]) { min-height: 44px; }
+  /* iOS zooms the page into any field under 16px. Fields sized larger on purpose keep their size. */
+  :is(input, select, textarea):not([class*="text-lg"], [class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-5xl"], [class*="text-display"], [class*="text-title"], [class*="text-headline"]) {
+    font-size: max(16px, 1em);
+  }
   /* A fold's heading line is tall enough for a finger. */
   summary { padding-block: 0.75rem; }
 }

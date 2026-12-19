@@ -2,7 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { CardShell } from "@/components/home/card-shell";
+import { CardShell, CardSkeleton } from "@/components/home/card-shell";
+import { QueryState } from "@/components/ui/data-state";
 import { getBalanceForecast } from "@/lib/api";
 import { shekels } from "@/lib/money";
 import { useGentle } from "@/hooks/use-gentle";
@@ -14,6 +15,15 @@ export function BalanceForecastCard() {
   const gentle = useGentle();
   const query = useQuery({ queryKey: ["balance-forecast"], queryFn: getBalanceForecast });
   const f = query.data?.forecast;
+  if (query.isPending) return <CardSkeleton label={t("forecastTitle")} height={128} />;
+  if (query.isError)
+    return (
+      <CardShell label={t("forecastTitle")}>
+        <QueryState bare error onRetry={() => void query.refetch()}>
+          {null}
+        </QueryState>
+      </CardShell>
+    );
   if (!f) return null;
 
   const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" });

@@ -48,7 +48,7 @@ export function PetCustomizer() {
             const v = draft.name.trim();
             if (v !== plan.pet.name) save({ ...draft, name: v });
           }}
-          className="min-h-11 w-full rounded-lg border border-border bg-background px-3"
+          className="min-h-11 w-full rounded-lg border border-input bg-background px-3"
         />
       </label>
       <div className="space-y-2">
@@ -88,7 +88,7 @@ export function PetCustomizer() {
               onBlur={() => {
                 if (draft.color !== plan.pet.color) save(draft);
               }}
-              className="size-11 cursor-pointer rounded-full border border-border bg-transparent"
+              className="size-11 cursor-pointer rounded-full border border-input bg-transparent"
             />
             {t("colorCustom")}
           </label>
@@ -190,7 +190,7 @@ export function PipPicker({
               type="color"
               value={value.color || DEFAULT_PET_COLOR}
               onChange={(e) => onChange({ ...value, color: e.target.value })}
-              className="size-11 cursor-pointer rounded-full border border-border bg-transparent"
+              className="size-11 cursor-pointer rounded-full border border-input bg-transparent"
             />
             {t("colorCustom")}
           </label>

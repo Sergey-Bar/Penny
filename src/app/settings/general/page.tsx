@@ -472,7 +472,7 @@ function TransactionDefaultsCard() {
           value={value}
           onChange={(e) => save(e.target.value)}
           disabled={!pref.isFetched}
-          className="h-10 min-w-48 rounded-lg border border-border bg-background px-2 text-sm focus-visible:outline-2 focus-visible:outline-ring"
+          className="h-10 min-w-48 rounded-lg border border-input bg-background px-2 text-sm focus-visible:outline-2 focus-visible:outline-ring"
         >
           <option value="cash">{t("defaultAccountCash")}</option>
           {accounts.map((a) => (
