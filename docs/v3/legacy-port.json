@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-18",
+  "updated": "2026-12-19",
   "baselineFiles": 243,
   "domains": {
     "recap": {
@@ -170,12 +170,9 @@
         "src/app/api/flow-matches/route.ts",
         "src/app/api/home/route.ts",
         "src/app/api/insights/recurring/review/route.ts",
-        "src/app/api/overdraft/route.ts",
         "src/app/api/overview/route.ts",
-        "src/app/api/pivot/route.ts",
         "src/app/api/quick-add/route.ts",
         "src/app/api/reconciliation/route.ts",
-        "src/app/api/reports/net-worth-drivers/route.ts",
         "src/app/api/savings-done/route.ts",
         "src/app/api/spend-change/route.ts",
         "src/app/api/suggestions/route.ts",
@@ -211,8 +208,27 @@
         "src/server/lib/home-cache.ts"
       ]
     },
-    "connections": {
+    "reports": {
       "order": 12,
+      "status": "ported",
+      "surfaces": [
+        "src/app/api/v3/pivot/route.ts",
+        "src/app/api/v3/overdraft/route.ts",
+        "src/app/api/v3/reports/net-worth-drivers/route.ts",
+        "src/lib/api/v3-reports.ts",
+        "packages/db/src/repositories/reports.ts",
+        "packages/core/src/pivot.ts",
+        "packages/core/src/overdraft.ts",
+        "packages/core/src/net-worth-drivers.ts"
+      ],
+      "files": [
+        "src/app/api/overdraft/route.ts",
+        "src/app/api/pivot/route.ts",
+        "src/app/api/reports/net-worth-drivers/route.ts"
+      ]
+    },
+    "connections": {
+      "order": 13,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -242,7 +258,7 @@
       ]
     },
     "import": {
-      "order": 13,
+      "order": 14,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -276,7 +292,7 @@
       ]
     },
     "documents": {
-      "order": 14,
+      "order": 15,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -287,7 +303,7 @@
       ]
     },
     "pension-insurance-investments": {
-      "order": 15,
+      "order": 16,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -315,7 +331,7 @@
       ]
     },
     "household": {
-      "order": 16,
+      "order": 17,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -333,7 +349,7 @@
       ]
     },
     "tax-rights": {
-      "order": 17,
+      "order": 18,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -345,7 +361,7 @@
       ]
     },
     "ai-mcp": {
-      "order": 18,
+      "order": 19,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -368,7 +384,7 @@
       ]
     },
     "platform-support": {
-      "order": 19,
+      "order": 20,
       "status": "pending",
       "surfaces": [],
       "files": [
