@@ -1,5 +1,6 @@
 ﻿import { getTranslations } from "next-intl/server";
 import { getHouseholdSummary } from "@penny/db";
+import { pageWorkspaceId } from "@/server/v3/page-workspace";
 import { v3Database } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +16,7 @@ export default async function V3HouseholdPage() {
         <p className="text-sm text-muted-foreground">{t("setupTitle")}</p>
       </div>
     );
-  const household = await getHouseholdSummary(db, process.env.PENNY_WORKSPACE_ID ?? "1");
+  const household = await getHouseholdSummary(db, await pageWorkspaceId());
   return (
     <div className="space-y-6">
       <div>

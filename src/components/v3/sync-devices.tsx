@@ -98,7 +98,7 @@ export function SyncDevices({
           <label className="grid gap-1 text-sm">
             <span className="text-muted-foreground">{t("name")}</span>
             <input
-              className="w-48 rounded-xl border border-border bg-background px-3 py-2"
+              className="w-48 rounded-xl border border-input bg-background px-3 py-2"
               value={name}
               maxLength={80}
               onChange={(event) => setName(event.target.value)}
@@ -107,7 +107,7 @@ export function SyncDevices({
           <label className="grid gap-1 text-sm">
             <span className="text-muted-foreground">{t("platform")}</span>
             <select
-              className="rounded-xl border border-border bg-background px-3 py-2"
+              className="rounded-xl border border-input bg-background px-3 py-2"
               value={platform}
               onChange={(event) => setPlatform(event.target.value as Platform)}
             >
@@ -132,7 +132,7 @@ export function SyncDevices({
                 readOnly
                 value={paired.token}
                 aria-label={t("tokenTitle")}
-                className="min-w-0 flex-1 rounded-xl border border-border bg-background px-3 py-2 font-mono text-xs"
+                className="min-w-0 flex-1 rounded-xl border border-input bg-background px-3 py-2 font-mono text-xs"
               />
               <Button size="sm" variant="outline" onClick={() => void copy()}>
                 <Copy className="size-4" aria-hidden />

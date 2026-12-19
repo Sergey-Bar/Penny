@@ -3,8 +3,17 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
+import { QueryState } from "@/components/ui/data-state";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,6 +30,7 @@ const selectClass = "h-11 w-full rounded-md border border-input bg-background px
 
 export function CategoriesManager() {
   const t = useTranslations("v3Categories");
+  const tCommon = useTranslations("common");
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: ["v3-categories"], queryFn: listCategories });
   const [name, setName] = useState("");
@@ -29,6 +39,7 @@ export function CategoriesManager() {
   const [editing, setEditing] = useState<number | null>(null);
   const [editName, setEditName] = useState("");
   const [editParent, setEditParent] = useState("");
+  const [confirmDelete, setConfirmDelete] = useState<Category | null>(null);
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["v3-categories"] });
 
   const create = useMutation({
@@ -67,6 +78,7 @@ export function CategoriesManager() {
   const remove = useMutation({
     mutationFn: (id: number) => deleteCategory(id),
     onSuccess: () => {
+      setConfirmDelete(null);
       void refresh();
       toast.success(t("deleted"));
     },
@@ -95,7 +107,7 @@ export function CategoriesManager() {
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            if (name.trim()) create.mutate();
+            if (name.trim() && !create.isPending) create.mutate();
           }}
           className="grid gap-3 sm:grid-cols-4"
         >
@@ -140,7 +152,13 @@ export function CategoriesManager() {
             </select>
           </div>
           <div className="sm:col-span-4">
-            <IconButton showLabel variant="default" type="submit" label={t("add")}>
+            <IconButton
+              showLabel
+              variant="default"
+              type="submit"
+              label={t("add")}
+              disabled={create.isPending}
+            >
               <Plus className="size-4" aria-hidden />
             </IconButton>
           </div>
@@ -148,9 +166,14 @@ export function CategoriesManager() {
       </SettingCard>
 
       <SettingCard title={t("title")}>
-        {categories.length === 0 ? (
-          <p className="text-footnote text-muted-foreground">{t("empty")}</p>
-        ) : (
+        <QueryState
+          bare
+          loading={query.isLoading}
+          error={query.isError}
+          onRetry={() => void query.refetch()}
+          empty={categories.length === 0}
+          emptyState={<p className="text-footnote text-muted-foreground">{t("empty")}</p>}
+        >
           <ul className="divide-y divide-border">
             {groups.map((group) => (
               <li key={group.id}>
@@ -177,7 +200,7 @@ export function CategoriesManager() {
                   onName={setEditName}
                   onParent={setEditParent}
                   onToggle={() => toggle.mutate(group)}
-                  onDelete={() => remove.mutate(group.id)}
+                  onDelete={() => setConfirmDelete(group)}
                 />
                 {childrenOf(group.id).map((child) => (
                   <Row
@@ -204,14 +227,46 @@ export function CategoriesManager() {
                     onName={setEditName}
                     onParent={setEditParent}
                     onToggle={() => toggle.mutate(child)}
-                    onDelete={() => remove.mutate(child.id)}
+                    onDelete={() => setConfirmDelete(child)}
                   />
                 ))}
               </li>
             ))}
           </ul>
-        )}
+        </QueryState>
       </SettingCard>
+
+      <Dialog
+        open={confirmDelete !== null}
+        onOpenChange={(open) => !open && setConfirmDelete(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {t("confirmDeleteTitle", { name: confirmDelete?.name ?? "" })}
+            </DialogTitle>
+            <DialogDescription>{t("confirmDeleteDescription")}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <IconButton
+              label={tCommon("cancel")}
+              variant="outline"
+              onClick={() => setConfirmDelete(null)}
+            >
+              <X className="size-4" aria-hidden />
+            </IconButton>
+            <IconButton
+              showLabel
+              label={remove.isPending ? tCommon("deleting") : tCommon("delete")}
+              variant="destructive"
+              disabled={remove.isPending}
+              onClick={() => confirmDelete && remove.mutate(confirmDelete.id)}
+            >
+              <Trash2 className="size-4" aria-hidden />
+            </IconButton>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </SectionShell>
   );
 }

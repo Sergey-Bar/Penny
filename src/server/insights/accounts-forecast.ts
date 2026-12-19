@@ -16,9 +16,10 @@ import { cashReserve } from "@/server/db/queries/financial-control";
 import { getPlan } from "@/server/db/queries/plan";
 import { plannedPaymentsForForecast } from "@/server/db/queries/planned";
 import { getWorkspaceSetting, setWorkspaceSetting } from "@/server/db/queries/settings";
-import { israelToday, monthKey } from "@/server/lib/date-utils";
+import { israelDay, israelToday, monthKey } from "@/server/lib/date-utils";
 import { isBankProvider } from "@/server/lib/transfers";
 import { isCardProvider } from "@/server/lib/card-providers";
+import { averagingMonths } from "./anomalies";
 import { loadInsights } from "./data";
 import { forecastCards } from "./forecast";
 import { bankObligations } from "./obligations";
@@ -178,18 +179,36 @@ function incomeByAccount(
 ): Map<string, number> {
   const from = `${monthKey(today, -3)}-01`;
   const to = `${today.slice(0, 7)}-01`;
-  const rows = getDb()
+  const db = getDb();
+  const rows = db
     .prepare(
-      `SELECT account_number AS account, SUM(personal_amount) AS amount FROM v_income_rows
+      `SELECT account_number AS account, substr(date, 1, 7) AS month, SUM(personal_amount) AS amount
+       FROM v_income_rows
        WHERE workspace_id = ?
          AND date >= ? AND date < ?
-       GROUP BY account_number`,
+       GROUP BY account_number, month`,
     )
-    .all(workspaceId, from, to) as { account: string; amount: number }[];
-  const bankSet = new Set(banks.map((b) => b.account));
+    .all(workspaceId, from, to) as { account: string; month: string; amount: number }[];
+  // Each account's first synced day: months before it, or cut by it, are not history to average over.
+  const firstDays = new Map(
+    (
+      db
+        .prepare(
+          `SELECT account_number AS account, MIN(date) AS first FROM transactions
+           WHERE workspace_id = ? AND deleted_at IS NULL GROUP BY account_number`,
+        )
+        .all(workspaceId) as { account: string; first: string }[]
+    ).map((r) => [r.account, israelDay(r.first)]),
+  );
+  const prior = [-1, -2, -3].map((s) => monthKey(today, s));
   const out = new Map<string, number>();
-  for (const r of rows)
-    if (bankSet.has(r.account) && r.amount > 0) out.set(r.account, r.amount / 3);
+  for (const { account } of banks) {
+    const covered = averagingMonths(prior, firstDays.get(account));
+    const total = rows
+      .filter((r) => r.account === account && covered.includes(r.month))
+      .reduce((sum, r) => sum + r.amount, 0);
+    if (total > 0) out.set(account, total / covered.length);
+  }
   return out;
 }
 

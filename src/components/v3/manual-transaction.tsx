@@ -12,6 +12,7 @@ import {
 } from "@/lib/api/v3";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { parseAmount } from "@/lib/quick-add";
 
 function todayInIsrael(): string {
   return new Intl.DateTimeFormat("en-CA", {
@@ -47,11 +48,15 @@ export function ManualTransactionForm({
   const accounts = useQuery({ queryKey: ["v3-accounts"], queryFn: getV3Accounts });
   const categories = useQuery({ queryKey: ["categories", "v3"], queryFn: getV3Categories });
   const accountNumber = account || (accounts.data?.[0]?.number ?? "");
-  const canSubmit =
-    Boolean(accountNumber) &&
-    description.trim().length > 0 &&
-    /^\d+(?:\.\d{1,2})?$/.test(amount) &&
-    Number(amount) > 0;
+  // "1,200" and "12,5" are fine; the API takes a plain decimal string with up to two places.
+  const parsed = parseAmount(amount);
+  const normalized = parsed === null ? "" : String(parsed);
+  const amountOk =
+    /^\d+(?:\.\d{1,2})?$/.test(normalized) &&
+    Number(normalized) > 0 &&
+    Number(normalized) <= 10_000_000;
+  const amountInvalid = amount.trim() !== "" && !amountOk;
+  const canSubmit = Boolean(accountNumber) && description.trim().length > 0 && amountOk;
 
   const submit = async () => {
     if (!canSubmit || submitting) return;
@@ -61,7 +66,7 @@ export function ManualTransactionForm({
         accountNumber,
         date,
         description: description.trim(),
-        amount,
+        amount: normalized,
         kind,
         categoryId: categoryId ? Number(categoryId) : null,
       });
@@ -111,10 +116,18 @@ export function ManualTransactionForm({
           <span>{t("amount")}</span>
           <Input
             inputMode="decimal"
+            dir="ltr"
             value={amount}
             placeholder="0.00"
+            aria-invalid={amountInvalid}
+            aria-describedby={amountInvalid ? "v3-manual-amount-error" : undefined}
             onChange={(event) => setAmount(event.target.value)}
           />
+          {amountInvalid && (
+            <span id="v3-manual-amount-error" className="text-destructive" role="alert">
+              {t("invalidAmount")}
+            </span>
+          )}
         </label>
         <label className="grid gap-1 text-xs font-medium text-muted-foreground">
           <span>{t("type")}</span>

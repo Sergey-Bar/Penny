@@ -106,7 +106,7 @@ export function TagChips({
               }
             }}
             onBlur={add}
-            className="h-6 w-32 rounded-full border border-border bg-background px-2 text-xs focus-visible:outline-2 focus-visible:outline-ring"
+            className="h-6 w-32 rounded-full border border-input bg-background px-2 text-xs focus-visible:outline-2 focus-visible:outline-ring"
           />
           <datalist id={listId}>
             {allTags

@@ -62,7 +62,7 @@ open in `docs/qa/v3.0-release.md`.
   delete/link/unlink/reject/match in workspace transactions with one audit row each;
   `/api/v3/planned`, `/api/v3/planned/[id]`, `/api/v3/planned/act` and `/v3/planned` are live, and
   `tests/v3/planned.test.ts` proves payload parity plus every mutation. The parser left the legacy
-  register, which is now 243 files at `docs/v3/legacy-port.json`; `npm run check:legacy-port` keeps
+  register, which is now 245 files at `docs/v3/legacy-port.json`; `npm run check:legacy-port` keeps
   it shrinking.
 - **Legacy port (Rules):** `packages/db/src/repositories/rules.ts` serves the rule list and preview
   and writes create/delete/apply/undo plus excluded-merchant deletion in workspace transactions,
@@ -115,7 +115,7 @@ open in `docs/qa/v3.0-release.md`.
 The v3 core path runs on PostgreSQL: `/api/v3/*` and every `/v3` hub read Postgres (Today, Money,
 Plan, Wealth, Obligations, Household, Pip), transaction/category writes use Postgres with audit, and
 a fresh install seeds a household plus 63 categories. The remaining port is the legacy v2.2 route
-surface registered in `docs/v3/legacy-port.md`: 243 source files after the Planned port (244 at the
+surface registered in `docs/v3/legacy-port.md`: 245 source files after the phase 1 data-safety additions (244 at the
 2026-12-17 re-baseline), with Recap, Planned, Rules, Categories, Preferences, Payees, Currencies and
 Settings, Reports, Summary widgets and Transaction reads ported (`packages/db/src/repositories/recap.ts` + `planned.ts` + `rules.ts` +
 `categories.ts` + `preferences.ts` + `payees.ts` + `currencies.ts` + `settings.ts` + `reports.ts` +

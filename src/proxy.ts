@@ -58,6 +58,8 @@ export function proxy(request: NextRequest) {
   const nonce = crypto.randomUUID().replace(/-/g, "");
   const csp = contentSecurityPolicy(nonce, pathname === "/_global-error");
   const requestHeaders = new Headers(request.headers);
+  // Only the proxy names the signed-in user; a client-sent value would be trusted as the audit actor.
+  requestHeaders.delete("x-penny-user");
   requestHeaders.set("x-request-id", requestId);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
@@ -170,9 +172,8 @@ export function proxy(request: NextRequest) {
       const role = ws && Number.isSafeInteger(ws) ? membership(user, ws) : null;
       if (
         !user.isAdmin &&
-        (path === "/api/v3/data/wipe" ||
-          (path !== "/api/workspaces" &&
-            (!role || !allowedMemberRoute(path, request.method, role))))
+        path !== "/api/workspaces" &&
+        (!role || !allowedMemberRoute(path, request.method, role))
       )
         return finish(NextResponse.json({ error: "workspace-access-denied" }, { status: 403 }));
       if (!user.isAdmin && path === "/api/workspaces" && request.method !== "GET")

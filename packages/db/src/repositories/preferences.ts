@@ -94,13 +94,16 @@ export async function setPreference(
     );
     if ((old?.revision ?? 0) !== expectedRevision) throw new PreferenceError("conflict");
     const revision = expectedRevision + 1;
-    await tx.query(
+    // Re-checked under the row lock: two writers with the same expected revision cannot both win.
+    const written = await tx.query(
       `INSERT INTO synced_preferences (workspace_id, profile, key, value, revision)
        VALUES ($1, $2, $3, $4, $5)
        ON CONFLICT (workspace_id, profile, key)
-       DO UPDATE SET value = excluded.value, revision = excluded.revision, updated_at = now()`,
-      [workspaceId, profile, key, serialized, revision],
+       DO UPDATE SET value = excluded.value, revision = excluded.revision, updated_at = now()
+       WHERE synced_preferences.revision = $6`,
+      [workspaceId, profile, key, serialized, revision, expectedRevision],
     );
+    if (written.rowCount !== 1) throw new PreferenceError("conflict");
     await tx.query(
       `INSERT INTO audit_log (workspace_id, actor, action, entity_type, entity_id, before_json, after_json)
        VALUES ($1, 'user', 'preference.set', 'synced_preferences', $2, $3, $4)`,

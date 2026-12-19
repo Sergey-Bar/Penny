@@ -47,6 +47,14 @@ function assertDevice(principal: DevicePrincipal, deviceId: string): void {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * Serializes every sync_changes writer in a workspace until commit. `seq` is taken at INSERT but
+ * becomes visible at COMMIT, so without this a puller could advance past a seq that commits later.
+ */
+async function lockWorkspaceSync(tx: SqlClient, workspaceId: string): Promise<void> {
+  await tx.query("SELECT pg_advisory_xact_lock(hashtextextended('sync:' || $1, 0))", [workspaceId]);
+}
+
 function iso(value: Date | string): string {
   return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
 }
@@ -107,12 +115,9 @@ export async function pushChanges(
 
   return withWorkspace(client, workspaceId, async (tx) => {
     const results: SyncPushResponse["results"] = [];
-    let cursor = "0";
+    for (const change of parsed.data.changes) validateSyncChange(change);
+    await lockWorkspaceSync(tx, workspaceId);
     for (const change of parsed.data.changes) {
-      validateSyncChange(change);
-      await tx.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [
-        `${workspaceId}:${change.entityType}:${change.entityId}`,
-      ]);
       const existing = await tx.get<ExistingResult>(
         `SELECT seq::text AS seq, result, conflict_id
            FROM sync_changes
@@ -126,7 +131,6 @@ export async function pushChanges(
           seq: existing.seq,
           conflictId: existing.conflict_id ?? undefined,
         });
-        cursor = existing.seq;
         continue;
       }
 
@@ -174,14 +178,13 @@ export async function pushChanges(
           status: "applied",
           seq: inserted.seq,
         });
-        cursor = inserted.seq;
         continue;
       }
 
       const conflict = await tx.get<{ id: string }>(
         `INSERT INTO sync_conflicts
-           (workspace_id, device_id, entity_type, entity_id, base_version, server_version, payload, reason)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+           (workspace_id, device_id, entity_type, entity_id, base_version, server_version, op, payload, reason)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
          RETURNING id`,
         [
           workspaceId,
@@ -190,6 +193,7 @@ export async function pushChanges(
           change.entityId,
           change.baseVersion,
           serverVersion,
+          change.op,
           change.payload === null ? null : JSON.stringify(change.payload),
           conflictReason({
             entityType: change.entityType,
@@ -224,16 +228,16 @@ export async function pushChanges(
         seq: inserted.seq,
         conflictId: conflict.id,
       });
-      cursor = inserted.seq;
     }
 
-    await tx.query(
-      `INSERT INTO sync_cursors (device_id, workspace_id, last_seq, updated_at)
-       VALUES ($1, $2, $3, now())
-       ON CONFLICT (device_id) DO UPDATE SET last_seq = EXCLUDED.last_seq, updated_at = now()`,
-      [principal.deviceId, workspaceId, cursor],
+    // `cursor` is the device's pull position, which a push never moves: its own seq would skip
+    // other devices' changes committed below it. Each result already carries its own `seq`.
+    const pulled = await tx.get<{ last_seq: string }>(
+      `SELECT last_seq::text AS last_seq FROM sync_cursors
+        WHERE workspace_id = $1 AND device_id = $2`,
+      [workspaceId, principal.deviceId],
     );
-    return { results, cursor };
+    return { results, cursor: pulled?.last_seq ?? "0" };
   });
 }
 
@@ -260,7 +264,7 @@ export async function pullChanges(
       `SELECT seq::text AS seq, entity_type, entity_id, version::text AS version, op, payload
          FROM sync_changes
         WHERE workspace_id = $1 AND seq > $2 AND result = 'applied'
-        ORDER BY seq
+        ORDER BY sync_changes.seq -- the bare name would sort by the text alias ("10" < "2")
         LIMIT $3`,
       [principal.workspaceId, parsedCursor, safeLimit + 1],
     );
@@ -366,6 +370,7 @@ export async function resolveWorkspaceConflict(
   }
 
   return withWorkspace(client, workspaceId, async (tx) => {
+    await lockWorkspaceSync(tx, workspaceId);
     const row = await tx.get<ConflictRow>(
       `SELECT id, device_id, entity_type, entity_id, base_version::text AS base_version,
               server_version::text AS server_version, op, payload, reason, status,
@@ -456,14 +461,6 @@ export async function resolveWorkspaceConflict(
           WHERE workspace_id = $1 AND id = $2`,
         [workspaceId, conflictId],
       );
-      if (row.device_id) {
-        await tx.query(
-          `INSERT INTO sync_cursors (device_id, workspace_id, last_seq, updated_at)
-           VALUES ($1, $2, $3, now())
-           ON CONFLICT (device_id) DO UPDATE SET last_seq = EXCLUDED.last_seq, updated_at = now()`,
-          [row.device_id, workspaceId, inserted.seq],
-        );
-      }
       await tx.query(
         `INSERT INTO audit_log
            (workspace_id, actor, action, entity_type, entity_id, before_json, after_json)

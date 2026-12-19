@@ -1416,6 +1416,7 @@
       "backupNone": "No backups yet.",
       "backupListFailed": "The backups could not be loaded.",
       "backupCorrupt": "This backup is damaged and was not restored. Your current data is unchanged.",
+      "backupSyncRunning": "A sync is running. Wait for it to finish, then restore again.",
       "backupLockOn": "The app lock is on. Turn it off in Privacy settings, restore the backup, then turn the lock on again.",
       "exportExcel": "Export Excel",
       "exportJson": "Export JSON",
@@ -8977,7 +8978,10 @@
     "add": "Add tag budget",
     "spentOf": "{spent} of {budget}",
     "remove": "Remove {tag}",
-    "tagAnalysis": "Tag analysis this month"
+    "tagAnalysis": "Tag analysis this month",
+    "tagRequired": "Enter a tag",
+    "invalidAmount": "Enter a monthly amount above 0",
+    "duplicateTag": "This tag already has a budget"
   },
   "portfolioAnalytics": {
     "title": "Portfolio analytics",
@@ -9477,7 +9481,8 @@
     "confirmLabel": "Type delete to confirm",
     "confirmHint": "This cannot be undone. Export first if you need a copy.",
     "wipeButton": "Delete data",
-    "confirmError": "The confirmation did not match. Nothing was deleted."
+    "confirmError": "The confirmation did not match. Nothing was deleted.",
+    "forbiddenError": "Only a household admin can delete data."
   },
   "v3Devices": {
     "title": "Paired devices",
@@ -9578,7 +9583,9 @@
     "empty": "No categories yet.",
     "saved": "Category saved",
     "deleted": "Category deleted",
-    "failed": "Could not save the category"
+    "failed": "Could not save the category",
+    "confirmDeleteTitle": "Delete {name}?",
+    "confirmDeleteDescription": "Its transactions stay but lose this category. This can't be undone."
   },
   "v3Recap": {
     "title": "Monthly recap",
@@ -9636,6 +9643,7 @@
     "amount": "Monthly amount",
     "add": "Set budget",
     "created": "Budget saved",
-    "failed": "Could not save the budget"
+    "failed": "Could not save the budget",
+    "invalidAmount": "Enter an amount above 0"
   }
 }

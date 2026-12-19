@@ -44,6 +44,7 @@ import {
   type CategoryDetail,
 } from "@/lib/api";
 import { formatCurrency, formatDate } from "@/lib/formatters";
+import { formatMoney } from "@/lib/money";
 import { Switch } from "@/components/ui/switch";
 import { BudgetStat, ChildrenBreakdownSection, NeedsReviewSection } from "./budget-detail-sections";
 import { shade, tint } from "./budget-detail-colors";
@@ -262,7 +263,7 @@ function DetailContent({ data }: { data: CategoryDetail }) {
             <CardLabel>{tb("vsLastMonth")}</CardLabel>
             <div className="mt-1 font-semibold text-2xl tabular-nums">
               {data.prevSpent > 0
-                ? `${data.spent - data.prevSpent >= 0 ? "+" : "-"}${formatCurrency(Math.abs(data.spent - data.prevSpent))}`
+                ? formatMoney(data.spent - data.prevSpent, { sign: "always", digits: 2 })
                 : "—"}
             </div>
             <div className="mt-0.5 text-xs text-muted-foreground">

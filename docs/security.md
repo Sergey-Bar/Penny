@@ -4,7 +4,7 @@ Scope: a single-user, local-first app with two runtimes. The v3 runtime is Next.
 127.0.0.1 or an operator host, PostgreSQL 17 as the primary database, `@penny/db` with workspace
 RLS, credentials encrypted as application-level envelopes, and the key in the OS keychain or an
 owner-only file. The v2.2 runtime is the synchronous SQLite/SQLCipher layer that still serves the
-legacy files registered in `docs/v3/legacy-port.md` (243 after the Planned port) and stays
+legacy files registered in `docs/v3/legacy-port.md` (245 after the phase 1 data-safety additions) and stays
 the rollback path. Bank scraping through Puppeteer, optional
 Telegram, AI and phone access are shared. Attackers considered: a hostile website open in the same
 browser, another device on the LAN, malware or a person with read access to the disk or a backup, a

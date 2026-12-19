@@ -7,6 +7,7 @@ import { readBoundedFormData } from "@/server/lib/import/request";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
 import { auditWorkspaceAction } from "@/server/audit/actions";
+import { tryAcquireSync } from "@/server/sync/lock";
 
 const MAX_BACKUP_BYTES = 128 * 1024 * 1024;
 
@@ -29,6 +30,19 @@ export const POST = handle("backup/restore", async (request: Request) => {
     return NextResponse.json({ error: "weakPassphrase" }, { status: 400 });
   const refused = await lockReauth(form.get("secret"));
   if (refused) return refused;
+  // A bank scrape still running would write into the restored database. A damaged database whose
+  // lock table cannot be read must still be replaceable, and no sync can take the lock there either.
+  let releaseSync: (() => void) | null;
+  try {
+    releaseSync = tryAcquireSync("manual");
+  } catch {
+    releaseSync = () => {};
+  }
+  if (!releaseSync)
+    return NextResponse.json(
+      { error: "syncRunning", message: "A sync is running. Restore again when it finishes." },
+      { status: 409 },
+    );
   try {
     const result = applyBackup(Buffer.from(await file.arrayBuffer()), passphrase);
     auditWorkspaceAction(workspaceId, "backup.restore", "restored");
@@ -38,5 +52,7 @@ export const POST = handle("backup/restore", async (request: Request) => {
     if (code === "restoreFailed") logError("backup/restore", e);
     const status = code === "badPassphrase" ? 401 : code === "corruptRestore" ? 422 : 400;
     return NextResponse.json({ error: code }, { status });
+  } finally {
+    releaseSync();
   }
 });

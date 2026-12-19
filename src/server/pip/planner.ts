@@ -34,6 +34,16 @@ function spendingPeriod(
   const previous = previousBudgetPeriod(input.workspaceId, input.today);
   if (has(question, ["last month", "previous month", "חודש שעבר", "החודש שעבר"]))
     return { from: previous.from, to: previous.to, label: previous.label };
+  // The Israeli week starts on Sunday.
+  const sunday = addDays(input.today, -new Date(`${input.today}T12:00:00Z`).getUTCDay());
+  if (has(question, ["last week", "previous week", "שבוע שעבר"]))
+    return {
+      from: addDays(sunday, -7),
+      to: addDays(sunday, -1),
+      label: input.locale === "he" ? "שבוע שעבר" : "last week",
+    };
+  if (has(question, ["this week", "השבוע"]))
+    return { from: sunday, to: input.today, label: input.locale === "he" ? "השבוע" : "this week" };
   if (has(question, ["last 3 months", "3 months", "three months", "3 חודשים", "שלושה חודשים"]))
     return {
       from: addDays(current.to, -90),
@@ -63,17 +73,43 @@ function findCategory(question: string, names: string[]): string | undefined {
     .find((name) => lower.includes(name.toLowerCase()));
 }
 
+const MONTHLY_WORDS = [
+  "monthly",
+  "a month",
+  "per month",
+  "every month",
+  "בחודש",
+  "לחודש",
+  "כל חודש",
+];
+
+/** Amounts in the text, with "25 אלף", "1.2 מיליון", "25k" and "1.2m" scaled; percentages and durations skipped. */
+function extractAmounts(text: string): { value: number; monthly: boolean }[] {
+  const out: { value: number; monthly: boolean }[] = [];
+  const re = /(\d[\d,]*(?:\.\d+)?)\s*(אלף|מיליון|מליון|thousand|million|k\b|m\b)?/gi;
+  for (const match of text.matchAll(re)) {
+    const rest = text.slice(match.index! + match[0].length);
+    if (/^\s*(?:%|years?\b|yrs?\b|שנים|שנה)/i.test(rest)) continue;
+    const unit = match[2]
+      ? /^(?:מיליון|מליון|million|m)$/i.test(match[2])
+        ? 1_000_000
+        : 1_000
+      : 1;
+    const value = Number(match[1].replace(/,/g, "")) * unit;
+    // "1,000 monthly" / "500 ש\"ח בחודש": the amount right before a monthly word is a deposit.
+    const monthly = MONTHLY_WORDS.some((word) =>
+      new RegExp(`^\\s*(?:₪|ש["״]?ח|shekels?|nis|ils)?\\s*${word}`, "i").test(rest),
+    );
+    if (Number.isFinite(value) && value > 0) out.push({ value, monthly });
+  }
+  return out;
+}
+
 function extractAmount(text: string): number | null {
   // A loan question contains several numbers: the principal, the term and the rate. Keep the
   // largest number that is not a percentage or a duration, so "25 שנה של 1,200,000" is 1,200,000.
-  let best: number | null = null;
-  for (const match of text.matchAll(/\d[\d,]*(?:\.\d+)?/g)) {
-    const rest = text.slice(match.index! + match[0].length);
-    if (/^\s*(?:%|years?\b|yrs?\b|שנים|שנה)/i.test(rest)) continue;
-    const value = Number(match[0].replace(/,/g, ""));
-    if (Number.isFinite(value) && value > 0 && (best === null || value > best)) best = value;
-  }
-  return best;
+  const values = extractAmounts(text).map((a) => a.value);
+  return values.length ? Math.max(...values) : null;
 }
 
 function extractPercent(text: string): number | null {
@@ -139,8 +175,7 @@ function calculatorPlan(input: PlanInput, question: string): PipToolPlan | null 
       args: {
         name: "retirement_gap",
         monthlySpend: amount ?? 12_000,
-        currentSavings: 0,
-        monthlySaving: 0,
+        // currentSavings and monthlySaving are left out: the tool fills them from the household's data.
         annualReturnPct: 5,
         withdrawalRatePct: 4,
       },
@@ -160,20 +195,24 @@ function calculatorPlan(input: PlanInput, question: string): PipToolPlan | null 
         },
       };
     }
+    // "10,000 and 500 a month": the amount before the monthly word is the deposit, the largest other one the start.
+    const amounts = extractAmounts(question);
+    const deposit =
+      amounts.find((a) => a.monthly) ??
+      (amounts.length === 1 && has(question, MONTHLY_WORDS) ? amounts[0] : undefined);
+    const lumps = amounts.filter((a) => a !== deposit).map((a) => a.value);
     return {
       name: "calculator.run",
       args: {
         name: "compound",
-        initial: amount ?? 0,
-        monthly: has(question, ["monthly", "a month", "per month", "בחודש", "לחודש"])
-          ? (amount ?? 0)
-          : 0,
+        initial: lumps.length ? Math.max(...lumps) : 0,
+        monthly: deposit?.value ?? 0,
         years: years ?? 10,
         annualReturnPct: percent ?? 6,
       },
     };
   }
-  if (has(question, ["net", "נטו"]) && amount)
+  if (/\bnet\b(?!\s+worth)|נטו/.test(question) && amount)
     return {
       name: "calculator.run",
       args: { name: "gross_net", gross: amount, sex: "man", extraPoints: 0 },
@@ -194,10 +233,18 @@ export function planTools(input: PlanInput): PipToolPlan[] {
   };
   const period = spendingPeriod(input, question);
   const category = findCategory(question, input.categoryNames);
+  // "ל" only as the prefix of a word ("לשופרסל"), not inside one ("על") or in "למה", "לי", "לחודש".
   const merchantMatch = original.match(
-    /(?:\bat\s*|\bwith\s*|\bmerchant\s*|אצל\s*|ל\s*)([A-Za-z\u0590-\u05FF][\w\u0590-\u05FF .&'-]{2,40})/,
+    /(?:\bat\s*|\b(?:with|merchant)\s*(?!(?:my|our|your|the|a|an|this|that)\b)|אצל\s*|(?:^|\s)ל-?(?!(?:מה|א|י|ך|ו|ה|נו|כם|הם|הן|פני|אחר|חודש|שנה|שבוע)(?:[\s?.,!]|$)))([A-Za-z\u0590-\u05FF][\w\u0590-\u05FF .&'-]{2,40})/,
   );
-  const merchant = merchantMatch?.[1]?.trim();
+  const merchantText = merchantMatch?.[1]
+    ?.split(/\s+(?:החודש|השבוע|השנה|בחודש|בשבוע|בשנה|this|last|in|during|since)(?:\s|$)/i)[0]
+    .trim();
+  // A "merchant" that is really the matched category ("על מסעדות") would filter every row out.
+  const merchant =
+    merchantText && !(category && merchantText.toLowerCase().includes(category.toLowerCase()))
+      ? merchantText
+      : undefined;
 
   if (has(question, ["afford", "can i buy", "להרשות", "מרשה", "לקנות", "יכול להרשות"])) {
     add("cash.toPayday");

@@ -70,9 +70,8 @@ describe("v3 export and wipe", () => {
   });
 
   afterAll(async () => {
-    const pool = (globalThis as { __pennyV3Db?: SqlClient }).__pennyV3Db;
-    await pool?.close();
-    (globalThis as { __pennyV3Db?: SqlClient }).__pennyV3Db = undefined;
+    const { closeV3Databases } = await import("@/server/v3/db");
+    await closeV3Databases();
     delete process.env.PENNY_DATABASE_URL;
     await client?.close();
     if (dbName) await dropDatabase(postgres.adminUrl, dbName);
@@ -126,6 +125,23 @@ describe("v3 export and wipe", () => {
       }),
     );
     expect(invalid.status).toBe(400);
+  });
+
+  it("deletes nothing when the backup before a wipe fails", async () => {
+    const before = await previewWorkspaceWipe(client, "1");
+    await expect(
+      wipeWorkspaceData(
+        client,
+        "1",
+        { confirm: "delete" },
+        {
+          beforeDelete: () => {
+            throw new Error("pg_dump failed");
+          },
+        },
+      ),
+    ).rejects.toThrow("pg_dump failed");
+    expect((await previewWorkspaceWipe(client, "1")).totalRows).toBe(before.totalRows);
   });
 
   it("wipes the data but keeps the workspace, profiles and categories", async () => {

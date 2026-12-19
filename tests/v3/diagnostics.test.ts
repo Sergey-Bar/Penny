@@ -61,9 +61,8 @@ describe("v3 diagnostics", () => {
   });
 
   afterAll(async () => {
-    const pool = (globalThis as { __pennyV3Db?: SqlClient }).__pennyV3Db;
-    await pool?.close();
-    (globalThis as { __pennyV3Db?: SqlClient }).__pennyV3Db = undefined;
+    const { closeV3Databases } = await import("@/server/v3/db");
+    await closeV3Databases();
     delete process.env.PENNY_DATABASE_URL;
     await client?.close();
     if (dbName) await dropDatabase(postgres.adminUrl, dbName);
@@ -74,10 +73,10 @@ describe("v3 diagnostics", () => {
     const bundle = await collectDiagnostics(client, "1", { version: "test", actor: "tester" });
     expect(bundle.format).toBe("penny-diagnostics-v1");
     expect(bundle.schema).toMatchObject({
-      migrations: 11,
+      migrations: 12,
       tables: 129,
-      policies: 102,
-      lastMigration: "0011_sync_conflict_op.sql",
+      policies: 112,
+      lastMigration: "0012_child_table_rls.sql",
     });
     expect(bundle.schema.rlsTables).toBeGreaterThan(0);
     expect(bundle.schema.forcedRlsTables).toBeGreaterThan(0);
@@ -115,6 +114,6 @@ describe("v3 diagnostics", () => {
     expect(response.headers.get("content-disposition")).toContain("penny-diagnostics-");
     const body = (await response.json()) as { format: string; schema: { migrations: number } };
     expect(body.format).toBe("penny-diagnostics-v1");
-    expect(body.schema.migrations).toBe(11);
+    expect(body.schema.migrations).toBe(12);
   });
 });

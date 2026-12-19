@@ -351,8 +351,11 @@ function ReviewPanel({ id }: { id: number }) {
                               row.kind === "income" ? "text-emerald-600" : ""
                             }`}
                           >
-                            {row.kind === "expense" ? "−" : "+"}
-                            {amount(row.amount)}
+                            {shekels(
+                              row.kind === "expense" ? -Math.abs(row.amount) : Math.abs(row.amount),
+                              locale,
+                              "always",
+                            )}
                           </td>
                         </tr>
                       ))}

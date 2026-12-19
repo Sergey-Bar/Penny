@@ -4,6 +4,7 @@ import { getPlanSummary } from "@penny/db";
 import { Money } from "@/components/ui/money";
 import { BudgetForm } from "@/components/v3/budget-form";
 import { GoalForm } from "@/components/v3/goal-form";
+import { pageWorkspaceId } from "@/server/v3/page-workspace";
 import { v3Database } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +21,7 @@ export default async function V3PlanPage() {
       </div>
     );
   const period = monthKey(israelToday());
-  const plan = await getPlanSummary(db, process.env.PENNY_WORKSPACE_ID ?? "1", period);
+  const plan = await getPlanSummary(db, await pageWorkspaceId(), period);
   return (
     <div className="space-y-6">
       <div>

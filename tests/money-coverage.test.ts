@@ -60,11 +60,12 @@ describe("plain number helpers", () => {
     expect(formatNumber(1234.5, "he", 1)).toBe("1,234.5");
   });
 
-  it("formats percentages, including the sign", () => {
-    expect(formatPercent(12.34, "en")).toBe("12.3%");
-    expect(formatPercent(-12.34, "en", 2)).toBe("−12.34%");
-    expect(formatPercent(12.34, "en", 1, "always")).toBe("+12.3%");
-    expect(formatPercent(0, "en", 1, "always")).toBe("0.0%");
+  it("formats percentages, including the sign, inside an LTR isolate", () => {
+    const iso = (text: string) => `\u2066${text}\u2069`;
+    expect(formatPercent(12.34, "en")).toBe(iso("12.3%"));
+    expect(formatPercent(-12.34, "en", 2)).toBe(iso("−12.34%"));
+    expect(formatPercent(12.34, "en", 1, "always")).toBe(iso("+12.3%"));
+    expect(formatPercent(0, "en", 1, "always")).toBe(iso("0.0%"));
   });
 
   it("compacts chart numbers and units in both locales", () => {

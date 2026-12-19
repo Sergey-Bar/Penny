@@ -3,7 +3,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const create = vi.hoisted(() => vi.fn());
 vi.mock("@penny/db", () => ({ createPgClient: create }));
 
-import { requireV3Database, v3Database, v3WorkspaceId } from "@/server/v3/db";
+import {
+  closeV3Databases,
+  requireV3Database,
+  v3Database,
+  v3OwnerDatabase,
+  v3WorkspaceId,
+} from "@/server/v3/db";
 
 const request = (headers: Record<string, string> = {}) =>
   new Request("http://localhost/api/v3/today", { headers });
@@ -11,11 +17,17 @@ const request = (headers: Record<string, string> = {}) =>
 beforeEach(() => {
   create.mockReset();
   delete process.env.PENNY_DATABASE_URL;
+  delete process.env.PENNY_DATABASE_APP_URL;
   delete process.env.PENNY_WORKSPACE_ID;
   delete globalThis.__pennyV3Db;
+  delete globalThis.__pennyV3OwnerDb;
 });
 
 describe("v3 server database helper", () => {
+  it("has no owner client without a URL", () => {
+    expect(v3OwnerDatabase()).toBeNull();
+  });
+
   it("returns null without a URL and creates one cached client with a URL", () => {
     expect(v3Database()).toBeNull();
 
@@ -55,6 +67,26 @@ describe("v3 server database helper", () => {
     v3Database();
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({ max: 8, applicationName: "penny-v3-api" }),
+    );
+  });
+
+  it("prefers the app URL, caches the owner pool and closes both", async () => {
+    process.env.PENNY_DATABASE_URL = "postgres://owner@localhost/penny";
+    process.env.PENNY_DATABASE_APP_URL = "postgres://app@localhost/penny";
+    const app = { get: vi.fn(), close: vi.fn().mockResolvedValue(undefined) };
+    const owner = { get: vi.fn(), close: vi.fn().mockResolvedValue(undefined) };
+    const app2 = { get: vi.fn(), close: vi.fn().mockResolvedValue(undefined) };
+    create.mockReturnValueOnce(app).mockReturnValueOnce(owner).mockReturnValueOnce(app2);
+    expect(v3Database()).toBe(app);
+    expect(v3OwnerDatabase()).toBe(owner);
+    expect(v3OwnerDatabase()).toBe(owner);
+    process.env.PENNY_DATABASE_APP_URL = "postgres://app2@localhost/penny";
+    expect(v3Database()).toBe(app2);
+    await closeV3Databases();
+    expect(app2.close).toHaveBeenCalled();
+    expect(owner.close).toHaveBeenCalled();
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ connectionString: "postgres://owner@localhost/penny", max: 2 }),
     );
   });
 

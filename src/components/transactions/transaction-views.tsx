@@ -122,7 +122,7 @@ export function TransactionViews({
             value={naming}
             onChange={(e) => setNaming(e.target.value)}
             onKeyDown={(e) => e.key === "Escape" && setNaming(null)}
-            className="h-9 w-40 rounded-full border border-border bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring"
+            className="h-9 w-40 rounded-full border border-input bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring"
           />
           <button
             type="submit"

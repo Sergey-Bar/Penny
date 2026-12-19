@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { israelToday } from "@penny/core/dates";
 import { getPlannedPayload, listCategories, listHouseholdMembers } from "@penny/db";
 import { PlannedPage } from "@/components/planned/planned-page";
+import { pageWorkspaceId } from "@/server/v3/page-workspace";
 import { v3Database } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +20,7 @@ export default async function V3PlannedPage() {
       </div>
     );
   }
-  const workspaceId = process.env.PENNY_WORKSPACE_ID ?? "1";
+  const workspaceId = await pageWorkspaceId();
   const [payload, categories, members] = await Promise.all([
     getPlannedPayload(db, workspaceId, {
       today: israelToday(),

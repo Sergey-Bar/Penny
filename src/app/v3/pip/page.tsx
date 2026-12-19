@@ -1,5 +1,6 @@
 ﻿import { getTranslations } from "next-intl/server";
 import { getPipSummary } from "@penny/db";
+import { pageWorkspaceId } from "@/server/v3/page-workspace";
 import { v3Database } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +16,7 @@ export default async function V3PipPage() {
         <p className="text-sm text-muted-foreground">{t("setupTitle")}</p>
       </div>
     );
-  const pip = await getPipSummary(db, process.env.PENNY_WORKSPACE_ID ?? "1");
+  const pip = await getPipSummary(db, await pageWorkspaceId());
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold tracking-tight">{t("pip")}</h1>

@@ -8,6 +8,7 @@ import { israelToday, monthKey } from "@penny/core/dates";
 import { getTodaySummary, listTransactions } from "@penny/db";
 import { DailySpendCard } from "@/components/v3/daily-spend-card";
 import { Money } from "@/components/ui/money";
+import { pageWorkspaceId } from "@/server/v3/page-workspace";
 import { v3Database } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +19,7 @@ export default async function V3TodayPage() {
   if (!db) return <Setup t={t} />;
 
   const today = israelToday();
-  const workspaceId = process.env.PENNY_WORKSPACE_ID ?? "1";
+  const workspaceId = await pageWorkspaceId();
   let summary;
   try {
     summary = await getTodaySummary(db, workspaceId, { from: `${monthKey(today)}-01`, to: today });

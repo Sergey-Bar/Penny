@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { createV3Budget, getV3Categories } from "@/lib/api/v3";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { parseAmount } from "@/lib/quick-add";
 
 export function BudgetForm() {
   const t = useTranslations("budgetForm");
@@ -17,7 +18,12 @@ export function BudgetForm() {
   const [categoryId, setCategoryId] = useState("");
   const [amount, setAmount] = useState("");
   const [saving, setSaving] = useState(false);
-  const valid = Boolean(categoryId) && /^\d+(?:\.\d{1,2})?$/.test(amount) && Number(amount) > 0;
+  // "1,200" is fine; the API takes a plain decimal string with up to two places.
+  const parsed = parseAmount(amount);
+  const normalized = parsed === null ? "" : String(parsed);
+  const amountOk = /^\d+(?:\.\d{1,2})?$/.test(normalized) && Number(normalized) > 0;
+  const amountInvalid = amount.trim() !== "" && !amountOk;
+  const valid = Boolean(categoryId) && amountOk;
 
   const submit = async () => {
     if (!valid || saving) return;
@@ -25,7 +31,7 @@ export function BudgetForm() {
     try {
       const result = await createV3Budget({
         categoryId: Number(categoryId),
-        monthlyAmount: amount,
+        monthlyAmount: normalized,
       });
       toast.success(result.queued ? q("queued") : t("created"));
       setAmount("");
@@ -59,9 +65,17 @@ export function BudgetForm() {
           <span>{t("amount")}</span>
           <Input
             inputMode="decimal"
+            dir="ltr"
             value={amount}
+            aria-invalid={amountInvalid}
+            aria-describedby={amountInvalid ? "v3-budget-amount-error" : undefined}
             onChange={(event) => setAmount(event.target.value)}
           />
+          {amountInvalid && (
+            <span id="v3-budget-amount-error" className="text-destructive" role="alert">
+              {t("invalidAmount")}
+            </span>
+          )}
         </label>
         <div className="flex items-end">
           <Button onClick={() => void submit()} disabled={!valid || saving}>

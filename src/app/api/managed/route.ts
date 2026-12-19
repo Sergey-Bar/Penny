@@ -1,9 +1,10 @@
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
-import { currentUser } from "@/server/lib/user-access";
+import { accessEnabled, currentUser } from "@/server/lib/user-access";
 import {
   createManagedPerson,
   listManagedPersons,
+  managedGuardianScope,
   managedPersonReminder,
 } from "@/server/household/managed";
 import { israelToday } from "@/server/lib/date-utils";
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export const GET = handle("managed", async (request: Request) => {
   const user = currentUser(request);
-  const people = listManagedPersons(user?.isAdmin ? null : (user?.id ?? -1));
+  const people = listManagedPersons(managedGuardianScope(user));
   return NextResponse.json({
     people: people.map((person) => ({
       ...person,
@@ -23,6 +24,9 @@ export const GET = handle("managed", async (request: Request) => {
 
 export const POST = handle("managed", async (request: Request) => {
   const user = currentUser(request);
+  // Each managed person gets a workspace of their own, and creating workspaces is for admins.
+  if (accessEnabled() && !user?.isAdmin)
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const personName = typeof body?.personName === "string" ? body.personName : "";
   if (!personName.trim())

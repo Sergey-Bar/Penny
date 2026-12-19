@@ -225,7 +225,7 @@ export function PipMemorySection() {
             <select
               value={kind}
               onChange={(event) => setKind(event.target.value)}
-              className="mt-1 min-h-11 w-full rounded-lg border border-border bg-card px-3 text-sm"
+              className="mt-1 min-h-11 w-full rounded-lg border border-input bg-card px-3 text-sm"
             >
               {KINDS.map((option) => (
                 <option key={option} value={option}>

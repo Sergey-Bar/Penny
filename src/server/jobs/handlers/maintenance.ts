@@ -84,8 +84,9 @@ export function registerMaintenanceJobHandlers(): void {
       const config = getAutoBackupConfig();
       let portable: "ok" | "due" | "locked" | "disabled" | "error" = "disabled";
       if (config.enabled) {
-        if (config.status === "locked") portable = "locked";
-        else if (backupDue(config.status === "ok" ? config.lastAt : null, config.frequency)) {
+        // Same due check as the non-durable tick: a saved "locked" status is retried, since
+        // runAutoBackup records "locked" again while the app stays locked.
+        if (backupDue(config.status === "ok" ? config.lastAt : null, config.frequency)) {
           const result = runAutoBackup();
           portable =
             result.status === "ok" ? "ok" : result.status === "locked" ? "locked" : "error";

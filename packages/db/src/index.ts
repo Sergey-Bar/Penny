@@ -12,13 +12,14 @@ export {
   appliedMigrations,
   checkPostgresMigrations,
   defaultMigrationsDir,
+  migrationBody,
   readMigrations,
   runPostgresMigrations,
   type AppliedMigration,
   type MigrationFile,
   type RunMigrationsResult,
 } from "./migrate";
-export { bootstrapAppRole, type BootstrapOptions } from "./bootstrap";
+export { bootstrapAppRole, enableAppRole, type BootstrapOptions } from "./bootstrap";
 export {
   createAccount,
   createAsset,

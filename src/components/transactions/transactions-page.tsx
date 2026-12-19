@@ -190,7 +190,7 @@ export function TransactionsPage() {
       aria-label={tKids("filter")}
       value={kidFilter}
       onChange={(e) => setKidFilter(e.target.value)}
-      className="h-8 rounded-lg border border-border bg-background px-2 text-sm focus-visible:outline-2 focus-visible:outline-ring"
+      className="h-8 rounded-lg border border-input bg-background px-2 text-sm focus-visible:outline-2 focus-visible:outline-ring"
     >
       <option value="">{tKids("all")}</option>
       {members
@@ -377,7 +377,7 @@ export function TransactionsPage() {
                         setOwnerFilter(e.target.value);
                         setPage(0);
                       }}
-                      className="h-8 rounded-lg border border-border bg-background px-2 text-sm focus-visible:outline-2 focus-visible:outline-ring"
+                      className="h-8 rounded-lg border border-input bg-background px-2 text-sm focus-visible:outline-2 focus-visible:outline-ring"
                     >
                       <option value="">{tOwner("everyone")}</option>
                       {members.map((m) => (

@@ -141,7 +141,7 @@ function createEmbeddedPostgres(options = {}) {
     return `postgres://penny:${encodeURIComponent(password())}@127.0.0.1:${port}/penny`;
   }
 
-  return {
+  const api = {
     dataDir,
     binDir,
     async ensureStarted() {
@@ -310,8 +310,45 @@ function createEmbeddedPostgres(options = {}) {
       store.set(passwordName, next);
       return true;
     },
+    /**
+     * Dumps the cluster into data/backups/postgres before the server (and its migrations) runs.
+     * Skipped when a dump under maxAgeMs exists and the app version is unchanged; keeps the newest
+     * `keep` dumps. Returns the new dump's path, or null when skipped.
+     */
+    snapshot({ version, keep = 7, maxAgeMs = 20 * 60 * 60 * 1000, now = Date.now() } = {}) {
+      const dir = path.join(dataRoot, "backups", "postgres");
+      ensureDir(dir);
+      const marker = path.join(dir, "last-version.txt");
+      const dumps = () =>
+        fs
+          .readdirSync(dir)
+          .filter((name) => /^penny-pg-.*\.dump$/.test(name))
+          .sort();
+      const newest = dumps().at(-1);
+      const fresh = newest && now - fs.statSync(path.join(dir, newest)).mtimeMs < maxAgeMs;
+      let lastVersion = null;
+      try {
+        lastVersion = fs.readFileSync(marker, "utf8").trim();
+      } catch {
+        // First snapshot.
+      }
+      if (fresh && lastVersion === String(version)) return null;
+      const stamp = new Date(now).toISOString().replace(/[:.]/g, "-");
+      const target = path.join(dir, `penny-pg-${stamp}.dump`);
+      const partial = `${target}.partial`;
+      try {
+        api.backup(partial);
+        fs.renameSync(partial, target);
+      } finally {
+        fs.rmSync(partial, { force: true });
+      }
+      fs.writeFileSync(marker, String(version));
+      for (const old of dumps().slice(0, -keep)) fs.rmSync(path.join(dir, old), { force: true });
+      return target;
+    },
     safeStorage,
   };
+  return api;
 }
 
 module.exports = { createEmbeddedPostgres, resolveBinDir, freePort, LOG_ROTATE_BYTES };

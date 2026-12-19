@@ -76,10 +76,29 @@ export interface RunMigrationsResult {
   skipped: string[];
 }
 
+/** Any constant shared by every Penny process; it serialises migration runs across them. */
+const MIGRATION_LOCK = 724_031_001;
+
+/**
+ * A file's statements without its own top-level BEGIN; and COMMIT;, so the runner can apply it and
+ * record it in one transaction. Throws on a file whose transaction it cannot find exactly.
+ */
+export function migrationBody(file: MigrationFile): string {
+  const begins = file.sql.match(/^\s*BEGIN\s*;\s*$/gim) ?? [];
+  const commits = file.sql.match(/^\s*COMMIT\s*;\s*$/gim) ?? [];
+  // A PL/pgSQL "BEGIN" opens a block, not a transaction; only a bare "BEGIN;" line counts.
+  if (!begins.length && !commits.length) return file.sql;
+  if (begins.length !== 1 || commits.length !== 1)
+    throw new Error(`[db] Migration ${file.name} must have exactly one BEGIN; and one COMMIT; line`);
+  return file.sql.replace(/^\s*BEGIN\s*;\s*$/im, "").replace(/^\s*COMMIT\s*;\s*$/im, "");
+}
+
 /**
  * Applies the Postgres migration set. A file is identified by name and checksum; a changed applied
- * file fails instead of being silently re-run. Baseline and hand-written files own their BEGIN/COMMIT;
- * a file without one is wrapped in a transaction.
+ * file fails instead of being silently re-run, and a database with migrations this build does not
+ * know (written by a newer version) is refused. Each file runs in one transaction with its
+ * _migrations row, under an advisory lock, so a crash cannot leave it applied but unrecorded and two
+ * starting processes cannot both apply it.
  */
 export async function runPostgresMigrations(
   client: SqlClient,
@@ -89,6 +108,13 @@ export async function runPostgresMigrations(
   const current = new Map((await appliedMigrations(client)).map((row) => [row.name, row.checksum]));
   const applied: string[] = [];
   const skipped: string[] = [];
+  const known = new Set(files.map((file) => file.name));
+  const unknown = [...current.keys()].filter((name) => !known.has(name));
+  if (unknown.length)
+    throw new Error(
+      `[db] The database has migrations this version does not know (${unknown.join(", ")}); ` +
+        "it was opened by a newer version. Update the app instead of running an older one.",
+    );
 
   for (const file of files) {
     const existing = current.get(file.name);
@@ -103,22 +129,19 @@ export async function runPostgresMigrations(
       continue;
     }
 
-    const hasTransaction = /^\s*BEGIN\b/im.test(file.sql);
-    try {
-      await client.query(hasTransaction ? file.sql : `BEGIN;\n${file.sql}\nCOMMIT;`);
-    } catch (error) {
-      try {
-        await client.query("ROLLBACK");
-      } catch {
-        // The connection is already aborted; the original error is the signal.
-      }
-      throw error;
-    }
-    await client.query("INSERT INTO _migrations (name, checksum) VALUES ($1, $2)", [
-      file.name,
-      file.checksum,
-    ]);
-    applied.push(file.name);
+    const body = migrationBody(file);
+    const ran = await client.transaction(async (tx) => {
+      await tx.query("SELECT pg_advisory_xact_lock($1)", [MIGRATION_LOCK]);
+      // Another process may have applied this file while we waited for the lock.
+      if (await tx.get("SELECT 1 AS done FROM _migrations WHERE name = $1", [file.name])) return false;
+      await tx.query(body);
+      await tx.query("INSERT INTO _migrations (name, checksum) VALUES ($1, $2)", [
+        file.name,
+        file.checksum,
+      ]);
+      return true;
+    });
+    (ran ? applied : skipped).push(file.name);
   }
 
   return { applied, skipped };

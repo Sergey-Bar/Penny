@@ -128,14 +128,18 @@ export function createPgClient(options: PgClientOptions = {}): SqlClient {
     options.connectionString ??
     process.env.PENNY_DATABASE_URL ??
     "postgres://penny_app@127.0.0.1:5432/penny";
-  return new PgSqlClient(
-    new pg.Pool({
-      connectionString,
-      max: options.max ?? 10,
-      application_name: options.applicationName ?? "penny-v3",
-      ssl: options.ssl ? { rejectUnauthorized: true } : undefined,
-    }),
-  );
+  const pool = new pg.Pool({
+    connectionString,
+    max: options.max ?? 10,
+    application_name: options.applicationName ?? "penny-v3",
+    ssl: options.ssl ? { rejectUnauthorized: true } : undefined,
+    // A full pool or a database that is down fails the request instead of hanging it.
+    connectionTimeoutMillis: 10_000,
+  });
+  // An idle client dropped by a database restart emits 'error'; unhandled, it ends the process.
+  // The pool discards that client and the next query opens a fresh connection.
+  pool.on("error", (error) => console.error("[penny-db] idle connection lost:", error.message));
+  return new PgSqlClient(pool);
 }
 
 /**

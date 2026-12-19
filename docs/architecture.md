@@ -19,7 +19,7 @@ Browser / PWA
 
 The v3 runtime is PostgreSQL. `packages/db` owns the schema, migrations, ETL, repositories, sync and
 push tables; every v3 query runs inside a workspace transaction so RLS applies. The legacy source
-files registered in `docs/v3/legacy-port.md` (243 after the Planned port; 244 at the 2026-12-17
+files registered in `docs/v3/legacy-port.md` (245 after the phase 1 data-safety additions; 244 at the 2026-12-17
 re-baseline) that
 still call the synchronous SQLite layer keep the v2.2 app as the rollback runtime:
 that file is read-only for v3 purposes and is copied into PostgreSQL by the ETL before the switch.

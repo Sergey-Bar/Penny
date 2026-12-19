@@ -1,6 +1,6 @@
 # Legacy port register
 
-**Status:** live · **Re-baselined:** 2026-12-17 · **Baseline:** 243 files · **Register:** `docs/v3/legacy-port.json` · **Gate:** `npm run check:legacy-port`
+**Status:** live · **Re-baselined:** 2026-12-17 · **Baseline:** 245 files · **Register:** `docs/v3/legacy-port.json` · **Gate:** `npm run check:legacy-port`
 
 The v2.2 SQLite layer (`@/server/db` and its submodules) is the rollback runtime, not a v3
 dependency. This register is the one allowlist of source files that may still import it. It is
@@ -47,19 +47,21 @@ that are retired with the runtime rather than ported screen by screen.
 | payees                        |            2 | ported  |
 | currencies                    |            1 | ported  |
 | setup-onboarding              |           10 | pending |
-| summary-reports               |           44 | pending |
+| summary-reports               |           40 | pending |
 | reports                       |            3 | ported  |
+| summary-widgets               |            2 | ported  |
+| transaction-reads             |            2 | ported  |
 | connections                   |           23 | pending |
 | import                        |           27 | pending |
 | documents                     |            4 | pending |
 | pension-insurance-investments |           21 | pending |
 | household                     |           11 | pending |
 | tax-rights                    |            5 | pending |
-| ai-mcp                        |           16 | pending |
-| platform-support              |           47 | pending |
-| **Total**                     |      **243** |         |
+| ai-mcp                        |           17 | pending |
+| platform-support              |           48 | pending |
+| **Total**                     |      **245** |         |
 
-The earlier 179 and 210 counts were stale pre-baseline numbers. The gate re-counts the tree on every
+The register grew from 243 to 245 for two v2.2-only data-safety files added by the phase 1 fix (`src/server/lib/encryption.ts` and `src/server/pip/tools.ts`); they are not v3 imports and retire with the v2.2 runtime. The earlier 179 and 210 counts were stale pre-baseline numbers. The gate re-counts the tree on every
 run, so the register, not the prose, is authoritative.
 
 ## Ported domains

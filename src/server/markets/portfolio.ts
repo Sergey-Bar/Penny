@@ -181,7 +181,12 @@ export async function getAssetsPayload(workspaceId: number): Promise<AssetsPaylo
   // Private loans are a separate line: money lent to people is an asset, money borrowed is a liability.
   const privateLoans = personLoanSummary(workspaceId);
   const netWorth = total - liabilities - deferredTax + privateLoans.net;
-  saveDailyNetWorth(workspaceId, israelToday(), netWorth);
+  // A failed quote or FX fetch with no cache leaves a holding unpriced, counted as 0 above; saving
+  // that day would show it vanishing from the history chart. The next good fetch saves the day.
+  const unpriced = assets.some(
+    (a) => a.valueIls == null && (a.value != null || (!!a.symbol && a.quantity != null)),
+  );
+  if (!unpriced) saveDailyNetWorth(workspaceId, israelToday(), netWorth);
 
   return {
     assets,
