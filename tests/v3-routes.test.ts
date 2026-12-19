@@ -46,6 +46,9 @@ const state = vi.hoisted(() => ({
     getPivot: vi.fn(),
     getNetWorthReport: vi.fn(),
     getOverdraft: vi.fn(),
+    getWellbeingHistory: vi.fn(),
+    recordWellbeing: vi.fn(),
+    getTrackerSpend: vi.fn(),
     listCategories: vi.fn(),
     listTransactions: vi.fn(),
     setTransactionCategory: vi.fn(),
@@ -92,6 +95,8 @@ import { GET as getSettingsRoute, PUT as updateSettingsRoute } from "@/app/api/v
 import { GET as pivotRoute } from "@/app/api/v3/pivot/route";
 import { GET as overdraftRoute } from "@/app/api/v3/overdraft/route";
 import { GET as netWorthRoute } from "@/app/api/v3/reports/net-worth-drivers/route";
+import { GET as getWellbeingRoute, POST as postWellbeingRoute } from "@/app/api/v3/wellbeing/route";
+import { GET as trackerSpendRoute } from "@/app/api/v3/trackers/spend/route";
 import { GET as recap } from "@/app/api/v3/recap/route";
 import { GET as today } from "@/app/api/v3/today/route";
 import { GET as categories } from "@/app/api/v3/categories/route";
@@ -546,6 +551,39 @@ describe("v3 API routes", () => {
     );
     state.db = null;
     expect((await pivotRoute(new Request("http://localhost/api/v3/pivot"))).status).toBe(503);
+  });
+
+  it("serves the wellbeing and tracker widgets", async () => {
+    state.db = {};
+    state.repo.getWellbeingHistory.mockResolvedValue([]);
+    expect((await getWellbeingRoute(new Request("http://localhost/api/v3/wellbeing"))).status).toBe(
+      200,
+    );
+    state.repo.recordWellbeing.mockResolvedValue([{ date: "2026-12-19", score: 20 }]);
+    expect((await postWellbeingRoute(jsonRequest({ answers: [0, 1, 2, 3, 4] }))).status).toBe(200);
+    expect((await postWellbeingRoute(jsonRequest({ answers: "no" }))).status).toBe(400);
+    state.repo.getTrackerSpend.mockResolvedValue(100);
+    expect(
+      (
+        await trackerSpendRoute(
+          new Request(
+            "http://localhost/api/v3/trackers/spend?dimension=tag&target=trip&from=2026-02-01&to=2026-02-28",
+          ),
+        )
+      ).status,
+    ).toBe(200);
+    expect(
+      (await trackerSpendRoute(new Request("http://localhost/api/v3/trackers/spend?dimension=x")))
+        .status,
+    ).toBe(400);
+    expect(
+      (await trackerSpendRoute(new Request("http://localhost/api/v3/trackers/spend?dimension=tag")))
+        .status,
+    ).toBe(400);
+    state.db = null;
+    expect((await getWellbeingRoute(new Request("http://localhost/api/v3/wellbeing"))).status).toBe(
+      503,
+    );
   });
 
   it("answers 503 without a database and 500 on a repository failure", async () => {

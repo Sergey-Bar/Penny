@@ -29,6 +29,7 @@
     "./share-target": "./src/share-target.ts",
     "./pivot": "./src/pivot.ts",
     "./overdraft": "./src/overdraft.ts",
-    "./net-worth-drivers": "./src/net-worth-drivers.ts"
+    "./net-worth-drivers": "./src/net-worth-drivers.ts",
+    "./wellbeing": "./src/wellbeing.ts"
   }
 }
