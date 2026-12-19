@@ -12,6 +12,12 @@ describe("parseAmount", () => {
     expect(parseAmount("abc")).toBeNull();
     expect(parseAmount(null)).toBeNull();
   });
+  it("keeps a decimal comma on a negative amount", () => {
+    expect(parseAmount("-12,5")).toBe(-12.5);
+    expect(parseAmount("-45,90 ₪")).toBe(-45.9);
+    expect(parseAmount("-1,234")).toBe(-1234);
+    expect(quickAddInput({ amount: "-45,90", description: "x" }, TODAY).amount).toBe(45.9);
+  });
 });
 
 describe("quickAddInput", () => {
