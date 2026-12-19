@@ -1,4 +1,4 @@
-import type { SqlClient } from "../client";
+import { withWorkspace, type SqlClient } from "../client";
 
 export interface PushSubscriptionInput {
   endpoint: string;
@@ -26,7 +26,8 @@ export async function savePushSubscription(
   workspaceId: string,
   input: PushSubscriptionInput,
 ): Promise<boolean> {
-  const row = await client.get<{ id: string }>(
+  const row = await withWorkspace(client, workspaceId, (tx) =>
+    tx.get<{ id: string }>(
     `INSERT INTO push_subscriptions (workspace_id, endpoint, p256dh, auth, user_agent)
      SELECT $1, $2, $3, $4, $5
       WHERE (SELECT count(*) FROM push_subscriptions WHERE workspace_id = $1) < $6
@@ -48,6 +49,7 @@ export async function savePushSubscription(
       input.userAgent ?? null,
       MAX_PUSH_SUBSCRIPTIONS,
     ],
+    ),
   );
   return Boolean(row);
 }
@@ -57,20 +59,24 @@ export async function deletePushSubscription(
   workspaceId: string,
   endpoint: string,
 ): Promise<void> {
-  await client.query("DELETE FROM push_subscriptions WHERE workspace_id = $1 AND endpoint = $2", [
-    workspaceId,
-    endpoint,
-  ]);
+  await withWorkspace(client, workspaceId, (tx) =>
+    tx.query("DELETE FROM push_subscriptions WHERE workspace_id = $1 AND endpoint = $2", [
+      workspaceId,
+      endpoint,
+    ]),
+  );
 }
 
 export async function listPushSubscriptions(
   client: SqlClient,
   workspaceId: string,
 ): Promise<PushSubscriptionRecord[]> {
-  return client.all<PushSubscriptionRecord>(
+  return withWorkspace(client, workspaceId, (tx) =>
+    tx.all<PushSubscriptionRecord>(
     `SELECT id, endpoint, p256dh, auth, user_agent AS "userAgent",
             created_at::text AS "createdAt", last_seen_at::text AS "lastSeenAt"
      FROM push_subscriptions WHERE workspace_id = $1 ORDER BY created_at`,
     [workspaceId],
+    ),
   );
 }

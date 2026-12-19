@@ -19,7 +19,7 @@ export {
   type MigrationFile,
   type RunMigrationsResult,
 } from "./migrate";
-export { bootstrapAppRole, type BootstrapOptions } from "./bootstrap";
+export { bootstrapAppRole, enableAppRole, type BootstrapOptions } from "./bootstrap";
 export {
   createAccount,
   createAsset,

@@ -2,14 +2,23 @@ import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { previewWorkspaceWipe, wipeWorkspaceData } from "@penny/db";
 import { Button } from "@/components/ui/button";
+import { headers } from "next/headers";
 import { pageWorkspaceId } from "@/server/v3/page-workspace";
 import { requireV3Database, v3Database } from "@/server/v3/db";
+import { dumpPostgres } from "@/server/v3/pg-dump";
+import { accessEnabled, currentUser } from "@/server/lib/user-access";
 
 async function wipeAction(formData: FormData) {
   "use server";
-  const outcome = await wipeWorkspaceData(requireV3Database(), await pageWorkspaceId(), {
-    confirm: formData.get("confirm"),
-  });
+  // Server actions post to this page, outside the proxy's /api member rules: check here.
+  const user = currentUser(new Request("http://localhost", { headers: new Headers(await headers()) }));
+  if (accessEnabled() && !user?.isAdmin) redirect("/v3/data?error=forbidden");
+  const outcome = await wipeWorkspaceData(
+    requireV3Database(),
+    await pageWorkspaceId(),
+    { confirm: formData.get("confirm") },
+    { beforeDelete: () => dumpPostgres("before-wipe") },
+  );
   if (outcome.kind === "blocked") redirect("/v3/data?error=confirm");
   redirect("/v3/data");
 }
@@ -90,7 +99,7 @@ export default async function V3DataPage({
               name="confirm"
               required
               autoComplete="off"
-              className="w-48 rounded-xl border border-border bg-background px-3 py-2"
+              className="w-48 rounded-xl border border-input bg-background px-3 py-2"
             />
           </label>
           <p className="max-w-3xl text-xs text-muted-foreground">{t("confirmHint")}</p>

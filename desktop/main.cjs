@@ -5,7 +5,7 @@ const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const net = require("node:net");
 const path = require("node:path");
-const { createEmbeddedPostgres } = require("./embedded-postgres.cjs");
+const { createEmbeddedPostgres, LOG_ROTATE_BYTES } = require("./embedded-postgres.cjs");
 const { downloadUpdate, shouldCheckForUpdates } = require("./update.cjs");
 const { isAppUrl, isSafeExternal } = require("./navigation.cjs");
 
@@ -199,9 +199,14 @@ async function start() {
     stdio: ["ignore", "pipe", "pipe"],
     windowsHide: true,
   });
-  const log = fs.createWriteStream(path.join(app.getPath("userData"), "server.log"), {
-    flags: "a",
-  });
+  const logFile = path.join(app.getPath("userData"), "server.log");
+  // One previous generation is kept; the log would otherwise grow for the life of the install.
+  try {
+    if (fs.statSync(logFile).size > LOG_ROTATE_BYTES) fs.renameSync(logFile, `${logFile}.1`);
+  } catch {
+    // No log yet.
+  }
+  const log = fs.createWriteStream(logFile, { flags: "a" });
   server.stdout.pipe(log);
   server.stderr.pipe(log);
   server.on("exit", (code) => {
@@ -211,11 +216,19 @@ async function start() {
       app.relaunch();
       return app.exit(0);
     }
-    if (!app.isQuitting)
-      dialog.showErrorBox(
-        "Penny",
-        `Penny stopped unexpectedly (code ${code}). Details: ${path.join(app.getPath("userData"), "server.log")}`,
-      );
+    if (app.isQuitting) return;
+    // Without its server the window is dead: offer a restart instead of leaving it open.
+    const choice = dialog.showMessageBoxSync({
+      type: "error",
+      title: "Penny",
+      message: `Penny stopped unexpectedly (code ${code}).`,
+      detail: `Details: ${logFile}`,
+      buttons: ["Restart", "Quit"],
+      defaultId: 0,
+    });
+    app.isQuitting = true;
+    if (choice === 0) app.relaunch();
+    app.exit(0);
   });
 
   const url = `http://127.0.0.1:${port}`;
@@ -255,13 +268,13 @@ async function start() {
     dialog.showErrorBox("Penny", "Penny did not start in time. Try opening it again.");
     return app.quit();
   }
-  await showMigrationNotice();
+  await showMigrationNotice(dataDir);
   await warnOnVersionMismatch(url);
   await win.loadURL(url);
 }
 
 /** Shows the one-time result of a successful legacy import. */
-async function showMigrationNotice() {
+async function showMigrationNotice(dataDir) {
   try {
     const file = path.join(dataDir, "migration", "status.json");
     const stat = fs.statSync(file);
@@ -271,8 +284,10 @@ async function showMigrationNotice() {
     await dialog.showMessageBox({
       type: "info",
       title: "Penny 3.0",
-      message: "הנתונים מ-Penny 2.x הועברו ל-PostgreSQL.",
-      detail: `${status.migration?.tables ?? 0} טבלאות, ${status.migration?.inserted ?? 0} רשומות. גיבוי נשמר בתיקיית הגיבויים.`,
+      message: "הנתונים מגרסה 2.x הועברו ל-PostgreSQL.",
+      detail:
+        `${status.migration?.tables ?? 0} טבלאות, ${status.migration?.inserted ?? 0} רשומות. גיבוי נשמר בתיקיית הגיבויים.` +
+        (status.migration?.warnings ? `\n\nהערות בדיקה: ${status.migration.warnings}` : ""),
       buttons: ["המשך"],
     });
   } catch {
