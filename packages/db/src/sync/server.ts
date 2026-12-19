@@ -130,10 +130,16 @@ async function handle(
         code: "validation_failed",
       });
     }
+    let conflictId: string;
+    try {
+      conflictId = decodeURIComponent(resolve[1] ?? "");
+    } catch {
+      return json(res, 400, { error: "Invalid conflict id", code: "bad_request" });
+    }
     const outcome = await resolveSyncConflict(
       options.client,
       principal,
-      decodeURIComponent(resolve[1] ?? ""),
+      conflictId,
       parsed.data.resolution,
     );
     if (outcome.moved) {

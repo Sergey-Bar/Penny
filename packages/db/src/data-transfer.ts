@@ -21,6 +21,18 @@ const EXPORT_DENY = new Set([
   "workspace_member_links",
   "workspace_members",
 ]);
+// Tables without workspace_id, exported through the parent that owns them: [parent, foreign key].
+const CHILD_TABLES: Record<string, [string, string]> = {
+  asset_snapshots: ["assets", "asset_id"],
+  child_support_payments: ["child_support", "support_id"],
+  goal_account_links: ["goals", "goal_id"],
+  goal_links: ["goals", "goal_id"],
+  import_batch_rows: ["import_batches", "batch_id"],
+  manual_recurring_txns: ["manual_recurring", "series_id"],
+  sheet_import_rows: ["sheet_imports", "sheet_import_id"],
+  transaction_allocations: ["transactions", "transaction_id"],
+  transaction_tasks: ["transactions", "transaction_id"],
+};
 const WIPE_KEEP = new Set([
   "workspaces",
   "workspace_members",
@@ -98,6 +110,16 @@ export async function exportWorkspaceData(
         [String(workspaceId)],
       );
       tables[table] = rows;
+    }
+    for (const [table, [parent, key]] of Object.entries(CHILD_TABLES)) {
+      const columns = await safeColumns(tx, table);
+      tables[table] = await tx.all<Record<string, unknown>>(
+        `SELECT ${columns.map((column) => `c.${quoteIdent(column)}`).join(", ")}
+           FROM ${quoteIdent(table)} c
+          WHERE EXISTS (SELECT 1 FROM ${quoteIdent(parent)} p
+                         WHERE p.id = c.${quoteIdent(key)} AND p.workspace_id = $1)`,
+        [String(workspaceId)],
+      );
     }
     await tx.query(
       `INSERT INTO audit_log

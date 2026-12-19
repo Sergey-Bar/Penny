@@ -29,6 +29,15 @@ export function v3Database(): SqlClient | null {
   return globalThis.__pennyV3Db.client;
 }
 
+/** Closes and forgets both pools (tests, and a clean shutdown). */
+export async function closeV3Databases(): Promise<void> {
+  const app = globalThis.__pennyV3Db?.client;
+  const owner = globalThis.__pennyV3OwnerDb;
+  globalThis.__pennyV3Db = undefined;
+  globalThis.__pennyV3OwnerDb = undefined;
+  await Promise.all([app?.close(), owner?.close()]);
+}
+
 /** The schema owner's client: migrations, the legacy upgrade and other startup work only. */
 export function v3OwnerDatabase(): SqlClient | null {
   const url = process.env.PENNY_DATABASE_URL;

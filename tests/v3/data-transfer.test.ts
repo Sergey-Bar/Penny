@@ -70,9 +70,8 @@ describe("v3 export and wipe", () => {
   });
 
   afterAll(async () => {
-    const pool = (globalThis as { __pennyV3Db?: SqlClient }).__pennyV3Db;
-    await pool?.close();
-    (globalThis as { __pennyV3Db?: SqlClient }).__pennyV3Db = undefined;
+    const { closeV3Databases } = await import("@/server/v3/db");
+    await closeV3Databases();
     delete process.env.PENNY_DATABASE_URL;
     await client?.close();
     if (dbName) await dropDatabase(postgres.adminUrl, dbName);

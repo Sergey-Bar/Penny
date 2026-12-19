@@ -50,6 +50,17 @@ const SQLITE: [prefix: string, status: number, code: ErrorCode, error: string][]
 ];
 
 /**
+ * PostgreSQL (v3) SQLSTATEs the person can act on, matched exactly. The raw message names tables,
+ * constraints and values, so only this fixed text is sent.
+ */
+const POSTGRES: Record<string, [status: number, error: string, code?: ErrorCode]> = {
+  "23505": [409, "This record already exists"],
+  "23503": [409, "This record is linked to data that is missing or still in use"],
+  "40P01": [503, "The database is busy", "db_busy"],
+  "40001": [503, "The database is busy", "db_busy"],
+};
+
+/**
  * Known failures that are not bugs. Matched by the name each class sets, not `instanceof`: tests
  * mock those modules, and a class name alone would not survive minification.
  */
@@ -65,6 +76,15 @@ function knownResponse(scope: string, error: unknown): NextResponse | null {
   if (error.name === "MoneyContractError") return coded("Invalid amount", 400, "bad_money");
   const code = (error as { code?: unknown }).code;
   if (typeof code !== "string") return null;
+  const pg = Object.hasOwn(POSTGRES, code) ? POSTGRES[code] : undefined;
+  if (pg) {
+    const [pgStatus, message, pgCode] = pg;
+    logError(scope, error);
+    if (pgCode === "db_busy") recordDbBusy();
+    // A deadlock or serialization failure succeeds when the same request is simply sent again.
+    const headers = pgStatus === 503 ? { "Retry-After": "1" } : undefined;
+    return NextResponse.json(body(message, pgStatus, pgCode), { status: pgStatus, headers });
+  }
   const hit = SQLITE.find(([prefix]) => code.startsWith(prefix));
   if (!hit) return null;
   if (hit[2] === "db_busy") recordDbBusy();
