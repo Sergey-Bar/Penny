@@ -98,6 +98,10 @@ open in `docs/qa/v3.0-release.md`.
   `trackers.ts` serve the wellbeing history and tag/account/payee tracker spend from PostgreSQL;
   `/api/v3/wellbeing` and `/api/v3/trackers/spend` are in policy/OpenAPI, and
   `tests/v3/summary-widgets.test.ts` proves parity.
+- **Legacy port (Transaction reads):** `packages/db/src/repositories/transaction-summary.ts` serves the
+  transactions summary and merchant rows from PostgreSQL; `/api/v3/transactions/summary` and
+  `/api/v3/transactions/merchants` are in policy/OpenAPI, and
+  `tests/v3/transaction-summary.test.ts` proves parity.
 - **PWA:** install manifest and shortcuts, service worker with offline shell, cache-first hashed
   assets, push/notification click handlers, Chrome install prompt and iOS Share instructions.
 - **CI and release gates:** CI keeps the blocking `v3-db` job, and the release workflow now has a
@@ -113,9 +117,9 @@ Plan, Wealth, Obligations, Household, Pip), transaction/category writes use Post
 a fresh install seeds a household plus 63 categories. The remaining port is the legacy v2.2 route
 surface registered in `docs/v3/legacy-port.md`: 243 source files after the Planned port (244 at the
 2026-12-17 re-baseline), with Recap, Planned, Rules, Categories, Preferences, Payees, Currencies and
-Settings, Reports and Summary widgets ported (`packages/db/src/repositories/recap.ts` + `planned.ts` + `rules.ts` +
+Settings, Reports, Summary widgets and Transaction reads ported (`packages/db/src/repositories/recap.ts` + `planned.ts` + `rules.ts` +
 `categories.ts` + `preferences.ts` + `payees.ts` + `currencies.ts` + `settings.ts` + `reports.ts` +
-`wellbeing.ts` + `trackers.ts`, the matching
+`wellbeing.ts` + `trackers.ts` + `transaction-summary.ts`, the matching
 `/api/v3` routes and the `/v3` surfaces, and the parity tests). The domain-by-domain async port, the
 live upgrade hooks and the macOS real-device smoke and signed binaries remain.
 

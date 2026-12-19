@@ -151,6 +151,15 @@ export {
 } from "./repositories/reports";
 export { getWellbeingHistory, recordWellbeing } from "./repositories/wellbeing";
 export { getTrackerSpend, type TrackerDimension } from "./repositories/trackers";
+export {
+  getMerchantRows,
+  getTransactionsSummary,
+  type MerchantRow,
+  type SummaryAllocations,
+  type SummaryTransaction,
+  type TransactionsSummary,
+  type TransactionsSummaryParams,
+} from "./repositories/transaction-summary";
 export { createJobQueue, type JobQueue, type PennyJob } from "./queue";
 export {
   MAX_PUSH_SUBSCRIPTIONS,

@@ -49,6 +49,8 @@ const state = vi.hoisted(() => ({
     getWellbeingHistory: vi.fn(),
     recordWellbeing: vi.fn(),
     getTrackerSpend: vi.fn(),
+    getTransactionsSummary: vi.fn(),
+    getMerchantRows: vi.fn(),
     listCategories: vi.fn(),
     listTransactions: vi.fn(),
     setTransactionCategory: vi.fn(),
@@ -97,6 +99,8 @@ import { GET as overdraftRoute } from "@/app/api/v3/overdraft/route";
 import { GET as netWorthRoute } from "@/app/api/v3/reports/net-worth-drivers/route";
 import { GET as getWellbeingRoute, POST as postWellbeingRoute } from "@/app/api/v3/wellbeing/route";
 import { GET as trackerSpendRoute } from "@/app/api/v3/trackers/spend/route";
+import { GET as transactionsSummaryRoute } from "@/app/api/v3/transactions/summary/route";
+import { GET as merchantsRoute } from "@/app/api/v3/transactions/merchants/route";
 import { GET as recap } from "@/app/api/v3/recap/route";
 import { GET as today } from "@/app/api/v3/today/route";
 import { GET as categories } from "@/app/api/v3/categories/route";
@@ -584,6 +588,43 @@ describe("v3 API routes", () => {
     expect((await getWellbeingRoute(new Request("http://localhost/api/v3/wellbeing"))).status).toBe(
       503,
     );
+  });
+
+  it("serves the transaction summary and merchant reads", async () => {
+    state.db = {};
+    state.repo.getTransactionsSummary.mockResolvedValue({
+      income: { total: 0, count: 0, largest: null },
+      expense: { total: 0, count: 0, largest: null },
+      net: 0,
+      topMerchants: [],
+      pendingReviewCount: 0,
+    });
+    expect(
+      (
+        await transactionsSummaryRoute(
+          new Request("http://localhost/api/v3/transactions/summary?from=2026-02-01&to=2026-02-28"),
+        )
+      ).status,
+    ).toBe(200);
+    expect(
+      (await transactionsSummaryRoute(new Request("http://localhost/api/v3/transactions/summary")))
+        .status,
+    ).toBe(400);
+    expect(
+      (
+        await transactionsSummaryRoute(
+          new Request("http://localhost/api/v3/transactions/summary?from=bad&to=2026-02-28"),
+        )
+      ).status,
+    ).toBe(400);
+    state.repo.getMerchantRows.mockResolvedValue([]);
+    expect(
+      (await merchantsRoute(new Request("http://localhost/api/v3/transactions/merchants"))).status,
+    ).toBe(200);
+    state.db = null;
+    expect(
+      (await merchantsRoute(new Request("http://localhost/api/v3/transactions/merchants"))).status,
+    ).toBe(503);
   });
 
   it("answers 503 without a database and 500 on a repository failure", async () => {
