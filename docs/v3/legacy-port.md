@@ -200,3 +200,15 @@ run, so the register, not the prose, is authoritative.
 - Parity evidence: `tests/v3/summary-widgets.test.ts` compares tracker spend per dimension and the
   wellbeing GET/POST with v2.2; `tests/v3-wellbeing-api.test.ts` and the route tests cover the
   clients and API.
+
+### Transaction reads (summary, merchants)
+
+- Repository: `packages/db/src/repositories/transaction-summary.ts` (`getTransactionsSummary`,
+  `getMerchantRows`) reads the PostgreSQL income/spend views and the transaction list mapping
+  inside workspace transactions, including allocations, tags, credentials and review flags.
+- API: `/api/v3/transactions/summary` (GET with from/to and credentialIds) and
+  `/api/v3/transactions/merchants` (GET) are in the route policy and OpenAPI; the v3 client is
+  `src/lib/api/v3-transaction-summary.ts`.
+- Parity evidence: `tests/v3/transaction-summary.test.ts` compares the summary (totals, largest
+  rows, top merchants, pending review) and merchant rows with v2.2; `tests/v3-transaction-summary-api.test.ts`
+  and the route tests cover the client and API.

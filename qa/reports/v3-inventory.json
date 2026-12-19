@@ -3391,9 +3391,9 @@
     ]
   },
   "api": {
-    "routeCount": 261,
+    "routeCount": 263,
     "methods": {
-      "GET": 178,
+      "GET": 180,
       "POST": 134,
       "DELETE": 55,
       "PATCH": 26,
@@ -5318,6 +5318,20 @@
         "file": "src/app/api/v3/transactions/manual/route.ts",
         "methods": [
           "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/transactions/merchants",
+        "file": "src/app/api/v3/transactions/merchants/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/transactions/summary",
+        "file": "src/app/api/v3/transactions/summary/route.ts",
+        "methods": [
+          "GET"
         ]
       },
       {

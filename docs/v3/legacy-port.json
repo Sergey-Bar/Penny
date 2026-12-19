@@ -184,12 +184,10 @@
         "src/app/api/transactions/edit/route.ts",
         "src/app/api/transactions/kids/route.ts",
         "src/app/api/transactions/manual/route.ts",
-        "src/app/api/transactions/merchants/route.ts",
         "src/app/api/transactions/owners/route.ts",
         "src/app/api/transactions/reconcile/route.ts",
         "src/app/api/transactions/route.ts",
         "src/app/api/transactions/settle/route.ts",
-        "src/app/api/transactions/summary/route.ts",
         "src/app/api/transactions/tags/route.ts",
         "src/app/api/trash/route.ts",
         "src/server/coach/decisions.ts",
@@ -242,8 +240,22 @@
         "src/app/api/wellbeing/route.ts"
       ]
     },
-    "connections": {
+    "transaction-reads": {
       "order": 14,
+      "status": "ported",
+      "surfaces": [
+        "src/app/api/v3/transactions/summary/route.ts",
+        "src/app/api/v3/transactions/merchants/route.ts",
+        "src/lib/api/v3-transaction-summary.ts",
+        "packages/db/src/repositories/transaction-summary.ts"
+      ],
+      "files": [
+        "src/app/api/transactions/merchants/route.ts",
+        "src/app/api/transactions/summary/route.ts"
+      ]
+    },
+    "connections": {
+      "order": 15,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -273,7 +285,7 @@
       ]
     },
     "import": {
-      "order": 15,
+      "order": 16,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -307,7 +319,7 @@
       ]
     },
     "documents": {
-      "order": 16,
+      "order": 17,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -318,7 +330,7 @@
       ]
     },
     "pension-insurance-investments": {
-      "order": 17,
+      "order": 18,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -346,7 +358,7 @@
       ]
     },
     "household": {
-      "order": 18,
+      "order": 19,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -364,7 +376,7 @@
       ]
     },
     "tax-rights": {
-      "order": 19,
+      "order": 20,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -376,7 +388,7 @@
       ]
     },
     "ai-mcp": {
-      "order": 20,
+      "order": 21,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -399,7 +411,7 @@
       ]
     },
     "platform-support": {
-      "order": 21,
+      "order": 22,
       "status": "pending",
       "surfaces": [],
       "files": [
