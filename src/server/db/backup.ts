@@ -68,14 +68,19 @@ export function snapshotTo(db: Database.Database, target: string): void {
 }
 
 function pruneBackups(dir: string): void {
-  const files = fs
-    .readdirSync(dir)
-    .filter((f) => f.startsWith("penny-") && f.endsWith(".db"))
-    .map((f) => ({ f, mtime: fs.statSync(path.join(dir, f)).mtimeMs }))
-    .sort((a, b) => b.mtime - a.mtime);
-  for (const { f } of files.slice(KEEP_BACKUPS)) {
-    fs.rmSync(path.join(dir, f), { force: true });
-    // The key that was live when a pre-restore copy was taken (see applyBackup).
-    fs.rmSync(path.join(dir, `${f}.key`), { force: true });
+  const names = fs.readdirSync(dir).filter((f) => f.startsWith("penny-") && f.endsWith(".db"));
+  // Pre-restore copies keep their own pool, so a run of migration copies never pushes out the
+  // copy that undoes the last restore.
+  for (const restore of [true, false]) {
+    const files = names
+      .filter((f) => f.endsWith("-restore.db") === restore)
+      .map((f) => ({ f, mtime: fs.statSync(path.join(dir, f)).mtimeMs }))
+      .sort((a, b) => b.mtime - a.mtime);
+    for (const { f } of files.slice(KEEP_BACKUPS)) {
+      fs.rmSync(path.join(dir, f), { force: true });
+      // The keys that were live when a pre-restore copy was taken (see applyBackup).
+      fs.rmSync(path.join(dir, `${f}.key`), { force: true });
+      fs.rmSync(path.join(dir, `${f}.dbkey`), { force: true });
+    }
   }
 }

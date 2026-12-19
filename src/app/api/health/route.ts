@@ -6,6 +6,7 @@ import pkg from "../../../../package.json";
 import path from "node:path";
 import { dataDir } from "@/server/lib/data-dir";
 import { probeDatabase } from "@/server/db/encryption";
+import { v3Database } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
 
@@ -51,15 +52,41 @@ function checkDatabase(): DatabaseCheck {
   return inspect(file);
 }
 
-export const GET = handle("health", () => {
+const POSTGRES_TIMEOUT_MS = 2_000;
+
+/** v3 only: PostgreSQL answers `SELECT 1` within the timeout. True when v3 is not configured. */
+async function postgresUp(): Promise<boolean> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const pg = v3Database();
+    if (!pg) return true;
+    await Promise.race([
+      pg.query("SELECT 1"),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error("timeout")), POSTGRES_TIMEOUT_MS);
+      }),
+    ]);
+    return true;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export const GET = handle("health", async () => {
   const database = checkDatabase();
-  // Always 200: the setup script and the service wrapper read `ok` and expect a body even
-  // when the database is the thing that is broken.
+  const postgres = await postgresUp();
+  // A broken SQLite file still answers 200: the desktop shell and setup script must load the
+  // app so a restore can replace it. PostgreSQL down (v3) is 503, so Docker and the shell wait.
   // SECURITY.md promises exactly these three fields: no table counts, no provider names,
   // no filesystem paths (an error message from SQLite can contain the database path).
-  return NextResponse.json({
-    ok: database.state === "ok" || database.state === "empty",
-    version: pkg.version,
-    hasDb: database.state !== "empty", // kept for older callers
-  });
+  return NextResponse.json(
+    {
+      ok: postgres && (database.state === "ok" || database.state === "empty"),
+      version: pkg.version,
+      hasDb: database.state !== "empty", // kept for older callers
+    },
+    { status: postgres ? 200 : 503 },
+  );
 });

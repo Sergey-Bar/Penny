@@ -194,12 +194,14 @@ describe("backup.check", () => {
     });
   });
 
-  it("reports a locked key without attempting a backup", async () => {
+  it("retries after a saved locked status instead of stopping backups for good", async () => {
     mocks.getAutoBackupConfig.mockReturnValue({ ...baseConfig, enabled: true, status: "locked" });
+    mocks.backupDue.mockReturnValue(true);
+    mocks.runAutoBackup.mockReturnValue({ ...baseConfig, status: "ok" });
     const { saved } = await run("backup.check");
-    expect(saved[0]).toMatchObject({ portable: "locked" });
-    expect(mocks.backupDue).not.toHaveBeenCalled();
-    expect(mocks.runAutoBackup).not.toHaveBeenCalled();
+    expect(saved[0]).toMatchObject({ portable: "ok" });
+    expect(mocks.backupDue).toHaveBeenCalledWith(null, "daily");
+    expect(mocks.runAutoBackup).toHaveBeenCalledTimes(1);
   });
 
   it("runs a due backup and records success", async () => {
