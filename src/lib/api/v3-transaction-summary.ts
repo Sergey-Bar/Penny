@@ -1,6 +1,6 @@
 import { fetchJSON } from "./core";
 
-export interface TransactionSummaryRow {
+interface TransactionSummaryRow {
   id: number;
   accountNumber: string;
   date: string;
