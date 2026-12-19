@@ -22409,6 +22409,49 @@
         }
       }
     },
+    "/api/v3/health/ready": {
+      "get": {
+        "tags": [
+          "v3"
+        ],
+        "operationId": "get_v3_health_ready",
+        "summary": "GET /api/v3/health/ready",
+        "security": [
+          {
+            "cookieAuth": [],
+            "workspaceHeader": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Ok"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "x-penny-policy": {
+          "roles": [
+            "admin",
+            "editor",
+            "viewer"
+          ],
+          "workspaceScoped": false,
+          "bodyLimitBytes": 1048576,
+          "rateLimit": null
+        }
+      }
+    },
     "/api/v3/household": {
       "get": {
         "tags": [
@@ -22457,6 +22500,47 @@
             "viewer"
           ],
           "workspaceScoped": true,
+          "bodyLimitBytes": 1048576,
+          "rateLimit": null
+        }
+      }
+    },
+    "/api/v3/metrics": {
+      "get": {
+        "tags": [
+          "v3"
+        ],
+        "operationId": "get_v3_metrics",
+        "summary": "GET /api/v3/metrics",
+        "security": [
+          {
+            "cookieAuth": [],
+            "workspaceHeader": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Ok"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "x-penny-policy": {
+          "roles": [
+            "admin"
+          ],
+          "workspaceScoped": false,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
         }

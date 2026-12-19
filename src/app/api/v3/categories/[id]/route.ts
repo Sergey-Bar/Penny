@@ -8,7 +8,7 @@ import {
   type NeedType,
   type UpdateCategoryInput,
 } from "@penny/db";
-import { handle } from "@/server/lib/api-error";
+import { defineLegacyRoute } from "@/server/v3/http/define-route";
 import { v3Database, v3WorkspaceId } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +31,7 @@ const failure = (error: CategoryError) =>
 
 const bad = (error: string) => NextResponse.json({ error, code: "bad_request" }, { status: 400 });
 
-export const PATCH = handle(
+export const PATCH = defineLegacyRoute(
   "v3/categories/[id]",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const db = v3Database();
@@ -92,7 +92,7 @@ export const PATCH = handle(
   },
 );
 
-export const DELETE = handle(
+export const DELETE = defineLegacyRoute(
   "v3/categories/[id]",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const db = v3Database();

@@ -13,7 +13,7 @@ const raw = JSON.parse(
   readFileSync(path.join(process.cwd(), "data", "benefits.json"), "utf8"),
 ) as unknown;
 const offers = parseBenefitCatalog(raw);
-const TODAY = "2026-12-07";
+const TODAY = "2026-12-19";
 
 const tx = (
   date: string,
@@ -67,14 +67,25 @@ describe("BenefitsHub", () => {
     expect(await screen.findByText("benefits.savingBasis")).toBeInTheDocument();
     expect(screen.getAllByText(/דמי ניהול חשבון/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/₪300/).length).toBeGreaterThan(0);
-    const link = screen.getByRole("link", { name: /benefits.openOffer/ });
+    const link = screen
+      .getAllByRole("link", { name: /benefits.openOffer/ })
+      .find(
+        (entry) =>
+          entry.getAttribute("href") ===
+          offers.find((offer) => offer.id === "onezero-bank")!.ctaUrl,
+      )!;
     expect(link).toHaveAttribute("target", "_blank");
     expect(link.getAttribute("rel")).toContain("sponsored");
     expect(link.getAttribute("rel")).toContain("noopener");
-    expect(screen.getByRole("link", { name: /benefits.termsLink/ })).toHaveAttribute(
-      "href",
-      offers.find((offer) => offer.id === "onezero-bank")!.termsUrl,
-    );
+    expect(
+      screen
+        .getAllByRole("link", { name: /benefits.termsLink/ })
+        .some(
+          (entry) =>
+            entry.getAttribute("href") ===
+            offers.find((offer) => offer.id === "onezero-bank")!.termsUrl,
+        ),
+    ).toBe(true);
     await expectNoSeriousA11yViolations(view.container);
   });
 
@@ -152,7 +163,8 @@ describe("BenefitsHub", () => {
     expect(screen.getAllByRole("article")).toHaveLength(offers.length);
     await userEvent.click(screen.getByRole("button", { name: "benefits.worth" }));
     expect(screen.getByText("benefits.reviewOnly")).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /benefits.openOffer/ })).not.toBeInTheDocument();
+    for (const link of screen.queryAllByRole("link", { name: /benefits.openOffer/ }))
+      expect(link.closest("#offer-cover-referral-featured")).not.toBeNull();
   });
 });
 

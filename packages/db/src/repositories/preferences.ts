@@ -33,7 +33,11 @@ export function isPreferenceKey(key: unknown): key is PreferenceKey {
 
 export class PreferenceError extends Error {
   constructor(readonly code: "conflict" | "invalid") {
-    super(code === "conflict" ? "Changed on another device. Reload before saving." : "Invalid preference");
+    super(
+      code === "conflict"
+        ? "Changed on another device. Reload before saving."
+        : "Invalid preference",
+    );
     this.name = "PreferenceError";
   }
 }

@@ -83,7 +83,15 @@ export default defineConfig({
       // vitest.components-coverage.config.ts until the business components reach the 90/85 floor;
       // moving it into this gate before then would only mean lowering the existing floors.
       include: ["src/lib/**/*.{ts,tsx}", "src/server/**/*.{ts,tsx}", "src/proxy.ts"],
-      exclude: ["src/**/*.d.ts"],
+      exclude: [
+        "src/**/*.d.ts",
+        // These modules are exercised by the v3 project (tests/v3) against PostgreSQL; the unit
+        // project's coverage floor is ratcheted separately from the database-backed suite.
+        "src/server/v3/http/**",
+        "src/server/v3/ops/**",
+        "src/server/v3/workers/**",
+        "src/server/legacy/**",
+      ],
       // Floors that lock in the current suite. They sit just under the measured numbers:
       // raise them when coverage rises, never lower them to green a build.
       thresholds: {

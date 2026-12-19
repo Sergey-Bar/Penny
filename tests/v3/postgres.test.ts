@@ -1,4 +1,4 @@
-import crypto from "node:crypto";
+﻿import crypto from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   appliedMigrations,
@@ -73,7 +73,7 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
 
   it("applies every migration once and records it", async () => {
     const status = await checkPostgresMigrations(client);
-    expect(status).toEqual({ ok: true, pending: [], changed: [] });
+    expect(status).toEqual({ ok: true, pending: [], changed: [], unknown: [] });
     const applied = await appliedMigrations(client);
     expect(applied.map((migration) => migration.name)).toEqual([
       "0001_baseline.sql",
@@ -88,11 +88,19 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
       "0010_push_subscription_scope.sql",
       "0011_sync_conflict_op.sql",
       "0012_child_table_rls.sql",
+      "0013_idempotency_v3.sql",
+      "0014_outbox_events.sql",
+      "0015_audit_actor.sql",
+      "0016_device_auth.sql",
+      "0017_rate_limits.sql",
+      "0018_ops_state.sql",
+      "0019_entity_versions.sql",
+      "0020_keyset_indexes.sql",
     ]);
 
     const second = await runPostgresMigrations(client);
     expect(second.applied).toEqual([]);
-    expect(second.skipped).toHaveLength(12);
+    expect(second.skipped).toHaveLength(20);
   });
 
   it("creates the frozen surface plus v3 bookkeeping", async () => {
@@ -100,7 +108,7 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
       `SELECT count(*)::text AS n FROM information_schema.tables
         WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`,
     );
-    expect(Number(tables?.n)).toBe(129);
+    expect(Number(tables?.n)).toBe(138);
     const views = await client.get<{ n: string }>(
       "SELECT count(*)::text AS n FROM information_schema.views WHERE table_schema = 'public'",
     );
@@ -108,11 +116,11 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
     const triggers = await client.get<{ n: string }>(
       `SELECT count(*)::text AS n FROM information_schema.triggers WHERE trigger_schema = 'public'`,
     );
-    expect(Number(triggers?.n)).toBe(8);
+    expect(Number(triggers?.n)).toBe(11);
     const policies = await client.get<{ n: string }>(
       "SELECT count(*)::text AS n FROM pg_policies WHERE schemaname = 'public'",
     );
-    expect(Number(policies?.n)).toBe(112);
+    expect(Number(policies?.n)).toBe(116);
   });
 
   it("uses numeric money, boolean flags, a generated personal amount and deferrable FKs", async () => {
@@ -191,7 +199,11 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
     // The token lookup is the reviewed exception: it is read before a workspace context exists and
     // stores only a token hash, ids, scopes and times, never household values. It stays listed
     // explicitly so a new unprotected table cannot appear silently.
-    expect(missing.map((row) => row.table)).toEqual(["device_token_lookup"]);
+    expect(missing.map((row) => row.table)).toEqual([
+      "device_access_lookup",
+      "device_refresh_lookup",
+      "device_token_lookup",
+    ]);
   });
 
   it("scopes push subscriptions to a workspace and caps the fan-out", async () => {

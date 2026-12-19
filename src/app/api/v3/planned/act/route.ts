@@ -7,7 +7,7 @@ import {
   rejectPlannedCandidate,
   unlinkPlannedItem,
 } from "@penny/db";
-import { handle } from "@/server/lib/api-error";
+import { defineLegacyRoute } from "@/server/v3/http/define-route";
 import { v3Database, v3WorkspaceId } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +27,7 @@ const bad = (error: string) => NextResponse.json({ error, code: "bad_request" },
  * "match" runs automatic matching, "link" takes a candidate the user picked, "reject" hides one
  * candidate, "unlink" undoes a match.
  */
-export const POST = handle("v3/planned/act", async (request: Request) => {
+export const POST = defineLegacyRoute("v3/planned/act", async (request: Request) => {
   const db = v3Database();
   if (!db) return noDatabase();
   const body = (await request.json().catch(() => null)) as {

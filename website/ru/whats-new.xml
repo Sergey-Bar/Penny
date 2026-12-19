@@ -3,197 +3,197 @@
   <channel>
     <title>Что нового · Penny</title>
     <link>https://sergey-bar.github.io/Penny/ru/whats-new.html</link>
-    <description>Полный список изменений публикуется на английском. Заголовки версий и даты одинаковы на всех языках.</description>
+    <description>Все выпуски Penny от новых к старым: что изменилось простым языком. Полный технический список изменений — на GitHub.</description>
     <language>ru</language>
     <lastBuildDate>Fri, 18 Dec 2026 00:00:00 GMT</lastBuildDate>
     <item>
-      <title>Penny 3.1.0</title>
+      <title>Что нового: Penny 3.1.0</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-3.1.0</link>
       <guid isPermaLink="false">penny-3.1.0-ru</guid>
       <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 3.1.0 — 2026-12-18. See the What's New page for the notes.</description>
+      <description>Первые восемь областей данных переведены на новый движок с разделением домохозяйств, журналом действий и совместимостью с прежним движком, добавлены экраны для регулярных записей, планов, правил и категорий.</description>
     </item>
     <item>
-      <title>Penny 3.0.5</title>
+      <title>Что нового: Penny 3.0.5</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-3.0.5</link>
       <guid isPermaLink="false">penny-3.0.5-ru</guid>
       <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 3.0.5 — 2026-12-15. See the What's New page for the notes.</description>
+      <description>Небольшое исправление для начала года, выбора файла для Mac и скорости обновления окна загрузки.</description>
     </item>
     <item>
-      <title>Penny 3.0.4</title>
+      <title>Что нового: Penny 3.0.4</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-3.0.4</link>
       <guid isPermaLink="false">penny-3.0.4-ru</guid>
       <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 3.0.4 — 2026-12-14. See the What's New page for the notes.</description>
+      <description>Исправление лимитов курсов валют: автоматический повтор вместо устаревшего баланса криптовалюты.</description>
     </item>
     <item>
-      <title>Penny 3.0.3</title>
+      <title>Что нового: Penny 3.0.3</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-3.0.3</link>
       <guid isPermaLink="false">penny-3.0.3-ru</guid>
       <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 3.0.3 — 2026-12-14. See the What's New page for the notes.</description>
+      <description>Исправление для Kraken: временный сбой или лимит повторов вместо ложной ошибки ключа.</description>
     </item>
     <item>
-      <title>Penny 3.0.2</title>
+      <title>Что нового: Penny 3.0.2</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-3.0.2</link>
       <guid isPermaLink="false">penny-3.0.2-ru</guid>
       <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 3.0.2 — 2026-12-14. See the What's New page for the notes.</description>
+      <description>Исправление балансов Coinbase: средства в открытых ордерах теперь входят в остаток.</description>
     </item>
     <item>
-      <title>Penny 3.0.1</title>
+      <title>Что нового: Penny 3.0.1</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-3.0.1</link>
       <guid isPermaLink="false">penny-3.0.1-ru</guid>
       <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 3.0.1 — 2026-12-14. See the What's New page for the notes.</description>
+      <description>Рекомендуемое исправление для 3.0.0: полная синхронизация многостраничных кошельков Coinbase и исправления образа и установщиков.</description>
     </item>
     <item>
-      <title>Penny 3.0.0</title>
+      <title>Что нового: Penny 3.0.0</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-3.0.0</link>
       <guid isPermaLink="false">penny-3.0.0-ru</guid>
       <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 3.0.0 — 2026-12-14. See the What's New page for the notes.</description>
+      <description>Penny 3.0 — новый движок данных, устанавливаемое веб-приложение, зашифрованная синхронизация устройств и push-уведомления в браузере, а также более глубокое планирование домохозяйства.</description>
     </item>
     <item>
-      <title>Penny 2.2.0</title>
+      <title>Что нового: Penny 2.2.0</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-2.2.0</link>
       <guid isPermaLink="false">penny-2.2.0-ru</guid>
       <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 2.2.0 — 2026-12-12. See the What's New page for the notes.</description>
+      <description>Penny 2.2 добавляет глубину без новых экранов: режимы категоризации и входящие для проверки, общее ядро калькуляторов для приложения и сайта, меньшие модули.</description>
     </item>
     <item>
-      <title>Penny 2.1.0</title>
+      <title>Что нового: Penny 2.1.0</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-2.1.0</link>
       <guid isPermaLink="false">penny-2.1.0-ru</guid>
       <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 2.1.0 — 2026-12-12. See the What's New page for the notes.</description>
+      <description>Точка стабильности: владение ключами и доступами, изоляция процессов синхронизации, центр выпусков с каналами stable и beta и единая карта архитектуры. Новых функций домохозяйства нет.</description>
     </item>
     <item>
-      <title>Penny 2.0.0</title>
+      <title>Что нового: Penny 2.0.0</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-2.0.0</link>
       <guid isPermaLink="false">penny-2.0.0-ru</guid>
       <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 2.0.0 — 2026-12-10. See the What's New page for the notes.</description>
+      <description>Penny 2.0 сводит цифры, приватность и план вместе: один главный экран и одна навигация, налоговый центр, пенсия, долги, жильё и выход на пенсию, расширенное домохозяйство и все валюты.</description>
     </item>
     <item>
-      <title>Penny 1.4.0</title>
+      <title>Что нового: Penny 1.4.0</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-1.4.0</link>
       <guid isPermaLink="false">penny-1.4.0-ru</guid>
       <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 1.4.0 — 2026-12-07. See the What's New page for the notes.</description>
+      <description>Вкладка льгот: небольшой каталог одобренных предложений партнёров с локальным подбором по данным и без передачи данных партнёрам.</description>
     </item>
     <item>
-      <title>Penny 1.3.0</title>
+      <title>Что нового: Penny 1.3.0</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-1.3.0</link>
       <guid isPermaLink="false">penny-1.3.0-ru</guid>
       <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 1.3.0 — 2026-12-07. See the What's New page for the notes.</description>
+      <description>Премиальная основа: спокойный первый запуск, адаптивный домашний экран, демо внутри приложения, рекомендуемая профессиональная настройка и галерея из 72 аватаров.</description>
     </item>
     <item>
-      <title>Penny 1.2.0</title>
+      <title>Что нового: Penny 1.2.0</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-1.2.0</link>
       <guid isPermaLink="false">penny-1.2.0-ru</guid>
       <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 1.2.0 — 2026-12-06. See the What's New page for the notes.</description>
+      <description>Информационная архитектура из шести разделов и одного главного экрана, центр подключений и пошаговый онбординг — вместе с единым календарным месяцем.</description>
     </item>
     <item>
-      <title>Penny 1.1.3</title>
+      <title>Что нового: Penny 1.1.3</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-1.1.3</link>
       <guid isPermaLink="false">penny-1.1.3-ru</guid>
       <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 1.1.3 — 2026-12-04. See the What's New page for the notes.</description>
+      <description>Выпуск доверия: исправления денежной корректности, безопасность, доказательства надёжности и документация — без новых функций.</description>
     </item>
     <item>
-      <title>Penny 1.1.2</title>
+      <title>Что нового: Penny 1.1.2</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-1.1.2</link>
       <guid isPermaLink="false">penny-1.1.2-ru</guid>
       <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 1.1.2 — 2026-12-02. See the What's New page for the notes.</description>
+      <description>Кандидат стабильности и QA: исправления синхронизации, SMS-списаний, ручного ввода и безопасности установки Docker.</description>
     </item>
     <item>
-      <title>Penny 1.1.1</title>
+      <title>Что нового: Penny 1.1.1</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-1.1.1</link>
       <guid isPermaLink="false">penny-1.1.1-ru</guid>
       <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 1.1.1 — 2026-12-02. See the What's New page for the notes.</description>
+      <description>Выпуск стабильности, исправлений и укрепления безопасности: исправления телефона в локальной сети, буфера и PWA на небезопасном адресе, проверка кодировки.</description>
     </item>
     <item>
-      <title>Penny 1.1.0</title>
+      <title>Что нового: Penny 1.1.0</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-1.1.0</link>
       <guid isPermaLink="false">penny-1.1.0-ru</guid>
       <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 1.1.0 — 2026-12-02. See the What's New page for the notes.</description>
+      <description>Защищённый удалённый доступ через Tailscale, проверка заголовков и защищённое хранение копий, без изменения базы данных.</description>
     </item>
     <item>
-      <title>Penny 1.0.0</title>
+      <title>Что нового: Penny 1.0.0</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-1.0.0</link>
       <guid isPermaLink="false">penny-1.0.0-ru</guid>
       <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 1.0.0 — 2026-12-01. See the What's New page for the notes.</description>
+      <description>Версия 1.0 объединяет пять внутренних этапов: основа и скорость, доверие и безопасность, источники данных, управление домохозяйством и глубина планирования.</description>
     </item>
     <item>
-      <title>Penny 0.8.0</title>
+      <title>Что нового: Penny 0.8.0</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-0.8.0</link>
       <guid isPermaLink="false">penny-0.8.0-ru</guid>
       <pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.8.0 — 2026-11-30. See the What's New page for the notes.</description>
+      <description>Autopilot: месяц без усилий, проактивный тренер, деловой режим и Telegram как второй интерфейс.</description>
     </item>
     <item>
-      <title>Penny 0.7.0</title>
+      <title>Что нового: Penny 0.7.0</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-0.7.0</link>
       <guid isPermaLink="false">penny-0.7.0-ru</guid>
       <pubDate>Fri, 27 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.7.0 — 2026-11-27. See the What's New page for the notes.</description>
+      <description>Восемь миграций с 0.5.0: импорт v2, надёжные фоновые задачи, Pip, журналы пенсионной синхронизации, несколько подключений, снимки активов и единые счета.</description>
     </item>
     <item>
-      <title>Penny 0.6.0</title>
+      <title>Что нового: Penny 0.6.0</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-0.6.0</link>
       <guid isPermaLink="false">penny-0.6.0-ru</guid>
       <pubDate>Thu, 26 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.6.0 — 2026-11-26. See the What's New page for the notes.</description>
+      <description>Эта версия не выпускалась отдельно; её изменения, включая миграцию 081, вошли в 0.7.0.</description>
     </item>
     <item>
-      <title>Penny 0.5.0</title>
+      <title>Что нового: Penny 0.5.0</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-0.5.0</link>
       <guid isPermaLink="false">penny-0.5.0-ru</guid>
       <pubDate>Tue, 24 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.5.0 — 2026-11-24. See the What's New page for the notes.</description>
+      <description>Три новых инвестиционных дома, MCP только для чтения с семью новыми инструментами, уведомления Telegram о недоступном банке и исправления синхронизации и копий.</description>
     </item>
     <item>
-      <title>Penny 0.4.0</title>
+      <title>Что нового: Penny 0.4.0</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-0.4.0</link>
       <guid isPermaLink="false">penny-0.4.0-ru</guid>
       <pubDate>Sun, 22 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.4.0 — 2026-11-22. See the What's New page for the notes.</description>
+      <description>Docker хранит данные в постоянном томе, сайт получает публичное живое демо, а пути совместимости старых версий удалены.</description>
     </item>
     <item>
-      <title>Penny 0.3.0</title>
+      <title>Что нового: Penny 0.3.0</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-0.3.0</link>
       <guid isPermaLink="false">penny-0.3.0-ru</guid>
       <pubDate>Sun, 22 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.3.0 — 2026-11-22. See the What's New page for the notes.</description>
+      <description>Три миграции: выписки из PDF и фото, запоминание столбцов, быстрый ввод с телефона и экран очистки.</description>
     </item>
     <item>
-      <title>Penny 0.2.1</title>
+      <title>Что нового: Penny 0.2.1</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-0.2.1</link>
       <guid isPermaLink="false">penny-0.2.1-ru</guid>
       <pubDate>Sun, 22 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.2.1 — 2026-11-22. See the What's New page for the notes.</description>
+      <description>Исправления безопасности, приватности и установки: ссылки на компьютере, подписанные обновления, изоляция пространств и права доступа.</description>
     </item>
     <item>
-      <title>Penny 0.2.0</title>
+      <title>Что нового: Penny 0.2.0</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-0.2.0</link>
       <guid isPermaLink="false">penny-0.2.0-ru</guid>
       <pubDate>Sat, 21 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.2.0 — 2026-11-21. See the What's New page for the notes.</description>
+      <description>Большое обновление: новый вид с тремя темами, «Деньги на столе», полная панель, все счета в одном месте, разделение расходов и бюджеты-конверты — и многое другое.</description>
     </item>
     <item>
-      <title>Penny 0.1.0</title>
+      <title>Что нового: Penny 0.1.0</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-0.1.0</link>
       <guid isPermaLink="false">penny-0.1.0-ru</guid>
       <pubDate>Sat, 14 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.1.0 — 2026-11-14. See the What's New page for the notes.</description>
+      <description>Первый публичный выпуск Penny.</description>
     </item>
   </channel>
 </rss>

@@ -11,7 +11,7 @@ import {
   PayeeError,
   type Payee,
 } from "@penny/db";
-import { handle } from "@/server/lib/api-error";
+import { defineLegacyRoute } from "@/server/v3/http/define-route";
 import { v3Database, v3WorkspaceId } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +30,7 @@ const failure = (error: PayeeError) =>
     { status: error.code === "not-found" ? 404 : 400 },
   );
 
-export const GET = handle("v3/payees", async (request: Request) => {
+export const GET = defineLegacyRoute("v3/payees", async (request: Request) => {
   const db = v3Database();
   if (!db) return noDatabase();
   const url = new URL(request.url);
@@ -44,7 +44,7 @@ export const GET = handle("v3/payees", async (request: Request) => {
 });
 
 /** Body: { action: backfill|create|alias|assign|merge-preview|merge, ... }. */
-export const POST = handle("v3/payees", async (request: Request) => {
+export const POST = defineLegacyRoute("v3/payees", async (request: Request) => {
   const db = v3Database();
   if (!db) return noDatabase();
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;

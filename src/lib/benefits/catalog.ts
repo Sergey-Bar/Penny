@@ -125,6 +125,12 @@ export function parseBenefitCatalog(raw: unknown): BenefitOffer[] {
     }
     const affiliate = entry.affiliate;
     if (typeof affiliate !== "boolean") throw new Error(`${path}.affiliate must be a boolean`);
+    const featured =
+      entry.featured === undefined ? false : boolean(entry.featured, `${path}.featured`);
+    const referralLink =
+      entry.referralLink === undefined
+        ? false
+        : boolean(entry.referralLink, `${path}.referralLink`);
     return {
       id,
       category: category as BenefitCategory,
@@ -156,6 +162,8 @@ export function parseBenefitCatalog(raw: unknown): BenefitOffer[] {
       validUntil,
       lastVerified,
       affiliate,
+      featured,
+      referralLink,
       compensation: nullableString(entry.compensation, `${path}.compensation`),
       disclosure: {
         he: String(disclosure.he),

@@ -10,6 +10,9 @@ const en = JSON.parse(
 const he = JSON.parse(
   readFileSync(path.join(process.cwd(), "src/i18n/messages/he.json"), "utf8"),
 ) as Messages;
+const ru = JSON.parse(
+  readFileSync(path.join(process.cwd(), "src/i18n/messages/ru.json"), "utf8"),
+) as Messages;
 
 function keys(value: unknown, prefix = ""): string[] {
   if (!value || typeof value !== "object" || Array.isArray(value)) return [prefix];
@@ -34,6 +37,22 @@ describe("benefits translations", () => {
     expect(at(en, "navGroups.groups.benefits")).toBeTruthy();
     expect(at(he, "navGroups.pages.benefits")).toBeTruthy();
     expect(at(en, "navGroups.pages.benefits")).toBeTruthy();
+  });
+
+  it("has the featured offer and referral-link strings in all three languages", () => {
+    for (const key of [
+      "featuredTitle",
+      "referralLinkLabel",
+      "copyLink",
+      "copied",
+      "copyFailed",
+      "openOffer",
+      "opensInNewTab",
+    ]) {
+      expect(at(he, `benefits.${key}`), `he ${key}`).toBeTruthy();
+      expect(at(en, `benefits.${key}`), `en ${key}`).toBeTruthy();
+      expect(at(ru, `benefits.${key}`), `ru ${key}`).toBeTruthy();
+    }
   });
 
   it("has the suggestion and settings keys used by the components", () => {

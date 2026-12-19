@@ -1,4 +1,12 @@
-import { withWorkspace, type SqlClient } from "../client";
+﻿import {
+  addMoney,
+  money,
+  moneyFromDecimal,
+  subMoney,
+  toDecimalString,
+  type Money,
+} from "@penny/core/money";
+import { DomainError, inWorkspace, type SqlClient } from "../client";
 
 export interface PlanSummary {
   period: string;
@@ -12,7 +20,7 @@ export async function getPlanSummary(
   workspaceId: string,
   period: string,
 ): Promise<PlanSummary> {
-  return withWorkspace(client, workspaceId, async (tx) => {
+  return inWorkspace(client, workspaceId, async (tx) => {
     const budgets = await tx.get<{ total: string | null }>(
       "SELECT COALESCE(SUM(monthly_amount), 0)::text AS total FROM budgets WHERE workspace_id = $1",
       [workspaceId],
@@ -60,23 +68,38 @@ export interface WealthSummary {
   assets: string;
   liabilities: string;
   netWorth: string;
+  /** Exact per-currency account totals; netWorth is the ILS bucket and never mixes currencies. */
+  byCurrency?: Record<string, string>;
   holdings: number;
   topAssets: { id: number; name: string; type: string; value: string }[];
+}
+
+function wealthMoney(value: string | null | undefined, currency: string): Money {
+  try {
+    return moneyFromDecimal(value ?? "0", currency);
+  } catch (error) {
+    if (error instanceof Error && error.name === "MoneyError") {
+      throw new DomainError(error.message, (error as { code?: string }).code ?? "bad_money", 400);
+    }
+    throw error;
+  }
 }
 
 export async function getWealthSummary(
   client: SqlClient,
   workspaceId: string,
 ): Promise<WealthSummary> {
-  return withWorkspace(client, workspaceId, async (tx) => {
-    const accounts = await tx.get<{ total: string | null }>(
-      `SELECT COALESCE(SUM(
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const accountRows = await tx.all<{ currency: string; total: string | null }>(
+      `SELECT UPPER(COALESCE(a.currency, 'ILS')) AS currency,
+              COALESCE(SUM(
                 COALESCE(
                   b.balance,
                   (SELECT COALESCE(SUM(t.charged_amount), 0)
                      FROM transactions t
                     WHERE t.workspace_id = a.workspace_id AND t.account_number = a.number
-                      AND t.status = 'completed' AND NOT t.is_excluded AND t.deleted_at IS NULL)
+                      AND t.status = 'completed' AND NOT t.is_excluded AND t.deleted_at IS NULL
+                      AND UPPER(COALESCE(t.charged_currency, t.original_currency, 'ILS')) = UPPER(COALESCE(a.currency, 'ILS')))
                 )
               ), 0)::text AS total
          FROM accounts a
@@ -85,12 +108,13 @@ export async function getWealthSummary(
             WHERE workspace_id = a.workspace_id AND account_number = a.number
             ORDER BY as_of DESC NULLS LAST, updated_at DESC LIMIT 1
          ) b ON true
-        WHERE a.workspace_id = $1 AND NOT a.archived`,
+        WHERE a.workspace_id = $1 AND NOT a.archived
+        GROUP BY UPPER(COALESCE(a.currency, 'ILS'))`,
       [workspaceId],
     );
     const assets = await tx.get<{ total: string | null; liabilities: string | null }>(
-      `SELECT COALESCE(SUM(CASE WHEN NOT is_liability THEN manual_value ELSE 0 END), 0)::text AS total,
-              COALESCE(SUM(CASE WHEN is_liability THEN manual_value ELSE 0 END), 0)::text AS liabilities
+      `SELECT COALESCE(SUM(CASE WHEN NOT is_liability AND UPPER(COALESCE(currency, 'ILS')) = 'ILS' THEN manual_value ELSE 0 END), 0)::text AS total,
+              COALESCE(SUM(CASE WHEN is_liability AND UPPER(COALESCE(currency, 'ILS')) = 'ILS' THEN manual_value ELSE 0 END), 0)::text AS liabilities
          FROM assets WHERE workspace_id = $1`,
       [workspaceId],
     );
@@ -104,14 +128,29 @@ export async function getWealthSummary(
         ORDER BY manual_value DESC NULLS LAST LIMIT 5`,
       [workspaceId],
     );
-    const accountTotal = Number(accounts?.total ?? 0);
-    const assetTotal = Number(assets?.total ?? 0);
-    const liabilityTotal = Number(assets?.liabilities ?? 0);
+    const totals = new Map<string, Money>();
+    totals.set("ILS", money("ILS", 0n));
+    for (const row of accountRows) {
+      const currency = (row.currency || "ILS").toUpperCase();
+      const value = wealthMoney(row.total, currency);
+      const current = totals.get(currency);
+      totals.set(currency, current ? addMoney(current, value) : value);
+    }
+    const ils = totals.get("ILS") ?? money("ILS", 0n);
+    const assetMoney = wealthMoney(assets?.total, "ILS");
+    const liabilityMoney = wealthMoney(assets?.liabilities, "ILS");
+    const netWorth = subMoney(addMoney(ils, assetMoney), liabilityMoney);
+    const byCurrency: Record<string, string> = {};
+    for (const [currency, value] of [...totals.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+      byCurrency[currency] =
+        currency === "ILS" ? toDecimalString(netWorth) : toDecimalString(value);
+    }
     return {
-      accounts: accountTotal.toFixed(2),
-      assets: assetTotal.toFixed(2),
-      liabilities: liabilityTotal.toFixed(2),
-      netWorth: (accountTotal + assetTotal - liabilityTotal).toFixed(2),
+      accounts: toDecimalString(ils),
+      assets: toDecimalString(assetMoney),
+      liabilities: toDecimalString(liabilityMoney),
+      netWorth: toDecimalString(netWorth),
+      byCurrency,
       holdings: Number(holdings?.n ?? 0),
       topAssets: top.map((asset) => ({
         id: Number(asset.id),
@@ -138,7 +177,7 @@ export async function getObligationsSummary(
   client: SqlClient,
   workspaceId: string,
 ): Promise<ObligationsSummary> {
-  return withWorkspace(client, workspaceId, async (tx) => {
+  return inWorkspace(client, workspaceId, async (tx) => {
     const loans = await tx.all<{ direction: string; total: string | null }>(
       `SELECT direction, COALESCE(SUM(principal), 0)::text AS total
          FROM person_loans WHERE workspace_id = $1 GROUP BY direction`,
@@ -188,7 +227,7 @@ export async function getHouseholdSummary(
   client: SqlClient,
   workspaceId: string,
 ): Promise<HouseholdSummary> {
-  return withWorkspace(client, workspaceId, async (tx) => {
+  return inWorkspace(client, workspaceId, async (tx) => {
     const profiles = await tx.all<{
       id: string;
       name: string;
@@ -223,7 +262,7 @@ export interface PipSummary {
 }
 
 export async function getPipSummary(client: SqlClient, workspaceId: string): Promise<PipSummary> {
-  return withWorkspace(client, workspaceId, async (tx) => {
+  return inWorkspace(client, workspaceId, async (tx) => {
     const threads = await tx.get<{ n: string; last: string | null }>(
       `SELECT COUNT(*)::text AS n, MAX(last_message_at)::text AS last
          FROM pip_threads WHERE workspace_id = $1`,

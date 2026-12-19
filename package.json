@@ -142,7 +142,7 @@
     "check:bundle": "node scripts/qa/check-bundle.mjs",
     "typegen": "next typegen",
     "typecheck": "tsc --noEmit",
-    "qa:all": "npm run typegen && npm run typecheck && npm run lint && npm run format:check && npm run check:encoding && npm run check:tokens && npm run check:release && npm run check:roadmap-sync && npm run knip && npm run check:deps && npm run check:assets && npm run check:repo && npm run check:architecture && npm run check:legacy-port && npm run check:complexity && npm run check:duplication && npm run check:calculators && npm run check:credential-ownership && npm run check:bookkeeping && npm run check:ai-providers && npm run check:scraper-isolation && npm run check:import-corpus && npm run check:source-registry && npm run check:openapi && npm run check:test-focus && npm run security:gate && npm run check:data-integrity && npm run check:evidence && npm run check:external-evidence && npm run check:data-completeness && npm run check:export-wipe && npm run check:source-freshness && npm run check:docs && npm run check:docs-parity && npm run check:seo && npm run check:schema-docs && npm run check:accepted-risks && npm run test:coverage && npm run test:coverage:components",
+    "qa:all": "npm run typegen && npm run typecheck && npm run lint && npm run format:check && npm run check:encoding && npm run check:tokens && npm run check:release && npm run check:roadmap-sync && npm run knip && npm run check:deps && npm run check:assets && npm run check:repo && npm run check:architecture && npm run check:legacy-port && npm run check:backend-hygiene && npm run check:complexity && npm run check:duplication && npm run check:calculators && npm run check:credential-ownership && npm run check:bookkeeping && npm run check:ai-providers && npm run check:scraper-isolation && npm run check:import-corpus && npm run check:source-registry && npm run check:openapi && npm run check:test-focus && npm run security:gate && npm run check:data-integrity && npm run check:evidence && npm run check:external-evidence && npm run check:data-completeness && npm run check:export-wipe && npm run check:source-freshness && npm run check:docs && npm run check:docs-parity && npm run check:seo && npm run check:schema-docs && npm run check:accepted-risks && npm run test:coverage && npm run test:coverage:components",
     "qa:full": "npm run qa:all && npm run e2e:full && npm run test:load && npm run check:perf",
     "knip": "knip",
     "mcp": "node scripts/mcp.mjs",
@@ -172,7 +172,13 @@
     "test:integrity": "vitest run tests/migration-prefixes.test.ts tests/aggregate-consistency.test.ts tests/currency-views.test.ts tests/migrate-core.test.ts",
     "test:navigation": "vitest run tests/navigation-routes.test.ts tests/home-view.test.ts tests/desktop-navigation.test.ts",
     "test:search-tasks": "vitest run tests/search-tasks.test.ts",
-    "test:upgrade-v2": "vitest run tests/upgrade-v2.test.ts"
+    "test:upgrade-v2": "vitest run tests/upgrade-v2.test.ts",
+    "check:backend-hygiene": "node scripts/qa/check-backend-hygiene.mjs",
+    "check:backend": "npm run typecheck && npm run check:architecture && npm run check:legacy-port && npm run check:backend-hygiene && npm run check:openapi && npm run check:migrations && npm run check:data-integrity && npm run check:export-wipe && npm run test:contract",
+    "test:backend:concurrency": "vitest run --project v3 tests/v3/concurrency.test.ts tests/v3/idempotency.test.ts tests/v3/jobs.test.ts",
+    "test:backend:chaos": "vitest run --project v3 tests/v3/db-runtime.test.ts tests/v3/backup.test.ts tests/v3/readiness.test.ts tests/v3/route-authz.test.ts tests/v3/device-auth.test.ts tests/v3/rls-introspection.test.ts",
+    "v3:worker": "tsx src/server/v3/workers/run.ts",
+    "test:backend": "vitest run --project v3 tests/v3/db-runtime.test.ts tests/v3/idempotency.test.ts tests/v3/concurrency.test.ts tests/v3/route-authz.test.ts tests/v3/rls-introspection.test.ts tests/v3/jobs.test.ts tests/v3/backup.test.ts tests/v3/device-auth.test.ts tests/v3/readiness.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.12.0",

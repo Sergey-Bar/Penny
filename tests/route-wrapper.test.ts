@@ -42,7 +42,12 @@ describe("every API handler goes through handle()", () => {
       for (const m of src.matchAll(new RegExp(`^export (?:async )?function (${METHODS})\\b`, "gm")))
         if (!UNWRAPPED[`${rel} ${m[1]}`]) offenders.push(`${rel} ${m[1]} (function)`);
       for (const m of src.matchAll(new RegExp(`^export const (${METHODS})\\s*=\\s*(\\S+)`, "gm"))) {
-        if (m[2].startsWith("handle(")) wrapped++;
+        if (
+          m[2].startsWith("handle(") ||
+          m[2].startsWith("defineRoute(") ||
+          m[2].startsWith("defineLegacyRoute(")
+        )
+          wrapped++;
         else if (!UNWRAPPED[`${rel} ${m[1]}`]) offenders.push(`${rel} ${m[1]} (= ${m[2]})`);
       }
       // Re-exports (`export { GET }`) would slip past the two patterns above.

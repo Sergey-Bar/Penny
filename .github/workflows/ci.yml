@@ -33,6 +33,9 @@ jobs:
       - run: npm run check:openapi
       # ARCH-01: runtime import cycles and cross-layer value imports are ratcheted, never silently added.
       - run: npm run check:architecture
+      # v3 backend hygiene: SQLite-free v3 surfaces, one pool factory, no interpolated request SQL,
+      # and every route through the shared kit (shrink-only baseline).
+      - run: npm run check:backend-hygiene
       - run: npm run check:complexity
       # The 2027 register stays mirrored to live GitHub issues.
       - run: npm run check:issues
@@ -150,7 +153,9 @@ jobs:
       - run: npx next typegen
       - run: npm run check:v3:inventory
       - run: npm run check:v3:baseline
+      - run: npm run check:legacy-port
       - run: npm run test:v3
+      - run: npm run test:backend:concurrency
 
   # A new critical advisory should never reach main unnoticed. High and moderate findings are
   # triaged in SECURITY.md; criticals are not negotiable.

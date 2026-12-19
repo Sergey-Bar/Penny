@@ -17,22 +17,36 @@ import { recordDbBusy, recordHttpMetric } from "@/server/observability/metrics";
  * written for the UI, and `code` lets the client pick its own wording.
  */
 export class ApiError extends Error {
+  readonly fields?: Record<string, string>;
+  readonly retryable?: boolean;
+
   constructor(
     message: string,
     readonly status: number = 400,
     readonly code?: string,
     readonly details?: unknown,
+    options: { fields?: Record<string, string>; retryable?: boolean } = {},
   ) {
     super(message);
     this.name = "ApiError";
+    this.fields = options.fields;
+    this.retryable = options.retryable;
   }
 }
 
-const body = (error: string, status: number, code?: string, details?: unknown) => ({
+const body = (
+  error: string,
+  status: number,
+  code?: string,
+  details?: unknown,
+  extra?: { fields?: Record<string, string>; retryable?: boolean },
+) => ({
   error,
   ...(code ? { code } : {}),
-  ...(details === undefined ? {} : { details }),
   ...(currentRequestId() ? { requestId: currentRequestId() } : {}),
+  ...(extra?.fields ? { fields: extra.fields } : {}),
+  ...(extra?.retryable === undefined ? {} : { retryable: extra.retryable }),
+  ...(details === undefined ? {} : { details }),
 });
 
 const coded = (error: string, status: number, code: ErrorCode) =>
@@ -51,14 +65,106 @@ const SQLITE: [prefix: string, status: number, code: ErrorCode, error: string][]
 
 /**
  * PostgreSQL (v3) SQLSTATEs the person can act on, matched exactly. The raw message names tables,
- * constraints and values, so only this fixed text is sent.
+ * constraints and values, so only this fixed text is sent. v3 routes never fall back to SQLite
+ * prefixes: that mapping exists only for the v2.2 rollback runtime.
  */
-const POSTGRES: Record<string, [status: number, error: string, code?: ErrorCode]> = {
-  "23505": [409, "This record already exists"],
-  "23503": [409, "This record is linked to data that is missing or still in use"],
-  "40P01": [503, "The database is busy", "db_busy"],
-  "40001": [503, "The database is busy", "db_busy"],
+const POSTGRES: Record<
+  string,
+  [status: number, error: string, code?: string, retryable?: boolean]
+> = {
+  "23505": [409, "This record already exists", "conflict"],
+  "23503": [409, "This record is linked to data that is missing or still in use", "conflict"],
+  "23514": [400, "Invalid request", "bad_request"],
+  "23502": [400, "Invalid request", "bad_request"],
+  "22P02": [400, "Invalid request", "bad_request"],
+  "22001": [400, "Invalid request", "bad_request"],
+  "22003": [400, "Invalid request", "bad_request"],
+  "40P01": [503, "The database is busy", "db_busy", true],
+  "40001": [503, "The database is busy", "db_busy", true],
+  "55P03": [503, "The database is busy", "db_busy", true],
+  "57014": [503, "The database timed out", "db_timeout", true],
+  "08000": [503, "The database is unavailable", "db_unavailable", true],
+  "08006": [503, "The database is unavailable", "db_unavailable", true],
+  "08001": [503, "The database is unavailable", "db_unavailable", true],
+  "08003": [503, "The database is unavailable", "db_unavailable", true],
+  "08004": [503, "The database is unavailable", "db_unavailable", true],
+  "53300": [503, "The database is unavailable", "db_unavailable", true],
+  "57P01": [503, "The database is unavailable", "db_unavailable", true],
+  ECONNREFUSED: [503, "The database is unavailable", "db_unavailable", true],
+  ETIMEDOUT: [503, "The database is unavailable", "db_unavailable", true],
+  ECONNRESET: [503, "The database is unavailable", "db_unavailable", true],
 };
+
+function retryResponse(
+  status: number,
+  error: string,
+  code: string | undefined,
+  retryable: boolean | undefined,
+  extra: { fields?: Record<string, string>; details?: unknown } = {},
+): NextResponse {
+  const headers: Record<string, string> = {};
+  if (status === 503 || status === 429) headers["Retry-After"] = "1";
+  return NextResponse.json(
+    body(error, status, code, extra.details, {
+      fields: extra.fields,
+      retryable,
+    }),
+    { status, headers },
+  );
+}
+
+/** Typed repository/service failure: already safe copy with a stable code and status. */
+function domainResponse(error: Error): NextResponse {
+  const candidate = error as Error & {
+    code?: unknown;
+    status?: unknown;
+    fields?: unknown;
+    details?: unknown;
+    retryable?: unknown;
+  };
+  const status =
+    typeof candidate.status === "number" && candidate.status >= 400 && candidate.status <= 599
+      ? candidate.status
+      : 400;
+  const code = typeof candidate.code === "string" ? candidate.code : undefined;
+  const fields =
+    candidate.fields && typeof candidate.fields === "object"
+      ? (candidate.fields as Record<string, string>)
+      : undefined;
+  const details =
+    candidate.details && typeof candidate.details === "object"
+      ? (candidate.details as Record<string, unknown>)
+      : undefined;
+  const retryable = typeof candidate.retryable === "boolean" ? candidate.retryable : undefined;
+  return retryResponse(status, error.message || "Invalid request", code, retryable, {
+    fields,
+    details,
+  });
+}
+
+/** Classified database failure; never echoes SQL text or constraint names. */
+function dbFailureResponse(error: Error): NextResponse | null {
+  const candidate = error as Error & { code?: unknown; category?: unknown; retryable?: unknown };
+  const category = typeof candidate.category === "string" ? candidate.category : undefined;
+  if (category) {
+    recordDbBusy();
+    if (category === "retryable")
+      return retryResponse(503, "The database is busy", "db_busy", true);
+    if (category === "timeout")
+      return retryResponse(503, "The database timed out", "db_timeout", true);
+    if (category === "unavailable")
+      return retryResponse(503, "The database is unavailable", "db_unavailable", true);
+    if (category === "constraint") {
+      const code = typeof candidate.code === "string" ? candidate.code : "";
+      const mapped = POSTGRES[code];
+      if (mapped) {
+        const [status, message, errorCode] = mapped;
+        return retryResponse(status, message, errorCode, false);
+      }
+    }
+  }
+  return null;
+}
 
 /**
  * Known failures that are not bugs. Matched by the name each class sets, not `instanceof`: tests
@@ -69,22 +175,34 @@ function knownResponse(scope: string, error: unknown): NextResponse | null {
   // Same answer the proxy gives a locked app, so the client's lock handling sees one shape.
   if (error.name === "AppLockedError") return coded("locked", 401, "locked");
   if (error.name === "SyncBusyError") return coded(error.message, 409, "sync-running");
+  if (error.name === "DomainError") return domainResponse(error);
   const status = (error as { status?: unknown }).status;
   // EditError: a rejected edit with its own status and a message written for the UI.
   if (error.name === "EditError" && typeof status === "number")
     return NextResponse.json(body(error.message, status), { status });
   if (error.name === "MoneyContractError") return coded("Invalid amount", 400, "bad_money");
+  if (error.name === "DbError") {
+    const mapped = dbFailureResponse(error);
+    if (mapped) {
+      logError(scope, error);
+      return mapped;
+    }
+  }
   const code = (error as { code?: unknown }).code;
   if (typeof code !== "string") return null;
   const pg = Object.hasOwn(POSTGRES, code) ? POSTGRES[code] : undefined;
   if (pg) {
-    const [pgStatus, message, pgCode] = pg;
+    const [pgStatus, message, pgCode, retryable] = pg;
     logError(scope, error);
-    if (pgCode === "db_busy") recordDbBusy();
-    // A deadlock or serialization failure succeeds when the same request is simply sent again.
+    if (retryable) recordDbBusy();
     const headers = pgStatus === 503 ? { "Retry-After": "1" } : undefined;
-    return NextResponse.json(body(message, pgStatus, pgCode), { status: pgStatus, headers });
+    return NextResponse.json(body(message, pgStatus, pgCode, undefined, { retryable }), {
+      status: pgStatus,
+      headers,
+    });
   }
+  // The v3 surface runs on PostgreSQL only; an SQLite code there is a bug, not a mapping.
+  if (scope.startsWith("v3/")) return null;
   const hit = SQLITE.find(([prefix]) => code.startsWith(prefix));
   if (!hit) return null;
   if (hit[2] === "db_busy") recordDbBusy();
@@ -99,8 +217,9 @@ function knownResponse(scope: string, error: unknown): NextResponse | null {
  */
 export function errorResponse(scope: string, error: unknown): NextResponse {
   if (error instanceof ApiError) {
-    return NextResponse.json(body(error.message, error.status, error.code, error.details), {
-      status: error.status,
+    return retryResponse(error.status, error.message, error.code, error.retryable, {
+      fields: error.fields,
+      details: error.details,
     });
   }
   const known = knownResponse(scope, error);

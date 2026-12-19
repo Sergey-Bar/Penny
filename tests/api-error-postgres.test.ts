@@ -12,10 +12,12 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("errorResponse maps PostgreSQL failures", () => {
   const cases: [string, number, string | undefined, string | null][] = [
-    ["23505", 409, undefined, null],
-    ["23503", 409, undefined, null],
+    ["23505", 409, "conflict", null],
+    ["23503", 409, "conflict", null],
+    ["23514", 400, "bad_request", null],
     ["40P01", 503, "db_busy", "1"],
     ["40001", 503, "db_busy", "1"],
+    ["57014", 503, "db_timeout", "1"],
     ["42P01", 500, undefined, null],
   ];
   for (const [sqlstate, status, code, retryAfter] of cases) {

@@ -1,7 +1,17 @@
-import crypto from "node:crypto";
-import { parseMoneyToMinor, toDecimalString } from "@penny/core/money";
+﻿import crypto from "node:crypto";
+import {
+  MoneyError,
+  addMoney,
+  money,
+  moneyFromDecimal,
+  subMoney,
+  toDecimalString,
+  type Money,
+} from "@penny/core/money";
 import { SEED_CATEGORIES } from "@penny/core/seed-categories";
-import { withWorkspace, type SqlClient } from "../client";
+import { DomainError, inWorkspace, type SqlClient } from "../client";
+import { assertExpectedVersion } from "../runtime/concurrency";
+import { enqueueOutboxEvent } from "../jobs/outbox";
 
 export interface WorkspaceBootstrap {
   workspaceId: string;
@@ -20,9 +30,9 @@ export async function ensureWorkspace(
      RETURNING id`,
     [input.name, input.slug],
   );
-  if (!workspace) throw new Error("[core] could not create the workspace");
+  if (!workspace) throw new DomainError("Unable to create the workspace", "internal", 500);
 
-  return withWorkspace(client, workspace.id, async (tx) => {
+  return inWorkspace(client, workspace.id, async (tx) => {
     const existingProfile = await tx.get<{ id: string }>(
       "SELECT id FROM profiles WHERE workspace_id = $1 ORDER BY id LIMIT 1",
       [workspace.id],
@@ -79,8 +89,31 @@ export interface TodaySummary {
   accounts: TodayAccount[];
   month: { from: string; to: string; income: string; expense: string; net: string };
   netWorth: string;
+  /** Exact per-currency account total; netWorth is the ILS bucket and never mixes currencies. */
+  netWorthByCurrency: Record<string, string>;
   budgetsTotal: string;
   goals: { target: string; saved: string; count: number };
+}
+
+/** Parses a money value from the database, answering a typed 400 instead of a 500. */
+function moneyDomain(value: string | number, currency: string): Money {
+  try {
+    const text =
+      typeof value === "string" && value.includes(".")
+        ? value.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "")
+        : value;
+    return moneyFromDecimal(text, currency);
+  } catch (error) {
+    if (error instanceof MoneyError) {
+      throw new DomainError(error.message, error.code, 400);
+    }
+    throw error;
+  }
+}
+
+function addToCurrency(map: Map<string, Money>, value: Money): void {
+  const current = map.get(value.currency);
+  map.set(value.currency, current ? addMoney(current, value) : value);
 }
 
 export async function getTodaySummary(
@@ -88,7 +121,7 @@ export async function getTodaySummary(
   workspaceId: string,
   range: { from: string; to: string },
 ): Promise<TodaySummary> {
-  return withWorkspace(client, workspaceId, async (tx) => {
+  return inWorkspace(client, workspaceId, async (tx) => {
     const accounts = await tx.all<{
       id: string;
       label: string;
@@ -105,7 +138,7 @@ export async function getTodaySummary(
                    FROM transactions t
                   WHERE t.workspace_id = a.workspace_id AND t.account_number = a.number
                     AND t.status = 'completed' AND NOT t.is_excluded AND t.deleted_at IS NULL
-                    AND UPPER(COALESCE(t.charged_currency, t.original_currency, 'ILS')) = 'ILS')
+                    AND UPPER(COALESCE(t.charged_currency, t.original_currency, 'ILS')) = UPPER(a.currency))
               )::text AS balance,
               b.as_of
          FROM accounts a
@@ -160,10 +193,23 @@ export async function getTodaySummary(
       [workspaceId],
     );
 
-    const accountTotal = accounts.reduce((sum, account) => sum + Number(account.balance ?? 0), 0);
-    const netWorth = accountTotal + Number(assets?.assets ?? 0) - Number(assets?.liabilities ?? 0);
-    const income = Number(month?.income ?? 0);
-    const expense = Number(month?.expense ?? 0);
+    const totals = new Map<string, Money>();
+    addToCurrency(totals, money("ILS", 0n));
+    for (const account of accounts) {
+      const currency = (account.currency || "ILS").toUpperCase();
+      const balance = moneyDomain(account.balance ?? "0", currency);
+      addToCurrency(totals, balance);
+    }
+    const assetMoney = moneyDomain(assets?.assets ?? "0", "ILS");
+    const liabilityMoney = moneyDomain(assets?.liabilities ?? "0", "ILS");
+    const ilsAccounts = totals.get("ILS") ?? money("ILS", 0n);
+    const netWorth = toDecimalString(subMoney(addMoney(ilsAccounts, assetMoney), liabilityMoney));
+    const netWorthByCurrency: Record<string, string> = {};
+    for (const [currency, value] of [...totals.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+      netWorthByCurrency[currency] = currency === "ILS" ? netWorth : toDecimalString(value);
+    }
+    const incomeMinor = moneyDomain(month?.income ?? "0", "ILS");
+    const expenseMinor = moneyDomain(month?.expense ?? "0", "ILS");
 
     return {
       asOf: range.to,
@@ -179,11 +225,12 @@ export async function getTodaySummary(
       month: {
         from: range.from,
         to: range.to,
-        income: income.toFixed(2),
-        expense: expense.toFixed(2),
-        net: (income - expense).toFixed(2),
+        income: toDecimalString(incomeMinor),
+        expense: toDecimalString(expenseMinor),
+        net: toDecimalString(subMoney(incomeMinor, expenseMinor)),
       },
-      netWorth: netWorth.toFixed(2),
+      netWorth,
+      netWorthByCurrency,
       budgetsTotal: budgets?.total ?? "0",
       goals: {
         target: goals?.target ?? "0",
@@ -207,7 +254,7 @@ export async function listCategories(
   client: SqlClient,
   workspaceId: string,
 ): Promise<CategoryRow[]> {
-  return withWorkspace(client, workspaceId, async (tx) => {
+  return inWorkspace(client, workspaceId, async (tx) => {
     const rows = await tx.all<{
       id: string;
       name: string;
@@ -242,6 +289,8 @@ export interface TransactionFilter {
   hidden?: boolean;
   limit?: number;
   offset?: number;
+  /** Opaque keyset cursor returned as nextCursor by a previous page. */
+  cursor?: string;
 }
 
 export interface TransactionRow {
@@ -270,12 +319,45 @@ function wholeNumber(value: number | undefined, fallback: number): number {
   return value !== undefined && Number.isFinite(value) ? Math.trunc(value) : fallback;
 }
 
+export interface TransactionPage {
+  transactions: TransactionRow[];
+  total: number;
+  nextCursor: string | null;
+  hasMore: boolean;
+}
+
+function encodeTransactionCursor(date: string, id: number): string {
+  return Buffer.from(JSON.stringify([date, id]), "utf8").toString("base64url");
+}
+
+function decodeTransactionCursor(cursor: string): { date: string; id: number } {
+  try {
+    const parsed = JSON.parse(Buffer.from(cursor, "base64url").toString("utf8")) as unknown;
+    if (
+      Array.isArray(parsed) &&
+      parsed.length === 2 &&
+      typeof parsed[0] === "string" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(parsed[0]) &&
+      typeof parsed[1] === "number" &&
+      Number.isSafeInteger(parsed[1]) &&
+      parsed[1] > 0
+    ) {
+      return { date: parsed[0], id: parsed[1] };
+    }
+  } catch {
+    // Fall through to the typed bad request.
+  }
+  throw new DomainError("Invalid cursor", "bad_request", 400, {
+    fields: { cursor: "pass the nextCursor from the previous page unchanged" },
+  });
+}
+
 export async function listTransactions(
   client: SqlClient,
   workspaceId: string,
   filter: TransactionFilter = {},
-): Promise<{ transactions: TransactionRow[]; total: number }> {
-  return withWorkspace(client, workspaceId, async (tx) => {
+): Promise<TransactionPage> {
+  return inWorkspace(client, workspaceId, async (tx) => {
     const where: string[] = ["t.workspace_id = $1", "t.deleted_at IS NULL"];
     const params: (string | number | boolean)[] = [workspaceId];
     const add = (sql: string, value: string | number | boolean) => {
@@ -294,8 +376,20 @@ export async function listTransactions(
     if (filter.hidden) where.push("t.is_excluded");
     const limit = Math.max(1, Math.min(500, wholeNumber(filter.limit, 100)));
     const offset = Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, wholeNumber(filter.offset, 0)));
-    params.push(limit, offset);
-    const whereSql = where.join(" AND ");
+    const baseWhereSql = where.join(" AND ");
+    const baseParams = [...params];
+
+    let pageWhereSql = baseWhereSql;
+    const pageParams = [...params];
+    if (filter.cursor) {
+      const cursor = decodeTransactionCursor(filter.cursor);
+      pageParams.push(cursor.date, cursor.id);
+      pageWhereSql = `${baseWhereSql} AND (t.date, t.id) < ($${pageParams.length - 1}::date, $${pageParams.length}::bigint)`;
+    }
+    pageParams.push(limit + 1);
+    const limitParam = `$${pageParams.length}`;
+    const offsetParam = `$${pageParams.length + 1}`;
+    if (!filter.cursor) pageParams.push(offset);
 
     const rows = await tx.all<{
       id: string;
@@ -326,17 +420,20 @@ export async function listTransactions(
          FROM transactions t
          LEFT JOIN accounts a ON a.workspace_id = t.workspace_id AND a.number = t.account_number
          LEFT JOIN categories c ON c.workspace_id = t.workspace_id AND c.id = t.category_id
-        WHERE ${whereSql}
+        WHERE ${pageWhereSql}
         ORDER BY t.date DESC, t.id DESC
-        LIMIT $${params.length - 1} OFFSET $${params.length}`,
-      params,
+        LIMIT ${limitParam}${filter.cursor ? "" : ` OFFSET ${offsetParam}`}`,
+      pageParams,
     );
     const total = await tx.get<{ n: string }>(
-      `SELECT count(*)::text AS n FROM transactions t WHERE ${whereSql}`,
-      params.slice(0, params.length - 2),
+      `SELECT count(*)::text AS n FROM transactions t WHERE ${baseWhereSql}`,
+      baseParams,
     );
+    const hasMore = rows.length > limit;
+    const pageRows = hasMore ? rows.slice(0, limit) : rows;
+    const last = pageRows[pageRows.length - 1];
     return {
-      transactions: rows.map((row) => ({
+      transactions: pageRows.map((row) => ({
         id: Number(row.id),
         date: row.date,
         description: row.description,
@@ -357,6 +454,8 @@ export async function listTransactions(
         businessSharePct: row.business_share_pct,
       })),
       total: Number(total?.n ?? 0),
+      nextCursor: hasMore && last ? encodeTransactionCursor(last.date, Number(last.id)) : null,
+      hasMore,
     };
   });
 }
@@ -366,20 +465,24 @@ export async function setTransactionCategory(
   workspaceId: string,
   transactionId: number,
   categoryId: number,
+  options: { expectedVersion?: number | null } = {},
 ): Promise<boolean> {
-  return withWorkspace(client, workspaceId, async (tx) => {
+  return inWorkspace(client, workspaceId, async (tx) => {
     const category = await tx.get<{ id: string }>(
       "SELECT id FROM categories WHERE workspace_id = $1 AND id = $2",
       [workspaceId, categoryId],
     );
     if (!category) return false;
-    const before = await tx.get<{ category_id: string | null }>(
-      "SELECT category_id::text AS category_id FROM transactions WHERE workspace_id = $1 AND id = $2",
+    const before = await tx.get<{ category_id: string | null; version: number }>(
+      "SELECT category_id::text AS category_id, version FROM transactions WHERE workspace_id = $1 AND id = $2",
       [workspaceId, transactionId],
     );
+    if (!before) return false;
+    assertExpectedVersion(Number(before.version ?? 1), options.expectedVersion ?? null);
     const updated = await tx.query(
       `UPDATE transactions
-          SET category_id = $3, category_source = 'user', needs_review = false, updated_at = now()
+          SET category_id = $3, category_source = 'user', needs_review = false,
+              updated_at = now(), version = version + 1
         WHERE workspace_id = $1 AND id = $2`,
       [workspaceId, transactionId, categoryId],
     );
@@ -403,15 +506,17 @@ export async function setTransactionExcluded(
   workspaceId: string,
   transactionId: number,
   excluded: boolean,
+  options: { expectedVersion?: number | null } = {},
 ): Promise<boolean> {
-  return withWorkspace(client, workspaceId, async (tx) => {
-    const before = await tx.get<{ is_excluded: boolean }>(
-      "SELECT is_excluded FROM transactions WHERE workspace_id = $1 AND id = $2",
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const before = await tx.get<{ is_excluded: boolean; version: number }>(
+      "SELECT is_excluded, version FROM transactions WHERE workspace_id = $1 AND id = $2",
       [workspaceId, transactionId],
     );
     if (!before) return false;
+    assertExpectedVersion(Number(before.version ?? 1), options.expectedVersion ?? null);
     await tx.query(
-      "UPDATE transactions SET is_excluded = $3, updated_at = now() WHERE workspace_id = $1 AND id = $2",
+      "UPDATE transactions SET is_excluded = $3, updated_at = now(), version = version + 1 WHERE workspace_id = $1 AND id = $2",
       [workspaceId, transactionId, excluded],
     );
     await tx.query(
@@ -432,15 +537,17 @@ export async function setTransactionReviewed(
   workspaceId: string,
   transactionId: number,
   reviewed: boolean,
+  options: { expectedVersion?: number | null } = {},
 ): Promise<boolean> {
-  return withWorkspace(client, workspaceId, async (tx) => {
-    const before = await tx.get<{ needs_review: boolean }>(
-      "SELECT needs_review FROM transactions WHERE workspace_id = $1 AND id = $2",
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const before = await tx.get<{ needs_review: boolean; version: number }>(
+      "SELECT needs_review, version FROM transactions WHERE workspace_id = $1 AND id = $2",
       [workspaceId, transactionId],
     );
     if (!before) return false;
+    assertExpectedVersion(Number(before.version ?? 1), options.expectedVersion ?? null);
     await tx.query(
-      "UPDATE transactions SET needs_review = $3, updated_at = now() WHERE workspace_id = $1 AND id = $2",
+      "UPDATE transactions SET needs_review = $3, updated_at = now(), version = version + 1 WHERE workspace_id = $1 AND id = $2",
       [workspaceId, transactionId, !reviewed],
     );
     await tx.query(
@@ -466,7 +573,7 @@ export interface AccountRow {
 }
 
 export async function listAccounts(client: SqlClient, workspaceId: string): Promise<AccountRow[]> {
-  return withWorkspace(client, workspaceId, async (tx) => {
+  return inWorkspace(client, workspaceId, async (tx) => {
     const rows = await tx.all<{
       id: string;
       number: string;
@@ -503,22 +610,31 @@ export async function createManualTransaction(
   workspaceId: string,
   input: ManualTransactionInput,
 ): Promise<{ id: number }> {
-  return withWorkspace(client, workspaceId, async (tx) => {
+  return inWorkspace(client, workspaceId, async (tx) => {
     const account = await tx.get<{ id: string; number: string; currency: string }>(
       "SELECT id::text AS id, number, currency FROM accounts WHERE workspace_id = $1 AND number = $2 AND NOT archived",
       [workspaceId, input.accountNumber],
     );
-    if (!account) throw new Error("Unknown account");
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date)) throw new Error("Invalid date");
-    if (!input.description.trim()) throw new Error("Description is required");
-    const minor = parseMoneyToMinor(input.amount, account.currency);
-    if (minor <= 0n) throw new Error("Amount must be positive");
+    if (!account) throw new DomainError("Unknown account", "not_found", 404);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date))
+      throw new DomainError("Invalid date", "bad_request", 400, {
+        fields: { date: "expected YYYY-MM-DD" },
+      });
+    if (!input.description.trim())
+      throw new DomainError("Description is required", "validation_failed", 400, {
+        fields: { description: "required" },
+      });
+    const minor = moneyDomain(input.amount, account.currency).minor;
+    if (minor <= 0n)
+      throw new DomainError("Amount must be positive", "money_magnitude", 400, {
+        fields: { amount: "must be positive" },
+      });
     if (input.categoryId) {
       const category = await tx.get<{ id: string }>(
         "SELECT id FROM categories WHERE workspace_id = $1 AND id = $2",
         [workspaceId, input.categoryId],
       );
-      if (!category) throw new Error("Unknown category");
+      if (!category) throw new DomainError("Unknown category", "not_found", 404);
     }
     const signed = input.kind === "income" ? minor : -minor;
     const amount = toDecimalString({ currency: account.currency, minor: signed });
@@ -527,7 +643,7 @@ export async function createManualTransaction(
        VALUES ($1, 'manual', now(), 'completed', $2) RETURNING id`,
       [workspaceId, input.date],
     );
-    if (!run) throw new Error("Could not start the manual entry");
+    if (!run) throw new DomainError("Unable to create the transaction", "internal", 500);
     const row = await tx.get<{ id: string }>(
       `INSERT INTO transactions
          (workspace_id, account_number, date, processed_date, original_amount, original_currency,
@@ -552,7 +668,7 @@ export async function createManualTransaction(
         input.owner ?? null,
       ],
     );
-    if (!row) throw new Error("Could not create the transaction");
+    if (!row) throw new DomainError("Unable to create the transaction", "internal", 500);
     await tx.query(
       `INSERT INTO audit_log (workspace_id, actor, action, entity_type, entity_id, after_json)
        VALUES ($1, 'user', 'transaction.create', 'transactions', $2, $3)`,
@@ -562,6 +678,11 @@ export async function createManualTransaction(
         JSON.stringify({ amount, currency: account.currency, kind: input.kind }),
       ],
     );
+    await enqueueOutboxEvent(tx, {
+      workspaceId,
+      topic: "transaction.created",
+      payload: { transactionId: Number(row.id) },
+    });
     return { id: Number(row.id) };
   });
 }
@@ -577,13 +698,22 @@ export async function createAccount(
   workspaceId: string,
   input: CreateAccountInput,
 ): Promise<AccountRow> {
-  return withWorkspace(client, workspaceId, async (tx) => {
+  return inWorkspace(client, workspaceId, async (tx) => {
     const label = input.label.trim();
-    if (!label) throw new Error("Account label is required");
+    if (!label)
+      throw new DomainError("Account label is required", "validation_failed", 400, {
+        fields: { label: "required" },
+      });
     const kind = input.kind ?? "bank";
-    if (!["bank", "card", "other"].includes(kind)) throw new Error("Invalid account kind");
+    if (!["bank", "card", "other"].includes(kind))
+      throw new DomainError("Invalid account kind", "bad_request", 400, {
+        fields: { kind: "expected bank, card or other" },
+      });
     const currency = (input.currency ?? "ILS").toUpperCase();
-    if (!/^[A-Z]{3}$/.test(currency)) throw new Error("Invalid currency");
+    if (!/^[A-Z]{3}$/.test(currency))
+      throw new DomainError("Invalid currency", "bad_request", 400, {
+        fields: { currency: "expected ISO code" },
+      });
     const number = input.number?.trim() || `MANUAL-${crypto.randomUUID().slice(0, 8)}`;
     const row = await tx.get<{ id: string }>(
       `INSERT INTO accounts
@@ -592,12 +722,17 @@ export async function createAccount(
        RETURNING id::text AS id`,
       [workspaceId, kind, number, label, currency],
     );
-    if (!row) throw new Error("Could not create the account");
+    if (!row) throw new DomainError("Unable to create the account", "internal", 500);
     await tx.query(
       `INSERT INTO audit_log (workspace_id, actor, action, entity_type, entity_id, after_json)
        VALUES ($1, 'user', 'account.create', 'accounts', $2, $3)`,
       [workspaceId, row.id, JSON.stringify({ label, kind, currency, number })],
     );
+    await enqueueOutboxEvent(tx, {
+      workspaceId,
+      topic: "account.created",
+      payload: { accountId: Number(row.id) },
+    });
     return { id: Number(row.id), number, label, kind, currency };
   });
 }
@@ -612,26 +747,39 @@ export async function createGoal(
   workspaceId: string,
   input: CreateGoalInput,
 ): Promise<{ id: number }> {
-  return withWorkspace(client, workspaceId, async (tx) => {
+  return inWorkspace(client, workspaceId, async (tx) => {
     const name = input.name.trim();
-    if (!name) throw new Error("Goal name is required");
+    if (!name)
+      throw new DomainError("Goal name is required", "validation_failed", 400, {
+        fields: { name: "required" },
+      });
     if (input.targetDate && !/^\d{4}-\d{2}-\d{2}$/.test(input.targetDate)) {
-      throw new Error("Invalid target date");
+      throw new DomainError("Invalid target date", "bad_request", 400, {
+        fields: { targetDate: "expected YYYY-MM-DD" },
+      });
     }
-    const minor = parseMoneyToMinor(input.targetAmount, "ILS");
-    if (minor <= 0n) throw new Error("Target must be positive");
+    const minor = moneyDomain(input.targetAmount, "ILS").minor;
+    if (minor <= 0n)
+      throw new DomainError("Target must be positive", "money_magnitude", 400, {
+        fields: { targetAmount: "must be positive" },
+      });
     const target = toDecimalString({ currency: "ILS", minor });
     const row = await tx.get<{ id: string }>(
       `INSERT INTO goals (workspace_id, name, target_amount, target_date, saved_amount)
        VALUES ($1, $2, $3, $4, 0) RETURNING id::text AS id`,
       [workspaceId, name, target, input.targetDate ?? null],
     );
-    if (!row) throw new Error("Could not create the goal");
+    if (!row) throw new DomainError("Unable to create the goal", "internal", 500);
     await tx.query(
       `INSERT INTO audit_log (workspace_id, actor, action, entity_type, entity_id, after_json)
        VALUES ($1, 'user', 'goal.create', 'goals', $2, $3)`,
       [workspaceId, row.id, JSON.stringify({ name, target, targetDate: input.targetDate ?? null })],
     );
+    await enqueueOutboxEvent(tx, {
+      workspaceId,
+      topic: "goal.created",
+      payload: { goalId: Number(row.id) },
+    });
     return { id: Number(row.id) };
   });
 }
@@ -647,11 +795,17 @@ export async function createAsset(
   workspaceId: string,
   input: CreateAssetInput,
 ): Promise<{ id: number }> {
-  return withWorkspace(client, workspaceId, async (tx) => {
+  return inWorkspace(client, workspaceId, async (tx) => {
     const name = input.name.trim();
-    if (!name) throw new Error("Asset name is required");
-    const minor = parseMoneyToMinor(input.value, "ILS");
-    if (minor < 0n) throw new Error("Asset value cannot be negative");
+    if (!name)
+      throw new DomainError("Asset name is required", "validation_failed", 400, {
+        fields: { name: "required" },
+      });
+    const minor = moneyDomain(input.value, "ILS").minor;
+    if (minor < 0n)
+      throw new DomainError("Asset value cannot be negative", "money_magnitude", 400, {
+        fields: { value: "must not be negative" },
+      });
     const value = toDecimalString({ currency: "ILS", minor });
     const type = input.type?.trim() || "other";
     const row = await tx.get<{ id: string }>(
@@ -662,7 +816,7 @@ export async function createAsset(
        RETURNING id::text AS id`,
       [workspaceId, name, type, value, input.isLiability ?? false],
     );
-    if (!row) throw new Error("Could not create the asset");
+    if (!row) throw new DomainError("Unable to create the asset", "internal", 500);
     await tx.query(
       `INSERT INTO audit_log (workspace_id, actor, action, entity_type, entity_id, after_json)
        VALUES ($1, 'user', 'asset.create', 'assets', $2, $3)`,
@@ -672,6 +826,11 @@ export async function createAsset(
         JSON.stringify({ name, value, isLiability: input.isLiability ?? false }),
       ],
     );
+    await enqueueOutboxEvent(tx, {
+      workspaceId,
+      topic: "asset.created",
+      payload: { assetId: Number(row.id) },
+    });
     return { id: Number(row.id) };
   });
 }
@@ -687,15 +846,21 @@ export async function createBudget(
   workspaceId: string,
   input: CreateBudgetInput,
 ): Promise<{ budgetId: number; lineId: number }> {
-  return withWorkspace(client, workspaceId, async (tx) => {
-    if (!/^\d{4}-\d{2}$/.test(input.period)) throw new Error("Invalid period");
+  return inWorkspace(client, workspaceId, async (tx) => {
+    if (!/^\d{4}-\d{2}$/.test(input.period))
+      throw new DomainError("Invalid period", "bad_request", 400, {
+        fields: { period: "expected YYYY-MM" },
+      });
     const category = await tx.get<{ id: string }>(
       "SELECT id FROM categories WHERE workspace_id = $1 AND id = $2",
       [workspaceId, input.categoryId],
     );
-    if (!category) throw new Error("Unknown category");
-    const minor = parseMoneyToMinor(input.monthlyAmount, "ILS");
-    if (minor <= 0n) throw new Error("Budget must be positive");
+    if (!category) throw new DomainError("Unknown category", "not_found", 404);
+    const minor = moneyDomain(input.monthlyAmount, "ILS").minor;
+    if (minor <= 0n)
+      throw new DomainError("Budget must be positive", "money_magnitude", 400, {
+        fields: { monthlyAmount: "must be positive" },
+      });
     const amount = toDecimalString({ currency: "ILS", minor });
     const budget = await tx.get<{ id: string }>(
       `INSERT INTO budgets (workspace_id, category_id, monthly_amount)
@@ -712,7 +877,7 @@ export async function createBudget(
        RETURNING id::text AS id`,
       [workspaceId, input.period, input.categoryId, amount],
     );
-    if (!budget || !line) throw new Error("Could not save the budget");
+    if (!budget || !line) throw new DomainError("Unable to save the budget", "internal", 500);
     await tx.query(
       `INSERT INTO audit_log (workspace_id, actor, action, entity_type, entity_id, after_json)
        VALUES ($1, 'user', 'budget.upsert', 'budget_lines', $2, $3)`,
@@ -722,6 +887,13 @@ export async function createBudget(
         JSON.stringify({ categoryId: input.categoryId, amount, period: input.period }),
       ],
     );
-    return { budgetId: Number(budget.id), lineId: Number(line.id) };
+    const budgetId = Number(budget.id);
+    const lineId = Number(line.id);
+    await enqueueOutboxEvent(tx, {
+      workspaceId,
+      topic: "budget.upserted",
+      payload: { budgetId, lineId },
+    });
+    return { budgetId, lineId };
   });
 }

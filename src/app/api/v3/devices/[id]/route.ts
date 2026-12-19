@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { revokeWorkspaceDevice } from "@penny/db";
-import { handle } from "@/server/lib/api-error";
+import { defineLegacyRoute } from "@/server/v3/http/define-route";
 import { requireV3Database, v3WorkspaceId } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
 
-export const DELETE = handle(
+export const DELETE = defineLegacyRoute(
   "v3/devices/[id]",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const db = requireV3Database();

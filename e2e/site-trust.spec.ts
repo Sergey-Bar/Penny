@@ -73,7 +73,9 @@ for (const path of PAGES) {
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
     await expect(page.locator('link[rel="alternate"][hreflang="ru"]')).toHaveCount(1);
     await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveCount(1);
-    await expect(page.locator("time[datetime]")).toHaveCount(1);
+    if (path.endsWith("whats-new.html"))
+      expect(await page.locator("time[datetime]").count()).toBeGreaterThan(0);
+    else await expect(page.locator("time[datetime]")).toHaveCount(1);
 
     const axe = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa"])
@@ -302,7 +304,7 @@ test("the language switcher never links to a missing translation", async ({ page
   for (const path of ["trust.html", "en/trust.html", "ru/trust.html"]) {
     await page.goto(`/${path}`);
     const hrefs = await page
-      .locator(".trust-lang a")
+      .locator("header .nav-prefs .lang-switch a[data-lang]")
       .evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
     expect(hrefs).toHaveLength(3);
     for (const href of hrefs) {
@@ -322,6 +324,102 @@ test("a saved Russian choice keeps the calculator path", async ({ page }) => {
   });
   await page.goto("/en/calculators/mortgage.html");
   await expect(page).toHaveURL(/\/ru\/calculators\/mortgage\.html$/);
+});
+
+test("calculators open on a grid, deep-link to one panel and filter from search", async ({
+  page,
+}) => {
+  await page.goto("/calculators.html");
+  await expect(page.locator("[data-calc-home]")).toBeVisible();
+  await expect(page.locator(".calc-card")).toHaveCount(36);
+  await expect(page.locator('[data-calc-panel="budget"]')).toBeHidden();
+
+  await page.locator('.calc-card[data-calc-target="budget"]').click();
+  await expect(page.locator('[data-calc-panel="budget"]')).toBeVisible();
+  await expect(page).toHaveURL(/#budget$/);
+  await expect(page.locator("#calc-title-budget")).toBeFocused();
+
+  // Typing in the search while a calculator is open returns to the grid and keeps the field focused.
+  const search = page.locator("[data-calc-search]");
+  await search.fill("משכנתא");
+  await expect(page.locator("[data-calc-home]")).toBeVisible();
+  await expect(page.locator('[data-calc-panel="budget"]')).toBeHidden();
+  await expect(page).not.toHaveURL(/#budget$/);
+  await expect(search).toBeFocused();
+  expect(await page.locator(".calc-card:visible").count()).toBeGreaterThan(0);
+
+  await search.fill("אין מחשבון כזה בכלל");
+  await expect(page.locator("[data-calc-empty]")).toBeVisible();
+  await expect(page.locator(".calc-card:visible")).toHaveCount(0);
+
+  await page.goto("about:blank");
+  await page.goto("/calculators.html#mortgage");
+  await expect(page.locator('[data-calc-panel="mortgage"]')).toBeVisible();
+  await expect(page.locator("[data-calc-home]")).toBeHidden();
+
+  await page.goto("about:blank");
+  await page.goto("/calculators.html#not-a-calculator");
+  await expect(page.locator("[data-calc-home]")).toBeVisible();
+  await expect(page.locator('[data-calc-panel="mortgage"]')).toBeHidden();
+  await expect(page).toHaveURL(/calculators\.html$/);
+
+  await page.locator('.calc-card[data-calc-target="budget"]').click();
+  await page.locator('[data-calc-panel="budget"] [data-calc-back]').click();
+  await expect(page.locator("[data-calc-home]")).toBeVisible();
+  await expect(page).not.toHaveURL(/#budget$/);
+});
+
+test("What's new switches versions, deep-links by hash and supports the keyboard", async ({
+  page,
+}) => {
+  await page.goto("/whats-new.html");
+  await expect(page.locator('[id="v-3.1.0"]')).toBeVisible();
+  await expect(page.locator('[id="v-3.0.5"]')).toBeHidden();
+
+  await page.locator('[id="wn-tab-3.0.5"]').click();
+  await expect(page.locator('[id="v-3.0.5"]')).toBeVisible();
+  await expect(page.locator('[id="v-3.1.0"]')).toBeHidden();
+  await expect(page).toHaveURL(/#v-3\.0\.5$/);
+  await expect(page.locator('[id="wn-title-3.0.5"]')).toBeFocused();
+  await expect(page.locator('[id="wn-tab-3.0.5"]')).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator('[id="wn-tab-3.0.5"]')).toHaveAttribute("aria-current", "true");
+
+  await page.locator('[id="wn-tab-3.0.5"]').focus();
+  await page.keyboard.press("Home");
+  await expect(page.locator('[id="v-3.1.0"]')).toBeVisible();
+  await expect(page.locator('[id="wn-tab-3.1.0"]')).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("End");
+  await expect(page.locator('[id="v-0.1.0"]')).toBeVisible();
+
+  await page.goto("about:blank");
+  await page.goto("/whats-new.html#v-0.2.0");
+  await expect(page.locator('[id="v-0.2.0"]')).toBeVisible();
+  await expect(page.locator('[id="v-3.1.0"]')).toBeHidden();
+});
+
+test("calculators and releases stay readable without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto(`${origin}/calculators.html`);
+  await expect(page.locator(".calc-card")).toHaveCount(36);
+  await expect(page.locator("[data-calc-panel]:visible")).toHaveCount(36);
+  await expect(page.locator("[data-calc-home]")).toBeVisible();
+  await page.goto(`${origin}/whats-new.html`);
+  await expect(page.locator("[data-wn-release]:visible")).toHaveCount(27);
+  await expect(page.locator(".wn-side")).toBeHidden();
+  await context.close();
+});
+
+test("privacy & security explains the data flows, scenarios and policies", async ({ page }) => {
+  await page.goto("/privacy-security.html");
+  await expect(page.locator("h1")).toHaveText("פרטיות ואבטחה");
+  await expect(page.locator(".ps-matrix tbody tr")).toHaveCount(7);
+  await expect(page.locator(".ps-case")).toHaveCount(8);
+  await expect(page.locator('.ps-policy-grid a[href="privacy.html"]')).toBeVisible();
+  await expect(page.locator('.ps-policy-grid a[href="security.html"]')).toBeVisible();
+  await expect(page.locator('.ps-report a[href*="security/advisories/new"]')).toBeVisible();
+  await page.locator('.ps-toc a[href="#scenarios"]').click();
+  await expect(page).toHaveURL(/#scenarios$/);
 });
 
 test("Russian calculator and knowledge-center tabs still switch", async ({ page }) => {

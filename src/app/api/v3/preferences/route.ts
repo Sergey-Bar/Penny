@@ -6,7 +6,7 @@ import {
   PreferenceError,
   setPreference,
 } from "@penny/db";
-import { handle } from "@/server/lib/api-error";
+import { defineLegacyRoute } from "@/server/v3/http/define-route";
 import { v3Database, v3WorkspaceId } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +24,7 @@ const profileId = (request: Request): number | null => {
   return Number.isSafeInteger(id) && id > 0 ? id : null;
 };
 
-export const GET = handle("v3/preferences", async (request: Request) => {
+export const GET = defineLegacyRoute("v3/preferences", async (request: Request) => {
   const db = v3Database();
   if (!db) return noDatabase();
   const key = new URL(request.url).searchParams.get("key");
@@ -35,7 +35,7 @@ export const GET = handle("v3/preferences", async (request: Request) => {
 });
 
 /** Body: { key, revision, value } — the revision is the optimistic lock. */
-export const PUT = handle("v3/preferences", async (request: Request) => {
+export const PUT = defineLegacyRoute("v3/preferences", async (request: Request) => {
   const db = v3Database();
   if (!db) return noDatabase();
   const body = (await request.json().catch(() => null)) as {

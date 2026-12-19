@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { getCategoryDetail } from "@penny/db";
-import { handle } from "@/server/lib/api-error";
+import { defineLegacyRoute } from "@/server/v3/http/define-route";
 import { v3Database, v3WorkspaceId } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-export const GET = handle(
+export const GET = defineLegacyRoute(
   "v3/categories/[id]/detail",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const db = v3Database();

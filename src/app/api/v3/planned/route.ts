@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { israelToday } from "@penny/core/dates";
 import { getPlannedPayload, PlannedError, savePlannedItem } from "@penny/db";
-import { handle } from "@/server/lib/api-error";
+import { defineLegacyRoute } from "@/server/v3/http/define-route";
 import { parsePlannedInput } from "@/server/lib/planned-input";
 import { v3Database, v3WorkspaceId } from "@/server/v3/db";
 
@@ -19,7 +19,7 @@ const failure = (error: PlannedError) =>
     { status: error.code === "not-found" ? 404 : 400 },
   );
 
-export const GET = handle("v3/planned", async (request: Request) => {
+export const GET = defineLegacyRoute("v3/planned", async (request: Request) => {
   const db = v3Database();
   if (!db) return noDatabase();
   const billingDay =
@@ -34,7 +34,7 @@ export const GET = handle("v3/planned", async (request: Request) => {
 });
 
 /** Body: { item }. Creates a planned expense, or updates it when item.id is set. */
-export const POST = handle("v3/planned", async (request: Request) => {
+export const POST = defineLegacyRoute("v3/planned", async (request: Request) => {
   const db = v3Database();
   if (!db) return noDatabase();
   const body = (await request.json().catch(() => null)) as { item?: unknown } | null;

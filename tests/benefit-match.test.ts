@@ -16,7 +16,7 @@ const raw = JSON.parse(
   readFileSync(path.join(process.cwd(), "data", "benefits.json"), "utf8"),
 ) as unknown;
 const catalog = parseBenefitCatalog(raw);
-const TODAY = "2026-12-07";
+const TODAY = "2026-12-19";
 
 const tx = (
   date: string,
@@ -315,6 +315,19 @@ describe("benefit matching", () => {
       { key: "fees:2026:again", type: "fees", yearly: 300, count: 6 },
     ]);
     expect(new Set(matches.map((entry) => entry.id)).size).toBe(matches.length);
+  });
+
+  it("never matches the referral-only COVER offer into For you", () => {
+    const matches = match([
+      feesSuggestion,
+      { key: "commissions:2026", type: "commissions", yearly: 250, count: 10 },
+      { key: "leak:2026-11:Shop", type: "leak", name: "Shop", count: 8, monthly: 400 },
+      { key: "interest:2026", type: "interest", yearly: 420 },
+    ]);
+    expect(matches.some((entry) => entry.benefitId === "cover-referral")).toBe(false);
+    expect(
+      forYouMatches(matches, catalog, TODAY).some((entry) => entry.benefitId === "cover-referral"),
+    ).toBe(false);
   });
 
   it("exposes a deterministic sort helper", () => {

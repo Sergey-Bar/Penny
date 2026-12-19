@@ -110,7 +110,11 @@ describe("v3 export and wipe", () => {
     const preview = await devicesPost(
       new Request("http://localhost/api/v3/data/wipe", {
         method: "POST",
-        headers: { "x-workspace-id": "1", "content-type": "application/json" },
+        headers: {
+          "x-workspace-id": "1",
+          "content-type": "application/json",
+          "idempotency-key": "test-wipe-preview",
+        },
         body: JSON.stringify({ dryRun: true }),
       }),
     );
@@ -120,7 +124,11 @@ describe("v3 export and wipe", () => {
     const invalid = await devicesPost(
       new Request("http://localhost/api/v3/data/wipe", {
         method: "POST",
-        headers: { "x-workspace-id": "1", "content-type": "application/json" },
+        headers: {
+          "x-workspace-id": "1",
+          "content-type": "application/json",
+          "idempotency-key": "test-wipe-invalid",
+        },
         body: JSON.stringify({ confirm: "wrong" }),
       }),
     );

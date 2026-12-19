@@ -2,7 +2,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { enableAppRole, ensureWorkspace, runPostgresMigrations, UpgradeRunner } from "@penny/db";
 import { dataDir } from "@/server/lib/data-dir";
-import { databaseKey } from "@/server/db/encryption";
 import { v3OwnerDatabase } from "./db";
 
 export interface V3BootstrapResult {
@@ -66,9 +65,10 @@ async function prepare(): Promise<V3BootstrapResult> {
   const source = process.env.PENNY_LEGACY_SQLITE_PATH;
   let migration: V3BootstrapResult["migration"];
   if (source && fs.existsSync(source)) {
+    const { legacySqliteKey } = await import("@/server/legacy/upgrade-source");
     const runner = new UpgradeRunner({
       sourcePath: source,
-      sourceKey: legacyKey(),
+      sourceKey: legacySqliteKey(),
       targetUrl: process.env.PENNY_DATABASE_URL ?? "",
       backupDir: path.join(dataDir(), "backups"),
       stateDir: path.join(dataDir(), "migration"),
@@ -138,14 +138,6 @@ function migrationsDir(): string {
   if (process.env.PENNY_V3_MIGRATIONS_DIR) return process.env.PENNY_V3_MIGRATIONS_DIR;
   const packaged = path.join(process.cwd(), "packages", "db", "migrations-postgres");
   return packaged;
-}
-
-function legacyKey(): string | undefined {
-  try {
-    return databaseKey();
-  } catch {
-    return process.env.PENNY_LEGACY_SQLITE_KEY ?? undefined;
-  }
 }
 
 function writeStatus(result: V3BootstrapResult): void {

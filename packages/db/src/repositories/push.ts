@@ -28,7 +28,7 @@ export async function savePushSubscription(
 ): Promise<boolean> {
   const row = await withWorkspace(client, workspaceId, (tx) =>
     tx.get<{ id: string }>(
-    `INSERT INTO push_subscriptions (workspace_id, endpoint, p256dh, auth, user_agent)
+      `INSERT INTO push_subscriptions (workspace_id, endpoint, p256dh, auth, user_agent)
      SELECT $1, $2, $3, $4, $5
       WHERE (SELECT count(*) FROM push_subscriptions WHERE workspace_id = $1) < $6
          OR EXISTS (
@@ -41,14 +41,14 @@ export async function savePushSubscription(
            user_agent = EXCLUDED.user_agent,
            last_seen_at = now()
      RETURNING id`,
-    [
-      workspaceId,
-      input.endpoint,
-      input.p256dh,
-      input.auth,
-      input.userAgent ?? null,
-      MAX_PUSH_SUBSCRIPTIONS,
-    ],
+      [
+        workspaceId,
+        input.endpoint,
+        input.p256dh,
+        input.auth,
+        input.userAgent ?? null,
+        MAX_PUSH_SUBSCRIPTIONS,
+      ],
     ),
   );
   return Boolean(row);
@@ -73,10 +73,10 @@ export async function listPushSubscriptions(
 ): Promise<PushSubscriptionRecord[]> {
   return withWorkspace(client, workspaceId, (tx) =>
     tx.all<PushSubscriptionRecord>(
-    `SELECT id, endpoint, p256dh, auth, user_agent AS "userAgent",
+      `SELECT id, endpoint, p256dh, auth, user_agent AS "userAgent",
             created_at::text AS "createdAt", last_seen_at::text AS "lastSeenAt"
      FROM push_subscriptions WHERE workspace_id = $1 ORDER BY created_at`,
-    [workspaceId],
+      [workspaceId],
     ),
   );
 }
