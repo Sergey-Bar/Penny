@@ -38,9 +38,9 @@ export function bootstrapV3(): Promise<V3BootstrapResult> {
       return result;
     })
     .catch((error) => {
-    running = null;
-    throw error;
-  });
+      running = null;
+      throw error;
+    });
   return running;
 }
 

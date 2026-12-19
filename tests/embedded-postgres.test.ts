@@ -115,14 +115,24 @@ describe("embedded PostgreSQL", () => {
       return fx.run(dir, name, args);
     };
     fs.mkdirSync(fx.dataRoot, { recursive: true });
-    fs.writeFileSync(path.join(fx.dataRoot, "postgres-connection.json"), JSON.stringify({ port: 5432 }));
-    const pg = createEmbeddedPostgres({ resourcesPath: fx.resources, dataRoot: fx.dataRoot, platform: "win32", run });
+    fs.writeFileSync(
+      path.join(fx.dataRoot, "postgres-connection.json"),
+      JSON.stringify({ port: 5432 }),
+    );
+    const pg = createEmbeddedPostgres({
+      resourcesPath: fx.resources,
+      dataRoot: fx.dataRoot,
+      platform: "win32",
+      run,
+    });
     const dir = path.join(fx.dataRoot, "backups", "postgres");
     const dumps = () => fs.readdirSync(dir).filter((name) => name.endsWith(".dump"));
     const day = 24 * 60 * 60 * 1000;
     const t0 = Date.parse("2026-12-01T08:00:00Z");
 
-    expect(pg.snapshot({ version: "3.1.0", now: t0 })).toMatch(/penny-pg-2026-12-01T08-00-00-000Z\.dump$/);
+    expect(pg.snapshot({ version: "3.1.0", now: t0 })).toMatch(
+      /penny-pg-2026-12-01T08-00-00-000Z\.dump$/,
+    );
     // Same version, dump still fresh by its file time: nothing new.
     expect(pg.snapshot({ version: "3.1.0", now: Date.now() })).toBeNull();
     // An update always gets a copy before its migrations run.

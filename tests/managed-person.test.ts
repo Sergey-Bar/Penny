@@ -87,7 +87,11 @@ describe("managed person under a continuing POA", () => {
 
   it("shows a managed person only to its guardian or an admin once access control is on", async () => {
     const { createUser } = await import("@/server/lib/user-access");
-    const anyone = createManagedPerson({ personName: "Ruth", guardianUserId: null, guardianRole: "guardian" });
+    const anyone = createManagedPerson({
+      personName: "Ruth",
+      guardianUserId: null,
+      guardianRole: "guardian",
+    });
     // Single-user mode: no accounts, so the one user sees everything.
     expect(getManagedPersonFor(anyone.id, null)?.id).toBe(anyone.id);
 
@@ -95,7 +99,11 @@ describe("managed person under a continuing POA", () => {
     const admin = user(createUser("Owner", "owner", "owner-password-123", true), true);
     const guardian = user(createUser("Guardian", "guardian", "guardian-password-123"));
     const stranger = user(createUser("Stranger", "stranger", "stranger-password-123"));
-    const ward = createManagedPerson({ personName: "Dan", guardianUserId: guardian.id, guardianRole: "guardian" });
+    const ward = createManagedPerson({
+      personName: "Dan",
+      guardianUserId: guardian.id,
+      guardianRole: "guardian",
+    });
     expect(getManagedPersonFor(ward.id, guardian)?.id).toBe(ward.id);
     expect(getManagedPersonFor(ward.id, admin)?.id).toBe(ward.id);
     expect(getManagedPersonFor(ward.id, stranger)).toBeNull();

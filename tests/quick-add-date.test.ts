@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { parseBankSms } from "@/lib/quick-add";
 
 describe("parseBankSms date", () => {
-  const sms = (date: string) => `בוצעה עסקה בכרטיסך המסתיים ב-1234 בסך 50 ש"ח בבית העסק שופרסל בתאריך ${date}`;
+  const sms = (date: string) =>
+    `בוצעה עסקה בכרטיסך המסתיים ב-1234 בסך 50 ש"ח בבית העסק שופרסל בתאריך ${date}`;
 
   it("keeps a real date", () => {
     expect(parseBankSms(sms("15/11/2026"), "2026-12-19")?.date).toBe("2026-11-15");

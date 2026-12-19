@@ -98,9 +98,7 @@ export function CashFlow({ data }: { data: HomePayload }) {
             className={`text-[1.75rem] leading-tight font-semibold tracking-tight tabular-nums ${flow.net >= 0 ? "text-status-on-track" : "text-expense"}`}
             data-money
           >
-            <bdi>
-              {shekels(Math.round(flow.net), locale, "always")}
-            </bdi>
+            <bdi>{shekels(Math.round(flow.net), locale, "always")}</bdi>
           </p>
           <p className="text-footnote text-muted-foreground">{t("thisMonth")}</p>
         </div>

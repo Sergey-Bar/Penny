@@ -33,7 +33,11 @@ export function dumpPostgres(reason: string): string | null {
   if (result.status !== 0) {
     fs.rmSync(target, { force: true });
     console.error("[v3] pg_dump failed:", result.stderr || result.error?.message);
-    throw new ApiError("Could not back up the database first, so nothing was deleted.", 500, "backup_failed");
+    throw new ApiError(
+      "Could not back up the database first, so nothing was deleted.",
+      500,
+      "backup_failed",
+    );
   }
   return target;
 }

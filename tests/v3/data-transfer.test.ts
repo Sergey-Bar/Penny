@@ -130,11 +130,16 @@ describe("v3 export and wipe", () => {
   it("deletes nothing when the backup before a wipe fails", async () => {
     const before = await previewWorkspaceWipe(client, "1");
     await expect(
-      wipeWorkspaceData(client, "1", { confirm: "delete" }, {
-        beforeDelete: () => {
-          throw new Error("pg_dump failed");
+      wipeWorkspaceData(
+        client,
+        "1",
+        { confirm: "delete" },
+        {
+          beforeDelete: () => {
+            throw new Error("pg_dump failed");
+          },
         },
-      }),
+      ),
     ).rejects.toThrow("pg_dump failed");
     expect((await previewWorkspaceWipe(client, "1")).totalRows).toBe(before.totalRows);
   });

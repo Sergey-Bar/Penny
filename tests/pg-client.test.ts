@@ -9,7 +9,9 @@ describe("createPgClient", () => {
     const pool = (client as unknown as { pool: pg.Pool }).pool;
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     // An EventEmitter with no 'error' listener throws here, which in production ends the process.
-    expect(() => pool.emit("error", new Error("terminating connection"), {} as pg.PoolClient)).not.toThrow();
+    expect(() =>
+      pool.emit("error", new Error("terminating connection"), {} as pg.PoolClient),
+    ).not.toThrow();
     expect(log).toHaveBeenCalled();
     log.mockRestore();
     await pool.end();

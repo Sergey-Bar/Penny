@@ -18,8 +18,8 @@ describe("migrationBody", () => {
   });
 
   it("refuses a file whose transaction it cannot find exactly", () => {
-    expect(() => migrationBody(file("BEGIN;\nSELECT 1;\nCOMMIT;\nBEGIN;\nSELECT 2;\nCOMMIT;"))).toThrow(
-      /exactly one/,
-    );
+    expect(() =>
+      migrationBody(file("BEGIN;\nSELECT 1;\nCOMMIT;\nBEGIN;\nSELECT 2;\nCOMMIT;")),
+    ).toThrow(/exactly one/);
   });
 });

@@ -11,7 +11,9 @@ import { accessEnabled, currentUser } from "@/server/lib/user-access";
 async function wipeAction(formData: FormData) {
   "use server";
   // Server actions post to this page, outside the proxy's /api member rules: check here.
-  const user = currentUser(new Request("http://localhost", { headers: new Headers(await headers()) }));
+  const user = currentUser(
+    new Request("http://localhost", { headers: new Headers(await headers()) }),
+  );
   if (accessEnabled() && !user?.isAdmin) redirect("/v3/data?error=forbidden");
   const outcome = await wipeWorkspaceData(
     requireV3Database(),

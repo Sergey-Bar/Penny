@@ -459,7 +459,12 @@ export async function extractDocument(input: ExtractInput): Promise<DocumentExtr
     );
     // The total is the last number on the line; a VAT rate like "18%" is not it.
     const amount = totalLine
-      ? num(totalLine.replace(/\d+(?:\.\d+)?\s*%/g, " ").match(/-?\d[\d,]*(?:\.\d{1,2})?/g)?.at(-1))
+      ? num(
+          totalLine
+            .replace(/\d+(?:\.\d+)?\s*%/g, " ")
+            .match(/-?\d[\d,]*(?:\.\d{1,2})?/g)
+            ?.at(-1),
+        )
       : null;
     const dateLine = lines.find((l) => /\d{1,2}[./]\d{1,2}[./]\d{2,4}/.test(l));
     const rawDate = dateLine?.match(/(\d{1,2})[./](\d{1,2})[./](\d{2,4})/);
