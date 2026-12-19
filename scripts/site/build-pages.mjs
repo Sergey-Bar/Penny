@@ -193,14 +193,16 @@ const LANGS = {
     },
     calc: {
       title: "מחשבונים פיננסיים",
-      desc: "כל המחשבונים הפיננסיים של Penny במקום אחד: משכנתא, הלוואה, חיסכון, פנסיה, פרישה, רכב, שיפוץ, מס ועוד. כל 36 המחשבונים חיים באתר, וכולם גם באפליקציה.",
-      h1: "כל מחשבון פיננסי, במקום אחד.",
-      lead: "36 מחשבונים לפי שלב בחיים: מהחודש השוטף ועד פרישה. כולם רצים כאן באתר, וכולם גם באפליקציה עם הנתונים שלכם.",
+      desc: "המחשבונים הפיננסיים של Penny במקום אחד: משכנתא, הלוואה, חיסכון, פנסיה, פרישה, רכב, שיפוץ, מס ועוד. כולם חיים באתר, וכולם גם באפליקציה.",
+      h1: "מחשבונים פיננסיים",
+      lead: "מחשבונים לפי שלב בחיים, מהחודש השוטף ועד פרישה, כאן באתר ובאפליקציה עם הנתונים שלכם.",
       search: "חיפוש מחשבון",
       searchHint: "משכנתא, פנסיה, חוב, חופשה…",
       searchAria: "חיפוש בכל המחשבונים",
       live: "מחשבון חי",
+      badgeLive: "חי",
       inApp: "באפליקציה",
+      allCalcs: "כל המחשבונים",
       inputs: "מה מכניסים",
       result: "התוצאה",
       reset: "איפוס",
@@ -217,8 +219,8 @@ const LANGS = {
       related: "מחשבונים קשורים",
       noResults: "לא נמצא מחשבון מתאים. נסו מילה אחרת.",
       groupLabel: "נושאים",
-      total: "מחשבונים בסך הכול",
-      liveCount: "מחשבונים חיים",
+      total: "מחשבונים",
+      liveCount: "חיים",
       count: "מחשבונים",
       single: "מחשבון",
       relatedDocs: "התיעוד שמאחורי המחשבון",
@@ -521,14 +523,16 @@ const LANGS = {
     },
     calc: {
       title: "Financial calculators",
-      desc: "Every Penny financial calculator in one place: mortgage, loan, savings, pension, retirement, car, renovation, tax and more. All 36 run live on the site and in the app.",
-      h1: "Every financial calculator, in one place.",
-      lead: "36 calculators by life stage, from the current month to retirement. All of them run live here and in the app on your own data.",
+      desc: "Penny's financial calculators in one place: mortgage, loan, savings, pension, retirement, car, renovation, tax and more. They all run live on the site and in the app.",
+      h1: "Financial calculators",
+      lead: "Calculators by life stage, from the current month to retirement, here on the site and in the app on your own data.",
       search: "Search calculators",
       searchHint: "Mortgage, pension, debt, holiday…",
       searchAria: "Search every calculator",
       live: "Live calculator",
+      badgeLive: "Live",
       inApp: "In the app",
+      allCalcs: "All calculators",
       inputs: "Inputs",
       result: "Result",
       reset: "Reset",
@@ -546,8 +550,8 @@ const LANGS = {
       related: "Related calculators",
       noResults: "No matching calculator. Try another word.",
       groupLabel: "Topics",
-      total: "calculators in total",
-      liveCount: "live calculators",
+      total: "calculators",
+      liveCount: "live",
       count: "calculators",
       single: "Calculator",
       relatedDocs: "The documentation behind it",
@@ -1018,7 +1022,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
         /(<meta name="twitter:card"[^>]*>)/,
         `$1\n    <meta name="twitter:title" content="${plain(title)} · Penny">\n    <meta name="twitter:description" content="${clip(plain(desc))}">\n    <meta name="twitter:image" content="${ogImage}">\n    <meta name="twitter:image:alt" content="${plain(title)}">`,
       )
-      .replace(/Penny\/((?:en\/)?)features\.html"/g, `Penny/$1${file}"`);
+      .replace(/Penny\/((?:(?:en|ru)\/)?)features\.html"/g, `Penny/$1${file}"`);
     let bar = chrome.replace(/features\.html" hreflang/g, `${file}" hreflang`);
     const foot = footer.replace(/features\.html" hreflang/g, `${file}" hreflang`);
     if (current === "features") bar = bar.replace("<summary>", '<summary aria-current="page">');
@@ -1733,6 +1737,15 @@ for (const [lang, t] of Object.entries(LANGS)) {
         return d ? `<a href="docs-${slug}.html">${d[lang].title}</a>` : "";
       })
       .join("");
+  const calcGlyph = {
+    month: '<path d="M4 5h16v15H4zM4 10h16M8 3v4M16 3v4"/>',
+    safety: '<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/>',
+    debt: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+    goals: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
+    invest: '<path d="M5 20V11M11 20V4M17 20v-7M2 20h20"/>',
+    decisions: '<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/>',
+    freedom: '<path d="M4 18c4-8 12-8 16 0M12 3v5M9 5l3-3 3 3"/>',
+  };
   const calcPanel = (c, standalone = false) => {
     const x = c[lang];
     const live = Boolean(c.interactive);
@@ -1753,28 +1766,32 @@ for (const [lang, t] of Object.entries(LANGS)) {
         calcMoney(Math.abs(out.rows.diff));
     else if (live && out.rows[out.primary] == null)
       note = out.primary === "years" ? calc.over100 : calc.never;
-    return `<section class="calc-panel" id="calc-${c.id}" data-calc-panel="${c.id}" data-live="${live}"${standalone || c.id === "compound" ? "" : " hidden"}>
-      <div class="calc-panel-head"><span class="calc-badge ${live ? "is-live" : "is-app"}">${live ? calc.live : calc.inApp}</span><h2>${x.title}</h2><p class="calc-q">${x.q}</p><p class="calc-what">${x.what}</p>${standalone ? "" : `<a class="calc-permalink" href="calculators/${c.slug}.html">${calc.openFull}</a>`}</div>
+    return `<section class="calc-panel" id="calc-${c.id}" data-calc-panel="${c.id}" data-live="${live}" aria-labelledby="calc-title-${c.id}">
+      <a class="calc-back" href="calculators.html" data-calc-back>${calc.allCalcs}</a>
+      <div class="calc-panel-head"><span class="calc-badge ${live ? "is-live" : "is-app"}">${live ? calc.live : calc.inApp}</span><h2 id="calc-title-${c.id}" tabindex="-1">${x.title}</h2><p class="calc-q">${x.q}</p><p class="calc-what">${x.what}</p>${standalone ? "" : `<a class="calc-permalink" href="calculators/${c.slug}.html">${calc.openFull}</a>`}</div>
       ${
         live
           ? `<div class="calc-work"><form class="calc-form" data-calc-form><div class="cf-grid">${(CALC_FIELDS[c.id] ?? []).map((f) => calcField(c, f)).join("")}</div><button type="button" class="cf-reset" data-calc-reset>${calc.reset}</button></form><div class="calc-result" aria-live="polite"><span class="calc-result-label">${calc.result}</span><p class="calc-primary" data-calc-primary>${calcValue(c, out.primary, out.rows[out.primary])}</p><p class="calc-note" data-calc-note>${note}</p><dl class="calc-out">${rows}</dl></div></div>`
-          : `<div class="calc-app-panel"><p>${calc.appNote}</p><a class="btn btn-primary" href="install.html">${calc.install}</a></div>`
+          : `<div class="calc-app-panel"><p>${calc.appNote}</p></div>`
       }
-      <details class="calc-how"><summary>${calc.how}</summary><p>${calc.disclaimer}</p><div class="calc-docs">${calcDocs(c)}</div></details>
+      <details class="calc-how"><summary>${calc.how}</summary><div class="calc-docs">${calcDocs(c)}</div></details>
     </section>`;
   };
   const calcIndex = CALC_GROUPS.map((group) => {
     const items = CALCULATORS.filter((c) => c.group === group.id);
     if (!items.length) return "";
     return (
-      `<div class="calc-group" data-calc-group><h2>${group[lang].h}</h2><p>${group[lang].p}</p><ul>` +
+      `<section class="calc-group" data-calc-group aria-labelledby="calc-group-${group.id}"><div class="calc-group-head"><h2 id="calc-group-${group.id}">${group[lang].h}</h2><p>${group[lang].p}</p></div><ul class="calc-cards">` +
       items
-        .map(
-          (c) =>
-            `<li><button type="button" data-calc-target="${c.id}" data-calc-search-text="${plain(`${c[lang].title} ${c[lang].q} ${c[lang].what}`).toLocaleLowerCase()}"${c.id === "compound" ? ' aria-current="true"' : ""}><span>${c[lang].title}</span><small>${c[lang].q}</small></button></li>`,
-        )
+        .map((c) => {
+          const live = Boolean(c.interactive);
+          const searchText = plain(
+            `${c[lang].title} ${c[lang].q} ${c[lang].what}`,
+          ).toLocaleLowerCase();
+          return `<li><button type="button" class="calc-card" data-calc-target="${c.id}" data-calc-search-text="${esc(searchText)}"><span class="calc-card-icon" aria-hidden="true">${svg(calcGlyph[group.id] ?? calcGlyph.goals)}</span><span class="calc-card-body"><span class="calc-card-name">${c[lang].title}</span><span class="calc-card-q">${c[lang].q}</span></span><span class="calc-badge ${live ? "is-live" : "is-app"}">${live ? calc.badgeLive : calc.inApp}</span></button></li>`;
+        })
         .join("") +
-      `</ul></div>`
+      `</ul></section>`
     );
   }).join("");
   const calcQuestions =
@@ -1795,21 +1812,19 @@ for (const [lang, t] of Object.entries(LANGS)) {
           ["severance", "I am changing jobs"],
           ["annuity", "I am near retirement"],
         ];
-  const calcPage = () =>
-    pageHead(
-      "",
-      calc.h1,
-      calc.lead,
-      `      <p class="dx-meta"><span>${CALCULATORS.length} ${calc.total}</span><span>${Object.keys(CALC_FIELDS).length} ${calc.liveCount}</span><span>${calc.disclaimer}</span></p>\n      <div class="calc-hero-cta"><a class="btn btn-primary" href="install.html">${calc.install}</a><a class="btn btn-ghost" href="#calc-search">${calc.search}</a></div>\n`,
-    ) +
-    `  <section class="calc-search-band" id="calc-search"><div class="wrap"><label class="calc-search"><span class="sr">${calc.searchAria}</span><input type="search" data-calc-search data-empty="${calc.noResults}" placeholder="${calc.searchHint}" autocomplete="off" aria-controls="calc-index-groups" aria-describedby="calc-status"></label><p class="calc-status" id="calc-status" data-calc-status data-results="${calc.count}" aria-live="polite"></p></div></section>\n` +
-    `  <div class="wrap calc-layout">\n    <aside class="calc-index" aria-label="${calc.title}"><details class="calc-index-fold" open><summary>${calc.groupLabel} <span>${CALCULATORS.length}</span></summary><div id="calc-index-groups" data-calc-groups>${calcIndex}</div></details></aside>\n    <div class="calc-stage" data-calc-stage data-never="${calc.never}" data-over100="${calc.over100}" data-buy-cheaper="${calc.buyCheaper}" data-lease-cheaper="${calc.leaseCheaper}" data-default-note="${calc.defaultNote}">${CALCULATORS.map((c) => calcPanel(c)).join("")}</div>\n  </div>\n` +
-    `  <section class="calc-choose"><div class="wrap"><div class="dx-group-head"><h2>${calc.choose}</h2><p>${calc.chooseLead}</p></div><div class="calc-questions">${calcQuestions.map(([id, q]) => `<button type="button" data-calc-target="${id}">${q}</button>`).join("")}</div></div></section>\n` +
-    endBand([
-      ["install.html", calc.install],
-      ["docs.html", t.docs.hub],
-    ]) +
-    `<script type="module" src="${t.up}assets/site-calculators.js?v=1"></script>\n`;
+  const calcPage = () => {
+    const live = CALCULATORS.filter((c) => c.interactive).length;
+    const meta = `      <p class="dx-meta calc-meta"><span>${CALCULATORS.length} ${calc.total}</span><span>${live} ${calc.liveCount}</span><span>${calc.disclaimer}</span></p>\n`;
+    return (
+      pageHead("", calc.h1, calc.lead, meta) +
+      `  <section class="calc-search-band" id="calc-search"><div class="wrap"><label class="calc-search"><span class="sr">${calc.searchAria}</span><input type="search" data-calc-search data-empty="${calc.noResults}" placeholder="${calc.searchHint}" autocomplete="off" aria-controls="calc-index-groups" aria-describedby="calc-status"></label><p class="calc-status" id="calc-status" data-calc-status data-results-label="${calc.count}" aria-live="polite"></p></div></section>\n` +
+      `  <section class="wrap calc-home" data-calc-home aria-labelledby="calc-grid-title">\n    <h2 class="sr" id="calc-grid-title" tabindex="-1">${calc.allCalcs}</h2>\n    <div id="calc-index-groups" data-calc-groups class="calc-groups">${calcIndex}</div>\n    <p class="calc-empty" data-calc-empty hidden>${calc.noResults}</p>\n  </section>\n` +
+      `  <div class="wrap calc-workspace" data-calc-workspace>\n    <div class="calc-stage" data-calc-stage data-never="${calc.never}" data-over100="${calc.over100}" data-buy-cheaper="${calc.buyCheaper}" data-lease-cheaper="${calc.leaseCheaper}" data-default-note="${calc.defaultNote}">${CALCULATORS.map((c) => calcPanel(c)).join("")}</div>\n  </div>\n` +
+      `  <section class="calc-choose"><div class="wrap"><div class="dx-group-head"><h2>${calc.choose}</h2><p>${calc.chooseLead}</p></div><div class="calc-questions">${calcQuestions.map(([id, q]) => `<button type="button" data-calc-target="${id}">${q}</button>`).join("")}</div></div></section>\n` +
+      endBand([["docs.html", t.docs.hub]]) +
+      `<script type="module" src="${t.up}assets/site-calculators.js?v=2"></script>\n`
+    );
+  };
 
   shell({
     file: "calculators.html",

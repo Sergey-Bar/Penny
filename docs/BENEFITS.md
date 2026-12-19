@@ -27,7 +27,7 @@ The Benefits tab shows a small, approved catalogue of Israeli partner offers and
 ```json
 {
   "version": 1,
-  "updatedAt": "2026-12-06",
+  "updatedAt": "2026-12-19",
   "offers": [
     {
       "id": "onezero-bank",
@@ -48,6 +48,8 @@ The Benefits tab shows a small, approved catalogue of Israeli partner offers and
       "validUntil": null,
       "lastVerified": "2026-12-01",
       "affiliate": true,
+      "featured": false,
+      "referralLink": false,
       "compensation": null,
       "disclosure": { "he": "...", "en": "...", "ru": "..." },
       "translations": {
@@ -76,7 +78,15 @@ Rules enforced by `parseBenefitCatalog`:
 - an expired offer is hidden, not deleted; an offer whose `validFrom` is still in the future is not
   shown yet. An offer not verified for 90 days is stale and is hidden from For you.
 
-The app currently ships five offers: one bank, three trading accounts, one cash-flow/everyday subscription. Russian is in the catalogue for the offer copy; the app interface itself remains Hebrew and English.
+The app currently ships six offers: one bank, three trading accounts, one cash-flow/everyday subscription and
+one featured everyday referral offer (COVER). Russian is in the catalogue for the offer copy; the app interface
+remains Hebrew and English.
+
+A featured offer (`featured: true`, `referralLink: true`) is shown in a "New offer" block under the disclosure and
+above the filters when it is not already part of the current list. It is not matched into For you: its `match`
+uses the `referral` opportunity type, which the matcher never emits, so it stays in the general catalogue and the
+featured block. Its full referral URL is shown left-to-right (`<bdi dir="ltr">`), with a copy button and no
+auto-fill.
 
 ## Matching signals
 
@@ -132,7 +142,7 @@ The catalogue validator fails a missing translation, an HTTP link, an out-of-win
 - `tests/suggestions.test.ts` – trading commissions and FX charges stay separate from bank fees.
 - `tests/benefits-route.test.ts` – `GET /api/suggestions` contract for `benefitMatches`.
 - `tests/benefits-i18n.test.ts` – Hebrew/English key parity.
-- `tests/benefits-site-sync.test.ts` – website values, links and checked date match the catalogue.
+- `tests/benefits-site-sync.test.ts` – website values, links, featured COVER card and checked date match the catalogue in he, en and ru.
 - `tests/components/benefits-hub.test.tsx` – filters, disclosure, external-link safety, empty/error states, review-only cards and Russian strings.
 - `tests/navigation-routes.test.ts` – seven hubs, `/benefits` reachable, row budget.
 - `e2e/benefits.spec.ts` – route, filters, disclosure, responsive layout and no console errors.

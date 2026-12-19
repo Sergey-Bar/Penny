@@ -1,20 +1,25 @@
 /* ==========================================================================================================
-   Financial calculators (prefix calc-). A catalogue on one side, one working calculator on the other.
-   Appended to site.bundle.css by scripts/site/build-pages.mjs, after site-docs.css.
+   Financial calculators (prefix calc-). The opening screen is a grid of every calculator grouped by life stage;
+   choosing a card opens one working calculator. Appended to site.bundle.css by scripts/site/build-pages.mjs.
    ========================================================================================================== */
 
-.calc-hero-cta {
+.calc-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 16px;
+  gap: 4px 16px;
+  margin: 14px 0 0;
+  color: var(--ink-3);
+  font-size: 13.5px;
+  line-height: 1.5;
 }
-.calc-hero-cta .btn {
-  min-height: 46px;
+.calc-meta span + span::before {
+  content: "·";
+  margin-inline-end: 12px;
+  color: var(--ink-3);
 }
 
 .calc-search-band {
-  padding-block: 0 clamp(20px, 2.6vw, 34px);
+  padding-block: 0 clamp(18px, 2.4vw, 30px);
 }
 .calc-search {
   display: block;
@@ -44,140 +49,157 @@
   font-size: 13px;
 }
 
-.calc-layout {
+/* ---------- the opening grid: every calculator, grouped by life stage ---------- */
+.calc-home {
+  padding-block: 0 clamp(40px, 5vw, 76px);
+}
+.calc-groups {
   display: grid;
-  gap: 24px;
-  padding-block: 0 clamp(48px, 6vw, 84px);
+  gap: clamp(26px, 3vw, 42px);
 }
-@media (min-width: 1020px) {
-  .calc-layout {
-    grid-template-columns: 290px minmax(0, 1fr);
-    gap: clamp(36px, 4.6vw, 64px);
-    align-items: start;
-  }
+.calc-group-head {
+  margin-bottom: 12px;
 }
-.calc-index {
-  min-width: 0;
-}
-@media (min-width: 1020px) {
-  .calc-index {
-    position: sticky;
-    top: calc(var(--nav-h) + 22px);
-    max-height: calc(100dvh - var(--nav-h) - 40px);
-    overflow-y: auto;
-    padding-inline-end: 4px;
-  }
-  .calc-index-fold > summary {
-    pointer-events: none;
-  }
-}
-.calc-index-fold > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 750;
-  cursor: pointer;
-}
-.calc-index-fold > summary span {
-  color: var(--ink-3);
-  font-size: 12px;
-  font-weight: 650;
-}
-.calc-group {
-  padding-block: 12px;
-  border-top: 1px solid var(--line);
-}
-.calc-group:first-child {
-  border-top: 0;
-}
-.calc-group > h2 {
+.calc-group-head h2 {
   margin: 0 0 2px;
   color: var(--ink);
-  font-size: 12.5px;
+  font-size: clamp(19px, 2vw, 24px);
   font-weight: 750;
-  letter-spacing: 0.02em;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
 }
-.calc-group > p {
-  margin: 0 0 6px;
+.calc-group-head p {
+  margin: 0;
   color: var(--ink-3);
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: 13.5px;
+  line-height: 1.45;
 }
-.calc-group ul {
+.calc-cards {
   display: grid;
-  gap: 1px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.calc-group button {
-  display: block;
-  width: 100%;
-  padding: 7px 10px;
-  border: 0;
-  border-inline-start: 2px solid transparent;
-  border-radius: 0 9px 9px 0;
-  background: none;
-  color: var(--ink-2);
+.calc-cards li {
+  min-width: 0;
+}
+.calc-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  inline-size: 100%;
+  min-height: 44px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  color: inherit;
   font: inherit;
   text-align: start;
   cursor: pointer;
+  transition:
+    border-color 180ms var(--ease),
+    translate 180ms var(--ease),
+    box-shadow 180ms var(--ease);
 }
-.calc-group button span {
-  display: block;
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 1.35;
+@media (hover: hover) {
+  .calc-card:hover {
+    border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
+    translate: 0 -2px;
+    box-shadow: var(--shadow-2);
+  }
 }
-.calc-group button small {
-  display: block;
-  margin-top: 1px;
-  color: var(--ink-2);
-  font-size: 11.5px;
-  line-height: 1.35;
-}
-.calc-group button:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, var(--ink) 4%, transparent);
-  color: var(--ink);
-}
-.calc-group button[aria-current] {
-  border-inline-start-color: var(--brand);
-  background: color-mix(in srgb, var(--brand) 9%, transparent);
-  color: var(--ink);
-}
-.calc-group button:focus-visible {
+.calc-card:focus-visible {
   outline: 2px solid var(--brand);
-  outline-offset: -2px;
+  outline-offset: 2px;
 }
-@media (max-width: 1019px) {
-  .calc-index-fold {
-    padding: 4px 16px;
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    background: var(--surface);
-    box-shadow: var(--shadow-1);
+.calc-card-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--brand-soft);
+  color: var(--brand-fg);
+}
+.calc-card-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.calc-card-body {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.calc-card-name {
+  color: var(--ink);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.calc-card-q {
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.calc-card .calc-badge {
+  margin: 2px 0 0;
+  white-space: nowrap;
+}
+.calc-empty {
+  margin: 8px 0 0;
+  padding: 18px 20px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 16px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+@media (max-width: 1020px) {
+  .calc-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .calc-index-fold > summary::after {
-    content: "";
-    width: 8px;
-    height: 8px;
-    border: solid var(--ink-2);
-    border-width: 0 1.5px 1.5px 0;
-    rotate: 45deg;
-    translate: 0 -25%;
+}
+@media (max-width: 640px) {
+  .calc-cards {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .calc-index-fold[open] > summary::after {
-    rotate: 225deg;
-    translate: 0 25%;
-  }
-  .calc-group {
-    padding-block: 10px;
+  .calc-card {
+    padding: 14px;
   }
 }
 
+/* No JavaScript: the grid and every calculator panel below it stay visible. With JavaScript the grid
+   opens first and the working stage appears only in calculator mode. */
+html.js .calc-workspace {
+  display: none;
+}
+html.js body.calc-view-calculator .calc-workspace {
+  display: block;
+}
+html.js body.calc-view-calculator .calc-home,
+html.js body.calc-view-calculator .calc-choose {
+  display: none;
+}
+html:not(.js) .calc-workspace {
+  margin-top: 8px;
+  padding-bottom: clamp(40px, 5vw, 70px);
+}
+html:not(.js) .calc-stage {
+  display: grid;
+  gap: 24px;
+}
+html:not(.js) .calc-back,
+html:not(.js) .calc-choose {
+  display: none;
+}
+
+.calc-workspace {
+  padding-bottom: clamp(40px, 5vw, 76px);
+}
 .calc-stage {
   min-width: 0;
 }
@@ -191,6 +213,22 @@
 }
 .calc-panel[hidden] {
   display: none;
+}
+.calc-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -6px 0 8px;
+  padding-inline: 4px;
+  color: var(--brand-fg);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.calc-back:hover,
+.calc-back:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .calc-badge {
   display: inline-flex;
@@ -217,6 +255,14 @@
   font-weight: 750;
   line-height: 1.15;
   letter-spacing: -0.025em;
+}
+.calc-panel h2:focus {
+  outline: none;
+}
+.calc-panel h2:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 .calc-q {
   margin: 0 0 8px;
@@ -292,7 +338,7 @@
 }
 .cf-reset {
   justify-self: start;
-  min-height: 36px;
+  min-height: 40px;
   margin-top: 4px;
   padding: 0 12px;
   border: 1px solid var(--line);
@@ -307,6 +353,10 @@
 .cf-reset:is(:hover, :focus-visible) {
   border-color: var(--line-strong);
   color: var(--ink);
+}
+.cf-reset:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
 }
 .calc-result {
   padding: 18px;
@@ -369,7 +419,7 @@
   border-radius: 16px;
 }
 .calc-app-panel p {
-  margin: 0 0 12px;
+  margin: 0;
   color: var(--ink-2);
   font-size: 14.5px;
 }
@@ -379,23 +429,19 @@
   border-top: 1px solid var(--line);
 }
 .calc-how summary {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
   color: var(--ink-3);
   font-size: 12.5px;
   font-weight: 650;
   cursor: pointer;
 }
-.calc-how p {
-  max-width: 66ch;
-  margin: 8px 0 0;
-  color: var(--ink-2);
-  font-size: 13px;
-  line-height: 1.5;
-}
 .calc-docs {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 14px;
-  margin-top: 10px;
+  margin-top: 6px;
 }
 .calc-docs a {
   color: var(--brand-fg);
@@ -418,7 +464,7 @@
   gap: 8px;
 }
 .calc-questions button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 14px;
   border: 1px solid var(--line);
   border-radius: var(--r-pill);
@@ -450,22 +496,24 @@
   }
 }
 
-body:has(.calc-layout) .page-head .wrap > * {
+body:has(.calc-home) .page-head .wrap > * {
   animation: none !important;
   opacity: 1 !important;
   filter: none !important;
   translate: none !important;
 }
-body:has(.calc-layout) .page-head {
-  padding-block: clamp(30px, 3.6vw, 48px) clamp(20px, 2.4vw, 30px);
+body:has(.calc-home) .page-head {
+  padding-block: clamp(30px, 3.6vw, 48px) clamp(18px, 2.2vw, 26px);
 }
-body:has(.calc-layout) .page-head h1 {
-  max-inline-size: 18ch;
+body:has(.calc-home) .page-head h1 {
+  max-inline-size: 24ch;
 }
 
 .calc-permalink {
-  display: inline-block;
-  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 4px;
   color: var(--brand-fg);
   font-size: 12.5px;
   font-weight: 650;
@@ -475,87 +523,9 @@ body:has(.calc-layout) .page-head h1 {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.calc-standalone {
-  display: grid;
-  gap: 24px;
-  padding-block: clamp(26px, 3.4vw, 44px) clamp(48px, 6vw, 84px);
-  border-top: 1px solid var(--line);
-}
-@media (min-width: 1060px) {
-  .calc-standalone {
-    grid-template-columns: minmax(0, 1fr) 290px;
-    gap: clamp(30px, 4vw, 52px);
-    align-items: start;
+
+@media (prefers-reduced-motion: reduce) {
+  .calc-card {
+    transition: none;
   }
-}
-.calc-standalone-main {
-  min-width: 0;
-}
-.calc-standalone .calc-panel {
-  box-shadow: 0 24px 60px -46px color-mix(in srgb, var(--ink) 45%, transparent);
-}
-.calc-standalone-info {
-  margin-top: 18px;
-  padding: 18px 20px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--surface);
-}
-.calc-standalone-info h2 {
-  margin: 0 0 8px;
-  font-size: 17px;
-  font-weight: 750;
-}
-.calc-standalone-info .ticks {
-  margin: 0 0 14px;
-}
-.calc-standalone-info .ticks li {
-  font-size: 14px;
-}
-.calc-disclaimer {
-  margin: 0 0 14px;
-  color: var(--ink-3);
-  font-size: 12.5px;
-  line-height: 1.5;
-}
-.calc-related {
-  min-width: 0;
-}
-@media (min-width: 1060px) {
-  .calc-related {
-    position: sticky;
-    top: calc(var(--nav-h) + 24px);
-  }
-}
-.calc-related h2 {
-  margin: 0 0 10px;
-  font-size: 15px;
-  font-weight: 750;
-}
-.calc-related-list {
-  display: grid;
-  gap: 6px;
-}
-.calc-related-list a {
-  display: block;
-  padding: 11px 13px;
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  background: var(--surface);
-  text-decoration: none;
-}
-.calc-related-list a:is(:hover, :focus-visible) {
-  border-color: color-mix(in srgb, var(--brand) 50%, var(--line));
-}
-.calc-related-list b {
-  display: block;
-  color: var(--ink);
-  font-size: 13.5px;
-}
-.calc-related-list small {
-  display: block;
-  margin-top: 2px;
-  color: var(--ink-3);
-  font-size: 11.5px;
-  line-height: 1.4;
 }

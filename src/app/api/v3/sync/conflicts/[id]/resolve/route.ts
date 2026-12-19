@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { syncConflictResolutionSchema } from "@penny/contracts";
 import { resolveWorkspaceConflict } from "@penny/db";
-import { handle } from "@/server/lib/api-error";
+import { defineLegacyRoute } from "@/server/v3/http/define-route";
 import { v3Database, v3WorkspaceId } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
 
-export const POST = handle(
+export const POST = defineLegacyRoute(
   "v3/sync/conflicts/[id]/resolve",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const db = v3Database();

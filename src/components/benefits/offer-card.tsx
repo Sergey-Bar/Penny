@@ -52,19 +52,23 @@ export function OfferCard({
   today,
   match,
   onDismiss,
+  id,
 }: {
   offer: BenefitOffer;
   locale: BenefitLocale;
   today: string;
   match?: BenefitMatch;
   onDismiss?: (match: BenefitMatch) => void;
+  id?: string;
 }) {
   const t = useTranslations("benefits");
   const [copied, setCopied] = useState(false);
+  const [linkCopy, setLinkCopy] = useState<"idle" | "copied" | "failed">("idle");
   const text = offer.translations[locale];
   const stale = isStale(offer, today);
   if (!isActive(offer, today)) return null;
   const code = offer.eligibility.requiresCode;
+  const anchorId = id ?? `offer-${offer.id}`;
 
   async function copyCode() {
     if (!code) return;
@@ -76,9 +80,19 @@ export function OfferCard({
     }
   }
 
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(offer.ctaUrl);
+      setLinkCopy("copied");
+    } catch {
+      // Clipboard access can be blocked; the full address stays visible for manual copy.
+      setLinkCopy("failed");
+    }
+  }
+
   return (
     <article
-      id={`offer-${offer.id}`}
+      id={anchorId}
       className="min-w-0 rounded-2xl border border-border/70 bg-card p-5 shadow-[0_1px_2px_rgb(0_0_0/4%)] sm:p-6"
     >
       <header className="flex flex-wrap items-start justify-between gap-3">
@@ -134,6 +148,35 @@ export function OfferCard({
                 <li key={index}>{item}</li>
               ))}
             </ul>
+          </div>
+        </div>
+      )}
+
+      {offer.referralLink && (
+        <div className="mt-3 min-w-0 rounded-xl border border-border/60 bg-background p-3">
+          <p className="text-caption font-semibold text-muted-foreground">
+            {t("referralLinkLabel")}
+          </p>
+          <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2">
+            <bdi
+              dir="ltr"
+              className="min-w-0 max-w-full break-all rounded-lg bg-muted/60 px-2 py-1 text-xs font-medium text-foreground"
+            >
+              {offer.ctaUrl}
+            </bdi>
+            <button
+              type="button"
+              onClick={copyLink}
+              aria-live="polite"
+              className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 py-1 text-caption font-medium text-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <Copy className="size-3.5" aria-hidden />
+              {linkCopy === "copied"
+                ? t("copied")
+                : linkCopy === "failed"
+                  ? t("copyFailed")
+                  : t("copyLink")}
+            </button>
           </div>
         </div>
       )}

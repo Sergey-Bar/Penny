@@ -3,197 +3,197 @@
   <channel>
     <title>מה חדש · Penny</title>
     <link>https://sergey-bar.github.io/Penny/whats-new.html</link>
-    <description>יומן השינויים המלא מפורסם באנגלית. הכותרות והתאריכים זהים בכל השפות.</description>
+    <description>כל גרסה של Penny, מהחדשה לישנה, עם מה שהשתנה בשפה פשוטה. יומן השינויים הטכני המלא נמצא ב-GitHub.</description>
     <language>he</language>
     <lastBuildDate>Fri, 18 Dec 2026 00:00:00 GMT</lastBuildDate>
     <item>
-      <title>Penny 3.1.0</title>
+      <title>מה חדש: Penny 3.1.0</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-3.1.0</link>
       <guid isPermaLink="false">penny-3.1.0-he</guid>
       <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 3.1.0 — 2026-12-18. See the What's New page for the notes.</description>
+      <description>שמונת תחומי הנתונים הראשונים עברו למנוע החדש עם הפרדת משתמשים, יומן פעולות והתאמה למנוע הקודם, ונוספה תצוגה חדשה למרשמים, תוכניות, כללים וקטגוריות.</description>
     </item>
     <item>
-      <title>Penny 3.0.5</title>
+      <title>מה חדש: Penny 3.0.5</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-3.0.5</link>
       <guid isPermaLink="false">penny-3.0.5-he</guid>
       <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 3.0.5 — 2026-12-15. See the What's New page for the notes.</description>
+      <description>תיקון קטן לתחילת השנה, לבחירת קובץ ה-Mac ולזמן הרענון של חלון ההורדה.</description>
     </item>
     <item>
-      <title>Penny 3.0.4</title>
+      <title>מה חדש: Penny 3.0.4</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-3.0.4</link>
       <guid isPermaLink="false">penny-3.0.4-he</guid>
       <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 3.0.4 — 2026-12-14. See the What's New page for the notes.</description>
+      <description>תיקון למגבלות קצב של שערי חליפין: פנייה חוזרת אוטומטית במקום יתרת מטבע שנשארת ישנה.</description>
     </item>
     <item>
-      <title>Penny 3.0.3</title>
+      <title>מה חדש: Penny 3.0.3</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-3.0.3</link>
       <guid isPermaLink="false">penny-3.0.3-he</guid>
       <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 3.0.3 — 2026-12-14. See the What's New page for the notes.</description>
+      <description>תיקון ל-Kraken: תקלה זמנית או מגבלת קצב נסות שוב במקום להציג שגיאת מפתח.</description>
     </item>
     <item>
-      <title>Penny 3.0.2</title>
+      <title>מה חדש: Penny 3.0.2</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-3.0.2</link>
       <guid isPermaLink="false">penny-3.0.2-he</guid>
       <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 3.0.2 — 2026-12-14. See the What's New page for the notes.</description>
+      <description>תיקון ליתרות Coinbase: כספים שהוזמנו בפקודות פתוחות נכללים כעת ביתרה.</description>
     </item>
     <item>
-      <title>Penny 3.0.1</title>
+      <title>מה חדש: Penny 3.0.1</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-3.0.1</link>
       <guid isPermaLink="false">penny-3.0.1-he</guid>
       <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 3.0.1 — 2026-12-14. See the What's New page for the notes.</description>
+      <description>גרסת תיקונים מומלצת ל-3.0.0: סנכרון מלא של חשבונות Coinbase מרובי דפים ותיקונים לחבילות ההתקנה וההפצה.</description>
     </item>
     <item>
-      <title>Penny 3.0.0</title>
+      <title>מה חדש: Penny 3.0.0</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-3.0.0</link>
       <guid isPermaLink="false">penny-3.0.0-he</guid>
       <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 3.0.0 — 2026-12-14. See the What's New page for the notes.</description>
+      <description>Penny 3.0 מביא מנוע נתונים חדש, אפליקציית אינטרנט מותקנת, סנכרון מוצפן בין מכשירים והתראות דחיפה בדפדפן — יחד עם תכנון מעמיק יותר למשק הבית.</description>
     </item>
     <item>
-      <title>Penny 2.2.0</title>
+      <title>מה חדש: Penny 2.2.0</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-2.2.0</link>
       <guid isPermaLink="false">penny-2.2.0-he</guid>
       <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 2.2.0 — 2026-12-12. See the What's New page for the notes.</description>
+      <description>Penny 2.2 מוסיפה עומק בלי להוסיף מסכים: שלבי קטגוריזציה ובקרת סקירה, ליבת מחשבונים משותפת לאפליקציה ולאתר, ומודולים קטנים יותר.</description>
     </item>
     <item>
-      <title>Penny 2.1.0</title>
+      <title>מה חדש: Penny 2.1.0</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-2.1.0</link>
       <guid isPermaLink="false">penny-2.1.0-he</guid>
       <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 2.1.0 — 2026-12-12. See the What's New page for the notes.</description>
+      <description>נקודת ייצוב: אחריות על מפתחות והרשאות, בידוד תהליכי סנכרון, מרכז גרסאות עם ערוצי יציב ובטא ומפת ארכיטקטורה אחת. אין פיצ'ר חדש למשק הבית.</description>
     </item>
     <item>
-      <title>Penny 2.0.0</title>
+      <title>מה חדש: Penny 2.0.0</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-2.0.0</link>
       <guid isPermaLink="false">penny-2.0.0-he</guid>
       <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 2.0.0 — 2026-12-10. See the What's New page for the notes.</description>
+      <description>Penny 2.0 מאחדת מספרים, פרטיות ותכנון: בית אחד וניווט אחד, מרכז מס, פנסיה, חוב, דיור ופרישה, משק בית מורחב וכל המטבעות.</description>
     </item>
     <item>
-      <title>Penny 1.4.0</title>
+      <title>מה חדש: Penny 1.4.0</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-1.4.0</link>
       <guid isPermaLink="false">penny-1.4.0-he</guid>
       <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 1.4.0 — 2026-12-07. See the What's New page for the notes.</description>
+      <description>לשונית ההטבות: קטלוג קטן של הצעות שותפים מאושרות, עם התאמה מקומית מבוססת נתונים ובלי שליחת מידע למאמץ.</description>
     </item>
     <item>
-      <title>Penny 1.3.0</title>
+      <title>מה חדש: Penny 1.3.0</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-1.3.0</link>
       <guid isPermaLink="false">penny-1.3.0-he</guid>
       <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 1.3.0 — 2026-12-07. See the What's New page for the notes.</description>
+      <description>בסיס פרימיום: התחלה רגועה, לוח בית מסתגל, סביבת דמו בתוך האפליקציה, מערך מומלץ מקצועי וגלריה של 72 אווטארים.</description>
     </item>
     <item>
-      <title>Penny 1.2.0</title>
+      <title>מה חדש: Penny 1.2.0</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-1.2.0</link>
       <guid isPermaLink="false">penny-1.2.0-he</guid>
       <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 1.2.0 — 2026-12-06. See the What's New page for the notes.</description>
+      <description>ארכיטקטורת מידע של שישה מוקדים ובית אחד, מרכז חיבורים ואתחול מודרך — יחד עם חוזה חודש קלנדרי אחיד.</description>
     </item>
     <item>
-      <title>Penny 1.1.3</title>
+      <title>מה חדש: Penny 1.1.3</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-1.1.3</link>
       <guid isPermaLink="false">penny-1.1.3-he</guid>
       <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 1.1.3 — 2026-12-04. See the What's New page for the notes.</description>
+      <description>גרסת אמון: תיקוני נכונות כספית, מודל אבטחה, ראיות אמינות ותיעוד שחרור — בלי פיצ'רים חדשים.</description>
     </item>
     <item>
-      <title>Penny 1.1.2</title>
+      <title>מה חדש: Penny 1.1.2</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-1.1.2</link>
       <guid isPermaLink="false">penny-1.1.2-he</guid>
       <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 1.1.2 — 2026-12-02. See the What's New page for the notes.</description>
+      <description>מועמד יציבות ובדיקות איכות: תיקונים בסנכרון, בהודעות אשראי, בהזנה ידנית ובבטיחות התקנת Docker.</description>
     </item>
     <item>
-      <title>Penny 1.1.1</title>
+      <title>מה חדש: Penny 1.1.1</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-1.1.1</link>
       <guid isPermaLink="false">penny-1.1.1-he</guid>
       <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 1.1.1 — 2026-12-02. See the What's New page for the notes.</description>
+      <description>גרסת יציבות ותיקוני אבטחה: תיקון טלפון ברשת מקומית, לוח וגיליונות בדפדפן לא מאובטח ובדיקת קידוד.</description>
     </item>
     <item>
-      <title>Penny 1.1.0</title>
+      <title>מה חדש: Penny 1.1.0</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-1.1.0</link>
       <guid isPermaLink="false">penny-1.1.0-he</guid>
       <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 1.1.0 — 2026-12-02. See the What's New page for the notes.</description>
+      <description>גישה מרחוק מאובטחת דרך Tailscale, אימות כותרות ואחסון גיבויים מוגן, בלי שינוי במסד הנתונים.</description>
     </item>
     <item>
-      <title>Penny 1.0.0</title>
+      <title>מה חדש: Penny 1.0.0</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-1.0.0</link>
       <guid isPermaLink="false">penny-1.0.0-he</guid>
       <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 1.0.0 — 2026-12-01. See the What's New page for the notes.</description>
+      <description>גרסה 1.0 מאחדת חמישה גלי פיתוח: יסודות וביצועים, אמון ואבטחה, מקורות נתונים, ניהול משק בית ועומק תכנון.</description>
     </item>
     <item>
-      <title>Penny 0.8.0</title>
+      <title>מה חדש: Penny 0.8.0</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-0.8.0</link>
       <guid isPermaLink="false">penny-0.8.0-he</guid>
       <pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.8.0 — 2026-11-30. See the What's New page for the notes.</description>
+      <description>Autopilot: חודש בלי מאמץ, מאמן יזום, מצב עסקי וטלגרם כמשטח שני.</description>
     </item>
     <item>
-      <title>Penny 0.7.0</title>
+      <title>מה חדש: Penny 0.7.0</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-0.7.0</link>
       <guid isPermaLink="false">penny-0.7.0-he</guid>
       <pubDate>Fri, 27 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.7.0 — 2026-11-27. See the What's New page for the notes.</description>
+      <description>שמונה מיגרציות מאז 0.5.0: ייבוא v2, משימות רקע עמידות, Pip, יומני סנכרון פנסיה, חיבורים מרובים, תמונות שווי ואחדות חשבון.</description>
     </item>
     <item>
-      <title>Penny 0.6.0</title>
+      <title>מה חדש: Penny 0.6.0</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-0.6.0</link>
       <guid isPermaLink="false">penny-0.6.0-he</guid>
       <pubDate>Thu, 26 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.6.0 — 2026-11-26. See the What's New page for the notes.</description>
+      <description>גרסה זו אינה שוחררה בנפרד; השינויים שלה, כולל מיגרציה 081, נכללו ב-0.7.0.</description>
     </item>
     <item>
-      <title>Penny 0.5.0</title>
+      <title>מה חדש: Penny 0.5.0</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-0.5.0</link>
       <guid isPermaLink="false">penny-0.5.0-he</guid>
       <pubDate>Tue, 24 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.5.0 — 2026-11-24. See the What's New page for the notes.</description>
+      <description>שלושה בתי השקעות נוספים, כלי MCP עם קריאה בלבד ושבעה כלים נוספים, התראות טלגרם על בנק שנופל ותיקוני סנכרון וגיבוי.</description>
     </item>
     <item>
-      <title>Penny 0.4.0</title>
+      <title>מה חדש: Penny 0.4.0</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-0.4.0</link>
       <guid isPermaLink="false">penny-0.4.0-he</guid>
       <pubDate>Sun, 22 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.4.0 — 2026-11-22. See the What's New page for the notes.</description>
+      <description>Docker שומר את הנתונים בנפח קבוע, האתר מקבל דמו חי ציבורי, ונתיבי התאמה לגרסאות עתיקות מוסרים.</description>
     </item>
     <item>
-      <title>Penny 0.3.0</title>
+      <title>מה חדש: Penny 0.3.0</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-0.3.0</link>
       <guid isPermaLink="false">penny-0.3.0-he</guid>
       <pubDate>Sun, 22 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.3.0 — 2026-11-22. See the What's New page for the notes.</description>
+      <description>שלוש מיגרציות חדשות: דפי חשבון מ-PDF ותמונה, זיכרון מיפוי עמודות, הוספה מהירה מהטלפון וניקוי כפילויות.</description>
     </item>
     <item>
-      <title>Penny 0.2.1</title>
+      <title>מה חדש: Penny 0.2.1</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-0.2.1</link>
       <guid isPermaLink="false">penny-0.2.1-he</guid>
       <pubDate>Sun, 22 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.2.1 — 2026-11-22. See the What's New page for the notes.</description>
+      <description>תיקוני אבטחה, פרטיות והתקנה: קישורים בדסקטופ, עדכונים חתומים, בידוד מרחבי עבודה והרשאות.</description>
     </item>
     <item>
-      <title>Penny 0.2.0</title>
+      <title>מה חדש: Penny 0.2.0</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-0.2.0</link>
       <guid isPermaLink="false">penny-0.2.0-he</guid>
       <pubDate>Sat, 21 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.2.0 — 2026-11-21. See the What's New page for the notes.</description>
+      <description>המהפך הגדול: מראה חדש בשלוש ערכות נושא, „כסף על השולחן”, לוח מלא, כל החשבונות במקום אחד, פיצול עם אנשים ותקציב מעטפות — ועוד.</description>
     </item>
     <item>
-      <title>Penny 0.1.0</title>
+      <title>מה חדש: Penny 0.1.0</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-0.1.0</link>
       <guid isPermaLink="false">penny-0.1.0-he</guid>
       <pubDate>Sat, 14 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.1.0 — 2026-11-14. See the What's New page for the notes.</description>
+      <description>הגרסה הציבורית הראשונה של Penny.</description>
     </item>
   </channel>
 </rss>

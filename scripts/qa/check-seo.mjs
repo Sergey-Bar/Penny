@@ -62,6 +62,24 @@ for (const file of htmlFiles(SITE)) {
   // A page that has a Russian twin must point at it. Russian is currently published for the trust pages.
   if (!rel.startsWith("en/") && fs.existsSync(path.join(SITE, "ru", rel)) && !hrefs.includes("ru"))
     errors.push(`${rel}: has a /ru/ twin but no hreflang=ru`);
+  // Every hreflang must resolve to that language's version of this same page, not to another page's twin.
+  const languageUrl = (language) => {
+    let base = rel;
+    if (base.startsWith("en/") || base.startsWith("ru/")) base = base.slice(3);
+    if (language !== "he") base = `${language}/${base}`;
+    if (base === "index.html") return ORIGIN;
+    if (base.endsWith("/index.html")) return ORIGIN + base.slice(0, -"index.html".length);
+    return ORIGIN + base;
+  };
+  for (const match of html.matchAll(/<link\b[^>]*>/g)) {
+    const tag = match[0];
+    const lang = tag.match(/hreflang="([^"]+)"/)?.[1];
+    const href = tag.match(/href="([^"]+)"/)?.[1];
+    if (!lang || !href) continue;
+    const expected = languageUrl(lang === "x-default" ? "he" : lang);
+    if (href !== expected)
+      errors.push(`${rel}: hreflang=${lang} points to ${href}, expected ${expected}`);
+  }
 
   let jsonLd = 0;
   for (const block of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {

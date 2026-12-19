@@ -18,6 +18,7 @@ export const BENEFIT_OPPORTUNITY_TYPES = [
   "price",
   "leak",
   "idle",
+  "referral",
 ] as const;
 export type BenefitOpportunityType = (typeof BENEFIT_OPPORTUNITY_TYPES)[number];
 
@@ -65,6 +66,10 @@ export interface BenefitOffer {
   validUntil: string | null;
   lastVerified: string;
   affiliate: boolean;
+  /** Surfaced as the featured "new offer" above the filters and tabs. */
+  featured?: boolean;
+  /** Shows the full referral URL with a copy button. */
+  referralLink?: boolean;
   /** Display-only. Never used for inclusion, filtering or order. */
   compensation?: string | null;
   disclosure: Record<BenefitLocale, string>;

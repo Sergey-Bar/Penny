@@ -1,40 +1,50 @@
 import "server-only";
 
-import type Database from "better-sqlite3";
-import { dataDir, dbPath } from "@/server/lib/data-dir";
-import { openDatabase } from "@/server/db/encryption";
-import { israelToday } from "@/server/lib/date-utils";
-import { logError } from "@/server/lib/log";
+import { israelDay, israelToday } from "@/server/lib/date-utils";
 
 export interface MetricLabels {
   [key: string]: string | number | boolean;
 }
 
+export interface MetricRow {
+  day: string;
+  name: string;
+  labels: Record<string, string>;
+  count: number;
+  sum: number;
+}
+
 /**
- * Metrics use their own SQLite connection. The Home cache invalidates when the app connection's
- * `total_changes()` moves; recording an HTTP metric on that connection would invalidate the cache
- * after every request, so the dashboard would never hit under load.
+ * In-process metrics rollups. No database connection is opened here: the v2.2 SQLite connection
+ * must never see HTTP traffic (the Home cache invalidates on its total_changes), and the v3
+ * PostgreSQL runtime records its own counters without stealing a pool connection per request.
+ * The map is bounded and best-effort; a busy process drops samples rather than failing a request.
  */
-let metricsDb: Database.Database | undefined;
+const MAX_SERIES = 5_000;
 
-function getMetricsDb(): Database.Database | null {
-  // Never reopen a database the app just closed (wipe/restore).
-  if (!globalThis._db) return null;
-  if (!metricsDb) {
-    metricsDb = openDatabase(dbPath(dataDir()), { readonly: false });
-    metricsDb.pragma("journal_mode = WAL");
-    metricsDb.pragma("busy_timeout = 5000");
-  }
-  return metricsDb;
+interface Series {
+  day: string;
+  name: string;
+  labelsJson: string;
+  labels: Record<string, string>;
+  count: number;
+  sum: number;
 }
 
-/** Called by closeDb before the main connection closes, so a restore can replace the file. */
+declare global {
+  var __pennyMetrics: Map<string, Series> | undefined;
+}
+
+function store(): Map<string, Series> {
+  globalThis.__pennyMetrics ??= new Map();
+  return globalThis.__pennyMetrics;
+}
+
+/** Kept for callers that close the legacy connection; there is no metrics DB to close now. */
 export function closeMetricsDb(): void {
-  metricsDb?.close();
-  metricsDb = undefined;
+  // Intentional no-op.
 }
 
-/** Bounded label values keep metric cardinality low (route, status, lane, type). */
 function normalizeValue(value: string | number | boolean): string {
   if (typeof value === "boolean") return value ? "true" : "false";
   return String(value).slice(0, 80);
@@ -50,25 +60,32 @@ function normalizeLabels(labels: MetricLabels = {}): Record<string, string> {
   return out;
 }
 
-/**
- * Records one metric sample in the daily rollup table. Metrics are best-effort: a busy or
- * read-only database must never fail the operation the metric describes.
- */
 export function recordMetric(name: string, labels: MetricLabels = {}, count = 1, sum = 0): void {
   try {
-    const db = getMetricsDb();
-    if (!db) return;
     const day = israelToday();
-    const labelsJson = JSON.stringify(normalizeLabels(labels));
-    db.prepare(
-      `INSERT INTO metrics_daily (day, name, labels_json, count, sum)
-       VALUES (?, ?, ?, ?, ?)
-       ON CONFLICT(day, name, labels_json) DO UPDATE SET
-         count = metrics_daily.count + excluded.count,
-         sum = metrics_daily.sum + excluded.sum`,
-    ).run(day, name, labelsJson, Math.max(0, Math.trunc(count)), Number.isFinite(sum) ? sum : 0);
-  } catch (error) {
-    logError("metrics", error, { name });
+    const normalized = normalizeLabels(labels);
+    const labelsJson = JSON.stringify(normalized);
+    const key = `${day}\u0000${name}\u0000${labelsJson}`;
+    const metrics = store();
+    const existing = metrics.get(key);
+    const safeCount = Math.max(0, Math.trunc(count));
+    const safeSum = Number.isFinite(sum) ? sum : 0;
+    if (existing) {
+      existing.count += safeCount;
+      existing.sum += safeSum;
+      return;
+    }
+    if (metrics.size >= MAX_SERIES) return;
+    metrics.set(key, {
+      day,
+      name,
+      labelsJson,
+      labels: normalized,
+      count: safeCount,
+      sum: safeSum,
+    });
+  } catch {
+    // Metrics are best-effort and must never fail the operation they describe.
   }
 }
 
@@ -99,4 +116,24 @@ export function recordIntegrityViolations(kind: string, count: number): void {
 
 export function recordDbBusy(): void {
   recordMetric("db_busy_total");
+}
+
+/** Snapshot of the rollups, newest day first, for the ops metrics endpoint and tests. */
+export function snapshotMetrics(days = 7, now = new Date()): MetricRow[] {
+  const cutoff = israelDay(new Date(now.getTime() - Math.max(1, days) * 86_400_000).toISOString());
+  return [...store().values()]
+    .filter((row) => row.day >= cutoff)
+    .sort((a, b) => b.day.localeCompare(a.day) || a.name.localeCompare(b.name))
+    .map((row) => ({
+      day: row.day,
+      name: row.name,
+      labels: row.labels,
+      count: row.count,
+      sum: row.sum,
+    }));
+}
+
+/** Test helper: clears all in-process metrics. */
+export function resetMetrics(): void {
+  store().clear();
 }

@@ -2,8 +2,8 @@
   "version": 1,
   "lineHardCap": 1000,
   "decisionHardCap": 500,
-  "totalDecisions": 33551,
+  "totalDecisions": 34083,
   "totalHeadroom": 0.01,
-  "note": "ARCH-02 split all seven god files, so the shrink list is empty. The v3.0 baseline re-records the PostgreSQL/PWA surface, the desktop import, the PWA push settings and the Binance Simple Earn fold (LD codes), all added after the previous 32796 figure. New files still fail the hard caps; the push work stays inside the re-recorded baseline.",
+  "note": "ARCH-02 split all seven god files, so the shrink list is empty. The v3.1 backend hardening baseline re-records the PostgreSQL runtime, route kit, idempotency/outbox, job worker and observability modules added for the v3 backend contract. New files still fail the hard caps (1000 lines / 500 decisions).",
   "files": {}
 }

@@ -1,8 +1,13 @@
-// Website calculator workspace: one catalogue, one active calculator, live previews for the
-// formulas shared with the app. The formulas live in calc-core.js so the build and the browser agree.
+// Website calculator workspace: the opening grid of every calculator, one working calculator when a card or a
+// deep link (#id) is chosen, and live previews for the formulas shared with the app (calc-core.js).
 import { compute } from "./calc-core.js";
 
-const lang = document.documentElement.lang === "en" ? "en" : document.documentElement.lang === "ru" ? "ru" : "he";
+const lang =
+  document.documentElement.lang === "en"
+    ? "en"
+    : document.documentElement.lang === "ru"
+      ? "ru"
+      : "he";
 const money = new Intl.NumberFormat(lang === "he" ? "he-IL" : lang === "ru" ? "ru-RU" : "en-US", {
   style: "currency",
   currency: "ILS",
@@ -18,6 +23,7 @@ const labels = stage
       note: stage.dataset.defaultNote,
     }
   : {};
+const gridTitle = document.getElementById("calc-grid-title");
 
 const value = (key, n) => {
   if (typeof n === "string") return n;
@@ -31,28 +37,20 @@ const value = (key, n) => {
   return money.format(Number.isFinite(n) ? n : 0);
 };
 
-const panelFor = (id) => document.querySelector(`[data-calc-panel="${id}"]`);
-const buttons = [...document.querySelectorAll("[data-calc-target]")];
-const indexFold = document.querySelector(".calc-index-fold");
-const narrow = window.matchMedia("(max-width: 1019px)");
-let active = "compound";
-
-const activate = (id, { scroll = false, hash = true } = {}) => {
-  const panel = panelFor(id);
-  if (!panel) return;
-  const changed = id !== active;
-  active = id;
-  for (const button of buttons)
-    button.setAttribute("aria-current", String(button.dataset.calcTarget === id));
-  for (const other of document.querySelectorAll("[data-calc-panel]"))
-    other.hidden = other !== panel;
-  if (hash && changed) history.pushState(null, "", `#${id}`);
-  if (scroll) {
-    if (narrow.matches && indexFold) indexFold.open = false;
-    const top = panel.getBoundingClientRect().top + window.scrollY - 78;
-    window.scrollTo({ top, behavior: "smooth" });
-  }
+const panelFor = (id) => {
+  if (!id) return null;
+  const direct = stage?.querySelector(`[data-calc-panel="${CSS.escape(id)}"]`);
+  if (direct) return direct;
+  const withoutPrefix = id.startsWith("calc-") ? id.slice(5) : "";
+  return withoutPrefix
+    ? (stage.querySelector(`[data-calc-panel="${CSS.escape(withoutPrefix)}"]`) ?? null)
+    : null;
 };
+const buttons = [...document.querySelectorAll("[data-calc-target]")];
+const panels = [...document.querySelectorAll("[data-calc-panel]")];
+const backLinks = [...document.querySelectorAll("[data-calc-back]")];
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let active = null;
 
 const read = (panel) =>
   Object.fromEntries(
@@ -65,7 +63,7 @@ const read = (panel) =>
 const render = (panel) => {
   if (panel.dataset.live !== "true") return;
   const id = panel.dataset.calcPanel;
-  const result = compute(id, read(panel), lang === "he");
+  const result = compute(id, read(panel), lang === "he" ? "he" : "en");
   const primary = result.rows[result.primary];
   const primaryEl = panel.querySelector("[data-calc-primary]");
   if (primaryEl)
@@ -86,7 +84,7 @@ const render = (panel) => {
 };
 
 if (stage) {
-  for (const panel of stage.querySelectorAll("[data-calc-panel]")) {
+  for (const panel of panels) {
     if (panel.dataset.live !== "true") continue;
     render(panel);
     for (const input of panel.querySelectorAll("[data-calc-field]"))
@@ -97,59 +95,120 @@ if (stage) {
       render(panel);
     });
   }
+
+  const setPanels = (id) => {
+    for (const panel of panels) panel.hidden = panel.dataset.calcPanel !== id;
+  };
+
+  const setCurrentButton = (id) => {
+    for (const button of buttons) {
+      if (button.dataset.calcTarget === id) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
+    }
+  };
+
+  const scrollTo = (el) => {
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY - 84;
+    window.scrollTo({ top, behavior: reducedMotion.matches ? "auto" : "smooth" });
+  };
+
+  const showGrid = ({ focus = false, hash = false, scroll = false } = {}) => {
+    active = null;
+    document.body.classList.remove("calc-view-calculator");
+    setPanels(null);
+    setCurrentButton(null);
+    if (hash) history.pushState(null, "", `${location.pathname}${location.search}`);
+    if (focus) gridTitle?.focus({ preventScroll: true });
+    if (scroll) scrollTo(gridTitle?.parentElement ?? gridTitle);
+  };
+
+  const activate = (id, { hash = false, focus = false, scroll = false } = {}) => {
+    const panel = panelFor(id);
+    if (!panel) return false;
+    const realId = panel.dataset.calcPanel;
+    const changed = realId !== active;
+    active = realId;
+    document.body.classList.add("calc-view-calculator");
+    setPanels(realId);
+    setCurrentButton(realId);
+    if (hash && changed) history.pushState(null, "", `#${realId}`);
+    if (focus) panel.querySelector("h2")?.focus({ preventScroll: true });
+    if (scroll) scrollTo(panel);
+    return true;
+  };
+
+  const hashId = () => {
+    const raw = decodeURIComponent(location.hash.slice(1)).trim();
+    return raw || null;
+  };
+
+  const syncFromLocation = ({ focus = false, scroll = false } = {}) => {
+    const id = hashId();
+    if (id && activate(id, { hash: false, focus, scroll })) return;
+    if (id) history.replaceState(null, "", `${location.pathname}${location.search}`);
+    showGrid({ focus, hash: false, scroll });
+  };
+
   for (const button of buttons)
     button.addEventListener("click", () =>
-      activate(button.dataset.calcTarget, { scroll: true, hash: true }),
+      activate(button.dataset.calcTarget, { hash: true, focus: true, scroll: true }),
     );
-  const fromHash = () => {
-    const id = location.hash.slice(1);
-    if (!id) {
-      activate("compound", { hash: false });
-      return;
-    }
-    if (panelFor(id)) activate(id, { hash: false });
-  };
-  window.addEventListener("hashchange", fromHash);
-  window.addEventListener("popstate", fromHash);
-  if (location.hash) fromHash();
-  if (narrow.matches && indexFold) indexFold.open = false;
+  for (const back of backLinks)
+    back.addEventListener("click", (event) => {
+      event.preventDefault();
+      showGrid({ focus: true, hash: true, scroll: true });
+    });
+
+  window.addEventListener("hashchange", () => syncFromLocation({ focus: true, scroll: true }));
+  window.addEventListener("popstate", () => syncFromLocation({ focus: true, scroll: true }));
+  window.addEventListener("calc:show-grid", () =>
+    showGrid({ focus: false, hash: true, scroll: false }),
+  );
+
+  // Initial state: a valid #id opens that calculator straight away; an empty or unknown link shows the grid.
+  // Focus is never moved on load.
+  const initial = hashId();
+  if (!(initial && activate(initial, { hash: false, focus: false, scroll: true }))) {
+    if (initial) history.replaceState(null, "", `${location.pathname}${location.search}`);
+    showGrid({ focus: false, hash: false, scroll: false });
+  }
 }
 
-// Search narrows the catalogue; groups with no match disappear and the status announces the count.
+// Search narrows the grid; groups with no match disappear and the status announces the count.
 const search = document.querySelector("[data-calc-search]");
 if (search) {
   const status = document.querySelector("[data-calc-status]");
   const groups = [...document.querySelectorAll("[data-calc-group]")];
+  const empty = document.querySelector("[data-calc-empty]");
   const filter = () => {
     const q = search.value.trim().toLocaleLowerCase();
-    if (narrow.matches && indexFold && q) indexFold.open = true;
     let count = 0;
     for (const group of groups) {
       let visible = 0;
       for (const button of group.querySelectorAll("[data-calc-target]")) {
-        const hit = !q || button.dataset.calcSearchText.includes(q);
+        const hit = !q || (button.dataset.calcSearchText || "").includes(q);
         button.parentElement.hidden = !hit;
         if (hit) visible += 1;
       }
       group.hidden = visible === 0;
       count += visible;
     }
-    if (q && count) {
-      const current = document.querySelector(`[data-calc-group] [data-calc-target="${active}"]`);
-      if (current && current.parentElement.hidden) {
-        const first = document.querySelector(
-          "[data-calc-group] li:not([hidden]) [data-calc-target]",
-        );
-        if (first) activate(first.dataset.calcTarget, { hash: false });
-      }
-    }
-    if (status)
+    if (empty) empty.hidden = !(q && count === 0);
+    if (status) {
       status.textContent = q
         ? count
-          ? `${count} ${status.dataset.results || ""}`
+          ? `${count} ${status.dataset.resultsLabel || status.dataset.results || ""}`
           : search.dataset.empty || ""
         : "";
+    }
   };
-  search.addEventListener("input", filter);
+  // Typing in the search while a calculator is open returns to the grid with the results, without taking focus
+  // away from the field.
+  search.addEventListener("input", () => {
+    if (document.body.classList.contains("calc-view-calculator"))
+      window.dispatchEvent(new CustomEvent("calc:show-grid"));
+    filter();
+  });
   filter();
 }

@@ -228,3 +228,23 @@ run, so the register, not the prose, is authoritative.
 - Parity evidence: `tests/v3/transaction-summary.test.ts` compares the summary (totals, largest
   rows, top merchants, pending review) and merchant rows with v2.2; `tests/v3-transaction-summary-api.test.ts`
   and the route tests cover the client and API.
+
+## v3 backend hardening status
+
+- V3 route surfaces (`src/app/api/v3/**`, `src/server/v3/**`) import no SQLite module: the
+  hygiene gate (`npm run check:backend-hygiene`) keeps a shrink-only baseline that is now empty for
+  SQLite imports, stray `pg`/`pg-boss` imports, ad-hoc pools and unrouted v3 route files. The
+  SQLite ETL source key is loaded lazily from `src/server/legacy/upgrade-source.ts` by the one-time
+  upgrade only.
+- All `/api/v3/*` route files go through the shared route kit (`src/server/v3/http/define-route.ts`)
+  for principal/workspace resolution, role checks, Zod input validation, transaction scope, error
+  mapping, no-store headers, metrics and idempotency on the migrated mutations. Routes still marked
+  `defineLegacyRoute` enforce the same auth/workspace/error contract while their handler keeps its
+  existing parsing; new routes must use `defineRoute`.
+- PostgreSQL platform authentication (`packages/db/src/auth/platform.ts`) provides users, scrypt
+  sessions, memberships, login lockout and rate limiting for v3 routes; the legacy SQLite auth module
+  refuses calls when `PENNY_V3=1` and a PostgreSQL URL is set.
+- The job queue is pg-boss on the same database with typed definitions, retries/backoff,
+  dead-letter, worker-only schedules and heartbeats; the HTTP process never runs the scheduler.
+- Metrics are in-process (the v2.2 SQLite connection is never touched by HTTP metrics) and the
+  protected v3 metrics route + readiness probe report sanitized counters only.

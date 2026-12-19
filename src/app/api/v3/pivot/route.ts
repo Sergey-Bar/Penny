@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPivot } from "@penny/db";
-import { handle } from "@/server/lib/api-error";
+import { defineLegacyRoute } from "@/server/v3/http/define-route";
 import { v3Database, v3WorkspaceId } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +12,7 @@ const noDatabase = () =>
   );
 
 /** Spending by category for the last ?months= months (3 to 24, default 6). */
-export const GET = handle("v3/pivot", async (request: Request) => {
+export const GET = defineLegacyRoute("v3/pivot", async (request: Request) => {
   const db = v3Database();
   if (!db) return noDatabase();
   const asked = Number(new URL(request.url).searchParams.get("months") ?? 6);

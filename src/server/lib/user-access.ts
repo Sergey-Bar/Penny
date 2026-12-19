@@ -2,7 +2,24 @@ import "server-only";
 
 import { ApiError } from "@/server/lib/api-error";
 import { randomBytes, scryptSync, timingSafeEqual, createHash } from "node:crypto";
-import { getDb } from "@/server/db";
+import { getDb as openAuthDb } from "@/server/db";
+
+/**
+ * v3 runs authentication on PostgreSQL. With PENNY_V3=1 and a PostgreSQL URL configured this
+ * module refuses to open the v2.2 SQLite file, so no request can silently create or read a
+ * legacy penny.db for auth after cutover. The v2.2 rollback build does not set PENNY_V3=1.
+ */
+function getDb() {
+  if (
+    process.env.PENNY_V3 === "1" &&
+    (process.env.PENNY_DATABASE_URL || process.env.PENNY_DATABASE_APP_URL)
+  ) {
+    throw new Error(
+      "SQLite authentication is disabled in v3 mode; use the PostgreSQL session store.",
+    );
+  }
+  return openAuthDb();
+}
 import { getRemoteAccess } from "@/server/remote-access/config";
 import {
   consumeTwoFactorChallenge,
