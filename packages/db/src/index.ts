@@ -108,6 +108,15 @@ export {
   type UpdateCategoryInput,
 } from "./repositories/categories";
 export {
+  getCategoryDetail,
+  type BudgetSource,
+  type CategoryChildBreakdown,
+  type CategoryDailySpend,
+  type CategoryDetail,
+  type CategoryDetailQuery,
+  type CategoryTopMerchant,
+} from "./repositories/category-detail";
+export {
   getPreference,
   isPreferenceKey,
   preferenceProfile,

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createCategory,
   deleteCategory,
+  getCategoryDetail,
   listCategories,
   setBudgetModes,
   updateCategory,
@@ -65,5 +66,19 @@ describe("v3 categories API client", () => {
     });
     expect(JSON.parse(String(calls[2].body))).toEqual({ name: "QA2", budgetMode: "tracking" });
     expect(JSON.parse(String(calls[4].body))).toEqual({ budgetedIds: [1, 2] });
+  });
+
+  it("requests category detail with the v3 path and period", async () => {
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
+      answer({ category: { id: 1 }, spent: 10 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await getCategoryDetail(1, { from: "2026-02-01", to: "2026-02-28" });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0][0])).toBe(
+      "/api/v3/categories/1/detail?from=2026-02-01&to=2026-02-28",
+    );
   });
 });

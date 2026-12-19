@@ -41,7 +41,7 @@ that are retired with the runtime rather than ported screen by screen.
 | planned                       |           16 | ported  |
 | rules                         |            6 | ported  |
 | categories                    |            3 | ported  |
-| category-detail               |            1 | pending |
+| category-detail               |            1 | ported  |
 | settings-preferences          |            1 | ported  |
 | preferences                   |            1 | ported  |
 | payees                        |            2 | ported  |
@@ -128,8 +128,22 @@ run, so the register, not the prose, is authoritative.
 - Shared helper: category colors now live in `@penny/core/category-colors`; the app re-exports.
 - Parity evidence: `tests/v3/categories.test.ts` compares list/create/update/delete/budget-mode
   results and audit with the v2.2 queries; `tests/v3-categories-api.test.ts` covers the client.
-- The category detail charts (`category-detail`) and settings/payees/setup flows are tracked as
-  their own domains so the core tree is not blocked by them.
+- The settings/payees/setup flows are tracked as their own domains so the core tree is not blocked
+  by them.
+
+### Category detail
+
+- Repository: `packages/db/src/repositories/category-detail.ts` (`getCategoryDetail`) reads the
+  category, children, budgets, three-month auto budget average, daily spend, top merchants and the
+  first 50 matching transactions inside one workspace transaction (RLS). Parent categories roll up
+  child spend, budgets and typicals; the transaction row select and mapping are shared with the
+  transaction summary in `packages/db/src/repositories/transaction-row.ts`.
+- API: `/api/v3/categories/[id]/detail` (GET, optional `from`/`to` defaulting to the current
+  month) is in the route policy and OpenAPI; the v3 client is `getCategoryDetail` in
+  `src/lib/api/v3-categories.ts`.
+- Parity evidence: `tests/v3/category-detail.test.ts` calls the real v2.2 route and compares the
+  rollup parent, own-budget parent, leaf, tracking, allocated and income detail payloads;
+  `tests/v3-routes.test.ts` and `tests/v3-categories-api.test.ts` cover the route and client.
 
 ### Preferences
 

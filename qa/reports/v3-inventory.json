@@ -3391,9 +3391,9 @@
     ]
   },
   "api": {
-    "routeCount": 263,
+    "routeCount": 264,
     "methods": {
-      "GET": 180,
+      "GET": 181,
       "POST": 134,
       "DELETE": 55,
       "PATCH": 26,
@@ -5016,6 +5016,13 @@
         "methods": [
           "DELETE",
           "PATCH"
+        ]
+      },
+      {
+        "route": "/api/v3/categories/[id]/detail",
+        "file": "src/app/api/v3/categories/[id]/detail/route.ts",
+        "methods": [
+          "GET"
         ]
       },
       {
