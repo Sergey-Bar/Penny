@@ -12,6 +12,7 @@ export {
   appliedMigrations,
   checkPostgresMigrations,
   defaultMigrationsDir,
+  migrationBody,
   readMigrations,
   runPostgresMigrations,
   type AppliedMigration,

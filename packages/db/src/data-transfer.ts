@@ -214,6 +214,7 @@ export async function wipeWorkspaceData(
   client: SqlClient,
   workspaceId: string | number | bigint,
   input: unknown,
+  options: { beforeDelete?: () => Promise<unknown> | unknown } = {},
 ): Promise<WipeOutcome> {
   const body =
     input && typeof input === "object" ? (input as { confirm?: unknown; dryRun?: unknown }) : null;
@@ -222,6 +223,8 @@ export async function wipeWorkspaceData(
   }
   const confirm = typeof body?.confirm === "string" ? body.confirm.trim().toLowerCase() : "";
   if (!WIPE_WORDS.has(confirm)) return { kind: "blocked" };
+  // A throw here (e.g. the backup failed) stops the wipe before any row is deleted.
+  await options.beforeDelete?.();
   const id = String(workspaceId);
   const result = await withWorkspace(client, workspaceId, async (tx) => {
     const tables = (await workspaceTables(tx)).filter((table) => !WIPE_KEEP.has(table));

@@ -21792,9 +21792,7 @@
         },
         "x-penny-policy": {
           "roles": [
-            "admin",
-            "editor",
-            "viewer"
+            "admin"
           ],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
@@ -21910,9 +21908,7 @@
         },
         "x-penny-policy": {
           "roles": [
-            "admin",
-            "editor",
-            "viewer"
+            "admin"
           ],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
@@ -21964,8 +21960,7 @@
         },
         "x-penny-policy": {
           "roles": [
-            "admin",
-            "editor"
+            "admin"
           ],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
@@ -22041,8 +22036,7 @@
         },
         "x-penny-policy": {
           "roles": [
-            "admin",
-            "editor"
+            "admin"
           ],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
@@ -22104,9 +22098,7 @@
         },
         "x-penny-policy": {
           "roles": [
-            "admin",
-            "editor",
-            "viewer"
+            "admin"
           ],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
@@ -23417,7 +23409,7 @@
         },
         "x-penny-policy": {
           "roles": [
-            "editor"
+            "admin"
           ],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
@@ -23912,8 +23904,7 @@
         },
         "x-penny-policy": {
           "roles": [
-            "admin",
-            "editor"
+            "admin"
           ],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,

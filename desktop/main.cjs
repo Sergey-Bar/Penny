@@ -153,6 +153,14 @@ async function start() {
       const started = await postgres.ensureStarted();
       embedded = postgres;
       databaseUrl = started.connectionString;
+      // A copy before the server applies any migration. A failed copy is logged, not fatal: the
+      // user's data is still in the cluster, and refusing to start would lock them out of it.
+      try {
+        const dump = postgres.snapshot({ version: app.getVersion() });
+        if (dump) console.error("[postgres] backup written", dump);
+      } catch (error) {
+        console.error("[postgres] backup failed:", error instanceof Error ? error.message : error);
+      }
     } catch (error) {
       dialog.showErrorBox(
         "Penny",
@@ -180,6 +188,7 @@ async function start() {
       ...(usageUrl ? { PENNY_USAGE_STATS_URL: usageUrl } : {}),
       PENNY_DATA_DIR: dataDir,
       PENNY_DATABASE_URL: databaseUrl,
+      ...(embedded ? { PENNY_PG_BIN_DIR: embedded.binDir() } : {}),
       PENNY_V3: "1",
       PENNY_WORKSPACE_ID: process.env.PENNY_WORKSPACE_ID ?? "1",
       PENNY_V3_BOOTSTRAP: "1",

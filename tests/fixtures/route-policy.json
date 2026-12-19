@@ -2081,7 +2081,7 @@
   },
   "/api/v3/push/test": {
     "methods": ["POST"],
-    "roles": { "POST": ["editor"] },
+    "roles": { "POST": ["admin"] },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
     "rateLimit": null
@@ -2152,7 +2152,7 @@
   "/api/v3/diagnostics": {
     "methods": ["GET"],
     "roles": {
-      "GET": ["admin", "editor", "viewer"]
+      "GET": ["admin"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
@@ -2161,7 +2161,7 @@
   "/api/v3/data/export": {
     "methods": ["GET"],
     "roles": {
-      "GET": ["admin", "editor", "viewer"]
+      "GET": ["admin"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
@@ -2179,8 +2179,8 @@
   "/api/v3/devices": {
     "methods": ["GET", "POST"],
     "roles": {
-      "GET": ["admin", "editor", "viewer"],
-      "POST": ["admin", "editor"]
+      "GET": ["admin"],
+      "POST": ["admin"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
@@ -2189,7 +2189,7 @@
   "/api/v3/devices/[id]": {
     "methods": ["DELETE"],
     "roles": {
-      "DELETE": ["admin", "editor"]
+      "DELETE": ["admin"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
@@ -2309,7 +2309,7 @@
     "methods": ["GET", "PUT"],
     "roles": {
       "GET": ["admin", "editor", "viewer"],
-      "PUT": ["admin", "editor"]
+      "PUT": ["admin"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,

@@ -170,9 +170,8 @@ export function proxy(request: NextRequest) {
       const role = ws && Number.isSafeInteger(ws) ? membership(user, ws) : null;
       if (
         !user.isAdmin &&
-        (path === "/api/v3/data/wipe" ||
-          (path !== "/api/workspaces" &&
-            (!role || !allowedMemberRoute(path, request.method, role))))
+        path !== "/api/workspaces" &&
+        (!role || !allowedMemberRoute(path, request.method, role))
       )
         return finish(NextResponse.json({ error: "workspace-access-denied" }, { status: 403 }));
       if (!user.isAdmin && path === "/api/workspaces" && request.method !== "GET")

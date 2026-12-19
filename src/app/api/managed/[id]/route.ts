@@ -1,7 +1,8 @@
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
+import { currentUser } from "@/server/lib/user-access";
 import {
-  getManagedPerson,
+  getManagedPersonFor,
   managedPersonReminder,
   updateManagedPerson,
 } from "@/server/household/managed";
@@ -17,10 +18,10 @@ const idOf = async (params: Promise<{ id: string }>) => {
 
 export const GET = handle(
   "managed/[id]",
-  async (_request: Request, { params }: { params: Promise<{ id: string }> }) => {
+  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const id = await idOf(params);
     if (!id) return NextResponse.json({ error: "bad id" }, { status: 400 });
-    const person = getManagedPerson(id);
+    const person = getManagedPersonFor(id, currentUser(request));
     if (!person) return NextResponse.json({ error: "not found" }, { status: 404 });
     return NextResponse.json({ person, reminder: managedPersonReminder(person, israelToday()) });
   },
@@ -31,6 +32,8 @@ export const PATCH = handle(
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const id = await idOf(params);
     if (!id) return NextResponse.json({ error: "bad id" }, { status: 400 });
+    if (!getManagedPersonFor(id, currentUser(request)))
+      return NextResponse.json({ error: "not found" }, { status: 404 });
     const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
     const role = body?.guardianRole;
     const status = body?.poaStatus;
