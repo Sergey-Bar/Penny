@@ -3,9 +3,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const cookie = vi.hoisted(() => ({ value: "1" }));
+const cookie = vi.hoisted(() => ({ value: "1", session: "" }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: () => ({ value: cookie.value }) }),
+  headers: async () => new Headers({ cookie: `penny-user=${cookie.session}` }),
 }));
 
 let db: ReturnType<typeof import("@/server/db").getDb>;
@@ -40,5 +41,23 @@ describe("server active workspace", () => {
     await expect(requireOnboardingComplete()).rejects.toThrow();
     setOnboardingStep(second, "complete");
     await expect(requireOnboardingComplete()).resolves.toBeUndefined();
+  });
+
+  // Runs last: creating a user turns access control on for the rest of the file.
+  it("with access on, a cookie naming another household falls back to the user's own", async () => {
+    const { activeWorkspaceId } = await import("@/server/lib/active-workspace");
+    const { createUser, loginUser } = await import("@/server/lib/user-access");
+    createUser("Owner", "owner", "owner-password-123", true);
+    const viewer = createUser("Viewer", "viewer", "viewer-password-123");
+    db.prepare("INSERT INTO workspace_members VALUES (?,?,'viewer')").run(viewer, second);
+    cookie.session = loginUser("viewer", "viewer-password-123");
+
+    cookie.value = String(first);
+    expect(await activeWorkspaceId()).toBe(second);
+    cookie.value = String(second);
+    expect(await activeWorkspaceId()).toBe(second);
+
+    cookie.session = "";
+    await expect(activeWorkspaceId()).rejects.toThrow(/no signed-in user/);
   });
 });

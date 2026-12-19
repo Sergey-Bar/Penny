@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { getWealthSummary } from "@penny/db";
 import { Money } from "@/components/ui/money";
 import { AssetForm } from "@/components/v3/asset-form";
+import { pageWorkspaceId } from "@/server/v3/page-workspace";
 import { v3Database } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ export default async function V3WealthPage() {
         <p className="text-sm text-muted-foreground">{t("setupTitle")}</p>
       </div>
     );
-  const wealth = await getWealthSummary(db, process.env.PENNY_WORKSPACE_ID ?? "1");
+  const wealth = await getWealthSummary(db, await pageWorkspaceId());
   return (
     <div className="space-y-6">
       <div>
