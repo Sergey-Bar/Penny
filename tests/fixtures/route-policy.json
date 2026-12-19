@@ -2332,6 +2332,25 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/v3/wellbeing": {
+    "methods": ["GET", "POST"],
+    "roles": {
+      "GET": ["admin", "editor", "viewer"],
+      "POST": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/trackers/spend": {
+    "methods": ["GET"],
+    "roles": {
+      "GET": ["admin", "editor", "viewer"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/v3/settings": {
     "methods": ["GET", "PUT"],
     "roles": {

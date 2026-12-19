@@ -14,8 +14,8 @@ by hand. `npm run check:v3:inventory` fails when the committed copy is stale.
 | Views | 4 |
 | Triggers | 8 |
 | Indexes | 139 |
-| API route files | 259 |
-| API methods | DELETE 55 · GET 176 · PATCH 26 · POST 133 · PUT 23 |
+| API route files | 261 |
+| API methods | DELETE 55 · GET 178 · PATCH 26 · POST 134 · PUT 23 |
 | Pages | 132 |
 | Thin redirect pages | 9 |
 | Navigation hrefs | 52 |
@@ -375,7 +375,7 @@ routes that expose more than one method.
 | `/api/trash` | 1 |
 | `/api/update` | 1 |
 | `/api/usage` | 2 |
-| `/api/v3` | 46 |
+| `/api/v3` | 48 |
 | `/api/vault` | 2 |
 | `/api/wellbeing` | 1 |
 | `/api/workspaces` | 3 |
@@ -632,12 +632,14 @@ routes that expose more than one method.
 | `/api/v3/sync/conflicts` | GET |
 | `/api/v3/sync/conflicts/[id]/resolve` | POST |
 | `/api/v3/today` | GET |
+| `/api/v3/trackers/spend` | GET |
 | `/api/v3/transactions` | GET |
 | `/api/v3/transactions/[id]/approve` | POST |
 | `/api/v3/transactions/[id]/category` | POST |
 | `/api/v3/transactions/[id]/exclude` | POST |
 | `/api/v3/transactions/manual` | POST |
 | `/api/v3/wealth` | GET |
+| `/api/v3/wellbeing` | GET, POST |
 | `/api/vault` | GET, POST |
 | `/api/vault/[id]` | DELETE, GET |
 | `/api/wellbeing` | GET, POST |

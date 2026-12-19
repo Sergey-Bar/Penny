@@ -149,6 +149,8 @@ export {
   type OverdraftReport,
   type PivotResult,
 } from "./repositories/reports";
+export { getWellbeingHistory, recordWellbeing } from "./repositories/wellbeing";
+export { getTrackerSpend, type TrackerDimension } from "./repositories/trackers";
 export { createJobQueue, type JobQueue, type PennyJob } from "./queue";
 export {
   MAX_PUSH_SUBSCRIPTIONS,

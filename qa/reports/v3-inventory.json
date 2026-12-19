@@ -3391,10 +3391,10 @@
     ]
   },
   "api": {
-    "routeCount": 259,
+    "routeCount": 261,
     "methods": {
-      "GET": 176,
-      "POST": 133,
+      "GET": 178,
+      "POST": 134,
       "DELETE": 55,
       "PATCH": 26,
       "PUT": 23
@@ -5279,6 +5279,13 @@
         ]
       },
       {
+        "route": "/api/v3/trackers/spend",
+        "file": "src/app/api/v3/trackers/spend/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
         "route": "/api/v3/transactions",
         "file": "src/app/api/v3/transactions/route.ts",
         "methods": [
@@ -5318,6 +5325,14 @@
         "file": "src/app/api/v3/wealth/route.ts",
         "methods": [
           "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/wellbeing",
+        "file": "src/app/api/v3/wellbeing/route.ts",
+        "methods": [
+          "GET",
+          "POST"
         ]
       },
       {

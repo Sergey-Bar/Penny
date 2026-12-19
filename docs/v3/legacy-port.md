@@ -186,3 +186,17 @@ run, so the register, not the prose, is authoritative.
 - Parity evidence: `tests/v3/reports.test.ts` compares pivot, net-worth drivers and overdraft (cost
   and balance) with v2.2 and checks workspace isolation; `tests/v3-reports-api.test.ts` and the
   route tests cover the client and API.
+
+### Summary widgets (wellbeing, tracker spend)
+
+- Repository: `packages/db/src/repositories/wellbeing.ts` reads/records the wellbeing history in
+  `workspace_settings` (replacing today's entry, with a `wellbeing.update` audit row), and
+  `packages/db/src/repositories/trackers.ts` sums spend by tag/account/payee inside workspace
+  transactions.
+- Shared helper: the wellbeing scale lives in `@penny/core/wellbeing`; `src/lib/wellbeing.ts`
+  re-exports it.
+- API: `/api/v3/wellbeing` (GET/POST) and `/api/v3/trackers/spend` (GET) are in the route policy
+  and OpenAPI; the v3 clients are `src/lib/api/v3-wellbeing.ts` and `src/lib/api/v3-trackers.ts`.
+- Parity evidence: `tests/v3/summary-widgets.test.ts` compares tracker spend per dimension and the
+  wellbeing GET/POST with v2.2; `tests/v3-wellbeing-api.test.ts` and the route tests cover the
+  clients and API.

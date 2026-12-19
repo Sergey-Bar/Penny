@@ -177,7 +177,6 @@
         "src/app/api/spend-change/route.ts",
         "src/app/api/suggestions/route.ts",
         "src/app/api/summary/route.ts",
-        "src/app/api/trackers/spend/route.ts",
         "src/app/api/transactions/[id]/exclude/route.ts",
         "src/app/api/transactions/[id]/payback/route.ts",
         "src/app/api/transactions/[id]/route.ts",
@@ -193,7 +192,6 @@
         "src/app/api/transactions/summary/route.ts",
         "src/app/api/transactions/tags/route.ts",
         "src/app/api/trash/route.ts",
-        "src/app/api/wellbeing/route.ts",
         "src/server/coach/decisions.ts",
         "src/server/coach/digest.ts",
         "src/server/db/queries/manual-transactions.ts",
@@ -227,8 +225,25 @@
         "src/app/api/reports/net-worth-drivers/route.ts"
       ]
     },
-    "connections": {
+    "summary-widgets": {
       "order": 13,
+      "status": "ported",
+      "surfaces": [
+        "src/app/api/v3/wellbeing/route.ts",
+        "src/app/api/v3/trackers/spend/route.ts",
+        "src/lib/api/v3-wellbeing.ts",
+        "src/lib/api/v3-trackers.ts",
+        "packages/db/src/repositories/wellbeing.ts",
+        "packages/db/src/repositories/trackers.ts",
+        "packages/core/src/wellbeing.ts"
+      ],
+      "files": [
+        "src/app/api/trackers/spend/route.ts",
+        "src/app/api/wellbeing/route.ts"
+      ]
+    },
+    "connections": {
+      "order": 14,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -258,7 +273,7 @@
       ]
     },
     "import": {
-      "order": 14,
+      "order": 15,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -292,7 +307,7 @@
       ]
     },
     "documents": {
-      "order": 15,
+      "order": 16,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -303,7 +318,7 @@
       ]
     },
     "pension-insurance-investments": {
-      "order": 16,
+      "order": 17,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -331,7 +346,7 @@
       ]
     },
     "household": {
-      "order": 17,
+      "order": 18,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -349,7 +364,7 @@
       ]
     },
     "tax-rights": {
-      "order": 18,
+      "order": 19,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -361,7 +376,7 @@
       ]
     },
     "ai-mcp": {
-      "order": 19,
+      "order": 20,
       "status": "pending",
       "surfaces": [],
       "files": [
@@ -384,7 +399,7 @@
       ]
     },
     "platform-support": {
-      "order": 20,
+      "order": 21,
       "status": "pending",
       "surfaces": [],
       "files": [
