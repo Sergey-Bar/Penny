@@ -124,7 +124,12 @@ function killTree(child: ReturnType<typeof spawn>): void {
       windowsHide: true,
     });
   } else {
-    child.kill("SIGKILL");
+    // The worker leads its own process group (detached below), so this also ends its Chromium.
+    try {
+      process.kill(-child.pid, "SIGKILL");
+    } catch {
+      child.kill("SIGKILL");
+    }
   }
 }
 
@@ -157,6 +162,8 @@ function runChild(input: string, extraArgs: string[], timeoutMs: number): Promis
       env: childEnv() as NodeJS.ProcessEnv,
       stdio: ["pipe", "pipe", "pipe"],
       windowsHide: true,
+      // A process group of its own on POSIX, so killTree can end Chromium with the worker.
+      detached: process.platform !== "win32",
     });
 
     let stdout = "";

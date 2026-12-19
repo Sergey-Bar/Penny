@@ -270,12 +270,13 @@ describe("Pip fact optional branches", () => {
     expect(fees.last12Months.amount).toBe(0);
     expect(fees.fundFees).toHaveLength(2);
     const feeDeposit = fees.fundFees.find((fund) => fund.name === "Fee deposit");
-    expect(feeDeposit).toMatchObject({ feePercent: 1 });
+    // A deposit fee is charged on deposits, not on the balance.
+    expect(feeDeposit).toMatchObject({ feePercent: null, depositFeePercent: 1 });
     expect(feeDeposit?.value.amount).toBe(1000);
     const feeNull = fees.fundFees.find((fund) => fund.name === "Fee null");
     expect(feeNull).toMatchObject({ feePercent: null });
     expect(feeNull?.value.amount).toBe(200);
-    expect(fees.yearlyFundFee.amount).toBe(10);
+    expect(fees.yearlyFundFee.amount).toBe(0);
 
     const netWorth = facts.netWorthFact(ws, "en");
     expect(netWorth.assets.amount).toBe(1300);

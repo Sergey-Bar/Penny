@@ -25,13 +25,29 @@ const SPIKE_RATIO = 1.5;
 const SPIKE_MIN = 300;
 const LARGE_CHARGE = 500;
 
+/**
+ * The months (YYYY-MM) to average over: those that start on or after the first day with data. A sync
+ * window that opens mid-month leaves that month partial, so it would shrink the sum and pad the count.
+ * With no full month left, the months from the first one with data are used as they are.
+ */
+export function averagingMonths(months: string[], firstDay: string | undefined): string[] {
+  if (!firstDay) return months;
+  const full = months.filter((m) => `${m}-01` >= firstDay);
+  if (full.length) return full;
+  const seen = months.filter((m) => m >= firstDay.slice(0, 7));
+  return seen.length ? seen : months;
+}
+
 export function findAnomalies(txns: AnomalyTxn[], today: string): Anomaly[] {
   const out: Anomaly[] = [];
   const spend = txns.filter((t) => t.amount < 0);
 
-  // Category spending this month vs the mean of the 3 months before.
+  // Category spending this month vs the mean of the (up to) 3 full months before.
   const thisMonth = monthKey(today);
-  const prior = [-1, -2, -3].map((s) => monthKey(today, s));
+  const prior = averagingMonths(
+    [-1, -2, -3].map((s) => monthKey(today, s)),
+    txns.map((t) => t.date.slice(0, 10)).sort()[0],
+  );
   const byCat = new Map<string, { now: number; before: number }>();
   for (const t of spend) {
     const m = t.date.slice(0, 7);
@@ -41,7 +57,7 @@ export function findAnomalies(txns: AnomalyTxn[], today: string): Anomaly[] {
     byCat.set(t.category, row);
   }
   for (const [category, { now, before }] of byCat) {
-    const mean = before / 3;
+    const mean = before / prior.length;
     if (mean > 0 && now >= SPIKE_MIN && now > SPIKE_RATIO * mean) {
       out.push({
         type: "category_spike",

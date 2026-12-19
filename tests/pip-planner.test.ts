@@ -193,7 +193,8 @@ describe("Pip planner", () => {
 
     expect(calc("save 1,000 monthly for 10 years at 6%")?.args).toMatchObject({
       name: "compound",
-      initial: 1000,
+      // "1,000 monthly" is the deposit; there is no starting amount.
+      initial: 0,
       monthly: 1000,
       years: 10,
       annualReturnPct: 6,

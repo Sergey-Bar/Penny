@@ -7,7 +7,7 @@ import { isCardProvider } from "../lib/card-providers";
 import { detectRecurring, isActive, type Series } from "./recurring";
 import { createManualRecurring } from "./manual-recurring";
 import { projectInstallments, type ProjectedPayment } from "./installments";
-import { findAnomalies, type Anomaly } from "./anomalies";
+import { averagingMonths, findAnomalies, type Anomaly } from "./anomalies";
 import { upcomingBillingDates, type CardForecastInput } from "./forecast";
 import { listInsightState } from "../db/queries/insight-state";
 import { applyRecurringReview } from "@/lib/recurring-review";
@@ -65,24 +65,44 @@ function loadPendingByAccount(
   excludeAccounts: string[] = [],
 ): Map<string, number> {
   const excluded = excludeClause("account_number", excludeAccounts);
-  const rows = getDb()
+  const db = getDb();
+  const rows = db
     .prepare(
-      `SELECT account_number as account, charged_amount as amount, provider
+      `SELECT account_number as account, charged_amount as amount, provider,
+              UPPER(COALESCE(charged_currency, original_currency, 'ILS')) as currency
        FROM transactions
        WHERE workspace_id = ? AND status = 'pending' AND kind = 'expense' AND is_excluded = 0
-         AND deleted_at IS NULL
-         AND UPPER(COALESCE(charged_currency, original_currency, 'ILS')) = 'ILS'${excluded.sql}`,
+         AND deleted_at IS NULL${excluded.sql}`,
     )
     .all(workspaceId, ...excluded.params) as {
     account: string;
     amount: number;
     provider: string;
+    currency: string;
   }[];
+  // Cal reports a pending foreign charge in its own currency with no charged currency. Convert it at
+  // the rate the workspace's latest billed charge in that currency was settled at.
+  const latestRate = db.prepare(
+    `SELECT ABS(charged_amount * 1.0 / original_amount) as rate FROM transactions
+     WHERE workspace_id = ? AND status = 'completed' AND deleted_at IS NULL
+       AND UPPER(original_currency) = ? AND UPPER(charged_currency) = 'ILS'
+       AND original_amount <> 0 AND charged_amount <> 0
+     ORDER BY date DESC, id DESC LIMIT 1`,
+  );
+  const rates = new Map<string, number | undefined>([["ILS", 1]]);
   const byAccount = new Map<string, number>();
   for (const r of rows) {
     if (!isCardProvider(r.provider)) continue;
+    if (!rates.has(r.currency))
+      rates.set(
+        r.currency,
+        (latestRate.get(workspaceId, r.currency) as { rate: number } | undefined)?.rate,
+      );
+    const rate = rates.get(r.currency);
+    // No settled charge to learn a rate from: leave it out rather than count dollars as shekels.
+    if (rate === undefined) continue;
     // Ingestion signs pending rows like completed ones: charges negative, refunds positive.
-    const charge = -r.amount;
+    const charge = Math.round(-r.amount * rate * 100) / 100;
     byAccount.set(r.account, (byAccount.get(r.account) ?? 0) + charge);
   }
   return byAccount;
@@ -229,8 +249,10 @@ export function loadInsights(
       posted[next] = (posted[next] ?? 0) + pendingTotal;
     }
     // shortcut: discretionary = prior 3-month mean spend minus recurring and next month's installments; refine once forecasts are compared with real bills.
+    const covered = averagingMonths(prior, own.map((r) => r.date).sort()[0]);
     const priorMean =
-      own.filter((r) => prior.includes(r.date.slice(0, 7))).reduce((s, r) => s + spent(r), 0) / 3;
+      own.filter((r) => covered.includes(r.date.slice(0, 7))).reduce((s, r) => s + spent(r), 0) /
+      covered.length;
     const recurring = series
       .filter((s) => s.account === account && s.status === "suggested")
       .reduce((sum, s) => sum + monthlyEquivalent(s), 0);

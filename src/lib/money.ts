@@ -1,7 +1,8 @@
 import { currencyDecimals } from "./currencies";
 
 export function fmt(n: number, locale: string, digits = 0): string {
-  return n.toLocaleString(locale === "he" ? "he-IL" : "en-US", {
+  const tag = locale === "he" ? "he-IL" : locale === "ru" ? "ru-RU" : "en-US";
+  return n.toLocaleString(tag, {
     maximumFractionDigits: digits,
     minimumFractionDigits: digits,
   });
@@ -112,7 +113,7 @@ export function formatPercent(
   sign: "auto" | "always" = "auto",
 ): string {
   const prefix = percent < 0 ? MINUS : sign === "always" && percent > 0 ? "+" : "";
-  return `${prefix}${fmt(Math.abs(percent), locale, digits)}%`;
+  return `${LTR_ISOLATE}${prefix}${fmt(Math.abs(percent), locale, digits)}%${POP_DIRECTIONAL_ISOLATE}`;
 }
 
 /** Compact plain numbers for chart axes and counts (1.5K, 2.4M). */
@@ -169,7 +170,7 @@ export function foreignAmount(
   );
 }
 
-/** â‚ª amount; the LTR isolate keeps the sign in front inside Hebrew text. */
+/** ₪ amount; the LTR isolate keeps the sign in front inside Hebrew text. */
 /**
  * The selected base currency. Amounts in the ledger and in every report are normalized to ILS;
  * `shekels()` converts them for display with the current ILS-per-base rate. A base with no rate
@@ -200,15 +201,16 @@ export function resetDisplayBase(): void {
 }
 
 /** ILS amount formatted in the selected base, or in ILS when the base has no rate. */
-export function shekels(n: number, locale: string): string {
+export function shekels(n: number, locale: string, sign: "auto" | "always" = "auto"): string {
   if (displayBase.code !== "ILS" && displayBase.rate > 0) {
     return formatMoney(n / displayBase.rate, {
       locale,
+      sign,
       currency: displayBase.code,
       digits: currencyDecimals(displayBase.code),
     });
   }
-  return formatMoney(n, { locale });
+  return formatMoney(n, { locale, sign });
 }
 
 /**
@@ -238,7 +240,7 @@ export function roundSums<T extends object>(input: T | T[], ...keys: (keyof T)[]
   return input;
 }
 
-/** Short â‚ª amount (48.7K, 2.7M), kept for callers that have not moved to formatMoneyCompact. */
+/** Short ₪ amount (48.7K, 2.7M), kept for callers that have not moved to formatMoneyCompact. */
 export function compactShekels(n: number, locale: string): string {
   return formatMoneyCompact(n, { locale });
 }

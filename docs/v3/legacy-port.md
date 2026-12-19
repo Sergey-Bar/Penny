@@ -1,6 +1,6 @@
 # Legacy port register
 
-**Status:** live · **Re-baselined:** 2026-12-17 · **Baseline:** 243 files · **Register:** `docs/v3/legacy-port.json` · **Gate:** `npm run check:legacy-port`
+**Status:** live · **Re-baselined:** 2026-12-17 · **Baseline:** 245 files · **Register:** `docs/v3/legacy-port.json` · **Gate:** `npm run check:legacy-port`
 
 The v2.2 SQLite layer (`@/server/db` and its submodules) is the rollback runtime, not a v3
 dependency. This register is the one allowlist of source files that may still import it. It is
@@ -31,7 +31,7 @@ checked into the tree so every port starts by shrinking a known list instead of 
 ## Domain order
 
 The plan ports the domains in this order: Recap (read-first), Planned (first write), Rules,
-Categories, Category detail, Settings/Preferences, Setup/Onboarding, Summary/Reports, Connections,
+Categories, Category detail, Settings/Preferences, Setup/Onboarding, Summary/Reports, Reports, Connections,
 Import, Documents, Pension/Insurance/Investments, Household, Tax/Rights, AI/MCP.`platform-support` carries the shared auth, backup, diagnostics, jobs and legacy data-layer modules
 that are retired with the runtime rather than ported screen by screen.
 
@@ -47,18 +47,21 @@ that are retired with the runtime rather than ported screen by screen.
 | payees                        |            2 | ported  |
 | currencies                    |            1 | ported  |
 | setup-onboarding              |           10 | pending |
-| summary-reports               |           47 | pending |
+| summary-reports               |           40 | pending |
+| reports                       |            3 | ported  |
+| summary-widgets               |            2 | ported  |
+| transaction-reads             |            2 | ported  |
 | connections                   |           23 | pending |
 | import                        |           27 | pending |
 | documents                     |            4 | pending |
 | pension-insurance-investments |           21 | pending |
 | household                     |           11 | pending |
 | tax-rights                    |            5 | pending |
-| ai-mcp                        |           16 | pending |
-| platform-support              |           47 | pending |
-| **Total**                     |      **243** |         |
+| ai-mcp                        |           17 | pending |
+| platform-support              |           48 | pending |
+| **Total**                     |      **245** |         |
 
-The earlier 179 and 210 counts were stale pre-baseline numbers. The gate re-counts the tree on every
+The register grew from 243 to 245 for two v2.2-only data-safety files added by the phase 1 fix (`src/server/lib/encryption.ts` and `src/server/pip/tools.ts`); they are not v3 imports and retire with the v2.2 runtime. The earlier 179 and 210 counts were stale pre-baseline numbers. The gate re-counts the tree on every
 run, so the register, not the prose, is authoritative.
 
 ## Ported domains
@@ -173,3 +176,41 @@ run, so the register, not the prose, is authoritative.
   write switch are set here. The v3 client is `src/lib/api/v3-settings.ts`.
 - Parity evidence: `tests/v3/settings.test.ts` compares default GET, a full patch, validation and
   audit with v2.2; `tests/v3-settings-api.test.ts` and the route tests cover the client and API.
+
+### Reports (pivot, net-worth drivers, overdraft)
+
+- Repository: `packages/db/src/repositories/reports.ts` (`getPivot`, `getNetWorthReport`,
+  `getOverdraft`) reads the PostgreSQL report views and tables inside workspace transactions.
+- Shared helpers: `@penny/core/pivot`, `@penny/core/overdraft` and `@penny/core/net-worth-drivers`
+  own the pure aggregation, with `src/lib/*` re-exporting them.
+- API: `/api/v3/pivot`, `/api/v3/reports/net-worth-drivers` and `/api/v3/overdraft` are in the via
+  route policy and OpenAPI; `src/lib/api/v3-reports.ts` is the client.
+- Parity evidence: `tests/v3/reports.test.ts` compares pivot, net-worth drivers and overdraft (cost
+  and balance) with v2.2 and checks workspace isolation; `tests/v3-reports-api.test.ts` and the
+  route tests cover the client and API.
+
+### Summary widgets (wellbeing, tracker spend)
+
+- Repository: `packages/db/src/repositories/wellbeing.ts` reads/records the wellbeing history in
+  `workspace_settings` (replacing today's entry, with a `wellbeing.update` audit row), and
+  `packages/db/src/repositories/trackers.ts` sums spend by tag/account/payee inside workspace
+  transactions.
+- Shared helper: the wellbeing scale lives in `@penny/core/wellbeing`; `src/lib/wellbeing.ts`
+  re-exports it.
+- API: `/api/v3/wellbeing` (GET/POST) and `/api/v3/trackers/spend` (GET) are in the route policy
+  and OpenAPI; the v3 clients are `src/lib/api/v3-wellbeing.ts` and `src/lib/api/v3-trackers.ts`.
+- Parity evidence: `tests/v3/summary-widgets.test.ts` compares tracker spend per dimension and the
+  wellbeing GET/POST with v2.2; `tests/v3-wellbeing-api.test.ts` and the route tests cover the
+  clients and API.
+
+### Transaction reads (summary, merchants)
+
+- Repository: `packages/db/src/repositories/transaction-summary.ts` (`getTransactionsSummary`,
+  `getMerchantRows`) reads the PostgreSQL income/spend views and the transaction list mapping
+  inside workspace transactions, including allocations, tags, credentials and review flags.
+- API: `/api/v3/transactions/summary` (GET with from/to and credentialIds) and
+  `/api/v3/transactions/merchants` (GET) are in the route policy and OpenAPI; the v3 client is
+  `src/lib/api/v3-transaction-summary.ts`.
+- Parity evidence: `tests/v3/transaction-summary.test.ts` compares the summary (totals, largest
+  rows, top merchants, pending review) and merchant rows with v2.2; `tests/v3-transaction-summary-api.test.ts`
+  and the route tests cover the client and API.

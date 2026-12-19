@@ -18,6 +18,7 @@ import { budgetMonthRange } from "@/lib/finance-period";
 import { israelToday } from "@/server/lib/date-utils";
 import { formatMoney, roundCents } from "@/lib/money";
 import type { PipLocale, PipMoney } from "@/lib/pip";
+import type { AssetsPayload } from "@/lib/types";
 
 export interface PipFactPeriod {
   from: string;
@@ -509,6 +510,22 @@ export function recurringFact(workspaceId: number, locale: PipLocale): Recurring
   };
 }
 
+const FUND_TYPES = ["pension", "provident", "study_fund", "fund"];
+
+/**
+ * Asset rows valued in shekels. With the Wealth page payload (getAssetsPayload) that means live
+ * prices, FX and synced bank balances, so Pip agrees with the Wealth page.
+ */
+function wealthRows(workspaceId: number, wealth?: AssetsPayload) {
+  if (wealth) return wealth.assets.map((a) => ({ ...a, valueIls: a.valueIls ?? 0 }));
+  // shortcut: without the payload (sync callers such as the briefing) values are the manual value or
+  // cost basis, with no live price or FX; pass getAssetsPayload's result wherever the caller can await.
+  return listAssets(workspaceId).map((a) => ({
+    ...a,
+    valueIls: a.manualValue ?? a.costBasis ?? 0,
+  }));
+}
+
 export interface FeesFact {
   asOf: string;
   last12Months: PipMoney;
@@ -518,12 +535,15 @@ export interface FeesFact {
     name: string;
     value: PipMoney;
     yearlyFee: PipMoney;
+    /** Yearly fee on the balance, %. */
     feePercent: number | null;
+    /** Fee on each deposit, %: applies to deposits, not to the balance. */
+    depositFeePercent: number | null;
   }[];
   yearlyFundFee: PipMoney;
 }
 
-export function feesFact(workspaceId: number, locale: PipLocale): FeesFact {
+export function feesFact(workspaceId: number, locale: PipLocale, wealth?: AssetsPayload): FeesFact {
   const rows = getDb()
     .prepare(
       `SELECT COALESCE(c.name, 'Uncategorized') AS category_name, SUM(t.spend) AS amount, COUNT(*) AS count
@@ -536,18 +556,19 @@ export function feesFact(workspaceId: number, locale: PipLocale): FeesFact {
     )
     .all(workspaceId) as { category_name: string; amount: number; count: number }[];
   const total = rows.reduce((s, r) => s + r.amount, 0);
-  const fundFees = listAssets(workspaceId)
-    .filter((a) => ["pension", "provident", "study_fund", "fund"].includes(a.type))
-    .map((a) => {
-      const value = a.manualValue ?? a.costBasis ?? 0;
-      const fee = a.feeBalance ?? a.feeDeposit ?? 0;
-      return {
-        name: a.name,
-        value: money(value, locale),
-        yearlyFee: money((value * fee) / 100, locale),
-        feePercent: a.feeBalance ?? a.feeDeposit ?? null,
-      };
-    });
+  const funds = wealthRows(workspaceId, wealth).filter((a) => FUND_TYPES.includes(a.type));
+  const yearlyFees = funds.map(
+    (a) =>
+      (a.valueIls * (a.feeBalance ?? 0)) / 100 +
+      ((a.monthlyDeposit ?? 0) * 12 * (a.feeDeposit ?? 0)) / 100,
+  );
+  const fundFees = funds.map((a, i) => ({
+    name: a.name,
+    value: money(a.valueIls, locale),
+    yearlyFee: money(yearlyFees[i], locale),
+    feePercent: a.feeBalance ?? null,
+    depositFeePercent: a.feeDeposit ?? null,
+  }));
   return {
     asOf: new Date().toISOString(),
     last12Months: money(total, locale),
@@ -559,7 +580,7 @@ export function feesFact(workspaceId: number, locale: PipLocale): FeesFact {
     })),
     fundFees,
     yearlyFundFee: money(
-      fundFees.reduce((s, f) => s + (f.feePercent ?? 0) * (Number(f.value.amount) / 100), 0),
+      yearlyFees.reduce((s, fee) => s + fee, 0),
       locale,
     ),
   };
@@ -569,6 +590,10 @@ export interface NetWorthFact {
   asOf: string;
   assets: PipMoney;
   liabilities: PipMoney;
+  /** Capital gains tax owed if taxable holdings were sold today. */
+  deferredTax: PipMoney;
+  /** Money lent to people minus money borrowed from them. */
+  privateLoans: PipMoney;
   netWorth: PipMoney;
   liquid: PipMoney;
   illiquidShare: number;
@@ -576,18 +601,24 @@ export interface NetWorthFact {
   currency: string;
 }
 
-export function netWorthFact(workspaceId: number, locale: PipLocale): NetWorthFact {
-  const assets = listAssets(workspaceId);
-  const valueOf = (a: (typeof assets)[number]) => a.manualValue ?? a.costBasis ?? 0;
+export function netWorthFact(
+  workspaceId: number,
+  locale: PipLocale,
+  wealth?: AssetsPayload,
+): NetWorthFact {
+  const assets = wealthRows(workspaceId, wealth);
   const owned = assets.filter((a) => !a.isLiability);
   const debts = assets.filter((a) => a.isLiability);
-  const totalAssets = owned.reduce((s, a) => s + valueOf(a), 0);
-  const totalDebts = debts.reduce((s, a) => s + valueOf(a), 0);
-  const liquid = owned.filter((a) => a.liquid).reduce((s, a) => s + valueOf(a), 0);
+  const totalAssets = wealth?.totals.assets ?? owned.reduce((s, a) => s + a.valueIls, 0);
+  const totalDebts = wealth?.totals.liabilities ?? debts.reduce((s, a) => s + a.valueIls, 0);
+  const liquid =
+    wealth?.totals.liquid ?? owned.filter((a) => a.liquid).reduce((s, a) => s + a.valueIls, 0);
+  const deferredTax = wealth?.totals.deferredTax ?? 0;
+  const privateLoans = wealth?.privateLoans?.net ?? 0;
   const byType = new Map<string, { amount: number; count: number }>();
   for (const a of owned) {
     const row = byType.get(a.type) ?? { amount: 0, count: 0 };
-    row.amount += valueOf(a);
+    row.amount += a.valueIls;
     row.count += 1;
     byType.set(a.type, row);
   }
@@ -595,7 +626,12 @@ export function netWorthFact(workspaceId: number, locale: PipLocale): NetWorthFa
     asOf: new Date().toISOString(),
     assets: money(totalAssets, locale),
     liabilities: money(totalDebts, locale),
-    netWorth: money(totalAssets - totalDebts, locale),
+    deferredTax: money(deferredTax, locale),
+    privateLoans: money(privateLoans, locale),
+    netWorth: money(
+      wealth?.totals.netWorth ?? totalAssets - totalDebts - deferredTax + privateLoans,
+      locale,
+    ),
     liquid: money(liquid, locale),
     illiquidShare: totalAssets > 0 ? (totalAssets - liquid) / totalAssets : 0,
     byType: [...byType]
@@ -613,18 +649,23 @@ export interface PensionFact {
     name: string;
     type: string;
     value: PipMoney;
+    /** Yearly fee on the balance, %. */
     feePercent: number | null;
+    /** Fee on each deposit, %. */
+    depositFeePercent: number | null;
     monthlyDeposit: PipMoney;
   }[];
   averageBalanceFee: number | null;
   confidence: "high" | "medium" | "low";
 }
 
-export function pensionFact(workspaceId: number, locale: PipLocale): PensionFact {
-  const products = listAssets(workspaceId).filter((a) =>
-    ["pension", "provident", "study_fund", "fund"].includes(a.type),
-  );
-  const value = products.reduce((s, a) => s + (a.manualValue ?? a.costBasis ?? 0), 0);
+export function pensionFact(
+  workspaceId: number,
+  locale: PipLocale,
+  wealth?: AssetsPayload,
+): PensionFact {
+  const products = wealthRows(workspaceId, wealth).filter((a) => FUND_TYPES.includes(a.type));
+  const value = products.reduce((s, a) => s + a.valueIls, 0);
   const deposits = products.reduce((s, a) => s + (a.monthlyDeposit ?? 0), 0);
   const withFee = products.filter((a) => a.feeBalance != null);
   const averageFee = withFee.length
@@ -637,8 +678,9 @@ export function pensionFact(workspaceId: number, locale: PipLocale): PensionFact
     products: products.map((a) => ({
       name: a.name,
       type: a.type,
-      value: money(a.manualValue ?? a.costBasis ?? 0, locale),
-      feePercent: a.feeBalance ?? a.feeDeposit ?? null,
+      value: money(a.valueIls, locale),
+      feePercent: a.feeBalance ?? null,
+      depositFeePercent: a.feeDeposit ?? null,
       monthlyDeposit: money(a.monthlyDeposit ?? 0, locale),
     })),
     averageBalanceFee: averageFee,

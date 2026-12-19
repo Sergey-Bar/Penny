@@ -46,13 +46,13 @@ the database.
 
 ```ts
 decideSyncConflict({ entityType, baseVersion, serverVersion });
-// baseVersion >= serverVersion -> apply
-// older money entity -> review
-// older metadata -> apply
+// baseVersion === serverVersion -> apply
+// any other money entity (older, or ahead of the server) -> review
+// other metadata -> apply (last write wins)
 ```
 
-`conflictReason` returns `up_to_date`, `money_version_changed` or `metadata_last_write_wins` for
-the audit/UI.
+`conflictReason` returns `up_to_date`, `money_version_changed`, `base_version_ahead` or
+`metadata_last_write_wins` for the audit/UI.
 
 ## Tests
 
@@ -64,16 +64,18 @@ The table and policy counts include the sync surface.
 
 `npm run v3:sync` starts a bearer-token API on loopback:
 
-- `POST /api/sync/push` validates the shared contract, locks the entity, applies a non-conflicting
-  change or writes an open money conflict, appends `sync_changes` and upserts the device cursor. A
-  replayed idempotency key returns the original seq without a second write.
+- `POST /api/sync/push` validates the whole batch, takes the workspace sync lock (pushes in one
+  workspace run one at a time), applies a non-conflicting change or writes an open money conflict and
+  appends `sync_changes`. It does not move the device's pull cursor: `cursor` in the response is the
+  device's stored pull position (`"0"` before its first pull), and each result carries its own `seq`.
+  A replayed idempotency key returns the original seq without a second write.
 - `GET /api/sync/pull?cursor=N&limit=200` returns **applied** changes after N with `hasMore` and
   updates the cursor. Review and rejected rows never reach another device.
 - `GET /api/sync/conflicts` lists open conflicts in camelCase with `op`, the queued `payload` and
   both versions, so the client can show what would be accepted or discarded.
 - `POST /api/sync/conflicts/:id/resolve` takes `{ "resolution": "accept_local" | "keep_server" }`.
-  `accept_local` writes the queued payload as the next server version, appends an applied change,
-  advances the device cursor and audits the decision; `keep_server` rejects the queued change and
+  `accept_local` writes the queued payload (or a delete, if the queued `op` was one) as the next
+  server version, appends an applied change and audits the decision; `keep_server` rejects the queued change and
   marks the original review row rejected. Both are idempotent. If the entity moved again after the
   conflict, the row is refreshed and the call answers 409 `conflict_moved` instead of overwriting the
   newer value. Only the device that owns the conflict can resolve it.

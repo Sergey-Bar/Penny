@@ -177,6 +177,9 @@ const DOMAIN_ORDER = [
   "currencies",
   "setup-onboarding",
   "summary-reports",
+  "reports",
+  "summary-widgets",
+  "transaction-reads",
   "connections",
   "import",
   "documents",
@@ -202,6 +205,13 @@ function relative(file) {
 }
 
 const EXACT_DOMAINS = [
+  [/^src\/app\/api\/transactions\/summary\//, "transaction-reads"],
+  [/^src\/app\/api\/transactions\/merchants\//, "transaction-reads"],
+  [/^src\/app\/api\/trackers\//, "summary-widgets"],
+  [/^src\/app\/api\/wellbeing\//, "summary-widgets"],
+  [/^src\/app\/api\/pivot\//, "reports"],
+  [/^src\/app\/api\/overdraft\//, "reports"],
+  [/^src\/app\/api\/reports\//, "reports"],
   [/^src\/app\/api\/categories\/\[id\]\/detail\//, "category-detail"],
   [/^src\/app\/api\/categories\//, "categories"],
   [/^src\/app\/api\/setup\//, "setup-onboarding"],

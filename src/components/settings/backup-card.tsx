@@ -56,6 +56,8 @@ export function BackupCard() {
         return t("backupLockOn");
       case "corruptRestore":
         return t("backupCorrupt");
+      case "syncRunning":
+        return t("backupSyncRunning");
       case "wrong":
       case "wait":
         return tLock(`lockError_${code}`);

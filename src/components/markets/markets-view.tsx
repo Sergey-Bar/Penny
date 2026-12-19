@@ -167,7 +167,7 @@ function WatchForm({ onAdded }: { onAdded: () => void }) {
         dir="ltr"
         autoComplete="off"
         spellCheck={false}
-        className="h-11 min-w-0 flex-1 rounded-xl border border-border bg-card px-3 text-sm outline-none placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
+        className="h-11 min-w-0 flex-1 rounded-xl border border-input bg-card px-3 text-sm outline-none placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
       />
       <Button type="submit" disabled={busy} className="min-h-11">
         {t("addSymbol")}

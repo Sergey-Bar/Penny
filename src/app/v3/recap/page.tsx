@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { israelToday } from "@penny/core/dates";
 import { getRecap, type RecapResult } from "@penny/db";
 import { Money } from "@/components/ui/money";
+import { pageWorkspaceId } from "@/server/v3/page-workspace";
 import { v3Database } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +32,7 @@ export default async function V3RecapPage({ searchParams }: RecapPageProps) {
   }
   let result: RecapResult;
   try {
-    result = await getRecap(db, process.env.PENNY_WORKSPACE_ID ?? "1", {
+    result = await getRecap(db, await pageWorkspaceId(), {
       today: israelToday(),
       month,
       year,

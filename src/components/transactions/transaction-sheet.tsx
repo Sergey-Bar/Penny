@@ -7,6 +7,7 @@ import { loadPreference, storePreference } from "@/lib/preference-sync";
 import { randomId } from "@/lib/random-id";
 import { parseTemplates, upsertTemplate, type TxnTemplate } from "@/lib/transaction-templates";
 import { shekels } from "@/lib/money";
+import { parseAmount } from "@/lib/quick-add";
 import { BookmarkPlus, ChevronDown, Lock, X } from "lucide-react";
 import { toast } from "sonner";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -190,7 +191,7 @@ function Form({
     setOwner(tp.owner);
   };
 
-  const value = Number(amount.replace(",", "."));
+  const value = parseAmount(amount) ?? NaN;
   const amountOk = Number.isFinite(value) && value > 0 && value <= 10_000_000;
   // Empty means "all personal"; otherwise a whole percent.
   const business = businessShare.trim() === "" ? 0 : Number(businessShare.replace(",", "."));

@@ -106,7 +106,7 @@ export function MoreHub() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t("searchPlaceholder")}
-          className="min-h-11 w-full rounded-xl border border-border bg-card ps-10 pe-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="min-h-11 w-full rounded-xl border border-input bg-card ps-10 pe-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
       </label>
       {groups.length === 0 ? (

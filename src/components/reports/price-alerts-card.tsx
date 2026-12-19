@@ -107,7 +107,7 @@ export function PriceAlertsCard() {
         <label className="text-xs text-muted-foreground">
           {t("direction")}
           <select
-            className="mt-1 min-h-11 rounded-lg border border-border bg-card px-2 text-sm"
+            className="mt-1 min-h-11 rounded-lg border border-input bg-card px-2 text-sm"
             value={direction}
             onChange={(e) => setDirection(e.target.value as "above" | "below")}
           >

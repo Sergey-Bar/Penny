@@ -262,7 +262,7 @@ export function RecapStory() {
             <select
               value={month}
               onChange={(e) => setUrl(`?month=${e.target.value}`)}
-              className="min-h-11 max-w-full min-w-0 rounded-xl border border-border bg-card px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              className="min-h-11 max-w-full min-w-0 rounded-xl border border-input bg-card px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring"
             >
               {periods.map((p) => (
                 <option key={p.key} value={p.key}>

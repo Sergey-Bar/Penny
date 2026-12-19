@@ -15,6 +15,12 @@ const { createEmbeddedPostgres, resolveBinDir } = require("../desktop/embedded-p
     ensureStarted: () => Promise<{ port: number; connectionString: string }>;
     stop: () => void;
     dataDir: string;
+    snapshot: (options: {
+      version: string;
+      keep?: number;
+      maxAgeMs?: number;
+      now?: number;
+    }) => string | null;
   };
   resolveBinDir: (resourcesPath: string, platform?: string, arch?: string) => string | null;
 };
@@ -93,5 +99,53 @@ describe("embedded PostgreSQL", () => {
     const initCount = f.calls.filter((call) => call.name === "initdb").length;
     await pg.ensureStarted();
     expect(f.calls.filter((call) => call.name === "initdb").length).toBe(initCount);
+  });
+
+  it("dumps before launch, skips a fresh dump of the same version, and keeps the newest few", () => {
+    const fx = fixture("win32");
+    let failDump = false;
+    const run = (dir: string, name: string, args: string[]) => {
+      if (name === "pg_dump") {
+        const target = args[args.indexOf("-f") + 1];
+        fs.writeFileSync(target, failDump ? "half" : "dump");
+        return failDump
+          ? { status: 1, stdout: "", stderr: "disk full", error: null }
+          : { status: 0, stdout: "", stderr: "", error: null };
+      }
+      return fx.run(dir, name, args);
+    };
+    fs.mkdirSync(fx.dataRoot, { recursive: true });
+    fs.writeFileSync(
+      path.join(fx.dataRoot, "postgres-connection.json"),
+      JSON.stringify({ port: 5432 }),
+    );
+    const pg = createEmbeddedPostgres({
+      resourcesPath: fx.resources,
+      dataRoot: fx.dataRoot,
+      platform: "win32",
+      run,
+    });
+    const dir = path.join(fx.dataRoot, "backups", "postgres");
+    const dumps = () => fs.readdirSync(dir).filter((name) => name.endsWith(".dump"));
+    const day = 24 * 60 * 60 * 1000;
+    const t0 = Date.parse("2026-12-01T08:00:00Z");
+
+    expect(pg.snapshot({ version: "3.1.0", now: t0 })).toMatch(
+      /penny-pg-2026-12-01T08-00-00-000Z\.dump$/,
+    );
+    // Same version, dump still fresh by its file time: nothing new.
+    expect(pg.snapshot({ version: "3.1.0", now: Date.now() })).toBeNull();
+    // An update always gets a copy before its migrations run.
+    expect(pg.snapshot({ version: "3.2.0", now: t0 + day })).not.toBeNull();
+    pg.snapshot({ version: "3.3.0", now: t0 + 2 * day, keep: 2 });
+    expect(dumps()).toEqual([
+      "penny-pg-2026-12-02T08-00-00-000Z.dump",
+      "penny-pg-2026-12-03T08-00-00-000Z.dump",
+    ]);
+
+    failDump = true;
+    expect(() => pg.snapshot({ version: "3.4.0", now: t0 + 3 * day })).toThrow(/pg_dump failed/);
+    expect(fs.readdirSync(dir).filter((name) => name.includes("partial"))).toEqual([]);
+    expect(dumps()).toHaveLength(2);
   });
 });

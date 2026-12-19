@@ -166,9 +166,7 @@ export function ScenarioPlanner() {
           <Result label={t("endBalance")} value={money(last.balance)} note={end} />
           <Result
             label={t("difference")}
-            value={`${last.balance - baseline.balance >= 0 ? "+" : ""}${money(
-              Math.round(last.balance - baseline.balance),
-            )}`}
+            value={shekels(Math.round(last.balance - baseline.balance), locale, "always")}
             note={t("versusBaseline")}
           />
         </div>

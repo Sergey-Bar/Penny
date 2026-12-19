@@ -107,7 +107,7 @@ export function ProviderHistoryCard({
               onSelectAsset(e.target.value ? Number(e.target.value) : null);
             }}
             aria-label={t("historyTitle")}
-            className="h-8 max-w-52 rounded-md border border-border bg-background px-2 text-xs text-foreground"
+            className="h-8 max-w-52 rounded-md border border-input bg-background px-2 text-xs text-foreground"
           >
             <option value="">{t("allHoldings")}</option>
             {assets.map((a) => (

@@ -10,7 +10,7 @@ const runner = vi.hoisted(() => ({
   close: vi.fn(),
 }));
 
-vi.mock("@/server/v3/db", () => ({ v3Database: vi.fn() }));
+vi.mock("@/server/v3/db", () => ({ v3OwnerDatabase: vi.fn() }));
 vi.mock("@/server/db/encryption", () => ({ databaseKey: () => "a".repeat(64) }));
 vi.mock("@/server/lib/data-dir", () => ({
   dataDir: () => process.env.PENNY_DATA_DIR ?? ".",
@@ -18,6 +18,7 @@ vi.mock("@/server/lib/data-dir", () => ({
 vi.mock("@penny/db", () => ({
   runPostgresMigrations: vi.fn(),
   ensureWorkspace: vi.fn(),
+  enableAppRole: vi.fn(),
   UpgradeRunner: class {
     state = runner.state;
     start = runner.start;
@@ -26,8 +27,8 @@ vi.mock("@penny/db", () => ({
   },
 }));
 
-import { ensureWorkspace, runPostgresMigrations } from "@penny/db";
-import { v3Database } from "@/server/v3/db";
+import { enableAppRole, ensureWorkspace, runPostgresMigrations } from "@penny/db";
+import { v3OwnerDatabase } from "@/server/v3/db";
 
 const db = {
   get: vi.fn(),
@@ -44,12 +45,25 @@ beforeEach(() => {
   vi.clearAllMocks();
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-bootstrap-"));
   delete process.env.PENNY_LEGACY_SQLITE_PATH;
-  vi.mocked(v3Database).mockReturnValue(db as never);
+  delete process.env.PENNY_DATABASE_APP_URL;
+  vi.mocked(v3OwnerDatabase).mockReturnValue(db as never);
+  vi.mocked(enableAppRole).mockResolvedValue(null);
   vi.mocked(runPostgresMigrations).mockResolvedValue({ applied: [], skipped: [] } as never);
   db.get.mockReset();
 });
 
 describe("v3 startup bootstrap", () => {
+  it("switches requests to the limited app role once startup is done", async () => {
+    process.env.PENNY_DATABASE_URL = "postgres://penny:owner@127.0.0.1:5432/penny";
+    db.get.mockResolvedValueOnce({ id: "1" }).mockResolvedValueOnce({ workspace_id: "1" });
+    vi.mocked(enableAppRole).mockResolvedValue("postgres://penny_app:x@127.0.0.1:5432/penny");
+    const { bootstrapV3 } = await loadBootstrap();
+    await bootstrapV3();
+    expect(enableAppRole).toHaveBeenCalledWith(db, process.env.PENNY_DATABASE_URL);
+    expect(process.env.PENNY_DATABASE_APP_URL).toBe("postgres://penny_app:x@127.0.0.1:5432/penny");
+    delete process.env.PENNY_DATABASE_URL;
+  });
+
   it("keeps an existing workspace and activates the one with data", async () => {
     db.get.mockResolvedValueOnce({ id: "1" }).mockResolvedValueOnce({ workspace_id: "2" });
     const { bootstrapV3 } = await loadBootstrap();

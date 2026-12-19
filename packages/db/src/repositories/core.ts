@@ -265,6 +265,11 @@ export interface TransactionRow {
   businessSharePct: number;
 }
 
+/** NaN, Infinity or a missing value falls back; a fraction is truncated, so LIMIT/OFFSET stay valid. */
+function wholeNumber(value: number | undefined, fallback: number): number {
+  return value !== undefined && Number.isFinite(value) ? Math.trunc(value) : fallback;
+}
+
 export async function listTransactions(
   client: SqlClient,
   workspaceId: string,
@@ -279,14 +284,16 @@ export async function listTransactions(
     };
     if (filter.from) add("t.date >= $?", filter.from);
     if (filter.to) add("t.date <= $?", filter.to);
-    if (filter.search) add("t.description ILIKE $?", `%${filter.search}%`);
+    // A literal search: %, _ and \ in the user's text must not act as LIKE wildcards.
+    if (filter.search)
+      add("t.description ILIKE $? ESCAPE '\\'", `%${filter.search.replace(/[\\%_]/g, "\\$&")}%`);
     if (filter.categoryId) add("t.category_id = $?", filter.categoryId);
     if (filter.kind) add("t.kind = $?", filter.kind);
     if (filter.owner) add("t.owner = $?", filter.owner);
     if (filter.account) add("t.account_number = $?", filter.account);
     if (filter.hidden) where.push("t.is_excluded");
-    const limit = Math.max(1, Math.min(500, filter.limit ?? 100));
-    const offset = Math.max(0, filter.offset ?? 0);
+    const limit = Math.max(1, Math.min(500, wholeNumber(filter.limit, 100)));
+    const offset = Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, wholeNumber(filter.offset, 0)));
     params.push(limit, offset);
     const whereSql = where.join(" AND ");
 

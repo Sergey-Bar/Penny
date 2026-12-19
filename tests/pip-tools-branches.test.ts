@@ -257,7 +257,8 @@ describe("spending.summary", () => {
 
   it("derives the period from a day count and compares to the previous period", async () => {
     const days = await call("spending.summary", "en", { days: 10 });
-    expect(days.summary).toContain("2026-11-21..2026-11-30");
+    // The last 10 days up to today, never a window that ends in the future.
+    expect(days.summary).toContain("2026-11-18..2026-11-27");
 
     const explicit = await call("spending.summary", "en", {
       from: "2026-10-01",

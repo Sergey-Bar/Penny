@@ -131,7 +131,7 @@ export function GroupsTable() {
             <div className="mt-2 flex flex-wrap gap-2">
               <select
                 aria-label={t("savedViews")}
-                className="min-h-9 rounded-lg border border-border bg-card px-2 text-sm"
+                className="min-h-9 rounded-lg border border-input bg-card px-2 text-sm"
                 value=""
                 onChange={(event) => {
                   const view = saved.find((v) => v.name === event.target.value);

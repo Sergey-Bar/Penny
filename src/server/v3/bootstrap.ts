@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { ensureWorkspace, runPostgresMigrations, UpgradeRunner } from "@penny/db";
+import { enableAppRole, ensureWorkspace, runPostgresMigrations, UpgradeRunner } from "@penny/db";
 import { dataDir } from "@/server/lib/data-dir";
 import { databaseKey } from "@/server/db/encryption";
-import { v3Database } from "./db";
+import { v3OwnerDatabase } from "./db";
 
 export interface V3BootstrapResult {
   status: "migrated" | "created" | "existing";
@@ -29,15 +29,23 @@ let running: Promise<V3BootstrapResult> | null = null;
  * counts before the workspace is used. The status file is what the desktop shell shows the user.
  */
 export function bootstrapV3(): Promise<V3BootstrapResult> {
-  running ??= prepare().catch((error) => {
-    running = null;
-    throw error;
-  });
+  running ??= prepare()
+    .then(async (result) => {
+      // Requests start only after this, so none of them runs as the superuser.
+      const db = v3OwnerDatabase();
+      const appUrl = db ? await enableAppRole(db, process.env.PENNY_DATABASE_URL ?? "") : null;
+      if (appUrl) process.env.PENNY_DATABASE_APP_URL = appUrl;
+      return result;
+    })
+    .catch((error) => {
+      running = null;
+      throw error;
+    });
   return running;
 }
 
 async function prepare(): Promise<V3BootstrapResult> {
-  const db = v3Database();
+  const db = v3OwnerDatabase();
   if (!db) throw new Error("PENNY_DATABASE_URL is not set");
 
   await runPostgresMigrations(db, { dir: migrationsDir() });
@@ -115,7 +123,7 @@ async function prepare(): Promise<V3BootstrapResult> {
 
 /** The v2 household may live in a workspace other than the first; pick the one with data. */
 async function selectWorkspace(
-  db: NonNullable<ReturnType<typeof v3Database>>,
+  db: NonNullable<ReturnType<typeof v3OwnerDatabase>>,
   fallback: string,
 ): Promise<string> {
   const active = await db.get<{ workspace_id: string }>(

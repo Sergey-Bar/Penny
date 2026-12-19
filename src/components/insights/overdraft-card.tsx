@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { QueryState } from "@/components/ui/data-state";
 import { Segmented } from "@/components/ui/segmented";
 import { getBalanceForecast, getOverdraft } from "@/lib/api";
 import { monthlyToClear, overdraftDepth, shouldShowOverdraft } from "@/lib/overdraft";
@@ -17,6 +18,20 @@ export function OverdraftCard({ subscriptionsMonthly }: { subscriptionsMonthly: 
   const [months, setMonths] = useState<3 | 6 | 12>(6);
   const cost = useQuery({ queryKey: ["overdraft"], queryFn: getOverdraft });
   const forecast = useQuery({ queryKey: ["balance-forecast"], queryFn: getBalanceForecast });
+  // A failed check must not read as "no overdraft"; loading stays hidden because most households never see this card.
+  if (cost.isError)
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("title")}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <QueryState bare error onRetry={() => void cost.refetch()}>
+            {null}
+          </QueryState>
+        </CardContent>
+      </Card>
+    );
   if (!cost.data || forecast.isPending) return null;
   const low = forecast.data?.forecast?.low.balance ?? null;
   if (!shouldShowOverdraft(cost.data, low)) return null;

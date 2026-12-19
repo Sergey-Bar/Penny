@@ -170,8 +170,7 @@ export function PayslipDecoder() {
               <li key={change.code} className="flex items-center justify-between gap-3 py-2">
                 <span>{change.label}</span>
                 <span className={change.change === 0 ? "tabular-nums" : "tabular-nums font-medium"}>
-                  {change.change > 0 ? "+" : ""}
-                  {money(change.change)}
+                  {formatMoney(change.change, { locale, digits: 0, sign: "always" })}
                   {change.changePct == null ? "" : ` (${change.changePct}%)`}
                 </span>
               </li>

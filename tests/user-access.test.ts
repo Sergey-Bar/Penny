@@ -80,6 +80,16 @@ it("viewers cannot mutate financial data and editors cannot reach admin routes",
   expect(allowedMemberRoute("/api/v3/today", "GET", "editor")).toBe(true);
   expect(allowedMemberRoute("/api/v3/transactions", "POST", "viewer")).toBe(false);
   expect(allowedMemberRoute("/api/v3/transactions", "POST", "editor")).toBe(true);
+  // Admin-only on v3, as in v1: a member may not dump, wipe or reconfigure the install.
+  expect(allowedMemberRoute("/api/v3/data/export", "GET", "editor")).toBe(false);
+  expect(allowedMemberRoute("/api/v3/data/wipe", "POST", "editor")).toBe(false);
+  expect(allowedMemberRoute("/api/v3/diagnostics", "GET", "editor")).toBe(false);
+  expect(allowedMemberRoute("/api/v3/devices", "POST", "editor")).toBe(false);
+  expect(allowedMemberRoute("/api/v3/devices/7", "DELETE", "editor")).toBe(false);
+  expect(allowedMemberRoute("/api/v3/push/test", "POST", "editor")).toBe(false);
+  expect(allowedMemberRoute("/api/v3/settings", "PUT", "editor")).toBe(false);
+  expect(allowedMemberRoute("/api/v3/settings", "GET", "viewer")).toBe(true);
+  expect(allowedMemberRoute("/api/v3/push/subscribe", "POST", "editor")).toBe(true);
 });
 it("protects routes in proxy, including missing credentials and forged workspace headers", () => {
   const id = createUser("Member", "member", "another-passphrase-123");

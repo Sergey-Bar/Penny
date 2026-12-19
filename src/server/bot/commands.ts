@@ -205,7 +205,7 @@ export async function handleCommand(
           "שאלו: /ask כמה הוצאתי השבוע",
           "Ask: /ask how much did I spend this week",
         );
-      return answerForTelegram(workspaceId, question);
+      return answerForTelegram(workspaceId, question, hide);
     }
     case "/find": {
       const query = text.trim().split(/\s+/).slice(1).join(" ");

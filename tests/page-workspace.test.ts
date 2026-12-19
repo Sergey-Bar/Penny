@@ -13,6 +13,19 @@ vi.mock("next/headers", () => ({
 vi.mock("@/server/lib/user-access", () => users);
 
 import { pageWorkspaceId } from "@/server/v3/page-workspace";
+import fs from "node:fs";
+import path from "node:path";
+
+// shortcut: a source scan, not a render; a page that reads the env var by another route slips past.
+it("no v3 page picks its workspace from the environment instead of pageWorkspaceId", () => {
+  const root = path.join(process.cwd(), "src/app/v3");
+  const pages = fs
+    .readdirSync(root, { recursive: true, encoding: "utf8" })
+    .filter((f) => f.endsWith("page.tsx"));
+  expect(pages.length).toBeGreaterThan(0);
+  for (const page of pages)
+    expect(fs.readFileSync(path.join(root, page), "utf8"), page).not.toMatch(/PENNY_WORKSPACE_ID/);
+});
 
 describe("pageWorkspaceId", () => {
   it("falls back to the default workspace for a non-member", async () => {

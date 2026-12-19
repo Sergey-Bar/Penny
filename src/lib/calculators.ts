@@ -127,7 +127,7 @@ export type DebtStrategy = "avalanche" | "snowball";
  * Returns null when the budget doesn't cover the minimums.
  */
 export function payoffPlan(debts: Debt[], budget: number, strategy: DebtStrategy) {
-  const live = debts.filter((d) => d.balance > 0).map((d) => ({ ...d }));
+  const live = debts.filter((d) => d.balance > 0).map((d) => ({ ...d, done: false }));
   if (live.reduce((s, d) => s + d.minPayment, 0) > budget + 0.01) return null;
   const order = [...live].sort((a, b) =>
     strategy === "avalanche" ? b.ratePct - a.ratePct : a.balance - b.balance,
@@ -157,9 +157,12 @@ export function payoffPlan(debts: Debt[], budget: number, strategy: DebtStrategy
       d.balance -= pay;
       left -= pay;
     }
+    // Tracked per debt, not by name: two debts can share a name.
     for (const d of order)
-      if (d.balance <= 0.005 && !paidOff.some((p) => p.name === d.name))
+      if (d.balance <= 0.005 && !d.done) {
+        d.done = true;
         paidOff.push({ name: d.name, month });
+      }
   }
   // A budget that never beats the interest keeps the loop at its cap.
   if (month >= 1200) return null;

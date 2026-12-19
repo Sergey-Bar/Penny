@@ -77,7 +77,7 @@ export function MoveFrom({
             id={`move-from-${target.categoryId}`}
             value={source.categoryId}
             onChange={(e) => setFromId(Number(e.target.value))}
-            className="h-9 w-full rounded-lg border border-border bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-9 w-full rounded-lg border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {sources.map((s) => (
               <option key={s.categoryId} value={s.categoryId}>

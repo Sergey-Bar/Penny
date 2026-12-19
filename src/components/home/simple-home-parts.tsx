@@ -160,7 +160,7 @@ export function TrackPicker({
             onChange={(e) => setQ(e.target.value)}
             placeholder={t("searchCategories") + "…"}
             aria-label={t("searchCategories")}
-            className="min-h-11 w-full rounded-lg border border-border bg-background ps-8 pe-2 text-sm"
+            className="min-h-11 w-full rounded-lg border border-input bg-background ps-8 pe-2 text-sm"
           />
         </div>
         <div className="flex items-center justify-between gap-2 text-xs">
@@ -337,7 +337,7 @@ export function CardMenu({
           aria-label={t("expectedFor", { name: label })}
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          className="min-h-11 w-24 rounded-lg border border-border bg-background px-2 text-sm tabular-nums"
+          className="min-h-11 w-24 rounded-lg border border-input bg-background px-2 text-sm tabular-nums"
         />
         <button
           type="submit"

@@ -1,6 +1,7 @@
 ﻿import { getTranslations } from "next-intl/server";
 import { getObligationsSummary } from "@penny/db";
 import { Money } from "@/components/ui/money";
+import { pageWorkspaceId } from "@/server/v3/page-workspace";
 import { v3Database } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ export default async function V3ObligationsPage() {
         <p className="text-sm text-muted-foreground">{t("setupTitle")}</p>
       </div>
     );
-  const o = await getObligationsSummary(db, process.env.PENNY_WORKSPACE_ID ?? "1");
+  const o = await getObligationsSummary(db, await pageWorkspaceId());
   const cards = [
     [h("lent"), o.lent],
     [h("borrowed"), o.borrowed],

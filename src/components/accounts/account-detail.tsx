@@ -223,7 +223,7 @@ export function AccountDetail({ id }: { id: number }) {
                   value={group}
                   disabled={asset.isLiability}
                   onChange={(e) => moveTo(e.target.value as AccountGroupKey)}
-                  className="h-10 min-w-0 flex-1 rounded-lg border border-border bg-background px-2 focus-visible:outline-2 focus-visible:outline-ring"
+                  className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-background px-2 focus-visible:outline-2 focus-visible:outline-ring"
                 >
                   {ACCOUNT_GROUPS.filter((k) =>
                     asset.isLiability ? k === "liabilities" : k !== "liabilities",

@@ -21,6 +21,7 @@ import { safeToSpend } from "@/lib/budget-insights";
 import { tagBudgetProgress, tagTotals, type TagBudget } from "@/lib/tag-budgets";
 import { israelToday } from "@/lib/dates";
 import { shekels } from "@/lib/money";
+import { parseAmount } from "@/lib/quick-add";
 
 const STORE = "penny.tagBudgets.v2";
 
@@ -41,6 +42,7 @@ export function BudgetInsightsCard() {
   });
   const [budgets, setBudgets] = useState<TagBudget[]>([]);
   const [draft, setDraft] = useState({ tag: "", amount: "", class: "need" });
+  const [error, setError] = useState<"tagRequired" | "invalidAmount" | "duplicateTag" | null>(null);
 
   useEffect(() => {
     try {
@@ -85,9 +87,11 @@ export function BudgetInsightsCard() {
 
   function add() {
     const tag = draft.tag.trim();
-    const amount = Number(draft.amount);
-    if (!tag || !Number.isFinite(amount) || amount < 0) return;
-    if (budgets.some((budget) => budget.tag === tag)) return;
+    const amount = parseAmount(draft.amount);
+    if (!tag) return setError("tagRequired");
+    if (amount === null || amount <= 0) return setError("invalidAmount");
+    if (budgets.some((budget) => budget.tag === tag)) return setError("duplicateTag");
+    setError(null);
     setBudgets((current) => [
       ...current,
       { tag, monthlyAmount: amount, class: draft.class as TagBudget["class"] },
@@ -120,6 +124,8 @@ export function BudgetInsightsCard() {
             <Input
               id="tag-budget-name"
               value={draft.tag}
+              aria-invalid={error === "tagRequired" || error === "duplicateTag"}
+              aria-describedby={error ? "tag-budget-error" : undefined}
               onChange={(event) => setDraft({ ...draft, tag: event.target.value })}
             />
           </div>
@@ -128,6 +134,9 @@ export function BudgetInsightsCard() {
             <Input
               id="tag-budget-amount"
               inputMode="decimal"
+              dir="ltr"
+              aria-invalid={error === "invalidAmount"}
+              aria-describedby={error ? "tag-budget-error" : undefined}
               value={draft.amount}
               onChange={(event) => setDraft({ ...draft, amount: event.target.value })}
             />
@@ -155,6 +164,15 @@ export function BudgetInsightsCard() {
               <Plus aria-hidden /> {t("add")}
             </Button>
           </div>
+          {error && (
+            <p
+              id="tag-budget-error"
+              className="text-footnote text-destructive sm:col-span-2"
+              role="alert"
+            >
+              {t(error)}
+            </p>
+          )}
         </div>
         {budgets.length > 0 && (
           <ul className="divide-y divide-border/60 lg:col-span-2">

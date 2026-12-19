@@ -3,6 +3,7 @@ import "server-only";
 import { getDb } from "@/server/db";
 import { createWorkspace } from "@/server/db/queries/workspaces";
 import { writeAudit } from "@/server/audit/audit";
+import { accessEnabled, type AppUser } from "@/server/lib/user-access";
 import { managedPeriodReport, poaReminder } from "@/lib/household-transitions";
 
 export type GuardianRole = "viewer" | "editor" | "guardian";
@@ -106,6 +107,22 @@ export function getManagedPerson(id: number): ManagedPerson | null {
   const row = getDb().prepare("SELECT * FROM managed_persons WHERE id = ?").get(id) as
     Row | undefined;
   return row ? rowOf(row) : null;
+}
+
+/**
+ * Whose managed persons a caller may see: null means all (single-user mode, or an admin);
+ * otherwise only those they are guardian of (-1, nobody, when no one is signed in).
+ */
+export function managedGuardianScope(user: AppUser | null): number | null {
+  if (!accessEnabled() || user?.isAdmin) return null;
+  return user?.id ?? -1;
+}
+
+/** The managed person, or null when it does not exist or the caller is not its guardian. */
+export function getManagedPersonFor(id: number, user: AppUser | null): ManagedPerson | null {
+  const person = getManagedPerson(id);
+  const scope = managedGuardianScope(user);
+  return person && (scope === null || person.guardianUserId === scope) ? person : null;
 }
 
 export function updateManagedPerson(

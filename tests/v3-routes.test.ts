@@ -43,6 +43,14 @@ const state = vi.hoisted(() => ({
     getAppSettings: vi.fn(),
     updateAppSettings: vi.fn(),
     getProfileName: vi.fn(),
+    getPivot: vi.fn(),
+    getNetWorthReport: vi.fn(),
+    getOverdraft: vi.fn(),
+    getWellbeingHistory: vi.fn(),
+    recordWellbeing: vi.fn(),
+    getTrackerSpend: vi.fn(),
+    getTransactionsSummary: vi.fn(),
+    getMerchantRows: vi.fn(),
     listCategories: vi.fn(),
     listTransactions: vi.fn(),
     setTransactionCategory: vi.fn(),
@@ -86,6 +94,13 @@ import {
 import { GET as payees, POST as payeeAction } from "@/app/api/v3/payees/route";
 import { GET as currencies } from "@/app/api/v3/currencies/route";
 import { GET as getSettingsRoute, PUT as updateSettingsRoute } from "@/app/api/v3/settings/route";
+import { GET as pivotRoute } from "@/app/api/v3/pivot/route";
+import { GET as overdraftRoute } from "@/app/api/v3/overdraft/route";
+import { GET as netWorthRoute } from "@/app/api/v3/reports/net-worth-drivers/route";
+import { GET as getWellbeingRoute, POST as postWellbeingRoute } from "@/app/api/v3/wellbeing/route";
+import { GET as trackerSpendRoute } from "@/app/api/v3/trackers/spend/route";
+import { GET as transactionsSummaryRoute } from "@/app/api/v3/transactions/summary/route";
+import { GET as merchantsRoute } from "@/app/api/v3/transactions/merchants/route";
 import { GET as recap } from "@/app/api/v3/recap/route";
 import { GET as today } from "@/app/api/v3/today/route";
 import { GET as categories } from "@/app/api/v3/categories/route";
@@ -516,6 +531,100 @@ describe("v3 API routes", () => {
     expect((await getSettingsRoute(new Request("http://localhost/api/v3/settings"))).status).toBe(
       503,
     );
+  });
+
+  it("serves the report read endpoints", async () => {
+    state.db = {};
+    state.repo.getPivot.mockResolvedValue({ months: [], rows: [] });
+    expect((await pivotRoute(new Request("http://localhost/api/v3/pivot?months=99"))).status).toBe(
+      200,
+    );
+    expect(state.repo.getPivot).toHaveBeenCalledWith(expect.anything(), "1", 24);
+    state.repo.getNetWorthReport.mockResolvedValue({ history: [], drivers: [] });
+    expect(
+      (await netWorthRoute(new Request("http://localhost/api/v3/reports/net-worth-drivers")))
+        .status,
+    ).toBe(200);
+    state.repo.getOverdraft.mockResolvedValue({
+      yearlyInterest: 0,
+      monthsInOverdraft: 0,
+      balance: null,
+    });
+    expect((await overdraftRoute(new Request("http://localhost/api/v3/overdraft"))).status).toBe(
+      200,
+    );
+    state.db = null;
+    expect((await pivotRoute(new Request("http://localhost/api/v3/pivot"))).status).toBe(503);
+  });
+
+  it("serves the wellbeing and tracker widgets", async () => {
+    state.db = {};
+    state.repo.getWellbeingHistory.mockResolvedValue([]);
+    expect((await getWellbeingRoute(new Request("http://localhost/api/v3/wellbeing"))).status).toBe(
+      200,
+    );
+    state.repo.recordWellbeing.mockResolvedValue([{ date: "2026-12-19", score: 20 }]);
+    expect((await postWellbeingRoute(jsonRequest({ answers: [0, 1, 2, 3, 4] }))).status).toBe(200);
+    expect((await postWellbeingRoute(jsonRequest({ answers: "no" }))).status).toBe(400);
+    state.repo.getTrackerSpend.mockResolvedValue(100);
+    expect(
+      (
+        await trackerSpendRoute(
+          new Request(
+            "http://localhost/api/v3/trackers/spend?dimension=tag&target=trip&from=2026-02-01&to=2026-02-28",
+          ),
+        )
+      ).status,
+    ).toBe(200);
+    expect(
+      (await trackerSpendRoute(new Request("http://localhost/api/v3/trackers/spend?dimension=x")))
+        .status,
+    ).toBe(400);
+    expect(
+      (await trackerSpendRoute(new Request("http://localhost/api/v3/trackers/spend?dimension=tag")))
+        .status,
+    ).toBe(400);
+    state.db = null;
+    expect((await getWellbeingRoute(new Request("http://localhost/api/v3/wellbeing"))).status).toBe(
+      503,
+    );
+  });
+
+  it("serves the transaction summary and merchant reads", async () => {
+    state.db = {};
+    state.repo.getTransactionsSummary.mockResolvedValue({
+      income: { total: 0, count: 0, largest: null },
+      expense: { total: 0, count: 0, largest: null },
+      net: 0,
+      topMerchants: [],
+      pendingReviewCount: 0,
+    });
+    expect(
+      (
+        await transactionsSummaryRoute(
+          new Request("http://localhost/api/v3/transactions/summary?from=2026-02-01&to=2026-02-28"),
+        )
+      ).status,
+    ).toBe(200);
+    expect(
+      (await transactionsSummaryRoute(new Request("http://localhost/api/v3/transactions/summary")))
+        .status,
+    ).toBe(400);
+    expect(
+      (
+        await transactionsSummaryRoute(
+          new Request("http://localhost/api/v3/transactions/summary?from=bad&to=2026-02-28"),
+        )
+      ).status,
+    ).toBe(400);
+    state.repo.getMerchantRows.mockResolvedValue([]);
+    expect(
+      (await merchantsRoute(new Request("http://localhost/api/v3/transactions/merchants"))).status,
+    ).toBe(200);
+    state.db = null;
+    expect(
+      (await merchantsRoute(new Request("http://localhost/api/v3/transactions/merchants"))).status,
+    ).toBe(503);
   });
 
   it("answers 503 without a database and 500 on a repository failure", async () => {

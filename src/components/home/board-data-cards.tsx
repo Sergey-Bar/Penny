@@ -21,8 +21,9 @@ export function LatestTransactions({ data }: { data: HomePayload }) {
   const t = useTranslations("board");
   const locale = useLocale();
   const rows = (data.recentTransactions ?? []).slice(0, 6);
-  const fmt = (n: number, cur: string | null) =>
-    formatMoney(n, { locale, currency: cur || "ILS", digits: 2 });
+  // sign: "always" puts the plus inside the bidi isolate, so it stays on the number's left in Hebrew.
+  const fmt = (n: number, cur: string | null, sign: "auto" | "always") =>
+    formatMoney(n, { locale, currency: cur || "ILS", digits: 2, sign });
   return (
     <Tile title={t("latest")} href="/transactions">
       {rows.length === 0 ? (
@@ -64,10 +65,10 @@ export function LatestTransactions({ data }: { data: HomePayload }) {
                   data-money
                   className={`shrink-0 whitespace-nowrap text-footnote font-medium tabular-nums ${r.kind === "income" ? "text-status-on-track" : ""}`}
                 >
-                  {r.kind === "income" ? "+" : ""}
                   {fmt(
                     r.kind === "expense" ? -Math.abs(r.chargedAmount) : r.chargedAmount,
                     r.chargedCurrency,
+                    r.kind === "income" ? "always" : "auto",
                   )}
                 </bdi>
               </Link>
@@ -97,10 +98,7 @@ export function CashFlow({ data }: { data: HomePayload }) {
             className={`text-[1.75rem] leading-tight font-semibold tracking-tight tabular-nums ${flow.net >= 0 ? "text-status-on-track" : "text-expense"}`}
             data-money
           >
-            <bdi>
-              {flow.net >= 0 ? "+" : ""}
-              {money(flow.net)}
-            </bdi>
+            <bdi>{shekels(Math.round(flow.net), locale, "always")}</bdi>
           </p>
           <p className="text-footnote text-muted-foreground">{t("thisMonth")}</p>
         </div>

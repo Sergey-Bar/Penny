@@ -46,6 +46,14 @@ it("off Vercel nothing changes", async () => {
   expect(hosts.isAllowedHost("penny-demo.vercel.app")).toBe(false);
 });
 
+it("on Render the app is the read-only demo even when render.yaml's demo variables are removed", async () => {
+  const { isDemoMode, isReadOnlyDemo } = await import("@/server/demo/mode");
+  const render = { RENDER: "true", RENDER_EXTERNAL_HOSTNAME: "penny-demo.onrender.com" };
+  expect(isDemoMode(render)).toBe(true);
+  expect(isReadOnlyDemo(render)).toBe(true);
+  expect(isReadOnlyDemo({ ...render, PENNY_DEMO: "0", PENNY_DEMO_READONLY: "0" })).toBe(true);
+});
+
 it("the public demo reads and previews, but never saves", async () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "penny-demo-"));
   try {

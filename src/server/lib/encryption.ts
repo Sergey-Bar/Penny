@@ -3,7 +3,8 @@ import "server-only";
 import crypto from "crypto";
 import fs from "fs";
 import path from "path";
-import { dataDir } from "./data-dir";
+import { dataDir, dbPath } from "./data-dir";
+import { probeDatabase } from "@/server/db/encryption";
 import { assertKeyFileMode } from "./owner-only-file";
 import { isValidKeyHex, selectKeyStore, type KeyStore } from "./key-store";
 
@@ -48,6 +49,34 @@ export function checkKeyFileAtStartup(): void {
   }
 }
 
+// The demo seed's placeholder ciphertext, "penny-demo", is not a real secret.
+const DEMO_BLOB = "X'70656E6E792D64656D6F'";
+
+/** Rows/settings that only this key opens: bank and pension logins, AI keys, bot token, backup passphrase, 2FA. */
+const SECRET_PROBES: Record<string, string> = {
+  bank_credentials: `SELECT 1 FROM bank_credentials WHERE credentials_encrypted != ${DEMO_BLOB} LIMIT 1`,
+  pension_connections: `SELECT 1 FROM pension_connections WHERE credentials_encrypted != ${DEMO_BLOB} LIMIT 1`,
+  settings: `SELECT 1 FROM settings WHERE key LIKE '%\\_encrypted' ESCAPE '\\' OR value LIKE '{"e":"%' LIMIT 1`,
+  app_users: "SELECT 1 FROM app_users WHERE totp_secret IS NOT NULL LIMIT 1",
+};
+
+/** True when the database already holds values encrypted with the secrets key. */
+export function hasEncryptedSecrets(): boolean {
+  const file = dbPath();
+  if (!fs.existsSync(file) || fs.statSync(file).size === 0) return false;
+  const db = probeDatabase(file);
+  try {
+    const tables = new Set(
+      db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").pluck().all() as string[],
+    );
+    return Object.entries(SECRET_PROBES).some(
+      ([table, sql]) => tables.has(table) && db.prepare(sql).get() !== undefined,
+    );
+  } finally {
+    db.close();
+  }
+}
+
 function getOrCreateKey(): Buffer {
   const store = dataKeyStore();
   const stored = store.read();
@@ -70,6 +99,14 @@ function getOrCreateKey(): Buffer {
     return Buffer.from(stored.hex, "hex");
   }
 
+  // Like the database key (db/encryption.ts): a new key would make every saved secret unreadable.
+  if (hasEncryptedSecrets()) {
+    throw new Error(
+      "The encryption key is missing, but the database holds secrets encrypted with it " +
+        "(bank logins, AI key, Telegram token, backup passphrase). Restore .encryption-key in the data " +
+        "folder or the OS keychain entry from a backup; refusing to start with a new key.",
+    );
+  }
   const key = crypto.randomBytes(32);
   store.write(key.toString("hex"));
   return key;

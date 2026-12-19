@@ -161,6 +161,7 @@ export function updateAutoBackupConfig(patch: {
 export function runAutoBackup(): AutoBackupConfig {
   const c = getAutoBackupConfig();
   if (isKeyLocked()) return save({ ...c, status: "locked", error: null, errorAt: null });
+  let tmp: string | null = null;
   try {
     const secret = passphrase();
     if (!secret) throw new Error("noPassphrase");
@@ -176,9 +177,14 @@ export function runAutoBackup(): AutoBackupConfig {
     const file = path.join(root, fileName);
     if (path.dirname(file) !== root) throw new Error("outside"); // never write outside the chosen folder
     // Write then rename, so a sync client never uploads a half-written file. The file itself is 0600.
-    fs.writeFileSync(`${file}.tmp`, bytes, { mode: 0o600 });
-    fs.renameSync(`${file}.tmp`, file);
-    for (const old of backupsToPrune(fs.readdirSync(root))) fs.unlinkSync(path.join(root, old));
+    tmp = `${file}.tmp`;
+    fs.writeFileSync(tmp, bytes, { mode: 0o600 });
+    fs.renameSync(tmp, file);
+    tmp = null;
+    const names = fs.readdirSync(root);
+    // Also a half-written file an earlier run left behind (a crash between write and rename).
+    const staleTmp = names.filter((n) => n.endsWith(".tmp") && NAME_RE.test(n.slice(0, -4)));
+    for (const old of [...backupsToPrune(names), ...staleTmp]) fs.unlinkSync(path.join(root, old));
     return save({
       ...c,
       lastAt: new Date().toISOString(),
@@ -189,6 +195,12 @@ export function runAutoBackup(): AutoBackupConfig {
     });
   } catch (e) {
     logError("auto-backup", e);
+    // A full disk leaves a partial file in the synced folder; nothing else would ever remove it.
+    try {
+      if (tmp) fs.rmSync(tmp, { force: true });
+    } catch {
+      // The next good run prunes it; the failure is already logged.
+    }
     return save({
       ...c,
       status: "error",

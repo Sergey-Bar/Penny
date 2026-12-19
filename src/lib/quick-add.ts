@@ -66,6 +66,8 @@ function smsDate(text: string, today: string): string {
   const iso = (y: number) =>
     `${y}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
   if (!m[3] && iso(year) > today) year -= 1;
+  // 31/02 or 29/02 in a non-leap year: not a real date.
+  if (new Date(Date.UTC(year, month - 1, day)).getUTCDate() !== day) return today;
   return iso(year);
 }
 

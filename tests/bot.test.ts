@@ -12,6 +12,8 @@ const deps = () => ({ workspaceId: ws, today: "2026-11-04", runSync: async () =>
 beforeAll(async () => {
   process.env.PENNY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "penny-bot-"));
   const db = (await import("@/server/db/index")).getDb();
+  // The secrets key exists before any credential row, as in a real install.
+  (await import("@/server/lib/encryption")).getKey();
   cmd = await import("@/server/bot/commands");
   const { createSyncRun } = await import("@/server/db/queries/sync-runs");
   const { insertTransactions } = await import("@/server/db/queries/transactions");

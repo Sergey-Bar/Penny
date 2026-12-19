@@ -150,8 +150,11 @@ function statementFromText(
     description: string;
     amount: number;
   }[] = [];
+  // A line ending in two decimal amounts is "amount, running balance": group 6 is the amount, the
+  // balance is dropped. Otherwise group 7 is the single amount. Both must have decimals so a
+  // reference number in the description is not read as the amount.
   const lineRe =
-    /(?:^|\n)\s*(?:(\d{4}-\d{2}-\d{2})|(\d{1,2})[./-](\d{1,2})[./-](\d{2,4}))\s+(.{2,120}?)\s+((?:\(-?[\d,]+(?:\.\d{1,2})?\)-?)|-?[\d,]+(?:\.\d{1,2})?-?)\s*(?:₪|ש"ח|ILS)?\s*(?=\n|$)/g;
+    /(?:^|\n)\s*(?:(\d{4}-\d{2}-\d{2})|(\d{1,2})[./-](\d{1,2})[./-](\d{2,4}))\s+(.{2,120}?)\s+(?:((?:\(-?[\d,]+\.\d{1,2}\)-?)|-?[\d,]+\.\d{1,2}-?)\s*(?:₪|ש"ח|ILS)?\s+(?:\(-?[\d,]+\.\d{1,2}\)-?|-?[\d,]+\.\d{1,2}-?)|((?:\(-?[\d,]+(?:\.\d{1,2})?\)-?)|-?[\d,]+(?:\.\d{1,2})?-?))\s*(?:₪|ש"ח|ILS)?\s*(?=\n|$)/g;
   for (const match of text.matchAll(lineRe)) {
     let date = match[1] ?? "";
     if (!date) {
@@ -162,7 +165,7 @@ function statementFromText(
       date = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
     }
     const description = match[5].replace(/\s+/g, " ").trim();
-    const amount = parseAmount(match[6]);
+    const amount = parseAmount(match[6] ?? match[7]);
     if (!iso(date) || !description || amount == null || amount === 0) continue;
     parsed.push({ date, description: description.slice(0, 200), amount });
     if (parsed.length >= 500) break;
@@ -306,7 +309,9 @@ async function aiObject(
   const prompt = image
     ? "Read the attached image. Reply with the JSON object only."
     : `Text:\n${redact(text.slice(0, MAX_AI_TEXT))}`;
-  const reply = await completeAI(system, prompt, 4000, image).catch(() => null);
+  // ~120 statement rows. A cut-off reply fails to parse and the caller warns "ai_failed". Higher
+  // would not finish inside the 60s Claude timeout in ask.ts.
+  const reply = await completeAI(system, prompt, 8000, image).catch(() => null);
   return reply ? jsonObject(reply) : null;
 }
 
@@ -449,8 +454,18 @@ export async function extractDocument(input: ExtractInput): Promise<DocumentExtr
       .split(/\r?\n/)
       .map((l) => l.trim())
       .filter(Boolean);
-    const totalLine = lines.find((l) => /total|סה["״]?כ|לתשלום/i.test(l));
-    const amount = totalLine ? num(totalLine.match(/-?[\d,]+(?:\.\d{1,2})?/)?.[0]) : null;
+    const totalLine = lines.find(
+      (l) => /total|סה["״]?כ|לתשלום/i.test(l) && !/sub\s*-?\s*total|ביניים/i.test(l),
+    );
+    // The total is the last number on the line; a VAT rate like "18%" is not it.
+    const amount = totalLine
+      ? num(
+          totalLine
+            .replace(/\d+(?:\.\d+)?\s*%/g, " ")
+            .match(/-?\d[\d,]*(?:\.\d{1,2})?/g)
+            ?.at(-1),
+        )
+      : null;
     const dateLine = lines.find((l) => /\d{1,2}[./]\d{1,2}[./]\d{2,4}/.test(l));
     const rawDate = dateLine?.match(/(\d{1,2})[./](\d{1,2})[./](\d{2,4})/);
     const receiptDate = rawDate

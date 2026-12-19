@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import path from "node:path";
 import {
   probeScraperWorker,
@@ -65,6 +65,24 @@ describe("scraper isolation", () => {
     expect(result.errorMessage).toContain("did not finish in time");
     expect(Date.now() - started).toBeLessThan(10_000);
   });
+
+  it.skipIf(process.platform === "win32")(
+    "falls back to child.kill when the group kill fails",
+    async () => {
+      process.env.PENNY_SCRAPER_TIMEOUT_MS = "500";
+      const spy = vi.spyOn(process, "kill").mockImplementation(() => {
+        throw new Error("ESRCH");
+      });
+      try {
+        const result = await scrapeBankIsolated(job("hang"));
+        expect(result.success).toBe(false);
+        expect(result.errorMessage).toContain("did not finish in time");
+        expect(spy).toHaveBeenCalled();
+      } finally {
+        spy.mockRestore();
+      }
+    },
+  );
 
   it("stops a worker that writes too much", async () => {
     process.env.PENNY_SCRAPER_MAX_OUTPUT = "1024";
