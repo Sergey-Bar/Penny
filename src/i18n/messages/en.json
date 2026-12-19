@@ -1416,6 +1416,7 @@
       "backupNone": "No backups yet.",
       "backupListFailed": "The backups could not be loaded.",
       "backupCorrupt": "This backup is damaged and was not restored. Your current data is unchanged.",
+      "backupSyncRunning": "A sync is running. Wait for it to finish, then restore again.",
       "backupLockOn": "The app lock is on. Turn it off in Privacy settings, restore the backup, then turn the lock on again.",
       "exportExcel": "Export Excel",
       "exportJson": "Export JSON",
@@ -9480,7 +9481,8 @@
     "confirmLabel": "Type delete to confirm",
     "confirmHint": "This cannot be undone. Export first if you need a copy.",
     "wipeButton": "Delete data",
-    "confirmError": "The confirmation did not match. Nothing was deleted."
+    "confirmError": "The confirmation did not match. Nothing was deleted.",
+    "forbiddenError": "Only a household admin can delete data."
   },
   "v3Devices": {
     "title": "Paired devices",

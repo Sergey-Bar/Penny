@@ -21,10 +21,13 @@ describe("hourly local snapshots", () => {
     // Windows ignores POSIX mode bits; the data folder's ACL is what protects it there.
     if (process.platform !== "win32") expect(fs.statSync(first.file!).mode & 0o777).toBe(0o600);
 
+    fs.writeFileSync(`${first.file}.dbkey`, "key");
     for (let index = 0; index < HOURLY_KEEP + 3; index++) {
       const result = runHourlySnapshot(Date.now() + index * 1000);
       expect(result.status).toBe("ok");
     }
+    // The pruned snapshot's key goes with it.
+    expect(fs.existsSync(`${first.file}.dbkey`)).toBe(false);
     const files = fs.readdirSync(hourlyBackupDir());
     expect(files.length).toBe(HOURLY_KEEP);
     const status = hourlyBackupStatus();

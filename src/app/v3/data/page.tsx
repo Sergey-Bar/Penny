@@ -53,7 +53,7 @@ export default async function V3DataPage({
 
       {params.error ? (
         <p className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {t("confirmError")}
+          {t(params.error === "forbidden" ? "forbiddenError" : "confirmError")}
         </p>
       ) : null}
 

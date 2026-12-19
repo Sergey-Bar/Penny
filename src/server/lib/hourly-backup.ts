@@ -123,6 +123,8 @@ export function runHourlySnapshot(now = Date.now()): LocalBackupStatus {
     const files = listSnapshots(dir);
     for (const old of files.slice(0, Math.max(0, files.length - HOURLY_KEEP))) {
       fs.unlinkSync(path.join(dir, old));
+      // rekeyBackupFiles writes the snapshot's key next to it.
+      fs.rmSync(path.join(dir, `${old}.dbkey`), { force: true });
     }
     recordMetric("backup_age_seconds", { status: "ok" });
     return {
