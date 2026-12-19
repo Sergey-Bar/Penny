@@ -71,8 +71,7 @@ describe("website catalog sync", () => {
     expect(builder).toContain("def featured_offer(lang)");
     const normalise = (text: string) =>
       text
-        .replace(/&amp;/g, "&")
-        .replace(/&#x27;|&#39;/g, "'")
+        .replace(/&(amp|#x27|#39);/g, (_match, entity: string) => (entity === "amp" ? "&" : "'"))
         .replace(/₪/g, "")
         .replace(/\s+/g, " ")
         .trim();
