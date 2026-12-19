@@ -140,6 +140,15 @@ export {
   type CategorizationMode,
   type SettingsPatch,
 } from "./repositories/settings";
+export {
+  getNetWorthReport,
+  getOverdraft,
+  getPivot,
+  type CategoryBreakdown,
+  type NetWorthReport,
+  type OverdraftReport,
+  type PivotResult,
+} from "./repositories/reports";
 export { createJobQueue, type JobQueue, type PennyJob } from "./queue";
 export {
   MAX_PUSH_SUBSCRIPTIONS,

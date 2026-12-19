@@ -3391,9 +3391,9 @@
     ]
   },
   "api": {
-    "routeCount": 256,
+    "routeCount": 259,
     "methods": {
-      "GET": 173,
+      "GET": 176,
       "POST": 133,
       "DELETE": 55,
       "PATCH": 26,
@@ -5111,6 +5111,13 @@
         ]
       },
       {
+        "route": "/api/v3/overdraft",
+        "file": "src/app/api/v3/overdraft/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
         "route": "/api/v3/payees",
         "file": "src/app/api/v3/payees/route.ts",
         "methods": [
@@ -5121,6 +5128,13 @@
       {
         "route": "/api/v3/pip",
         "file": "src/app/api/v3/pip/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/pivot",
+        "file": "src/app/api/v3/pivot/route.ts",
         "methods": [
           "GET"
         ]
@@ -5195,6 +5209,13 @@
       {
         "route": "/api/v3/recap",
         "file": "src/app/api/v3/recap/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/reports/net-worth-drivers",
+        "file": "src/app/api/v3/reports/net-worth-drivers/route.ts",
         "methods": [
           "GET"
         ]

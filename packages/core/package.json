@@ -26,6 +26,9 @@
     "./period": "./src/period.ts",
     "./safe-to-spend": "./src/safe-to-spend.ts",
     "./seed-categories": "./src/seed-categories.ts",
-    "./share-target": "./src/share-target.ts"
+    "./share-target": "./src/share-target.ts",
+    "./pivot": "./src/pivot.ts",
+    "./overdraft": "./src/overdraft.ts",
+    "./net-worth-drivers": "./src/net-worth-drivers.ts"
   }
 }

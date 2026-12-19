@@ -31,7 +31,7 @@ checked into the tree so every port starts by shrinking a known list instead of 
 ## Domain order
 
 The plan ports the domains in this order: Recap (read-first), Planned (first write), Rules,
-Categories, Category detail, Settings/Preferences, Setup/Onboarding, Summary/Reports, Connections,
+Categories, Category detail, Settings/Preferences, Setup/Onboarding, Summary/Reports, Reports, Connections,
 Import, Documents, Pension/Insurance/Investments, Household, Tax/Rights, AI/MCP.`platform-support` carries the shared auth, backup, diagnostics, jobs and legacy data-layer modules
 that are retired with the runtime rather than ported screen by screen.
 
@@ -47,7 +47,8 @@ that are retired with the runtime rather than ported screen by screen.
 | payees                        |            2 | ported  |
 | currencies                    |            1 | ported  |
 | setup-onboarding              |           10 | pending |
-| summary-reports               |           47 | pending |
+| summary-reports               |           44 | pending |
+| reports                       |            3 | ported  |
 | connections                   |           23 | pending |
 | import                        |           27 | pending |
 | documents                     |            4 | pending |
@@ -173,3 +174,15 @@ run, so the register, not the prose, is authoritative.
   write switch are set here. The v3 client is `src/lib/api/v3-settings.ts`.
 - Parity evidence: `tests/v3/settings.test.ts` compares default GET, a full patch, validation and
   audit with v2.2; `tests/v3-settings-api.test.ts` and the route tests cover the client and API.
+
+### Reports (pivot, net-worth drivers, overdraft)
+
+- Repository: `packages/db/src/repositories/reports.ts` (`getPivot`, `getNetWorthReport`,
+  `getOverdraft`) reads the PostgreSQL report views and tables inside workspace transactions.
+- Shared helpers: `@penny/core/pivot`, `@penny/core/overdraft` and `@penny/core/net-worth-drivers`
+  own the pure aggregation, with `src/lib/*` re-exporting them.
+- API: `/api/v3/pivot`, `/api/v3/reports/net-worth-drivers` and `/api/v3/overdraft` are in the via
+  route policy and OpenAPI; `src/lib/api/v3-reports.ts` is the client.
+- Parity evidence: `tests/v3/reports.test.ts` compares pivot, net-worth drivers and overdraft (cost
+  and balance) with v2.2 and checks workspace isolation; `tests/v3-reports-api.test.ts` and the
+  route tests cover the client and API.
