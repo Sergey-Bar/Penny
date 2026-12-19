@@ -45,6 +45,10 @@ describe("nextPayday", () => {
     expect(nextPayday(new Date(2026, 0, 20), 5)).toEqual(new Date(2026, 1, 5));
   });
 
+  it("keeps today as payday when today carries a time of day", () => {
+    expect(nextPayday(new Date(2026, 0, 15, 12), 15)).toEqual(new Date(2026, 0, 15));
+  });
+
   it("clamps the day to 1..28", () => {
     expect(nextPayday(new Date(2026, 0, 10), 0)).toEqual(new Date(2026, 1, 1));
     expect(nextPayday(new Date(2026, 0, 10), 31)).toEqual(new Date(2026, 0, 28));

@@ -2120,6 +2120,24 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/v3/transactions/summary": {
+    "methods": ["GET"],
+    "roles": {
+      "GET": ["admin", "editor", "viewer"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/transactions/merchants": {
+    "methods": ["GET"],
+    "roles": {
+      "GET": ["admin", "editor", "viewer"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/v3/categories": {
     "methods": ["GET", "POST"],
     "roles": {
@@ -2300,6 +2318,52 @@
     "roles": {
       "GET": ["admin", "editor", "viewer"],
       "PUT": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/pivot": {
+    "methods": ["GET"],
+    "roles": {
+      "GET": ["admin", "editor", "viewer"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/overdraft": {
+    "methods": ["GET"],
+    "roles": {
+      "GET": ["admin", "editor", "viewer"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/reports/net-worth-drivers": {
+    "methods": ["GET"],
+    "roles": {
+      "GET": ["admin", "editor", "viewer"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/wellbeing": {
+    "methods": ["GET", "POST"],
+    "roles": {
+      "GET": ["admin", "editor", "viewer"],
+      "POST": ["admin", "editor"]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/trackers/spend": {
+    "methods": ["GET"],
+    "roles": {
+      "GET": ["admin", "editor", "viewer"]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,

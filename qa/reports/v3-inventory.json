@@ -3391,10 +3391,10 @@
     ]
   },
   "api": {
-    "routeCount": 256,
+    "routeCount": 263,
     "methods": {
-      "GET": 173,
-      "POST": 133,
+      "GET": 180,
+      "POST": 134,
       "DELETE": 55,
       "PATCH": 26,
       "PUT": 23
@@ -5111,6 +5111,13 @@
         ]
       },
       {
+        "route": "/api/v3/overdraft",
+        "file": "src/app/api/v3/overdraft/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
         "route": "/api/v3/payees",
         "file": "src/app/api/v3/payees/route.ts",
         "methods": [
@@ -5121,6 +5128,13 @@
       {
         "route": "/api/v3/pip",
         "file": "src/app/api/v3/pip/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/pivot",
+        "file": "src/app/api/v3/pivot/route.ts",
         "methods": [
           "GET"
         ]
@@ -5200,6 +5214,13 @@
         ]
       },
       {
+        "route": "/api/v3/reports/net-worth-drivers",
+        "file": "src/app/api/v3/reports/net-worth-drivers/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
         "route": "/api/v3/rules",
         "file": "src/app/api/v3/rules/route.ts",
         "methods": [
@@ -5258,6 +5279,13 @@
         ]
       },
       {
+        "route": "/api/v3/trackers/spend",
+        "file": "src/app/api/v3/trackers/spend/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
         "route": "/api/v3/transactions",
         "file": "src/app/api/v3/transactions/route.ts",
         "methods": [
@@ -5293,10 +5321,32 @@
         ]
       },
       {
+        "route": "/api/v3/transactions/merchants",
+        "file": "src/app/api/v3/transactions/merchants/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/transactions/summary",
+        "file": "src/app/api/v3/transactions/summary/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
         "route": "/api/v3/wealth",
         "file": "src/app/api/v3/wealth/route.ts",
         "methods": [
           "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/wellbeing",
+        "file": "src/app/api/v3/wellbeing/route.ts",
+        "methods": [
+          "GET",
+          "POST"
         ]
       },
       {

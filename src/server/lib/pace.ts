@@ -36,7 +36,8 @@ export function dayWithinMonth(today: Date, year: number, monthZeroBased: number
 export function nextPayday(today: Date, paydayDay: number): Date {
   const day = Math.max(1, Math.min(28, paydayDay));
   const candidate = new Date(today.getFullYear(), today.getMonth(), day);
-  if (candidate < today) {
+  // Compare by calendar day: callers pass "today" at noon, which is after payday's midnight.
+  if (candidate < new Date(today.getFullYear(), today.getMonth(), today.getDate())) {
     return new Date(today.getFullYear(), today.getMonth() + 1, day);
   }
   return candidate;

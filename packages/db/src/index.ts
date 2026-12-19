@@ -141,6 +141,26 @@ export {
   type CategorizationMode,
   type SettingsPatch,
 } from "./repositories/settings";
+export {
+  getNetWorthReport,
+  getOverdraft,
+  getPivot,
+  type CategoryBreakdown,
+  type NetWorthReport,
+  type OverdraftReport,
+  type PivotResult,
+} from "./repositories/reports";
+export { getWellbeingHistory, recordWellbeing } from "./repositories/wellbeing";
+export { getTrackerSpend, type TrackerDimension } from "./repositories/trackers";
+export {
+  getMerchantRows,
+  getTransactionsSummary,
+  type MerchantRow,
+  type SummaryAllocations,
+  type SummaryTransaction,
+  type TransactionsSummary,
+  type TransactionsSummaryParams,
+} from "./repositories/transaction-summary";
 export { createJobQueue, type JobQueue, type PennyJob } from "./queue";
 export {
   MAX_PUSH_SUBSCRIPTIONS,

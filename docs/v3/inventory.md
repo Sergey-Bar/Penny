@@ -14,8 +14,8 @@ by hand. `npm run check:v3:inventory` fails when the committed copy is stale.
 | Views | 4 |
 | Triggers | 8 |
 | Indexes | 139 |
-| API route files | 256 |
-| API methods | DELETE 55 · GET 173 · PATCH 26 · POST 133 · PUT 23 |
+| API route files | 263 |
+| API methods | DELETE 55 · GET 180 · PATCH 26 · POST 134 · PUT 23 |
 | Pages | 132 |
 | Thin redirect pages | 9 |
 | Navigation hrefs | 52 |
@@ -375,7 +375,7 @@ routes that expose more than one method.
 | `/api/trash` | 1 |
 | `/api/update` | 1 |
 | `/api/usage` | 2 |
-| `/api/v3` | 43 |
+| `/api/v3` | 50 |
 | `/api/vault` | 2 |
 | `/api/wellbeing` | 1 |
 | `/api/workspaces` | 3 |
@@ -609,8 +609,10 @@ routes that expose more than one method.
 | `/api/v3/health` | GET |
 | `/api/v3/household` | GET |
 | `/api/v3/obligations` | GET |
+| `/api/v3/overdraft` | GET |
 | `/api/v3/payees` | GET, POST |
 | `/api/v3/pip` | GET |
+| `/api/v3/pivot` | GET |
 | `/api/v3/plan` | GET |
 | `/api/v3/plan/budget` | POST |
 | `/api/v3/planned` | GET, POST |
@@ -621,6 +623,7 @@ routes that expose more than one method.
 | `/api/v3/push/subscribe` | DELETE, POST |
 | `/api/v3/push/test` | POST |
 | `/api/v3/recap` | GET |
+| `/api/v3/reports/net-worth-drivers` | GET |
 | `/api/v3/rules` | GET, POST |
 | `/api/v3/rules/[id]` | DELETE |
 | `/api/v3/rules/preview` | POST |
@@ -629,12 +632,16 @@ routes that expose more than one method.
 | `/api/v3/sync/conflicts` | GET |
 | `/api/v3/sync/conflicts/[id]/resolve` | POST |
 | `/api/v3/today` | GET |
+| `/api/v3/trackers/spend` | GET |
 | `/api/v3/transactions` | GET |
 | `/api/v3/transactions/[id]/approve` | POST |
 | `/api/v3/transactions/[id]/category` | POST |
 | `/api/v3/transactions/[id]/exclude` | POST |
 | `/api/v3/transactions/manual` | POST |
+| `/api/v3/transactions/merchants` | GET |
+| `/api/v3/transactions/summary` | GET |
 | `/api/v3/wealth` | GET |
+| `/api/v3/wellbeing` | GET, POST |
 | `/api/vault` | GET, POST |
 | `/api/vault/[id]` | DELETE, GET |
 | `/api/wellbeing` | GET, POST |
