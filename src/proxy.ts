@@ -58,6 +58,8 @@ export function proxy(request: NextRequest) {
   const nonce = crypto.randomUUID().replace(/-/g, "");
   const csp = contentSecurityPolicy(nonce, pathname === "/_global-error");
   const requestHeaders = new Headers(request.headers);
+  // Only the proxy names the signed-in user; a client-sent value would be trusted as the audit actor.
+  requestHeaders.delete("x-penny-user");
   requestHeaders.set("x-request-id", requestId);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);

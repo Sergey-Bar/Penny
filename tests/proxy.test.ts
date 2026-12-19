@@ -17,6 +17,11 @@ const req = (path: string, method = "GET", headers: Record<string, string> = {})
   });
 
 describe("proxy", () => {
+  it("drops a client-sent x-penny-user before it reaches a route", () => {
+    const passed = proxy(req("/api/v3/devices", "GET", { "x-penny-user": "1" }));
+    expect(passed.headers.get("x-middleware-request-x-penny-user")).toBeNull();
+  });
+
   it("rejects an unexpected Host (DNS rebinding)", () => {
     expect(proxy(req("/", "GET", { host: "evil.example" })).status).toBe(403);
   });
