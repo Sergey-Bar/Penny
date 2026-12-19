@@ -16,7 +16,7 @@ export function parseAmount(raw: unknown): number | null {
   if (typeof raw !== "string") return null;
   let s = raw.trim().replace(/[₪\s]|ש["״']?ח|ILS/g, "");
   // A lone comma with 1–2 digits after it is a decimal comma (phone keypads); otherwise commas group thousands.
-  s = /^\d+,\d{1,2}$/.test(s) ? s.replace(",", ".") : s.replace(/,/g, "");
+  s = /^-?\d+,\d{1,2}$/.test(s) ? s.replace(",", ".") : s.replace(/,/g, "");
   if (!/^-?\d+(\.\d+)?$/.test(s)) return null;
   return Number(s);
 }
