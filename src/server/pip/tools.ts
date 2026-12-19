@@ -28,6 +28,8 @@ import {
 import { calculatorInputSchema, runCalculator, type CalculatorOutput } from "./calculators";
 import { KNOWLEDGE_VERSION, knowledgeCitation, searchKnowledge } from "./knowledge";
 import { addMemory, deleteMemory, readMemory } from "./repository";
+import { getAssetsPayload } from "@/server/markets/portfolio";
+import { getMonthlyAverages } from "@/server/db/queries/fi";
 
 export interface PipToolContext {
   workspaceId: number;
@@ -136,9 +138,23 @@ const PIP_TOOLS: PipToolDefinition<any, any>[] = [
     output: anyOutput,
     async run(context, input) {
       const base = currentBudgetPeriod(context.workspaceId, context.today);
-      const to = input.to ?? base.to;
+      const end = input.to ?? base.to;
+      // A period still running counts only up to today, so it compares like for like.
+      const to =
+        end > context.today && (input.from ?? base.from) <= context.today ? context.today : end;
       const from = input.from ?? (input.days ? addDays(to, -input.days + 1) : base.from);
-      const label = from === base.from && to === base.to ? base.label : `${from}..${to}`;
+      const label = from === base.from && end === base.to ? base.label : `${from}..${to}`;
+      const span = Math.round(
+        (Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000,
+      );
+      // The budget month compares with the same days of the previous budget month; any other
+      // range with the same number of days right before it.
+      const prior =
+        from === base.from ? currentBudgetPeriod(context.workspaceId, addDays(from, -1)) : null;
+      const previousFrom = prior ? prior.from : addDays(from, -1 - span);
+      const previousTo = prior
+        ? [prior.to, addDays(prior.from, span)].sort()[0]
+        : addDays(from, -1);
       const data = spendingFact(
         context.workspaceId,
         context.locale,
@@ -152,17 +168,8 @@ const PIP_TOOLS: PipToolDefinition<any, any>[] = [
         ? spendingFact(
             context.workspaceId,
             context.locale,
-            addDays(
-              from,
-              -1 -
-                Math.max(
-                  1,
-                  Math.round(
-                    (Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000,
-                  ),
-                ),
-            ),
-            addDays(from, -1),
+            previousFrom,
+            previousTo,
             "previous",
             input.category,
             input.merchant,
@@ -284,7 +291,11 @@ const PIP_TOOLS: PipToolDefinition<any, any>[] = [
     input: z.object({}),
     output: anyOutput,
     async run(context) {
-      const data = feesFact(context.workspaceId, context.locale);
+      const data = feesFact(
+        context.workspaceId,
+        context.locale,
+        await getAssetsPayload(context.workspaceId),
+      );
       const summary =
         context.locale === "he"
           ? `עמלות ב-12 החודשים האחרונים ${data.last12Months.formatted}`
@@ -299,7 +310,11 @@ const PIP_TOOLS: PipToolDefinition<any, any>[] = [
     input: z.object({}),
     output: anyOutput,
     async run(context) {
-      const data = netWorthFact(context.workspaceId, context.locale);
+      const data = netWorthFact(
+        context.workspaceId,
+        context.locale,
+        await getAssetsPayload(context.workspaceId),
+      );
       const summary =
         context.locale === "he"
           ? `שווי נקי ${data.netWorth.formatted}, נזילות ${Math.round((1 - data.illiquidShare) * 100)}%`
@@ -314,7 +329,11 @@ const PIP_TOOLS: PipToolDefinition<any, any>[] = [
     input: z.object({}),
     output: anyOutput,
     async run(context) {
-      const data = pensionFact(context.workspaceId, context.locale);
+      const data = pensionFact(
+        context.workspaceId,
+        context.locale,
+        await getAssetsPayload(context.workspaceId),
+      );
       const summary =
         context.locale === "he"
           ? `חסכון פנסיוני ${data.value.formatted}, הפקדות ${data.monthlyDeposits.formatted} בחודש`
@@ -458,11 +477,21 @@ const PIP_TOOLS: PipToolDefinition<any, any>[] = [
   {
     name: "calculator.run",
     description:
-      "Run a deterministic calculator: gross_net, emergency_fund, compound, loan_payoff, mortgage_payment, retirement_gap or savings_goal.",
+      "Run a deterministic calculator: gross_net, emergency_fund, compound, loan_payoff, mortgage_payment, retirement_gap or savings_goal. retirement_gap with both currentSavings and monthlySaving at 0 uses the household's liquid net worth and average monthly surplus.",
     riskTier: "read",
     input: calculatorInputSchema,
     output: z.object({ asOf: z.string() }).passthrough(),
     async run(context, input) {
+      // Retirement with no savings and no monthly saving given: use the household's, as the FI page does.
+      if (input.name === "retirement_gap" && !input.currentSavings && !input.monthlySaving) {
+        const wealth = await getAssetsPayload(context.workspaceId);
+        const averages = getMonthlyAverages(context.workspaceId);
+        input = {
+          ...input,
+          currentSavings: Math.max(0, wealth.totals.liquidNetWorth),
+          monthlySaving: Math.max(0, averages.monthlyIncome - averages.monthlyExpenses),
+        };
+      }
       const output: CalculatorOutput = runCalculator(input, context.locale);
       const data = { asOf: new Date().toISOString(), ...output };
       const summary =
