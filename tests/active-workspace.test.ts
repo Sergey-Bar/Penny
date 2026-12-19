@@ -57,6 +57,11 @@ describe("server active workspace", () => {
     cookie.value = String(second);
     expect(await activeWorkspaceId()).toBe(second);
 
+    // A member of no household gets no workspace at all, never the cookie's.
+    createUser("Loner", "loner", "loner-password-123");
+    cookie.session = loginUser("loner", "loner-password-123");
+    await expect(activeWorkspaceId()).rejects.toThrow(/belongs to no workspace/);
+
     cookie.session = "";
     await expect(activeWorkspaceId()).rejects.toThrow(/no signed-in user/);
   });
