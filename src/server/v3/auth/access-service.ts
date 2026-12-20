@@ -24,21 +24,12 @@ import {
   verifyPlatformSecondFactor,
 } from "@penny/db";
 import { ApiError } from "@/server/lib/api-error";
-import { getRemoteAccess } from "@/server/remote-access/config";
 import { v3Database } from "@/server/v3/db";
 import { cookieToken } from "@/server/v3/auth/proxy-auth";
 import { platformDataKey } from "@/server/v3/auth/data-key";
+import { requestClientIp } from "@/server/v3/auth/client-ip";
 
-function clientIp(request: Request): string {
-  const mode = getRemoteAccess().mode;
-  if (mode === "named" || mode === "quick") {
-    const direct = request.headers.get("cf-connecting-ip")?.trim();
-    if (direct) return direct.slice(0, 64);
-  }
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (forwarded) return forwarded.slice(0, 64);
-  return "local";
-}
+const clientIp = requestClientIp;
 
 function withSessionCookie(
   response: NextResponse,
