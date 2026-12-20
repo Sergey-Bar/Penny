@@ -17,6 +17,8 @@ export function parseAmount(raw: unknown): number | null {
   let s = raw.trim().replace(/[₪\s]|ש["״']?ח|ILS/g, "");
   // "1.234,56": dots that group thousands before a decimal comma are dropped.
   if (/^-?\d{1,3}(\.\d{3})+,\d{1,2}$/.test(s)) s = s.replace(/\./g, "");
+  // Any other comma after a dot ("1.23,45") is a typo: refuse it rather than drop the comma.
+  if (/\..*,/.test(s)) return null;
   // A lone comma with 1–2 digits after it is a decimal comma (phone keypads); otherwise commas group thousands.
   s = /^-?\d+,\d{1,2}$/.test(s) ? s.replace(",", ".") : s.replace(/,/g, "");
   if (!/^-?\d+(\.\d+)?$/.test(s)) return null;
