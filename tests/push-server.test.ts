@@ -15,7 +15,11 @@ const db = vi.hoisted(() => ({
   remove: vi.fn(),
 }));
 
-vi.mock("web-push", () => ({ default: webpush }));
+vi.mock("web-push", () => ({
+  generateVAPIDKeys: webpush.generateVAPIDKeys,
+  setVapidDetails: webpush.setVapidDetails,
+  sendNotification: webpush.sendNotification,
+}));
 vi.mock("@penny/db", () => ({
   MAX_PUSH_SUBSCRIPTIONS: MAX,
   listPushSubscriptions: db.list,

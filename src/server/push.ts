@@ -2,7 +2,7 @@ import "server-only";
 
 import fs from "node:fs";
 import path from "node:path";
-import webpush from "web-push";
+import { generateVAPIDKeys, sendNotification, setVapidDetails } from "web-push";
 import { MAX_PUSH_SUBSCRIPTIONS, deletePushSubscription, listPushSubscriptions } from "@penny/db";
 import { isAllowedPushEndpoint } from "@/lib/push-endpoint";
 import { dataDir } from "@/server/lib/data-dir";
@@ -43,7 +43,7 @@ export function vapidKeys(): VapidKeys {
       return cached;
     }
   }
-  const generated = webpush.generateVAPIDKeys();
+  const generated = generateVAPIDKeys();
   fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
   fs.writeFileSync(file, `${JSON.stringify(generated, null, 2)}\n`, { mode: 0o600 });
   try {
@@ -81,7 +81,7 @@ export function safePushPayload(payload: PushPayload): PushPayload {
 
 function configure(): void {
   const keys = vapidKeys();
-  webpush.setVapidDetails("mailto:push@penny.local", keys.publicKey, keys.privateKey);
+  setVapidDetails("mailto:push@penny.local", keys.publicKey, keys.privateKey);
 }
 
 export async function sendPush(
@@ -91,7 +91,7 @@ export async function sendPush(
   if (!isAllowedPushEndpoint(subscription.endpoint))
     throw new Error("Push endpoint is not an allowed provider");
   configure();
-  await webpush.sendNotification(
+  await sendNotification(
     {
       endpoint: subscription.endpoint,
       keys: { p256dh: subscription.p256dh, auth: subscription.auth },
