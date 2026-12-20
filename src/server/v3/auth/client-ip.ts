@@ -8,7 +8,7 @@ import { dataDir } from "@/server/lib/data-dir";
  * pulls the SQLite encryption/app-lock stack). `named`/`quick` trust the Cloudflare header for
  * client IP; every other mode uses the first X-Forwarded-For hop.
  */
-export function remoteAccessMode(): "off" | "lan" | "named" | "quick" | "proxy" {
+function remoteAccessMode(): "off" | "lan" | "named" | "quick" | "proxy" {
   const fromEnv = parseRemoteAccessMode(process.env.PENNY_REMOTE_ACCESS);
   if (fromEnv) return fromEnv;
   try {
