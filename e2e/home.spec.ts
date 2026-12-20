@@ -71,7 +71,7 @@ test.describe("no-js render", () => {
     const download = page.locator(".ch-1 .opt-download");
     await expect(demo).toBeVisible();
     await expect(demo).toHaveText("נסו אותי");
-    await expect(demo).toHaveAttribute("href", "https://penny-finance-demo.vercel.app/");
+    await expect(demo).toHaveAttribute("href", "https://penny-demo-wdzc.onrender.com/");
     await expect(download).toBeVisible();
     await expect(download).toHaveText("הורדה בחינם");
     await expect(download).toHaveAttribute("href", "install.html");
@@ -568,7 +568,7 @@ for (const width of [375, 1440]) {
 // The hero's one call to action. With a mouse its two options open on hover or focus, icon-only, each widening to its
 // words; on touch the first tap opens them with their words; without JS or under reduced motion both show as plain
 // links with their words. The demo keeps today's address and the download its dialog hook.
-const DEMO_URL = "https://penny-finance-demo.vercel.app/";
+const DEMO_URL = "https://penny-demo-wdzc.onrender.com/";
 async function openHeroDownload(page: import("@playwright/test").Page) {
   await page.locator(".ch-1 .start-go").hover();
   await page.locator(".ch-1 .opt-download").click();
