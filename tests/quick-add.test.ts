@@ -31,6 +31,9 @@ describe("parseAmount", () => {
     expect(parseAmount("1.234,567")).toBeNull();
     expect(quickAddInput({ amount: "1.23,45", description: "x" }, TODAY).amount).toBe("1.23,45");
   });
+  it("refuses an amount that overflows to infinity", () => {
+    expect(parseAmount("9".repeat(400))).toBeNull();
+  });
 });
 
 describe("quickAddInput", () => {
