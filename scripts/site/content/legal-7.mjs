@@ -27,7 +27,7 @@ const PAGES = [
         {
           icon: "lock",
           h: "הצפנה ומנעול",
-          p: "סודות כמו סיסמאות בנק ומפתחות AI מוצפנים, ומנעול האפליקציה מגן על הפתיחה. במחשב מומלץ להפעיל הצפנת דיסק מלאה.",
+          p: "סודות כמו סיסמאות בנק ומפתחות AI מוצפנים, ומנעול האפליקציה מגן על הפתיחה. הצפנת דיסק (BitLocker ב-Windows, FileVault ב-Mac או LUKS ב-Linux) היא המלצה טובה, אבל לא חובה: גם סיסמה חזקה לחשבון Windows ועדכוני מערכת הם בסיס סביר.",
         },
         {
           icon: "sliders",
@@ -35,6 +35,29 @@ const PAGES = [
           p: "סנכרון בנק, AI בענן, טלגרם, בדיקת עדכון וספירת שימוש נשלחים רק כשאתם מפעילים אותם, ואפשר לכבות אותם.",
         },
       ],
+      motion: {
+        eyebrow: "איך זה עובד",
+        h: "המחשה פשוטה של איך שהאבטחה עובדת",
+        intro:
+          "שלוש שכבות, בלי קסם: הנתונים נשארים במחשב, סודות מוצפנים, ורק חיבור שהפעלתם יוצא החוצה.",
+        sourceTitle: "דפי חשבון, קבצים והזנה ידנית",
+        sourceSub: "נכנסים למחשב שלכם",
+        localTitle: "מסד נתונים מקומי",
+        localSub: "על המחשב או שרת שאתם מריצים",
+        lockChip1: "מנעול אפליקציה",
+        lockChip2: "שדות סודיים מוצפנים",
+        lockNote: "הצפנת דיסק היא המלצה טובה, לא חובה; גם סיסמה חזקה לחשבון Windows בסדר.",
+        gateTitle: "אתם מחליטים",
+        gateSub: "ברירת מחדל: כבוי",
+        outTitle: "צד שלישי",
+        outSub: "רק המידע הנדרש לאותו חיבור",
+        outItems: ["בנק ובנקאות פתוחה", "AI בענן, רק בהסכמה", "טלגרם", "נתוני שוק ובדיקת עדכון"],
+        noServer: "אין שרת של Penny עם הנתונים הפיננסיים שלכם.",
+        caption:
+          "המחשה של הזרימה הרגילה, לא הבטחת אבטחה מוחלטת. סיסמה חזקה, מנעול אפליקציה והצפנת דיסק אם נוח לכם מקטינים סיכון בלי סיבוכים.",
+        play: "הפעלת המחשה",
+        pause: "עצירת המחשה",
+      },
       local: {
         h: "מה נשאר במחשב ומה יוצא",
         intro:
@@ -120,11 +143,11 @@ const PAGES = [
       protection: {
         h: "איך Penny מגנה על הנתונים",
         intro:
-          "ההגנה בנויה משכבות. כל שכבה מקטינה סיכון, ואף אחת מהן אינה תחליף להצפנת דיסק ולסיסמה חזקה.",
+          "ההגנה בנויה משכבות פשוטות. כל שכבה מקטינה סיכון, ואף אחת מהן אינה חסינה או חובה: סיסמה חזקה לחשבון Windows, מנעול אפליקציה והצפנת דיסק אם נוח לכם הם שילוב סביר.",
         items: [
           {
             h: "הצפנת מסד ושדות",
-            p: "בגרסה הנוכחית שדות סודיים — סיסמאות בנק, מפתחות AI ואסימון טלגרם — מוצפנים ב-AES-256-GCM. מסד הנתונים עצמו דורש הצפנת דיסק או כרך מלאה (BitLocker, FileVault, LUKS או כרך מוצפן), ואין לסמוך על סיסמת מסד כהצפנת דיסק. בגרסת ה-SQLite הישנה יותר מסד הנתונים מוצפן ב-SQLCipher עם מפתח נפרד.",
+            p: "בגרסה הנוכחית שדות סודיים — סיסמאות בנק, מפתחות AI ואסימון טלגרם — מוצפנים ב-AES-256-GCM. שאר מסד הנתונים יושב על הדיסק במחשב, ולכן כדאי להפעיל הצפנת דיסק מלאה (BitLocker ב-Windows, FileVault ב-Mac, LUKS ב-Linux) — במיוחד אם המחשב נייד או משותף — אבל זו המלצה, לא חובה: סיסמה חזקה לחשבון Windows, עדכוני מערכת וחשבון משתמש נפרד הם בסיס סביר. בגרסת ה-SQLite הישנה יותר מסד הנתונים מוצפן ב-SQLCipher עם מפתח נפרד.",
           },
           {
             h: "מנעול האפליקציה",
@@ -154,7 +177,7 @@ const PAGES = [
         items: [
           {
             q: "המחשב נגנב או אבד",
-            a: "אם הופעלו הצפנת דיסק מלאה ומנעול אפליקציה, הנתונים בדיסק מוגנים. בלי הצפנת דיסק או בלי מנעול, מי שמחזיק במחשב עשוי לקרוא את קבצי הנתונים. אם שמרתם סיסמאות בנק באפליקציה, כדאי להחליף אותן ולבטל חיבורים פתוחים.",
+            a: "אם הופעלו הצפנת דיסק מלאה ומנעול אפליקציה, הנתונים בדיסק מוגנים היטב. סיסמה חזקה לחשבון Windows מקשה על גישה יומיומית, אבל בלי הצפנת דיסק מי שיש לו גישה פיזית לדיסק עשוי לקרוא את הקבצים. אם שמרתם סיסמאות בנק באפליקציה, כדאי להחליף אותן ולבטל חיבורים פתוחים.",
           },
           {
             q: "שכחתי סיסמה או קוד שחזור",
@@ -204,8 +227,8 @@ const PAGES = [
         intro: "איפה מכבים, מה מוחקים ומה מגבים — צעדים מעשיים.",
         items: [
           {
-            h: "מפעילים הצפנת דיסק ומנעול",
-            p: "מדליקים BitLocker, FileVault או LUKS במערכת ההפעלה, ומפעילים מנעול אפליקציה בהגדרות → פרטיות ואבטחה. שומרים את קוד השחזור במקום בטוח.",
+            h: "מפעילים מנעול אפליקציה, ואם נוח — הצפנת דיסק",
+            p: "מפעילים מנעול אפליקציה בהגדרות → פרטיות ואבטחה ושומרים את קוד השחזור במקום בטוח. הצפנת דיסק (BitLocker ב-Windows, FileVault ב-Mac, LUKS ב-Linux) היא המלצה טובה למחשב נייד או משותף, לא חובה. גם סיסמה חזקה לחשבון Windows ועדכוני מערכת עוזרים.",
           },
           {
             h: "מכבים חיבורים",
@@ -274,7 +297,7 @@ const PAGES = [
         {
           icon: "lock",
           h: "Encryption and app lock",
-          p: "Secrets such as bank passwords and AI keys are encrypted, and the app lock protects opening the app. Turn on full-disk encryption on your computer.",
+          p: "Secrets such as bank passwords and AI keys are encrypted, and the app lock protects opening the app. Disk encryption (BitLocker on Windows, FileVault on Mac, LUKS on Linux) is a good recommendation, not a requirement: a strong Windows account password and system updates are a reasonable baseline too.",
         },
         {
           icon: "sliders",
@@ -282,6 +305,35 @@ const PAGES = [
           p: "Bank sync, cloud AI, Telegram, update checks and the usage count are sent only when you enable them, and you can switch them off.",
         },
       ],
+      motion: {
+        eyebrow: "How it works",
+        h: "A simple illustration of how security works",
+        intro:
+          "Three layers, no magic: data stays on your computer, secrets are encrypted, and only a connection you turn on leaves it.",
+        sourceTitle: "Statements, files and manual entry",
+        sourceSub: "Arrive on your computer",
+        localTitle: "Local database",
+        localSub: "On your computer or a server you run",
+        lockChip1: "App lock",
+        lockChip2: "Secret fields encrypted",
+        lockNote:
+          "Disk encryption is a good recommendation, not a requirement; a strong Windows password is a reasonable baseline too.",
+        gateTitle: "You decide",
+        gateSub: "Default: off",
+        outTitle: "Third party",
+        outSub: "Only what that connection needs",
+        outItems: [
+          "Bank and open banking",
+          "Cloud AI, only with consent",
+          "Telegram",
+          "Market data and update checks",
+        ],
+        noServer: "There is no Penny server holding your financial data.",
+        caption:
+          "An illustration of the normal flow, not a promise of absolute security. A strong password, the app lock and disk encryption if you want it reduce risk without getting in the way.",
+        play: "Play illustration",
+        pause: "Pause illustration",
+      },
       local: {
         h: "What stays on your computer and what leaves",
         intro:
@@ -375,11 +427,11 @@ const PAGES = [
       protection: {
         h: "How Penny protects your data",
         intro:
-          "Protection is built in layers. Every layer lowers risk, and none replaces disk encryption and a strong password.",
+          "Protection is built in simple layers. Every layer lowers risk, and none is mandatory or absolute: a strong Windows account password, the app lock and disk encryption if you want it are a reasonable combination.",
         items: [
           {
             h: "Database and field encryption",
-            p: "In the current runtime, secret fields — bank credentials, AI keys and the Telegram token — are encrypted with AES-256-GCM. The database files themselves require full-disk or volume encryption (BitLocker, FileVault, LUKS or an encrypted volume); a database password is not disk encryption. In the older SQLite rollback runtime the database is encrypted with SQLCipher under a separate key.",
+            p: "In the current runtime, secret fields — bank credentials, AI keys and the Telegram token — are encrypted with AES-256-GCM. The rest of the database lives on your computer's disk, so full-disk encryption (BitLocker on Windows, FileVault on Mac, LUKS on Linux) is a good recommendation — especially for a laptop or shared computer — but it is not mandatory: a strong Windows account password, OS updates and a separate user account are a reasonable baseline. In the older SQLite rollback runtime the database is encrypted with SQLCipher under a separate key.",
           },
           {
             h: "App lock",
@@ -409,7 +461,7 @@ const PAGES = [
         items: [
           {
             q: "My computer is stolen or lost",
-            a: "If full-disk encryption and the app lock were on, the data on disk is protected. Without disk encryption or the lock, someone holding the computer may be able to read the data files. If you saved bank passwords in the app, change them and revoke open connections.",
+            a: "If full-disk encryption and the app lock were on, the data on disk is well protected. A strong Windows account password makes casual access harder, but without disk encryption someone with physical access to the disk may be able to read the files. If you saved bank passwords in the app, change them and revoke open connections.",
           },
           {
             q: "I forgot my passphrase or recovery code",
@@ -459,8 +511,8 @@ const PAGES = [
         intro: "Where to switch it off, what deletes it and what backs it up — concrete steps.",
         items: [
           {
-            h: "Turn on disk encryption and the lock",
-            p: "Enable BitLocker, FileVault or LUKS in your operating system, and turn on the app lock in Settings → Privacy & security. Keep the recovery code somewhere safe.",
+            h: "Turn on the app lock, and disk encryption if you want",
+            p: "Turn on the app lock in Settings → Privacy & security and keep the recovery code somewhere safe. Disk encryption (BitLocker on Windows, FileVault on Mac, LUKS on Linux) is a good recommendation for a laptop or shared computer, not a requirement. A strong Windows password and updates help too.",
           },
           {
             h: "Switch off connections",
@@ -541,7 +593,7 @@ const PAGES = [
         {
           icon: "lock",
           h: "Шифрование и блокировка",
-          p: "Секреты вроде банковских паролей и ключей AI зашифрованы, а блокировка приложения защищает вход. Включите полное шифрование диска на компьютере.",
+          p: "Секреты вроде банковских паролей и ключей AI зашифрованы, а блокировка приложения защищает вход. Шифрование диска (BitLocker в Windows, FileVault на Mac, LUKS в Linux) — хорошая рекомендация, но не обязанность: надёжный пароль Windows и обновления системы тоже разумная основа.",
         },
         {
           icon: "sliders",
@@ -549,6 +601,35 @@ const PAGES = [
           p: "Синхронизация с банком, облачный AI, Telegram, проверка обновлений и счётчик использования отправляются только когда вы их включаете, и их можно отключить.",
         },
       ],
+      motion: {
+        eyebrow: "Как это работает",
+        h: "Простая иллюстрация того, как работает защита",
+        intro:
+          "Три слоя без магии: данные остаются на компьютере, секреты зашифрованы, а наружу уходит только то подключение, которое включили вы.",
+        sourceTitle: "Выписки, файлы и ручной ввод",
+        sourceSub: "Поступают на ваш компьютер",
+        localTitle: "Локальная база данных",
+        localSub: "На вашем компьютере или сервере, который вы запускаете",
+        lockChip1: "Блокировка приложения",
+        lockChip2: "Секретные поля зашифрованы",
+        lockNote:
+          "Шифрование диска — хорошая рекомендация, но не обязанность; надёжный пароль Windows тоже разумная основа.",
+        gateTitle: "Решаете вы",
+        gateSub: "По умолчанию: выключено",
+        outTitle: "Третья сторона",
+        outSub: "Только то, что нужно этому подключению",
+        outItems: [
+          "Банк и open banking",
+          "Облачный AI, только с согласия",
+          "Telegram",
+          "Рыночные данные и проверка обновлений",
+        ],
+        noServer: "У Penny нет сервера с вашими финансовыми данными.",
+        caption:
+          "Это иллюстрация обычного потока, а не обещание абсолютной защиты. Надёжный пароль, блокировка приложения и шифрование диска, если вам так удобнее, снижают риск без лишних сложностей.",
+        play: "Показать иллюстрацию",
+        pause: "Остановить иллюстрацию",
+      },
       local: {
         h: "Что остаётся на компьютере и что уходит",
         intro:
@@ -641,11 +722,11 @@ const PAGES = [
       protection: {
         h: "Как Penny защищает данные",
         intro:
-          "Защита построена слоями. Каждый слой снижает риск, но ни один не заменяет шифрование диска и надёжный пароль.",
+          "Защита построена из простых слоёв. Каждый слой снижает риск, и ни один не обязателен и не абсолютен: надёжный пароль Windows, блокировка приложения и шифрование диска, если вам так удобнее, — разумное сочетание.",
         items: [
           {
             h: "Шифрование базы и полей",
-            p: "В текущей версии секретные поля — банковские учётные данные, ключи AI и токен Telegram — шифруются AES-256-GCM. Сами файлы базы данных требуют полного шифрования диска или тома (BitLocker, FileVault, LUKS или зашифрованный том); пароль базы не является шифрованием диска. В прежней версии на SQLite база шифруется SQLCipher отдельным ключом.",
+            p: "В текущей версии секретные поля — банковские учётные данные, ключи AI и токен Telegram — шифруются AES-256-GCM. Остальная база данных находится на диске компьютера, поэтому полное шифрование диска (BitLocker в Windows, FileVault на Mac, LUKS в Linux) — хорошая рекомендация, особенно для ноутбука или общего компьютера, но не обязанность: надёжный пароль Windows, обновления ОС и отдельная учётная запись — разумная основа. В прежней версии на SQLite база шифруется SQLCipher отдельным ключом.",
           },
           {
             h: "Блокировка приложения",
@@ -726,7 +807,7 @@ const PAGES = [
         items: [
           {
             h: "Включите шифрование диска и блокировку",
-            p: "Включите BitLocker, FileVault или LUKS в операционной системе и блокировку приложения в «Настройки → Конфиденциальность и безопасность». Храните код восстановления в надёжном месте.",
+            p: "Включите блокировку приложения в «Настройки → Конфиденциальность и безопасность» и храните код восстановления в надёжном месте. Шифрование диска (BitLocker в Windows, FileVault на Mac, LUKS в Linux) — хорошая рекомендация для ноутбука или общего компьютера, не обязанность. Надёжный пароль Windows и обновления тоже помогают.",
           },
           {
             h: "Отключите подключения",

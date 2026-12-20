@@ -1,60 +1,58 @@
-import { NextResponse } from "next/server";
-import { deletePlannedItem, PlannedError, setPlannedStatus, type PlannedFailure } from "@penny/db";
+import { deletePlannedItem, setPlannedStatus } from "@penny/db";
 import { PLANNED_STATUSES, type PlannedStatus } from "@penny/core/planned";
-import { defineLegacyRoute } from "@/server/v3/http/define-route";
-import { v3Database, v3WorkspaceId } from "@/server/v3/db";
+import { ApiError } from "@/server/lib/api-error";
+import { defineRoute } from "@/server/v3/http/define-route";
+import { isNamedDomainError } from "@/server/v3/http/errors";
 
-const noDatabase = () =>
-  NextResponse.json(
-    { error: "PostgreSQL is not configured", code: "postgres_not_configured" },
-    { status: 503 },
-  );
+export const dynamic = "force-dynamic";
 
-const failure = (error: PlannedError | PlannedFailure) => {
-  const code = error instanceof PlannedError ? error.code : error;
-  return NextResponse.json({ error: code, code }, { status: code === "not-found" ? 404 : 400 });
+function failure(error: unknown): never {
+  const code =
+    typeof error === "string"
+      ? error
+      : isNamedDomainError(error, "PlannedError")
+        ? error.code
+        : "bad_request";
+  throw new ApiError(code, code === "not-found" ? 404 : 400, code);
+}
+
+const bad = (error: string): never => {
+  throw new ApiError(error, 400, "bad_request");
 };
 
-const bad = (error: string) => NextResponse.json({ error, code: "bad_request" }, { status: 400 });
-
 /** Body: { status } — cancel, restore or mark matched; full edits go through POST /api/v3/planned. */
-export const PATCH = defineLegacyRoute(
-  "v3/planned/[id]",
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
-    const db = v3Database();
-    if (!db) return noDatabase();
-    const numericId = Number((await params).id);
+export const PATCH = defineRoute({
+  route: "v3/planned/[id]",
+  method: "PATCH",
+  handler: async ({ client, workspace, params, body }) => {
+    const numericId = Number(params.id);
     if (!Number.isInteger(numericId)) return bad("invalid id");
-    const body = (await request.json().catch(() => null)) as { status?: unknown } | null;
-    const status = body?.status as PlannedStatus | undefined;
+    const status = (body as { status?: unknown } | null)?.status as PlannedStatus | undefined;
     if (!status || !PLANNED_STATUSES.includes(status)) return bad("unknown status");
     try {
-      const done = await setPlannedStatus(db, v3WorkspaceId(request), numericId, status);
-      return done
-        ? NextResponse.json({ success: true })
-        : NextResponse.json({ error: "not found", code: "not-found" }, { status: 404 });
+      const done = await setPlannedStatus(client, workspace.workspaceId, numericId, status);
+      if (!done) throw new ApiError("not found", 404, "not-found");
+      return { success: true };
     } catch (error) {
-      if (error instanceof PlannedError) return failure(error);
+      if (isNamedDomainError(error, "PlannedError")) failure(error);
       throw error;
     }
   },
-);
+});
 
-export const DELETE = defineLegacyRoute(
-  "v3/planned/[id]",
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
-    const db = v3Database();
-    if (!db) return noDatabase();
-    const numericId = Number((await params).id);
+export const DELETE = defineRoute({
+  route: "v3/planned/[id]",
+  method: "DELETE",
+  handler: async ({ client, workspace, params }) => {
+    const numericId = Number(params.id);
     if (!Number.isInteger(numericId)) return bad("invalid id");
     try {
-      const done = await deletePlannedItem(db, v3WorkspaceId(request), numericId);
-      return done
-        ? NextResponse.json({ success: true })
-        : NextResponse.json({ error: "not found", code: "not-found" }, { status: 404 });
+      const done = await deletePlannedItem(client, workspace.workspaceId, numericId);
+      if (!done) throw new ApiError("not found", 404, "not-found");
+      return { success: true };
     } catch (error) {
-      if (error instanceof PlannedError) return failure(error);
+      if (isNamedDomainError(error, "PlannedError")) failure(error);
       throw error;
     }
   },
-);
+});

@@ -1,27 +1,26 @@
-import { NextResponse } from "next/server";
-import { RuleError, undoRuleApplication } from "@penny/db";
-import { defineLegacyRoute } from "@/server/v3/http/define-route";
-import { v3Database, v3WorkspaceId } from "@/server/v3/db";
+import { undoRuleApplication } from "@penny/db";
+import { ApiError } from "@/server/lib/api-error";
+import { defineRoute } from "@/server/v3/http/define-route";
+import { isNamedDomainError } from "@/server/v3/http/errors";
 
 export const dynamic = "force-dynamic";
 
 /** Body: { token } — restores the rows a retroactive rule changed, within the one-day window. */
-export const POST = defineLegacyRoute("v3/rules/undo", async (request: Request) => {
-  const db = v3Database();
-  if (!db) {
-    return NextResponse.json(
-      { error: "PostgreSQL is not configured", code: "postgres_not_configured" },
-      { status: 503 },
-    );
-  }
-  const body = (await request.json().catch(() => null)) as { token?: unknown } | null;
-  const token = typeof body?.token === "string" ? body.token : "";
-  try {
-    await undoRuleApplication(db, v3WorkspaceId(request), token);
-    return NextResponse.json({ ok: true });
-  } catch (error) {
-    if (error instanceof RuleError)
-      return NextResponse.json({ error: error.message, code: error.code }, { status: 409 });
-    throw error;
-  }
+export const POST = defineRoute({
+  route: "v3/rules/undo",
+  method: "POST",
+  handler: async ({ client, workspace, body }) => {
+    const token =
+      typeof (body as { token?: unknown } | null)?.token === "string"
+        ? (body as { token: string }).token
+        : "";
+    try {
+      await undoRuleApplication(client, workspace.workspaceId, token);
+      return { ok: true };
+    } catch (error) {
+      if (isNamedDomainError(error, "RuleError"))
+        throw new ApiError(error.message, 409, error.code);
+      throw error;
+    }
+  },
 });

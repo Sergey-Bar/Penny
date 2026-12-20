@@ -32,6 +32,13 @@ function session(response: NextResponse, request: Request, token: string | null)
   return response;
 }
 export const GET = handle("access", async (request: Request) => {
+  if (process.env.PENNY_V3 === "1") {
+    const { isV3PostgresAuthMode } = await import("@/server/v3/auth/proxy-auth");
+    if (isV3PostgresAuthMode()) {
+      const { handlePlatformAccessGet } = await import("@/server/v3/auth/access-service");
+      return handlePlatformAccessGet(request);
+    }
+  }
   const enabled = accessEnabled(),
     user = currentUser(request),
     db = getDb();
@@ -63,6 +70,17 @@ export const GET = handle("access", async (request: Request) => {
   });
 });
 export const POST = handle("access", async (request: Request) => {
+  if (process.env.PENNY_V3 === "1") {
+    const { isV3PostgresAuthMode } = await import("@/server/v3/auth/proxy-auth");
+    if (isV3PostgresAuthMode()) {
+      const { handlePlatformAccessPost } = await import("@/server/v3/auth/access-service");
+      try {
+        return await handlePlatformAccessPost(request);
+      } catch (error) {
+        return errorResponse("access", error);
+      }
+    }
+  }
   const body = await request.json().catch(() => null);
   if (!body) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   const db = getDb(),

@@ -422,6 +422,40 @@ test("privacy & security explains the data flows, scenarios and policies", async
   await expect(page).toHaveURL(/#scenarios$/);
 });
 
+test("privacy & security motion explainer plays, pauses and stays static without JS", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    locale: "he-IL",
+    reducedMotion: "no-preference",
+  });
+  const page = await context.newPage();
+  await page.goto(`${origin}/privacy-security.html`);
+  const motion = page.locator("[data-ps-motion]");
+  await motion.scrollIntoViewIfNeeded();
+  await expect(motion).toHaveClass(/is-playing/);
+  await expect
+    .poll(() => page.locator(".ps-dot-local").evaluate((el) => getComputedStyle(el).animationName))
+    .toBe("ps-dot-x");
+  const toggle = page.locator("[data-ps-motion-toggle]");
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await toggle.click();
+  await expect(motion).not.toHaveClass(/is-playing/);
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await toggle.click();
+  await expect(motion).toHaveClass(/is-playing/);
+  await context.close();
+
+  const noJs = await browser.newContext({ javaScriptEnabled: false, locale: "he-IL" });
+  const staticPage = await noJs.newPage();
+  await staticPage.goto(`${origin}/privacy-security.html`);
+  await expect(staticPage.locator("[data-ps-motion]")).toBeVisible();
+  await expect(staticPage.locator(".ps-map-card")).toHaveCount(3);
+  await expect(staticPage.locator("[data-ps-motion-toggle]")).toBeHidden();
+  await noJs.close();
+});
+
 test("Russian calculator and knowledge-center tabs still switch", async ({ page }) => {
   await page.goto("/ru/calculators.html");
   await page.locator('[data-calc-target="budget"]').click();

@@ -17,10 +17,7 @@
     "packages/db/src/repositories/transaction-row.ts": 3,
     "packages/db/src/repositories/transaction-summary.ts": 6
   },
-  "sqlInterpolation": {
-    "packages/db/src/repositories/category-detail.ts": 1,
-    "packages/db/src/repositories/core.ts": 1
-  },
+  "sqlInterpolation": {},
   "unroutedRoutes": [],
   "note": "Shrink-only baseline for check-backend-hygiene. Every entry is a known legacy count; fix and run --write to reduce it. Growth fails the gate."
 }

@@ -20,12 +20,14 @@ import {
   type SqlClient,
 } from "@penny/db";
 import { recordJobMetric } from "@/server/observability/metrics";
+import { sendPushToWorkspace } from "@/server/push";
 import { incrementCounter } from "@/server/v3/ops/metrics";
 
 export interface OutboxLikeEvent {
   eventId: string;
   topic: string;
   workspaceId: string;
+  payload?: Record<string, unknown>;
 }
 
 export interface WorkerTaskClient {
@@ -39,6 +41,15 @@ export interface WorkerTaskClient {
  * before the processed mark is harmless.
  */
 export async function processOutboxEvent(event: OutboxLikeEvent): Promise<void> {
+  if (event.topic === "push.send") {
+    const payload = event.payload ?? {};
+    await sendPushToWorkspace(event.workspaceId, {
+      title: typeof payload.title === "string" ? payload.title : "Penny",
+      body: typeof payload.body === "string" ? payload.body : "",
+      ...(typeof payload.url === "string" ? { url: payload.url } : {}),
+      ...(typeof payload.tag === "string" ? { tag: payload.tag } : {}),
+    });
+  }
   incrementCounter("v3_outbox_events_total", { outcome: "processed" });
   incrementCounter("v3_outbox_topics_total", { kind: event.topic.slice(0, 60) });
 }
@@ -85,6 +96,7 @@ export async function startV3Worker(options: {
               eventId: event.eventId,
               topic: event.topic,
               workspaceId: event.workspaceId,
+              payload: event.payload,
             }),
           );
           recordJobMetric("outbox_dispatch", "ok", Date.now() - started);

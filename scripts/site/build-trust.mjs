@@ -127,7 +127,7 @@ function head(lang, page, chrome) {
     page.layout === "whats-new"
       ? `\n<link rel="stylesheet" href="${L.up}assets/site-whats-new.css?v=1">`
       : page.layout === "explainer"
-        ? `\n<link rel="stylesheet" href="${L.up}assets/site-privacy-security.css?v=1">`
+        ? `\n<link rel="stylesheet" href="${L.up}assets/site-privacy-security.css?v=2">`
         : "";
   return `<!doctype html>
 <html lang="${L.html}" dir="${L.dir}">
@@ -222,6 +222,48 @@ const QUICK_ICONS = {
 };
 const svgIcon = (d) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const MOTION_ICONS = {
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  db: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+  globe:
+    '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 4 5.6 4 9s-1.5 6.4-4 9c-2.5-2.6-4-5.6-4-9s1.5-6.4 4-9z"/>',
+};
+
+function motionSection(lang, page) {
+  const mo = page[lang].motion;
+  return `<section class="ps-motion" data-ps-motion aria-labelledby="ps-motion-title">
+    <header class="ps-motion-head">
+      <p class="ps-eyebrow">${esc(mo.eyebrow)}</p>
+      <h2 id="ps-motion-title">${esc(mo.h)}</h2>
+      <p class="ps-intro">${esc(mo.intro)}</p>
+    </header>
+    <div class="ps-map">
+      <div class="ps-map-card ps-map-source">
+        <span class="ps-map-icon">${svgIcon(MOTION_ICONS.file)}</span>
+        <div><h3>${esc(mo.sourceTitle)}</h3><p>${esc(mo.sourceSub)}</p></div>
+      </div>
+      <div class="ps-wire ps-wire-local" aria-hidden="true"><span class="ps-dot ps-dot-local"></span></div>
+      <div class="ps-map-card ps-map-local">
+        <div class="ps-map-head"><span class="ps-map-icon">${svgIcon(MOTION_ICONS.db)}</span><div><h3>${esc(mo.localTitle)}</h3><p>${esc(mo.localSub)}</p></div></div>
+        <ul class="ps-map-chips"><li>${svgIcon(QUICK_ICONS.lock)}<span>${esc(mo.lockChip1)}</span></li><li>${svgIcon(QUICK_ICONS.lock)}<span>${esc(mo.lockChip2)}</span></li></ul>
+        <p class="ps-map-note">${esc(mo.lockNote)}</p>
+      </div>
+      <div class="ps-bridge">
+        <div class="ps-gate"><span class="ps-map-icon">${svgIcon(QUICK_ICONS.sliders)}</span><div><b>${esc(mo.gateTitle)}</b><span>${esc(mo.gateSub)}</span></div></div>
+        <div class="ps-wire ps-wire-out" aria-hidden="true"><span class="ps-dot ps-dot-out"></span></div>
+      </div>
+      <div class="ps-map-card ps-map-outside">
+        <div class="ps-map-head"><span class="ps-map-icon">${svgIcon(MOTION_ICONS.globe)}</span><div><h3>${esc(mo.outTitle)}</h3><p>${esc(mo.outSub)}</p></div></div>
+        <ul class="ps-map-out-list">${mo.outItems.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
+        <p class="ps-map-note">${esc(mo.noServer)}</p>
+      </div>
+    </div>
+    <div class="ps-motion-foot">
+      <p class="ps-motion-caption">${esc(mo.caption)}</p>
+      <button type="button" class="ps-motion-toggle" data-ps-motion-toggle data-label-play="${esc(mo.play)}" data-label-pause="${esc(mo.pause)}" aria-pressed="true"><span data-ps-motion-label>${esc(mo.pause)}</span></button>
+    </div>
+  </section>`;
+}
 
 function explainerToc(lang, page) {
   const c = page[lang];
@@ -304,6 +346,7 @@ function explainerBody(lang, page) {
     <h2 class="sr" id="ps-quick-title">${esc(UI[lang].inShort)}</h2>
     <div class="ps-quick-grid">${quick}</div>
   </section>
+  ${motionSection(lang, page)}
   <nav class="ps-toc" aria-label="${esc(UI[lang].onThisPage)}">
     <p class="ps-toc-title">${esc(UI[lang].onThisPage)}</p>
     <ol>${tocItems}</ol>
@@ -484,7 +527,12 @@ function renderPage(lang, page) {
     });
   }
   const ld = { "@context": "https://schema.org", "@graph": graph };
-  const extraScripts = page.layout === "whats-new" ? [`${L.up}assets/site-whats-new.js?v=1`] : [];
+  const extraScripts =
+    page.layout === "whats-new"
+      ? [`${L.up}assets/site-whats-new.js?v=1`]
+      : page.layout === "explainer"
+        ? [`${L.up}assets/site-privacy-security.js?v=1`]
+        : [];
   return `${head(lang, page, chrome)}
 <body class="trust-page">
 ${chrome.header}

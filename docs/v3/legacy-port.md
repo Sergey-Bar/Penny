@@ -236,14 +236,15 @@ run, so the register, not the prose, is authoritative.
   SQLite imports, stray `pg`/`pg-boss` imports, ad-hoc pools and unrouted v3 route files. The
   SQLite ETL source key is loaded lazily from `src/server/legacy/upgrade-source.ts` by the one-time
   upgrade only.
-- All `/api/v3/*` route files go through the shared route kit (`src/server/v3/http/define-route.ts`)
-  for principal/workspace resolution, role checks, Zod input validation, transaction scope, error
-  mapping, no-store headers, metrics and idempotency on the migrated mutations. Routes still marked
-  `defineLegacyRoute` enforce the same auth/workspace/error contract while their handler keeps its
-  existing parsing; new routes must use `defineRoute`.
+- All `/api/v3/*` route files run through the shared route kit (`src/server/v3/http/define-route.ts`):
+  principal/workspace resolution, route-policy roles, Zod/manual input validation, transaction
+  scope, error mapping, no-store headers, sanitized metrics and `Idempotency-Key` handling on
+  mutations. The legacy route wrapper was removed; every v3 handler uses `defineRoute`.
 - PostgreSQL platform authentication (`packages/db/src/auth/platform.ts`) provides users, scrypt
-  sessions, memberships, login lockout and rate limiting for v3 routes; the legacy SQLite auth module
-  refuses calls when `PENNY_V3=1` and a PostgreSQL URL is set.
+  sessions, memberships, login lockout, rate limiting and encrypted TOTP two-factor flows. With
+  `PENNY_V3=1` the proxy authenticates cookies against PostgreSQL sessions (`src/server/v3/auth/proxy-auth.ts`)
+  and enforces the shared member route policy, `/api/access` serves the PostgreSQL bootstrap/login/
+  2FA/membership admin API, and the legacy SQLite auth module refuses calls.
 - The job queue is pg-boss on the same database with typed definitions, retries/backoff,
   dead-letter, worker-only schedules and heartbeats; the HTTP process never runs the scheduler.
 - Metrics are in-process (the v2.2 SQLite connection is never touched by HTTP metrics) and the

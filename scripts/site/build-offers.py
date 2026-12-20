@@ -78,7 +78,7 @@ def checked_for(lang, href):
             return ('נבדק ב-%s' if lang == 'he' else 'Checked %s') % offer['lastVerified']
     return M[lang]['asof']
 
-def card(kind, name, points, steps, terms, href, cta, badge_html, lang, fit=None):
+def card(kind, name, points, steps, terms, href, cta, badge_html, lang, fit=None, extra='', disclosure='', lead='', fine_note=''):
     """An offer in scan-first form: one line per benefit, the number first, then the terms, the date and the disclosure."""
     m = M[lang]
     asof = checked_for(lang, href)
@@ -87,9 +87,11 @@ def card(kind, name, points, steps, terms, href, cta, badge_html, lang, fit=None
     # Who it suits. The conditions that limit it stay in the terms line under it.
     if fit:
         ol += '<div class="ox-fit"><div class="ox-fit-col is-yes"><p class="ox-fit-h">%s</p><ul>%s</ul></div></div>' % (m['fit_yes'], ''.join('<li>%s</li>' % x for x in fit[0]))
-    return ('<article class="ox-offer"><header class="ox-offer-head">%s<div><p class="ox-kind">%s</p><h3>%s</h3></div></header><ul class="ox-points">%s</ul>%s'
-            '<p class="ox-terms"><b>%s</b> %s</p><div class="ox-offer-foot"><a class="btn btn-primary" rel="sponsored noopener" target="_blank" href="%s">%s<span class="sr"> %s</span></a>'
-            '<p class="ox-fine"><span class="ox-tag">%s</span><span>%s</span></p></div></article>') % (badge_html, kind, name, pts, ol, m['terms'], terms, href, cta, m['newtab'], m['aff'], asof)
+    disc = ('<p class="ox-offer-disclosure"><b>%s</b> %s</p>' % (m['disclose'], disclosure)) if disclosure else ''
+    fine = ('<span>%s</span>' % fine_note) if fine_note else ''
+    return ('<article class="ox-offer"><header class="ox-offer-head">%s<div><p class="ox-kind">%s</p><h3>%s</h3></div></header>%s<ul class="ox-points">%s</ul>%s%s'
+            '<p class="ox-terms"><b>%s</b> %s</p>%s<div class="ox-offer-foot"><a class="btn btn-primary" rel="sponsored noopener" target="_blank" href="%s">%s<span class="sr"> %s</span></a>'
+            '<p class="ox-fine"><span class="ox-tag">%s</span><span>%s</span>%s</p></div></article>') % (badge_html, kind, name, lead, pts, ol, extra, m['terms'], terms, disc, href, cta, m['newtab'], m['aff'], asof, fine)
 
 def mono(text):
     return '<span class="row-logo mono" aria-hidden="true">%s</span>' % text
@@ -255,7 +257,9 @@ def platform_table(lang):
     return out
 
 T = {
- 'he': dict(nav='הטבות', new_offer='הטבה חדשה', copy_link='העתקת קישור', link_label='הקישור האישי שלכם', open_offer='לפתיחת ההטבה ב-Cover', title='הטבות הצטרפות לבנק ולחשבון מסחר, והשוואת עמלות 2026 · Penny',
+ 'he': dict(nav='הטבות', new_offer='הטבה חדשה', copy_link='העתקת קישור', link_label='הקישור האישי שלכם', open_offer='לפתיחת ההטבה ב-Cover',
+   cover=dict(kind='הטבת הפניה', icon='gift', value_note='ב-Wolt או Buyme', link_bold='קישור אישי', link_note='ששולחים לחברים'),
+   title='הטבות הצטרפות לבנק ולחשבון מסחר, והשוואת עמלות 2026 · Penny',
    desc='הטבות הצטרפות ל-ONE ZERO, לפסגות טרייד, ל-IBI, למיטב טרייד ול-RiseUp (כולל תווי קנייה לסופר בהנחה של עד 7%), עם השוואה קצרה וברורה: מסלולי הבנק ומחירי הבנקים, עמלות חשבונות המסחר, ופיצ׳רים של פלטפורמות ניהול הכסף.',
    h1='הטבות הצטרפות, בלי אותיות קטנות', lead='עד ₪1,150 על פתיחת חשבון בנק ועד ₪300 לחשבון מסחר. ליד כל הטבה כתוב מה מקבלים, מה צריך לעשות בשבילה, למי היא מתאימה ולמי פחות, ואיך היא עומדת מול המתחרים.',
    note='קישורי שותפים: אם תצטרפו דרכם, ייתכן שנקבל עמלה או הטבה. זו לא המלצה ולא ייעוץ פיננסי.',
@@ -274,7 +278,9 @@ T = {
    riseup=dict(kind='מעקב תזרים במנוי', name='RiseUp', desc='מעקב תזרים חודשי עם AI, ליווי של מומחי תזרים ותווי קנייה לסופר בהנחה.', terms='ההנחה ניתנת למצטרפים חדשים דרך הקישור, לפי התנאים בדף ההצטרפות. אחריה המחיר הרגיל, 44–55 ₪ בחודש, בלי התחייבות.', cta='להצטרפות ל-RiseUp',
      h='פלטפורמות לניהול תזרים: השוואה', cap='פלטפורמות לניהול כסף', crit='פיצ׳ר',
      src='לפי מה שכל מוצר מפרסם על עצמו באתר שלו או בחנות האפליקציות. "לא צוין" פירושו שלא מצאנו מידע, לא שהיכולת חסרה. תווי הקנייה, היכולות והאבטחה של RiseUp: לפי האפליקציה ואתר RiseUp, נבדק ב-6 בדצמבר 2026.')),
- 'en': dict(nav='Offers', new_offer='New offer', copy_link='Copy link', link_label='Your personal link', open_offer='Open the COVER offer', title='Israeli bank and trading-account sign-up offers, with 2026 fee comparisons · Penny',
+ 'en': dict(nav='Offers', new_offer='New offer', copy_link='Copy link', link_label='Your personal link', open_offer='Open the COVER offer',
+   cover=dict(kind='Referral offer', icon='gift', value_note='on Wolt or Buyme', link_bold='Personal link', link_note='to send to friends'),
+   title='Israeli bank and trading-account sign-up offers, with 2026 fee comparisons · Penny',
    desc='Sign-up offers for ONE ZERO, Psagot Trade, IBI, Meitav Trade and RiseUp (including supermarket vouchers at up to 7% off), with comparisons of bank plans and fees, trading-account fees and money-platform features.',
    h1='Sign-up offers, with the fine print up front', lead='Up to ₪1,150 for opening a bank account and up to ₪300 for a trading account. Next to each offer: what you get, what you need to do for it, who it suits and who it doesn’t, and how it compares.',
    note='Affiliate links: if you sign up through them, we may earn a commission or a benefit. This is not a recommendation or financial advice.',
@@ -507,39 +513,33 @@ def code_chip(lang):
 
 
 def featured_offer(lang):
-    """The featured referral offer (COVER), rendered above the tabs straight from the shared catalog."""
+    """The featured referral offer (COVER), rendered above the tabs through the same card() structure as the rest."""
     offer = CATALOG_BY_ID[FEATURED_ID]
     tr = offer['translations'][lang]
-    m = M[lang]
+    c = T[lang]['cover']
     esc = lambda value: html.escape(str(value), quote=False)
     url = html.escape(offer['ctaUrl'], quote=True)
-    heading = '%s: %s' % (T[lang]['new_offer'], tr['title'])
-    steps = ''.join('<li>%s</li>' % esc(step) for step in tr['steps'])
-    checked = ('נבדק ב-%s' if lang == 'he' else 'Checked %s') % offer['lastVerified']
+    points = [(c['icon'], esc(tr['valueLabel']), esc(c['value_note'])),
+              ('link', esc(c['link_bold']), esc(c['link_note']))]
+    steps = [esc(step) for step in tr['steps']]
+    extra = (
+        '<div class="ox-referral"><p class="ox-referral-label">%s</p><div class="ox-link-row">'
+        '<bdi dir="ltr" class="ox-referral-url">%s</bdi>'
+        '<button type="button" class="ox-copy" data-copy="%s">%s</button></div></div>'
+    ) % (esc(T[lang]['link_label']), url, url, esc(T[lang]['copy_link']))
+    badge_html = '<span class="ox-badge ox-badge-icon" aria-hidden="true">%s</span>' % I[c['icon']]
+    lead = '<p class="ox-offer-lead">%s</p>' % esc(tr['summary'])
+    card_html = card(c['kind'], esc(tr['title']), points, steps, esc(tr['terms']), url,
+                     esc(T[lang]['open_offer']), badge_html, lang, None, extra,
+                     esc(offer['disclosure'][lang]), lead, esc(tr['eligibilityNote']))
     return (
         '<section class="ox-featured" aria-labelledby="cover-featured-h">\n'
         '    <div class="wrap">\n'
-        '      <article class="ox-featured-card">\n'
-        '        <div class="ox-featured-head"><div><p class="ox-kind">%s</p><h2 id="cover-featured-h">%s</h2></div>'
-        '<p class="ox-featured-value">%s</p></div>\n'
-        '        <p class="ox-featured-summary">%s</p>\n'
-        '        <ol class="ox-steps">%s</ol>\n'
-        '        <div class="ox-featured-link"><p class="ox-featured-label">%s</p>'
-        '<div class="ox-link-row"><bdi dir="ltr" class="ox-referral-url">%s</bdi>'
-        '<button type="button" class="ox-copy" data-copy="%s">%s</button></div></div>\n'
-        '        <p class="ox-terms"><b>%s</b> %s</p>\n'
-        '        <div class="ox-featured-foot"><a class="btn btn-primary" rel="sponsored noopener" target="_blank" href="%s">%s<span class="sr"> %s</span></a>'
-        '<p class="ox-fine"><span class="ox-tag">%s</span><span>%s</span><span>%s</span></p></div>\n'
-        '        <p class="ox-featured-disclosure"><b>%s</b> %s</p>\n'
-        '      </article>\n'
+        '      <h2 id="cover-featured-h" class="ox-featured-title">%s<span class="sr">: %s</span></h2>\n'
+        '      <div class="ox-pair ox-solo">%s</div>\n'
         '    </div>\n'
         '  </section>\n'
-    ) % (
-        T[lang]['new_offer'], esc(heading), esc(tr['valueLabel']), esc(tr['summary']), steps,
-        esc(T[lang]['link_label']), html.escape(offer['ctaUrl'], quote=True), url, esc(T[lang]['copy_link']),
-        m['terms'], esc(tr['terms']), url, esc(T[lang]['open_offer']), m['newtab'],
-        m['aff'], esc(checked), esc(tr['eligibilityNote']), m['disclose'], esc(offer['disclosure'][lang]),
-    )
+    ) % (esc(T[lang]['new_offer']), esc(tr['title']), card_html)
 
 
 def go_rise(lang, cls='btn btn-primary btn-lg'):

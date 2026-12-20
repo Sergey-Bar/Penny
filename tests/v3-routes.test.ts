@@ -691,7 +691,7 @@ describe("v3 API routes", () => {
     state.db = null;
     expect((await today(new Request("http://localhost/api/v3/today"))).status).toBe(503);
     state.db = {};
-    state.repo.listCategories.mockRejectedValue(new Error("down"));
+    state.repo.listCategoriesV3.mockRejectedValue(new Error("down"));
     expect((await categories(new Request("http://localhost/api/v3/categories"))).status).toBe(500);
   });
 
