@@ -21,9 +21,9 @@
       "license": "MIT"
     },
     "puppeteer": {
-      "version": "25.17.0",
-      "resolved": "https://registry.npmjs.org/puppeteer/-/puppeteer-25.17.0.tgz",
-      "integrity": "sha512-J+OQNlI7I6ZjHhF6Q8M+LgiUGldF7meer5EqMJBZMHgnFN3zcehOhpz/x0bYDEEvbEiXzKzmqSRP3QT+5accjQ==",
+      "version": "26.0.0",
+      "resolved": "https://registry.npmjs.org/puppeteer/-/puppeteer-26.0.0.tgz",
+      "integrity": "sha512-68uLqSYpk1DZ2sSjmlrmnPIACEbyRYSyuKOhl0pCFXcR49wZ5YzaAHBdBnUMwOGj4JBQZcuzWg0+Xz9MLy5F0w==",
       "license": "Apache-2.0",
       "allowInstallScript": true
     },

@@ -266,11 +266,11 @@ user input, and no non-breaking update removes them yet.
 `camoufox-js`, `playwright`, `glob` and `minimatch` out of the tree, and the four moderate
 advisories with them.
 
-Penny's direct `puppeteer` dependency is **25.17.0** (ESM-only). Both scraper libraries pin
+Penny's direct `puppeteer` dependency is **26.0.0** (ESM-only). Both scraper libraries pin
 `puppeteer@^24`, so npm installs **24.43.1 nested** under `israeli-bank-scrapers` and
 `israeli-pension-scrapers`; that nested copy owns `@puppeteer/browsers` and `extract-zip`. The
 earlier wording here said "the tree stays on 24", which contradicted `package.json` (H-04). A
-single version would require the scrapers to accept Puppeteer 25; `puppeteer-extra` (the pension
+single version would require the scrapers to accept Puppeteer 26; `puppeteer-extra` (the pension
 scraper) still patches Puppeteer internals through CommonJS `require`, so forcing it would put
 pension sync at risk for no reachable gain.
 
