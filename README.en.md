@@ -9,7 +9,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/Sergey-Bar/Penny/ci.yml?branch=main&style=flat-square&label=tests)](https://github.com/Sergey-Bar/Penny/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 
-[**Download**](https://github.com/Sergey-Bar/Penny/releases/latest) · [Try it in your browser](https://penny-finance-demo.onrender.com) · [Website](https://sergey-bar.github.io/Penny/en/) · [README בעברית](README.md)
+[**Download**](https://github.com/Sergey-Bar/Penny/releases/latest) · [Try it in your browser](https://penny-demo-wdzc.onrender.com) · [Website](https://sergey-bar.github.io/Penny/en/) · [README בעברית](README.md)
 
 ![Penny's home screen with a sample household](website/demo/en/home.webp)
 
@@ -55,7 +55,7 @@ Also: 25+ calculators (mortgage, tax credit points, rent vs. buy), household pro
 
 On Windows the app updates itself. The Windows installer is unsigned, so Windows may warn you on first launch; the steps are in [docs/install.md](docs/install.md).
 
-**Want a look first?** The [browser demo](https://penny-finance-demo.onrender.com) shows a made-up household with nothing to install. The same on your own machine: `npm run demo`.
+**Want a look first?** The [browser demo](https://penny-demo-wdzc.onrender.com) shows a made-up household with nothing to install. The same on your own machine: `npm run demo`.
 
 <details>
 <summary><b>Install with Docker (Windows, Mac, Linux)</b></summary>
