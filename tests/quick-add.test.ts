@@ -25,6 +25,15 @@ describe("parseAmount", () => {
     expect(parseAmount("12.345")).toBe(12.345);
     expect(quickAddInput({ amount: "-1.234,56", description: "x" }, TODAY).amount).toBe(1234.56);
   });
+  it("refuses a comma after a dot that does not group thousands", () => {
+    expect(parseAmount("1.23,45")).toBeNull();
+    expect(parseAmount("-12.5,50")).toBeNull();
+    expect(parseAmount("1.234,567")).toBeNull();
+    expect(quickAddInput({ amount: "1.23,45", description: "x" }, TODAY).amount).toBe("1.23,45");
+  });
+  it("refuses an amount that overflows to infinity", () => {
+    expect(parseAmount("9".repeat(400))).toBeNull();
+  });
 });
 
 describe("quickAddInput", () => {
