@@ -1,30 +1,23 @@
-import { NextResponse } from "next/server";
 import { revokeWorkspaceDevice } from "@penny/db";
-import { defineLegacyRoute } from "@/server/v3/http/define-route";
-import { requireV3Database, v3WorkspaceId } from "@/server/v3/db";
+import { ApiError } from "@/server/lib/api-error";
+import { defineRoute } from "@/server/v3/http/define-route";
 
 export const dynamic = "force-dynamic";
 
-export const DELETE = defineLegacyRoute(
-  "v3/devices/[id]",
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
-    const db = requireV3Database();
-    const { id } = await params;
+export const DELETE = defineRoute({
+  route: "v3/devices/[id]",
+  method: "DELETE",
+  roles: ["admin"],
+  requireIdempotencyKey: false,
+  handler: async ({ client, workspace, params, request }) => {
     const result = await revokeWorkspaceDevice(
-      db,
-      v3WorkspaceId(request),
-      id,
+      client,
+      workspace.workspaceId,
+      params.id,
       request.headers.get("x-penny-user"),
     );
-    if (result === "invalid") {
-      return NextResponse.json(
-        { error: "invalid device id", code: "bad_request" },
-        { status: 400 },
-      );
-    }
-    if (result === "not_found") {
-      return NextResponse.json({ error: "Unknown device", code: "not_found" }, { status: 404 });
-    }
-    return NextResponse.json({ success: true });
+    if (result === "invalid") throw new ApiError("invalid device id", 400, "bad_request");
+    if (result === "not_found") throw new ApiError("Unknown device", 404, "not_found");
+    return { success: true };
   },
-);
+});

@@ -108,6 +108,9 @@ export async function runIdempotent<T>(
   }
 
   const result = await fn();
+  // A validation/authorization/rate-limit response is not a completed mutation: never store it,
+  // so a later corrected retry with the same key is not answered from the error.
+  if (result.status >= 400) return { status: result.status, body: result.body, replayed: false };
   const serialized = JSON.stringify(result.body ?? null);
   const maxBytes = options.maxResponseBytes ?? DEFAULT_IDEMPOTENCY_MAX_BYTES;
   if (Buffer.byteLength(serialized, "utf8") > maxBytes) {

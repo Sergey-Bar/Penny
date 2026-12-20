@@ -174,6 +174,11 @@ describe("v3 route authorization matrix", () => {
 
   it("denies another workspace's member and body workspace spoofing", async () => {
     const accounts = await import("@/app/api/v3/accounts/route");
+    const missingWorkspace = await callRoute(accounts.GET, "/api/v3/accounts", {
+      headers: baseHeaders(tokens.admin, "999"),
+    });
+    expect(missingWorkspace.status).toBe(403);
+    expect(await readJson(missingWorkspace)).toMatchObject({ code: "workspace-access-denied" });
     const foreign = await callRoute(accounts.GET, "/api/v3/accounts", {
       headers: baseHeaders(tokens.foreign, "1"),
     });

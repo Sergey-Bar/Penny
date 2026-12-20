@@ -255,6 +255,7 @@ export async function listCategories(
   workspaceId: string,
 ): Promise<CategoryRow[]> {
   return inWorkspace(client, workspaceId, async (tx) => {
+    const offsetSql = filter.cursor ? "" : ` OFFSET ${offsetParam}`;
     const rows = await tx.all<{
       id: string;
       name: string;
@@ -367,8 +368,10 @@ export async function listTransactions(
     if (filter.from) add("t.date >= $?", filter.from);
     if (filter.to) add("t.date <= $?", filter.to);
     // A literal search: %, _ and \ in the user's text must not act as LIKE wildcards.
-    if (filter.search)
-      add("t.description ILIKE $? ESCAPE '\\'", `%${filter.search.replace(/[\\%_]/g, "\\$&")}%`);
+    if (filter.search) {
+      const escapedSearch = filter.search.replace(/[\\%_]/g, "\\$&");
+      add("t.description ILIKE $? ESCAPE '\\'", `%${escapedSearch}%`);
+    }
     if (filter.categoryId) add("t.category_id = $?", filter.categoryId);
     if (filter.kind) add("t.kind = $?", filter.kind);
     if (filter.owner) add("t.owner = $?", filter.owner);
@@ -422,7 +425,7 @@ export async function listTransactions(
          LEFT JOIN categories c ON c.workspace_id = t.workspace_id AND c.id = t.category_id
         WHERE ${pageWhereSql}
         ORDER BY t.date DESC, t.id DESC
-        LIMIT ${limitParam}${filter.cursor ? "" : ` OFFSET ${offsetParam}`}`,
+        LIMIT ${limitParam}${offsetSql}`,
       pageParams,
     );
     const total = await tx.get<{ n: string }>(

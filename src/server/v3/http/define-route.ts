@@ -157,8 +157,8 @@ function isResponse(value: unknown): value is Response {
  *   shared error handler map DomainError/DbError to stable envelopes (SQL text never escapes).
  */
 export function defineRoute<
-  TBody = undefined,
-  TQuery = undefined,
+  TBody = unknown,
+  TQuery = unknown,
   TParams = Record<string, string>,
   TResult = unknown,
 >(config: DefineRouteConfig<TBody, TQuery, TParams, TResult>): RouteHandler {
@@ -172,7 +172,10 @@ export function defineRoute<
     const startedAt = Date.now();
     const workspace = await resolveWorkspaceContext(req, {
       workspace: workspaceMode,
-      roles: config.roles ?? rolesForRoute(scope, method),
+      roles:
+        config.roles ??
+        rolesForRoute(scope, method) ??
+        (mutating ? (["admin", "editor"] as const) : undefined),
       allowDevice: config.allowDevice === true,
     });
     const requestId = workspace.requestId;
@@ -334,36 +337,6 @@ export function defineRoute<
       status: response.status,
       durationMs: Date.now() - startedAt,
     });
-    return response;
-  });
-}
-
-/**
- * Drop-in replacement for `handle(scope, fn)` on routes that are still on the migration baseline.
- * It enforces the shared workspace/principal gate, resolves roles if passed in `options`, strips
- * the JSON error leak, adds no-store, and keeps the handler's own parsing. Use defineRoute for new
- * code, which also parses Zod schemas and makes mutations idempotent.
- */
-export function defineLegacyRoute<A extends unknown[]>(
-  scope: string,
-  fn: (...args: A) => Response | Promise<Response>,
-  options: {
-    roles?: readonly WorkspaceRole[];
-    workspace?: "required" | "none";
-    allowDevice?: boolean;
-  } = {},
-): (...args: A) => Promise<Response> {
-  return handle(scope, async (...args) => {
-    const request = args[0] instanceof Request ? (args[0] as Request) : null;
-    if (request) {
-      await resolveWorkspaceContext(request, {
-        workspace: options.workspace ?? "required",
-        roles: options.roles ?? rolesForRoute(scope, request.method),
-        allowDevice: options.allowDevice === true,
-      });
-    }
-    const response = await fn(...args);
-    response.headers.set("Cache-Control", "no-store");
     return response;
   });
 }

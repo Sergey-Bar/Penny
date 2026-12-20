@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import {
-  CategoryError,
   deleteCategory,
   updateCategory,
   type BudgetMode,
@@ -8,37 +7,32 @@ import {
   type NeedType,
   type UpdateCategoryInput,
 } from "@penny/db";
-import { defineLegacyRoute } from "@/server/v3/http/define-route";
-import { v3Database, v3WorkspaceId } from "@/server/v3/db";
+import { ApiError } from "@/server/lib/api-error";
+import { defineRoute } from "@/server/v3/http/define-route";
+import { isNamedDomainError, type NamedDomainError } from "@/server/v3/http/errors";
 
 export const dynamic = "force-dynamic";
 
-const noDatabase = () =>
-  NextResponse.json(
-    { error: "PostgreSQL is not configured", code: "postgres_not_configured" },
-    { status: 503 },
+function failure(error: NamedDomainError): never {
+  throw new ApiError(
+    error.message,
+    error.code === "not-found" ? 404 : error.code === "duplicate-name" ? 409 : 400,
+    error.code,
+    error.children ? { children: error.children } : undefined,
   );
+}
 
-const failure = (error: CategoryError) =>
-  NextResponse.json(
-    {
-      error: error.message,
-      code: error.code,
-      ...(error.children ? { children: error.children } : {}),
-    },
-    { status: error.code === "not-found" ? 404 : error.code === "duplicate-name" ? 409 : 400 },
-  );
+const bad = (error: string): never => {
+  throw new ApiError(error, 400, "bad_request");
+};
 
-const bad = (error: string) => NextResponse.json({ error, code: "bad_request" }, { status: 400 });
-
-export const PATCH = defineLegacyRoute(
-  "v3/categories/[id]",
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
-    const db = v3Database();
-    if (!db) return noDatabase();
-    const id = Number((await params).id);
+export const PATCH = defineRoute({
+  route: "v3/categories/[id]",
+  method: "PATCH",
+  handler: async ({ client, workspace, params, body }) => {
+    const id = Number(params.id);
     if (!Number.isInteger(id)) return bad("invalid id");
-    const raw = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+    const raw = body as Record<string, unknown> | null;
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return bad("invalid body");
     const input: UpdateCategoryInput = {};
     if (raw.name !== undefined) {
@@ -84,29 +78,28 @@ export const PATCH = defineLegacyRoute(
       input.parentId = raw.parentId as number | null;
     }
     try {
-      return NextResponse.json(await updateCategory(db, v3WorkspaceId(request), id, input));
+      return await updateCategory(client, workspace.workspaceId, id, input);
     } catch (error) {
-      if (error instanceof CategoryError) return failure(error);
+      if (isNamedDomainError(error, "CategoryError")) failure(error);
       throw error;
     }
   },
-);
+});
 
-export const DELETE = defineLegacyRoute(
-  "v3/categories/[id]",
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
-    const db = v3Database();
-    if (!db) return noDatabase();
-    const id = Number((await params).id);
+export const DELETE = defineRoute({
+  route: "v3/categories/[id]",
+  method: "DELETE",
+  handler: async ({ client, workspace, params }) => {
+    const id = Number(params.id);
     if (!Number.isInteger(id)) return bad("invalid id");
     try {
-      const result = await deleteCategory(db, v3WorkspaceId(request), id);
+      const result = await deleteCategory(client, workspace.workspaceId, id);
       if (result.ok)
-        return NextResponse.json({
+        return {
           success: true,
           deletedCategoryId: result.deletedCategoryId,
           unassignedTransactionCount: result.unassignedTransactionCount,
-        });
+        };
       if (result.reason === "has-children")
         return NextResponse.json(
           {
@@ -116,10 +109,10 @@ export const DELETE = defineLegacyRoute(
           },
           { status: 409 },
         );
-      return NextResponse.json({ error: "not found" }, { status: 404 });
+      throw new ApiError("not found", 404, "not-found");
     } catch (error) {
-      if (error instanceof CategoryError) return failure(error);
+      if (isNamedDomainError(error, "CategoryError")) failure(error);
       throw error;
     }
   },
-);
+});

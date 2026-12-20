@@ -1,33 +1,32 @@
-import { NextResponse } from "next/server";
 import { listWorkspaceDevices, pairWorkspaceDevice } from "@penny/db";
-import { defineLegacyRoute } from "@/server/v3/http/define-route";
-import { requireV3Database, v3WorkspaceId } from "@/server/v3/db";
+import { ApiError } from "@/server/lib/api-error";
+import { defineRoute } from "@/server/v3/http/define-route";
 
 export const dynamic = "force-dynamic";
 
-export const GET = defineLegacyRoute("v3/devices", async (request: Request) => {
-  const db = requireV3Database();
-  const devices = await listWorkspaceDevices(db, v3WorkspaceId(request));
-  return NextResponse.json({ devices });
+export const GET = defineRoute({
+  route: "v3/devices",
+  method: "GET",
+  roles: ["admin"],
+  handler: async ({ client, workspace }) => ({
+    devices: await listWorkspaceDevices(client, workspace.workspaceId),
+  }),
 });
 
-export const POST = defineLegacyRoute("v3/devices", async (request: Request) => {
-  const db = requireV3Database();
-  const body = await request.json().catch(() => null);
-  const paired = await pairWorkspaceDevice(
-    db,
-    v3WorkspaceId(request),
-    body,
-    request.headers.get("x-penny-user"),
-  );
-  if (!paired.ok) {
-    return NextResponse.json(
-      { error: "name and a valid platform are required", code: "bad_request" },
-      { status: 400 },
+export const POST = defineRoute({
+  route: "v3/devices",
+  method: "POST",
+  roles: ["admin"],
+  requireIdempotencyKey: false,
+  handler: async ({ client, workspace, body, request }) => {
+    const paired = await pairWorkspaceDevice(
+      client,
+      workspace.workspaceId,
+      body,
+      request.headers.get("x-penny-user"),
     );
-  }
-  return NextResponse.json(
-    { deviceId: paired.deviceId, token: paired.token, expiresAt: paired.expiresAt },
-    { headers: { "cache-control": "no-store" } },
-  );
+    if (!paired.ok)
+      throw new ApiError("name and a valid platform are required", 400, "bad_request");
+    return { deviceId: paired.deviceId, token: paired.token, expiresAt: paired.expiresAt };
+  },
 });

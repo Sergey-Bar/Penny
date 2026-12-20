@@ -1,6 +1,16 @@
 import crypto from "node:crypto";
 import { DomainError } from "../runtime/errors";
 import { consumeRateLimit } from "../runtime/rate-limit";
+import {
+  generateRecoveryCodes,
+  generateTotpSecret,
+  hashRecoveryCode,
+  normalizeRecoveryCode,
+  otpauthUrl,
+  packTotpSecret,
+  unpackTotpSecret,
+  verifyTotp,
+} from "./totp";
 import type { SqlClient } from "../runtime/types";
 
 export const USER_COOKIE = "penny-user";
@@ -208,6 +218,8 @@ export async function platformMembershipRole(
 ): Promise<MembershipRole | null> {
   const workspace = String(workspaceId);
   if (!/^\d+$/.test(workspace)) return null;
+  const exists = await client.get("SELECT 1 FROM workspaces WHERE id = $1", [workspace]);
+  if (!exists) return null;
   if (user.isAdmin) return "admin";
   const row = await client.get<{ role: "viewer" | "editor" }>(
     "SELECT role FROM workspace_members WHERE user_id = $1 AND workspace_id = $2",
@@ -393,4 +405,318 @@ export async function consumeTwoFactorChallengeRow(
     digest(challenge),
   ]);
   return { userId: Number(row.user_id), ip: row.ip };
+}
+
+export async function checkPlatformPassword(
+  client: SqlClient,
+  userId: number,
+  password: unknown,
+): Promise<boolean> {
+  if (typeof password !== "string" || password.length > 200) return false;
+  const row = await client.get<{ hash: string }>(
+    "SELECT password_hash AS hash FROM app_users WHERE id = $1 AND disabled = false",
+    [userId],
+  );
+  return row ? verifyPassword(password, row.hash) : false;
+}
+
+export interface PlatformTwoFactorStatus {
+  enabled: boolean;
+  recoveryCodesLeft: number;
+  enabledAt: string | null;
+}
+
+function recoveryHashes(stored: string | null): string[] {
+  try {
+    const parsed = JSON.parse(stored ?? "[]") as unknown;
+    return Array.isArray(parsed)
+      ? parsed.filter((value): value is string => typeof value === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function platformTwoFactorStatus(
+  client: SqlClient,
+  userId: number,
+): Promise<PlatformTwoFactorStatus> {
+  const row = await client.get<{
+    totp_enabled: boolean;
+    totp_recovery: string | null;
+    totp_enabled_at: Date | string | null;
+  }>("SELECT totp_enabled, totp_recovery, totp_enabled_at FROM app_users WHERE id = $1", [userId]);
+  const enabled = row?.totp_enabled === true;
+  return {
+    enabled,
+    recoveryCodesLeft: enabled ? recoveryHashes(row?.totp_recovery ?? null).length : 0,
+    enabledAt: enabled
+      ? row?.totp_enabled_at instanceof Date
+        ? row.totp_enabled_at.toISOString()
+        : (row?.totp_enabled_at ?? null)
+      : null,
+  };
+}
+
+export interface PlatformTwoFactorSetup {
+  secret: string;
+  otpauthUrl: string;
+  recoveryCodes: string[];
+}
+
+/** Prepares a secret and recovery codes without enabling anything; the secret is encrypted. */
+export async function setupPlatformTwoFactor(
+  client: SqlClient,
+  userId: number,
+  username: string,
+  key: Buffer,
+): Promise<PlatformTwoFactorSetup> {
+  const secret = generateTotpSecret();
+  const recoveryCodes = generateRecoveryCodes();
+  await client.query(
+    `UPDATE app_users SET totp_secret = $1, totp_enabled = false, totp_last_step = NULL,
+       totp_recovery = $2, totp_enabled_at = NULL WHERE id = $3`,
+    [packTotpSecret(secret, key), JSON.stringify(recoveryCodes.map(hashRecoveryCode)), userId],
+  );
+  return { secret, otpauthUrl: otpauthUrl("Penny", username, secret), recoveryCodes };
+}
+
+export async function enablePlatformTwoFactor(
+  client: SqlClient,
+  userId: number,
+  code: string,
+  key: Buffer,
+): Promise<boolean> {
+  const row = await client.get<{ totp_secret: string | null }>(
+    "SELECT totp_secret FROM app_users WHERE id = $1 AND disabled = false",
+    [userId],
+  );
+  if (!row?.totp_secret) return false;
+  let step: number | null = null;
+  try {
+    step = verifyTotp(unpackTotpSecret(row.totp_secret, key), code);
+  } catch {
+    step = null;
+  }
+  if (step === null) return false;
+  await client.query(
+    `UPDATE app_users SET totp_enabled = true, totp_last_step = NULL,
+       totp_enabled_at = now() WHERE id = $1`,
+    [userId],
+  );
+  return true;
+}
+
+export async function disablePlatformTwoFactor(client: SqlClient, userId: number): Promise<void> {
+  await client.query(
+    `UPDATE app_users SET totp_secret = NULL, totp_enabled = false, totp_last_step = NULL,
+       totp_recovery = NULL, totp_enabled_at = NULL WHERE id = $1`,
+    [userId],
+  );
+}
+
+export type PlatformSecondFactorResult = "totp" | "recovery" | "invalid";
+
+/** Checks a TOTP code (rejecting replay of the last step) or consumes one recovery code. */
+export async function verifyPlatformSecondFactor(
+  client: SqlClient,
+  userId: number,
+  code: string,
+  key: Buffer,
+  nowMs = Date.now(),
+): Promise<PlatformSecondFactorResult> {
+  const row = await client.get<{
+    totp_secret: string | null;
+    totp_enabled: boolean;
+    totp_last_step: number | null;
+    totp_recovery: string | null;
+  }>(
+    "SELECT totp_secret, totp_enabled, totp_last_step, totp_recovery FROM app_users WHERE id = $1 AND disabled = false",
+    [userId],
+  );
+  if (!row?.totp_secret || row.totp_enabled !== true) return "invalid";
+  let step: number | null = null;
+  try {
+    step = verifyTotp(unpackTotpSecret(row.totp_secret, key), code, nowMs);
+  } catch {
+    step = null;
+  }
+  if (step !== null && (row.totp_last_step == null || step > row.totp_last_step)) {
+    await client.query("UPDATE app_users SET totp_last_step = $2 WHERE id = $1", [userId, step]);
+    return "totp";
+  }
+  if (normalizeRecoveryCode(code).length < 8) return "invalid";
+  const hashes = recoveryHashes(row.totp_recovery);
+  const match = hashes.indexOf(hashRecoveryCode(code));
+  if (match < 0) return "invalid";
+  hashes.splice(match, 1);
+  await client.query("UPDATE app_users SET totp_recovery = $2 WHERE id = $1", [
+    userId,
+    JSON.stringify(hashes),
+  ]);
+  return "recovery";
+}
+
+export interface PlatformChallengeOutcome {
+  userId: number;
+  username: string;
+  ip: string | null;
+}
+
+/**
+ * Consumes a two-factor login challenge after checking the code. Five failures invalidate the
+ * challenge and block the account for fifteen minutes; a success removes the challenge.
+ */
+export async function consumePlatformTwoFactorChallenge(
+  client: SqlClient,
+  challenge: string,
+  code: string,
+  key: Buffer,
+  nowMs = Date.now(),
+): Promise<PlatformChallengeOutcome | null> {
+  if (!/^[0-9a-f]{64}$/.test(challenge)) return null;
+  return client.transaction(async (tx) => {
+    const row = await tx.get<{
+      user_id: string;
+      ip: string | null;
+      attempts: number;
+      username: string;
+    }>(
+      `SELECT c.user_id::text AS user_id, c.ip, c.attempts, u.username
+         FROM two_factor_challenges c JOIN app_users u ON u.id = c.user_id
+        WHERE c.token_hash = $1 AND c.expires_at > now() AND u.disabled = false`,
+      [digest(challenge)],
+    );
+    if (!row) return null;
+    const userId = Number(row.user_id);
+    const result = await verifyPlatformSecondFactor(tx, userId, code, key, nowMs);
+    if (result === "invalid") {
+      const attempts = row.attempts + 1;
+      if (attempts >= 5) {
+        await tx.query("DELETE FROM two_factor_challenges WHERE token_hash = $1", [
+          digest(challenge),
+        ]);
+        const blockedUntil = Math.floor(nowMs / 1000) + 15 * 60;
+        await tx.query(
+          `INSERT INTO access_attempts (username, failures, blocked_until) VALUES ($1, 5, $2)
+           ON CONFLICT (username) DO UPDATE SET failures = 5, blocked_until = EXCLUDED.blocked_until`,
+          [row.username.toLowerCase(), blockedUntil],
+        );
+        await tx.query("INSERT INTO access_audit (user_id, action) VALUES ($1, '2fa-locked')", [
+          userId,
+        ]);
+      } else {
+        await tx.query("UPDATE two_factor_challenges SET attempts = $2 WHERE token_hash = $1", [
+          digest(challenge),
+          attempts,
+        ]);
+        await tx.query("INSERT INTO access_audit (user_id, action) VALUES ($1, '2fa-failed')", [
+          userId,
+        ]);
+      }
+      return null;
+    }
+    await tx.query("DELETE FROM two_factor_challenges WHERE token_hash = $1", [digest(challenge)]);
+    return { userId, username: row.username, ip: row.ip };
+  });
+}
+
+export async function listPlatformUsers(
+  client: SqlClient,
+): Promise<
+  Array<{ id: number; name: string; username: string; isAdmin: boolean; disabled: boolean }>
+> {
+  const rows = await client.all<{
+    id: string;
+    name: string;
+    username: string;
+    is_admin: boolean;
+    disabled: boolean;
+  }>("SELECT id::text AS id, name, username, is_admin, disabled FROM app_users ORDER BY id");
+  return rows.map((row) => ({
+    id: Number(row.id),
+    name: row.name,
+    username: row.username,
+    isAdmin: row.is_admin === true,
+    disabled: row.disabled === true,
+  }));
+}
+
+export async function listPlatformMembers(
+  client: SqlClient,
+): Promise<Array<{ userId: number; workspaceId: number; role: string }>> {
+  const rows = await client.all<{ user_id: string; workspace_id: string; role: string }>(
+    "SELECT user_id::text AS user_id, workspace_id::text AS workspace_id, role FROM workspace_members ORDER BY workspace_id, user_id",
+  );
+  return rows.map((row) => ({
+    userId: Number(row.user_id),
+    workspaceId: Number(row.workspace_id),
+    role: row.role,
+  }));
+}
+
+export async function listPlatformAccessAudit(client: SqlClient): Promise<
+  Array<{
+    id: number;
+    name: string | null;
+    action: string;
+    workspaceId: number | null;
+    createdAt: string;
+  }>
+> {
+  const rows = await client.all<{
+    id: string;
+    name: string | null;
+    action: string;
+    workspace_id: string | null;
+    created_at: Date | string;
+  }>(
+    `SELECT a.id::text AS id, u.name, a.action, a.workspace_id::text AS workspace_id, a.created_at
+       FROM access_audit a LEFT JOIN app_users u ON u.id = a.user_id
+      ORDER BY a.id DESC LIMIT 30`,
+  );
+  return rows.map((row) => ({
+    id: Number(row.id),
+    name: row.name,
+    action: row.action,
+    workspaceId: row.workspace_id === null ? null : Number(row.workspace_id),
+    createdAt:
+      row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
+  }));
+}
+
+export async function recordAccessAudit(
+  client: SqlClient,
+  input: { userId?: number | null; action: string; workspaceId?: number | null },
+): Promise<void> {
+  await client.query(
+    "INSERT INTO access_audit (user_id, action, workspace_id) VALUES ($1, $2, $3)",
+    [
+      input.userId ?? null,
+      input.action,
+      input.workspaceId == null ? null : String(input.workspaceId),
+    ],
+  );
+}
+
+export async function getPlatformUserForAdminChange(
+  client: SqlClient,
+  userId: number,
+): Promise<{ id: number; isAdmin: boolean } | null> {
+  const row = await client.get<{ id: string; is_admin: boolean }>(
+    "SELECT id::text AS id, is_admin FROM app_users WHERE id = $1",
+    [userId],
+  );
+  return row ? { id: Number(row.id), isAdmin: row.is_admin === true } : null;
+}
+
+export async function setPlatformMembership(
+  client: SqlClient,
+  input: { userId: number; workspaceId: number; role: "viewer" | "editor" | "none" },
+): Promise<void> {
+  if (input.role === "none") {
+    await removeWorkspaceMember(client, input.userId, input.workspaceId);
+  } else {
+    await addWorkspaceMember(client, input.userId, input.workspaceId, input.role);
+  }
 }

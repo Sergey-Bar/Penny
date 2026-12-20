@@ -1794,24 +1794,6 @@ for (const [lang, t] of Object.entries(LANGS)) {
       `</ul></section>`
     );
   }).join("");
-  const calcQuestions =
-    lang === "he"
-      ? [
-          ["debt", "אני במינוס"],
-          ["mortgage", "אני קונה דירה"],
-          ["fire", "אני רוצה לפרוש"],
-          ["net", "כמה נטו מהברוטו?"],
-          ["severance", "אני מחליף עבודה"],
-          ["annuity", "אני לפני פרישה"],
-        ]
-      : [
-          ["debt", "I am overdrawn"],
-          ["mortgage", "I am buying a home"],
-          ["fire", "I want to retire"],
-          ["net", "Net from gross?"],
-          ["severance", "I am changing jobs"],
-          ["annuity", "I am near retirement"],
-        ];
   const calcPage = () => {
     const live = CALCULATORS.filter((c) => c.interactive).length;
     const meta = `      <p class="dx-meta calc-meta"><span>${CALCULATORS.length} ${calc.total}</span><span>${live} ${calc.liveCount}</span><span>${calc.disclaimer}</span></p>\n`;
@@ -1820,7 +1802,6 @@ for (const [lang, t] of Object.entries(LANGS)) {
       `  <section class="calc-search-band" id="calc-search"><div class="wrap"><label class="calc-search"><span class="sr">${calc.searchAria}</span><input type="search" data-calc-search data-empty="${calc.noResults}" placeholder="${calc.searchHint}" autocomplete="off" aria-controls="calc-index-groups" aria-describedby="calc-status"></label><p class="calc-status" id="calc-status" data-calc-status data-results-label="${calc.count}" aria-live="polite"></p></div></section>\n` +
       `  <section class="wrap calc-home" data-calc-home aria-labelledby="calc-grid-title">\n    <h2 class="sr" id="calc-grid-title" tabindex="-1">${calc.allCalcs}</h2>\n    <div id="calc-index-groups" data-calc-groups class="calc-groups">${calcIndex}</div>\n    <p class="calc-empty" data-calc-empty hidden>${calc.noResults}</p>\n  </section>\n` +
       `  <div class="wrap calc-workspace" data-calc-workspace>\n    <div class="calc-stage" data-calc-stage data-never="${calc.never}" data-over100="${calc.over100}" data-buy-cheaper="${calc.buyCheaper}" data-lease-cheaper="${calc.leaseCheaper}" data-default-note="${calc.defaultNote}">${CALCULATORS.map((c) => calcPanel(c)).join("")}</div>\n  </div>\n` +
-      `  <section class="calc-choose"><div class="wrap"><div class="dx-group-head"><h2>${calc.choose}</h2><p>${calc.chooseLead}</p></div><div class="calc-questions">${calcQuestions.map(([id, q]) => `<button type="button" data-calc-target="${id}">${q}</button>`).join("")}</div></div></section>\n` +
       endBand([["docs.html", t.docs.hub]]) +
       `<script type="module" src="${t.up}assets/site-calculators.js?v=2"></script>\n`
     );

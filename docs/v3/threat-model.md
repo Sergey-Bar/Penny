@@ -151,8 +151,9 @@ adds its threat and test here before it ships.
 - **TLS and secrets**: no key or connection string is logged, returned in errors, or put in metric
   labels. Logs and metrics redact tokens, passwords, emails, card/ID numbers and bank secrets
   (`src/server/lib/redact.ts`); readiness and error envelopes pass through the same allowlist.
-- **Platform sessions in PostgreSQL**: users, sessions (`sha256(token)`), memberships, audit rows
-  and two-factor challenges live in PostgreSQL (`packages/db/src/auth/platform.ts`). Passwords use
+- **Platform sessions in PostgreSQL**: users, sessions (`sha256(token)`), memberships, audit rows,
+  two-factor challenges and encrypted TOTP secrets live in PostgreSQL (`packages/db/src/auth/platform.ts`),
+  and the proxy/access route use them when `PENNY_V3=1` instead of opening SQLite. Passwords use
   scrypt with per-user salt, constant-time comparison and cost upgrade; failed logins are blocked
   per username (5/15 min) and per IP (10/15 min) and are also token-bucket limited in PostgreSQL
   (`auth:user` 20/15 min, `auth:ip` 60/15 min). Session revocation on password/role change is

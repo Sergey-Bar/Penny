@@ -1,34 +1,24 @@
-import { NextResponse } from "next/server";
 import { getCategoryDetail } from "@penny/db";
-import { defineLegacyRoute } from "@/server/v3/http/define-route";
-import { v3Database, v3WorkspaceId } from "@/server/v3/db";
+import { ApiError } from "@/server/lib/api-error";
+import { defineRoute } from "@/server/v3/http/define-route";
 
 export const dynamic = "force-dynamic";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-export const GET = defineLegacyRoute(
-  "v3/categories/[id]/detail",
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
-    const db = v3Database();
-    if (!db)
-      return NextResponse.json(
-        { error: "PostgreSQL is not configured", code: "postgres_not_configured" },
-        { status: 503 },
-      );
-    const id = Number((await params).id);
-    if (!Number.isFinite(id))
-      return NextResponse.json({ error: "invalid id", code: "bad_request" }, { status: 400 });
+export const GET = defineRoute({
+  route: "v3/categories/[id]/detail",
+  method: "GET",
+  handler: async ({ client, workspace, params, request }) => {
+    const id = Number(params.id);
+    if (!Number.isFinite(id)) throw new ApiError("invalid id", 400, "bad_request");
     const { searchParams } = new URL(request.url);
     const from = searchParams.get("from") ?? undefined;
     const to = searchParams.get("to") ?? undefined;
     if ((from !== undefined && !ISO_DATE.test(from)) || (to !== undefined && !ISO_DATE.test(to)))
-      return NextResponse.json(
-        { error: "from and to must be YYYY-MM-DD", code: "bad_request" },
-        { status: 400 },
-      );
-    const detail = await getCategoryDetail(db, v3WorkspaceId(request), id, { from, to });
-    if (!detail) return NextResponse.json({ error: "not found" }, { status: 404 });
-    return NextResponse.json(detail);
+      throw new ApiError("from and to must be YYYY-MM-DD", 400, "bad_request");
+    const detail = await getCategoryDetail(client, workspace.workspaceId, id, { from, to });
+    if (!detail) throw new ApiError("not found", 404, "not_found");
+    return detail;
   },
-);
+});

@@ -18,7 +18,6 @@
     "packages/db/src/repositories/transaction-summary.ts": 6
   },
   "sqlInterpolation": {
-    "packages/db/src/repositories/category-detail.ts": 1,
     "packages/db/src/repositories/core.ts": 1
   },
   "unroutedRoutes": [],
