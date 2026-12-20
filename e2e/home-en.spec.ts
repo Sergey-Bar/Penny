@@ -19,7 +19,7 @@ const TYPES: Record<string, string> = {
   ".json": "application/json",
 };
 const PAGE = "/en/";
-const DEMO_URL = "https://penny-finance-demo.vercel.app/";
+const DEMO_URL = "https://penny-finance-demo.onrender.com/";
 const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
   "base64",

@@ -11,7 +11,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/Sergey-Bar/Penny/ci.yml?branch=main&style=flat-square&label=tests)](https://github.com/Sergey-Bar/Penny/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 
-[**הורדה**](https://github.com/Sergey-Bar/Penny/releases/latest) · [לנסות בדפדפן](https://penny-finance-demo.vercel.app) · [אתר](https://sergey-bar.github.io/Penny/) · [English README](README.en.md)
+[**הורדה**](https://github.com/Sergey-Bar/Penny/releases/latest) · [לנסות בדפדפן](https://penny-finance-demo.onrender.com) · [אתר](https://sergey-bar.github.io/Penny/) · [English README](README.en.md)
 
 ![מסך הבית של Penny עם משק בית לדוגמה](website/demo/he/home.webp)
 
@@ -56,7 +56,7 @@ Penny היא אפליקציית ניהול כספים למשקי בית בישר
 
 ב-Windows האפליקציה מתעדכנת לבד. מתקין ה-Windows אינו חתום, ולכן Windows עשוי להזהיר בהפעלה הראשונה. ההוראות לכך ב-[docs/install.md](docs/install.md).
 
-**רוצים קודם להתרשם?** [הדמו בדפדפן](https://penny-finance-demo.vercel.app) מראה משק בית בדוי, בלי להתקין כלום. אותו דבר על המחשב שלכם: `npm run demo`.
+**רוצים קודם להתרשם?** [הדמו בדפדפן](https://penny-finance-demo.onrender.com) מראה משק בית בדוי, בלי להתקין כלום. אותו דבר על המחשב שלכם: `npm run demo`.
 
 <details>
 <summary><b>התקנה עם Docker (Windows, Mac, לינוקס)</b></summary>
