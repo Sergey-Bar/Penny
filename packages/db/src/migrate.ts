@@ -56,7 +56,10 @@ async function ensureRegistry(client: SqlClient): Promise<void> {
 }
 
 export async function appliedMigrations(client: SqlClient): Promise<AppliedMigration[]> {
-  await ensureRegistry(client);
+  const exists = await client.get<{ table: string | null }>(
+    "SELECT to_regclass('public._migrations')::text AS table",
+  );
+  if (!exists?.table) return [];
   return client
     .all<{ name: string; checksum: string; applied_at: Date | string }>(
       "SELECT name, checksum, applied_at FROM _migrations ORDER BY name",
@@ -74,10 +77,13 @@ export async function appliedMigrations(client: SqlClient): Promise<AppliedMigra
 export interface RunMigrationsResult {
   applied: string[];
   skipped: string[];
+  /** Non-transactional files (CREATE INDEX CONCURRENTLY) applied through the session path. */
+  nonTransactional?: string[];
 }
 
 /** Any constant shared by every Penny process; it serialises migration runs across them. */
 const MIGRATION_LOCK = 724_031_001;
+const DEFAULT_LOCK_TIMEOUT_MS = 5_000;
 
 /**
  * A file's statements without its own top-level BEGIN; and COMMIT;, so the runner can apply it and
@@ -89,76 +95,170 @@ export function migrationBody(file: MigrationFile): string {
   // A PL/pgSQL "BEGIN" opens a block, not a transaction; only a bare "BEGIN;" line counts.
   if (!begins.length && !commits.length) return file.sql;
   if (begins.length !== 1 || commits.length !== 1)
-    throw new Error(`[db] Migration ${file.name} must have exactly one BEGIN; and one COMMIT; line`);
+    throw new Error(
+      `[db] Migration ${file.name} must have exactly one BEGIN; and one COMMIT; line`,
+    );
   return file.sql.replace(/^\s*BEGIN\s*;\s*$/im, "").replace(/^\s*COMMIT\s*;\s*$/im, "");
+}
+
+/**
+ * A migration that runs `CREATE INDEX CONCURRENTLY` cannot sit inside a transaction. It opts in
+ * with a `-- @penny:non-transactional` line in the first comment block. The runner holds the
+ * session advisory lock for the whole file and records it only after every statement succeeded;
+ * each statement must therefore be idempotent (IF NOT EXISTS), because a failed concurrent index
+ * build leaves an INVALID index behind that an operator drops before rerunning.
+ */
+function isNonTransactionalMigration(file: MigrationFile): boolean {
+  return /^\s*--\s*@penny:non-transactional\s*$/m.test(file.sql);
+}
+
+/** Optional `-- @penny:lock-timeout 250` (milliseconds) for long backfills. */
+function migrationLockTimeoutMs(file: MigrationFile): number | null {
+  const match = /^\s*--\s*@penny:lock-timeout\s+(\d+)\s*$/m.exec(file.sql);
+  if (!match) return null;
+  const value = Number(match[1]);
+  return Number.isInteger(value) && value >= 0 ? value : null;
+}
+
+/** Changes inside an existing migration are never re-applied; messages name the cause. */
+function changedMigrationError(name: string, applied: string, current: string): Error {
+  return new Error(
+    `[db] Applied migration ${name} changed (${applied} -> ${current}); ` +
+      "add a new migration instead of editing history",
+  );
 }
 
 /**
  * Applies the Postgres migration set. A file is identified by name and checksum; a changed applied
  * file fails instead of being silently re-run, and a database with migrations this build does not
- * know (written by a newer version) is refused. Each file runs in one transaction with its
- * _migrations row, under an advisory lock, so a crash cannot leave it applied but unrecorded and two
- * starting processes cannot both apply it.
+ * know (written by a newer version) is refused. Each transactional file runs in one transaction
+ * with its _migrations row, under an advisory lock, so a crash cannot leave it applied but
+ * unrecorded and two starting processes cannot both apply it. A failure caused by an earlier
+ * migration being absent reports the SQLSTATE and the migration name so the operator can fix
+ * dependencies instead of guessing.
  */
 export async function runPostgresMigrations(
   client: SqlClient,
-  options: { dir?: string } = {},
+  options: { dir?: string; lockTimeoutMs?: number } = {},
 ): Promise<RunMigrationsResult> {
   const files = readMigrations(options.dir);
+  await ensureRegistry(client);
   const current = new Map((await appliedMigrations(client)).map((row) => [row.name, row.checksum]));
   const applied: string[] = [];
   const skipped: string[] = [];
+  const nonTransactional: string[] = [];
   const known = new Set(files.map((file) => file.name));
   const unknown = [...current.keys()].filter((name) => !known.has(name));
   if (unknown.length)
     throw new Error(
       `[db] The database has migrations this version does not know (${unknown.join(", ")}); ` +
-        "it was opened by a newer version. Update the app instead of running an older one.",
+        "it was opened by a newer version of the application. Update the app instead of running an older one.",
     );
+
+  const defaultLockTimeout = options.lockTimeoutMs ?? DEFAULT_LOCK_TIMEOUT_MS;
 
   for (const file of files) {
     const existing = current.get(file.name);
     if (existing) {
       if (existing !== file.checksum) {
-        throw new Error(
-          `[db] Applied migration ${file.name} changed (${existing} -> ${file.checksum}); ` +
-            "add a new migration instead of editing history",
-        );
+        throw changedMigrationError(file.name, existing, file.checksum);
       }
       skipped.push(file.name);
       continue;
     }
 
+    if (isNonTransactionalMigration(file)) {
+      const begins = file.sql.match(/^\s*BEGIN\s*;\s*$/gim) ?? [];
+      if (begins.length)
+        throw new Error(
+          `[db] Migration ${file.name} is marked non-transactional but contains a BEGIN; line`,
+        );
+      const ran = await runNonTransactional(client, file);
+      (ran ? applied : skipped).push(file.name);
+      if (ran) nonTransactional.push(file.name);
+      continue;
+    }
+
     const body = migrationBody(file);
-    const ran = await client.transaction(async (tx) => {
-      await tx.query("SELECT pg_advisory_xact_lock($1)", [MIGRATION_LOCK]);
-      // Another process may have applied this file while we waited for the lock.
-      if (await tx.get("SELECT 1 AS done FROM _migrations WHERE name = $1", [file.name])) return false;
-      await tx.query(body);
-      await tx.query("INSERT INTO _migrations (name, checksum) VALUES ($1, $2)", [
+    const lockTimeout = migrationLockTimeoutMs(file) ?? defaultLockTimeout;
+    try {
+      const ran = await client.transaction(async (tx) => {
+        await tx.query("SELECT pg_advisory_xact_lock($1)", [MIGRATION_LOCK]);
+        // Another process may have applied this file while we waited for the lock.
+        if (await tx.get("SELECT 1 AS done FROM _migrations WHERE name = $1", [file.name]))
+          return false;
+        await tx.query("SELECT set_config('lock_timeout', $1, true)", [`${lockTimeout}ms`]);
+        await tx.query(body);
+        await tx.query("INSERT INTO _migrations (name, checksum) VALUES ($1, $2)", [
+          file.name,
+          file.checksum,
+        ]);
+        return true;
+      });
+      (ran ? applied : skipped).push(file.name);
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        /relation .* does not exist|does not exist/i.test(error.message)
+      ) {
+        throw new Error(
+          `[db] Migration ${file.name} failed because a dependency is missing: ${error.message}. ` +
+            "Apply the earlier migrations first; this looks like a dependent migration, not a changed one.",
+          { cause: error },
+        );
+      }
+      throw error;
+    }
+  }
+
+  return { applied, skipped, nonTransactional };
+}
+
+async function runNonTransactional(client: SqlClient, file: MigrationFile): Promise<boolean> {
+  const run = async (session: SqlClient): Promise<boolean> => {
+    await session.query("SELECT pg_advisory_lock($1)", [MIGRATION_LOCK]);
+    try {
+      if (await session.get("SELECT 1 AS done FROM _migrations WHERE name = $1", [file.name]))
+        return false;
+      await session.query(file.sql);
+      await session.query("INSERT INTO _migrations (name, checksum) VALUES ($1, $2)", [
         file.name,
         file.checksum,
       ]);
       return true;
-    });
-    (ran ? applied : skipped).push(file.name);
-  }
-
-  return { applied, skipped };
+    } finally {
+      try {
+        await session.query("SELECT pg_advisory_unlock($1)", [MIGRATION_LOCK]);
+      } catch {
+        // The session is released and the lock disappears with it.
+      }
+    }
+  };
+  if (client.session) return client.session(run);
+  // A test double without session support falls back to one transaction; production clients pin a
+  // connection through PgSqlClient.session.
+  return run(client);
 }
 
 export async function checkPostgresMigrations(
   client: SqlClient,
   options: { dir?: string } = {},
-): Promise<{ ok: boolean; pending: string[]; changed: string[] }> {
+): Promise<{ ok: boolean; pending: string[]; changed: string[]; unknown: string[] }> {
   const files = readMigrations(options.dir);
   const current = new Map((await appliedMigrations(client)).map((row) => [row.name, row.checksum]));
   const pending: string[] = [];
   const changed: string[] = [];
+  const known = new Set(files.map((file) => file.name));
+  const unknown = [...current.keys()].filter((name) => !known.has(name));
   for (const file of files) {
     const existing = current.get(file.name);
     if (!existing) pending.push(file.name);
     else if (existing !== file.checksum) changed.push(file.name);
   }
-  return { ok: pending.length === 0 && changed.length === 0, pending, changed };
+  return {
+    ok: pending.length === 0 && changed.length === 0 && unknown.length === 0,
+    pending,
+    changed,
+    unknown,
+  };
 }

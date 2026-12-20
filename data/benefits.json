@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-06",
+  "updatedAt": "2026-12-19",
   "offers": [
     {
       "id": "onezero-bank",
@@ -356,6 +356,79 @@
         "estimatedValue": 300
       },
       "sortValue": 50
+    },
+    {
+      "id": "cover-referral",
+      "category": "everyday",
+      "partner": "Cover",
+      "eligibility": {
+        "newCustomerOnly": false,
+        "minDeposit": null,
+        "minMonthlyTransfer": null,
+        "minActivityDays": null,
+        "requiresCode": null,
+        "earlyClosurePenalty": false
+      },
+      "ctaUrl": "https://my.coverai.co.il/he/home/?fnd=H0cKeC",
+      "termsUrl": "https://www.cover.co.il/",
+      "sourceUrl": "https://www.cover.co.il/",
+      "validFrom": "2026-12-19",
+      "validUntil": null,
+      "lastVerified": "2026-12-19",
+      "affiliate": true,
+      "featured": true,
+      "referralLink": true,
+      "compensation": null,
+      "disclosure": {
+        "he": "קישור שותפים: אם תצטרפו דרכו, ייתכן שנקבל עמלה. זו לא המלצה ולא ייעוץ פיננסי.",
+        "en": "Affiliate link: if you join through it, we may receive a commission. This is not a recommendation or financial advice.",
+        "ru": "Партнёрская ссылка: если вы зарегистрируетесь по ней, мы можем получить комиссию. Это не рекомендация и не финансовый совет."
+      },
+      "translations": {
+        "he": {
+          "title": "COVER",
+          "summary": "מצרפים חברים ומקבלים ₪100 על כל חבר ב-Wolt או Buyme! שלחו את הקישור האישי שלכם לחברים — על כל חבר שמתאים תקבלו ₪100 ב-Wolt או Buyme!",
+          "valueLabel": "₪100 לכל חבר",
+          "steps": [
+            "שולחים לחברים את הקישור האישי שלכם.",
+            "החבר מצטרף דרך הקישור.",
+            "מקבלים ₪100 ב-Wolt או Buyme על כל חבר שמתאים."
+          ],
+          "terms": "לפי תנאי התוכנית של Cover. בדקו את התנאים ב-cover.co.il.",
+          "eligibilityNote": "לפי תנאי התוכנית של Cover. בדקו את התנאים באתר cover.co.il."
+        },
+        "en": {
+          "title": "COVER",
+          "summary": "Invite friends and get ₪100 for each friend on Wolt or Buyme! Send your personal link to friends — for each eligible friend you'll get ₪100 in Wolt or Buyme!",
+          "valueLabel": "₪100 per friend",
+          "steps": [
+            "Send your personal link to your friends.",
+            "Your friend joins through the link.",
+            "Get ₪100 in Wolt or Buyme for each eligible friend."
+          ],
+          "terms": "Per Cover's program terms. Check the terms on cover.co.il.",
+          "eligibilityNote": "Per Cover's program terms. Check the terms on cover.co.il."
+        },
+        "ru": {
+          "title": "COVER",
+          "summary": "Приглашайте друзей и получайте 100 ₪ за каждого друга в Wolt или Buyme! Отправьте свою личную ссылку друзьям — за каждого подходящего друга вы получите 100 ₪ в Wolt или Buyme!",
+          "valueLabel": "100 ₪ за друга",
+          "steps": [
+            "Отправьте свою личную ссылку друзьям.",
+            "Друг присоединяется по ссылке.",
+            "Получите 100 ₪ в Wolt или Buyme за каждого подходящего друга."
+          ],
+          "terms": "Согласно условиям программы Cover. Проверьте условия на cover.co.il.",
+          "eligibilityNote": "Согласно условиям программы Cover. Проверьте условия на cover.co.il."
+        }
+      },
+      "match": {
+        "opportunityTypes": ["referral"],
+        "categories": ["everyday"],
+        "maxSaving": 100,
+        "estimatedValue": 0
+      },
+      "sortValue": 10
     }
   ]
 }

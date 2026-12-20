@@ -1,51 +1,33 @@
-﻿import { NextResponse } from "next/server";
+﻿import { z } from "zod";
 import { setTransactionCategory } from "@penny/db";
-import { handle } from "@/server/lib/api-error";
-import { v3Database, v3WorkspaceId } from "@/server/v3/db";
+import { ApiError } from "@/server/lib/api-error";
+import { defineRoute } from "@/server/v3/http/define-route";
+import { parseExpectedVersion } from "@/server/v3/http/version";
 
 export const dynamic = "force-dynamic";
 
-export const POST = handle(
-  "v3/transactions/[id]/category",
-  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
-    const db = v3Database();
-    if (!db) {
-      return NextResponse.json(
-        { error: "PostgreSQL is not configured", code: "postgres_not_configured" },
-        { status: 503 },
-      );
-    }
-    const { id } = await params;
-    const transactionId = Number(id);
-    const body = (await request.json().catch(() => null)) as { categoryId?: unknown } | null;
-    const categoryId = Number(body?.categoryId);
-    if (
-      !Number.isSafeInteger(transactionId) ||
-      transactionId <= 0 ||
-      !Number.isSafeInteger(categoryId) ||
-      categoryId <= 0
-    ) {
-      return NextResponse.json(
-        { error: "id and categoryId are required", code: "bad_request" },
-        { status: 400 },
-      );
-    }
-    try {
-      const updated = await setTransactionCategory(
-        db,
-        v3WorkspaceId(request),
-        transactionId,
-        categoryId,
-      );
-      if (!updated) {
-        return NextResponse.json(
-          { error: "Unknown transaction or category", code: "not_found" },
-          { status: 404 },
-        );
-      }
-      return NextResponse.json({ success: true });
-    } catch (error) {
-      throw error;
-    }
+const paramsSchema = z.object({ id: z.coerce.number().int().positive() });
+const bodySchema = z.object({
+  categoryId: z.coerce.number().int().positive(),
+  version: z.number().int().positive().optional(),
+});
+
+export const POST = defineRoute({
+  route: "v3/transactions/[id]/category",
+  method: "POST",
+  roles: ["admin", "editor"],
+  params: paramsSchema,
+  body: bodySchema,
+  handler: async ({ client, workspace, params, body, request }) => {
+    const expectedVersion =
+      parseExpectedVersion(request.headers.get("if-match")) ?? body.version ?? null;
+    const updated =
+      expectedVersion === null
+        ? await setTransactionCategory(client, workspace.workspaceId, params.id, body.categoryId)
+        : await setTransactionCategory(client, workspace.workspaceId, params.id, body.categoryId, {
+            expectedVersion,
+          });
+    if (!updated) throw new ApiError("Unknown transaction or category", 404, "not_found");
+    return { success: true };
   },
-);
+});

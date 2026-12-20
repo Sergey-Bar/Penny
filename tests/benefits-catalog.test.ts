@@ -14,15 +14,15 @@ const raw = JSON.parse(
   readFileSync(path.join(process.cwd(), "data", "benefits.json"), "utf8"),
 ) as unknown;
 const catalog = parseBenefitCatalog(raw);
-const TODAY = "2026-12-07";
+const TODAY = "2026-12-19";
 
 function cloneRaw(): { offers: Record<string, unknown>[] } {
   return JSON.parse(JSON.stringify(raw)) as { offers: Record<string, unknown>[] };
 }
 
 describe("shared benefits catalog", () => {
-  it("has five approved offers with unique ids and complete translations", () => {
-    expect(catalog).toHaveLength(5);
+  it("has six approved offers with unique ids and complete translations", () => {
+    expect(catalog).toHaveLength(6);
     expect(new Set(catalog.map((offer) => offer.id)).size).toBe(catalog.length);
     for (const offer of catalog) {
       for (const locale of ["he", "en", "ru"] as const) {
@@ -68,17 +68,80 @@ describe("shared benefits catalog", () => {
   });
 
   it("marks offers not verified for 90 days as stale", () => {
-    expect(isStale(catalog[0], "2026-12-07")).toBe(false);
+    expect(isStale(catalog[0], "2026-12-19")).toBe(false);
     expect(isStale(catalog[0], "2027-06-01")).toBe(true);
   });
 
   it("orders the general catalog by category, then sortValue", () => {
     const active = activeBenefitOffers(catalog, TODAY);
     const categories = active.map((offer) => offer.category);
-    const expected = ["bank", "trading", "trading", "trading", "cashflow"];
+    const expected = ["bank", "trading", "trading", "trading", "everyday", "cashflow"];
     expect(categories).toEqual(expected);
     const trading = active.filter((offer) => offer.category === "trading");
     expect(trading.map((offer) => offer.sortValue)).toEqual([20, 30, 40]);
+  });
+
+  it("carries the COVER referral as a featured everyday offer without matching it", () => {
+    const cover = catalog.find((offer) => offer.id === "cover-referral");
+    expect(cover).toMatchObject({
+      category: "everyday",
+      partner: "Cover",
+      featured: true,
+      referralLink: true,
+      affiliate: true,
+      validUntil: null,
+      lastVerified: "2026-12-19",
+      sortValue: 10,
+    });
+    expect(cover?.ctaUrl).toBe("https://my.coverai.co.il/he/home/?fnd=H0cKeC");
+    expect(cover?.eligibility).toMatchObject({
+      newCustomerOnly: false,
+      minDeposit: null,
+      minMonthlyTransfer: null,
+      minActivityDays: null,
+      requiresCode: null,
+      earlyClosurePenalty: false,
+    });
+    expect(cover?.match).toMatchObject({
+      opportunityTypes: ["referral"],
+      categories: ["everyday"],
+      maxSaving: 100,
+      estimatedValue: 0,
+    });
+    expect(cover?.translations.he).toMatchObject({
+      title: "COVER",
+      summary:
+        "מצרפים חברים ומקבלים ₪100 על כל חבר ב-Wolt או Buyme! שלחו את הקישור האישי שלכם לחברים — על כל חבר שמתאים תקבלו ₪100 ב-Wolt או Buyme!",
+      valueLabel: "₪100 לכל חבר",
+    });
+    expect(cover?.translations.en.title).toBe("COVER");
+    expect(cover?.translations.ru.title).toBe("COVER");
+  });
+
+  it("defaults optional offer flags to false and rejects invalid values", () => {
+    const parsed = parseBenefitCatalog(
+      JSON.parse(
+        JSON.stringify({
+          offers: [
+            {
+              ...(cloneRaw().offers[0] as Record<string, unknown>),
+              featured: undefined,
+              referralLink: undefined,
+            },
+          ],
+        }),
+      ) as unknown,
+    );
+    expect(parsed[0].featured).toBe(false);
+    expect(parsed[0].referralLink).toBe(false);
+
+    const badFeatured = cloneRaw();
+    badFeatured.offers[0].featured = "yes";
+    expect(() => parseBenefitCatalog(badFeatured)).toThrow(/featured/);
+
+    const badReferral = cloneRaw();
+    badReferral.offers[0].referralLink = 1;
+    expect(() => parseBenefitCatalog(badReferral)).toThrow(/referralLink/);
   });
 
   it("rejects a duplicated id", () => {

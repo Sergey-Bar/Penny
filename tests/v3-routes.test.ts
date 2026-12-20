@@ -22,6 +22,7 @@ const state = vi.hoisted(() => ({
     listExcludedMerchants: vi.fn(),
     deleteExcludedMerchant: vi.fn(),
     listCategoriesV3: vi.fn(),
+    getCategoryDetail: vi.fn(),
     createCategory: vi.fn(),
     updateCategory: vi.fn(),
     deleteCategory: vi.fn(),
@@ -87,6 +88,7 @@ import {
   PATCH as updateCategoryRoute,
 } from "@/app/api/v3/categories/[id]/route";
 import { PUT as setBudgetModesRoute } from "@/app/api/v3/categories/budget-modes/route";
+import { GET as categoryDetailRoute } from "@/app/api/v3/categories/[id]/detail/route";
 import {
   GET as getPreferenceRoute,
   PUT as setPreferenceRoute,
@@ -411,6 +413,64 @@ describe("v3 API routes", () => {
     state.db = null;
     expect(
       (await listCategoriesRoute(new Request("http://localhost/api/v3/categories"))).status,
+    ).toBe(503);
+  });
+
+  it("serves the category detail and validates its inputs", async () => {
+    state.db = {};
+    state.repo.getCategoryDetail.mockResolvedValue({ category: { id: 7 }, spent: 10 });
+    const detail = await categoryDetailRoute(
+      new Request("http://localhost/api/v3/categories/7/detail?from=2026-02-01&to=2026-02-28"),
+      ctx("7"),
+    );
+    expect(detail.status).toBe(200);
+    expect(await detail.json()).toMatchObject({ spent: 10 });
+    expect(state.repo.getCategoryDetail).toHaveBeenCalledWith(expect.anything(), "1", 7, {
+      from: "2026-02-01",
+      to: "2026-02-28",
+    });
+
+    await categoryDetailRoute(new Request("http://localhost/api/v3/categories/7/detail"), ctx("7"));
+    expect(state.repo.getCategoryDetail).toHaveBeenLastCalledWith(expect.anything(), "1", 7, {
+      from: undefined,
+      to: undefined,
+    });
+
+    expect(
+      (
+        await categoryDetailRoute(
+          new Request("http://localhost/api/v3/categories/nope/detail"),
+          ctx("nope"),
+        )
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await categoryDetailRoute(
+          new Request("http://localhost/api/v3/categories/7/detail?from=02/2026"),
+          ctx("7"),
+        )
+      ).status,
+    ).toBe(400);
+
+    state.repo.getCategoryDetail.mockResolvedValue(null);
+    expect(
+      (
+        await categoryDetailRoute(
+          new Request("http://localhost/api/v3/categories/7/detail"),
+          ctx("7"),
+        )
+      ).status,
+    ).toBe(404);
+
+    state.db = null;
+    expect(
+      (
+        await categoryDetailRoute(
+          new Request("http://localhost/api/v3/categories/7/detail"),
+          ctx("7"),
+        )
+      ).status,
     ).toBe(503);
   });
 

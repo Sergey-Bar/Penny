@@ -5,6 +5,7 @@ vi.mock("@penny/db", () => ({ createPgClient: create }));
 
 import {
   closeV3Databases,
+  dbReady,
   requireV3Database,
   v3Database,
   v3OwnerDatabase,
@@ -19,6 +20,8 @@ beforeEach(() => {
   delete process.env.PENNY_DATABASE_URL;
   delete process.env.PENNY_DATABASE_APP_URL;
   delete process.env.PENNY_WORKSPACE_ID;
+  delete process.env.PENNY_DB_POOL;
+  delete process.env.PENNY_DB_OWNER_POOL;
   delete globalThis.__pennyV3Db;
   delete globalThis.__pennyV3OwnerDb;
 });
@@ -100,5 +103,54 @@ describe("v3 server database helper", () => {
     expect(v3WorkspaceId(request({ "x-workspace-id": "" }))).toBe("7");
     expect(v3WorkspaceId(request({ "x-workspace-id": "9" }))).toBe("9");
     expect(v3WorkspaceId(request({ "x-workspace-id": "abc" }))).toBe("1");
+  });
+
+  it("falls back to default pool sizes for invalid overrides", () => {
+    process.env.PENNY_DATABASE_URL = "postgres://penny@localhost/penny";
+    create.mockReturnValue({});
+
+    process.env.PENNY_DB_POOL = "0";
+    v3Database();
+    expect(create).toHaveBeenLastCalledWith(expect.objectContaining({ max: 8 }));
+
+    delete globalThis.__pennyV3Db;
+    process.env.PENNY_DB_POOL = "not-a-number";
+    v3Database();
+    expect(create).toHaveBeenLastCalledWith(expect.objectContaining({ max: 8 }));
+
+    process.env.PENNY_DB_OWNER_POOL = "5";
+    v3OwnerDatabase();
+    expect(create).toHaveBeenLastCalledWith(expect.objectContaining({ max: 5 }));
+
+    delete globalThis.__pennyV3OwnerDb;
+    process.env.PENNY_DB_OWNER_POOL = "-2";
+    v3OwnerDatabase();
+    expect(create).toHaveBeenLastCalledWith(expect.objectContaining({ max: 2 }));
+  });
+
+  describe("dbReady", () => {
+    it("reports not configured without a database URL", async () => {
+      expect(await dbReady()).toEqual({ ok: false, code: "postgres_not_configured" });
+    });
+
+    it("round-trips SELECT 1 and reports latency", async () => {
+      process.env.PENNY_DATABASE_URL = "postgres://penny@localhost/penny";
+      const query = vi.fn().mockResolvedValue({ rows: [{ ok: 1 }] });
+      create.mockReturnValue({ query });
+      const result = await dbReady();
+      expect(result).toMatchObject({ ok: true, code: "ok" });
+      expect(typeof result.latencyMs).toBe("number");
+      expect(query).toHaveBeenCalledWith("SELECT 1");
+    });
+
+    it("reports an unavailable database when the query fails or times out", async () => {
+      process.env.PENNY_DATABASE_URL = "postgres://penny@localhost/penny";
+      create.mockReturnValue({ query: vi.fn().mockRejectedValue(new Error("connection refused")) });
+      expect(await dbReady()).toEqual({ ok: false, code: "db_unavailable" });
+
+      delete globalThis.__pennyV3Db;
+      create.mockReturnValue({ query: vi.fn(() => new Promise(() => {})) });
+      expect(await dbReady(5)).toEqual({ ok: false, code: "db_unavailable" });
+    });
   });
 });

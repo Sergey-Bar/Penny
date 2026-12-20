@@ -7,12 +7,18 @@ const EXPORT_DENY = new Set([
   "access_audit",
   "access_ip_attempts",
   "bank_credentials",
+  "device_access_lookup",
+  "device_access_tokens",
+  "device_pairing_challenges",
+  "device_refresh_lookup",
+  "device_refresh_tokens",
   "device_token_lookup",
   "device_tokens",
   "devices",
   "idempotency_keys",
   "job_attempts",
   "jobs",
+  "outbox_events",
   "push_subscriptions",
   "runtime_locks",
   "settings",
@@ -249,6 +255,9 @@ export async function wipeWorkspaceData(
   await options.beforeDelete?.();
   const id = String(workspaceId);
   const result = await withWorkspace(client, workspaceId, async (tx) => {
+    // A wipe is an explicit authorized deletion of the household's data; the append-only trigger
+    // allows audit DELETE only when this transaction-local setting is on.
+    await tx.query("SELECT set_config('app.audit_retention', 'on', true)");
     const tables = (await workspaceTables(tx)).filter((table) => !WIPE_KEEP.has(table));
     const order = await deleteOrder(tx, tables);
     const rows = await counts(tx, order, id);
@@ -272,4 +281,3 @@ export async function wipeWorkspaceData(
   });
   return { kind: "wiped", result };
 }
-

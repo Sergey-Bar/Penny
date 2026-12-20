@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { previewRule, RuleError } from "@penny/db";
-import { handle } from "@/server/lib/api-error";
+import { defineLegacyRoute } from "@/server/v3/http/define-route";
 import { parseRuleBody } from "@/server/rules/parse";
 import { v3Database, v3WorkspaceId } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
 
 /** Body: { rule } — how many existing transactions the rule would change, plus up to five names. */
-export const POST = handle("v3/rules/preview", async (request: Request) => {
+export const POST = defineLegacyRoute("v3/rules/preview", async (request: Request) => {
   const db = v3Database();
   if (!db) {
     return NextResponse.json(

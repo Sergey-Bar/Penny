@@ -3391,9 +3391,9 @@
     ]
   },
   "api": {
-    "routeCount": 263,
+    "routeCount": 266,
     "methods": {
-      "GET": 180,
+      "GET": 183,
       "POST": 134,
       "DELETE": 55,
       "PATCH": 26,
@@ -5019,6 +5019,13 @@
         ]
       },
       {
+        "route": "/api/v3/categories/[id]/detail",
+        "file": "src/app/api/v3/categories/[id]/detail/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
         "route": "/api/v3/categories/budget-modes",
         "file": "src/app/api/v3/categories/budget-modes/route.ts",
         "methods": [
@@ -5097,8 +5104,22 @@
         ]
       },
       {
+        "route": "/api/v3/health/ready",
+        "file": "src/app/api/v3/health/ready/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
         "route": "/api/v3/household",
         "file": "src/app/api/v3/household/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/metrics",
+        "file": "src/app/api/v3/metrics/route.ts",
         "methods": [
           "GET"
         ]

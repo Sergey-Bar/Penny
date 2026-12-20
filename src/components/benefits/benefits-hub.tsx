@@ -76,6 +76,14 @@ export function BenefitsHub({
   const matches = personalizationOff ? [] : (query.data?.benefitMatches ?? []);
   const forYou = forYouMatches(matches, offers, today);
   const worth = matches.filter((match) => match.kind === "reviewOnly");
+  const featuredOffer = active.find((offer) => offer.featured);
+  const featuredInList = featuredOffer
+    ? filter === "all" ||
+      filter === featuredOffer.category ||
+      (filter === "everyday" && featuredOffer.category === "cashflow") ||
+      (filter === "forYou" && forYou.some((match) => match.benefitId === featuredOffer.id))
+    : false;
+  const showFeatured = Boolean(featuredOffer) && !featuredInList;
   const lastVerified = active
     .map((offer) => offer.lastVerified)
     .sort()
@@ -272,6 +280,23 @@ export function BenefitsHub({
           </p>
         )}
       </section>
+
+      {showFeatured && featuredOffer && (
+        <section aria-labelledby="benefits-featured-title" className="grid gap-2">
+          <h2
+            id="benefits-featured-title"
+            className="px-1 text-footnote font-semibold text-muted-foreground"
+          >
+            {t("featuredTitle")}
+          </h2>
+          <OfferCard
+            offer={featuredOffer}
+            locale={locale}
+            today={today}
+            id={`offer-${featuredOffer.id}-featured`}
+          />
+        </section>
+      )}
 
       <div
         role="group"

@@ -6,11 +6,7 @@ import { withWorkspace, type SqlClient } from "../client";
 export type NewRule = Omit<Rule, "id">;
 
 export type RuleFailure =
-  | "invalid-rule"
-  | "unknown-category"
-  | "unsafe-regex"
-  | "undo-expired"
-  | "not-found";
+  "invalid-rule" | "unknown-category" | "unsafe-regex" | "undo-expired" | "not-found";
 
 /** A rule error the API can show as a 400/409 message, mirroring the v2.2 wording. */
 export class RuleError extends Error {
@@ -68,10 +64,7 @@ export async function listRules(client: SqlClient, workspaceId: string): Promise
 
 async function validateRule(tx: SqlClient, workspaceId: string, rule: NewRule): Promise<void> {
   if (!OPS_BY_FIELD[rule.field]?.includes(rule.op)) {
-    throw new RuleError(
-      "invalid-rule",
-      `The ${rule.op} operator cannot be used on ${rule.field}`,
-    );
+    throw new RuleError("invalid-rule", `The ${rule.op} operator cannot be used on ${rule.field}`);
   }
   if (rule.field === "amount") {
     const limit = Number(rule.value);
@@ -164,11 +157,7 @@ interface PastRow {
   accountNumber: string;
 }
 
-async function matchPast(
-  tx: SqlClient,
-  workspaceId: string,
-  rule: NewRule,
-): Promise<PastRow[]> {
+async function matchPast(tx: SqlClient, workspaceId: string, rule: NewRule): Promise<PastRow[]> {
   const rows = await tx.all<{
     id: string;
     description: string;
@@ -250,9 +239,7 @@ export async function applyRuleToPastWithUndo(
        VALUES ($1, $2, $3)`,
       [undoToken, workspaceId, JSON.stringify({ rows })],
     );
-    await tx.query(
-      "DELETE FROM reconcile_undo WHERE created_at < now() - interval '1 day'",
-    );
+    await tx.query("DELETE FROM reconcile_undo WHERE created_at < now() - interval '1 day'");
     await tx.query(
       `UPDATE transactions
           SET category_id = COALESCE($3, category_id),
@@ -369,7 +356,15 @@ export async function deleteExcludedMerchant(
       workspaceId,
       id,
     ]);
-    await audit(tx, workspaceId, "excluded-merchant.delete", "excluded_merchants", id, before, null);
+    await audit(
+      tx,
+      workspaceId,
+      "excluded-merchant.delete",
+      "excluded_merchants",
+      id,
+      before,
+      null,
+    );
     return true;
   });
 }

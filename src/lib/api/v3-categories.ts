@@ -1,9 +1,15 @@
 import type { Category } from "@/lib/types";
 import { fetchJSON } from "./core";
+import type { CategoryDetail } from "./categories";
 import { getV3Categories } from "./v3";
 
 export function listCategories(): Promise<Category[]> {
   return getV3Categories();
+}
+
+export function getCategoryDetail(id: number, params: { from: string; to: string }) {
+  const query = new URLSearchParams({ from: params.from, to: params.to });
+  return fetchJSON<CategoryDetail>(`/api/v3/categories/${id}/detail?${query}`);
 }
 
 export function createCategory(input: {

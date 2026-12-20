@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "sqliteImports": [],
+  "pgImportsOutsideDb": [],
+  "poolCreators": [],
+  "moneyNumber": {
+    "packages/db/src/diagnostics.ts": 1,
+    "packages/db/src/etl/time.ts": 1,
+    "packages/db/src/repositories/category-detail.ts": 5,
+    "packages/db/src/repositories/core.ts": 2,
+    "packages/db/src/repositories/planned.ts": 2,
+    "packages/db/src/repositories/recap.ts": 1,
+    "packages/db/src/repositories/reports.ts": 9,
+    "packages/db/src/repositories/rules.ts": 2,
+    "packages/db/src/repositories/settings.ts": 2,
+    "packages/db/src/repositories/trackers.ts": 3,
+    "packages/db/src/repositories/transaction-row.ts": 3,
+    "packages/db/src/repositories/transaction-summary.ts": 6
+  },
+  "sqlInterpolation": {
+    "packages/db/src/repositories/category-detail.ts": 1,
+    "packages/db/src/repositories/core.ts": 1
+  },
+  "unroutedRoutes": [],
+  "note": "Shrink-only baseline for check-backend-hygiene. Every entry is a known legacy count; fix and run --write to reduce it. Growth fails the gate."
+}

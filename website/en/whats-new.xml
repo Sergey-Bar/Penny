@@ -3,197 +3,197 @@
   <channel>
     <title>What's new · Penny</title>
     <link>https://sergey-bar.github.io/Penny/en/whats-new.html</link>
-    <description>The full changelog is published in English. Version headings and dates are the same in every language.</description>
+    <description>Every Penny release, newest first, with what changed in plain language. The full technical changelog lives on GitHub.</description>
     <language>en</language>
     <lastBuildDate>Fri, 18 Dec 2026 00:00:00 GMT</lastBuildDate>
     <item>
-      <title>Penny 3.1.0</title>
+      <title>What's new: Penny 3.1.0</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-3.1.0</link>
       <guid isPermaLink="false">penny-3.1.0-en</guid>
       <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 3.1.0 — 2026-12-18. See the What's New page for the notes.</description>
+      <description>The first eight data areas now run on the new engine with household isolation, an action log and parity with the previous engine, and there are new screens for recurring entries, plans, rules and categories.</description>
     </item>
     <item>
-      <title>Penny 3.0.5</title>
+      <title>What's new: Penny 3.0.5</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-3.0.5</link>
       <guid isPermaLink="false">penny-3.0.5-en</guid>
       <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 3.0.5 — 2026-12-15. See the What's New page for the notes.</description>
+      <description>A small fix for the start of the year, picking the right Mac download and how quickly the download sheet refreshes.</description>
     </item>
     <item>
-      <title>Penny 3.0.4</title>
+      <title>What's new: Penny 3.0.4</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-3.0.4</link>
       <guid isPermaLink="false">penny-3.0.4-en</guid>
       <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 3.0.4 — 2026-12-14. See the What's New page for the notes.</description>
+      <description>A fix for exchange-rate limits: automatic retry instead of leaving a crypto balance stale.</description>
     </item>
     <item>
-      <title>Penny 3.0.3</title>
+      <title>What's new: Penny 3.0.3</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-3.0.3</link>
       <guid isPermaLink="false">penny-3.0.3-en</guid>
       <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 3.0.3 — 2026-12-14. See the What's New page for the notes.</description>
+      <description>A fix for Kraken: a temporary outage or rate limit is retried instead of being reported as a refused key.</description>
     </item>
     <item>
-      <title>Penny 3.0.2</title>
+      <title>What's new: Penny 3.0.2</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-3.0.2</link>
       <guid isPermaLink="false">penny-3.0.2-en</guid>
       <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 3.0.2 — 2026-12-14. See the What's New page for the notes.</description>
+      <description>A fix for Coinbase balances: funds reserved by open orders are now part of the holding.</description>
     </item>
     <item>
-      <title>Penny 3.0.1</title>
+      <title>What's new: Penny 3.0.1</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-3.0.1</link>
       <guid isPermaLink="false">penny-3.0.1-en</guid>
       <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 3.0.1 — 2026-12-14. See the What's New page for the notes.</description>
+      <description>The recommended patch for 3.0.0: full sync for multi-page Coinbase wallets and fixes to the release image and installers.</description>
     </item>
     <item>
-      <title>Penny 3.0.0</title>
+      <title>What's new: Penny 3.0.0</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-3.0.0</link>
       <guid isPermaLink="false">penny-3.0.0-en</guid>
       <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 3.0.0 — 2026-12-14. See the What's New page for the notes.</description>
+      <description>Penny 3.0 brings the new database engine, an installable web app, encrypted device sync and browser push notifications — with deeper household planning.</description>
     </item>
     <item>
-      <title>Penny 2.2.0</title>
+      <title>What's new: Penny 2.2.0</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-2.2.0</link>
       <guid isPermaLink="false">penny-2.2.0-en</guid>
       <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 2.2.0 — 2026-12-12. See the What's New page for the notes.</description>
+      <description>Penny 2.2 adds depth without adding screens: categorisation modes and a review inbox, one calculator core shared by the app and the site, and smaller modules.</description>
     </item>
     <item>
-      <title>Penny 2.1.0</title>
+      <title>What's new: Penny 2.1.0</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-2.1.0</link>
       <guid isPermaLink="false">penny-2.1.0-en</guid>
       <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 2.1.0 — 2026-12-12. See the What's New page for the notes.</description>
+      <description>A stability checkpoint: key and credential ownership, isolated sync processes, a release centre with stable and beta channels, and one architecture map. No new household feature.</description>
     </item>
     <item>
-      <title>Penny 2.0.0</title>
+      <title>What's new: Penny 2.0.0</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-2.0.0</link>
       <guid isPermaLink="false">penny-2.0.0-en</guid>
       <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 2.0.0 — 2026-12-10. See the What's New page for the notes.</description>
+      <description>Penny 2.0 makes the numbers, privacy and plan agree: one Home and one navigation, a tax centre, pension, debt, housing and retirement, a broader household and every currency.</description>
     </item>
     <item>
-      <title>Penny 1.4.0</title>
+      <title>What's new: Penny 1.4.0</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-1.4.0</link>
       <guid isPermaLink="false">penny-1.4.0-en</guid>
       <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 1.4.0 — 2026-12-07. See the What's New page for the notes.</description>
+      <description>The Benefits tab: a small catalogue of approved partner offers with local, data-backed matching and no household data sent to partners.</description>
     </item>
     <item>
-      <title>Penny 1.3.0</title>
+      <title>What's new: Penny 1.3.0</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-1.3.0</link>
       <guid isPermaLink="false">penny-1.3.0-en</guid>
       <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 1.3.0 — 2026-12-07. See the What's New page for the notes.</description>
+      <description>A premium foundation: a calmer first run, a responsive home board, an in-app demo, a professional recommended setup and a 72-avatar gallery.</description>
     </item>
     <item>
-      <title>Penny 1.2.0</title>
+      <title>What's new: Penny 1.2.0</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-1.2.0</link>
       <guid isPermaLink="false">penny-1.2.0-en</guid>
       <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 1.2.0 — 2026-12-06. See the What's New page for the notes.</description>
+      <description>A six-hub information architecture with one Home, a Connections hub and guided onboarding — plus the calendar-month contract.</description>
     </item>
     <item>
-      <title>Penny 1.1.3</title>
+      <title>What's new: Penny 1.1.3</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-1.1.3</link>
       <guid isPermaLink="false">penny-1.1.3-en</guid>
       <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 1.1.3 — 2026-12-04. See the What's New page for the notes.</description>
+      <description>A trust release: money-correctness fixes, security posture, reliability evidence and release documentation — no new features.</description>
     </item>
     <item>
-      <title>Penny 1.1.2</title>
+      <title>What's new: Penny 1.1.2</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-1.1.2</link>
       <guid isPermaLink="false">penny-1.1.2-en</guid>
       <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 1.1.2 — 2026-12-02. See the What's New page for the notes.</description>
+      <description>A stability and QA release candidate: fixes to sync, card texts, manual entry and Docker install safety.</description>
     </item>
     <item>
-      <title>Penny 1.1.1</title>
+      <title>What's new: Penny 1.1.1</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-1.1.1</link>
       <guid isPermaLink="false">penny-1.1.1-en</guid>
       <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 1.1.1 — 2026-12-02. See the What's New page for the notes.</description>
+      <description>A stability, bug-fix and security-hardening release: local-network phone fixes, clipboard and PWA on insecure origins, and an encoding check.</description>
     </item>
     <item>
-      <title>Penny 1.1.0</title>
+      <title>What's new: Penny 1.1.0</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-1.1.0</link>
       <guid isPermaLink="false">penny-1.1.0-en</guid>
       <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 1.1.0 — 2026-12-02. See the What's New page for the notes.</description>
+      <description>Secure remote access through Tailscale, header verification and protected backup storage, with no database change.</description>
     </item>
     <item>
-      <title>Penny 1.0.0</title>
+      <title>What's new: Penny 1.0.0</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-1.0.0</link>
       <guid isPermaLink="false">penny-1.0.0-en</guid>
       <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 1.0.0 — 2026-12-01. See the What's New page for the notes.</description>
+      <description>Version 1.0 combines five internal waves: foundation and speed, trust and security, data sources, household management and planning depth.</description>
     </item>
     <item>
-      <title>Penny 0.8.0</title>
+      <title>What's new: Penny 0.8.0</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-0.8.0</link>
       <guid isPermaLink="false">penny-0.8.0-en</guid>
       <pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.8.0 — 2026-11-30. See the What's New page for the notes.</description>
+      <description>Autopilot: a zero-effort month, a proactive coach, a business mode and Telegram as a second surface.</description>
     </item>
     <item>
-      <title>Penny 0.7.0</title>
+      <title>What's new: Penny 0.7.0</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-0.7.0</link>
       <guid isPermaLink="false">penny-0.7.0-en</guid>
       <pubDate>Fri, 27 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.7.0 — 2026-11-27. See the What's New page for the notes.</description>
+      <description>Eight migrations since 0.5.0: import v2, durable background jobs, Pip, pension sync logs, multiple connections, asset snapshots and account identity.</description>
     </item>
     <item>
-      <title>Penny 0.6.0</title>
+      <title>What's new: Penny 0.6.0</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-0.6.0</link>
       <guid isPermaLink="false">penny-0.6.0-en</guid>
       <pubDate>Thu, 26 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.6.0 — 2026-11-26. See the What's New page for the notes.</description>
+      <description>This version was not tagged or released separately; its changes, including migration 081, shipped in 0.7.0.</description>
     </item>
     <item>
-      <title>Penny 0.5.0</title>
+      <title>What's new: Penny 0.5.0</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-0.5.0</link>
       <guid isPermaLink="false">penny-0.5.0-en</guid>
       <pubDate>Tue, 24 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.5.0 — 2026-11-24. See the What's New page for the notes.</description>
+      <description>Three more investment houses, MCP read-only access with seven more tools, Telegram alerts when a bank stays down, and sync and backup fixes.</description>
     </item>
     <item>
-      <title>Penny 0.4.0</title>
+      <title>What's new: Penny 0.4.0</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-0.4.0</link>
       <guid isPermaLink="false">penny-0.4.0-en</guid>
       <pubDate>Sun, 22 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.4.0 — 2026-11-22. See the What's New page for the notes.</description>
+      <description>Docker keeps data in a persistent volume, the site gets a public live demo, and compatibility paths older than 0.1.0 are removed.</description>
     </item>
     <item>
-      <title>Penny 0.3.0</title>
+      <title>What's new: Penny 0.3.0</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-0.3.0</link>
       <guid isPermaLink="false">penny-0.3.0-en</guid>
       <pubDate>Sun, 22 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.3.0 — 2026-11-22. See the What's New page for the notes.</description>
+      <description>Three migrations: PDF and image statements, remembered column mappings, quick add from the phone and a cleanup screen.</description>
     </item>
     <item>
-      <title>Penny 0.2.1</title>
+      <title>What's new: Penny 0.2.1</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-0.2.1</link>
       <guid isPermaLink="false">penny-0.2.1-en</guid>
       <pubDate>Sun, 22 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.2.1 — 2026-11-22. See the What's New page for the notes.</description>
+      <description>Security, privacy and install fixes: desktop links, signed updates, workspace isolation and permissions.</description>
     </item>
     <item>
-      <title>Penny 0.2.0</title>
+      <title>What's new: Penny 0.2.0</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-0.2.0</link>
       <guid isPermaLink="false">penny-0.2.0-en</guid>
       <pubDate>Sat, 21 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.2.0 — 2026-11-21. See the What's New page for the notes.</description>
+      <description>The big overhaul: a new look with three themes, Money on the table, a full dashboard, all accounts in one place, splitting with people and envelope budgeting — and more.</description>
     </item>
     <item>
-      <title>Penny 0.1.0</title>
+      <title>What's new: Penny 0.1.0</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-0.1.0</link>
       <guid isPermaLink="false">penny-0.1.0-en</guid>
       <pubDate>Sat, 14 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Penny 0.1.0 — 2026-11-14. See the What's New page for the notes.</description>
+      <description>The first public release of Penny.</description>
     </item>
   </channel>
 </rss>

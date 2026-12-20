@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { addDays, israelToday } from "@penny/core/dates";
 import { getBaseCurrency, getCurrencyUsage } from "@penny/db";
 import { dailyRates } from "@/server/insights/fx-rates";
-import { handle } from "@/server/lib/api-error";
+import { defineLegacyRoute } from "@/server/v3/http/define-route";
 import { v3Database, v3WorkspaceId } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
  * Currencies in use, priced in the selected base (default ILS). `rate` is base per one unit;
  * `baseRate` is ILS per one base unit. A missing market rate stays null.
  */
-export const GET = handle("v3/currencies", async (request: Request) => {
+export const GET = defineLegacyRoute("v3/currencies", async (request: Request) => {
   const db = v3Database();
   if (!db) {
     return NextResponse.json(

@@ -1,12 +1,12 @@
 import { underPushRateLimit } from "@/lib/push-rate-limit";
-import { handle } from "@/server/lib/api-error";
+import { defineLegacyRoute } from "@/server/v3/http/define-route";
 import { sendPushToWorkspace } from "@/server/push";
 import { v3Database, v3WorkspaceId } from "@/server/v3/db";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export const POST = handle("v3/push/test", async (request: Request) => {
+export const POST = defineLegacyRoute("v3/push/test", async (request: Request) => {
   if (!v3Database())
     return Response.json({ error: "PENNY_DATABASE_URL is not set" }, { status: 503 });
   const workspaceId = v3WorkspaceId(request);

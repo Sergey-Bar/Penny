@@ -88,3 +88,54 @@ FROM pg_stat_database WHERE datname = current_database();
 4. If a new index is required, ship it as a new forward-only migration with a measured before/after
    plan, not by editing history.
 5. A regression that exceeds 500 ms at 36k blocks the release until the plan or the index is fixed.
+
+## Hardened operations
+
+### Health and readiness
+
+`GET /api/v3/health` is a liveness probe (cheap, reports only whether PostgreSQL is configured and
+reachable). `GET /api/v3/health/ready` (and `GET /api/health/ready` when `PENNY_V3=1`) is the
+readiness probe. It checks: a real `SELECT 1`, pending/changed/unknown migrations, that the
+connection role is limited (not superuser, no BYPASSRLS/CREATEDB/CREATEROLE and no CREATE on
+`public`), zero INVALID indexes, and — when `PENNY_V3_REQUIRE_WORKER=1` — a worker heartbeat newer
+than `PENNY_V3_WORKER_MAX_AGE_SECONDS` (60 s default), and — when `PENNY_V3_REQUIRE_BACKUP=1` — a
+verified backup newer than `PENNY_BACKUP_MAX_AGE_HOURS` (26 h default). Responses carry stable
+codes (`migrations_pending`, `role_unsafe`, `invalid_index`, `worker_stale`, `backup_stale`) and
+never contain connection strings, paths or rows. `GET /api/v3/metrics` is admin/ops-token only and
+renders Prometheus text with route/status/class/queue labels only.
+
+### Worker
+
+Run `npm run v3:worker` (or the same command as a separate service/container) against the owner
+`PENNY_DATABASE_URL`; the HTTP process never schedules jobs. The worker owns pg-boss queues
+(`outbox_dispatch`, `maintenance`, `backup_run`, `restore_drill`, dead-letter `dead_letter`), schedules outbox
+dispatch every minute, maintenance hourly, an encrypted verified backup daily and a restore drill
+weekly, writes `worker_heartbeats`, drains gracefully on SIGTERM/SIGINT, and
+runs the same typed job definitions (`packages/db/src/jobs/registry.ts`) with timeout, retry limit,
+backoff, priority, concurrency and dead-letter settings. Maintenance covers expired sessions,
+rate-limit buckets, expired idempotency keys and ANALYZE.
+
+### Backups, encryption, verify and restore drill
+
+`packages/db/src/ops/backup.ts` writes a `pg_dump -Fc` custom dump, encrypts it with AES-256-GCM
+under a 32-byte `PENNY_BACKUP_KEY` (base64 or 64 hex; a key is mandatory — the module refuses to
+write plaintext), verifies the checksum/size manifest, and records a `backup_runs` row. File layout:
+magic `PNB1` | 12-byte IV | ciphertext | 16-byte GCM tag; any modified byte or wrong key fails
+authentication. `verifyEncryptedBackup` checks the manifest, decrypts with authentication and runs
+`pg_restore --list`. `runEncryptedRestoreDrill` restores into a throwaway database, confirms the
+schema and drops it; run it on a schedule and record the result. `pruneBackups` keeps the newest N
+files and deletes files older than the retention window. PITR (WAL archiving) remains
+operator-owned: it is documented as an option, not enabled by default.
+
+### Incident playbook
+
+1. `GET /api/v3/health/ready` tells you which check failed; metrics/logs carry route and error
+   class only.
+2. Pool exhaustion: check for long transactions and the 15 s idle-in-transaction limit; the app
+   answers 503 early rather than hanging.
+3. A failed concurrent index build leaves an INVALID index: drop it and rerun the migration (its
+   statements are idempotent); readiness reports `invalid_index` until then.
+4. A changed-migration error means the binary is older than the database or history was edited:
+   deploy the matching build; never hand-edit checksums.
+5. Restore: decrypt with `PENNY_BACKUP_KEY`, `pg_restore` into a new database, point
+   `PENNY_DATABASE_URL` at it, run `npm run v3:db:migrate` and the readiness probe.

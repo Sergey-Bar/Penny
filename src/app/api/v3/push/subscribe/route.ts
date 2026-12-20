@@ -1,7 +1,7 @@
 import { deletePushSubscription, savePushSubscription } from "@penny/db";
 import { isAllowedPushEndpoint } from "@/lib/push-endpoint";
 import { underPushRateLimit } from "@/lib/push-rate-limit";
-import { handle } from "@/server/lib/api-error";
+import { defineLegacyRoute } from "@/server/v3/http/define-route";
 import { v3Database, v3WorkspaceId } from "@/server/v3/db";
 
 export const runtime = "nodejs";
@@ -25,7 +25,7 @@ function tooManyRequests(error: string): Response {
   return Response.json({ error }, { status: 429, headers: { "retry-after": "600" } });
 }
 
-export const POST = handle("v3/push/subscribe", async (request: Request) => {
+export const POST = defineLegacyRoute("v3/push/subscribe", async (request: Request) => {
   const db = v3Database();
   if (!db) return Response.json({ error: "PENNY_DATABASE_URL is not set" }, { status: 503 });
   const workspaceId = v3WorkspaceId(request);
@@ -42,7 +42,7 @@ export const POST = handle("v3/push/subscribe", async (request: Request) => {
   return Response.json({ ok: true });
 });
 
-export const DELETE = handle("v3/push/subscribe", async (request: Request) => {
+export const DELETE = defineLegacyRoute("v3/push/subscribe", async (request: Request) => {
   const db = v3Database();
   if (!db) return Response.json({ error: "PENNY_DATABASE_URL is not set" }, { status: 503 });
   const body = (await request.json().catch(() => ({}))) as SubscriptionBody;

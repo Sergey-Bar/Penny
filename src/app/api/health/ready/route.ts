@@ -9,6 +9,7 @@ import { probeDatabase } from "@/server/db/encryption";
 import { isBackendActive } from "@/server/lib/backend-mode";
 import { getLock, sqlTime } from "@/server/jobs/locks";
 import { isKeyLocked } from "@/server/lib/encryption";
+import { checkV3Readiness } from "@/server/v3/ops/readiness";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,18 @@ export const dynamic = "force-dynamic";
  */
 export const GET = handle("health/ready", async () => {
   const locked = isKeyLocked();
+  // v3 compatibility: when the PostgreSQL runtime is selected, readiness is the v3 probe
+  // (database, migrations, limited role, invalid indexes, worker heartbeat, backup age).
+  if (
+    process.env.PENNY_V3 === "1" &&
+    (process.env.PENNY_DATABASE_APP_URL || process.env.PENNY_DATABASE_URL)
+  ) {
+    const result = await checkV3Readiness();
+    return NextResponse.json(
+      { ...result, locked },
+      { status: result.ok ? 200 : 503, headers: { "Cache-Control": "no-store" } },
+    );
+  }
   const file = dbPath();
   if (!fs.existsSync(file)) {
     return NextResponse.json(

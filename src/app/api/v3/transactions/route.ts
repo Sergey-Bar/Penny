@@ -1,40 +1,58 @@
-﻿import { NextResponse } from "next/server";
+﻿import { z } from "zod";
 import { listTransactions, type TransactionFilter } from "@penny/db";
-import { handle } from "@/server/lib/api-error";
-import { v3Database, v3WorkspaceId } from "@/server/v3/db";
+import { defineRoute } from "@/server/v3/http/define-route";
 
 export const dynamic = "force-dynamic";
 
-export const GET = handle("v3/transactions", async (request: Request) => {
-  const db = v3Database();
-  if (!db) {
-    return NextResponse.json(
-      { error: "PostgreSQL is not configured", code: "postgres_not_configured" },
-      { status: 503 },
-    );
-  }
-  const url = new URL(request.url);
-  const number = (name: string) => {
-    const raw = url.searchParams.get(name);
-    if (!raw || !/^\d+$/.test(raw)) return undefined;
-    return Number(raw);
-  };
-  const kind = url.searchParams.get("kind");
-  const filter: TransactionFilter = {
-    from: url.searchParams.get("from") ?? undefined,
-    to: url.searchParams.get("to") ?? undefined,
-    search: url.searchParams.get("search") ?? undefined,
-    categoryId: number("category") ?? number("categoryId"),
-    kind: kind === "expense" || kind === "income" || kind === "transfer" ? kind : undefined,
-    owner: url.searchParams.get("owner") ?? undefined,
-    account: url.searchParams.get("account") ?? undefined,
-    hidden: url.searchParams.get("hidden") === "1",
-    limit: number("limit"),
-    offset: number("offset"),
-  };
-  try {
-    return NextResponse.json(await listTransactions(db, v3WorkspaceId(request), filter));
-  } catch (error) {
-    throw error;
-  }
+const numberParam = z
+  .string()
+  .regex(/^\d+$/)
+  .transform((value) => Number(value))
+  .optional();
+
+const querySchema = z.object({
+  from: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+  to: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+  search: z.string().max(200).optional(),
+  category: numberParam,
+  categoryId: numberParam,
+  kind: z.enum(["expense", "income", "transfer"]).optional(),
+  owner: z.string().max(100).optional(),
+  account: z.string().max(100).optional(),
+  hidden: z.string().optional(),
+  limit: numberParam,
+  offset: numberParam,
+  cursor: z
+    .string()
+    .max(512)
+    .regex(/^[A-Za-z0-9_-]+$/)
+    .optional(),
+});
+
+export const GET = defineRoute({
+  route: "v3/transactions",
+  method: "GET",
+  query: querySchema,
+  handler: async ({ client, workspace, query }) => {
+    const filter: TransactionFilter = {
+      from: query.from,
+      to: query.to,
+      search: query.search,
+      categoryId: query.category ?? query.categoryId,
+      kind: query.kind,
+      owner: query.owner,
+      account: query.account,
+      hidden: query.hidden === "1",
+      limit: query.limit,
+      offset: query.offset,
+      cursor: query.cursor,
+    };
+    return listTransactions(client, workspace.workspaceId, filter);
+  },
 });

@@ -145,3 +145,42 @@ policy; it names the new assets, boundaries and abuse cases that the release mus
 
 This file is reviewed at every phase gate. A new table, route, device path or external connector
 adds its threat and test here before it ships.
+
+## Hardened v3 controls
+
+- **TLS and secrets**: no key or connection string is logged, returned in errors, or put in metric
+  labels. Logs and metrics redact tokens, passwords, emails, card/ID numbers and bank secrets
+  (`src/server/lib/redact.ts`); readiness and error envelopes pass through the same allowlist.
+- **Platform sessions in PostgreSQL**: users, sessions (`sha256(token)`), memberships, audit rows
+  and two-factor challenges live in PostgreSQL (`packages/db/src/auth/platform.ts`). Passwords use
+  scrypt with per-user salt, constant-time comparison and cost upgrade; failed logins are blocked
+  per username (5/15 min) and per IP (10/15 min) and are also token-bucket limited in PostgreSQL
+  (`auth:user` 20/15 min, `auth:ip` 60/15 min). Session revocation on password/role change is
+  explicit (`revokeAllPlatformSessions`). With `PENNY_V3=1` the legacy SQLite auth module refuses
+  to open `penny.db`.
+- **Authorization matrix**: every v3 route resolves the principal and workspace before the handler.
+  `x-workspace-id` is a candidate validated against `workspace_members`; a body/query
+  `workspaceId` is ignored or rejected when it disagrees. Roles are admin/editor/viewer; viewer is
+  read-only, editor writes, admin owns settings/data export/wipe/devices/metrics/diagnostics. Device
+  bearer tokens are refused on household routes unless a route opts in; signed device requests are
+  short-lived and scoped.
+- **Device pairing and tokens**: Ed25519 keys. Pairing consumes a single-use 5-minute challenge and
+  verifies the signature over the challenge; only public keys and token hashes are stored. Access
+  tokens (`pna_`, 15 min) are bound to request method/path/body-hash/timestamp (5 min clock skew)
+  and verified against the key. Refresh tokens (`pnr_`, 30 days) rotate; replaying a rotated token
+  revokes the entire family (access + refresh) and fails closed.
+- **RLS and role**: every table with `workspace_id` has ENABLE + FORCE ROW LEVEL SECURITY and a
+  policy reading `app.current_workspace`; child tables follow their parents. Reviewed global lookup
+  tables (`device_token_lookup`, `device_access_lookup`, `device_refresh_lookup`) store hashes and
+  ids only and are allowlisted by the introspection test. Views are `security_invoker`. `penny_app`
+  has DML only: no superuser, BYPASSRLS, CREATEDB, CREATEROLE, schema CREATE or TRUNCATE.
+- **Rate limiting**: atomic token buckets in `rate_limit_buckets` keyed by SHA-256 of the identifier
+  (no plaintext IP/username), used by auth and available to routes.
+- **Audit**: `audit_log` is append-only by trigger (UPDATE always refused; DELETE only for an
+  explicit wipe or system retention). Actor columns are filled from the transaction context by a
+  trigger so no repository can omit them.
+- **Backups**: AES-256-GCM authenticated encryption with a required key outside the cluster; the
+  manifest checksum, authenticated decrypt, `pg_restore --list` and a restore drill into a
+  throwaway database are separate checks. Wrong key or any modified byte fails closed.
+- **Databases**: validated inputs are bound as $n; request values are never interpolated into SQL;
+  money stays `numeric`/bigint. The hygiene gate blocks SQLite imports and ad-hoc pools in v3.

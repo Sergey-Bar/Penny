@@ -1,35 +1,29 @@
-﻿import { NextResponse } from "next/server";
+﻿import { z } from "zod";
 import { createGoal } from "@penny/db";
-import { handle } from "@/server/lib/api-error";
-import { v3Database, v3WorkspaceId } from "@/server/v3/db";
+import { defineRoute } from "@/server/v3/http/define-route";
 
 export const dynamic = "force-dynamic";
 
-export const POST = handle("v3/goals", async (request: Request) => {
-  const db = v3Database();
-  if (!db) {
-    return NextResponse.json(
-      { error: "PostgreSQL is not configured", code: "postgres_not_configured" },
-      { status: 503 },
-    );
-  }
-  const body = (await request.json().catch(() => null)) as {
-    name?: unknown;
-    targetAmount?: unknown;
-    targetDate?: unknown;
-  } | null;
-  if (typeof body?.name !== "string" || typeof body.targetAmount !== "string") {
-    return NextResponse.json(
-      { error: "name and targetAmount are required", code: "bad_request" },
-      { status: 400 },
-    );
-  }
-  return NextResponse.json(
-    await createGoal(db, v3WorkspaceId(request), {
+const createGoalSchema = z.object({
+  name: z.string().trim().min(1).max(200),
+  targetAmount: z.string().min(1).max(40),
+  targetDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable()
+    .optional(),
+});
+
+export const POST = defineRoute({
+  route: "v3/goals",
+  method: "POST",
+  roles: ["admin", "editor"],
+  body: createGoalSchema,
+  status: 201,
+  handler: async ({ client, workspace, body }) =>
+    createGoal(client, workspace.workspaceId, {
       name: body.name,
       targetAmount: body.targetAmount,
-      targetDate: typeof body.targetDate === "string" ? body.targetDate : null,
+      targetDate: body.targetDate ?? null,
     }),
-    { status: 201 },
-  );
 });

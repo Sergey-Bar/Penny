@@ -8,8 +8,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 with open(os.path.join(ROOT, 'data', 'benefits.json'), encoding='utf-8') as catalog_file:
     CATALOG = json.load(catalog_file)['offers']
 CATALOG_BY_ID = {offer['id']: offer for offer in CATALOG}
-# The five offers this page renders; a new catalog id must be added here deliberately.
+# The five offers the tabs render; a new catalog id must be added here deliberately.
 SITE_OFFER_IDS = ['onezero-bank', 'psagot-trade', 'ibi-trade', 'meitav-trade', 'riseup-cashflow']
+# The featured referral offer is rendered above the tabs from the catalog, not inside a tab.
+FEATURED_ID = 'cover-referral'
 os.chdir(site)
 ORIGIN = 'https://sergey-bar.github.io/Penny/'
 L = {'bank': 'https://onezero.onelink.me/kAPm/nsavhvci', 'riseup': 'https://riseup-friends.link/cmr?icrc=i0Cefk-9g',
@@ -253,7 +255,7 @@ def platform_table(lang):
     return out
 
 T = {
- 'he': dict(nav='הטבות', title='הטבות הצטרפות לבנק ולחשבון מסחר, והשוואת עמלות 2026 · Penny',
+ 'he': dict(nav='הטבות', new_offer='הטבה חדשה', copy_link='העתקת קישור', link_label='הקישור האישי שלכם', open_offer='לפתיחת ההטבה ב-Cover', title='הטבות הצטרפות לבנק ולחשבון מסחר, והשוואת עמלות 2026 · Penny',
    desc='הטבות הצטרפות ל-ONE ZERO, לפסגות טרייד, ל-IBI, למיטב טרייד ול-RiseUp (כולל תווי קנייה לסופר בהנחה של עד 7%), עם השוואה קצרה וברורה: מסלולי הבנק ומחירי הבנקים, עמלות חשבונות המסחר, ופיצ׳רים של פלטפורמות ניהול הכסף.',
    h1='הטבות הצטרפות, בלי אותיות קטנות', lead='עד ₪1,150 על פתיחת חשבון בנק ועד ₪300 לחשבון מסחר. ליד כל הטבה כתוב מה מקבלים, מה צריך לעשות בשבילה, למי היא מתאימה ולמי פחות, ואיך היא עומדת מול המתחרים.',
    note='קישורי שותפים: אם תצטרפו דרכם, ייתכן שנקבל עמלה או הטבה. זו לא המלצה ולא ייעוץ פיננסי.',
@@ -272,7 +274,7 @@ T = {
    riseup=dict(kind='מעקב תזרים במנוי', name='RiseUp', desc='מעקב תזרים חודשי עם AI, ליווי של מומחי תזרים ותווי קנייה לסופר בהנחה.', terms='ההנחה ניתנת למצטרפים חדשים דרך הקישור, לפי התנאים בדף ההצטרפות. אחריה המחיר הרגיל, 44–55 ₪ בחודש, בלי התחייבות.', cta='להצטרפות ל-RiseUp',
      h='פלטפורמות לניהול תזרים: השוואה', cap='פלטפורמות לניהול כסף', crit='פיצ׳ר',
      src='לפי מה שכל מוצר מפרסם על עצמו באתר שלו או בחנות האפליקציות. "לא צוין" פירושו שלא מצאנו מידע, לא שהיכולת חסרה. תווי הקנייה, היכולות והאבטחה של RiseUp: לפי האפליקציה ואתר RiseUp, נבדק ב-6 בדצמבר 2026.')),
- 'en': dict(nav='Offers', title='Israeli bank and trading-account sign-up offers, with 2026 fee comparisons · Penny',
+ 'en': dict(nav='Offers', new_offer='New offer', copy_link='Copy link', link_label='Your personal link', open_offer='Open the COVER offer', title='Israeli bank and trading-account sign-up offers, with 2026 fee comparisons · Penny',
    desc='Sign-up offers for ONE ZERO, Psagot Trade, IBI, Meitav Trade and RiseUp (including supermarket vouchers at up to 7% off), with comparisons of bank plans and fees, trading-account fees and money-platform features.',
    h1='Sign-up offers, with the fine print up front', lead='Up to ₪1,150 for opening a bank account and up to ₪300 for a trading account. Next to each offer: what you get, what you need to do for it, who it suits and who it doesn’t, and how it compares.',
    note='Affiliate links: if you sign up through them, we may earn a commission or a benefit. This is not a recommendation or financial advice.',
@@ -448,7 +450,9 @@ def apply_catalog():
     from the catalog. compensation is deliberately never read: it cannot affect order or copy.
     """
     global CODE
-    assert set(CATALOG_BY_ID) == set(SITE_OFFER_IDS), 'benefits.json ids and SITE_OFFER_IDS differ'
+    assert set(CATALOG_BY_ID) == set(SITE_OFFER_IDS) | {FEATURED_ID}, 'benefits.json ids must match the mapped offers'
+    featured = CATALOG_BY_ID[FEATURED_ID]
+    assert featured.get('featured') is True and featured.get('referralLink') is True, 'featured referral offer flags'
     for offer in CATALOG:
         assert offer['ctaUrl'].startswith('https://'), offer['id']
         assert offer['termsUrl'].startswith('https://'), offer['id']
@@ -500,6 +504,42 @@ def code_chip(lang):
     """The referral code, readable left to right inside Hebrew, with a button that copies it."""
     code = html.escape(CODE, quote=True)
     return '<bdi dir="ltr" class="ox-code">%s</bdi> <button type="button" class="ox-copy" data-copy="%s">%s</button>' % (code, code, PITCH[lang]['copy'])
+
+
+def featured_offer(lang):
+    """The featured referral offer (COVER), rendered above the tabs straight from the shared catalog."""
+    offer = CATALOG_BY_ID[FEATURED_ID]
+    tr = offer['translations'][lang]
+    m = M[lang]
+    esc = lambda value: html.escape(str(value), quote=False)
+    url = html.escape(offer['ctaUrl'], quote=True)
+    heading = '%s: %s' % (T[lang]['new_offer'], tr['title'])
+    steps = ''.join('<li>%s</li>' % esc(step) for step in tr['steps'])
+    checked = ('נבדק ב-%s' if lang == 'he' else 'Checked %s') % offer['lastVerified']
+    return (
+        '<section class="ox-featured" aria-labelledby="cover-featured-h">\n'
+        '    <div class="wrap">\n'
+        '      <article class="ox-featured-card">\n'
+        '        <div class="ox-featured-head"><div><p class="ox-kind">%s</p><h2 id="cover-featured-h">%s</h2></div>'
+        '<p class="ox-featured-value">%s</p></div>\n'
+        '        <p class="ox-featured-summary">%s</p>\n'
+        '        <ol class="ox-steps">%s</ol>\n'
+        '        <div class="ox-featured-link"><p class="ox-featured-label">%s</p>'
+        '<div class="ox-link-row"><bdi dir="ltr" class="ox-referral-url">%s</bdi>'
+        '<button type="button" class="ox-copy" data-copy="%s">%s</button></div></div>\n'
+        '        <p class="ox-terms"><b>%s</b> %s</p>\n'
+        '        <div class="ox-featured-foot"><a class="btn btn-primary" rel="sponsored noopener" target="_blank" href="%s">%s<span class="sr"> %s</span></a>'
+        '<p class="ox-fine"><span class="ox-tag">%s</span><span>%s</span><span>%s</span></p></div>\n'
+        '        <p class="ox-featured-disclosure"><b>%s</b> %s</p>\n'
+        '      </article>\n'
+        '    </div>\n'
+        '  </section>\n'
+    ) % (
+        T[lang]['new_offer'], esc(heading), esc(tr['valueLabel']), esc(tr['summary']), steps,
+        esc(T[lang]['link_label']), html.escape(offer['ctaUrl'], quote=True), url, esc(T[lang]['copy_link']),
+        m['terms'], esc(tr['terms']), url, esc(T[lang]['open_offer']), m['newtab'],
+        m['aff'], esc(checked), esc(tr['eligibilityNote']), m['disclose'], esc(offer['disclosure'][lang]),
+    )
 
 
 def go_rise(lang, cls='btn btn-primary btn-lg'):
@@ -672,9 +712,9 @@ def main(lang, up):
     tiles = '<ul class="ox-tiles">%s</ul>' % ''.join(
         '<li><button type="button" data-tab-target="ot-%d"><span class="ox-tile-brand"><img class="row-logo" src="%sassets/logos/%s" alt="" width="36" height="36" decoding="async"><span>%s</span></span><b>%s</b><span class="ox-tile-sub">%s</span></button></li>'
         % (tab, up, logo, name, big, sub) for logo, name, big, sub, tab in TILES[lang])
-    return ('<main id="main" class="ox-page">\n  %s'
+    return ('<main id="main" class="ox-page">\n  %s%s'
             '  <section class="ox-band">\n    <div class="wrap">\n      <div class="ox-tabs" role="tablist" aria-label="%s">%s</div>\n      %s\n    </div>\n  </section>\n  %s\n  %s\n</main>'
-            % (hero(lang, t['h1'], t['lead'], tiles), t['tabs_label'], tabs, panels, '', sources(lang, srcs))), P
+            % (hero(lang, t['h1'], t['lead'], tiles), featured_offer(lang), t['tabs_label'], tabs, panels, '', sources(lang, srcs))), P
 
 
 # ---------- topic pages ----------

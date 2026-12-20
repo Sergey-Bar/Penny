@@ -220,7 +220,8 @@ async function setParent(
   childKind: CategoryKind,
 ): Promise<void> {
   if (parentId == null) return;
-  if (parentId === childId) throw new CategoryError("self-parent", "A category cannot parent itself");
+  if (parentId === childId)
+    throw new CategoryError("self-parent", "A category cannot parent itself");
   const target = await tx.get<{ parent_id: string | null; kind: CategoryKind }>(
     "SELECT parent_id::text AS parent_id, kind FROM categories WHERE workspace_id = $1 AND id = $2",
     [workspaceId, parentId],
@@ -359,10 +360,7 @@ export async function deleteCategory(
       workspaceId,
       id,
     ]);
-    await tx.query("DELETE FROM categories WHERE workspace_id = $1 AND id = $2", [
-      workspaceId,
-      id,
-    ]);
+    await tx.query("DELETE FROM categories WHERE workspace_id = $1 AND id = $2", [workspaceId, id]);
     await audit(tx, workspaceId, "category.delete", id, recordOf(before), {
       deletedCategoryId: id,
       unassignedTransactionCount: unassigned,

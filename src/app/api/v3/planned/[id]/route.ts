@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { deletePlannedItem, PlannedError, setPlannedStatus, type PlannedFailure } from "@penny/db";
 import { PLANNED_STATUSES, type PlannedStatus } from "@penny/core/planned";
-import { handle } from "@/server/lib/api-error";
+import { defineLegacyRoute } from "@/server/v3/http/define-route";
 import { v3Database, v3WorkspaceId } from "@/server/v3/db";
 
 const noDatabase = () =>
@@ -18,7 +18,7 @@ const failure = (error: PlannedError | PlannedFailure) => {
 const bad = (error: string) => NextResponse.json({ error, code: "bad_request" }, { status: 400 });
 
 /** Body: { status } — cancel, restore or mark matched; full edits go through POST /api/v3/planned. */
-export const PATCH = handle(
+export const PATCH = defineLegacyRoute(
   "v3/planned/[id]",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const db = v3Database();
@@ -40,7 +40,7 @@ export const PATCH = handle(
   },
 );
 
-export const DELETE = handle(
+export const DELETE = defineLegacyRoute(
   "v3/planned/[id]",
   async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
     const db = v3Database();

@@ -127,3 +127,83 @@ release notes and this file claim a dump/restore drill only.
    Windows installer as the verified desktop path until then.
 4. Complete the external security/legal evidence before a market GA. The engineering-level v3.0.0
    release does not claim it.
+
+## Hardened backend runtime contract
+
+The v3 runtime lives in `packages/db/src/runtime`; `src/server/v3/db.ts` owns only the process-level
+pools. The request pool uses `PENNY_DATABASE_APP_URL` (the limited `penny_app` role after bootstrap)
+or `PENNY_DATABASE_URL`, and the owner pool is used only for migrations, bootstrap and the one-time
+legacy upgrade. Both are lazy and closed by `shutdownV3Databases`.
+
+| Setting | Environment variable | Default |
+| --- | --- | --- |
+| App pool size | `PENNY_DB_POOL` | 8 |
+| Owner pool size | `PENNY_DB_OWNER_POOL` | 2 |
+| Connect timeout | `PENNY_DB_CONNECT_TIMEOUT_MS` | 5000 ms |
+| Idle client timeout | `PENNY_DB_IDLE_TIMEOUT_MS` | 30000 ms |
+| Statement timeout | `PENNY_DB_STATEMENT_TIMEOUT_MS` | 15000 ms |
+| Lock timeout | `PENNY_DB_LOCK_TIMEOUT_MS` | 5000 ms |
+| Idle in transaction | `PENNY_DB_IDLE_TX_TIMEOUT_MS` | 15000 ms |
+
+Every use case runs in one transaction opened by the route kit or a service through
+`withWorkspaceTransaction(ctx, fn)`. The transaction sets `app.current_workspace`, `app.actor`,
+`app.actor_type` and `app.request_id` with `set_config(..., true)`, plus statement, lock and
+idle-in-transaction timeouts with `SET LOCAL`. Repositories call `inWorkspace(client, workspaceId,
+fn)`: inside a service transaction they reuse it and never open a connection or a nested workspace
+transaction; outside one (tests, CLI) they open a workspace transaction. Nested savepoints have
+deterministic names (`sp_1`, `sp_2`, ...).
+
+Requests may pass an `AbortSignal`; the runtime cancels the backend with `pg_cancel_backend` and
+discards the connection instead of returning it dirty to the pool. A full pool fails fast with
+`DbError(category=unavailable)` and the route answers 503 with `Retry-After`.
+
+### Errors and retries
+
+Repositories raise `DomainError(message, code, status, { fields, details, retryable })`. Driver and
+connection failures become `DbError` with a SQLSTATE and category:
+
+| Condition | Category | HTTP |
+| --- | --- | --- |
+| 40001, 40P01, 55P03 | retryable | 503 `db_busy`, `Retry-After: 1` |
+| 57014 (statement/query timeout, canceled) | timeout | 503 `db_timeout` |
+| 08xxx, 53300, 57P01-57P03, pool connect timeout | unavailable | 503 `db_unavailable` |
+| 23505, 23503 | constraint | 409 `conflict` |
+| 23502, 23514, 22xxx | constraint | 400 `bad_request` |
+
+`withRetry` retries only retryable SQLSTATEs with full jitter and bounded attempts; timeouts are
+never retried automatically because the server may have committed — the client replays the same
+`Idempotency-Key` instead. SQL text, constraint names and driver messages never reach the client,
+logs or metrics.
+
+### Money and optimistic concurrency
+
+SQL keeps `numeric(18,2)`; the API returns decimal strings. Today's summary and wealth never mix
+currencies: the ILS figure is the base bucket and `netWorthByCurrency` reports each bucket. Sums
+and differences use `@penny/core/money` (bigint minor units). `transactions`, `accounts`,
+`assets`, `goals`, `budgets` and `planned_items` carry a `version`; a mutation that presents a
+stale `If-Match` (or `version`) fails with 409 and `details.currentVersion`, and the UPDATE is
+conditional on the expected version so two concurrent writers cannot both win.
+
+### Idempotency, outbox and pagination
+
+`runIdempotent` stores one row per `(workspace_id, actor_key, route, key)` in the same transaction
+as the business writes. Same key + same request hash returns the original status/body and sets
+`Idempotent-Replayed: true`; same key + another payload is 409 `idempotency_conflict`. A crash
+before commit leaves no row, so there is no stuck in_progress state. Rows expire after 24 hours and
+the maintenance job prunes them. Responses over 1 MiB are refused and rolled back.
+
+`outbox_events` are inserted inside the business transaction; `dispatchOutbox` claims eligible rows
+with `FOR UPDATE SKIP LOCKED` per workspace, retries with exponential backoff and moves exhausted
+events to `dead_at`. Handlers deduplicate by `event_id` for at-least-once delivery. Transaction
+listing supports an opaque keyset cursor (`date, id`) backed by
+`transactions_workspace_date_id_idx` built concurrently; `offset` remains supported for old clients.
+
+### Migrations
+
+Migrations are forward-only and named `NNNN_name.sql`. Applied files are recorded by name and
+SHA-256 checksum; a changed applied file fails, and a database with migrations this build does not
+know is refused. Transactional files run under a transaction-scoped advisory lock with
+`lock_timeout` and record their `_migrations` row in the same transaction. A file starting with
+`-- @penny:non-transactional` runs on one pinned connection under a session advisory lock for
+statements such as `CREATE INDEX CONCURRENTLY`; `-- @penny:lock-timeout 250` overrides the lock
+timeout in milliseconds. Readiness reports INVALID indexes for recovery.
