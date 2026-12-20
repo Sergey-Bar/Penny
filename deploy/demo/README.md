@@ -26,7 +26,7 @@ fresh made-up household.
 
 2. In Render: **New → Blueprint**, select this repository, and apply `render.yaml`. Choose
    the **Free** plan if Render asks. The service pulls the image and gets a URL like
-   `https://penny-demo.onrender.com`.
+   `https://penny-finance-demo.onrender.com`.
    If that name is already taken, change `name` in `render.yaml`; the `onrender.com`
    hostname follows it and the app accepts it automatically through
    `RENDER_EXTERNAL_HOSTNAME`. Add a custom domain later only if you want one (also add it
