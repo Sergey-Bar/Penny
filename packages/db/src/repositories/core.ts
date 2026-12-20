@@ -255,7 +255,6 @@ export async function listCategories(
   workspaceId: string,
 ): Promise<CategoryRow[]> {
   return inWorkspace(client, workspaceId, async (tx) => {
-    const offsetSql = filter.cursor ? "" : ` OFFSET ${offsetParam}`;
     const rows = await tx.all<{
       id: string;
       name: string;
@@ -393,6 +392,7 @@ export async function listTransactions(
     const limitParam = `$${pageParams.length}`;
     const offsetParam = `$${pageParams.length + 1}`;
     if (!filter.cursor) pageParams.push(offset);
+    const offsetSql = filter.cursor ? "" : ` OFFSET ${offsetParam}`;
 
     const rows = await tx.all<{
       id: string;
