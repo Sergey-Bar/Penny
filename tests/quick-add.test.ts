@@ -18,6 +18,13 @@ describe("parseAmount", () => {
     expect(parseAmount("-1,234")).toBe(-1234);
     expect(quickAddInput({ amount: "-45,90", description: "x" }, TODAY).amount).toBe(45.9);
   });
+  it("reads dots as thousands when a decimal comma follows", () => {
+    expect(parseAmount("1.234,56")).toBe(1234.56);
+    expect(parseAmount("-1.234,56")).toBe(-1234.56);
+    expect(parseAmount("1.234.567,8")).toBe(1234567.8);
+    expect(parseAmount("12.345")).toBe(12.345);
+    expect(quickAddInput({ amount: "-1.234,56", description: "x" }, TODAY).amount).toBe(1234.56);
+  });
 });
 
 describe("quickAddInput", () => {
