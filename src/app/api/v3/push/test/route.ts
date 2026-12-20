@@ -1,4 +1,4 @@
-import { underPushRateLimit } from "@/lib/push-rate-limit";
+import { allowPushRate } from "@/server/v3/ops/push-limit";
 import { defineRoute } from "@/server/v3/http/define-route";
 import { sendPushToWorkspace } from "@/server/push";
 
@@ -10,12 +10,13 @@ export const POST = defineRoute({
   method: "POST",
   roles: ["admin"],
   idempotent: false,
-  handler: async ({ workspace }) => {
+  handler: async ({ db, workspace }) => {
     // Each call notifies every stored browser; without a limit the button is a notification fan.
-    if (!underPushRateLimit("test", workspace.workspaceId))
+    const rate = await allowPushRate("test", db, workspace.workspaceId);
+    if (!rate.allowed)
       return Response.json(
         { error: "Too many test notifications" },
-        { status: 429, headers: { "retry-after": "600" } },
+        { status: 429, headers: { "retry-after": String(rate.retryAfterSeconds) } },
       );
     return sendPushToWorkspace(workspace.workspaceId, {
       title: "Penny",

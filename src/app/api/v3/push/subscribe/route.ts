@@ -1,6 +1,6 @@
 import { deletePushSubscription, savePushSubscription } from "@penny/db";
 import { isAllowedPushEndpoint } from "@/lib/push-endpoint";
-import { underPushRateLimit } from "@/lib/push-rate-limit";
+import { allowPushRate } from "@/server/v3/ops/push-limit";
 import { defineRoute } from "@/server/v3/http/define-route";
 
 export const runtime = "nodejs";
@@ -20,16 +20,20 @@ function subscriptionFrom(body: SubscriptionBody) {
   return { endpoint, p256dh, auth };
 }
 
-function tooManyRequests(error: string): Response {
-  return Response.json({ error }, { status: 429, headers: { "retry-after": "600" } });
+function tooManyRequests(error: string, retryAfterSeconds = 600): Response {
+  return Response.json(
+    { error },
+    { status: 429, headers: { "retry-after": String(retryAfterSeconds) } },
+  );
 }
 
 export const POST = defineRoute({
   route: "v3/push/subscribe",
   method: "POST",
-  handler: async ({ client, workspace, body, request }) => {
-    if (!underPushRateLimit("subscribe", workspace.workspaceId))
-      return tooManyRequests("Too many subscription requests");
+  handler: async ({ client, db, workspace, body, request }) => {
+    const rate = await allowPushRate("subscribe", db, workspace.workspaceId);
+    if (!rate.allowed)
+      return tooManyRequests("Too many subscription requests", rate.retryAfterSeconds);
     const subscription = subscriptionFrom(
       (body && typeof body === "object" ? body : {}) as SubscriptionBody,
     );
