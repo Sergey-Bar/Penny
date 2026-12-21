@@ -75,22 +75,19 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       (async () => {
         try {
-          let response = await event.preloadResponse?.catch?.(() => undefined);
+          const preload = await event.preloadResponse?.catch?.(() => undefined);
           if (
-            !response ||
-            response.type === "opaqueredirect" ||
-            (response.status >= 300 && response.status < 400)
+            preload &&
+            preload.type !== "opaqueredirect" &&
+            preload.status >= 200 &&
+            preload.status < 300
           ) {
-            // A navigate Request cannot be fetched with a different redirect mode, so follow
-            // redirects through a plain same-origin request (keeps cookies, returns the final page).
-            response = await fetch(request.url, {
-              credentials: "include",
-              redirect: "follow",
-              headers: {
-                accept: request.headers.get("accept") ?? "text/html,application/xhtml+xml",
-              },
-            });
+            return preload;
           }
+          // Fetch the original navigation request: the browser follows server redirects natively
+          // (fetch(url, { redirect: "follow" }) returns a redirected response that navigation
+          // rejects with ERR_FAILED). Network failures alone fall back to the offline shell.
+          const response = await fetch(request);
           if (response) return response;
           return (await caches.match(OFFLINE_URL)) ?? Response.error();
         } catch {
