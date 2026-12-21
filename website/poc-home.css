@@ -1498,6 +1498,9 @@ html.motion-off .ch-2 .logo-track [aria-hidden="true"] { display: none; }
 .ch-4 .project-links strong { font-size: 15px; }
 .ch-4 .project-links span { color: var(--ink-2); font-size: 13px; line-height: 1.45; }
 .ch-4 #contributors .cta { margin-top: 10px; }
+.ch-4 #contributors .cta.after { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 12px; margin-top: 24px; }
+.ch-4 #contributors .cta.after .btn { white-space: normal; text-align: center; max-width: 100%; }
+@media (max-width: 640px) { .ch-4 #contributors .cta.after .btn { flex: 1 1 100%; } }
 @media (max-width: 700px) { .ch-4 .project-links { grid-template-columns: 1fr; } }
 .ch-4 .people { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: fit-content; max-width: min(100%, 15 * 44px + 14 * 12px + 48px); margin-inline: auto; padding: 18px 24px; border-radius: 34px; background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 70%, transparent), color-mix(in srgb, var(--surface) 30%, transparent)); box-shadow: inset 0 0 0 1px var(--line), 0 24px 48px -32px rgb(0 0 0 / 60%); }
 .ch-4 .people:empty { display: none; }
