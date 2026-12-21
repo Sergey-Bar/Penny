@@ -97,11 +97,16 @@ p, li { text-wrap: pretty; }
 .btn svg { width: 20px; height: 20px; }
 .btn-primary { background: var(--brand); color: var(--brand-ink); box-shadow: 0 1px 2px color-mix(in srgb, var(--brand) 30%, transparent), 0 8px 20px -8px color-mix(in srgb, var(--brand) 60%, transparent); }
 .btn-ghost { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1); }
+.btn.btn-telegram { background: #0a7ea8; color: #fff; box-shadow: 0 1px 2px rgb(10 126 168 / 30%), 0 10px 22px -10px rgb(10 126 168 / 70%); }
+.btn.btn-discord { background: #5865f2; color: #fff; box-shadow: 0 1px 2px rgb(88 101 242 / 30%), 0 10px 22px -10px rgb(88 101 242 / 70%); }
+.btn.btn-telegram svg, .btn.btn-discord svg { flex: 0 0 auto; }
 .btn-lg { min-height: 56px; padding-inline: 30px; font-size: 17px; }
 @media (max-width: 380px) { .btn { max-width: 100%; height: auto; min-height: 44px; padding-block: 10px; text-align: center; white-space: normal; } }
 @media (hover: hover) {
   .btn-primary:hover { background: var(--brand-press); }
   .btn-ghost:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent), 0 1px 2px rgb(14 13 18 / 6%); }
+  .btn.btn-telegram:hover { background: #086786; transform: translateY(-1px); }
+  .btn.btn-discord:hover { background: #4752c4; transform: translateY(-1px); }
 }
 
 /* ---------- arrow links ----------
