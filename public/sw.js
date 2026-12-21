@@ -81,7 +81,15 @@ self.addEventListener("fetch", (event) => {
             response.type === "opaqueredirect" ||
             (response.status >= 300 && response.status < 400)
           ) {
-            response = await fetch(request, { redirect: "follow" });
+            // A navigate Request cannot be fetched with a different redirect mode, so follow
+            // redirects through a plain same-origin request (keeps cookies, returns the final page).
+            response = await fetch(request.url, {
+              credentials: "include",
+              redirect: "follow",
+              headers: {
+                accept: request.headers.get("accept") ?? "text/html,application/xhtml+xml",
+              },
+            });
           }
           if (response) return response;
           return (await caches.match(OFFLINE_URL)) ?? Response.error();
