@@ -27,7 +27,7 @@ import { EmailIngestCard } from "@/components/settings/email-ingest-card";
 import { RecommendedSetupCard } from "@/components/settings/recommended-setup-card";
 import { InstallAppCard } from "@/components/settings/install-app-card";
 import { RestartOnboardingCard } from "@/components/settings/restart-onboarding-card";
-import { DataState } from "@/components/ui/data-state";
+import { QueryState } from "@/components/ui/data-state";
 import { CATEGORIZATION_MODES } from "@/lib/import/categorize-policy";
 import { getOwners, getSettings, getSummary, updateSettings } from "@/lib/api";
 import { loadPreference, storePreference } from "@/lib/preference-sync";
@@ -115,7 +115,9 @@ export default function GeneralSettingsPage() {
           <RestartOnboardingCard />
         </>
       ) : isError ? (
-        <DataState error onRetry={() => void refetch()} />
+        <QueryState page error onRetry={() => void refetch()}>
+          {null}
+        </QueryState>
       ) : (
         <SettingCard>
           <div className="text-sm text-muted-foreground">{tCommon("loading")}</div>

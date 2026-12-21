@@ -1,10 +1,7 @@
 import "server-only";
 
-import fs from "node:fs";
-import path from "node:path";
 import type Database from "better-sqlite3";
 import { getDb } from "@/server/db";
-import { dataDir } from "@/server/lib/data-dir";
 import { getWorkspaceSetting, setWorkspaceSetting } from "@/server/db/queries/settings";
 import { encrypt, decrypt } from "@/server/lib/encryption";
 import { redact, redactError, redactKnownSecrets } from "@/server/lib/redact";
@@ -12,7 +9,7 @@ import { registerOtpRequest } from "@/server/sync/otp-bridge";
 import { withDeadline } from "@/lib/sync-schedule";
 import { SYNC_ERRORS } from "@/lib/sync-errors";
 import { assetKey, savingsType, type PensionCredentials, type PensionFund } from "@/lib/pension";
-import type { ScrapeArgs } from "./custom-scrapers";
+import { scrapePensionIsolated } from "./isolate";
 import type { ScrapedAccount, ScrapeOutcome } from "./parsers";
 
 interface Row {
@@ -40,37 +37,6 @@ export const otpKey = (connectionId: number) => -connectionId;
 
 /** Same budget as a bank sync in the orchestrator. */
 const DEADLINE_MS = 10 * 60_000;
-
-type Scrape = (args: ScrapeArgs) => Promise<ScrapeOutcome>;
-// Error screenshots can contain the member's name and balances, so they are opt-in only and the
-// folder is cleaned on every sync while the flag is off.
-const library: Scrape = async (args) => {
-  const options: ScrapeArgs = { ...args };
-  if (process.env.PENNY_PENSION_DEBUG === "true") {
-    const dir = path.join(dataDir(), "pension-debug");
-    fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
-    options.screenshotPath = path.join(dir, `${args.fundId}-error.png`);
-  } else {
-    fs.rmSync(path.join(dataDir(), "pension-debug"), { recursive: true, force: true });
-  }
-  return (await import("israeli-pension-scrapers")).scrapePension(options);
-};
-const custom =
-  (fund: "altshuler" | "phoenix" | "excellence" | "harel"): Scrape =>
-  async (args) =>
-    (await import("./custom-scrapers")).scrapeCustom(fund, args);
-
-/** Which scraper reads each fund. */
-const SCRAPERS: Record<PensionFund, Scrape> = {
-  meitav: library,
-  harel: custom("harel"),
-  migdal: library,
-  clal: library,
-  menora: library,
-  altshuler: custom("altshuler"),
-  phoenix: custom("phoenix"),
-  excellence: custom("excellence"),
-};
 
 export function savePensionConnection(
   workspaceId: number,
@@ -305,28 +271,29 @@ async function run(workspaceId: number, row: Row, logId: number) {
   let outcome: ScrapeOutcome;
   try {
     outcome = await withDeadline(
-      SCRAPERS[row.fund_id]({
-        fundId: row.fund_id,
-        credentials,
-        connectionId: String(row.id),
-        session,
-        onProgress: (message: string) => {
-          status.set(row.id, { state: "running", message });
-          db.prepare(
-            `UPDATE pension_sync_logs SET status = 'running', message = ? WHERE id = ?`,
-          ).run(message, logId);
+      scrapePensionIsolated(
+        { fundId: row.fund_id, credentials, connectionId: String(row.id) },
+        {
+          session,
+          timeoutMs: DEADLINE_MS,
+          onProgress: (message: string) => {
+            status.set(row.id, { state: "running", message });
+            db.prepare(
+              `UPDATE pension_sync_logs SET status = 'running', message = ? WHERE id = ?`,
+            ).run(message, logId);
+          },
+          onOtpNeeded: () => {
+            status.set(row.id, { state: "otp" });
+            db.prepare(`UPDATE pension_sync_logs SET status = 'otp', message = ? WHERE id = ?`).run(
+              "otp",
+              logId,
+            );
+            return registerOtpRequest(otpKey(row.id), workspaceId, row.fund_id)
+              .wait()
+              .finally(() => status.set(row.id, { state: "running" }));
+          },
         },
-        onOtpNeeded: () => {
-          status.set(row.id, { state: "otp" });
-          db.prepare(`UPDATE pension_sync_logs SET status = 'otp', message = ? WHERE id = ?`).run(
-            "otp",
-            logId,
-          );
-          return registerOtpRequest(otpKey(row.id), workspaceId, row.fund_id)
-            .wait()
-            .finally(() => status.set(row.id, { state: "running" }));
-        },
-      }),
+      ),
       DEADLINE_MS,
       () => ({ success: false, accounts: [], errorMessage: SYNC_ERRORS.timeout }),
     );

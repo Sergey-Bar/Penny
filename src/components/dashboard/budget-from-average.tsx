@@ -7,7 +7,7 @@ import { translateCategoryName } from "@/lib/i18n-data";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { DataState } from "@/components/ui/data-state";
+import { QueryState } from "@/components/ui/data-state";
 import {
   Sheet,
   SheetContent,
@@ -124,9 +124,13 @@ export function BudgetFromAverage({ modes }: { modes: Map<number, BudgetMode> })
           </SheetHeader>
           <div className="px-4">
             {suggestions.isError ? (
-              <DataState error onRetry={() => void suggestions.refetch()} />
+              <QueryState page error onRetry={() => void suggestions.refetch()}>
+                {null}
+              </QueryState>
             ) : suggestions.isPending ? (
-              <DataState loading />
+              <QueryState page loading>
+                {null}
+              </QueryState>
             ) : suggestions.data.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">{t("empty")}</p>
             ) : (

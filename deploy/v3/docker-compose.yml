@@ -46,9 +46,62 @@ services:
     networks: [internal]
     restart: "no"
 
+  app:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+      args:
+        PENNY_V3: "1"
+        PENNY_COMMIT: ${PENNY_COMMIT:-unknown}
+    image: penny-v3:${PENNY_V3_IMAGE_TAG:-latest}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      bootstrap:
+        condition: service_completed_successfully
+    environment:
+      PENNY_V3: "1"
+      PENNY_INSTALL: docker
+      PENNY_WORKSPACE_ID: ${PENNY_WORKSPACE_ID:-1}
+      PENNY_DATA_DIR: /data
+      # The owner URL is used only by the backup/restore endpoints and startup maintenance; the
+      # request path uses the limited penny_app role through PENNY_DATABASE_APP_URL.
+      PENNY_DATABASE_URL: postgres://penny_owner:${POSTGRES_OWNER_PASSWORD}@postgres:5432/penny
+      PENNY_DATABASE_APP_URL: postgres://penny_app:${POSTGRES_APP_PASSWORD}@postgres:5432/penny
+      PENNY_BACKUP_KEY: ${PENNY_BACKUP_KEY:-}
+      PENNY_V3_DATA_KEY: ${PENNY_V3_DATA_KEY:-}
+      # The v3 app image installs postgresql-client-17, so pg_dump/pg_restore work for backups,
+      # pre-restore safety dumps and wipe snapshots.
+      PENNY_PG_BIN_DIR: ${PENNY_PG_BIN_DIR:-/usr/lib/postgresql/17/bin}
+    ports:
+      # Loopback only by default. For phone LAN access set PENNY_BIND_IP=0.0.0.0, or use the
+      # Tailscale/Cloudflare remote path instead of exposing the port directly.
+      - "${PENNY_BIND_IP:-127.0.0.1}:41234:41234"
+    volumes:
+      - penny-v3-data:/data
+      - ./imports:/data/import
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:41234/api/health/ready').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    security_opt:
+      - no-new-privileges:true
+    networks: [internal]
+
 volumes:
   postgres-data:
     name: penny-v3-postgres-data
+  penny-v3-data:
+    name: penny-v3-data
 
 networks:
   internal:

@@ -18,7 +18,8 @@ import {
   Landmark,
   WalletCards,
 } from "lucide-react";
-import { NAVIGATION_GROUPS } from "./navigation-groups";
+import { NAVIGATION_GROUPS } from "@/lib/navigation";
+import { useDemoState } from "@/lib/demo";
 
 export function MobileDock() {
   const path = usePathname();
@@ -27,18 +28,19 @@ export function MobileDock() {
   const tNav = useTranslations("navGroups");
   const router = useRouter();
   const tTop = useTranslations("topBar");
+  const demoActive = useDemoState().data?.active === true;
 
   const activeHref = NAVIGATION_GROUPS.flatMap((group) => group.items).find((item) =>
     item.match(path),
   )?.href;
-  // Same names as the menu; the last item is the generated /more index, so it also exists as a route.
+  // Demo mode is read-only: the "+" menu would only lead to refused writes.
   const items = [
     { href: "/", name: tNav("pages.home"), Icon: LayoutDashboard },
     { href: "/transactions", name: tNav("pages.transactions"), Icon: CreditCard },
     { href: "/transactions?add=1", name: tShell("addTransaction"), Icon: Plus },
     { href: "/budget", name: tNav("pages.budget"), Icon: Calculator },
     { href: "/more", name: tShell("menu"), Icon: Grid2X2 },
-  ];
+  ].filter((item) => !demoActive || !item.href.includes("add=1"));
   return (
     <nav className="mobile-dock" aria-label={t("mobileNavigation")}>
       {items.map(({ href, name, Icon }) =>

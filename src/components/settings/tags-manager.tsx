@@ -11,6 +11,7 @@ import { shekels } from "@/lib/money";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SettingCard } from "@/components/settings/section-shell";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 /** Tags admin: every tag with its use, renamed or removed everywhere at once. */
 export function TagsManager() {
@@ -21,6 +22,7 @@ export function TagsManager() {
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<{ from: string; to: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [deleteTagName, setDeleteTagName] = useState<{ tag: string; n: number } | null>(null);
   const list = (q.data?.tags ?? []).filter((x) =>
     x.tag.toLowerCase().includes(search.trim().toLowerCase()),
   );
@@ -128,10 +130,7 @@ export function TagsManager() {
                     variant="ghost"
                     aria-label={t("delete", { tag: x.tag })}
                     disabled={busy}
-                    onClick={() => {
-                      if (window.confirm(t("confirmDelete", { tag: x.tag, n: x.count })))
-                        void run(() => deleteTag(x.tag), t("deleted"));
-                    }}
+                    onClick={() => setDeleteTagName({ tag: x.tag, n: x.count })}
                   >
                     <Trash2 aria-hidden />
                   </Button>
@@ -141,6 +140,17 @@ export function TagsManager() {
           ))}
         </ul>
       )}
+      <ConfirmDialog
+        open={deleteTagName != null}
+        onOpenChange={(open) => !open && setDeleteTagName(null)}
+        description={
+          deleteTagName ? t("confirmDelete", { tag: deleteTagName.tag, n: deleteTagName.n }) : ""
+        }
+        destructive
+        onConfirm={() => {
+          if (deleteTagName) void run(() => deleteTag(deleteTagName.tag), t("deleted"));
+        }}
+      />
     </SettingCard>
   );
 }

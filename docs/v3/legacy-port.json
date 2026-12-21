@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated": "2026-12-19",
-  "baselineFiles": 243,
+  "updated": "2026-12-20",
+  "baselineFiles": 241,
   "domains": {
     "recap": {
       "order": 1,
@@ -382,12 +382,25 @@
     },
     "tax-rights": {
       "order": 20,
-      "status": "pending",
-      "surfaces": [],
+      "status": "ported",
+      "surfaces": [
+        "packages/db/src/repositories/tax.ts",
+        "src/server/v3/business.ts",
+        "src/lib/api/v3-business.ts",
+        "src/app/api/v3/business/route.ts",
+        "src/app/api/v3/business/profile/route.ts",
+        "src/app/api/v3/business/vat/route.ts",
+        "src/app/api/v3/business/export/route.ts",
+        "src/app/api/v3/tax/lots/route.ts",
+        "src/app/api/v3/tax/sales/route.ts",
+        "src/app/api/v3/tax/dividends/route.ts",
+        "src/app/api/v3/tax/summary/route.ts",
+        "src/app/v3/business/page.tsx",
+        "src/app/v3/tax/page.tsx"
+      ],
       "files": [
         "src/app/api/business/profile/route.ts",
         "src/app/api/business/route.ts",
-        "src/components/business/business-autopilot.tsx",
         "src/server/business/vat.ts",
         "src/server/tax/center.ts"
       ]
@@ -441,7 +454,6 @@
         "src/app/api/workspaces/[id]/route.ts",
         "src/app/api/workspaces/route.ts",
         "src/app/page.tsx",
-        "src/lib/api/misc.ts",
         "src/server/audit/audit.ts",
         "src/server/db/rotate-key.ts",
         "src/server/demo/workspace.ts",

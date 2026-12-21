@@ -3391,12 +3391,12 @@
     ]
   },
   "api": {
-    "routeCount": 266,
+    "routeCount": 280,
     "methods": {
-      "GET": 183,
-      "POST": 134,
+      "GET": 195,
+      "POST": 141,
       "DELETE": 55,
-      "PATCH": 26,
+      "PATCH": 28,
       "PUT": 23
     },
     "routes": [
@@ -5003,6 +5003,50 @@
         ]
       },
       {
+        "route": "/api/v3/backup",
+        "file": "src/app/api/v3/backup/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/backup/restore",
+        "file": "src/app/api/v3/backup/restore/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/business",
+        "file": "src/app/api/v3/business/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/business/export",
+        "file": "src/app/api/v3/business/export/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/business/profile",
+        "file": "src/app/api/v3/business/profile/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/business/vat",
+        "file": "src/app/api/v3/business/vat/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
         "route": "/api/v3/categories",
         "file": "src/app/api/v3/categories/route.ts",
         "methods": [
@@ -5198,6 +5242,20 @@
         ]
       },
       {
+        "route": "/api/v3/planning/inputs",
+        "file": "src/app/api/v3/planning/inputs/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/planning/overrides",
+        "file": "src/app/api/v3/planning/overrides/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
         "route": "/api/v3/preferences",
         "file": "src/app/api/v3/preferences/route.ts",
         "methods": [
@@ -5293,6 +5351,37 @@
         ]
       },
       {
+        "route": "/api/v3/tax/dividends",
+        "file": "src/app/api/v3/tax/dividends/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/tax/lots",
+        "file": "src/app/api/v3/tax/lots/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/tax/sales",
+        "file": "src/app/api/v3/tax/sales/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/tax/summary",
+        "file": "src/app/api/v3/tax/summary/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
         "route": "/api/v3/today",
         "file": "src/app/api/v3/today/route.ts",
         "methods": [
@@ -5353,6 +5442,22 @@
         "file": "src/app/api/v3/transactions/summary/route.ts",
         "methods": [
           "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/update",
+        "file": "src/app/api/v3/update/route.ts",
+        "methods": [
+          "GET",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/v3/usage",
+        "file": "src/app/api/v3/usage/route.ts",
+        "methods": [
+          "GET",
+          "PATCH"
         ]
       },
       {
@@ -5420,7 +5525,7 @@
     ]
   },
   "pages": {
-    "pageCount": 132,
+    "pageCount": 137,
     "redirectCount": 9,
     "pages": [
       {
@@ -6265,8 +6370,9 @@
       {
         "route": "/setup",
         "file": "src/app/setup/page.tsx",
-        "redirect": "/",
+        "redirect": "/v3",
         "redirects": [
+          "/v3",
           "/"
         ],
         "redirectOnly": false,
@@ -6365,6 +6471,14 @@
         "dynamic": false
       },
       {
+        "route": "/v3/business",
+        "file": "src/app/v3/business/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
         "route": "/v3/categories",
         "file": "src/app/v3/categories/page.tsx",
         "redirect": null,
@@ -6375,11 +6489,12 @@
       {
         "route": "/v3/data",
         "file": "src/app/v3/data/page.tsx",
-        "redirect": "/v3/data?error=forbidden",
+        "redirect": "/v3/data",
         "redirects": [
-          "/v3/data?error=forbidden",
+          "/v3/data",
+          "/v3/data?error=lock_${body.error === ",
           "/v3/data?error=confirm",
-          "/v3/data"
+          "/v3/data?done=wipe"
         ],
         "redirectOnly": false,
         "dynamic": false
@@ -6387,6 +6502,14 @@
       {
         "route": "/v3/household",
         "file": "src/app/v3/household/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/import",
+        "file": "src/app/v3/import/page.tsx",
         "redirect": null,
         "redirects": [],
         "redirectOnly": false,
@@ -6403,6 +6526,14 @@
       {
         "route": "/v3/obligations",
         "file": "src/app/v3/obligations/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/pair",
+        "file": "src/app/v3/pair/page.tsx",
         "redirect": null,
         "redirects": [],
         "redirectOnly": false,
@@ -6457,8 +6588,24 @@
         "dynamic": false
       },
       {
+        "route": "/v3/settings",
+        "file": "src/app/v3/settings/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
         "route": "/v3/sync",
         "file": "src/app/v3/sync/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/tax",
+        "file": "src/app/v3/tax/page.tsx",
         "redirect": null,
         "redirects": [],
         "redirectOnly": false,

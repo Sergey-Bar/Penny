@@ -8,6 +8,7 @@ import type { Profile, Workspace } from "./types";
 interface DemoState {
   available: boolean;
   active: boolean;
+  readOnly?: boolean;
   workspaceId: number | null;
   profiles: Profile[];
 }

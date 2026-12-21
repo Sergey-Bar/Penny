@@ -52,6 +52,20 @@ export const ERRORS = {
     kindMismatch: "אי אפשר לשים קטגוריית הוצאה תחת קטגוריית הכנסה, או להיפך.",
     selfParent: "קטגוריה לא יכולה להיות ההורה של עצמה.",
     childHasChildren: "לקטגוריה הזאת כבר יש תתי־קטגוריות, ולכן אי אפשר להעביר אותה.",
+    weakPassphrase: "השתמשו בסיסמה של לפחות 8 תווים.",
+    badPassphrase: "סיסמה שגויה או קובץ גיבוי פגום.",
+    invalidBackup: "הקובץ אינו גיבוי v3 תקין.",
+    backupUnavailable: "גיבוי ושחזור אינם זמינים כי חיבור הבעלים של PostgreSQL לא מוגדר.",
+    backupFailed: "לא ניתן ליצור את הגיבוי.",
+    restoreFailed: "לא ניתן לשחזר את הגיבוי.",
+    confirmRequired: "האישור לא תאם. שום דבר לא שוחזר.",
+    backupFileRequired: "בחרו קובץ גיבוי .pennyv3.",
+    backupTooLarge: "קובץ הגיבוי גדול מדי.",
+    dockerPortMapping: "בהתקנת Docker הגישה נקבעת לפי מיפוי הפורט ב-compose, לא במתג הזה.",
+    postgresNotConfigured: "מסד הנתונים של v3 לא מוגדר.",
+    migrationsPending: "צריך להשלים מיגרציות של מסד הנתונים.",
+    schemaMismatch: "גרסת סכימת מסד הנתונים אינה תואמת.",
+    conflictMoved: "הרשומה השתנתה שוב. רעננו ובדקו מחדש.",
 
     429: "יותר מדי ניסיונות. חכו רגע ונסו שוב.",
     server: "משהו השתבש אצלנו. נסו שוב בעוד רגע.",
@@ -86,9 +100,73 @@ export const ERRORS = {
     kindMismatch: "An expense category can't sit under an income category, or the other way round.",
     selfParent: "A category can't be its own parent.",
     childHasChildren: "This category already has subcategories, so it can't be moved.",
+    weakPassphrase: "Use a passphrase of at least 8 characters.",
+    badPassphrase: "Wrong passphrase or corrupted backup file.",
+    invalidBackup: "This file is not a valid Penny v3 backup.",
+    backupUnavailable:
+      "Backup and restore are unavailable because the PostgreSQL owner connection is not configured.",
+    backupFailed: "The backup could not be created.",
+    restoreFailed: "The backup could not be restored.",
+    confirmRequired: "The confirmation did not match. Nothing was restored.",
+    backupFileRequired: "Choose a .pennyv3 backup file first.",
+    backupTooLarge: "The backup file is too large.",
+    dockerPortMapping:
+      "In a Docker install, access is controlled by the compose port mapping, not this switch.",
+    postgresNotConfigured: "The v3 database is not configured.",
+    migrationsPending: "Database migrations need to be applied.",
+    schemaMismatch: "The database schema version does not match this build.",
+    conflictMoved: "The record changed again. Refresh and review it again.",
 
     429: "Too many attempts. Wait a moment and try again.",
     server: "Something went wrong on our side. Try again in a moment.",
+  },
+  ru: {
+    network:
+      "Не удаётся связаться с сервером Penny. Убедитесь, что приложение запущено, и повторите.",
+    400: "Некоторые данные неверны. Проверьте их и повторите.",
+    401: "Войдите снова. Обновите страницу.",
+    403: "У вас нет прав на это действие.",
+    404: "Не найдено. Возможно, запись была удалена.",
+    409: "Данные изменились. Обновите страницу и повторите.",
+    syncBusy: "Синхронизация уже выполняется. Повторите через мгновение.",
+    locked: "Приложение заблокировано. Введите код, чтобы продолжить.",
+    signInRequired: "Выберите пользователя снова. Обновите страницу.",
+    badJson: "Запрос не прошёл как надо. Обновите страницу и повторите.",
+    dbBusy: "Данные сейчас сохраняются. Подождите мгновение и повторите.",
+    diskFull:
+      "На диске не хватает места, поэтому изменение не сохранено. Освободите место и повторите.",
+    dbCorrupt: "Файл данных повреждён. Восстановите его из резервной копии в настройках.",
+    dbUnavailable:
+      "Не удаётся открыть или записать файл данных. Проверьте права на папку данных и перезапустите приложение.",
+    streamLost: "Соединение оборвалось до завершения. Проверьте, что Penny запущена, и повторите.",
+    ownerRequired: "Это может сделать только владелец Penny.",
+    workspaceDenied: "У вас нет доступа к этому рабочему пространству.",
+    duplicateName: "Объект с таким названием уже существует. Выберите другое название.",
+    lastProfile: "Последний профиль удалить нельзя. Сначала добавьте новый профиль.",
+    lastWorkspace: "Последнее рабочее пространство удалить нельзя.",
+    hasChildren: "У этой категории есть подкатегории. Сначала удалите их.",
+    targetMissing: "Категория, куда вы переносите, больше не существует.",
+    notLeafTarget: "Родителем может быть только категория верхнего уровня.",
+    kindMismatch: "Категория расходов не может быть внутри категории доходов, и наоборот.",
+    selfParent: "Категория не может быть родителем самой себя.",
+    childHasChildren: "У этой категории уже есть подкатегории, поэтому её нельзя перенести.",
+    weakPassphrase: "Используйте фразу не короче 8 символов.",
+    badPassphrase: "Неверная фраза или повреждённый файл резервной копии.",
+    invalidBackup: "Это не корректная резервная копия Penny v3.",
+    backupUnavailable: "Резервные копии недоступны: не настроено подключение владельца PostgreSQL.",
+    backupFailed: "Не удалось создать резервную копию.",
+    restoreFailed: "Не удалось восстановить резервную копию.",
+    confirmRequired: "Подтверждение не совпало. Ничего не восстановлено.",
+    backupFileRequired: "Сначала выберите файл .pennyv3.",
+    backupTooLarge: "Файл резервной копии слишком большой.",
+    dockerPortMapping:
+      "В установке Docker доступ определяется публикацией порта в compose, а не этим переключателем.",
+    postgresNotConfigured: "База данных v3 не настроена.",
+    migrationsPending: "Нужно применить миграции базы данных.",
+    schemaMismatch: "Версия схемы базы данных не соответствует этой сборке.",
+    conflictMoved: "Запись снова изменилась. Обновите и проверьте ещё раз.",
+    429: "Слишком много попыток. Подождите мгновение и повторите.",
+    server: "Что-то пошло не так на нашей стороне. Повторите через мгновение.",
   },
 } as const;
 
@@ -130,10 +208,28 @@ const CODE_MESSAGES: Record<string, keyof typeof ERRORS.he> &
   "kind-mismatch": "kindMismatch",
   "self-parent": "selfParent",
   "child-has-children": "childHasChildren",
+  weak_passphrase: "weakPassphrase",
+  bad_passphrase: "badPassphrase",
+  invalid_backup: "invalidBackup",
+  backup_missing: "invalidBackup",
+  backup_unavailable: "backupUnavailable",
+  backup_failed: "backupFailed",
+  restore_failed: "restoreFailed",
+  confirm_required: "confirmRequired",
+  backup_file_required: "backupFileRequired",
+  backup_too_large: "backupTooLarge",
+  docker_port_mapping: "dockerPortMapping",
+  postgres_not_configured: "postgresNotConfigured",
+  migrations_pending: "migrationsPending",
+  schema_version_mismatch: "schemaMismatch",
+  conflict_moved: "conflictMoved",
 };
 
-export const uiLang = (): "he" | "en" =>
-  typeof document !== "undefined" && document.documentElement.lang === "en" ? "en" : "he";
+export const uiLang = (): "he" | "en" | "ru" => {
+  if (typeof document === "undefined") return "he";
+  const lang = document.documentElement.lang;
+  return lang === "en" || lang === "ru" ? lang : "he";
+};
 
 /** Picks a message the user can read: the server's own text when it is in the UI language, else one by status. */
 export function friendlyError(status: number | "network", body = "", lang = uiLang()): string {
@@ -151,15 +247,15 @@ export function friendlyError(status: number | "network", body = "", lang = uiLa
   const key = CODE_MESSAGES[(serverCode || detail).toLowerCase()];
   if (key) return m[key];
   const hebrew = /[֐-׿]/.test(detail);
-  // A bare identifier ("bad_request", "not_restartable") is a code, not copy: it falls through
-  // to the status text, so every such code gets a readable message without an entry here.
-  const isCode = /^[a-z0-9_-]+$/.test(detail);
+  // In Russian the server's English copy is less useful than the status message; Hebrew text is
+  // only accepted in Hebrew. Bare identifiers are never copy.
+  const isCode = /^[a-z0-9_-]+$/.test(detail.replace(/\[[^\]]*\]/g, ""));
   const fits =
     detail &&
     detail.length < 200 &&
     !isCode &&
     !/^\s*</.test(detail) &&
-    (lang === "he" ? hebrew : !hebrew);
+    (lang === "he" ? hebrew : lang === "ru" ? /[а-яё]/i.test(detail) && !hebrew : !hebrew);
   if (fits) return detail;
   if (status === "network") return m.network;
   // 409 covers duplicates, in-use records and the sync lock; only the lock has its own wording.

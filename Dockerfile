@@ -28,14 +28,28 @@ RUN npm run security:deps && npm run security:signatures
 # Tests are a CI gate, not a build step: a user build must not wait on (or fail because of) the
 # ten-minute suite. Set PENNY_RUN_TESTS=1 to run them inside the image build as well.
 ARG PENNY_RUN_TESTS=0
+ARG PENNY_V3=0
+ENV PENNY_V3=${PENNY_V3}
 RUN if [ "$PENNY_RUN_TESTS" = "1" ]; then npm test; fi
 RUN npm run build && npm prune --omit=dev --no-audit --no-fund
 
 FROM base AS runtime
+ARG PENNY_V3=0
 # The container never runs npm: removing it (and npx, corepack) removes the CVEs of its bundled dependencies.
+# v3 (PENNY_V3=1) also needs the PostgreSQL 17 client so backup/restore and the pre-restore safety
+# dump can run pg_dump/pg_restore from the app container; v2.2 images skip that package.
 RUN apt-get update \
  && apt-get upgrade -y \
  && apt-get install -y --no-install-recommends chromium fonts-noto-core ca-certificates \
+ && if [ "$PENNY_V3" = "1" ]; then \
+      apt-get install -y --no-install-recommends curl gnupg \
+      && install -d /usr/share/postgresql-common/pgdg \
+      && curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+      && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+      && apt-get update \
+      && apt-get install -y --no-install-recommends postgresql-client-17 \
+      && apt-get purge -y --auto-remove curl gnupg; \
+    fi \
  && apt-get install -y --only-upgrade libcups2 zlib1g \
  && rm -rf /var/lib/apt/lists/* \
  && mkdir -p /data && chown node:node /data \
@@ -53,7 +67,7 @@ COPY --from=build --chown=node:node /app /app
 USER node
 VOLUME ["/data"]
 EXPOSE 41234
-HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:41234/api/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:41234/api/health/ready').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
 # Inside the container the app must listen on all interfaces; compose publishes it on the host's 127.0.0.1 only.
 CMD ["node_modules/.bin/next", "start", "-H", "0.0.0.0", "-p", "41234"]

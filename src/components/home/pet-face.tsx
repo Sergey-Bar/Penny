@@ -6,7 +6,7 @@ import { PET_ACTION, skinFor, type PetMood, type PetSettings } from "@/lib/pet";
 import { PIP_EVENT, type PipReaction } from "@/lib/pip-bus";
 
 declare module "react" {
-  // eslint-disable-next-line @typescript-eslint/no-namespace
+  // eslint-disable-next-line @typescript-eslint/no-namespace -- React module augmentation requires a namespace
   namespace JSX {
     interface IntrinsicElements {
       "boop-face": React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {

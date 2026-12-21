@@ -4,7 +4,7 @@ import { listWorkspaceConflicts, listWorkspaceDevices } from "@penny/db";
 import type { DeviceSummary } from "@penny/db";
 import { SyncConflicts } from "@/components/v3/sync-conflicts";
 import { SyncDevices } from "@/components/v3/sync-devices";
-import { pageWorkspaceId } from "@/server/v3/page-workspace";
+import { pageAccess } from "@/server/v3/page-workspace";
 import { v3Database } from "@/server/v3/db";
 
 export const dynamic = "force-dynamic";
@@ -12,13 +12,14 @@ export const dynamic = "force-dynamic";
 export default async function V3SyncPage() {
   const t = await getTranslations("v3Sync");
   const db = v3Database();
-  const workspaceId = await pageWorkspaceId();
+  const access = await pageAccess();
+  const workspaceId = access.workspaceId;
   let conflicts: SyncConflictDto[] | null = null;
   let devices: DeviceSummary[] | null = null;
   if (db) {
     try {
       conflicts = await listWorkspaceConflicts(db, workspaceId);
-      devices = await listWorkspaceDevices(db, workspaceId);
+      if (access.role === "admin") devices = await listWorkspaceDevices(db, workspaceId);
     } catch {
       conflicts = null;
       devices = null;

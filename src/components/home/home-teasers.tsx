@@ -1,25 +1,12 @@
 "use client";
 
-import { israelToday } from "@/lib/dates";
-import { formatMoney } from "@/lib/money";
-import { Forward } from "@/components/ui/dir-chevron";
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { X } from "lucide-react";
-import { getOwners } from "@/lib/api";
 import { useHousehold } from "@/hooks/use-household";
-import { homeTeasers, type HomeTeaser } from "@/lib/home-layout";
 import { shouldShowWelcome } from "@/lib/household";
 import { usePlan } from "@/hooks/use-plan";
-
-const monthStart = () => israelToday().slice(0, 8) + "01";
-const today = () => israelToday();
-const ils = (n: number) => formatMoney(n, { locale: "he" });
-
-const card =
-  "flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card px-5 py-4 transition-colors duration-150 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 /**
  * Calm "let's get to know you" invite on first run; never blocks Home. Reopen any time from More or Help.
@@ -66,66 +53,6 @@ export function WelcomePrompt({ variant = "card" }: { variant?: "card" | "pip" }
       >
         <X className="size-4" aria-hidden />
       </button>
-    </div>
-  );
-}
-
-/**
- * Up to two small profile-driven teasers.
- * @unfinished unused since 6a643de (2026-11-21) removed its last caller; kept for the owner to decide
- */
-export function HomeTeasers() {
-  const t = useTranslations("journey.teaser");
-  const { household } = useHousehold();
-  const needsOwners = household.members.some((m) => m.role !== "me");
-  const owners = useQuery({
-    queryKey: ["owners", monthStart(), today()],
-    queryFn: () => getOwners(monthStart(), today()),
-    enabled: needsOwners,
-  });
-  const summary = owners.data?.summary;
-  const kids = household.members.filter((m) => m.role === "child");
-  const kidSpend = kids
-    .map((k) => ({ name: k.name, spent: summary?.byOwner[k.id] ?? 0 }))
-    .filter((k) => k.spent > 0);
-  const settle = summary?.settlements[0];
-  const name = (id: string) => household.members.find((m) => m.id === id)?.name ?? id;
-
-  const teasers = homeTeasers(household, { childSpend: kidSpend.length > 0, settleUp: !!settle });
-  if (teasers.length === 0) return null;
-
-  const content: Record<HomeTeaser, { href: string; title: string; body: string }> = {
-    taxSetAside: { href: "/fi", title: t("taxTitle"), body: t("taxBody") },
-    childSpend: {
-      href: "/transactions",
-      title: t("childTitle"),
-      body: kidSpend.map((k) => t("childLine", { name: k.name, amount: ils(k.spent) })).join(" · "),
-    },
-    settleUp: {
-      href: "/transactions",
-      title: t("settleTitle"),
-      body: settle
-        ? t("settleBody", {
-            from: name(settle.from),
-            to: name(settle.to),
-            amount: ils(settle.amount),
-          })
-        : "",
-    },
-    freeToSpend: { href: "/budget", title: t("freeTitle"), body: t("freeBody") },
-  };
-
-  return (
-    <div className="mb-4 grid gap-3 sm:grid-cols-2 md:mb-5">
-      {teasers.map((k) => (
-        <Link key={k} href={content[k].href} className={card}>
-          <span className="min-w-0">
-            <span className="block text-footnote font-medium">{content[k].title}</span>
-            <span className="block text-footnote text-muted-foreground">{content[k].body}</span>
-          </span>
-          <Forward className="text-muted-foreground" />
-        </Link>
-      ))}
     </div>
   );
 }

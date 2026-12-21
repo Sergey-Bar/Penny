@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { SectionShell, SettingCard } from "@/components/settings/section-shell";
 import { Button } from "@/components/ui/button";
-import { DataState } from "@/components/ui/data-state";
+import { QueryState } from "@/components/ui/data-state";
 import { DeadLetterCard } from "@/components/settings/dead-letter-card";
 import { INVESTMENT_HOUSES } from "@/lib/investment-houses";
 import { translateProviderName } from "@/lib/i18n-data";
@@ -131,11 +131,14 @@ export default function SyncLogsPage() {
         </div>
 
         {query.isLoading || query.isError ? (
-          <DataState
+          <QueryState
+            page
             loading={query.isLoading}
             error={query.isError}
             onRetry={() => void query.refetch()}
-          />
+          >
+            {null}
+          </QueryState>
         ) : logs.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">{t("empty")}</p>
         ) : (

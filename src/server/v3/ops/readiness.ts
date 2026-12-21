@@ -5,6 +5,7 @@ import {
   latestBackupAgeSeconds,
   latestWorkerHeartbeat,
   outboxStats,
+  readMigrations,
   type SqlClient,
 } from "@penny/db";
 import { dbReady, v3Database } from "@/server/v3/db";
@@ -17,6 +18,7 @@ function positiveInt(raw: string | undefined, fallback: number): number {
 interface ReadinessChecks {
   database: { ok: boolean; latencyMs?: number; code?: string };
   migrations: { ok: boolean; pending: number; changed: number; unknown: number };
+  schema: { ok: boolean; version: string | null; expected: string | null };
   role: { ok: boolean; limited: boolean; code?: string };
   indexes: { ok: boolean; invalid: number };
   worker: { ok: boolean; ageSeconds: number | null; required: boolean };
@@ -43,6 +45,7 @@ export async function checkV3Readiness(): Promise<ReadinessResult> {
       checks: {
         database: { ok: false, code: "postgres_not_configured" },
         migrations: { ok: false, pending: 0, changed: 0, unknown: 0 },
+        schema: { ok: false, version: null, expected: null },
         role: { ok: false, limited: false },
         indexes: { ok: false, invalid: 0 },
         worker: { ok: false, ageSeconds: null, required: false },
@@ -54,6 +57,7 @@ export async function checkV3Readiness(): Promise<ReadinessResult> {
   const checks: ReadinessChecks = {
     database: { ok: false },
     migrations: { ok: false, pending: 0, changed: 0, unknown: 0 },
+    schema: { ok: false, version: null, expected: null },
     role: { ok: false, limited: false },
     indexes: { ok: false, invalid: 0 },
     worker: { ok: false, ageSeconds: null, required: process.env.PENNY_V3_REQUIRE_WORKER === "1" },
@@ -68,7 +72,11 @@ export async function checkV3Readiness(): Promise<ReadinessResult> {
   }
   checks.database = { ok: true, latencyMs: probe.latencyMs };
 
-  const migrations = await checkPostgresMigrations(db).catch(() => null);
+  const migrationsDir = process.env.PENNY_V3_MIGRATIONS_DIR;
+  const migrations = await checkPostgresMigrations(
+    db,
+    migrationsDir ? { dir: migrationsDir } : {},
+  ).catch(() => null);
   if (migrations) {
     checks.migrations = {
       ok: migrations.ok,
@@ -78,6 +86,24 @@ export async function checkV3Readiness(): Promise<ReadinessResult> {
     };
   } else {
     checks.migrations = { ok: false, pending: 0, changed: 0, unknown: 0 };
+  }
+
+  try {
+    const expected =
+      readMigrations(migrationsDir || undefined)
+        .map((file) => file.name)
+        .at(-1) ?? null;
+    const row = await db.get<{ version: string | null }>(
+      "SELECT max(name)::text AS version FROM _migrations",
+    );
+    const version = row?.version ?? null;
+    checks.schema = {
+      ok: Boolean(expected) && version === expected && checks.migrations.ok,
+      version,
+      expected,
+    };
+  } catch {
+    checks.schema = { ok: false, version: null, expected: null };
   }
 
   const role = await db
@@ -138,6 +164,7 @@ export async function checkV3Readiness(): Promise<ReadinessResult> {
 
   let code = "ok";
   if (!checks.migrations.ok) code = "migrations_pending";
+  else if (!checks.schema.ok) code = "schema_version_mismatch";
   else if (!checks.role.ok) code = checks.role.code ?? "role_unsafe";
   else if (!checks.indexes.ok) code = "invalid_index";
   else if (!checks.worker.ok) code = "worker_stale";

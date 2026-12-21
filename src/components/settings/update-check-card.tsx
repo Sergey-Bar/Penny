@@ -7,21 +7,21 @@ import { SettingCard, SettingRow, StatusChip } from "@/components/settings/secti
 import { fetchJSON } from "@/lib/api";
 
 /** Settings > Privacy: whether Penny asks GitHub for a newer version (and the Windows app updates itself). */
-export function UpdateCheckCard() {
+export function UpdateCheckCard({ basePath = "/api/update" }: { basePath?: string } = {}) {
   const t = useTranslations("settings.privacy");
   const qc = useQueryClient();
   const q = useQuery({
-    queryKey: ["update"],
-    queryFn: () => fetchJSON<{ enabled: boolean }>("/api/update"),
+    queryKey: ["update", basePath],
+    queryFn: () => fetchJSON<{ enabled: boolean }>(basePath),
   });
   const save = useMutation({
     mutationFn: (enabled: boolean) =>
-      fetchJSON<{ enabled: boolean }>("/api/update", {
+      fetchJSON<{ enabled: boolean }>(basePath, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ enabled }),
       }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["update"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["update", basePath] }),
   });
   const on = q.data?.enabled ?? true;
   return (

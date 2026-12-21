@@ -44,10 +44,10 @@ interface PipToolDefinition<I = unknown, O = unknown> {
   riskTier: PipRiskTier;
   input: z.ZodType<I>;
   output: z.ZodType<O>;
-  run: (
+  run(
     context: PipToolContext,
     input: I,
-  ) => Promise<{ data: O; summary: string; sourceIds?: string[] }>;
+  ): Promise<{ data: O; summary: string; sourceIds?: string[] }>;
 }
 
 const anyOutput = z.object({ asOf: z.string() }).passthrough();
@@ -72,8 +72,7 @@ function evidenceOf(
   };
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const PIP_TOOLS: PipToolDefinition<any, any>[] = [
+const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
   {
     name: "accounts.list",
     description: "Bank balances, card accounts and transaction accounts for the workspace.",
@@ -108,7 +107,17 @@ const PIP_TOOLS: PipToolDefinition<any, any>[] = [
       limit: z.number().int().min(1).max(50).default(15),
     }),
     output: anyOutput,
-    async run(context, input) {
+    async run(
+      context,
+      input: {
+        from?: string;
+        to?: string;
+        query?: string;
+        category?: string;
+        kind?: "expense" | "income" | "transfer";
+        limit: number;
+      },
+    ) {
       const data = transactionSearchFact(context.workspaceId, context.locale, input);
       const summary =
         context.locale === "he"
@@ -136,7 +145,17 @@ const PIP_TOOLS: PipToolDefinition<any, any>[] = [
       compareToPrevious: z.boolean().default(false),
     }),
     output: anyOutput,
-    async run(context, input) {
+    async run(
+      context,
+      input: {
+        from?: string;
+        to?: string;
+        days?: number;
+        category?: string;
+        merchant?: string;
+        compareToPrevious: boolean;
+      },
+    ) {
       const base = currentBudgetPeriod(context.workspaceId, context.today);
       const end = input.to ?? base.to;
       // A period still running counts only up to today, so it compares like for like.
@@ -447,7 +466,7 @@ const PIP_TOOLS: PipToolDefinition<any, any>[] = [
       entries: z.array(z.record(z.string(), z.unknown())),
       citations: z.array(z.string()),
     }),
-    async run(context, input) {
+    async run(context, input: { query: string; limit: number }) {
       const entries = searchKnowledge(input.query, context.locale, input.limit);
       const citations = entries.map(knowledgeCitation);
       const data = {
@@ -481,7 +500,7 @@ const PIP_TOOLS: PipToolDefinition<any, any>[] = [
     riskTier: "read",
     input: calculatorInputSchema,
     output: z.object({ asOf: z.string() }).passthrough(),
-    async run(context, input) {
+    async run(context, input: Parameters<typeof runCalculator>[0]) {
       // Retirement with no savings and no monthly saving given: use the household's, as the FI page does.
       if (input.name === "retirement_gap" && !input.currentSavings && !input.monthlySaving) {
         const wealth = await getAssetsPayload(context.workspaceId);
@@ -510,7 +529,10 @@ const PIP_TOOLS: PipToolDefinition<any, any>[] = [
       asOf: z.string(),
       memories: z.array(z.record(z.string(), z.unknown())),
     }),
-    async run(context, input) {
+    async run(
+      context,
+      input: { kind?: "goal" | "preference" | "constraint" | "decision" | "life-event" },
+    ) {
       const memories = readMemory(context.workspaceId, context.profileId, input.kind);
       const data = { asOf: new Date().toISOString(), memories };
       return {
@@ -532,7 +554,16 @@ const PIP_TOOLS: PipToolDefinition<any, any>[] = [
       expiresAt: z.string().datetime().nullable().optional(),
     }),
     output: z.object({ asOf: z.string(), memory: z.record(z.string(), z.unknown()) }),
-    async run(context, input) {
+    async run(
+      context,
+      input: {
+        kind: "goal" | "preference" | "constraint" | "decision" | "life-event";
+        key: string;
+        value: unknown;
+        confidence: number;
+        expiresAt?: string | null;
+      },
+    ) {
       const memory = addMemory({
         workspaceId: context.workspaceId,
         profileId: context.profileId,
@@ -556,7 +587,7 @@ const PIP_TOOLS: PipToolDefinition<any, any>[] = [
     riskTier: "memory",
     input: z.object({ id: z.number().int().positive() }),
     output: z.object({ asOf: z.string(), deleted: z.boolean() }),
-    async run(context, input) {
+    async run(context, input: { id: number }) {
       const deleted = deleteMemory(context.workspaceId, context.profileId, input.id);
       return {
         data: { asOf: new Date().toISOString(), deleted },

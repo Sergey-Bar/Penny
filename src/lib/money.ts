@@ -17,7 +17,14 @@ const BULLETS = "\u2022\u2022\u2022";
 function bcp47(locale: string): string {
   if (locale === "he" || locale === "he-IL") return "he-IL";
   if (locale === "en" || locale === "en-IL") return "en-IL";
+  if (locale === "ru" || locale === "ru-RU") return "ru-RU";
   return locale || "en-IL";
+}
+
+function numberLocale(locale: string): string {
+  if (locale === "he" || locale === "he-IL") return "he";
+  if (locale === "ru" || locale === "ru-RU") return "ru";
+  return "en";
 }
 
 function currencySymbol(currency: string, locale: string): string {
@@ -76,7 +83,7 @@ export function formatMoney(n: number, options: MoneyFormatOptions = {}): string
   }
 
   if (currency === "ILS") {
-    return `${LTR_ISOLATE}${sign}${SHEKEL}${fmt(abs, locale === "he-IL" ? "he" : "en", digits)}${POP_DIRECTIONAL_ISOLATE}`;
+    return `${LTR_ISOLATE}${sign}${SHEKEL}${fmt(abs, numberLocale(locale), digits)}${POP_DIRECTIONAL_ISOLATE}`;
   }
 
   try {
@@ -88,7 +95,7 @@ export function formatMoney(n: number, options: MoneyFormatOptions = {}): string
     }).format(abs);
     return `${LTR_ISOLATE}${sign}${formatted.replace(/[\u200e\u200f]/g, "")}${POP_DIRECTIONAL_ISOLATE}`;
   } catch {
-    return `${LTR_ISOLATE}${sign}${currency}${fmt(abs, locale === "he-IL" ? "he" : "en", digits)}${POP_DIRECTIONAL_ISOLATE}`;
+    return `${LTR_ISOLATE}${sign}${currency}${fmt(abs, numberLocale(locale), digits)}${POP_DIRECTIONAL_ISOLATE}`;
   }
 }
 
@@ -118,7 +125,8 @@ export function formatPercent(
 
 /** Compact plain numbers for chart axes and counts (1.5K, 2.4M). */
 export function formatCompactNumber(n: number, locale: string, digits = 1): string {
-  return new Intl.NumberFormat(locale === "he" ? "he-IL" : "en-US", {
+  const tag = locale === "he" ? "he-IL" : locale === "ru" ? "ru-RU" : "en-US";
+  return new Intl.NumberFormat(tag, {
     notation: "compact",
     maximumFractionDigits: digits,
   })
@@ -128,7 +136,8 @@ export function formatCompactNumber(n: number, locale: string, digits = 1): stri
 
 /** Narrow unit formatting for durations such as "3 min". */
 export function formatUnit(n: number, unit: string, locale: string): string {
-  return new Intl.NumberFormat(locale === "he" ? "he-IL" : "en-US", {
+  const tag = locale === "he" ? "he-IL" : locale === "ru" ? "ru-RU" : "en-US";
+  return new Intl.NumberFormat(tag, {
     style: "unit",
     unit,
     unitDisplay: "narrow",
@@ -139,12 +148,13 @@ export function formatUnit(n: number, unit: string, locale: string): string {
 export function formatCurrency(
   amount: number,
   currency = "ILS",
-  _locale?: string,
+  locale = "en-US",
   digits = 2,
 ): string {
-  if (currency === "ILS") return `${SHEKEL}${fmt(Math.abs(amount), "en", digits)}`;
+  const russian = locale === "ru" || locale === "ru-RU";
+  if (currency === "ILS") return `${SHEKEL}${fmt(Math.abs(amount), russian ? "ru" : "en", digits)}`;
   try {
-    return new Intl.NumberFormat("en-US", {
+    return new Intl.NumberFormat(russian ? "ru-RU" : "en-US", {
       style: "currency",
       currency,
       minimumFractionDigits: digits,

@@ -3,10 +3,12 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { useState } from "react";
 import { MonitorSmartphone, ShieldOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SettingCard } from "@/components/settings/section-shell";
 import { fetchJSON, getAccess } from "@/lib/api";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 interface Session {
   id: string;
@@ -31,6 +33,7 @@ export function DevicesList() {
   const locale = useLocale();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["access-sessions"], queryFn: loadSessions });
+  const [confirmOthers, setConfirmOthers] = useState(false);
   const date = (value: string) =>
     new Intl.DateTimeFormat(locale, {
       day: "numeric",
@@ -54,7 +57,6 @@ export function DevicesList() {
   }
 
   async function revokeOthers() {
-    if (!window.confirm(t("confirmOthers"))) return;
     try {
       await fetchJSON("/api/access/sessions", {
         method: "DELETE",
@@ -72,7 +74,7 @@ export function DevicesList() {
     <SettingCard
       title={t("title")}
       aside={
-        <Button variant="outline" size="sm" onClick={revokeOthers}>
+        <Button variant="outline" size="sm" onClick={() => setConfirmOthers(true)}>
           <ShieldOff className="size-4" aria-hidden />
           {t("revokeOthers")}
         </Button>
@@ -115,6 +117,13 @@ export function DevicesList() {
           ))}
         </ul>
       )}
+      <ConfirmDialog
+        open={confirmOthers}
+        onOpenChange={setConfirmOthers}
+        description={t("confirmOthers")}
+        destructive
+        onConfirm={() => void revokeOthers()}
+      />
     </SettingCard>
   );
 }

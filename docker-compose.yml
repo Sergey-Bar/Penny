@@ -10,8 +10,23 @@ services:
     container_name: ${PENNY_CONTAINER_NAME:-penny}
     restart: unless-stopped
     ports:
-      # Reachable from this computer only.
+      # Reachable from this computer only by default.
+      # Phone/LAN access: change to "${PENNY_BIND_IP:-127.0.0.1}:41234:41234" and set
+      # PENNY_BIND_IP=0.0.0.0, or use the Tailscale/Cloudflare remote path instead.
       - "127.0.0.1:41234:41234"
+    healthcheck:
+      # Readiness (database, migrations, worker) — not the light liveness probe.
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:41234/api/health/ready').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
     env_file:
       - path: .env
         required: false

@@ -19,6 +19,7 @@ import { CardError, CardSkeleton } from "@/components/home/card-shell";
 import { Button } from "@/components/ui/button";
 import type { Asset, AssetType } from "@/lib/types";
 import { HoldingTrades } from "@/components/accounts/holding-trades";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 const TRADED = new Set<AssetType>(["stock", "fund", "bond", "crypto", "metal"]);
 
@@ -37,6 +38,7 @@ export function AccountDetail({ id }: { id: number }) {
   const asset = assets.data?.assets.find((a) => a.id === id);
   const [tab, setTab] = useState<Tab>("details");
   const [editing, setEditing] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const { hidden, moves } = useSidebarAccountsPref();
   const remove = useMutation({
     mutationFn: () => deleteAsset(id),
@@ -239,9 +241,7 @@ export function AccountDetail({ id }: { id: number }) {
                   variant="outline"
                   className="min-h-11 text-destructive"
                   disabled={remove.isPending}
-                  onClick={() => {
-                    if (window.confirm(t("confirmDelete", { name }))) remove.mutate();
-                  }}
+                  onClick={() => setDeleteOpen(true)}
                 >
                   <Trash2 aria-hidden />
                   {t("delete")}
@@ -264,6 +264,13 @@ export function AccountDetail({ id }: { id: number }) {
           onSaved={() => setEditing(false)}
         />
       )}
+      <ConfirmDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        description={t("confirmDelete", { name })}
+        destructive
+        onConfirm={() => remove.mutate()}
+      />
     </div>
   );
 }

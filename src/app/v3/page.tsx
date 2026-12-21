@@ -8,23 +8,29 @@ import { israelToday, monthKey } from "@penny/core/dates";
 import { getTodaySummary, listTransactions } from "@penny/db";
 import { DailySpendCard } from "@/components/v3/daily-spend-card";
 import { Money } from "@/components/ui/money";
+import { V3SetupState } from "@/components/v3/setup-state";
 import { pageWorkspaceId } from "@/server/v3/page-workspace";
 import { v3Database } from "@/server/v3/db";
+import { classifyV3SetupError, unconfiguredSetupState } from "@/server/v3/setup-state";
 
 export const dynamic = "force-dynamic";
 
 export default async function V3TodayPage() {
   const t = await getTranslations("v3");
   const db = v3Database();
-  if (!db) return <Setup t={t} />;
+  if (!db) {
+    const setup = unconfiguredSetupState();
+    return <V3SetupState state={setup.state} code={setup.code} />;
+  }
 
   const today = israelToday();
   const workspaceId = await pageWorkspaceId();
   let summary;
   try {
     summary = await getTodaySummary(db, workspaceId, { from: `${monthKey(today)}-01`, to: today });
-  } catch {
-    return <Setup t={t} />;
+  } catch (error) {
+    const setup = classifyV3SetupError(error);
+    return <V3SetupState state={setup.state} code={setup.code} />;
   }
 
   let daily: DailyAnalytics | null = null;
@@ -111,21 +117,6 @@ function Card({ label, value, tone = false }: { label: string; value: string; to
       <p className="mt-2 text-2xl font-semibold tabular-nums">
         <Money value={Number(value)} tone={tone} />
       </p>
-    </div>
-  );
-}
-
-function Setup({ t }: { t: (key: string) => string }) {
-  return (
-    <div className="mx-auto max-w-2xl space-y-4 rounded-2xl border border-border bg-card p-6">
-      <p className="text-xs font-semibold uppercase tracking-wide text-primary">
-        {t("freshInstall")}
-      </p>
-      <h1 className="text-2xl font-semibold">{t("setupTitle")}</h1>
-      <p className="text-sm text-muted-foreground">{t("setupBody")}</p>
-      <pre className="overflow-x-auto rounded-xl bg-muted p-4 text-xs leading-relaxed" dir="ltr">
-        {`npm run v3:db:migrate -- "$PENNY_DATABASE_URL"\nnpm run v3:db:seed -- "$PENNY_DATABASE_URL"`}
-      </pre>
     </div>
   );
 }

@@ -7,6 +7,10 @@ export async function register() {
   }
   const { installProcessHandlers, runEach } = await import("@/server/lib/startup");
   installProcessHandlers();
+  // The v3 runtime is PostgreSQL-only. Never mount the v2.2 SQLite scheduler, job worker, backup,
+  // import, email or bot tasks here: they would open penny.db inside a v3 process. The v3 outbox
+  // worker is a separate `v3:worker` process, and v3 startup only runs the bootstrap above.
+  if (process.env.PENNY_V3 === "1") return;
   await runEach({
     keyFile: async () => (await import("@/server/lib/encryption")).checkKeyFileAtStartup(),
     scheduler: async () => (await import("@/server/sync/scheduler")).initScheduler(),

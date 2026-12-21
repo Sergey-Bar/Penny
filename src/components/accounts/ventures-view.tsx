@@ -11,6 +11,7 @@ import { parseVentures, ventureSummary, VENTURE_STATUSES, type Venture } from "@
 import { shekels } from "@/lib/money";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 const today = () =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(new Date());
@@ -31,6 +32,7 @@ export function VenturesView() {
   });
   const deals = parseVentures(q.data);
   const [draft, setDraft] = useState<Venture | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Venture | null>(null);
   const money = (n: number) => shekels(Math.round(n), locale);
   const date = (d: string) =>
     new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" }).format(
@@ -239,10 +241,7 @@ export function VenturesView() {
                     size="icon"
                     variant="ghost"
                     aria-label={t("delete", { name: d.name })}
-                    onClick={() => {
-                      if (window.confirm(t("confirmDelete", { name: d.name })))
-                        void save(deals.filter((x) => x.id !== d.id));
-                    }}
+                    onClick={() => setDeleteTarget(d)}
                   >
                     <Trash2 aria-hidden />
                   </Button>
@@ -275,6 +274,15 @@ export function VenturesView() {
             ))}
         </ul>
       )}
+      <ConfirmDialog
+        open={deleteTarget != null}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+        description={deleteTarget ? t("confirmDelete", { name: deleteTarget.name }) : ""}
+        destructive
+        onConfirm={() => {
+          if (deleteTarget) void save(deals.filter((x) => x.id !== deleteTarget.id));
+        }}
+      />
     </div>
   );
 }

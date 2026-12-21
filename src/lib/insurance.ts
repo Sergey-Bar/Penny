@@ -61,16 +61,6 @@ export interface InsuranceCharge {
   amount: number;
 }
 
-const INSURANCE_CATEGORY = /ביטוח|insurance/i;
-
-/**
- * A category (or its parent) that is about insurance.
- * @unfinished added in 6a643de (2026-11-21) and not wired in yet; kept for the owner to decide
- */
-export function isInsuranceCategory(name: string | null | undefined): boolean {
-  return !!name && INSURANCE_CATEGORY.test(name);
-}
-
 function patternOf(policy: Pick<InsurancePolicy, "matchPattern">): string {
   return (policy.matchPattern ?? "").trim().toLowerCase();
 }

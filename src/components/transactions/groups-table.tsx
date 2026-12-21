@@ -9,6 +9,7 @@ import { getTagReport } from "@/lib/api";
 import { shekels } from "@/lib/money";
 import { translateCategoryName } from "@/lib/i18n-data";
 import type { TagTotal } from "@/lib/tags";
+import { PromptDialog } from "@/components/ui/confirm-dialog";
 
 type SortKey = "tag" | "count" | "to" | "total";
 interface SavedGroupView {
@@ -27,12 +28,13 @@ export function GroupsTable() {
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: "to", desc: true });
   const [open, setOpen] = useState<string | null>(null);
   const [saved, setSaved] = useState<SavedGroupView[]>([]);
+  const [promptOpen, setPromptOpen] = useState(false);
   useEffect(() => {
     try {
       const raw = JSON.parse(localStorage.getItem(SAVED_GROUPS_KEY) ?? "[]") as unknown;
       if (Array.isArray(raw)) {
         // Loading a local preset once after mount is the intended external-system read.
-        // eslint-disable-next-line react-hooks/set-state-in-effect
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- read local presets once after mount to avoid hydration mismatch
         setSaved(
           raw.filter(
             (v): v is SavedGroupView =>
@@ -48,9 +50,7 @@ export function GroupsTable() {
     setSaved(next);
     localStorage.setItem(SAVED_GROUPS_KEY, JSON.stringify(next));
   };
-  const saveView = () => {
-    const name = window.prompt(t("viewName"))?.trim();
-    if (!name) return;
+  const saveView = (name: string) => {
     persist([...saved.filter((v) => v.name !== name), { name, search, sort }]);
   };
   const list = useQuery({ queryKey: ["tags"], queryFn: () => getTagReport() });
@@ -149,7 +149,7 @@ export function GroupsTable() {
               </select>
               <button
                 type="button"
-                onClick={saveView}
+                onClick={() => setPromptOpen(true)}
                 className="min-h-9 rounded-lg border border-border px-3 text-sm font-medium hover:bg-accent"
               >
                 {t("saveView")}
@@ -251,6 +251,12 @@ export function GroupsTable() {
           )}
         </section>
       )}
+      <PromptDialog
+        open={promptOpen}
+        onOpenChange={setPromptOpen}
+        title={t("viewName")}
+        onConfirm={saveView}
+      />
     </div>
   );
 }

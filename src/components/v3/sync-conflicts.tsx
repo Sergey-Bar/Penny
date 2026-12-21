@@ -19,6 +19,65 @@ function valueText(value: unknown): string {
   return JSON.stringify(value);
 }
 
+function dateLocale(locale: string): string {
+  if (locale === "he") return "he-IL";
+  if (locale === "ru") return "ru-RU";
+  return "en-GB";
+}
+
+const ENTITY_KEYS = new Set([
+  "transactions",
+  "accounts",
+  "budgets",
+  "goals",
+  "categories",
+  "assets",
+  "planned",
+  "rules",
+  "settings",
+  "profiles",
+  "obligations",
+  "payees",
+  "excluded_merchants",
+  "manual_recurring",
+]);
+
+const FIELD_KEYS = new Set([
+  "amount",
+  "description",
+  "date",
+  "accountNumber",
+  "account_number",
+  "categoryId",
+  "category_id",
+  "memo",
+  "kind",
+  "excluded",
+  "is_excluded",
+  "name",
+  "targetAmount",
+  "target_amount",
+  "targetDate",
+  "target_date",
+  "label",
+  "currency",
+  "status",
+  "notes",
+  "symbol",
+  "quantity",
+  "price",
+  "value",
+  "type",
+]);
+
+const FIELD_ALIASES: Record<string, string> = {
+  account_number: "accountNumber",
+  category_id: "categoryId",
+  is_excluded: "excluded",
+  target_amount: "targetAmount",
+  target_date: "targetDate",
+};
+
 export function SyncConflicts({
   initial,
   workspaceId,
@@ -32,10 +91,18 @@ export function SyncConflicts({
   const [conflicts, setConflicts] = useState(initial);
   const [decision, setDecision] = useState<PendingDecision | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const date = new Intl.DateTimeFormat(locale === "he" ? "he-IL" : "en-GB", {
+  const date = new Intl.DateTimeFormat(dateLocale(locale), {
     dateStyle: "medium",
     timeStyle: "short",
+    timeZone: "Asia/Jerusalem",
   });
+
+  const entityLabel = (entityType: string) =>
+    ENTITY_KEYS.has(entityType) ? t(`entities.${entityType}`) : entityType;
+  const fieldLabel = (key: string) => {
+    const alias = FIELD_ALIASES[key] ?? key;
+    return FIELD_KEYS.has(key) ? t(`fields.${alias}`) : key;
+  };
 
   async function refresh() {
     const body = await fetchJSON<{ conflicts: SyncConflictDto[] }>("/api/v3/sync/conflicts", {
@@ -89,7 +156,7 @@ export function SyncConflicts({
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <h2 className="font-semibold">
-                  {conflict.entityType}{" "}
+                  {entityLabel(conflict.entityType)}{" "}
                   <span className="text-muted-foreground">#{conflict.entityId}</span>
                 </h2>
                 <p className="text-xs text-muted-foreground">
@@ -120,7 +187,7 @@ export function SyncConflicts({
                 <dl className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
                   {Object.entries(conflict.payload).map(([key, value]) => (
                     <div key={key} className="flex justify-between gap-3">
-                      <dt className="text-muted-foreground">{key}</dt>
+                      <dt className="text-muted-foreground">{fieldLabel(key)}</dt>
                       <dd className="truncate text-end" title={valueText(value)}>
                         {valueText(value)}
                       </dd>

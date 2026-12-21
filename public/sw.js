@@ -1,10 +1,12 @@
 // Offline shell for the installed PWA (iOS, Android and desktop). Financial data (/api) is never
 // cached: it stays on the server and is always fetched fresh. A queued money write is never replayed
 // from the browser; the server stays authoritative.
-const CACHE = "penny-v3-pwa-1";
+const CACHE = "penny-v3-pwa-2";
 const OFFLINE_URL = "/offline.html";
+const OFFLINE_SCRIPT = "/offline.js";
 const PRECACHE = [
   OFFLINE_URL,
+  OFFLINE_SCRIPT,
   "/manifest.webmanifest",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
@@ -16,7 +18,10 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(PRECACHE))
+      .then((cache) =>
+        // One missing icon must not block the whole offline shell.
+        Promise.allSettled(PRECACHE.map((url) => cache.add(url))),
+      )
       .then(() => self.skipWaiting()),
   );
 });
@@ -27,6 +32,23 @@ self.addEventListener("activate", (event) => {
       caches
         .keys()
         .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))),
+      // Prune hashed build assets from the previous deployment; this build's chunks are fetched
+      // on demand and re-cached, so old _next/static entries never accumulate.
+      caches.open(CACHE).then((cache) =>
+        cache
+          .keys()
+          .then((keys) => {
+            const stale = keys.filter((request) => {
+              try {
+                return new URL(request.url).pathname.startsWith("/_next/static/");
+              } catch {
+                return false;
+              }
+            });
+            return Promise.all(stale.map((request) => cache.delete(request)));
+          })
+          .catch(() => undefined),
+      ),
       self.registration.navigationPreload?.enable?.(),
     ]).then(() => self.clients.claim()),
   );
@@ -35,19 +57,21 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
+  // Never cache or intercept financial API responses, non-GET requests or other origins.
   if (request.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) {
     return;
   }
 
-  // Pages: network first, offline page when the server can't be reached. The preload response is
-  // used when the browser offers one so an installed app opens a little faster.
+  // Pages: network first, never cached (HTML can contain household data). If the server is
+  // unreachable, show the localized offline shell that reports queued changes.
   if (request.mode === "navigate") {
     event.respondWith(
       (async () => {
         try {
           const preload = await event.preloadResponse;
-          if (preload) return preload;
-          return await fetch(request);
+          const response = preload || (await fetch(request));
+          if (response && response.ok) return response;
+          return (await caches.match(OFFLINE_URL)) ?? response;
         } catch {
           return (await caches.match(OFFLINE_URL)) ?? Response.error();
         }
@@ -56,19 +80,35 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Hashed build assets, the manifest and icons never change under the same URL: cache first.
+  // The manifest changes when the locale/runtime changes: network first, cached copy as fallback.
+  if (url.pathname === "/manifest.webmanifest") {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response.ok && response.type === "basic") {
+            const copy = response.clone();
+            void caches.open(CACHE).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(async () => (await caches.match(request)) ?? Response.error()),
+    );
+    return;
+  }
+
+  // Hashed build assets, icons and the offline shell never change under the same URL: cache first.
   if (
     url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/icons/") ||
-    url.pathname === "/manifest.webmanifest" ||
-    PRECACHE.includes(url.pathname)
+    url.pathname === OFFLINE_URL ||
+    url.pathname === OFFLINE_SCRIPT
   ) {
     event.respondWith(
       caches.match(request).then(
         (hit) =>
           hit ||
           fetch(request).then((response) => {
-            if (response.ok) {
+            if (response.ok && response.type === "basic") {
               const copy = response.clone();
               void caches.open(CACHE).then((cache) => cache.put(request, copy));
             }
@@ -79,8 +119,12 @@ self.addEventListener("fetch", (event) => {
   }
 });
 
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+});
+
 self.addEventListener("push", (event) => {
-  let payload = { title: "Penny", body: "You have an update" };
+  let payload = { title: "Penny", body: "You have an update", url: "" };
   try {
     if (event.data) payload = { ...payload, ...event.data.json() };
   } catch {
@@ -88,13 +132,26 @@ self.addEventListener("push", (event) => {
     if (event.data) payload.body = event.data.text();
   }
   event.waitUntil(
-    self.registration.showNotification(payload.title, {
-      body: payload.body,
-      icon: "/icons/icon-192.png",
-      badge: "/icons/icon-192.png",
-      data: payload.url ? { url: payload.url } : undefined,
-      tag: payload.tag,
-    }),
+    (async () => {
+      if (!payload.url) {
+        // The server sends a url for v3 pushes; when it is missing, point an open v3 client at /v3
+        // and keep the v2.2 start route otherwise.
+        try {
+          const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+          const v3Open = clients.some((client) => new URL(client.url).pathname.startsWith("/v3"));
+          payload.url = v3Open ? "/v3" : "/";
+        } catch {
+          payload.url = "/";
+        }
+      }
+      await self.registration.showNotification(payload.title, {
+        body: payload.body,
+        icon: "/icons/icon-192.png",
+        badge: "/icons/icon-192.png",
+        data: { url: payload.url },
+        tag: payload.tag,
+      });
+    })(),
   );
 });
 

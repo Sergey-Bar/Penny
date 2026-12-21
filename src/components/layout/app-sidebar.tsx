@@ -11,22 +11,8 @@ import { getLockStatus } from "@/components/settings/app-lock-card";
 import { useSyncState } from "@/components/home/sync-status-pill";
 import { OPEN_COMMAND_PALETTE } from "./command-palette";
 import { useTranslations } from "next-intl";
-import { NAVIGATION_GROUPS } from "./navigation-groups";
-import {
-  LayoutDashboard,
-  Focus,
-  PieChart,
-  Landmark,
-  Flag,
-  Wallet,
-  ArrowLeftRight,
-  LayoutGrid,
-  Calculator,
-  BookOpen,
-  Sparkles,
-  Settings as SettingsIcon,
-  BadgePercent,
-} from "lucide-react";
+import { NAVIGATION_GROUPS } from "@/lib/navigation";
+import { LayoutDashboard, Focus, Sparkles } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -43,97 +29,6 @@ import { IconButton } from "@/components/ui/icon-button";
 import { usePlan } from "@/hooks/use-plan";
 import { WorkspaceSwitcher } from "./workspace-switcher";
 import { SidebarAccounts } from "./sidebar-accounts";
-
-interface NavDef {
-  href: string;
-  labelKey: string;
-  Icon: React.ComponentType<{ className?: string }>;
-  match: (p: string) => boolean;
-}
-
-/** The four main areas. Everything else lives inside one of them (as a tab) or in search. */
-export const NAV: NavDef[] = [
-  { href: "/", labelKey: "home", Icon: LayoutDashboard, match: (p: string) => p === "/" },
-  {
-    href: "/transactions",
-    labelKey: "transactions",
-    Icon: ArrowLeftRight,
-    match: (p: string) => p.startsWith("/transactions"),
-  },
-  {
-    href: "/budget",
-    labelKey: "budget",
-    Icon: Wallet,
-    match: (p: string) => ["/budget", "/overview", "/insights"].some((r) => p.startsWith(r)),
-  },
-  {
-    href: "/investments",
-    labelKey: "future",
-    Icon: Flag,
-    match: (p: string) => ["/investments", "/fi", "/journey", "/life"].some((r) => p.startsWith(r)),
-  },
-  {
-    href: "/benefits",
-    labelKey: "benefits",
-    Icon: BadgePercent,
-    match: (p: string) => p.startsWith("/benefits"),
-  },
-  {
-    href: "/more",
-    labelKey: "more",
-    Icon: LayoutGrid,
-    // Calculators and the occasional tools; the hub stays lit while you use one.
-    match: (p: string) =>
-      [
-        "/more",
-        "/calculators",
-        "/recap",
-        "/ask",
-        "/wellbeing",
-        "/help",
-        "/control",
-        "/markets",
-        "/learn",
-        "/car",
-        "/discounted-home",
-      ].some((r) => p.startsWith(r)),
-  },
-];
-
-/**
- * Pages that are not in the menu but still found by search.
- * @unfinished unused since 6a643de (2026-11-21) removed its last caller; kept for the owner to decide
- */
-export const SEARCH_PAGES: NavDef[] = [
-  {
-    href: "/calculators",
-    labelKey: "calculators",
-    Icon: Calculator,
-    match: (p: string) => p.startsWith("/calculators"),
-  },
-  {
-    href: "/learn",
-    labelKey: "learn",
-    Icon: BookOpen,
-    match: (p: string) => p.startsWith("/learn"),
-  },
-  {
-    href: "/overview",
-    labelKey: "overview",
-    Icon: PieChart,
-    match: (p: string) => p.startsWith("/overview"),
-  },
-  { href: "/fi", labelKey: "fi", Icon: Landmark, match: (p: string) => p.startsWith("/fi") },
-];
-
-export const FOOTER_NAV: NavDef[] = [
-  {
-    href: "/settings",
-    labelKey: "settings",
-    Icon: SettingsIcon,
-    match: (p: string) => p.startsWith("/settings"),
-  },
-];
 
 /** One wheel notch moves one page; this is the pause before the next can. */
 const WHEEL_COOLDOWN_MS = 350;

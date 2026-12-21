@@ -1,5 +1,5 @@
 import type { FiPayload, MarketsPayload } from "../types";
-import { fetchJSON, jsonBody } from "./core";
+import { fetchJSON } from "./core";
 
 export function getFi() {
   return fetchJSON<FiPayload>(`/api/fi`);
@@ -12,7 +12,6 @@ export function getMarkets() {
 
 /**
  * Symbols the household added to Markets.
- * @unfinished added in 6a643de (2026-11-21) and not wired in yet; kept for the owner to decide
  */
 export function getMarketWatchlist() {
   return fetchJSON<{ symbols: string[] }>(`/api/markets/watchlist`);
@@ -104,75 +103,5 @@ export function importPensionReport(report: unknown) {
   });
 }
 
-export type TaxLot = {
-  id: number;
-  assetId: number | null;
-  name: string;
-  symbol: string | null;
-  acquiredAt: string;
-  quantity: number;
-  soldQuantity: number;
-  remainingQuantity: number;
-  costIls: number;
-  feesIls: number;
-  cpiFactor: number;
-  notes: string | null;
-};
-export type TaxSale = {
-  id: number;
-  lotId: number;
-  name: string;
-  symbol: string | null;
-  soldAt: string;
-  quantity: number;
-  proceedsIls: number;
-  feesIls: number;
-  cpiFactor: number;
-  withholdingPct: number;
-  costIls: number;
-  indexedCostIls: number;
-  gainIls: number;
-  realGainIls: number;
-  taxIls: number;
-  notes: string | null;
-};
-export type TaxDividend = {
-  id: number;
-  name: string;
-  paidAt: string;
-  grossIls: number;
-  taxWithheldIls: number;
-  notes: string | null;
-};
-export type TaxSummary = {
-  proceeds: number;
-  cost: number;
-  indexedCost: number;
-  gain: number;
-  realGain: number;
-  tax: number;
-  dividendsGross: number;
-  dividendsTax: number;
-  lots: number;
-  remainingCost: number;
-};
-export function getTaxCenter() {
-  return fetchJSON<{
-    summary: TaxSummary;
-    lots: TaxLot[];
-    sales: TaxSale[];
-    dividends: TaxDividend[];
-  }>("/api/tax/summary");
-}
-export function createTaxLot(input: Record<string, unknown>) {
-  return fetchJSON<TaxLot>("/api/tax/lots", jsonBody("POST", input));
-}
-export function sellTaxLots(input: Record<string, unknown>) {
-  return fetchJSON<{ sales: TaxSale[]; unallocated: number }>(
-    "/api/tax/sales",
-    jsonBody("POST", input),
-  );
-}
-export function createTaxDividend(input: Record<string, unknown>) {
-  return fetchJSON<TaxDividend>("/api/tax/dividends", jsonBody("POST", input));
-}
+export { createTaxDividend, createTaxLot, getTaxCenter, sellTaxLots } from "./v3-business";
+export type { TaxDividend, TaxLot, TaxSale, TaxSummary } from "./v3-business";

@@ -29,6 +29,7 @@ const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 const DEFAULT_API_BODY_BYTES = 16 * 1024 * 1024;
 const API_BODY_BYTES: [RegExp, number][] = [
   [/^\/api\/backup\/restore$/, 128 * 1024 * 1024],
+  [/^\/api\/v3\/backup\/restore$/, 512 * 1024 * 1024],
   [/^\/api\/insurance\/[^/]+\/documents$/, 41 * 1024 * 1024],
   [/^\/api\/transactions\/[^/]+\/receipts$/, 41 * 1024 * 1024],
   [/^\/api\/vault$/, 41 * 1024 * 1024],

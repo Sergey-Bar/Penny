@@ -1,9 +1,8 @@
-import type { Locale } from "@/i18n/routing";
-
 function bcp47(locale: string | undefined): string {
   if (!locale) return "en-IL";
   if (locale === "he") return "he-IL";
   if (locale === "en") return "en-IL";
+  if (locale === "ru") return "ru-RU";
   return locale;
 }
 
@@ -34,21 +33,6 @@ export function getMonthRange(date: Date = new Date()): {
     from: toLocalDateString(from),
     to: toLocalDateString(to),
   };
-}
-
-/** @unfinished unused since c94a5da (2026-11-21) removed its last caller; kept for the owner to decide */
-export function formatMonthLabel(date: Date, locale?: Locale): string {
-  return date.toLocaleDateString(bcp47(locale), {
-    month: "long",
-    year: "numeric",
-  });
-}
-
-/** @unfinished unused since 4447003 (2026-11-14) removed its last caller; kept for the owner to decide */
-export function addMonths(date: Date, months: number): Date {
-  const result = new Date(date);
-  result.setMonth(result.getMonth() + months);
-  return result;
 }
 
 export interface FormatLastSyncLabels {
@@ -104,13 +88,4 @@ export function formatDateTime(
 ): string {
   const date = typeof value === "string" ? new Date(value) : value;
   return date.toLocaleString(bcp47(locale), options);
-}
-
-export function formatJerusalemTimeOfDay(iso: string, locale?: Locale): string {
-  return new Intl.DateTimeFormat(bcp47(locale), {
-    timeZone: "Asia/Jerusalem",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(new Date(iso));
 }

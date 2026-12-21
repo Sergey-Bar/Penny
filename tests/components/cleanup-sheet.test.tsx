@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReconcilePayload, ReconcileRow } from "@/lib/api";
@@ -133,12 +133,6 @@ describe("CleanupSheet reconciliation", () => {
         days: 14,
       },
     });
-    const confirm = vi.fn(() => true);
-    Object.defineProperty(window, "confirm", {
-      value: confirm,
-      configurable: true,
-      writable: true,
-    });
     const user = userEvent.setup();
     renderWithQuery(<CleanupSheet open onOpenChange={vi.fn()} />);
 
@@ -146,11 +140,15 @@ describe("CleanupSheet reconciliation", () => {
     expect(await screen.findByText("Pending coffee")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "reconcile.clearStale" }));
 
-    await waitFor(() => expect(confirm).toHaveBeenCalled());
-    expect(bodies(fetchMock, "/api/transactions/reconcile", "POST")).toContainEqual({
-      action: "remove",
-      ids: [1],
-    });
+    const dialog = await screen.findByTestId("confirm-dialog");
+    expect(dialog).toHaveTextContent("reconcile.confirmClear");
+    await user.click(within(dialog).getByRole("button", { name: "common.delete" }));
+    await waitFor(() =>
+      expect(bodies(fetchMock, "/api/transactions/reconcile", "POST")).toContainEqual({
+        action: "remove",
+        ids: [1],
+      }),
+    );
   });
 
   it("adds and removes generic description patterns", async () => {

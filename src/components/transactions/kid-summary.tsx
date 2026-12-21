@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { DataState } from "@/components/ui/data-state";
+import { QueryState } from "@/components/ui/data-state";
 import { getChildReport, getPlan } from "@/lib/api";
 import { useHousehold } from "@/hooks/use-household";
 import { childCostByHome } from "@/lib/kids";
@@ -21,8 +21,18 @@ export function KidSummary({ member, month }: { member: string; month: string })
     queryFn: () => getChildReport(member, month),
   });
   const plan = useQuery({ queryKey: ["plan"], queryFn: getPlan });
-  if (q.isError) return <DataState error onRetry={() => void q.refetch()} />;
-  if (q.isPending) return <DataState loading />;
+  if (q.isError)
+    return (
+      <QueryState page error onRetry={() => void q.refetch()}>
+        {null}
+      </QueryState>
+    );
+  if (q.isPending)
+    return (
+      <QueryState page loading>
+        {null}
+      </QueryState>
+    );
   const { child, summary, transactions } = q.data;
   const age = child.birthYear ? new Date().getFullYear() - child.birthYear : null;
   const kidPlan = plan.data?.plan.kids.find((kid) => kid.memberId === member);

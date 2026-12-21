@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ArrowDown, ArrowUp } from "lucide-react";
-import { FOOTER_NAV, NAV } from "./app-sidebar";
+import { NAVIGATION_GROUPS } from "@/lib/navigation";
 import { usePlan } from "@/hooks/use-plan";
 import { SETTINGS_GROUPS } from "@/components/settings/settings-sidebar";
 import { SECTIONS } from "./section-tabs";
@@ -16,22 +16,37 @@ type Page = {
   match: (p: string, tab: string, view?: string | null) => boolean;
 };
 
-/** One continuous order: every main page, each tabbed area through its tabs, then the settings sections. */
+const hubItems = NAVIGATION_GROUPS.flatMap((group) => group.items);
+
+/** One continuous order: every hub row, each tabbed area through its tabs, then the settings sections. */
 function pagingOrder(simpleHome = false): Page[] {
-  const main = NAV.flatMap((n): Page[] => {
-    const tabs = SECTIONS.find((s) => s[0].href === n.href);
+  const main = hubItems.flatMap((n): Page[] => {
+    const tabs = SECTIONS.find((s) => s[0].href.split("?")[0] === n.href);
     // In Simple mode home has two stops: Simple, then the advanced view (?view=detail), before the next page.
     if (n.href === "/" && simpleHome)
       return [
-        { ...n, labelKey: "nav.home", match: (p, _t, view) => p === "/" && view !== "detail" },
         {
-          ...n,
+          href: "/",
+          labelKey: "nav.home",
+          Icon: n.Icon,
+          match: (p, _t, view) => p === "/" && view !== "detail",
+        },
+        {
           href: "/?view=detail",
           labelKey: "home.simple.advanced",
+          Icon: n.Icon,
           match: (p, _t, view) => p === "/" && view === "detail",
         },
       ];
-    if (!tabs) return [{ ...n, labelKey: `nav.${n.labelKey}`, match: (p) => n.match(p) }];
+    if (!tabs)
+      return [
+        {
+          href: n.href,
+          labelKey: `navGroups.pages.${n.key}`,
+          Icon: n.Icon,
+          match: (p) => n.match(p),
+        },
+      ];
     return tabs.map((x) => {
       const [path, query] = x.href.split("?");
       return {
@@ -50,11 +65,13 @@ function pagingOrder(simpleHome = false): Page[] {
   return [...main, ...settings];
 }
 
-/** Where a page sits in the order; a page outside it (e.g. /insights, /settings) counts as its area's first page. */
+/** Where a page sits in the order; a page outside it (e.g. /insights) counts as its area's first page. */
 function pagingIndex(pages: Page[], pathname: string, tab: string, view?: string | null) {
   const i = pages.findIndex((p) => p.match(pathname, tab, view));
   if (i >= 0) return i;
-  const area = [...NAV, ...FOOTER_NAV].find((n) => n.match(pathname));
+  const area =
+    hubItems.find((item) => item.match(pathname)) ??
+    SETTINGS_GROUPS.flatMap((group) => group.items).find((item) => item.match(pathname));
   return area ? pages.findIndex((p) => area.match(p.href.split("?")[0])) : -1;
 }
 
@@ -148,7 +165,7 @@ export function PageWheelNav() {
     window.addEventListener("wheel", onWheel, { passive: true });
     return () => window.removeEventListener("wheel", onWheel);
     // pages is rebuilt each render from constant lists; index captures the change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- pages is rebuilt from constant navigation lists; index captures the change
   }, [index, pages.length, router]);
 
   if (!hydrated || index < 0) return null;

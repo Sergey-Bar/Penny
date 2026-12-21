@@ -178,7 +178,8 @@
     "test:backend:concurrency": "vitest run --project v3 tests/v3/concurrency.test.ts tests/v3/idempotency.test.ts tests/v3/jobs.test.ts",
     "test:backend:chaos": "vitest run --project v3 tests/v3/db-runtime.test.ts tests/v3/backup.test.ts tests/v3/readiness.test.ts tests/v3/route-authz.test.ts tests/v3/device-auth.test.ts tests/v3/rls-introspection.test.ts",
     "v3:worker": "tsx src/server/v3/workers/run.ts",
-    "test:backend": "vitest run --project v3 tests/v3/db-runtime.test.ts tests/v3/idempotency.test.ts tests/v3/concurrency.test.ts tests/v3/route-authz.test.ts tests/v3/rls-introspection.test.ts tests/v3/jobs.test.ts tests/v3/backup.test.ts tests/v3/device-auth.test.ts tests/v3/readiness.test.ts"
+    "test:backend": "vitest run --project v3 tests/v3/db-runtime.test.ts tests/v3/idempotency.test.ts tests/v3/concurrency.test.ts tests/v3/route-authz.test.ts tests/v3/rls-introspection.test.ts tests/v3/jobs.test.ts tests/v3/backup.test.ts tests/v3/device-auth.test.ts tests/v3/readiness.test.ts",
+    "e2e:v3": "playwright test --config playwright.v3.config.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.12.0",

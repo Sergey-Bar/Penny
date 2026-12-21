@@ -18,8 +18,8 @@ const profile = {
 function businessFetch() {
   return stubFetch((input) => {
     const url = String(input);
-    if (url === "/api/business/profile") return jsonResponse(profile);
-    if (url === "/api/business/vat")
+    if (url === "/api/v3/business/profile") return jsonResponse(profile);
+    if (url === "/api/v3/business/vat")
       return jsonResponse({
         estimate: {
           from: "2027-01-01",

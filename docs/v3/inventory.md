@@ -14,9 +14,9 @@ by hand. `npm run check:v3:inventory` fails when the committed copy is stale.
 | Views | 4 |
 | Triggers | 8 |
 | Indexes | 139 |
-| API route files | 266 |
-| API methods | DELETE 55 · GET 183 · PATCH 26 · POST 134 · PUT 23 |
-| Pages | 132 |
+| API route files | 280 |
+| API methods | DELETE 55 · GET 195 · PATCH 28 · POST 141 · PUT 23 |
+| Pages | 137 |
 | Thin redirect pages | 9 |
 | Navigation hrefs | 52 |
 
@@ -375,7 +375,7 @@ routes that expose more than one method.
 | `/api/trash` | 1 |
 | `/api/update` | 1 |
 | `/api/usage` | 2 |
-| `/api/v3` | 53 |
+| `/api/v3` | 67 |
 | `/api/vault` | 2 |
 | `/api/wellbeing` | 1 |
 | `/api/workspaces` | 3 |
@@ -594,6 +594,12 @@ routes that expose more than one method.
 | `/api/usage/ping` | POST |
 | `/api/v3/accounts` | GET, POST |
 | `/api/v3/assets` | POST |
+| `/api/v3/backup` | GET, POST |
+| `/api/v3/backup/restore` | POST |
+| `/api/v3/business` | GET |
+| `/api/v3/business/export` | GET |
+| `/api/v3/business/profile` | GET, POST |
+| `/api/v3/business/vat` | GET |
 | `/api/v3/categories` | GET, POST |
 | `/api/v3/categories/[id]` | DELETE, PATCH |
 | `/api/v3/categories/[id]/detail` | GET |
@@ -621,6 +627,8 @@ routes that expose more than one method.
 | `/api/v3/planned` | GET, POST |
 | `/api/v3/planned/[id]` | DELETE, PATCH |
 | `/api/v3/planned/act` | POST |
+| `/api/v3/planning/inputs` | GET |
+| `/api/v3/planning/overrides` | POST |
 | `/api/v3/preferences` | GET, PUT |
 | `/api/v3/push/config` | GET |
 | `/api/v3/push/subscribe` | DELETE, POST |
@@ -634,6 +642,10 @@ routes that expose more than one method.
 | `/api/v3/settings` | GET, PUT |
 | `/api/v3/sync/conflicts` | GET |
 | `/api/v3/sync/conflicts/[id]/resolve` | POST |
+| `/api/v3/tax/dividends` | GET, POST |
+| `/api/v3/tax/lots` | GET, POST |
+| `/api/v3/tax/sales` | GET, POST |
+| `/api/v3/tax/summary` | GET |
 | `/api/v3/today` | GET |
 | `/api/v3/trackers/spend` | GET |
 | `/api/v3/transactions` | GET |
@@ -643,6 +655,8 @@ routes that expose more than one method.
 | `/api/v3/transactions/manual` | POST |
 | `/api/v3/transactions/merchants` | GET |
 | `/api/v3/transactions/summary` | GET |
+| `/api/v3/update` | GET, PATCH |
+| `/api/v3/usage` | GET, PATCH |
 | `/api/v3/wealth` | GET |
 | `/api/v3/wellbeing` | GET, POST |
 | `/api/vault` | GET, POST |
@@ -761,7 +775,7 @@ routes that expose more than one method.
 | `/settings/sync-logs` | `src/app/settings/sync-logs/page.tsx` |  |
 | `/settings/tags` | `src/app/settings/tags/page.tsx` |  |
 | `/settings/telegram` | `src/app/settings/telegram/page.tsx` |  |
-| `/setup` | `src/app/setup/page.tsx` | `/` |
+| `/setup` | `src/app/setup/page.tsx` | `/v3`, `/` |
 | `/share` | `src/app/share/page.tsx` |  |
 | `/status` | `src/app/status/page.tsx` |  |
 | `/subscriptions` | `src/app/subscriptions/page.tsx` | `/recurring` |
@@ -773,18 +787,23 @@ routes that expose more than one method.
 | `/trash` | `src/app/trash/page.tsx` |  |
 | `/trust` | `src/app/trust/page.tsx` |  |
 | `/v3` | `src/app/v3/page.tsx` |  |
+| `/v3/business` | `src/app/v3/business/page.tsx` |  |
 | `/v3/categories` | `src/app/v3/categories/page.tsx` |  |
-| `/v3/data` | `src/app/v3/data/page.tsx` | `/v3/data?error=forbidden`, `/v3/data?error=confirm`, `/v3/data` |
+| `/v3/data` | `src/app/v3/data/page.tsx` | `/v3/data`, `/v3/data?error=lock_${body.error === `, `/v3/data?error=confirm`, `/v3/data?done=wipe` |
 | `/v3/household` | `src/app/v3/household/page.tsx` |  |
+| `/v3/import` | `src/app/v3/import/page.tsx` |  |
 | `/v3/money` | `src/app/v3/money/page.tsx` |  |
 | `/v3/obligations` | `src/app/v3/obligations/page.tsx` |  |
+| `/v3/pair` | `src/app/v3/pair/page.tsx` |  |
 | `/v3/pip` | `src/app/v3/pip/page.tsx` |  |
 | `/v3/plan` | `src/app/v3/plan/page.tsx` |  |
 | `/v3/planned` | `src/app/v3/planned/page.tsx` |  |
 | `/v3/planning` | `src/app/v3/planning/page.tsx` |  |
 | `/v3/recap` | `src/app/v3/recap/page.tsx` |  |
 | `/v3/rules` | `src/app/v3/rules/page.tsx` |  |
+| `/v3/settings` | `src/app/v3/settings/page.tsx` |  |
 | `/v3/sync` | `src/app/v3/sync/page.tsx` |  |
+| `/v3/tax` | `src/app/v3/tax/page.tsx` |  |
 | `/v3/wealth` | `src/app/v3/wealth/page.tsx` |  |
 | `/vault` | `src/app/vault/page.tsx` |  |
 | `/ventures` | `src/app/ventures/page.tsx` |  |

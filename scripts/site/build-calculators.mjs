@@ -16,6 +16,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { installWriteRetry } from "../lib/fs-retry.mjs";
+import { loadSiteChrome, siteScripts } from "./site-chrome.mjs";
 installWriteRetry();
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
@@ -263,6 +264,12 @@ function pageHtml(c, locale, defined) {
   const dir = he ? "rtl" : "ltr";
   const prefix = he ? ".." : "../.."; // assets live at the site root
   const pagePrefix = ".."; // pages live in the same language tree as this calculator
+  const chrome = loadSiteChrome({
+    siteDir: SITE_DIR,
+    lang,
+    slug: `calculators/${c.slug}`,
+    depth: 1,
+  });
   const canonical = he
     ? `${SITE}/calculators/${c.slug}.html`
     : `${SITE}/en/calculators/${c.slug}.html`;
@@ -355,6 +362,7 @@ function pageHtml(c, locale, defined) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js")})()</script>
 <script src="${prefix}/lang.js?v=3"></script>
 <link rel="canonical" href="${esc(canonical)}">
 <link rel="alternate" hreflang="he" href="${SITE}/calculators/${c.slug}.html">
@@ -373,35 +381,44 @@ function pageHtml(c, locale, defined) {
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${SITE}/assets/og-${lang}.png">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
-<link rel="stylesheet" href="${prefix}/assets/site-shell.css">
+<link rel="stylesheet" href="${chrome.bundleHref}">
 <style>
-.calc-wrap{max-width:52rem;margin:0 auto;padding:2rem 1rem 4rem}
-.calc-crumbs{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;font-size:.9rem;color:var(--muted,#555)}
-.calc-crumbs a{color:inherit}
-.calc-lead{font-size:1.15rem;line-height:1.6;color:var(--muted,#555);margin:.5rem 0 1.5rem}
-.calc-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;margin:1.5rem 0}
-.calc-field{display:flex;flex-direction:column;gap:.35rem;font-weight:600}
-.calc-field small{font-weight:400;color:var(--muted,#555)}
-.calc-field input{font:inherit;font-weight:400;padding:.65rem .75rem;border:1px solid var(--border,#c9c9d4);border-radius:.65rem;background:var(--surface,#fff);color:inherit}
-.calc-result{border:1px solid var(--border,#c9c9d4);border-radius:1rem;padding:1rem 1.25rem;background:var(--surface,#fff)}
-.calc-primary{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;margin:0 0 .75rem;font-size:1.1rem}
-.calc-primary strong{font-size:1.6rem}
-.calc-row{display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0;border-top:1px solid var(--border,#e4e4ec)}
-.calc-row dt,.calc-row dd{margin:0}
-.calc-note{color:var(--muted,#555);font-size:.95rem;line-height:1.6}
+.calc-wrap{max-width:52rem;margin:0 auto;padding:clamp(22px,3.5vw,40px) 1rem 4rem}
+.calc-crumbs{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;font-size:.9rem;color:var(--ink-3)}
+.calc-crumbs a{color:var(--ink-2);text-decoration:none}
+.calc-crumbs a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.calc-wrap h1{font-size:clamp(2rem,4.5vw,2.8rem);line-height:1.08;letter-spacing:-.03em;margin:0 0 .5rem}
+.calc-wrap h2{font-size:clamp(1.1rem,2vw,1.35rem);line-height:1.25;margin:2rem 0 .6rem}
+.calc-lead{font-size:clamp(1.05rem,2vw,1.18rem);line-height:1.6;color:var(--ink-2);margin:.5rem 0 1rem}
+.calc-note{color:var(--ink-2);font-size:.95rem;line-height:1.6}
+.calc-note a{color:var(--brand-fg)}
+.calc-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;margin:1.25rem 0;padding:1.25rem;border:1px solid var(--line);border-radius:1.25rem;background:var(--surface)}
+.calc-field{display:flex;flex-direction:column;gap:.35rem;font-weight:600;color:var(--ink)}
+.calc-field small{font-weight:400;color:var(--ink-3)}
+.calc-field input{font:inherit;font-weight:400;min-height:44px;padding:.65rem .75rem;border:1px solid var(--line);border-radius:12px;background:var(--canvas);color:var(--ink)}
+.calc-field input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.calc-result{border:1px solid var(--line);border-radius:1.25rem;padding:1.1rem 1.25rem;background:color-mix(in srgb,var(--brand) 6%,var(--surface));box-shadow:var(--shadow-1)}
+.calc-primary{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;margin:0 0 .75rem;font-size:1.05rem;color:var(--ink-2)}
+.calc-primary strong{font-size:clamp(1.8rem,3.5vw,2.35rem);line-height:1.05;color:var(--ink);font-variant-numeric:tabular-nums}
+.calc-row{display:flex;justify-content:space-between;gap:1rem;padding:.45rem 0;border-top:1px solid var(--line);font-size:.95rem}
+.calc-row dt{color:var(--ink-2)}
+.calc-row dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}
 .calc-actions{display:flex;gap:.75rem;margin:1rem 0}
-.calc-actions button{font:inherit;padding:.6rem 1.1rem;border-radius:999px;border:1px solid var(--border,#c9c9d4);background:transparent;color:inherit;cursor:pointer}
+.calc-actions button{font:inherit;font-size:.94rem;font-weight:600;min-height:44px;padding:.55rem 1.1rem;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);cursor:pointer}
+.calc-actions button:hover{border-color:var(--line-strong);color:var(--ink)}
+.calc-actions button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .calc-related{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.75rem;margin-top:1.5rem}
-.calc-related a{display:block;padding:.85rem 1rem;border:1px solid var(--border,#e4e4ec);border-radius:.85rem;color:inherit;text-decoration:none}
-.calc-related small{display:block;color:var(--muted,#555);margin-top:.25rem}
-.calc-docs a{margin-inline-end:.75rem}
-.calc-legal{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--border,#e4e4ec);color:var(--muted,#555);font-size:.85rem;line-height:1.55}
-.calc-legal nav{display:flex;flex-wrap:wrap;gap:.35rem 1rem;margin-bottom:.45rem}
-.calc-legal a{color:inherit}
+.calc-related a{display:block;padding:.85rem 1rem;border:1px solid var(--line);border-radius:.9rem;background:var(--surface);color:inherit;text-decoration:none;transition:border-color .16s var(--ease),translate .16s var(--ease)}
+.calc-related a:hover{border-color:color-mix(in srgb,var(--brand) 45%,var(--line));translate:0 -1px}
+.calc-related a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.calc-related b{font-size:.95rem}
+.calc-related small{display:block;color:var(--ink-3);margin-top:.25rem;font-size:.82rem;line-height:1.4}
+.calc-docs a{margin-inline-end:.75rem;color:var(--brand-fg);font-weight:600}
+@media (max-width:560px){.calc-form{padding:1rem;gap:.85rem;border-radius:1rem}.calc-primary{flex-direction:column;gap:.2rem}.calc-primary strong{font-size:2rem}}
 </style>
 </head>
 <body>
-<a class="skip" href="#main">${he ? "דלג לתוכן" : "Skip to content"}</a>
+${chrome.header}
 <main id="main" class="calc-wrap">
   <nav class="calc-crumbs" aria-label="${he ? "מיקום באתר" : "Breadcrumb"}">
     <a href="${pagePrefix}/">Penny</a><span aria-hidden="true">/</span>
@@ -447,18 +464,9 @@ function pageHtml(c, locale, defined) {
       : ""
   }
 </main>
-<footer class="calc-legal">
-  <nav aria-label="${he ? "אמון ומשפט" : "Trust & Legal"}">
-    <a href="${pagePrefix}/trust.html">${he ? "מרכז האמון" : "Trust center"}</a>
-    <a href="${pagePrefix}/privacy.html">${he ? "פרטיות" : "Privacy"}</a>
-    <a href="${pagePrefix}/terms.html">${he ? "תנאים" : "Terms"}</a>
-    <a href="${pagePrefix}/security.html">${he ? "אבטחה" : "Security"}</a>
-    <a href="${pagePrefix}/accessibility.html">${he ? "נגישות" : "Accessibility"}</a>
-    <a href="${pagePrefix}/verify.html">${he ? "אימות הורדה" : "Verify a download"}</a>
-  </nav>
-  <p>${he ? "Penny היא תוכנה שאתם מריצים בעצמכם, לא שירות פיננסי מורשה. הערכות בלבד, לא ייעוץ." : "Penny is self-hosted software, not a licensed financial service. Estimates only, not advice."}</p>
-</footer>
+${chrome.footer}
 ${controller}
+${siteScripts(lang, [], 1)}
 </body>
 </html>
 `;

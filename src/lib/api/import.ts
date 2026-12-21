@@ -218,7 +218,6 @@ export function undoSheetImport(importId: number) {
 
 /**
  * Category suggestions from merchant memory (never written by the server).
- * @unfinished added in 6a643de (2026-11-21) and not wired in yet; kept for the owner to decide
  */
 export function suggestSheetCategories(
   rows: { description: string; kind: "expense" | "income" }[],

@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { CardShell } from "@/components/home/card-shell";
 import { getBusinessProfile, getBusinessVat, saveBusinessProfile } from "@/lib/api";
 import { shekels } from "@/lib/money";
-import type { BusinessProfile } from "@/server/db/queries/business-profile";
+import type { BusinessProfile } from "@/lib/api/v3-business";
 
 export function BusinessAutopilot() {
   const t = useTranslations("business");
@@ -155,7 +155,7 @@ export function BusinessAutopilot() {
               {save.isPending ? t("working") : t("save")}
             </button>
             <a
-              href={`/api/business/export?format=accountant`}
+              href={`/api/v3/business/export?format=accountant`}
               download
               className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-4 text-sm font-medium hover:bg-accent"
             >

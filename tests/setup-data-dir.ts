@@ -8,6 +8,9 @@ import { afterAll } from "vitest";
 // No test may call the maintainer's collector. A test that exercises the feature sets its own URL.
 delete process.env.PENNY_USAGE_STATS_URL;
 if (process.env.PENNY_USAGE_STATS === undefined) process.env.PENNY_USAGE_STATS = "0";
+// Unit tests mock the scrapers in-process; isolation has its own dedicated tests.
+if (process.env.PENNY_PENSION_ISOLATION === undefined) process.env.PENNY_PENSION_ISOLATION = "off";
+if (process.env.PENNY_SCRAPER_ISOLATION === undefined) process.env.PENNY_SCRAPER_ISOLATION = "off";
 
 let owned: string | undefined;
 if (!process.env.PENNY_DATA_DIR) {
