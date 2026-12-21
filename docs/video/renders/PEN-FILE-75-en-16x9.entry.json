@@ -1,0 +1,71 @@
+{
+  "id": "M14",
+  "file": "PEN-FILE-75",
+  "slug": "import-file-and-review",
+  "locale": "en",
+  "aspect": "16:9",
+  "width": 1920,
+  "height": 1080,
+  "fps": 25,
+  "duration": 75,
+  "frames": 1875,
+  "title": "Import a statement file and review before saving",
+  "role": "feature-import-files, guide-import-statements-and-smart-sheet",
+  "status": "internal-draft-pending-approval",
+  "gates": {
+    "G1": "Script, storyboard and super list approved before capture",
+    "G2": "R2 sign-off against the claims table before any public video",
+    "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+    "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+  },
+  "approvals": {
+    "G1": "pending",
+    "G2": "pending",
+    "G3": "pending",
+    "G4": "pending"
+  },
+  "qualifiers": [
+    "demo-data",
+    "preview-before-save",
+    "ai-setup",
+    "setup-required"
+  ],
+  "disclaimer": "Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only.",
+  "demoBadge": true,
+  "audio": null,
+  "video": "PEN-FILE-75-en-16x9.webm",
+  "mp4": null,
+  "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+  "poster": "PEN-FILE-75-en-16x9-poster.webp",
+  "captions": {
+    "vtt": "PEN-FILE-75-en-16x9.en.vtt",
+    "srt": "PEN-FILE-75-en-16x9.en.srt",
+    "burnedIn": true
+  },
+  "bytes": 5496756,
+  "sha256": "582bfcbd36744f9a1f1bdb661ea7ccb9ac8207417e843d981ffe9c204cc0e417",
+  "sources": {
+    "shots": [
+      "data",
+      "transactions"
+    ],
+    "shotLog": {
+      "appVersion": "3.5.0",
+      "day": "2026-12-21",
+      "demo": true
+    },
+    "links": [
+      "https://penny-demo-wdzc.onrender.com/",
+      "https://github.com/Sergey-Bar/Penny/releases/latest",
+      "https://sergey-bar.github.io/Penny/"
+    ],
+    "scriptText": "File import Import a bank or card statement. CSV or XLSX. A PDF statement with an AI provider requires setup.\nThe private path The file is read on this computer. You download from the bank and upload here. We never see your password.\nMapping Map the columns once. Date, description, amount — every column can be mapped.\nPreview You see it before saving. The first ten rows, how many are ready and how many are duplicates.\nDuplicates Duplicates are matched, never skipped silently. An import can be undone later.\nHonestly What you should know. A legacy xls file is not supported — save it as xlsx or CSV. Penny is not advice. Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only."
+  },
+  "render": {
+    "renderer": "scripts/video/render.mjs",
+    "browser": "playwright-chromium",
+    "encoder": "playwright-ffmpeg-libvpx-vp9",
+    "renderedAt": "2026-12-21T18:57:10.947Z",
+    "elapsedSeconds": 139.9
+  }
+}

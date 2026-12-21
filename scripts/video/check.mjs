@@ -17,7 +17,8 @@ const requireRenders = process.argv.includes("--renders");
 const problems = [];
 const fail = (message) => problems.push(message);
 
-if (checkAll(PRODUCTIONS).length) for (const issue of checkAll(PRODUCTIONS)) fail(`claims: ${issue}`);
+if (checkAll(PRODUCTIONS).length)
+  for (const issue of checkAll(PRODUCTIONS)) fail(`claims: ${issue}`);
 
 const ids = new Set();
 for (const production of PRODUCTIONS) {
@@ -31,7 +32,8 @@ for (const production of PRODUCTIONS) {
   if (slate.file !== fileOf(production.id) || slate.slug !== slugOf(production.id))
     fail(`${production.id}: slate file/slug mismatch`);
   const total = production.scenes.reduce((sum, scene) => sum + scene.seconds, 0);
-  if (total !== slate.duration) fail(`${production.id}: scenes total ${total}s, slate says ${slate.duration}s`);
+  if (total !== slate.duration)
+    fail(`${production.id}: scenes total ${total}s, slate says ${slate.duration}s`);
 
   for (const scene of production.scenes) {
     const v = scene.visual ?? {};
@@ -48,12 +50,16 @@ for (const production of PRODUCTIONS) {
   const json = JSON.stringify(production);
   if (/releases\/download\//.test(json)) fail(`${production.id}: versioned release download URL`);
   if (/Penny-Setup-\d/.test(json)) fail(`${production.id}: hardcoded versioned installer name`);
-  if (/download-ver|softwareVersion/.test(json)) fail(`${production.id}: hardcoded version attribute`);
+  if (/download-ver|softwareVersion/.test(json))
+    fail(`${production.id}: hardcoded version attribute`);
   if (/localhost|127\.0\.0\.1/.test(json)) fail(`${production.id}: local URL in public copy`);
   for (const lang of ["he", "en"]) {
     if ((production.qualifiers ?? []).includes("demo-data") && !BADGE[lang])
       fail(`${production.id}: missing demo badge for ${lang}`);
-    if (production.requiredDisclaimer !== false && !JSON.stringify(production).includes(DISCLAIMER[lang]))
+    if (
+      production.requiredDisclaimer !== false &&
+      !JSON.stringify(production).includes(DISCLAIMER[lang])
+    )
       fail(`${production.id}: disclaimer for ${lang} not visible in a scene`);
   }
 }
@@ -80,7 +86,8 @@ if (!fs.existsSync(shotLogPath)) {
   const release = shotLog.release ?? shotLog.appVersion;
   if (!/^\d+\.\d+\.\d+$/.test(release ?? "")) fail("shotlog has no pinned release version");
   if (!shotLog.capturedAt) fail("shotlog has no capture timestamp");
-  if (!Array.isArray(shotLog.files) || shotLog.files.length < 20) fail("shotlog file list is incomplete");
+  if (!Array.isArray(shotLog.files) || shotLog.files.length < 20)
+    fail("shotlog file list is incomplete");
   for (const file of shotLog.files ?? []) {
     const full = path.join(SHOTS, file.lang, `${file.name}.webp`);
     if (!fs.existsSync(full)) {
@@ -88,7 +95,8 @@ if (!fs.existsSync(shotLogPath)) {
       continue;
     }
     const sha = crypto.createHash("sha256").update(fs.readFileSync(full)).digest("hex");
-    if (file.sha256 && sha !== file.sha256) fail(`shot ${file.lang}/${file.name}.webp does not match shotlog`);
+    if (file.sha256 && sha !== file.sha256)
+      fail(`shot ${file.lang}/${file.name}.webp does not match shotlog`);
   }
 }
 
@@ -107,7 +115,10 @@ if (fs.existsSync(manifestPath)) {
     }
     if (entry.video) {
       const full = path.join(RENDERS, entry.video);
-      if (fs.existsSync(full) && crypto.createHash("sha256").update(fs.readFileSync(full)).digest("hex") !== entry.sha256)
+      if (
+        fs.existsSync(full) &&
+        crypto.createHash("sha256").update(fs.readFileSync(full)).digest("hex") !== entry.sha256
+      )
         fail(`${base}: video checksum differs from manifest`);
     }
     if (!entry.qualifiers?.length) fail(`${base}: no qualifiers recorded`);
@@ -127,11 +138,14 @@ if (fs.existsSync(manifestPath)) {
 if (requireRenders) {
   if (!manifest) fail("missing docs/video/renders/manifest.json");
   else {
-    const present = new Set(manifest.renders.map((entry) => `${entry.id}/${entry.locale}/${entry.aspect}`));
+    const present = new Set(
+      manifest.renders.map((entry) => `${entry.id}/${entry.locale}/${entry.aspect}`),
+    );
     const required = [];
     for (const id of P0_IDS.filter((value) => RENDER_IDS.includes(value)))
       for (const lang of ["he", "en"]) required.push(`${id}/${lang}/16:9`);
-    for (const id of ["M01", "M20"]) for (const lang of ["he", "en"]) required.push(`${id}/${lang}/9:16`);
+    for (const id of ["M01", "M20"])
+      for (const lang of ["he", "en"]) required.push(`${id}/${lang}/9:16`);
     for (const key of required) if (!present.has(key)) fail(`missing required P0 draft ${key}`);
   }
 }

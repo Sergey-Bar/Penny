@@ -20,7 +20,11 @@ const production = {
         he: "מייבאים דוח תנועות של בנק או אשראי. קבצי CSV ו-XLSX עובדים תמיד. דוח PDF או תמונה עם ספק AI דורש הגדרה.",
         en: "Import a bank or card statement. CSV and XLSX files always work. A PDF or image statement with an AI provider requires setup.",
       },
-      visual: { kind: "shot", shot: "data", label: { he: "ייבוא וייצוא", en: "Import and export" } },
+      visual: {
+        kind: "shot",
+        shot: "data",
+        label: { he: "ייבוא וייצוא", en: "Import and export" },
+      },
       badge: true,
     },
     {
@@ -52,7 +56,12 @@ const production = {
         he: "Penny מזהה את שורת הכותרות, וכל עמודה ניתנת למיפוי: תאריך, תיאור, סכום, חובה או זכות. אפשר לבחור גם חשבון קיים כדי שלא ייספר פעמיים.",
         en: "Penny detects the header row, and every column can be mapped: date, description, amount, debit or credit. You can pick an existing account so nothing is counted twice.",
       },
-      visual: { kind: "shot", shot: "data", label: { he: "ייבוא וייצוא", en: "Import and export" }, zoom: "top" },
+      visual: {
+        kind: "shot",
+        shot: "data",
+        label: { he: "ייבוא וייצוא", en: "Import and export" },
+        zoom: "top",
+      },
       badge: true,
     },
     {
@@ -68,14 +77,22 @@ const production = {
         he: "לפני שמירה רואים תצוגה מקדימה: עשר השורות הראשונות, כמה שורות מוכנות לייבוא וכמה כפילויות יודלגו.",
         en: "Before saving you see a preview: the first ten rows, how many rows are ready to import and how many duplicates will be skipped.",
       },
-      visual: { kind: "shot", shot: "transactions", label: { he: "תנועות", en: "Transactions" }, zoom: "top" },
+      visual: {
+        kind: "shot",
+        shot: "transactions",
+        label: { he: "תנועות", en: "Transactions" },
+        zoom: "top",
+      },
       badge: true,
     },
     {
       id: "duplicates",
       seconds: 12,
       kicker: { he: "כפילויות", en: "Duplicates" },
-      title: { he: "כפילויות מזוהות, לא נעלמות בשקט.", en: "Duplicates are matched, never skipped silently." },
+      title: {
+        he: "כפילויות מזוהות, לא נעלמות בשקט.",
+        en: "Duplicates are matched, never skipped silently.",
+      },
       body: {
         he: "אפשר לבטל ייבוא אחר כך.",
         en: "An import can be undone later.",

@@ -19,7 +19,10 @@ const production = {
       id: "promise",
       seconds: 10,
       kicker: { he: "Penny", en: "Penny" },
-      title: { he: "כל הכסף של הבית. בלי ענן.", en: "All your household money. Without the cloud." },
+      title: {
+        he: "כל הכסף של הבית. בלי ענן.",
+        en: "All your household money. Without the cloud.",
+      },
       body: {
         he: "Penny מרכזת חשבונות, כרטיסים, השקעות ופנסיה על המחשב שלכם.",
         en: "Penny brings accounts, cards, investments and pension together on your computer.",
@@ -44,7 +47,14 @@ const production = {
         he: "הנתונים מגיעים מחיבור בנק בגרסת בטא, או מקובץ דוח שאתם מורידים מהבנק. ייבוא קובץ תמיד זמין.",
         en: "Data comes from a bank connection in beta, or from a statement file you download from the bank. File import always stays available.",
       },
-      visual: { kind: "duo", shots: ["connections", "data"], labels: [{ he: "חיבורים", en: "Connections" }, { he: "ייבוא וייצוא", en: "Import and export" }] },
+      visual: {
+        kind: "duo",
+        shots: ["connections", "data"],
+        labels: [
+          { he: "חיבורים", en: "Connections" },
+          { he: "ייבוא וייצוא", en: "Import and export" },
+        ],
+      },
       badge: true,
     },
     {
@@ -92,14 +102,21 @@ const production = {
         he: "תזרים וחיובים קבועים מוצגים לפי הנתונים שלכם, כדי לראות מה צפוי להגיע.",
         en: "Cash flow and recurring charges are shown based on the data you entered, so you can see what is coming.",
       },
-      visual: { kind: "shot", shot: "ahead", label: { he: "תזרים וחיובים", en: "Cash flow and charges" } },
+      visual: {
+        kind: "shot",
+        shot: "ahead",
+        label: { he: "תזרים וחיובים", en: "Cash flow and charges" },
+      },
       badge: true,
     },
     {
       id: "big-picture",
       seconds: 10,
       kicker: { he: "התמונה הגדולה", en: "The big picture" },
-      title: { he: "נכסים, השקעות ופנסיה. במקום אחד.", en: "Assets, investments and pension. One place." },
+      title: {
+        he: "נכסים, השקעות ופנסיה. במקום אחד.",
+        en: "Assets, investments and pension. One place.",
+      },
       body: {
         he: "יתרות, קרנות וגמל — לפי מה שהזנת.",
         en: "Balances, funds and savings — based on what you entered.",
@@ -108,7 +125,14 @@ const production = {
         he: "התמונה הגדולה: נכסים, השקעות ופנסיה במקום אחד, לפי הנתונים שהזנת.",
         en: "The big picture: assets, investments and pension in one place, based on the data you entered.",
       },
-      visual: { kind: "duo", shots: ["investments", "pension"], labels: [{ he: "השקעות", en: "Investments" }, { he: "פנסיה", en: "Pension" }] },
+      visual: {
+        kind: "duo",
+        shots: ["investments", "pension"],
+        labels: [
+          { he: "השקעות", en: "Investments" },
+          { he: "פנסיה", en: "Pension" },
+        ],
+      },
       badge: true,
     },
     {
@@ -124,7 +148,11 @@ const production = {
         he: "אופטימיזציות מציגות מה עשוי לחסוך כסף לפי הנתונים שהזנת. זה לא ייעוץ פיננסי.",
         en: "Optimizations show what may save money based on the data you entered. This is not financial advice.",
       },
-      visual: { kind: "shot", shot: "optimizations", label: { he: "אופטימיזציות", en: "Optimizations" } },
+      visual: {
+        kind: "shot",
+        shot: "optimizations",
+        label: { he: "אופטימיזציות", en: "Optimizations" },
+      },
       badge: true,
     },
     {
@@ -140,7 +168,11 @@ const production = {
         he: "הנתונים נשמרים על המחשב שלכם. הקוד פתוח, ויש ייצוא וגיבוי.",
         en: "Your data is stored on your computer. The code is open source, with export and backup.",
       },
-      visual: { kind: "shot", shot: "privacy", label: { he: "פרטיות ואבטחה", en: "Privacy and security" } },
+      visual: {
+        kind: "shot",
+        shot: "privacy",
+        label: { he: "פרטיות ואבטחה", en: "Privacy and security" },
+      },
       badge: true,
     },
     {

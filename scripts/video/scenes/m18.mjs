@@ -11,7 +11,10 @@ const production = {
       id: "outbound",
       seconds: 10,
       kicker: { he: "גבול הנתונים", en: "Data boundary" },
-      title: { he: "מה יוצא מהמחשב — ומה נשאר?", en: "What leaves your computer — and what stays?" },
+      title: {
+        he: "מה יוצא מהמחשב — ומה נשאר?",
+        en: "What leaves your computer — and what stays?",
+      },
       body: {
         he: "רוב העבודה קורית מקומית. מה שיוצא הוא מה שאתם בוחרים.",
         en: "Most work happens locally. What goes out is what you choose.",
@@ -26,7 +29,10 @@ const production = {
       id: "local-data",
       seconds: 12,
       kicker: { he: "מקומי", en: "Local" },
-      title: { he: "הנתונים הפיננסיים על המחשב שלכם.", en: "Your financial data is on your computer." },
+      title: {
+        he: "הנתונים הפיננסיים על המחשב שלכם.",
+        en: "Your financial data is on your computer.",
+      },
       body: {
         he: "במסד נתונים מקומי. אין חשבון משתמש ואין שרת שאוסף את הנתונים.",
         en: "In a local database. There is no user account and no server collecting your data.",
@@ -35,7 +41,11 @@ const production = {
         he: "הנתונים הפיננסיים נשמרים במסד נתונים על המחשב שלכם. אין חשבון משתמש אצלנו ואין שרת שאוסף את הנתונים.",
         en: "Your financial data is stored in a database on your computer. There is no user account with us and no server collecting your data.",
       },
-      visual: { kind: "shot", shot: "privacy", label: { he: "פרטיות ואבטחה", en: "Privacy and security" } },
+      visual: {
+        kind: "shot",
+        shot: "privacy",
+        label: { he: "פרטיות ואבטחה", en: "Privacy and security" },
+      },
       badge: true,
     },
     {
@@ -73,7 +83,10 @@ const production = {
       id: "usage",
       seconds: 14,
       kicker: { he: "ספירת שימוש", en: "Usage count" },
-      title: { he: "פעימה יומית אחת. אפשר לכבות.", en: "One daily heartbeat. You can turn it off." },
+      title: {
+        he: "פעימה יומית אחת. אפשר לכבות.",
+        en: "One daily heartbeat. You can turn it off.",
+      },
       body: {
         he: "מזהה התקנה אקראי, גרסה וסוג התקנה. בלי חשבון, פרופיל או סכומים.",
         en: "A random install ID, version and install type. No account, profile or amounts.",
@@ -115,7 +128,10 @@ const production = {
       visual: {
         kind: "end",
         links: [
-          { label: { he: "קראו על פרטיות", en: "Read about privacy" }, value: `${STABLE_LINKS.site}privacy-security.html` },
+          {
+            label: { he: "קראו על פרטיות", en: "Read about privacy" },
+            value: `${STABLE_LINKS.site}privacy-security.html`,
+          },
           { label: { he: "הורידו בחינם", en: "Download free" }, value: STABLE_LINKS.download },
         ],
       },

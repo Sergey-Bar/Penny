@@ -1,0 +1,71 @@
+{
+  "id": "M14",
+  "file": "PEN-FILE-75",
+  "slug": "import-file-and-review",
+  "locale": "he",
+  "aspect": "16:9",
+  "width": 1920,
+  "height": 1080,
+  "fps": 25,
+  "duration": 75,
+  "frames": 1875,
+  "title": "מייבאים דוח קובץ ובודקים לפני שמירה",
+  "role": "feature-import-files, guide-import-statements-and-smart-sheet",
+  "status": "internal-draft-pending-approval",
+  "gates": {
+    "G1": "Script, storyboard and super list approved before capture",
+    "G2": "R2 sign-off against the claims table before any public video",
+    "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+    "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+  },
+  "approvals": {
+    "G1": "pending",
+    "G2": "pending",
+    "G3": "pending",
+    "G4": "pending"
+  },
+  "qualifiers": [
+    "demo-data",
+    "preview-before-save",
+    "ai-setup",
+    "setup-required"
+  ],
+  "disclaimer": "Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד.",
+  "demoBadge": true,
+  "audio": null,
+  "video": "PEN-FILE-75-he-16x9.webm",
+  "mp4": null,
+  "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+  "poster": "PEN-FILE-75-he-16x9-poster.webp",
+  "captions": {
+    "vtt": "PEN-FILE-75-he-16x9.he.vtt",
+    "srt": "PEN-FILE-75-he-16x9.he.srt",
+    "burnedIn": true
+  },
+  "bytes": 5018988,
+  "sha256": "558e15886a1e14d127b1f8b35785e6fc007968116f95621274f941089676d07a",
+  "sources": {
+    "shots": [
+      "data",
+      "transactions"
+    ],
+    "shotLog": {
+      "appVersion": "3.5.0",
+      "day": "2026-12-21",
+      "demo": true
+    },
+    "links": [
+      "https://penny-demo-wdzc.onrender.com/",
+      "https://github.com/Sergey-Bar/Penny/releases/latest",
+      "https://sergey-bar.github.io/Penny/"
+    ],
+    "scriptText": "ייבוא קובץ מייבאים דוח בנק או אשראי. CSV או XLSX. דוח PDF עם ספק AI דורש הגדרה.\nהדרך הפרטית הקובץ נקרא במחשב הזה. אתם מורידים מהבנק ומעלים כאן. אנחנו לא רואים את הסיסמה.\nמיפוי מיפוי עמודות פעם אחת. תאריך, תיאור, סכום — כל עמודה ניתנת להתאמה.\nתצוגה מקדימה רואים לפני ששומרים. עשר השורות הראשונות, כמה שורות מוכנות וכמה כפילויות.\nכפילויות כפילויות מזוהות, לא נעלמות בשקט. אפשר לבטל ייבוא אחר כך.\nבכנות מה צריך לדעת. קובץ xls ישן לא נתמך — שמרו כ-xlsx או CSV. Penny אינה ייעוץ. Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד."
+  },
+  "render": {
+    "renderer": "scripts/video/render.mjs",
+    "browser": "playwright-chromium",
+    "encoder": "playwright-ffmpeg-libvpx-vp9",
+    "renderedAt": "2026-12-21T18:54:31.626Z",
+    "elapsedSeconds": 145.7
+  }
+}

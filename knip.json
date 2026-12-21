@@ -37,5 +37,5 @@
     "src/server/sync/orchestrator.ts": ["exports", "types"],
     "src/server/sync/otp-bridge.ts": ["exports"]
   },
-  "ignoreBinaries": ["trivy"]
+  "ignoreBinaries": ["trivy", "ffmpeg"]
 }

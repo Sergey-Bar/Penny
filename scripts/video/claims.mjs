@@ -102,10 +102,23 @@ const RULES = [
   { name: "unlimited (he)", re: /ללא הגבלה|אין הגבלה/gi },
   { name: "install in seconds", re: /\binstall(s|ed)? in seconds\b/gi },
   { name: "install in seconds (he)", re: /מתקין[^.]{0,15}בשניות|התקנה בשניות/gi },
-  { name: "open banking provider (about Penny)", re: /\bopen[-\s]?banking provider\b/gi, aboutPenny: true },
-  { name: "financial advisor (about Penny)", re: /\b(Penny|we|our)\b[^.]{0,40}\b(financial advisor|portfolio manager)\b/gi },
-  { name: "financial advisor (he, about Penny)", re: /(Penny|אנחנו)[^.]{0,30}(יועץ השקעות|מנהל תיקים)/gi },
-  { name: "licensed service (about Penny)", re: /\b(Penny|we|our)\b[^.]{0,40}\b(licensed|regulated)\b/gi },
+  {
+    name: "open banking provider (about Penny)",
+    re: /\bopen[-\s]?banking provider\b/gi,
+    aboutPenny: true,
+  },
+  {
+    name: "financial advisor (about Penny)",
+    re: /\b(Penny|we|our)\b[^.]{0,40}\b(financial advisor|portfolio manager)\b/gi,
+  },
+  {
+    name: "financial advisor (he, about Penny)",
+    re: /(Penny|אנחנו)[^.]{0,30}(יועץ השקעות|מנהל תיקים)/gi,
+  },
+  {
+    name: "licensed service (about Penny)",
+    re: /\b(Penny|we|our)\b[^.]{0,40}\b(licensed|regulated)\b/gi,
+  },
 ];
 const TOPIC_TRIGGERS = [
   {
@@ -181,7 +194,8 @@ export function checkText(text, { allow = [] } = {}) {
 }
 
 function textOfScene(scene, lang) {
-  const pick = (value) => (value == null ? "" : typeof value === "string" ? value : value[lang] ?? "");
+  const pick = (value) =>
+    value == null ? "" : typeof value === "string" ? value : (value[lang] ?? "");
   return [
     pick(scene.kicker),
     pick(scene.title),
@@ -239,7 +253,10 @@ export function checkProduction(production) {
       }
     }
 
-    if ((production.qualifiers ?? []).includes("demo-data") && !production.scenes.some((s) => s.badge !== false)) {
+    if (
+      (production.qualifiers ?? []).includes("demo-data") &&
+      !production.scenes.some((s) => s.badge !== false)
+    ) {
       problems.push(`${production.id}/${lang}: demo-data qualifier without a demo badge scene`);
     }
   }

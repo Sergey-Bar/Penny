@@ -52,7 +52,11 @@ const production = {
         he: "חיובים קבועים ותזרים מוצגים מראש, לפני שהם מפתיעים.",
         en: "Recurring charges and cash flow are shown ahead of time, before they surprise you.",
       },
-      visual: { kind: "shot", shot: "ahead", label: { he: "תזרים וחיובים", en: "Cash flow and charges" } },
+      visual: {
+        kind: "shot",
+        shot: "ahead",
+        label: { he: "תזרים וחיובים", en: "Cash flow and charges" },
+      },
       badge: true,
     },
     {

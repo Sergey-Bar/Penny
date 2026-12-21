@@ -49,7 +49,10 @@ const production = {
       id: "unsigned",
       seconds: 15,
       kicker: { he: "שלב 2", en: "Step 2" },
-      title: { he: "אזהרת Windows? המתקין אינו חתום.", en: "Windows warning? The installer is unsigned." },
+      title: {
+        he: "אזהרת Windows? המתקין אינו חתום.",
+        en: "Windows warning? The installer is unsigned.",
+      },
       body: {
         he: "בדקו שהקובץ הורד מהעמוד הרשמי. אל תכבו אנטי־וירוס או הגנות מערכת.",
         en: "Check that the file came from the official page. Do not disable antivirus or system protections.",
@@ -73,7 +76,12 @@ const production = {
         he: "אחרי הפתיחה בוחרים פרופיל. לכל בן בית יש פרופיל משלו על אותו מחשב.",
         en: "After opening, pick a profile. Each household member has their own profile on the same computer.",
       },
-      visual: { kind: "shot", shot: "profiles", label: { he: "מי משתמש?", en: "Who's using?" }, standalone: true },
+      visual: {
+        kind: "shot",
+        shot: "profiles",
+        label: { he: "מי משתמש?", en: "Who's using?" },
+        standalone: true,
+      },
       badge: true,
     },
     {
@@ -89,7 +97,11 @@ const production = {
         he: "הנתונים נשמרים על המחשב שלכם, בלי חשבון ענן. אפשר לייצא גיבוי מוצפן ולשחזר אותו.",
         en: "Your data is stored on your computer, with no cloud account. You can export an encrypted backup and restore it.",
       },
-      visual: { kind: "shot", shot: "privacy", label: { he: "פרטיות ואבטחה", en: "Privacy and security" } },
+      visual: {
+        kind: "shot",
+        shot: "privacy",
+        label: { he: "פרטיות ואבטחה", en: "Privacy and security" },
+      },
       badge: true,
     },
     {

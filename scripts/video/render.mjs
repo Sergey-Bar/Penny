@@ -44,7 +44,13 @@ function findFfmpeg() {
           .filter((name) => name.startsWith("ffmpeg-"))
           .sort()
           .reverse()
-          .map((name) => path.join(base, name, process.platform === "win32" ? "ffmpeg-win64.exe" : "ffmpeg-linux"));
+          .map((name) =>
+            path.join(
+              base,
+              name,
+              process.platform === "win32" ? "ffmpeg-win64.exe" : "ffmpeg-linux",
+            ),
+          );
       } catch {
         return [];
       }
@@ -54,7 +60,8 @@ function findFfmpeg() {
 }
 
 function findSystemFfmpeg() {
-  if (process.env.SYSTEM_FFMPEG && fs.existsSync(process.env.SYSTEM_FFMPEG)) return process.env.SYSTEM_FFMPEG;
+  if (process.env.SYSTEM_FFMPEG && fs.existsSync(process.env.SYSTEM_FFMPEG))
+    return process.env.SYSTEM_FFMPEG;
   const probe = spawnSync("ffmpeg", ["-version"], { stdio: "ignore" });
   return probe.status === 0 ? "ffmpeg" : null;
 }
@@ -83,15 +90,15 @@ function fontCss() {
 }
 
 const ICONS = {
-  download:
-    '<path d="M12 3v12m-4.5-4.5L12 15l4.5-4.5M4 20h16"/>',
+  download: '<path d="M12 3v12m-4.5-4.5L12 15l4.5-4.5M4 20h16"/>',
   boundary:
     '<rect x="3" y="4" width="10" height="16" rx="2"/><path d="M16 7h5m-5 5h5m-5 5h5M13 10h3m-3 5h3"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.01"/>',
   shield: '<path d="M12 3 5 6v5c0 4.5 2.8 8 7 10 4.2-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/>',
   scale: '<path d="M12 3v18M5 7h14M7 7l-3 7h6L7 7zm10 0-3 7h6l-3-7z"/>',
   source: '<path d="M6 3h9l3 3v15H6z"/><path d="M9 11h6m-6 4h6"/>',
-  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M2 12h3m14 0h3M4.9 19.1 7 17m10-10 2.1-2.1"/>',
+  settings:
+    '<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M2 12h3m14 0h3M4.9 19.1 7 17m10-10 2.1-2.1"/>',
   refresh: '<path d="M20 12a8 8 0 0 1-14 5M4 12a8 8 0 0 1 14-5"/><path d="M18 3v4h-4M6 21v-4h4"/>',
   pulse: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
   lock: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
@@ -103,7 +110,10 @@ const icon = (name) =>
 
 const shotSrc = (lang, name) => {
   const file = path.join(SHOTS, lang, `${name}.webp`);
-  if (!fs.existsSync(file)) throw new Error(`Missing source shot ${path.relative(ROOT, file)}. Run capture-shots.mjs first.`);
+  if (!fs.existsSync(file))
+    throw new Error(
+      `Missing source shot ${path.relative(ROOT, file)}. Run capture-shots.mjs first.`,
+    );
   return pathToFileURL(file).href;
 };
 
@@ -123,7 +133,7 @@ function shotWindow(lang, shot, label, { zoom = false, className = "", standalon
   </div>`;
 }
 
-function visualHtml(scene, production, lang, _aspect) {
+function visualHtml(scene, lang) {
   const visual = scene.visual ?? { kind: "card" };
   switch (visual.kind) {
     case "shot":
@@ -145,7 +155,10 @@ function visualHtml(scene, production, lang, _aspect) {
       </div></div>`;
     case "url": {
       const chips = (visual.chips ?? [])
-        .map((chip) => `<div class="file-chip">${icon("file")}<span>${esc(pick(chip, lang))}</span></div>`)
+        .map(
+          (chip) =>
+            `<div class="file-chip">${icon("file")}<span>${esc(pick(chip, lang))}</span></div>`,
+        )
         .join("");
       return `<div class="visual anim" data-delay="0.28" data-kind="zoom"><div class="url-visual">
         <div class="browser">
@@ -337,7 +350,7 @@ body{font-family:"Rubik",system-ui,sans-serif;-webkit-font-smoothing:antialiased
 [data-aspect="1:1"] .caption{font-size:21px;min-height:56px;}
 `;
 
-function sceneHtml(scene, index, production, lang, aspect) {
+function sceneHtml(scene, index, production, lang) {
   const theme = scene.theme ?? production.theme ?? "light";
   const kicker = pick(scene.kicker, lang);
   const title = pick(scene.title, lang);
@@ -352,7 +365,7 @@ function sceneHtml(scene, index, production, lang, aspect) {
         <h1 class="title anim" data-delay="0.16" data-kind="rise">${esc(title)}</h1>
         ${body.map((line, i) => `<p class="body anim" data-delay="${0.26 + i * 0.08}" data-kind="rise">${esc(line)}</p>`).join("")}
       </div>
-      ${visualHtml(scene, production, lang, aspect)}
+      ${visualHtml(scene, lang)}
     </div></div>
   </section>`;
 }
@@ -362,7 +375,9 @@ function buildHtml(production, slate, lang, aspect) {
   const { width, height } = ASPECTS[aspect];
   const theme = production.theme ?? "light";
   const showBadge = (production.qualifiers ?? []).includes("demo-data");
-  const scenes = production.scenes.map((scene, i) => sceneHtml(scene, i, production, lang, aspect)).join("\n");
+  const scenes = production.scenes
+    .map((scene, i) => sceneHtml(scene, i, production, lang))
+    .join("\n");
   const timing = [];
   let cursor = 0;
   for (const scene of production.scenes) {
@@ -531,7 +546,9 @@ function buildCaptions(production, lang) {
     "",
     `NOTE ${production.id} ${lang} draft captions`,
     "",
-    ...cues.map((cue, i) => `${i + 1}\n${vttTime(cue.start)} --> ${vttTime(cue.end)}\n${cue.text}\n`),
+    ...cues.map(
+      (cue, i) => `${i + 1}\n${vttTime(cue.start)} --> ${vttTime(cue.end)}\n${cue.text}\n`,
+    ),
   ].join("\n");
   let n = 0;
   const srt = cues
@@ -542,12 +559,14 @@ function buildCaptions(production, lang) {
 
 async function ensureFfmpegBinary() {
   const bin = findFfmpeg();
-  if (!bin) throw new Error("Playwright FFmpeg binary not found under %LOCALAPPDATA%/ms-playwright.");
+  if (!bin)
+    throw new Error("Playwright FFmpeg binary not found under %LOCALAPPDATA%/ms-playwright.");
   return bin;
 }
 
 async function renderVideo({ production, slate, lang, aspect, outDir, ffmpeg }) {
-  if (!production.scenes || !production.scenes.length) throw new Error(`${production.id}: no scenes`);
+  if (!production.scenes || !production.scenes.length)
+    throw new Error(`${production.id}: no scenes`);
   const { width, height } = ASPECTS[aspect];
   const base = `${slate.file}-${lang}-${aspect.replace(":", "x")}`;
   const webmPath = path.join(outDir, `${base}.webm`);
@@ -652,7 +671,8 @@ async function renderVideo({ production, slate, lang, aspect, outDir, ffmpeg }) 
   const [code] = await encodeClosed;
   if (encoderError) throw encoderError;
   if (code !== 0) throw new Error(`${production.id}/${lang}/${aspect}: ffmpeg exited with ${code}`);
-  if (consoleErrors.length) throw new Error(`${production.id}: page errors: ${consoleErrors.join(" | ")}`);
+  if (consoleErrors.length)
+    throw new Error(`${production.id}: page errors: ${consoleErrors.join(" | ")}`);
 
   // Poster: a settled moment in the first scene, captured as lossless PNG then compressed to WebP.
   const posterTime = Math.min(2.2, production.scenes[0].seconds * 0.62);
@@ -722,7 +742,9 @@ async function renderVideo({ production, slate, lang, aspect, outDir, ffmpeg }) 
     audio: null,
     video: path.relative(outDir, webmPath).replaceAll("\\", "/"),
     mp4,
-    mp4Note: mp4 ? null : "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+    mp4Note: mp4
+      ? null
+      : "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
     poster: path.relative(outDir, posterPath).replaceAll("\\", "/"),
     captions: {
       vtt: path.relative(outDir, vttPath).replaceAll("\\", "/"),
@@ -757,15 +779,23 @@ async function renderVideo({ production, slate, lang, aspect, outDir, ffmpeg }) 
     },
   };
   entry.sources.shotLog = entry.sources.shotLog
-    ? { appVersion: entry.sources.shotLog.appVersion, day: entry.sources.shotLog.day, demo: entry.sources.shotLog.demo }
+    ? {
+        appVersion: entry.sources.shotLog.appVersion,
+        day: entry.sources.shotLog.day,
+        demo: entry.sources.shotLog.demo,
+      }
     : null;
   return entry;
 }
 
 function writeManifest(outDir) {
   const manifestPath = path.join(outDir, "manifest.json");
-  const prior = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, "utf8")) : { renders: [] };
-  const map = new Map((prior.renders ?? []).map((entry) => [`${entry.id}/${entry.locale}/${entry.aspect}`, entry]));
+  const prior = fs.existsSync(manifestPath)
+    ? JSON.parse(fs.readFileSync(manifestPath, "utf8"))
+    : { renders: [] };
+  const map = new Map(
+    (prior.renders ?? []).map((entry) => [`${entry.id}/${entry.locale}/${entry.aspect}`, entry]),
+  );
   for (const name of fs.readdirSync(outDir)) {
     if (!name.endsWith(".entry.json")) continue;
     const entry = JSON.parse(fs.readFileSync(path.join(outDir, name), "utf8"));
@@ -799,31 +829,40 @@ async function main() {
   fs.mkdirSync(outDir, { recursive: true });
   const deliverables = [];
   if (flag("all")) {
-    const locales = (option("locales", "he,en")).split(",").filter(Boolean);
+    const locales = option("locales", "he,en").split(",").filter(Boolean);
     const only = option("only") ? option("only").split(",") : null;
     const aspectFilter = option("aspects") ? option("aspects").split(",") : ["16:9"];
-    for (const production of PRODUCTIONS) {
-      if (only && !only.includes(production.id)) continue;
-      const slate = SLATE.find((entry) => entry.id === production.id);
-      if (!slate) throw new Error(`${production.id}: not in slate`);
-      for (const lang of locales)
-        for (const aspect of aspectFilter)
-          if (slate.aspects.includes(aspect)) deliverables.push({ production, slate, lang, aspect });
-    }
+    if (Object.keys(BY_ID).length === 0) throw new Error("No productions");
+    const push = (production, slate, lang, aspect) => {
+      const stem = `${slate.file}-${lang}-${aspect.replace(":", "x")}`;
+      const done =
+        fs.existsSync(path.join(outDir, `${stem}.entry.json`)) &&
+        fs.existsSync(path.join(outDir, `${stem}.webm`));
+      if (!flag("force") && done) return;
+      deliverables.push({ production, slate, lang, aspect });
+    };
     if (flag("full")) {
-      deliverables.length = 0;
       for (const production of PRODUCTIONS) {
         if (only && !only.includes(production.id)) continue;
         const slate = SLATE.find((entry) => entry.id === production.id);
         for (const lang of locales)
-          for (const aspect of slate.aspects)
-            deliverables.push({ production, slate, lang, aspect });
+          for (const aspect of slate.aspects) push(production, slate, lang, aspect);
+      }
+    } else {
+      for (const production of PRODUCTIONS) {
+        if (only && !only.includes(production.id)) continue;
+        const slate = SLATE.find((entry) => entry.id === production.id);
+        if (!slate) throw new Error(`${production.id}: not in slate`);
+        for (const lang of locales)
+          for (const aspect of aspectFilter)
+            if (slate.aspects.includes(aspect)) push(production, slate, lang, aspect);
       }
     }
   } else {
     const id = option("id", "M01");
     const production = BY_ID[id];
-    if (!production) throw new Error(`Unknown id ${id}. Available: ${Object.keys(BY_ID).join(", ")}`);
+    if (!production)
+      throw new Error(`Unknown id ${id}. Available: ${Object.keys(BY_ID).join(", ")}`);
     const slate = SLATE.find((entry) => entry.id === id);
     const lang = option("locale", "he");
     const aspect = option("aspect", "16:9");
@@ -838,8 +877,16 @@ async function main() {
     process.exit(1);
   }
 
+  if (!deliverables.length) {
+    const manifest = writeManifest(outDir);
+    console.log(
+      `video: nothing new to render (${manifest.renders.length} draft render(s) in ${outDir})`,
+    );
+    return;
+  }
   const ffmpeg = await ensureFfmpegBinary();
-  const concurrency = flag("all") && !flag("serial") ? Math.max(1, Number(option("concurrency", "3"))) : 1;
+  const concurrency =
+    flag("all") && !flag("serial") ? Math.max(1, Number(option("concurrency", "3"))) : 1;
   const queue = [...deliverables];
   let completed = 0;
 
@@ -881,12 +928,17 @@ async function main() {
           ];
           const child = spawn(process.execPath, childArgs, { stdio: "inherit" });
           const [status] = await once(child, "close");
-          if (status !== 0) throw new Error(`worker ${index} failed on ${item.production.id}/${item.lang}/${item.aspect}`);
+          if (status !== 0)
+            throw new Error(
+              `worker ${index} failed on ${item.production.id}/${item.lang}/${item.aspect}`,
+            );
         }
       }),
     );
   } else {
-    await Promise.all(Array.from({ length: Math.min(concurrency, deliverables.length) }, () => worker()));
+    await Promise.all(
+      Array.from({ length: Math.min(concurrency, deliverables.length) }, () => worker()),
+    );
   }
 
   const manifest = writeManifest(outDir);

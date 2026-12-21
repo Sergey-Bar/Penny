@@ -33,7 +33,10 @@ const production = {
       id: "not-advice",
       seconds: 10,
       kicker: { he: "לא ייעוץ", en: "Not advice" },
-      title: { he: "Penny אינה ייעוץ פיננסי, פנסיוני או מיסויי.", en: "Penny is not financial, pension or tax advice." },
+      title: {
+        he: "Penny אינה ייעוץ פיננסי, פנסיוני או מיסויי.",
+        en: "Penny is not financial, pension or tax advice.",
+      },
       body: {
         he: "היא מראה נתונים ומספרים, לא מחליטה במקומכם.",
         en: "It shows data and figures; it does not decide for you.",
@@ -48,7 +51,10 @@ const production = {
       id: "not-institution",
       seconds: 8,
       kicker: { he: "לא מוסד", en: "Not an institution" },
-      title: { he: "לא בנק, לא סוכן ביטוח, לא יועץ השקעות.", en: "Not a bank, an insurance agent or an investment adviser." },
+      title: {
+        he: "לא בנק, לא סוכן ביטוח, לא יועץ השקעות.",
+        en: "Not a bank, an insurance agent or an investment adviser.",
+      },
       body: {
         he: "Penny אינה מחזיקה את הכספים שלכם ואינה מבצעת פעולות בהם.",
         en: "Penny does not hold your money and does not perform actions in your accounts.",

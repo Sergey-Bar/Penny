@@ -36,7 +36,12 @@ const production = {
         he: "בחיבור פתוח הנתונים מגיעים מה-API של הבנק, לא מהדפדפן. החיבור בגרסת בטא, והנתונים מוצגים בתצוגה מקדימה לפני שמירה.",
         en: "With an open connection the data comes from the bank's API, not from the browser. The connection is in beta, and the data is shown in a preview before saving.",
       },
-      visual: { kind: "shot", shot: "connections", label: { he: "חיבורים", en: "Connections" }, zoom: "top" },
+      visual: {
+        kind: "shot",
+        shot: "connections",
+        label: { he: "חיבורים", en: "Connections" },
+        zoom: "top",
+      },
       badge: true,
     },
     {
@@ -52,7 +57,11 @@ const production = {
         he: "החיבור לקריאת נתונים בלבד, לפי מה שהחיבור מאשר. Penny לא מעבירה כספים ולא מבצעת פעולות בחשבון.",
         en: "The connection is for reading data only, limited to what the connection allows. Penny does not move money or perform actions in the account.",
       },
-      visual: { kind: "shot", shot: "privacy", label: { he: "פרטיות ואבטחה", en: "Privacy and security" } },
+      visual: {
+        kind: "shot",
+        shot: "privacy",
+        label: { he: "פרטיות ואבטחה", en: "Privacy and security" },
+      },
       badge: true,
     },
     {
@@ -100,7 +109,11 @@ const production = {
         he: "אם החיבור לא זמין, מורידים מהבנק קובץ CSV, XLSX או PDF ומייבאים אותו. הקובץ נקרא במחשב הזה ורואים תצוגה מקדימה לפני שמירה.",
         en: "If the connection is not available, download a CSV, XLSX or PDF statement from the bank and import it. The file is read on this computer and you see a preview before saving.",
       },
-      visual: { kind: "shot", shot: "data", label: { he: "ייבוא וייצוא", en: "Import and export" } },
+      visual: {
+        kind: "shot",
+        shot: "data",
+        label: { he: "ייבוא וייצוא", en: "Import and export" },
+      },
       badge: true,
     },
     {

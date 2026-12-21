@@ -53,9 +53,13 @@ const guard = async () => {
     () => null,
   );
   if (diag?.app?.demo !== true)
-    throw new Error(`${BASE} is not the demo (or not running). Start it: PENNY_DEMO_NOW=${DAY} npm run demo:readonly`);
+    throw new Error(
+      `${BASE} is not the demo (or not running). Start it: PENNY_DEMO_NOW=${DAY} npm run demo:readonly`,
+    );
   if (!String(diag.generatedAt).startsWith(DAY))
-    throw new Error(`The demo's today is ${diag.generatedAt}, not ${DAY}: restart it with PENNY_DEMO_NOW=${DAY}.`);
+    throw new Error(
+      `The demo's today is ${diag.generatedAt}, not ${DAY}: restart it with PENNY_DEMO_NOW=${DAY}.`,
+    );
   return diag;
 };
 
@@ -147,7 +151,8 @@ for (const lang of ["he", "en"]) {
       await page.waitForTimeout(500);
       alerts = await findErrors(page);
     }
-    if (alerts.length) console.warn(`capture: ${lang} ${name}: dismissed after wait: ${alerts.join(" | ")}`);
+    if (alerts.length)
+      console.warn(`capture: ${lang} ${name}: dismissed after wait: ${alerts.join(" | ")}`);
     // Sonner toasts can linger on a read-only demo; hide them before the still is taken.
     await page.evaluate(() => {
       document

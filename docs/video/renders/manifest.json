@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T18:41:53.354Z",
+  "generatedAt": "2026-12-21T19:06:27.023Z",
   "platform": "penny-video-studio",
   "status": "internal-draft-pending-approval",
   "note": "Draft renders. Nothing here is approved for public publishing until G1-G4 sign-off is recorded outside this file.",
@@ -406,6 +406,79 @@
       "id": "M01",
       "file": "PEN-WEB-HERO-15",
       "slug": "penny-in-15",
+      "locale": "en",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "fps": 25,
+      "duration": 15,
+      "frames": 375,
+      "title": "Penny in 15 seconds",
+      "role": "website hero loop",
+      "status": "internal-draft-pending-approval",
+      "gates": {
+        "G1": "Script, storyboard and super list approved before capture",
+        "G2": "R2 sign-off against the claims table before any public video",
+        "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+        "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+      },
+      "approvals": {
+        "G1": "pending",
+        "G2": "pending",
+        "G3": "pending",
+        "G4": "pending"
+      },
+      "qualifiers": [
+        "demo-data",
+        "savings-estimate"
+      ],
+      "disclaimer": "Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only.",
+      "demoBadge": true,
+      "audio": null,
+      "video": "PEN-WEB-HERO-15-en-9x16.webm",
+      "mp4": null,
+      "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+      "poster": "PEN-WEB-HERO-15-en-9x16-poster.webp",
+      "captions": {
+        "vtt": "PEN-WEB-HERO-15-en-9x16.en.vtt",
+        "srt": "PEN-WEB-HERO-15-en-9x16.en.srt",
+        "burnedIn": true
+      },
+      "bytes": 2511068,
+      "sha256": "53bea159943bab41936a43537f76a9c6b97ed5b168205a5fed48bd78ba4a2420",
+      "sources": {
+        "shots": [
+          "home",
+          "budget",
+          "ahead",
+          "optimizations",
+          "pension",
+          "privacy"
+        ],
+        "shotLog": {
+          "appVersion": "3.5.0",
+          "day": "2026-12-21",
+          "demo": true
+        },
+        "links": [
+          "https://penny-demo-wdzc.onrender.com/",
+          "https://github.com/Sergey-Bar/Penny/releases/latest",
+          "https://sergey-bar.github.io/Penny/"
+        ],
+        "scriptText": "Penny All your household money. One picture. Accounts, cards, investments and pension — in one place.\nBudget Spending pace against the plan. A budget per category, not one lump sum.\nWhat's next What's already on its way. Recurring charges and cash flow — before they surprise you.\nOptimizations Money on the table. Pension, insurance and benefits — based on the data you entered.\nPrivacy Your data stays with you. Try the demo or download free. Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only."
+      },
+      "render": {
+        "renderer": "scripts/video/render.mjs",
+        "browser": "playwright-chromium",
+        "encoder": "playwright-ffmpeg-libvpx-vp9",
+        "renderedAt": "2026-12-21T19:05:29.121Z",
+        "elapsedSeconds": 26.6
+      }
+    },
+    {
+      "id": "M01",
+      "file": "PEN-WEB-HERO-15",
+      "slug": "penny-in-15",
       "locale": "he",
       "aspect": "16:9",
       "width": 1920,
@@ -473,6 +546,161 @@
         "encoder": "playwright-ffmpeg-libvpx-vp9",
         "renderedAt": "2026-12-21T18:39:12.898Z",
         "elapsedSeconds": 36.9
+      }
+    },
+    {
+      "id": "M01",
+      "file": "PEN-WEB-HERO-15",
+      "slug": "penny-in-15",
+      "locale": "he",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "fps": 25,
+      "duration": 15,
+      "frames": 375,
+      "title": "Penny ב-15 שניות",
+      "role": "website hero loop",
+      "status": "internal-draft-pending-approval",
+      "gates": {
+        "G1": "Script, storyboard and super list approved before capture",
+        "G2": "R2 sign-off against the claims table before any public video",
+        "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+        "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+      },
+      "approvals": {
+        "G1": "pending",
+        "G2": "pending",
+        "G3": "pending",
+        "G4": "pending"
+      },
+      "qualifiers": [
+        "demo-data",
+        "savings-estimate"
+      ],
+      "disclaimer": "Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד.",
+      "demoBadge": true,
+      "audio": null,
+      "video": "PEN-WEB-HERO-15-he-9x16.webm",
+      "mp4": null,
+      "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+      "poster": "PEN-WEB-HERO-15-he-9x16-poster.webp",
+      "captions": {
+        "vtt": "PEN-WEB-HERO-15-he-9x16.he.vtt",
+        "srt": "PEN-WEB-HERO-15-he-9x16.he.srt",
+        "burnedIn": true
+      },
+      "bytes": 2098931,
+      "sha256": "938d9b4d0acbb45a49f85fd15ac9ad45e155b0fe43de76b45aa037b7019d5e02",
+      "sources": {
+        "shots": [
+          "home",
+          "budget",
+          "ahead",
+          "optimizations",
+          "pension",
+          "privacy"
+        ],
+        "shotLog": {
+          "appVersion": "3.5.0",
+          "day": "2026-12-21",
+          "demo": true
+        },
+        "links": [
+          "https://penny-demo-wdzc.onrender.com/",
+          "https://github.com/Sergey-Bar/Penny/releases/latest",
+          "https://sergey-bar.github.io/Penny/"
+        ],
+        "scriptText": "Penny כל הכסף של הבית. בתמונה אחת. חשבונות, כרטיסים, השקעות ופנסיה — במקום אחד.\nתקציב קצב הוצאה מול התוכנית. תקציב לפי קטגוריה, לא רק סכום אחד.\nמה בדרך מה שכבר בדרך. חיובים קבועים ותזרים — לפני שהם מפתיעים.\nאופטימיזציות כסף על השולחן. פנסיה, ביטוח והטבות — לפי הנתונים שהזנת.\nפרטיות הנתונים נשארים אצלכם. נסו את ההדגמה או הורידו בחינם. Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד."
+      },
+      "render": {
+        "renderer": "scripts/video/render.mjs",
+        "browser": "playwright-chromium",
+        "encoder": "playwright-ffmpeg-libvpx-vp9",
+        "renderedAt": "2026-12-21T19:02:11.735Z",
+        "elapsedSeconds": 20.9
+      }
+    },
+    {
+      "id": "M02",
+      "file": "PEN-INTRO-90",
+      "slug": "penny-in-90-seconds",
+      "locale": "en",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "fps": 25,
+      "duration": 90,
+      "frames": 2250,
+      "title": "Penny in 90 seconds",
+      "role": "about page and channel intro",
+      "status": "internal-draft-pending-approval",
+      "gates": {
+        "G1": "Script, storyboard and super list approved before capture",
+        "G2": "R2 sign-off against the claims table before any public video",
+        "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+        "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+      },
+      "approvals": {
+        "G1": "pending",
+        "G2": "pending",
+        "G3": "pending",
+        "G4": "pending"
+      },
+      "qualifiers": [
+        "demo-data",
+        "beta-connection",
+        "preview-before-save",
+        "ai-setup",
+        "forecast",
+        "savings-estimate",
+        "setup-required"
+      ],
+      "disclaimer": "Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only.",
+      "demoBadge": true,
+      "audio": null,
+      "video": "PEN-INTRO-90-en-16x9.webm",
+      "mp4": null,
+      "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+      "poster": "PEN-INTRO-90-en-16x9-poster.webp",
+      "captions": {
+        "vtt": "PEN-INTRO-90-en-16x9.en.vtt",
+        "srt": "PEN-INTRO-90-en-16x9.en.srt",
+        "burnedIn": true
+      },
+      "bytes": 7748347,
+      "sha256": "92d5393a0b5515a01df6fca3cea66b1541c4a60c8549bdb7089235dec3b82436",
+      "sources": {
+        "shots": [
+          "home",
+          "connections",
+          "data",
+          "transactions",
+          "budget",
+          "ahead",
+          "investments",
+          "pension",
+          "optimizations",
+          "privacy"
+        ],
+        "shotLog": {
+          "appVersion": "3.5.0",
+          "day": "2026-12-21",
+          "demo": true
+        },
+        "links": [
+          "https://penny-demo-wdzc.onrender.com/",
+          "https://github.com/Sergey-Bar/Penny/releases/latest",
+          "https://sergey-bar.github.io/Penny/"
+        ],
+        "scriptText": "Penny All your household money. Without the cloud. Penny brings accounts, cards, investments and pension together on your computer.\nSources How does the data get in? A bank connection in beta, or a statement file you download from the bank.\nBefore saving You see it before it's saved. File import is read on this computer, with a preview before anything is saved.\nBudget A budget by category. Spending pace against the plan, and what's already coming.\nAhead What's coming next. Cash flow and recurring charges based on your data.\nThe big picture Assets, investments and pension. One place. Balances, funds and savings — based on what you entered.\nOptimizations Where money may be waiting. A pension, insurance and benefits check — based on the data you entered, not advice.\nPrivacy Your data is yours. Stored on your computer, open source, with export and backup.\nHonestly Limits, and the next step. Sync needs an active connection. AI and Telegram require setup. Penny is not advice. Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only."
+      },
+      "render": {
+        "renderer": "scripts/video/render.mjs",
+        "browser": "playwright-chromium",
+        "encoder": "playwright-ffmpeg-libvpx-vp9",
+        "renderedAt": "2026-12-21T18:54:49.195Z",
+        "elapsedSeconds": 163.5
       }
     },
     {
@@ -699,6 +927,716 @@
         "encoder": "playwright-ffmpeg-libvpx-vp9",
         "renderedAt": "2026-12-21T18:41:53.330Z",
         "elapsedSeconds": 158.4
+      }
+    },
+    {
+      "id": "M13",
+      "file": "PEN-CONNECT-90",
+      "slug": "connecting-your-bank",
+      "locale": "en",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "fps": 25,
+      "duration": 90,
+      "frames": 2250,
+      "title": "Connecting your bank, without handing your password to the cloud",
+      "role": "guide-connect-your-first-bank, feature-bank-sync",
+      "status": "internal-draft-pending-approval",
+      "gates": {
+        "G1": "Script, storyboard and super list approved before capture",
+        "G2": "R2 sign-off against the claims table before any public video",
+        "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+        "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+      },
+      "approvals": {
+        "G1": "pending",
+        "G2": "pending",
+        "G3": "pending",
+        "G4": "pending"
+      },
+      "qualifiers": [
+        "demo-data",
+        "beta-connection",
+        "preview-before-save",
+        "read-only-scope"
+      ],
+      "disclaimer": "Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only.",
+      "demoBadge": true,
+      "audio": null,
+      "video": "PEN-CONNECT-90-en-16x9.webm",
+      "mp4": null,
+      "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+      "poster": "PEN-CONNECT-90-en-16x9-poster.webp",
+      "captions": {
+        "vtt": "PEN-CONNECT-90-en-16x9.en.vtt",
+        "srt": "PEN-CONNECT-90-en-16x9.en.srt",
+        "burnedIn": true
+      },
+      "bytes": 5978688,
+      "sha256": "63b0261385b32e53a636f27479754829ed28ce2c57d7fa5c7d65327e89be1def",
+      "sources": {
+        "shots": [
+          "connections",
+          "privacy",
+          "transactions",
+          "data"
+        ],
+        "shotLog": {
+          "appVersion": "3.5.0",
+          "day": "2026-12-21",
+          "demo": true
+        },
+        "links": [
+          "https://penny-demo-wdzc.onrender.com/",
+          "https://github.com/Sergey-Bar/Penny/releases/latest",
+          "https://sergey-bar.github.io/Penny/"
+        ],
+        "scriptText": "Connections Two ways to get transactions. A bank connection in beta, or importing a statement file.\nOpen connection Data comes from the bank's API. An open connection in beta. What arrives is shown in a preview before saving.\nWhat is read Read-only — what the connection allows. Penny does not move money or perform actions in the account.\nPreview See what will be added before saving. A preview before saving, with duplicates matched.\nSync Sync needs an active connection. In beta a bank can change its site, and the connection may stop until it is fixed.\nFiles always work Download from the bank and import. CSV, XLSX or a PDF statement — the file is read on this computer.\nHonestly What you should know. Connections are in beta. Preview before saving. Penny is not advice. Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only."
+      },
+      "render": {
+        "renderer": "scripts/video/render.mjs",
+        "browser": "playwright-chromium",
+        "encoder": "playwright-ffmpeg-libvpx-vp9",
+        "renderedAt": "2026-12-21T18:54:46.946Z",
+        "elapsedSeconds": 161
+      }
+    },
+    {
+      "id": "M13",
+      "file": "PEN-CONNECT-90",
+      "slug": "connecting-your-bank",
+      "locale": "he",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "fps": 25,
+      "duration": 90,
+      "frames": 2250,
+      "title": "חיבור בנק, בלי למסור את הסיסמה לענן",
+      "role": "guide-connect-your-first-bank, feature-bank-sync",
+      "status": "internal-draft-pending-approval",
+      "gates": {
+        "G1": "Script, storyboard and super list approved before capture",
+        "G2": "R2 sign-off against the claims table before any public video",
+        "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+        "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+      },
+      "approvals": {
+        "G1": "pending",
+        "G2": "pending",
+        "G3": "pending",
+        "G4": "pending"
+      },
+      "qualifiers": [
+        "demo-data",
+        "beta-connection",
+        "preview-before-save",
+        "read-only-scope"
+      ],
+      "disclaimer": "Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד.",
+      "demoBadge": true,
+      "audio": null,
+      "video": "PEN-CONNECT-90-he-16x9.webm",
+      "mp4": null,
+      "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+      "poster": "PEN-CONNECT-90-he-16x9-poster.webp",
+      "captions": {
+        "vtt": "PEN-CONNECT-90-he-16x9.he.vtt",
+        "srt": "PEN-CONNECT-90-he-16x9.he.srt",
+        "burnedIn": true
+      },
+      "bytes": 5000240,
+      "sha256": "055833afed95c57cdd021c90e56b355e09e017484e52968118fd5a468f0eb64b",
+      "sources": {
+        "shots": [
+          "connections",
+          "privacy",
+          "transactions",
+          "data"
+        ],
+        "shotLog": {
+          "appVersion": "3.5.0",
+          "day": "2026-12-21",
+          "demo": true
+        },
+        "links": [
+          "https://penny-demo-wdzc.onrender.com/",
+          "https://github.com/Sergey-Bar/Penny/releases/latest",
+          "https://sergey-bar.github.io/Penny/"
+        ],
+        "scriptText": "חיבורים שתי דרכים לקבל תנועות. חיבור בנק בגרסת בטא, או ייבוא קובץ דוח.\nחיבור פתוח הנתונים מגיעים מה-API של הבנק. חיבור פתוח בגרסת בטא. מה שמתקבל מוצג בתצוגה מקדימה לפני שמירה.\nמה נקרא קריאה בלבד — מה שהחיבור מאשר. Penny לא מעבירה כספים ולא מבצעת פעולות בחשבון.\nתצוגה מקדימה רואים מה יתווסף לפני שמירה. תצוגה מקדימה לפני שמירה, וכפילויות מזוהות.\nסנכרון סנכרון דורש חיבור פעיל. בגרסת בטא הבנק יכול לשנות את האתר, והחיבור עלול להפסיק לעבוד עד שיתוקן.\nקובץ תמיד עובד מורידים מהבנק ומייבאים. CSV, XLSX או דוח PDF — הקובץ נקרא במחשב הזה.\nבכנות מה צריך לדעת. חיבורים בגרסת בטא. תצוגה מקדימה לפני שמירה. Penny אינה ייעוץ. Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד."
+      },
+      "render": {
+        "renderer": "scripts/video/render.mjs",
+        "browser": "playwright-chromium",
+        "encoder": "playwright-ffmpeg-libvpx-vp9",
+        "renderedAt": "2026-12-21T18:54:39.282Z",
+        "elapsedSeconds": 153.7
+      }
+    },
+    {
+      "id": "M14",
+      "file": "PEN-FILE-75",
+      "slug": "import-file-and-review",
+      "locale": "en",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "fps": 25,
+      "duration": 75,
+      "frames": 1875,
+      "title": "Import a statement file and review before saving",
+      "role": "feature-import-files, guide-import-statements-and-smart-sheet",
+      "status": "internal-draft-pending-approval",
+      "gates": {
+        "G1": "Script, storyboard and super list approved before capture",
+        "G2": "R2 sign-off against the claims table before any public video",
+        "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+        "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+      },
+      "approvals": {
+        "G1": "pending",
+        "G2": "pending",
+        "G3": "pending",
+        "G4": "pending"
+      },
+      "qualifiers": [
+        "demo-data",
+        "preview-before-save",
+        "ai-setup",
+        "setup-required"
+      ],
+      "disclaimer": "Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only.",
+      "demoBadge": true,
+      "audio": null,
+      "video": "PEN-FILE-75-en-16x9.webm",
+      "mp4": null,
+      "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+      "poster": "PEN-FILE-75-en-16x9-poster.webp",
+      "captions": {
+        "vtt": "PEN-FILE-75-en-16x9.en.vtt",
+        "srt": "PEN-FILE-75-en-16x9.en.srt",
+        "burnedIn": true
+      },
+      "bytes": 5496756,
+      "sha256": "582bfcbd36744f9a1f1bdb661ea7ccb9ac8207417e843d981ffe9c204cc0e417",
+      "sources": {
+        "shots": [
+          "data",
+          "transactions"
+        ],
+        "shotLog": {
+          "appVersion": "3.5.0",
+          "day": "2026-12-21",
+          "demo": true
+        },
+        "links": [
+          "https://penny-demo-wdzc.onrender.com/",
+          "https://github.com/Sergey-Bar/Penny/releases/latest",
+          "https://sergey-bar.github.io/Penny/"
+        ],
+        "scriptText": "File import Import a bank or card statement. CSV or XLSX. A PDF statement with an AI provider requires setup.\nThe private path The file is read on this computer. You download from the bank and upload here. We never see your password.\nMapping Map the columns once. Date, description, amount — every column can be mapped.\nPreview You see it before saving. The first ten rows, how many are ready and how many are duplicates.\nDuplicates Duplicates are matched, never skipped silently. An import can be undone later.\nHonestly What you should know. A legacy xls file is not supported — save it as xlsx or CSV. Penny is not advice. Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only."
+      },
+      "render": {
+        "renderer": "scripts/video/render.mjs",
+        "browser": "playwright-chromium",
+        "encoder": "playwright-ffmpeg-libvpx-vp9",
+        "renderedAt": "2026-12-21T18:57:10.947Z",
+        "elapsedSeconds": 139.9
+      }
+    },
+    {
+      "id": "M14",
+      "file": "PEN-FILE-75",
+      "slug": "import-file-and-review",
+      "locale": "he",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "fps": 25,
+      "duration": 75,
+      "frames": 1875,
+      "title": "מייבאים דוח קובץ ובודקים לפני שמירה",
+      "role": "feature-import-files, guide-import-statements-and-smart-sheet",
+      "status": "internal-draft-pending-approval",
+      "gates": {
+        "G1": "Script, storyboard and super list approved before capture",
+        "G2": "R2 sign-off against the claims table before any public video",
+        "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+        "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+      },
+      "approvals": {
+        "G1": "pending",
+        "G2": "pending",
+        "G3": "pending",
+        "G4": "pending"
+      },
+      "qualifiers": [
+        "demo-data",
+        "preview-before-save",
+        "ai-setup",
+        "setup-required"
+      ],
+      "disclaimer": "Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד.",
+      "demoBadge": true,
+      "audio": null,
+      "video": "PEN-FILE-75-he-16x9.webm",
+      "mp4": null,
+      "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+      "poster": "PEN-FILE-75-he-16x9-poster.webp",
+      "captions": {
+        "vtt": "PEN-FILE-75-he-16x9.he.vtt",
+        "srt": "PEN-FILE-75-he-16x9.he.srt",
+        "burnedIn": true
+      },
+      "bytes": 5018988,
+      "sha256": "558e15886a1e14d127b1f8b35785e6fc007968116f95621274f941089676d07a",
+      "sources": {
+        "shots": [
+          "data",
+          "transactions"
+        ],
+        "shotLog": {
+          "appVersion": "3.5.0",
+          "day": "2026-12-21",
+          "demo": true
+        },
+        "links": [
+          "https://penny-demo-wdzc.onrender.com/",
+          "https://github.com/Sergey-Bar/Penny/releases/latest",
+          "https://sergey-bar.github.io/Penny/"
+        ],
+        "scriptText": "ייבוא קובץ מייבאים דוח בנק או אשראי. CSV או XLSX. דוח PDF עם ספק AI דורש הגדרה.\nהדרך הפרטית הקובץ נקרא במחשב הזה. אתם מורידים מהבנק ומעלים כאן. אנחנו לא רואים את הסיסמה.\nמיפוי מיפוי עמודות פעם אחת. תאריך, תיאור, סכום — כל עמודה ניתנת להתאמה.\nתצוגה מקדימה רואים לפני ששומרים. עשר השורות הראשונות, כמה שורות מוכנות וכמה כפילויות.\nכפילויות כפילויות מזוהות, לא נעלמות בשקט. אפשר לבטל ייבוא אחר כך.\nבכנות מה צריך לדעת. קובץ xls ישן לא נתמך — שמרו כ-xlsx או CSV. Penny אינה ייעוץ. Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד."
+      },
+      "render": {
+        "renderer": "scripts/video/render.mjs",
+        "browser": "playwright-chromium",
+        "encoder": "playwright-ffmpeg-libvpx-vp9",
+        "renderedAt": "2026-12-21T18:54:31.626Z",
+        "elapsedSeconds": 145.7
+      }
+    },
+    {
+      "id": "M18",
+      "file": "PEN-TRUST-90",
+      "slug": "what-leaves-your-computer",
+      "locale": "en",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "fps": 25,
+      "duration": 90,
+      "frames": 2250,
+      "title": "What leaves your computer and what stays",
+      "role": "security and trust pages, design-partner trust",
+      "status": "internal-draft-pending-approval",
+      "gates": {
+        "G1": "Script, storyboard and super list approved before capture",
+        "G2": "R2 sign-off against the claims table before any public video",
+        "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+        "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+      },
+      "approvals": {
+        "G1": "pending",
+        "G2": "pending",
+        "G3": "pending",
+        "G4": "pending"
+      },
+      "qualifiers": [
+        "demo-data",
+        "ai-setup",
+        "setup-required",
+        "tax-sources"
+      ],
+      "disclaimer": "Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only.",
+      "demoBadge": true,
+      "audio": null,
+      "video": "PEN-TRUST-90-en-16x9.webm",
+      "mp4": null,
+      "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+      "poster": "PEN-TRUST-90-en-16x9-poster.webp",
+      "captions": {
+        "vtt": "PEN-TRUST-90-en-16x9.en.vtt",
+        "srt": "PEN-TRUST-90-en-16x9.en.srt",
+        "burnedIn": true
+      },
+      "bytes": 3851237,
+      "sha256": "7c7bf9c963485bffbb67e93c39725d9b296b9bc687c17971a66d6a826ba6b50e",
+      "sources": {
+        "shots": [
+          "privacy",
+          "ai"
+        ],
+        "shotLog": {
+          "appVersion": "3.5.0",
+          "day": "2026-12-21",
+          "demo": true
+        },
+        "links": [
+          "https://penny-demo-wdzc.onrender.com/",
+          "https://github.com/Sergey-Bar/Penny/releases/latest",
+          "https://sergey-bar.github.io/Penny/"
+        ],
+        "scriptText": "Data boundary What leaves your computer — and what stays? Most work happens locally. What goes out is what you choose.\nLocal Your financial data is on your computer. In a local database. There is no user account and no server collecting your data.\nWhat may go out Only what you choose. A bank, an AI provider you picked, or remote access if you turned it on.\nAI AI is a choice, not a default. You can use Penny without AI. A cloud provider requires setup and a key you add.\nUsage count One daily heartbeat. You can turn it off. A random install ID, version and install type. No account, profile or amounts.\nSources Numbers with a source and a year. Tax and benefit figures are marked with their year and source. Not advice.\nWhat to check Open source. You can check. Local access, your own backup, and the outbound calls you chose. Penny is not advice. Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only."
+      },
+      "render": {
+        "renderer": "scripts/video/render.mjs",
+        "browser": "playwright-chromium",
+        "encoder": "playwright-ffmpeg-libvpx-vp9",
+        "renderedAt": "2026-12-21T18:57:14.318Z",
+        "elapsedSeconds": 145
+      }
+    },
+    {
+      "id": "M18",
+      "file": "PEN-TRUST-90",
+      "slug": "what-leaves-your-computer",
+      "locale": "he",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "fps": 25,
+      "duration": 90,
+      "frames": 2250,
+      "title": "מה יוצא מהמחשב ומה נשאר",
+      "role": "security and trust pages, design-partner trust",
+      "status": "internal-draft-pending-approval",
+      "gates": {
+        "G1": "Script, storyboard and super list approved before capture",
+        "G2": "R2 sign-off against the claims table before any public video",
+        "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+        "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+      },
+      "approvals": {
+        "G1": "pending",
+        "G2": "pending",
+        "G3": "pending",
+        "G4": "pending"
+      },
+      "qualifiers": [
+        "demo-data",
+        "ai-setup",
+        "setup-required",
+        "tax-sources"
+      ],
+      "disclaimer": "Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד.",
+      "demoBadge": true,
+      "audio": null,
+      "video": "PEN-TRUST-90-he-16x9.webm",
+      "mp4": null,
+      "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+      "poster": "PEN-TRUST-90-he-16x9-poster.webp",
+      "captions": {
+        "vtt": "PEN-TRUST-90-he-16x9.he.vtt",
+        "srt": "PEN-TRUST-90-he-16x9.he.srt",
+        "burnedIn": true
+      },
+      "bytes": 3122073,
+      "sha256": "34fa9decec9e7c5a5c51c3622a4fa81086e63c41e16c556e329a195cbb145582",
+      "sources": {
+        "shots": [
+          "privacy",
+          "ai"
+        ],
+        "shotLog": {
+          "appVersion": "3.5.0",
+          "day": "2026-12-21",
+          "demo": true
+        },
+        "links": [
+          "https://penny-demo-wdzc.onrender.com/",
+          "https://github.com/Sergey-Bar/Penny/releases/latest",
+          "https://sergey-bar.github.io/Penny/"
+        ],
+        "scriptText": "גבול הנתונים מה יוצא מהמחשב — ומה נשאר? רוב העבודה קורית מקומית. מה שיוצא הוא מה שאתם בוחרים.\nמקומי הנתונים הפיננסיים על המחשב שלכם. במסד נתונים מקומי. אין חשבון משתמש ואין שרת שאוסף את הנתונים.\nמה רשאי לצאת רק מה שאתם בוחרים. בנק, ספק AI שבחרתם, או גישה מרחוק אם הפעלתם.\nAI AI הוא בחירה, לא ברירת מחדל. אפשר בלי AI. ספק ענן דורש הגדרה ומפתח שאתם מוסיפים.\nספירת שימוש פעימה יומית אחת. אפשר לכבות. מזהה התקנה אקראי, גרסה וסוג התקנה. בלי חשבון, פרופיל או סכומים.\nמקורות מספרים עם מקור ושנה. מספרי מס והטבות מסומנים לפי השנה והמקור. לא ייעוץ.\nמה לבדוק קוד פתוח. אפשר לבדוק. הגישה מקומית, הגיבוי שלכם, והיציאות שבחרתם. Penny אינה ייעוץ. Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד."
+      },
+      "render": {
+        "renderer": "scripts/video/render.mjs",
+        "browser": "playwright-chromium",
+        "encoder": "playwright-ffmpeg-libvpx-vp9",
+        "renderedAt": "2026-12-21T18:57:12.054Z",
+        "elapsedSeconds": 150.1
+      }
+    },
+    {
+      "id": "M20",
+      "file": "PEN-TRUST-NOT-60",
+      "slug": "what-penny-is-not",
+      "locale": "en",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "fps": 25,
+      "duration": 60,
+      "frames": 1500,
+      "title": "What Penny is — and is not",
+      "role": "compliance anchor; every trust page and campaign",
+      "status": "internal-draft-pending-approval",
+      "gates": {
+        "G1": "Script, storyboard and super list approved before capture",
+        "G2": "R2 sign-off against the claims table before any public video",
+        "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+        "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+      },
+      "approvals": {
+        "G1": "pending",
+        "G2": "pending",
+        "G3": "pending",
+        "G4": "pending"
+      },
+      "qualifiers": [
+        "tax-sources",
+        "ai-setup",
+        "beta-connection",
+        "preview-before-save",
+        "setup-required",
+        "savings-estimate"
+      ],
+      "disclaimer": "Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only.",
+      "demoBadge": false,
+      "audio": null,
+      "video": "PEN-TRUST-NOT-60-en-16x9.webm",
+      "mp4": null,
+      "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+      "poster": "PEN-TRUST-NOT-60-en-16x9-poster.webp",
+      "captions": {
+        "vtt": "PEN-TRUST-NOT-60-en-16x9.en.vtt",
+        "srt": "PEN-TRUST-NOT-60-en-16x9.en.srt",
+        "burnedIn": true
+      },
+      "bytes": 1529268,
+      "sha256": "480f92728f561ad5f877008937ec83d5699c8b6310646657fe5ca161b1c59f6b",
+      "sources": {
+        "shots": [],
+        "shotLog": {
+          "appVersion": "3.5.0",
+          "day": "2026-12-21",
+          "demo": true
+        },
+        "links": [
+          "https://penny-demo-wdzc.onrender.com/",
+          "https://github.com/Sergey-Bar/Penny/releases/latest",
+          "https://sergey-bar.github.io/Penny/"
+        ],
+        "scriptText": "Transparency What Penny is — and is not. A local software tool for managing money.\nNot advice Penny is not financial, pension or tax advice. It shows data and figures; it does not decide for you.\nNot an institution Not a bank, an insurance agent or an investment adviser. Penny does not hold your money and does not perform actions in your accounts.\nWording We say 'may', not 'will'. Savings are an estimate based on the data you entered.\nSources Numbers with a year and a source. Tax and benefit figures are marked with their year and source. Check every figure.\nSetup Some things require setup. AI requires setup. A bank connection is in beta. Preview before saving.\nNext step Check every decision against the source. Try the demo or download free. Penny is not advice. Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only."
+      },
+      "render": {
+        "renderer": "scripts/video/render.mjs",
+        "browser": "playwright-chromium",
+        "encoder": "playwright-ffmpeg-libvpx-vp9",
+        "renderedAt": "2026-12-21T18:58:22.198Z",
+        "elapsedSeconds": 69.6
+      }
+    },
+    {
+      "id": "M20",
+      "file": "PEN-TRUST-NOT-60",
+      "slug": "what-penny-is-not",
+      "locale": "en",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "fps": 25,
+      "duration": 60,
+      "frames": 1500,
+      "title": "What Penny is — and is not",
+      "role": "compliance anchor; every trust page and campaign",
+      "status": "internal-draft-pending-approval",
+      "gates": {
+        "G1": "Script, storyboard and super list approved before capture",
+        "G2": "R2 sign-off against the claims table before any public video",
+        "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+        "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+      },
+      "approvals": {
+        "G1": "pending",
+        "G2": "pending",
+        "G3": "pending",
+        "G4": "pending"
+      },
+      "qualifiers": [
+        "tax-sources",
+        "ai-setup",
+        "beta-connection",
+        "preview-before-save",
+        "setup-required",
+        "savings-estimate"
+      ],
+      "disclaimer": "Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only.",
+      "demoBadge": false,
+      "audio": null,
+      "video": "PEN-TRUST-NOT-60-en-9x16.webm",
+      "mp4": null,
+      "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+      "poster": "PEN-TRUST-NOT-60-en-9x16-poster.webp",
+      "captions": {
+        "vtt": "PEN-TRUST-NOT-60-en-9x16.en.vtt",
+        "srt": "PEN-TRUST-NOT-60-en-9x16.en.srt",
+        "burnedIn": true
+      },
+      "bytes": 1609393,
+      "sha256": "8221d58b56e5d0626d813d0a73a2889b6780d3a5fc3a0579c74a9f23189874cf",
+      "sources": {
+        "shots": [],
+        "shotLog": {
+          "appVersion": "3.5.0",
+          "day": "2026-12-21",
+          "demo": true
+        },
+        "links": [
+          "https://penny-demo-wdzc.onrender.com/",
+          "https://github.com/Sergey-Bar/Penny/releases/latest",
+          "https://sergey-bar.github.io/Penny/"
+        ],
+        "scriptText": "Transparency What Penny is — and is not. A local software tool for managing money.\nNot advice Penny is not financial, pension or tax advice. It shows data and figures; it does not decide for you.\nNot an institution Not a bank, an insurance agent or an investment adviser. Penny does not hold your money and does not perform actions in your accounts.\nWording We say 'may', not 'will'. Savings are an estimate based on the data you entered.\nSources Numbers with a year and a source. Tax and benefit figures are marked with their year and source. Check every figure.\nSetup Some things require setup. AI requires setup. A bank connection is in beta. Preview before saving.\nNext step Check every decision against the source. Try the demo or download free. Penny is not advice. Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only."
+      },
+      "render": {
+        "renderer": "scripts/video/render.mjs",
+        "browser": "playwright-chromium",
+        "encoder": "playwright-ffmpeg-libvpx-vp9",
+        "renderedAt": "2026-12-21T19:06:26.979Z",
+        "elapsedSeconds": 84.5
+      }
+    },
+    {
+      "id": "M20",
+      "file": "PEN-TRUST-NOT-60",
+      "slug": "what-penny-is-not",
+      "locale": "he",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "fps": 25,
+      "duration": 60,
+      "frames": 1500,
+      "title": "מה Penny היא — ומה היא לא",
+      "role": "compliance anchor; every trust page and campaign",
+      "status": "internal-draft-pending-approval",
+      "gates": {
+        "G1": "Script, storyboard and super list approved before capture",
+        "G2": "R2 sign-off against the claims table before any public video",
+        "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+        "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+      },
+      "approvals": {
+        "G1": "pending",
+        "G2": "pending",
+        "G3": "pending",
+        "G4": "pending"
+      },
+      "qualifiers": [
+        "tax-sources",
+        "ai-setup",
+        "beta-connection",
+        "preview-before-save",
+        "setup-required",
+        "savings-estimate"
+      ],
+      "disclaimer": "Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד.",
+      "demoBadge": false,
+      "audio": null,
+      "video": "PEN-TRUST-NOT-60-he-16x9.webm",
+      "mp4": null,
+      "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+      "poster": "PEN-TRUST-NOT-60-he-16x9-poster.webp",
+      "captions": {
+        "vtt": "PEN-TRUST-NOT-60-he-16x9.he.vtt",
+        "srt": "PEN-TRUST-NOT-60-he-16x9.he.srt",
+        "burnedIn": true
+      },
+      "bytes": 1282986,
+      "sha256": "178e87df86e81769e5cb276dd5c94d715b6db90dddc2091a622463751147a1e0",
+      "sources": {
+        "shots": [],
+        "shotLog": {
+          "appVersion": "3.5.0",
+          "day": "2026-12-21",
+          "demo": true
+        },
+        "links": [
+          "https://penny-demo-wdzc.onrender.com/",
+          "https://github.com/Sergey-Bar/Penny/releases/latest",
+          "https://sergey-bar.github.io/Penny/"
+        ],
+        "scriptText": "שקיפות מה Penny היא — ומה היא לא. כלי תוכנה מקומי לניהול כספים.\nלא ייעוץ Penny אינה ייעוץ פיננסי, פנסיוני או מיסויי. היא מראה נתונים ומספרים, לא מחליטה במקומכם.\nלא מוסד לא בנק, לא סוכן ביטוח, לא יועץ השקעות. Penny אינה מחזיקה את הכספים שלכם ואינה מבצעת פעולות בהם.\nניסוח אומרים 'עשוי', לא 'בטוח'. חיסכון הוא אומדן לפי הנתונים שהזנת.\nמקורות מספרים עם שנה ומקור. מספרי מס והטבות מסומנים לפי השנה והמקור. בדקו כל מספר.\nהגדרות כמה דברים דורשים הגדרה. AI דורש הגדרה. חיבור בנק בגרסת בטא. תצוגה מקדימה לפני שמירה.\nהצעד הבא בדקו כל החלטה מול המקור. נסו את ההדגמה או הורידו בחינם. Penny אינה ייעוץ. Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד."
+      },
+      "render": {
+        "renderer": "scripts/video/render.mjs",
+        "browser": "playwright-chromium",
+        "encoder": "playwright-ffmpeg-libvpx-vp9",
+        "renderedAt": "2026-12-21T18:56:47.021Z",
+        "elapsedSeconds": 133.7
+      }
+    },
+    {
+      "id": "M20",
+      "file": "PEN-TRUST-NOT-60",
+      "slug": "what-penny-is-not",
+      "locale": "he",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "fps": 25,
+      "duration": 60,
+      "frames": 1500,
+      "title": "מה Penny היא — ומה היא לא",
+      "role": "compliance anchor; every trust page and campaign",
+      "status": "internal-draft-pending-approval",
+      "gates": {
+        "G1": "Script, storyboard and super list approved before capture",
+        "G2": "R2 sign-off against the claims table before any public video",
+        "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+        "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+      },
+      "approvals": {
+        "G1": "pending",
+        "G2": "pending",
+        "G3": "pending",
+        "G4": "pending"
+      },
+      "qualifiers": [
+        "tax-sources",
+        "ai-setup",
+        "beta-connection",
+        "preview-before-save",
+        "setup-required",
+        "savings-estimate"
+      ],
+      "disclaimer": "Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד.",
+      "demoBadge": false,
+      "audio": null,
+      "video": "PEN-TRUST-NOT-60-he-9x16.webm",
+      "mp4": null,
+      "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+      "poster": "PEN-TRUST-NOT-60-he-9x16-poster.webp",
+      "captions": {
+        "vtt": "PEN-TRUST-NOT-60-he-9x16.he.vtt",
+        "srt": "PEN-TRUST-NOT-60-he-9x16.he.srt",
+        "burnedIn": true
+      },
+      "bytes": 1351143,
+      "sha256": "779ec9fae1391b67c4b2fb6a9835f7290b38ad6cdf03daefa625f6911b396e9f",
+      "sources": {
+        "shots": [],
+        "shotLog": {
+          "appVersion": "3.5.0",
+          "day": "2026-12-21",
+          "demo": true
+        },
+        "links": [
+          "https://penny-demo-wdzc.onrender.com/",
+          "https://github.com/Sergey-Bar/Penny/releases/latest",
+          "https://sergey-bar.github.io/Penny/"
+        ],
+        "scriptText": "שקיפות מה Penny היא — ומה היא לא. כלי תוכנה מקומי לניהול כספים.\nלא ייעוץ Penny אינה ייעוץ פיננסי, פנסיוני או מיסויי. היא מראה נתונים ומספרים, לא מחליטה במקומכם.\nלא מוסד לא בנק, לא סוכן ביטוח, לא יועץ השקעות. Penny אינה מחזיקה את הכספים שלכם ואינה מבצעת פעולות בהם.\nניסוח אומרים 'עשוי', לא 'בטוח'. חיסכון הוא אומדן לפי הנתונים שהזנת.\nמקורות מספרים עם שנה ומקור. מספרי מס והטבות מסומנים לפי השנה והמקור. בדקו כל מספר.\nהגדרות כמה דברים דורשים הגדרה. AI דורש הגדרה. חיבור בנק בגרסת בטא. תצוגה מקדימה לפני שמירה.\nהצעד הבא בדקו כל החלטה מול המקור. נסו את ההדגמה או הורידו בחינם. Penny אינה ייעוץ. Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד."
+      },
+      "render": {
+        "renderer": "scripts/video/render.mjs",
+        "browser": "playwright-chromium",
+        "encoder": "playwright-ffmpeg-libvpx-vp9",
+        "renderedAt": "2026-12-21T19:06:26.979Z",
+        "elapsedSeconds": 84.4
       }
     }
   ]

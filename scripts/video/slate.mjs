@@ -186,7 +186,10 @@ export const SLATE = [
     duration: 90,
     aspects: ["16:9", "9:16"],
     languages: ["he", "en"],
-    title: { he: "חיבור בנק, בלי למסור את הסיסמה לענן", en: "Connecting your bank, without handing your password to the cloud" },
+    title: {
+      he: "חיבור בנק, בלי למסור את הסיסמה לענן",
+      en: "Connecting your bank, without handing your password to the cloud",
+    },
     role: "guide-connect-your-first-bank, feature-bank-sync",
     voice: "human Hebrew first, then English",
     render: true,
@@ -200,7 +203,10 @@ export const SLATE = [
     duration: 75,
     aspects: ["16:9", "9:16"],
     languages: ["he", "en"],
-    title: { he: "מייבאים דוח קובץ ובודקים לפני שמירה", en: "Import a statement file and review before saving" },
+    title: {
+      he: "מייבאים דוח קובץ ובודקים לפני שמירה",
+      en: "Import a statement file and review before saving",
+    },
     role: "feature-import-files, guide-import-statements-and-smart-sheet",
     voice: "human Hebrew first, then English",
     render: true,
