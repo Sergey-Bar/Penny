@@ -5,7 +5,14 @@
     <link>https://sergey-bar.github.io/Penny/ru/whats-new.html</link>
     <description>Все выпуски Penny от новых к старым: что изменилось простым языком. Полный технический список изменений — на GitHub.</description>
     <language>ru</language>
-    <lastBuildDate>Fri, 18 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Что нового: Penny 3.2.0</title>
+      <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-3.2.0</link>
+      <guid isPermaLink="false">penny-3.2.0-ru</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Все области данных переведены на новый движок, финансовое планирование читает данные домохозяйства с источником и датой, а интерфейс получил единые доступные диалоги, навигацию и изоляцию скраперов.</description>
+    </item>
     <item>
       <title>Что нового: Penny 3.1.0</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-3.1.0</link>

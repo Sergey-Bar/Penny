@@ -5,6 +5,40 @@ const R = (version, date, he, en, ru) => ({ version, date, he, en, ru });
 
 const RELEASES = [
   R(
+    "3.2.0",
+    "2026-12-21",
+    {
+      summary:
+        "כל תחומי הנתונים עברו למנוע החדש, התכנון הפיננסי מחובר לנתוני המשק עם מקור ותאריך, והחוויה אוחדה לדיאלוגים, ניווט ובידוד סורקים אחידים.",
+      highlights: [
+        "כל 22 תחומי הנתונים זמינים ב-API החדש תחת /api/v3 עם הפרדת משקי בית ויומן פעולות.",
+        "תכנון פיננסי קורא שכר, נכסים, פנסיה, מסים והוצאות מהמשק; ערכים ידניים נשמרים עם as-of.",
+        "חלונות ממותגים ונגישים במקום חלונות הדפדפן, ניווט אחד לכל המסכים ובידוד תהליך לסורקי בנקים ופנסיה.",
+        "גיבויים ושחזור מוצפנים, מסך התקנה מסווג ו-PWA עם מעטפת offline מעודכנת.",
+      ],
+    },
+    {
+      summary:
+        "Every data area moved to the new engine, financial planning reads household data with its source and as-of date, and the experience now shares one accessible dialog, navigation and scraper-isolation layer.",
+      highlights: [
+        "All 22 data domains are available on the /api/v3 API with household isolation and an audit log.",
+        "Financial planning reads salary, assets, pension, tax and spending from the household; manual values are saved with an as-of date.",
+        "Branded accessible dialogs replace browser prompts, navigation has one source, and bank and pension scrapers run isolated.",
+        "Encrypted backups and restore, a classified setup screen and an updated offline-capable PWA.",
+      ],
+    },
+    {
+      summary:
+        "Все области данных переведены на новый движок, финансовое планирование читает данные домохозяйства с источником и датой, а интерфейс получил единые доступные диалоги, навигацию и изоляцию скраперов.",
+      highlights: [
+        "Все 22 домена данных доступны через /api/v3 с разделением домохозяйств и журналом действий.",
+        "Финансовое планирование читает зарплату, активы, пенсию, налоги и расходы домохозяйства; ручные значения сохраняются с датой as-of.",
+        "Брендированные доступные диалоги вместо браузерных окон, единая навигация и изолированные процессы банковских и пенсионных скраперов.",
+        "Шифрованные резервные копии и восстановление, понятный экран настройки и обновлённый PWA с офлайн-оболочкой.",
+      ],
+    },
+  ),
+  R(
     "3.1.0",
     "2026-12-18",
     {

@@ -5,7 +5,14 @@
     <link>https://sergey-bar.github.io/Penny/en/whats-new.html</link>
     <description>Every Penny release, newest first, with what changed in plain language. The full technical changelog lives on GitHub.</description>
     <language>en</language>
-    <lastBuildDate>Fri, 18 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>What's new: Penny 3.2.0</title>
+      <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-3.2.0</link>
+      <guid isPermaLink="false">penny-3.2.0-en</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Every data area moved to the new engine, financial planning reads household data with its source and as-of date, and the experience now shares one accessible dialog, navigation and scraper-isolation layer.</description>
+    </item>
     <item>
       <title>What's new: Penny 3.1.0</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-3.1.0</link>
