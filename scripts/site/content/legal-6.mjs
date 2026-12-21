@@ -1,5 +1,12 @@
 // Trust-adjacent pages: about, contact, status, pricing, verify, licenses, roadmap. Rendered by build-trust.mjs.
 const P = (slug, updated, version, he, en, ru) => ({ slug, updated, version, he, en, ru });
+// Yearly prices of the paid plans, as listed on compare.html (checked 22 November 2026). One source for all three languages.
+const PRICE_ROWS = [
+  { name: "RiseUp", perYear: 528 },
+  { name: "Moneytor", perYear: 490, plan: "premium" },
+  { name: "FamilyBiz", perYear: 349.9, plan: "premium" },
+  { name: "Shavve", perYear: 199, plan: "pro" },
+];
 
 const PAGES = [
   P(
@@ -380,6 +387,17 @@ const PAGES = [
       desc: 'Penny חינמית: 0 ש"ח, רישיון MIT, בלי מנוי. עלויות אופציונליות: AI בענן, אחסון, חשמל. אין עלויות נסתרות.',
       h1: "מחיר",
       lead: "Penny עצמה חינמית. אין מנוי ואין תשלום חובה. יש עלויות אופציונליות של ספקים חיצוניים.",
+      price: {
+        label: "המחיר של Penny",
+        own: "0 ₪",
+        ownNote: "לשנה, לכל משק הבית. בלי מנוי, בלי כרטיס אשראי ובלי הרשמה.",
+        cta: "הורדה בחינם",
+        othersTitle: "מחיר לשנה באפליקציות בתשלום",
+        plans: { premium: "פרימיום", pro: "Pro" },
+        rows: PRICE_ROWS,
+        note: "נבדק ב-22 בנובמבר 2026, לפי המחירון באתר של כל שירות. לחלק מהשירותים יש גם מסלול חינמי מוגבל, ויש שירותים חינמיים נוספים.",
+        compare: "להשוואה המלאה",
+      },
       short: [
         'התוכנה: 0 ש"ח, רישיון MIT.',
         "אין מנוי, אין תשלום חובה ואין נעילה.",
@@ -415,6 +433,18 @@ const PAGES = [
       desc: "Penny is free: ₪0, MIT licence, no subscription. Optional costs: cloud AI, hosting, electricity. No hidden fees.",
       h1: "Pricing",
       lead: "Penny itself is free. There is no subscription and no mandatory payment. Optional third-party costs may apply.",
+      price: {
+        label: "Penny's price",
+        own: "₪0",
+        ownNote:
+          "per year, for the whole household. No subscription, no credit card and no sign-up.",
+        cta: "Free download",
+        othersTitle: "Yearly price of paid apps",
+        plans: { premium: "Premium", pro: "Pro" },
+        rows: PRICE_ROWS,
+        note: "Checked on 22 November 2026, from each service's own price list. Some of them also have a limited free plan, and other free services exist.",
+        compare: "Full comparison",
+      },
       short: [
         "The software: ₪0, MIT licence.",
         "No subscription, no mandatory payment, no lock-in.",
@@ -450,6 +480,17 @@ const PAGES = [
       desc: "Penny бесплатна: ₪0, лицензия MIT, без подписки. Необязательные расходы: облачный AI, хостинг, электричество. Без скрытых платежей.",
       h1: "Цена",
       lead: "Сама Penny бесплатна. Подписки и обязательного платежа нет. Возможны необязательные расходы у сторонних поставщиков.",
+      price: {
+        label: "Цена Penny",
+        own: "₪0",
+        ownNote: "в год, на всю семью. Без подписки, без банковской карты и без регистрации.",
+        cta: "Скачать бесплатно",
+        othersTitle: "Цена платных приложений за год",
+        plans: { premium: "Премиум", pro: "Pro" },
+        rows: PRICE_ROWS,
+        note: "Проверено 22 ноября 2026 года по прайс-листу каждого сервиса. У некоторых есть и ограниченный бесплатный тариф; существуют и другие бесплатные сервисы.",
+        compare: "Полное сравнение",
+      },
       short: [
         "Программа: ₪0, лицензия MIT.",
         "Без подписки, обязательных платежей и привязки.",

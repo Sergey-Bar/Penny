@@ -128,7 +128,9 @@ function head(lang, page, chrome) {
       ? `\n<link rel="stylesheet" href="${L.up}assets/site-whats-new.css?v=1">`
       : page.layout === "explainer"
         ? `\n<link rel="stylesheet" href="${L.up}assets/site-privacy-security.css?v=2">`
-        : "";
+        : page.slug === "pricing"
+          ? `\n<link rel="stylesheet" href="${L.up}assets/site-pricing.css?v=1">`
+          : "";
   return `<!doctype html>
 <html lang="${L.html}" dir="${L.dir}">
 <head>
@@ -198,6 +200,29 @@ function crumbs(lang, page) {
   return `<nav class="trust-crumbs" aria-label="${esc(UI[lang].breadcrumb)}"><a href="${homeHref()}">${esc(UI[lang].home)}</a><span aria-hidden="true">/</span><span aria-current="page">${esc(c.title)}</span></nav>`;
 }
 
+// The pricing page leads with its number: Penny's price, then what the paid apps charge per year.
+function priceHtml(lang, c) {
+  const p = c.price;
+  if (!p) return "";
+  const money = (n) => {
+    const v = new Intl.NumberFormat(lang === "he" ? "he-IL" : "en-US", {
+      minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
+    }).format(n);
+    return lang === "he" ? `${v} ₪` : `₪${v}`;
+  };
+  const max = Math.max(...p.rows.map((r) => r.perYear));
+  const rows = p.rows
+    .map(
+      (r) =>
+        `<li><span class="price-name">${esc(r.name)}${r.plan ? ` <small>${esc(p.plans[r.plan])}</small>` : ""}</span><span class="price-bar" aria-hidden="true"><i style="inline-size:${Math.round((r.perYear / max) * 100)}%"></i></span><b>${money(r.perYear)}</b></li>`,
+    )
+    .join("");
+  return `<section class="price-hero" aria-label="${esc(p.label)}">
+    <div class="price-own"><p class="price-figure">${esc(p.own)}</p><p class="price-own-note">${esc(p.ownNote)}</p><a class="btn btn-primary" href="install.html">${esc(p.cta)}</a></div>
+    <div class="price-others"><h2>${esc(p.othersTitle)}</h2><ul>${rows}</ul><p class="price-note">${esc(p.note)} <a href="compare.html">${esc(p.compare)}</a></p></div>
+  </section>\n  `;
+}
+
 function trustBody(lang, page) {
   const c = page[lang];
   return `<main id="main" class="wrap trust-main">
@@ -205,7 +230,7 @@ function trustBody(lang, page) {
   <h1>${esc(c.h1)}</h1>
   <p class="lead">${esc(c.lead)}</p>
   <p class="trust-meta"><span>${esc(UI[lang].updated)}: <time datetime="${page.updated}">${page.updated}</time></span><span>${esc(UI[lang].version)}: ${esc(page.version)}</span></p>
-  <aside class="trust-short" aria-label="${esc(UI[lang].inShort)}"><h2>${esc(UI[lang].inShort)}</h2><ul>${c.short.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></aside>
+  ${priceHtml(lang, c)}<aside class="trust-short" aria-label="${esc(UI[lang].inShort)}"><h2>${esc(UI[lang].inShort)}</h2><ul>${c.short.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></aside>
   ${toc(lang, page)}
   <div class="trust-body">${sectionsHtml(lang, page)}</div>
   ${trustEnd(lang, page)}
