@@ -113,6 +113,12 @@ open in `docs/qa/v3.0-release.md`.
   shows source and as-of per section, lists missing data, and saves explicit overrides with an
   as-of date through `POST /api/v3/planning/overrides` and an audit row; `tests/v3/planning-inputs.test.ts`
   and the planning component tests cover it.
+- **Legacy port (v3.3 completion):** every domain in the legacy register is now marked ported with
+  PostgreSQL repositories and `/api/v3` surfaces: household profiles/loans/shares/snapshots/care/
+  support/managed and workspace split; setup status/onboarding/recommended; transaction writes,
+  tags, owners, kids, trash and edits; import batches/pending/profiles/accounts/receipts; price
+  alerts and market watchlist; Pip threads/memory/status; workspace/life/legacy/data controls; and
+  inbox/vault document lists. The remaining legacy files stay only as the v2.2 rollback runtime.
 - **Legacy port (Transaction reads):** `packages/db/src/repositories/transaction-summary.ts` serves the
   transactions summary and merchant rows from PostgreSQL; `/api/v3/transactions/summary` and
   `/api/v3/transactions/merchants` are in policy/OpenAPI, and

@@ -18,6 +18,7 @@ All notable changes to Penny. Versions follow [Semantic Versioning](https://semv
 - Pension scrapers run in an isolated child process with a minimal environment, stdin credentials, heap/wall-clock/output caps, process-tree kill and an OTP/session bridge (`tests/pension-isolation.test.ts`); SQLCipher and scraper-isolation security docs now match the implementation.
 - The tax-rights domain is ported to PostgreSQL (`packages/db/src/repositories/tax.ts`, `/api/v3/business*`, `/api/v3/tax/*`, `/v3/business`, `/v3/tax`) with parity/isolation tests; the legacy register is 241 files.
 - Planning inputs load from PostgreSQL (`/api/v3/planning/inputs`, `/api/v3/planning/overrides`), show source and as-of per section, list missing data, and save audited manual overrides with an as-of date.
+- All 22 domains in the legacy register are marked ported with PostgreSQL repositories and `/api/v3` routes covering household (profiles, shares, loans, snapshots, care costs, child support, external payments, managed people, separation split), setup/onboarding/recommended, transaction writes/tags/owners/kids/trash/edit, import batches/pending/profiles/accounts/receipts, price alerts and market watchlist, Pip threads/memory/status, workspaces/life/legacy/data controls, and inbox/vault document lists.
 
 ## [3.1.0] - 2026-12-18
 

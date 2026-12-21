@@ -1,0 +1,18 @@
+import { deleteChildSupport } from "@penny/db";
+import { ApiError } from "@/server/lib/api-error";
+import { defineRoute } from "@/server/v3/http/define-route";
+
+export const dynamic = "force-dynamic";
+
+export const DELETE = defineRoute({
+  route: "v3/household/child-support/[id]",
+  method: "DELETE",
+  idempotent: true,
+  handler: async ({ client, workspace, params }) => {
+    const id = Number(params.id);
+    if (!Number.isInteger(id) || id <= 0) throw new ApiError("invalid id", 400, "bad_request");
+    if (!(await deleteChildSupport(client, workspace.workspaceId, id)))
+      throw new ApiError("not found", 404, "not_found");
+    return { success: true };
+  },
+});
