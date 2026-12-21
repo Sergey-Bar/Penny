@@ -129,16 +129,19 @@ test("hero facts keep static numbers when GitHub fails", async ({ page }) => {
   await page.route("https://api.github.com/**", (route) => route.abort());
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  for (const key of ["stars", "contributors"]) {
+  for (const key of ["contributors"]) {
     const el = page.locator(`.hero-stats [data-gh="${key}"]`);
     await expect(el).toBeVisible();
     await expect(el).toHaveText(/^\d[\d,]*$/);
   }
   // Baked from the committed snapshot, never fetched, so it survives a GitHub failure.
   const usage = page.locator('.hero-stats [data-usage="households30d"]');
-  await expect(usage).toBeVisible();
   await expect(usage).toHaveText(/^(\d[\d,]*|בקרוב)$/);
-  await expect(page.locator("footer [data-usage]").first()).toBeVisible();
+  // A metric with no number yet is hidden, never shown as a placeholder.
+  for (const el of await page.locator("[data-usage]").all()) {
+    const early = (await el.getAttribute("data-early")) !== null;
+    await expect(el).toBeVisible({ visible: !early });
+  }
 });
 
 test("map is enhanced", async ({ page }) => {

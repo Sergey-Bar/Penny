@@ -394,6 +394,8 @@ dd { margin: 0; }
 .hero-stats { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; margin: 28px 0 0; padding: 5px; list-style: none; border-radius: 24px; background: color-mix(in srgb, var(--surface) 72%, transparent); box-shadow: var(--shadow-1); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--ink-2); font-size: 14px; line-height: 1.2; }
 .hero-stats li { display: flex; }
 .hero-stats li + li { border-inline-start: 1px solid var(--line); }
+/* A usage metric with no number yet (data-early, set by build-pages) hides its row; the footer block hides when none has one. */
+.hero-stats li:has([data-early]), .usage-facts li:has([data-early]), .foot-usage:not(:has([data-usage]:not([data-early]))) { display: none; }
 .hero-stats :is(.hero-fact > span, a) { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding-inline: 14px; border-radius: var(--r-pill); }
 .ch-1 .hero-stats a { color: var(--ink-2); text-decoration: none; transition: color 160ms var(--ease), background-color 160ms var(--ease); }
 /* The claim reads as a tag, apart from the counts. */

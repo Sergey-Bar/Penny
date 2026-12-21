@@ -170,9 +170,12 @@ test("usage numbers are baked and survive a GitHub failure", async ({ page }) =>
   await page.goto(PAGE);
   await page.waitForLoadState("networkidle");
   const usage = page.locator('.hero-stats [data-usage="households30d"]');
-  await expect(usage).toBeVisible();
   await expect(usage).toHaveText(/^(\d[\d,]*|early access)$/);
-  await expect(page.locator("footer [data-usage]").first()).toBeVisible();
+  // A metric with no number yet is hidden, never shown as a placeholder.
+  for (const el of await page.locator("[data-usage]").all()) {
+    const early = (await el.getAttribute("data-early")) !== null;
+    await expect(el).toBeVisible({ visible: !early });
+  }
 });
 
 test("the hero's call to action: hover opens two icon options and the whole group stays centred", async ({
