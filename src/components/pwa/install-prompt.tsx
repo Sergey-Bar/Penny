@@ -39,10 +39,6 @@ function isDesktopShell(): boolean {
   return /Electron\//i.test(navigator.userAgent);
 }
 
-function isAndroid(): boolean {
-  return typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent);
-}
-
 function wasDismissed(): boolean {
   try {
     return window.localStorage.getItem(DISMISS_KEY) === "1";
@@ -68,7 +64,6 @@ export function InstallPrompt() {
   const [event, setEvent] = useState<InstallEvent | null>(null);
   const [visible, setVisible] = useState(false);
   const ios = isIos();
-  const android = isAndroid();
   const insecure = typeof window !== "undefined" && window.isSecureContext === false;
 
   useEffect(() => {
@@ -86,13 +81,12 @@ export function InstallPrompt() {
     window.addEventListener("beforeinstallprompt", handler);
     window.addEventListener("appinstalled", installed);
     // iOS Safari has no event; show after the first paint so it never blocks content. Other iOS
-    // browsers cannot install, so they get no misleading instruction. Desktop browsers without the
-    // install event get the install-guide link instead of a dead Install button. Plain HTTP on the
-    // home network (phone LAN) is not a secure context: install, offline shell and push cannot work
-    // there, so explain the HTTPS requirement instead of showing an Install button.
+    // browsers cannot install, so they get no misleading instruction. Plain HTTP on the home
+    // network (phone LAN) is not a secure context: install, offline shell and push cannot work
+    // there, so explain the HTTPS requirement instead of showing an Install button. Desktop
+    // without the event stays quiet and gets the install card in Settings instead of a popup.
     const insecureNow = window.isSecureContext === false;
-    const desktop = !isIos() && !isAndroid();
-    const needsTimer = (isIos() && !isIosNonSafari()) || insecureNow || desktop;
+    const needsTimer = (isIos() && !isIosNonSafari()) || insecureNow;
     const timer = needsTimer ? window.setTimeout(() => setVisible(true), 1200) : undefined;
     return () => {
       window.removeEventListener("beforeinstallprompt", handler);
@@ -108,21 +102,8 @@ export function InstallPrompt() {
     setVisible(false);
   };
 
-  const desktop = !ios && !android;
-  const title = insecure
-    ? t("httpsTitle")
-    : ios && !event
-      ? t("iosTitle")
-      : desktop && !event
-        ? t("desktopTitle")
-        : t("title");
-  const body = insecure
-    ? t("httpsBody")
-    : ios && !event
-      ? t("iosBody")
-      : desktop && !event
-        ? t("desktopBody")
-        : t("body");
+  const title = insecure ? t("httpsTitle") : ios && !event ? t("iosTitle") : t("title");
+  const body = insecure ? t("httpsBody") : ios && !event ? t("iosBody") : t("body");
 
   return (
     <aside
@@ -160,16 +141,7 @@ export function InstallPrompt() {
               >
                 {t("action")}
               </Button>
-            ) : (
-              <a
-                href="https://sergey-bar.github.io/Penny/install.html"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-9 items-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                {t("desktopAction")}
-              </a>
-            )}
+            ) : null}
             <Button size="sm" variant="ghost" onClick={dismiss}>
               {t("notNow")}
             </Button>

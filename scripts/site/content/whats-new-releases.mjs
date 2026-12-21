@@ -8,29 +8,24 @@ const RELEASES = [
     "4.0.0-rc.1",
     "2026-12-21",
     {
-      summary: "מועמד לשחרור 4.0: כל העבודה של 3.4/3.5, ליטוש ושערי איכות ירוקים — עדיין לא GA.",
+      summary: "מועמד 4.0: העבודה של 3.4/3.5, ליטוש ושערים ירוקים — עדיין לא GA.",
       highlights: [
-        "אתר ציבורי בלי Pip, חמש קבוצות הגדרות עם redirects, אשף הגדרה ב-v3 וחבילות מס 2026/2027.",
-        "knip נקי, כפילות 0.55% ושערי חוזה, OpenAPI, SEO, נגישות ותיעוד ירוקים.",
-        "GA מעוכב עד סגירת 241 קובצי legacy ועשר חבילות הראיות החיצוניות; אין ראיות מומצאות.",
+        "אתר בלי Pip, הגדרות ב-5 קבוצות, אשף v3 וחבילות מס 2026/2027.",
+        "GA ממתין ל-241 קובצי legacy ולראיות חוץ.",
       ],
     },
     {
-      summary:
-        "Release candidate for 4.0: all of 3.4/3.5 plus polish and green quality gates — still not GA.",
+      summary: "4.0 release candidate: 3.4/3.5 work, polish and green gates — not GA yet.",
       highlights: [
-        "Pip-free public site, five settings groups with redirects, the v3 setup wizard and dated 2026/2027 tax packs.",
-        "knip is clean, duplication is 0.55%, and contract, OpenAPI, SEO, a11y and docs gates are green.",
-        "GA is withheld until the 241 legacy files and ten external evidence packs close; no evidence is fabricated.",
+        "Pip-free site, five settings groups, the v3 wizard and 2026/2027 tax packs.",
+        "GA waits on 241 legacy files and external evidence.",
       ],
     },
     {
-      summary:
-        "Кандидат в релиз 4.0: вся работа 3.4/3.5, полировка и зелёные проверки — но ещё не GA.",
+      summary: "Кандидат 4.0: работа 3.4/3.5, полировка и зелёные проверки — ещё не GA.",
       highlights: [
-        "Публичный сайт без Pip, пять групп настроек с перенаправлениями, мастер v3 и налоговые пакеты 2026/2027.",
-        "knip чистый, дублирование 0.55%, проверки контракта, OpenAPI, SEO, доступности и документации зелёные.",
-        "GA задержан до закрытия 241 legacy-файла и десяти внешних пакетов доказательств; доказательства не выдуманы.",
+        "Сайт без Pip, пять групп настроек, мастер v3 и налоговые пакеты 2026/2027.",
+        "GA ждёт 241 legacy-файл и внешние доказательства.",
       ],
     },
   ),
@@ -38,30 +33,24 @@ const RELEASES = [
     "3.5.0",
     "2026-12-21",
     {
-      summary:
-        "עומק פיננסי: חבילות מס מתוארכות ל-2026/2027, מסלול בעל מניות מהותי ומספר פנוי-להוצאה אחד.",
+      summary: "עומק פיננסי: מס 2026/2027, בעל מניות מהותי ו-safe-to-spend.",
       highlights: [
-        "חבילת 2027 מסומנת זמנית עם מקור ותאריך בדיקה במקום להמציא נתונים; מסלול 30% לבעל מניות מהותי, הפרשה חודשית ורשימת טפסים 1320/1325/867/135.",
-        "מרכז התכנון כולל בחירת שנת מס, סימון בעל מניות מהותי, באנר מקור/תוקף ורשימת טפסים.",
-        "מסך היום מציג מספר אחד של פנוי להוצאה לכל היום והחודש, מחושב מכלל safe-to-spend המשותף.",
+        "חבילת 2027 זמנית עם מקור; מסלול 30%, טפסים 1320/1325/867/135 ומספר פנוי-להוצאה אחד במסך היום.",
+        "מרכז התכנון כולל בורר שנת מס ובאנר מקור/תוקף.",
       ],
     },
     {
-      summary:
-        "Financial depth: dated 2026/2027 tax packs, a substantial-shareholder track and one safe-to-spend number.",
+      summary: "Financial depth: 2026/2027 tax packs, the 30% shareholder track and safe-to-spend.",
       highlights: [
-        "The 2027 pack is marked provisional with its source and checked date instead of inventing figures; the 30% shareholder track, monthly reserve and 1320/1325/867/135 checklist are included.",
-        "Planning Lab adds a tax-year switch, substantial-shareholder toggle, source/staleness banner and forms checklist.",
-        "Today shows one safe-to-spend number for the rest of the month from the shared safe-to-spend rule.",
+        "2027 is provisional with its source; 30% shareholder rate, forms checklist and one safe-to-spend number on Today.",
+        "Planning Lab adds the tax-year switch and source/staleness banner.",
       ],
     },
     {
-      summary:
-        "Финансовая глубина: датированные пакеты налогов 2026/2027, трек существенного акционера и единое число «безопасно потратить».",
+      summary: "Финансовая глубина: налоги 2026/2027, ставка 30% и safe-to-spend.",
       highlights: [
-        "Пакет 2027 помечен как предварительный с источником и датой проверки вместо выдуманных цифр; добавлены ставка 30%, месячный резерв и чек-лист 1320/1325/867/135.",
-        "В центре планирования есть выбор налогового года, переключатель существенного акционера, баннер источника и чек-лист форм.",
-        "Страница «Сегодня» показывает единое число «безопасно потратить» до конца месяца из общего правила safe-to-spend.",
+        "Пакет 2027 предварительный с источником; ставка 30%, чек-лист форм и единое число «безопасно потратить».",
+        "В центре планирования есть выбор года и баннер источника.",
       ],
     },
   ),
@@ -69,31 +58,24 @@ const RELEASES = [
     "3.4.0",
     "2026-12-21",
     {
-      summary: "הגדרות מהודקות, שלב הגדרה חדש ב-v3, והסרתו של ווידג'ט Pip מהאתר הציבורי.",
+      summary: "הגדרות ב-5 קבוצות, אשף התקנה ב-v3 ואתר בלי Pip.",
       highlights: [
-        "חמישה קבוצות הגדרות במקום שישה: שפה עברה למראה, תגיות לקטגוריות, Pip ל-AI וטלגרם לגישה מרחוק; כל כתובת ישנה מפנה אוטומטית.",
-        "אשף התקנה חדש ב-/v3/setup עם התקדמות נשמרת, דילוג, הגדרה מומלצת ובחירת AI.",
-        "האתר הציבורי בלי Pip: הוסרו הקבצים, הווידג'ט וההפניות, ודף המידע הישן מפנה ל-AI ו-MCP.",
-        "API חדש להגדרת AI ובנק, סטטוס מסמכים ופעולות תיבת דואר (אישור/התעלמות) עם audit ו-idempotency.",
+        "כתובות ישנות מפנות למיקום החדש; API להגדרת AI ובנק, מסמכים ותיבת דואר עם audit.",
+        "תגיות עברו לקטגוריות, שפה למראה, Pip ל-AI וטלגרם לגישה מרחוק.",
       ],
     },
     {
-      summary:
-        "Tighter settings, a guided v3 setup flow, and the public site is free of the Pip widget.",
+      summary: "Five settings groups, a guided v3 setup and a Pip-free public site.",
       highlights: [
-        "Settings now has five groups instead of six: language joins appearance, tags join categories, Pip joins AI and Telegram joins remote access; every old URL redirects.",
-        "A new /v3/setup wizard saves progress, supports skip and resume, and applies the recommended setup plus an AI choice.",
-        "The public site drops Pip completely: assets, widget, styles, copy and references are gone, and the old reference page redirects to AI and MCP.",
-        "New setup AI and bank APIs, inbox document status, match/apply routes and approve/ignore actions with audit and idempotency.",
+        "Old URLs redirect to merged pages; new setup AI/bank and inbox document actions with audit and idempotency.",
+        "Tags join categories, language joins appearance, Pip joins AI and Telegram joins remote access.",
       ],
     },
     {
-      summary: "Аккуратные настройки, мастер настройки v3 и публичный сайт без виджета Pip.",
+      summary: "Пять групп настроек, мастер v3 и сайт без Pip.",
       highlights: [
-        "В настройках теперь пять групп вместо шести: язык в «Внешний вид», теги в «Категории», Pip в «AI», Telegram в «Удалённый доступ»; старые адреса перенаправляются.",
-        "Новый мастер /v3/setup сохраняет прогресс, умеет пропускать и продолжать, применяет рекомендованную настройку и выбирает AI.",
-        "Публичный сайт полностью избавился от Pip: удалены файлы, виджет, стили, тексты и ссылки, а старая страница справочника перенаправляет на AI и MCP.",
-        "Новые API настройки AI и банка, статус документов, привязка/применение и действия «одобрить/игнорировать» с аудитом и идемпотентностью.",
+        "Старые адреса перенаправляются; новые API настройки AI/банка и действий с документами с аудитом.",
+        "Теги — в категориях, язык — во внешнем виде, Pip — в AI, Telegram — в удалённом доступе.",
       ],
     },
   ),

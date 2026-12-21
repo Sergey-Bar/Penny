@@ -505,7 +505,7 @@
     "settingsPrivacy": "Блокировка приложения, учёт использования и проверка обновлений",
     "community": "Сообщество",
     "communityTelegram": "Telegram",
-    "communityDiscord": "Discord"
+    "communityDiscord": "Чат Discord"
   },
   "v3Data": {
     "title": "Данные",
@@ -870,6 +870,6 @@
   "profileMenu": {
     "community": "Сообщество",
     "telegram": "Telegram",
-    "discord": "Discord"
+    "discord": "Чат Discord"
   }
 }

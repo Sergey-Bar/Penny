@@ -29,6 +29,14 @@ export default async function V3SetupPage() {
     ]);
     loaded = { progress, status };
   } catch (error) {
+    // Next.js redirect() throws a control-flow error; let the access redirect show instead of a setup outage.
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "digest" in error &&
+      String((error as { digest?: unknown }).digest ?? "").startsWith("NEXT_REDIRECT")
+    )
+      throw error;
     failure = classifyV3SetupError(error);
   }
   if (failure || !loaded)

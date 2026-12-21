@@ -86,7 +86,9 @@ export function AISection() {
         models: [] as string[],
         error: e instanceof Error ? e.message : "unavailable",
       })),
-    enabled: !!settings,
+    // Only probe Ollama when it is the saved provider or its setup panel is open; on other providers the
+    // optional local server is expected to be absent and a failed request would log a console error.
+    enabled: !!settings && (settings.aiProvider === "ollama" || open === "ollama"),
     retry: false,
   });
 
