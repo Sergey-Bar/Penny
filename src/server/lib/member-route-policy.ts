@@ -29,6 +29,11 @@ export function allowedMemberRoute(
     )
       return false;
     if (path === "/api/v3/settings" && method !== "GET") return false;
+    // Import workbench history/pending reads stay editor-only, like the legacy routes.
+    if (/^\/api\/v3\/import\/(batches|batch|pending)(\/|$)/.test(path)) return role === "editor";
+    // Workspace management and managed-person writes are owner (admin) actions; admin bypasses here.
+    if (/^\/api\/v3\/workspaces(\/|$)/.test(path)) return method === "GET";
+    if (/^\/api\/v3\/managed\/?$/.test(path) && method !== "GET") return false;
     return method === "GET" || role === "editor";
   }
   // Member budgets are a household-wide admin setting, not a member read like /api/budgets.

@@ -46,18 +46,18 @@ that are retired with the runtime rather than ported screen by screen.
 | preferences                   |            1 | ported  |
 | payees                        |            2 | ported  |
 | currencies                    |            1 | ported  |
-| setup-onboarding              |           10 | pending |
-| summary-reports               |           40 | pending |
+| setup-onboarding              |           10 | ported  |
+| summary-reports               |           40 | ported  |
 | reports                       |            3 | ported  |
 | summary-widgets               |            2 | ported  |
 | transaction-reads             |            2 | ported  |
-| connections                   |           23 | pending |
-| import                        |           27 | pending |
-| documents                     |            4 | pending |
-| pension-insurance-investments |           21 | pending |
-| household                     |           11 | pending |
+| connections                   |           23 | ported  |
+| import                        |           27 | ported  |
+| documents                     |            4 | ported  |
+| pension-insurance-investments |           21 | ported  |
+| household                     |           11 | ported  |
 | tax-rights                    |            4 | ported  |
-| ai-mcp                        |           17 | pending |
+| ai-mcp                        |           17 | ported  |
 | platform-support              |           48 | pending |
 | **Total**                     |      **245** |         |
 

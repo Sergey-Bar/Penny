@@ -14,8 +14,8 @@ by hand. `npm run check:v3:inventory` fails when the committed copy is stale.
 | Views | 4 |
 | Triggers | 8 |
 | Indexes | 139 |
-| API route files | 280 |
-| API methods | DELETE 55 · GET 195 · PATCH 28 · POST 141 · PUT 23 |
+| API route files | 328 |
+| API methods | DELETE 71 · GET 232 · PATCH 35 · POST 161 · PUT 29 |
 | Pages | 137 |
 | Thin redirect pages | 9 |
 | Navigation hrefs | 52 |
@@ -375,7 +375,7 @@ routes that expose more than one method.
 | `/api/trash` | 1 |
 | `/api/update` | 1 |
 | `/api/usage` | 2 |
-| `/api/v3` | 67 |
+| `/api/v3` | 115 |
 | `/api/vault` | 2 |
 | `/api/wellbeing` | 1 |
 | `/api/workspaces` | 3 |
@@ -593,6 +593,7 @@ routes that expose more than one method.
 | `/api/usage` | GET, PATCH |
 | `/api/usage/ping` | POST |
 | `/api/v3/accounts` | GET, POST |
+| `/api/v3/alerts` | DELETE, GET, POST |
 | `/api/v3/assets` | POST |
 | `/api/v3/backup` | GET, POST |
 | `/api/v3/backup/restore` | POST |
@@ -606,6 +607,7 @@ routes that expose more than one method.
 | `/api/v3/categories/budget-modes` | PUT |
 | `/api/v3/currencies` | GET |
 | `/api/v3/data/export` | GET |
+| `/api/v3/data/transactions` | DELETE |
 | `/api/v3/data/wipe` | POST |
 | `/api/v3/devices` | GET, POST |
 | `/api/v3/devices/[id]` | DELETE |
@@ -616,11 +618,39 @@ routes that expose more than one method.
 | `/api/v3/health` | GET |
 | `/api/v3/health/ready` | GET |
 | `/api/v3/household` | GET |
+| `/api/v3/household/care-costs` | GET, POST |
+| `/api/v3/household/care-costs/[id]` | DELETE |
+| `/api/v3/household/child-support` | GET, POST |
+| `/api/v3/household/child-support/[id]` | DELETE |
+| `/api/v3/household/child-support/[id]/payments` | POST |
+| `/api/v3/household/external-payments` | GET, POST |
+| `/api/v3/household/external-payments/[id]` | DELETE |
+| `/api/v3/household/roommates` | GET |
+| `/api/v3/household/shares` | GET, PUT |
+| `/api/v3/household/snapshots` | GET, POST |
+| `/api/v3/import/accounts` | GET, POST |
+| `/api/v3/import/batch/[id]` | DELETE, GET |
+| `/api/v3/import/batches` | GET |
+| `/api/v3/import/pending` | GET |
+| `/api/v3/import/pending/[id]` | POST |
+| `/api/v3/import/profiles` | GET, PUT |
+| `/api/v3/inbox` | GET |
+| `/api/v3/inbox/[id]` | GET |
+| `/api/v3/legacy` | GET, PUT |
+| `/api/v3/life` | GET, PUT |
+| `/api/v3/managed` | GET, POST |
+| `/api/v3/managed/[id]` | GET, PATCH |
+| `/api/v3/managed/[id]/report` | GET |
+| `/api/v3/markets/watchlist` | DELETE, GET, POST |
 | `/api/v3/metrics` | GET |
 | `/api/v3/obligations` | GET |
 | `/api/v3/overdraft` | GET |
 | `/api/v3/payees` | GET, POST |
+| `/api/v3/person-loans` | DELETE, GET, PATCH, POST |
 | `/api/v3/pip` | GET |
+| `/api/v3/pip/memory` | DELETE, GET, POST |
+| `/api/v3/pip/status` | GET |
+| `/api/v3/pip/threads` | GET, POST |
 | `/api/v3/pivot` | GET |
 | `/api/v3/plan` | GET |
 | `/api/v3/plan/budget` | POST |
@@ -630,16 +660,22 @@ routes that expose more than one method.
 | `/api/v3/planning/inputs` | GET |
 | `/api/v3/planning/overrides` | POST |
 | `/api/v3/preferences` | GET, PUT |
+| `/api/v3/profiles` | GET, POST |
+| `/api/v3/profiles/[id]` | DELETE, PATCH |
 | `/api/v3/push/config` | GET |
 | `/api/v3/push/subscribe` | DELETE, POST |
 | `/api/v3/push/test` | POST |
 | `/api/v3/recap` | GET |
+| `/api/v3/receipts/[id]` | DELETE |
 | `/api/v3/reports/net-worth-drivers` | GET |
 | `/api/v3/rules` | GET, POST |
 | `/api/v3/rules/[id]` | DELETE |
 | `/api/v3/rules/preview` | POST |
 | `/api/v3/rules/undo` | POST |
 | `/api/v3/settings` | GET, PUT |
+| `/api/v3/setup/onboarding` | GET, PUT |
+| `/api/v3/setup/recommended` | POST |
+| `/api/v3/setup/status` | GET |
 | `/api/v3/sync/conflicts` | GET |
 | `/api/v3/sync/conflicts/[id]/resolve` | POST |
 | `/api/v3/tax/dividends` | GET, POST |
@@ -649,16 +685,28 @@ routes that expose more than one method.
 | `/api/v3/today` | GET |
 | `/api/v3/trackers/spend` | GET |
 | `/api/v3/transactions` | GET |
+| `/api/v3/transactions/[id]` | DELETE, GET, PATCH |
 | `/api/v3/transactions/[id]/approve` | POST |
 | `/api/v3/transactions/[id]/category` | POST |
 | `/api/v3/transactions/[id]/exclude` | POST |
-| `/api/v3/transactions/manual` | POST |
+| `/api/v3/transactions/[id]/receipts` | GET |
+| `/api/v3/transactions/cash` | DELETE, GET, POST |
+| `/api/v3/transactions/edit` | POST |
+| `/api/v3/transactions/kids` | GET |
+| `/api/v3/transactions/manual` | DELETE, PATCH, POST |
 | `/api/v3/transactions/merchants` | GET |
+| `/api/v3/transactions/owners` | GET, PUT |
 | `/api/v3/transactions/summary` | GET |
+| `/api/v3/transactions/tags` | DELETE, GET, PATCH |
+| `/api/v3/trash` | GET, POST |
 | `/api/v3/update` | GET, PATCH |
 | `/api/v3/usage` | GET, PATCH |
+| `/api/v3/vault/documents` | GET |
 | `/api/v3/wealth` | GET |
 | `/api/v3/wellbeing` | GET, POST |
+| `/api/v3/workspaces` | GET, POST |
+| `/api/v3/workspaces/[id]` | DELETE, GET, PATCH |
+| `/api/v3/workspaces/split` | POST |
 | `/api/vault` | GET, POST |
 | `/api/vault/[id]` | DELETE, GET |
 | `/api/wellbeing` | GET, POST |
