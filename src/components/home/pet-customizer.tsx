@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { DEFAULT_PET_COLOR } from "@/lib/chart-palettes";
@@ -139,72 +139,6 @@ export function PetCustomizer() {
         </span>
       </label>
       <p className="text-caption text-muted-foreground">{t("playHint")}</p>
-    </div>
-  );
-}
-
-/**
- * Colour and look of one Pip, controlled (the profile editor uses it for each person's own Pip).
- * @unfinished unused since a0a45cf (2026-11-21) removed its last caller; kept for the owner to decide
- */
-export function PipPicker({
-  value,
-  onChange,
-}: {
-  value: Pick<PetSettings, "color" | "skin">;
-  onChange: (v: Pick<PetSettings, "color" | "skin">) => void;
-}) {
-  const t = useTranslations("pet");
-  const id = useId();
-  const swatch =
-    "size-11 rounded-full ring-offset-2 ring-offset-background focus-visible:outline-2 focus-visible:outline-ring aria-checked:ring-2 aria-checked:ring-foreground";
-  return (
-    <div className="space-y-4">
-      <div className="space-y-2">
-        <span id={id} className="block text-sm font-medium">
-          {t("colorLabel")}
-        </span>
-        <div role="radiogroup" aria-labelledby={id} className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            role="radio"
-            aria-checked={!value.color}
-            aria-label={t("colorTheme")}
-            onClick={() => onChange({ ...value, color: "" })}
-            className={`${swatch} bg-primary`}
-          />
-          {PET_COLORS.map((c, i) => (
-            <button
-              key={c}
-              type="button"
-              role="radio"
-              aria-checked={value.color === c}
-              aria-label={t(`color_${i + 1}`)}
-              onClick={() => onChange({ ...value, color: c })}
-              className={swatch}
-              style={{ background: c }}
-            />
-          ))}
-          <label className="inline-flex min-h-11 items-center gap-2 text-footnote">
-            <input
-              type="color"
-              value={value.color || DEFAULT_PET_COLOR}
-              onChange={(e) => onChange({ ...value, color: e.target.value })}
-              className="size-11 cursor-pointer rounded-full border border-input bg-transparent"
-            />
-            {t("colorCustom")}
-          </label>
-        </div>
-      </div>
-      <div className="space-y-2">
-        <span className="block text-sm font-medium">{t("skinLabel")}</span>
-        <Segmented
-          label={t("skinLabel")}
-          value={value.skin}
-          onChange={(skin) => onChange({ ...value, skin })}
-          options={["", ...PET_SKINS].map((s) => ({ value: s, label: t(`skin_${s || "none"}`) }))}
-        />
-      </div>
     </div>
   );
 }

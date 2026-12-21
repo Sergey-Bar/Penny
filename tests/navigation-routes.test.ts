@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { ALL_NAV_PAGES, NAVIGATION_GROUPS } from "@/components/layout/navigation-groups";
+import { ALL_NAV_PAGES, NAVIGATION_GROUPS } from "@/lib/navigation";
 import { SETTINGS_GROUPS } from "@/components/settings/settings-sidebar";
 
 const APP = "src/app";
@@ -53,6 +53,11 @@ const NOT_A_HUB_ROW = [
   "/v3/pip",
   "/v3/sync",
   "/v3/data",
+  "/v3/settings",
+  "/v3/business",
+  "/v3/tax",
+  "/v3/import",
+  "/v3/pair",
   "/share",
 ];
 

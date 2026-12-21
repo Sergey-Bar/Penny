@@ -1,41 +1,11 @@
+export {
+  getBusinessProfile,
+  getBusinessVat,
+  getBusinessReport,
+  saveBusinessProfile,
+} from "./v3-business";
+
 import { fetchJSON, jsonBody } from "./core";
-
-export function getBusinessProfile() {
-  return fetchJSON<{
-    profile: import("@/server/db/queries/business-profile").BusinessProfile;
-    enabled: boolean;
-  }>(`/api/business/profile`);
-}
-
-export function saveBusinessProfile(body: {
-  enabled?: boolean;
-  profile: Partial<import("@/server/db/queries/business-profile").BusinessProfile>;
-}) {
-  return fetchJSON<{
-    profile: import("@/server/db/queries/business-profile").BusinessProfile;
-    enabled: boolean;
-  }>(`/api/business/profile`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-}
-
-export function getBusinessVat(from?: string, to?: string) {
-  const params = new URLSearchParams();
-  if (from) params.set("from", from);
-  if (to) params.set("to", to);
-  return fetchJSON<{
-    estimate: import("@/server/business/vat").VatEstimate;
-    deadlines: import("@/server/business/vat").BusinessDeadline[];
-  }>(`/api/business/vat${params.size ? `?${params}` : ""}`);
-}
-
-export function getBusinessReport(from: string, to: string) {
-  return fetchJSON<import("@/server/db/queries/business").BusinessReport>(
-    `/api/business?from=${from}&to=${to}`,
-  );
-}
 
 export function askQuestion(question: string) {
   return fetchJSON<import("../ask").AskAnswer>(`/api/ask`, {

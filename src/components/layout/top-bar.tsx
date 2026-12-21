@@ -38,6 +38,8 @@ export function TopBar() {
   const queryClient = useQueryClient();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Demo mode refuses writes; do not make N a dead shortcut there.
+      if (demoActive) return;
       const typing =
         e.target instanceof HTMLElement &&
         (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
@@ -48,7 +50,7 @@ export function TopBar() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [router]);
+  }, [router, demoActive]);
   const [searching, setSearching] = useState(false);
   useEffect(() => {
     const open = () => setSearching(true);

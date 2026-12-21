@@ -14,7 +14,7 @@ import { TopBar } from "./top-bar";
 import { SideRail } from "./side-rail";
 import { PrivacyHotkey } from "@/components/settings/privacy-mode-switch";
 import { useTranslations } from "next-intl";
-import { NAVIGATION_GROUPS } from "./navigation-groups";
+import { NAVIGATION_GROUPS } from "@/lib/navigation";
 import { SETTINGS_GROUPS, SETTINGS_HELP } from "@/components/settings/settings-sidebar";
 import { InfoTip } from "@/components/ui/info-tip";
 import { usePathname } from "next/navigation";
@@ -41,9 +41,9 @@ export function SidebarRoot({
   return <SidebarProvider defaultOpen={defaultOpen}>{children}</SidebarProvider>;
 }
 
-// Screens without the app's frame: the lock screen, "who's using", the access sign-in and first-run setup
-// (on a phone the dock used to cover setup's own Continue button).
-const FRAMELESS = ["/lock", "/profiles", "/access", "/setup"];
+// Screens without the app's frame: the lock screen, "who's using", the access sign-in, first-run setup and
+// the v3 runtime (which renders its own V3Shell so no legacy sidebar/top bar/queries mount).
+const FRAMELESS = ["/lock", "/profiles", "/access", "/setup", "/v3"];
 
 /**
  * The app's frame (side menu, top bar, side rail, dock), mounted once in the root layout so it stays put

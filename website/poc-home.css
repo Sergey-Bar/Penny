@@ -400,16 +400,16 @@ dd { margin: 0; }
 /* The stars count: its star turns gold, filled, on hover or focus. */
 .hero-stars svg { transition: color 200ms var(--ease), fill 200ms var(--ease); }
 .hero-stars:is(:hover, :focus-visible) svg { color: var(--gold); fill: var(--gold); }
-/* A phone: one composed card. The claim is a quiet line of text on top (no chip), and the three counts sit in an
-   even row under a hairline. */
+/* A phone: one composed card. The claim is a quiet line of text on top (no chip), and the three counts
+   become calm full-width rows with a hairline between them so even the longest label fits. */
 @media (max-width: 560px) {
-  .hero-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: min(100%, 360px); padding: 10px 4px 4px; border-radius: 22px; }
-  .hero-stats li { grid-column: span 2; justify-content: center; }
-  .hero-stats .hero-fact { grid-column: 1 / -1; }
-  .hero-stats .hero-fact > span { min-height: 22px; padding-inline: 8px; background: none; color: var(--ink-2); font-size: 13.5px; font-weight: 500; }
-  .hero-stats li:not(.hero-fact) { margin-block-start: 8px; padding-block-start: 4px; border-block-start: 1px solid var(--line); }
+  .hero-stats { display: grid; grid-template-columns: minmax(0, 1fr); width: min(100%, 360px); padding: 8px; border-radius: 22px; }
+  .hero-stats li { justify-content: flex-start; }
+  .hero-stats .hero-fact > span { justify-content: flex-start; min-height: 24px; padding-inline: 8px; background: none; color: var(--ink-2); font-size: 13.5px; font-weight: 500; }
+  .hero-stats li + li { border-inline-start: 0; }
+  .hero-stats li:not(.hero-fact) { margin-block-start: 0; padding-block-start: 0; border-block-start: 1px solid var(--line); }
   .hero-stats .hero-fact + li:not(.hero-fact) { margin-inline-start: 0; border-inline-start: 0; }
-  .hero-stats a { flex: 1; justify-content: center; gap: 5px; padding-inline: 4px; }
+  .hero-stats a { flex: 1; justify-content: flex-start; flex-wrap: wrap; gap: 3px 6px; min-height: 40px; padding-inline: 8px; }
   .hero-stats b { font-size: 15px; }
 }
 

@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
-import { DataState } from "@/components/ui/data-state";
+import { QueryState } from "@/components/ui/data-state";
 
 export function FreshHome({ cardOnly, extra }: { cardOnly?: boolean; extra?: React.ReactNode }) {
   return (
     <div className={cardOnly ? "" : "mx-auto w-full max-w-md space-y-4 md:max-w-2xl"}>
-      <DataState />
+      <QueryState page>{null}</QueryState>
       {extra}
     </div>
   );

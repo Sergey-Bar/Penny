@@ -10,6 +10,7 @@ import { getAssets, getHome, getPlan, getTagReport } from "@/lib/api";
 import { loadPreference, storePreference } from "@/lib/preference-sync";
 import { quickStart, type QuickStartTaskId } from "@/lib/quick-start";
 import { useDemoState } from "@/lib/demo";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 const OPEN_KEY = "penny.quick-start.open";
 const DISMISSED = "quick-start-dismissed";
@@ -51,6 +52,7 @@ export function QuickStartRail() {
   );
   const [openOverride, setOpenOverride] = useState<boolean | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [confirmDismiss, setConfirmDismiss] = useState(false);
   const open = openOverride ?? stored !== "0";
   const marked = listOf(activation.data);
 
@@ -231,14 +233,19 @@ export function QuickStartRail() {
       <div className="border-t border-border p-3 text-center">
         <button
           type="button"
-          onClick={() => {
-            if (window.confirm(t("dismissConfirm"))) saveMarked([...marked, DISMISSED]);
-          }}
+          onClick={() => setConfirmDismiss(true)}
           className="min-h-10 rounded-lg px-3 text-sm text-expense hover:bg-expense/10 focus-visible:outline-2 focus-visible:outline-ring"
         >
           {t("dismiss")}
         </button>
       </div>
+      <ConfirmDialog
+        open={confirmDismiss}
+        onOpenChange={setConfirmDismiss}
+        description={t("dismissConfirm")}
+        destructive
+        onConfirm={() => saveMarked([...marked, DISMISSED])}
+      />
     </aside>
   );
 }

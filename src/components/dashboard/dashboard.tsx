@@ -8,7 +8,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { MonthNav, monthKey } from "@/components/ui/month-nav";
 import { shekels } from "@/lib/money";
-import { DataState } from "@/components/ui/data-state";
+import { QueryState } from "@/components/ui/data-state";
 import { getPlan, getSummary, getTransactions, listIntegrations, getBudgetMoves } from "@/lib/api";
 import { IncomeSmoothingCard } from "./income-smoothing-card";
 import { budgetPeriodRange } from "@/lib/finance-period";
@@ -138,16 +138,21 @@ export function Dashboard() {
 
       <div className="studio-content">
         {summaryQuery.isError || period.isError || banks.isError ? (
-          <DataState
+          <QueryState
+            page
             error
             onRetry={() => {
               void summaryQuery.refetch();
               void period.refetch();
               void banks.refetch();
             }}
-          />
+          >
+            {null}
+          </QueryState>
         ) : summaryQuery.isPending || period.isPending || banks.isPending ? (
-          <DataState loading />
+          <QueryState page loading>
+            {null}
+          </QueryState>
         ) : (
           <div
             className={`grid gap-6 xl:items-start ${fresh ? "" : "xl:grid-cols-[minmax(0,1fr)_300px]"}`}
@@ -266,7 +271,9 @@ export function Dashboard() {
                   );
                 })()}
               {period.data?.total === 0 ? (
-                <DataState period={banks.data?.some((bank) => bank.lastSyncAt)} />
+                <QueryState page period={banks.data?.some((bank) => bank.lastSyncAt)}>
+                  {null}
+                </QueryState>
               ) : (
                 <>
                   <div className="flex flex-wrap items-center justify-between gap-3">
@@ -323,9 +330,13 @@ export function Dashboard() {
                     />
                   )}
                   {recent.isError ? (
-                    <DataState error onRetry={() => void recent.refetch()} />
+                    <QueryState page error onRetry={() => void recent.refetch()}>
+                      {null}
+                    </QueryState>
                   ) : recent.isPending ? (
-                    <DataState loading />
+                    <QueryState page loading>
+                      {null}
+                    </QueryState>
                   ) : (
                     <StudioTransactions
                       transactions={recent.data.transactions}

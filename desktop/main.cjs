@@ -8,6 +8,8 @@ const path = require("node:path");
 const { createEmbeddedPostgres, LOG_ROTATE_BYTES } = require("./embedded-postgres.cjs");
 const { downloadUpdate, shouldCheckForUpdates } = require("./update.cjs");
 const { isAppUrl, isSafeExternal } = require("./navigation.cjs");
+const { normalizeLocale, resolveLocale, translate, dirFor } = require("./i18n.cjs");
+const { chooseStablePort, writeSavedPort } = require("./port-store.cjs");
 
 // The data folder is named after the product.
 app.setName("Penny");
@@ -18,6 +20,11 @@ let win = null;
 let embedded = null;
 /** A downloaded, checksum-verified installer waiting to run. */
 let pendingUpdate = null;
+/** Cached UI locale; refreshed after the app loads from <html lang> and persisted in userData. */
+let locale = "en";
+let serverLogFile = null;
+let waitCancel = false;
+let actionWaiter = null;
 
 if (!app.requestSingleInstanceLock()) app.quit();
 app.on("second-instance", () => {
@@ -71,40 +78,144 @@ function freePort(preferred = 0, host = "127.0.0.1", required = false) {
   });
 }
 
-/** Shown while the server starts, so the app is never invisible for a minute. */
+function localeFile() {
+  return path.join(app.getPath("userData"), "locale.json");
+}
+
+function savedLocale() {
+  try {
+    return JSON.parse(fs.readFileSync(localeFile(), "utf8"))?.locale ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberLocale(next) {
+  const normalized = normalizeLocale(next);
+  if (!normalized) return;
+  locale = normalized;
+  try {
+    fs.mkdirSync(path.dirname(localeFile()), { recursive: true });
+    fs.writeFileSync(localeFile(), `${JSON.stringify({ locale }, null, 2)}\n`);
+  } catch {
+    // The next launch falls back to the OS locale.
+  }
+}
+
+function dirFile() {
+  return path.join(app.getPath("userData"), "port.json");
+}
+
+/**
+ * Picks a stable localhost origin across restarts: the saved port if it is free, otherwise the
+ * nearest free port starting at the default 41234. Persisting it keeps cookies, localStorage and
+ * the installed PWA on the same origin. Phone access requires a stable port.
+ */
+async function stablePort(host, lan) {
+  const result = await chooseStablePort({
+    host,
+    lan,
+    portFile: dirFile(),
+    freePort,
+  });
+  return { port: result.port, preferred: !result.changed };
+}
+
 function loadingPage() {
-  const he = app.getLocale().startsWith("he");
+  const m = (key) => translate(locale, key);
   return `data:text/html;charset=utf-8,${encodeURIComponent(
-    `<!doctype html><html lang="${he ? "he" : "en"}" dir="${he ? "rtl" : "ltr"}"><head><style>
+    `<!doctype html><html lang="${locale}" dir="${dirFor(locale)}"><head><style>
 body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4f3fb;color:#171326}
-.card{text-align:center;padding:32px}h1{font-size:1.25rem;margin:0 0 8px}p{margin:0;color:#4b4566}
+.card{text-align:center;padding:32px;max-width:520px}h1{font-size:1.25rem;margin:0 0 8px}p{margin:0;color:#4b4566}
+#status{margin-top:14px;font-weight:600}.detail{font-size:.8rem;color:#6b6584;margin-top:6px;word-break:break-word}
+.actions{display:flex;gap:8px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+button{font:inherit;border:1px solid #c9c3e0;background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;color:#171326}
+button.primary{background:#6c5ce7;border-color:#6c5ce7;color:#fff}
 .dot{display:inline-block;width:8px;height:8px;margin:0 3px;border-radius:50%;background:#6c5ce7;animation:b 1s infinite alternate}
 .dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}@keyframes b{to{opacity:.2}}
-@media (prefers-color-scheme:dark){body{background:#0b0a1a;color:#f2f0fa}p{color:#b6b0d0}}
-</style></head><body><main class="card"><h1>${he ? "Penny מתחילה" : "Penny is starting"}</h1><p>${he ? "עוד רגע, טוענת את הנתונים שלכם." : "One moment, loading your data."}</p><span class="dot"></span><span class="dot"></span><span class="dot"></span></main></body></html>`,
+@media (prefers-color-scheme:dark){body{background:#0b0a1a;color:#f2f0fa}p{color:#b6b0d0}button{background:#1b1930;color:#f2f0fa;border-color:#3a3656}}
+</style></head><body><main class="card"><h1 id="title">${m("loadingTitle")}</h1><p id="body">${m("loadingBody")}</p><p id="status"></p><p id="detail" class="detail"></p>
+<div class="actions"><button class="primary" onclick="location.href='penny-action:retry'">${m("retry")}</button><button onclick="location.href='penny-action:logs'">${m("openLogs")}</button><button onclick="location.href='penny-action:quit'">${m("quit")}</button></div>
+<span class="dot"></span><span class="dot"></span><span class="dot"></span></main></body></html>`,
   )}`;
 }
 
-async function waitFor(url, ms = 60000) {
+async function updateLoading(key, detail = "") {
+  if (!win || win.isDestroyed()) return;
+  const status = key ? translate(locale, key) : "";
+  try {
+    await win.webContents.executeJavaScript(
+      `(()=>{const s=document.getElementById('status');if(s)s.textContent=${JSON.stringify(status)};const d=document.getElementById('detail');if(d)d.textContent=${JSON.stringify(detail)};})()`,
+    );
+  } catch {
+    // The page may be navigating to the app.
+  }
+}
+
+async function showFailurePage(title, body, detail) {
+  if (!win || win.isDestroyed()) return;
+  try {
+    await win.webContents.executeJavaScript(
+      `(()=>{const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};set('title',${JSON.stringify(title)});set('body',${JSON.stringify(body)});set('status','');set('detail',${JSON.stringify(detail || "")});})()`,
+    );
+  } catch {
+    // The error dialog below is still available if the page cannot be updated.
+  }
+}
+
+function handleAction(action) {
+  if (action === "logs") {
+    if (serverLogFile && fs.existsSync(serverLogFile)) shell.showItemInFolder(serverLogFile);
+    else if (serverLogFile) dialog.showMessageBox({ type: "info", message: serverLogFile });
+    return;
+  }
+  if (action === "quit") {
+    app.isQuitting = true;
+    app.quit();
+    return;
+  }
+  if (action === "retry") {
+    waitCancel = true;
+    if (actionWaiter) {
+      const resolve = actionWaiter;
+      actionWaiter = null;
+      resolve("retry");
+    }
+  }
+}
+
+async function waitFor(url, ms = 60000, options = {}) {
   const end = Date.now() + ms;
+  let lastCode = null;
   while (Date.now() < end) {
+    if (options.cancelled?.()) return { ok: false, cancelled: true };
     try {
       const r = await fetch(url, { signal: AbortSignal.timeout(2000) });
-      if (r.ok) return true;
-    } catch {}
+      if (r.ok) return { ok: true };
+      const body = r.status === 503 ? await r.json().catch(() => null) : null;
+      const code = typeof body?.code === "string" ? body.code : "";
+      if (code && code !== lastCode) {
+        lastCode = code;
+        await options.onStage?.("stageWaitingReady", code);
+      }
+    } catch {
+      // Connection refused while the server boots.
+    }
     await new Promise((r) => setTimeout(r, 300));
   }
-  return false;
+  return { ok: false, timeout: true };
 }
 
 async function start() {
+  locale = resolveLocale(app.getLocale(), savedLocale());
+  rememberLocale(locale);
   // Packaged: the server ships in resources/server. In development: the standalone build in the repo.
   const serverDir = app.isPackaged
     ? path.join(process.resourcesPath, "server")
     : path.join(__dirname, "..", ".next", "standalone");
   const entry = path.join(serverDir, "server.js");
   if (!fs.existsSync(entry)) {
-    dialog.showErrorBox("Penny", `The app files are missing (${entry}). Reinstall Penny.`);
+    dialog.showErrorBox("Penny", translate(locale, "missingFiles", { entry }));
     return app.quit();
   }
 
@@ -127,18 +238,64 @@ async function start() {
   const host = lan ? "0.0.0.0" : "127.0.0.1";
   let port;
   try {
-    // Phone access keeps its fixed port; a silent random one would break the saved phone URL.
-    port = await freePort(lan ? 41234 : 0, host, lan);
+    const chosen = await stablePort(host, lan);
+    port = chosen.port;
+    writeSavedPort(dirFile(), port);
   } catch {
-    dialog.showErrorBox(
-      "Penny",
-      lan
-        ? "Phone access needs port 41234, but another app is using it. Close that app or turn phone access off, then open Penny again."
-        : "Penny could not open a local port. Close another copy of Penny and try again.",
-    );
-    return app.quit();
+    // Backwards-compatible fixed-port guard for phone access.
+    try {
+      port = await freePort(lan ? 41234 : 0, host, lan);
+      writeSavedPort(dirFile(), port);
+    } catch {
+      dialog.showErrorBox(
+        "Penny",
+        lan
+          ? "Phone access needs port 41234, but another app is using it. Close that app or turn phone access off, then open Penny again."
+          : "Penny could not open a local port. Close another copy of Penny and try again.",
+      );
+      return app.quit();
+    }
   }
   const browser = findBrowser();
+  const url = `http://127.0.0.1:${port}`;
+  appUrl = url;
+  win = new BrowserWindow({
+    width: 1360,
+    height: 900,
+    minWidth: 380,
+    show: false,
+    title: "Penny",
+    backgroundColor: "#f5f5fa",
+    autoHideMenuBar: true,
+    webPreferences: { contextIsolation: true, sandbox: true },
+  });
+  // Links to other sites open in the user's browser, never inside the app.
+  // The rules live in navigation.cjs. The loading page's buttons navigate to penny-action:.
+  const appOrigin = new URL(url).origin;
+  const isApp = (target) => isAppUrl(target, appOrigin);
+  const openOutside = (target) => {
+    if (isSafeExternal(target)) shell.openExternal(new URL(target).href);
+  };
+  win.webContents.setWindowOpenHandler(({ url: target }) => {
+    if (!isApp(target)) openOutside(target);
+    return { action: "deny" };
+  });
+  win.webContents.on("will-navigate", (e, target) => {
+    if (target.startsWith("penny-action:")) {
+      e.preventDefault();
+      handleAction(target.slice("penny-action:".length));
+      return;
+    }
+    if (!isApp(target)) {
+      e.preventDefault();
+      openOutside(target);
+    }
+  });
+  // Paint the loading card immediately instead of waiting up to a minute for the server.
+  await win.loadURL(loadingPage());
+  win.show();
+
+  await updateLoading("stageStartingDb");
 
   // v3 ships its own PostgreSQL 17 cluster. The cluster lives under the app's data folder, listens
   // on loopback and is stopped with the app; Core Server users can point PENNY_DATABASE_URL elsewhere.
@@ -162,10 +319,9 @@ async function start() {
         console.error("[postgres] backup failed:", error instanceof Error ? error.message : error);
       }
     } catch (error) {
-      dialog.showErrorBox(
-        "Penny",
-        `Penny could not start its local database. ${error instanceof Error ? error.message : error}`,
-      );
+      const message = `${translate(locale, "dbStartFailed")} ${error instanceof Error ? error.message : error}`;
+      await showFailurePage(translate(locale, "errorTitle"), message);
+      dialog.showErrorBox("Penny", message);
       return app.quit();
     }
   }
@@ -173,6 +329,7 @@ async function start() {
   const legacySqlite = path.join(dataDir, "penny.db");
   const legacyEnv = fs.existsSync(legacySqlite) ? { PENNY_LEGACY_SQLITE_PATH: legacySqlite } : {};
 
+  await updateLoading("stageStartingServer");
   server = spawn(process.execPath, [entry], {
     cwd: serverDir,
     env: {
@@ -200,6 +357,7 @@ async function start() {
     windowsHide: true,
   });
   const logFile = path.join(app.getPath("userData"), "server.log");
+  serverLogFile = logFile;
   // One previous generation is kept; the log would otherwise grow for the life of the install.
   try {
     if (fs.statSync(logFile).size > LOG_ROTATE_BYTES) fs.renameSync(logFile, `${logFile}.1`);
@@ -221,9 +379,9 @@ async function start() {
     const choice = dialog.showMessageBoxSync({
       type: "error",
       title: "Penny",
-      message: `Penny stopped unexpectedly (code ${code}).`,
-      detail: `Details: ${logFile}`,
-      buttons: ["Restart", "Quit"],
+      message: translate(locale, "serverStopped", { code }),
+      detail: translate(locale, "detailsLog", { log: logFile }),
+      buttons: [translate(locale, "restart"), translate(locale, "quitApp")],
       defaultId: 0,
     });
     app.isQuitting = true;
@@ -231,46 +389,46 @@ async function start() {
     app.exit(0);
   });
 
-  const url = `http://127.0.0.1:${port}`;
-  appUrl = url;
-  win = new BrowserWindow({
-    width: 1360,
-    height: 900,
-    minWidth: 380,
-    show: false,
-    title: "Penny",
-    backgroundColor: "#f5f5fa",
-    autoHideMenuBar: true,
-    webPreferences: { contextIsolation: true, sandbox: true },
-  });
-  // Links to other sites open in the user's browser, never inside the app.
-  // The rules live in navigation.cjs.
-  const appOrigin = new URL(url).origin;
-  const isApp = (target) => isAppUrl(target, appOrigin);
-  const openOutside = (target) => {
-    if (isSafeExternal(target)) shell.openExternal(new URL(target).href);
-  };
-  win.webContents.setWindowOpenHandler(({ url: target }) => {
-    if (!isApp(target)) openOutside(target);
-    return { action: "deny" };
-  });
-  win.webContents.on("will-navigate", (e, target) => {
-    if (!isApp(target)) {
-      e.preventDefault();
-      openOutside(target);
+  // Staged readiness probe (database, migrations, schema version, role) with retry/quit actions.
+  await updateLoading("stageWaitingReady");
+  let ready = false;
+  while (!ready) {
+    waitCancel = false;
+    const result = await waitFor(`${url}/api/health/ready`, 600000, {
+      cancelled: () => waitCancel,
+      onStage: (key, code) => updateLoading(key, code ? `${translate(locale, "waitingFor")} ${code}` : ""),
+    });
+    if (result.ok) {
+      ready = true;
+      break;
     }
-  });
-  // Paint the loading card immediately instead of waiting up to a minute for the server.
-  await win.loadURL(loadingPage());
-  win.show();
-
-  if (!(await waitFor(`${url}/api/health`, 600000))) {
-    dialog.showErrorBox("Penny", "Penny did not start in time. Try opening it again.");
-    return app.quit();
+    if (result.cancelled) {
+      await updateLoading("stageRetrying");
+      continue;
+    }
+    const detail = serverLogFile ? translate(locale, "detailsLog", { log: serverLogFile }) : "";
+    await showFailurePage(translate(locale, "timeoutTitle"), translate(locale, "timeoutBody"), detail);
+    const choice = await new Promise((resolve) => {
+      actionWaiter = resolve;
+    });
+    if (choice !== "retry") {
+      app.isQuitting = true;
+      return app.quit();
+    }
+    await updateLoading("stageRetrying");
   }
+
+  await updateLoading("stageLoadingApp");
   await showMigrationNotice(dataDir);
   await warnOnVersionMismatch(url);
   await win.loadURL(url);
+  // Keep the shell locale in step with the language chosen inside the app.
+  win.webContents
+    .executeJavaScript("document.documentElement.lang")
+    .then((lang) => {
+      if (normalizeLocale(lang)) rememberLocale(lang);
+    })
+    .catch(() => {});
 }
 
 /** Shows the one-time result of a successful legacy import. */
@@ -281,14 +439,20 @@ async function showMigrationNotice(dataDir) {
     if (Date.now() - stat.mtimeMs > 10 * 60 * 1000) return;
     const status = JSON.parse(fs.readFileSync(file, "utf8"));
     if (status.status !== "migrated") return;
+    const detail =
+      translate(locale, "migrationDetail", {
+        tables: status.migration?.tables ?? 0,
+        rows: status.migration?.inserted ?? 0,
+      }) +
+      (status.migration?.warnings
+        ? `\n\n${translate(locale, "migrationWarnings", { warnings: status.migration.warnings })}`
+        : "");
     await dialog.showMessageBox({
       type: "info",
-      title: "Penny 3.0",
-      message: "הנתונים מגרסה 2.x הועברו ל-PostgreSQL.",
-      detail:
-        `${status.migration?.tables ?? 0} טבלאות, ${status.migration?.inserted ?? 0} רשומות. גיבוי נשמר בתיקיית הגיבויים.` +
-        (status.migration?.warnings ? `\n\nהערות בדיקה: ${status.migration.warnings}` : ""),
-      buttons: ["המשך"],
+      title: translate(locale, "migrationTitle"),
+      message: translate(locale, "migrationMessage"),
+      detail,
+      buttons: [translate(locale, "continue")],
     });
   } catch {
     // A fresh install has no status file.
@@ -304,13 +468,21 @@ async function warnOnVersionMismatch(url) {
       console.warn(
         `[desktop] version mismatch: shell ${app.getVersion()}, server ${serverVersion}`,
       );
+      void dialog.showMessageBox(win, {
+        type: "warning",
+        title: "Penny",
+        message: translate(locale, "versionMismatchTitle"),
+        detail: translate(locale, "versionMismatchBody", {
+          shell: app.getVersion(),
+          server: serverVersion,
+        }),
+        buttons: ["OK"],
+      });
     }
   } catch (err) {
     console.warn("[desktop] could not read the server version", err && err.message);
   }
 }
-
-const he = () => app.getLocale().startsWith("he");
 
 /** Runs the installer silently after this process exits; with `relaunch` it opens Penny again when done. */
 function runInstaller(relaunch) {
@@ -334,14 +506,19 @@ async function checkForUpdate() {
   // Only the platform/packaging/environment part is known before the setting is read.
   if (!shouldCheckForUpdates({ ...gate, setting: { enabled: true } })) return;
   try {
-    // The Settings > Privacy switch lives in the app's database. A locked app (401) cannot read it,
-    // so a null answer must be treated as "off" instead of quietly downloading an update.
-    const setting =
-      appUrl &&
-      (await fetch(`${appUrl}/api/update`).then(
-        (r) => (r.ok ? r.json() : null),
-        () => null,
-      ));
+    // The Settings > Privacy switch lives in the app's database. A locked app (401) cannot read
+    // it: treat that as "try later" (not "updates are disabled") and recheck after unlock.
+    let response = null;
+    try {
+      if (appUrl) response = await fetch(`${appUrl}/api/update`);
+    } catch {
+      response = null;
+    }
+    if (response && response.status === 401) {
+      setTimeout(() => void checkForUpdate(), 15 * 60 * 1000).unref?.();
+      return;
+    }
+    const setting = response && response.ok ? await response.json() : null;
     if (!shouldCheckForUpdates({ ...gate, setting })) return;
     const found = await downloadUpdate({
       repo: process.env.PENNY_UPDATE_REPO || "Sergey-Bar/Penny",
@@ -351,17 +528,15 @@ async function checkForUpdate() {
     });
     if (!found || !win) return;
     pendingUpdate = found;
-    const { response } = await dialog.showMessageBox(win, {
+    const { response: choice } = await dialog.showMessageBox(win, {
       type: "info",
-      buttons: he() ? ["הפעלה מחדש עכשיו", "אחר כך"] : ["Restart now", "Later"],
+      buttons: [translate(locale, "updateNow"), translate(locale, "updateLater")],
       defaultId: 0,
       cancelId: 1,
-      message: he() ? `גרסה ${found.version} מוכנה` : `Penny ${found.version} is ready`,
-      detail: he()
-        ? "ההתקנה לוקחת כמה שניות והנתונים שלכם נשארים כמו שהם. אם תבחרו אחר כך, היא תותקן כשתסגרו את האפליקציה."
-        : "It installs in a few seconds and your data stays as it is. Choose Later to install it when you close Penny.",
+      message: translate(locale, "updateReadyTitle", { version: found.version }),
+      detail: translate(locale, "updateReadyDetail"),
     });
-    if (response === 0) {
+    if (choice === 0) {
       runInstaller(true);
       app.quit();
     }

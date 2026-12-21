@@ -15,6 +15,7 @@ import { shekels } from "@/lib/money";
 import { translateCategoryName } from "@/lib/i18n-data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 const today = () => israelToday();
 const plusDays = addDays;
@@ -57,6 +58,7 @@ export function TrackersView() {
     })),
   });
   const [draft, setDraft] = useState<Tracker | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Tracker | null>(null);
   const now = today();
   const money = (n: number) => shekels(Math.round(n), locale);
   const date = (d: string) =>
@@ -361,10 +363,7 @@ export function TrackersView() {
                         size="icon"
                         variant="ghost"
                         aria-label={t("delete", { name: x.name })}
-                        onClick={() => {
-                          if (window.confirm(t("confirmDelete", { name: x.name })))
-                            void save(trackers.filter((y) => y.id !== x.id));
-                        }}
+                        onClick={() => setDeleteTarget(x)}
                       >
                         <Trash2 aria-hidden />
                       </Button>
@@ -376,6 +375,15 @@ export function TrackersView() {
           </section>
         )
       )}
+      <ConfirmDialog
+        open={deleteTarget != null}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+        description={deleteTarget ? t("confirmDelete", { name: deleteTarget.name }) : ""}
+        destructive
+        onConfirm={() => {
+          if (deleteTarget) void save(trackers.filter((y) => y.id !== deleteTarget.id));
+        }}
+      />
     </div>
   );
 }

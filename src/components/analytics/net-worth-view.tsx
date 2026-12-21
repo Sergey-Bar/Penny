@@ -10,7 +10,7 @@ import { accountLabel } from "@/lib/i18n-data";
 import { formatCompactNumber, shekels, signedShekels } from "@/lib/money";
 import { motionReduced } from "@/lib/a11y-prefs";
 import { Segmented } from "@/components/ui/segmented";
-import { DataState } from "@/components/ui/data-state";
+import { QueryState } from "@/components/ui/data-state";
 import { GROUP_ICON } from "@/components/accounts/account-icons";
 
 const RANGES = { "6m": 6, "1y": 12, all: Infinity } as const;
@@ -24,8 +24,18 @@ export function NetWorthView() {
   const locale = useLocale();
   const [range, setRange] = useState<Range>("1y");
   const q = useQuery({ queryKey: ["assets"], queryFn: getAssets });
-  if (q.isError) return <DataState error onRetry={() => void q.refetch()} />;
-  if (!q.data) return <DataState loading />;
+  if (q.isError)
+    return (
+      <QueryState page error onRetry={() => void q.refetch()}>
+        {null}
+      </QueryState>
+    );
+  if (!q.data)
+    return (
+      <QueryState page loading>
+        {null}
+      </QueryState>
+    );
   const { totals, history, assets, privateLoans } = q.data;
   const since = new Date();
   since.setMonth(since.getMonth() - RANGES[range]);

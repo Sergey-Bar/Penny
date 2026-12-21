@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { ArrowRightLeft, Check, CheckCheck, X } from "lucide-react";
 import { CardShell } from "@/components/home/card-shell";
 import { IconButton } from "@/components/ui/icon-button";
-import { DataState } from "@/components/ui/data-state";
+import { QueryState } from "@/components/ui/data-state";
 import {
   approveTransactionCategory,
   getCategories,
@@ -218,8 +218,18 @@ export function ReviewInbox() {
     e.preventDefault();
   };
 
-  if (inbox.isError) return <DataState error onRetry={() => void inbox.refetch()} />;
-  if (inbox.isPending) return <DataState loading />;
+  if (inbox.isError)
+    return (
+      <QueryState page error onRetry={() => void inbox.refetch()}>
+        {null}
+      </QueryState>
+    );
+  if (inbox.isPending)
+    return (
+      <QueryState page loading>
+        {null}
+      </QueryState>
+    );
 
   if (rows.length === 0) {
     return (

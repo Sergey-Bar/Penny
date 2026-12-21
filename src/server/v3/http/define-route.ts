@@ -36,6 +36,11 @@ export interface DefineRouteConfig<TBody, TQuery, TParams, TResult> {
   params?: ZodType<TParams>;
   /** Defaults to true for non-GET methods with a workspace. Set false for non-idempotent writes. */
   idempotent?: boolean;
+  /**
+   * Set false for handlers that must run outside the workspace transaction (for example a full
+   * pg_restore that replaces the schema). Idempotency wrapping is disabled as well.
+   */
+  transaction?: boolean;
   /** Require Idempotency-Key even when the database client is a test double. */
   requireIdempotencyKey?: boolean;
   /** Health routes set false to answer their own database status when PostgreSQL is missing. */
@@ -182,7 +187,9 @@ export function defineRoute<
 
     let rawBody = "";
     let parsedBody: unknown = undefined;
-    if (mutating) {
+    const contentType = req.headers.get("content-type") ?? "";
+    const multipart = /^multipart\/form-data/i.test(contentType);
+    if (mutating && !multipart) {
       rawBody = await req.text().catch(() => "");
       if (rawBody.trim()) {
         try {
@@ -241,6 +248,7 @@ export function defineRoute<
       mutating &&
       workspaceMode === "required" &&
       config.idempotent !== false &&
+      config.transaction !== false &&
       hasTransaction &&
       config.requireIdempotencyKey !== false;
     if (idempotencyRequired && !idempotencyKey) {
@@ -252,6 +260,7 @@ export function defineRoute<
       mutating &&
       workspaceMode === "required" &&
       config.idempotent !== false &&
+      config.transaction !== false &&
       Boolean(idempotencyKey);
 
     const runHandler = async (client: SqlClient) => {
@@ -274,7 +283,7 @@ export function defineRoute<
     let response: Response;
     const signal = requestSignal(req);
     const withTx = runtime.withWorkspaceTransaction;
-    if (!hasTransaction || workspaceMode === "none" || !withTx) {
+    if (!hasTransaction || workspaceMode === "none" || !withTx || config.transaction === false) {
       response = await runHandler(clientForHandler);
     } else {
       const input = {

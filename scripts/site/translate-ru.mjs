@@ -317,9 +317,13 @@ function finish(html, rel, blocks) {
   out = out.replace("</head>", `${links}\n</head>`);
   out = out.replace(/("inLanguage"\s*:\s*)"en"/g, '$1"ru"');
   // Point the copied language switcher at the right trees and mark Russian as current.
-  const relHe = rel === "index.html" ? "../" : `../${rel}`;
-  const relEn = rel === "index.html" ? "../en/" : `../en/${rel}`;
-  const relRu = rel === "index.html" ? "./" : rel;
+  // Nested pages (calculators/<slug>.html) sit one directory deeper, so prefix one more "../".
+  const relDepth = rel.split("/").length;
+  const rootUp = "../".repeat(relDepth);
+  const base = rel.split("/").pop();
+  const relHe = rel === "index.html" ? "../" : `${rootUp}${rel}`;
+  const relEn = rel === "index.html" ? "../en/" : `${rootUp}en/${rel}`;
+  const relRu = rel === "index.html" ? "./" : base;
   for (const [lang, href] of [
     ["he", relHe],
     ["en", relEn],

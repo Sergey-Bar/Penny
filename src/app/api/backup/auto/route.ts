@@ -30,7 +30,13 @@ export const PATCH = handle("backup/auto", async (request: Request) => {
   const demoBlocked = demoWorkspaceBlockedResponse(getWorkspaceIdFromRequest(request));
   if (demoBlocked) return demoBlocked;
   try {
-    const body = await readJson(request);
+    const body = await readJson<{
+      enabled?: boolean;
+      frequency?: string;
+      dir?: string;
+      passphrase?: string;
+      secret?: string;
+    }>(request);
     // A backup holds the raw key, so choosing its passphrase or folder asks for the lock passphrase, like a download.
     if (body?.passphrase !== undefined || body?.dir !== undefined) {
       const refused = await lockReauth(body.secret);

@@ -19,6 +19,7 @@ interface LanStatus {
   restartable: boolean;
   urls: string[];
   platform: string;
+  installMode?: "docker" | "desktop" | "source" | "env";
 }
 
 /** The phone URL as a QR code, drawn locally as SVG squares. */
@@ -63,6 +64,26 @@ export function LanAccessCard() {
   });
   const s = status.data;
   const lockOff = s ? !s.lockEnabled : true;
+
+  if (s?.installMode === "docker") {
+    return (
+      <SettingCard title={t("lanTitle")} description={t("lanDescription")}>
+        <div className="space-y-3">
+          <p className="rounded-xl border border-status-heads-up/40 bg-status-heads-up/10 p-3 text-sm">
+            {t("lanDockerBody")}
+          </p>
+          <p className="text-sm text-muted-foreground">{t("lanDockerOverride")}</p>
+          <pre
+            dir="ltr"
+            className="overflow-x-auto rounded-xl bg-muted p-3 text-xs leading-relaxed"
+          >
+            <code>{t("lanDockerCommand")}</code>
+          </pre>
+          <p className="text-footnote text-muted-foreground">{t("lanDockerRemote")}</p>
+        </div>
+      </SettingCard>
+    );
+  }
 
   return (
     <SettingCard
@@ -114,9 +135,11 @@ export function LanAccessCard() {
                 ? "lanLockRequired"
                 : toggle.error.message === "remote_proxy_conflict"
                   ? "lanProxyConflict"
-                  : toggle.error.message === "wrong" || toggle.error.message === "wait"
-                    ? `lockError_${toggle.error.message}`
-                    : "lockError_failed",
+                  : toggle.error.message === "docker_port_mapping"
+                    ? "lanDockerNotUsed"
+                    : toggle.error.message === "wrong" || toggle.error.message === "wait"
+                      ? `lockError_${toggle.error.message}`
+                      : "lockError_failed",
             )}
           </p>
         )}

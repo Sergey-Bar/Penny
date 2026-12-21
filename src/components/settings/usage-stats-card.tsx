@@ -16,21 +16,21 @@ interface UsageState {
 }
 
 /** Settings > Privacy: the pseudonymous usage count, the notice, and a fresh random install ID. */
-export function UsageStatsCard() {
+export function UsageStatsCard({ basePath = "/api/usage" }: { basePath?: string } = {}) {
   const t = useTranslations("settings.privacy");
   const qc = useQueryClient();
   const q = useQuery({
-    queryKey: ["usage"],
-    queryFn: () => fetchJSON<UsageState>("/api/usage"),
+    queryKey: ["usage", basePath],
+    queryFn: () => fetchJSON<UsageState>(basePath),
   });
   const save = useMutation({
     mutationFn: (body: { enabled?: boolean; seen?: boolean; resetId?: boolean }) =>
-      fetchJSON<UsageState>("/api/usage", {
+      fetchJSON<UsageState>(basePath, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["usage"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["usage", basePath] }),
   });
 
   // Opening the card is the notice: once it is on screen, the first heartbeat may wait no longer.

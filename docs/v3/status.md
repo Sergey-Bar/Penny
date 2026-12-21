@@ -1,6 +1,6 @@
 # Penny v3.0 implementation status
 
-**Branch:** `main` · **Date:** 2026-12-15.
+**Branch:** `main` · **Date:** 2026-12-20.
 **Not a market GA:** v3.0.0 is published as the final self-hosted/PWA engineering release, and
 3.0.1-3.0.5 are published bug-fix patches. The tags are SSH-signed and GitHub-verified. External signing,
 penetration testing, legal review, native Russian review, real devices and beta evidence remain
@@ -102,6 +102,17 @@ open in `docs/qa/v3.0-release.md`.
   `trackers.ts` serve the wellbeing history and tag/account/payee tracker spend from PostgreSQL;
   `/api/v3/wellbeing` and `/api/v3/trackers/spend` are in policy/OpenAPI, and
   `tests/v3/summary-widgets.test.ts` proves parity.
+- **Legacy port (Tax rights):** `packages/db/src/repositories/tax.ts` serves the business report,
+  profile/mode settings, VAT estimate/deadlines/tasks, accountant package and FIFO tax lots, sales,
+  dividends and summary from PostgreSQL with audit rows; `/api/v3/business*`, `/api/v3/tax/*`,
+  `/v3/business` and `/v3/tax` are in policy/OpenAPI, and `tests/v3/tax-rights.test.ts` proves
+  SQLite-vs-Postgres parity, isolation and writes. The shared VAT/export logic lives in
+  `@penny/core/vat` and `src/lib/business-export.ts`, and the legacy register is now 241 files.
+- **Planning inputs on real data:** `/v3/planning` loads `GET /api/v3/planning/inputs` from
+  PostgreSQL (observed salary, business profit, rent, dividends, assets, tax lots and spending),
+  shows source and as-of per section, lists missing data, and saves explicit overrides with an
+  as-of date through `POST /api/v3/planning/overrides` and an audit row; `tests/v3/planning-inputs.test.ts`
+  and the planning component tests cover it.
 - **Legacy port (Transaction reads):** `packages/db/src/repositories/transaction-summary.ts` serves the
   transactions summary and merchant rows from PostgreSQL; `/api/v3/transactions/summary` and
   `/api/v3/transactions/merchants` are in policy/OpenAPI, and

@@ -16,3 +16,4 @@ export * from "./api/assets";
 export * from "./api/admin";
 export * from "./api/household";
 export * from "./api/misc";
+export * from "./api/v3-planning";

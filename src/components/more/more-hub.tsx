@@ -8,7 +8,7 @@ import { SuggestionsCard } from "@/components/home/suggestions-card";
 import { CalculatorTiles, NavRow, groupedList } from "@/components/more/calculators";
 import { Calculator, ChevronLeft, LayoutDashboard, LifeBuoy, Search, Sparkles } from "lucide-react";
 import { DailyTip } from "@/components/tips/tips";
-import { ALL_NAV_PAGES } from "@/components/layout/navigation-groups";
+import { ALL_NAV_PAGES } from "@/lib/navigation";
 
 const GROUP_ORDER = [
   "home",

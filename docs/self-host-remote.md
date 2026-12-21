@@ -31,7 +31,7 @@ often, so test one bank before committing. A 4 GB Pi is too small for the Docker
 
 ## 2. Disk encryption with LUKS (required)
 
-The database is plaintext SQLite. LUKS is the protection for a stolen or removed disk. Never run real
+The database is SQLCipher-encrypted, but its key file sits beside it; LUKS is still the protection for a stolen or removed disk. Never run real
 data on an unencrypted root.
 
 1. Install the OS with full-disk encryption, or convert the root volume before installing Penny. See

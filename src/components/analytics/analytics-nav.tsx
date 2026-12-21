@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { ALL_NAV_PAGES, NAVIGATION_GROUPS } from "@/components/layout/navigation-groups";
+import { ALL_NAV_PAGES, NAVIGATION_GROUPS } from "@/lib/navigation";
 
 // Reports first, then the tools that answer a question.
 const TOOLS = new Set(["ask", "calculators", "learn"]);

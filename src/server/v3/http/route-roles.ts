@@ -16,6 +16,14 @@ const ROUTE_ROLES: Record<string, Record<string, readonly WorkspaceRole[]>> = {
   "/api/v3/push/test": {
     POST: ["admin"],
   },
+  "/api/v3/usage": {
+    GET: ["admin", "editor", "viewer"],
+    PATCH: ["admin"],
+  },
+  "/api/v3/update": {
+    GET: ["admin", "editor", "viewer"],
+    PATCH: ["admin"],
+  },
   "/api/v3/health": {
     GET: ["admin", "editor", "viewer"],
   },
@@ -55,6 +63,13 @@ const ROUTE_ROLES: Record<string, Record<string, readonly WorkspaceRole[]>> = {
     GET: ["admin"],
   },
   "/api/v3/data/wipe": {
+    POST: ["admin"],
+  },
+  "/api/v3/backup": {
+    GET: ["admin"],
+    POST: ["admin"],
+  },
+  "/api/v3/backup/restore": {
     POST: ["admin"],
   },
   "/api/v3/devices": {
@@ -169,6 +184,40 @@ const ROUTE_ROLES: Record<string, Record<string, readonly WorkspaceRole[]>> = {
     POST: ["admin", "editor"],
   },
   "/api/v3/plan/budget": {
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/business": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/business/profile": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/business/vat": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/business/export": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/tax/lots": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/tax/sales": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/tax/dividends": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/tax/summary": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/planning/inputs": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/planning/overrides": {
     POST: ["admin", "editor"],
   },
   "/api/v3/health/ready": {

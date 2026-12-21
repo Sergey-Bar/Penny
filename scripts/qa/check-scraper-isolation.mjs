@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * SEC-03 gate: the bank scraper runs in a separate, limited process.
+ * SEC-03 gate: bank and pension scrapers run in separate, limited processes.
  *
- * The test covers the supervisor contract (success, failure, crash, timeout, output cap) and a real
- * import of the scraper graph through the loader, so the isolation cannot silently disappear.
+ * The tests cover the supervisor contract (success, failure, crash, timeout, output cap), the
+ * pension OTP/session bridge, and real imports of both scraper graphs through the loader, so the
+ * isolation cannot silently disappear.
  *
  *   npm run check:scraper-isolation
  */
@@ -14,8 +15,8 @@ const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const result = runVitestGate({
   root: ROOT,
   kind: "scraper-isolation",
-  file: "tests/scraper-isolation.test.ts",
-  minTests: 7,
+  file: ["tests/scraper-isolation.test.ts", "tests/pension-isolation.test.ts"],
+  minTests: 16,
   describe: "check:scraper-isolation",
 });
 

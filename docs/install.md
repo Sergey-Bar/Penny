@@ -24,8 +24,9 @@ The macOS DMGs have not passed a real-device smoke and are not notarized. If you
 says the app is damaged, run `xattr -cr /Applications/Penny.app` in Terminal and open it again.
 
 Data lives in `%APPDATA%\Penny\data` (Windows) or `~/Library/Application Support/Penny/data` (Mac).
-Windows downloads updates itself and asks to restart. macOS stays on source/Docker updates until the
-DMG is verified. Your data stays.
+The desktop app runs the v3 runtime with its own bundled PostgreSQL 17 cluster under that data folder.
+Windows downloads updates itself and asks to restart; automatic updates are Windows-only. macOS and
+Linux use manual downloads, and the macOS DMG is unsigned until a real-Mac smoke passes. Your data stays.
 
 ## Docker
 
@@ -61,6 +62,18 @@ or plain `docker compose up -d --build`.
 - **Statement files:** drop exports into `imports/` next to `docker-compose.yml`.
 - **Ollama on the host:** set `PENNY_ALLOW_REMOTE_OLLAMA=1` and use `http://host.docker.internal:11434`.
 - **Egress allowlist (optional):** `docker compose -f docker-compose.yml -f docker/egress/compose.yml up -d --build` lets the container reach only the hosts in `docker/egress/allowlist.txt`. See [security.md](security.md#12a-docker-egress-allowlist-optional-off-by-default).
+- **Runtime flavors:** the default Docker image and compose file remain v2.2 (SQLite). The v3 PostgreSQL
+  stack is the separate `deploy/v3/docker-compose.yml` (`migrate` + `bootstrap` + `app`, healthcheck on
+  `/api/health/ready`); see [v3 fresh install](v3/fresh-install.md). Source runs v2.2 unless `PENNY_V3=1`.
+  Self-host defaults to v2.2; `scripts/self-host/install.sh --backend v3` wires the PostgreSQL stack and
+  keeps `PENNY_BACKEND_V2=off` as the rollback flag (rerun with `--backend v2` to return).
+- **Phone/LAN and PWA:** Docker publishes on `127.0.0.1` by default. The in-app LAN toggle does not
+  change Docker's published port; set `PENNY_BIND_IP=0.0.0.0` (and keep the app lock on) only for
+  deliberate LAN access. Installing the PWA, its offline shell and push notifications require HTTPS
+  (localhost, Tailscale Serve or Cloudflare Tunnel); plain HTTP on the home network shows an explanation
+  instead of an install button.
+- **Backups:** v2.2 backups are encrypted `.pennybak` files. v3 backups from `/v3/data` are
+  passphrase-encrypted `.pennyv3` files stored in `data/backups/v3`; the formats are not interchangeable.
 
 ## Always-on home server with Tailscale
 

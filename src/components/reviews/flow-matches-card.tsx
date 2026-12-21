@@ -9,6 +9,8 @@ import { cancelFlowMatch, getFlowMatches } from "@/lib/api";
 import { formatDate } from "@/lib/formatters";
 import { shekels } from "@/lib/money";
 import type { MatchKind } from "@/lib/flow-matches";
+import { useState } from "react";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 const KIND_KEY: Record<MatchKind, string> = {
   transfer: "kindTransfer",
@@ -26,6 +28,7 @@ export function FlowMatchesCard() {
   const locale = useLocale();
   const queryClient = useQueryClient();
   const matches = useQuery({ queryKey: ["flow-matches"], queryFn: getFlowMatches });
+  const [cancelId, setCancelId] = useState<number | null>(null);
 
   const undo = useMutation({
     mutationFn: cancelFlowMatch,
@@ -65,15 +68,22 @@ export function FlowMatchesCard() {
                 variant="outline"
                 className="mt-2 h-9"
                 disabled={undo.isPending}
-                onClick={() => {
-                  if (window.confirm(t("cancelConfirm"))) undo.mutate(m.id);
-                }}
+                onClick={() => setCancelId(m.id)}
               >
                 {t("cancel")}
               </Button>
             </li>
           ))}
         </ul>
+        <ConfirmDialog
+          open={cancelId != null}
+          onOpenChange={(open) => !open && setCancelId(null)}
+          description={t("cancelConfirm")}
+          destructive
+          onConfirm={() => {
+            if (cancelId != null) undo.mutate(cancelId);
+          }}
+        />
       </CardContent>
     </Card>
   );

@@ -6,7 +6,7 @@ previews:
 
 services:
   - type: web
-    name: penny-demo
+    name: penny-finance-demo
     runtime: image
     image:
       # Forked? Replace sergey-bar with your GitHub owner/user; the release workflow

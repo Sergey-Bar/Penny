@@ -369,6 +369,39 @@ test("calculators open on a grid, deep-link to one panel and filter from search"
   await expect(page).not.toHaveURL(/#budget$/);
 });
 
+test("canonical calculator pages wear the shared site chrome and language links", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/en/calculators/mortgage.html");
+  await expect(page.locator("header.nav")).toBeVisible();
+  await expect(page.locator("footer .foot-cols")).toBeVisible();
+  await expect(page.locator('main#main [data-calculator="mortgage"]')).toHaveCount(1);
+  const hrefs = await page
+    .locator("header .nav-prefs .lang-switch a[data-lang]")
+    .evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
+  expect(hrefs).toHaveLength(3);
+  for (const href of hrefs) {
+    const res = await request.get(href);
+    expect(res.status(), href).toBe(200);
+  }
+});
+
+test("homepage hero stats fit inside their card on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["index.html", "en/index.html", "ru/index.html"]) {
+    await page.goto(`/${path}`);
+    const overflow = await page.locator(".hero-stats").evaluate((stats) => {
+      const box = stats.getBoundingClientRect();
+      return [...stats.children].some((child) => {
+        const item = child.getBoundingClientRect();
+        return item.left < box.left - 1 || item.right > box.right + 1;
+      });
+    });
+    expect(overflow, path).toBe(false);
+  }
+});
+
 test("What's new switches versions, deep-links by hash and supports the keyboard", async ({
   page,
 }) => {

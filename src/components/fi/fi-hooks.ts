@@ -49,7 +49,7 @@ export function useStored<T>(key: string, initial: T): [T, (v: T) => void] {
     } catch {
       // Storage is blocked or full: only a remembered preference is lost.
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the storage key changes; initial is a fallback shape
   }, [key]);
   return [
     value,

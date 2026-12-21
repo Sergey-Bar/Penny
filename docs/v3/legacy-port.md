@@ -1,6 +1,6 @@
 # Legacy port register
 
-**Status:** live · **Re-baselined:** 2026-12-17 · **Baseline:** 245 files · **Register:** `docs/v3/legacy-port.json` · **Gate:** `npm run check:legacy-port`
+**Status:** live · **Re-baselined:** 2026-12-20 · **Baseline:** 241 files · **Register:** `docs/v3/legacy-port.json` · **Gate:** `npm run check:legacy-port`
 
 The v2.2 SQLite layer (`@/server/db` and its submodules) is the rollback runtime, not a v3
 dependency. This register is the one allowlist of source files that may still import it. It is
@@ -56,7 +56,7 @@ that are retired with the runtime rather than ported screen by screen.
 | documents                     |            4 | pending |
 | pension-insurance-investments |           21 | pending |
 | household                     |           11 | pending |
-| tax-rights                    |            5 | pending |
+| tax-rights                    |            4 | ported  |
 | ai-mcp                        |           17 | pending |
 | platform-support              |           48 | pending |
 | **Total**                     |      **245** |         |

@@ -1,0 +1,11 @@
+services:
+  app:
+    environment:
+      # Tailscale Serve identity mode (same contract as the v2.2 self-host profile).
+      PENNY_REMOTE_ACCESS: ${PENNY_REMOTE_ACCESS:-proxy}
+      PENNY_REMOTE_HOST: ${PENNY_REMOTE_HOST:?PENNY_REMOTE_HOST must be a *.ts.net MagicDNS name}
+      PENNY_REMOTE_USERS: ${PENNY_REMOTE_USERS:?PENNY_REMOTE_USERS must list at least one email}
+      TZ: ${TZ:-Asia/Jerusalem}
+    volumes:
+      # Owned by UID 1000 (the container's node user), mode 0700.
+      - ./backups:/backups

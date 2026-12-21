@@ -50,4 +50,60 @@ describe("RemoteAccessCard", () => {
     await screen.findByText("remoteAccess.title");
     await expectNoSeriousA11yViolations(container);
   });
+
+  it("maps every server error code to localized, actionable copy on save", async () => {
+    const codes: [string, string][] = [
+      ["lock_required", "remoteAccess.lockRequired"],
+      ["lan_enabled", "remoteAccess.errorLanEnabled"],
+      ["host_required", "remoteAccess.errorHostRequired"],
+      ["users_required", "remoteAccess.usersRequired"],
+      ["local_host", "remoteAccess.errorLocalHost"],
+      ["bad_mode", "remoteAccess.errorBadMode"],
+      ["remote_proxy_conflict", "remoteAccess.errorProxyConflict"],
+      ["wrong", "remoteAccess.errorLock_wrong"],
+      ["wait", "remoteAccess.errorLock_wait"],
+      ["something_else", "remoteAccess.errorFailed"],
+    ];
+    for (const [code, copyKey] of codes) {
+      stubFetch((_input, init) => {
+        if (init?.method === "PUT") return jsonResponse({ error: code, code }, 409);
+        return jsonResponse({ ...proxyStatus, mode: "off", lockEnabled: true });
+      });
+      const view = renderWithQuery(<RemoteAccessCard />);
+      await screen.findByText("remoteAccess.title");
+      await userEvent.selectOptions(screen.getByLabelText("remoteAccess.mode"), "proxy");
+      const host = screen.getByLabelText("remoteAccess.host");
+      await userEvent.clear(host);
+      await userEvent.type(host, "penny.tailnet.ts.net");
+      await userEvent.type(screen.getByLabelText("remoteAccess.users"), ", owner@example.com");
+      const secret = screen.queryByLabelText("settings.privacy.lockCurrent");
+      if (secret) await userEvent.type(secret, "1234");
+      await userEvent.click(screen.getByRole("button", { name: "remoteAccess.save" }));
+      expect(await screen.findByText(copyKey), code).toBeInTheDocument();
+      view.unmount();
+    }
+  });
+
+  it("surfaces the real DELETE failure instead of always claiming the lock is required", async () => {
+    stubFetch((_input, init) => {
+      if (init?.method === "DELETE")
+        return jsonResponse({ error: "lan_enabled", code: "lan_enabled" }, 409);
+      return jsonResponse(proxyStatus);
+    });
+    renderWithQuery(<RemoteAccessCard />);
+    await screen.findByText("remoteAccess.title");
+    await userEvent.click(screen.getByRole("button", { name: "remoteAccess.disable" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("remoteAccess.errorLanEnabled");
+    expect(alert).not.toHaveTextContent("remoteAccess.lockRequired");
+  });
+
+  it("disables Save while the app lock is off and a remote mode is selected", async () => {
+    stubFetch(() => jsonResponse({ ...proxyStatus, mode: "off", lockEnabled: false }));
+    renderWithQuery(<RemoteAccessCard />);
+    await screen.findByText("remoteAccess.title");
+    await userEvent.selectOptions(screen.getByLabelText("remoteAccess.mode"), "proxy");
+    expect(screen.getByRole("button", { name: "remoteAccess.save" })).toBeDisabled();
+    expect(screen.getAllByRole("alert").length).toBeGreaterThan(0);
+  });
 });

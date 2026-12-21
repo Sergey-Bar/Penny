@@ -19,8 +19,15 @@ export function allowedMemberRoute(
   if (/^\/api\/v3(\/|$)/.test(path)) {
     if (path === "/api/v3/health") return true;
     // Whole-workspace export and wipe, diagnostics, sync tokens, test pushes and install-wide
-    // settings stay with admins, as their v1 versions do.
-    if (/^\/api\/v3\/(data|diagnostics|devices|metrics|push\/test)(\/|$)/.test(path)) return false;
+    // settings stay with admins, as their v1 versions do. Reading the install-wide switches is
+    // allowed for every member; changing them is admin-only.
+    if (/^\/api\/v3\/(usage|update)$/.test(path) && method === "GET") return true;
+    if (
+      /^\/api\/v3\/(data|diagnostics|devices|metrics|push\/test|backup|usage|update)(\/|$)/.test(
+        path,
+      )
+    )
+      return false;
     if (path === "/api/v3/settings" && method !== "GET") return false;
     return method === "GET" || role === "editor";
   }

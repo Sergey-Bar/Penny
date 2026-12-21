@@ -2,6 +2,23 @@
 
 All notable changes to Penny. Versions follow [Semantic Versioning](https://semver.org/); dates are Israel time.
 
+## [Unreleased]
+
+**v3 usability and operations polish.**
+
+- The v3 runtime renders its own responsive shell (`/v3/settings` included) without mounting the legacy sidebar, top bar or SQLite queries; `/setup` redirects to `/v3` in a v3 process.
+- `/v3/data` now creates passphrase-encrypted PostgreSQL backups (`.pennyv3`) under `data/backups/v3`, restores uploads after a pre-restore safety dump, requires app-lock reauth, and shows a localized admin-only page to non-admin roles.
+- Added `/v3/import` (CSV statement import + v2.2 ETL instructions) and `/v3/pair` (QR/link device pairing token), localized sync conflict labels and dates.
+- Health checks: Docker healthchecks, desktop startup and self-host scripts use `/api/health/ready`, which now verifies the v3 schema version; `/v3` shows a classified setup screen (not configured / transient / migrations incomplete).
+- Desktop shell keeps a stable persisted port, localizes startup/dialogs in Hebrew/English/Russian, shows staged startup with retry/log/quit, and treats a locked `/api/update` as retry later.
+- PWA: runtime manifest (`/v3` start URL, locale-aware lang/dir), versioned offline cache with localized offline shell and queued-mutation status, and a smarter install prompt.
+- Russian API/error wording and `uiLang` support; Planning Lab defers the 5,000-path Monte Carlo recomputation while typing.
+- Navigation now has one source (`src/lib/navigation.ts`) for the sidebar, command palette, `/more`, page wheel and mobile dock; the legacy navigation shim and four unreferenced components were removed, and `DataState` was unified into `QueryState`.
+- All 13 browser `window.confirm`/`window.prompt` flows use the branded, accessible `ConfirmDialog`/`PromptDialog`; dialog and sheet transitions share Base UI animation attributes, and sheets scroll internally with a sticky footer on mobile.
+- Pension scrapers run in an isolated child process with a minimal environment, stdin credentials, heap/wall-clock/output caps, process-tree kill and an OTP/session bridge (`tests/pension-isolation.test.ts`); SQLCipher and scraper-isolation security docs now match the implementation.
+- The tax-rights domain is ported to PostgreSQL (`packages/db/src/repositories/tax.ts`, `/api/v3/business*`, `/api/v3/tax/*`, `/v3/business`, `/v3/tax`) with parity/isolation tests; the legacy register is 241 files.
+- Planning inputs load from PostgreSQL (`/api/v3/planning/inputs`, `/api/v3/planning/overrides`), show source and as-of per section, list missing data, and save audited manual overrides with an as-of date.
+
 ## [3.1.0] - 2026-12-18
 
 **Legacy port (v3.1).** The first eight v2.2 domains now read and write PostgreSQL through `@penny/db` with workspace RLS, audit and SQLite-vs-Postgres parity: Recap, Planned, Rules, Categories, Preferences, Payees, Currencies and Settings. `npm run check:legacy-port` keeps the remaining 212 files in a shrink-only register, so the v2.2 app stays the rollback runtime until the next slices land.

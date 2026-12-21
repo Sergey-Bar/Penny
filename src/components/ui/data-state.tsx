@@ -23,12 +23,17 @@ export interface QueryStateProps {
   staleLabel?: ReactNode;
   /** Drop the border/padding when the caller already provides a card. */
   bare?: boolean;
-  children: ReactNode;
+  /** Full-page section layout with an icon, heading, explanation and the connect link. */
+  page?: boolean;
+  /** In page mode, the empty message describes an empty period rather than a fresh household. */
+  period?: boolean;
+  children?: ReactNode;
 }
 
 /**
  * The one loading/empty/error branch for a query. Loading is a skeleton, error is an alert with a
- * retry, empty is a labelled status, and only a ready result renders children.
+ * retry, empty is a labelled status, and only a ready result renders children. Page mode renders
+ * the larger heading/explanation/connect section used by product pages.
  */
 export function QueryState({
   loading = false,
@@ -40,10 +45,46 @@ export function QueryState({
   stale = false,
   staleLabel,
   bare = false,
+  page = false,
+  period = false,
   children,
 }: QueryStateProps) {
   const t = useTranslations("dataState");
   const className = bare ? "" : "rounded-xl border border-border bg-card p-4";
+  if (page) {
+    return (
+      <section
+        className="rounded-2xl border border-border/60 bg-card px-6 py-10 sm:px-10"
+        aria-busy={loading}
+      >
+        <Wallet className="mb-5 size-7 text-muted-foreground" aria-hidden />
+        <h2 className="text-xl font-semibold" role={error ? "alert" : "status"}>
+          {t(loading ? "loading" : error ? "error" : period ? "periodTitle" : "title")}
+        </h2>
+        {!loading && (
+          <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground">
+            {t(error ? "errorHint" : period ? "periodHint" : "hint")}
+          </p>
+        )}
+        {error && onRetry ? (
+          <Button size="lg" onClick={onRetry} className="mt-6">
+            {t("retry")}
+          </Button>
+        ) : (
+          !loading &&
+          !error && (
+            <Link
+              href="/settings/connections"
+              className={buttonVariants({ size: "lg", className: "mt-6" })}
+            >
+              {t("connect")}
+              <Forward />
+            </Link>
+          )
+        )}
+      </section>
+    );
+  }
   if (loading)
     return (
       <div role="status" aria-busy="true" aria-label={t("loading")} className="space-y-2">
@@ -95,49 +136,4 @@ export function QueryState({
       </div>
     );
   return <>{children}</>;
-}
-export function DataState({
-  error = false,
-  loading = false,
-  onRetry,
-  period = false,
-}: {
-  error?: boolean;
-  loading?: boolean;
-  onRetry?: () => void;
-  period?: boolean;
-}) {
-  const t = useTranslations("dataState");
-  return (
-    <section
-      className="rounded-2xl border border-border/60 bg-card px-6 py-10 sm:px-10"
-      aria-busy={loading}
-    >
-      <Wallet className="mb-5 size-7 text-muted-foreground" aria-hidden />
-      <h2 className="text-xl font-semibold" role={error ? "alert" : "status"}>
-        {t(loading ? "loading" : error ? "error" : period ? "periodTitle" : "title")}
-      </h2>
-      {!loading && (
-        <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground">
-          {t(error ? "errorHint" : period ? "periodHint" : "hint")}
-        </p>
-      )}
-      {error && onRetry ? (
-        <Button size="lg" onClick={onRetry} className="mt-6">
-          {t("retry")}
-        </Button>
-      ) : (
-        !loading &&
-        !error && (
-          <Link
-            href="/settings/connections"
-            className={buttonVariants({ size: "lg", className: "mt-6" })}
-          >
-            {t("connect")}
-            <Forward />
-          </Link>
-        )
-      )}
-    </section>
-  );
 }

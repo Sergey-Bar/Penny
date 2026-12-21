@@ -21,6 +21,7 @@ export const GET = handle("demo", async (request: Request) => {
   return NextResponse.json({
     available: available(),
     active,
+    readOnly: isReadOnlyDemo(),
     workspaceId: active ? workspaceId : null,
     profiles: active ? listProfiles().filter((profile) => profile.workspaceId === workspaceId) : [],
   });

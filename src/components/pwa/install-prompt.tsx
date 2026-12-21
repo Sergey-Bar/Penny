@@ -22,7 +22,21 @@ function isStandalone(): boolean {
 
 function isIos(): boolean {
   if (typeof navigator === "undefined") return false;
-  return /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const ua = navigator.userAgent;
+  if (/iphone|ipad|ipod/i.test(ua)) return true;
+  // iPadOS reports a desktop Safari user agent but has touch.
+  return /macintosh/i.test(ua) && (navigator.maxTouchPoints ?? 0) > 1;
+}
+
+function isIosNonSafari(): boolean {
+  if (typeof navigator === "undefined") return false;
+  // Chrome, Firefox, Edge and Opera on iOS cannot install to the home screen.
+  return /CriOS|FxiOS|EdgiOS|OPiOS/i.test(navigator.userAgent);
+}
+
+function isDesktopShell(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return /Electron\//i.test(navigator.userAgent);
 }
 
 function wasDismissed(): boolean {
@@ -50,19 +64,32 @@ export function InstallPrompt() {
   const [event, setEvent] = useState<InstallEvent | null>(null);
   const [visible, setVisible] = useState(false);
   const ios = isIos();
+  const insecure = typeof window !== "undefined" && window.isSecureContext === false;
 
   useEffect(() => {
-    if (isStandalone() || wasDismissed()) return;
+    if (isStandalone() || wasDismissed() || isDesktopShell()) return;
     const handler = (installEvent: Event) => {
       installEvent.preventDefault();
       setEvent(installEvent as InstallEvent);
       setVisible(true);
     };
+    const installed = () => {
+      rememberDismissal();
+      setVisible(false);
+      setEvent(null);
+    };
     window.addEventListener("beforeinstallprompt", handler);
-    // iOS has no event; show after the first paint so it never blocks content.
-    const timer = isIos() ? window.setTimeout(() => setVisible(true), 1200) : undefined;
+    window.addEventListener("appinstalled", installed);
+    // iOS Safari has no event; show after the first paint so it never blocks content. Other iOS
+    // browsers cannot install, so they get no misleading instruction. Plain HTTP on the home
+    // network (phone LAN) is not a secure context: install, offline shell and push cannot work
+    // there, so explain the HTTPS requirement instead of showing an Install button.
+    const insecureNow = window.isSecureContext === false;
+    const needsTimer = (isIos() && !isIosNonSafari()) || insecureNow;
+    const timer = needsTimer ? window.setTimeout(() => setVisible(true), 1200) : undefined;
     return () => {
       window.removeEventListener("beforeinstallprompt", handler);
+      window.removeEventListener("appinstalled", installed);
       if (timer) window.clearTimeout(timer);
     };
   }, []);
@@ -89,10 +116,14 @@ export function InstallPrompt() {
           )}
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-sm font-semibold">{ios ? t("iosTitle") : t("title")}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{ios ? t("iosBody") : t("body")}</p>
+          <h2 className="text-sm font-semibold">
+            {insecure ? t("httpsTitle") : ios ? t("iosTitle") : t("title")}
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {insecure ? t("httpsBody") : ios ? t("iosBody") : t("body")}
+          </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {ios ? (
+            {insecure || ios ? (
               <Button size="sm" onClick={dismiss}>
                 {t("gotIt")}
               </Button>

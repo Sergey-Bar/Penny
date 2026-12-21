@@ -1,6 +1,6 @@
 # Penny v3 finance depth
 
-**Status:** implemented slice · **Date:** 2026-12-13 · **UI:** `/v3/planning`
+**Status:** planning inputs connected · **Date:** 2026-12-20 · **UI:** `/v3/planning`
 
 This slice adds the missing planning engines as pure `@penny/core` modules, one registry for
 feature flags, Penny Glass tokens, and a user-facing planning page. It is an estimate engine, not a
@@ -18,10 +18,15 @@ tax return or investment advice.
 | Penny Glass      | `packages/design/src/glass.ts`         | Light/dark translucent surfaces, a solid fallback that is always painted first, CSS variables and a contrast-tested text color.                                                                                                          |
 | Feature flags    | `src/lib/feature-flag-registry.ts`     | 15 named gates with env names, defaults, owner and gate description; the server resolves workspace → env → default.                                                                                                                      |
 
-The UI at `/v3/planning` uses those modules directly in the browser. It has no API route, no upload
-and no server call for the numbers. Russian copy is included for the new planning, daily and share
-surfaces, but it is not natively reviewed; the rest of the Russian locale still falls back to
-English until the review line in `docs/qa/v3.0-release.md` clears.
+The UI at `/v3/planning` loads the workspace inputs from `GET /api/v3/planning/inputs`
+(`packages/db/src/repositories/planning-inputs.ts`). Values come from the Postgres ledger, assets,
+tax ledger and business report when present, and each section shows its source and as-of date.
+Manual edits are saved with `POST /api/v3/planning/overrides` as explicit overrides with an as-of
+date and one audit row (`planning.overrides.update`); missing data is listed instead of being
+filled with a silent household-free default. The pure `@penny/core` engines still run in the
+browser on those inputs. Russian copy is included for the new planning, daily and share surfaces,
+but it is not natively reviewed; the rest of the Russian locale still falls back to English until
+the review line in `docs/qa/v3.0-release.md` clears.
 
 ## Sources
 
@@ -43,7 +48,8 @@ npm run build
 
 ## Deliberately not claimed
 
-- No tax-return generation, withholding reconciliation or document upload.
-- No pension-provider import; balances and deposits are inputs.
+- No tax-return generation or filing; withholding reconciliation and tax-document import are
+  separate gaps.
+- No pension-provider import in this slice; balances and deposits come from assets or overrides.
 - No stochastic guarantee, no "expected return" promise and no individualized advice.
 - No Open Banking provider, native shell, signed installer or external audit in this slice.
