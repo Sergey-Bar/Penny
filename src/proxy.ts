@@ -57,7 +57,12 @@ export function proxy(request: NextRequest) {
   const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
   const pathname = request.nextUrl.pathname;
   const nonce = crypto.randomUUID().replace(/-/g, "");
-  const csp = contentSecurityPolicy(nonce, pathname === "/_global-error");
+  // Static fallback pages (global-error and the cached offline shell) are plain HTML with a
+  // fixed external script and no per-request nonce, so they use the legacy inline policy.
+  const csp = contentSecurityPolicy(
+    nonce,
+    pathname === "/_global-error" || pathname === "/offline.html",
+  );
   const requestHeaders = new Headers(request.headers);
   // Only the proxy names the signed-in user; a client-sent value would be trusted as the audit actor.
   requestHeaders.delete("x-penny-user");

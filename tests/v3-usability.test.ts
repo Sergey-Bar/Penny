@@ -11,6 +11,7 @@ import {
   encryptV3Backup,
   listV3Backups,
   resolveV3BackupPath,
+  restoreV3Backup,
   validatePassphrase,
   verifyV3Backup,
 } from "@/server/v3/backup";
@@ -237,6 +238,89 @@ describe("v3 backup container", () => {
     await encryptV3Backup(source, encrypted, "long-enough");
     const result = await verifyV3Backup(encrypted, "long-enough", { binDir: bin });
     expect(result).toMatchObject({ ok: false, code: "invalid_backup" });
+  });
+
+  it("runs create, verify and restore against fake pg_dump/pg_restore tools", async () => {
+    if (process.platform === "win32") return;
+    const dir = tempDir();
+    const bin = path.join(dir, "bin");
+    fs.mkdirSync(bin, { recursive: true });
+    const pgDump = path.join(bin, "pg_dump");
+    const pgRestore = path.join(bin, "pg_restore");
+    fs.writeFileSync(
+      pgDump,
+      `#!/bin/sh
+out=""
+prev=""
+for a in "$@"; do
+  if [ "$prev" = "-f" ]; then out="$a"; fi
+  prev="$a"
+done
+printf 'PGDMP-fake-dump' > "$out"
+exit 0
+`,
+      { mode: 0o755 },
+    );
+    fs.writeFileSync(
+      pgRestore,
+      `#!/bin/sh
+if [ "$1" = "--list" ]; then
+  printf ';\\n1; 0 0 TABLE public accounts owner\\n2; 0 0 TABLE public transactions owner\\n'
+  exit 0
+fi
+exit 0
+`,
+      { mode: 0o755 },
+    );
+    fs.chmodSync(pgDump, 0o755);
+    fs.chmodSync(pgRestore, 0o755);
+
+    const calls: string[] = [];
+    const client = {
+      get: async () => {
+        calls.push("get");
+        return { id: "9" };
+      },
+      query: async (sql: string) => {
+        calls.push(sql.trim().split(/\s+/)[0]);
+        return undefined;
+      },
+    };
+    const backupDir = path.join(dir, "backups");
+    const created = await createV3Backup({
+      connectionString: "postgres://owner:secret@127.0.0.1:5432/penny",
+      passphrase: "long-enough",
+      backupDir,
+      binDir: bin,
+      client: client as never,
+    });
+    expect(created.manifest).toMatchObject({
+      format: "penny-v3-postgres-backup",
+      version: 3,
+      database: "postgresql",
+      encrypted: true,
+    });
+    expect(fs.existsSync(created.filePath)).toBe(true);
+    expect(fs.existsSync(created.manifestPath)).toBe(true);
+    expect(calls).toContain("get");
+    expect(calls).toContain("UPDATE");
+
+    const verified = await verifyV3Backup(created.filePath, "long-enough", { binDir: bin });
+    expect(verified).toEqual({ ok: true, archiveEntries: 2 });
+
+    let beforeRestoreCalls = 0;
+    const restored = await restoreV3Backup({
+      filePath: created.filePath,
+      passphrase: "long-enough",
+      connectionString: "postgres://owner@127.0.0.1:5432/penny",
+      binDir: bin,
+      beforeRestore: () => {
+        beforeRestoreCalls += 1;
+      },
+    });
+    expect(restored).toMatchObject({ ok: true, archiveEntries: 2 });
+    expect(restored.restoredAt).toEqual(expect.any(String));
+    expect(beforeRestoreCalls).toBe(1);
   });
 
   it("rejects when the encrypted target cannot be written", async () => {

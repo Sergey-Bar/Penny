@@ -74,6 +74,17 @@ describe("pension scraper isolation", () => {
     expect(result.errorMessage).toContain("did not return a result");
   });
 
+  it("fails when the worker returns an empty result", async () => {
+    const result = await scrapePensionIsolated(job("empty"));
+    expect(result.success).toBe(false);
+    expect(result.errorMessage).toContain("returned an empty result");
+  });
+
+  it("reports a missing worker during the probe instead of spawning it", async () => {
+    process.env.PENNY_PENSION_WORKER = path.join(process.cwd(), "missing-pension-worker.mjs");
+    expect(await probePensionWorker()).toBe(false);
+  });
+
   it("kills a hung worker at the wall clock", async () => {
     const started = Date.now();
     const result = await scrapePensionIsolated(job("hang"), { timeoutMs: 500 });

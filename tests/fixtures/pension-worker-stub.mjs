@@ -65,6 +65,10 @@ async function run(job) {
     write(RESULT, { ok: false, error: `stub failure ${job.credentials?.password ?? ""}` });
     return;
   }
+  if (job.fundId === "empty") {
+    write(RESULT, { ok: true });
+    return;
+  }
   event("progress", { message: `start:${process.env.PENNY_TEST_SECRET ?? "clean"}` });
   const cookies = await request("session.load", { connectionId: job.connectionId });
   const code = await request("otp");
