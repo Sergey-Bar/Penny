@@ -185,7 +185,7 @@ const PAGES = [
           },
           {
             q: "רוצה לייצא או למחוק",
-            a: "בהגדרות → נתונים אפשר לייצא CSV, XLSX, JSON, OFX, נתוני Pip וגיבוי מוצפן מלא. אפשר למחוק תנועה בודדת, לרוקן את הסל, להסיר חיבור בנק, למחוק מרחב עבודה או לבחור „מחיקת כל הנתונים”. מחיקה מלאה מוחקת את מסד הנתונים, המפתחות, היומנים והקבצים בתיקיית הנתונים; גיבויים חיצוניים שהעתקתם למקום אחר נשארים באחריותכם.",
+            a: "בהגדרות → נתונים אפשר לייצא CSV, XLSX, JSON, OFX וגיבוי מוצפן מלא. אפשר למחוק תנועה בודדת, לרוקן את הסל, להסיר חיבור בנק, למחוק מרחב עבודה או לבחור „מחיקת כל הנתונים”. מחיקה מלאה מוחקת את מסד הנתונים, המפתחות, היומנים והקבצים בתיקיית הנתונים; גיבויים חיצוניים שהעתקתם למקום אחר נשארים באחריותכם.",
           },
           {
             q: "רוצה גיבוי מחוץ למחשב",
@@ -469,7 +469,7 @@ const PAGES = [
           },
           {
             q: "I want to export or delete",
-            a: "In Settings → Data you can export CSV, XLSX, JSON, OFX, Pip data and a full encrypted backup. You can delete one transaction, empty the trash, remove a bank connection, delete a workspace or choose Delete everything. A full wipe removes the database, keys, logs and files in the data folder; external backups you copied elsewhere remain yours to delete.",
+            a: "In Settings → Data you can export CSV, XLSX, JSON, OFX and a full encrypted backup. You can delete one transaction, empty the trash, remove a bank connection, delete a workspace or choose Delete everything. A full wipe removes the database, keys, logs and files in the data folder; external backups you copied elsewhere remain yours to delete.",
           },
           {
             q: "I want a backup off the computer",
@@ -764,7 +764,7 @@ const PAGES = [
           },
           {
             q: "Хочу экспортировать или удалить",
-            a: "В «Настройки → Данные» можно экспортировать CSV, XLSX, JSON, OFX, данные Pip и полную зашифрованную копию. Можно удалить одну транзакцию, очистить корзину, убрать подключение банка, удалить рабочее пространство или выбрать «Удалить все данные». Полная очистка удаляет базу, ключи, журналы и файлы в папке данных; внешние копии, которые вы сохранили в другом месте, остаются на вашей ответственности.",
+            a: "В «Настройки → Данные» можно экспортировать CSV, XLSX, JSON, OFX и полную зашифрованную копию. Можно удалить одну транзакцию, очистить корзину, убрать подключение банка, удалить рабочее пространство или выбрать «Удалить все данные». Полная очистка удаляет базу, ключи, журналы и файлы в папке данных; внешние копии, которые вы сохранили в другом месте, остаются на вашей ответственности.",
           },
           {
             q: "Хочу резервную копию вне компьютера",

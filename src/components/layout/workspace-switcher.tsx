@@ -10,7 +10,9 @@ import {
   ChevronsUpDown,
   LifeBuoy,
   Lock,
+  MessagesSquare,
   RefreshCw,
+  Send,
   Settings,
   Users,
 } from "lucide-react";
@@ -19,9 +21,11 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { COMMUNITY_LINKS } from "@/lib/community";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { listProfiles } from "@/lib/api";
 import {
@@ -193,6 +197,28 @@ export function WorkspaceSwitcher({
             <DropdownMenuItem onClick={() => router.push("/help")} className="gap-2">
               <LifeBuoy className="size-4" />
               {tm("help")}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel className="px-1.5 text-xs font-medium text-muted-foreground">
+              {tm("community")}
+            </DropdownMenuLabel>
+            <DropdownMenuItem
+              className="gap-2"
+              render={
+                <a href={COMMUNITY_LINKS.telegram} target="_blank" rel="noopener noreferrer" />
+              }
+            >
+              <Send className="size-4" />
+              {tm("telegram")}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="gap-2"
+              render={
+                <a href={COMMUNITY_LINKS.discord} target="_blank" rel="noopener noreferrer" />
+              }
+            >
+              <MessagesSquare className="size-4" />
+              {tm("discord")}
             </DropdownMenuItem>
             {onLock && (
               <>

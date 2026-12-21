@@ -14,10 +14,10 @@ by hand. `npm run check:v3:inventory` fails when the committed copy is stale.
 | Views | 4 |
 | Triggers | 8 |
 | Indexes | 139 |
-| API route files | 335 |
-| API methods | DELETE 73 · GET 237 · PATCH 35 · POST 166 · PUT 29 |
-| Pages | 137 |
-| Thin redirect pages | 9 |
+| API route files | 341 |
+| API methods | DELETE 73 · GET 239 · PATCH 36 · POST 171 · PUT 29 |
+| Pages | 139 |
+| Thin redirect pages | 14 |
 | Navigation hrefs | 52 |
 
 The plan's planning baseline named 130 migrations, 73 screens and 85 APIs. The repository is the source
@@ -375,7 +375,7 @@ routes that expose more than one method.
 | `/api/trash` | 1 |
 | `/api/update` | 1 |
 | `/api/usage` | 2 |
-| `/api/v3` | 122 |
+| `/api/v3` | 128 |
 | `/api/vault` | 2 |
 | `/api/wellbeing` | 1 |
 | `/api/workspaces` | 3 |
@@ -614,6 +614,9 @@ routes that expose more than one method.
 | `/api/v3/devices` | GET, POST |
 | `/api/v3/devices/[id]` | DELETE |
 | `/api/v3/diagnostics` | GET |
+| `/api/v3/documents/[id]/apply` | POST |
+| `/api/v3/documents/[id]/match` | POST |
+| `/api/v3/documents/status` | GET |
 | `/api/v3/excluded-merchants` | GET |
 | `/api/v3/excluded-merchants/[id]` | DELETE |
 | `/api/v3/goals` | POST |
@@ -637,7 +640,7 @@ routes that expose more than one method.
 | `/api/v3/import/pending/[id]` | POST |
 | `/api/v3/import/profiles` | GET, PUT |
 | `/api/v3/inbox` | GET |
-| `/api/v3/inbox/[id]` | GET |
+| `/api/v3/inbox/[id]` | GET, PATCH |
 | `/api/v3/insurance` | GET, POST |
 | `/api/v3/legacy` | GET, PUT |
 | `/api/v3/life` | GET, PUT |
@@ -679,6 +682,9 @@ routes that expose more than one method.
 | `/api/v3/rules/preview` | POST |
 | `/api/v3/rules/undo` | POST |
 | `/api/v3/settings` | GET, PUT |
+| `/api/v3/setup/ai` | POST |
+| `/api/v3/setup/bank` | GET, POST |
+| `/api/v3/setup/bank/test` | POST |
 | `/api/v3/setup/onboarding` | GET, PUT |
 | `/api/v3/setup/recommended` | POST |
 | `/api/v3/setup/status` | GET |
@@ -818,18 +824,18 @@ routes that expose more than one method.
 | `/settings/devices` | `src/app/settings/devices/page.tsx` |  |
 | `/settings/general` | `src/app/settings/general/page.tsx` |  |
 | `/settings/household` | `src/app/settings/household/page.tsx` |  |
-| `/settings/language` | `src/app/settings/language/page.tsx` |  |
-| `/settings/legacy` | `src/app/settings/legacy/page.tsx` |  |
+| `/settings/language` | `src/app/settings/language/page.tsx` | `/settings/appearance#language` |
+| `/settings/legacy` | `src/app/settings/legacy/page.tsx` | `/v3/household/legacy` |
 | `/settings/notifications` | `src/app/settings/notifications/page.tsx` |  |
 | `/settings/payees` | `src/app/settings/payees/page.tsx` |  |
-| `/settings/pip` | `src/app/settings/pip/page.tsx` |  |
+| `/settings/pip` | `src/app/settings/pip/page.tsx` | `/settings/ai#pip` |
 | `/settings/privacy` | `src/app/settings/privacy/page.tsx` |  |
 | `/settings/releases` | `src/app/settings/releases/page.tsx` |  |
 | `/settings/remote` | `src/app/settings/remote/page.tsx` |  |
 | `/settings/rules` | `src/app/settings/rules/page.tsx` |  |
 | `/settings/sync-logs` | `src/app/settings/sync-logs/page.tsx` |  |
-| `/settings/tags` | `src/app/settings/tags/page.tsx` |  |
-| `/settings/telegram` | `src/app/settings/telegram/page.tsx` |  |
+| `/settings/tags` | `src/app/settings/tags/page.tsx` | `/settings/categories?tab=tags` |
+| `/settings/telegram` | `src/app/settings/telegram/page.tsx` | `/settings/remote#telegram` |
 | `/setup` | `src/app/setup/page.tsx` | `/v3`, `/` |
 | `/share` | `src/app/share/page.tsx` |  |
 | `/status` | `src/app/status/page.tsx` |  |
@@ -846,6 +852,7 @@ routes that expose more than one method.
 | `/v3/categories` | `src/app/v3/categories/page.tsx` |  |
 | `/v3/data` | `src/app/v3/data/page.tsx` | `/v3/data`, `/v3/data?error=lock_${body.error === `, `/v3/data?error=confirm`, `/v3/data?done=wipe` |
 | `/v3/household` | `src/app/v3/household/page.tsx` |  |
+| `/v3/household/legacy` | `src/app/v3/household/legacy/page.tsx` |  |
 | `/v3/import` | `src/app/v3/import/page.tsx` |  |
 | `/v3/money` | `src/app/v3/money/page.tsx` |  |
 | `/v3/obligations` | `src/app/v3/obligations/page.tsx` |  |
@@ -857,6 +864,7 @@ routes that expose more than one method.
 | `/v3/recap` | `src/app/v3/recap/page.tsx` |  |
 | `/v3/rules` | `src/app/v3/rules/page.tsx` |  |
 | `/v3/settings` | `src/app/v3/settings/page.tsx` |  |
+| `/v3/setup` | `src/app/v3/setup/page.tsx` |  |
 | `/v3/sync` | `src/app/v3/sync/page.tsx` |  |
 | `/v3/tax` | `src/app/v3/tax/page.tsx` |  |
 | `/v3/wealth` | `src/app/v3/wealth/page.tsx` |  |

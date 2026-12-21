@@ -99,6 +99,19 @@ const help = {
         ],
       },
       {
+        id: "community",
+        h: "קהילה",
+        p: "מקום משותף למשתמשים ולמפתחים לשאול, להציע רעיונות ולדבר על Penny.",
+        links: [
+          [
+            "https://t.me/+BVmk9Ai6pwUxNGRk",
+            "קבוצת טלגרם",
+            "קבוצת המשתמשים והמפתחים של Penny בטלגרם.",
+          ],
+          ["https://discord.gg/uazs6VBD8", "שרת דיסקורד", "שרת הקהילה של Penny בדיסקורד."],
+        ],
+      },
+      {
         id: "docs",
         h: "מסמכים מפורטים",
         p: "המסמכים המלאים נמצאים בגיטהאב, באנגלית.",
@@ -257,6 +270,23 @@ const help = {
             `${GH}/issues`,
             "Report a problem",
             "Open an issue on GitHub. Don't include account details, passwords or screenshots with real data.",
+          ],
+        ],
+      },
+      {
+        id: "community",
+        h: "Community",
+        p: "A shared place for users and developers to ask questions, share ideas and talk about Penny.",
+        links: [
+          [
+            "https://t.me/+BVmk9Ai6pwUxNGRk",
+            "Telegram group",
+            "The Penny users and developers group on Telegram.",
+          ],
+          [
+            "https://discord.gg/uazs6VBD8",
+            "Discord server",
+            "The Penny community server on Discord.",
           ],
         ],
       },

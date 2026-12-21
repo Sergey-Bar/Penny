@@ -23065,6 +23065,213 @@
         }
       }
     },
+    "/api/v3/documents/{id}/apply": {
+      "post": {
+        "tags": [
+          "v3"
+        ],
+        "operationId": "post_v3_documents_id_apply",
+        "summary": "POST /api/v3/documents/[id]/apply",
+        "security": [
+          {
+            "cookieAuth": [],
+            "workspaceHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-workspace-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Workspace the request acts on; defaults to the user's first workspace."
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Ok"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "x-penny-policy": {
+          "roles": [
+            "admin",
+            "editor"
+          ],
+          "workspaceScoped": true,
+          "bodyLimitBytes": 1048576,
+          "rateLimit": null
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/documents/{id}/match": {
+      "post": {
+        "tags": [
+          "v3"
+        ],
+        "operationId": "post_v3_documents_id_match",
+        "summary": "POST /api/v3/documents/[id]/match",
+        "security": [
+          {
+            "cookieAuth": [],
+            "workspaceHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-workspace-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Workspace the request acts on; defaults to the user's first workspace."
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Ok"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "x-penny-policy": {
+          "roles": [
+            "admin",
+            "editor"
+          ],
+          "workspaceScoped": true,
+          "bodyLimitBytes": 1048576,
+          "rateLimit": null
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/documents/status": {
+      "get": {
+        "tags": [
+          "v3"
+        ],
+        "operationId": "get_v3_documents_status",
+        "summary": "GET /api/v3/documents/status",
+        "security": [
+          {
+            "cookieAuth": [],
+            "workspaceHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-workspace-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Workspace the request acts on; defaults to the user's first workspace."
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Ok"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "x-penny-policy": {
+          "roles": [
+            "admin",
+            "viewer",
+            "editor"
+          ],
+          "workspaceScoped": true,
+          "bodyLimitBytes": 1048576,
+          "rateLimit": null
+        }
+      }
+    },
     "/api/v3/excluded-merchants": {
       "get": {
         "tags": [
@@ -25013,6 +25220,81 @@
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,
           "rateLimit": null
+        }
+      },
+      "patch": {
+        "tags": [
+          "v3"
+        ],
+        "operationId": "patch_v3_inbox_id_",
+        "summary": "PATCH /api/v3/inbox/[id]",
+        "security": [
+          {
+            "cookieAuth": [],
+            "workspaceHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-workspace-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Workspace the request acts on; defaults to the user's first workspace."
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Ok"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "x-penny-policy": {
+          "roles": [
+            "admin",
+            "editor"
+          ],
+          "workspaceScoped": true,
+          "bodyLimitBytes": 1048576,
+          "rateLimit": null
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
         }
       }
     },
@@ -28990,6 +29272,255 @@
         "x-penny-policy": {
           "roles": [
             "admin"
+          ],
+          "workspaceScoped": true,
+          "bodyLimitBytes": 1048576,
+          "rateLimit": null
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/setup/ai": {
+      "post": {
+        "tags": [
+          "v3"
+        ],
+        "operationId": "post_v3_setup_ai",
+        "summary": "POST /api/v3/setup/ai",
+        "security": [
+          {
+            "cookieAuth": [],
+            "workspaceHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-workspace-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Workspace the request acts on; defaults to the user's first workspace."
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Ok"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "x-penny-policy": {
+          "roles": [
+            "admin",
+            "editor"
+          ],
+          "workspaceScoped": true,
+          "bodyLimitBytes": 1048576,
+          "rateLimit": null
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/setup/bank": {
+      "get": {
+        "tags": [
+          "v3"
+        ],
+        "operationId": "get_v3_setup_bank",
+        "summary": "GET /api/v3/setup/bank",
+        "security": [
+          {
+            "cookieAuth": [],
+            "workspaceHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-workspace-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Workspace the request acts on; defaults to the user's first workspace."
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Ok"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "x-penny-policy": {
+          "roles": [
+            "admin",
+            "viewer",
+            "editor"
+          ],
+          "workspaceScoped": true,
+          "bodyLimitBytes": 1048576,
+          "rateLimit": null
+        }
+      },
+      "post": {
+        "tags": [
+          "v3"
+        ],
+        "operationId": "post_v3_setup_bank",
+        "summary": "POST /api/v3/setup/bank",
+        "security": [
+          {
+            "cookieAuth": [],
+            "workspaceHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-workspace-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Workspace the request acts on; defaults to the user's first workspace."
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Ok"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "x-penny-policy": {
+          "roles": [
+            "admin",
+            "editor"
+          ],
+          "workspaceScoped": true,
+          "bodyLimitBytes": 1048576,
+          "rateLimit": null
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/setup/bank/test": {
+      "post": {
+        "tags": [
+          "v3"
+        ],
+        "operationId": "post_v3_setup_bank_test",
+        "summary": "POST /api/v3/setup/bank/test",
+        "security": [
+          {
+            "cookieAuth": [],
+            "workspaceHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-workspace-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Workspace the request acts on; defaults to the user's first workspace."
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Ok"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "x-penny-policy": {
+          "roles": [
+            "admin",
+            "editor"
           ],
           "workspaceScoped": true,
           "bodyLimitBytes": 1048576,

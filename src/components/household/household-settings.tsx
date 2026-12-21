@@ -50,6 +50,7 @@ export function HouseholdSettings() {
   const t = useTranslations("household");
   const tCommon = useTranslations("common");
   const tJ = useTranslations("journey");
+  const tLegacy = useTranslations("legacy");
   const { household, loading } = useHousehold();
 
   return (
@@ -75,6 +76,13 @@ export function HouseholdSettings() {
               className="-mx-4 -my-3 flex min-h-11 items-center gap-3 rounded-2xl px-4 py-3 font-medium hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-ring"
             >
               <span className="min-w-0 flex-1">{tJ("settingsLink")}</span>
+              <Forward className="text-muted-foreground" />
+            </Link>
+            <Link
+              href="/v3/household/legacy"
+              className="-mx-4 -my-3 flex min-h-11 items-center gap-3 rounded-2xl px-4 py-3 font-medium hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <span className="min-w-0 flex-1">{tLegacy("nav")}</span>
               <Forward className="text-muted-foreground" />
             </Link>
           </SettingCard>

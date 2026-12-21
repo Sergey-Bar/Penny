@@ -232,6 +232,25 @@ const ROUTE_ROLES: Record<string, Record<string, readonly WorkspaceRole[]>> = {
   "/api/v3/setup/recommended": {
     POST: ["admin", "editor"],
   },
+  "/api/v3/setup/ai": {
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/setup/bank": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/setup/bank/test": {
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/documents/status": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/documents/[id]/apply": {
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/documents/[id]/match": {
+    POST: ["admin", "editor"],
+  },
   "/api/v3/workspaces": {
     GET: ["admin", "editor", "viewer"],
     POST: ["admin"],
@@ -398,6 +417,7 @@ const ROUTE_ROLES: Record<string, Record<string, readonly WorkspaceRole[]>> = {
   },
   "/api/v3/inbox/[id]": {
     GET: ["admin", "editor", "viewer"],
+    PATCH: ["admin", "editor"],
   },
   "/api/v3/vault/documents": {
     GET: ["admin", "editor", "viewer"],

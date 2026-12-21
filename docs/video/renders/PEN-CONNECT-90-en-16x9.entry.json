@@ -1,0 +1,73 @@
+{
+  "id": "M13",
+  "file": "PEN-CONNECT-90",
+  "slug": "connecting-your-bank",
+  "locale": "en",
+  "aspect": "16:9",
+  "width": 1920,
+  "height": 1080,
+  "fps": 25,
+  "duration": 90,
+  "frames": 2250,
+  "title": "Connecting your bank, without handing your password to the cloud",
+  "role": "guide-connect-your-first-bank, feature-bank-sync",
+  "status": "internal-draft-pending-approval",
+  "gates": {
+    "G1": "Script, storyboard and super list approved before capture",
+    "G2": "R2 sign-off against the claims table before any public video",
+    "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+    "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+  },
+  "approvals": {
+    "G1": "pending",
+    "G2": "pending",
+    "G3": "pending",
+    "G4": "pending"
+  },
+  "qualifiers": [
+    "demo-data",
+    "beta-connection",
+    "preview-before-save",
+    "read-only-scope"
+  ],
+  "disclaimer": "Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only.",
+  "demoBadge": true,
+  "audio": null,
+  "video": "PEN-CONNECT-90-en-16x9.webm",
+  "mp4": null,
+  "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+  "poster": "PEN-CONNECT-90-en-16x9-poster.webp",
+  "captions": {
+    "vtt": "PEN-CONNECT-90-en-16x9.en.vtt",
+    "srt": "PEN-CONNECT-90-en-16x9.en.srt",
+    "burnedIn": true
+  },
+  "bytes": 5978688,
+  "sha256": "63b0261385b32e53a636f27479754829ed28ce2c57d7fa5c7d65327e89be1def",
+  "sources": {
+    "shots": [
+      "connections",
+      "privacy",
+      "transactions",
+      "data"
+    ],
+    "shotLog": {
+      "appVersion": "3.5.0",
+      "day": "2026-12-21",
+      "demo": true
+    },
+    "links": [
+      "https://penny-demo-wdzc.onrender.com/",
+      "https://github.com/Sergey-Bar/Penny/releases/latest",
+      "https://sergey-bar.github.io/Penny/"
+    ],
+    "scriptText": "Connections Two ways to get transactions. A bank connection in beta, or importing a statement file.\nOpen connection Data comes from the bank's API. An open connection in beta. What arrives is shown in a preview before saving.\nWhat is read Read-only — what the connection allows. Penny does not move money or perform actions in the account.\nPreview See what will be added before saving. A preview before saving, with duplicates matched.\nSync Sync needs an active connection. In beta a bank can change its site, and the connection may stop until it is fixed.\nFiles always work Download from the bank and import. CSV, XLSX or a PDF statement — the file is read on this computer.\nHonestly What you should know. Connections are in beta. Preview before saving. Penny is not advice. Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only."
+  },
+  "render": {
+    "renderer": "scripts/video/render.mjs",
+    "browser": "playwright-chromium",
+    "encoder": "playwright-ffmpeg-libvpx-vp9",
+    "renderedAt": "2026-12-21T18:54:46.946Z",
+    "elapsedSeconds": 161
+  }
+}

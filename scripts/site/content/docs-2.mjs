@@ -129,7 +129,7 @@ export const PAGES = [
     section: "planning",
     order: 12,
     level: "mid",
-    related: ["budgets", "how-numbers-are-calculated", "pip-assistant"],
+    related: ["budgets", "how-numbers-are-calculated", "ai-and-mcp"],
     features: ["forecasts", "budgets", "transactions"],
     guides: ["plan-ahead-forecast", "monthly-family-budget"],
     he: {

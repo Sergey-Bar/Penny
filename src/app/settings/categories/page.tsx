@@ -1,9 +1,9 @@
 "use client";
 
-import { Children, useId, useMemo, useState } from "react";
+import { Children, Suspense, useId, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,17 +13,72 @@ import {
 import { shekels } from "@/lib/money";
 import { Segmented } from "@/components/ui/segmented";
 import { translateCategoryName } from "@/lib/i18n-data";
-import { ChevronDown, Layers, ListChecks, MoreVertical, Pencil, Plus, Search } from "lucide-react";
+import {
+  ChevronDown,
+  Layers,
+  ListChecks,
+  MoreVertical,
+  Pencil,
+  Plus,
+  Search,
+  Tag,
+} from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { IconButton } from "@/components/ui/icon-button";
 import { SectionShell } from "@/components/settings/section-shell";
 import { CategoryDetailSheet } from "@/components/settings/category-detail-sheet";
 import { NewCategoryDialog } from "@/components/settings/new-category-dialog";
+import { TagsManager } from "@/components/settings/tags-manager";
 import { getMonthRange } from "@/lib/formatters";
 import { getCategories, getSummary } from "@/lib/api";
 import type { Category, CategoryKind, CategoryWithData } from "@/lib/types";
 
+function CategoryTabs({ tab }: { tab: "categories" | "tags" }) {
+  const router = useRouter();
+  const t = useTranslations("settings.sidebar");
+  return (
+    <Segmented
+      variant="track"
+      label={t("categories")}
+      value={tab}
+      onChange={(next) =>
+        router.replace(next === "tags" ? "/settings/categories?tab=tags" : "/settings/categories")
+      }
+      options={[
+        { value: "categories", label: t("categories") },
+        { value: "tags", label: t("tags") },
+      ]}
+    />
+  );
+}
+
+function CategoriesSettingsContent() {
+  const params = useSearchParams();
+  const tab = params.get("tab") === "tags" ? "tags" : "categories";
+  return tab === "tags" ? <TagsSettingsTab /> : <CategoriesTab />;
+}
+
 export default function CategoriesSettingsPage() {
+  return (
+    <Suspense fallback={null}>
+      <CategoriesSettingsContent />
+    </Suspense>
+  );
+}
+
+function TagsSettingsTab() {
+  const t = useTranslations("settings.tagsAdmin");
+  return (
+    <SectionShell title={t("title")} description={t("description")} icon={<Tag aria-hidden />}>
+      <div>
+        <CategoryTabs tab="tags" />
+      </div>
+      <TagsManager />
+    </SectionShell>
+  );
+}
+
+function CategoriesTab() {
   const t = useTranslations("settings.categories");
   const tc = useTranslations("common");
   const tCat = useTranslations("categoriesSeeded");
@@ -88,6 +143,7 @@ export default function CategoriesSettingsPage() {
   return (
     <>
       <SectionShell title={t("title")} description={t("description")} icon={<Layers aria-hidden />}>
+        <CategoryTabs tab="categories" />
         <div className="flex flex-wrap items-center gap-2">
           <Segmented
             variant="track"

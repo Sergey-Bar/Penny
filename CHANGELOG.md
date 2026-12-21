@@ -2,6 +2,34 @@
 
 All notable changes to Penny. Versions follow [Semantic Versioning](https://semver.org/); dates are Israel time.
 
+## [4.0.0-rc.1] - 2026-12-21
+
+**Release candidate for v4 GA — not market GA yet.**
+
+- Carries the full 3.4.0 and 3.5.0 product, website, settings, backend and finance-depth work: a Pip-free public site, five-group settings with explicit redirects, the shared/guided v3 setup, dated 2026/2027 tax packs, the 30% substantial-shareholder track, forms/reserve and one safe-to-spend number.
+- Polish: `knip` reports no unused files or exports (removed the three duplicated settings cards and an unused server export), `check:duplication` is 0.55%, encoding/tokens/architecture/legacy-port/contract/OpenAPI/SEO/docs-parity/site checks pass, and the site What's New page carries this candidate.
+- **GA is withheld on purpose:** `docs/v3/legacy-port.json` still registers 241 legacy SQLite files as the v2.2 rollback runtime, and the ten external evidence packs in `docs/qa/evidence/external/index.json` remain `open` (penetration test, legal/privacy review, native Russian review, real devices/beta, signing). See `docs/qa/v3.0-release.md`; no evidence status was changed or fabricated.
+
+## [3.5.0] - 2026-12-21
+
+**Financial depth: dated tax packs, shareholder track, and one safe-to-spend number.**
+
+- `@penny/core/tax` now exposes dated 2026 and 2027 tax packs (`TAX_PACKS`, `taxPack`). The 2027 pack carries the 2026 figures forward with `basis: "carried-forward"`, `provisional: true`, its source and checked date instead of inventing rates. `capitalGains`/`dividends` accept the 30% substantial-shareholder track; `taxCenter` reports the tax year, monthly tax reserve and a 1320/1325/867/135 forms checklist (with relevance flags).
+- Planning Lab has a 2026/2027 year switch, substantial-shareholder toggle, a source/checked-date staleness banner, monthly reserve stat and the forms checklist; all inputs still come from PostgreSQL planning inputs with explicit source/as-of/missing markers.
+- `/v3` Today shows the shared safe-to-spend number from `@penny/core/safe-to-spend`: total available balance minus remaining budget and goal commitments, plus the per-day figure and an overspend flag, so tax projections never present a second competing number.
+- Golden tests cover the 2026/2027 packs, the 30% track, forms/reserve, and safe-to-spend; contract, route policy, OpenAPI, inventory and legacy-port checks stay green.
+
+## [3.4.0] - 2026-12-21
+
+**Settings cleanup, guided setup, and a Pip-free public site.**
+
+- Settings keeps five groups of at most five rows: Personal (general, appearance with language, accessibility), Money (currencies, categories with tags, payees, account groups), Connections (connections, rules, sync logs, notifications with push/channels/reminders, remote access with Telegram), AI & access (AI with Pip, household with the family document link, devices, privacy) and Data (data, releases). The old language, tags, pip, telegram and legacy URLs are explicit redirects to the merged section; `/settings/household` links to `/v3/household/legacy`.
+- `/v3/settings` now renders the shared settings index and v3 data shortcuts instead of duplicating cards; `/settings/privacy` keeps security and points to remote, notifications and releases; `/settings/releases` upgrade rows have real download, install-guide and copy-command actions.
+- New `/v3/setup` wizard reads `/api/v3/setup/{status,onboarding,recommended}`, persists progress, supports skip/resume, applies the recommended setup and saves a first AI choice; `/v3` offers a resume banner when onboarding is unfinished. `InstallPrompt` covers the iOS, Android and desktop paths.
+- The public site is free of the Pip widget: `pip.js`, the BoopFace assets, `.pip-*` styles, `site.js` loading, docs/FAQ/feature/legal references and the `docs-pip-assistant` reference page are removed; the retired page and its localized copies redirect to AI and MCP (noindex). Website copy and the Russian translation cache are regenerated.
+- New v3 APIs: `POST /api/v3/setup/ai`, `GET/POST /api/v3/setup/bank`, `POST /api/v3/setup/bank/test` (validated 501 while the scraper service stays separate), `GET /api/v3/documents/status`, `POST /api/v3/documents/[id]/{apply,match}` and `PATCH /api/v3/inbox/[id]` with approve/ignore, audit rows and idempotency. Route policy, route roles, OpenAPI and the v3 inventory are in sync; `check:legacy-port` stays clean.
+- New tests cover the settings IA/dead pages/redirects, the Pip-free site scan, and the public-site version expectations (What's New 3.4.0).
+
 ## [3.3.0] - 2026-12-21
 
 **In short**

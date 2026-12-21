@@ -1,0 +1,82 @@
+{
+  "id": "M02",
+  "file": "PEN-INTRO-90",
+  "slug": "penny-in-90-seconds",
+  "locale": "en",
+  "aspect": "16:9",
+  "width": 1920,
+  "height": 1080,
+  "fps": 25,
+  "duration": 90,
+  "frames": 2250,
+  "title": "Penny in 90 seconds",
+  "role": "about page and channel intro",
+  "status": "internal-draft-pending-approval",
+  "gates": {
+    "G1": "Script, storyboard and super list approved before capture",
+    "G2": "R2 sign-off against the claims table before any public video",
+    "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+    "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+  },
+  "approvals": {
+    "G1": "pending",
+    "G2": "pending",
+    "G3": "pending",
+    "G4": "pending"
+  },
+  "qualifiers": [
+    "demo-data",
+    "beta-connection",
+    "preview-before-save",
+    "ai-setup",
+    "forecast",
+    "savings-estimate",
+    "setup-required"
+  ],
+  "disclaimer": "Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only.",
+  "demoBadge": true,
+  "audio": null,
+  "video": "PEN-INTRO-90-en-16x9.webm",
+  "mp4": null,
+  "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+  "poster": "PEN-INTRO-90-en-16x9-poster.webp",
+  "captions": {
+    "vtt": "PEN-INTRO-90-en-16x9.en.vtt",
+    "srt": "PEN-INTRO-90-en-16x9.en.srt",
+    "burnedIn": true
+  },
+  "bytes": 7748347,
+  "sha256": "92d5393a0b5515a01df6fca3cea66b1541c4a60c8549bdb7089235dec3b82436",
+  "sources": {
+    "shots": [
+      "home",
+      "connections",
+      "data",
+      "transactions",
+      "budget",
+      "ahead",
+      "investments",
+      "pension",
+      "optimizations",
+      "privacy"
+    ],
+    "shotLog": {
+      "appVersion": "3.5.0",
+      "day": "2026-12-21",
+      "demo": true
+    },
+    "links": [
+      "https://penny-demo-wdzc.onrender.com/",
+      "https://github.com/Sergey-Bar/Penny/releases/latest",
+      "https://sergey-bar.github.io/Penny/"
+    ],
+    "scriptText": "Penny All your household money. Without the cloud. Penny brings accounts, cards, investments and pension together on your computer.\nSources How does the data get in? A bank connection in beta, or a statement file you download from the bank.\nBefore saving You see it before it's saved. File import is read on this computer, with a preview before anything is saved.\nBudget A budget by category. Spending pace against the plan, and what's already coming.\nAhead What's coming next. Cash flow and recurring charges based on your data.\nThe big picture Assets, investments and pension. One place. Balances, funds and savings — based on what you entered.\nOptimizations Where money may be waiting. A pension, insurance and benefits check — based on the data you entered, not advice.\nPrivacy Your data is yours. Stored on your computer, open source, with export and backup.\nHonestly Limits, and the next step. Sync needs an active connection. AI and Telegram require setup. Penny is not advice. Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only."
+  },
+  "render": {
+    "renderer": "scripts/video/render.mjs",
+    "browser": "playwright-chromium",
+    "encoder": "playwright-ffmpeg-libvpx-vp9",
+    "renderedAt": "2026-12-21T18:54:49.195Z",
+    "elapsedSeconds": 163.5
+  }
+}

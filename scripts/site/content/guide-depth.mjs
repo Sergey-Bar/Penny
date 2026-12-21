@@ -199,7 +199,7 @@ const depth = {
         },
         {
           kind: "tip",
-          text: 'הצעד הבא: חברו סוכן AI ב-MCP, או הפעילו את Pip, כדי לשאול את הנתונים בשפה חופשית. <a href="guide-connect-an-ai-agent-mcp.html">חיבור סוכן AI</a>.',
+          text: 'הצעד הבא: חברו סוכן AI ב-MCP כדי לשאול את הנתונים בשפה חופשית. <a href="guide-connect-an-ai-agent-mcp.html">חיבור סוכן AI</a>.',
         },
       ],
     },
@@ -211,7 +211,7 @@ const depth = {
         },
         {
           kind: "tip",
-          text: 'Next step: connect an AI agent over MCP, or turn on Pip, to ask the data in plain words. <a href="guide-connect-an-ai-agent-mcp.html">Connect an AI agent</a>.',
+          text: 'Next step: connect an AI agent over MCP to ask the data in plain words. <a href="guide-connect-an-ai-agent-mcp.html">Connect an AI agent</a>.',
         },
       ],
     },

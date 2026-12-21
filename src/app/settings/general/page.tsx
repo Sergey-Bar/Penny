@@ -107,9 +107,7 @@ export default function GeneralSettingsPage() {
           <AboutCard />
           <EmailIngestCard />
           <TransactionDefaultsCard />
-          <BillRemindersCard settings={settings} />
           <InstallAppCard />
-          <NotificationChannelsCard settings={settings} />
           <BenefitsPersonalizationCard settings={settings} />
           <CategorizationModeCard settings={settings} />
           <RestartOnboardingCard />
@@ -291,80 +289,6 @@ function SyncCard({ settings }: { settings: AppSettings }) {
         </SettingList>
       </SettingCard>
     </>
-  );
-}
-
-/** Reminders before an expected bill: in the bell, and on Telegram when it is linked. */
-function BillRemindersCard({ settings }: { settings: AppSettings }) {
-  const t = useTranslations("settings.general");
-  const mutation = useAutosave(["notifications"]);
-  const on = settings.billReminderDays > 0;
-  return (
-    <SettingCard title={t("billRemindersTitle")} description={t("billRemindersDescription")}>
-      <SettingList>
-        <SettingRow label={t("billRemindersOn")} htmlFor="bill-reminders-toggle">
-          <Switch
-            id="bill-reminders-toggle"
-            checked={on}
-            disabled={mutation.isPending}
-            onCheckedChange={(v) => mutation.mutate({ billReminderDays: v ? 2 : 0 })}
-          />
-        </SettingRow>
-        {on && (
-          <SettingRow label={t("billRemindersDays")} labelId="bill-reminders-days-label">
-            <Select
-              value={String(settings.billReminderDays)}
-              onValueChange={(v) => v && mutation.mutate({ billReminderDays: Number(v) })}
-            >
-              <SelectTrigger aria-labelledby="bill-reminders-days-label" className="w-40">
-                <SelectValue>
-                  {(v: string) => t("billRemindersDaysValue", { n: Number(v) })}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {[1, 2, 3, 5, 7].map((d) => (
-                  <SelectItem key={d} value={String(d)}>
-                    {t("billRemindersDaysValue", { n: d })}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </SettingRow>
-        )}
-      </SettingList>
-    </SettingCard>
-  );
-}
-
-/** Default account: where a new manual transaction starts. */
-function NotificationChannelsCard({ settings }: { settings: AppSettings }) {
-  const t = useTranslations("settings.general");
-  const qc = useQueryClient();
-  const save = useMutation({
-    mutationFn: (patch: Partial<AppSettings>) => updateSettings(patch),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ["settings"] }),
-    onError: () => toast.error(t("saveFailed")),
-  });
-  const row = (
-    label: string,
-    hint: string,
-    key: "notifyTelegram" | "notifyDigest" | "notifyDesktop",
-  ) => (
-    <SettingRow label={label} hint={hint} htmlFor={`notify-${key}`}>
-      <Switch
-        id={`notify-${key}`}
-        checked={settings[key]}
-        onCheckedChange={(value) => save.mutate({ [key]: value })}
-        disabled={save.isPending}
-      />
-    </SettingRow>
-  );
-  return (
-    <SettingCard title={t("channelsTitle")} description={t("channelsDescription")}>
-      {row(t("channelTelegram"), t("channelTelegramHint"), "notifyTelegram")}
-      {row(t("channelDigest"), t("channelDigestHint"), "notifyDigest")}
-      {row(t("channelDesktop"), t("channelDesktopHint"), "notifyDesktop")}
-    </SettingCard>
   );
 }
 

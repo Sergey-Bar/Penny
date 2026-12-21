@@ -1,0 +1,72 @@
+{
+  "id": "M12",
+  "file": "PEN-INSTALL-75",
+  "slug": "install-step-by-step",
+  "locale": "en",
+  "aspect": "16:9",
+  "width": 1920,
+  "height": 1080,
+  "fps": 25,
+  "duration": 75,
+  "frames": 1875,
+  "title": "From download to home screen",
+  "role": "install page and README",
+  "status": "internal-draft-pending-approval",
+  "gates": {
+    "G1": "Script, storyboard and super list approved before capture",
+    "G2": "R2 sign-off against the claims table before any public video",
+    "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+    "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+  },
+  "approvals": {
+    "G1": "pending",
+    "G2": "pending",
+    "G3": "pending",
+    "G4": "pending"
+  },
+  "qualifiers": [
+    "demo-data",
+    "unsigned-installer",
+    "beta-connection",
+    "preview-before-save"
+  ],
+  "disclaimer": "Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only.",
+  "demoBadge": true,
+  "audio": null,
+  "video": "PEN-INSTALL-75-en-16x9.webm",
+  "mp4": null,
+  "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+  "poster": "PEN-INSTALL-75-en-16x9-poster.webp",
+  "captions": {
+    "vtt": "PEN-INSTALL-75-en-16x9.en.vtt",
+    "srt": "PEN-INSTALL-75-en-16x9.en.srt",
+    "burnedIn": true
+  },
+  "bytes": 2952944,
+  "sha256": "586fdbeb8ed714dbd76815e6282bbb26547fbcca7020fc581a7dd0584dffea89",
+  "sources": {
+    "shots": [
+      "profiles",
+      "privacy",
+      "connections"
+    ],
+    "shotLog": {
+      "appVersion": "3.5.0",
+      "day": "2026-12-21",
+      "demo": true
+    },
+    "links": [
+      "https://penny-demo-wdzc.onrender.com/",
+      "https://github.com/Sergey-Bar/Penny/releases/latest",
+      "https://sergey-bar.github.io/Penny/"
+    ],
+    "scriptText": "Install From download to home screen. Penny for your computer — Windows, macOS or Linux.\nStep 1 Pick the file for your computer. Always download from the official page: the GitHub release with the latest file.\nStep 2 Windows warning? The installer is unsigned. Check that the file came from the official page. Do not disable antivirus or system protections.\nStep 3 Open it and pick who's using it. Separate profiles for household members, on the same computer.\nWhere data lives Everything is stored on your computer. No cloud account. You can export a backup and restore it.\nStep 4 Connect a source or import a file. An open connection in beta, with a preview. File import always works. Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only."
+  },
+  "render": {
+    "renderer": "scripts/video/render.mjs",
+    "browser": "playwright-chromium",
+    "encoder": "playwright-ffmpeg-libvpx-vp9",
+    "renderedAt": "2026-12-21T18:41:53.335Z",
+    "elapsedSeconds": 158.4
+  }
+}

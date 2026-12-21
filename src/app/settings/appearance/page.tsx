@@ -10,6 +10,7 @@ import { useStudio } from "@/components/studio-provider";
 
 import { StudioEditor } from "@/components/dashboard/studio-editor";
 import { PetCustomizer } from "@/components/home/pet-card";
+import { LanguageCard } from "@/components/settings/language-card";
 import { useStudioCopy } from "@/components/dashboard/studio-copy";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -50,7 +51,9 @@ export default function AppearanceSettingsPage() {
         <StudioEditor inline />
       </section>
 
-      <AboutCard />
+      <div id="language" className="scroll-mt-20">
+        <LanguageCard />
+      </div>
     </SectionShell>
   );
 }
@@ -255,27 +258,6 @@ function PetSettingsCard() {
           </div>
         )}
       </SettingList>
-    </SettingCard>
-  );
-}
-
-/** Credits for open-source pieces shown in the app. */
-function AboutCard() {
-  const t = useTranslations("settings.appearance");
-  return (
-    <SettingCard title={t("aboutTitle")}>
-      <div className="space-y-2 text-sm">
-        <p>{t("boopCredit")}</p>
-        <p className="text-xs text-muted-foreground">{t("boopLicense")}</p>
-        <a
-          href="https://github.com/CX-ArtLab/boopface"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring"
-        >
-          {t("boopRepo")}
-        </a>
-      </div>
     </SettingCard>
   );
 }

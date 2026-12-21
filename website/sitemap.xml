@@ -1148,21 +1148,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-splitting-and-business.html"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/docs-splitting-and-business.html"/>
   </url>
-  <url>
-    <loc>https://sergey-bar.github.io/Penny/docs-pip-assistant.html</loc>
-    <lastmod>2026-12-01</lastmod>
-    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-pip-assistant.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-pip-assistant.html"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/docs-pip-assistant.html"/>
-  </url>
-  <url>
-    <loc>https://sergey-bar.github.io/Penny/en/docs-pip-assistant.html</loc>
-    <lastmod>2026-12-01</lastmod>
-    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-pip-assistant.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-pip-assistant.html"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/docs-pip-assistant.html"/>
-  </url>
-  <url>
+      <url>
     <loc>https://sergey-bar.github.io/Penny/docs-ai-and-mcp.html</loc>
     <lastmod>2026-12-01</lastmod>
     <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-ai-and-mcp.html"/>
@@ -1815,21 +1801,21 @@
   </url>
   <url>
     <loc>https://sergey-bar.github.io/Penny/contact.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/contact.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/contact.html"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/contact.html"/>
   </url>
   <url>
     <loc>https://sergey-bar.github.io/Penny/en/contact.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/contact.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/contact.html"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/contact.html"/>
   </url>
   <url>
     <loc>https://sergey-bar.github.io/Penny/ru/contact.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/contact.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/contact.html"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/contact.html"/>
@@ -2296,14 +2282,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-pension.html"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/docs-pension.html"/>
   </url>
-  <url>
-    <loc>https://sergey-bar.github.io/Penny/ru/docs-pip-assistant.html</loc>
-    <lastmod>2026-12-16</lastmod>
-    <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-pip-assistant.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-pip-assistant.html"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/docs-pip-assistant.html"/>
-  </url>
-  <url>
+    <url>
     <loc>https://sergey-bar.github.io/Penny/ru/docs-privacy-and-security.html</loc>
     <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-privacy-and-security.html"/>

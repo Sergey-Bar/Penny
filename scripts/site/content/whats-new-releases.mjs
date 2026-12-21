@@ -5,6 +5,81 @@ const R = (version, date, he, en, ru) => ({ version, date, he, en, ru });
 
 const RELEASES = [
   R(
+    "4.0.0-rc.1",
+    "2026-12-21",
+    {
+      summary: "מועמד 4.0: העבודה של 3.4/3.5, ליטוש ושערים ירוקים — עדיין לא GA.",
+      highlights: [
+        "אתר בלי Pip, הגדרות ב-5 קבוצות, אשף v3 וחבילות מס 2026/2027.",
+        "GA ממתין ל-241 קובצי legacy ולראיות חוץ.",
+      ],
+    },
+    {
+      summary: "4.0 release candidate: 3.4/3.5 work, polish and green gates — not GA yet.",
+      highlights: [
+        "Pip-free site, five settings groups, the v3 wizard and 2026/2027 tax packs.",
+        "GA waits on 241 legacy files and external evidence.",
+      ],
+    },
+    {
+      summary: "Кандидат 4.0: работа 3.4/3.5, полировка и зелёные проверки — ещё не GA.",
+      highlights: [
+        "Сайт без Pip, пять групп настроек, мастер v3 и налоговые пакеты 2026/2027.",
+        "GA ждёт 241 legacy-файл и внешние доказательства.",
+      ],
+    },
+  ),
+  R(
+    "3.5.0",
+    "2026-12-21",
+    {
+      summary: "עומק פיננסי: מס 2026/2027, בעל מניות מהותי ו-safe-to-spend.",
+      highlights: [
+        "חבילת 2027 זמנית עם מקור; מסלול 30%, טפסים 1320/1325/867/135 ומספר פנוי-להוצאה אחד במסך היום.",
+        "מרכז התכנון כולל בורר שנת מס ובאנר מקור/תוקף.",
+      ],
+    },
+    {
+      summary: "Financial depth: 2026/2027 tax packs, the 30% shareholder track and safe-to-spend.",
+      highlights: [
+        "2027 is provisional with its source; 30% shareholder rate, forms checklist and one safe-to-spend number on Today.",
+        "Planning Lab adds the tax-year switch and source/staleness banner.",
+      ],
+    },
+    {
+      summary: "Финансовая глубина: налоги 2026/2027, ставка 30% и safe-to-spend.",
+      highlights: [
+        "Пакет 2027 предварительный с источником; ставка 30%, чек-лист форм и единое число «безопасно потратить».",
+        "В центре планирования есть выбор года и баннер источника.",
+      ],
+    },
+  ),
+  R(
+    "3.4.0",
+    "2026-12-21",
+    {
+      summary: "הגדרות ב-5 קבוצות, אשף התקנה ב-v3 ואתר בלי Pip.",
+      highlights: [
+        "כתובות ישנות מפנות למיקום החדש; API להגדרת AI ובנק, מסמכים ותיבת דואר עם audit.",
+        "תגיות עברו לקטגוריות, שפה למראה, Pip ל-AI וטלגרם לגישה מרחוק.",
+      ],
+    },
+    {
+      summary: "Five settings groups, a guided v3 setup and a Pip-free public site.",
+      highlights: [
+        "Old URLs redirect to merged pages; new setup AI/bank and inbox document actions with audit and idempotency.",
+        "Tags join categories, language joins appearance, Pip joins AI and Telegram joins remote access.",
+      ],
+    },
+    {
+      summary: "Пять групп настроек, мастер v3 и сайт без Pip.",
+      highlights: [
+        "Старые адреса перенаправляются; новые API настройки AI/банка и действий с документами с аудитом.",
+        "Теги — в категориях, язык — во внешнем виде, Pip — в AI, Telegram — в удалённом доступе.",
+      ],
+    },
+  ),
+  R(
     "3.3.0",
     "2026-12-21",
     {

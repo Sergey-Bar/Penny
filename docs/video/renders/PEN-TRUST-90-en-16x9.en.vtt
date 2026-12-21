@@ -1,0 +1,32 @@
+WEBVTT
+
+NOTE M18 en draft captions
+
+1
+00:00:00.000 --> 00:00:10.000
+What leaves your computer and what stays? Most of Penny's work happens locally, and what goes out is what you choose.
+
+2
+00:00:10.000 --> 00:00:22.000
+Your financial data is stored in a database on your computer. There is no user account with us and no server collecting your data.
+
+3
+00:00:22.000 --> 00:00:36.000
+Only three things may leave: calls to your bank or data provider, an AI provider you chose, and remote access if you turned it on.
+
+4
+00:00:36.000 --> 00:00:48.000
+AI is not a default. You can use Penny without AI. A cloud provider requires setup and a key you add yourself.
+
+5
+00:00:48.000 --> 00:01:02.000
+To count active households, one daily heartbeat is sent: a random install ID, the version, the install type and whether it is the first heartbeat. No account, profile or amounts. It can be turned off in Settings.
+
+6
+00:01:02.000 --> 00:01:14.000
+Every money figure comes with a source and a date. Tax and benefit figures are marked with their year and source, and are not advice.
+
+7
+00:01:14.000 --> 00:01:30.000
+Penny is open source, access is local and backups are yours. Check every outbound call you allow. Penny is a software tool, not financial advice.
+Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only.

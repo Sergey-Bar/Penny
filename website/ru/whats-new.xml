@@ -7,6 +7,27 @@
     <language>ru</language>
     <lastBuildDate>Mon, 21 Dec 2026 00:00:00 GMT</lastBuildDate>
     <item>
+      <title>Что нового: Penny 4.0.0-rc.1</title>
+      <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-4.0.0-rc.1</link>
+      <guid isPermaLink="false">penny-4.0.0-rc.1-ru</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Кандидат 4.0: работа 3.4/3.5, полировка и зелёные проверки — ещё не GA.</description>
+    </item>
+    <item>
+      <title>Что нового: Penny 3.5.0</title>
+      <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-3.5.0</link>
+      <guid isPermaLink="false">penny-3.5.0-ru</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Финансовая глубина: налоги 2026/2027, ставка 30% и safe-to-spend.</description>
+    </item>
+    <item>
+      <title>Что нового: Penny 3.4.0</title>
+      <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-3.4.0</link>
+      <guid isPermaLink="false">penny-3.4.0-ru</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Пять групп настроек, мастер v3 и сайт без Pip.</description>
+    </item>
+    <item>
       <title>Что нового: Penny 3.3.0</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-3.3.0</link>
       <guid isPermaLink="false">penny-3.3.0-ru</guid>
@@ -194,20 +215,6 @@
       <guid isPermaLink="false">penny-0.2.1-ru</guid>
       <pubDate>Sun, 22 Nov 2026 00:00:00 GMT</pubDate>
       <description>Исправления безопасности, приватности и установки: ссылки на компьютере, подписанные обновления, изоляция пространств и права доступа.</description>
-    </item>
-    <item>
-      <title>Что нового: Penny 0.2.0</title>
-      <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-0.2.0</link>
-      <guid isPermaLink="false">penny-0.2.0-ru</guid>
-      <pubDate>Sat, 21 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Большое обновление: новый вид с тремя темами, «Деньги на столе», полная панель, все счета в одном месте, разделение расходов и бюджеты-конверты — и многое другое.</description>
-    </item>
-    <item>
-      <title>Что нового: Penny 0.1.0</title>
-      <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-0.1.0</link>
-      <guid isPermaLink="false">penny-0.1.0-ru</guid>
-      <pubDate>Sat, 14 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Первый публичный выпуск Penny.</description>
     </item>
   </channel>
 </rss>

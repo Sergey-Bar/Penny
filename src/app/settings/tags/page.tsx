@@ -1,13 +1,6 @@
-import { getTranslations } from "next-intl/server";
-import { Tag } from "lucide-react";
-import { SectionShell } from "@/components/settings/section-shell";
-import { TagsManager } from "@/components/settings/tags-manager";
+import { redirect } from "next/navigation";
 
-export default async function TagsSettingsPage() {
-  const t = await getTranslations("settings.tagsAdmin");
-  return (
-    <SectionShell title={t("title")} description={t("description")} icon={<Tag aria-hidden />}>
-      <TagsManager />
-    </SectionShell>
-  );
+/** Tags are managed under Categories, in the Tags tab. */
+export default function TagsSettingsRedirect() {
+  redirect("/settings/categories?tab=tags");
 }

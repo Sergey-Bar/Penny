@@ -13,10 +13,11 @@ import {
   Home,
   LayoutDashboard,
   Menu,
+  MessagesSquare,
   Moon,
   Repeat,
+  Send,
   Settings as SettingsIcon,
-  Sparkles,
   Sun,
   Tags,
   Target,
@@ -31,6 +32,7 @@ import { useStudio } from "@/components/studio-provider";
 import { OfflineQueueStatus } from "@/components/v3/offline-queue-status";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
 import { LOCALE_COOKIE, type Locale } from "@/i18n/routing";
+import { COMMUNITY_LINKS } from "@/lib/community";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -45,7 +47,6 @@ const NAV = [
   { href: "/v3/wealth", key: "wealth", Icon: TrendingUp },
   { href: "/v3/obligations", key: "obligations", Icon: HandCoins },
   { href: "/v3/household", key: "household", Icon: Users },
-  { href: "/v3/pip", key: "pip", Icon: Sparkles },
   { href: "/v3/sync", key: "sync", Icon: RefreshCw },
   { href: "/v3/data", key: "data", Icon: Database },
   { href: "/v3/settings", key: "settings", Icon: SettingsIcon },
@@ -108,6 +109,45 @@ function Brand() {
   );
 }
 
+function CommunityLinks({ onNavigate }: { onNavigate?: () => void }) {
+  const t = useTranslations("v3");
+  const linkClass =
+    "flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  return (
+    <div className="border-t border-border px-3 pb-1 pt-3">
+      <p className="pb-1 text-caption font-semibold uppercase tracking-wide text-muted-foreground">
+        {t("community")}
+      </p>
+      <ul className="space-y-0.5">
+        <li>
+          <a
+            href={COMMUNITY_LINKS.telegram}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={onNavigate}
+            className={linkClass}
+          >
+            <Send className="size-4 shrink-0" aria-hidden />
+            <span>{t("communityTelegram")}</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href={COMMUNITY_LINKS.discord}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={onNavigate}
+            className={linkClass}
+          >
+            <MessagesSquare className="size-4 shrink-0" aria-hidden />
+            <span>{t("communityDiscord")}</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  );
+}
+
 export function V3Shell({ children }: { children: ReactNode }) {
   const t = useTranslations("v3");
   const pathname = usePathname();
@@ -166,7 +206,7 @@ export function V3Shell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="min-h-dvh bg-background text-foreground md:grid md:grid-cols-[16rem_minmax(0,1fr)]">
+    <div className="min-h-dvh w-full min-w-0 overflow-x-clip bg-background text-foreground md:grid md:grid-cols-[16rem_minmax(0,1fr)]">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-background focus:px-5 focus:py-3 focus:outline-2"
@@ -179,6 +219,7 @@ export function V3Shell({ children }: { children: ReactNode }) {
         <nav aria-label={t("navigation")} className="min-h-0 flex-1">
           <NavLinks />
         </nav>
+        <CommunityLinks />
       </aside>
 
       <div className="flex min-w-0 flex-col">
@@ -233,6 +274,9 @@ export function V3Shell({ children }: { children: ReactNode }) {
             <nav aria-label={t("navigation")} className="mt-3">
               <NavLinks onNavigate={() => setMobileOpen(false)} />
             </nav>
+            <div className="mt-3">
+              <CommunityLinks onNavigate={() => setMobileOpen(false)} />
+            </div>
           </div>
         </SheetContent>
       </Sheet>

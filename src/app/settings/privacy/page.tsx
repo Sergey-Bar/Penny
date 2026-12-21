@@ -11,10 +11,6 @@ import {
 import { PrivacyModeCard } from "@/components/settings/privacy-mode-switch";
 import { AppLockCard } from "@/components/settings/app-lock-card";
 import { LanAccessCard } from "@/components/settings/lan-access-card";
-import { RemoteAccessCard } from "@/components/settings/remote-access-card";
-import { DeviceTokensCard } from "@/components/settings/device-tokens-card";
-import { UpdateCheckCard } from "@/components/settings/update-check-card";
-import { UsageStatsCard } from "@/components/settings/usage-stats-card";
 import { InfoTip } from "@/components/ui/info-tip";
 import { dataDir } from "@/server/lib/data-dir";
 
@@ -29,6 +25,7 @@ const LEAVES = [
 
 export default async function PrivacySettingsPage() {
   const t = await getTranslations("settings.privacy");
+  const tSidebar = await getTranslations("settings.sidebar");
   const list = (keys: readonly string[]) => (
     <ul className="list-disc space-y-1.5 ps-5">
       {keys.map((k) => (
@@ -50,13 +47,26 @@ export default async function PrivacySettingsPage() {
 
       <LanAccessCard />
 
-      <RemoteAccessCard />
-
-      <DeviceTokensCard />
-
-      <UpdateCheckCard />
-
-      <UsageStatsCard />
+      <SettingCard>
+        <SettingList>
+          {(
+            [
+              ["/settings/remote", tSidebar("remote")],
+              ["/settings/notifications", tSidebar("notifications")],
+              ["/settings/releases", tSidebar("releases")],
+            ] as const
+          ).map(([href, label]) => (
+            <Link
+              key={href}
+              href={href}
+              className="flex min-h-11 items-center gap-3 py-3 text-sm font-medium hover:text-primary focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <span className="min-w-0 flex-1">{label}</span>
+              <Forward className="text-muted-foreground" />
+            </Link>
+          ))}
+        </SettingList>
+      </SettingCard>
 
       <SettingCard title={t("dataTitle")}>
         <SettingList>

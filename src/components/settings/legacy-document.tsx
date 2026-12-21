@@ -43,7 +43,7 @@ import { translateProviderName } from "@/lib/i18n-data";
 
 /** Owned by this page only: paper look on screen, and print rules (white, page break per section). */
 const LEGACY_CSS = `
-.legacy-doc{background:var(--card,#fff);color:var(--foreground,#1c1c1e);font:15px/1.6 -apple-system,"SF Pro Text","Segoe UI",Arial,sans-serif;border-radius:18px;padding:32px;max-width:52rem;margin:0 auto}
+.legacy-doc{background:var(--card,#fff);color:var(--foreground,#1c1c1e);font:15px/1.6 -apple-system,"SF Pro Text","Segoe UI",Arial,sans-serif;border-radius:18px;padding:32px;max-width:min(52rem,100%);margin:0 auto;box-sizing:border-box;min-width:0}
 .legacy-doc h1{font-size:26px;margin:0 0 4px}
 .legacy-doc .meta{color:var(--muted-foreground,#6e6e73);font-size:14px;margin:0 0 16px}
 .legacy-doc .intro{background:var(--muted,#f2f2f7);border-radius:12px;padding:12px 16px;font-size:14px}
@@ -215,73 +215,75 @@ export function LegacyDocument() {
         )}
       </div>
 
-      {loading ? (
-        <p className="text-sm text-muted-foreground">{t("loading")}</p>
-      ) : (
-        <div ref={setDocEl} className="legacy-doc" dir={locale === "he" ? "rtl" : "ltr"}>
-          <h1>{t("docTitle")}</h1>
-          <p className="meta">
-            {me ? t("belongsTo", { name: me, date: dateText }) : t("dated", { date: dateText })}
-          </p>
-          <p className="intro">{t("docIntro")}</p>
+      <div className="min-w-0 max-w-full">
+        {loading ? (
+          <p className="text-sm text-muted-foreground">{t("loading")}</p>
+        ) : (
+          <div ref={setDocEl} className="legacy-doc" dir={locale === "he" ? "rtl" : "ltr"}>
+            <h1>{t("docTitle")}</h1>
+            <p className="meta">
+              {me ? t("belongsTo", { name: me, date: dateText }) : t("dated", { date: dateText })}
+            </p>
+            <p className="intro">{t("docIntro")}</p>
 
-          {sections.map((s) => (
-            <section key={s.id}>
-              <h2>{t(`sections.${s.id}`)}</h2>
-              {t.has(`hints.${s.id}`) && <p className="hint">{t(`hints.${s.id}`)}</p>}
-              {s.rows.length === 0 ? (
-                <p className="empty">{t("nothingHere")}</p>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table>
-                    <tbody>
-                      {s.rows.map((r, i) => (
-                        <tr key={i}>
-                          <td>
-                            <div>{r.title}</div>
-                            <div className="sub">{rowSub(r, t)}</div>
-                          </td>
-                          <td className="num">
-                            {r.amount != null && <div>{money(r.amount)}</div>}
-                            {r.saved != null && (
-                              <div className="sub">{t("saved", { amount: money(r.saved) })}</div>
-                            )}
-                            {r.monthly != null && (
-                              <div className={r.amount != null ? "sub" : undefined}>
-                                {t("perMonth", { amount: money(r.monthly) })}
-                              </div>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
-          ))}
+            {sections.map((s) => (
+              <section key={s.id}>
+                <h2>{t(`sections.${s.id}`)}</h2>
+                {t.has(`hints.${s.id}`) && <p className="hint">{t(`hints.${s.id}`)}</p>}
+                {s.rows.length === 0 ? (
+                  <p className="empty">{t("nothingHere")}</p>
+                ) : (
+                  <div className="max-w-full overflow-x-auto">
+                    <table>
+                      <tbody>
+                        {s.rows.map((r, i) => (
+                          <tr key={i}>
+                            <td>
+                              <div>{r.title}</div>
+                              <div className="sub">{rowSub(r, t)}</div>
+                            </td>
+                            <td className="num">
+                              {r.amount != null && <div>{money(r.amount)}</div>}
+                              {r.saved != null && (
+                                <div className="sub">{t("saved", { amount: money(r.saved) })}</div>
+                              )}
+                              {r.monthly != null && (
+                                <div className={r.amount != null ? "sub" : undefined}>
+                                  {t("perMonth", { amount: money(r.monthly) })}
+                                </div>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+            ))}
 
-          {(["contacts", "documents", "wishes"] as const).map((k) => (
-            <section key={k}>
-              <h2>{t(`fields.${k}`)}</h2>
-              {notes?.[k]?.trim() ? (
-                <p className="text">{notes[k]}</p>
-              ) : (
-                <p className="empty">{t("notWrittenYet")}</p>
-              )}
+            {(["contacts", "documents", "wishes"] as const).map((k) => (
+              <section key={k}>
+                <h2>{t(`fields.${k}`)}</h2>
+                {notes?.[k]?.trim() ? (
+                  <p className="text">{notes[k]}</p>
+                ) : (
+                  <p className="empty">{t("notWrittenYet")}</p>
+                )}
+              </section>
+            ))}
+            <section>
+              <h2>{t("fields.steps")}</h2>
+              <p className="hint">{t("stepsIntro")}</p>
+              <ol>
+                {steps.map((s, i) => (
+                  <li key={i}>{s}</li>
+                ))}
+              </ol>
             </section>
-          ))}
-          <section>
-            <h2>{t("fields.steps")}</h2>
-            <p className="hint">{t("stepsIntro")}</p>
-            <ol>
-              {steps.map((s, i) => (
-                <li key={i}>{s}</li>
-              ))}
-            </ol>
-          </section>
-        </div>
-      )}
+          </div>
+        )}
+      </div>
     </SectionShell>
   );
 }

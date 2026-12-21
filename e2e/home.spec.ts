@@ -872,9 +872,9 @@ test("reduced motion shows final states and no toggles", async ({ page }) => {
   await expect(page.locator("#privacy .lane-packet, #privacy .row-packet")).toHaveCount(0);
 });
 
-// The floating stack (Pip, back to top) never rests on a call to action or a pause control: they step aside where they
+// The floating stack (back to top) never rests on a call to action or a pause control: it steps aside where it
 // would. The accessibility button lives in the top bar on every page and every width, and never hides.
-const FLOATING = [".a11y-trigger", ".pip-btn", ".back-to-top"]; // checked against main's controls, so a docked button in the bar counts too
+const FLOATING = [".a11y-trigger", ".back-to-top"]; // checked against main's controls, so a docked button in the bar counts too
 const floatingBoxes = (page: import("@playwright/test").Page) =>
   page.evaluate((sels) => {
     const shown = (el: Element) => {
@@ -912,7 +912,6 @@ for (const width of [1440, 1024, 375]) {
     await page.setViewportSize({ width, height: 900 });
     await page.route("https://api.github.com/**", (route) => route.abort());
     await page.goto("/");
-    await expect(page.locator(".pip-btn")).toHaveCount(1, { timeout: 8000 }); // Pip arrives when the page is idle
     await page.waitForTimeout(400);
     const check = async (where: string) => {
       const { floating, targets } = await floatingBoxes(page);
@@ -927,8 +926,8 @@ for (const width of [1440, 1024, 375]) {
           expect(overlap(f, t), `${where}: ${f.name} on ${t.name}`).toBe(false);
       return floating.length;
     };
-    // The first screen: the accessibility button shows in the bar, clear of every CTA. At 1440 Pip shows in the side
-    // margin (back to top waits for the first scroll); at 375 the map's chips fill the bottom corners, so Pip steps aside.
+    // The first screen: the accessibility button shows in the bar, clear of every CTA; back to top waits for the
+    // first scroll.
     const a11y = page.locator(".nav .a11y-trigger");
     await expect(a11y).toBeVisible();
     expect(
@@ -938,7 +937,7 @@ for (const width of [1440, 1024, 375]) {
       }),
     ).toBe(true);
     const first = await check("first viewport");
-    if (width === 1440) expect(first).toBe(2);
+    expect(first).toBe(1);
     // Down the page, back to top joins; wherever the stack would sit on a control, it steps aside.
     const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
     let most = first;
@@ -949,7 +948,7 @@ for (const width of [1440, 1024, 375]) {
       await expect(a11y, `accessibility button at scrollY ${y}`).toBeVisible();
       expect(await a11y.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
     }
-    expect(most, "the whole stack shows somewhere down the page").toBe(3);
+    expect(most, "the whole stack shows somewhere down the page").toBe(2);
   });
 }
 
@@ -979,28 +978,11 @@ test("phone: modal menu, accessibility in the bar, footer headings only when wid
   await expect(summary).toHaveAttribute("aria-level", "2");
 });
 
-test("the page shows no Pip rename, colour or shape controls", async ({ page }) => {
+test("the public site has no Pip widget on the homepage", async ({ page }) => {
   await page.goto("/");
-  const pip = page.locator(".pip-pet");
-  await expect(pip).toHaveCount(1, { timeout: 8000 });
-  await page.locator(".pip-btn").click();
-  await expect(page.locator(".pip-bubble")).toBeVisible();
-  // The bubble offers only "hide"; the customizer (name, colour, size, look, head shape) is not on the page at all.
-  await expect(page.locator(".pip-bubble .pip-link")).toHaveCount(1);
-  await expect(
-    page.locator(
-      ".pip-panel, .pip-swatches, .pip-color, .pip-seg, input[name^='pip-'], select[name^='pip-']",
-    ),
-  ).toHaveCount(0);
-  // Pip takes the theme's colour, not a saved one.
-  await page.evaluate(() =>
-    localStorage.setItem("penny.site.pip", JSON.stringify({ name: "X", color: "#ff0000" })),
+  await expect(page.locator(".pip-pet, .pip-btn, .pip-bubble, .pip-panel, boop-face")).toHaveCount(
+    0,
   );
-  await page.reload();
-  await expect(page.locator(".pip-btn")).toHaveCount(1, { timeout: 8000 });
-  await expect(page.locator(".pip-btn")).not.toHaveAttribute("aria-label", /^X,/);
-  const faceColor = await page.locator("boop-face").getAttribute("color");
-  expect(faceColor).not.toBe("#ff0000");
 });
 
 test("nav is minimal", async ({ page, context }) => {

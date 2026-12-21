@@ -10,7 +10,6 @@ import {
   ShowBrowserCard,
 } from "@/components/settings/data-cards";
 import { ExportCard } from "@/components/settings/export-card";
-import { NotificationQuietCard } from "@/components/settings/notification-quiet-card";
 import { DiagnosticsCard } from "@/components/settings/diagnostics-card";
 import { AutoBackupCard } from "@/components/settings/auto-backup-card";
 import { BackupCard } from "@/components/settings/backup-card";
@@ -23,7 +22,6 @@ export default function DataSettingsPage() {
       <Suspense fallback={<p role="status">{t("loading")}</p>}>
         <div className="space-y-7">
           <ExportCard />
-          <NotificationQuietCard />
           <DiagnosticsCard />
           <div id="backup" className="scroll-mt-20">
             <BackupCard />

@@ -1,0 +1,71 @@
+{
+  "id": "M18",
+  "file": "PEN-TRUST-90",
+  "slug": "what-leaves-your-computer",
+  "locale": "he",
+  "aspect": "16:9",
+  "width": 1920,
+  "height": 1080,
+  "fps": 25,
+  "duration": 90,
+  "frames": 2250,
+  "title": "מה יוצא מהמחשב ומה נשאר",
+  "role": "security and trust pages, design-partner trust",
+  "status": "internal-draft-pending-approval",
+  "gates": {
+    "G1": "Script, storyboard and super list approved before capture",
+    "G2": "R2 sign-off against the claims table before any public video",
+    "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+    "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+  },
+  "approvals": {
+    "G1": "pending",
+    "G2": "pending",
+    "G3": "pending",
+    "G4": "pending"
+  },
+  "qualifiers": [
+    "demo-data",
+    "ai-setup",
+    "setup-required",
+    "tax-sources"
+  ],
+  "disclaimer": "Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד.",
+  "demoBadge": true,
+  "audio": null,
+  "video": "PEN-TRUST-90-he-16x9.webm",
+  "mp4": null,
+  "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+  "poster": "PEN-TRUST-90-he-16x9-poster.webp",
+  "captions": {
+    "vtt": "PEN-TRUST-90-he-16x9.he.vtt",
+    "srt": "PEN-TRUST-90-he-16x9.he.srt",
+    "burnedIn": true
+  },
+  "bytes": 3122073,
+  "sha256": "34fa9decec9e7c5a5c51c3622a4fa81086e63c41e16c556e329a195cbb145582",
+  "sources": {
+    "shots": [
+      "privacy",
+      "ai"
+    ],
+    "shotLog": {
+      "appVersion": "3.5.0",
+      "day": "2026-12-21",
+      "demo": true
+    },
+    "links": [
+      "https://penny-demo-wdzc.onrender.com/",
+      "https://github.com/Sergey-Bar/Penny/releases/latest",
+      "https://sergey-bar.github.io/Penny/"
+    ],
+    "scriptText": "גבול הנתונים מה יוצא מהמחשב — ומה נשאר? רוב העבודה קורית מקומית. מה שיוצא הוא מה שאתם בוחרים.\nמקומי הנתונים הפיננסיים על המחשב שלכם. במסד נתונים מקומי. אין חשבון משתמש ואין שרת שאוסף את הנתונים.\nמה רשאי לצאת רק מה שאתם בוחרים. בנק, ספק AI שבחרתם, או גישה מרחוק אם הפעלתם.\nAI AI הוא בחירה, לא ברירת מחדל. אפשר בלי AI. ספק ענן דורש הגדרה ומפתח שאתם מוסיפים.\nספירת שימוש פעימה יומית אחת. אפשר לכבות. מזהה התקנה אקראי, גרסה וסוג התקנה. בלי חשבון, פרופיל או סכומים.\nמקורות מספרים עם מקור ושנה. מספרי מס והטבות מסומנים לפי השנה והמקור. לא ייעוץ.\nמה לבדוק קוד פתוח. אפשר לבדוק. הגישה מקומית, הגיבוי שלכם, והיציאות שבחרתם. Penny אינה ייעוץ. Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד."
+  },
+  "render": {
+    "renderer": "scripts/video/render.mjs",
+    "browser": "playwright-chromium",
+    "encoder": "playwright-ffmpeg-libvpx-vp9",
+    "renderedAt": "2026-12-21T18:57:12.054Z",
+    "elapsedSeconds": 150.1
+  }
+}

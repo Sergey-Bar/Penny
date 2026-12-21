@@ -1,0 +1,72 @@
+{
+  "id": "M12",
+  "file": "PEN-INSTALL-75",
+  "slug": "install-step-by-step",
+  "locale": "he",
+  "aspect": "16:9",
+  "width": 1920,
+  "height": 1080,
+  "fps": 25,
+  "duration": 75,
+  "frames": 1875,
+  "title": "מההורדה ועד מסך הבית",
+  "role": "install page and README",
+  "status": "internal-draft-pending-approval",
+  "gates": {
+    "G1": "Script, storyboard and super list approved before capture",
+    "G2": "R2 sign-off against the claims table before any public video",
+    "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+    "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+  },
+  "approvals": {
+    "G1": "pending",
+    "G2": "pending",
+    "G3": "pending",
+    "G4": "pending"
+  },
+  "qualifiers": [
+    "demo-data",
+    "unsigned-installer",
+    "beta-connection",
+    "preview-before-save"
+  ],
+  "disclaimer": "Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד.",
+  "demoBadge": true,
+  "audio": null,
+  "video": "PEN-INSTALL-75-he-16x9.webm",
+  "mp4": null,
+  "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+  "poster": "PEN-INSTALL-75-he-16x9-poster.webp",
+  "captions": {
+    "vtt": "PEN-INSTALL-75-he-16x9.he.vtt",
+    "srt": "PEN-INSTALL-75-he-16x9.he.srt",
+    "burnedIn": true
+  },
+  "bytes": 2389858,
+  "sha256": "f482b616a12ff74d230c8363c37fc9ebcec0b8b1640251850dc5563cd318f8f4",
+  "sources": {
+    "shots": [
+      "profiles",
+      "privacy",
+      "connections"
+    ],
+    "shotLog": {
+      "appVersion": "3.5.0",
+      "day": "2026-12-21",
+      "demo": true
+    },
+    "links": [
+      "https://penny-demo-wdzc.onrender.com/",
+      "https://github.com/Sergey-Bar/Penny/releases/latest",
+      "https://sergey-bar.github.io/Penny/"
+    ],
+    "scriptText": "התקנה מההורדה ועד מסך הבית. Penny למחשב שלכם — Windows, macOS או Linux.\nשלב 1 בוחרים את הקובץ למחשב שלכם. ההורדה תמיד מהעמוד הרשמי: אישור GitHub, הקובץ העדכני.\nשלב 2 אזהרת Windows? המתקין אינו חתום. בדקו שהקובץ הורד מהעמוד הרשמי. אל תכבו אנטי־וירוס או הגנות מערכת.\nשלב 3 פותחים ובוחרים מי משתמש. פרופילים נפרדים לבני הבית, על אותו מחשב.\nאיפה הנתונים הכל נשמר על המחשב שלכם. בלי חשבון ענן. אפשר לייצא גיבוי ולשחזר.\nשלב 4 מחברים מקור או מייבאים קובץ. חיבור פתוח בגרסת בטא, עם תצוגה מקדימה. ייבוא קובץ תמיד זמין. Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד."
+  },
+  "render": {
+    "renderer": "scripts/video/render.mjs",
+    "browser": "playwright-chromium",
+    "encoder": "playwright-ffmpeg-libvpx-vp9",
+    "renderedAt": "2026-12-21T18:41:53.330Z",
+    "elapsedSeconds": 158.4
+  }
+}

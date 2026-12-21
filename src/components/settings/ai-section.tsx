@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Check, CircleCheck, Sparkles } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -35,6 +36,7 @@ import { OllamaModelStatus } from "./ollama-model-status";
 import { SectionShell, SettingCard } from "./section-shell";
 import { McpWriteCard } from "./mcp-write-card";
 import { CustomAiCard } from "./custom-ai-card";
+import { PipMemorySection } from "./pip-memory-section";
 import { toast } from "sonner";
 import { useDemoState } from "@/lib/demo";
 
@@ -69,6 +71,7 @@ function ollamaModelDescription(
 
 export function AISection() {
   const t = useTranslations("settings.ai");
+  const tSidebar = useTranslations("settings.sidebar");
   const tCommon = useTranslations("common");
   const demo = useDemoState();
   const [open, setOpen] = useState<ProviderId | null>(null);
@@ -83,7 +86,9 @@ export function AISection() {
         models: [] as string[],
         error: e instanceof Error ? e.message : "unavailable",
       })),
-    enabled: !!settings,
+    // Only probe Ollama when it is the saved provider or its setup panel is open; on other providers the
+    // optional local server is expected to be absent and a failed request would log a console error.
+    enabled: !!settings && (settings.aiProvider === "ollama" || open === "ollama"),
     retry: false,
   });
 
@@ -206,6 +211,16 @@ export function AISection() {
       <div className="mt-6">
         <McpWriteCard />
       </div>
+      <section id="pip" className="scroll-mt-20 space-y-4">
+        <PipMemorySection />
+        <Link
+          href="/v3/pip"
+          className="inline-flex min-h-11 items-center rounded-xl border border-border px-4 text-sm font-medium hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          <Sparkles className="me-2 size-4" aria-hidden />
+          {tSidebar("pip")}
+        </Link>
+      </section>
     </SectionShell>
   );
 }

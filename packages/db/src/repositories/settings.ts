@@ -337,3 +337,73 @@ export async function updateAppSettings(
   });
   return getAppSettings(client, workspaceId, profile?.name);
 }
+
+export interface AiProviderConfig {
+  provider: string;
+  ollamaUrl?: string;
+  ollamaModel?: string;
+  /** Setting keys already encrypted by the server (hex values written to the global settings table). */
+  secrets?: Record<string, string>;
+  /** Non-secret provider options stored as global setting keys (for example ai_base_url, ai_model). */
+  options?: Record<string, string>;
+}
+
+/** Stores the AI provider, local Ollama options and optional encrypted key material with one workspace audit row. */
+export async function saveAiProviderConfig(
+  client: SqlClient,
+  workspaceId: string,
+  config: AiProviderConfig,
+): Promise<AppSettingsRecord> {
+  const allowed = [
+    "claude",
+    "openai",
+    "ollama",
+    "openai_compatible",
+    "gemini_api",
+    "bedrock",
+    "vertex",
+    "codex",
+    "gemini",
+    "opencode",
+    "kilo",
+    "none",
+  ];
+  if (!allowed.includes(config.provider)) throw new SettingsError("invalid provider");
+  const secretEntries = Object.entries(config.secrets ?? {});
+  if (secretEntries.some(([key]) => !/^ai_[a-z0-9_]+$/.test(key)))
+    throw new SettingsError("invalid secret key");
+  const optionEntries = Object.entries(config.options ?? {});
+  if (
+    optionEntries.some(
+      ([key, value]) => !/^ai_[a-z0-9_]+$/.test(key) || value.length > 2000 || !value.trim(),
+    )
+  )
+    throw new SettingsError("invalid option");
+  await withWorkspace(client, workspaceId, async (tx) => {
+    if (config.ollamaUrl !== undefined) {
+      const url = normalizeOllamaUrl(config.ollamaUrl);
+      if (!url) throw new SettingsError(OLLAMA_URL_ERROR);
+      await globalSetting(tx, "ai_ollama_url", url);
+    }
+    if (config.ollamaModel !== undefined) {
+      if (!config.ollamaModel.trim()) throw new SettingsError("ollamaModel must not be empty");
+      await globalSetting(tx, "ai_ollama_model", config.ollamaModel);
+    }
+    await globalSetting(tx, "ai_provider", config.provider);
+    for (const [key, value] of secretEntries) await globalSetting(tx, key, value);
+    for (const [key, value] of optionEntries) await globalSetting(tx, key, value);
+    await tx.query(
+      `INSERT INTO audit_log (workspace_id, actor, action, entity_type, entity_id, before_json, after_json)
+       VALUES ($1, 'user', 'settings.ai.provider', 'settings', 'ai_provider', NULL, $2)`,
+      [
+        workspaceId,
+        JSON.stringify({
+          provider: config.provider,
+          secretKeys: Object.keys(config.secrets ?? {}),
+          optionKeys: Object.keys(config.options ?? {}),
+        }),
+      ],
+    );
+  });
+  return getAppSettings(client, workspaceId);
+}

@@ -172,8 +172,10 @@ export { getBaseCurrency, getCurrencyUsage, type CurrencyUsage } from "./reposit
 export {
   getAppSettings,
   getProfileName,
+  saveAiProviderConfig,
   SettingsError,
   updateAppSettings,
+  type AiProviderConfig,
   type AppSettingsRecord,
   type CategorizationMode,
   type SettingsPatch,

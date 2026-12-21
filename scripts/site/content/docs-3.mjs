@@ -820,137 +820,11 @@ export const PAGES = [
     },
   },
   {
-    slug: "pip-assistant",
-    section: "automation",
-    order: 26,
-    level: "mid",
-    related: ["ai-and-mcp", "forecast-and-insights", "telegram"],
-    features: ["ai", "forecasts", "privacy"],
-    guides: ["choose-an-ai-provider", "connect-an-ai-agent-mcp"],
-    he: {
-      title: "Pip — העוזר",
-      desc: "שתי שכבות, שאלות בשפה חופשית, ראיות לכל תשובה, ברירת מחדל דטרמיניסטית, זיכרון מפורש, תדריך יומי ומתג כיבוי.",
-      h1: "Pip: עוזר שמראה את העבודה.",
-      lead: "Pip הוא העוזר של משק הבית. הוא עונה על שאלות מתוך הנתונים שלכם, מציג לכל תשובה את הכלים ואת התאריך שמאחוריה, ואינו יכול לשנות נתונים.",
-      sections: [
-        {
-          h: "שתי שכבות",
-          p: "לחבר (companion) יש מצב רוח ורשימת טיפול. לעוזר (assistant) יש שאלות ותשובות מתוך הנתונים. העוזר כבוי עד שמפעילים pip_v2; החבר זמין גם בלעדיו.",
-        },
-        {
-          h: "שאלות בשפה חופשית",
-          p: "אפשר לשאול מהדוק הגלובלי או מ-/ask על affordability, שינוי הוצאות, מנויים, עמלות, פנסיה, ביטוח, יציבות הכנסה, חיובים מתוכננים, סנכרון וחישובי what-if. כל תשובה מבוססת על כלים שקראו נתונים.",
-          table: {
-            caption: "דוגמאות",
-            head: ["שאלה", "מה Pip עושה"],
-            rows: [
-              ["אפשר להרשות לעצמי X?", "בודק תזרים פנוי וחיובים קרובים"],
-              ["למה ההוצאות עלו?", "משווה מול תקופה קודמת לפי בית עסק"],
-              ["אילו מנויים יש לי?", "מאתר חיובים חוזרים"],
-              ["מתי המינוס הבא?", "מריץ תחזית יתרה"],
-            ],
-          },
-        },
-        {
-          h: "ראיות וברירת מחדל",
-          p: "לכל תשובה מוצגים הכלים שבהם השתמשה, תאריך הנתונים, מזהי המקור ו״מה Pip רואה״. בלי מודל, Pip עונה מהתוצאות של הכלים בלבד. ספק מודל יכול לנסח את התשובה רק אחרי הסכמה ורק אם כל מספר תואם לראיות.",
-          callout: {
-            kind: "warn",
-            text: "Pip אינו יכול לשנות תנועה, להעביר כסף או לשלוח מייל. אין לו פעולת כתיבה. תשובה שאינה תואמת לראיות נדחית.",
-          },
-        },
-        {
-          h: "זיכרון ותדריך",
-          p: "העדפה, יעד או אילוץ נשמרים רק כשמשתמש שומר אותם, ואפשר לקרוא או למחוק אותם. תדריך יומי קצר מציג את הדברים שכדאי לשים לב אליהם; שליחה בטלגרם היא אופציונלית.",
-        },
-        {
-          h: "כיבוי",
-          p: "PENNY_PIP_KILL=1 מכבה את הצ׳אט ואת התדריכים בלי למחוק נתונים. זו דרך בטוחה לעצור את העוזר בלי לפגוע במשק הבית.",
-        },
-        {
-          h: "מקרי קצה",
-          p: "שאלה שאין לה תשובה בנתונים מקבלת ״אין לי מספיק מידע״ ולא ניחוש. תשובה על תקופה חלקית מסומנת בתאריך. שינוי בקטגוריות משנה את התשובות הבאות.",
-        },
-      ],
-      faq: [
-        ["Pip כותב נתונים?", "לא. כל הכלים בקריאה בלבד."],
-        ["צריך ספק AI?", "לא. ברירת המחדל דטרמיניסטית; ספק מודל רק מנסח אחרי הסכמה."],
-        ["מה Pip רואה?", "רק את מה שנשלף מהכלים, ומוצג בתשובה."],
-        ["איך מכבים?", "PENNY_PIP_KILL=1, בלי מחיקת נתונים."],
-      ],
-      sources: [
-        ["תכונות המוצר", "docs/features.md"],
-        ["MCP", "docs/mcp.md"],
-        ["אבטחה", "docs/security.md"],
-      ],
-    },
-    en: {
-      title: "Pip, the assistant",
-      desc: "Two layers, questions in plain words, evidence for every answer, a deterministic default, explicit memory, a daily briefing and a kill switch.",
-      h1: "Pip: an assistant that shows its work.",
-      lead: "Pip is the household assistant. It answers from your data, shows the tools and as-of date behind every answer, and cannot change data.",
-      sections: [
-        {
-          h: "Two layers",
-          p: "The companion has a mood and a care list. The assistant answers questions from the data. The assistant is off until pip_v2 is enabled; the companion is available without it.",
-        },
-        {
-          h: "Questions in plain words",
-          p: "Ask from the global dock or /ask about affordability, spending changes, subscriptions, fees, pension, insurance, income stability, planned charges, syncing and what-if calculations. Every answer is grounded in tools that read data.",
-          table: {
-            caption: "Examples",
-            head: ["Question", "What Pip does"],
-            rows: [
-              ["Can I afford X?", "Checks free cash flow and upcoming charges"],
-              ["Why did spending rise?", "Compares with a previous period by merchant"],
-              ["What subscriptions do I have?", "Finds recurring charges"],
-              ["When is the next overdraft?", "Runs a balance forecast"],
-            ],
-          },
-        },
-        {
-          h: "Evidence and the default",
-          p: "Every answer shows the tools used, the as-of date, the source ids and a 'what Pip sees' disclosure. Without a model, Pip answers from the tool results alone. A model provider can phrase the answer only after consent and only if every number matches the evidence.",
-          callout: {
-            kind: "warn",
-            text: "Pip cannot change a transaction, move money or send an email. It has no write action. An answer that does not match the evidence is rejected.",
-          },
-        },
-        {
-          h: "Memory and briefing",
-          p: "A preference, goal or constraint is saved only when the user saves it, and can be read or deleted. A short daily briefing shows the few things worth attention; Telegram delivery is optional.",
-        },
-        {
-          h: "Turning it off",
-          p: "PENNY_PIP_KILL=1 disables chat and briefings without deleting data. It is a safe way to stop the assistant without harming the household.",
-        },
-        {
-          h: "Edge cases",
-          p: "A question the data cannot answer gets 'I don't have enough information', not a guess. An answer about a partial period is marked with its date. Changing categories changes later answers.",
-        },
-      ],
-      faq: [
-        ["Does Pip write data?", "No. Every tool is read-only."],
-        [
-          "Do I need an AI provider?",
-          "No. The default is deterministic; a model only phrases after consent.",
-        ],
-        ["What does Pip see?", "Only what the tools return, shown in the answer."],
-        ["How do I turn it off?", "PENNY_PIP_KILL=1, without deleting data."],
-      ],
-      sources: [
-        ["Product features", "docs/features.md"],
-        ["MCP", "docs/mcp.md"],
-        ["Security", "docs/security.md"],
-      ],
-    },
-  },
-  {
     slug: "ai-and-mcp",
     section: "automation",
-    order: 27,
+    order: 26,
     level: "adv",
-    related: ["pip-assistant", "privacy-and-security", "settings"],
+    related: ["privacy-and-security", "settings"],
     features: ["ai", "telegram", "privacy"],
     guides: ["choose-an-ai-provider", "connect-an-ai-agent-mcp"],
     he: {
@@ -1092,7 +966,7 @@ export const PAGES = [
   {
     slug: "telegram",
     section: "automation",
-    order: 28,
+    order: 27,
     level: "mid",
     related: ["ai-and-mcp", "privacy-and-security", "settings"],
     features: ["telegram", "budgets", "privacy"],

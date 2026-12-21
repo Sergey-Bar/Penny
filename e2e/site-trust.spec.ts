@@ -293,11 +293,11 @@ test("the contributors project links are visible", async ({ page }) => {
 
 test("What's new shows localized highlights", async ({ page }) => {
   await page.goto("/ru/whats-new.html");
-  await expect(page.locator("body")).toContainText("Главное в 3.3.0");
+  await expect(page.locator("body")).toContainText("Главное в 4.0.0-rc.1");
   await page.goto("/whats-new.html");
-  await expect(page.locator("body")).toContainText("3.3.0 — עיקרי השינויים");
+  await expect(page.locator("body")).toContainText("4.0.0-rc.1 — עיקרי השינויים");
   await page.goto("/en/whats-new.html");
-  await expect(page.locator("body")).toContainText("Highlights in 3.3.0");
+  await expect(page.locator("body")).toContainText("Highlights in 4.0.0-rc.1");
 });
 
 test("the language switcher never links to a missing translation", async ({ page, request }) => {
@@ -406,12 +406,12 @@ test("What's new switches versions, deep-links by hash and supports the keyboard
   page,
 }) => {
   await page.goto("/whats-new.html");
-  await expect(page.locator('[id="v-3.3.0"]')).toBeVisible();
+  await expect(page.locator('[id="v-4.0.0-rc.1"]')).toBeVisible();
   await expect(page.locator('[id="v-3.0.5"]')).toBeHidden();
 
   await page.locator('[id="wn-tab-3.0.5"]').click();
   await expect(page.locator('[id="v-3.0.5"]')).toBeVisible();
-  await expect(page.locator('[id="v-3.3.0"]')).toBeHidden();
+  await expect(page.locator('[id="v-4.0.0-rc.1"]')).toBeHidden();
   await expect(page).toHaveURL(/#v-3\.0\.5$/);
   await expect(page.locator('[id="wn-title-3.0.5"]')).toBeFocused();
   await expect(page.locator('[id="wn-tab-3.0.5"]')).toHaveAttribute("aria-selected", "true");
@@ -419,15 +419,15 @@ test("What's new switches versions, deep-links by hash and supports the keyboard
 
   await page.locator('[id="wn-tab-3.0.5"]').focus();
   await page.keyboard.press("Home");
-  await expect(page.locator('[id="v-3.3.0"]')).toBeVisible();
-  await expect(page.locator('[id="wn-tab-3.3.0"]')).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator('[id="v-4.0.0-rc.1"]')).toBeVisible();
+  await expect(page.locator('[id="wn-tab-4.0.0-rc.1"]')).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("End");
   await expect(page.locator('[id="v-0.1.0"]')).toBeVisible();
 
   await page.goto("about:blank");
   await page.goto("/whats-new.html#v-0.2.0");
   await expect(page.locator('[id="v-0.2.0"]')).toBeVisible();
-  await expect(page.locator('[id="v-3.3.0"]')).toBeHidden();
+  await expect(page.locator('[id="v-4.0.0-rc.1"]')).toBeHidden();
 });
 
 test("calculators and releases stay readable without JavaScript", async ({ browser }) => {
@@ -438,7 +438,7 @@ test("calculators and releases stay readable without JavaScript", async ({ brows
   await expect(page.locator("[data-calc-panel]:visible")).toHaveCount(36);
   await expect(page.locator("[data-calc-home]")).toBeVisible();
   await page.goto(`${origin}/whats-new.html`);
-  await expect(page.locator("[data-wn-release]:visible")).toHaveCount(29);
+  await expect(page.locator("[data-wn-release]:visible")).toHaveCount(32);
   await expect(page.locator(".wn-side")).toBeHidden();
   await context.close();
 });
@@ -498,21 +498,8 @@ test("Russian calculator and knowledge-center tabs still switch", async ({ page 
   await expect(page.locator("#tab-guides")).toBeVisible();
 });
 
-test("Pip opens a panel with a page tip and closes with Escape", async ({ page }) => {
-  await page.goto("/install.html");
-  const btn = page.locator(".pip-btn");
-  await btn.waitFor({ state: "visible", timeout: 20_000 });
-  await expect(btn).toHaveAttribute("aria-expanded", "false");
-  // Focus un-tucks the floating stack when a page control sits under it, so the keyboard path is the reliable one.
-  await btn.focus();
-  await page.keyboard.press("Enter");
-  const panel = page.locator("#pip-panel");
-  await expect(panel).toBeVisible();
-  await expect(btn).toHaveAttribute("aria-expanded", "true");
-  await expect(panel.locator(".pip-tip")).toContainText(/SHA-256|verify|אמת/i);
-  await expect(panel.locator(".pip-links a")).toHaveCount(4);
-  await page.keyboard.press("Escape");
-  await expect(panel).toBeHidden();
-  await expect(btn).toHaveAttribute("aria-expanded", "false");
-  await expect(btn).toBeFocused();
+test("the retired Pip page redirects to AI and MCP", async ({ page }) => {
+  await page.goto("/en/docs-pip-assistant.html");
+  await page.waitForURL("**/en/docs-ai-and-mcp.html");
+  await expect(page).toHaveURL(/docs-ai-and-mcp\.html$/);
 });

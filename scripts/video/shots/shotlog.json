@@ -1,0 +1,289 @@
+{
+  "capturedAt": "2026-12-21T18:33:27.824Z",
+  "day": "2026-12-21",
+  "base": "http://127.0.0.1:3100",
+  "appVersion": "3.5.0",
+  "demo": true,
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "theme": "light",
+  "routes": {
+    "home": "/",
+    "transactions": "/transactions",
+    "budget": "/budget",
+    "overview": "/overview",
+    "ahead": "/overview?tab=ahead",
+    "investments": "/investments",
+    "pension": "/pension",
+    "optimizations": "/optimizations",
+    "accounts": "/accounts",
+    "privacy": "/settings/privacy",
+    "connections": "/settings/bank",
+    "data": "/settings/data",
+    "rules": "/rules",
+    "ai": "/settings/ai",
+    "telegram": "/settings/telegram",
+    "profiles": "/profiles"
+  },
+  "files": [
+    {
+      "lang": "he",
+      "name": "home",
+      "route": "/",
+      "bytes": 44952,
+      "dimensions": "1440x900",
+      "sha256": "13b15b1ba3b924062484df0cb386988559b1e4e74a3b6bf63097cbb17db0ad42"
+    },
+    {
+      "lang": "he",
+      "name": "transactions",
+      "route": "/transactions",
+      "bytes": 45832,
+      "dimensions": "1440x900",
+      "sha256": "d761ffef343cfe50d347e746e29357d159dc93eed2f515525b6fff61ec662cf1"
+    },
+    {
+      "lang": "he",
+      "name": "budget",
+      "route": "/budget",
+      "bytes": 55950,
+      "dimensions": "1440x900",
+      "sha256": "417cefe4afa582e7deaf935da44c5e19cc4ac100637654e451bf57dc9d66a2be"
+    },
+    {
+      "lang": "he",
+      "name": "overview",
+      "route": "/overview",
+      "bytes": 40362,
+      "dimensions": "1440x900",
+      "sha256": "8366fc3e6456c6ed6e3a1fd59aa9d1bfd2cebfd8471e1df7487a6436e0a6a38d"
+    },
+    {
+      "lang": "he",
+      "name": "ahead",
+      "route": "/overview?tab=ahead",
+      "bytes": 38014,
+      "dimensions": "1440x900",
+      "sha256": "0dc036162f93f4213a28fa6255cf36964bf4aae2189e462a83ede3dc095b64d0"
+    },
+    {
+      "lang": "he",
+      "name": "investments",
+      "route": "/investments",
+      "bytes": 42434,
+      "dimensions": "1440x900",
+      "sha256": "2bf7eb935d73c57540629c1ba2d5a2c8772c9d71c13ea980bf506f2e226b04b5"
+    },
+    {
+      "lang": "he",
+      "name": "pension",
+      "route": "/pension",
+      "bytes": 61056,
+      "dimensions": "1440x900",
+      "sha256": "ae3023f431e749b8384b36f1422ea792cbc8421b54a068d0b67b11c34cd7af07"
+    },
+    {
+      "lang": "he",
+      "name": "optimizations",
+      "route": "/optimizations",
+      "bytes": 56402,
+      "dimensions": "1440x900",
+      "sha256": "1e585ee93f6df9cd7664505bb744c813b0f1f8557f054167fc64b75a09b31b74"
+    },
+    {
+      "lang": "he",
+      "name": "accounts",
+      "route": "/accounts",
+      "bytes": 45568,
+      "dimensions": "1440x900",
+      "sha256": "810085ff968a72913abb051b14676a1e051e4e9272161dad37ed454229c08b7d"
+    },
+    {
+      "lang": "he",
+      "name": "privacy",
+      "route": "/settings/privacy",
+      "bytes": 57774,
+      "dimensions": "1440x900",
+      "sha256": "15e0ca7bb9c0a6f156891a977203919af2a2614f4067513f42c8a9d65e8f27bc"
+    },
+    {
+      "lang": "he",
+      "name": "connections",
+      "route": "/settings/bank",
+      "bytes": 49440,
+      "dimensions": "1440x900",
+      "sha256": "b477b68539150a6dd5d68fe3e1ecf029102f6a7226bd0d28ac4569b3d13570db"
+    },
+    {
+      "lang": "he",
+      "name": "data",
+      "route": "/settings/data",
+      "bytes": 62402,
+      "dimensions": "1440x900",
+      "sha256": "502346864e3677d523279a35b86c9aa20267f4bec74646cfdcb71268d14f3a41"
+    },
+    {
+      "lang": "he",
+      "name": "rules",
+      "route": "/rules",
+      "bytes": 37818,
+      "dimensions": "1440x900",
+      "sha256": "ecbdd65ac61600221b23faac7329436d739a623bb5ddf41c204032bc9f6d8f0a"
+    },
+    {
+      "lang": "he",
+      "name": "ai",
+      "route": "/settings/ai",
+      "bytes": 44216,
+      "dimensions": "1440x900",
+      "sha256": "edc93dbbd1453ee72149a421b244420c7012dc6881a802ccdc2cc543366b9519"
+    },
+    {
+      "lang": "he",
+      "name": "telegram",
+      "route": "/settings/telegram",
+      "bytes": 49272,
+      "dimensions": "1440x900",
+      "sha256": "61d9ab6c052421ab63597cbd231c63bea3b05a16df776b6fbe387e0b6aca0f0c"
+    },
+    {
+      "lang": "he",
+      "name": "profiles",
+      "route": "/profiles",
+      "bytes": 11754,
+      "dimensions": "1440x900",
+      "sha256": "67c3953526c876811147711a0b727dbec035f8213c632ae5b2d2db04051abcc0"
+    },
+    {
+      "lang": "en",
+      "name": "home",
+      "route": "/",
+      "bytes": 37706,
+      "dimensions": "1440x900",
+      "sha256": "a9ff9748d8f7cf76b73908d27aa8ae3a118f44e16c3a6a0580968738edd2c12d"
+    },
+    {
+      "lang": "en",
+      "name": "transactions",
+      "route": "/transactions",
+      "bytes": 51930,
+      "dimensions": "1440x900",
+      "sha256": "2532a86532ee33be311505c576ce0316100ffc1330197a45e4c6ecff572a125e"
+    },
+    {
+      "lang": "en",
+      "name": "budget",
+      "route": "/budget",
+      "bytes": 65702,
+      "dimensions": "1440x900",
+      "sha256": "cd2acdd03d9e09ea2a3c7964cdf870c0616a4809bf23325ba06335b1054a129c"
+    },
+    {
+      "lang": "en",
+      "name": "overview",
+      "route": "/overview",
+      "bytes": 33524,
+      "dimensions": "1440x900",
+      "sha256": "d3141039bd0462f7bf4b1b9dfd56587e2962c62465ab2f5b71ebbd46d99eb40a"
+    },
+    {
+      "lang": "en",
+      "name": "ahead",
+      "route": "/overview?tab=ahead",
+      "bytes": 45822,
+      "dimensions": "1440x900",
+      "sha256": "14e06136026ed1c2616289377db586f5550dc3970794bd1eb9c2831546c36864"
+    },
+    {
+      "lang": "en",
+      "name": "investments",
+      "route": "/investments",
+      "bytes": 50012,
+      "dimensions": "1440x900",
+      "sha256": "d22cf10b0ccf39948f2280b838ab9ed4dc84a33e93f5884702218238b18664fc"
+    },
+    {
+      "lang": "en",
+      "name": "pension",
+      "route": "/pension",
+      "bytes": 81018,
+      "dimensions": "1440x900",
+      "sha256": "4032f0db567ddd4acf5f1729209487f2214f42f9d052e991066eea56b0750bfd"
+    },
+    {
+      "lang": "en",
+      "name": "optimizations",
+      "route": "/optimizations",
+      "bytes": 73252,
+      "dimensions": "1440x900",
+      "sha256": "cb2ad57fe3f73409ca0ac6eca8dd79657cb3975a2f128eba9e441d703ca7ee62"
+    },
+    {
+      "lang": "en",
+      "name": "accounts",
+      "route": "/accounts",
+      "bytes": 53602,
+      "dimensions": "1440x900",
+      "sha256": "68019de5631a45caeb22e130fb64a20e95cfa1ce4eda4a49bcdd16cd921a8ff4"
+    },
+    {
+      "lang": "en",
+      "name": "privacy",
+      "route": "/settings/privacy",
+      "bytes": 72514,
+      "dimensions": "1440x900",
+      "sha256": "adb747ed677c5a2d7bbfb3b707d29b1a936c25c2cb2d12b524e412e11a9a3ae3"
+    },
+    {
+      "lang": "en",
+      "name": "connections",
+      "route": "/settings/bank",
+      "bytes": 63560,
+      "dimensions": "1440x900",
+      "sha256": "b6a0932b36726d4264faacc7127118e3c7d492efac2356ee619b8df6855f47c8"
+    },
+    {
+      "lang": "en",
+      "name": "data",
+      "route": "/settings/data",
+      "bytes": 78322,
+      "dimensions": "1440x900",
+      "sha256": "a2a6ecadef1f93ce2d663ccef47ab79f09b291562aa5e944e56e1e9ac3cc241e"
+    },
+    {
+      "lang": "en",
+      "name": "rules",
+      "route": "/rules",
+      "bytes": 48444,
+      "dimensions": "1440x900",
+      "sha256": "aa9f45fb48382762fb56f41d040b408a9ef4589a1f058b0e62b5c59abd6c658c"
+    },
+    {
+      "lang": "en",
+      "name": "ai",
+      "route": "/settings/ai",
+      "bytes": 56726,
+      "dimensions": "1440x900",
+      "sha256": "68f17f7a55f50dbc3e07d415d042d1f33b4889d65f20f20e013750773b1cddc6"
+    },
+    {
+      "lang": "en",
+      "name": "telegram",
+      "route": "/settings/telegram",
+      "bytes": 63836,
+      "dimensions": "1440x900",
+      "sha256": "1c82e469cdd5402aec2b159923968ff769148b5b315cef08e9c139e75847a83f"
+    },
+    {
+      "lang": "en",
+      "name": "profiles",
+      "route": "/profiles",
+      "bytes": 12946,
+      "dimensions": "1440x900",
+      "sha256": "244308dbf5cb2df401b680283c7b6fb47fc359d1d19908dd53abb24707ae9a94"
+    }
+  ],
+  "release": "3.5.0"
+}

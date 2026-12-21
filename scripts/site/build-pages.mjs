@@ -134,7 +134,7 @@ const GUIDE_DOCS = {
   "net-worth-goals-and-fi": ["net-worth-and-goals", "investments-and-markets"],
   "insurance-and-family-document": ["insurance-and-family-document", "pension"],
   "remote-access-and-self-host": ["remote-access", "privacy-and-security"],
-  "connect-an-ai-agent-mcp": ["ai-and-mcp", "pip-assistant"],
+  "connect-an-ai-agent-mcp": ["ai-and-mcp"],
   "troubleshoot-install-and-sync": ["troubleshooting", "bank-sync"],
 };
 
@@ -286,7 +286,7 @@ const LANGS = {
         ["שווי ועתיד", "שווי נקי, יעדים, פנסיה והשקעות.", "wealth"],
         ["כלים ישראליים", "מס, משכנתא, פרישה וזכויות.", "israeli"],
         ["משק בית", "פרופילים, פיצול וחלק עסקי.", "household"],
-        ["אוטומציה", "Pip, סוכן AI, MCP וטלגרם.", "automation"],
+        ["אוטומציה", "סוכן AI, MCP וטלגרם.", "automation"],
         ["תפעול ופרטיות", "אבטחה, גיבוי, התקנה ונגישות.", "operations"],
         ["מחשבונים", "36 מחשבונים לפי שלב בחיים.", "calculators.html"],
       ],
@@ -437,8 +437,8 @@ const LANGS = {
         },
         {
           h: "אוטומציה",
-          p: "‏Pip, סוכן AI, MCP וטלגרם.",
-          links: ["pip-assistant", "ai-and-mcp", "telegram"],
+          p: "סוכן AI, MCP וטלגרם.",
+          links: ["ai-and-mcp", "telegram"],
         },
         {
           h: "משהו לא עובד",
@@ -617,7 +617,7 @@ const LANGS = {
         ["Net worth and the future", "Net worth, goals, pension and investments.", "wealth"],
         ["Israeli tools", "Tax, mortgage, retirement and rights.", "israeli"],
         ["Household", "Profiles, splitting and the business share.", "household"],
-        ["Automation", "Pip, an AI agent, MCP and Telegram.", "automation"],
+        ["Automation", "An AI agent, MCP and Telegram.", "automation"],
         ["Operations and privacy", "Security, backup, install and accessibility.", "operations"],
         ["Calculators", "36 calculators by life stage.", "calculators.html"],
       ],
@@ -771,8 +771,8 @@ const LANGS = {
         },
         {
           h: "Automation",
-          p: "Pip, an AI agent, MCP and Telegram.",
-          links: ["pip-assistant", "ai-and-mcp", "telegram"],
+          p: "An AI agent, MCP and Telegram.",
+          links: ["ai-and-mcp", "telegram"],
         },
         {
           h: "Something is broken",
@@ -2085,6 +2085,15 @@ for (const [lang, t] of Object.entries(LANGS)) {
     });
   });
 
+  // Retired reference pages stay reachable for old links as noindex redirects, and never enter the sitemap.
+  for (const [retired, targetSlug] of [["pip-assistant", "ai-and-mcp"]]) {
+    const target = `${ORIGIN}${t.dir}docs-${targetSlug}.html`;
+    write(
+      t.dir + `docs-${retired}.html`,
+      `<!doctype html>\n<html lang="${lang}" dir="${lang === "he" ? "rtl" : "ltr"}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${lang === "he" ? "העוזר הועבר" : "The assistant moved"} · Penny</title>\n<link rel="canonical" href="${esc(target)}">\n<meta name="robots" content="noindex,follow">\n<meta http-equiv="refresh" content="0; url=${esc(target)}">\n<script>location.replace(${JSON.stringify(target)});</script>\n</head>\n<body>\n<p>${lang === "he" ? "הדף עבר" : "This page moved"}: <a href="${esc(target)}">${esc(lang === "he" ? "AI ו-MCP" : "AI and MCP")}</a></p>\n<footer><a href="trust.html">${lang === "he" ? "מרכז האמון" : "Trust center"}</a></footer>\n</body>\n</html>\n`,
+    );
+  }
+
   // ---- learning articles: the financial education layer, generated from src/content/learn.ts ----
   const learnHref = (slug) => `learn-${slug}.html`;
   const learnTopicLabel = (topic) => t.learn.topics[topic] ?? topic;
@@ -2618,10 +2627,13 @@ for (const file of new Set(built))
     const entry = `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${DOCS_UPDATED}-01</lastmod>\n    <xhtml:link rel="alternate" hreflang="he" href="${ORIGIN}${file}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${ORIGIN}en/${file}"/>\n  </url>\n`;
     map = map.replace("</urlset>", entry + "</urlset>");
   }
-// The flat calculator URLs are noindex redirects now; their canonical pages own the sitemap.
+// The flat calculator URLs and retired reference pages are noindex redirects now; canonical pages own the sitemap.
 const flatCalculatorUrls = new Set();
 for (const c of CALCULATORS)
   for (const dir of ["", "en/"]) flatCalculatorUrls.add(`${ORIGIN}${dir}calculator-${c.id}.html`);
+for (const retired of ["pip-assistant"])
+  for (const dir of ["", "en/", "ru/"])
+    flatCalculatorUrls.add(`${ORIGIN}${dir}docs-${retired}.html`);
 map = map.replace(/(<url>\r?\n[\s\S]*?<\/url>\r?\n?)/g, (block) => {
   const loc = block.match(/<loc>([^<]+)<\/loc>/)?.[1];
   return loc && flatCalculatorUrls.has(loc) ? "" : block;

@@ -1,5 +1,5 @@
 /* The site shell, one source for every page (the homepage links it after poc-home.css; build-pages.mjs bundles it for
-   the rest): the top bar, the accessibility menu, Pip and back to top. */
+   the rest): the top bar, the accessibility menu and back to top. */
 
 /* ---------- nav ----------
    A calm three-part bar, 64px: brand at the start, four items centred, and at the end the preference icons and the one
@@ -144,16 +144,14 @@ html:not(.js) :is(.pref-menu:has(.theme), .menu-pref-theme) { display: none; }
 @media (max-width: 480px) { :lang(ru) .mobile-menu .menu-more { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .menu-feat .feat-index { grid-template-columns: minmax(0, 1fr); } }
 
-/* ---------- floating: Pip and back to top; the accessibility menu opens from the bar ----------
-   site.js puts the accessibility button in the bar on every page, beside the language and appearance menus. The stack in
-   the inline-end corner is Pip, then back to top above it (it appears after the first screen). Where the margin is narrow,
-   site.js steps them aside (.float-tucked) while a page control is under them. */
+/* ---------- floating: back to top; the accessibility menu opens from the bar ----------
+   site.js puts the accessibility button in the bar on every page, beside the language and appearance menus. Back to top
+   sits in the inline-end corner (it appears after the first screen). Where the margin is narrow,
+   site.js steps it aside (.float-tucked) while a page control is under it. */
 :root { --float-inset: 20px; --float-size: 44px; }
 @media (max-width: 640px) { :root { --float-inset: 12px; --float-size: 42px; } }
 html { scroll-padding-block-end: calc(var(--float-inset) + var(--float-size) + 8px); }
-.back-to-top, .pip-pet { position: fixed; z-index: 45; inset-inline: auto var(--float-inset); inset-block-start: auto; transition: opacity 200ms var(--ease); }
-.pip-pet { inset-block-end: var(--float-inset); }
-.back-to-top { inset-block-end: calc(var(--float-inset) + var(--float-size) + 8px); }
+.back-to-top { position: fixed; z-index: 45; inset-inline: auto var(--float-inset); inset-block-start: auto; transition: opacity 200ms var(--ease); inset-block-end: var(--float-inset); }
 .back-to-top { display: grid; place-items: center; width: var(--float-size); height: var(--float-size); padding: 0; border: 0; border-radius: var(--r-pill); background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow-2); transform: none; }
 .back-to-top svg { width: 20px; height: 20px; vertical-align: 0; }
 @media (hover: hover) { .back-to-top:hover { color: var(--ink); background: var(--surface); } }
@@ -163,7 +161,7 @@ html { scroll-padding-block-end: calc(var(--float-inset) + var(--float-size) + 8
 .nav .a11y-trigger svg { width: 20px; height: 20px; vertical-align: 0; }
 .nav .a11y-trigger[aria-expanded="true"] { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
 .nav .a11y-trigger:active { scale: 0.96; }
-.float-tucked :is(.back-to-top, .pip-pet:not(:has(.pip-bubble:not([hidden])))):not(:focus-within, :focus-visible) { opacity: 0; pointer-events: none; }
+.float-tucked .back-to-top:not(:focus-within, :focus-visible) { opacity: 0; pointer-events: none; }
 
 /* The accessibility menu: a non-modal card under the bar, at the side of its button. */
 .a11y-panel { position: fixed; z-index: 70; inset-block: calc(var(--nav-h) + 4px) auto; inset-inline: auto var(--float-inset); transform-origin: top; width: min(360px, 100vw - 24px); max-height: calc(100dvh - var(--nav-h) - 16px); padding: 18px 18px 16px; overflow-y: auto; overscroll-behavior: contain; border-radius: 20px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-2); font-size: 15px; line-height: 1.45; animation: pop-in 260ms var(--ease); transform-origin: bottom; }
@@ -194,39 +192,10 @@ html { scroll-padding-block-end: calc(var(--float-inset) + var(--float-size) + 8
 
 .a11y-reading-guide { display: none; position: fixed; z-index: 9999; inset-inline: 0; height: 0.55rem; background: #ffe14d; border-block: 2px solid #000; opacity: 0.88; pointer-events: none; }
 
-/* Pip: 70% of its app size, in a muted brand colour of the theme (pip.js reads this color for the face), still until
-   opened. Its line opens beside it, towards the page, so it never covers the rest of the stack. */
-.pip-pet { display: grid; color: color-mix(in srgb, var(--brand) 62%, var(--ink-3)); }
-.pip-btn { display: grid; place-items: center; width: var(--float-size); height: var(--float-size); padding: 0; border: 0; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow-2); cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
-.pip-btn boop-face { display: block; }
-.pip-pet button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-.pip-bubble { position: absolute; z-index: 1; inset-block-end: 0; inset-inline-end: calc(100% + 10px); width: max-content; max-width: min(18rem, 100vw - var(--float-size) - 2 * var(--float-inset) - 18px); padding: 12px 14px; border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-2); animation: pop-in 220ms var(--ease); }
-.pip-line { margin: 0 0 8px; padding-inline-end: 28px; color: var(--ink); font-size: 14.5px; line-height: 1.55; }
-/* The anchored panel: a page tip, quick links and a privacy note. It never auto-opens. */
-.pip-panel { width: min(20rem, 100vw - var(--float-size) - 2 * var(--float-inset) - 18px); max-height: min(60vh, 30rem); overflow: auto; text-align: start; }
-.pip-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-inline-end: 28px; }
-.pip-head h2 { margin: 0; font-size: 1rem; }
-.pip-kicker { margin: 12px 0 4px; color: var(--ink-3); font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
-.pip-tip { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.5; }
-.pip-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.pip-links a { display: flex; align-items: center; min-height: 32px; color: var(--ink); font-size: 14px; text-decoration: none; }
-@media (hover: hover) { .pip-links a:hover { text-decoration: underline; } }
-.pip-note { margin: 10px 0 10px; color: var(--ink-3); font-size: 12px; line-height: 1.45; }
-@media (max-width: 560px) {
-  .pip-panel { position: fixed; inset-inline: 12px; inset-block-end: calc(var(--float-size) + 22px + env(safe-area-inset-bottom)); width: auto; max-height: 60vh; }
-}
-/* The bubble's X closes the line; "hide" below it hides Pip for the visit. */
-.pip-bubble-x { position: absolute; inset-block-start: 6px; inset-inline-end: 6px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ink-3); cursor: pointer; }
-.pip-bubble-x svg { width: 16px; height: 16px; vertical-align: 0; }
-@media (hover: hover) { .pip-bubble-x:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); } }
-.pip-row { display: flex; gap: 16px; }
-.pip-link { min-height: 28px; padding: 0; border: 0; background: none; color: var(--ink-2); font-size: 13.5px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-@media (hover: hover) { .pip-link:hover { color: var(--ink); } }
-@media print { .back-to-top, .pip-pet { display: none; } }
-/* Phone: the accessibility button stays in the bar beside the menu button. Pip is one compact bubble in the inline-start
-   corner, back to top keeps the inline-end one, and the footer leaves room under its last line. */
+@media print { .back-to-top { display: none; } }
+/* Phone: the accessibility button stays in the bar beside the menu button, back to top keeps the inline-end corner,
+   and the footer leaves room under its last line. */
 @media (max-width: 640px) {
-  .pip-pet { inset-block-end: max(12px, env(safe-area-inset-bottom)); inset-inline: max(12px, env(safe-area-inset-left)) auto; justify-items: start; }
   .back-to-top { inset-block-end: max(var(--float-inset), env(safe-area-inset-bottom)); }
   .a11y-panel { inset-inline: 12px; width: auto; }
   footer { padding-block-end: calc(40px + 44px + env(safe-area-inset-bottom)); }

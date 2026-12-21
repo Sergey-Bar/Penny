@@ -3,7 +3,7 @@ export const PAGES = [
   {
     slug: "privacy-and-security",
     section: "operations",
-    order: 29,
+    order: 28,
     level: "mid",
     related: ["remote-access", "backup-restore-export", "data-locations-and-formats"],
     features: ["privacy", "anywhere", "ai"],
@@ -153,7 +153,7 @@ export const PAGES = [
   {
     slug: "remote-access",
     section: "operations",
-    order: 30,
+    order: 29,
     level: "adv",
     related: ["privacy-and-security", "runs-anywhere", "settings"],
     features: ["anywhere", "privacy", "telegram"],
@@ -275,7 +275,7 @@ export const PAGES = [
   {
     slug: "backup-restore-export",
     section: "operations",
-    order: 31,
+    order: 30,
     level: "start",
     related: ["data-locations-and-formats", "privacy-and-security", "runs-anywhere"],
     features: ["privacy", "anywhere", "import"],
@@ -413,7 +413,7 @@ export const PAGES = [
   {
     slug: "runs-anywhere",
     section: "operations",
-    order: 32,
+    order: 31,
     level: "start",
     related: ["troubleshooting", "backup-restore-export", "remote-access"],
     features: ["anywhere", "privacy", "banks"],
@@ -543,7 +543,7 @@ export const PAGES = [
   {
     slug: "settings",
     section: "operations",
-    order: 33,
+    order: 32,
     level: "start",
     related: ["privacy-and-security", "household-and-profiles", "troubleshooting"],
     features: ["privacy", "household", "ai"],
@@ -672,7 +672,7 @@ export const PAGES = [
   {
     slug: "accessibility",
     section: "operations",
-    order: 34,
+    order: 33,
     level: "start",
     related: ["settings", "runs-anywhere", "privacy-and-security"],
     features: ["privacy", "household", "anywhere"],
@@ -783,7 +783,7 @@ export const PAGES = [
   {
     slug: "troubleshooting",
     section: "operations",
-    order: 35,
+    order: 34,
     level: "start",
     related: ["runs-anywhere", "bank-sync", "data-locations-and-formats"],
     features: ["anywhere", "banks", "privacy"],
@@ -931,7 +931,7 @@ export const PAGES = [
   {
     slug: "data-locations-and-formats",
     section: "operations",
-    order: 36,
+    order: 35,
     level: "mid",
     related: ["backup-restore-export", "privacy-and-security", "troubleshooting"],
     features: ["privacy", "anywhere", "import"],

@@ -272,10 +272,10 @@ footer .foot-cols { grid-column: 1 / -1; }
 .foot-bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; }
 .foot-bar p { margin: 0; }
 .foot-legal { color: var(--ink-2); font-weight: 500; }
-.foot-contact { display: flex; gap: 0 20px; margin: 0; margin-inline-start: auto; padding: 0; list-style: none; }
+.foot-contact { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; margin-inline-start: auto; padding: 0; list-style: none; }
 .foot-contact a { display: inline-flex; align-items: center; min-height: 32px; color: var(--ink-2); font-weight: 500; }
 @media (max-width: 1100px) { .foot-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 1000px) { footer .wrap { grid-template-columns: 1fr; } .foot-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1000px) { footer .wrap { grid-template-columns: minmax(0, 1fr); } .foot-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
   footer { padding-top: 48px; }

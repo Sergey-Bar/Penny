@@ -1,0 +1,70 @@
+{
+  "id": "M20",
+  "file": "PEN-TRUST-NOT-60",
+  "slug": "what-penny-is-not",
+  "locale": "he",
+  "aspect": "16:9",
+  "width": 1920,
+  "height": 1080,
+  "fps": 25,
+  "duration": 60,
+  "frames": 1500,
+  "title": "מה Penny היא — ומה היא לא",
+  "role": "compliance anchor; every trust page and campaign",
+  "status": "internal-draft-pending-approval",
+  "gates": {
+    "G1": "Script, storyboard and super list approved before capture",
+    "G2": "R2 sign-off against the claims table before any public video",
+    "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+    "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+  },
+  "approvals": {
+    "G1": "pending",
+    "G2": "pending",
+    "G3": "pending",
+    "G4": "pending"
+  },
+  "qualifiers": [
+    "tax-sources",
+    "ai-setup",
+    "beta-connection",
+    "preview-before-save",
+    "setup-required",
+    "savings-estimate"
+  ],
+  "disclaimer": "Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד.",
+  "demoBadge": false,
+  "audio": null,
+  "video": "PEN-TRUST-NOT-60-he-16x9.webm",
+  "mp4": null,
+  "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+  "poster": "PEN-TRUST-NOT-60-he-16x9-poster.webp",
+  "captions": {
+    "vtt": "PEN-TRUST-NOT-60-he-16x9.he.vtt",
+    "srt": "PEN-TRUST-NOT-60-he-16x9.he.srt",
+    "burnedIn": true
+  },
+  "bytes": 1282986,
+  "sha256": "178e87df86e81769e5cb276dd5c94d715b6db90dddc2091a622463751147a1e0",
+  "sources": {
+    "shots": [],
+    "shotLog": {
+      "appVersion": "3.5.0",
+      "day": "2026-12-21",
+      "demo": true
+    },
+    "links": [
+      "https://penny-demo-wdzc.onrender.com/",
+      "https://github.com/Sergey-Bar/Penny/releases/latest",
+      "https://sergey-bar.github.io/Penny/"
+    ],
+    "scriptText": "שקיפות מה Penny היא — ומה היא לא. כלי תוכנה מקומי לניהול כספים.\nלא ייעוץ Penny אינה ייעוץ פיננסי, פנסיוני או מיסויי. היא מראה נתונים ומספרים, לא מחליטה במקומכם.\nלא מוסד לא בנק, לא סוכן ביטוח, לא יועץ השקעות. Penny אינה מחזיקה את הכספים שלכם ואינה מבצעת פעולות בהם.\nניסוח אומרים 'עשוי', לא 'בטוח'. חיסכון הוא אומדן לפי הנתונים שהזנת.\nמקורות מספרים עם שנה ומקור. מספרי מס והטבות מסומנים לפי השנה והמקור. בדקו כל מספר.\nהגדרות כמה דברים דורשים הגדרה. AI דורש הגדרה. חיבור בנק בגרסת בטא. תצוגה מקדימה לפני שמירה.\nהצעד הבא בדקו כל החלטה מול המקור. נסו את ההדגמה או הורידו בחינם. Penny אינה ייעוץ. Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד."
+  },
+  "render": {
+    "renderer": "scripts/video/render.mjs",
+    "browser": "playwright-chromium",
+    "encoder": "playwright-ffmpeg-libvpx-vp9",
+    "renderedAt": "2026-12-21T18:56:47.021Z",
+    "elapsedSeconds": 133.7
+  }
+}

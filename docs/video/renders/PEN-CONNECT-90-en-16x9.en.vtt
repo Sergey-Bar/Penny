@@ -1,0 +1,32 @@
+WEBVTT
+
+NOTE M13 en draft captions
+
+1
+00:00:00.000 --> 00:00:12.000
+There are two ways to get transactions: a bank connection in beta, or importing a file you download from the bank.
+
+2
+00:00:12.000 --> 00:00:26.000
+With an open connection the data comes from the bank's API, not from the browser. The connection is in beta, and the data is shown in a preview before saving.
+
+3
+00:00:26.000 --> 00:00:40.000
+The connection is for reading data only, limited to what the connection allows. Penny does not move money or perform actions in the account.
+
+4
+00:00:40.000 --> 00:00:52.000
+Before saving you see a preview of what will be added, and duplicates are matched.
+
+5
+00:00:52.000 --> 00:01:06.000
+Automatic sync with the bank needs an active connection. In beta a bank can change its site, and the connection may stop until it is fixed. File import stays available.
+
+6
+00:01:06.000 --> 00:01:18.000
+If the connection is not available, download a CSV, XLSX or PDF statement from the bank and import it. The file is read on this computer and you see a preview before saving.
+
+7
+00:01:18.000 --> 00:01:30.000
+Connections are in beta, and you see a preview before saving. Penny is a software tool, not financial advice.
+Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only.
