@@ -1,5 +1,4 @@
 import { handle } from "@/server/lib/api-error";
-import fs from "node:fs";
 import { NextResponse } from "next/server";
 import { isLockEnabled } from "@/server/lib/app-lock";
 import { lockReauth } from "@/server/lib/lock-reauth";
@@ -16,12 +15,10 @@ const restartable = () => process.env.PENNY_RESTARTABLE === "1";
 function installMode(): "docker" | "desktop" | "source" | "env" {
   const declared = process.env.PENNY_INSTALL;
   if (declared === "docker" || declared === "desktop") return declared;
+  // In Docker the image/compose sets PENNY_INSTALL=docker. Do not guess from /.dockerenv: CI
+  // test containers also have it while running the app from source, which changed the visual
+  // baseline of Settings > Privacy.
   if (declared) return "env";
-  try {
-    if (fs.existsSync("/.dockerenv")) return "docker";
-  } catch {
-    // Not a container we can inspect.
-  }
   return "source";
 }
 
