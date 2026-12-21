@@ -123,9 +123,8 @@ function shotWindow(lang, shot, label, { zoom = false, className = "", standalon
   </div>`;
 }
 
-function visualHtml(scene, production, lang, aspect) {
+function visualHtml(scene, production, lang, _aspect) {
   const visual = scene.visual ?? { kind: "card" };
-  const label = pick(visual.label, lang);
   switch (visual.kind) {
     case "shot":
       return `<div class="visual anim" data-delay="0.28" data-kind="zoom">${shotWindow(lang, visual.shot, visual.label, { zoom: visual.zoom === "top", standalone: visual.standalone })}</div>`;

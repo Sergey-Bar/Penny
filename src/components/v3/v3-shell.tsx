@@ -206,7 +206,7 @@ export function V3Shell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="min-h-dvh bg-background text-foreground md:grid md:grid-cols-[16rem_minmax(0,1fr)]">
+    <div className="min-h-dvh w-full min-w-0 overflow-x-clip bg-background text-foreground md:grid md:grid-cols-[16rem_minmax(0,1fr)]">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-background focus:px-5 focus:py-3 focus:outline-2"

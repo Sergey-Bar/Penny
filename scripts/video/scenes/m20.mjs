@@ -1,6 +1,6 @@
 import { DISCLAIMER, STABLE_LINKS } from "../claims.mjs";
 
-export default {
+const production = {
   id: "M20",
   qualifiers: [
     "tax-sources",
@@ -129,3 +129,5 @@ export default {
     },
   ],
 };
+
+export default production;

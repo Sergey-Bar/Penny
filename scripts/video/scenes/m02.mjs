@@ -1,6 +1,6 @@
 import { DISCLAIMER, STABLE_LINKS } from "../claims.mjs";
 
-export default {
+const production = {
   id: "M02",
   qualifiers: [
     "demo-data",
@@ -169,3 +169,5 @@ export default {
     },
   ],
 };
+
+export default production;
