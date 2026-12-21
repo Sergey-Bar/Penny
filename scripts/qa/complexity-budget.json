@@ -2,7 +2,7 @@
   "version": 1,
   "lineHardCap": 1000,
   "decisionHardCap": 500,
-  "totalDecisions": 35268,
+  "totalDecisions": 35316,
   "totalHeadroom": 0.01,
   "note": "ARCH-02 split all seven god files, so the shrink list is empty. The v3.1 backend hardening baseline re-records the PostgreSQL runtime, route kit, idempotency/outbox, job worker, observability, PostgreSQL auth cutover and migrated v3 route handlers added for the v3 backend contract. The v3.2-v3.5 baseline re-records the tax/business/planning PostgreSQL port, planning-inputs UI, pension isolation and shared dialogs; no file is over the hard caps (1000 lines / 500 decisions).",
   "files": {}

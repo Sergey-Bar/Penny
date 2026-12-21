@@ -293,11 +293,11 @@ test("the contributors project links are visible", async ({ page }) => {
 
 test("What's new shows localized highlights", async ({ page }) => {
   await page.goto("/ru/whats-new.html");
-  await expect(page.locator("body")).toContainText("Главное в 3.2.0");
+  await expect(page.locator("body")).toContainText("Главное в 3.3.0");
   await page.goto("/whats-new.html");
-  await expect(page.locator("body")).toContainText("3.2.0 — עיקרי השינויים");
+  await expect(page.locator("body")).toContainText("3.3.0 — עיקרי השינויים");
   await page.goto("/en/whats-new.html");
-  await expect(page.locator("body")).toContainText("Highlights in 3.2.0");
+  await expect(page.locator("body")).toContainText("Highlights in 3.3.0");
 });
 
 test("the language switcher never links to a missing translation", async ({ page, request }) => {
@@ -406,12 +406,12 @@ test("What's new switches versions, deep-links by hash and supports the keyboard
   page,
 }) => {
   await page.goto("/whats-new.html");
-  await expect(page.locator('[id="v-3.2.0"]')).toBeVisible();
+  await expect(page.locator('[id="v-3.3.0"]')).toBeVisible();
   await expect(page.locator('[id="v-3.0.5"]')).toBeHidden();
 
   await page.locator('[id="wn-tab-3.0.5"]').click();
   await expect(page.locator('[id="v-3.0.5"]')).toBeVisible();
-  await expect(page.locator('[id="v-3.2.0"]')).toBeHidden();
+  await expect(page.locator('[id="v-3.3.0"]')).toBeHidden();
   await expect(page).toHaveURL(/#v-3\.0\.5$/);
   await expect(page.locator('[id="wn-title-3.0.5"]')).toBeFocused();
   await expect(page.locator('[id="wn-tab-3.0.5"]')).toHaveAttribute("aria-selected", "true");
@@ -419,15 +419,15 @@ test("What's new switches versions, deep-links by hash and supports the keyboard
 
   await page.locator('[id="wn-tab-3.0.5"]').focus();
   await page.keyboard.press("Home");
-  await expect(page.locator('[id="v-3.2.0"]')).toBeVisible();
-  await expect(page.locator('[id="wn-tab-3.2.0"]')).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator('[id="v-3.3.0"]')).toBeVisible();
+  await expect(page.locator('[id="wn-tab-3.3.0"]')).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("End");
   await expect(page.locator('[id="v-0.1.0"]')).toBeVisible();
 
   await page.goto("about:blank");
   await page.goto("/whats-new.html#v-0.2.0");
   await expect(page.locator('[id="v-0.2.0"]')).toBeVisible();
-  await expect(page.locator('[id="v-3.2.0"]')).toBeHidden();
+  await expect(page.locator('[id="v-3.3.0"]')).toBeHidden();
 });
 
 test("calculators and releases stay readable without JavaScript", async ({ browser }) => {
@@ -438,7 +438,7 @@ test("calculators and releases stay readable without JavaScript", async ({ brows
   await expect(page.locator("[data-calc-panel]:visible")).toHaveCount(36);
   await expect(page.locator("[data-calc-home]")).toBeVisible();
   await page.goto(`${origin}/whats-new.html`);
-  await expect(page.locator("[data-wn-release]:visible")).toHaveCount(28);
+  await expect(page.locator("[data-wn-release]:visible")).toHaveCount(29);
   await expect(page.locator(".wn-side")).toBeHidden();
   await context.close();
 });

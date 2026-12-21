@@ -3769,6 +3769,40 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/v3/credit-scores": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/credit-scores/[id]": {
+    "methods": [
+      "DELETE"
+    ],
+    "roles": {
+      "DELETE": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/v3/currencies": {
     "methods": [
       "GET"
@@ -4256,6 +4290,26 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/v3/insurance": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/v3/legacy": {
     "methods": [
       "GET",
@@ -4524,6 +4578,60 @@
     "rateLimit": null
   },
   "/api/v3/pip/threads": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/pip/threads/[id]": {
+    "methods": [
+      "GET",
+      "DELETE"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "DELETE": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/pip/threads/[id]/feedback": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/pip/threads/[id]/messages": {
     "methods": [
       "GET",
       "POST"
@@ -4940,6 +5048,26 @@
       "GET": [
         "admin",
         "viewer",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/shares": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
         "editor"
       ]
     },

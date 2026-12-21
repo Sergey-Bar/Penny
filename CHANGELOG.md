@@ -2,6 +2,13 @@
 
 All notable changes to Penny. Versions follow [Semantic Versioning](https://semver.org/); dates are Israel time.
 
+## [3.3.0] - 2026-12-21
+
+**In short**
+
+- deepen the v3.3 port with more legacy parity endpoints: insurance policies, credit scores, expense shares settlement, and Pip thread detail/messages/feedback on `/api/v3`.
+- keep the legacy register clean and the OpenAPI/policy/role tables in sync.
+
 ## [3.2.0] - 2026-12-21
 
 **v3 usability and operations polish.**

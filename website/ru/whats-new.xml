@@ -7,6 +7,13 @@
     <language>ru</language>
     <lastBuildDate>Mon, 21 Dec 2026 00:00:00 GMT</lastBuildDate>
     <item>
+      <title>Что нового: Penny 3.3.0</title>
+      <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-3.3.0</link>
+      <guid isPermaLink="false">penny-3.3.0-ru</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Продолжение порта v3.3: страхование, кредитные баллы, доли расходов и диалоги Pip теперь доступны и в новом API.</description>
+    </item>
+    <item>
       <title>Что нового: Penny 3.2.0</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-3.2.0</link>
       <guid isPermaLink="false">penny-3.2.0-ru</guid>
