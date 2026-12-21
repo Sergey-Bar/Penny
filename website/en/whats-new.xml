@@ -7,6 +7,13 @@
     <language>en</language>
     <lastBuildDate>Mon, 21 Dec 2026 00:00:00 GMT</lastBuildDate>
     <item>
+      <title>What's new: Penny 3.3.0</title>
+      <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-3.3.0</link>
+      <guid isPermaLink="false">penny-3.3.0-en</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Continuing the v3.3 port: insurance, credit scores, expense shares and Pip conversations are now on the new API too.</description>
+    </item>
+    <item>
       <title>What's new: Penny 3.2.0</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-3.2.0</link>
       <guid isPermaLink="false">penny-3.2.0-en</guid>

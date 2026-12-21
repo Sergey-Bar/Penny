@@ -5,6 +5,36 @@ const R = (version, date, he, en, ru) => ({ version, date, he, en, ru });
 
 const RELEASES = [
   R(
+    "3.3.0",
+    "2026-12-21",
+    {
+      summary: "המשך השלמת הפורט: ביטוח, אשראי, חלקי הוצאות ושיחות Pip זמינים גם הם ב-API החדש.",
+      highlights: [
+        "פוליסות ביטוח, ציוני אשראי וסליקת חלקי הוצאות זמינים תחת /api/v3.",
+        "פרטי שרשור Pip, הודעות ופידבק נשמרים ב-PostgreSQL עם בדיקות הרשאה.",
+        "OpenAPI, מדיניות ההרשאות ומרשם ה-legacy עודכנו בהתאם.",
+      ],
+    },
+    {
+      summary:
+        "Continuing the v3.3 port: insurance, credit scores, expense shares and Pip conversations are now on the new API too.",
+      highlights: [
+        "Insurance policies, credit scores and expense-share settlement are available under /api/v3.",
+        "Pip thread details, messages and feedback persist in PostgreSQL with role checks.",
+        "OpenAPI, route policies and the legacy register stay in sync.",
+      ],
+    },
+    {
+      summary:
+        "Продолжение порта v3.3: страхование, кредитные баллы, доли расходов и диалоги Pip теперь доступны и в новом API.",
+      highlights: [
+        "Страховые полисы, кредитные баллы и расчёт долей расходов доступны под /api/v3.",
+        "Детали чатов Pip, сообщения и отзывы сохраняются в PostgreSQL с проверкой ролей.",
+        "OpenAPI, политики маршрутов и реестр legacy синхронизированы.",
+      ],
+    },
+  ),
+  R(
     "3.2.0",
     "2026-12-21",
     {

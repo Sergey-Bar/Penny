@@ -402,6 +402,32 @@ const ROUTE_ROLES: Record<string, Record<string, readonly WorkspaceRole[]>> = {
   "/api/v3/vault/documents": {
     GET: ["admin", "editor", "viewer"],
   },
+  "/api/v3/insurance": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/credit-scores": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/credit-scores/[id]": {
+    DELETE: ["admin", "editor"],
+  },
+  "/api/v3/shares": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/pip/threads/[id]": {
+    GET: ["admin", "editor", "viewer"],
+    DELETE: ["admin", "editor"],
+  },
+  "/api/v3/pip/threads/[id]/messages": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/pip/threads/[id]/feedback": {
+    POST: ["admin", "editor"],
+  },
   "/api/v3/health/ready": {
     GET: ["admin", "editor", "viewer"],
   },

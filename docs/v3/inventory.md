@@ -14,8 +14,8 @@ by hand. `npm run check:v3:inventory` fails when the committed copy is stale.
 | Views | 4 |
 | Triggers | 8 |
 | Indexes | 139 |
-| API route files | 328 |
-| API methods | DELETE 71 · GET 232 · PATCH 35 · POST 161 · PUT 29 |
+| API route files | 335 |
+| API methods | DELETE 73 · GET 237 · PATCH 35 · POST 166 · PUT 29 |
 | Pages | 137 |
 | Thin redirect pages | 9 |
 | Navigation hrefs | 52 |
@@ -375,7 +375,7 @@ routes that expose more than one method.
 | `/api/trash` | 1 |
 | `/api/update` | 1 |
 | `/api/usage` | 2 |
-| `/api/v3` | 115 |
+| `/api/v3` | 122 |
 | `/api/vault` | 2 |
 | `/api/wellbeing` | 1 |
 | `/api/workspaces` | 3 |
@@ -605,6 +605,8 @@ routes that expose more than one method.
 | `/api/v3/categories/[id]` | DELETE, PATCH |
 | `/api/v3/categories/[id]/detail` | GET |
 | `/api/v3/categories/budget-modes` | PUT |
+| `/api/v3/credit-scores` | GET, POST |
+| `/api/v3/credit-scores/[id]` | DELETE |
 | `/api/v3/currencies` | GET |
 | `/api/v3/data/export` | GET |
 | `/api/v3/data/transactions` | DELETE |
@@ -636,6 +638,7 @@ routes that expose more than one method.
 | `/api/v3/import/profiles` | GET, PUT |
 | `/api/v3/inbox` | GET |
 | `/api/v3/inbox/[id]` | GET |
+| `/api/v3/insurance` | GET, POST |
 | `/api/v3/legacy` | GET, PUT |
 | `/api/v3/life` | GET, PUT |
 | `/api/v3/managed` | GET, POST |
@@ -651,6 +654,9 @@ routes that expose more than one method.
 | `/api/v3/pip/memory` | DELETE, GET, POST |
 | `/api/v3/pip/status` | GET |
 | `/api/v3/pip/threads` | GET, POST |
+| `/api/v3/pip/threads/[id]` | DELETE, GET |
+| `/api/v3/pip/threads/[id]/feedback` | POST |
+| `/api/v3/pip/threads/[id]/messages` | GET, POST |
 | `/api/v3/pivot` | GET |
 | `/api/v3/plan` | GET |
 | `/api/v3/plan/budget` | POST |
@@ -676,6 +682,7 @@ routes that expose more than one method.
 | `/api/v3/setup/onboarding` | GET, PUT |
 | `/api/v3/setup/recommended` | POST |
 | `/api/v3/setup/status` | GET |
+| `/api/v3/shares` | GET, POST |
 | `/api/v3/sync/conflicts` | GET |
 | `/api/v3/sync/conflicts/[id]/resolve` | POST |
 | `/api/v3/tax/dividends` | GET, POST |

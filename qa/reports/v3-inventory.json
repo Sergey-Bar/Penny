@@ -3391,11 +3391,11 @@
     ]
   },
   "api": {
-    "routeCount": 328,
+    "routeCount": 335,
     "methods": {
-      "GET": 232,
-      "POST": 161,
-      "DELETE": 71,
+      "GET": 237,
+      "POST": 166,
+      "DELETE": 73,
       "PATCH": 35,
       "PUT": 29
     },
@@ -5086,6 +5086,21 @@
         ]
       },
       {
+        "route": "/api/v3/credit-scores",
+        "file": "src/app/api/v3/credit-scores/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/credit-scores/[id]",
+        "file": "src/app/api/v3/credit-scores/[id]/route.ts",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
         "route": "/api/v3/currencies",
         "file": "src/app/api/v3/currencies/route.ts",
         "methods": [
@@ -5312,6 +5327,14 @@
         ]
       },
       {
+        "route": "/api/v3/insurance",
+        "file": "src/app/api/v3/insurance/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
         "route": "/api/v3/legacy",
         "file": "src/app/api/v3/legacy/route.ts",
         "methods": [
@@ -5424,6 +5447,29 @@
       {
         "route": "/api/v3/pip/threads",
         "file": "src/app/api/v3/pip/threads/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/pip/threads/[id]",
+        "file": "src/app/api/v3/pip/threads/[id]/route.ts",
+        "methods": [
+          "DELETE",
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/pip/threads/[id]/feedback",
+        "file": "src/app/api/v3/pip/threads/[id]/feedback/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/pip/threads/[id]/messages",
+        "file": "src/app/api/v3/pip/threads/[id]/messages/route.ts",
         "methods": [
           "GET",
           "POST"
@@ -5611,6 +5657,14 @@
         "file": "src/app/api/v3/setup/status/route.ts",
         "methods": [
           "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/shares",
+        "file": "src/app/api/v3/shares/route.ts",
+        "methods": [
+          "GET",
+          "POST"
         ]
       },
       {
