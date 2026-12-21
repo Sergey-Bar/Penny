@@ -2,7 +2,7 @@
 
 All notable changes to Penny. Versions follow [Semantic Versioning](https://semver.org/); dates are Israel time.
 
-## [Unreleased]
+## [3.2.0] - 2026-12-21
 
 **v3 usability and operations polish.**
 
