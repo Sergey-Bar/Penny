@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { createManualTransaction } from "@penny/db";
+import {
+  createManualTransaction,
+  deleteManualTransaction,
+  getAppSettings,
+  updateTransactionFields,
+} from "@penny/db";
+import { ApiError } from "@/server/lib/api-error";
 import { defineRoute } from "@/server/v3/http/define-route";
 
 export const dynamic = "force-dynamic";
@@ -28,5 +34,45 @@ export const POST = defineRoute({
       kind: body.kind,
       categoryId: body.categoryId ?? null,
     });
+  },
+});
+
+export const PATCH = defineRoute({
+  route: "v3/transactions/manual",
+  method: "PATCH",
+  roles: ["admin", "editor"],
+  idempotent: true,
+  handler: async ({ client, workspace, request, body }) => {
+    const rawId = new URL(request.url).searchParams.get("id") ?? "";
+    const id = Number(rawId);
+    if (!/^\d+$/.test(rawId) || !Number.isSafeInteger(id) || id <= 0)
+      throw new ApiError("id is required", 400, "bad_request");
+    const settings = await getAppSettings(client, workspace.workspaceId);
+    const memberIds = (settings.household as { members: { id: string }[] }).members.map(
+      (m) => m.id,
+    );
+    await updateTransactionFields(
+      client,
+      workspace.workspaceId,
+      id,
+      (body ?? {}) as Record<string, unknown>,
+      memberIds,
+    );
+    return { success: true };
+  },
+});
+
+export const DELETE = defineRoute({
+  route: "v3/transactions/manual",
+  method: "DELETE",
+  roles: ["admin", "editor"],
+  idempotent: true,
+  handler: async ({ client, workspace, request }) => {
+    const rawId = new URL(request.url).searchParams.get("id") ?? "";
+    const id = Number(rawId);
+    if (!/^\d+$/.test(rawId) || !Number.isSafeInteger(id) || id <= 0)
+      throw new ApiError("id is required", 400, "bad_request");
+    const deleted = await deleteManualTransaction(client, workspace.workspaceId, id);
+    return { deleted };
   },
 });
