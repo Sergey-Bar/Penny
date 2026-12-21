@@ -361,6 +361,13 @@ const files = walk(EN)
   .filter((rel) => !PREFIX || rel.startsWith(PREFIX));
 let done = 0;
 for (const rel of files) {
+  if (rel === "docs-pip-assistant.html") {
+    // Retired reference page: keep a Russian noindex redirect alongside the Hebrew and English ones.
+    const target = `${ORIGIN}ru/docs-ai-and-mcp.html`;
+    const html = `<!doctype html>\n<html lang="ru" dir="ltr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Помощник переехал · Penny</title>\n<link rel="canonical" href="${target}">\n<meta name="robots" content="noindex,follow">\n<meta http-equiv="refresh" content="0; url=${target}">\n<script>location.replace(${JSON.stringify(target)});</script>\n</head>\n<body>\n<p>Страница переехала: <a href="${target}">AI и MCP</a></p>\n<footer><a href="trust.html">Центр доверия</a></footer>\n</body>\n</html>\n`;
+    fs.writeFileSync(path.join(SITE, "ru", rel), html);
+    continue;
+  }
   const target = path.join(SITE, "ru", rel);
   if (fs.existsSync(target)) {
     const existing = fs.readFileSync(target, "utf8");
@@ -424,7 +431,7 @@ for (const rel of allRu) {
 }
 // Remove any flat calculator, demo or 404 entries a previous run added.
 sitemap = sitemap.replace(
-  /  <url>\s*<loc>https:\/\/sergey-bar\.github\.io\/Penny\/ru\/(?:calculator-[^<]+|demo\/[^<]+|404\.html)<\/loc>[\s\S]*?<\/url>\n/g,
+  /  <url>\s*<loc>https:\/\/sergey-bar\.github\.io\/Penny\/ru\/(?:calculator-[^<]+|demo\/[^<]+|404\.html|docs-pip-assistant\.html)<\/loc>[\s\S]*?<\/url>\n/g,
   "",
 );
 fs.writeFileSync(path.join(SITE, "sitemap.xml"), sitemap);

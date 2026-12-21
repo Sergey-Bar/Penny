@@ -1,0 +1,73 @@
+{
+  "id": "M01",
+  "file": "PEN-WEB-HERO-15",
+  "slug": "penny-in-15",
+  "locale": "he",
+  "aspect": "16:9",
+  "width": 1920,
+  "height": 1080,
+  "fps": 25,
+  "duration": 15,
+  "frames": 375,
+  "title": "Penny ב-15 שניות",
+  "role": "website hero loop",
+  "status": "internal-draft-pending-approval",
+  "gates": {
+    "G1": "Script, storyboard and super list approved before capture",
+    "G2": "R2 sign-off against the claims table before any public video",
+    "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+    "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+  },
+  "approvals": {
+    "G1": "pending",
+    "G2": "pending",
+    "G3": "pending",
+    "G4": "pending"
+  },
+  "qualifiers": [
+    "demo-data",
+    "savings-estimate"
+  ],
+  "disclaimer": "Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד.",
+  "demoBadge": true,
+  "audio": null,
+  "video": "PEN-WEB-HERO-15-he-16x9.webm",
+  "mp4": null,
+  "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+  "poster": "PEN-WEB-HERO-15-he-16x9-poster.webp",
+  "captions": {
+    "vtt": "PEN-WEB-HERO-15-he-16x9.he.vtt",
+    "srt": "PEN-WEB-HERO-15-he-16x9.he.srt",
+    "burnedIn": true
+  },
+  "bytes": 1958031,
+  "sha256": "ddcaccf3805f617e79cad94d8d7eeed7898784cefc9aeef638e4e91965a418e7",
+  "sources": {
+    "shots": [
+      "home",
+      "budget",
+      "ahead",
+      "optimizations",
+      "pension",
+      "privacy"
+    ],
+    "shotLog": {
+      "appVersion": "3.5.0",
+      "day": "2026-12-21",
+      "demo": true
+    },
+    "links": [
+      "https://penny-demo-wdzc.onrender.com/",
+      "https://github.com/Sergey-Bar/Penny/releases/latest",
+      "https://sergey-bar.github.io/Penny/"
+    ],
+    "scriptText": "Penny כל הכסף של הבית. בתמונה אחת. חשבונות, כרטיסים, השקעות ופנסיה — במקום אחד.\nתקציב קצב הוצאה מול התוכנית. תקציב לפי קטגוריה, לא רק סכום אחד.\nמה בדרך מה שכבר בדרך. חיובים קבועים ותזרים — לפני שהם מפתיעים.\nאופטימיזציות כסף על השולחן. פנסיה, ביטוח והטבות — לפי הנתונים שהזנת.\nפרטיות הנתונים נשארים אצלכם. נסו את ההדגמה או הורידו בחינם. Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד."
+  },
+  "render": {
+    "renderer": "scripts/video/render.mjs",
+    "browser": "playwright-chromium",
+    "encoder": "playwright-ffmpeg-libvpx-vp9",
+    "renderedAt": "2026-12-21T18:39:12.898Z",
+    "elapsedSeconds": 36.9
+  }
+}

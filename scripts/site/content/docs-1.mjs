@@ -53,8 +53,8 @@ export const SECTIONS = [
   {
     id: "automation",
     order: 7,
-    he: { h: "אוטומציה ועוזרים", p: "Pip, סוכני AI, ‏MCP ובוט הטלגרם." },
-    en: { h: "Automation and assistants", p: "Pip, AI agents, MCP and the Telegram bot." },
+    he: { h: "אוטומציה ועוזרים", p: "סוכני AI, ‏MCP ובוט הטלגרם." },
+    en: { h: "Automation and assistants", p: "AI agents, MCP and the Telegram bot." },
   },
   {
     id: "operations",

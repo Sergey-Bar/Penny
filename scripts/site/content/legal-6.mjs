@@ -126,15 +126,16 @@ const PAGES = [
   ),
   P(
     "contact",
-    "2026-12-16",
-    "1.0",
+    "2026-12-21",
+    "1.1",
     {
       title: "יצירת קשר",
-      desc: "איך ליצור קשר עם Penny: תמיכה ב-GitHub Issues, פרטיות, אבטחה, זמני תגובה ומה לא לשלוח.",
+      desc: "איך ליצור קשר עם Penny: תמיכה ב-GitHub Issues, קהילה בטלגרם ובדיסקורד, פרטיות, אבטחה, זמני תגובה ומה לא לשלוח.",
       h1: "יצירת קשר",
       lead: "אין מוקד טלפוני ואין דואר שיווקי. יש ערוצים פתוחים, וציפיות תגובה סבירות.",
       short: [
         "תמיכה ושאלות: GitHub Issues.",
+        "קהילת משתמשים ומפתחים: טלגרם ודיסקורד.",
         "אבטחה: GitHub Security Advisories.",
         "אל תשלחו סיסמאות בנק, דפי חשבון או נתונים פיננסיים.",
         "אין SLA; התגובה היא בהתנדבות.",
@@ -143,6 +144,10 @@ const PAGES = [
         {
           h: "תמיכה ושאלות",
           html: '<p>פתחו <a href="https://github.com/Sergey-Bar/Penny/issues">Issue</a> עם הדף, הדפדפן, הגרסה והשלב. שאלות על התקנה, סנכרון, ייבוא או נתונים מתקבלות שם.</p>',
+        },
+        {
+          h: "קהילת משתמשים ומפתחים",
+          html: '<p>קבוצת הטלגרם ושרת הדיסקורד המשותפים למשתמשים ולמפתחים. שם אפשר לשאול, להציע רעיונות ולדבר על Penny.</p><ul><li><a href="https://t.me/+BVmk9Ai6pwUxNGRk" target="_blank" rel="noopener noreferrer">קהילה בטלגרם</a></li><li><a href="https://discord.gg/uazs6VBD8" target="_blank" rel="noopener noreferrer">קהילה בדיסקורד</a></li></ul>',
         },
         {
           h: "פרטיות",
@@ -169,11 +174,12 @@ const PAGES = [
     },
     {
       title: "Contact",
-      desc: "How to contact Penny: support on GitHub Issues, privacy, security, response expectations and what not to send.",
+      desc: "How to contact Penny: support on GitHub Issues, the Telegram and Discord community, privacy, security, response expectations and what not to send.",
       h1: "Contact",
       lead: "There is no call centre and no marketing email. There are open channels and reasonable response expectations.",
       short: [
         "Support and questions: GitHub Issues.",
+        "User and developer community: Telegram and Discord.",
         "Security: GitHub Security Advisories.",
         "Do not send bank passwords, statements or financial data.",
         "There is no SLA; responses are voluntary.",
@@ -182,6 +188,10 @@ const PAGES = [
         {
           h: "Support and questions",
           html: '<p>Open an <a href="https://github.com/Sergey-Bar/Penny/issues">issue</a> with the page, browser, version and step. Questions about install, sync, import or data belong there.</p>',
+        },
+        {
+          h: "User and developer community",
+          html: '<p>A shared Telegram group and Discord server for users and developers. Ask questions, suggest ideas and talk about Penny.</p><ul><li><a href="https://t.me/+BVmk9Ai6pwUxNGRk" target="_blank" rel="noopener noreferrer">Telegram community</a></li><li><a href="https://discord.gg/uazs6VBD8" target="_blank" rel="noopener noreferrer">Discord community</a></li></ul>',
         },
         {
           h: "Privacy",
@@ -208,11 +218,12 @@ const PAGES = [
     },
     {
       title: "Контакты",
-      desc: "Как связаться с Penny: поддержка в GitHub Issues, конфиденциальность, безопасность, сроки ответа и что не отправлять.",
+      desc: "Как связаться с Penny: поддержка в GitHub Issues, сообщество в Telegram и Discord, конфиденциальность, безопасность, сроки ответа и что не отправлять.",
       h1: "Контакты",
       lead: "Нет колл-центра и маркетинговой почты. Есть открытые каналы и разумные сроки ответа.",
       short: [
         "Поддержка и вопросы: GitHub Issues.",
+        "Сообщество пользователей и разработчиков: Telegram и Discord.",
         "Безопасность: GitHub Security Advisories.",
         "Не отправляйте банковские пароли, выписки и финансовые данные.",
         "SLA нет; ответы добровольные.",
@@ -221,6 +232,10 @@ const PAGES = [
         {
           h: "Поддержка и вопросы",
           html: '<p>Откройте <a href="https://github.com/Sergey-Bar/Penny/issues">issue</a>, указав страницу, браузер, версию и шаг. Вопросы об установке, синхронизации, импорте и данных — туда.</p>',
+        },
+        {
+          h: "Сообщество пользователей и разработчиков",
+          html: '<p>Общая группа в Telegram и сервер в Discord для пользователей и разработчиков. Задавайте вопросы, предлагайте идеи и обсуждайте Penny.</p><ul><li><a href="https://t.me/+BVmk9Ai6pwUxNGRk" target="_blank" rel="noopener noreferrer">Сообщество в Telegram</a></li><li><a href="https://discord.gg/uazs6VBD8" target="_blank" rel="noopener noreferrer">Сообщество в Discord</a></li></ul>',
         },
         {
           h: "Конфиденциальность",
@@ -582,7 +597,7 @@ const PAGES = [
     "1.0",
     {
       title: "רישיונות והודעות",
-      desc: "רישיון MIT של Penny, הודעות צד שלישי, גופנים, BoopFace, israeli-bank-scrapers וטבלת תלויות.",
+      desc: "רישיון MIT של Penny, הודעות צד שלישי, גופנים, israeli-bank-scrapers וטבלת תלויות.",
       h1: "רישיונות והודעות",
       lead: "Penny עצמה ברישיון MIT. רכיבי צד שלישי כפופים לרישיונות שלהם, והודעותיהם נשמרות.",
       short: [
@@ -602,7 +617,7 @@ const PAGES = [
         },
         {
           h: "גופנים ורכיבים",
-          html: "<ul><li>Rubik — SIL Open Font License.</li><li>BoopFace — הרישיון המצוין בחבילה.</li><li>israeli-bank-scrapers — רישיון החבילה.</li></ul><p>השמות והסימנים שייכים לבעליהם.</p>",
+          html: "<ul><li>Rubik — SIL Open Font License.</li><li>israeli-bank-scrapers — רישיון החבילה.</li></ul><p>השמות והסימנים שייכים לבעליהם.</p>",
         },
         {
           h: "מה זה אומר בשבילכם",
@@ -613,7 +628,7 @@ const PAGES = [
     },
     {
       title: "Licenses and notices",
-      desc: "Penny's MIT licence, third-party notices, fonts, BoopFace, israeli-bank-scrapers and the dependency table.",
+      desc: "Penny's MIT licence, third-party notices, fonts, israeli-bank-scrapers and the dependency table.",
       h1: "Licenses and notices",
       lead: "Penny itself is MIT-licensed. Third-party components follow their own licences, and their notices are kept.",
       short: [
@@ -633,7 +648,7 @@ const PAGES = [
         },
         {
           h: "Fonts and components",
-          html: "<ul><li>Rubik — SIL Open Font License.</li><li>BoopFace — the licence stated in the package.</li><li>israeli-bank-scrapers — the package licence.</li></ul><p>Names and marks belong to their owners.</p>",
+          html: "<ul><li>Rubik — SIL Open Font License.</li><li>israeli-bank-scrapers — the package licence.</li></ul><p>Names and marks belong to their owners.</p>",
         },
         {
           h: "What this means for you",
@@ -644,7 +659,7 @@ const PAGES = [
     },
     {
       title: "Лицензии и уведомления",
-      desc: "Лицензия MIT Penny, уведомления третьих сторон, шрифты, BoopFace, israeli-bank-scrapers и таблица зависимостей.",
+      desc: "Лицензия MIT Penny, уведомления третьих сторон, шрифты, israeli-bank-scrapers и таблица зависимостей.",
       h1: "Лицензии и уведомления",
       lead: "Сама Penny под лицензией MIT. Сторонние компоненты действуют по своим лицензиям, и их уведомления сохраняются.",
       short: [
@@ -664,7 +679,7 @@ const PAGES = [
         },
         {
           h: "Шрифты и компоненты",
-          html: "<ul><li>Rubik — SIL Open Font License.</li><li>BoopFace — лицензия, указанная в пакете.</li><li>israeli-bank-scrapers — лицензия пакета.</li></ul><p>Названия и знаки принадлежат их владельцам.</p>",
+          html: "<ul><li>Rubik — SIL Open Font License.</li><li>israeli-bank-scrapers — лицензия пакета.</li></ul><p>Названия и знаки принадлежат их владельцам.</p>",
         },
         {
           h: "Что это значит для вас",

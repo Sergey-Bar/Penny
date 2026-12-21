@@ -7,7 +7,7 @@ import { formatMoney, formatPercent } from "@/lib/money";
 import { useLocale, useTranslations } from "next-intl";
 import { monteCarlo } from "@penny/core/monte-carlo";
 import { projectPension, retirementIncome, severanceEstimate } from "@penny/core/pension";
-import { taxCenter } from "@penny/core/tax";
+import { taxCenter, type TaxYear } from "@penny/core/tax";
 import { Input } from "@/components/ui/input";
 import { QueryState } from "@/components/ui/data-state";
 import { getPlanningInputs, savePlanningOverrides, type PlanningInputs } from "@/lib/api";
@@ -103,6 +103,8 @@ function PlanningEditor({ initial }: { initial: PlanningInputs }) {
   const [rent, setRent] = useState(values.rent);
   const [capital, setCapital] = useState({ ...values.capital });
   const [dividends, setDividends] = useState(values.dividends);
+  const [taxYear, setTaxYear] = useState<TaxYear>(2026);
+  const [substantialShareholder, setSubstantialShareholder] = useState(false);
   const [pension, setPension] = useState({ ...values.pension });
   const [retirement, setRetirement] = useState({ ...values.retirement });
   const [severance, setSeverance] = useState({ ...values.severance });
@@ -166,11 +168,17 @@ function PlanningEditor({ initial }: { initial: PlanningInputs }) {
         rental: rent > 0 ? { grossMonthly: rent, track: "flat" } : undefined,
         capitalGains:
           capital.proceeds > 0
-            ? { proceeds: capital.proceeds, costBasis: capital.costBasis }
+            ? {
+                proceeds: capital.proceeds,
+                costBasis: capital.costBasis,
+                substantialShareholder,
+              }
             : undefined,
         dividends,
+        substantialShareholder,
+        taxYear,
       }),
-    [salary, selfProfit, rent, capital, dividends],
+    [salary, selfProfit, rent, capital, dividends, substantialShareholder, taxYear],
   );
 
   const pensionProjection = useMemo(() => projectPension(pension), [pension]);
@@ -226,6 +234,50 @@ function PlanningEditor({ initial }: { initial: PlanningInputs }) {
       </div>
       <Section title={t("tax.title")} lead={t("tax.lead")}>
         <p className="text-xs text-muted-foreground">{taxSource}</p>
+        <div
+          className={`space-y-1 rounded-xl border px-3 py-2 text-xs ${
+            tax.taxPack.provisional
+              ? "border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200"
+              : "border-border bg-background text-muted-foreground"
+          }`}
+          role="note"
+        >
+          <p>
+            {t("tax.packInfo", {
+              year: tax.taxPack.year,
+              checked: tax.taxPack.checkedOn,
+              source: tax.taxPack.source,
+            })}
+          </p>
+          {tax.taxPack.provisional ? <p>{t("tax.provisional")}</p> : null}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex gap-1" role="group" aria-label={t("tax.year")}>
+            {([2026, 2027] as const).map((year) => (
+              <button
+                key={year}
+                type="button"
+                aria-pressed={taxYear === year}
+                onClick={() => setTaxYear(year)}
+                className={`min-h-10 rounded-xl border px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring ${
+                  taxYear === year
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "border-border bg-background hover:bg-hover"
+                }`}
+              >
+                {year}
+              </button>
+            ))}
+          </div>
+          <label className="flex min-h-10 items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={substantialShareholder}
+              onChange={(event) => setSubstantialShareholder(event.target.checked)}
+            />
+            {t("tax.shareholder")}
+          </label>
+        </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <NumberField
             label={t("tax.salary")}
@@ -298,6 +350,21 @@ function PlanningEditor({ initial }: { initial: PlanningInputs }) {
           <Stat label={t("tax.totalTax")} value={money(tax.totalTax)} />
           <Stat label={t("tax.netAnnual")} value={money(tax.netAnnual)} />
           <Stat label={t("tax.effectiveRate")} value={pct(tax.effectiveRate)} />
+          <Stat label={t("tax.monthlyReserve")} value={money(tax.monthlyTaxReserve)} />
+        </div>
+        <div className="space-y-1 text-xs">
+          <p className="font-medium">{t("tax.forms")}</p>
+          <ul className="grid gap-1 sm:grid-cols-2">
+            {tax.formsChecklist.map((item) => (
+              <li
+                key={item.form}
+                className={item.relevant ? "text-foreground" : "text-muted-foreground"}
+              >
+                <span dir="ltr">{item.form}</span> — {t(`tax.form_${item.form}`)}
+                {item.relevant ? ` (${t("tax.relevant")})` : ` (${t("tax.notRelevant")})`}
+              </li>
+            ))}
+          </ul>
         </div>
       </Section>
 

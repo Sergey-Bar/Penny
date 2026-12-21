@@ -245,7 +245,7 @@ export const LIFE_STAGES: LifeStage[] = [
           en: "Store a cohabitation agreement in the family document",
         },
         url: "https://www.kolzchut.org.il/he/%D7%94%D7%A1%D7%9B%D7%9D_%D7%9C%D7%97%D7%99%D7%99%D7%9D_%D7%9E%D7%A9%D7%95%D7%AA%D7%A4%D7%99%D7%9D_%D7%91%D7%99%D7%9F_%D7%99%D7%93%D7%95%D7%A2%D7%99%D7%9D_%D7%91%D7%A6%D7%99%D7%91%D7%95%D7%A8",
-        href: "/settings/legacy",
+        href: "/v3/household/legacy",
         year: 2026,
         checkedOn: CHECKED,
       },

@@ -39,7 +39,7 @@ test("@p0 the table screens do not scroll the page sideways at 375px", async ({ 
     "/accounts",
     "/investments",
     "/reports",
-    "/settings/legacy",
+    "/v3/household/legacy",
     "/fi",
     "/inbox",
     "/benefits",

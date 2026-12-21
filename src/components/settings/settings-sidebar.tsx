@@ -8,12 +8,10 @@ import {
   SlidersHorizontal,
   Palette,
   Cable,
-  Send,
   Sparkles,
   Layers,
   ListFilter,
   Users,
-  HeartHandshake,
   Lock,
   Accessibility,
   Bell,
@@ -21,14 +19,11 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   LifeBuoy,
-  Tag,
   Store,
   Coins,
-  Languages,
   ScrollText,
   MonitorSmartphone,
   Globe2,
-  Brain,
   Database,
   Search,
 } from "lucide-react";
@@ -49,9 +44,10 @@ interface NavGroup {
 }
 
 export const SETTINGS_GROUPS: NavGroup[] = [
-  // Six groups, at most five rows each: the same shape on desktop, mobile and search.
+  // Five groups, at most five rows each: the same shape on desktop, mobile and search.
+  // Old pages stay reachable as redirects to the merged section (language, tags, legacy, pip, telegram).
   {
-    titleKey: "groupGeneral",
+    titleKey: "groupPersonal",
     items: [
       {
         href: "/settings/general",
@@ -66,22 +62,10 @@ export const SETTINGS_GROUPS: NavGroup[] = [
         match: (p) => p.startsWith("/settings/appearance"),
       },
       {
-        href: "/settings/language",
-        labelKey: "language",
-        Icon: Languages,
-        match: (p) => p.startsWith("/settings/language"),
-      },
-      {
         href: "/settings/accessibility",
         labelKey: "a11y.nav",
         Icon: Accessibility,
         match: (p) => p.startsWith("/settings/accessibility"),
-      },
-      {
-        href: "/settings/privacy",
-        labelKey: "privacy",
-        Icon: Lock,
-        match: (p) => p.startsWith("/settings/privacy"),
       },
     ],
   },
@@ -99,12 +83,6 @@ export const SETTINGS_GROUPS: NavGroup[] = [
         labelKey: "categories",
         Icon: Layers,
         match: (p) => p.startsWith("/settings/categories"),
-      },
-      {
-        href: "/settings/tags",
-        labelKey: "tags",
-        Icon: Tag,
-        match: (p) => p.startsWith("/settings/tags"),
       },
       {
         href: "/settings/payees",
@@ -148,15 +126,15 @@ export const SETTINGS_GROUPS: NavGroup[] = [
         match: (p) => p.startsWith("/settings/notifications"),
       },
       {
-        href: "/settings/legacy",
-        labelKey: "legacy.nav",
-        Icon: HeartHandshake,
-        match: (p) => p.startsWith("/settings/legacy"),
+        href: "/settings/remote",
+        labelKey: "remote",
+        Icon: Globe2,
+        match: (p) => p.startsWith("/settings/remote"),
       },
     ],
   },
   {
-    titleKey: "groupAi",
+    titleKey: "groupAssistAccess",
     items: [
       {
         href: "/settings/ai",
@@ -164,23 +142,6 @@ export const SETTINGS_GROUPS: NavGroup[] = [
         Icon: Sparkles,
         match: (p) => p.startsWith("/settings/ai"),
       },
-      {
-        href: "/settings/pip",
-        labelKey: "pip",
-        Icon: Brain,
-        match: (p) => p.startsWith("/settings/pip"),
-      },
-      {
-        href: "/settings/telegram",
-        labelKey: "telegram",
-        Icon: Send,
-        match: (p) => p.startsWith("/settings/telegram"),
-      },
-    ],
-  },
-  {
-    titleKey: "groupAccess",
-    items: [
       {
         href: "/settings/household",
         labelKey: "household",
@@ -194,10 +155,10 @@ export const SETTINGS_GROUPS: NavGroup[] = [
         match: (p) => p.startsWith("/settings/devices"),
       },
       {
-        href: "/settings/remote",
-        labelKey: "remote",
-        Icon: Globe2,
-        match: (p) => p.startsWith("/settings/remote"),
+        href: "/settings/privacy",
+        labelKey: "privacy",
+        Icon: Lock,
+        match: (p) => p.startsWith("/settings/privacy"),
       },
     ],
   },
@@ -316,7 +277,7 @@ function matches(item: NavItem, label: string, query: string): boolean {
   );
 }
 
-/** The menu card beside a section page: six titled groups, then Help under a line. */
+/** The menu card beside a section page: five titled groups, then Help under a line. */
 function SettingsNavList({ compact }: { compact: boolean }) {
   const pathname = usePathname();
   const tSidebar = useTranslations("settings.sidebar");
@@ -402,7 +363,7 @@ function SettingsNavList({ compact }: { compact: boolean }) {
   );
 }
 
-/** /settings: every section as a row (icon, name, chevron) in six groups, then Help. */
+/** /settings: every section as a row (icon, name, chevron) in five groups, then Help. */
 export function SettingsIndex() {
   const tSidebar = useTranslations("settings.sidebar");
   const label = useItemLabel();

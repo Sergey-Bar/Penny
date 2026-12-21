@@ -1,7 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { TelegramSettings } from "@/components/settings/telegram-settings";
-
-export default function TelegramSettingsPage() {
-  return <TelegramSettings />;
+/** Telegram now lives under Remote access. */
+export default function TelegramSettingsRedirect() {
+  redirect("/settings/remote#telegram");
 }

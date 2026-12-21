@@ -22,7 +22,7 @@ const ROUTES = [
   "/settings/devices",
   "/settings/privacy",
   "/settings/appearance",
-  "/settings/pip",
+  "/settings/ai",
 ];
 
 test("@p0 the main pages load without browser console errors", async ({ page }) => {

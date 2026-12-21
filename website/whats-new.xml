@@ -7,6 +7,27 @@
     <language>he</language>
     <lastBuildDate>Mon, 21 Dec 2026 00:00:00 GMT</lastBuildDate>
     <item>
+      <title>מה חדש: Penny 4.0.0-rc.1</title>
+      <link>https://sergey-bar.github.io/Penny/whats-new.html#v-4.0.0-rc.1</link>
+      <guid isPermaLink="false">penny-4.0.0-rc.1-he</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+      <description>מועמד לשחרור 4.0: כל העבודה של 3.4/3.5, ליטוש ושערי איכות ירוקים — עדיין לא GA.</description>
+    </item>
+    <item>
+      <title>מה חדש: Penny 3.5.0</title>
+      <link>https://sergey-bar.github.io/Penny/whats-new.html#v-3.5.0</link>
+      <guid isPermaLink="false">penny-3.5.0-he</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+      <description>עומק פיננסי: חבילות מס מתוארכות ל-2026/2027, מסלול בעל מניות מהותי ומספר פנוי-להוצאה אחד.</description>
+    </item>
+    <item>
+      <title>מה חדש: Penny 3.4.0</title>
+      <link>https://sergey-bar.github.io/Penny/whats-new.html#v-3.4.0</link>
+      <guid isPermaLink="false">penny-3.4.0-he</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+      <description>הגדרות מהודקות, שלב הגדרה חדש ב-v3, והסרתו של ווידג'ט Pip מהאתר הציבורי.</description>
+    </item>
+    <item>
       <title>מה חדש: Penny 3.3.0</title>
       <link>https://sergey-bar.github.io/Penny/whats-new.html#v-3.3.0</link>
       <guid isPermaLink="false">penny-3.3.0-he</guid>
@@ -194,20 +215,6 @@
       <guid isPermaLink="false">penny-0.2.1-he</guid>
       <pubDate>Sun, 22 Nov 2026 00:00:00 GMT</pubDate>
       <description>תיקוני אבטחה, פרטיות והתקנה: קישורים בדסקטופ, עדכונים חתומים, בידוד מרחבי עבודה והרשאות.</description>
-    </item>
-    <item>
-      <title>מה חדש: Penny 0.2.0</title>
-      <link>https://sergey-bar.github.io/Penny/whats-new.html#v-0.2.0</link>
-      <guid isPermaLink="false">penny-0.2.0-he</guid>
-      <pubDate>Sat, 21 Nov 2026 00:00:00 GMT</pubDate>
-      <description>המהפך הגדול: מראה חדש בשלוש ערכות נושא, „כסף על השולחן”, לוח מלא, כל החשבונות במקום אחד, פיצול עם אנשים ותקציב מעטפות — ועוד.</description>
-    </item>
-    <item>
-      <title>מה חדש: Penny 0.1.0</title>
-      <link>https://sergey-bar.github.io/Penny/whats-new.html#v-0.1.0</link>
-      <guid isPermaLink="false">penny-0.1.0-he</guid>
-      <pubDate>Sat, 14 Nov 2026 00:00:00 GMT</pubDate>
-      <description>הגרסה הציבורית הראשונה של Penny.</description>
     </item>
   </channel>
 </rss>

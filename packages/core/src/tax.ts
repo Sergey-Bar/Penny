@@ -11,6 +11,68 @@ const round2 = (value: number): number => Math.round((value + Number.EPSILON) * 
 
 export type MonthlyTaxBrackets = readonly (readonly [upTo: number, rate: number])[];
 
+export type TaxYear = 2026 | 2027;
+
+/**
+ * A dated tax pack. The 2027 pack carries the 2026 figures forward until the January 2027
+ * Tax Authority booklet is published, and says so (`provisional: true`) instead of inventing numbers.
+ */
+export interface TaxPack {
+  year: TaxYear;
+  checkedOn: string;
+  source: string;
+  basis: "published" | "carried-forward";
+  provisional: boolean;
+  brackets: MonthlyTaxBrackets;
+  surtaxThresholdAnnual: number;
+  surtaxRate: number;
+  rentalFlatRate: number;
+  capitalGainsRate: number;
+  substantialShareholderRate: number;
+}
+
+export const SUBSTANTIAL_SHAREHOLDER_RATE = 0.3;
+
+export const TAX_PACKS: Record<TaxYear, TaxPack> = {
+  2026: {
+    year: 2026,
+    checkedOn: "2026-11",
+    source: "Israel Tax Authority 2026 brackets and surtax; see packages/core/src/il.ts",
+    basis: "published",
+    provisional: false,
+    brackets: IL.taxBracketsMonthly,
+    surtaxThresholdAnnual: IL.surtax.thresholdAnnual,
+    surtaxRate: IL.surtax.rate,
+    rentalFlatRate: IL.rentalFlatRate,
+    capitalGainsRate: IL.capitalGainsTax,
+    substantialShareholderRate: SUBSTANTIAL_SHAREHOLDER_RATE,
+  },
+  2027: {
+    year: 2027,
+    checkedOn: "2026-12-21",
+    source:
+      "2026 Tax Authority figures carried forward until the January 2027 deductions booklet is published",
+    basis: "carried-forward",
+    provisional: true,
+    brackets: IL.taxBracketsMonthly,
+    surtaxThresholdAnnual: IL.surtax.thresholdAnnual,
+    surtaxRate: IL.surtax.rate,
+    rentalFlatRate: IL.rentalFlatRate,
+    capitalGainsRate: IL.capitalGainsTax,
+    substantialShareholderRate: SUBSTANTIAL_SHAREHOLDER_RATE,
+  },
+};
+
+export function taxPack(year: number): TaxPack {
+  return year === 2027 ? TAX_PACKS[2027] : TAX_PACKS[2026];
+}
+
+export interface TaxFormChecklistItem {
+  form: "1320" | "1325" | "867" | "135";
+  relevant: boolean;
+  reason: string;
+}
+
 export interface SalaryInput {
   /** Gross salary before employee pension and study-fund deductions. */
   grossMonthly: number;
@@ -62,10 +124,18 @@ export interface TaxCenterInput {
     track?: "flat" | "marginal";
     marginalRate?: number;
   };
-  capitalGains?: { proceeds: number; costBasis: number; losses?: number };
+  capitalGains?: {
+    proceeds: number;
+    costBasis: number;
+    losses?: number;
+    substantialShareholder?: boolean;
+  };
   dividends?: number;
+  /** Substantial shareholder (25%+ holder) pays 30% on dividends and real capital gains. */
+  substantialShareholder?: boolean;
   /** Other annual income used only to locate the surtax threshold. */
   otherAnnualIncome?: number;
+  taxYear?: TaxYear;
 }
 
 export interface TaxCenterResult {
@@ -78,6 +148,10 @@ export interface TaxCenterResult {
   netAnnual: number;
   effectiveRate: number;
   marginalRate: number;
+  taxYear: TaxYear;
+  taxPack: TaxPack;
+  monthlyTaxReserve: number;
+  formsChecklist: TaxFormChecklistItem[];
 }
 
 /** Marginal income tax on one month of taxable income, before credit points. */
@@ -193,9 +267,14 @@ function surtaxOnGain(gain: number, otherAnnualIncome: number): number {
   return round2(taxableGainAboveThreshold * IL.surtax.rate);
 }
 
-export function capitalGains(gain: number, otherAnnualIncome = 0): CapitalGainsBreakdown {
+export function capitalGains(
+  gain: number,
+  otherAnnualIncome = 0,
+  options: { substantialShareholder?: boolean } = {},
+): CapitalGainsBreakdown {
   const taxableGain = Math.max(0, gain);
-  const baseTax = round2(taxableGain * IL.capitalGainsTax);
+  const rate = options.substantialShareholder ? SUBSTANTIAL_SHAREHOLDER_RATE : IL.capitalGainsTax;
+  const baseTax = round2(taxableGain * rate);
   const surtax = surtaxOnGain(taxableGain, otherAnnualIncome);
   const totalTax = round2(baseTax + surtax);
   return {
@@ -208,9 +287,14 @@ export function capitalGains(gain: number, otherAnnualIncome = 0): CapitalGainsB
   };
 }
 
-export function dividends(amount: number, otherAnnualIncome = 0): CapitalGainsBreakdown {
+export function dividends(
+  amount: number,
+  otherAnnualIncome = 0,
+  options: { substantialShareholder?: boolean } = {},
+): CapitalGainsBreakdown {
   const taxable = Math.max(0, amount);
-  const baseTax = round2(taxable * 0.25);
+  const rate = options.substantialShareholder ? SUBSTANTIAL_SHAREHOLDER_RATE : 0.25;
+  const baseTax = round2(taxable * rate);
   const surtax = surtaxOnGain(taxable, otherAnnualIncome);
   const totalTax = round2(baseTax + surtax);
   return {
@@ -254,6 +338,7 @@ export function taxCenter(input: TaxCenterInput): TaxCenterResult {
   const salaryMonths = Math.max(0, input.salary?.months ?? 12);
   const selfMonths = Math.max(0, input.selfEmployment?.months ?? 12);
   const rentalMonths = Math.max(0, input.rental?.months ?? 12);
+  const pack = taxPack(input.taxYear ?? IL.year);
 
   const salary = input.salary ? netSalary(input.salary) : null;
   const self = input.selfEmployment ? selfEmployedBreakdown(input.selfEmployment) : null;
@@ -271,8 +356,11 @@ export function taxCenter(input: TaxCenterInput): TaxCenterResult {
     : 0;
   const dividendAmount = Math.max(0, input.dividends ?? 0);
   const otherIncome = input.otherAnnualIncome ?? salaryGross + selfGross + rentGross;
+  const substantial =
+    input.substantialShareholder === true || input.capitalGains?.substantialShareholder === true;
   const capitalTax =
-    capitalGains(capital, otherIncome).totalTax + dividends(dividendAmount, otherIncome).totalTax;
+    capitalGains(capital, otherIncome, { substantialShareholder: substantial }).totalTax +
+    dividends(dividendAmount, otherIncome, { substantialShareholder: substantial }).totalTax;
 
   const incomeTax = (salary?.incomeTax ?? 0) * salaryMonths + (self?.incomeTax ?? 0) * selfMonths;
   const nationalInsurance =
@@ -280,6 +368,29 @@ export function taxCenter(input: TaxCenterInput): TaxCenterResult {
   const rental = (rent?.monthlyTax ?? 0) * rentalMonths;
   const totalTax = round2(incomeTax + nationalInsurance + rental + capitalTax);
   const grossAnnual = round2(salaryGross + selfGross + rentGross + capital + dividendAmount);
+  const anyIncome = grossAnnual > 0;
+  const formsChecklist: TaxFormChecklistItem[] = [
+    {
+      form: "135",
+      relevant: anyIncome,
+      reason: "annual refund/claim check (keep receipts and certificates)",
+    },
+    {
+      form: "1320",
+      relevant: Boolean(input.selfEmployment) || Boolean(input.rental),
+      reason: "self-employed or rental income annual return",
+    },
+    {
+      form: "1325",
+      relevant: capital > 0 || dividendAmount > 0,
+      reason: "capital gains and dividends report",
+    },
+    {
+      form: "867",
+      relevant: substantial,
+      reason: "substantial shareholder report (30% track)",
+    },
+  ];
   return {
     grossAnnual,
     incomeTax: round2(incomeTax),
@@ -292,5 +403,9 @@ export function taxCenter(input: TaxCenterInput): TaxCenterResult {
     marginalRate: marginalRate(
       (salary?.grossMonthly ?? 0) + (input.selfEmployment?.profitMonthly ?? 0),
     ),
+    taxYear: pack.year,
+    taxPack: pack,
+    monthlyTaxReserve: round2(totalTax / 12),
+    formsChecklist,
   };
 }

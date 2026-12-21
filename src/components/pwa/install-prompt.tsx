@@ -39,6 +39,10 @@ function isDesktopShell(): boolean {
   return /Electron\//i.test(navigator.userAgent);
 }
 
+function isAndroid(): boolean {
+  return typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent);
+}
+
 function wasDismissed(): boolean {
   try {
     return window.localStorage.getItem(DISMISS_KEY) === "1";
@@ -64,6 +68,7 @@ export function InstallPrompt() {
   const [event, setEvent] = useState<InstallEvent | null>(null);
   const [visible, setVisible] = useState(false);
   const ios = isIos();
+  const android = isAndroid();
   const insecure = typeof window !== "undefined" && window.isSecureContext === false;
 
   useEffect(() => {
@@ -81,11 +86,13 @@ export function InstallPrompt() {
     window.addEventListener("beforeinstallprompt", handler);
     window.addEventListener("appinstalled", installed);
     // iOS Safari has no event; show after the first paint so it never blocks content. Other iOS
-    // browsers cannot install, so they get no misleading instruction. Plain HTTP on the home
-    // network (phone LAN) is not a secure context: install, offline shell and push cannot work
+    // browsers cannot install, so they get no misleading instruction. Desktop browsers without the
+    // install event get the install-guide link instead of a dead Install button. Plain HTTP on the
+    // home network (phone LAN) is not a secure context: install, offline shell and push cannot work
     // there, so explain the HTTPS requirement instead of showing an Install button.
     const insecureNow = window.isSecureContext === false;
-    const needsTimer = (isIos() && !isIosNonSafari()) || insecureNow;
+    const desktop = !isIos() && !isAndroid();
+    const needsTimer = (isIos() && !isIosNonSafari()) || insecureNow || desktop;
     const timer = needsTimer ? window.setTimeout(() => setVisible(true), 1200) : undefined;
     return () => {
       window.removeEventListener("beforeinstallprompt", handler);
@@ -101,6 +108,22 @@ export function InstallPrompt() {
     setVisible(false);
   };
 
+  const desktop = !ios && !android;
+  const title = insecure
+    ? t("httpsTitle")
+    : ios && !event
+      ? t("iosTitle")
+      : desktop && !event
+        ? t("desktopTitle")
+        : t("title");
+  const body = insecure
+    ? t("httpsBody")
+    : ios && !event
+      ? t("iosBody")
+      : desktop && !event
+        ? t("desktopBody")
+        : t("body");
+
   return (
     <aside
       role="region"
@@ -109,29 +132,24 @@ export function InstallPrompt() {
     >
       <div className="flex items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-          {ios ? (
+          {ios && !event ? (
             <Share className="size-5" aria-hidden />
           ) : (
             <Download className="size-5" aria-hidden />
           )}
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-sm font-semibold">
-            {insecure ? t("httpsTitle") : ios ? t("iosTitle") : t("title")}
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {insecure ? t("httpsBody") : ios ? t("iosBody") : t("body")}
-          </p>
+          <h2 className="text-sm font-semibold">{title}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{body}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {insecure || ios ? (
+            {insecure || (ios && !event) ? (
               <Button size="sm" onClick={dismiss}>
                 {t("gotIt")}
               </Button>
-            ) : (
+            ) : event ? (
               <Button
                 size="sm"
                 onClick={() => {
-                  if (!event) return;
                   void event
                     .prompt()
                     .then(() => event.userChoice)
@@ -142,6 +160,15 @@ export function InstallPrompt() {
               >
                 {t("action")}
               </Button>
+            ) : (
+              <a
+                href="https://sergey-bar.github.io/Penny/install.html"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-9 items-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                {t("desktopAction")}
+              </a>
             )}
             <Button size="sm" variant="ghost" onClick={dismiss}>
               {t("notNow")}

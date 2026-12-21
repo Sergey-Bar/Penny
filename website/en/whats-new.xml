@@ -7,6 +7,27 @@
     <language>en</language>
     <lastBuildDate>Mon, 21 Dec 2026 00:00:00 GMT</lastBuildDate>
     <item>
+      <title>What's new: Penny 4.0.0-rc.1</title>
+      <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-4.0.0-rc.1</link>
+      <guid isPermaLink="false">penny-4.0.0-rc.1-en</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Release candidate for 4.0: all of 3.4/3.5 plus polish and green quality gates — still not GA.</description>
+    </item>
+    <item>
+      <title>What's new: Penny 3.5.0</title>
+      <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-3.5.0</link>
+      <guid isPermaLink="false">penny-3.5.0-en</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Financial depth: dated 2026/2027 tax packs, a substantial-shareholder track and one safe-to-spend number.</description>
+    </item>
+    <item>
+      <title>What's new: Penny 3.4.0</title>
+      <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-3.4.0</link>
+      <guid isPermaLink="false">penny-3.4.0-en</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Tighter settings, a guided v3 setup flow, and the public site is free of the Pip widget.</description>
+    </item>
+    <item>
       <title>What's new: Penny 3.3.0</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-3.3.0</link>
       <guid isPermaLink="false">penny-3.3.0-en</guid>
@@ -194,20 +215,6 @@
       <guid isPermaLink="false">penny-0.2.1-en</guid>
       <pubDate>Sun, 22 Nov 2026 00:00:00 GMT</pubDate>
       <description>Security, privacy and install fixes: desktop links, signed updates, workspace isolation and permissions.</description>
-    </item>
-    <item>
-      <title>What's new: Penny 0.2.0</title>
-      <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-0.2.0</link>
-      <guid isPermaLink="false">penny-0.2.0-en</guid>
-      <pubDate>Sat, 21 Nov 2026 00:00:00 GMT</pubDate>
-      <description>The big overhaul: a new look with three themes, Money on the table, a full dashboard, all accounts in one place, splitting with people and envelope budgeting — and more.</description>
-    </item>
-    <item>
-      <title>What's new: Penny 0.1.0</title>
-      <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-0.1.0</link>
-      <guid isPermaLink="false">penny-0.1.0-en</guid>
-      <pubDate>Sat, 14 Nov 2026 00:00:00 GMT</pubDate>
-      <description>The first public release of Penny.</description>
     </item>
   </channel>
 </rss>

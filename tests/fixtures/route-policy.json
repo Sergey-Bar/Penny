@@ -4277,12 +4277,17 @@
   },
   "/api/v3/inbox/[id]": {
     "methods": [
-      "GET"
+      "GET",
+      "PATCH"
     ],
     "roles": {
       "GET": [
         "admin",
         "viewer",
+        "editor"
+      ],
+      "PATCH": [
+        "admin",
         "editor"
       ]
     },
@@ -5724,6 +5729,97 @@
     "roles": {
       "POST": [
         "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/setup/ai": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/setup/bank": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/setup/bank/test": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/documents/status": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/documents/[id]/apply": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/documents/[id]/match": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin",
+        "editor"
       ]
     },
     "workspaceScoped": true,

@@ -6,7 +6,7 @@ const pages = [
     id: "ai",
     slug: "ai-mcp",
     related: ["transactions", "import", "privacy"],
-    docs: ["ai-and-mcp", "pip-assistant", "privacy-and-security"],
+    docs: ["ai-and-mcp", "privacy-and-security"],
     he: {
       h1: "AI אם רוצים, בתנאים שלכם.",
       desc: "AI לבחירתכם: Ollama מקומי, Claude או OpenAI עם מפתח API, ארבעה סוכני CLI נתמכים או בלי AI בכלל. מסווג תנועות ועונה על שאלות; שרת MCP נפרד וזמין לקריאה בלבד.",
@@ -409,7 +409,7 @@ const pages = [
     docs: ["household-and-profiles", "splitting-and-business", "settings"],
     he: {
       h1: "משק בית אחד, ולכל אחד המסך שלו.",
-      desc: "פרופילים לכל בני הבית על אותו משק בית, התחשבנות עם אנשים, חלק עסקי ודוח עסקי, סיכום חודשי, מאמן בשם פיפ ותפריט נגישות שנשמר לכל פרופיל.",
+      desc: "פרופילים לכל בני הבית על אותו משק בית, התחשבנות עם אנשים, חלק עסקי ודוח עסקי, סיכום חודשי ותפריט נגישות שנשמר לכל פרופיל.",
       intro:
         "כסף של בית הוא של כמה אנשים. כולם רואים את אותם חשבונות ואותו תקציב, וכל אחד מסדר לעצמו את המסך כמו שנוח לו.",
       sections: [
@@ -432,7 +432,6 @@ const pages = [
             "סיכום חודשי, והמסע שלכם עם הרגעים הגדולים של הבית",
             "סקירות מודרכות בחמישה סבבים קצרים",
             "בדיקת רווחה כלכלית",
-            "פיפ, המאמן של הבית: התראות, תובנות ועצות לפי סדר חשיבות",
           ],
           shot: "assets/shots/recap",
           alt: "סיכום תקופה: החודש במשפט אחד, כמה נשאר בצד וכמה יצא",
@@ -462,15 +461,12 @@ const pages = [
           "אני עצמאי. אפשר להפריד הוצאות עסק?",
           "מסמנים אחוז עסקי בתנועה. הסכום המלא נשאר בתזרים, הדוחות האישיים מציגים את החלק של הבית, והדוח העסקי את השאר. זו לא תוכנת הנהלת חשבונות.",
         ],
-        [
-          "מי זה פיפ?",
-          "מלווה קטן שמצב הרוח שלו משתנה לפי מצב הכסף של הבית, והוא גם המאמן: התראות, תובנות ועצות במקום אחד.",
-        ],
+        ["אפשר לייצא את הדוח העסקי?", "כן, ל-CSV."],
       ],
     },
     en: {
       h1: "One household, and everyone gets their own screen.",
-      desc: "Profiles for everyone at home in the same household, splitting expenses with others, a business share and report, a monthly recap, a coach called Pip, and an accessibility menu saved per profile.",
+      desc: "Profiles for everyone at home in the same household, splitting expenses with others, a business share and report, a monthly recap, and an accessibility menu saved per profile.",
       intro:
         "A household's money belongs to several people. Everyone sees the same accounts and the same budget, and each person arranges their own screen the way that suits them.",
       sections: [
@@ -493,7 +489,6 @@ const pages = [
             "A monthly recap, and your journey with the household's big moments",
             "Guided reviews in five short rounds",
             "A well-being check",
-            "Pip, the household coach: alerts, insights and ranked advice",
           ],
           shot: "assets/shots/recap",
           alt: "Period recap: the month in one sentence, what was set aside and what went out",
@@ -523,10 +518,7 @@ const pages = [
           "I'm self-employed. Can I separate business expenses?",
           "Mark a business percentage on the transaction. The full amount stays in the cash flow, personal reports show the household's share, and the business report shows the rest. Penny is not bookkeeping software.",
         ],
-        [
-          "Who is Pip?",
-          "A small companion whose mood follows the household's finances, and also the coach: alerts, insights and advice in one place.",
-        ],
+        ["Can I export the business report?", "Yes, to CSV."],
       ],
     },
   },

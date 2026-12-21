@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import { SETTINGS_GROUPS } from "@/components/settings/settings-sidebar";
 
 describe("settings information architecture (I8)", () => {
-  it("has six groups with at most five rows each", () => {
-    expect(SETTINGS_GROUPS).toHaveLength(6);
+  it("has five groups with at most five rows each", () => {
+    expect(SETTINGS_GROUPS).toHaveLength(5);
     for (const group of SETTINGS_GROUPS) {
       expect(group.titleKey).toMatch(/^group/);
       expect(group.items.length).toBeGreaterThan(0);
@@ -15,6 +15,13 @@ describe("settings information architecture (I8)", () => {
     expect(hrefs).toContain("/settings/currencies");
     expect(hrefs).toContain("/settings/remote");
     expect(hrefs).toContain("/settings/data");
+    expect(hrefs).toContain("/settings/ai");
+    expect(hrefs).toContain("/settings/notifications");
+    expect(hrefs).not.toContain("/settings/tags");
+    expect(hrefs).not.toContain("/settings/language");
+    expect(hrefs).not.toContain("/settings/pip");
+    expect(hrefs).not.toContain("/settings/telegram");
+    expect(hrefs).not.toContain("/settings/legacy");
   });
 
   it("has a search field and a mobile collapse, not just a desktop sidebar", () => {

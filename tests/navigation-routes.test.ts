@@ -50,8 +50,10 @@ const NOT_A_HUB_ROW = [
   "/v3/wealth",
   "/v3/obligations",
   "/v3/household",
+  "/v3/household/legacy",
   "/v3/pip",
   "/v3/sync",
+  "/v3/setup",
   "/v3/data",
   "/v3/settings",
   "/v3/business",
@@ -107,8 +109,8 @@ describe("navigation route list", () => {
     expect(ALL_NAV_PAGES.some((page) => page.href === "/more")).toBe(true);
   });
 
-  it("settings has at most six groups of five, and every row has a page", () => {
-    expect(SETTINGS_GROUPS.length).toBeLessThanOrEqual(6);
+  it("settings has at most five groups of five, and every row has a page", () => {
+    expect(SETTINGS_GROUPS.length).toBeLessThanOrEqual(5);
     for (const group of SETTINGS_GROUPS) {
       expect(group.items.length, group.titleKey).toBeLessThanOrEqual(5);
       for (const item of group.items) {
@@ -119,8 +121,17 @@ describe("navigation route list", () => {
       (route) => route.startsWith("/settings/") && route !== "/settings",
     );
     const listed = new Set(SETTINGS_GROUPS.flatMap((group) => group.items.map((i) => i.href)));
+    const redirects = [
+      "/settings/bank",
+      "/settings/aggregators",
+      "/settings/language",
+      "/settings/tags",
+      "/settings/legacy",
+      "/settings/pip",
+      "/settings/telegram",
+    ];
     const unlisted = settingsPages.filter(
-      (route) => !listed.has(route) && !["/settings/bank", "/settings/aggregators"].includes(route),
+      (route) => !listed.has(route) && !redirects.includes(route),
     );
     expect(unlisted).toEqual([]);
   });

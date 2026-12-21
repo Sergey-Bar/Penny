@@ -175,6 +175,25 @@ Penetration testing, legal/privacy review, native Russian review, real devices, 
 signed release credentials are external. A PWA does not need App Store/Play review, but the security
 and legal evidence is still required before a market GA. No tag or release is claimed here.
 
+## 3.4.0 and 3.5.0 (2026-12-21)
+
+- **3.4.0 product surface:** Settings reduced to five groups with explicit redirects for merged pages
+  (language, tags, pip, telegram, legacy), `/v3/settings` uses the shared settings index, release
+  rows have real download/install/copy actions, `/v3/setup` provides a resumable wizard over
+  `/api/v3/setup/*`, the install prompt covers iOS/Android/desktop, and the public website no longer
+  ships the Pip widget or BoopFace assets (old reference page redirects to AI and MCP in he/en/ru).
+- **3.4.0 backend:** `/api/v3/setup/{ai,bank,bank/test}`, `/api/v3/documents/{status,[id]/apply,[id]/match}`
+  and inbox approve/ignore are in route policy, roles and OpenAPI; writes use workspace transactions,
+  audit rows and idempotency; `check:legacy-port` stays clean.
+- **3.5.0 finance depth:** dated 2026/2027 tax packs (2027 clearly marked provisional with source and
+  checked date), 30% substantial-shareholder track, monthly tax reserve and a 1320/1325/867/135 forms
+  checklist in Planning Lab, plus one shared safe-to-spend number on `/v3` Today. Golden tests cover
+  both packs, the shareholder track, reserve/forms and safe-to-spend.
+- **4.0.0-rc.1 candidate:** the 3.4/3.5 work plus `knip` cleanup (removed three duplicated settings
+  cards and an unused server export) is packaged as `4.0.0-rc.1`. **GA remains blocked:** the legacy
+  register still contains 241 files (v2.2 rollback runtime), and the ten external evidence packs are
+  still open. No 4.0.0 GA tag or evidence status was changed.
+
 ## Next safe steps
 
 1. Port the remaining legacy query modules to `@penny/db` domain by domain (the register is

@@ -1,13 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { AppLockCard } from "@/components/settings/app-lock-card";
-import { LanAccessCard } from "@/components/settings/lan-access-card";
-import { RemoteAccessCard } from "@/components/settings/remote-access-card";
-import { UsageStatsCard } from "@/components/settings/usage-stats-card";
-import { UpdateCheckCard } from "@/components/settings/update-check-card";
-import { PrivacyModeCard } from "@/components/settings/privacy-mode-switch";
-import { PushSettings } from "@/components/settings/push-settings";
-import { SectionShell } from "@/components/settings/section-shell";
+import { SettingsIndex } from "@/components/settings/settings-sidebar";
 import { V3PreferencesCard } from "@/components/v3/preferences-card";
 
 export const dynamic = "force-dynamic";
@@ -24,18 +17,7 @@ export default async function V3SettingsPage() {
 
       <V3PreferencesCard />
 
-      <SectionShell title={t("settingsPrivacy")}>
-        <PrivacyModeCard />
-        <PushSettings />
-        <UsageStatsCard basePath="/api/v3/usage" />
-        <UpdateCheckCard basePath="/api/v3/update" />
-      </SectionShell>
-
-      <SectionShell title={t("settingsSecurity")}>
-        <AppLockCard />
-        <LanAccessCard />
-        <RemoteAccessCard />
-      </SectionShell>
+      <SettingsIndex />
 
       <section className="rounded-2xl border border-border bg-card p-5">
         <h2 className="text-lg font-semibold">{tData("title")}</h2>

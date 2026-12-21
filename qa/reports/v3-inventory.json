@@ -3391,12 +3391,12 @@
     ]
   },
   "api": {
-    "routeCount": 335,
+    "routeCount": 341,
     "methods": {
-      "GET": 237,
-      "POST": 166,
+      "GET": 239,
+      "POST": 171,
       "DELETE": 73,
-      "PATCH": 35,
+      "PATCH": 36,
       "PUT": 29
     },
     "routes": [
@@ -5151,6 +5151,27 @@
         ]
       },
       {
+        "route": "/api/v3/documents/[id]/apply",
+        "file": "src/app/api/v3/documents/[id]/apply/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/documents/[id]/match",
+        "file": "src/app/api/v3/documents/[id]/match/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/documents/status",
+        "file": "src/app/api/v3/documents/status/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
         "route": "/api/v3/excluded-merchants",
         "file": "src/app/api/v3/excluded-merchants/route.ts",
         "methods": [
@@ -5323,7 +5344,8 @@
         "route": "/api/v3/inbox/[id]",
         "file": "src/app/api/v3/inbox/[id]/route.ts",
         "methods": [
-          "GET"
+          "GET",
+          "PATCH"
         ]
       },
       {
@@ -5635,6 +5657,28 @@
         "methods": [
           "GET",
           "PUT"
+        ]
+      },
+      {
+        "route": "/api/v3/setup/ai",
+        "file": "src/app/api/v3/setup/ai/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/setup/bank",
+        "file": "src/app/api/v3/setup/bank/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/setup/bank/test",
+        "file": "src/app/api/v3/setup/bank/test/route.ts",
+        "methods": [
+          "POST"
         ]
       },
       {
@@ -5953,8 +5997,8 @@
     ]
   },
   "pages": {
-    "pageCount": 137,
-    "redirectCount": 9,
+    "pageCount": 139,
+    "redirectCount": 14,
     "pages": [
       {
         "route": "/",
@@ -6702,17 +6746,21 @@
       {
         "route": "/settings/language",
         "file": "src/app/settings/language/page.tsx",
-        "redirect": null,
-        "redirects": [],
-        "redirectOnly": false,
+        "redirect": "/settings/appearance#language",
+        "redirects": [
+          "/settings/appearance#language"
+        ],
+        "redirectOnly": true,
         "dynamic": false
       },
       {
         "route": "/settings/legacy",
         "file": "src/app/settings/legacy/page.tsx",
-        "redirect": null,
-        "redirects": [],
-        "redirectOnly": false,
+        "redirect": "/v3/household/legacy",
+        "redirects": [
+          "/v3/household/legacy"
+        ],
+        "redirectOnly": true,
         "dynamic": false
       },
       {
@@ -6734,9 +6782,11 @@
       {
         "route": "/settings/pip",
         "file": "src/app/settings/pip/page.tsx",
-        "redirect": null,
-        "redirects": [],
-        "redirectOnly": false,
+        "redirect": "/settings/ai#pip",
+        "redirects": [
+          "/settings/ai#pip"
+        ],
+        "redirectOnly": true,
         "dynamic": false
       },
       {
@@ -6782,17 +6832,21 @@
       {
         "route": "/settings/tags",
         "file": "src/app/settings/tags/page.tsx",
-        "redirect": null,
-        "redirects": [],
-        "redirectOnly": false,
+        "redirect": "/settings/categories?tab=tags",
+        "redirects": [
+          "/settings/categories?tab=tags"
+        ],
+        "redirectOnly": true,
         "dynamic": false
       },
       {
         "route": "/settings/telegram",
         "file": "src/app/settings/telegram/page.tsx",
-        "redirect": null,
-        "redirects": [],
-        "redirectOnly": false,
+        "redirect": "/settings/remote#telegram",
+        "redirects": [
+          "/settings/remote#telegram"
+        ],
+        "redirectOnly": true,
         "dynamic": false
       },
       {
@@ -6936,6 +6990,14 @@
         "dynamic": false
       },
       {
+        "route": "/v3/household/legacy",
+        "file": "src/app/v3/household/legacy/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
         "route": "/v3/import",
         "file": "src/app/v3/import/page.tsx",
         "redirect": null,
@@ -7018,6 +7080,14 @@
       {
         "route": "/v3/settings",
         "file": "src/app/v3/settings/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/setup",
+        "file": "src/app/v3/setup/page.tsx",
         "redirect": null,
         "redirects": [],
         "redirectOnly": false,

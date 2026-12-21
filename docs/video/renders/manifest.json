@@ -1,0 +1,705 @@
+{
+  "generatedAt": "2026-12-21T18:41:53.354Z",
+  "platform": "penny-video-studio",
+  "status": "internal-draft-pending-approval",
+  "note": "Draft renders. Nothing here is approved for public publishing until G1-G4 sign-off is recorded outside this file.",
+  "stableLinks": {
+    "demo": "https://penny-demo-wdzc.onrender.com/",
+    "download": "https://github.com/Sergey-Bar/Penny/releases/latest",
+    "site": "https://sergey-bar.github.io/Penny/",
+    "installGuide": "https://sergey-bar.github.io/Penny/en/install.html"
+  },
+  "slate": [
+    {
+      "id": "M01",
+      "file": "PEN-WEB-HERO-15",
+      "priority": "P0",
+      "duration": 15,
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "languages": [
+        "he",
+        "en"
+      ]
+    },
+    {
+      "id": "M02",
+      "file": "PEN-INTRO-90",
+      "priority": "P0",
+      "duration": 90,
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "languages": [
+        "he",
+        "en"
+      ]
+    },
+    {
+      "id": "M03",
+      "file": "PEN-BANK-45",
+      "priority": "P1",
+      "duration": 45,
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "languages": [
+        "he",
+        "en"
+      ]
+    },
+    {
+      "id": "M04",
+      "file": "PEN-BUDGET-45",
+      "priority": "P1",
+      "duration": 45,
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "languages": [
+        "he",
+        "en"
+      ]
+    },
+    {
+      "id": "M05",
+      "file": "PEN-INVEST-45",
+      "priority": "P2",
+      "duration": 45,
+      "aspects": [
+        "16:9"
+      ],
+      "languages": [
+        "he",
+        "en"
+      ]
+    },
+    {
+      "id": "M06",
+      "file": "PEN-BENEFITS-45",
+      "priority": "P1",
+      "duration": 45,
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "languages": [
+        "he",
+        "en"
+      ]
+    },
+    {
+      "id": "M07",
+      "file": "PEN-PENSION-45",
+      "priority": "P2",
+      "duration": 45,
+      "aspects": [
+        "16:9"
+      ],
+      "languages": [
+        "he",
+        "en"
+      ]
+    },
+    {
+      "id": "M08",
+      "file": "PEN-PRIVACY-45",
+      "priority": "P1",
+      "duration": 45,
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "languages": [
+        "he",
+        "en"
+      ]
+    },
+    {
+      "id": "M09",
+      "file": "PEN-IMPORT-45",
+      "priority": "P1",
+      "duration": 45,
+      "aspects": [
+        "16:9"
+      ],
+      "languages": [
+        "he",
+        "en"
+      ]
+    },
+    {
+      "id": "M10",
+      "file": "PEN-AI-45",
+      "priority": "P2",
+      "duration": 45,
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "languages": [
+        "he",
+        "en"
+      ]
+    },
+    {
+      "id": "M11",
+      "file": "PEN-TELEGRAM-30",
+      "priority": "P2",
+      "duration": 30,
+      "aspects": [
+        "9:16",
+        "16:9"
+      ],
+      "languages": [
+        "he",
+        "en"
+      ]
+    },
+    {
+      "id": "M12",
+      "file": "PEN-INSTALL-75",
+      "priority": "P0",
+      "duration": 75,
+      "aspects": [
+        "16:9"
+      ],
+      "languages": [
+        "he",
+        "en"
+      ]
+    },
+    {
+      "id": "M13",
+      "file": "PEN-CONNECT-90",
+      "priority": "P0",
+      "duration": 90,
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "languages": [
+        "he",
+        "en"
+      ]
+    },
+    {
+      "id": "M14",
+      "file": "PEN-FILE-75",
+      "priority": "P0",
+      "duration": 75,
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "languages": [
+        "he",
+        "en"
+      ]
+    },
+    {
+      "id": "M15",
+      "file": "PEN-COMPARE-45",
+      "priority": "P1",
+      "duration": 45,
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "languages": [
+        "he",
+        "en"
+      ]
+    },
+    {
+      "id": "M16",
+      "file": "PEN-WINDOWS-90",
+      "priority": "P1",
+      "duration": 90,
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "languages": [
+        "he",
+        "en"
+      ]
+    },
+    {
+      "id": "M17",
+      "file": "PEN-MOBILE-60",
+      "priority": "P1",
+      "duration": 60,
+      "aspects": [
+        "9:16",
+        "16:9"
+      ],
+      "languages": [
+        "he",
+        "en"
+      ]
+    },
+    {
+      "id": "M18",
+      "file": "PEN-TRUST-90",
+      "priority": "P0",
+      "duration": 90,
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "languages": [
+        "he",
+        "en"
+      ]
+    },
+    {
+      "id": "M19",
+      "file": "PEN-OPENSOURCE-60",
+      "priority": "P2",
+      "duration": 60,
+      "aspects": [
+        "16:9"
+      ],
+      "languages": [
+        "he",
+        "en"
+      ]
+    },
+    {
+      "id": "M20",
+      "file": "PEN-TRUST-NOT-60",
+      "priority": "P0",
+      "duration": 60,
+      "aspects": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "languages": [
+        "he",
+        "en"
+      ]
+    },
+    {
+      "id": "M21",
+      "file": "PEN-CHOOSE-120",
+      "priority": "P2",
+      "duration": 120,
+      "aspects": [
+        "16:9"
+      ],
+      "languages": [
+        "he",
+        "en"
+      ]
+    },
+    {
+      "id": "M22",
+      "file": "PEN-BACKUP-60",
+      "priority": "P1",
+      "duration": 60,
+      "aspects": [
+        "16:9"
+      ],
+      "languages": [
+        "he",
+        "en"
+      ]
+    },
+    {
+      "id": "M23",
+      "file": "PEN-UPDATE-60",
+      "priority": "P2",
+      "duration": 60,
+      "aspects": [
+        "16:9"
+      ],
+      "languages": [
+        "he",
+        "en"
+      ]
+    }
+  ],
+  "renders": [
+    {
+      "id": "M01",
+      "file": "PEN-WEB-HERO-15",
+      "slug": "penny-in-15",
+      "locale": "en",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "fps": 25,
+      "duration": 15,
+      "frames": 375,
+      "title": "Penny in 15 seconds",
+      "role": "website hero loop",
+      "status": "internal-draft-pending-approval",
+      "gates": {
+        "G1": "Script, storyboard and super list approved before capture",
+        "G2": "R2 sign-off against the claims table before any public video",
+        "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+        "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+      },
+      "approvals": {
+        "G1": "pending",
+        "G2": "pending",
+        "G3": "pending",
+        "G4": "pending"
+      },
+      "qualifiers": [
+        "demo-data",
+        "savings-estimate"
+      ],
+      "disclaimer": "Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only.",
+      "demoBadge": true,
+      "audio": null,
+      "video": "PEN-WEB-HERO-15-en-16x9.webm",
+      "mp4": null,
+      "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+      "poster": "PEN-WEB-HERO-15-en-16x9-poster.webp",
+      "captions": {
+        "vtt": "PEN-WEB-HERO-15-en-16x9.en.vtt",
+        "srt": "PEN-WEB-HERO-15-en-16x9.en.srt",
+        "burnedIn": true
+      },
+      "bytes": 2366042,
+      "sha256": "a08d6e70aad7ec277bbc803ad74ea5fbcb54504e5ce7a1803c5d7ec2204584b1",
+      "sources": {
+        "shots": [
+          "home",
+          "budget",
+          "ahead",
+          "optimizations",
+          "pension",
+          "privacy"
+        ],
+        "shotLog": {
+          "appVersion": "3.5.0",
+          "day": "2026-12-21",
+          "demo": true
+        },
+        "links": [
+          "https://penny-demo-wdzc.onrender.com/",
+          "https://github.com/Sergey-Bar/Penny/releases/latest",
+          "https://sergey-bar.github.io/Penny/"
+        ],
+        "scriptText": "Penny All your household money. One picture. Accounts, cards, investments and pension — in one place.\nBudget Spending pace against the plan. A budget per category, not one lump sum.\nWhat's next What's already on its way. Recurring charges and cash flow — before they surprise you.\nOptimizations Money on the table. Pension, insurance and benefits — based on the data you entered.\nPrivacy Your data stays with you. Try the demo or download free. Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only."
+      },
+      "render": {
+        "renderer": "scripts/video/render.mjs",
+        "browser": "playwright-chromium",
+        "encoder": "playwright-ffmpeg-libvpx-vp9",
+        "renderedAt": "2026-12-21T18:39:12.897Z",
+        "elapsedSeconds": 36.9
+      }
+    },
+    {
+      "id": "M01",
+      "file": "PEN-WEB-HERO-15",
+      "slug": "penny-in-15",
+      "locale": "he",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "fps": 25,
+      "duration": 15,
+      "frames": 375,
+      "title": "Penny ב-15 שניות",
+      "role": "website hero loop",
+      "status": "internal-draft-pending-approval",
+      "gates": {
+        "G1": "Script, storyboard and super list approved before capture",
+        "G2": "R2 sign-off against the claims table before any public video",
+        "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+        "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+      },
+      "approvals": {
+        "G1": "pending",
+        "G2": "pending",
+        "G3": "pending",
+        "G4": "pending"
+      },
+      "qualifiers": [
+        "demo-data",
+        "savings-estimate"
+      ],
+      "disclaimer": "Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד.",
+      "demoBadge": true,
+      "audio": null,
+      "video": "PEN-WEB-HERO-15-he-16x9.webm",
+      "mp4": null,
+      "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+      "poster": "PEN-WEB-HERO-15-he-16x9-poster.webp",
+      "captions": {
+        "vtt": "PEN-WEB-HERO-15-he-16x9.he.vtt",
+        "srt": "PEN-WEB-HERO-15-he-16x9.he.srt",
+        "burnedIn": true
+      },
+      "bytes": 1958031,
+      "sha256": "ddcaccf3805f617e79cad94d8d7eeed7898784cefc9aeef638e4e91965a418e7",
+      "sources": {
+        "shots": [
+          "home",
+          "budget",
+          "ahead",
+          "optimizations",
+          "pension",
+          "privacy"
+        ],
+        "shotLog": {
+          "appVersion": "3.5.0",
+          "day": "2026-12-21",
+          "demo": true
+        },
+        "links": [
+          "https://penny-demo-wdzc.onrender.com/",
+          "https://github.com/Sergey-Bar/Penny/releases/latest",
+          "https://sergey-bar.github.io/Penny/"
+        ],
+        "scriptText": "Penny כל הכסף של הבית. בתמונה אחת. חשבונות, כרטיסים, השקעות ופנסיה — במקום אחד.\nתקציב קצב הוצאה מול התוכנית. תקציב לפי קטגוריה, לא רק סכום אחד.\nמה בדרך מה שכבר בדרך. חיובים קבועים ותזרים — לפני שהם מפתיעים.\nאופטימיזציות כסף על השולחן. פנסיה, ביטוח והטבות — לפי הנתונים שהזנת.\nפרטיות הנתונים נשארים אצלכם. נסו את ההדגמה או הורידו בחינם. Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד."
+      },
+      "render": {
+        "renderer": "scripts/video/render.mjs",
+        "browser": "playwright-chromium",
+        "encoder": "playwright-ffmpeg-libvpx-vp9",
+        "renderedAt": "2026-12-21T18:39:12.898Z",
+        "elapsedSeconds": 36.9
+      }
+    },
+    {
+      "id": "M02",
+      "file": "PEN-INTRO-90",
+      "slug": "penny-in-90-seconds",
+      "locale": "he",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "fps": 25,
+      "duration": 90,
+      "frames": 2250,
+      "title": "Penny ב-90 שניות",
+      "role": "about page and channel intro",
+      "status": "internal-draft-pending-approval",
+      "gates": {
+        "G1": "Script, storyboard and super list approved before capture",
+        "G2": "R2 sign-off against the claims table before any public video",
+        "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+        "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+      },
+      "approvals": {
+        "G1": "pending",
+        "G2": "pending",
+        "G3": "pending",
+        "G4": "pending"
+      },
+      "qualifiers": [
+        "demo-data",
+        "beta-connection",
+        "preview-before-save",
+        "ai-setup",
+        "forecast",
+        "savings-estimate",
+        "setup-required"
+      ],
+      "disclaimer": "Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד.",
+      "demoBadge": true,
+      "audio": null,
+      "video": "PEN-INTRO-90-he-16x9.webm",
+      "mp4": null,
+      "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+      "poster": "PEN-INTRO-90-he-16x9-poster.webp",
+      "captions": {
+        "vtt": "PEN-INTRO-90-he-16x9.he.vtt",
+        "srt": "PEN-INTRO-90-he-16x9.he.srt",
+        "burnedIn": true
+      },
+      "bytes": 6268936,
+      "sha256": "6fb4fdca72834acbfb25976db76f8979cc3bd9b6bba1a6f8e3228f49544a110e",
+      "sources": {
+        "shots": [
+          "home",
+          "connections",
+          "data",
+          "transactions",
+          "budget",
+          "ahead",
+          "investments",
+          "pension",
+          "optimizations",
+          "privacy"
+        ],
+        "shotLog": {
+          "appVersion": "3.5.0",
+          "day": "2026-12-21",
+          "demo": true
+        },
+        "links": [
+          "https://penny-demo-wdzc.onrender.com/",
+          "https://github.com/Sergey-Bar/Penny/releases/latest",
+          "https://sergey-bar.github.io/Penny/"
+        ],
+        "scriptText": "Penny כל הכסף של הבית. בלי ענן. Penny מרכזת חשבונות, כרטיסים, השקעות ופנסיה על המחשב שלכם.\nמקורות איך הנתונים מגיעים? חיבור בנק בגרסת בטא, או קובץ דוח שאתם מורידים מהבנק.\nלפני שמירה רואים לפני ששומרים. ייבוא קובץ נקרא במחשב הזה, עם תצוגה מקדימה לפני שמירה.\nתקציב תקציב לפי קטגוריה. קצב הוצאה מול התוכנית, ומה שכבר בדרך.\nקדימה מה צפוי להגיע. תזרים וחיובים קבועים לפי הנתונים שלכם.\nהתמונה הגדולה נכסים, השקעות ופנסיה. במקום אחד. יתרות, קרנות וגמל — לפי מה שהזנת.\nאופטימיזציות מה עשוי לחסוך לכם כסף. בדיקת פנסיה, ביטוח והטבות — לפי הנתונים שהזנת, לא ייעוץ.\nפרטיות הנתונים אצלכם. נשמרים על המחשב, בקוד פתוח, עם ייצוא וגיבוי.\nבכנות מגבלות, וגם הצעד הבא. סנכרון דורש חיבור פעיל. AI וטלגרם דורשים הגדרה. Penny אינה ייעוץ. Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד."
+      },
+      "render": {
+        "renderer": "scripts/video/render.mjs",
+        "browser": "playwright-chromium",
+        "encoder": "playwright-ffmpeg-libvpx-vp9",
+        "renderedAt": "2026-12-21T18:41:53.337Z",
+        "elapsedSeconds": 197.3
+      }
+    },
+    {
+      "id": "M12",
+      "file": "PEN-INSTALL-75",
+      "slug": "install-step-by-step",
+      "locale": "en",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "fps": 25,
+      "duration": 75,
+      "frames": 1875,
+      "title": "From download to home screen",
+      "role": "install page and README",
+      "status": "internal-draft-pending-approval",
+      "gates": {
+        "G1": "Script, storyboard and super list approved before capture",
+        "G2": "R2 sign-off against the claims table before any public video",
+        "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+        "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+      },
+      "approvals": {
+        "G1": "pending",
+        "G2": "pending",
+        "G3": "pending",
+        "G4": "pending"
+      },
+      "qualifiers": [
+        "demo-data",
+        "unsigned-installer",
+        "beta-connection",
+        "preview-before-save"
+      ],
+      "disclaimer": "Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only.",
+      "demoBadge": true,
+      "audio": null,
+      "video": "PEN-INSTALL-75-en-16x9.webm",
+      "mp4": null,
+      "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+      "poster": "PEN-INSTALL-75-en-16x9-poster.webp",
+      "captions": {
+        "vtt": "PEN-INSTALL-75-en-16x9.en.vtt",
+        "srt": "PEN-INSTALL-75-en-16x9.en.srt",
+        "burnedIn": true
+      },
+      "bytes": 2952944,
+      "sha256": "586fdbeb8ed714dbd76815e6282bbb26547fbcca7020fc581a7dd0584dffea89",
+      "sources": {
+        "shots": [
+          "profiles",
+          "privacy",
+          "connections"
+        ],
+        "shotLog": {
+          "appVersion": "3.5.0",
+          "day": "2026-12-21",
+          "demo": true
+        },
+        "links": [
+          "https://penny-demo-wdzc.onrender.com/",
+          "https://github.com/Sergey-Bar/Penny/releases/latest",
+          "https://sergey-bar.github.io/Penny/"
+        ],
+        "scriptText": "Install From download to home screen. Penny for your computer — Windows, macOS or Linux.\nStep 1 Pick the file for your computer. Always download from the official page: the GitHub release with the latest file.\nStep 2 Windows warning? The installer is unsigned. Check that the file came from the official page. Do not disable antivirus or system protections.\nStep 3 Open it and pick who's using it. Separate profiles for household members, on the same computer.\nWhere data lives Everything is stored on your computer. No cloud account. You can export a backup and restore it.\nStep 4 Connect a source or import a file. An open connection in beta, with a preview. File import always works. Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only."
+      },
+      "render": {
+        "renderer": "scripts/video/render.mjs",
+        "browser": "playwright-chromium",
+        "encoder": "playwright-ffmpeg-libvpx-vp9",
+        "renderedAt": "2026-12-21T18:41:53.335Z",
+        "elapsedSeconds": 158.4
+      }
+    },
+    {
+      "id": "M12",
+      "file": "PEN-INSTALL-75",
+      "slug": "install-step-by-step",
+      "locale": "he",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "fps": 25,
+      "duration": 75,
+      "frames": 1875,
+      "title": "מההורדה ועד מסך הבית",
+      "role": "install page and README",
+      "status": "internal-draft-pending-approval",
+      "gates": {
+        "G1": "Script, storyboard and super list approved before capture",
+        "G2": "R2 sign-off against the claims table before any public video",
+        "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+        "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+      },
+      "approvals": {
+        "G1": "pending",
+        "G2": "pending",
+        "G3": "pending",
+        "G4": "pending"
+      },
+      "qualifiers": [
+        "demo-data",
+        "unsigned-installer",
+        "beta-connection",
+        "preview-before-save"
+      ],
+      "disclaimer": "Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד.",
+      "demoBadge": true,
+      "audio": null,
+      "video": "PEN-INSTALL-75-he-16x9.webm",
+      "mp4": null,
+      "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+      "poster": "PEN-INSTALL-75-he-16x9-poster.webp",
+      "captions": {
+        "vtt": "PEN-INSTALL-75-he-16x9.he.vtt",
+        "srt": "PEN-INSTALL-75-he-16x9.he.srt",
+        "burnedIn": true
+      },
+      "bytes": 2389858,
+      "sha256": "f482b616a12ff74d230c8363c37fc9ebcec0b8b1640251850dc5563cd318f8f4",
+      "sources": {
+        "shots": [
+          "profiles",
+          "privacy",
+          "connections"
+        ],
+        "shotLog": {
+          "appVersion": "3.5.0",
+          "day": "2026-12-21",
+          "demo": true
+        },
+        "links": [
+          "https://penny-demo-wdzc.onrender.com/",
+          "https://github.com/Sergey-Bar/Penny/releases/latest",
+          "https://sergey-bar.github.io/Penny/"
+        ],
+        "scriptText": "התקנה מההורדה ועד מסך הבית. Penny למחשב שלכם — Windows, macOS או Linux.\nשלב 1 בוחרים את הקובץ למחשב שלכם. ההורדה תמיד מהעמוד הרשמי: אישור GitHub, הקובץ העדכני.\nשלב 2 אזהרת Windows? המתקין אינו חתום. בדקו שהקובץ הורד מהעמוד הרשמי. אל תכבו אנטי־וירוס או הגנות מערכת.\nשלב 3 פותחים ובוחרים מי משתמש. פרופילים נפרדים לבני הבית, על אותו מחשב.\nאיפה הנתונים הכל נשמר על המחשב שלכם. בלי חשבון ענן. אפשר לייצא גיבוי ולשחזר.\nשלב 4 מחברים מקור או מייבאים קובץ. חיבור פתוח בגרסת בטא, עם תצוגה מקדימה. ייבוא קובץ תמיד זמין. Penny היא כלי תוכנה, לא ייעוץ פיננסי, פנסיוני או מיסויי. נתוני ההדגמה להמחשה בלבד."
+      },
+      "render": {
+        "renderer": "scripts/video/render.mjs",
+        "browser": "playwright-chromium",
+        "encoder": "playwright-ffmpeg-libvpx-vp9",
+        "renderedAt": "2026-12-21T18:41:53.330Z",
+        "elapsedSeconds": 158.4
+      }
+    }
+  ]
+}
