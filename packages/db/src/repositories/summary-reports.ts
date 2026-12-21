@@ -281,7 +281,7 @@ function mapLegacyTransaction(row: LegacyTransactionDbRow): LegacyTransaction {
     updatedAt: timestamp(row.updated_at),
     allocations: (allocations as { categoryId: number | null; amount: number }[]).map((a) => ({
       categoryId: a.categoryId == null ? null : Number(a.categoryId),
-      amount: Number(a.amount),
+      amount: num(a.amount),
     })),
     categoryName: row.category_name ?? null,
     categoryColor: row.category_color ?? null,
@@ -400,7 +400,7 @@ export async function queryTransactions(
     );
     return {
       transactions: rows.map(mapLegacyTransaction),
-      total: Number(count?.total ?? 0),
+      total: num(count?.total ?? 0),
     };
   });
 }

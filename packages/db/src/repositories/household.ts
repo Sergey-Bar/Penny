@@ -1552,7 +1552,7 @@ export async function createCareCost(
   input: CareCostInput,
 ): Promise<CareCost | null> {
   const person = typeof input.person === "string" ? input.person.trim().slice(0, 120) : "";
-  const amount = Number(input.amount);
+  const amount = toNumber(input.amount);
   const benefit = input.benefit == null ? 0 : Number(input.benefit);
   if (
     !person ||
@@ -1897,7 +1897,7 @@ export async function addChildSupportPayment(
   supportId: number,
   input: ChildSupportPaymentInput,
 ): Promise<boolean> {
-  const amount = Number(input.amount);
+  const amount = toNumber(input.amount);
   if (!isDate(input.paidAt) || !Number.isFinite(amount) || amount < 0) return false;
   return withWorkspace(client, workspaceId, async (tx) => {
     const owned = await tx.get<{ id: string }>(
@@ -2012,7 +2012,7 @@ export async function createExternalPayment(
     typeof input.category === "string" && input.category.trim()
       ? input.category.trim().slice(0, 60)
       : "other";
-  const amount = Number(input.amount);
+  const amount = toNumber(input.amount);
   const share = input.householdSharePct == null ? 50 : Number(input.householdSharePct);
   if (
     !description ||

@@ -57,14 +57,14 @@ export async function getWorkspace(client: SqlClient, id: string): Promise<Works
 }
 
 function slugify(name: string): string {
-  return (
-    name
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 40) || "workspace"
-  );
+  let slug = name
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .slice(0, 40);
+  while (slug.startsWith("-")) slug = slug.slice(1);
+  while (slug.endsWith("-")) slug = slug.slice(0, -1);
+  return slug || "workspace";
 }
 
 async function uniqueSlug(client: SqlClient, base: string): Promise<string> {

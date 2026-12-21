@@ -1420,7 +1420,7 @@ export async function applyMcpDraft(
           const account = args.accountId != null ? String(args.accountId) : "cash";
           const provider = account === "cash" ? "cash" : "manual";
           const date = String(args.date);
-          const amount = Math.abs(Number(args.amount));
+          const amount = Math.abs(toNumber(args.amount));
           const signed = kind === "income" ? amount : -amount;
           let run = await tx.get<{ id: string }>(
             "SELECT id::text AS id FROM sync_runs WHERE workspace_id = $1 AND provider = $2 ORDER BY id LIMIT 1",
