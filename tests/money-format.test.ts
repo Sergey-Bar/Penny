@@ -4,6 +4,7 @@ import {
   fmt,
   formatMoney,
   formatMoneyCompact,
+  formatPercent,
   roundCents,
   roundSums,
   shekels,
@@ -108,6 +109,20 @@ describe("formatMoney", () => {
     );
   });
 
+  it("uses the currency's own minor units when digits are not forced", () => {
+    expect(formatMoney(1234, { locale: "en-US", currency: "JPY" })).toBe(iso("¥1,234"));
+    expect(formatMoney(1234.567, { locale: "en-US", currency: "KWD" })).toBe(
+      iso("KWD\u00a01,234.567"),
+    );
+  });
+
+  it("drops a negative sign when the amount rounds to zero", () => {
+    expect(formatMoney(-0.4, { locale: "en" })).toBe(iso("₪0"));
+    expect(formatMoney(-0.001, { locale: "en-US", currency: "USD" })).toBe(iso("$0.00"));
+    expect(formatPercent(-0.04, "en", 1)).toBe(`${LRI}0.0%${PDI}`);
+    expect(formatMoneyCompact(-0.04, { locale: "en" })).toBe(iso("₪0"));
+  });
+
   it("keeps the sign and currency only when the amount is private", () => {
     const hidden = formatMoney(-1234, { locale: "en", privacy: true });
     expect(hidden).toBe(iso("\u2212\u20AA\u2022\u2022\u2022"));
@@ -148,12 +163,14 @@ describe("roundCents", () => {
     expect(roundCents(2.675)).toBe(2.68);
     expect(roundCents(10)).toBe(10);
     expect(roundCents(1.004)).toBe(1);
+    expect(Object.is(roundCents(-0.001), -0)).toBe(false);
+    expect(roundCents(-0.001)).toBe(0);
   });
 
   it("rounds negatives symmetrically (half away from zero)", () => {
     expect(roundCents(-1.005)).toBe(-1.01);
     expect(roundCents(-2.675)).toBe(-2.68);
-    expect(roundCents(-0.001)).toBe(-0);
+    expect(roundCents(-0.001)).toBe(0);
     expect(roundCents(-1.004)).toBe(-1);
   });
 
