@@ -11,6 +11,8 @@
 
 [**Download**](https://github.com/Sergey-Bar/Penny/releases/latest) · [Try it in your browser](https://penny-demo-wdzc.onrender.com) · [Website](https://sergey-bar.github.io/Penny/en/) · [README בעברית](README.md)
 
+**Community:** [Telegram](https://t.me/+BVmk9Ai6pwUxNGRk) · [Discord](https://discord.gg/uazs6VBD8)
+
 ![Penny's home screen with a sample household](website/demo/en/home.webp)
 
 </div>
