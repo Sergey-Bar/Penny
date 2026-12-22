@@ -59,9 +59,9 @@ new gates below are wired into `qa:all` so later slices cannot regress them.
   backup gates, the nav consolidation, the RiseUp PAT adapter and scraper CSV/JSON import, the MCP
   parity and PostgreSQL drafts, and the install/checksum/licence/advice wording.
 - Action 2 (IA) is covered by Home + five content areas (Money, Plan, Wealth, Household, Insights),
-  the Home/Money/+/Plan/More mobile dock, and `docs/roadmap/NAV-MAP.md`; the four legacy pages
-  `/control`, `/recap`, `/pivot` and `/calendar` are still reachable direct pages rather than
-  query-tab redirects, so no link breaks and every screen stays within two clicks.
+  the Home/Money/+/Plan/More mobile dock, and `docs/roadmap/NAV-MAP.md`; the legacy pages
+  `/control`, `/recap`, `/pivot` and `/calendar` redirect to the control, recap, pivot and calendar
+  tabs of Home, Overview, Reports and Planned (`check:nav` and e2e cover them).
 - Action 8 (Home) is covered on `/v3`: one safe-to-spend hero until the end of the month with a
   "why?" breakdown (account balance, remaining budget commitments, remaining goals, buffer, days
   left), and three cards (what's ahead, what changed vs last month, what needs a decision from
@@ -73,10 +73,9 @@ new gates below are wired into `qa:all` so later slices cannot regress them.
 - What is still not closable from code in this repository: the external Stage 6 packs
   (penetration test, legal/privacy review, native Russian review, real devices, beta households,
   signing), the full legacy-to-PostgreSQL runtime retirement (tracked in `docs/v3/status.md`), and
-  the remaining long-run feature depth rows in plan §5.2 (e.g. investment lots/dividends, mortgage
-  tracks, remote MCP OAuth, family shared-config merge). The four legacy pages `/control`,
-  `/recap`, `/pivot`, `/calendar` also stay direct pages instead of query-tab redirects so working
-  links and e2e flows do not break.
+  the remaining long-run feature depth rows in plan §5.2 (e.g. mortgage multi-track UI, remote MCP
+  OAuth, family shared-config merge; investment lots, dividends, splits, FIRE Monte Carlo and the
+  Israeli tax packs already exist).
 - Stage 6 evidence (penetration test, legal/privacy review, native Russian review, real devices,
   beta households, signing) is external and stays open in `docs/qa/evidence/external/index.json`;
   nothing here changes those statuses.
@@ -84,3 +83,6 @@ new gates below are wired into `qa:all` so later slices cannot regress them.
   and document index, three newest files kept, admin-only download, `/v3/data` panel) landed with
   its unit and PostgreSQL tests, and the 100k-row import pipeline became a permanent
   `check:money-paths` gate (`tests/import-scale.test.ts`).
+- Alias pass: `/control`, `/recap`, `/pivot` and `/calendar` are redirects to their content-area
+  tabs now (`/?view=today&tab=control`, `/overview?tab=recap`, `/reports?tab=pivot`,
+  `/planned?tab=calendar`), with the tab views rendering the same components and headings.
