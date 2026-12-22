@@ -30,9 +30,7 @@ export function WorkspaceNameStep({ onComplete, submitting = false }: WorkspaceN
 
   return (
     <div className="mx-auto flex max-w-[520px] flex-col items-center gap-4 pt-8 text-center">
-      <div className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
-        {t("workspaceStep")}
-      </div>
+      <div className="text-xs font-semibold text-muted-foreground">{t("workspaceStep")}</div>
       <h1 className="max-w-[440px] font-semibold text-4xl leading-[1.08] tracking-tight">
         {t("workspaceTitle")}
       </h1>
@@ -52,10 +50,7 @@ export function WorkspaceNameStep({ onComplete, submitting = false }: WorkspaceN
           <div className="absolute end-5 top-5 text-xs font-semibold text-muted-foreground">
             {t("workspaceCharCount", { count: name.length })}
           </div>
-          <label
-            htmlFor="workspace-name"
-            className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground"
-          >
+          <label htmlFor="workspace-name" className="text-xs font-semibold text-muted-foreground">
             {t("workspaceLabel")}
           </label>
           <input

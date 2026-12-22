@@ -6,22 +6,14 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { InfoTip } from "@/components/ui/info-tip";
-import {
-  CalendarClock,
-  Flag,
-  Landmark,
-  LayoutGrid,
-  PieChart,
-  Repeat,
-  RotateCw,
-  Sprout,
-  Target,
-} from "lucide-react";
-import { getAssets, getCashflowHealth, getPlan, getSuggestions } from "@/lib/api";
+import { RotateCw } from "lucide-react";
+import { getAssets, getCashflowHealth, getPlan } from "@/lib/api";
 import { shekels } from "@/lib/money";
 import { Sparkline } from "@/components/ui/sparkline";
-import { StatStrip, type StatStripItem } from "@/components/ui/stat-strip";
-import { MonthNav, MonthStrip } from "@/components/ui/month-nav";
+import type { StatStripItem } from "@/components/ui/stat-strip";
+import { FigureHero } from "@/components/ui/figure-hero";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { usePathname, useSearchParams } from "next/navigation";
 import { assetProviderKey } from "@/lib/account-groups";
 import {
@@ -32,14 +24,12 @@ import { usePlan } from "@/hooks/use-plan";
 import { wantsExplanations } from "@/lib/plan";
 import { pagePurposeKey } from "@/lib/orientation";
 
-/** Purple summary card that opens a page: one big number, one short sentence. Same look as the budget overview. */
+/** The figure that opens a page, with its loading and error states and the page's "what is this for" note. */
 function PageHero({
   title,
-  icon,
   meta,
-  month,
-  aside,
   label,
+  amount,
   value,
   sentence,
   stats,
@@ -47,86 +37,68 @@ function PageHero({
   error,
   onRetry,
   children,
-  compact = false,
 }: {
   title: string;
-  icon: React.ReactNode;
+  /** Above the figure: the period picker. */
   meta?: React.ReactNode;
   label?: React.ReactNode;
+  amount?: number;
   value?: React.ReactNode;
   sentence?: React.ReactNode;
   children?: React.ReactNode;
-  /** The page's numbers, as a hairline strip at the card's foot: one comparison instead of a card each. */
   stats?: StatStripItem[];
-  /** The page's month ("YYYY-MM"): the hero shows ‹ month › in its top row and a 12-month strip at its foot. */
-  month?: { value: string; onChange: (m: string) => void };
-  /** Shown beside the hero's figure, at the end side (visual left in Hebrew); shrinks on phones. */
-  aside?: React.ReactNode;
   loading?: boolean;
   error?: boolean;
   onRetry?: () => void;
-  /** A slim header for pages whose content is a list (transactions): smaller figure, no month strip. */
-  compact?: boolean;
 }) {
   const t = useTranslations("pageHero");
-  // The page title is hidden when a hero opens the page, so the page's "what is this for" (i) lives here.
+  // The page title can be hidden when a hero opens the page, so the page's "what is this for" (i) lives here.
   const tPurpose = useTranslations("purpose");
   const pathname = usePathname();
   const { plan } = usePlan();
   const key = wantsExplanations(plan) ? pagePurposeKey(pathname) : null;
   const purpose = key && tPurpose.has(key) ? tPurpose(key) : null;
-  return (
-    <section
-      className={`studio-overview page-hero${compact ? " page-hero-compact" : ""}`}
-      aria-label={title}
-      aria-busy={loading || undefined}
-    >
-      <div className="studio-overview-top">
-        <span className="studio-eyebrow">
-          {icon}
-          {title}
-          {purpose && <InfoTip text={purpose} className="-my-3 text-current hover:bg-white/10" />}
-        </span>
-        {month ? (
-          <MonthNav value={month.value} onChange={month.onChange} />
-        ) : (
-          meta && <span className="studio-month">{meta}</span>
-        )}
-      </div>
-      <div className="hero-with-aside">
-        <div className="studio-balance page-hero-body">
+  if (error || loading)
+    return (
+      <section className="home-hero" aria-label={title} aria-busy={loading || undefined}>
+        <div className="flex min-h-44 flex-col items-center justify-center gap-4">
           {error ? (
             <>
-              <p>{t("error")}</p>
+              <p className="text-sm">{t("error")}</p>
               {onRetry && (
-                <button type="button" className="studio-inline-link" onClick={onRetry}>
+                <Button variant="outline" onClick={onRetry}>
+                  <RotateCw className="size-4" aria-hidden />
                   {t("retry")}
-                  <RotateCw size={15} aria-hidden="true" />
-                </button>
+                </Button>
               )}
-            </>
-          ) : loading ? (
-            <>
-              <p className="page-hero-skel" style={{ width: "30%" }} />
-              <div className="page-hero-skel studio-amount" style={{ width: "55%" }} />
-              <p className="page-hero-skel" style={{ width: "70%" }} />
             </>
           ) : (
             <>
-              <p>{label}</p>
-              <div className="studio-amount figure">
-                <bdi>{value}</bdi>
-              </div>
-              <p className="studio-budget-context">{sentence}</p>
-              {children}
+              <Skeleton className="h-4 w-32 rounded-full" />
+              <Skeleton className="h-14 w-64 max-w-full rounded-2xl" />
+              <Skeleton className="h-4 w-48 rounded-full" />
             </>
           )}
         </div>
-        {aside && <div className="hero-aside">{aside}</div>}
-      </div>
-      {stats && stats.length > 0 && <StatStrip tone="hero" items={stats} className="mt-5" />}
-      {month && !compact && <MonthStrip value={month.value} onChange={month.onChange} />}
-    </section>
+      </section>
+    );
+  return (
+    <FigureHero
+      name={title}
+      top={meta}
+      label={
+        <>
+          {label}
+          {purpose && <InfoTip text={purpose} className="-my-3" />}
+        </>
+      }
+      amount={amount}
+      value={value}
+      sentence={sentence}
+      stats={stats}
+    >
+      {children}
+    </FigureHero>
   );
 }
 
@@ -209,12 +181,31 @@ export function FutureHero() {
   return (
     <PageHero
       title={tn("future")}
-      icon={<Flag size={15} aria-hidden="true" />}
       loading={q.isPending}
       error={q.isError}
       onRetry={() => q.refetch()}
       label={t("netWorth")}
-      value={tot && shekels(tot.netWorth, locale)}
+      amount={tot?.netWorth}
+      stats={
+        tot && q.data!.assets.length > 0
+          ? [
+              fact("assets", ti("totalAssets"), tot.assets, breakdowns?.assetsInfo),
+              fact(
+                "liabilities",
+                ti("totalLiabilities"),
+                -tot.liabilities,
+                breakdowns?.liabilitiesInfo,
+              ),
+              fact("tax", ti("deferredTax"), -tot.deferredTax, breakdowns?.deferredTaxInfo),
+              fact(
+                "liquid",
+                ti("liquidNetWorth"),
+                tot.liquidNetWorth,
+                breakdowns?.liquidNetWorthInfo,
+              ),
+            ]
+          : undefined
+      }
       sentence={
         tot &&
         (q.data!.assets.length ? (
@@ -239,53 +230,12 @@ export function FutureHero() {
               color="var(--chart-1)"
               label={`${ti("netWorthTrend")}: ${shekels(first.netWorth, locale)} → ${shekels(tot.netWorth, locale)}`}
               fitToRange
-              className="mt-3 h-12 w-full opacity-70"
+              className="mx-auto mt-5 h-14 w-full max-w-xl"
             />
           )}
-          <StatStrip
-            tone="hero"
-            columns={4}
-            className="mt-4"
-            items={[
-              fact("assets", ti("totalAssets"), tot.assets, breakdowns?.assetsInfo),
-              fact(
-                "liabilities",
-                ti("totalLiabilities"),
-                -tot.liabilities,
-                breakdowns?.liabilitiesInfo,
-              ),
-              fact("tax", ti("deferredTax"), -tot.deferredTax, breakdowns?.deferredTaxInfo),
-              fact(
-                "liquid",
-                ti("liquidNetWorth"),
-                tot.liquidNetWorth,
-                breakdowns?.liquidNetWorthInfo,
-              ),
-            ]}
-          />
         </>
       )}
     </PageHero>
-  );
-}
-
-export function MoreHero({ aside }: { aside?: React.ReactNode }) {
-  const t = useTranslations("pageHero");
-  const tn = useTranslations("nav");
-  const q = useQuery({ queryKey: ["suggestions"], queryFn: getSuggestions });
-  const n = q.data?.suggestions.length ?? 0;
-  return (
-    <PageHero
-      title={tn("more")}
-      icon={<LayoutGrid size={15} aria-hidden="true" />}
-      loading={q.isPending}
-      error={q.isError}
-      onRetry={() => q.refetch()}
-      aside={aside}
-      label={t("moreLabel")}
-      value={n}
-      sentence={n ? t("moreSentence") : t("moreEmpty")}
-    />
   );
 }
 
@@ -299,28 +249,19 @@ export function PeriodHero({
   ...s
 }: HeroState & {
   totals?: { income: number; expenses: number; net: number };
-  /** The period pager, shown in the hero's top row. */ nav?: React.ReactNode;
+  /** The period pager, shown above the figure. */ nav?: React.ReactNode;
   stats?: StatStripItem[];
 }) {
   const t = useTranslations("pageHero");
   const ts = useTranslations("sections");
-  const locale = useLocale();
   return (
     <PageHero
       title={ts("summary")}
-      icon={<PieChart size={15} aria-hidden="true" />}
       meta={nav}
       stats={stats}
       {...s}
       label={t("periodLabel")}
-      value={totals && shekels(totals.net, locale)}
-      sentence={
-        totals &&
-        t("txSentence", {
-          income: shekels(totals.income, locale),
-          expense: shekels(totals.expenses, locale),
-        })
-      }
+      amount={totals?.net}
     />
   );
 }
@@ -331,20 +272,15 @@ export function AheadHero({
 }: HeroState & { forecast?: { date: string; total: number }[] }) {
   const t = useTranslations("pageHero");
   const ts = useTranslations("sections");
-  const locale = useLocale();
   const [now] = useState(() => Date.now());
   const until = addDays(israelToday(new Date(now)), 30);
   const soon = (forecast ?? []).filter((f) => f.date <= until);
   return (
     <PageHero
       title={ts("ahead")}
-      icon={<CalendarClock size={15} aria-hidden="true" />}
       {...s}
       label={t("aheadLabel")}
-      value={shekels(
-        soon.reduce((sum, f) => sum + f.total, 0),
-        locale,
-      )}
+      amount={soon.reduce((sum, f) => sum + f.total, 0)}
       sentence={soon.length ? t("aheadSentence", { count: soon.length }) : t("aheadEmpty")}
     />
   );
@@ -377,10 +313,9 @@ export function RecurringHero({
   return (
     <PageHero
       title={ts("recurring")}
-      icon={<Repeat size={15} aria-hidden="true" />}
       {...s}
       label={t("recurringLabel")}
-      value={shekels(monthly, locale)}
+      amount={monthly}
       stats={stats}
       sentence={count ? t("recurringSentence", { count }) : t("recurringEmpty")}
     />
@@ -395,7 +330,6 @@ export function FiHero({ savings, target }: { savings: number; target: number })
   return (
     <PageHero
       title={ts("fi")}
-      icon={<Landmark size={15} aria-hidden="true" />}
       label={t("fiLabel")}
       value={ok ? pct(savings / target) : "—"}
       sentence={
@@ -416,7 +350,6 @@ export function GoalsHero() {
   return (
     <PageHero
       title={ts("goals")}
-      icon={<Target size={15} aria-hidden="true" />}
       loading={q.isPending}
       error={q.isError}
       onRetry={() => q.refetch()}
@@ -446,7 +379,6 @@ export function LifeHero({
   return (
     <PageHero
       title={ts("life")}
-      icon={<Sprout size={15} aria-hidden="true" />}
       {...s}
       label={t("lifeLabel")}
       value={stage ?? "—"}

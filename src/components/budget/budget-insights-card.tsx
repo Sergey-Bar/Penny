@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingRows } from "@/components/ui/skeleton";
 import { startTransition, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -16,7 +17,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { getBudgetPeriod, getTransactions } from "@/lib/api";
+import { getAllTransactions } from "@/components/home/simple-home-parts";
+import { getBudgetPeriod } from "@/lib/api";
 import { safeToSpend } from "@/lib/budget-insights";
 import { tagBudgetProgress, tagTotals, type TagBudget } from "@/lib/tag-budgets";
 import { israelToday } from "@/lib/dates";
@@ -32,12 +34,9 @@ export function BudgetInsightsCard() {
   const transactions = useQuery({
     queryKey: ["budget-insight-transactions", period.data?.view.period.from],
     queryFn: () =>
-      getTransactions({
-        from: period.data?.view.period.from,
-        to: period.data?.view.period.to,
-        kind: "expense",
-        limit: 500,
-      }),
+      getAllTransactions(period.data!.view.period.from, period.data!.view.period.to).then((rows) =>
+        rows.filter((row) => row.kind === "expense"),
+      ),
     enabled: Boolean(period.data),
   });
   const [budgets, setBudgets] = useState<TagBudget[]>([]);
@@ -63,7 +62,7 @@ export function BudgetInsightsCard() {
 
   const rows = useMemo(
     () =>
-      (transactions.data?.transactions ?? []).map((row) => ({
+      (transactions.data ?? []).map((row) => ({
         amount: Math.abs(row.chargedAmount),
         kind: "expense" as const,
         tags: row.tags ?? [],
@@ -115,7 +114,7 @@ export function BudgetInsightsCard() {
               </p>
             </>
           ) : (
-            <p className="text-footnote text-muted-foreground">{t("loading")}</p>
+            <LoadingRows label={t("loading")} />
           )}
         </div>
         <div className="grid gap-2 sm:grid-cols-2">
@@ -150,7 +149,7 @@ export function BudgetInsightsCard() {
               }
             >
               <SelectTrigger id="tag-budget-class">
-                <SelectValue />
+                <SelectValue>{(v: "need" | "want" | "saving") => t(`class_${v}`)}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="need">{t("class_need")}</SelectItem>

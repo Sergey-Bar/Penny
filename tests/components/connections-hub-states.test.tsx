@@ -13,6 +13,8 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(nav.search),
 }));
 vi.mock("@/lib/demo", () => ({ useDemoState: () => ({ data: { active: false } }) }));
+vi.mock("@/components/settings/email-ingest-card", () => ({ EmailIngestCard: () => null }));
+vi.mock("@/components/settings/sync-schedule-card", () => ({ SyncSchedule: () => null }));
 vi.mock("@/components/settings/pension-report-import", () => ({ PensionReportImport: () => null }));
 
 const connected: Integration = {

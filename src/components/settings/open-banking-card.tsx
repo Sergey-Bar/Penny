@@ -4,26 +4,20 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { Fold } from "@/components/ui/fold";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { BetaBadge, SettingCard } from "@/components/settings/section-shell";
+import { BetaBadge } from "@/components/settings/section-shell";
 import { saveBankCredentials, testBankConnection } from "@/lib/api";
-import type { Integration } from "@/lib/types";
-import { CheckCircle2, Landmark, Loader2, ShieldCheck } from "lucide-react";
+import { Landmark, Loader2, ShieldCheck } from "lucide-react";
 
 /**
  * Open banking: the bank answers an API instead of a browser being driven through
  * its site. The connection needs a consent issued by the bank (or an aggregator),
  * so the card asks for the endpoint and the token that consent produced.
  */
-export function OpenBankingCard({
-  connected,
-  onOpen,
-}: {
-  connected: Integration | null;
-  onOpen: () => void;
-}) {
+export function OpenBankingCard() {
   const t = useTranslations("settings.openBanking");
   const tBank = useTranslations("settings.bank");
   const queryClient = useQueryClient();
@@ -75,30 +69,14 @@ export function OpenBankingCard({
     }
   }
 
-  if (connected) {
-    return (
-      <SettingCard title={t("connectedTitle")} aside={<BetaBadge label={tBank("beta")} />}>
-        <div className="flex flex-wrap items-center gap-3 px-4 pb-4">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-primary/12 text-primary">
-            <CheckCircle2 className="size-4" aria-hidden />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium">{connected.label}</p>
-            <p className="text-footnote text-muted-foreground">{t("connectedHint")}</p>
-          </div>
-          <Button variant="outline" size="sm" onClick={onOpen}>
-            {t("manage")}
-          </Button>
-        </div>
-      </SettingCard>
-    );
-  }
-
   return (
-    <SettingCard title={t("title")} aside={<BetaBadge label={tBank("beta")} />}>
-      <div className="space-y-4 px-4 pb-4">
-        <p className="text-footnote text-pretty text-muted-foreground">{t("description")}</p>
-
+    <Fold
+      title={t("title")}
+      hint={t("description")}
+      Icon={Landmark}
+      badge={<BetaBadge label={tBank("beta")} />}
+    >
+      <div className="space-y-4">
         <ul className="space-y-2 text-footnote text-muted-foreground">
           {[t("point1"), t("point2"), t("point3")].map((point) => (
             <li key={point} className="flex items-start gap-2">
@@ -176,6 +154,6 @@ export function OpenBankingCard({
           </Button>
         </div>
       </div>
-    </SettingCard>
+    </Fold>
   );
 }

@@ -356,9 +356,7 @@ function CredentialsForm({
         <p className="text-xs text-muted-foreground">{t("accountLabelHint")}</p>
       </div>
 
-      <div className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-        {t("credentialsHeading")}
-      </div>
+      <div className="text-xs font-semibold text-muted-foreground">{t("credentialsHeading")}</div>
       {info.credentialFields.map((rawField) => {
         const field = { ...rawField, ...translateCredentialField(info.id, rawField, tBanks) };
         const value = credentials[field.key] ?? "";
@@ -456,10 +454,8 @@ function RecentSyncCard({
   const locale = useLocale();
   return (
     <div>
-      <div className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-        {t("recentSync")}
-      </div>
-      <div className="mt-2 rounded-xl border border-border bg-muted/30 px-4 py-3 text-sm">
+      <div className="text-xs font-semibold text-muted-foreground">{t("recentSync")}</div>
+      <div className="mt-2 rounded-2xl bg-muted/30 px-4 py-3 text-sm">
         <div className="font-medium">{t("transactionCount", { count: transactionCount })}</div>
         <div className="mt-0.5 text-xs text-muted-foreground">
           {lastSyncAt

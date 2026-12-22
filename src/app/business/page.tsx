@@ -10,7 +10,7 @@ export default async function Page() {
   return (
     <AppShell>
       <PageHeader title={t("title")} largeTitle={false} />
-      <div className="mx-auto w-full max-w-[1920px] space-y-6 px-4 pb-8 pt-3 md:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-5xl space-y-6 px-4 pb-8 pt-3 md:px-6 lg:px-8">
         <BusinessAutopilot />
         <BusinessReportView />
       </div>

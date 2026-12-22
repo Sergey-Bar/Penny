@@ -15,7 +15,7 @@ export default async function BudgetPage() {
   return (
     <AppShell>
       <Dashboard />
-      <div className="mx-auto w-full max-w-[1920px] px-4 pb-8 md:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-5xl px-4 pb-8 md:px-6 lg:px-8">
         <div className="mb-3 flex justify-end">
           <Link
             href="/budget/goals"

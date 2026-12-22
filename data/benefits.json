@@ -25,7 +25,8 @@
       "disclosure": {
         "he": "קישור שותפים: אם תצטרפו עם הקוד ותעמדו בתנאים, נקבל מהבנק שובר BUYME של ₪300. זו לא המלצה ולא ייעוץ פיננסי.",
         "en": "Affiliate link: if you join with the code and meet the terms, we get a ₪300 BUYME voucher from the bank. This is not a recommendation or financial advice.",
-        "ru": "Партнёрская ссылка: если вы зарегистрируетесь с кодом и выполните условия, мы получим от банка ваучер BUYME на 300 ₪. Это не рекомендация и не финансовый совет."
+        "ru": "Партнёрская ссылка: если вы зарегистрируетесь с кодом и выполните условия, мы получим от банка ваучер BUYME на 300 ₪. Это не рекомендация и не финансовый совет.",
+        "fr": "Lien d'affiliation : si vous vous inscrivez via celui-ci, nous pouvons recevoir une commission. Ceci n’est pas une recommandation ou un conseil financier."
       },
       "translations": {
         "he": {
@@ -63,11 +64,29 @@
           ],
           "terms": "150 ₪: за счёт One или One+, открытый до 31.12.2026. Ещё до 1 000 ₪: за счёт, открытый до 31.1.2027, 250 ₪ в квартал до 4 раз, пока каждый месяц поступает зарплата от 7 000 ₪ и вы разрешили обмен финансовыми данными или перенесли счёт. Другой вариант: оборот по счёту не менее 50 000 ₪ на каждую дату проверки, для первых 5 000 клиентов. По условиям для этой части тоже нужен код купона, например в чате приложения. Тариф One бесплатен при переводе 5 000 ₪ в месяц, иначе 49 ₪; One+ бесплатен при 10 000 ₪, иначе 89 ₪. Освобождение от валютной комиссии не действует на снятие наличных в валюте.",
           "eligibilityNote": "Для тех, у кого не было счёта в этом банке. 150 ₪ с кодом и внесением 500 ₪ и ещё до 1 000 ₪ при переводе зарплаты. Проверьте условия на сайте банка."
+        },
+        "fr": {
+          "title": "ONE ZERO",
+          "summary": "Jusqu'à 1 150 ₪ de crédit BUYME pour l'ouverture d'un compte, et le plan One ne comporte aucun frais de compte, de carte ou de devise étrangère lorsque 5 000 ₪ sont transférés chaque mois.",
+          "valueLabel": "Jusqu'à 1 150 ₪",
+          "steps": [
+            "Téléchargez l'application et ouvrez un compte One ou One+.",
+            "Saisissez le code de l'offre SBRARZA3 sur l'écran Gérer les avantages.",
+            "Transférez 500 ₪ sur le compte dans les 90 jours."
+          ],
+          "terms": "Le bonus est versé en crédit BUYME une fois les conditions remplies. One est gratuit avec 5 000 ₪ transférés chaque mois, sinon 49 ₪ ; One+ est gratuit avec 10 000 ₪, sinon 89 ₪. Les conditions peuvent changer sur le site de la banque.",
+          "eligibilityNote": "Pour les nouveaux clients, après avoir ouvert un compte et transféré 500 ₪ dans les 90 jours. Vérifiez les conditions de la promotion sur le site de la banque."
         }
       },
       "match": {
-        "opportunityTypes": ["fees", "fx", "fxMarkup"],
-        "categories": ["bank"],
+        "opportunityTypes": [
+          "fees",
+          "fx",
+          "fxMarkup"
+        ],
+        "categories": [
+          "bank"
+        ],
         "maxSaving": 600,
         "estimatedValue": 600
       },
@@ -96,7 +115,8 @@
       "disclosure": {
         "he": "קישור שותפים: אם תצטרפו דרכו ותעמדו בתנאים, גם אנחנו נקבל ₪200. זו לא המלצה ולא ייעוץ פיננסי.",
         "en": "Affiliate link: if you join through it and meet the terms, we get ₪200 too. This is not a recommendation or financial advice.",
-        "ru": "Партнёрская ссылка: если вы зарегистрируетесь по ней и выполните условия, мы тоже получим 200 ₪. Это не рекомендация и не финансовый совет."
+        "ru": "Партнёрская ссылка: если вы зарегистрируетесь по ней и выполните условия, мы тоже получим 200 ₪. Это не рекомендация и не финансовый совет.",
+        "fr": "Lien d'affiliation : si vous vous inscrivez via celui-ci, nous pouvons recevoir une commission. Ceci n’est pas une recommandation ou un conseil financier."
       },
       "translations": {
         "he": {
@@ -134,11 +154,27 @@
           ],
           "terms": "Подарок выплачивается после депозита не менее 10 000 ₪ и 90 дней активности. При закрытии счёта раньше подарок нужно вернуть.",
           "eligibilityNote": "Только для новых клиентов, при депозите 10 000 ₪ и 90 днях активности. Проверьте условия на странице регистрации."
+        },
+        "fr": {
+          "title": "Psagot Trade",
+          "summary": "200 ₪ sur le compte de trading et sans frais de compte sans limite de durée, avec un dépôt de 10 000 ₪ et 90 jours d'activité.",
+          "valueLabel": "₪200",
+          "steps": [
+            "Ouvrez un compte de trading via la page d'inscription.",
+            "Déposez au moins 10 000 ₪.",
+            "Gardez le compte actif pendant 90 jours."
+          ],
+          "terms": "Le cadeau est versé après un dépôt d'au moins 10 000 ₪ et 90 jours d'activité. La fermeture du compte avant rend le cadeau. Les promotions ne sont pas cumulables.",
+          "eligibilityNote": "Nouveaux clients uniquement, avec un dépôt de 10 000 ₪ et 90 jours d'activité. Vérifiez les conditions sur la page d'inscription."
         }
       },
       "match": {
-        "opportunityTypes": ["commissions"],
-        "categories": ["trading"],
+        "opportunityTypes": [
+          "commissions"
+        ],
+        "categories": [
+          "trading"
+        ],
         "maxSaving": 200,
         "estimatedValue": 200
       },
@@ -167,7 +203,8 @@
       "disclosure": {
         "he": "קישור שותפים: אם תצטרפו דרכו, ייתכן שנקבל עמלה. זו לא המלצה ולא ייעוץ פיננסי.",
         "en": "Affiliate link: if you join through it, we may receive a commission. This is not a recommendation or financial advice.",
-        "ru": "Партнёрская ссылка: если вы зарегистрируетесь по ней, мы можем получить комиссию. Это не рекомендация и не финансовый совет."
+        "ru": "Партнёрская ссылка: если вы зарегистрируетесь по ней, мы можем получить комиссию. Это не рекомендация и не финансовый совет.",
+        "fr": "Lien d'affiliation : si vous vous inscrivez via celui-ci, nous pouvons recevoir une commission. Ceci n’est pas une recommandation ou un conseil financier."
       },
       "translations": {
         "he": {
@@ -205,11 +242,27 @@
           ],
           "terms": "Для новых клиентов, после депозита 15 000 ₪, при условии, что счёт остаётся открытым 90 дней. Акция действует до 31.12.2026. Через два года абонентская плата составит 15 ₪ в месяц и будет зачитываться против торговых комиссий.",
           "eligibilityNote": "Только для новых клиентов, при депозите 15 000 ₪ и счёте, открытом 90 дней. Проверьте условия при регистрации."
+        },
+        "fr": {
+          "title": "IBI Trade",
+          "summary": "300 ₪ sur le compte de trading et deux ans sans frais de compte, avec un dépôt de 15 000 ₪ et le compte reste ouvert pendant 90 jours. Jusqu'au 31 décembre 2026.",
+          "valueLabel": "₪300",
+          "steps": [
+            "Rejoignez-nous via le lien de parrainage.",
+            "Déposez au moins 15 000 ₪.",
+            "Gardez le compte ouvert pendant 90 jours."
+          ],
+          "terms": "Pour les nouveaux clients, après un dépôt de 15 000 ₪, le compte restant ouvert pendant 90 jours. L'offre est valable jusqu'au 31 décembre 2026. Après deux ans, les frais de compte s'élèvent à 15 ₪ par mois, compensés par les frais de négociation.",
+          "eligibilityNote": "Nouveaux clients uniquement, avec un dépôt de 15 000 ₪ et un compte maintenu ouvert pendant 90 jours. Vérifiez les conditions lors de l’inscription."
         }
       },
       "match": {
-        "opportunityTypes": ["commissions"],
-        "categories": ["trading"],
+        "opportunityTypes": [
+          "commissions"
+        ],
+        "categories": [
+          "trading"
+        ],
         "maxSaving": 300,
         "estimatedValue": 300
       },
@@ -238,7 +291,8 @@
       "disclosure": {
         "he": "קישור שותפים: אם תצטרפו דרכו, ייתכן שנקבל עמלה. זו לא המלצה ולא ייעוץ פיננסי.",
         "en": "Affiliate link: if you join through it, we may receive a commission. This is not a recommendation or financial advice.",
-        "ru": "Партнёрская ссылка: если вы зарегистрируетесь по ней, мы можем получить комиссию. Это не рекомендация и не финансовый совет."
+        "ru": "Партнёрская ссылка: если вы зарегистрируетесь по ней, мы можем получить комиссию. Это не рекомендация и не финансовый совет.",
+        "fr": "Lien d'affiliation : si vous vous inscrivez via celui-ci, nous pouvons recevoir une commission. Ceci n’est pas une recommandation ou un conseil financier."
       },
       "translations": {
         "he": {
@@ -276,11 +330,27 @@
           ],
           "terms": "Для новых клиентов до 31.12.2026, при условии, что 5 000 ₪ остаются на счёте три месяца. Через три года абонентская плата составит 15 ₪ в месяц. Акции не суммируются.",
           "eligibilityNote": "Только для новых клиентов, при депозите 5 000 ₪, которые остаются на три месяца. Проверьте условия на странице регистрации."
+        },
+        "fr": {
+          "title": "Meitav Trade",
+          "summary": "100 ₪ sur le compte de trading et trois ans sans frais de compte, avec 5 000 ₪ conservés sur le compte pendant trois mois. Jusqu'au 31 décembre 2026.",
+          "valueLabel": "₪100",
+          "steps": [
+            "Ouvrez un compte de trading via la page d'inscription.",
+            "Déposez au moins 5 000 ₪.",
+            "Gardez l'argent sur le compte pendant trois mois."
+          ],
+          "terms": "Pour les nouveaux clients jusqu'au 31 décembre 2026, avec 5 000 ₪ conservés sur le compte pendant trois mois. Après trois ans, les frais de compte sont de 15 ₪ par mois. Les promotions ne sont pas cumulables.",
+          "eligibilityNote": "Nouveaux clients uniquement, avec un dépôt de 5 000 ₪ conservé pendant trois mois. Vérifiez les conditions sur la page d'inscription."
         }
       },
       "match": {
-        "opportunityTypes": ["commissions"],
-        "categories": ["trading"],
+        "opportunityTypes": [
+          "commissions"
+        ],
+        "categories": [
+          "trading"
+        ],
         "maxSaving": 100,
         "estimatedValue": 100
       },
@@ -309,7 +379,8 @@
       "disclosure": {
         "he": "קישור שותפים: אנחנו חברים בתוכנית השגרירים של RiseUp. נקבל ₪50 אם תתחילו ניסיון דרך הקישור, ועוד ₪100 אם תמשיכו למנוי. זו לא המלצה ולא ייעוץ פיננסי.",
         "en": "Affiliate link: we are members of the RiseUp ambassador program. We get ₪50 if you start a trial through the link, and another ₪100 if you go on to a subscription. This is not a recommendation or financial advice.",
-        "ru": "Партнёрская ссылка: мы участвуем в программе амбассадоров RiseUp. Мы получим 50 ₪, если вы начнёте пробный период по ссылке, и ещё 100 ₪, если оформите подписку. Это не рекомендация и не финансовый совет."
+        "ru": "Партнёрская ссылка: мы участвуем в программе амбассадоров RiseUp. Мы получим 50 ₪, если вы начнёте пробный период по ссылке, и ещё 100 ₪, если оформите подписку. Это не рекомендация и не финансовый совет.",
+        "fr": "Lien d'affiliation : si vous vous inscrivez via celui-ci, nous pouvons recevoir une commission. Ceci n’est pas une recommandation ou un conseil financier."
       },
       "translations": {
         "he": {
@@ -347,11 +418,29 @@
           ],
           "terms": "Скидка для новых участников, зарегистрировавшихся по ссылке, согласно условиям страницы регистрации. После неё обычная цена 55 ₪ в месяц, без обязательств. Наличие карт зависит от запасов в приложении.",
           "eligibilityNote": "Только для новых участников. Проверьте условия регистрации и наличие карт в приложении."
+        },
+        "fr": {
+          "title": "RiseUp",
+          "summary": "Premier mois gratuit, 50 % de réduction les deux mois suivants et jusqu'à 7 % de réduction sur les bons de supermarché.",
+          "valueLabel": "Premier mois gratuit",
+          "steps": [
+            "Inscrivez-vous via le lien et obtenez le premier mois gratuit.",
+            "Connectez un compte bancaire et des cartes via un processus sécurisé.",
+            "Achetez des bons de supermarché dans l'application."
+          ],
+          "terms": "La réduction est réservée aux nouveaux membres qui rejoignent via le lien, conformément aux conditions de la page d'inscription. Après cela, le prix régulier est de 44 à 55 ₪ par mois, sans engagement. La disponibilité des bons dépend du stock dans l'application.",
+          "eligibilityNote": "Nouveaux membres uniquement. Vérifiez les conditions d'inscription et la disponibilité des bons dans l'application."
         }
       },
       "match": {
-        "opportunityTypes": ["leak"],
-        "categories": ["Groceries", "Supermarket", "Food"],
+        "opportunityTypes": [
+          "leak"
+        ],
+        "categories": [
+          "Groceries",
+          "Supermarket",
+          "Food"
+        ],
         "maxSaving": 500,
         "estimatedValue": 300
       },
@@ -381,7 +470,8 @@
       "disclosure": {
         "he": "קישור שותפים: אם תירשמו דרכו ותעמדו בתנאי המבצע, נקבל מ-COVER שובר של ₪100. זו לא המלצה ולא ייעוץ פיננסי.",
         "en": "Affiliate link: if you sign up through it and meet the promotion terms, we get a ₪100 voucher from COVER. This is not a recommendation or financial advice.",
-        "ru": "Партнёрская ссылка: если вы зарегистрируетесь по ней и выполните условия акции, мы получим от COVER ваучер на 100 ₪. Это не рекомендация и не финансовый совет."
+        "ru": "Партнёрская ссылка: если вы зарегистрируетесь по ней и выполните условия акции, мы получим от COVER ваучер на 100 ₪. Это не рекомендация и не финансовый совет.",
+        "fr": "Lien d'affiliation : si vous vous inscrivez via ce lien et remplissez les conditions de la promotion, nous recevons un bon de 100 ₪ de COVER. Ceci n'est ni une recommandation ni un conseil financier."
       },
       "translations": {
         "he": {
@@ -419,11 +509,27 @@
           ],
           "terms": "Сервис и регистрация бесплатны. 100 ₪ в Wolt или Buyme получает тот, кто пригласил нового друга с пенсионной зарплатой выше 10 000 ₪ в месяц, после того как друг завершил регистрацию. Ваучер отправляют в течение 14 рабочих дней. Акция действует, пока есть ваучеры, и COVER может изменить или прекратить её.",
           "eligibilityNote": "Регистрация бесплатна. 100 ₪ дают только за приглашённого друга, а не за саму регистрацию."
+        },
+        "fr": {
+          "title": "COVER",
+          "summary": "Un service gratuit qui réunit votre retraite, votre épargne et vos assurances de toutes les compagnies, et propose comment en améliorer les conditions.",
+          "valueLabel": "Inscription gratuite",
+          "steps": [
+            "Inscrivez-vous gratuitement à COVER via le lien.",
+            "Voyez votre retraite, votre épargne et vos assurances au même endroit.",
+            "Envie des 100 ₪ aussi ? Envoyez à vos amis le lien personnel reçu dans COVER."
+          ],
+          "terms": "Le service et l'inscription sont gratuits. Les 100 ₪ chez Wolt ou Buyme reviennent à qui parraine un nouvel ami dont le salaire soumis à cotisation retraite dépasse 10 000 ₪ par mois, une fois son inscription terminée. Le bon est envoyé sous 14 jours ouvrés. La promotion dure tant qu'il reste des bons, et COVER peut la modifier ou l'arrêter.",
+          "eligibilityNote": "L'inscription est gratuite. Les 100 ₪ concernent uniquement le parrainage d'un ami, pas l'inscription."
         }
       },
       "match": {
-        "opportunityTypes": ["referral"],
-        "categories": ["everyday"],
+        "opportunityTypes": [
+          "referral"
+        ],
+        "categories": [
+          "everyday"
+        ],
         "maxSaving": 100,
         "estimatedValue": 0
       },

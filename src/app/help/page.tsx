@@ -23,7 +23,7 @@ export default async function HelpPage() {
   return (
     <AppShell>
       <PageHeader title={t("title")} />
-      <div className="mx-auto w-full max-w-3xl space-y-6 px-4 pb-8 pt-3 md:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-5xl space-y-6 px-4 pb-8 pt-3 md:px-6 lg:px-8">
         <section className={section} aria-labelledby="help-how">
           <h2 id="help-how" className="card-title">
             {t("howTitle")}

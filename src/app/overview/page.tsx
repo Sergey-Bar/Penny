@@ -20,7 +20,7 @@ export default async function OverviewPage({
         meta={recap ? recap("subtitle") : undefined}
         largeTitle={false}
       />
-      <div className="mx-auto w-full max-w-[1920px] px-4 pb-8 pt-3 md:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-5xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
         <Suspense>
           <OverviewTabs />
         </Suspense>

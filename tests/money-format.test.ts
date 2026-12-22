@@ -36,7 +36,7 @@ describe("fmt", () => {
     expect(fmt(-1234.5, "he", 1)).toBe(`${LRM}-1,234.5`);
     expect(fmt(-1234.5, "en", 1)).toBe("-1,234.5");
     // Anything that is not "he" is English.
-    expect(fmt(-1234.5, "fr", 1)).toBe("-1,234.5");
+    expect(fmt(-1234.5, "fr", 1)).toBe("-1\u202f234,5");
   });
 });
 

@@ -12,7 +12,7 @@ export default async function Page() {
   return (
     <AppShell>
       <PageHeader title={t("title")} largeTitle={false} />
-      <div className="mx-auto flex w-full max-w-[1920px] flex-col gap-4 px-4 pb-8 pt-3 md:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 pb-8 pt-3 md:px-6 lg:px-8">
         <LoansView />
         <PrivateLoansCard />
         <Link

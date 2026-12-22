@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingRows } from "@/components/ui/skeleton";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -52,7 +53,7 @@ export function BusinessAutopilot() {
   if (profileQuery.isPending || !draft)
     return (
       <CardShell label={t("profileTitle")} className="h-auto">
-        <p className="text-sm text-muted-foreground">{t("loading")}</p>
+        <LoadingRows label={t("loading")} />
       </CardShell>
     );
 
@@ -205,7 +206,7 @@ export function BusinessAutopilot() {
               <p className="text-caption text-muted-foreground">{estimate.note}</p>
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">{t("loading")}</p>
+            <LoadingRows label={t("loading")} />
           )}
         </CardShell>
 

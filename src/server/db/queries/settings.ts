@@ -100,7 +100,8 @@ export function getAppSettings(workspaceId: number, profileName?: string): AppSe
     categorizationMode: parseCategorizationMode(
       getWorkspaceSetting(workspaceId, "categorization_mode") ?? DEFAULT_CATEGORIZATION_MODE,
     ),
-    language: storedLang === "en" ? "en" : storedLang === "ru" ? "ru" : "he",
+    language:
+      storedLang === "en" ? "en" : storedLang === "ru" ? "ru" : storedLang === "fr" ? "fr" : "he",
     mcpWrite: getGlobalSetting("mcp_write") === "true",
     baseCurrency: /^[A-Z]{3}$/.test(getGlobalSetting("base_currency") ?? "")
       ? getGlobalSetting("base_currency")!
@@ -261,8 +262,13 @@ export function updateAppSettings(
       setGlobalSetting("auto_sync_time_2", settings.autoSyncTime2);
     }
     if (settings.language !== undefined) {
-      if (settings.language !== "en" && settings.language !== "he") {
-        throw new Error("language must be 'en' or 'he'");
+      if (
+        settings.language !== "en" &&
+        settings.language !== "he" &&
+        settings.language !== "ru" &&
+        settings.language !== "fr"
+      ) {
+        throw new Error("language must be 'en', 'he', 'ru' or 'fr'");
       }
       setGlobalSetting("language", settings.language);
     }

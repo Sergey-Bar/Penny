@@ -1,4 +1,4 @@
-/** One event in the bell: something that happened, not advice (advice is Pip's, in the side rail). */
+/** One event in Pip's panel: something that happened, beside Pip's own advice. */
 export type AppNotification =
   | { key: string; kind: "syncDone"; at: string; provider: string; count: number; href: string }
   | { key: string; kind: "syncFailed"; at: string; provider: string; href: string }

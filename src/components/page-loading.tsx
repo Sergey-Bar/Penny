@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { PageHeader } from "@/components/layout/app-shell";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**
@@ -9,19 +10,18 @@ import { Skeleton } from "@/components/ui/skeleton";
 export async function PageLoading() {
   const t = await getTranslations("dataState");
   return (
-    <div
-      role="status"
-      aria-busy="true"
-      aria-label={t("loading")}
-      className="mx-auto w-full max-w-[1920px] space-y-4 px-4 pb-8 pt-3 md:px-6 lg:px-8"
-    >
-      <Skeleton className="h-8 w-48" />
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <Skeleton className="h-40 rounded-xl" />
-        <Skeleton className="h-40 rounded-xl" />
-        <Skeleton className="h-40 rounded-xl" />
+    // The real title and tabs, so they never blink; under them the shape most pages have: a figure, then a list.
+    <>
+      <PageHeader title="" />
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label={t("loading")}
+        className="mx-auto w-full max-w-5xl space-y-4 px-4 pb-8 pt-3 md:px-6 lg:px-8"
+      >
+        <Skeleton className="h-64 rounded-3xl" />
+        <Skeleton className="h-96 rounded-3xl" />
       </div>
-      <Skeleton className="h-64 rounded-xl" />
-    </div>
+    </>
   );
 }

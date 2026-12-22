@@ -189,9 +189,7 @@ function BudgetSection({ category, data }: { category: Category; data: CategoryW
 
   return (
     <section>
-      <div className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-        {td("budgetHeading")}
-      </div>
+      <div className="text-xs font-semibold text-muted-foreground">{td("budgetHeading")}</div>
       <div className="mt-3 rounded-xl bg-muted/60 p-4">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1 space-y-1">
@@ -273,9 +271,7 @@ function SpendingTypeSection({ category }: { category: Category }) {
 
   return (
     <section>
-      <div className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-        {td("spendingTypeHeading")}
-      </div>
+      <div className="text-xs font-semibold text-muted-foreground">{td("spendingTypeHeading")}</div>
       <div className="mt-3 grid gap-4 rounded-xl bg-muted/60 p-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label>{td("needTypeLabel")}</Label>
@@ -366,9 +362,7 @@ function GroupSection({
 
   return (
     <section>
-      <div className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-        {td("groupHeading")}
-      </div>
+      <div className="text-xs font-semibold text-muted-foreground">{td("groupHeading")}</div>
       <div className="mt-3 rounded-xl bg-muted/60 p-4 space-y-2">
         <Label>{td("parentGroup")}</Label>
         <Select
@@ -445,9 +439,7 @@ function DescriptionSection({ category }: { category: Category }) {
 
   return (
     <section>
-      <div className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-        {td("aiHintHeading")}
-      </div>
+      <div className="text-xs font-semibold text-muted-foreground">{td("aiHintHeading")}</div>
       <div className="mt-3 rounded-xl bg-muted/60 p-4 space-y-2">
         <Label htmlFor={`desc-${category.id}`}>{td("description")}</Label>
         <textarea

@@ -426,7 +426,9 @@ export interface PersonLoanTotals {
   net: number;
 }
 
-function personLoanBalance(loan: Pick<PersonLoan, "principal"> & { events: Pick<PersonLoanEvent, "amount" | "kind">[] }) {
+function personLoanBalance(
+  loan: Pick<PersonLoan, "principal"> & { events: Pick<PersonLoanEvent, "amount" | "kind">[] },
+) {
   let repaid = 0;
   let forgiven = 0;
   for (const event of loan.events) {
@@ -513,7 +515,10 @@ async function listPersonLoansIn(tx: SqlClient, workspaceId: string): Promise<Pe
   });
 }
 
-export async function listPersonLoans(client: SqlClient, workspaceId: string): Promise<PersonLoan[]> {
+export async function listPersonLoans(
+  client: SqlClient,
+  workspaceId: string,
+): Promise<PersonLoan[]> {
   return withWorkspace(client, workspaceId, (tx) => listPersonLoansIn(tx, workspaceId));
 }
 
@@ -680,15 +685,23 @@ export async function deletePersonLoanEvent(
       [id, workspaceId],
     );
     if ((result.rowCount ?? 0) <= 0) return false;
-    await audit(tx, workspaceId, "household.loan_event.delete", "person_loan_events", id, {
-      id: toNumber(before.id),
-      loanId: toNumber(before.loanId),
-      date: before.date,
-      amount: toNumber(before.amount),
-      kind: before.kind,
-      transactionId: before.transactionId == null ? null : toNumber(before.transactionId),
-      note: before.note,
-    }, null);
+    await audit(
+      tx,
+      workspaceId,
+      "household.loan_event.delete",
+      "person_loan_events",
+      id,
+      {
+        id: toNumber(before.id),
+        loanId: toNumber(before.loanId),
+        date: before.date,
+        amount: toNumber(before.amount),
+        kind: before.kind,
+        transactionId: before.transactionId == null ? null : toNumber(before.transactionId),
+        note: before.note,
+      },
+      null,
+    );
     return true;
   });
 }
@@ -823,8 +836,7 @@ export async function takeResourceSnapshot(
     const items: ResourceSnapshotItem[] = assets.map((asset) => {
       const assetId = toNumber(asset.id);
       const last = latest.get(assetId);
-      const value =
-        last?.valueIls ?? (asset.manualValue == null ? 0 : toNumber(asset.manualValue));
+      const value = last?.valueIls ?? (asset.manualValue == null ? 0 : toNumber(asset.manualValue));
       return {
         assetId,
         name: asset.name,
@@ -871,9 +883,7 @@ export async function takeResourceSnapshot(
     );
     if (!inserted) throw new HouseholdError("invalid", "Snapshot creation failed");
     const id = toNumber(inserted.id);
-    const snapshot = (await listResourceSnapshotsIn(tx, workspaceId)).find(
-      (row) => row.id === id,
-    );
+    const snapshot = (await listResourceSnapshotsIn(tx, workspaceId)).find((row) => row.id === id);
     if (!snapshot) throw new HouseholdError("not-found", "Snapshot not found");
     await audit(
       tx,
@@ -912,11 +922,7 @@ export interface SplitResult {
 }
 
 function ids(values: number[] | undefined): number[] {
-  return [
-    ...new Set(
-      (values ?? []).filter((value) => Number.isInteger(value) && value > 0),
-    ),
-  ];
+  return [...new Set((values ?? []).filter((value) => Number.isInteger(value) && value > 0))];
 }
 
 async function accountsIn(
@@ -974,9 +980,10 @@ async function previewSplitIn(
   );
   const totalAssets = toNumber(
     (
-      await tx.get<{ n: string }>(`SELECT COUNT(*)::text AS n FROM assets WHERE workspace_id = $1`, [
-        workspaceId,
-      ])
+      await tx.get<{ n: string }>(
+        `SELECT COUNT(*)::text AS n FROM assets WHERE workspace_id = $1`,
+        [workspaceId],
+      )
     )?.n ?? 0,
   );
   const movingAssets = toNumber(
@@ -1309,8 +1316,7 @@ export async function createManagedPerson(
     : "pending";
   const poaDate = isDate(input.poaDate) ? input.poaDate : null;
   const reviewDate = isDate(input.reviewDate) ? input.reviewDate : null;
-  const notes =
-    typeof input.notes === "string" ? input.notes.trim().slice(0, 500) || null : null;
+  const notes = typeof input.notes === "string" ? input.notes.trim().slice(0, 500) || null : null;
   const target = await withWorkspace(client, workspaceId, (tx) =>
     createTargetWorkspace(tx, `Managed: ${name}`.slice(0, 60)),
   );
@@ -1320,16 +1326,7 @@ export async function createManagedPerson(
       `INSERT INTO managed_persons
          (workspace_id, person_name, guardian_user_id, guardian_role, poa_date, poa_status, review_date, notes)
        VALUES ($1, $2, $3, $4, $5::date, $6, $7::date, $8) RETURNING id::text AS id`,
-      [
-        targetId,
-        name,
-        input.guardianUserId,
-        role,
-        poaDate,
-        poaStatus,
-        reviewDate,
-        notes,
-      ],
+      [targetId, name, input.guardianUserId, role, poaDate, poaStatus, reviewDate, notes],
     );
     if (!inserted) throw new HouseholdError("invalid", "Managed person creation failed");
     const row = await tx.get<ManagedRow>(
@@ -1338,15 +1335,11 @@ export async function createManagedPerson(
     );
     if (!row) throw new HouseholdError("not-found", "Managed person not found");
     const person = managedOf(row);
-    await audit(
-      tx,
-      targetId,
-      "household.managed.create",
-      "managed_persons",
-      person.id,
-      null,
-      { personName: person.personName, guardianRole: person.guardianRole, poaStatus: person.poaStatus },
-    );
+    await audit(tx, targetId, "household.managed.create", "managed_persons", person.id, null, {
+      personName: person.personName,
+      guardianRole: person.guardianRole,
+      poaStatus: person.poaStatus,
+    });
     return person;
   });
 }
@@ -1373,7 +1366,11 @@ export async function updateManagedPerson(
         ? patch.poaStatus
         : current.poaStatus;
     const poaDate =
-      patch.poaDate !== undefined ? (isDate(patch.poaDate) ? patch.poaDate : null) : current.poaDate;
+      patch.poaDate !== undefined
+        ? isDate(patch.poaDate)
+          ? patch.poaDate
+          : null
+        : current.poaDate;
     const reviewDate =
       patch.reviewDate !== undefined
         ? isDate(patch.reviewDate)
@@ -1399,7 +1396,15 @@ export async function updateManagedPerson(
     );
     if (!updatedRow) return null;
     const updated = managedOf(updatedRow);
-    await audit(tx, workspaceId, "household.managed.update", "managed_persons", id, current, updated);
+    await audit(
+      tx,
+      workspaceId,
+      "household.managed.update",
+      "managed_persons",
+      id,
+      current,
+      updated,
+    );
     return updated;
   });
 }
@@ -1428,7 +1433,9 @@ function buildManagedReport(input: {
     entries.filter((entry) => entry.amount > 0).reduce((sum, entry) => sum + entry.amount, 0),
   );
   const expenses = round(
-    Math.abs(entries.filter((entry) => entry.amount < 0).reduce((sum, entry) => sum + entry.amount, 0)),
+    Math.abs(
+      entries.filter((entry) => entry.amount < 0).reduce((sum, entry) => sum + entry.amount, 0),
+    ),
   );
   const closingBalance = round(input.openingBalance + income - expenses);
   const escape = (value: string) => `"${value.replace(/"/g, '""')}"`;
@@ -1814,8 +1821,7 @@ export async function createChildSupport(
   input: ChildSupportInput,
 ): Promise<ChildSupportArrangement | null> {
   const payer = typeof input.payer === "string" ? input.payer.trim().slice(0, 120) : "";
-  const recipient =
-    typeof input.recipient === "string" ? input.recipient.trim().slice(0, 120) : "";
+  const recipient = typeof input.recipient === "string" ? input.recipient.trim().slice(0, 120) : "";
   const baseMonthly = Number(input.baseMonthly);
   const annualIndexPct = input.annualIndexPct == null ? 0 : Number(input.annualIndexPct);
   if (
@@ -1905,8 +1911,7 @@ export async function addChildSupportPayment(
       [workspaceId, supportId],
     );
     if (!owned) return false;
-    const notes =
-      typeof input.notes === "string" ? input.notes.trim().slice(0, 500) || null : null;
+    const notes = typeof input.notes === "string" ? input.notes.trim().slice(0, 500) || null : null;
     const inserted = await tx.get<{ id: string }>(
       `INSERT INTO child_support_payments (support_id, paid_at, amount, notes)
        VALUES ($1, $2::date, $3, $4) RETURNING id::text AS id`,
@@ -2151,7 +2156,7 @@ export async function getRoommates(client: SqlClient, workspaceId: string): Prom
         WHERE t.workspace_id = $1 AND t.deleted_at IS NULL
           AND EXISTS (
             SELECT 1 FROM transaction_tags tt
-             WHERE tt.transaction_id = t.id AND tt.tag = 'shared' AND tt.workspace_id = $1
+             WHERE tt.transaction_id = t.id AND tt.tag IN ('shared', 'משותף', 'partagé', 'partagée') AND tt.workspace_id = $1
           )
         ORDER BY t.date DESC, t.id DESC LIMIT 200`,
       [workspaceId],

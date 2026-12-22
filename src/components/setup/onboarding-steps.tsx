@@ -15,7 +15,6 @@ import { StatementImportCard } from "@/components/settings/statement-import-card
 import { saveProfile } from "@/lib/api";
 import { BankStep } from "./bank-step";
 
-const eyebrow = "text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground";
 const title = "font-semibold text-4xl leading-[1.08] tracking-tight text-balance";
 
 function StepFooter({ children }: { children: React.ReactNode }) {
@@ -94,7 +93,6 @@ export function ProfileStep({ onComplete }: { onComplete: () => void }) {
       }}
     >
       <header className="space-y-2">
-        <div className={eyebrow}>{t("stepProfile")}</div>
         <h1 className={title}>{t("profileTitle")}</h1>
         <p className="text-sm text-muted-foreground">{t("profileBody")}</p>
       </header>
@@ -133,7 +131,6 @@ export function ConnectStep({
   onSkip?: () => void;
 }) {
   const t = useTranslations("onboarding");
-  const tSetup = useTranslations("setup");
   const [way, setWay] = useState<"bank" | "file" | null>(null);
   const change = (
     <button
@@ -171,7 +168,6 @@ export function ConnectStep({
   return (
     <div className="mx-auto w-full max-w-[520px] space-y-6">
       <header className="space-y-2">
-        <div className={eyebrow}>{tSetup("stepConnect")}</div>
         <h1 className={title}>{t("connectTitle")}</h1>
         <p className="text-sm text-muted-foreground">{t("connectBody")}</p>
       </header>

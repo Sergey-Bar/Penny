@@ -1,8 +1,10 @@
 "use client";
 
+import { LoadingRows } from "@/components/ui/skeleton";
 import { israelToday, monthKey } from "@/lib/dates";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { FigureHero } from "@/components/ui/figure-hero";
 import { useLocale, useTranslations } from "next-intl";
 import { Briefcase, Download } from "lucide-react";
 import { getBusinessReport } from "@/lib/api";
@@ -77,36 +79,37 @@ export function BusinessReportView() {
       </div>
 
       {report.isPending ? (
-        <p role="status" className="text-footnote text-muted-foreground">
-          {t("loading")}
-        </p>
+        <LoadingRows label={t("loading")} />
       ) : report.isError || !data ? (
         <p role="alert" className="text-footnote">
           {t("loadFailed")}
         </p>
       ) : empty ? (
-        <p className="rounded-2xl border border-dashed border-border px-4 py-8 text-center text-footnote text-muted-foreground">
+        <p className="rounded-3xl bg-card px-4 py-8 text-center text-footnote text-muted-foreground">
           {t("empty")}
         </p>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {[
-              { label: t("expenses"), value: money(data.expenses) },
-              { label: t("income"), value: money(data.income) },
-              { label: t("net"), value: money(data.net) },
-              { label: t("rows"), value: formatNumber(data.businessTransactions, locale) },
-            ].map((card) => (
-              <div key={card.label} className="rounded-2xl border border-border bg-card p-4">
-                <div className="text-caption text-muted-foreground">{card.label}</div>
-                <div className="text-title font-semibold tabular-nums" data-money>
-                  <bdi>{card.value}</bdi>
-                </div>
-              </div>
-            ))}
-          </div>
+          <FigureHero
+            name={t("net")}
+            label={t("net")}
+            amount={data.net}
+            stats={[
+              { key: "in", label: t("income"), value: <bdi data-money>{money(data.income)}</bdi> },
+              {
+                key: "out",
+                label: t("expenses"),
+                value: <bdi data-money>{money(data.expenses)}</bdi>,
+              },
+              {
+                key: "rows",
+                label: t("rows"),
+                value: formatNumber(data.businessTransactions, locale),
+              },
+            ]}
+          />
 
-          <section className="rounded-2xl border border-border bg-card p-4">
+          <section className="rounded-3xl bg-card p-4">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h2 className="text-footnote font-semibold">{t("reserveTitle")}</h2>

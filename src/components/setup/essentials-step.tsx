@@ -39,7 +39,6 @@ import {
 } from "@/lib/recommended-setup";
 
 const title = "font-semibold text-4xl leading-[1.08] tracking-tight text-balance";
-const eyebrow = "text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground";
 
 const OPTION_ICONS: Record<RecommendedOption, typeof Sparkles> = {
   allocation: TrendingUp,
@@ -119,7 +118,6 @@ export function EssentialsStep({
       }}
     >
       <header className="space-y-2">
-        <div className={eyebrow}>{tOn("stepEssentials")}</div>
         <h1 className={title}>{t("title")}</h1>
         <p className="text-sm leading-6 text-muted-foreground">{t("body")}</p>
       </header>
@@ -153,7 +151,7 @@ export function EssentialsStep({
         </div>
       </fieldset>
 
-      <div className="overflow-hidden rounded-2xl border border-border bg-card">
+      <div className="overflow-hidden rounded-3xl bg-card">
         {RECOMMENDED_OPTIONS.map((key, index) => {
           const Icon = OPTION_ICONS[key];
           const detail =
@@ -186,7 +184,7 @@ export function EssentialsStep({
         })}
       </div>
 
-      <div className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2">
+      <div className="grid gap-4 rounded-3xl bg-card p-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <label htmlFor="essentials-payday" className="text-sm font-medium">
             {t("paydayLabel")}

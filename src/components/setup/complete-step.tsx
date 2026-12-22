@@ -83,9 +83,7 @@ export function CompleteStep({ onFinish }: CompleteStepProps) {
       </motion.div>
 
       <div>
-        <div className="text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">
-          {t("completeStep")}
-        </div>
+        <div className="text-xs font-semibold text-muted-foreground">{t("completeStep")}</div>
         <motion.h1
           initial={{ y: 8, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -110,7 +108,7 @@ export function CompleteStep({ onFinish }: CompleteStepProps) {
         transition={{ delay: 0.24 }}
         className="overflow-hidden rounded-2xl border border-border bg-card text-start"
       >
-        <div className="border-b border-border px-5 py-3 text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
+        <div className="border-b border-border px-5 py-3 text-xs font-semibold text-muted-foreground">
           {t("completeSummary")}
         </div>
         {rows.map((row) => (

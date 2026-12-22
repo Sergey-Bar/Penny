@@ -1,5 +1,18 @@
 import Link from "next/link";
+import {
+  Baby,
+  BriefcaseBusiness,
+  ChevronLeft,
+  GraduationCap,
+  HeartPulse,
+  House,
+  Plane,
+  ReceiptText,
+  ScrollText,
+  ShoppingBag,
+} from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { Fold, FoldList } from "@/components/ui/fold";
 import { AppShell, PageHeader } from "@/components/layout/app-shell";
 import {
   ALIYAH_RIGHTS,
@@ -13,246 +26,58 @@ import {
   WORK_RIGHTS,
 } from "@/lib/consumer-rights";
 
+const SECTIONS = [
+  { title: "consumerTitle", rows: CONSUMER_RIGHTS, Icon: ShoppingBag },
+  { title: "bereavementTitle", rows: BEREAVEMENT_RIGHTS, Icon: ScrollText },
+  { title: "aliyahTitle", rows: ALIYAH_RIGHTS, Icon: Plane },
+  { title: "familyTitle", rows: FAMILY_RIGHTS, Icon: Baby },
+  { title: "educationTitle", rows: EDUCATION_RIGHTS, Icon: GraduationCap },
+  { title: "employmentTitle", rows: EMPLOYMENT_RIGHTS, Icon: BriefcaseBusiness },
+  { title: "healthTitle", rows: HEALTH_RIGHTS, Icon: HeartPulse },
+  { title: "propertyTitle", rows: PROPERTY_RIGHTS, Icon: House },
+  { title: "workTitle", rows: WORK_RIGHTS, Icon: ReceiptText },
+] as const;
+
 export default async function RightsPage() {
   const t = await getTranslations("consumerRights");
   return (
     <AppShell>
       <PageHeader title={t("title")} meta={t("hint")} />
-      <div className="mx-auto w-full max-w-4xl space-y-4 px-4 pb-10 pt-3 md:px-6 lg:px-8">
-        <div className="grid gap-3 sm:grid-cols-2">
-          {CONSUMER_RIGHTS.map((row) => (
-            <section
-              key={row.key}
-              aria-labelledby={`right-${row.key}`}
-              className="rounded-2xl border border-border bg-card p-4"
-            >
-              <h2 id={`right-${row.key}`} className="font-semibold text-strong">
-                {t(`rows.${row.key}.title`)}
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">{t(`rows.${row.key}.body`)}</p>
-              <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
-                {row.links.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="text-primary underline-offset-4 hover:underline"
-                  >
-                    {t(`links.${link.key}`)}
-                  </Link>
+      <div className="mx-auto w-full max-w-5xl space-y-4 px-4 pb-10 pt-3 md:px-6 lg:px-8">
+        {/* Eight areas of life; only the one that fits is opened. */}
+        <FoldList>
+          {SECTIONS.map(({ title, rows, Icon }) => (
+            <Fold key={title} title={t(title)} Icon={Icon}>
+              <div className="divide-y divide-border/60">
+                {rows.map((row) => (
+                  <section key={row.key} aria-labelledby={`right-${row.key}`}>
+                    <Link
+                      href={row.links[0].href}
+                      className="group flex items-center gap-4 py-4 focus-visible:outline-2 focus-visible:outline-ring"
+                    >
+                      <span className="min-w-0 flex-1">
+                        <h3 id={`right-${row.key}`} className="font-medium text-strong">
+                          {t(`rows.${row.key}.title`)}
+                        </h3>
+                        <span className="mt-1 block max-w-prose text-sm text-pretty text-muted-foreground">
+                          {t(`rows.${row.key}.body`)}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-footnote font-medium text-primary group-hover:underline max-sm:hidden">
+                        {t(`links.${row.links[0].key}`)}
+                      </span>
+                      <ChevronLeft
+                        className="size-4 shrink-0 text-muted-foreground ltr:rotate-180"
+                        aria-hidden
+                      />
+                    </Link>
+                  </section>
                 ))}
               </div>
-            </section>
+            </Fold>
           ))}
-        </div>
-        <h2 className="pt-2 text-lg font-semibold text-strong">{t("bereavementTitle")}</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {BEREAVEMENT_RIGHTS.map((row) => (
-            <section
-              key={row.key}
-              aria-labelledby={`right-${row.key}`}
-              className="rounded-2xl border border-border bg-card p-4"
-            >
-              <h3 id={`right-${row.key}`} className="font-semibold text-strong">
-                {t(`rows.${row.key}.title`)}
-              </h3>
-              <p className="mt-1 text-sm text-muted-foreground">{t(`rows.${row.key}.body`)}</p>
-              <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
-                {row.links.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="text-primary underline-offset-4 hover:underline"
-                  >
-                    {t(`links.${link.key}`)}
-                  </Link>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-        <h2 className="pt-2 text-lg font-semibold text-strong">{t("aliyahTitle")}</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {ALIYAH_RIGHTS.map((row) => (
-            <section
-              key={row.key}
-              aria-labelledby={`right-${row.key}`}
-              className="rounded-2xl border border-border bg-card p-4"
-            >
-              <h3 id={`right-${row.key}`} className="font-semibold text-strong">
-                {t(`rows.${row.key}.title`)}
-              </h3>
-              <p className="mt-1 text-sm text-muted-foreground">{t(`rows.${row.key}.body`)}</p>
-              <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
-                {row.links.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="text-primary underline-offset-4 hover:underline"
-                  >
-                    {t(`links.${link.key}`)}
-                  </Link>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-        <h2 className="pt-2 text-lg font-semibold text-strong">{t("familyTitle")}</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {FAMILY_RIGHTS.map((row) => (
-            <section
-              key={row.key}
-              aria-labelledby={`right-${row.key}`}
-              className="rounded-2xl border border-border bg-card p-4"
-            >
-              <h3 id={`right-${row.key}`} className="font-semibold text-strong">
-                {t(`rows.${row.key}.title`)}
-              </h3>
-              <p className="mt-1 text-sm text-muted-foreground">{t(`rows.${row.key}.body`)}</p>
-              <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
-                {row.links.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="text-primary underline-offset-4 hover:underline"
-                  >
-                    {t(`links.${link.key}`)}
-                  </Link>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-        <h2 className="pt-2 text-lg font-semibold text-strong">{t("educationTitle")}</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {EDUCATION_RIGHTS.map((row) => (
-            <section
-              key={row.key}
-              aria-labelledby={`right-${row.key}`}
-              className="rounded-2xl border border-border bg-card p-4"
-            >
-              <h3 id={`right-${row.key}`} className="font-semibold text-strong">
-                {t(`rows.${row.key}.title`)}
-              </h3>
-              <p className="mt-1 text-sm text-muted-foreground">{t(`rows.${row.key}.body`)}</p>
-              <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
-                {row.links.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="text-primary underline-offset-4 hover:underline"
-                  >
-                    {t(`links.${link.key}`)}
-                  </Link>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-        <h2 className="pt-2 text-lg font-semibold text-strong">{t("employmentTitle")}</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {EMPLOYMENT_RIGHTS.map((row) => (
-            <section
-              key={row.key}
-              aria-labelledby={`right-${row.key}`}
-              className="rounded-2xl border border-border bg-card p-4"
-            >
-              <h3 id={`right-${row.key}`} className="font-semibold text-strong">
-                {t(`rows.${row.key}.title`)}
-              </h3>
-              <p className="mt-1 text-sm text-muted-foreground">{t(`rows.${row.key}.body`)}</p>
-              <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
-                {row.links.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="text-primary underline-offset-4 hover:underline"
-                  >
-                    {t(`links.${link.key}`)}
-                  </Link>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-        <h2 className="pt-2 text-lg font-semibold text-strong">{t("healthTitle")}</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {HEALTH_RIGHTS.map((row) => (
-            <section
-              key={row.key}
-              aria-labelledby={`right-${row.key}`}
-              className="rounded-2xl border border-border bg-card p-4"
-            >
-              <h3 id={`right-${row.key}`} className="font-semibold text-strong">
-                {t(`rows.${row.key}.title`)}
-              </h3>
-              <p className="mt-1 text-sm text-muted-foreground">{t(`rows.${row.key}.body`)}</p>
-              <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
-                {row.links.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="text-primary underline-offset-4 hover:underline"
-                  >
-                    {t(`links.${link.key}`)}
-                  </Link>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-        <h2 className="pt-2 text-lg font-semibold text-strong">{t("propertyTitle")}</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {PROPERTY_RIGHTS.map((row) => (
-            <section
-              key={row.key}
-              aria-labelledby={`right-${row.key}`}
-              className="rounded-2xl border border-border bg-card p-4"
-            >
-              <h3 id={`right-${row.key}`} className="font-semibold text-strong">
-                {t(`rows.${row.key}.title`)}
-              </h3>
-              <p className="mt-1 text-sm text-muted-foreground">{t(`rows.${row.key}.body`)}</p>
-              <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
-                {row.links.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="text-primary underline-offset-4 hover:underline"
-                  >
-                    {t(`links.${link.key}`)}
-                  </Link>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-        <h2 className="pt-2 text-lg font-semibold text-strong">{t("workTitle")}</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {WORK_RIGHTS.map((row) => (
-            <section
-              key={row.key}
-              aria-labelledby={`right-${row.key}`}
-              className="rounded-2xl border border-border bg-card p-4"
-            >
-              <h3 id={`right-${row.key}`} className="font-semibold text-strong">
-                {t(`rows.${row.key}.title`)}
-              </h3>
-              <p className="mt-1 text-sm text-muted-foreground">{t(`rows.${row.key}.body`)}</p>
-              <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
-                {row.links.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="text-primary underline-offset-4 hover:underline"
-                  >
-                    {t(`links.${link.key}`)}
-                  </Link>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-        <p className="text-caption text-muted-foreground">{t("disclaimer")}</p>
+        </FoldList>
+        <p className="px-2 text-caption text-muted-foreground">{t("disclaimer")}</p>
       </div>
     </AppShell>
   );

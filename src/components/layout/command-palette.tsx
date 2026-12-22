@@ -241,7 +241,7 @@ export function CommandPalette({
   return (
     <div
       ref={rootRef}
-      className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-muted px-3 ring-1 ring-border transition-shadow focus-within:bg-card focus-within:ring-2 focus-within:ring-ring"
+      className="flex min-w-0 flex-1 items-center gap-3 rounded-full bg-card px-4 ring-2 ring-transparent transition-shadow focus-within:ring-ring"
     >
       <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
       <input
@@ -275,7 +275,7 @@ export function CommandPalette({
         aria-activedescendant={results[current] ? `palette-${results[current].id}` : undefined}
         role="combobox"
         aria-expanded={open}
-        className="h-9 min-w-0 w-full bg-transparent text-base outline-none focus-visible:outline-none placeholder:text-muted-foreground md:text-sm"
+        className="h-11 min-w-0 w-full bg-transparent text-base outline-none! placeholder:text-muted-foreground md:text-sm"
       />
       <kbd
         dir="ltr"
@@ -286,7 +286,7 @@ export function CommandPalette({
       {open && (
         // Opens upward from the bar and spans its full width (the bar is the positioned parent).
         <div
-          className={`absolute z-50 flex ${dropDown ? "top-full mt-2 inset-x-0 min-w-[26rem]" : "inset-x-0 bottom-full mb-2"} max-h-[60dvh] flex-col overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-2xl`}
+          className={`absolute z-50 flex ${dropDown ? "top-full mt-2 inset-x-0 min-w-[26rem]" : "inset-x-0 bottom-full mb-2"} max-h-[60dvh] flex-col overflow-hidden rounded-3xl bg-popover text-popover-foreground shadow-xl ring-1 ring-foreground/5`}
         >
           {asked ? (
             <div className="min-h-0 max-h-[min(28rem,60dvh)] overflow-y-auto overscroll-contain p-5">
@@ -318,7 +318,7 @@ export function CommandPalette({
                 id="palette-list"
                 ref={listRef}
                 role="listbox"
-                className="min-h-0 max-h-[min(24rem,55dvh)] overflow-y-auto overscroll-contain p-1.5"
+                className="min-h-0 max-h-[min(24rem,55dvh)] overflow-y-auto overscroll-contain p-2"
               >
                 {results.length === 0 && (
                   <li className="px-3 py-6 text-center text-footnote text-muted-foreground">
@@ -334,11 +334,13 @@ export function CommandPalette({
                     onMouseMove={() => setActive(i)}
                     onClick={() => choose(c)}
                     className={cn(
-                      "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-footnote",
-                      i === current && "bg-accent",
+                      "flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl px-3 text-sm",
+                      i === current && "bg-hover",
                     )}
                   >
-                    <c.Icon className="size-4 shrink-0 text-muted-foreground" />
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-selection">
+                      <c.Icon className="size-[18px]" />
+                    </span>
                     <span className="flex-1 truncate font-medium" title={c.label}>
                       {c.label}
                     </span>
@@ -348,9 +350,7 @@ export function CommandPalette({
               </ul>
             </>
           )}
-          <p className="shrink-0 border-t border-border px-5 py-2 text-caption text-muted-foreground">
-            {t("footer")}
-          </p>
+          <p className="shrink-0 px-5 pb-3 text-caption text-muted-foreground">{t("footer")}</p>
         </div>
       )}
     </div>

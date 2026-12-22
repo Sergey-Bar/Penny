@@ -40,9 +40,7 @@ export function OnboardingShell({
           />
           <div className="relative">
             <BrandMark />
-            <p className="mt-14 text-xs font-bold uppercase tracking-[0.2em] text-primary">
-              {t("brandEyebrow")}
-            </p>
+            <p className="mt-14 text-xs font-semibold text-primary">{t("brandEyebrow")}</p>
             <h2 className="mt-3 max-w-sm text-3xl leading-tight font-semibold tracking-tight text-balance xl:text-4xl">
               {t("brandTitle")}
             </h2>
@@ -72,9 +70,7 @@ export function OnboardingShell({
               <BrandMark />
             </div>
             <div className="hidden min-w-0 flex-1 lg:block">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                {t(`phase_${phase}`)}
-              </p>
+              <p className="text-xs font-semibold text-muted-foreground">{t(`phase_${phase}`)}</p>
               <p className="mt-0.5 text-sm text-muted-foreground">
                 {t("progressShort", { n: index + 1, total: labels.length })}
               </p>

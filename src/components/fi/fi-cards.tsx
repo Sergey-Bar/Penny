@@ -334,7 +334,7 @@ export function FireVariants({
             <p className="mt-2 text-sm font-medium">{when(c.years)}</p>
           </li>
         ))}
-        <li className="rounded-xl border border-border p-4">
+        <li className="rounded-2xl bg-hover p-4">
           <p className="text-xs font-semibold text-muted-foreground">{t("variant_coast")}</p>
           {v.coast ? (
             <>

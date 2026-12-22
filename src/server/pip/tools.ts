@@ -84,7 +84,11 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
       const summary =
         context.locale === "he"
           ? `יתרת בנק ${data.totalBank.formatted}`
-          : `Bank balance ${data.totalBank.formatted}`;
+          : context.locale === "fr"
+            ? `Solde bancaire ${data.totalBank.formatted}`
+            : context.locale === "ru"
+              ? `Баланс в банке ${data.totalBank.formatted}`
+              : `Bank balance ${data.totalBank.formatted}`;
       return { data, summary };
     },
   },
@@ -122,7 +126,11 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
       const summary =
         context.locale === "he"
           ? `${data.total} תנועות מתאימות, מוצגות ${data.transactions.length}`
-          : `${data.total} matching transactions, showing ${data.transactions.length}`;
+          : context.locale === "fr"
+            ? `Opérations correspondantes : ${data.total}, affichées : ${data.transactions.length}`
+            : context.locale === "ru"
+              ? `Подходящих операций: ${data.total}, показано: ${data.transactions.length}`
+              : `${data.total} matching transactions, showing ${data.transactions.length}`;
       return { data, summary };
     },
   },
@@ -197,10 +205,18 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
       const summary = data.scope
         ? context.locale === "he"
           ? `על ${data.scope} בתקופה ${label} יצאו ${data.spent.formatted}`
-          : `On ${data.scope} in ${label}, spending was ${data.spent.formatted}`
+          : context.locale === "fr"
+            ? `${data.scope} (${label}) : ${data.spent.formatted} de dépenses`
+            : context.locale === "ru"
+              ? `${data.scope} (${label}): потрачено ${data.spent.formatted}`
+              : `On ${data.scope} in ${label}, spending was ${data.spent.formatted}`
         : context.locale === "he"
           ? `בתקופה ${label} יצאו ${data.spent.formatted} ונכנסו ${data.income.formatted}`
-          : `In ${label}, spending was ${data.spent.formatted} and income was ${data.income.formatted}`;
+          : context.locale === "fr"
+            ? `Période (${label}) : dépenses ${data.spent.formatted}, revenus ${data.income.formatted}`
+            : context.locale === "ru"
+              ? `За период (${label}): расходы ${data.spent.formatted}, доходы ${data.income.formatted}`
+              : `In ${label}, spending was ${data.spent.formatted} and income was ${data.income.formatted}`;
       return { data: { ...data, previous }, summary };
     },
   },
@@ -215,7 +231,11 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
       const summary =
         context.locale === "he"
           ? `הכנסה חודשית ממוצעת ${data.averageMonthly.formatted}, יציבות ${Math.round(data.stability * 100)}%`
-          : `Average monthly income ${data.averageMonthly.formatted}, stability ${Math.round(data.stability * 100)}%`;
+          : context.locale === "fr"
+            ? `Revenu mensuel moyen ${data.averageMonthly.formatted}, stabilité ${Math.round(data.stability * 100)} %`
+            : context.locale === "ru"
+              ? `Средний доход в месяц ${data.averageMonthly.formatted}, стабильность ${Math.round(data.stability * 100)}%`
+              : `Average monthly income ${data.averageMonthly.formatted}, stability ${Math.round(data.stability * 100)}%`;
       return { data, summary };
     },
   },
@@ -231,7 +251,11 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
       const summary =
         context.locale === "he"
           ? `תקציב ${data.planned.formatted}, הוצאות ${data.spent.formatted}, נותר ${data.remaining.formatted}`
-          : `Budget ${data.planned.formatted}, spent ${data.spent.formatted}, remaining ${data.remaining.formatted}`;
+          : context.locale === "fr"
+            ? `Budget ${data.planned.formatted}, dépenses ${data.spent.formatted}, reste ${data.remaining.formatted}`
+            : context.locale === "ru"
+              ? `Бюджет ${data.planned.formatted}, потрачено ${data.spent.formatted}, осталось ${data.remaining.formatted}`
+              : `Budget ${data.planned.formatted}, spent ${data.spent.formatted}, remaining ${data.remaining.formatted}`;
       return { data, summary };
     },
   },
@@ -247,10 +271,18 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
         data.safeToSpend == null
           ? context.locale === "he"
             ? "אין יתרת בנק מסונכרנת"
-            : "No synced bank balance"
+            : context.locale === "fr"
+              ? "Aucun solde bancaire synchronisé"
+              : context.locale === "ru"
+                ? "Нет синхронизированного баланса банка"
+                : "No synced bank balance"
           : context.locale === "he"
             ? `${data.safeToSpend.formatted} פנויים עד ${data.until}, עוד ${data.daysLeft} ימים`
-            : `${data.safeToSpend.formatted} available until ${data.until}, ${data.daysLeft} days away`;
+            : context.locale === "fr"
+              ? `${data.safeToSpend.formatted} disponibles jusqu’au ${data.until}, dans ${data.daysLeft} j`
+              : context.locale === "ru"
+                ? `Можно потратить ${data.safeToSpend.formatted} до ${data.until}, осталось ${data.daysLeft} дн.`
+                : `${data.safeToSpend.formatted} available until ${data.until}, ${data.daysLeft} days away`;
       return { data, summary };
     },
   },
@@ -266,10 +298,18 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
         data.low == null
           ? context.locale === "he"
             ? "אין מספיק נתונים לתחזית"
-            : "Not enough data for a forecast"
+            : context.locale === "fr"
+              ? "Pas assez de données pour une prévision"
+              : context.locale === "ru"
+                ? "Недостаточно данных для прогноза"
+                : "Not enough data for a forecast"
           : context.locale === "he"
             ? `הנקודה הנמוכה ${data.low.amount.formatted} ב-${data.low.date}`
-            : `Low point ${data.low.amount.formatted} on ${data.low.date}`;
+            : context.locale === "fr"
+              ? `Point bas ${data.low.amount.formatted} le ${data.low.date}`
+              : context.locale === "ru"
+                ? `Минимум ${data.low.amount.formatted}, дата: ${data.low.date}`
+                : `Low point ${data.low.amount.formatted} on ${data.low.date}`;
       return { data, summary };
     },
   },
@@ -284,7 +324,11 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
       const summary =
         context.locale === "he"
           ? `${data.goals.length} יעדים, ${data.totalSaved.formatted} מתוך ${data.totalTarget.formatted}`
-          : `${data.goals.length} goals, ${data.totalSaved.formatted} of ${data.totalTarget.formatted}`;
+          : context.locale === "fr"
+            ? `Objectifs : ${data.goals.length}, ${data.totalSaved.formatted} sur ${data.totalTarget.formatted}`
+            : context.locale === "ru"
+              ? `Целей: ${data.goals.length}, накоплено ${data.totalSaved.formatted} из ${data.totalTarget.formatted}`
+              : `${data.goals.length} goals, ${data.totalSaved.formatted} of ${data.totalTarget.formatted}`;
       return { data, summary };
     },
   },
@@ -299,7 +343,11 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
       const summary =
         context.locale === "he"
           ? `${data.items.length} תשלומים קבועים, ${data.monthlyTotal.formatted} בחודש`
-          : `${data.items.length} recurring charges, ${data.monthlyTotal.formatted} a month`;
+          : context.locale === "fr"
+            ? `Paiements récurrents : ${data.items.length}, ${data.monthlyTotal.formatted} par mois`
+            : context.locale === "ru"
+              ? `Регулярных платежей: ${data.items.length}, ${data.monthlyTotal.formatted} в месяц`
+              : `${data.items.length} recurring charges, ${data.monthlyTotal.formatted} a month`;
       return { data, summary };
     },
   },
@@ -318,7 +366,11 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
       const summary =
         context.locale === "he"
           ? `עמלות ב-12 החודשים האחרונים ${data.last12Months.formatted}`
-          : `Fees in the last 12 months ${data.last12Months.formatted}`;
+          : context.locale === "fr"
+            ? `Frais des 12 derniers mois : ${data.last12Months.formatted}`
+            : context.locale === "ru"
+              ? `Комиссии за последние 12 месяцев: ${data.last12Months.formatted}`
+              : `Fees in the last 12 months ${data.last12Months.formatted}`;
       return { data, summary };
     },
   },
@@ -337,7 +389,11 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
       const summary =
         context.locale === "he"
           ? `שווי נקי ${data.netWorth.formatted}, נזילות ${Math.round((1 - data.illiquidShare) * 100)}%`
-          : `Net worth ${data.netWorth.formatted}, liquidity ${Math.round((1 - data.illiquidShare) * 100)}%`;
+          : context.locale === "fr"
+            ? `Patrimoine net ${data.netWorth.formatted}, liquidité ${Math.round((1 - data.illiquidShare) * 100)} %`
+            : context.locale === "ru"
+              ? `Чистый капитал ${data.netWorth.formatted}, ликвидность ${Math.round((1 - data.illiquidShare) * 100)}%`
+              : `Net worth ${data.netWorth.formatted}, liquidity ${Math.round((1 - data.illiquidShare) * 100)}%`;
       return { data, summary };
     },
   },
@@ -356,7 +412,11 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
       const summary =
         context.locale === "he"
           ? `חסכון פנסיוני ${data.value.formatted}, הפקדות ${data.monthlyDeposits.formatted} בחודש`
-          : `Pension savings ${data.value.formatted}, deposits ${data.monthlyDeposits.formatted} a month`;
+          : context.locale === "fr"
+            ? `Épargne retraite ${data.value.formatted}, versements ${data.monthlyDeposits.formatted} par mois`
+            : context.locale === "ru"
+              ? `Пенсионные накопления ${data.value.formatted}, взносы ${data.monthlyDeposits.formatted} в месяц`
+              : `Pension savings ${data.value.formatted}, deposits ${data.monthlyDeposits.formatted} a month`;
       return { data, summary };
     },
   },
@@ -371,7 +431,11 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
       const summary =
         context.locale === "he"
           ? `${data.policies.length} פוליסות, ${data.monthlyPremium.formatted} בחודש`
-          : `${data.policies.length} policies, ${data.monthlyPremium.formatted} a month`;
+          : context.locale === "fr"
+            ? `Contrats d’assurance : ${data.policies.length}, ${data.monthlyPremium.formatted} par mois`
+            : context.locale === "ru"
+              ? `Полисов: ${data.policies.length}, ${data.monthlyPremium.formatted} в месяц`
+              : `${data.policies.length} policies, ${data.monthlyPremium.formatted} a month`;
       return { data, summary };
     },
   },
@@ -386,7 +450,11 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
       const summary =
         context.locale === "he"
           ? `${data.plannedCount} הוצאות מתוכננות, ${data.upcoming.formatted} קרובות`
-          : `${data.plannedCount} planned items, ${data.upcoming.formatted} upcoming`;
+          : context.locale === "fr"
+            ? `Dépenses prévues : ${data.plannedCount}, ${data.upcoming.formatted} à venir`
+            : context.locale === "ru"
+              ? `Запланировано платежей: ${data.plannedCount}, предстоит ${data.upcoming.formatted}`
+              : `${data.plannedCount} planned items, ${data.upcoming.formatted} upcoming`;
       return { data, summary };
     },
   },
@@ -401,7 +469,11 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
       const summary =
         context.locale === "he"
           ? `החודש יצאו ${data.monthTotal.formatted}, ${data.anomalies.length} חריגות`
-          : `${data.monthTotal.formatted} spent this month, ${data.anomalies.length} anomalies`;
+          : context.locale === "fr"
+            ? `${data.monthTotal.formatted} dépensés ce mois-ci, anomalies : ${data.anomalies.length}`
+            : context.locale === "ru"
+              ? `Потрачено в этом месяце ${data.monthTotal.formatted}, аномалий: ${data.anomalies.length}`
+              : `${data.monthTotal.formatted} spent this month, ${data.anomalies.length} anomalies`;
       return { data, summary };
     },
   },
@@ -416,7 +488,11 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
       const summary =
         context.locale === "he"
           ? `${data.credentials.length} חיבורים, ${data.credentials.filter((c) => c.status === "error").length} שגיאות`
-          : `${data.credentials.length} connections, ${data.credentials.filter((c) => c.status === "error").length} errors`;
+          : context.locale === "fr"
+            ? `Connexions : ${data.credentials.length}, erreurs : ${data.credentials.filter((c) => c.status === "error").length}`
+            : context.locale === "ru"
+              ? `Подключений: ${data.credentials.length}, ошибок: ${data.credentials.filter((c) => c.status === "error").length}`
+              : `${data.credentials.length} connections, ${data.credentials.filter((c) => c.status === "error").length} errors`;
       return { data, summary };
     },
   },
@@ -433,7 +509,11 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
         summary:
           context.locale === "he"
             ? `${data.categories.length} קטגוריות`
-            : `${data.categories.length} categories`,
+            : context.locale === "fr"
+              ? `Catégories : ${data.categories.length}`
+              : context.locale === "ru"
+                ? `Категорий: ${data.categories.length}`
+                : `${data.categories.length} categories`,
       };
     },
   },
@@ -448,7 +528,13 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
       return {
         data,
         summary:
-          context.locale === "he" ? `${data.rules.length} כללים` : `${data.rules.length} rules`,
+          context.locale === "he"
+            ? `${data.rules.length} כללים`
+            : context.locale === "fr"
+              ? `Règles : ${data.rules.length}`
+              : context.locale === "ru"
+                ? `Правил: ${data.rules.length}`
+                : `${data.rules.length} rules`,
       };
     },
   },
@@ -476,8 +562,18 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
           id: e.id,
           topic: e.topic,
           audience: e.audience,
-          title: e.title[context.locale],
-          body: e.body[context.locale],
+          title:
+            context.locale === "he"
+              ? e.title.he
+              : context.locale === "fr"
+                ? (e.title.fr ?? e.title.en)
+                : e.title.en,
+          body:
+            context.locale === "he"
+              ? e.body.he
+              : context.locale === "fr"
+                ? (e.body.fr ?? e.body.en)
+                : e.body.en,
           source: e.source,
           reviewedAt: e.reviewedAt,
           taxYear: e.taxYear,
@@ -489,7 +585,11 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
       const summary =
         context.locale === "he"
           ? `${entries.length} מקורות ידע נמצאו`
-          : `${entries.length} knowledge sources found`;
+          : context.locale === "fr"
+            ? `Sources trouvées : ${entries.length}`
+            : context.locale === "ru"
+              ? `Найдено источников: ${entries.length}`
+              : `${entries.length} knowledge sources found`;
       return { data, summary, sourceIds: citations };
     },
   },
@@ -514,7 +614,13 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
       const output: CalculatorOutput = runCalculator(input, context.locale);
       const data = { asOf: new Date().toISOString(), ...output };
       const summary =
-        context.locale === "he" ? `הופעל מחשבון ${input.name}` : `Calculator ${input.name} was run`;
+        context.locale === "he"
+          ? `הופעל מחשבון ${input.name}`
+          : context.locale === "fr"
+            ? `Calculateur ${input.name} utilisé`
+            : context.locale === "ru"
+              ? `Выполнен расчёт: ${input.name}`
+              : `Calculator ${input.name} was run`;
       return { data, summary, sourceIds: [`calculator:${input.name}@v1`] };
     },
   },
@@ -538,7 +644,13 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
       return {
         data,
         summary:
-          context.locale === "he" ? `${memories.length} זיכרונות` : `${memories.length} memories`,
+          context.locale === "he"
+            ? `${memories.length} זיכרונות`
+            : context.locale === "fr"
+              ? `Éléments en mémoire : ${memories.length}`
+              : context.locale === "ru"
+                ? `Записей в памяти: ${memories.length}`
+                : `${memories.length} memories`,
       };
     },
   },
@@ -577,7 +689,14 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
       const data = { asOf: new Date().toISOString(), memory };
       return {
         data,
-        summary: context.locale === "he" ? "נשמר בזיכרון" : "Saved to memory",
+        summary:
+          context.locale === "he"
+            ? "נשמר בזיכרון"
+            : context.locale === "fr"
+              ? "Enregistré en mémoire"
+              : context.locale === "ru"
+                ? "Сохранено в памяти"
+                : "Saved to memory",
       };
     },
   },
@@ -591,7 +710,14 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
       const deleted = deleteMemory(context.workspaceId, context.profileId, input.id);
       return {
         data: { asOf: new Date().toISOString(), deleted },
-        summary: context.locale === "he" ? "הזיכרון נמחק" : "Memory deleted",
+        summary:
+          context.locale === "he"
+            ? "הזיכרון נמחק"
+            : context.locale === "fr"
+              ? "Supprimé de la mémoire"
+              : context.locale === "ru"
+                ? "Удалено из памяти"
+                : "Memory deleted",
       };
     },
   },

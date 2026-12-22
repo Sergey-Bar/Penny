@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import en from "../src/i18n/messages/en.json";
 import he from "../src/i18n/messages/he.json";
 import ru from "../src/i18n/messages/ru.json";
+import fr from "../src/i18n/messages/fr.json";
 import { mergeMessages } from "../src/i18n/messages-merge";
 
 function keys(o: unknown, prefix = ""): string[] {
@@ -46,6 +47,50 @@ describe("i18n", () => {
     const h = new Set(keys(he));
     expect([...e].filter((k) => !h.has(k))).toEqual([]);
     expect([...h].filter((k) => !e.has(k))).toEqual([]);
+  });
+  it("French is a complete dictionary at parity with English (no fallback)", () => {
+    const e = new Set(keys(en));
+    const f = new Set(keys(fr));
+    expect([...e].filter((key) => !f.has(key))).toEqual([]);
+    expect([...f].filter((key) => !e.has(key))).toEqual([]);
+    const enMap = new Map(leaves(en));
+    const mismatches = leaves(fr)
+      .map(([key, value]) => {
+        const source = enMap.get(key);
+        const expected = typeof source === "string" ? placeholders(source) : [];
+        const actual = typeof value === "string" ? placeholders(value) : [];
+        return JSON.stringify(expected) === JSON.stringify(actual)
+          ? null
+          : { key, en: expected, fr: actual };
+      })
+      .filter(Boolean);
+    expect(mismatches).toEqual([]);
+    const empty = leaves(fr)
+      .filter(([, value]) => typeof value !== "string" || value.trim().length === 0)
+      .map(([key]) => key);
+    expect(empty).toEqual([]);
+    const hebrewExamplePrefixes = [
+      "settings.appearance.",
+      "household.rightsSearch.",
+      "categoryDescriptions.",
+      "calculators.growthCalc",
+      "calculators.mortgageCalc",
+      "v3Data.",
+    ];
+    for (const [key, value] of leaves(fr)) {
+      if (typeof value !== "string") continue;
+      if (hebrewExamplePrefixes.some((prefix) => key.startsWith(prefix))) continue;
+      expect(value, key).not.toMatch(/[\u0590-\u05FF]/);
+    }
+    expect((fr as Record<string, unknown>).common).toBeTruthy();
+    expect(
+      (en as { settings: { appearance: Record<string, string> } }).settings.appearance
+        .languageFrench,
+    ).toBeTruthy();
+    expect(
+      (fr as { settings: { appearance: Record<string, string> } }).settings.appearance
+        .languageFrench,
+    ).toBe("Français");
   });
   it("Russian is a reviewed subset of English and falls back for the rest", () => {
     const e = new Set(keys(en));

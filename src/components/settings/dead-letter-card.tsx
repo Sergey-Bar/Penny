@@ -55,7 +55,7 @@ export function DeadLetterCard() {
         {dead.map((job) => (
           <li
             key={job.id}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background/60 p-3"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-background/60 p-3"
           >
             <div className="min-w-0">
               <p className="text-sm font-medium">{job.type}</p>

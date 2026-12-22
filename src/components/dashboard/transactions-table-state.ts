@@ -1,5 +1,6 @@
 "use client";
 
+import { intlLocale } from "@/i18n/locales";
 import { useId, useState, type ReactNode } from "react";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -16,7 +17,7 @@ import {
   updateTransactionFields,
 } from "@/lib/api";
 import { formatMultiFilterDisplay, getCategoryDescendantIds } from "@/lib/transaction-filters";
-import { groupByWeek, localToday, weekRelation } from "@/lib/weeks";
+import { groupByDay, localToday, nearDay } from "@/lib/days";
 import { translateCategoryName, translateProviderName } from "@/lib/i18n-data";
 import { getAccountDisplayLabel } from "@/components/transactions/transaction-source-cell";
 import { BANK_PROVIDERS } from "@/lib/types";
@@ -111,7 +112,6 @@ export function useTransactionsTable({
   const [editing, setEditing] = useState(false);
   const [split, setSplit] = useState<TransactionWithCategory | null>(null);
   const [undoToken, setUndoToken] = useState<string | null>(null);
-  const he = locale === "he";
   const selectionKey = transactions.map((t) => t.id).join(",");
   const [prevSelectionKey, setPrevSelectionKey] = useState(selectionKey);
   if (selectionKey !== prevSelectionKey) {
@@ -330,29 +330,33 @@ export function useTransactionsTable({
   // filters are one tap away; open from the start if one is already set.
   const [filtersOpen, setFiltersOpen] = useState(hasActiveFilters);
 
-  const bcp = he ? "he-IL" : "en-IL";
-  const dayFmt = new Intl.DateTimeFormat(bcp, { weekday: "short", timeZone: "UTC" });
-  const rangeFmt = new Intl.DateTimeFormat(bcp, {
+  const bcp = intlLocale(locale);
+  const utc = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00Z`);
+  const shortDay = new Intl.DateTimeFormat(bcp, {
     day: "numeric",
     month: "short",
     timeZone: "UTC",
   });
-  const utc = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00Z`);
-  // "יום ו׳ 14.11": the week header carries the rest of the date.
-  const dayLabel = (iso: string) =>
-    `${dayFmt.format(utc(iso))} ${+iso.slice(8, 10)}.${+iso.slice(5, 7)}`;
+  const longDay = new Intl.DateTimeFormat(bcp, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  });
+  /** The date inside a row: only where the list is not already split by day. */
+  const rowDate = (iso: string) => (sortField === "date" ? null : shortDay.format(utc(iso)));
   const today = localToday();
-  // Weeks only make sense in date order; other sorts show one flat list.
-  // shortcut: week totals cover the rows on this page (50), so a week split across pages shows partial totals; sum server-side if that bites.
-  const weeks =
-    sortField === "date"
-      ? groupByWeek(transactions)
-      : [{ start: "", end: "", items: transactions }];
-  const weekLabel = (start: string, end: string) => {
-    const range = rangeFmt.formatRange(utc(start), utc(end));
-    const rel = weekRelation(start, today);
-    return rel ? `${t(rel === "this" ? "weekThis" : "weekLast")} · ${range}` : range;
+  /** "Today", "Yesterday", or the full date. */
+  const dayHeading = (iso: string) => {
+    const near = nearDay(iso, today);
+    return near === null
+      ? longDay.format(utc(iso))
+      : new Intl.RelativeTimeFormat(bcp, { numeric: "auto" }).format(near, "day");
   };
+  // Days only make sense in date order; other sorts show one flat list.
+  // shortcut: day totals cover the rows on this page (50), so a day split across pages shows partial totals; sum server-side if that bites.
+  const days =
+    sortField === "date" ? groupByDay(transactions) : [{ date: "", items: transactions }];
 
   const handleClearFilters = () => {
     onCategoryFilterChange([]);
@@ -417,9 +421,9 @@ export function useTransactionsTable({
     hasActiveFilters,
     filtersOpen,
     setFiltersOpen,
-    dayLabel,
-    weeks,
-    weekLabel,
+    rowDate,
+    days,
+    dayHeading,
     handleClearFilters,
     allCategoryIds,
     allAccountIds,

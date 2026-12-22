@@ -132,9 +132,7 @@ export function BudgetsStep({ onComplete }: BudgetsStepProps) {
   return (
     <div className="mx-auto w-full max-w-[520px] space-y-6">
       <header className="space-y-2">
-        <div className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
-          {t("budgetsStep")}
-        </div>
+        <div className="text-xs font-semibold text-muted-foreground">{t("budgetsStep")}</div>
         <h1 className="font-semibold text-4xl leading-[1.08] tracking-tight">
           {t("budgetsTitle")}
         </h1>
@@ -169,7 +167,7 @@ export function BudgetsStep({ onComplete }: BudgetsStepProps) {
               <details
                 key={group.parent.id}
                 open={gi === 0}
-                className="rounded-xl border border-border bg-card/40 px-3"
+                className="rounded-2xl bg-card/40 px-3"
               >
                 <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm font-semibold">
                   <span className="min-w-0 truncate">

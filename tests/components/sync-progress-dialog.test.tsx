@@ -123,7 +123,7 @@ describe("SyncProgressDialog", () => {
     expect(screen.getByText("syncDialog.titleSkipped")).toBeInTheDocument();
     expect(screen.getByText("syncDialog.descSkipped")).toBeInTheDocument();
     expect(screen.getByText("no key")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "syncDialog.connectAi" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "syncDialog.connectAi" })).toHaveAttribute(
       "href",
       "/settings/ai",
     );

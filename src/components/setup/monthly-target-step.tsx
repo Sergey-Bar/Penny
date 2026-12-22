@@ -34,9 +34,7 @@ export function MonthlyTargetStep({ onComplete, onSkip }: MonthlyTargetStepProps
   return (
     <div className="mx-auto w-full max-w-[520px] space-y-6">
       <header className="space-y-2">
-        <div className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
-          {t("targetStep")}
-        </div>
+        <div className="text-xs font-semibold text-muted-foreground">{t("targetStep")}</div>
         <h1 className="font-semibold text-4xl leading-[1.08] tracking-tight">{t("targetTitle")}</h1>
         <p className="text-sm leading-relaxed text-muted-foreground">{t("targetDescription")}</p>
       </header>
@@ -53,10 +51,7 @@ export function MonthlyTargetStep({ onComplete, onSkip }: MonthlyTargetStepProps
       </div>
 
       <div className="space-y-2">
-        <label
-          htmlFor="monthly-target"
-          className="text-xs font-bold uppercase tracking-[0.1em] text-muted-foreground"
-        >
+        <label htmlFor="monthly-target" className="text-xs font-semibold text-muted-foreground">
           {t("targetLabel")}
         </label>
         <InputGroup prefix="₪">

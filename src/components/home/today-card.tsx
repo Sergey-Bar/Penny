@@ -1,5 +1,6 @@
 "use client";
 
+import { uiText } from "@/content/ui-text";
 import { Forward } from "@/components/ui/dir-chevron";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -154,7 +155,7 @@ export function NextStep({
       { events: [...household.events, { id: newId(), type: event, date: today }] },
       { onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["suggestions"] }) },
     );
-  const L = locale === "he" ? "he" : "en";
+  const stageItem = stageDef?.items.find((item) => item.id === step?.itemId);
   const amount = shekels(Math.round(step?.amount ?? 0), locale);
   const next =
     !step || step.kind === "stageAsk"
@@ -164,7 +165,7 @@ export function NextStep({
         : step.kind === "stageItem"
           ? {
               href: step.href,
-              label: stageDef?.items.find((item) => item.id === step.itemId)?.text[L] ?? "",
+              label: stageItem ? uiText(stageItem.text, locale) : "",
               hint: t(stage?.gentle ? "step.stageItem.hint_gentle" : "step.stageItem.hint"),
             }
           : {
@@ -188,7 +189,7 @@ export function NextStep({
       <WeekSummary />
       {stageDef && (
         <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
-          <span>{stageDef.title[L]}</span>
+          <span>{uiText(stageDef.title, locale)}</span>
           <span aria-hidden>·</span>
           <Link href="/life" className={linkClass}>
             {t("stage")}

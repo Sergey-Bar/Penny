@@ -207,7 +207,7 @@ describe("Pip briefing", () => {
   it("renders a text briefing in both locales", () => {
     const briefing = buildBriefing({ workspaceId: 1, locale: "en", today: "2026-12-02" });
     expect(briefingText(briefing, "en")).toContain("Pip's daily briefing");
-    expect(briefingText(briefing, "he")).toContain("Pip");
+    expect(briefingText(briefing, "he")).toContain("פיפ");
   });
 });
 

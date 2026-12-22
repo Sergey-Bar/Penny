@@ -8,7 +8,6 @@ import { AVATAR_COLORS, avatarArtId } from "@/lib/profile-avatar";
 import {
   AVATAR_CATEGORIES,
   AVATAR_GALLERY,
-  galleryCategories,
   surpriseAvatar,
   type AvatarCategory,
 } from "@/lib/avatar-gallery";
@@ -42,7 +41,7 @@ async function toAvatarPhoto(file: File): Promise<string> {
 }
 
 const categoryChip =
-  "inline-flex min-h-10 items-center rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring";
+  "inline-flex min-h-10 items-center rounded-full px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring";
 
 /** The profile picture: a photo, a gallery tile, or the generated face. Shared by Profiles and onboarding. */
 export function AvatarEditor({
@@ -86,10 +85,7 @@ export function AvatarEditor({
   return (
     <div className="space-y-5">
       <div className="flex flex-col items-center gap-3">
-        <div
-          className="rounded-[26%] p-1 ring-1 ring-border"
-          onPointerEnter={() => hover && setHover(null)}
-        >
+        <div className="rounded-[26%]" onPointerEnter={() => hover && setHover(null)}>
           <ProfileAvatar
             profile={{
               id,
@@ -137,7 +133,6 @@ export function AvatarEditor({
           >
             {AVATAR_CATEGORIES.map((entry) => {
               const active = category === entry;
-              const count = galleryCategories().find((c) => c.id === entry)?.count ?? 0;
               return (
                 <button
                   key={entry}
@@ -150,12 +145,11 @@ export function AvatarEditor({
                   }}
                   className={`${categoryChip} ${
                     active
-                      ? "border-primary bg-primary/10 text-strong"
-                      : "border-border bg-card text-muted-foreground hover:bg-hover hover:text-foreground"
+                      ? "bg-selection text-strong"
+                      : "text-muted-foreground hover:bg-hover hover:text-foreground"
                   }`}
                 >
                   {t(`category_${entry}`)}
-                  <span className="ms-1 text-caption tabular-nums opacity-70">{count}</span>
                 </button>
               );
             })}
@@ -164,7 +158,7 @@ export function AvatarEditor({
           <div
             role="radiogroup"
             aria-label={t("choose")}
-            className="grid grid-cols-4 gap-2 sm:grid-cols-6"
+            className="grid grid-cols-4 gap-3 sm:grid-cols-6"
           >
             {tiles.map((item) => {
               const active = selected === item.id;
@@ -184,13 +178,13 @@ export function AvatarEditor({
                   onFocus={() => setHover(item.id)}
                   onBlur={() => setHover(null)}
                   className={cn(
-                    "relative aspect-square rounded-[26%] p-0.5 outline-none transition-transform focus-visible:outline-2 focus-visible:outline-ring",
+                    "relative aspect-square rounded-[26%] outline-none transition-transform focus-visible:outline-2 focus-visible:outline-ring",
                     active
                       ? "ring-2 ring-primary ring-offset-2 ring-offset-background"
                       : "hover:scale-[1.04]",
                   )}
                 >
-                  <AvatarArt id={item.id} className="size-full" />
+                  <AvatarArt id={item.id} className="size-full rounded-[26%]" />
                   {active && (
                     <span className="absolute -end-1 -top-1 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm">
                       <Check className="size-3" aria-hidden />
@@ -209,7 +203,7 @@ export function AvatarEditor({
                 setCategory(item.category);
                 onChange({ ...value, emoji: `@${item.id}`, photo: null });
               }}
-              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-border px-4 text-sm font-medium hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
+              className="inline-flex min-h-10 items-center gap-2 rounded-full bg-muted px-4 text-sm font-medium hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
             >
               <Shuffle className="size-4" aria-hidden />
               {t("surprise")}
@@ -263,7 +257,7 @@ export function AvatarEditor({
             <button
               type="button"
               onClick={() => input.current?.click()}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-4 text-sm font-medium hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-muted px-4 text-sm font-medium hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
             >
               <Camera className="size-4" aria-hidden />
               {value.photo ? t("changePhoto") : t("uploadPhoto")}

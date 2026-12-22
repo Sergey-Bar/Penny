@@ -1,5 +1,6 @@
 "use client";
 
+import { uiText } from "@/content/ui-text";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { ExternalLink } from "lucide-react";
@@ -22,7 +23,7 @@ export function AliyahTimelineCard() {
   if (loading) return null;
   if (!household.aliyahDate)
     return (
-      <section className="rounded-2xl border border-border/60 bg-card px-5 py-4">
+      <section className="rounded-3xl bg-card px-5 py-4">
         <h2 className="card-title">{t("title")}</h2>
         <p className="mt-1 text-footnote text-muted-foreground">
           {t("noDate")}{" "}
@@ -38,10 +39,7 @@ export function AliyahTimelineCard() {
       new Date(`${date}T12:00:00`),
     );
   return (
-    <section
-      aria-labelledby="aliyah-timeline"
-      className="rounded-2xl border border-border/60 bg-card px-5 py-4"
-    >
+    <section aria-labelledby="aliyah-timeline" className="rounded-3xl bg-card px-5 py-4">
       <h2 id="aliyah-timeline" className="card-title">
         {t("title")}
       </h2>
@@ -54,7 +52,7 @@ export function AliyahTimelineCard() {
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="font-medium">
-                  {locale === "en" ? item.label.en : item.label.he}
+                  {uiText(item.label, locale)}
                   {item.points != null && (
                     <span className="ms-2 text-footnote font-normal text-muted-foreground">
                       {t("points", { points: item.points })}

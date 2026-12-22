@@ -182,7 +182,7 @@ describe("TransactionsTable", () => {
     expect(container.querySelectorAll("[data-slot='skeleton']").length).toBeGreaterThan(0);
   });
 
-  it("renders weekly groups, status badges, split rows, foreign amounts and installments", async () => {
+  it("renders day groups, status badges, split rows, foreign amounts and installments", async () => {
     writeFetch();
     const rows = [
       makeTxn({
@@ -406,7 +406,7 @@ describe("TransactionsTable", () => {
     expect(onPageChange).toHaveBeenCalledWith(0);
   });
 
-  it("sorts from the header and the sort control", async () => {
+  it("sorts by field and flips the direction", async () => {
     const user = userEvent.setup();
     writeFetch();
     const onSortChange = vi.fn();
@@ -420,8 +420,8 @@ describe("TransactionsTable", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: "transactions.headerAmount" }));
-    expect(onSortChange).toHaveBeenCalledWith("charged_amount");
+    await user.click(screen.getByRole("button", { name: "transactions.sortDesc" }));
+    expect(onSortChange).toHaveBeenCalledWith("date");
 
     await user.selectOptions(screen.getByRole("combobox"), "description");
     expect(onSortChange).toHaveBeenCalledWith("description");
@@ -667,7 +667,10 @@ describe("TransactionsTable", () => {
       />,
     );
 
-    await user.selectOptions(screen.getAllByLabelText("tags.ownerLabel")[0]!, "m1");
+    // The owner is asked only of a picked row.
+    expect(screen.queryByLabelText("tags.ownerLabel")).not.toBeInTheDocument();
+    await user.click(screen.getByLabelText("transactions.selectRow"));
+    await user.selectOptions(screen.getByLabelText("tags.ownerLabel"), "m1");
     await waitFor(() =>
       expect(
         fetch.mock.calls.some(
@@ -688,7 +691,8 @@ describe("TransactionsTable", () => {
         members={members}
       />,
     );
-    await user.selectOptions(screen.getAllByLabelText("tags.ownerLabel")[0]!, "m2");
+    await user.click(screen.getByLabelText("transactions.selectRow"));
+    await user.selectOptions(screen.getByLabelText("tags.ownerLabel"), "m2");
     await waitFor(() =>
       expect(
         failFetch.mock.calls.some(

@@ -369,7 +369,7 @@ function ProviderSheet({
         )}
       </div>
 
-      <div className="flex justify-end gap-2 border-t border-border/40 p-4">
+      <div className="flex flex-wrap justify-end gap-2 border-t border-border/40 p-4">
         {active && (
           <Button
             variant="ghost"
