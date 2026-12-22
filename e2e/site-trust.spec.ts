@@ -553,6 +553,14 @@ test("offers page: the pension tab is accessible, and a phone unfolds a long com
   const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(axe.violations).toEqual([]);
 
+  await page.locator("#ot-4").click();
+  await expect(page.locator("#op-4")).toBeVisible();
+  // axe must not sample the previous tab in mid-fade.
+  await expect(page.locator("#ot-3")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  expect(
+    (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+  ).toEqual([]);
+
   await page.locator("#ot-0").click();
   const table = page.locator("#op-0 .ox-table").last();
   const rows = table.locator("tbody tr");

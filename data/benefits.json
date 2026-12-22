@@ -428,6 +428,77 @@
         "estimatedValue": 0
       },
       "sortValue": 10
+    },
+    {
+      "id": "wise-transfer",
+      "category": "everyday",
+      "partner": "Wise",
+      "eligibility": {
+        "newCustomerOnly": true,
+        "minDeposit": null,
+        "minMonthlyTransfer": null,
+        "minActivityDays": null,
+        "requiresCode": null,
+        "earlyClosurePenalty": false
+      },
+      "ctaUrl": "https://wise.com/invite/diw/sergeyb932",
+      "termsUrl": "https://wise.com/il/",
+      "sourceUrl": "https://wise.com/il/",
+      "validFrom": "2026-12-22",
+      "validUntil": null,
+      "lastVerified": "2026-12-22",
+      "affiliate": true,
+      "compensation": null,
+      "disclosure": {
+        "he": "קישור שותפים: אם תירשמו דרכו ותבצעו עסקאות בסכום כולל של יותר מ-₪880, נקבל מ-Wise ₪45. על עסק שמצטרף ומעביר יותר מ-₪10,000 במטבע זר נקבל ₪225. זו לא המלצה ולא ייעוץ פיננסי.",
+        "en": "Affiliate link: if you sign up through it and make transactions totalling over ₪880, we get ₪45 from Wise. For a business that joins and moves over ₪10,000 in another currency we get ₪225. This is not a recommendation or financial advice.",
+        "ru": "Партнёрская ссылка: если вы зарегистрируетесь по ней и совершите операции на сумму более 880 ₪, мы получим от Wise 45 ₪. За компанию, которая присоединится и проведёт более 10 000 ₪ в другой валюте, мы получим 225 ₪. Это не рекомендация и не финансовый совет."
+      },
+      "translations": {
+        "he": {
+          "title": "Wise",
+          "summary": "העברת כסף לחו״ל בשער אמצע השוק, עם עמלה שמוצגת מראש. מי שנרשם דרך הקישור מקבל העברה אחת במטבע אחר, עד ₪2,200, בלי עמלה.",
+          "valueLabel": "העברה בלי עמלה",
+          "steps": [
+            "נרשמים ל-Wise דרך הקישור.",
+            "מאמתים זהות עם תעודה ישראלית בתוקף.",
+            "שולחים עד ₪2,200 במטבע אחר בלי עמלה."
+          ],
+          "terms": "ההטבה ללקוחות חדשים שנרשמים דרך ההזמנה: העברה אחת במטבע אחר, עד ₪2,200, בלי עמלה. כדי לשלוח שקלים צריך תעודת זהות, דרכון או רישיון נהיגה ישראליים. בהעברות אחרות העמלה תלויה במטבע ובסכום.",
+          "eligibilityNote": "ללקוחות חדשים בלבד. לפני שמאשרים, בדקו במסך ההעברה שהעמלה ירדה."
+        },
+        "en": {
+          "title": "Wise",
+          "summary": "Send money abroad at the mid-market rate, with the fee shown up front. People who sign up through the link get one fee-free transfer into another currency, up to ₪2,200.",
+          "valueLabel": "Fee-free transfer",
+          "steps": [
+            "Sign up to Wise through the link.",
+            "Verify your identity with a valid Israeli document.",
+            "Send up to ₪2,200 into another currency with no fee."
+          ],
+          "terms": "The offer is for new customers who sign up through the invitation: one transfer into another currency, up to ₪2,200, with no fee. Sending shekels requires an Israeli ID card, passport or driving licence. On other transfers the fee depends on the currency and the amount.",
+          "eligibilityNote": "New customers only. Before you confirm, check on the transfer screen that the fee was removed."
+        },
+        "ru": {
+          "title": "Wise",
+          "summary": "Переводы за границу по среднерыночному курсу, комиссия показана заранее. Тот, кто зарегистрируется по ссылке, получает один перевод в другой валюте без комиссии, до 2 200 ₪.",
+          "valueLabel": "Перевод без комиссии",
+          "steps": [
+            "Зарегистрируйтесь в Wise по ссылке.",
+            "Подтвердите личность действующим израильским документом.",
+            "Отправьте до 2 200 ₪ в другой валюте без комиссии."
+          ],
+          "terms": "Предложение для новых клиентов, которые регистрируются по приглашению: один перевод в другой валюте, до 2 200 ₪, без комиссии. Чтобы отправлять шекели, нужны израильское удостоверение личности, паспорт или водительские права. В других переводах комиссия зависит от валюты и суммы.",
+          "eligibilityNote": "Только для новых клиентов. Перед подтверждением проверьте на экране перевода, что комиссия снята."
+        }
+      },
+      "match": {
+        "opportunityTypes": ["referral"],
+        "categories": ["everyday"],
+        "maxSaving": 0,
+        "estimatedValue": 0
+      },
+      "sortValue": 60
     }
   ]
 }

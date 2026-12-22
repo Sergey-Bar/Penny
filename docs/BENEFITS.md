@@ -84,8 +84,8 @@ Rules enforced by `parseBenefitCatalog`:
 - an expired offer is hidden, not deleted; an offer whose `validFrom` is still in the future is not
   shown yet. An offer not verified for 90 days is stale and is hidden from For you.
 
-The app currently ships six offers: one bank, three trading accounts, one cash-flow/everyday subscription and
-one featured everyday referral offer (COVER). Russian is in the catalogue for the offer copy; the app interface
+The app currently ships seven offers: one bank, three trading accounts, one cash-flow/everyday subscription,
+one featured everyday referral offer (COVER) and one everyday money-transfer offer (Wise, not matched into For you). Russian is in the catalogue for the offer copy; the app interface
 remains Hebrew and English.
 
 A featured offer (`featured: true`) is shown in a "New offer" block under the disclosure and

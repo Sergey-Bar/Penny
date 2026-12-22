@@ -92,6 +92,10 @@ describe("website catalog sync", () => {
       expect(tiles, `${lang} tile opens the pension tab`).toMatch(
         /data-tab-target="ot-3"[\s\S]*?assets\/logos\/cover\.co\.il\.png[\s\S]*?COVER/,
       );
+      expect(tiles, `${lang} Wise tile opens the transfers tab`).toMatch(
+        /data-tab-target="ot-4"[\s\S]*?Wise/,
+      );
+      expect(html, `${lang} transfers tab`).toContain('data-tab-hash="transfers"');
       expect(html, `${lang} pension tab`).toContain('data-tab-hash="pension"');
       const panel = html.slice(html.indexOf('id="op-3"'), html.indexOf('class="ox-sources"'));
       expect(panel, `${lang} card in the pension tab`).toContain(`href="${cover!.ctaUrl}"`);

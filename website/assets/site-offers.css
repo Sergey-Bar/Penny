@@ -302,13 +302,20 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 .ox-copy:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 @media (max-width: 640px) { .ox-acts .btn { inline-size: 100%; } }
 
-/* Three trading offers side by side; six offer tiles in the hero, three to a row (two on phones). */
+/* Three trading offers side by side; seven offer tiles in the hero, four and then three (two to a row on phones, the last one full width). */
 .ox-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.ox-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ox-tiles { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.ox-tiles li { grid-column: span 3; }
+.ox-tiles li:nth-child(n + 5) { grid-column: span 4; }
 @media (max-width: 1100px) { .ox-trio { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 960px) { .ox-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 960px) {
+  .ox-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ox-tiles li:nth-child(n) { grid-column: auto; }
+  .ox-tiles li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+.ox-tabs { grid-template-columns: repeat(5, auto); }
 
-@media (max-width: 350px) { .ox-tabs [role="tab"] { padding-inline: 4px; font-size: 12px; } } /* four tabs on the narrowest phones */
+@media (max-width: 400px) { .ox-tabs { gap: 0; } .ox-tabs [role="tab"] { padding-inline: 4px; font-size: 12px; } .ox-tiles b { font-size: 20px; overflow-wrap: anywhere; } } /* five tabs on the narrowest phones */
 
 /* ---------- the disclosure on the COVER card ---------- */
 .ox-offer-disclosure { margin: 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; line-height: 1.5; }
