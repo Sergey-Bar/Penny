@@ -137,6 +137,18 @@ describe("pension liquidity", () => {
         "2026-12-08",
       ),
     ).toMatchObject({ state: "conditionally_liquid", date: "2030-01-01" });
+    expect(
+      pensionLiquidity(
+        fund({ type: "study_fund", joinDate: "2024-02-29", liquidityDate: null }),
+        "2026-12-08",
+      ),
+    ).toMatchObject({ state: "conditionally_liquid", date: "2030-02-28" });
+    expect(
+      pensionLiquidity(
+        fund({ type: "study_fund", joinDate: "2026-02-30", liquidityDate: null }),
+        "2026-12-08",
+      ),
+    ).toMatchObject({ state: "locked", date: null, reason: "noJoinDate" });
     expect(pensionLiquidity(fund({ liquidityDate: "2026-01-01" }), "2026-12-08")).toMatchObject({
       state: "liquid",
       reason: "liquidityDateReached",

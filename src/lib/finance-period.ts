@@ -112,7 +112,7 @@ export function resolvePeriod(input: ResolvePeriodInput = {}): ResolvedPeriod {
   const to = isISODate(input.to) ? input.to : null;
 
   if (basis === "budget") {
-    const range = budgetPeriodRange(input.monthStartDay ?? 1, from ?? nowIso);
+    const range = budgetPeriodRange(input.monthStartDay ?? 1, from ?? to ?? nowIso);
     return { ...range, basis, label: monthName(range.from) };
   }
 

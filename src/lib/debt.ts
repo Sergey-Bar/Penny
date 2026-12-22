@@ -184,7 +184,7 @@ export function installmentPlan(input: {
     principal: round2(principal),
     monthly: payment,
     total,
-    markup: principal > 0 ? round2(((total - principal) / principal) * 100) / 100 : 0,
+    markup: principal > 0 ? round2(((total - principal) / principal) * 100) : 0,
   };
 }
 
