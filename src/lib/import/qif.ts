@@ -2,9 +2,17 @@
  * QIF (Quicken / MS Money) is a line-oriented format: a record starts with a two-character code.
  * D dates are DD/MM/YYYY or MM/DD/YYYY depending on the source locale. The whole file decides the
  * order (a value above 12 proves it), then the robust parser accepts one- or two-digit parts.
+ * Quicken writes years from 2000 on after an apostrophe and pads one-digit parts with a space
+ * ("12/31'24", "1/ 5'25"), so those are read as plain "/" dates.
  */
 import { detectImportDateOrder } from "./detect";
 import { parseImportDateRobust } from "./normalize";
+
+const qifDate = (value: string) =>
+  value
+    .trim()
+    .replace(/([./'-])\s+/g, "$1")
+    .replace(/'/g, "/");
 
 export interface QifTransaction {
   date: string;
@@ -36,7 +44,7 @@ export function parseQif(content: string): QifTransaction[] {
     lines
       .map((line) => line.trim())
       .filter((line) => line[0] === "D")
-      .map((line) => line.slice(1).trim()),
+      .map((line) => qifDate(line.slice(1))),
   );
   for (const rawLine of lines) {
     const line = rawLine.trim();
@@ -48,7 +56,7 @@ export function parseQif(content: string): QifTransaction[] {
     const code = line[0];
     const value = line.slice(1).trim();
     if (code === "D") {
-      const date = parseImportDateRobust(value, { order: dateOrder });
+      const date = parseImportDateRobust(qifDate(value), { order: dateOrder });
       if (!current) current = {};
       if (date) current.date = date;
     } else if (code === "T") {
