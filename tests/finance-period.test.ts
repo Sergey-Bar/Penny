@@ -3,7 +3,9 @@ import {
   budgetMonthByKey,
   budgetMonthRange,
   budgetPeriodRange,
+  budgetSchedulePeriod,
   calendarMonthRange,
+  normalizeBudgetSchedule,
   carryAmount,
   daysLeft,
   effectiveBudget,
@@ -202,5 +204,67 @@ describe("resolvePeriod", () => {
     expect(isISODate("2026-02-29")).toBe(false);
     expect(isISODate("2024-02-29")).toBe(true);
     expect(isISODate("2026-2-1")).toBe(false);
+  });
+});
+
+describe("budgetSchedulePeriod semi-monthly", () => {
+  const schedule = (anchorDay: number) =>
+    normalizeBudgetSchedule({ kind: "semimonthly", anchorDay }, 1);
+
+  it("aligns both halves to an anchor in the middle of the month", () => {
+    const s = schedule(15);
+    expect(budgetSchedulePeriod(s, "2026-05-10")).toEqual({
+      key: "S:2026-04-B",
+      from: "2026-04-29",
+      to: "2026-05-14",
+    });
+    expect(budgetSchedulePeriod(s, "2026-05-15")).toEqual({
+      key: "S:2026-05-A",
+      from: "2026-05-15",
+      to: "2026-05-28",
+    });
+    expect(budgetSchedulePeriod(s, "2026-05-29")).toEqual({
+      key: "S:2026-05-B",
+      from: "2026-05-29",
+      to: "2026-06-14",
+    });
+  });
+
+  it("covers short months and lets the first half spill into the next month", () => {
+    const s15 = schedule(15);
+    expect(budgetSchedulePeriod(s15, "2026-02-28")).toEqual({
+      key: "S:2026-02-A",
+      from: "2026-02-15",
+      to: "2026-02-28",
+    });
+    expect(budgetSchedulePeriod(s15, "2026-03-01")).toEqual({
+      key: "S:2026-02-B",
+      from: "2026-03-01",
+      to: "2026-03-14",
+    });
+    const s20 = schedule(20);
+    expect(budgetSchedulePeriod(s20, "2026-06-01")).toEqual({
+      key: "S:2026-05-A",
+      from: "2026-05-20",
+      to: "2026-06-02",
+    });
+    expect(budgetSchedulePeriod(s20, "2026-06-03")).toEqual({
+      key: "S:2026-05-B",
+      from: "2026-06-03",
+      to: "2026-06-19",
+    });
+    expect(budgetSchedulePeriod(s20, "2026-06-20")).toEqual({
+      key: "S:2026-06-A",
+      from: "2026-06-20",
+      to: "2026-07-03",
+    });
+  });
+
+  it("shifts by whole periods in both directions", () => {
+    const s = schedule(15);
+    expect(budgetSchedulePeriod(s, "2026-05-20", 1).key).toBe("S:2026-05-B");
+    expect(budgetSchedulePeriod(s, "2026-05-20", -1).key).toBe("S:2026-04-B");
+    expect(budgetSchedulePeriod(s, "2026-01-05").key).toBe("S:2025-12-B");
+    expect(budgetSchedulePeriod(s, "2026-01-05", -1).key).toBe("S:2025-12-A");
   });
 });
