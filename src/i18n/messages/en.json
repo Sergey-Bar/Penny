@@ -9554,7 +9554,8 @@
     "settingsPrivacy": "App lock, usage count and update checks",
     "community": "Community",
     "communityTelegram": "Telegram",
-    "communityDiscord": "Discord"
+    "communityDiscord": "Discord",
+    "audit": "Audit history"
   },
   "v3SetupWizard": {
     "title": "Set up Penny",
@@ -9981,5 +9982,27 @@
     "retry": "Retry",
     "diagnostics": "Download diagnostics",
     "diagnosticsHint": "Diagnostics contain schema, migration, role and sync counts only — no names, amounts, tokens or connection strings."
+  },
+  "v3Audit": {
+    "title": "Audit history",
+    "subtitle": "Who changed what: approvals, drafts, exports, AI actions and settings, newest first. Only household admins can open it.",
+    "setup": "Connect PostgreSQL to view the audit history.",
+    "forbiddenTitle": "Admins only",
+    "forbiddenHint": "Ask a household admin to open the audit history.",
+    "filterLabel": "Action",
+    "filterAll": "All actions",
+    "filterData": "Data and export",
+    "filterMcp": "MCP",
+    "filterAi": "AI (Pip)",
+    "filterSettings": "Settings",
+    "loading": "Loading the audit history…",
+    "error": "Could not load the audit history.",
+    "retry": "Try again",
+    "empty": "No matching actions yet.",
+    "actor": "Actor",
+    "entity": "Entity",
+    "details": "Details",
+    "loadMore": "Load older actions",
+    "loadingMore": "Loading…"
   }
 }

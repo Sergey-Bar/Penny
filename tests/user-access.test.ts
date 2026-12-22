@@ -84,6 +84,8 @@ it("viewers cannot mutate financial data and editors cannot reach admin routes",
   expect(allowedMemberRoute("/api/v3/data/export", "GET", "editor")).toBe(false);
   expect(allowedMemberRoute("/api/v3/data/wipe", "POST", "editor")).toBe(false);
   expect(allowedMemberRoute("/api/v3/diagnostics", "GET", "editor")).toBe(false);
+  expect(allowedMemberRoute("/api/v3/audit", "GET", "editor")).toBe(false);
+  expect(allowedMemberRoute("/api/v3/audit", "GET", "viewer")).toBe(false);
   expect(allowedMemberRoute("/api/v3/devices", "POST", "editor")).toBe(false);
   expect(allowedMemberRoute("/api/v3/devices/7", "DELETE", "editor")).toBe(false);
   expect(allowedMemberRoute("/api/v3/push/test", "POST", "editor")).toBe(false);
