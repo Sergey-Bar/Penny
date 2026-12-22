@@ -95,7 +95,7 @@
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-3.0.0</link>
       <guid isPermaLink="false">penny-3.0.0-ru</guid>
       <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 3.0 — новый движок данных, устанавливаемое веб-приложение, зашифрованная синхронизация устройств и push-уведомления в браузере, а также более глубокое планирование домохозяйства.</description>
+      <description>Penny 3.0 — новый движок данных, PWA, зашифрованная синхронизация устройств и push-уведомления.</description>
     </item>
     <item>
       <title>Что нового: Penny 2.2.0</title>
@@ -116,14 +116,14 @@
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-2.0.0</link>
       <guid isPermaLink="false">penny-2.0.0-ru</guid>
       <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Penny 2.0 сводит цифры, приватность и план вместе: один главный экран и одна навигация, налоговый центр, пенсия, долги, жильё и выход на пенсию, расширенное домохозяйство и все валюты.</description>
+      <description>Penny 2.0 сводит цифры, приватность и план: один главный экран, налоги, пенсия, долги, жильё и все валюты.</description>
     </item>
     <item>
       <title>Что нового: Penny 1.4.0</title>
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-1.4.0</link>
       <guid isPermaLink="false">penny-1.4.0-ru</guid>
       <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Вкладка льгот: небольшой каталог одобренных предложений партнёров с локальным подбором по данным и без передачи данных партнёрам.</description>
+      <description>Вкладка льгот: каталог предложений партнёров с локальным подбором и без передачи данных партнёрам.</description>
     </item>
     <item>
       <title>Что нового: Penny 1.3.0</title>
@@ -179,7 +179,7 @@
       <link>https://sergey-bar.github.io/Penny/ru/whats-new.html#v-0.8.0</link>
       <guid isPermaLink="false">penny-0.8.0-ru</guid>
       <pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Autopilot: месяц без усилий, проактивный тренер, деловой режим и Telegram как второй интерфейс.</description>
+      <description>Autopilot: проактивный тренер, деловой режим и Telegram как второй интерфейс.</description>
     </item>
     <item>
       <title>Что нового: Penny 0.7.0</title>
