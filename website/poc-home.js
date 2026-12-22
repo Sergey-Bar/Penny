@@ -689,7 +689,7 @@ async function initDownload(dialog) {
       if (rows[0] !== row) row.parentNode.insertBefore(row, rows[0]);
     }
   }
-  // The file for this machine becomes the large card: what it is, its version, arch and (once GitHub answers) size.
+  // The file for this machine becomes the large card: what it is, its version, arch and size.
   row.classList.add("is-recommended");
   const name = row.querySelector("b").firstChild.textContent.trim();
   // site.js fills the version label and the file links from the latest release, so read them when the sheet opens.
@@ -703,7 +703,7 @@ async function initDownload(dialog) {
   copy.append(meta);
   row.append(Object.assign(document.createElement("span"), { className: "download-cta", textContent: he ? `הורדה ל-${name}` : `Download for ${name}` }));
   row.nextElementSibling?.before(Object.assign(document.createElement("p"), { className: "download-others", textContent: he ? "מערכות אחרות" : "Other systems" }));
-  // The size asks GitHub, so only once the sheet is first opened: a visit that never opens it makes no call.
+  // The size is read once the sheet is first opened.
   onOpen = async () => {
     sized.disconnect();
     onOpen = null;
@@ -715,19 +715,15 @@ async function initDownload(dialog) {
   if (dialog.open) onOpen();
 }
 
-/** The size of one file of a release, from GitHub, cached for the visit. null when GitHub cannot say: no size beats a wrong one. */
+/** The size of one file of the latest release, from the build's snapshot. null when it cannot say: no size beats a wrong one. */
 async function releaseSize(tag, file) {
   if (!tag || !file) return null;
-  const key = `penny-release-${tag}`;
   try {
-    let assets = JSON.parse(sessionStorage.getItem(key) || "null");
-    if (!assets) {
-      const r = await fetch(`https://api.github.com/repos/Sergey-Bar/Penny/releases/tags/${encodeURIComponent(tag)}`, { headers: { Accept: "application/vnd.github+json" } });
-      if (!r.ok) return null;
-      assets = Object.fromEntries((await r.json()).assets.map((a) => [a.name, a.size]));
-      sessionStorage.setItem(key, JSON.stringify(assets));
-    }
-    return assets[file] ?? null;
+    const r = await fetch(new URL("assets/github.json", import.meta.url));
+    if (!r.ok) return null;
+    const { latest } = await r.json();
+    if (latest.tag_name !== tag) return null;
+    return latest.assets.find((a) => a.name === file)?.size ?? null;
   } catch {
     return null;
   }

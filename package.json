@@ -1,6 +1,6 @@
 {
   "name": "penny",
-  "version": "4.0.0-rc.1",
+  "version": "4.0.0-rc.2",
   "engines": {
     "node": ">=22"
   },
@@ -48,6 +48,7 @@
     "docs:openapi": "node scripts/generate-openapi.mjs",
     "metrics:downloads": "node scripts/metrics/release-downloads.mjs",
     "metrics:usage": "node scripts/metrics/fetch-usage.mjs",
+    "site:github": "node scripts/site/fetch-github.mjs",
     "check:openapi": "node scripts/generate-openapi.mjs --check",
     "check:openapi:break": "node scripts/check-openapi-break.mjs",
     "check:deps": "node scripts/qa/check-deps.mjs",
@@ -57,6 +58,13 @@
     "check:scraper-isolation": "node scripts/qa/check-scraper-isolation.mjs",
     "check:import-corpus": "node scripts/qa/check-import-corpus.mjs",
     "check:source-registry": "node scripts/qa/check-source-registry.mjs",
+    "check:mcp-parity": "node scripts/qa/check-mcp-parity.mjs",
+    "check:provider-contracts": "node scripts/qa/check-provider-contracts.mjs",
+    "check:money-paths": "node scripts/qa/check-money-paths.mjs",
+    "check:family-isolation": "node scripts/qa/check-family-isolation.mjs",
+    "check:backup-restore": "node scripts/qa/check-backup-restore.mjs",
+    "check:localization": "node scripts/qa/check-localization.mjs",
+    "check:nav": "node scripts/qa/check-nav.mjs",
     "docs:schema": "node scripts/qa/schema-doc.mjs --write",
     "check:schema-docs": "node scripts/qa/schema-doc.mjs",
     "check:external-evidence": "node scripts/qa/check-external-evidence.mjs",
@@ -147,7 +155,7 @@
     "check:bundle": "node scripts/qa/check-bundle.mjs",
     "typegen": "next typegen",
     "typecheck": "tsc --noEmit",
-    "qa:all": "npm run typegen && npm run typecheck && npm run lint && npm run format:check && npm run check:encoding && npm run check:tokens && npm run check:release && npm run check:roadmap-sync && npm run knip && npm run check:deps && npm run check:assets && npm run check:repo && npm run check:architecture && npm run check:legacy-port && npm run check:backend-hygiene && npm run check:complexity && npm run check:duplication && npm run check:calculators && npm run check:credential-ownership && npm run check:bookkeeping && npm run check:ai-providers && npm run check:scraper-isolation && npm run check:import-corpus && npm run check:source-registry && npm run check:openapi && npm run check:test-focus && npm run security:gate && npm run check:data-integrity && npm run check:evidence && npm run check:external-evidence && npm run check:data-completeness && npm run check:export-wipe && npm run check:source-freshness && npm run check:docs && npm run check:docs-parity && npm run check:seo && npm run check:schema-docs && npm run check:accepted-risks && npm run test:coverage && npm run test:coverage:components",
+    "qa:all": "npm run typegen && npm run typecheck && npm run lint && npm run format:check && npm run check:encoding && npm run check:tokens && npm run check:release && npm run check:roadmap-sync && npm run knip && npm run check:deps && npm run check:assets && npm run check:repo && npm run check:architecture && npm run check:legacy-port && npm run check:backend-hygiene && npm run check:complexity && npm run check:duplication && npm run check:calculators && npm run check:credential-ownership && npm run check:bookkeeping && npm run check:ai-providers && npm run check:scraper-isolation && npm run check:import-corpus && npm run check:source-registry && npm run check:nav && npm run check:mcp-parity && npm run check:provider-contracts && npm run check:money-paths && npm run check:family-isolation && npm run check:backup-restore && npm run check:localization && npm run check:openapi && npm run check:test-focus && npm run security:gate && npm run check:data-integrity && npm run check:evidence && npm run check:external-evidence && npm run check:data-completeness && npm run check:export-wipe && npm run check:source-freshness && npm run check:docs && npm run check:docs-parity && npm run check:seo && npm run check:schema-docs && npm run check:accepted-risks && npm run test:coverage && npm run test:coverage:components",
     "qa:full": "npm run qa:all && npm run e2e:full && npm run test:load && npm run check:perf",
     "knip": "knip",
     "mcp": "node scripts/mcp.mjs",

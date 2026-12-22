@@ -106,7 +106,7 @@ Pip has two layers. The companion keeps its mood and care list. The assistant an
 - **Backup and restore:** automatic backups, a backup before every schema change, restore from file, full data export, and a full wipe.
 - **App lock** with a passphrase or PIN, and separate **workspaces** with multi-user access.
 - **Desktop app** (Electron) for Windows and macOS with self-updates on Windows, or an **OS service** that starts with the computer, with a friendly local address.
-- **MCP server** so an AI agent can read the household's numbers: [mcp.md](mcp.md).
+- **MCP server** so an AI agent can read the household's numbers (read-only by default; draft writes are opt-in and need approval): [mcp.md](mcp.md).
 
 ## Supported institutions
 

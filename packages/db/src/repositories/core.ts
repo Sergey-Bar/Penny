@@ -567,6 +567,25 @@ export async function setTransactionReviewed(
     return true;
   });
 }
+/**
+ * Transactions marked `needs_review` that are still live (not deleted, not excluded). The Today
+ * home uses this for the "what needs a decision" card.
+ */
+export async function countTransactionsNeedingReview(
+  client: SqlClient,
+  workspaceId: string,
+): Promise<number> {
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const row = await tx.get<{ n: string }>(
+      `SELECT COUNT(*)::text AS n FROM transactions
+        WHERE workspace_id = $1 AND needs_review = true
+          AND deleted_at IS NULL AND NOT is_excluded`,
+      [workspaceId],
+    );
+    return Number(row?.n ?? 0);
+  });
+}
+
 export interface AccountRow {
   id: number;
   number: string;

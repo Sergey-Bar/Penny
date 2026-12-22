@@ -51,7 +51,7 @@ describe("provider beta policy", () => {
 describe("aggregator registry", () => {
   it("holds every connector that 1.0 adds and marks them beta", () => {
     const ids = AGGREGATOR_REGISTRY.map((provider) => provider.id);
-    for (const id of ["financy", "moneytor", "shavve", "paypal", "ibkr", "crypto"]) {
+    for (const id of ["financy", "moneytor", "riseup", "shavve", "paypal", "ibkr", "crypto"]) {
       expect(ids).toContain(id);
       expect(availableAggregators().find((provider) => provider.id === id)?.beta).toBe(true);
     }

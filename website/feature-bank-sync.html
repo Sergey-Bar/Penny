@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <title>סנכרון בנקים וכרטיסים — יכולת · Penny</title>
-<meta name="description" content="סנכרון אוטומטי של 18 בנקים וחברות אשראי בישראל, כל יום, עם סיסמאות שמוצפנות על המחשב שלכם. גם בנקאות פתוחה, קוד חד-פעמי והגנה מכפילויות.">
+<meta name="description" content="סנכרון אוטומטי של 18 בנקים וחברות אשראי בישראל, כל יום, עם סיסמאות שמוצפנות על המחשב שלכם.">
 <meta property="og:title" content="סנכרון בנקים וכרטיסים — יכולת · Penny">
-<meta property="og:description" content="סנכרון אוטומטי של 18 בנקים וחברות אשראי בישראל, כל יום, עם סיסמאות שמוצפנות על המחשב שלכם. גם בנקאות פתוחה, קוד חד-פעמי והגנה מכפילויות.">
+<meta property="og:description" content="סנכרון אוטומטי של 18 בנקים וחברות אשראי בישראל, כל יום, עם סיסמאות שמוצפנות על המחשב שלכם.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2315141a'/%3E%3Crect x='10' y='11' width='4' height='10' rx='2' fill='white'/%3E%3Crect x='18' y='11' width='4' height='10' rx='2' fill='white'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/rubik-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -17,7 +17,7 @@
 <script src="lang.js?v=2"></script>
 <link rel="preload" as="image" href="demo/he/accounts.webp" imagesrcset="demo/he/accounts.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: light)">
 <link rel="stylesheet" href="assets/site.bundle.css?v=e69a661c">
-<link rel="stylesheet" href="assets/site.features.css?v=276023bf">
+<link rel="stylesheet" href="assets/site.features.css?v=b12093a2">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/feature-bank-sync.html">
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/feature-bank-sync.html">
@@ -33,11 +33,11 @@
 <meta property="og:image:alt" content="Penny: כל הכסף של הבית, במחשב שלכם">
 <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="סנכרון בנקים וכרטיסים — יכולת · Penny">
-    <meta name="twitter:description" content="סנכרון אוטומטי של 18 בנקים וחברות אשראי בישראל, כל יום, עם סיסמאות שמוצפנות על המחשב שלכם. גם בנקאות פתוחה, קוד חד-פעמי והגנה מכפילויות.">
+    <meta name="twitter:description" content="סנכרון אוטומטי של 18 בנקים וחברות אשראי בישראל, כל יום, עם סיסמאות שמוצפנות על המחשב שלכם.">
     <meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-he.jpg">
     <meta name="twitter:image:alt" content="סנכרון בנקים וכרטיסים — יכולת">
 <link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/feature-bank-sync.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-bank-sync.html","mainEntity":[{"@type":"Question","name":"אילו בנקים וכרטיסים נתמכים?","acceptedAnswer":{"@type":"Answer","text":"הפועלים, לאומי, דיסקונט, מזרחי טפחות, הבינלאומי, מרכנתיל, אוצר החייל, איגוד, מסד, יהב, פאגי, וואן זירו, ביחד בשבילך ובהצדעה, וכרטיסי ישראכרט, מקס, כאל ואמריקן אקספרס."}},{"@type":"Question","name":"הבנק שלי לא ברשימה. מה עושים?","acceptedAnswer":{"@type":"Answer","text":"מייבאים את קובצי התנועות שלו: CSV, Excel או הדבקה של טבלה. כך עובד הייבוא."}},{"@type":"Question","name":"זה בטוח לתת לאפליקציה את הסיסמה לבנק?","acceptedAnswer":{"@type":"Answer","text":"הסיסמה נשמרת רק על המחשב שלכם, מוצפנת ב-AES-256-GCM, ונשלחת רק לאתר של הבנק עצמו בזמן הסנכרון. אין שרת שלנו שהיא עוברת דרכו, והקוד פתוח לבדיקה."}},{"@type":"Question","name":"כל כמה זמן החשבונות מתעדכנים?","acceptedAnswer":{"@type":"Answer","text":"פעם ביום לפי לוח זמנים, ובכל רגע שמבקשים סנכרון ידני. המחשב צריך להיות דולק."}},{"@type":"Question","name":"הבנק דורש קוד בכל סנכרון?","acceptedAnswer":{"@type":"Answer","text":"אחרי אימות ראשון נשמר אסימון, ולרוב אין צורך בקוד חדש. אם האסימון פג, הבנק יבקש שוב."}},{"@type":"Question","name":"אפשר לסנכרן בלי סיסמה?","acceptedAnswer":{"@type":"Answer","text":"כן, במסלול בנקאות פתוחה, כשהוא זמין ומאושר אצל הבנק."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"פיצ'רים","item":"https://sergey-bar.github.io/Penny/features.html"},{"@type":"ListItem","position":2,"name":"סנכרון בנקים וכרטיסים","item":"https://sergey-bar.github.io/Penny/feature-bank-sync.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"FAQPage","inLanguage":"he","url":"https://sergey-bar.github.io/Penny/feature-bank-sync.html","mainEntity":[{"@type":"Question","name":"אילו בנקים וכרטיסים נתמכים?","acceptedAnswer":{"@type":"Answer","text":"הפועלים, לאומי, דיסקונט, מזרחי טפחות, הבינלאומי, מרכנתיל, אוצר החייל, איגוד, מסד, יהב, פאגי, וואן זירו, ביחד בשבילך ובהצדעה, וכרטיסי ישראכרט, מקס, כאל ואמריקן אקספרס."}},{"@type":"Question","name":"אפשר לקרוא תנועות מ-RiseUp?","acceptedAnswer":{"@type":"Answer","text":"כן, עם Personal Access Token שיצרתם ב-RiseUp בהרשאת budget:read. הקריאה היא בקריאה בלבד והאסימון תקף 30 יום. זו אינה שותפות או אישור מטעם RiseUp."}},{"@type":"Question","name":"הבנק שלי לא ברשימה. מה עושים?","acceptedAnswer":{"@type":"Answer","text":"מייבאים את קובצי התנועות שלו: CSV, Excel או הדבקה של טבלה. כך עובד הייבוא."}},{"@type":"Question","name":"זה בטוח לתת לאפליקציה את הסיסמה לבנק?","acceptedAnswer":{"@type":"Answer","text":"הסיסמה נשמרת רק על המחשב שלכם, מוצפנת ב-AES-256-GCM, ונשלחת רק לאתר של הבנק עצמו בזמן הסנכרון. אין שרת שלנו שהיא עוברת דרכו, והקוד פתוח לבדיקה."}},{"@type":"Question","name":"כל כמה זמן החשבונות מתעדכנים?","acceptedAnswer":{"@type":"Answer","text":"פעם ביום לפי לוח זמנים, ובכל רגע שמבקשים סנכרון ידני. המחשב צריך להיות דולק."}},{"@type":"Question","name":"הבנק דורש קוד בכל סנכרון?","acceptedAnswer":{"@type":"Answer","text":"אחרי אימות ראשון נשמר אסימון, ולרוב אין צורך בקוד חדש. אם האסימון פג, הבנק יבקש שוב."}},{"@type":"Question","name":"אפשר לסנכרן בלי סיסמה?","acceptedAnswer":{"@type":"Answer","text":"כן, במסלול בנקאות פתוחה, כשהוא זמין ומאושר אצל הבנק."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"פיצ'רים","item":"https://sergey-bar.github.io/Penny/features.html"},{"@type":"ListItem","position":2,"name":"סנכרון בנקים וכרטיסים","item":"https://sergey-bar.github.io/Penny/feature-bank-sync.html"}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -128,6 +128,11 @@
         </div>
         <div class="card">
           <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></div>
+          <h2>RiseUp דרך ה-MCP/API הרשמי</h2>
+          <p>אפשר לקרוא תנועות מ-RiseUp עם Personal Access Token שיצרתם בחשבון RiseUp, בקריאה בלבד. האסימון תקף 30 יום, נשמר מוצפן במחשב שלכם, ואינו משותף עם סוכן AI. זו אינה שותפות או אישור מטעם RiseUp.</p>
+        </div>
+        <div class="card">
+          <div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></div>
           <h2>שום דבר לא נספר פעמיים</h2>
           <p>תנועה שמגיעה גם מסנכרון וגם מקובץ נשמרת פעם אחת. הכללים שלכם קובעים קטגוריה, תגיות ובעלים בכל סנכרון, כך שהתנועות נכנסות כבר מסודרות.</p>
         </div>
@@ -164,6 +169,7 @@
       <h2>שאלות ותשובות</h2>
       <div class="faq">
         <details><summary>אילו בנקים וכרטיסים נתמכים?</summary><p>הפועלים, לאומי, דיסקונט, מזרחי טפחות, הבינלאומי, מרכנתיל, אוצר החייל, איגוד, מסד, יהב, פאגי, וואן זירו, ביחד בשבילך ובהצדעה, וכרטיסי ישראכרט, מקס, כאל ואמריקן אקספרס.</p></details>
+        <details><summary>אפשר לקרוא תנועות מ-RiseUp?</summary><p>כן, עם Personal Access Token שיצרתם ב-RiseUp בהרשאת budget:read. הקריאה היא בקריאה בלבד והאסימון תקף 30 יום. זו אינה שותפות או אישור מטעם RiseUp.</p></details>
         <details><summary>הבנק שלי לא ברשימה. מה עושים?</summary><p>מייבאים את קובצי התנועות שלו: CSV, ‏Excel או הדבקה של טבלה. <a href="feature-import-files.html">כך עובד הייבוא</a>.</p></details>
         <details><summary>זה בטוח לתת לאפליקציה את הסיסמה לבנק?</summary><p>הסיסמה נשמרת רק על המחשב שלכם, מוצפנת ב-AES-256-GCM, ונשלחת רק לאתר של הבנק עצמו בזמן הסנכרון. אין שרת שלנו שהיא עוברת דרכו, והקוד פתוח לבדיקה.</p></details>
         <details><summary>כל כמה זמן החשבונות מתעדכנים?</summary><p>פעם ביום לפי לוח זמנים, ובכל רגע שמבקשים סנכרון ידני. המחשב צריך להיות דולק.</p></details>
@@ -179,7 +185,7 @@
         <h2>תיעוד קשור</h2>
       </div>
       <div class="feat-grid">
-        <a class="feat" href="docs-bank-sync.html"><h3>סנכרון בנקים</h3><p>18 גופים, תזמון יומי, קוד חד-פעמי, בנקאות פתוחה XS2A, מצב בטא וכשלים, והגנת כפילויות.</p></a>
+        <a class="feat" href="docs-bank-sync.html"><h3>סנכרון בנקים</h3><p>18 גופים, תזמון יומי, קוד חד-פעמי, בנקאות פתוחה XS2A, RiseUp דרך MCP/API רשמי, מצב בטא וכשלים, והגנת כפילויות.</p></a>
         <a class="feat" href="docs-accounts.html"><h3>חשבונות</h3><p>עץ החשבונות, התאמת יתרה, כרטיסים והלוואות, ארכיון והחרגה, ודירוג אשראי.</p></a>
         <a class="feat" href="docs-import-files.html"><h3>ייבוא קבצים</h3><p>CSV, XLSX ו-XLS, תיקיית ייבוא, גיליון חכם, PDF וצילום, כפילויות לכל חשבון וביטול.</p></a>
         <a class="feat" href="docs-glossary.html"><h3>מילון מונחים</h3><p>מונחים פיננסיים ומוצריים בעברית ובאנגלית, עם ההגדרה שמשמשת את Penny והקישור לעמוד העמוק.</p></a>

@@ -62,6 +62,14 @@ jobs:
       - run: npm run check:encoding
       # A page that exists in one language only is a dead link for half the readers.
       - run: npm run check:docs-parity
+      # Navigation has one model, MCP claims one truth, providers one contract, money paths one golden set.
+      - run: npm run check:nav
+      - run: npm run check:localization
+      - run: npm run check:money-paths
+      - run: npm run check:provider-contracts
+      - run: npm run check:mcp-parity
+      - run: npm run check:family-isolation
+      - run: npm run check:backup-restore
       # Reviewed dependency pins, registry signatures and critical advisories.
       - run: npm run security:gate
       - run: npm run check:anonymity

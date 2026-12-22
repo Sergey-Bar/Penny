@@ -81,13 +81,31 @@ const hrefFile = (href: string) => {
 };
 
 describe("navigation route list", () => {
-  it("has seven hubs and at most 32 rows", () => {
-    expect(NAVIGATION_GROUPS).toHaveLength(7);
+  it("has one Home and five content areas, with at most 32 rows", () => {
+    expect(NAVIGATION_GROUPS.map((group) => group.key)).toEqual([
+      "home",
+      "money",
+      "plan",
+      "wealth",
+      "household",
+      "insights",
+    ]);
     expect(NAVIGATION_GROUPS.flatMap((group) => group.items).length).toBeLessThanOrEqual(32);
-    expect(new Set(NAVIGATION_GROUPS.map((group) => group.key)).size).toBe(7);
-    expect(
-      NAVIGATION_GROUPS.some((group) => group.items.some((entry) => entry.href === "/benefits")),
-    ).toBe(true);
+    expect(new Set(NAVIGATION_GROUPS.map((group) => group.key)).size).toBe(
+      NAVIGATION_GROUPS.length,
+    );
+    const household = NAVIGATION_GROUPS.find((group) => group.key === "household")!;
+    expect(household.items.map((entry) => entry.href)).toEqual(
+      expect.arrayContaining(["/household", "/benefits", "/groups", "/inbox"]),
+    );
+    const money = NAVIGATION_GROUPS.find((group) => group.key === "money")!;
+    expect(money.items.map((entry) => entry.href)).toEqual(
+      expect.arrayContaining(["/transactions", "/accounts", "/budget", "/recurring", "/trackers"]),
+    );
+    const wealth = NAVIGATION_GROUPS.find((group) => group.key === "wealth")!;
+    expect(wealth.items.map((entry) => entry.href)).toEqual(
+      expect.arrayContaining(["/investments", "/pension", "/loans", "/insurance"]),
+    );
   });
 
   it("every nav destination exists and no page is unreachable", () => {

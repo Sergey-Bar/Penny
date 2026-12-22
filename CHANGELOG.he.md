@@ -2,6 +2,21 @@
 
 כל השינויים הנראים ב-Penny. הגרסה הקנונית והמלאה היא [CHANGELOG.md](CHANGELOG.md); הקובץ הזה מתרגם את הכותרת ואת עיקרי הגרסה האחרונה, וההיסטוריה המלאה נשארת באנגלית.
 
+## [4.0.0-rc.2] - 2026-12-22
+
+**בקצרה**
+
+- תיקוני אמון מהתוכנית לפרימיום פינטק: MCP מתואר נכון בכל המקומות — קריאה כברירת מחדל, חמישה כלי טיוטה אופציונליים (קטגוריה, הוצאה ידנית, כלל, הערה, תגיות) שמחכים לאישור בתיבה, עם audit ובלי מחיקה, תנועת כסף, שינוי הגדרות או גישה לסיסמאות. `check:mcp-parity` שומר על זה.
+- טיוטות MCP עברו ל-PostgreSQL ב-runtime של v3: `/api/v3/mcp/drafts` ו-`/api/v3/mcp/drafts/[id]`, והמסלול הישן `/api/mcp/drafts` מפנה ל-PostgreSQL כש-`PENNY_V3=1`, בלי כתיבה ל-SQLite.
+- מתאם RiseUp רשמי לקריאה בלבד: Personal Access Token (`riseup_pat_`), הרשאת `budget:read`, תוקף 30 יום, 60 לדקה ו-1,000 ביום, כיוון לפי `isIncome`, מזהה `riseup:<transactionId>`, טיפול ב-`isExcluded` ובתשלומים, ניקוי טקסט חופשי, וחסימה של `get_riseup_context` ו-`send_riseup_feedback`.
+- ייבוא JSON של תנועות ו-preset לייצוא סקרייפר (CSV/JSON); סקרייפרי הדפדפן מכבדים `NO_PROXY` דרך `--proxy-bypass-list`.
+- ניווט אחד: גלגל הניווט והכרטיס הכפול באנליטיקה הוסרו; נשארו סרגל צד, dock למובייל, טאבים ו-command palette.
+- הניווט מצומצם ל-Home וחמישה אזורי תוכן (כסף, תכנון, הון, משק בית, תובנות), עם dock למובייל Home / Money / + / Plan / More ותוויות en/he/ru.
+- מסך Today ב-v3 מציג הירו אחד של "כמה פנוי עד סוף החודש" עם פירוט "למה?" (יתרת חשבונות, התחייבויות תקציב, יעדים, buffer, ימים) ושלושה כרטיסים: מה צפוי, מה השתנה לעומת החודש הקודם, ומה דורש החלטה מתיבה ותנועות לבדיקה.
+- Web Push מכבד quiet hours (כפתור הבדיקה עוקף במפורש), ובדיקת corpus ל-prompt injection מכסה הערות RiseUp, מתכנן AI וחוזה חמשת כלי הטיוטה.
+- שערים חדשים ב-`qa:all` וב-CI: `check:nav`, `check:mcp-parity`, `check:provider-contracts`, `check:money-paths`, `check:family-isolation`, `check:backup-restore`, `check:localization`. `docs/roadmap/GAP-REGISTER.md` מתעד את מצב BUG-01..23.
+- `docs/install.md` מסביר איך בודקים את `SHA256SUMS.txt` ואת מגבלות המתקין הלא חתום.
+
 ## [4.0.0-rc.1] - 2026-12-21
 
 **בקצרה**

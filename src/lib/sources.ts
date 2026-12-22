@@ -38,6 +38,7 @@ const INTERNATIONAL = new Set<BankProvider>([
   "wise",
   "financy",
   "moneytor",
+  "riseup",
   "paypal",
   "ibkr",
   "crypto",

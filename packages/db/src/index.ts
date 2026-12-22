@@ -49,6 +49,7 @@ export {
 } from "./migrate";
 export { bootstrapAppRole, enableAppRole, type BootstrapOptions } from "./bootstrap";
 export {
+  countTransactionsNeedingReview,
   createAccount,
   createAsset,
   createBudget,

@@ -11,7 +11,7 @@ import { useTranslations } from "next-intl";
 import {
   LayoutDashboard,
   CreditCard,
-  Calculator,
+  Flag,
   Plus,
   Grid2X2,
   FileUp,
@@ -30,15 +30,23 @@ export function MobileDock() {
   const tTop = useTranslations("topBar");
   const demoActive = useDemoState().data?.active === true;
 
-  const activeHref = NAVIGATION_GROUPS.flatMap((group) => group.items).find((item) =>
-    item.match(path),
-  )?.href;
+  const activeGroup = NAVIGATION_GROUPS.find((group) =>
+    group.items.some((item) => item.match(path)),
+  )?.key;
+  const isActive = (href: string) =>
+    href === "/"
+      ? activeGroup === "home"
+      : href === "/transactions"
+        ? activeGroup === "money"
+        : href === "/planned"
+          ? activeGroup === "plan"
+          : path === href || path.startsWith(href + "/");
   // Demo mode is read-only: the "+" menu would only lead to refused writes.
   const items = [
-    { href: "/", name: tNav("pages.home"), Icon: LayoutDashboard },
-    { href: "/transactions", name: tNav("pages.transactions"), Icon: CreditCard },
+    { href: "/", name: tNav("groups.home"), Icon: LayoutDashboard },
+    { href: "/transactions", name: tNav("groups.money"), Icon: CreditCard },
     { href: "/transactions?add=1", name: tShell("addTransaction"), Icon: Plus },
-    { href: "/budget", name: tNav("pages.budget"), Icon: Calculator },
+    { href: "/planned", name: tNav("groups.plan"), Icon: Flag },
     { href: "/more", name: tShell("menu"), Icon: Grid2X2 },
   ].filter((item) => !demoActive || !item.href.includes("add=1"));
   return (
@@ -81,7 +89,7 @@ export function MobileDock() {
             </DropdownMenuContent>
           </DropdownMenu>
         ) : (
-          <Link key={href} href={href} aria-current={activeHref === href ? "page" : undefined}>
+          <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined}>
             <Icon size={21} aria-hidden />
             <span>{name}</span>
           </Link>

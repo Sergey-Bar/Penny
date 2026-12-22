@@ -909,10 +909,12 @@ const CSS_FOR = (file) => {
   // The hub on features.html is built from the legacy component sheet (.hub-*, the island scene).
   if (/^features\.html$/.test(file)) return ["features", "legacy"];
   if (/^feature-/.test(file)) return ["features"];
-  if (/^(?:guide-|guides\.html$)/.test(file)) return ["guides"];
-  if (/^(?:docs|faq\.html$)/.test(file)) return ["docs"];
+  // Guides, learning and comparison pages borrow the docs components (the side list, the pager, the "in the docs" block).
+  if (/^(?:guide-|guides\.html$)/.test(file)) return ["guides", "docs"];
+  if (/^(?:docs|learn-|faq\.html$)/.test(file)) return ["docs"];
   if (/^(?:calculator|calculators\.html$)/.test(file)) return ["calculators"];
-  if (/^(?:compare(?:-[^/]+)?\.html|install\.html$)/.test(file)) return ["legacy"];
+  if (/^compare(?:-[^/]+)?\.html$/.test(file)) return ["legacy", "docs"];
+  if (/^install\.html$/.test(file)) return ["legacy"];
   if (/^help\.html$/.test(file)) return ["features", "guides"];
   return [];
 };

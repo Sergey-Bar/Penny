@@ -13,7 +13,7 @@ const pages = [
     docs: ["bank-sync", "accounts", "import-files"],
     he: {
       h1: "כל הבנקים וכרטיסי האשראי, מסתנכרנים לבד.",
-      desc: "סנכרון אוטומטי של 18 בנקים וחברות אשראי בישראל, כל יום, עם סיסמאות שמוצפנות על המחשב שלכם. גם בנקאות פתוחה, קוד חד-פעמי והגנה מכפילויות.",
+      desc: "סנכרון אוטומטי של 18 בנקים וחברות אשראי בישראל, כל יום, עם סיסמאות שמוצפנות על המחשב שלכם. גם בנקאות פתוחה, RiseUp דרך ה-MCP/API הרשמי שלה, קוד חד-פעמי והגנה מכפילויות.",
       intro:
         "האפליקציה נכנסת לאתר הבנק ולאתר חברת האשראי במקומכם, מושכת את התנועות והיתרות ומעדכנת אותן כל יום. הסיסמאות נשמרות מוצפנות על המחשב שלכם, ולא עוברות דרך שום שרת.",
       sections: [
@@ -42,6 +42,10 @@ const pages = [
           p: "אם קיבלתם מהבנק או מצובר המידע שלכם פרטי XS2A, כתובת API ואסימון גישה אחרי מתן הסכמה, אפשר להזין אותם בהגדרות. כרגע אין חיבור מובנה ל-Open-Finance.ai; האפליקציה לא מנפיקה הסכמה ולא מספקת את האסימון.",
         },
         {
+          h: "RiseUp דרך ה-MCP/API הרשמי",
+          p: "אפשר לקרוא תנועות מ-RiseUp עם Personal Access Token שיצרתם בחשבון RiseUp, בקריאה בלבד. האסימון תקף 30 יום, נשמר מוצפן במחשב שלכם, ואינו משותף עם סוכן AI. זו אינה שותפות או אישור מטעם RiseUp.",
+        },
+        {
           h: "שום דבר לא נספר פעמיים",
           p: "תנועה שמגיעה גם מסנכרון וגם מקובץ נשמרת פעם אחת. הכללים שלכם קובעים קטגוריה, תגיות ובעלים בכל סנכרון, כך שהתנועות נכנסות כבר מסודרות.",
         },
@@ -56,6 +60,10 @@ const pages = [
         [
           "אילו בנקים וכרטיסים נתמכים?",
           "הפועלים, לאומי, דיסקונט, מזרחי טפחות, הבינלאומי, מרכנתיל, אוצר החייל, איגוד, מסד, יהב, פאגי, וואן זירו, ביחד בשבילך ובהצדעה, וכרטיסי ישראכרט, מקס, כאל ואמריקן אקספרס.",
+        ],
+        [
+          "אפשר לקרוא תנועות מ-RiseUp?",
+          "כן, עם Personal Access Token שיצרתם ב-RiseUp בהרשאת budget:read. הקריאה היא בקריאה בלבד והאסימון תקף 30 יום. זו אינה שותפות או אישור מטעם RiseUp.",
         ],
         [
           "הבנק שלי לא ברשימה. מה עושים?",
@@ -73,7 +81,7 @@ const pages = [
     },
     en: {
       h1: "Every bank and credit card, synced automatically.",
-      desc: "Automatic sync for 18 Israeli banks and card companies, every day, with passwords encrypted on your own computer. Plus open banking, one-time codes and duplicate protection.",
+      desc: "Automatic sync for 18 Israeli banks and card companies, every day, with passwords encrypted on your own computer. Plus open banking, RiseUp through its official MCP/API, one-time codes and duplicate protection.",
       intro:
         "Penny signs in to your bank and card company websites for you, pulls transactions and balances, and refreshes them every day. Passwords are stored encrypted on your computer and never pass through a server.",
       sections: [
@@ -102,6 +110,10 @@ const pages = [
           p: "If your bank or aggregator gave you XS2A details, an API address and an access token after consent, you can enter them in Penny. There is no built-in Open-Finance.ai connection today; Penny does not issue consent or provide the token.",
         },
         {
+          h: "RiseUp through its official MCP/API",
+          p: "You can read transactions from RiseUp with a Personal Access Token you create in your RiseUp account, read-only. The token lasts 30 days, is stored encrypted on your computer and is never shared with an AI agent. This is not a partnership or endorsement by RiseUp.",
+        },
+        {
           h: "Nothing is counted twice",
           p: "A transaction that arrives from both sync and a file is stored once. Your rules set category, tags and owner on every sync, so transactions land already sorted.",
         },
@@ -116,6 +128,10 @@ const pages = [
         [
           "Which banks and cards are supported?",
           "Hapoalim, Leumi, Discount, Mizrahi Tefahot, First International, Mercantile, Otsar Hahayal, Union, Massad, Yahav, Pagi, One Zero, Beyahad Bishvilha and Behatsdaa, plus Isracard, Max, Cal and American Express cards.",
+        ],
+        [
+          "Can I read transactions from RiseUp?",
+          "Yes, with a Personal Access Token you create in RiseUp with the budget:read scope. Reading is read-only and the token lasts 30 days. This is not a partnership or endorsement by RiseUp.",
         ],
         [
           "My bank isn't listed. What now?",
@@ -146,7 +162,7 @@ const pages = [
       sections: [
         {
           h: "דפי חשבון ב-CSV, ‏XLSX ו-XLS",
-          p: "מורידים את הקובץ מאתר הבנק או מחברת האשראי, בוחרים את החשבון, ומעלים. אין צורך בסיסמאות ואין גישה לחשבון.",
+          p: "מורידים את הקובץ מאתר הבנק או מחברת האשראי, בוחרים את החשבון, ומעלים. אין צורך בסיסמאות ואין גישה לחשבון. קובצי CSV או JSON שיוצאו מאפליקציית סקרייפר ישראלית נקראים עם preset מתאים.",
           shot: "demo/transactions",
           alt: "התנועות אחרי ייבוא, מקובצות לפי שבוע",
         },
@@ -180,7 +196,7 @@ const pages = [
       faq: [
         [
           "אילו סוגי קבצים אפשר לייבא?",
-          "CSV ו-XLSX, וגם קובצי XLS שהם למעשה HTML; קובץ XLS בינארי ישן צריך לשמור מחדש כ-XLSX או CSV. אפשר גם להדביק טבלה. PDF עם שכבת טקסט נקרא מקומית לפני שהטקסט נשלח ל-AI; תמונה נקראת ישירות רק עם Claude או OpenAI. PDF סרוק ללא שכבת טקסט לא נתמך.",
+          "CSV ו-XLSX, וגם קובצי XLS שהם למעשה HTML; קובץ XLS בינארי ישן צריך לשמור מחדש כ-XLSX או CSV. אפשר גם להדביק טבלה ולבחור preset של ייצוא אפליקציית סקרייפר (CSV או JSON). PDF עם שכבת טקסט נקרא מקומית לפני שהטקסט נשלח ל-AI; תמונה נקראת ישירות רק עם Claude או OpenAI. PDF סרוק ללא שכבת טקסט לא נתמך.",
         ],
         [
           "מה קורה אם ייבאתי את אותו קובץ פעמיים?",
@@ -204,7 +220,7 @@ const pages = [
       sections: [
         {
           h: "Statements as CSV, XLSX and XLS",
-          p: "Download the file from your bank or card company, pick the account and upload it. No passwords and no access to the account.",
+          p: "Download the file from your bank or card company, pick the account and upload it. No passwords and no access to the account. CSV or JSON files exported by an Israeli bank scraper app import with a matching preset.",
           shot: "demo/transactions",
           alt: "Transactions after an import, grouped by week",
         },
@@ -238,7 +254,7 @@ const pages = [
       faq: [
         [
           "Which file types can I import?",
-          "CSV and XLSX, plus XLS files that are really HTML; old binary XLS files need to be saved as XLSX or CSV. You can also paste a table. Text-based PDFs are extracted locally before the text goes to AI. Only Claude and OpenAI read images directly; scanned PDFs without a text layer are not supported.",
+          "CSV and XLSX, plus XLS files that are really HTML; old binary XLS files need to be saved as XLSX or CSV. You can also paste a table and pick a bank-scraper export preset (CSV or JSON). Text-based PDFs are extracted locally before the text goes to AI. Only Claude and OpenAI read images directly; scanned PDFs without a text layer are not supported.",
         ],
         [
           "What if I import the same file twice?",
