@@ -140,11 +140,42 @@ export const restoreDrillJob = defineJob<Record<string, never>>("restore_drill",
   },
 });
 
+export interface ExportBundlePayload {
+  jobId: number;
+  workspaceId: string;
+  requestedBy?: string;
+}
+
+export const exportBundleJob = defineJob<ExportBundlePayload>("export_bundle", {
+  timeoutSeconds: 900,
+  retryLimit: 2,
+  retryDelaySeconds: 60,
+  concurrency: 1,
+  deadLetter: "dead_letter",
+  parse: (data) => {
+    const object = parseObject(data, "export_bundle");
+    const jobId = Number(object.jobId);
+    const workspaceId = typeof object.workspaceId === "string" ? object.workspaceId : "";
+    if (!Number.isInteger(jobId) || jobId <= 0)
+      throw new Error("[jobs] export_bundle jobId must be a positive integer");
+    if (!/^\d+$/.test(workspaceId))
+      throw new Error("[jobs] export_bundle workspaceId must be numeric text");
+    if (object.requestedBy !== undefined && typeof object.requestedBy !== "string")
+      throw new Error("[jobs] export_bundle requestedBy must be a string");
+    return {
+      jobId,
+      workspaceId,
+      requestedBy: object.requestedBy as string | undefined,
+    };
+  },
+});
+
 export const jobRegistry: JobDefinition<unknown>[] = [
   outboxDispatchJob as JobDefinition<unknown>,
   maintenanceJob as JobDefinition<unknown>,
   backupRunJob as JobDefinition<unknown>,
   restoreDrillJob as JobDefinition<unknown>,
+  exportBundleJob as JobDefinition<unknown>,
 ];
 
 export function findJobDefinition(name: string): JobDefinition<unknown> | undefined {

@@ -36,7 +36,7 @@
 .ox-topic > .wrap > .ox-block:first-child { margin-top: 0; }
 .ox-more { margin: 16px 0 0; color: var(--brand-fg); font-weight: 600; }
 
-.ox-tabs { position: sticky; top: calc(var(--nav-h) + 8px); z-index: 6; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 0 0 clamp(28px, 3.5vw, 40px); padding: 4px; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--shadow-1); }
+.ox-tabs { position: sticky; top: calc(var(--nav-h) + 8px); z-index: 6; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 0 0 clamp(28px, 3.5vw, 40px); padding: 4px; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--shadow-1); }
 .ox-tabs [role="tab"] { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding-inline: 12px; border: 0; border-radius: var(--r-pill); background: none; color: var(--ink-2); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background-color 160ms var(--ease), color 160ms var(--ease); }
 @media (hover: hover) { .ox-tabs [role="tab"]:not([aria-selected="true"]):hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); } } /* the selected tab keeps its own colours */
 .ox-tabs [aria-selected="true"] { background: var(--ink); color: var(--canvas); }
@@ -50,7 +50,8 @@
    without JS every panel shows, one after another, and the tabs (which could not switch) step aside. */
 .js .ox-band:has(#ot-0[aria-selected="false"]) #op-0,
 .js .ox-band:has(#ot-1[aria-selected="false"]) #op-1,
-.js .ox-band:has(#ot-2[aria-selected="false"]) #op-2 { display: none; }
+.js .ox-band:has(#ot-2[aria-selected="false"]) #op-2,
+.js .ox-band:has(#ot-3[aria-selected="false"]) #op-3 { display: none; }
 html:not(.js) .ox-tabs { display: none; }
 html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 
@@ -62,6 +63,7 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 .ox-offer { display: flex; flex-direction: column; gap: 18px; padding: clamp(22px, 2.4vw, 30px); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-2); }
 .ox-offer-head { display: flex; align-items: center; gap: 14px; }
 .ox-offer-head h3 { margin: 0; color: var(--ink); font-size: 22px; font-weight: 700; letter-spacing: -0.015em; }
+.ox-about { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
 .ox-kind { margin: 0 0 2px; color: var(--ink-3); font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
 .ox-badge.row-logo { inline-size: 48px; block-size: 48px; margin: 0; padding: 5px; border-radius: 16px; box-shadow: 0 0 0 1px var(--line); }
 .ox-points { display: grid; gap: 10px; margin: 0; padding: 16px 0 0; border-top: 1px solid var(--line); list-style: none; }
@@ -157,7 +159,7 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
   .ox-tiles { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
   .ox-tiles button { padding: 16px; }
   .ox-tile-brand { font-size: 13px; }
-  .ox-tabs { top: calc(var(--nav-h) + 4px); }
+  .ox-tabs { top: calc(var(--nav-h) + 4px); grid-template-columns: repeat(4, auto); }
   .ox-tabs [role="tab"] { gap: 6px; padding-inline: 6px; font-size: 14px; }
   .ox-tabs svg { display: none; }
   .ox-stats { gap: 8px; margin-top: 20px; }
@@ -291,7 +293,7 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 
 /* Shared by every tab's pitch (build-offers.py promo, save_strip): button row, the gain highlighted, the referral code chip. */
 .ox-acts { display: flex; flex-wrap: wrap; gap: 10px; }
-.ox-pair.ox-after { margin-top: clamp(40px, 5vw, 64px); }
+.ox-after { margin-top: clamp(40px, 5vw, 64px); }
 .ox-save li.is-win { background: var(--brand-soft); }
 .ox-save li.is-win b { color: var(--brand-fg); }
 .ox-price b .ox-code { letter-spacing: 0.04em; white-space: nowrap; }
@@ -300,28 +302,21 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 .ox-copy:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 @media (max-width: 640px) { .ox-acts .btn { inline-size: 100%; } }
 
-/* Three trading offers side by side; five offer tiles in the hero (the odd last one spans the row on phones). */
+/* Three trading offers side by side; six offer tiles in the hero, three to a row (two on phones). */
 .ox-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.ox-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ox-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 1100px) { .ox-trio { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 960px) { .ox-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ox-tiles li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (max-width: 960px) { .ox-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* ---------- featured offer above the tabs (COVER referral) ---------- */
-/* COVER uses the same .ox-offer card as the other offers; these rules only add its referral link and icon badge. */
-.ox-featured { padding-block: 0 clamp(20px, 3vw, 36px); }
-.ox-featured-title { margin: 0 0 14px; color: var(--ink); font-size: clamp(20px, 2vw, 24px); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
-.ox-featured .ox-solo { grid-template-columns: minmax(0, 560px); }
-.ox-badge-icon { display: grid; place-items: center; inline-size: 48px; block-size: 48px; flex: none; border-radius: 16px; background: var(--brand-soft); color: var(--brand-fg); box-shadow: 0 0 0 1px var(--line); }
-.ox-badge-icon svg { inline-size: 24px; block-size: 24px; }
-.ox-offer-lead { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
-.ox-referral { display: grid; gap: 6px; min-width: 0; }
-.ox-referral-label { margin: 0; color: var(--ink-2); font-size: 14px; font-weight: 600; }
-.ox-link-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-width: 0; }
-.ox-referral-url { display: inline-block; min-width: 0; max-inline-size: 100%; padding: 8px 12px; border-radius: 12px; background: var(--canvas); box-shadow: 0 0 0 1px var(--line); color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; word-break: break-word; unicode-bidi: isolate; }
-.ox-link-row .ox-copy { min-height: 44px; margin-inline-start: 0; }
+@media (max-width: 350px) { .ox-tabs [role="tab"] { padding-inline: 4px; font-size: 12px; } } /* four tabs on the narrowest phones */
+
+/* ---------- the disclosure on the COVER card ---------- */
 .ox-offer-disclosure { margin: 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; line-height: 1.5; }
 .ox-offer-disclosure b { color: var(--ink-2); font-weight: 600; }
+/* Long comparisons on a phone start with six rows; site.js adds the button that shows the rest. */
+.ox-more-rows { display: none; }
 @media (max-width: 640px) {
-  .ox-link-row .ox-copy { inline-size: 100%; justify-content: center; }
-  .ox-referral-url { inline-size: 100%; }
+  .ox-table.is-folded tbody tr:nth-child(n + 7) { display: none; }
+  .ox-more-rows { display: block; inline-size: 100%; min-height: 48px; margin-top: 12px; border: 0; border-radius: var(--r-pill); background: var(--brand-soft); color: var(--brand-fg); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .ox-more-rows:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 }

@@ -49,11 +49,17 @@ The Benefits tab shows a small, approved catalogue of Israeli partner offers and
       "lastVerified": "2026-12-01",
       "affiliate": true,
       "featured": false,
-      "referralLink": false,
       "compensation": null,
       "disclosure": { "he": "...", "en": "...", "ru": "..." },
       "translations": {
-        "he": { "title": "...", "summary": "...", "valueLabel": "...", "steps": ["..."], "terms": "...", "eligibilityNote": "..." },
+        "he": {
+          "title": "...",
+          "summary": "...",
+          "valueLabel": "...",
+          "steps": ["..."],
+          "terms": "...",
+          "eligibilityNote": "..."
+        },
         "en": {},
         "ru": {}
       },
@@ -82,26 +88,26 @@ The app currently ships six offers: one bank, three trading accounts, one cash-f
 one featured everyday referral offer (COVER). Russian is in the catalogue for the offer copy; the app interface
 remains Hebrew and English.
 
-A featured offer (`featured: true`, `referralLink: true`) is shown in a "New offer" block under the disclosure and
+A featured offer (`featured: true`) is shown in a "New offer" block under the disclosure and
 above the filters when it is not already part of the current list. It is not matched into For you: its `match`
 uses the `referral` opportunity type, which the matcher never emits, so it stays in the general catalogue and the
-featured block. Its full referral URL is shown left-to-right (`<bdi dir="ltr">`), with a copy button and no
-auto-fill.
+featured block. The reader signs up through our link and gets the
+free service; the ₪100 goes to whoever refers a friend, and the copy and the disclosure say so.
 
 ## Matching signals
 
-| Signal | Source | Result |
-|---|---|---|
-| Bank fees | `suggestions.fees`, with trading commissions and FX excluded | Bank offer; capped at `maxSaving` |
-| FX conversion/markup | `suggestions.fx`, `suggestions.fxMarkup` | Bank offer with no FX fees; capped |
-| Trading commissions | `suggestions.commissions` (`עמלת קנייה`, `עמלת מכירה`, `עמלת מסחר`, `commission`) | The trading offer with the highest capped saving |
-| Overdraft interest | `suggestions.interest` | Review-only |
-| Fund management fees | `fundFeeGap()` and the benchmark table | Review-only |
-| Overlapping insurance | `insuranceOverlaps()` | Review-only |
-| Price rises | `suggestions.price` | Review-only; multiple rises are added into one finding |
-| Grocery leak | `suggestions.leak` and the transaction category | Everyday offer only for Groceries/Supermarket/Food; otherwise review-only |
-| Other leak | `suggestions.leak` | Review-only |
-| Idle cash | `suggestions.idle` | Review-only |
+| Signal                | Source                                                                            | Result                                                                    |
+| --------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Bank fees             | `suggestions.fees`, with trading commissions and FX excluded                      | Bank offer; capped at `maxSaving`                                         |
+| FX conversion/markup  | `suggestions.fx`, `suggestions.fxMarkup`                                          | Bank offer with no FX fees; capped                                        |
+| Trading commissions   | `suggestions.commissions` (`עמלת קנייה`, `עמלת מכירה`, `עמלת מסחר`, `commission`) | The trading offer with the highest capped saving                          |
+| Overdraft interest    | `suggestions.interest`                                                            | Review-only                                                               |
+| Fund management fees  | `fundFeeGap()` and the benchmark table                                            | Review-only                                                               |
+| Overlapping insurance | `insuranceOverlaps()`                                                             | Review-only                                                               |
+| Price rises           | `suggestions.price`                                                               | Review-only; multiple rises are added into one finding                    |
+| Grocery leak          | `suggestions.leak` and the transaction category                                   | Everyday offer only for Groceries/Supermarket/Food; otherwise review-only |
+| Other leak            | `suggestions.leak`                                                                | Review-only                                                               |
+| Idle cash             | `suggestions.idle`                                                                | Review-only                                                               |
 
 Details:
 
@@ -142,7 +148,7 @@ The catalogue validator fails a missing translation, an HTTP link, an out-of-win
 - `tests/suggestions.test.ts` – trading commissions and FX charges stay separate from bank fees.
 - `tests/benefits-route.test.ts` – `GET /api/suggestions` contract for `benefitMatches`.
 - `tests/benefits-i18n.test.ts` – Hebrew/English key parity.
-- `tests/benefits-site-sync.test.ts` – website values, links, featured COVER card and checked date match the catalogue in he, en and ru.
+- `tests/benefits-site-sync.test.ts` – website values, links, the COVER card in the pension tab and checked date match the catalogue in he, en and ru.
 - `tests/components/benefits-hub.test.tsx` – filters, disclosure, external-link safety, empty/error states, review-only cards and Russian strings.
 - `tests/navigation-routes.test.ts` – seven hubs, `/benefits` reachable, row budget.
 - `e2e/benefits.spec.ts` – route, filters, disclosure, responsive layout and no console errors.

@@ -1,8 +1,9 @@
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
-import { previewWorkspaceWipe, wipeWorkspaceData } from "@penny/db";
+import { previewExitBundle, previewWorkspaceWipe, wipeWorkspaceData } from "@penny/db";
 import { Button } from "@/components/ui/button";
 import { V3DataBackupCard } from "@/components/v3/data-backup-card";
+import { V3ExitBundleCard } from "@/components/v3/exit-bundle-card";
 import { pageAccess } from "@/server/v3/page-workspace";
 import { requireV3Database, v3Database } from "@/server/v3/db";
 import { dumpPostgres } from "@/server/v3/pg-dump";
@@ -73,6 +74,7 @@ export default async function V3DataPage({
   }
   const workspaceId = access.workspaceId;
   const preview = await previewWorkspaceWipe(db, workspaceId);
+  const exitPreview = await previewExitBundle(db, workspaceId);
   const lockEnabled = isLockEnabled();
 
   return (
@@ -112,6 +114,8 @@ export default async function V3DataPage({
           {t("export")}
         </a>
       </section>
+
+      <V3ExitBundleCard workspaceId={workspaceId} preview={exitPreview} />
 
       <section className="rounded-2xl border border-border bg-card p-4">
         <h2 className="text-lg font-semibold">{t("diagnosticsTitle")}</h2>

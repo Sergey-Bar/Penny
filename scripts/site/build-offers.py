@@ -8,10 +8,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 with open(os.path.join(ROOT, 'data', 'benefits.json'), encoding='utf-8') as catalog_file:
     CATALOG = json.load(catalog_file)['offers']
 CATALOG_BY_ID = {offer['id']: offer for offer in CATALOG}
-# The five offers the tabs render; a new catalog id must be added here deliberately.
-SITE_OFFER_IDS = ['onezero-bank', 'psagot-trade', 'ibi-trade', 'meitav-trade', 'riseup-cashflow']
-# The featured referral offer is rendered above the tabs from the catalog, not inside a tab.
-FEATURED_ID = 'cover-referral'
+# The six offers the tabs render; a new catalog id must be added here deliberately.
+SITE_OFFER_IDS = ['onezero-bank', 'psagot-trade', 'ibi-trade', 'meitav-trade', 'riseup-cashflow', 'cover-referral']
+COVER_ID = 'cover-referral'
 os.chdir(site)
 ORIGIN = 'https://sergey-bar.github.io/Penny/'
 L = {'bank': 'https://onezero.onelink.me/kAPm/nsavhvci', 'riseup': 'https://riseup-friends.link/cmr?icrc=i0Cefk-9g',
@@ -71,14 +70,22 @@ def table(cid, cap, head, rows, offer_cols=(), cls='', own_rows=0):
     return ('<div class="ox-table %s" role="region" tabindex="0" aria-labelledby="%s"><table><caption id="%s">%s</caption><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>'
             % (cls, cid, cid, cap, th, body))
 
+MONTHS = 'January February March April May June July August September October November December'.split()
+
+def checked_on(word, iso, lang):
+    """A date people read, with the ISO date in the markup."""
+    y, mo, d = iso.split('-')
+    shown = '%d.%d.%s' % (int(d), int(mo), y) if lang == 'he' else '%d %s %s' % (int(d), MONTHS[int(mo) - 1], y)
+    return '%s%s<time datetime="%s">%s</time>' % (word, '' if lang == 'he' else ' ', iso, shown)
+
 def checked_for(lang, href):
     """The per-offer last-verified date, so a shared header date cannot overstate freshness."""
     for offer in CATALOG:
         if offer['ctaUrl'] == html.unescape(href):
-            return ('נבדק ב-%s' if lang == 'he' else 'Checked %s') % offer['lastVerified']
+            return checked_on('נבדק ב-' if lang == 'he' else 'Checked', offer['lastVerified'], lang)
     return M[lang]['asof']
 
-def card(kind, name, points, steps, terms, href, cta, badge_html, lang, fit=None, extra='', disclosure='', lead='', fine_note=''):
+def card(kind, name, points, steps, terms, href, cta, badge_html, lang, fit=None, disclosure='', about=''):
     """An offer in scan-first form: one line per benefit, the number first, then the terms, the date and the disclosure."""
     m = M[lang]
     asof = checked_for(lang, href)
@@ -88,10 +95,9 @@ def card(kind, name, points, steps, terms, href, cta, badge_html, lang, fit=None
     if fit:
         ol += '<div class="ox-fit"><div class="ox-fit-col is-yes"><p class="ox-fit-h">%s</p><ul>%s</ul></div></div>' % (m['fit_yes'], ''.join('<li>%s</li>' % x for x in fit[0]))
     disc = ('<p class="ox-offer-disclosure"><b>%s</b> %s</p>' % (m['disclose'], disclosure)) if disclosure else ''
-    fine = ('<span>%s</span>' % fine_note) if fine_note else ''
-    return ('<article class="ox-offer"><header class="ox-offer-head">%s<div><p class="ox-kind">%s</p><h3>%s</h3></div></header>%s<ul class="ox-points">%s</ul>%s%s'
+    return ('<article class="ox-offer"><header class="ox-offer-head">%s<div><p class="ox-kind">%s</p><h3>%s</h3></div></header><p class="ox-about">%s</p><ul class="ox-points">%s</ul>%s'
             '<p class="ox-terms"><b>%s</b> %s</p>%s<div class="ox-offer-foot"><a class="btn btn-primary" rel="sponsored noopener" target="_blank" href="%s">%s<span class="sr"> %s</span></a>'
-            '<p class="ox-fine"><span class="ox-tag">%s</span><span>%s</span>%s</p></div></article>') % (badge_html, kind, name, lead, pts, ol, extra, m['terms'], terms, disc, href, cta, m['newtab'], m['aff'], asof, fine)
+            '<p class="ox-fine"><span class="ox-tag">%s</span><span>%s</span></p></div></article>') % (badge_html, kind, name, about, pts, ol, m['terms'], terms, disc, href, cta, m['newtab'], m['aff'], asof)
 
 def mono(text):
     return '<span class="row-logo mono" aria-hidden="true">%s</span>' % text
@@ -134,26 +140,6 @@ BANK_FEES = [('onezero.png', 'ONE ZERO', 'ONE ZERO', '0', '0', '0'), ('hapoalim.
              ('discount.png', 'דיסקונט', 'Discount', '9', '25', '19.8'), ('mizrahi.png', 'מזרחי טפחות', 'Mizrahi Tefahot', '10', '29', '18'), ('fibi.png', 'הבינלאומי', 'First International', '9', '26', '17.22'),
              ('mercantile.png', 'מרכנתיל', 'Mercantile', '8.5', '26.5', '19.8'), ('massad.png', 'מסד', 'Massad', '10', '30', '17.22'), ('yahav.png', 'יהב', 'Yahav', '10', '20', '17.22'), ('bankjerusalem.co.il.png', 'ירושלים', 'Bank of Jerusalem', '9.5', '9.5', '14.9')]
 
-BROKERS = [('פסגות טרייד', 'Psagot Trade', 'psagot.co.il.png', '', ''), ('IBI טרייד', 'IBI Trade', 'ibi.co.il.png', '', ''), ('מיטב טרייד', 'Meitav Trade', 'meitav.png', '', ''),
-           ('אקסלנס טרייד', 'Excellence Trade', 'excellence.svg', '', ''), ('אלטשולר שחם', 'Altshuler Shaham', 'altshuler.png', '', '')]
-# (row, column) pairs holding the lowest figure in their row.
-BEST = {(0, 0), (0, 4), (1, 0), (1, 3), (1, 4), (2, 3), (3, 2), (3, 4)}
-TRADE = {
- 'he': [
-  ('fee', 'דמי טיפול חודשיים', [('0 ₪', 'ללא הגבלת זמן'), ('פטור לשנתיים', 'אחר כך 15 ₪, מתקזז מול עמלות'), ('פטור ל-3 שנים', 'אחר כך 15 ₪, מתקזז מול עמלות'), ('פטור לשנתיים', 'אחר כך 15 ₪, מתקזז מול עמלות'), ('0 ₪', 'בלי מועד סיום, ניתן לשינוי')]),
-  ('il', 'קנייה ומכירה בישראל', [('0.07%', 'לפעולה'), ('0.08%', 'מינימום 2.35 ₪'), ('0.08%', 'מינימום 4.65 ₪'), ('0.07%', 'מינימום 3 ₪'), ('0.07%', 'מינימום 2.9 ₪')]),
-  ('globe', 'קנייה ומכירה בארה״ב', [('1 סנט למניה', 'מינימום 6.5 דולר'), ('1 סנט למניה', 'מינימום 7.5 דולר'), ('1 סנט למניה', 'מינימום 7.5 דולר'), ('1 סנט למניה', 'מינימום 5 דולר'), ('1 סנט למניה', 'מינימום 6 דולר')]),
-  ('deposit', 'הפקדה ראשונית', [('10,000 ₪', ''), ('15,000 ₪', ''), ('5,000 ₪', ''), ('10,000 ₪', ''), ('5,000 ₪', '')]),
-  ('plus', 'תוספות', [('חדר מסחר זמין', 'ארץ וחו״ל במערכת אחת'), ('חדר מסחר עד 23:00', 'גם בטלפון'), ('קורס שוק ההון', 'ספריית VOD ל-3 חודשים'), ('המרת מט״ח בעלות קבועה', 'בלי דמי משמרת'), ('הוראת קבע להשקעה', 'שברי מניות, קורס')]),
- ],
- 'en': [
-  ('fee', 'Monthly account fee', [('₪0', 'No time limit'), ('Waived for 2 years', 'Then ₪15, offset by trading fees'), ('Waived for 3 years', 'Then ₪15, offset by trading fees'), ('Waived for 2 years', 'Then ₪15, offset by trading fees'), ('₪0', 'No end date, may change')]),
-  ('il', 'Buying and selling in Israel', [('0.07%', 'Per trade'), ('0.08%', '₪2.35 minimum'), ('0.08%', '₪4.65 minimum'), ('0.07%', '₪3 minimum'), ('0.07%', '₪2.9 minimum')]),
-  ('globe', 'Buying and selling in the US', [('1 cent per share', '6.5 USD minimum'), ('1 cent per share', '7.5 USD minimum'), ('1 cent per share', '7.5 USD minimum'), ('1 cent per share', '5 USD minimum'), ('1 cent per share', '6 USD minimum')]),
-  ('deposit', 'First deposit', [('₪10,000', ''), ('₪15,000', ''), ('₪5,000', ''), ('₪10,000', ''), ('₪5,000', '')]),
-  ('plus', 'Extras', [('Trading desk available', 'Israel and abroad in one system'), ('Trading desk until 23:00', 'By phone too'), ('Capital-markets course', 'VOD library for 3 months'), ('Fixed-cost currency conversion', 'No custody fee'), ('Standing order to invest', 'Fractional shares, a course')]),
- ],
-}
 STAND = {
  'he': ('במה בולט', [('ליווי אנושי', 'מומחי תזרים'), ('מחיר', 'המנוי הזול ביותר'), ('חינם', 'מסלול ידני ו-API'), ('רוחב', 'פנסיה, ביטוחים ומשכנתא'), ('חיבור', '15 גופים')]),
  'en': ('Where it stands out', [('Human guidance', 'Cash-flow experts'), ('Price', 'Cheapest paid plan'), ('Free', 'Manual plan and API'), ('Breadth', 'Pension, insurance and mortgage'), ('Connection', '15 institutions')]),
@@ -188,7 +174,7 @@ PLAT_LOGO = {'RiseUp': 'riseup.co.il.png', 'Shavve': 'shavve.io.png', 'Moneytor'
 # Short forms for the cash-flow table: one bold value and at most a few words under it.
 SHORT = {
  'he': {
-  '44–55 ₪ (שנתי/חודשי), אחרי חודש חינם': ('44–55 ₪', 'חודש ראשון חינם'),
+  '55 ₪ לחודש, אחרי חודש חינם. אין מסלול שנתי': ('55 ₪', 'חודש ראשון חינם'),
   '19 ₪ (Pro), אחרי 30 יום חינם': ('19 ₪', '30 יום חינם'),
   '49 ₪ (פרימיום, אחרי 7 ימי ניסיון). בסיסי ידני: 0 ₪': ('49 ₪', '7 ימי ניסיון'),
   '29.2 ₪ (פרימיום, בתשלום שנתי). בסיסי: 0 ₪': ('29.2 ₪', 'בתשלום שנתי'),
@@ -206,7 +192,7 @@ SHORT = {
   'בחבילות בתשלום': ('בתשלום', ''),
  },
  'en': {
-  '₪44–55 (yearly/monthly), after a free month': ('₪44–55', 'first month free'),
+  '₪55 a month, after a free month. No yearly plan': ('₪55', 'first month free'),
   '₪19 (Pro), after 30 free days': ('₪19', '30 days free'),
   '₪49 (Premium, after a 7-day trial). Manual basic: ₪0': ('₪49', '7-day trial'),
   '₪29.2 (Premium, billed yearly). Basic: ₪0': ('₪29.2', 'billed yearly'),
@@ -257,66 +243,83 @@ def platform_table(lang):
     return out
 
 T = {
- 'he': dict(nav='הטבות', new_offer='הטבה חדשה', copy_link='העתקת קישור', link_label='הקישור האישי שלכם', open_offer='לפתיחת ההטבה ב-Cover',
-   cover=dict(kind='הטבת הפניה', icon='gift', value_note='ב-Wolt או Buyme', link_bold='קישור אישי', link_note='ששולחים לחברים'),
+ 'he': dict(nav='הטבות', 
+   cover=dict(kind='פנסיה וביטוחים', cta='להרשמה ל-COVER בחינם', h='כל הפנסיה והביטוחים שלכם, במקום אחד', side='איך זה עובד',
+     rows=[('שלב 1', 'נרשמים בחינם', 'באתר COVER, בלי להתקין כלום'), ('שלב 2', 'רואים את הכול', 'פנסיה, חסכונות וביטוחים מכל החברות'), ('שלב 3', 'מקבלים המלצות', 'וסוכן AI שעונה גם בוואטסאפ')],
+     proof='הנתונים מגיעים מהמסלקה הפנסיונית וממשרד האוצר.',
+     points=[('pension', 'חינם', 'כל הפנסיה והביטוחים במקום אחד'), ('ai', 'המלצות', 'לשיפור התנאים שלכם'), ('gift', '₪100', 'על כל חבר מתאים שמצרפים, אחרי שנרשמתם')],
+     fit=['לא בטוחים איפה כל החסכונות והביטוחים שלכם', 'רוצים לדעת כמה אתם משלמים עליהם', 'נוח לכם שחברה חיצונית תרכז את המידע'],
+     ref_h='נרשמתם? ₪100 על כל חבר שתצרפו', ref_sub='בתוך COVER מחכה לכם קישור אישי משלכם. ההטבה היא על צירוף חברים, לא על ההרשמה עצמה.',
+     ref=[('שולחים את הקישור שלכם', 'מעתיקים אותו מהחשבון שלכם ב-COVER ושולחים לחברים.'), ('החבר משלים את ההצטרפות', 'חבר חדש, עם שכר פנסיוני מעל ₪10,000 בחודש.'), ('מקבלים ₪100 ב-Wolt או Buyme', 'השובר נשלח עד 14 ימי עסקים, בדרך כלל תוך ימים ספורים.')],
+     src='COVER: היכולות לפי אתר cover.co.il. תנאי "חבר מביא חבר" לפי מה שמוצג לרשומים בתוך השירות, נבדק ב-22 בדצמבר 2026. מספר השוברים מוגבל, והחברה רשאית לשנות או להפסיק את המבצע בכל עת.'),
    title='הטבות הצטרפות לבנק ולחשבון מסחר, והשוואת עמלות 2026 · Penny',
-   desc='הטבות הצטרפות ל-ONE ZERO, פסגות טרייד, IBI, מיטב טרייד ו-RiseUp, עם השוואה קצרה של מסלולי בנק, עמלות מסחר ותוכניות ניהול כסף.',
-   h1='הטבות הצטרפות, בלי אותיות קטנות', lead='עד ₪1,150 על פתיחת חשבון בנק ועד ₪300 לחשבון מסחר. ליד כל הטבה כתוב מה מקבלים, מה צריך לעשות בשבילה, למי היא מתאימה ולמי פחות, ואיך היא עומדת מול המתחרים.',
+   desc='הטבות הצטרפות ל-ONE ZERO, פסגות טרייד, IBI, מיטב טרייד, RiseUp ו-COVER, עם השוואה קצרה של מסלולי בנק, עמלות מסחר ותוכניות ניהול כסף.',
+   h1='הטבות הצטרפות, עם התנאים מראש', lead='עד ₪1,150 במעבר לבנק דיגיטלי, עד ₪300 לחשבון מסחר, והטבות לניהול תזרים ולפנסיה. בכל אחת כתוב מה מקבלים, מה צריך לעשות ומה התנאים.',
    note='קישורי שותפים: אם תצטרפו דרכם, ייתכן שנקבל עמלה או הטבה. זו לא המלצה ולא ייעוץ פיננסי.',
-   tabs=['בנק', 'חשבון מסחר', 'ניהול תזרים'], tabs_label='תחומים',
+   tabs=['בנק', 'חשבון מסחר', 'ניהול תזרים', 'פנסיה'], tabs_label='תחומים',
    bank=dict(kind='בנק דיגיטלי', name='ONE ZERO', desc='עד 1,150 ₪ ב-BUYME על פתיחת חשבון.',
      steps=['מורידים את האפליקציה ופותחים חשבון One או ‎+One', 'מזינים את הקוד <bdi dir="ltr"><b>SBRARZA3</b></bdi> במסך "ניהול הטבות"', 'מעבירים לחשבון 500 ₪ תוך 90 ימים'],
      terms='ההטבות כפופות לתנאי המבצעים באתר הבנק.', cta='לפתיחת חשבון ב-ONE ZERO',
      plans_h='ארבעת המסלולים של ONE ZERO', plans_more='ההבדלים בין המסלולים', plans_cap='מה כלול בכל מסלול', feature='מה כלול',
      fees_h='המסלולים של ONE ZERO מול עשרה בנקים', fees_cap='מחיר חודשי ודמי כרטיס', cols=['חשבון', 'מחיר חודשי', 'דמי כרטיס אשראי'],
-     src='המסלולים לפי אתר ONE ZERO, והמחירים בבנקים לפי סופרמרקר (דהמרקר), נכון ל-1 בדצמבר 2026. ב-ONE ZERO אין מסלולי עמלות: ב-One וב-One+ החשבון חינם בהעברה חודשית, ואחרת 49 או 89 ₪. לפי בנק ישראל, המסלולים בבנקים יוחלפו ב-1 ביולי 2027 בעמלה אחת של עד 10 ₪ בחודש. הטבלה כוללת את כל הבנקים שבהשוואת סופרמרקר ואת פפר, לפי האתר שלו. פאגי ואוצר החייל הם חלק מהבינלאומי, איגוד מוזג למזרחי טפחות, ובנק אש עדיין פועל בהזמנה בלבד.'),
-   trade=dict(h='שישה חשבונות מסחר, קריטריון בכל שורה', cap='חשבונות מסחר עצמאי', crit='קריטריון',
+     src='ההטבות: שלושת התקנונים של ONE ZERO, "חבר מביא חבר" (עד 31.12.2026), העברת משכורת והתנהלות שוטפת (שניהם עד 31.1.2027), ודף "חבר מביא חבר" באפליקציה. נבדק ב-22 בדצמבר 2026. המסלולים לפי אתר ONE ZERO, והמחירים בבנקים לפי סופרמרקר (דהמרקר), נכון ל-1 בדצמבר 2026. ב-ONE ZERO אין מסלולי עמלות: ב-One וב-One+ החשבון חינם בהעברה חודשית, ואחרת 49 או 89 ₪. לפי בנק ישראל, המסלולים בבנקים יוחלפו ב-1 ביולי 2027 בעמלה אחת של עד 10 ₪ בחודש. הטבלה כוללת את כל הבנקים שבהשוואת סופרמרקר ואת פפר, לפי האתר שלו. פאגי ואוצר החייל הם חלק מהבינלאומי, איגוד מוזג למזרחי טפחות, ובנק אש עדיין פועל בהזמנה בלבד.'),
+   trade=dict(cap='חשבונות מסחר עצמאי', crit='קריטריון',
      psagot=dict(kind='חשבון מסחר', name='פסגות טרייד', desc='200 ₪ לחשבון המסחר, ופטור מדמי טיפול ללא הגבלת זמן.', terms='בהפקדה של 10,000 ₪ לפחות ופעילות של 90 יום, לפי התנאים בדף ההצטרפות.', cta='לפתיחת חשבון בפסגות'),
      ibi=dict(kind='חשבון מסחר', name='IBI טרייד', desc='חבילת הטבות למצטרפים עם קוד הפניה, ופטור מדמי טיפול לשנתיים.', terms='פירוט ההטבות מוצג בתהליך ההצטרפות.', cta='לפתיחת חשבון ב-IBI'),
-     meitav=dict(kind='חשבון מסחר', name='מיטב טרייד', cta='לפתיחת חשבון במיטב'),
-     src='נבדק ב-1 בדצמבר 2026 מול דף ההצטרפות של פסגות טרייד ומול השוואת סופרמרקר (דהמרקר). הנתונים של Fair ועמלת ארה״ב של פסגות מאתרי השוואה בלבד. תעריפים ומבצעים משתנים: בדקו בדף ההצטרפות לפני הפתיחה.'),
-   riseup=dict(kind='מעקב תזרים במנוי', name='RiseUp', desc='מעקב תזרים חודשי עם AI, ליווי של מומחי תזרים ותווי קנייה לסופר בהנחה.', terms='ההנחה ניתנת למצטרפים חדשים דרך הקישור, לפי התנאים בדף ההצטרפות. אחריה המחיר הרגיל, 44–55 ₪ בחודש, בלי התחייבות.', cta='להצטרפות ל-RiseUp',
+     meitav=dict(kind='חשבון מסחר', name='מיטב טרייד', cta='לפתיחת חשבון במיטב')),
+   riseup=dict(kind='מעקב תזרים במנוי', name='RiseUp', desc='מעקב תזרים חודשי עם AI, ליווי של מומחי תזרים ותווי קנייה לסופר בהנחה.', terms='ההנחה ניתנת למצטרפים חדשים דרך הקישור, לפי התנאים בדף ההצטרפות. אחריה המחיר הרגיל, 55 ₪ בחודש, בלי התחייבות.', cta='להצטרפות ל-RiseUp',
      h='פלטפורמות לניהול תזרים: השוואה', cap='פלטפורמות לניהול כסף', crit='פיצ׳ר',
-     src='לפי מה שכל מוצר מפרסם על עצמו באתר שלו או בחנות האפליקציות. "לא צוין" פירושו שלא מצאנו מידע, לא שהיכולת חסרה. תווי הקנייה, היכולות והאבטחה של RiseUp: לפי האפליקציה ואתר RiseUp, נבדק ב-6 בדצמבר 2026.')),
- 'en': dict(nav='Offers', new_offer='New offer', copy_link='Copy link', link_label='Your personal link', open_offer='Open the COVER offer',
-   cover=dict(kind='Referral offer', icon='gift', value_note='on Wolt or Buyme', link_bold='Personal link', link_note='to send to friends'),
+     src='לפי מה שכל מוצר מפרסם על עצמו באתר שלו או בחנות האפליקציות. "לא צוין" פירושו שלא מצאנו מידע, לא שהיכולת חסרה. תווי הקנייה, היכולות והאבטחה של RiseUp: לפי האפליקציה ואתר RiseUp, נבדק ב-6 בדצמבר 2026. המחיר וההנחה למצטרפים נבדקו שוב ב-22 בדצמבר 2026.')),
+ 'en': dict(nav='Offers', 
+   cover=dict(kind='Pension and insurance', cta='Sign up to COVER for free', h='All your pension and insurance, in one place', side='How it works',
+     rows=[('Step 1', 'Sign up for free', 'On the COVER site, nothing to install'), ('Step 2', 'See everything', 'Pension, savings and insurance from every company'), ('Step 3', 'Get recommendations', 'And an AI agent that also answers on WhatsApp')],
+     proof='The data comes from the pension clearing house and the Ministry of Finance.',
+     points=[('pension', 'Free', 'all your pension and insurance in one place'), ('ai', 'Recommendations', 'for improving your terms'), ('gift', '₪100', 'for each eligible friend you refer, after you join')],
+     fit=['You’re not sure where all your savings and insurance are', 'You want to know what you pay for them', 'You’re comfortable with an outside company collecting the data'],
+     ref_h='Signed up? ₪100 for each friend you bring', ref_sub='Inside COVER you get a personal link of your own. The reward is for referring friends, not for signing up.',
+     ref=[('Send your link', 'Copy it from your COVER account and send it to friends.'), ('Your friend finishes joining', 'A new customer, with a pensionable salary above ₪10,000 a month.'), ('Get ₪100 on Wolt or Buyme', 'The voucher is sent within 14 business days, usually within a few days.')],
+     src='COVER: features per cover.co.il. The refer-a-friend terms are as shown to members inside the service, checked 22 December 2026. The number of vouchers is limited, and the company may change or stop the promotion at any time.'),
    title='Bank and trading offers with 2026 fee comparisons · Penny',
-   desc='Sign-up offers from ONE ZERO, Psagot Trade, IBI, Meitav Trade and RiseUp, with a short comparison of bank plans, trading fees and money-app features.',
-   h1='Sign-up offers, with the fine print up front', lead='Up to ₪1,150 for opening a bank account and up to ₪300 for a trading account. Next to each offer: what you get, what you need to do for it, who it suits and who it doesn’t, and how it compares.',
+   desc='Sign-up offers from ONE ZERO, Psagot Trade, IBI, Meitav Trade, RiseUp and COVER, with a short comparison of bank plans, trading fees and money-app features.',
+   h1='Sign-up offers, with the fine print up front', lead='Up to ₪1,150 for moving to a digital bank, up to ₪300 for a trading account, and offers for cash flow and pension. Each one says what you get, what you need to do and what the terms are.',
    note='Affiliate links: if you sign up through them, we may earn a commission or a benefit. This is not a recommendation or financial advice.',
-   tabs=['Bank', 'Trading account', 'Cash flow'], tabs_label='Topics',
+   tabs=['Bank', 'Trading account', 'Cash flow', 'Pension'], tabs_label='Topics',
    bank=dict(kind='Digital bank', name='ONE ZERO', desc='Up to ₪1,150 in BUYME credit for opening an account.',
      steps=['Download the app and open a One or One+ account', 'Enter the code <b>SBRARZA3</b> on the "Manage benefits" screen', 'Transfer ₪500 into the account within 90 days'],
      terms='Benefits are subject to the promotion terms on the bank\'s site.', cta='Open a ONE ZERO account',
      plans_h='The four ONE ZERO plans', plans_more='How the plans differ', plans_cap='What each plan includes', feature='Included',
      fees_h='The ONE ZERO plans next to ten banks', fees_cap='Monthly price and card fee', cols=['Account', 'Monthly price', 'Credit card fee'],
-     src='Plans per the ONE ZERO site, and bank prices per Supermarker (TheMarker), as of 1 December 2026. ONE ZERO has no fee tracks: on One and One+ the account is free with a monthly transfer, otherwise ₪49 or ₪89. According to the Bank of Israel, the tracks at the banks will be replaced on 1 July 2027 by a single fee of up to ₪10 a month. The table covers every bank in the Supermarker comparison, plus Pepper per its own site. Pagi and Otsar Hahayal are part of First International, Union was merged into Mizrahi Tefahot, and Esh Bank is still invitation-only.'),
-   trade=dict(h='Six trading accounts, one criterion per row', cap='Self-directed trading accounts', crit='Criterion',
+     src='The offers: ONE ZERO’s three sets of terms, refer a friend (until 31 December 2026), salary transfer and regular account activity (both until 31 January 2027), and the refer-a-friend page in the app. Checked 22 December 2026. Plans per the ONE ZERO site, and bank prices per Supermarker (TheMarker), as of 1 December 2026. ONE ZERO has no fee tracks: on One and One+ the account is free with a monthly transfer, otherwise ₪49 or ₪89. According to the Bank of Israel, the tracks at the banks will be replaced on 1 July 2027 by a single fee of up to ₪10 a month. The table covers every bank in the Supermarker comparison, plus Pepper per its own site. Pagi and Otsar Hahayal are part of First International, Union was merged into Mizrahi Tefahot, and Esh Bank is still invitation-only.'),
+   trade=dict(cap='Self-directed trading accounts', crit='Criterion',
      psagot=dict(kind='Trading account', name='Psagot Trade', desc='₪200 into the trading account, and no account fee with no time limit.', terms='With a deposit of at least ₪10,000 and 90 days of activity, per the terms on the sign-up page.', cta='Open a Psagot account'),
      ibi=dict(kind='Trading account', name='IBI Trade', desc='A benefits package for people joining with a referral code, and no account fee for two years.', terms='The benefits are detailed during sign-up.', cta='Open an IBI account'),
-     meitav=dict(kind='Trading account', name='Meitav Trade', cta='Open a Meitav account'),
-     src='Checked on 1 December 2026 against the Psagot Trade sign-up page and the Supermarker (TheMarker) comparison. The figures for Fair, and the US fee for Psagot, come from comparison sites only. Fees and promotions change: check the sign-up page before you open an account.'),
-   riseup=dict(kind='Cash-flow subscription', name='RiseUp', desc='Monthly cash-flow tracking with AI, cash-flow experts to talk to, and discounted supermarket vouchers.', terms='The discount is for new members joining through the link, per the terms on the sign-up page. After it the regular price applies, ₪44–55 a month, with no commitment.', cta='Join RiseUp',
+     meitav=dict(kind='Trading account', name='Meitav Trade', cta='Open a Meitav account')),
+   riseup=dict(kind='Cash-flow subscription', name='RiseUp', desc='Monthly cash-flow tracking with AI, cash-flow experts to talk to, and discounted supermarket vouchers.', terms='The discount is for new members joining through the link, per the terms on the sign-up page. After it the regular price applies, ₪55 a month, with no commitment.', cta='Join RiseUp',
      h='Cash-flow platforms compared', cap='Money platforms', crit='Feature',
-     src='Based on what each product publishes about itself on its site or in the app store. "Not stated" means we found no information, not that the capability is missing. RiseUp vouchers, features and security: per the RiseUp app and site, checked 6 December 2026.')),
+     src='Based on what each product publishes about itself on its site or in the app store. "Not stated" means we found no information, not that the capability is missing. RiseUp vouchers, features and security: per the RiseUp app and site, checked 6 December 2026. The price and the sign-up discount were checked again on 22 December 2026.')),
 }
 
 
 X = {
- 'he': dict(short='בקצרה', lowest='הנמוך בשורה',
-   bank_tldr=[('עד 1,150 ₪', 'ב-BUYME על פתיחת חשבון'), ('0 ₪', 'במסלול One, בהעברת 5,000 ₪ בחודש'), ('8.5 עד 30 ₪', 'בחודש על מסלול בבנקים האחרים')],
-   bank_points=[('gift', 'עד 1,150 ₪', 'ב-BUYME'), ('card', '0 ₪', 'דמי כרטיס ועמלות מט״ח ב-One'), ('fee', '0 ₪', 'עמלות עו״ש ב-One, בהעברת 5,000 ₪ בחודש')],
-   trade_tldr=[],
+ 'he': dict(about=dict(
+    bank='בנק ישראלי בלי סניפים: חשבון, כרטיס, פיקדונות והשקעות באפליקציה אחת. במסלול One אין עמלות עו״ש ודמי כרטיס כשמעבירים 5,000 ₪ בחודש.',
+    psagot='חשבון למסחר עצמאי בבורסה בישראל ובחו״ל. היתרון שלו: אין דמי טיפול חודשיים, גם אחרי השנים הראשונות.',
+    ibi='חשבון למסחר עצמאי, עם חדר מסחר שעונה גם בטלפון עד 23:00. המתנה הגדולה מבין השלוש, וגם ההפקדה הגבוהה ביותר.',
+    meitav='חשבון למסחר עצמאי שאפשר לפתוח עם 5,000 ₪, עם קורס שוק ההון ללקוחות חדשים. נוח למי שמתחיל.',
+    rise='שירות במנוי שמחבר את הבנק והכרטיסים, ומראה כבר בתחילת החודש כמה יישאר בסופו.',
+    cover='שירות שאוסף את נתוני הפנסיה, החסכונות והביטוחים שלכם מכל החברות, ומראה מה אפשר לשפר.'), short='בקצרה', lowest='הנמוך בשורה',
+   bank_tldr=[('עד 1,150 ₪', 'בשוברי BUYME ללקוחות חדשים'), ('0 ₪', 'במסלול One, בהעברת 5,000 ₪ בחודש'), ('8.5 עד 30 ₪', 'בחודש על מסלול בבנקים האחרים')],
+   bank_points=[('gift', '150 ₪', 'ב-BUYME עם הקוד, בהפקדת 500 ₪'), ('plus', 'ועוד עד 1,000 ₪', 'ב-BUYME, בהעברת משכורת של 7,000 ₪ לפחות'), ('card', '0 ₪', 'דמי כרטיס ועמלות מט״ח ב-One'), ('fee', '0 ₪', 'עמלות עו״ש ב-One, בהעברת 5,000 ₪ בחודש')],
    bank_fit=(['מעבירים לחשבון ₪5,000 בחודש או יותר, ואז One בחינם', 'משלמים או קונים במט״ח', 'מסתדרים עם בנק באפליקציה, בלי סניף'],
-             ['מעבירים פחות מ-₪5,000 בחודש: One עולה ₪49', 'לא תעבירו ₪500 תוך 90 יום: בלי זה אין הטבה']),
+             ['מעבירים פחות מ-₪5,000 בחודש: One עולה ₪49', 'לא תעבירו לחשבון משכורת או ₪500: בלי זה אין הטבה']),
    psagot_fit=(['מתכננים להפקיד ₪10,000 לפחות', 'רוצים פטור מדמי טיפול בלי הגבלת זמן'],
                ['מפקידים פחות מ-₪10,000', 'עלולים לסגור את החשבון לפני 90 יום: המתנה מוחזרת']),
    ibi_fit=(['מפקידים ₪15,000 לפחות ומשאירים את החשבון 90 יום', 'מצטרפים עד 31.12.2026'],
             ['רוצים פטור קבוע: אחרי שנתיים דמי הטיפול ₪15 בחודש, בקיזוז עמלות מסחר']),
    rise_fit=(['קונים בקרפור, בוויקטורי, ברמי לוי או בחישוק', 'רוצים לדעת כבר בתחילת החודש כמה יישאר בסופו', 'רוצים ליווי של אדם, לא רק אפליקציה', 'מנהלים את הכסף בזוג'],
-             ['לא רוצים מנוי: אחרי ההנחה המחיר ₪44 עד ₪55 בחודש', 'מעדיפים שנתוני החשבון לא יעברו לשירות חיצוני']),
+             ['לא רוצים מנוי: אחרי ההנחה המחיר ₪55 בחודש', 'מעדיפים שנתוני החשבון לא יעברו לשירות חיצוני']),
    psagot_points=[('gift', '200 ₪', 'לחשבון המסחר'), ('fee', '0 ₪', 'דמי טיפול, ללא הגבלת זמן'), ('deposit', '10,000 ₪', 'הפקדה ראשונית מינימלית')],
-   psagot_terms='המתנה ניתנת אחרי הפקדה של 10,000 ₪ לפחות ו-90 יום של פעילות. סגירת החשבון לפני כן מחזירה אותה. אין כפל מבצעים.',
+   psagot_terms='המתנה ניתנת אחרי הפקדה של 10,000 ₪ לפחות ו-90 יום של פעילות. סגירת החשבון לפני כן מחייבת להחזיר אותה.',
    ibi_points=[('gift', '300 ₪', 'לחשבון המסחר'), ('fee', 'שנתיים', 'בלי דמי טיפול'), ('deposit', '15,000 ₪', 'הפקדה ראשונית מינימלית')],
    ibi_terms='ללקוחות חדשים, אחרי הפקדה של 15,000 ₪, כשהחשבון נשאר פתוח 90 יום. עד 31.12.2026. אחרי שנתיים דמי הטיפול הם 15 ₪ בחודש, ומתקזזים מול עמלות.',
    meitav_points=[('gift', '100 ₪', 'לחשבון המסחר'), ('fee', '3 שנים', 'בלי דמי טיפול'), ('deposit', '5,000 ₪', 'הפקדה ראשונית מינימלית')],
@@ -326,20 +329,25 @@ X = {
    trade_src='נבדק ב-1 בדצמבר 2026. פסגות: האתר הרשמי ודף ההצטרפות. IBI: דף "חבר מביא חבר" הרשמי. מיטב טרייד: עלון "מבצע סוף שנה 2026" של החברה, בתוקף עד 31.12.2026. כל השאר, ובהם אינטראקטיב ישראל וארבעת הבנקים: השוואת חשבונות המסחר של סופרמרקר (דהמרקר), תשעת החשבונות שהיא כוללת. בבנקים מוצג תעריף הספר, ואפשר לקבל הצעה אישית נמוכה ממנו. תעריפים ומבצעים משתנים: בדקו בדף ההצטרפות לפני הפתיחה.',
    rise_tldr=[('חודש ראשון חינם', 'למצטרפים דרך הקישור'), ('50% הנחה', 'על החודשיים שאחריו'), ('עד 7%', 'הנחה בסופר, עם תווי קנייה')],
    rise_points=[('gift', 'חודש ראשון', 'חינם'), ('fee', '50% הנחה', 'על החודשיים שאחריו'), ('cart', 'עד 7% הנחה', 'בסופר, עם תווי קנייה'), ('ai', 'עוזר AI', 'שמנתח את התזרים שלכם'), ('person', 'ליווי', 'של מומחי תזרים, בוואטסאפ'), ('family', 'בן או בת זוג', 'בחינם')]),
- 'en': dict(short='In short', lowest='Lowest in the row',
-   bank_tldr=[('Up to ₪1,150', 'in BUYME credit for opening an account'), ('₪0', 'on the One plan, with ₪5,000 transferred a month'), ('₪8.5 to ₪30', 'a month for a track at the other banks')],
-   bank_points=[('gift', 'Up to ₪1,150', 'in BUYME credit'), ('card', '₪0', 'card fee and foreign-currency fees on One'), ('fee', '₪0', 'account fees on One, with ₪5,000 transferred a month')],
+ 'en': dict(about=dict(
+    bank='An Israeli bank with no branches: account, card, deposits and investments in one app. On the One plan there are no account or card fees when you transfer ₪5,000 a month.',
+    psagot='An account for trading on your own in Israel and abroad. Its advantage: no monthly account fee, even after the first years.',
+    ibi='An account for trading on your own, with a trading desk that also answers by phone until 23:00. The biggest gift of the three, and the highest deposit.',
+    meitav='An account for trading on your own that opens with ₪5,000, with a capital-markets course for new customers. Convenient for beginners.',
+    rise='A subscription service that connects your bank and cards, and shows at the start of the month how much will be left at the end.',
+    cover='A service that collects your pension, savings and insurance data from every company, and shows what could be improved.'), short='In short', lowest='Lowest in the row',
+   bank_tldr=[('Up to ₪1,150', 'in BUYME vouchers for new customers'), ('₪0', 'on the One plan, with ₪5,000 transferred a month'), ('₪8.5 to ₪30', 'a month for a track at the other banks')],
+   bank_points=[('gift', '₪150', 'in BUYME vouchers with the code, when you deposit ₪500'), ('plus', 'Up to ₪1,000 more', 'in BUYME vouchers, with a salary of at least ₪7,000 transferred in'), ('card', '₪0', 'card fee and foreign-currency fees on One'), ('fee', '₪0', 'account fees on One, with ₪5,000 transferred a month')],
    bank_fit=(['You move ₪5,000 or more into the account a month, so One is free', 'You pay or buy in foreign currency', 'You are fine with an app-only bank, no branch'],
-             ['You move less than ₪5,000 a month: One costs ₪49', 'You won’t transfer ₪500 within 90 days: no transfer, no gift']),
+             ['You move less than ₪5,000 a month: One costs ₪49', 'You won’t transfer a salary or ₪500: no transfer, no gift']),
    psagot_fit=(['You plan to deposit at least ₪10,000', 'You want no account fee, with no time limit'],
                ['You deposit less than ₪10,000', 'You might close the account within 90 days: the gift is taken back']),
    ibi_fit=(['You deposit at least ₪15,000 and keep the account 90 days', 'You join by 31 December 2026'],
             ['You want a permanent fee waiver: after two years the fee is ₪15 a month, offset by trading fees']),
    rise_fit=(['You shop at Carrefour, Victory, Rami Levy or HaHishuk', 'You want to know at the start of the month what will be left at the end', 'You want guidance from a person, not only an app', 'You manage money as a couple'],
-             ['You don’t want a subscription: after the discount it is ₪44 to ₪55 a month', 'You prefer your account data not to go to an outside service']),
-   trade_tldr=[('₪200', 'gift at Psagot Trade'), ('₪300', 'gift at IBI Trade'), ('0.07% to 0.08%', 'to buy and sell in Israel, at all five')],
+             ['You don’t want a subscription: after the discount it is ₪55 a month', 'You prefer your account data not to go to an outside service']),
    psagot_points=[('gift', '₪200', 'into the trading account'), ('fee', '₪0', 'account fee, with no time limit'), ('deposit', '₪10,000', 'minimum first deposit')],
-   psagot_terms='The gift is paid after a deposit of at least ₪10,000 and 90 days of activity. Closing the account before then returns it. Promotions cannot be combined.',
+   psagot_terms='The gift is paid after a deposit of at least ₪10,000 and 90 days of activity. If you close the account before then, you have to return it.',
    ibi_points=[('gift', '₪300', 'into the trading account'), ('fee', '2 years', 'with no account fee'), ('deposit', '₪15,000', 'minimum first deposit')],
    ibi_terms='For new customers, after a ₪15,000 deposit, with the account kept open for 90 days. Until 31 December 2026. After two years the account fee is ₪15 a month, offset by trading fees.',
    meitav_points=[('gift', '₪100', 'into the trading account'), ('fee', '3 years', 'with no account fee'), ('deposit', '₪5,000', 'minimum first deposit')],
@@ -352,40 +360,23 @@ X = {
 }
 
 META = {'he': ('הקישורים בדף הם קישורי שותפים', 'עודכן ב-1 בדצמבר 2026'), 'en': ('The links on this page are affiliate links', 'Updated 1 December 2026')}
-HASHES = ['bank', 'trading', 'cashflow']
-FAQ = {
- 'he': ('שאלות על ההטבות', [
-   ('ההטבה מגיעה גם למי שכבר לקוח?', 'לא. ב-IBI, בפסגות טרייד ובמיטב טרייד ההטבה ניתנת רק ללקוח חדש שמשלים את ההצטרפות דרך הקישור, וב-RiseUp ההנחה היא למצטרפים חדשים. ב-ONE ZERO התנאים מופיעים בדף המבצע של הבנק.'),
-   ('כמה צריך להפקיד כדי לקבל אותה?', 'בפסגות טרייד 10,000 ₪ לפחות, ב-IBI 15,000 ₪ לפחות, ובמיטב טרייד 5,000 ₪ שנשארים בחשבון 3 חודשים. ב-ONE ZERO מעבירים לחשבון 500 ₪ תוך 90 ימים ומזינים את הקוד.'),
-   ('מתי מקבלים את המתנה?', 'בפסגות טרייד אחרי 90 יום של פעילות בחשבון. ב-IBI ההטבה מותנית בכך שהחשבון נשאר פתוח 90 ימים לפחות. ב-ONE ZERO נשלח קוד נוסף לבחירת הטבת ההצטרפות אחרי שעומדים בתנאים.'),
-   ('מה קורה אם סוגרים את החשבון מוקדם?', 'בפסגות טרייד, סגירה לפני שעברו 90 ימים מחייבת בהחזר מלא של ההטבה. ב-IBI החברה רשאית לחייב בהחזר שלה.'),
-   ('מה קורה כשתקופת ההטבה נגמרת?', 'ב-IBI, אחרי שנתיים בלי דמי טיפול משלמים 15 ₪ בחודש, שמתקזזים מול עמלות המסחר. במיטב טרייד אותו דבר אחרי 3 שנים. ב-RiseUp חוזרים למחיר הרגיל, 44 עד 55 ₪ בחודש. בפסגות טרייד הפטור מדמי טיפול אינו מוגבל בזמן, אבל החברה רשאית לשנות את תנאי ההטבות.'),
-   ('אפשר לשלב עם מבצע אחר?', 'בפסגות טרייד, ב-IBI ובמיטב טרייד אין כפל מבצעים.'),
-   ('איך עובדים תווי הקנייה של RiseUp?', 'קונים תו של הרשת בתוך האפליקציה, בהנחה: קרפור (תו פלוס) 7%, ויקטורי 6%, רמי לוי (התו המלא) והחישוק 5%. בקופה משלמים בתו. הזמינות לפי המלאי באפליקציה.')]),
- 'en': ('Questions about the offers', [
-   ('Does the offer apply if I am already a customer?', 'No. At IBI, Psagot Trade and Meitav Trade the offer is only for a new customer who completes sign-up through the link, and at RiseUp the discount is for new members. For ONE ZERO the conditions are on the bank\'s promotion page.'),
-   ('How much do I need to deposit to get it?', 'At least ₪10,000 at Psagot Trade, at least ₪15,000 at IBI, and ₪5,000 kept in the account for 3 months at Meitav Trade. At ONE ZERO you transfer ₪500 into the account within 90 days and enter the code.'),
-   ('When do I get the gift?', 'At Psagot Trade, after 90 days of activity in the account. At IBI the offer requires the account to stay open for at least 90 days. At ONE ZERO a further code for choosing the sign-up benefit is sent once you meet the conditions.'),
-   ('What if I close the account early?', 'At Psagot Trade, closing before 90 days have passed means repaying the benefit in full. At IBI the company may charge it back.'),
-   ('What happens when the offer period ends?', 'At IBI, after two years with no account fee you pay ₪15 a month, offset by your trading fees. At Meitav Trade the same applies after three years. At RiseUp you return to the regular price, ₪44 to ₪55 a month. At Psagot Trade the fee waiver has no time limit, but the company may change the terms of its offers.'),
-   ('Can it be combined with another promotion?', 'At Psagot Trade, IBI and Meitav Trade promotions cannot be combined.'),
-   ('How do the RiseUp supermarket vouchers work?', 'You buy a chain\'s voucher inside the app, at a discount: Carrefour (Tav Plus) 7%, Victory 6%, Rami Levy (HaTav HaMale) and HaHishuk 5%. At the checkout you pay with the voucher. Availability depends on stock in the app.')]),
-}
-
-TILES = {
- 'he': [('onezero.png', 'ONE ZERO', 'עד 1,150 ₪', 'ב-BUYME על פתיחת חשבון', 0), ('psagot.co.il.png', 'פסגות טרייד', '200 ₪', 'מתנה לחשבון המסחר', 1),
-        ('ibi.co.il.png', 'IBI טרייד', '300 ₪', 'מתנה לחשבון המסחר', 1), ('meitav.png', 'מיטב טרייד', '100 ₪', 'ו-3 שנים בלי דמי טיפול', 1), ('riseup.co.il.png', 'RiseUp', 'חודש חינם', 'ואז 50% הנחה לחודשיים, ועד 7% בסופר', 2)],
- 'en': [('onezero.png', 'ONE ZERO', 'Up to ₪1,150', 'in BUYME credit for opening an account', 0), ('psagot.co.il.png', 'Psagot Trade', '₪200', 'gift into the trading account', 1),
-        ('ibi.co.il.png', 'IBI Trade', '₪300', 'gift into the trading account', 1), ('meitav.png', 'Meitav Trade', '₪100', 'and 3 years with no account fee', 1), ('riseup.co.il.png', 'RiseUp', 'A free month', 'then 50% off for two months, and up to 7% at the supermarket', 2)],
+HASHES = ['bank', 'trading', 'cashflow', 'pension']
+TILES = {  # (logo, tab, one short line: the rest of the offer and its main condition). Name and value come from the catalog.
+ 'he': [('onezero.png', 0, 'ב-BUYME: ₪150 עם הקוד, והשאר בהעברת משכורת. עד 31.12.2026'), ('psagot.co.il.png', 1, 'ובלי דמי טיפול. בהפקדה של ₪10,000'),
+        ('ibi.co.il.png', 1, 'ושנתיים בלי דמי טיפול. בהפקדה של ₪15,000, עד 31.12.2026'), ('meitav.png', 1, 'ו-3 שנים בלי דמי טיפול. בהפקדה של ₪5,000, עד 31.12.2026'),
+        ('riseup.co.il.png', 2, 'ואז 50% הנחה לחודשיים'), ('cover.co.il.png', 3, 'כל הפנסיה והביטוחים במקום אחד')],
+ 'en': [('onezero.png', 0, 'in BUYME vouchers: ₪150 with the code, the rest with a salary transfer. Until 31 December 2026'), ('psagot.co.il.png', 1, 'and no account fee. With a ₪10,000 deposit'),
+        ('ibi.co.il.png', 1, 'and two years with no account fee. With a ₪15,000 deposit, until 31 December 2026'), ('meitav.png', 1, 'and 3 years with no account fee. With a ₪5,000 deposit, until 31 December 2026'),
+        ('riseup.co.il.png', 2, 'then 50% off for two months'), ('cover.co.il.png', 3, 'All your pension and insurance in one place')],
 }
 
 # RiseUp's extras, from the RiseUp app menu, its "supermarket discount" screen, and riseup.co.il: subscription, howitworks, savedynamic, security (read 2026-12-06).
 VOUCHERS = [('7%', 'קרפור', 'Carrefour', 'תו פלוס', 'Tav Plus'), ('6%', 'ויקטורי', 'Victory', 'ויקטורי 100%', 'Victory 100%'),
             ('5%', 'רמי לוי', 'Rami Levy', 'התו המלא', 'HaTav HaMale'), ('5%', 'החישוק', 'HaHishuk', '', '')]
 RISE = {
- 'he': dict(h='המנוי שמחזיר את עצמו בסופר',
+ 'he': dict(h='מנוי שיכול להחזיר את עצמו בסופר',
    lead='תזרים של כל הבית במקום אחד, עוזר AI שמסביר לאן הולך הכסף, מומחים שעונים בוואטסאפ, ותווי קנייה שמורידים עד 7% מהקנייה בסופר.',
-   price_h='כמה זה עולה', price=[('חודש 1', '0 ₪', 'גישה מלאה לכל השירות'), ('חודשים 2 ו-3', '50% הנחה', 'למצטרפים דרך הקישור'), ('אחר כך', '44–55 ₪', 'לחודש, בלי התחייבות')],
+   price_h='כמה זה עולה', price=[('חודש 1', '0 ₪', 'גישה מלאה לכל השירות'), ('חודשים 2 ו-3', '50% הנחה', 'למצטרפים דרך הקישור'), ('אחר כך', '55 ₪', 'לחודש, בלי התחייבות')],
    proof='לפי RiseUp, החיסכון החודשי של הלקוחות גדל בממוצע ב-1,625 ₪ תוך 3 חודשים.',
    v_h='תווי קנייה לסופר, בהנחה', v_sub='קונים את התו בתוך האפליקציה ומשלמים בו בקופה. ההנחה נכנסת לכיס מהקנייה הראשונה.', off='הנחה', tav='תו קנייה',
    save=[('2,500 ₪', 'קנייה בסופר בחודש'), ('175 ₪', 'נשאר אצלכם בחודש, בתו של 7%'), ('2,100 ₪', 'בשנה, יותר מכל המנוי')],
@@ -396,16 +387,16 @@ RISE = {
      ('עומדים ביעד השבועי', 'מספר אחד לשבוע, והתראה בזמן אמת כשמשהו חורג.')],
    f_h='מה מקבלים במנוי', feats=[('ai', 'עוזר AI לתזרים', 'ההכנסות וההוצאות בשפה פשוטה, ומה אפשר לשפר.'),
      ('person', 'ליווי כלכלי ללא הגבלה', 'צוות ייעוץ תזרימי בוואטסאפ, לפני כל החלטה קטנה או גדולה.'),
-     ('deposit', 'חיסכון דינמי', 'המערכת מזהה מתי אפשר לחסוך יותר, ומגדילים חיסכון בקופת גמל להשקעה של מיטב בקליק.'),
+     ('deposit', 'חיסכון דינמי', 'המערכת מזהה מתי אפשר לחסוך יותר, ומגדילים את החיסכון בקופת גמל להשקעה של מיטב בקליק.'),
      ('family', 'בן או בת זוג בחינם', 'ניהול משותף של הכסף, בלי תוספת למנוי.')],
    f_more='וגם: יעד שבועי והתראות בזמן אמת, "מה יקרה אם...?", בדיקת החזר מס, וקהילה.',
    trust_h='המידע שלכם בידיים טובות', trust=[('shield', 'בעלת רישיון', 'בפיקוח הרשות לניירות ערך'), ('lock', 'מוצפן', 'ונשמר בשרתי Amazon'),
      ('fee', 'בלי התחייבות', 'מבטלים מתי שרוצים'), ('person', 'נמחק כשעוזבים', 'המידע הפיננסי נמחק ביציאה מהשירות')],
    trust_more='פירוט האבטחה באתר RiseUp',
    cmp_sub='RiseUp יקר יותר מחלק מהמתחרים. בתמורה מקבלים ליווי של אנשים בוואטסאפ ותווי קנייה בהנחה.'),
- 'en': dict(h='The subscription that pays for itself at the supermarket',
+ 'en': dict(h='A subscription that can pay for itself at the supermarket',
    lead='The whole household cash flow in one place, an AI assistant that explains where the money goes, experts who answer on WhatsApp, and vouchers that take up to 7% off the supermarket bill.',
-   price_h='What it costs', price=[('Month 1', '₪0', 'full access to the service'), ('Months 2–3', '50% off', 'when you join through the link'), ('After that', '₪44–55', 'a month, no commitment')],
+   price_h='What it costs', price=[('Month 1', '₪0', 'full access to the service'), ('Months 2–3', '50% off', 'when you join through the link'), ('After that', '₪55', 'a month, no commitment')],
    proof='Per RiseUp, customers’ monthly savings grew by ₪1,625 on average within 3 months.',
    v_h='Supermarket vouchers, at a discount', v_sub='Buy the voucher inside the app and pay with it at the checkout. The discount is yours from the first shop.', off='off', tav='Voucher',
    save=[('₪2,500', 'spent at the supermarket a month'), ('₪175', 'stays with you each month, on a 7% voucher'), ('₪2,100', 'a year, more than the whole subscription')],
@@ -416,7 +407,7 @@ RISE = {
      ('Stay on the weekly target', 'One number for the week, and a real-time alert when something runs over.')],
    f_h='What the subscription includes', feats=[('ai', 'AI cash-flow assistant', 'Your income and spending in plain words, and what you could improve.'),
      ('person', 'Unlimited financial guidance', 'A cash-flow advice team on WhatsApp, before any decision, small or large.'),
-     ('deposit', 'Dynamic savings', 'The system spots when you can save more, and you grow savings in a Meitav investment fund in one click.'),
+     ('deposit', 'Dynamic savings', 'The system spots when you can save more, and you add to a Meitav investment provident fund in one click.'),
      ('family', 'A partner at no extra cost', 'Manage the money together, with nothing added to the subscription.')],
    f_more='Also: a weekly target with real-time alerts, "What happens if...?", a tax-refund check, and a community.',
    trust_h='Your data in good hands', trust=[('shield', 'Licensed', 'supervised by the Israel Securities Authority'), ('lock', 'Encrypted', 'and stored on Amazon servers'),
@@ -429,18 +420,18 @@ RISE_SECURITY = 'https://www.riseup.co.il/security/'
 CODE = 'SBRARZA3'
 PITCH = {
  'he': dict(
-   bank_h='עד 1,150 ₪ על פתיחת חשבון', bank_lead='ONE ZERO הוא בנק דיגיטלי, בלי סניפים. במסלול One אין עמלות עו״ש, דמי כרטיס או עמלות מט״ח, כשמעבירים לחשבון 5,000 ₪ בחודש.',
-   bank_side='איך מקבלים את ההטבה', bank_rows=[('שלב 1', 'פותחים חשבון', 'One או One+, באפליקציה'), ('שלב 2', 'CODE', 'מזינים במסך "ניהול הטבות"'), ('שלב 3', '500 ₪', 'מעבירים לחשבון תוך 90 יום')],
-   bank_proof='ההטבה ניתנת ב-BUYME, לפי תנאי המבצע באתר הבנק.', copy='העתקה',
+   bank_h='עד 1,150 ₪ במעבר ל-ONE ZERO', bank_lead='ONE ZERO הוא בנק דיגיטלי, בלי סניפים. במסלול One אין עמלות עו״ש, דמי כרטיס או עמלות מט״ח, כשמעבירים לחשבון 5,000 ₪ בחודש.',
+   bank_side='איך מגיעים לסכום המלא', bank_rows=[('הקוד', 'CODE', 'אחרי שפותחים חשבון, מזינים במסך "ניהול הטבות"'), ('עם הקוד', '150 ₪', 'מפקידים 500 ₪ לפחות תוך 90 יום. לפותחים עד 31.12.2026'), ('ובנוסף', 'עד 1,000 ₪', '250 ₪ לרבעון במשך שנה, בהעברת משכורת של 7,000 ₪ לפחות')],
+   bank_proof='ההטבות ניתנות בשוברי BUYME ללקוחות חדשים, לפי תקנוני הבנק.', copy='העתקה',
    bank_save_h='כמה זה חוסך מול בנק רגיל', bank_save=[('8.5–30 ₪', 'מסלול עו״ש בחודש, בבנקים האחרים'), ('14.9–19.8 ₪', 'דמי כרטיס אשראי בחודש'), ('0 ₪', 'שניהם ב-One, בהעברת 5,000 ₪ בחודש')],
    bank_save_note='עד כ-600 ₪ בשנה על עמלות עו״ש ודמי כרטיס, לפי מחירי סופרמרקר. בלי העברה של 5,000 ₪ בחודש, One עולה 49 ₪.',
    trade_h='עד 300 ₪ מתנה לחשבון מסחר', trade_lead='שלוש הטבות הצטרפות לבתי השקעות, שבכולם קנייה ומכירה בבורסה בתל אביב עולות 0.07% עד 0.08%. בוחרים לפי כמה מפקידים ומה חשוב לכם יותר.',
    trade_side='איזו מתאימה לכם', trade_rows=[('פטור קבוע', 'פסגות טרייד', '200 ₪ מתנה ובלי דמי טיפול, ללא הגבלת זמן. מ-10,000 ₪'), ('מתנה גדולה', 'IBI טרייד', '300 ₪ מתנה ושנתיים בלי דמי טיפול. מ-15,000 ₪'), ('הפקדה קטנה', 'מיטב טרייד', '100 ₪ מתנה ו-3 שנים בלי דמי טיפול. מ-5,000 ₪')],
    trade_proof='בכולן המתנה מותנית בכך שהחשבון נשאר פעיל כ-3 חודשים.'),
  'en': dict(
-   bank_h='Up to ₪1,150 for opening an account', bank_lead='ONE ZERO is a digital bank with no branches. On the One plan there are no account fees, card fees or foreign-currency fees when you transfer ₪5,000 a month into the account.',
-   bank_side='How to get the offer', bank_rows=[('Step 1', 'Open an account', 'One or One+, in the app'), ('Step 2', 'CODE', 'Enter it on the "Manage benefits" screen'), ('Step 3', '₪500', 'Transfer it into the account within 90 days')],
-   bank_proof='The offer is paid in BUYME credit, per the promotion terms on the bank\'s site.', copy='Copy',
+   bank_h='Up to ₪1,150 for moving to ONE ZERO', bank_lead='ONE ZERO is a digital bank with no branches. On the One plan there are no account fees, card fees or foreign-currency fees when you transfer ₪5,000 a month into the account.',
+   bank_side='How to reach the full amount', bank_rows=[('The code', 'CODE', 'After opening the account, enter it on the "Manage benefits" screen'), ('With the code', '₪150', 'Deposit at least ₪500 within 90 days. For accounts opened by 31 December 2026'), ('On top of that', 'Up to ₪1,000', '₪250 a quarter for a year, with a salary of at least ₪7,000 transferred in')],
+   bank_proof='The benefits are paid in BUYME vouchers to new customers, per the bank’s terms.', copy='Copy',
    bank_save_h='What it saves next to a regular bank', bank_save=[('₪8.5–30', 'a month for an account track at the other banks'), ('₪14.9–19.8', 'a month for the credit card'), ('₪0', 'for both on One, with ₪5,000 transferred a month')],
    bank_save_note='Up to about ₪600 a year in account and card fees, per Supermarker prices. Without ₪5,000 transferred a month, One costs ₪49.',
    trade_h='Up to ₪300 into a trading account', trade_lead='Three sign-up offers at investment houses where buying and selling on the Tel Aviv exchange costs 0.07% to 0.08%. Pick by how much you deposit and what matters more to you.',
@@ -456,9 +447,7 @@ def apply_catalog():
     from the catalog. compensation is deliberately never read: it cannot affect order or copy.
     """
     global CODE
-    assert set(CATALOG_BY_ID) == set(SITE_OFFER_IDS) | {FEATURED_ID}, 'benefits.json ids must match the mapped offers'
-    featured = CATALOG_BY_ID[FEATURED_ID]
-    assert featured.get('featured') is True and featured.get('referralLink') is True, 'featured referral offer flags'
+    assert set(CATALOG_BY_ID) == set(SITE_OFFER_IDS), 'benefits.json ids must match the mapped offers'
     for offer in CATALOG:
         assert offer['ctaUrl'].startswith('https://'), offer['id']
         assert offer['termsUrl'].startswith('https://'), offer['id']
@@ -497,14 +486,13 @@ def apply_catalog():
         t['riseup'].update(name=catalog_text(rise['title']), desc=catalog_text(rise['summary']),
                            terms=catalog_text(rise['terms']))
         for index, offer_id in enumerate(SITE_OFFER_IDS):
-            logo, _, _, _, tab = TILES[lang][index]
+            logo, tab, short = TILES[lang][index]
             tr = CATALOG_BY_ID[offer_id]['translations'][lang]
-            TILES[lang][index] = (logo, catalog_text(tr['title']), catalog_text(tr['valueLabel']),
-                                  catalog_text(tr['summary']), tab)
+            TILES[lang][index] = (logo, catalog_text(tr['title']), catalog_text(tr['valueLabel']), short, tab)
     checked = max(offer['lastVerified'] for offer in CATALOG)
     for lang in ('he', 'en'):
-        META[lang] = (META[lang][0], ('עודכן ב-%s' if lang == 'he' else 'Updated %s') % checked)
-        M[lang]['asof'] = ('נבדק ב-%s' if lang == 'he' else 'Checked %s') % checked
+        META[lang] = (META[lang][0], checked_on('עודכן ב-' if lang == 'he' else 'Updated', checked, lang))
+        M[lang]['asof'] = checked_on('נבדק ב-' if lang == 'he' else 'Checked', checked, lang)
 
 def code_chip(lang):
     """The referral code, readable left to right inside Hebrew, with a button that copies it."""
@@ -512,34 +500,19 @@ def code_chip(lang):
     return '<bdi dir="ltr" class="ox-code">%s</bdi> <button type="button" class="ox-copy" data-copy="%s">%s</button>' % (code, code, PITCH[lang]['copy'])
 
 
-def featured_offer(lang):
-    """The featured referral offer (COVER), rendered above the tabs through the same card() structure as the rest."""
-    offer = CATALOG_BY_ID[FEATURED_ID]
+def cover_tab(lang, up):
+    """The pension tab: what a person who signs up gets, then the refer-a-friend reward they can earn afterwards."""
+    offer = CATALOG_BY_ID[COVER_ID]
     tr = offer['translations'][lang]
     c = T[lang]['cover']
     esc = lambda value: html.escape(str(value), quote=False)
     url = html.escape(offer['ctaUrl'], quote=True)
-    points = [(c['icon'], esc(tr['valueLabel']), esc(c['value_note'])),
-              ('link', esc(c['link_bold']), esc(c['link_note']))]
-    steps = [esc(step) for step in tr['steps']]
-    extra = (
-        '<div class="ox-referral"><p class="ox-referral-label">%s</p><div class="ox-link-row">'
-        '<bdi dir="ltr" class="ox-referral-url">%s</bdi>'
-        '<button type="button" class="ox-copy" data-copy="%s">%s</button></div></div>'
-    ) % (esc(T[lang]['link_label']), url, url, esc(T[lang]['copy_link']))
-    badge_html = '<span class="ox-badge ox-badge-icon" aria-hidden="true">%s</span>' % I[c['icon']]
-    lead = '<p class="ox-offer-lead">%s</p>' % esc(tr['summary'])
-    card_html = card(c['kind'], esc(tr['title']), points, steps, esc(tr['terms']), url,
-                     esc(T[lang]['open_offer']), badge_html, lang, None, extra,
-                     esc(offer['disclosure'][lang]), lead, esc(tr['eligibilityNote']))
-    return (
-        '<section class="ox-featured" aria-labelledby="cover-featured-h">\n'
-        '    <div class="wrap">\n'
-        '      <h2 id="cover-featured-h" class="ox-featured-title">%s<span class="sr">: %s</span></h2>\n'
-        '      <div class="ox-pair ox-solo">%s</div>\n'
-        '    </div>\n'
-        '  </section>\n'
-    ) % (esc(T[lang]['new_offer']), esc(tr['title']), card_html)
+    pitch = promo('cover-promo-h', c['h'], esc(tr['summary']), c['side'], c['rows'], go(url, c['cta'], lang), c['proof'])
+    offer_card = card(c['kind'], esc(tr['title']), c['points'], [], esc(tr['eligibilityNote']), url, c['cta'],
+                      badge('', up, PLAT_LOGO['Cover']), lang, (c['fit'],), esc(offer['disclosure'][lang]), X[lang]['about']['cover'])
+    steps = '<ol class="ox-how">%s</ol>' % ''.join('<li><h3>%s</h3><p>%s</p></li>' % x for x in c['ref'])
+    steps += '<p class="ox-terms"><b>%s</b> %s</p>' % (M[lang]['terms'], esc(tr['terms']))
+    return '%s<div class="ox-split ox-after">%s%s</div>' % (pitch, offer_card, block(c['ref_h'], steps, c['ref_sub']))
 
 
 def go_rise(lang, cls='btn btn-primary btn-lg'):
@@ -550,8 +523,8 @@ def promo(hid, h, lead, side_h, rows, acts, proof):
     """The pitch at the top of a tab: the promise, the facts that decide it as labelled rows, then the button(s)."""
     side = ''.join('<li><span class="ox-price-when">%s</span><b>%s</b><span class="ox-price-note">%s</span></li>' % x for x in rows)
     return ('<section class="ox-promo" aria-labelledby="%s"><div class="ox-promo-copy"><h2 id="%s">%s</h2><p>%s</p></div>'
-            '<div class="ox-price"><h3>%s</h3><ol>%s</ol></div><div class="ox-promo-act"><div class="ox-acts">%s</div><p class="ox-proof">%s</p></div></section>'
-            % (hid, hid, h, lead, side_h, side, acts, proof))
+            '<div class="ox-price"><h3>%s</h3><ol>%s</ol></div><div class="ox-promo-act">%s<p class="ox-proof">%s</p></div></section>'
+            % (hid, hid, h, lead, side_h, side, '<div class="ox-acts">%s</div>' % acts if acts else '', proof))
 
 def go(href, text, lang, cls='btn btn-primary btn-lg'):
     return '<a class="%s" rel="sponsored noopener" target="_blank" href="%s">%s<span class="sr"> %s</span></a>' % (cls, href, text, M[lang]['newtab'])
@@ -566,12 +539,12 @@ def rise_promo(lang):
     return promo('rise-promo-h', q['h'], q['lead'], q['price_h'], q['price'], go_rise(lang), q['proof'])
 
 def rise_vouchers(lang):
-    """The four supermarket vouchers as tickets, the biggest discount first, then what that is worth in a month, then the button."""
+    """The four supermarket vouchers as tickets, the biggest discount first, then what that is worth in a month."""
     q, he = RISE[lang], lang == 'he'
     tix = ''.join('<li class="ox-voucher%s"><p class="ox-voucher-pct"><b>%s</b> <span>%s</span></p><p class="ox-voucher-store"><b>%s</b>%s</p></li>'
                   % (' is-top' if k == 0 else '', pct, q['off'], he_n if he else en_n, '<span>%s · %s</span>' % (q['tav'], he_t if he else en_t) if he_t else '<span>%s</span>' % q['tav'])
                   for k, (pct, he_n, en_n, he_t, en_t) in enumerate(VOUCHERS))
-    return block(q['v_h'], '<ul class="ox-vouchers">%s</ul>%s<p class="ox-act">%s</p>' % (tix, save_strip(q['save'], 1, q['save_note']), go_rise(lang)), q['v_sub'])
+    return block(q['v_h'], '<ul class="ox-vouchers">%s</ul>%s' % (tix, save_strip(q['save'], 1, q['save_note'])), q['v_sub'])
 
 def rise_feats(lang):
     q = RISE[lang]
@@ -602,10 +575,19 @@ def block(title, body, sub=''):
     """One titled section of a page: a heading, an optional line under it, then the table, cards or offer."""
     return '<div class="ox-block"><div class="ox-block-head"><h2>%s</h2>%s</div>%s</div>' % (title, '<p>%s</p>' % sub if sub else '', body)
 
-def hero(lang, h1, lead, extra='', crumbs=''):
+# When the main facts of a topic page were read; the provider pages use their offer's date.
+TOPIC_CHECKED = {'bank-fees.html': '2026-12-01', 'trading-accounts.html': '2026-12-01', 'cashflow-apps.html': CATALOG_BY_ID['riseup-cashflow']['lastVerified'],
+                 'one-zero.html': CATALOG_BY_ID['onezero-bank']['lastVerified'], 'psagot-trade.html': CATALOG_BY_ID['psagot-trade']['lastVerified'],
+                 'ibi-trade.html': CATALOG_BY_ID['ibi-trade']['lastVerified'], 'meitav-trade.html': CATALOG_BY_ID['meitav-trade']['lastVerified'],
+                 'riseup.html': CATALOG_BY_ID['riseup-cashflow']['lastVerified']}
+
+def updated(lang, file):
+    return checked_on('נבדק ב-' if lang == 'he' else 'Checked', TOPIC_CHECKED[file], lang) if file in TOPIC_CHECKED else META[lang][1]
+
+def hero(lang, h1, lead, extra='', crumbs='', file='benefits.html'):
     """The page head: what the page compares, when it was checked, and the affiliate disclosure, before anything else."""
     m = M[lang]
-    meta = '<p class="ox-meta"><span class="ox-chip ox-chip-date">%s</span></p>' % META[lang][1]  # the affiliate note is the box below, once
+    meta = '<p class="ox-meta"><span class="ox-chip ox-chip-date"><span>%s</span></span></p>' % updated(lang, file)  # the affiliate note is the box below, once
     disclose = '<p class="ox-disclose"><b>%s</b> %s</p>' % (m['disclose'], T[lang]['note'])
     return ('<div class="page-head ox-hero">\n    <div class="wrap">\n      %s<h1>%s</h1>\n      <p class="lead">%s</p>\n      %s\n      %s\n      %s\n    </div>\n  </div>\n'
             % (crumbs, h1, lead, meta, disclose, extra))
@@ -627,7 +609,7 @@ def sources(lang, srcs, current='benefits.html'):
     links = [('benefits.html', w['all'])] + [(f, v[4]) for f, v in TOPICS[lang].items()]
     nav = '<nav class="ox-links" aria-label="%s"><span>%s</span>%s</nav>' % (w['more'], w['more'], ''.join('<a href="%s">%s</a>' % (f, n) for f, n in links if f != current))
     return ('<section class="ox-sources"><div class="wrap">%s<details class="ox-src"><summary>%s · %s</summary>%s</details></div></section>' % (
-        nav, M[lang]['sources'], META[lang][1], ''.join('<p>%s</p>' % q for q in srcs)) + chr(10) + '  ' + end)
+        nav, M[lang]['sources'], updated(lang, current), ''.join('<p>%s</p>' % q for q in srcs)) + chr(10) + '  ' + end)
 
 def main(lang, up):
     t = T[lang]; x = X[lang]; he = lang == 'he'; b = t['bank']; tr = t['trade']; r = t['riseup']
@@ -659,12 +641,13 @@ def main(lang, up):
     mrows = [[feat(r_)] + [I['yes'] + '<span class="sr">%s</span>' % ('כן' if he else 'Yes') if r_[2 + k] else I['na'] + '<span class="sr">%s</span>' % ('לא' if he else 'No') for k in range(4)] for r_ in diff]
     plan_cards = (table('cmp-plans', b['plans_cap'], phead_, [prow, frow] + mrows, cls='ox-marks ox-plan-table')
                   + '<p class="ox-plan-all"><b>%s</b> %s</p>' % ('בכל ארבעת המסלולים:' if he else 'All four plans:', ', '.join(same) + '.'))
-    bank_card = card(b['kind'], b['name'], x['bank_points'], b['steps'], b['terms'], L['bank'], b['cta'], badge('', up, 'onezero.png'), lang, x['bank_fit'])
+    extra = lambda oid, key: (html.escape(CATALOG_BY_ID[oid]['disclosure'][lang], quote=False), x['about'][key])
+    bank_card = card(b['kind'], b['name'], x['bank_points'], b['steps'], b['terms'], L['bank'], b['cta'], badge('', up, 'onezero.png'), lang, x['bank_fit'], *extra('onezero-bank', 'bank'))
     pt = PITCH[lang]
     bank_pitch = promo('bank-promo-h', pt['bank_h'], pt['bank_lead'], pt['bank_side'],
                        [(w_, code_chip(lang) if v_ == 'CODE' else v_, n_) for w_, v_, n_ in pt['bank_rows']], go(L['bank'], b['cta'], lang), pt['bank_proof'])
     # The steps are in the pitch above, so the card in this tab leaves them out (the topic pages keep them).
-    bank_card_tab = card(b['kind'], b['name'], x['bank_points'], [], b['terms'], L['bank'], b['cta'], badge('', up, 'onezero.png'), lang, x['bank_fit'])
+    bank_card_tab = card(b['kind'], b['name'], x['bank_points'], [], b['terms'], L['bank'], b['cta'], badge('', up, 'onezero.png'), lang, x['bank_fit'], *extra('onezero-bank', 'bank'))
     bank = ('%s%s<div class="ox-split">%s%s</div>%s'
             % (bank_pitch, block(pt['bank_save_h'], save_strip(pt['bank_save'], 2, pt['bank_save_note'])), bank_card_tab, block(b['plans_h'], plan_cards), block(b['fees_h'], fees)))
 
@@ -673,18 +656,16 @@ def main(lang, up):
     trows = [[(img(logo) if logo else mono(short)) + name] + [val(c[0], c[1]) + (low if len(c) > 2 else '') for c in cells] for name, logo, short, cells in acc['rows']]
     trade_table = table('cmp-trading', tr['cap'], acc['cols'], trows, cls='ox-providers ox-wide')
     p, i = tr['psagot'], tr['ibi']
-    psagot_card = card(p['kind'], p['name'], x['psagot_points'], [], x['psagot_terms'], L['psagot'], p['cta'], badge('', up, 'psagot.co.il.png'), lang, x['psagot_fit'])
-    ibi_card = card(i['kind'], i['name'], x['ibi_points'], [], x['ibi_terms'], L['ibi'], i['cta'], badge('', up, 'ibi.co.il.png'), lang, x['ibi_fit'])
+    psagot_card = card(p['kind'], p['name'], x['psagot_points'], [], x['psagot_terms'], L['psagot'], p['cta'], badge('', up, 'psagot.co.il.png'), lang, x['psagot_fit'], *extra('psagot-trade', 'psagot'))
+    ibi_card = card(i['kind'], i['name'], x['ibi_points'], [], x['ibi_terms'], L['ibi'], i['cta'], badge('', up, 'ibi.co.il.png'), lang, x['ibi_fit'], *extra('ibi-trade', 'ibi'))
     mt = tr['meitav']
-    meitav_card = card(mt['kind'], mt['name'], x['meitav_points'], [], x['meitav_terms'], L['meitav'], mt['cta'], badge('', up, 'meitav.png'), lang, x['meitav_fit'])
-    # Three equal choices: none of the three is marked as the recommended one.
-    acts = ''.join(go(L[k], c, lang, 'btn btn-ghost btn-lg') for k, c in (('psagot', p['cta']), ('ibi', i['cta']), ('meitav', mt['cta'])))
-    trade_pitch = promo('trade-promo-h', pt['trade_h'], pt['trade_lead'], pt['trade_side'], pt['trade_rows'], acts, pt['trade_proof'])
+    meitav_card = card(mt['kind'], mt['name'], x['meitav_points'], [], x['meitav_terms'], L['meitav'], mt['cta'], badge('', up, 'meitav.png'), lang, x['meitav_fit'], *extra('meitav-trade', 'meitav'))
+    trade_pitch = promo('trade-promo-h', pt['trade_h'], pt['trade_lead'], pt['trade_side'], pt['trade_rows'], '', pt['trade_proof'])
     trade = '%s<div class="ox-pair ox-trio ox-after">%s%s%s</div>%s' % (trade_pitch, psagot_card, ibi_card, meitav_card, block(x['trade_h'], trade_table))
 
     phead = [r['crit']] + [(img(PLAT_LOGO[n]) if n in PLAT_LOGO else mono(PLAT_BADGE[n])) + n for n in PLATFORMS]
     plat = platform_table(lang)
-    rise_card = card(r['kind'], r['name'], x['rise_points'], [], r['terms'], L['riseup'], r['cta'], badge('', up, 'riseup.co.il.png'), lang, x['rise_fit'])
+    rise_card = card(r['kind'], r['name'], x['rise_points'], [], r['terms'], L['riseup'], r['cta'], badge('', up, 'riseup.co.il.png'), lang, x['rise_fit'], *extra('riseup-cashflow', 'rise'))
     stand = [[rowhead('star', STAND[lang][0])] + ['<span class="plain">%s</span>' % b_ for a_, b_ in STAND[lang][1]]]
     # The card next to RiseUp's key facts, like the bank tab, so it doesn't sit alone on half the width.
     # The pitch with the price, the vouchers that pay for it, the offer and its terms, and only then the comparison.
@@ -702,19 +683,19 @@ def main(lang, up):
         platforms=table('cmp-platforms', r['cap'], phead, plat, offer_cols=(0,), cls='ox-marks ox-wide'), rise_src=r['src'],
         rise_facts=table('facts-riseup', r['cap'], [r['crit'], 'RiseUp'], [[q[0], q[1]] for q in plat], cls='ox-facts'),
     )
-    icons = [I['bank'], I['chart'], I['flow']]
+    icons = [I['bank'], I['chart'], I['flow'], I['pension']]
     tabs = ''.join('<button type="button" role="tab" id="ot-%d" aria-controls="op-%d" aria-selected="%s" data-tab-hash="%s"%s>%s<span>%s</span></button>'
-                   % (n, n, 'true' if n == 0 else 'false', HASHES[n], '' if n == 0 else ' tabindex="-1"', icons[n], t['tabs'][n]) for n in range(3))
-    # No `hidden` in the markup: site-offers.css hides the unselected panels only when JS runs, so without JS all three show.
+                   % (n, n, 'true' if n == 0 else 'false', HASHES[n], '' if n == 0 else ' tabindex="-1"', icons[n], t['tabs'][n]) for n in range(len(HASHES)))
+    # No `hidden` in the markup: site-offers.css hides the unselected panels only when JS runs, so without JS all of them show.
     panels = ''.join('<div class="ox-panel" role="tabpanel" id="op-%d" aria-labelledby="ot-%d" tabindex="0">%s</div>' % (n, n, body)
-                     for n, body in enumerate([bank, trade, rise]))
-    srcs = [b['src'], x['trade_src'], r['src']]
+                     for n, body in enumerate([bank, trade, rise, cover_tab(lang, up)]))
+    srcs = [b['src'], x['trade_src'], r['src'], t['cover']['src']]
     tiles = '<ul class="ox-tiles">%s</ul>' % ''.join(
         '<li><button type="button" data-tab-target="ot-%d"><span class="ox-tile-brand"><img class="row-logo" src="%sassets/logos/%s" alt="" width="36" height="36" decoding="async"><span>%s</span></span><b>%s</b><span class="ox-tile-sub">%s</span></button></li>'
         % (tab, up, logo, name, big, sub) for logo, name, big, sub, tab in TILES[lang])
-    return ('<main id="main" class="ox-page">\n  %s%s'
+    return ('<main id="main" class="ox-page">\n  %s'
             '  <section class="ox-band">\n    <div class="wrap">\n      <div class="ox-tabs" role="tablist" aria-label="%s">%s</div>\n      %s\n    </div>\n  </section>\n  %s\n  %s\n</main>'
-            % (hero(lang, t['h1'], t['lead'], tiles), featured_offer(lang), t['tabs_label'], tabs, panels, '', sources(lang, srcs))), P
+            % (hero(lang, t['h1'], t['lead'], tiles), t['tabs_label'], tabs, panels, '', sources(lang, srcs))), P
 
 
 # ---------- topic pages ----------
@@ -726,11 +707,11 @@ TOPICS = {
      'מסלול עו״ש בבנקים עולה 8.5 עד 30 ₪ בחודש, ודמי כרטיס האשראי 14.9 עד 19.8 ₪ בחודש. ב-ONE ZERO אין מסלולי עמלות: במסלול One החשבון חינם בהעברת 5,000 ₪ בחודש.', 'עמלות בנקים'),
   'trading-accounts.html': ('השוואת חשבונות מסחר', 'השוואת חשבונות מסחר: עמלות בעשרה בתי השקעות ובנקים',
      'עמלות קנייה ומכירה, דמי טיפול והפקדה ראשונית בעשרה חשבונות מסחר: שישה בתי השקעות וברוקרים, וארבעה בנקים.',
-     'בבתי ההשקעות עמלת הקנייה והמכירה בישראל היא 0.07% עד 0.08%, ובבנקים תעריף הספר הוא 0.4% עד 0.52%. בארה״ב בתי ההשקעות גובים סנט למניה, עם מינימום של 2.5 עד 7.5 דולר לפעולה.', 'חשבונות מסחר'),
+     'בבתי ההשקעות עמלת הקנייה והמכירה בישראל היא 0.07% עד 0.08%, ובבנקים תעריף הספר הוא 0.4% עד 0.52%. בארה״ב בתי ההשקעות והברוקרים גובים סנט למניה, עם מינימום של 2.5 עד 7.5 דולר לפעולה.', 'חשבונות מסחר'),
   'cashflow-apps.html': ('אפליקציות לניהול תזרים: השוואה', 'אפליקציות לניהול תזרים ותקציב: השוואת חמש פלטפורמות',
      'מחיר, חיבור לבנקים, פנסיה, ביטוחים וליווי אישי בחמש פלטפורמות: RiseUp, Shavve, Moneytor, FamilyBiz ו-MyFinanda.', '', 'אפליקציות תזרים'),
   'one-zero.html': ('ONE ZERO: מסלולים, עמלות והטבת הצטרפות', 'ONE ZERO: מסלולים, עמלות והטבת הצטרפות',
-     'ארבעת המסלולים של הבנק הדיגיטלי, מה כלול בכל אחד, וכמה מקבלים בפתיחת חשבון.', '', 'ONE ZERO'),
+     'ארבעת המסלולים של הבנק הדיגיטלי, מה כלול בכל אחד, ומה צריך לעשות כדי לקבל את הטבת ההצטרפות.', '', 'ONE ZERO'),
   'psagot-trade.html': ('פסגות טרייד: עמלות, דמי טיפול והטבת הצטרפות', 'פסגות טרייד: עמלות, דמי טיפול והטבת הצטרפות',
      'קנייה ומכירה בישראל ב-0.07%, בלי דמי טיפול, ו-200 ₪ מתנה למצטרפים דרך הקישור.', '', 'פסגות טרייד'),
   'ibi-trade.html': ('IBI טרייד: עמלות, דמי טיפול והטבת הצטרפות', 'IBI טרייד: עמלות, דמי טיפול והטבת הצטרפות',
@@ -746,11 +727,11 @@ TOPICS = {
      'A checking-account track at the banks costs ₪8.5 to ₪30 a month, and the credit card fee is ₪14.9 to ₪19.8 a month. ONE ZERO has no fee tracks: on the One plan the account is free with ₪5,000 transferred a month.', 'Bank fees'),
   'trading-accounts.html': ('Israeli trading accounts compared', 'Israeli trading accounts compared: brokers and banks',
      'Trading fees, account fees and the first deposit at ten trading accounts: six investment houses and brokers, and four banks.',
-     'At the investment houses, buying and selling in Israel costs 0.07% to 0.08%, and at the banks the list price is 0.4% to 0.52%. In the US the investment houses charge one cent a share, with a minimum of 2.5 to 7.5 USD per trade.', 'Trading accounts'),
+     'At the investment houses, buying and selling in Israel costs 0.07% to 0.08%, and at the banks the list price is 0.4% to 0.52%. In the US the investment houses and brokers charge one cent a share, with a minimum of 2.5 to 7.5 USD per trade.', 'Trading accounts'),
   'cashflow-apps.html': ('Cash-flow apps compared', 'Cash-flow and budgeting apps in Israel, compared',
      'Price, bank connection, pension, insurance and personal guidance at five platforms: RiseUp, Shavve, Moneytor, FamilyBiz and MyFinanda.', '', 'Cash-flow apps'),
   'one-zero.html': ('ONE ZERO: plans, fees and the sign-up offer', 'ONE ZERO: plans, fees and the sign-up offer',
-     'The four plans of the digital bank, what each one includes, and what you get for opening an account.', '', 'ONE ZERO'),
+     'The four plans of the digital bank, what each one includes, and what you need to do to get the sign-up offer.', '', 'ONE ZERO'),
   'psagot-trade.html': ('Psagot Trade: fees and the sign-up offer', 'Psagot Trade: trading fees, account fee and the sign-up offer',
      'Buying and selling in Israel at 0.07%, no account fee, and a ₪200 gift when you join through the link.', '', 'Psagot Trade'),
   'ibi-trade.html': ('IBI Trade: fees and the sign-up offer', 'IBI Trade: trading fees, account fee and the sign-up offer',
@@ -795,7 +776,7 @@ def topic_main(lang, file, P):
     crumbs = '<nav class="crumbs" aria-label="%s"><a href="benefits.html">%s</a><span aria-hidden="true">/</span><span aria-current="page">%s</span></nav>\n      ' % (w['crumbs'], t['nav'], label)
     return ('<main id="main" class="ox-page">\n  %s'
             '  <section class="ox-band ox-topic">\n    <div class="wrap">\n      %s%s\n    </div>\n  </section>\n  %s\n  %s\n</main>'
-            % (hero(lang, h1, lead, stats(figures) if figures else '', crumbs), '<p class="ox-intro">%s</p>' % intro if intro else '', body, '', sources(lang, srcs, file)))
+            % (hero(lang, h1, lead, stats(figures) if figures else '', crumbs, file), '<p class="ox-intro">%s</p>' % intro if intro else '', body, '', sources(lang, srcs, file)))
 
 N_ = r'(\d(?:[\d,.]*\d)?)'  # an amount never ends in its separator
 def shekel_first(s):
@@ -808,6 +789,7 @@ assert shekel_first('8.5 עד 30 ₪, 44–55 ₪, 49 או 89 ₪, עד 1,150 �
 def write_page(lang, d, file, title, desc, main_html, crumb=None):
     """One page: the head and chrome of features.html around `main_html`, with its own title, links and structured data."""
     s = open(d + 'features.html', encoding='utf-8').read()
+    if lang == 'he': desc = re.sub('</?bdi[^>]*>', '', shekel_first(desc))
     s = re.sub(r'<title>.*?</title>', lambda m: '<title>%s</title>' % title, s, count=1)
     for prop in ['<meta name="description" content="', '<meta property="og:description" content="']:
         s = re.sub(re.escape(prop) + r'[^"]*', lambda m: prop + html.escape(desc, quote=True), s, count=1)

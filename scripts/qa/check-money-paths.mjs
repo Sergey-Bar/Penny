@@ -40,5 +40,6 @@ finishGate("check:money-paths", problems, [
   "tests/import-dedupe-exact.test.ts",
   "tests/import-dedupe-boundaries.test.ts",
   "tests/import-corpus.test.ts",
+  "tests/import-scale.test.ts",
   "tests/data-integrity-scenarios.test.ts",
 ]);
