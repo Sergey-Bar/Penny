@@ -411,7 +411,7 @@ function CredentialsForm({
         <div
           className={`rounded-md p-3 text-sm ${
             result.success
-              ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+              ? "bg-status-on-track/10 text-status-on-track"
               : "bg-destructive/10 text-destructive"
           }`}
         >

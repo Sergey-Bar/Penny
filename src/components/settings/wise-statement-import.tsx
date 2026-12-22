@@ -76,10 +76,7 @@ export function WiseStatementImport({ credentialId }: { credentialId: number }) 
           {busy ? t("wiseImporting") : t("wiseImportButton")}
         </Button>
         {result && (
-          <p
-            role="status"
-            className={result.ok ? "text-emerald-700 dark:text-emerald-400" : "text-destructive"}
-          >
+          <p role="status" className={result.ok ? "text-status-on-track" : "text-destructive"}>
             {result.text}
           </p>
         )}

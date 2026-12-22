@@ -58,7 +58,7 @@ export function PensionHub({ holdings }: { holdings: PensionHolding[] }) {
           />
 
           {inactive > 0 && (
-            <p className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
+            <p className="rounded-2xl bg-status-heads-up/10 p-4 text-sm">
               {t("inactiveHint", { count: inactive })}
             </p>
           )}

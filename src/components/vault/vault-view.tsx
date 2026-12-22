@@ -259,7 +259,7 @@ export function VaultView() {
       {expiring.length > 0 && (
         <section
           role="status"
-          className="flex items-start gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm"
+          className="flex items-start gap-3 rounded-2xl bg-status-heads-up/10 p-4 text-sm"
         >
           <CalendarClock className="mt-0.5 size-5 shrink-0" aria-hidden />
           <div>

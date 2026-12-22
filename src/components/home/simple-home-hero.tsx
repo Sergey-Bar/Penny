@@ -48,7 +48,7 @@ export function SimpleHomeHero({
         ? 100
         : 0;
   return (
-    <section className="wallet home-hero shrink-0">
+    <section className="wallet home-hero shrink-0" data-tour="home">
       <div className="flex justify-center">
         <MonthNav value={month} onChange={onMonthChange} max={max} />
       </div>

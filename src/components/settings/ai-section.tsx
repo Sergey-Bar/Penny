@@ -160,7 +160,7 @@ export function AISection() {
                     )}
                   </div>
                   <div
-                    className={`mt-0.5 truncate text-xs ${s.ok ? "text-emerald-700 dark:text-emerald-300" : "text-muted-foreground"}`}
+                    className={`mt-0.5 truncate text-xs ${s.ok ? "text-status-on-track" : "text-muted-foreground"}`}
                   >
                     {s.text}
                   </div>

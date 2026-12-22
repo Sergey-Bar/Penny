@@ -88,7 +88,7 @@ export default function SyncLogsPage() {
   const statusBadge = (status: string) => {
     if (status === "done" || status === "success" || status === "completed") {
       return (
-        <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-caption font-medium text-emerald-700 dark:text-emerald-300">
+        <span className="rounded-full bg-status-on-track/10 px-2 py-0.5 text-caption font-medium text-status-on-track">
           {t("statusDone")}
         </span>
       );
@@ -102,7 +102,7 @@ export default function SyncLogsPage() {
     }
     if (status === "otp") {
       return (
-        <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-caption font-medium text-amber-700 dark:text-amber-300">
+        <span className="rounded-full bg-status-heads-up/10 px-2 py-0.5 text-caption font-medium text-status-heads-up">
           {t("statusOtp")}
         </span>
       );

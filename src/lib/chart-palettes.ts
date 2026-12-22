@@ -1,14 +1,14 @@
 /** Categorical palettes belong in data modules, not in TSX, so theming stays in one place. */
 /** The app's blue first, then hues that stay apart from each other and readable on both backgrounds. */
 export const CHART_PALETTE = [
-  "#1657ff",
-  "#e8603c",
-  "#12907f",
-  "#c98700",
-  "#d13d63",
-  "#2b8fd6",
-  "#5b7a1f",
-  "#8a5a3c",
+  "#3f6fd8",
+  "#d9705a",
+  "#2f9484",
+  "#b98324",
+  "#c25f86",
+  "#4a93c4",
+  "#6f8a3c",
+  "#7d6bb8",
 ];
 
 /** Category chips are stored as hex in the database; this is the palette offered for new ones. */

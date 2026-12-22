@@ -38,7 +38,7 @@ export function MobileDock() {
     { href: "/more", name: tShell("menu"), Icon: Grid2X2 },
   ].filter((item) => !demoActive || !item.href.includes("add=1"));
   return (
-    <nav className="mobile-dock" aria-label={t("mobileNavigation")}>
+    <nav className="mobile-dock" data-tour="menu" aria-label={t("mobileNavigation")}>
       {items.map(({ href, name, Icon }) =>
         href === "/more" ? (
           <Link

@@ -491,9 +491,7 @@ function Overview({
           </section>
         ))}
       </div>
-      <p className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
-        {t("estimateNote")}
-      </p>
+      <p className="rounded-2xl bg-status-heads-up/10 p-4 text-sm">{t("estimateNote")}</p>
     </div>
   );
 }

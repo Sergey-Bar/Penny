@@ -4,78 +4,34 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { FileUp, Landmark, Lock, PiggyBank, Sparkles, Wallet } from "lucide-react";
+import { ChevronLeft, FileUp, Landmark, Lock, PiggyBank, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Back, Forward } from "@/components/ui/dir-chevron";
 import { Input } from "@/components/ui/input";
-import { AvatarEditor, type AvatarDraft } from "@/components/profiles/avatar-editor";
+import { LanguagePicker } from "@/components/settings/language-card";
 import { PetFace } from "@/components/home/pet-card";
 import { useProfiles } from "@/components/layout/workspace-switcher";
 import { StatementImportCard } from "@/components/settings/statement-import-card";
 import { saveProfile } from "@/lib/api";
 import { BankStep } from "./bank-step";
 
-const title = "font-semibold text-4xl leading-[1.08] tracking-tight text-balance";
+const title = "text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl";
 
 function StepFooter({ children }: { children: React.ReactNode }) {
-  return <footer className="flex items-center justify-end gap-3 pt-2">{children}</footer>;
+  return <footer className="flex items-center gap-3 pt-2">{children}</footer>;
 }
 
-/** Welcome: what the app does, in three lines. */
+/** Welcome: the language, what the app does, and the only thing worth typing: a name. */
 export function IntroStep({ onComplete }: { onComplete: () => void }) {
-  const t = useTranslations("onboarding");
-  const points = [
-    { Icon: Wallet, key: "introAll" },
-    { Icon: PiggyBank, key: "introBudget" },
-    { Icon: Sparkles, key: "introFuture" },
-    { Icon: Lock, key: "introPrivate" },
-  ] as const;
-  return (
-    <div className="mx-auto flex w-full max-w-[520px] flex-col items-center gap-6 pt-4 text-center">
-      <PetFace mood="happy" pet={{ color: "", skin: "" }} px={120} />
-      <div className="space-y-3">
-        <h1 className={title}>{t("introTitle")}</h1>
-        <p className="text-pretty text-muted-foreground">{t("introBody")}</p>
-      </div>
-      <ul className="w-full space-y-3 text-start">
-        {points.map(({ Icon, key }) => (
-          <li key={key} className="flex items-start gap-3 rounded-2xl bg-card p-4 shadow-sm">
-            <Icon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
-            <span className="text-sm leading-relaxed">{t(key)}</span>
-          </li>
-        ))}
-      </ul>
-      <Button size="lg" onClick={onComplete} autoFocus>
-        {t("introStart")} <Forward />
-      </Button>
-    </div>
-  );
-}
-
-/** Your profile: a name and your picture (a photo, or your initial on a colour). */
-export function ProfileStep({ onComplete }: { onComplete: () => void }) {
   const t = useTranslations("onboarding");
   const tp = useTranslations("profiles");
   const qc = useQueryClient();
   const { active, isPending } = useProfiles();
-  const [draft, setDraft] = useState<{ name: string; avatar: AvatarDraft } | null>(null);
-  // Start from the stored profile once it loads; the seeded "Default" starts with an empty name.
-  if (!draft && !isPending)
-    setDraft({
-      name: active && active.name !== "Default" ? active.name : "",
-      avatar: {
-        emoji: active?.avatarEmoji ?? null,
-        color: active?.avatarColor ?? null,
-        photo: active?.avatarPhoto ?? null,
-      },
-    });
+  const [typed, setTyped] = useState<string | null>(null);
+  // The seeded "Default" profile starts with an empty name.
+  const name = typed ?? (active && active.name !== "Default" ? active.name : "");
   const save = useMutation({
-    mutationFn: (d: { name: string; avatar: AvatarDraft }) =>
-      saveProfile(active?.id ?? null, d.name.trim(), {
-        avatarEmoji: d.avatar.emoji,
-        avatarColor: d.avatar.color,
-        avatarPhoto: d.avatar.photo,
-      }),
+    mutationFn: () => saveProfile(active?.id ?? null, name.trim()),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["profiles"] });
       void qc.invalidateQueries({ queryKey: ["settings"] });
@@ -83,41 +39,53 @@ export function ProfileStep({ onComplete }: { onComplete: () => void }) {
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : tp("error")),
   });
-  if (!draft) return null;
+  const points = [
+    { Icon: Wallet, key: "introAll" },
+    { Icon: PiggyBank, key: "introBudget" },
+    { Icon: Lock, key: "introPrivate" },
+  ] as const;
   return (
     <form
-      className="mx-auto w-full max-w-[520px] space-y-6"
+      className="mx-auto flex w-full max-w-[520px] flex-col items-center gap-5 text-center sm:gap-7"
       onSubmit={(e) => {
         e.preventDefault();
-        if (draft.name.trim()) save.mutate(draft);
+        // A name is welcome, not required: without one the app simply greets without it.
+        if (typed?.trim() && typed.trim() !== active?.name) save.mutate();
+        else onComplete();
       }}
     >
-      <header className="space-y-2">
-        <h1 className={title}>{t("profileTitle")}</h1>
-        <p className="text-sm text-muted-foreground">{t("profileBody")}</p>
-      </header>
-      <AvatarEditor
-        id={active?.id ?? 1}
-        name={draft.name}
-        value={draft.avatar}
-        onChange={(avatar) => setDraft({ ...draft, avatar })}
-      />
-      <label className="flex flex-col gap-1.5 text-sm font-medium">
-        {t("profileName")}
+      <div className="[&_[role=radiogroup]]:justify-center">
+        <LanguagePicker />
+      </div>
+      <PetFace mood="happy" pet={{ color: "", skin: "" }} px={80} />
+      <div className="space-y-3">
+        <h1 className={title}>{t("introTitle")}</h1>
+        <p className="text-pretty text-muted-foreground">{t("introBody")}</p>
+      </div>
+      <ul className="w-full divide-y divide-border/60 rounded-3xl bg-card px-5 text-start">
+        {points.map(({ Icon, key }) => (
+          <li key={key} className="flex items-center gap-4 py-3 sm:py-4">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-selection text-accent-c">
+              <Icon className="size-5" aria-hidden />
+            </span>
+            <span className="text-sm leading-relaxed text-pretty">{t(key)}</span>
+          </li>
+        ))}
+      </ul>
+      <label className="flex w-full flex-col gap-1.5 text-start text-sm font-medium">
+        {t("introName")}
         <Input
-          autoFocus
-          required
           maxLength={60}
-          value={draft.name}
-          onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-          className="h-11"
+          autoComplete="given-name"
+          value={name}
+          disabled={isPending}
+          onChange={(e) => setTyped(e.target.value)}
+          className="h-12"
         />
       </label>
-      <StepFooter>
-        <Button type="submit" size="lg" disabled={!draft.name.trim() || save.isPending}>
-          {t("next")} <Forward />
-        </Button>
-      </StepFooter>
+      <Button type="submit" size="lg" disabled={save.isPending}>
+        {t("introStart")} <Forward />
+      </Button>
     </form>
   );
 }
@@ -169,7 +137,7 @@ export function ConnectStep({
     <div className="mx-auto w-full max-w-[520px] space-y-6">
       <header className="space-y-2">
         <h1 className={title}>{t("connectTitle")}</h1>
-        <p className="text-sm text-muted-foreground">{t("connectBody")}</p>
+        <p className="text-pretty text-muted-foreground">{t("connectBody")}</p>
       </header>
       <div className="grid gap-3">
         {ways.map(({ id, Icon, key }) => (
@@ -177,13 +145,21 @@ export function ConnectStep({
             key={id}
             type="button"
             onClick={() => setWay(id)}
-            className="flex items-start gap-4 rounded-2xl bg-card p-5 text-start shadow-sm ring-1 ring-border hover:ring-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="press flex items-center gap-4 rounded-3xl bg-card p-5 text-start hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            <Icon className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden />
-            <span className="space-y-1">
-              <span className="block font-semibold">{t(`${key}Title`)}</span>
-              <span className="block text-sm text-muted-foreground">{t(`${key}Body`)}</span>
+            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-selection text-accent-c">
+              <Icon className="size-6" aria-hidden />
             </span>
+            <span className="flex-1 space-y-1">
+              <span className="block font-semibold">{t(`${key}Title`)}</span>
+              <span className="block text-sm text-pretty text-muted-foreground">
+                {t(`${key}Body`)}
+              </span>
+            </span>
+            <ChevronLeft
+              className="size-5 shrink-0 text-muted-foreground ltr:rotate-180"
+              aria-hidden
+            />
           </button>
         ))}
       </div>

@@ -161,12 +161,12 @@ const COPY = {
   },
   fr: {
     feesTitle: "Frais bancaires",
-    feesReason: "La banque a facturé {montant} de frais bancaires au cours des 12 derniers mois.",
+    feesReason: "La banque a facturé {amount} de frais bancaires au cours des 12 derniers mois.",
     feesBasis: "Sur la base des frais effectivement payés, plafonnés au {cap} maximum de l'offre.",
     feesReviewBasis: "Sur la base des frais effectivement payés au cours des 12 derniers mois.",
     feeSplit: "Répartition : frais de compte {account}, frais de carte {card}.",
-    feeSplitAccount: "Répartition : frais de compte {montant}.",
-    feeSplitCard: "Répartition : frais de carte {montant}.",
+    feeSplitAccount: "Répartition : frais de compte {amount}.",
+    feeSplitCard: "Répartition : frais de carte {amount}.",
     fxTitle: "Frais de conversion",
     fxReason: "Vous avez payé {amount} de frais de conversion au cours des 12 derniers mois.",
     fxBasis:
@@ -219,7 +219,7 @@ const COPY = {
     evidenceThin: "Il y a moins de trois mois de données, donc la confiance est faible.",
     evidenceFunds: "Fonds avec un écart : {names}.",
     evidencePolicies: "Règles qui se chevauchent : {names}.",
-    evidenceItems: "Objets : {noms}.",
+    evidenceItems: "Objets : {names}.",
   },
 } as const;
 

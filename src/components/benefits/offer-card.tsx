@@ -81,15 +81,12 @@ export function OfferCard({
   }
 
   return (
-    <article
-      id={anchorId}
-      className="min-w-0 rounded-3xl bg-card p-5 shadow-[0_1px_2px_rgb(0_0_0/4%)] sm:p-6"
-    >
+    <article id={anchorId} className="min-w-0 rounded-3xl bg-card p-5 sm:p-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-xl font-bold tracking-tight">{text.title}</h2>
+          <h3 className="text-xl font-semibold tracking-tight">{text.title}</h3>
         </div>
-        <p className="shrink-0 rounded-full bg-primary/10 px-3 py-1 text-footnote font-semibold text-primary tabular-nums">
+        <p className="shrink-0 rounded-full bg-selection px-3 py-1 text-footnote font-semibold text-accent-c tabular-nums">
           {text.valueLabel}
         </p>
       </header>
@@ -104,13 +101,13 @@ export function OfferCard({
         </p>
       </div>
       {stale && (
-        <p className="mt-2 inline-flex rounded-full bg-amber-500/15 px-2.5 py-1 text-caption text-amber-700 dark:text-amber-300">
+        <p className="mt-2 inline-flex rounded-full bg-status-heads-up/10 px-2.5 py-1 text-caption text-status-heads-up">
           {t("stale")}
         </p>
       )}
 
       {match && (
-        <div className="mt-4 rounded-xl bg-muted/50 p-3 md:grid md:grid-cols-2 md:gap-4">
+        <div className="mt-4 rounded-2xl bg-hover p-4 md:grid md:grid-cols-2 md:gap-4">
           <div>
             <p className="text-caption font-semibold text-muted-foreground">{t("why")}</p>
             <p className="mt-1 text-footnote text-pretty">{match.reason}</p>
@@ -194,14 +191,14 @@ export function OfferCard({
             href={offer.ctaUrl}
             target="_blank"
             rel="sponsored noopener noreferrer"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             {t("openOffer")}
             <ExternalLink className="size-4" aria-hidden />
             <span className="sr-only"> {t("opensInNewTab")}</span>
           </a>
           {code && (
-            <span className="inline-flex items-center gap-1 rounded-xl border border-border bg-background px-2 py-1">
+            <span className="inline-flex items-center gap-1 rounded-full bg-hover ps-4 pe-1">
               <bdi dir="ltr" className="text-xs font-medium tabular-nums">
                 {code}
               </bdi>
@@ -220,7 +217,7 @@ export function OfferCard({
             <button
               type="button"
               onClick={() => onDismiss(match)}
-              className="min-h-11 rounded-xl px-3 text-caption font-medium text-muted-foreground underline-offset-4 hover:bg-accent hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+              className="min-h-11 rounded-full px-4 text-footnote font-medium text-muted-foreground underline-offset-4 hover:bg-accent hover:underline focus-visible:outline-2 focus-visible:outline-ring"
             >
               {t("dismiss")}
             </button>

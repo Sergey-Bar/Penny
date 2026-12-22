@@ -9,7 +9,9 @@ import { UsageNoticeBanner } from "./usage-notice-banner";
 import { UsagePing } from "./usage-ping";
 import { DemoBanner } from "@/components/demo/demo-banner";
 import { BottomBar } from "./bottom-bar";
-import { TopBar } from "./top-bar";
+import { QuickBar } from "./quick-bar";
+import { AppTour } from "./app-tour";
+import { OPEN_COMMAND_PALETTE } from "./command-palette";
 import { SideRail, type SideRailState } from "./side-rail";
 import { PrivacyHotkey } from "@/components/settings/privacy-mode-switch";
 import { useTranslations } from "next-intl";
@@ -20,6 +22,8 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { usePlan } from "@/hooks/use-plan";
 import { wantsExplanations } from "@/lib/plan";
 import { pagePurposeKey } from "@/lib/orientation";
+import { Search } from "lucide-react";
+import { IconButton } from "@/components/ui/icon-button";
 import { MobileDock } from "./mobile-dock";
 import { PetMini } from "@/components/home/pet-card";
 import { PipLife } from "@/components/home/pip-life";
@@ -44,7 +48,7 @@ export function SidebarRoot({
 const FRAMELESS = ["/lock", "/profiles", "/access", "/setup", "/v3"];
 
 /**
- * The app's frame (side menu, top bar, side rail, dock), mounted once in the root layout so it stays put
+ * The app's frame (side menu, quick bar, side rail, dock), mounted once in the root layout so it stays put
  * while pages change: only the content under the title and tabs fades in. Settings keep their own menu card mounted the same way.
  */
 export function PersistentShell({ children, rail }: { children: ReactNode; rail: SideRailState }) {
@@ -68,16 +72,19 @@ export function PersistentShell({ children, rail }: { children: ReactNode; rail:
         <UsagePing />
         <DemoBanner />
         <InstallPrompt />
-        <TopBar />
         <div key={key} className="page-in">
           {children}
         </div>
+        <QuickBar />
         <AlertNotifier />
         <PipDock />
         <BottomBar />
         <PrivacyHotkey />
         <PipLife />
         <GlobalOtpDialog />
+        <Suspense fallback={null}>
+          <AppTour />
+        </Suspense>
       </SidebarInset>
       <SideRail initial={rail} />
       <MobileDock />
@@ -109,6 +116,7 @@ export function PageHeader({
   /** Show `title` even on Home, for a Home tab with its own named screen (the Money Center tab). */
   forceTitle?: boolean;
 }) {
+  const tNav = useTranslations("nav");
   const tPurpose = useTranslations("purpose");
   const tNavGroups = useTranslations("navGroups");
   const pathname = usePathname();
@@ -186,6 +194,15 @@ export function PageHeader({
         <div className="col-start-1 row-start-1 -ms-1 flex items-center gap-1 self-center justify-self-start">
           <div className="flex items-center gap-1 md:hidden">
             <SidebarTrigger />
+            <IconButton
+              label={tNav("search")}
+              variant="ghost"
+              size="icon-sm"
+              data-tour="quick"
+              onClick={() => window.dispatchEvent(new Event(OPEN_COMMAND_PALETTE))}
+            >
+              <Search aria-hidden />
+            </IconButton>
             <PetMini />
           </div>
         </div>

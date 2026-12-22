@@ -231,9 +231,12 @@ export function MortgageCalculator() {
         {warnings.length > 0 && (
           <ul className="mt-5 space-y-2">
             {warnings.map((w) => (
-              <li key={w} className="flex gap-2 rounded-xl bg-amber-500/10 p-3 text-sm text-pretty">
+              <li
+                key={w}
+                className="flex gap-2 rounded-xl bg-status-heads-up/10 p-3 text-sm text-pretty"
+              >
                 <AlertTriangle
-                  className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400"
+                  className="mt-0.5 size-4 shrink-0 text-status-heads-up"
                   aria-hidden
                 />
                 {w}

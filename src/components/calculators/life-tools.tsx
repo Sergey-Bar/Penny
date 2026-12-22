@@ -253,7 +253,7 @@ export function RightsChecker() {
             label: t(`structure_${value}`),
           }))}
         />
-        <div className="mt-3 grid grid-cols-1 gap-4 min-[22rem]:grid-cols-3">
+        <div className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3">
           <NumField
             id="rt-income"
             label={t("income")}
@@ -361,7 +361,7 @@ export function BankFeesAudit() {
             : t("typeIt")
         }
       >
-        <div className="grid grid-cols-1 gap-4 min-[22rem]:grid-cols-3">
+        <div className="grid grid-cols-2 gap-4 max-sm:*:last:col-span-2 sm:grid-cols-3">
           <NumField id="bf-paid" label={t("paid")} value={monthlyPaid} onChange={setTyped} />
           <NumField id="bf-direct" label={t("direct")} value={direct} onChange={setDirect} />
           <NumField id="bf-teller" label={t("teller")} value={teller} onChange={setTeller} />

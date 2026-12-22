@@ -8,8 +8,15 @@ import { useLocale, useTranslations } from "next-intl";
 import { ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { useHousehold } from "@/hooks/use-household";
+import { usePlan } from "@/hooks/use-plan";
 import { getLifeProgress, saveLifeProgress } from "@/lib/api";
-import { LIFE_STAGES, relevantStages, type L, type LifeStage } from "@/lib/life-stages";
+import {
+  LIFE_STAGES,
+  currentStage,
+  relevantStages,
+  type L,
+  type LifeStage,
+} from "@/lib/life-stages";
 import { LifeHero } from "@/components/ui/page-hero";
 import { PensionDivisionCard } from "./pension-division-card";
 import { AliyahTimelineCard } from "./aliyah-timeline-card";
@@ -43,7 +50,11 @@ export function LifeStages() {
     },
   });
 
-  const relevant = relevantStages(household);
+  const { plan } = usePlan();
+  const fromHousehold = relevantStages(household);
+  // A student or pensioner may have nothing in the household that says so; the plan does.
+  const guess = currentStage(household, plan)?.stageId;
+  const relevant = fromHousehold.length || !guess ? fromHousehold : [guess];
   const nowIds = relevant.slice(0, 3);
   const now = nowIds.map((id) => LIFE_STAGES.find((s) => s.id === id)!);
   const others = LIFE_STAGES.filter(

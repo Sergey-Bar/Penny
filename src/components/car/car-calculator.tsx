@@ -300,7 +300,7 @@ export function CarCalculator() {
             </li>
           ))}
         </ul>
-        <div className="mt-5 rounded-xl bg-emerald-500/10 p-4 text-sm text-pretty">
+        <div className="mt-5 rounded-xl bg-status-on-track/10 p-4 text-sm text-pretty">
           <p>{t("investNudge", { amount: shekels(saving / (shared.years * 12), locale) })}</p>
           <Link
             href="/investments"

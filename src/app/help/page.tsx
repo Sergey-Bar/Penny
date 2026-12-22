@@ -37,12 +37,20 @@ export default async function HelpPage() {
             ))}
           </ol>
           {/* A ghost button that may wrap: the label is a full sentence and does not fit on one line at 320. */}
-          <Link
-            href="/setup?force=1"
-            className="mt-4 inline-flex min-h-11 max-w-full items-center justify-center rounded-full px-5 py-2 text-center text-sm leading-5 font-medium text-primary transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
-          >
-            {tOn("reopen")}
-          </Link>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link href="/?tour=1" className={buttonVariants()}>
+              {t("tourCta")}
+            </Link>
+            <Link
+              href="/setup?force=1"
+              className={buttonVariants({
+                variant: "ghost",
+                className: "h-auto min-h-11 whitespace-normal",
+              })}
+            >
+              {tOn("reopen")}
+            </Link>
+          </div>
         </section>
 
         <section className={section} aria-labelledby="help-concepts">
@@ -101,7 +109,7 @@ export default async function HelpPage() {
           </h2>
           <p className="mt-2 text-footnote text-pretty text-muted-foreground">{t("youBody")}</p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <Link href="/welcome" className={buttonVariants()}>
+            <Link href="/welcome" className={buttonVariants({ variant: "ghost" })}>
               {t("youCta")}
             </Link>
             <Link href="/settings/appearance" className={buttonVariants({ variant: "ghost" })}>

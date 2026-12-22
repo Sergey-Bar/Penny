@@ -43,6 +43,7 @@ export function SideRail({ initial }: { initial: SideRailState }) {
     // One panel that grows and shrinks in width, pushing the page, with its content fading in once there is room.
     <aside
       aria-label={pip?.name ?? t("title")}
+      data-tour="pip"
       className={`glass-pane sticky top-2 my-2 me-2 hidden h-[calc(100svh-1rem)] shrink-0 overflow-hidden rounded-3xl bg-card md:flex ${open ? "w-[22rem]" : "w-14"} ${toggled ? "transition-[width] duration-300 ease-[var(--ease-soft)] motion-reduce:transition-none" : ""}`}
     >
       {!open && (

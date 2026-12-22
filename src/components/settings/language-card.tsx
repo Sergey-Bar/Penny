@@ -11,8 +11,8 @@ import type { AppSettings } from "@/lib/types";
 
 type Lang = "en" | "he" | "ru" | "fr";
 
-/** The interface language, on its own settings page. */
-export function LanguageCard() {
+/** The four interface languages; one tap switches the whole app. */
+export function LanguagePicker() {
   const t = useTranslations("settings.appearance");
   const tCommon = useTranslations("common");
   const router = useRouter();
@@ -47,45 +47,53 @@ export function LanguageCard() {
   ];
 
   return (
+    <div role="radiogroup" aria-label={t("languageCardTitle")} className="flex flex-wrap gap-2">
+      {langOptions.map((o) => {
+        const isActive = (mutation.isPending ? mutation.variables : storedLang) === o.value; // optimistic; reverts on error
+        const isPending = mutation.isPending && mutation.variables === o.value;
+        const dir = o.value === "he" ? "rtl" : "ltr";
+        return (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={isActive}
+            lang={o.value}
+            dir={dir}
+            onClick={() => {
+              if (storedLang === o.value || mutation.isPending) return;
+              mutation.mutate(o.value);
+            }}
+            disabled={mutation.isPending}
+            className={`press inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-70 ${
+              isActive
+                ? "bg-selection text-accent-c"
+                : "bg-muted text-foreground hover:bg-hover active:bg-press"
+            }`}
+          >
+            {o.label}
+            {isPending ? (
+              <Loader2 className="size-4 animate-spin" aria-label={t("languageSaving")} />
+            ) : isActive ? (
+              <Check className="size-4" aria-hidden />
+            ) : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The interface language, on its own settings page. */
+export function LanguageCard() {
+  const t = useTranslations("settings.appearance");
+  return (
     <SettingCard
       id="language"
       title={t("languageCardTitle")}
       description={t("languageCardDescription")}
     >
-      <div role="radiogroup" aria-label={t("languageCardTitle")} className="flex flex-wrap gap-2">
-        {langOptions.map((o) => {
-          const isActive = (mutation.isPending ? mutation.variables : storedLang) === o.value; // optimistic; reverts on error
-          const isPending = mutation.isPending && mutation.variables === o.value;
-          const dir = o.value === "he" ? "rtl" : "ltr";
-          return (
-            <button
-              key={o.value}
-              type="button"
-              role="radio"
-              aria-checked={isActive}
-              lang={o.value}
-              dir={dir}
-              onClick={() => {
-                if (storedLang === o.value || mutation.isPending) return;
-                mutation.mutate(o.value);
-              }}
-              disabled={mutation.isPending}
-              className={`press inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-70 ${
-                isActive
-                  ? "bg-selection text-accent-c"
-                  : "bg-muted text-foreground hover:bg-hover active:bg-press"
-              }`}
-            >
-              {o.label}
-              {isPending ? (
-                <Loader2 className="size-4 animate-spin" aria-label={t("languageSaving")} />
-              ) : isActive ? (
-                <Check className="size-4" aria-hidden />
-              ) : null}
-            </button>
-          );
-        })}
-      </div>
+      <LanguagePicker />
     </SettingCard>
   );
 }
