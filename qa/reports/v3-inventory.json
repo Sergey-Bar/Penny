@@ -3391,10 +3391,10 @@
     ]
   },
   "api": {
-    "routeCount": 343,
+    "routeCount": 347,
     "methods": {
-      "GET": 241,
-      "POST": 172,
+      "GET": 245,
+      "POST": 173,
       "DELETE": 73,
       "PATCH": 37,
       "PUT": 29
@@ -5110,6 +5110,35 @@
       {
         "route": "/api/v3/data/export",
         "file": "src/app/api/v3/data/export/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/data/export/jobs",
+        "file": "src/app/api/v3/data/export/jobs/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/data/export/jobs/[id]",
+        "file": "src/app/api/v3/data/export/jobs/[id]/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/data/export/jobs/[id]/download",
+        "file": "src/app/api/v3/data/export/jobs/[id]/download/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/data/export/preview",
+        "file": "src/app/api/v3/data/export/preview/route.ts",
         "methods": [
           "GET"
         ]

@@ -3831,6 +3831,62 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/v3/data/export/preview": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/data/export/jobs": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin"
+      ],
+      "POST": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/data/export/jobs/[id]": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/data/export/jobs/[id]/download": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/v3/data/transactions": {
     "methods": [
       "DELETE"

@@ -62,6 +62,19 @@ const ROUTE_ROLES: Record<string, Record<string, readonly WorkspaceRole[]>> = {
   "/api/v3/data/export": {
     GET: ["admin"],
   },
+  "/api/v3/data/export/preview": {
+    GET: ["admin"],
+  },
+  "/api/v3/data/export/jobs": {
+    GET: ["admin"],
+    POST: ["admin"],
+  },
+  "/api/v3/data/export/jobs/[id]": {
+    GET: ["admin"],
+  },
+  "/api/v3/data/export/jobs/[id]/download": {
+    GET: ["admin"],
+  },
   "/api/v3/data/wipe": {
     POST: ["admin"],
   },

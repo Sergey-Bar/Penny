@@ -7,6 +7,7 @@ import {
   createEncryptedBackup,
   createPgClient,
   dispatchOutbox,
+  exportBundleJob,
   loadBackupKey,
   markBackupRestored,
   pruneBackups,
@@ -16,11 +17,13 @@ import {
   startWorker,
   verifyEncryptedBackup,
   withWorkspaceTransaction,
+  type ExportBundlePayload,
   type RunningWorker,
   type SqlClient,
 } from "@penny/db";
 import { recordJobMetric } from "@/server/observability/metrics";
 import { sendPushToWorkspace } from "@/server/push";
+import { runExitBundleJob } from "@/server/v3/exit-bundle";
 import { incrementCounter } from "@/server/v3/ops/metrics";
 
 export interface OutboxLikeEvent {
@@ -161,6 +164,16 @@ export async function startV3Worker(options: {
           recordJobMetric("restore_drill", "ok", Date.now() - started);
         } catch (error) {
           recordJobMetric("restore_drill", "error", Date.now() - started);
+          throw error;
+        }
+      },
+      [exportBundleJob.name]: async (job) => {
+        const started = Date.now();
+        try {
+          await runExitBundleJob(taskClient, job.data as ExportBundlePayload);
+          recordJobMetric("export_bundle", "ok", Date.now() - started);
+        } catch (error) {
+          recordJobMetric("export_bundle", "error", Date.now() - started);
           throw error;
         }
       },
