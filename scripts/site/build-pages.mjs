@@ -81,7 +81,12 @@ const bakeUsage = (html, locale) => {
     const pattern = new RegExp(`(<[^>]+data-usage="${key}"[^>]*>)[\\s\\S]*?(</[^>]+>)`);
     if (!pattern.test(out))
       throw new Error(`build-pages: no [data-usage="${key}"] in the homepage`);
-    out = out.replace(pattern, `$1${usageValue(USAGE[key], locale)}$2`);
+    // A metric with no number yet is marked, and the page hides its row instead of showing a placeholder.
+    out = out.replace(pattern, (_m, open, close) => {
+      const tag = open.replace(/ data-early/, "");
+      const marked = USAGE[key] == null ? tag.replace(/>$/, " data-early>") : tag;
+      return `${marked}${usageValue(USAGE[key], locale)}${close}`;
+    });
   }
   const asOfPattern = /(<[^>]+data-usage-asof[^>]*datetime=")[^"]*("[^>]*>)[\s\S]*?(<\/[^>]+>)/;
   if (!asOfPattern.test(out)) throw new Error("build-pages: no [data-usage-asof] in the homepage");
@@ -901,7 +906,9 @@ const CSS_V = Object.fromEntries(
 
 // Which page-type sheets a page needs, by file name. Offers pages are regenerated later and load legacy themselves.
 const CSS_FOR = (file) => {
-  if (/^(?:feature-|features\.html$)/.test(file)) return ["features"];
+  // The hub on features.html is built from the legacy component sheet (.hub-*, the island scene).
+  if (/^features\.html$/.test(file)) return ["features", "legacy"];
+  if (/^feature-/.test(file)) return ["features"];
   if (/^(?:guide-|guides\.html$)/.test(file)) return ["guides"];
   if (/^(?:docs|faq\.html$)/.test(file)) return ["docs"];
   if (/^(?:calculator|calculators\.html$)/.test(file)) return ["calculators"];

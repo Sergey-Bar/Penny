@@ -13,6 +13,8 @@
 
 [**הורדה**](https://github.com/Sergey-Bar/Penny/releases/latest) · [לנסות בדפדפן](https://penny-demo-wdzc.onrender.com) · [אתר](https://sergey-bar.github.io/Penny/) · [English README](README.en.md)
 
+**קהילה:** [טלגרם](https://t.me/+BVmk9Ai6pwUxNGRk) · [דיסקורד](https://discord.gg/uazs6VBD8)
+
 ![מסך הבית של Penny עם משק בית לדוגמה](website/demo/he/home.webp)
 
 </div>

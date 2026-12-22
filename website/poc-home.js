@@ -794,97 +794,6 @@ function initPrivacy(map) {
   });
 }
 
-/** Architecture: each step's accents light as 30% of its diagram shows. The words are readable before and after. */
-function initArchitecture(section) {
-  const wrap = section?.querySelector(".wrap");
-  if (!wrap || prefersCalm()) return;
-  section.classList.add("will-light");
-  for (const title of wrap.querySelectorAll(":scope > .tech-h")) {
-    const step = [title];
-    for (let el = title.nextElementSibling; el && !el.matches(".tech-h, .cta"); el = el.nextElementSibling) step.push(el);
-    inView(step[1] ?? title).then(() => step.forEach((el) => el.classList.add("is-lit")));
-  }
-}
-
-/** The collapsed deep dive (details.hood) opens when the address or a link points into it, so #architecture still works. */
-function initHood(hood) {
-  if (!hood) return;
-  const inside = (hash) => {
-    let id = hash.slice(1);
-    try { id = decodeURIComponent(id); } catch {} // a malformed escape (#%E0%A4%A) is just an id nobody has
-    const el = id && document.getElementById(id);
-    return el && hood.contains(el) ? el : null;
-  };
-  const reveal = () => {
-    const el = inside(location.hash);
-    if (!el || hood.open) return;
-    hood.open = true;
-    el.scrollIntoView();
-  };
-  // A click on a link to the hash already in the address fires no hashchange: open it before the browser scrolls.
-  document.addEventListener("click", (e) => {
-    const a = e.target.closest?.('a[href^="#"]');
-    if (a && inside(a.getAttribute("href"))) hood.open = true;
-  });
-  addEventListener("hashchange", reveal);
-  reveal();
-}
-
-/**
- * Contributors show as photos only: each photo carries the person's name (alt, and a title for the hover tooltip;
- * CSS shows it on keyboard focus). The visible name is dropped from the accessible name so it is not read twice,
- * and the link loses its own title so the name is not announced twice. Re-run when gh-stats.js swaps in the live list.
- */
-// Photos shown before the "+N" tile: four full rows of 15 at 1440, four rows of 6 on a phone (the tile takes the last place).
-const phone = matchMedia("(max-width: 560px)");
-export const peopleCap = () => (phone.matches ? 23 : 59);
-// Up to 8 people sit in one row of larger photos; more fill a dense grid; past the cap the grid ends in a "+N" tile.
-const FEW = 8;
-
-function initPeople(list) {
-  if (!list) return;
-  const all = list.parentElement.querySelector(".cta a")?.href ?? "https://github.com/Sergey-Bar/Penny/graphs/contributors";
-  const label = () => {
-    observer.disconnect();
-    list.querySelector(".people-more")?.remove();
-    const people = [...list.children];
-    const cap = people.length - peopleCap() >= 2 ? peopleCap() : people.length;
-    list.dataset.layout = people.length <= FEW ? "few" : cap < people.length ? "more" : "grid";
-    people.forEach((li, i) => {
-      li.hidden = i >= cap;
-      li.style.setProperty("--i", Math.min(i, 24)); // the stagger-in, capped so a long list still lands in time
-      const a = li.querySelector("a");
-      const name = a?.querySelector("b");
-      const img = a?.querySelector("img");
-      if (!name || !img) return;
-      img.alt = a.dataset.name = name.textContent; // the custom tooltip (CSS) shows data-name on hover and focus
-      img.removeAttribute("title");
-      a.removeAttribute("title");
-      name.setAttribute("aria-hidden", "true");
-      // Until the photo arrives the disc shows a quiet placeholder; a photo that fails keeps it.
-      if (!img.complete) {
-        li.classList.add("is-loading");
-        img.addEventListener("load", () => li.classList.remove("is-loading"), { once: true });
-      }
-    });
-    if (people.length - cap >= 2) { // a "+1" tile would hide one face to say so: then everyone shows
-      const more = people.length - cap;
-      list.insertAdjacentHTML("beforeend", `<li class="people-more"><a href="${all}" aria-label="${he ? `ועוד ${more} תורמים בגיטהאב` : `${more} more contributors on GitHub`}" data-name="${he ? `ועוד ${more}` : `${more} more`}"><bdi dir="ltr">+${more}</bdi></a></li>`);
-    }
-    observer.observe(list, { childList: true });
-  };
-  const observer = new MutationObserver(label);
-  label();
-  phone.addEventListener("change", label);
-  if (prefersCalm()) return;
-  list.classList.add("will-stagger");
-  inView(list).then(() => {
-    list.classList.add("is-in");
-    // The stagger plays once: when gh-stats.js swaps in the live list later, the new faces just appear.
-    setTimeout(() => list.classList.remove("will-stagger", "is-in"), 600 + 24 * 40 + 100);
-  });
-}
-
 /**
  * The sample vault's scenes (life-preview.js, 18 life stages) change on each turn of its progress line. Once: three
  * changes (about 20s), then the line hides and the card rests on the scene it reached.
@@ -1164,9 +1073,6 @@ run(initIngest, document.querySelector(".ch-2 [data-import-flow]"));
 run(initLogoWall, document.querySelector(".ch-2 .coverage-grid"));
 run(initPlan, document.querySelector(".ch-3 .plan-grid"));
 run(initPrivacy, document.querySelector(".ch-4 #privacy .boundary-map"));
-run(initArchitecture, document.querySelector(".ch-4 #architecture"));
-run(initHood, document.querySelector(".ch-4 .hood"));
-run(initPeople, document.querySelector(".ch-4 [data-contributors]"));
 run(initStart, document.querySelector(".ch-5 .steps"));
 run(initPlates, document.querySelector(".ch-2 .plates"));
 run(initPan, document.querySelector(".ch-3 #one-place .stories"));

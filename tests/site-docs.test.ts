@@ -340,8 +340,10 @@ describe("generated documentation site", () => {
     for (const dir of ["", "en"] as const) {
       const html = readFileSync(path.join(site, dir, "index.html"), "utf8");
       const count = Number(html.match(/data-gh="contributors">(\d+)</)?.[1]);
-      const listStart = html.indexOf("data-contributors");
-      const list = html.slice(listStart, html.indexOf("</ul>", listStart));
+      // The hero shows the count; the list itself lives on the about page.
+      const about = readFileSync(path.join(site, dir, "about.html"), "utf8");
+      const listStart = about.indexOf("data-contributors");
+      const list = about.slice(listStart, about.indexOf("</ul>", listStart));
       const people = [...list.matchAll(/<li>/g)].length;
       expect(count, dir || "he").toBe(people);
     }
