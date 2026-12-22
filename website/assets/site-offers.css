@@ -63,6 +63,7 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 .ox-offer { display: flex; flex-direction: column; gap: 18px; padding: clamp(22px, 2.4vw, 30px); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-2); }
 .ox-offer-head { display: flex; align-items: center; gap: 14px; }
 .ox-offer-head h3 { margin: 0; color: var(--ink); font-size: 22px; font-weight: 700; letter-spacing: -0.015em; }
+.ox-about { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
 .ox-kind { margin: 0 0 2px; color: var(--ink-3); font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
 .ox-badge.row-logo { inline-size: 48px; block-size: 48px; margin: 0; padding: 5px; border-radius: 16px; box-shadow: 0 0 0 1px var(--line); }
 .ox-points { display: grid; gap: 10px; margin: 0; padding: 16px 0 0; border-top: 1px solid var(--line); list-style: none; }
@@ -292,7 +293,7 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 
 /* Shared by every tab's pitch (build-offers.py promo, save_strip): button row, the gain highlighted, the referral code chip. */
 .ox-acts { display: flex; flex-wrap: wrap; gap: 10px; }
-.ox-pair.ox-after { margin-top: clamp(40px, 5vw, 64px); }
+.ox-after { margin-top: clamp(40px, 5vw, 64px); }
 .ox-save li.is-win { background: var(--brand-soft); }
 .ox-save li.is-win b { color: var(--brand-fg); }
 .ox-price b .ox-code { letter-spacing: 0.04em; white-space: nowrap; }
@@ -309,16 +310,13 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 
 @media (max-width: 350px) { .ox-tabs [role="tab"] { padding-inline: 4px; font-size: 12px; } } /* four tabs on the narrowest phones */
 
-/* ---------- the referral link on the COVER card ---------- */
-.ox-offer-lead { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
-.ox-referral { display: grid; gap: 6px; min-width: 0; }
-.ox-referral-label { margin: 0; color: var(--ink-2); font-size: 14px; font-weight: 600; }
-.ox-link-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-width: 0; }
-.ox-referral-url { display: inline-block; min-width: 0; max-inline-size: 100%; padding: 8px 12px; border-radius: 12px; background: var(--canvas); box-shadow: 0 0 0 1px var(--line); color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; word-break: break-word; unicode-bidi: isolate; }
-.ox-link-row .ox-copy { min-height: 44px; margin-inline-start: 0; }
+/* ---------- the disclosure on the COVER card ---------- */
 .ox-offer-disclosure { margin: 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; line-height: 1.5; }
 .ox-offer-disclosure b { color: var(--ink-2); font-weight: 600; }
+/* Long comparisons on a phone start with six rows; site.js adds the button that shows the rest. */
+.ox-more-rows { display: none; }
 @media (max-width: 640px) {
-  .ox-link-row .ox-copy { inline-size: 100%; justify-content: center; }
-  .ox-referral-url { inline-size: 100%; }
+  .ox-table.is-folded tbody tr:nth-child(n + 7) { display: none; }
+  .ox-more-rows { display: block; inline-size: 100%; min-height: 48px; margin-top: 12px; border: 0; border-radius: var(--r-pill); background: var(--brand-soft); color: var(--brand-fg); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .ox-more-rows:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 }

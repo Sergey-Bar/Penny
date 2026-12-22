@@ -543,3 +543,22 @@ test("no page makes a visitor's browser call GitHub's API", async ({ page }) => 
   await page.waitForLoadState("networkidle");
   expect(calls).toEqual([]);
 });
+
+test("offers page: the pension tab is accessible, and a phone unfolds a long comparison", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/benefits.html#pension");
+  await expect(page.locator("#op-3")).toBeVisible();
+  const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(axe.violations).toEqual([]);
+
+  await page.locator("#ot-0").click();
+  const table = page.locator("#op-0 .ox-table").last();
+  const rows = table.locator("tbody tr");
+  await expect(rows.nth(5)).toBeVisible();
+  await expect(rows.nth(6)).toBeHidden();
+  await page.locator("#op-0 .ox-more-rows").last().click();
+  await expect(rows.last()).toBeVisible();
+  await expect(table).toBeFocused();
+});

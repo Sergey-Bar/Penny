@@ -27,6 +27,9 @@ describe("website catalog sync", () => {
     for (const offer of catalog)
       for (const [lang, html] of Object.entries(pages)) {
         expect(html, `${lang} ${offer.id}`).toContain(offer.ctaUrl);
+        // The Russian translator once spelled the referral code in Cyrillic.
+        const code = offer.eligibility.requiresCode;
+        if (code) expect(html, `${lang} ${offer.id} code`).toContain(`class="ox-code">${code}<`);
       }
   });
 
@@ -42,9 +45,10 @@ describe("website catalog sync", () => {
           );
         } else {
           // The ru pages are machine translated from English; the digits and currency still have to be there.
-          expect(normalise(html), `${lang} ${offer.id} value`).toContain(
-            normalise(text.valueLabel).replace(/[^\d]/g, ""),
-          );
+          expect(
+            normalise(html).replace(/(\d)\s(?=\d{3})/g, "$1"),
+            `${lang} ${offer.id} value`,
+          ).toContain(normalise(text.valueLabel).replace(/[^\d]/g, ""));
         }
         if (offer.id === "cover-referral") {
           expect(html, `${lang} ${offer.id} checked`).toContain(offer.lastVerified);
@@ -81,10 +85,6 @@ describe("website catalog sync", () => {
       expect(page, `${lang} disclosure`).toContain(
         normalise(cover!.disclosure[lang as "he" | "en" | "ru"]),
       );
-      expect(html, `${lang} personal link`).toContain(
-        `<bdi dir="ltr" class="ox-referral-url">${cover!.ctaUrl}</bdi>`,
-      );
-      expect(html, `${lang} copy`).toContain(`data-copy="${cover!.ctaUrl}"`);
       expect(html, `${lang} checked`).toContain(cover!.lastVerified);
       expect(html, `${lang} no separate section`).not.toContain("ox-featured");
       const tiles = html.slice(html.indexOf('class="ox-tiles"'), html.indexOf('class="ox-band"'));
@@ -94,7 +94,10 @@ describe("website catalog sync", () => {
       );
       expect(html, `${lang} pension tab`).toContain('data-tab-hash="pension"');
       const panel = html.slice(html.indexOf('id="op-3"'), html.indexOf('class="ox-sources"'));
-      expect(panel, `${lang} card in the pension tab`).toContain(`data-copy="${cover!.ctaUrl}"`);
+      expect(panel, `${lang} card in the pension tab`).toContain(`href="${cover!.ctaUrl}"`);
+      expect(html, `${lang} our link is not offered for copying`).not.toContain(
+        `data-copy="${cover!.ctaUrl}"`,
+      );
       expect(panel, `${lang} sponsored`).toContain('rel="sponsored noopener" target="_blank"');
     }
   });
