@@ -3,8 +3,14 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import { generateVAPIDKeys, sendNotification, setVapidDetails } from "web-push";
-import { MAX_PUSH_SUBSCRIPTIONS, deletePushSubscription, listPushSubscriptions } from "@penny/db";
+import {
+  MAX_PUSH_SUBSCRIPTIONS,
+  deletePushSubscription,
+  getAppSettings,
+  listPushSubscriptions,
+} from "@penny/db";
 import { isAllowedPushEndpoint } from "@/lib/push-endpoint";
+import { isWithinQuietHours } from "@/lib/quiet-hours";
 import { dataDir } from "@/server/lib/data-dir";
 import { v3Database } from "@/server/v3/db";
 
@@ -109,9 +115,28 @@ export async function sendPush(
 export async function sendPushToWorkspace(
   workspaceId: string,
   payload: PushPayload,
-): Promise<{ sent: number; removed: number; skipped: number }> {
+  options: { now?: Date; ignoreQuietHours?: boolean } = {},
+): Promise<{ sent: number; removed: number; skipped: number; quiet?: boolean }> {
   const db = v3Database();
   if (!db) return { sent: 0, removed: 0, skipped: 0 };
+  // Quiet hours apply to every remote channel, not only the Telegram bot: a push that lands at
+  // 02:00 is the same interruption whether it came from the outbox or the test button.
+  if (!options.ignoreQuietHours) {
+    try {
+      const settings = await getAppSettings(db, workspaceId);
+      if (
+        settings.notifyQuietEnabled &&
+        isWithinQuietHours(
+          options.now ?? new Date(),
+          settings.notifyQuietStart,
+          settings.notifyQuietEnd,
+        )
+      )
+        return { sent: 0, removed: 0, skipped: 0, quiet: true };
+    } catch {
+      // Settings unavailable is not a reason to drop a notification; proceed with the fan-out.
+    }
+  }
   const subscriptions = (await listPushSubscriptions(db, workspaceId)).slice(
     0,
     MAX_PUSH_SUBSCRIPTIONS,

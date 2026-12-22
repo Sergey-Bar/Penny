@@ -6,8 +6,10 @@ more expensive, where a household month went, what is coming up before payday.
 
 It is deliberate about what it can do:
 
-- **Read-only.** Every tool asks the running app over its local HTTP API. There is no tool that
-  writes, categorizes, syncs or deletes anything.
+- **Read-only by default.** Every read tool asks the running app over its local HTTP API. There is
+  no tool that deletes, moves money, changes settings or touches credentials. An optional draft
+  tool appears only after a person turns on MCP write in Settings (see Drafts below); even then it
+  records a draft and changes nothing until the draft is approved in the Inbox.
 - **Local.** It is a stdio process, not a port. Nothing leaves the machine except the calls it makes
   to `127.0.0.1`, and the app must already be running.
 - **No passwords.** It uses the same local API the browser uses, so it works only where the app
@@ -52,6 +54,31 @@ then needs a signed-in user, and the token does not stand in for one.
 They read `GET /api/overview`, `/api/transactions`, `/api/summary`, `/api/assets`, `/api/planned`,
 `/api/balance-forecast`, `/api/cash-ahead`, `/api/cashflow-health`, `/api/insights`,
 `/api/pension`, `/api/pension/report`, `/api/insurance` and `/api/activity`.
+
+## Drafts (opt-in)
+
+MCP write is off by default. Turn it on in **Settings → AI → MCP write**; the consent line lists
+exactly what may change. While it is on, the server advertises one extra tool,
+`penny_suggest_write`, which can draft five kinds of change:
+
+| Draft tool | What it may propose |
+|---|---|
+| `penny_set_category` | Set the category of an existing transaction |
+| `penny_add_transaction` | Add a manual cash expense or income |
+| `penny_create_rule` | Create a merchant or account rule |
+| `penny_add_note` | Add a note (memo) to a transaction |
+| `penny_add_tag` | Add tags to a transaction |
+
+Every call writes a pending draft (`POST /api/mcp/drafts`, stored in the `mcp_drafts` table). The
+draft is applied only when a person approves it in the Inbox; rejecting writes nothing. Approval
+calls the same query the screen uses and writes one `audit_log` row with `actor: mcp` and an undo
+payload. Applying twice is refused. There is **no delete, no money movement, no settings change and
+no credential access** in any mode. The local token stands in for a session on `GET
+/api/mcp/drafts`, `POST /api/mcp/drafts` and `PATCH /api/mcp/drafts/:id` only, and those routes
+themselves refuse everything while the switch is off.
+
+In the v3 PostgreSQL runtime the same drafts live in PostgreSQL and are served under
+`/api/v3/mcp/drafts`; the v3 runtime never writes drafts to SQLite.
 
 ## Run it
 

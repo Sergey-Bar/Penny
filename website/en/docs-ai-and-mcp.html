@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <title>AI and MCP — Reference · Penny</title>
-<meta name="description" content="Providers and cost, consent, what the AI sees, importing from text, the CLI, and the read-only MCP server.">
+<meta name="description" content="Providers and cost, consent, what the AI sees, importing from text, the CLI, and an MCP server that reads by default and allows approved drafts.">
 <meta property="og:title" content="AI and MCP — Reference · Penny">
-<meta property="og:description" content="Providers and cost, consent, what the AI sees, importing from text, the CLI, and the read-only MCP server.">
+<meta property="og:description" content="Providers and cost, consent, what the AI sees, importing from text, the CLI, and an MCP server that reads by default and allows approved drafts.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2315141a'/%3E%3Crect x='10' y='11' width='4' height='10' rx='2' fill='white'/%3E%3Crect x='18' y='11' width='4' height='10' rx='2' fill='white'/%3E%3C/svg%3E">
 <link rel="preload" href="../assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme: light)">
@@ -31,11 +31,11 @@
 <meta property="og:image:alt" content="Penny: all your household money, on your computer">
 <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="AI and MCP — Reference · Penny">
-    <meta name="twitter:description" content="Providers and cost, consent, what the AI sees, importing from text, the CLI, and the read-only MCP server.">
+    <meta name="twitter:description" content="Providers and cost, consent, what the AI sees, importing from text, the CLI, and an MCP server that reads by default and allows approved drafts.">
     <meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
     <meta name="twitter:image:alt" content="AI and MCP — Reference">
 <link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/docs-ai-and-mcp.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"AI and MCP","description":"Providers and cost, consent, what the AI sees, importing from text, the CLI, and the read-only MCP server.","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-ai-and-mcp.html","dateModified":"2026-12-13","author":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"publisher":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knowledge center","item":"https://sergey-bar.github.io/Penny/en/docs.html"},{"@type":"ListItem","position":2,"name":"Automation and assistants","item":"https://sergey-bar.github.io/Penny/en/docs.html#automation"},{"@type":"ListItem","position":3,"name":"AI and MCP","item":"https://sergey-bar.github.io/Penny/en/docs-ai-and-mcp.html"}]},{"@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-ai-and-mcp.html","mainEntity":[{"@type":"Question","name":"Do I need AI to use Penny?","acceptedAnswer":{"@type":"Answer","text":"No. You can work without AI, using rules and the dictionary."}},{"@type":"Question","name":"What is sent to a cloud provider?","acceptedAnswer":{"@type":"Answer","text":"Only the data for that call, not the whole database or passwords."}},{"@type":"Question","name":"Can MCP change data?","acceptedAnswer":{"@type":"Answer","text":"No. Every tool is read-only."}},{"@type":"Question","name":"Does MCP work while the app is locked?","acceptedAnswer":{"@type":"Answer","text":"Yes, with the local token, unless there are separate user accounts."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"AI and MCP","description":"Providers and cost, consent, what the AI sees, importing from text, the CLI, and an MCP server that reads by default and allows approved drafts.","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-ai-and-mcp.html","dateModified":"2026-12-13","author":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"publisher":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knowledge center","item":"https://sergey-bar.github.io/Penny/en/docs.html"},{"@type":"ListItem","position":2,"name":"Automation and assistants","item":"https://sergey-bar.github.io/Penny/en/docs.html#automation"},{"@type":"ListItem","position":3,"name":"AI and MCP","item":"https://sergey-bar.github.io/Penny/en/docs-ai-and-mcp.html"}]},{"@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-ai-and-mcp.html","mainEntity":[{"@type":"Question","name":"Do I need AI to use Penny?","acceptedAnswer":{"@type":"Answer","text":"No. You can work without AI, using rules and the dictionary."}},{"@type":"Question","name":"What is sent to a cloud provider?","acceptedAnswer":{"@type":"Answer","text":"Only the data for that call, not the whole database or passwords."}},{"@type":"Question","name":"Can MCP change data?","acceptedAnswer":{"@type":"Answer","text":"Not by default: the tools only read. If you turn on MCP write, every change becomes a draft that waits for your approval in the Inbox; there is no delete and no money movement."}},{"@type":"Question","name":"Does MCP work while the app is locked?","acceptedAnswer":{"@type":"Answer","text":"Yes, with the local token, unless there are separate user accounts."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -86,9 +86,9 @@
   <div class="page-head">
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="docs.html">Knowledge center</a><span aria-hidden="true">/</span><a href="docs.html#automation">Automation and assistants</a><span aria-hidden="true">/</span><span aria-current="page">AI and MCP</span></nav>
-      <h1>AI and MCP: let an agent read, never write.</h1>
-      <p class="lead">AI is optional. Penny can categorize transactions, extract data from text, and let an outside agent read the numbers over MCP, always read-only and with consent.</p>
-      <p class="dx-meta"><span>Updated: 2026-12 · Version 4.0.0-rc.1</span><span>2 min read</span><span>Advanced</span></p>
+      <h1>AI and MCP: an agent that reads, and a draft that waits for approval.</h1>
+      <p class="lead">AI is optional. Penny can categorize transactions, extract data from text, and let an outside agent read the numbers over MCP — reading by default, with change drafts only if you enable them explicitly and approve them.</p>
+      <p class="dx-meta"><span>Updated: 2026-12 · Version 4.0.0-rc.2</span><span>3 min read</span><span>Advanced</span></p>
     </div>
   </div>
 
@@ -128,8 +128,10 @@
           <li><a href="#s-2">What the AI sees</a></li>
           <li><a href="#s-3">Import from text and the CLI</a></li>
           <li><a href="#s-4">MCP</a></li>
-          <li><a href="#s-5">Running it</a></li>
-          <li><a href="#s-6">Edge cases</a></li>
+          <li><a href="#s-5">Two different MCPs</a></li>
+          <li><a href="#s-6">Draft writes (explicit opt-in)</a></li>
+          <li><a href="#s-7">Running it</a></li>
+          <li><a href="#s-8">Edge cases</a></li>
           <li><a href="#faq">Common questions</a></li>
           <li><a href="#sources">Sources</a></li>
         </ol>
@@ -151,14 +153,23 @@
       </section>
       <section class="dx-sec" id="s-4">
         <h2>MCP</h2>
-        <p>The MCP server is a stdio process, not a port. It lets Claude, ChatGPT or any MCP agent ask about the finances in plain words. The tools read the local API, and no tool writes, categorizes, syncs or deletes.</p>
-        <ul class="ticks"><li>12 tools: overview, transactions, budgets, net worth, upcoming, forecast, cash ahead, health, insights, pension, insurance, sync status.</li><li>A local token in the mcp-token file, readable only by your user.</li><li>It works while the app is locked, because the tools do not need the password key.</li><li>With separate user accounts, MCP is not available through the token.</li></ul>
+        <p>The MCP server is a stdio process, not a port. It lets Claude, ChatGPT or any MCP agent ask about the finances in plain words. The tools read the local API; no tool deletes, moves money or changes settings.</p>
+        <ul class="ticks"><li>12 read tools: overview, transactions, budgets, net worth, upcoming, forecast, cash ahead, health, insights, pension, insurance, sync status.</li><li>A local token in the mcp-token file, readable only by your user.</li><li>It works while the app is locked, because the tools do not need the password key.</li><li>With separate user accounts, MCP is not available through the token.</li></ul>
       </section>
       <section class="dx-sec" id="s-5">
+        <h2>Two different MCPs</h2>
+        <p>Penny's local MCP server (npm run mcp) lets an AI agent read your data. RiseUp's MCP/Exposed API is a separate RiseUp data source that Penny connects to with your own Personal Access Token to read transactions. The two connections are independent of each other.</p>
+      </section>
+      <section class="dx-sec" id="s-6">
+        <h2>Draft writes (explicit opt-in)</h2>
+        <p>MCP write is off by default. When you turn it on in Settings, one extra tool (penny_suggest_write) can propose five kinds of change as a draft only: set a category, add a manual cash transaction, create a rule, add a note and add tags.</p>
+        <ul class="ticks"><li>The draft goes to the Inbox and nothing changes until a person approves it.</li><li>Approval applies the change through the same query the screen uses, writes one audit row with actor: mcp, and stores an undo payload.</li><li>Rejecting writes nothing; applying twice is refused.</li><li>There is no delete, no money movement, no settings change and no access to passwords.</li></ul>
+      </section>
+      <section class="dx-sec" id="s-7">
         <h2>Running it</h2>
         <p>The app must be running. Run npm run mcp and configure a client with the node command and the path to scripts/mcp.mjs. You can safely point it at the demo without touching real data.</p>
       </section>
-      <section class="dx-sec" id="s-6">
+      <section class="dx-sec" id="s-8">
         <h2>Edge cases</h2>
         <p>A deleted token is regenerated on the next call. A locked app first refuses, and the server retries by itself. Switching workspace needs PENNY_WORKSPACE_ID. There is no access to data from outside the machine.</p>
       </section>
@@ -167,7 +178,7 @@
         <div class="faq">
           <details><summary>Do I need AI to use Penny?</summary><p>No. You can work without AI, using rules and the dictionary.</p></details>
           <details><summary>What is sent to a cloud provider?</summary><p>Only the data for that call, not the whole database or passwords.</p></details>
-          <details><summary>Can MCP change data?</summary><p>No. Every tool is read-only.</p></details>
+          <details><summary>Can MCP change data?</summary><p>Not by default: the tools only read. If you turn on MCP write, every change becomes a draft that waits for your approval in the Inbox; there is no delete and no money movement.</p></details>
           <details><summary>Does MCP work while the app is locked?</summary><p>Yes, with the local token, unless there are separate user accounts.</p></details>
         </div>
       </section>
@@ -190,7 +201,7 @@
       <h2>Guides</h2>
       <div class="feat-grid">
         <a class="feat" href="guide-choose-an-ai-provider.html"><h2>How to pick an AI that sorts transactions and answers questions, or skip AI.</h2><p>The difference between a local Ollama model, a cloud provider with your own key and CLI tools.</p></a>
-        <a class="feat" href="guide-connect-an-ai-agent-mcp.html"><h2>How to let an agent read the numbers, read-only.</h2><p>Run the MCP server, connect Claude Desktop or Code, the 12 tools, the local token and the limits.</p></a>
+        <a class="feat" href="guide-connect-an-ai-agent-mcp.html"><h2>How to let an agent read the numbers, and optionally suggest drafts.</h2><p>Run the MCP server, connect Claude Desktop or Code, the 12 read tools, five optional draft tools, the local token and…</p></a>
       </div>
   <section id="related">
     <div class="wrap">

@@ -5,6 +5,35 @@ const R = (version, date, he, en, ru) => ({ version, date, he, en, ru });
 
 const RELEASES = [
   R(
+    "4.0.0-rc.2",
+    "2026-12-22",
+    {
+      summary: "תיקוני אמון: MCP כן, RiseUp דרך API רשמי, ייבוא JSON וניווט אחד.",
+      highlights: [
+        "MCP: קריאה כברירת מחדל, טיוטות באישור; טיוטות עברו ל-PostgreSQL ב-v3.",
+        "RiseUp עם Personal Access Token, ייבוא CSV/JSON מסקרייפר ושערי בדיקה חדשים.",
+        'Home עם חמישה אזורי תוכן, פירוט "למה?" לכמה פנוי ושלושה כרטיסי החלטה.',
+      ],
+    },
+    {
+      summary: "Trust fixes: truthful MCP, RiseUp's official API, JSON import and one navigation.",
+      highlights: [
+        "MCP reads by default with approved drafts; drafts now live in PostgreSQL in v3.",
+        "RiseUp through a Personal Access Token, scraper CSV/JSON import and new gates.",
+        'Home with five content areas, a safe-to-spend "why?" breakdown and three decision cards.',
+      ],
+    },
+    {
+      summary:
+        "Исправления доверия: честный MCP, официальный API RiseUp, импорт JSON и одна навигация.",
+      highlights: [
+        "MCP по умолчанию читает, черновики — с одобрением; в v3 черновики теперь в PostgreSQL.",
+        "RiseUp через Personal Access Token, импорт CSV/JSON скрапера и новые проверки.",
+        "Home с пятью разделами, разбором «почему?» и тремя карточками решений.",
+      ],
+    },
+  ),
+  R(
     "4.0.0-rc.1",
     "2026-12-21",
     {

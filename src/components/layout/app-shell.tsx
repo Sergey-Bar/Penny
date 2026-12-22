@@ -3,7 +3,6 @@
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "./app-sidebar";
-import { PageWheelNav } from "./page-wheel-nav";
 import { AlertNotifier } from "./alert-notifier";
 import { UpdateBanner } from "./update-banner";
 import { UsageNoticeBanner } from "./usage-notice-banner";
@@ -26,7 +25,6 @@ import { PetMini } from "@/components/home/pet-card";
 import { PipLife } from "@/components/home/pip-life";
 import { GlobalOtpDialog } from "@/components/layout/global-otp-dialog";
 import { SectionTabs } from "./section-tabs";
-import { AnalyticsNav } from "@/components/analytics/analytics-nav";
 import { PipDock } from "@/components/pip/pip-dock";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
 
@@ -53,9 +51,6 @@ export function PersistentShell({ children }: { children: ReactNode }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   if (FRAMELESS.some((p) => pathname === p || pathname.startsWith(p + "/"))) return <>{children}</>;
-  const inHub =
-    NAVIGATION_GROUPS.find((g) => g.key === "insights")?.items.some((i) => i.match(pathname)) ??
-    false;
   // Settings animate inside their own frame (see SettingsFrame), so the frame itself is not re-keyed per section.
   const key = pathname.startsWith("/settings") ? "/settings" : pathname;
   return (
@@ -74,23 +69,9 @@ export function PersistentShell({ children }: { children: ReactNode }) {
         <DemoBanner />
         <InstallPrompt />
         <TopBar />
-        {inHub ? (
-          <div className="flex items-start gap-2 md:ps-6 lg:ps-8">
-            <div className="pt-[4.5rem]">
-              <AnalyticsNav />
-            </div>
-            <div key={key} className="page-in min-w-0 flex-1">
-              {children}
-            </div>
-          </div>
-        ) : (
-          <div key={key} className="page-in">
-            {children}
-          </div>
-        )}
-        <Suspense fallback={null}>
-          <PageWheelNav />
-        </Suspense>
+        <div key={key} className="page-in">
+          {children}
+        </div>
         <AlertNotifier />
         <PipDock />
         <BottomBar />

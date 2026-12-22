@@ -34,11 +34,15 @@ export const POST = defineRoute({
         { error: "Too many test notifications" },
         { status: 429, headers: { "retry-after": String(rate.retryAfterSeconds) } },
       );
-    return sendPushToWorkspace(workspace.workspaceId, {
-      title: "Penny",
-      body: COPY[requestLocale(request)],
-      url: "/v3",
-      tag: "penny-push-test",
-    });
+    return sendPushToWorkspace(
+      workspace.workspaceId,
+      {
+        title: "Penny",
+        body: COPY[requestLocale(request)],
+        url: "/v3",
+        tag: "penny-push-test",
+      },
+      { ignoreQuietHours: true },
+    );
   },
 });

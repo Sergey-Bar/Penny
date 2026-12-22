@@ -1807,10 +1807,10 @@ const pages = [
       title: "חיבור סוכן AI ב-MCP",
       time: "כ-10 דקות",
       needs: ["Penny פועלת", "סוכן AI שתומך ב-MCP", "נתיב מלא ל-scripts/mcp.mjs"],
-      h1: "איך נותנים לסוכן לקרוא את המספרים, בקריאה בלבד.",
-      desc: "הפעלת שרת MCP, חיבור Claude Desktop או Code, 12 הכלים, האסימון המקומי והגבולות.",
+      h1: "איך נותנים לסוכן לקרוא את המספרים, ואם רוצים גם להציע שינויים כטיוטה.",
+      desc: "הפעלת שרת MCP, חיבור Claude Desktop או Code, 12 כלי הקריאה, חמישה כלי טיוטה אופציונליים, האסימון המקומי והגבולות.",
       intro:
-        "בסוף המדריך הסוכן יוכל לשאול על תקציב, תחזית ושווי נקי, בלי לקבל סיסמאות ובלי יכולת לשנות משהו.",
+        "בסוף המדריך הסוכן יוכל לשאול על תקציב, תחזית ושווי נקי, בלי לקבל סיסמאות. כברירת מחדל הוא קורא בלבד; אם תפעילו כתיבת MCP, הוא יוכל להציע שינוי כטיוטה שמחכה לאישורכם.",
       sections: [
         {
           h: "מפעילים את האפליקציה",
@@ -1822,7 +1822,11 @@ const pages = [
         },
         {
           h: "בודקים מה הסוכן רואה",
-          p: "השרת חושף 12 כלים לקריאה: overview, transactions, budgets, net worth, upcoming, forecast, cash ahead, health, insights, pension, insurance ו-sync status. אין כלי כתיבה.",
+          p: "השרת חושף 12 כלים לקריאה: overview, transactions, budgets, net worth, upcoming, forecast, cash ahead, health, insights, pension, insurance ו-sync status. אין כלי שמזיז כסף, מוחק או משנה הגדרות.",
+        },
+        {
+          h: "אם רוצים גם טיוטות",
+          p: "כברירת מחדל כתיבת MCP כבויה. הפעלה בהגדרות → AI → כתיבת MCP חושפת כלי אחד (penny_suggest_write) שמציע חמישה סוגי שינוי כטיוטה בלבד: קטגוריה, הוצאה ידנית, כלל, הערה ותגיות. הטיוטה מחכה בתיבה עד שתאשרו או תדחו.",
         },
         {
           h: "מבינים את האסימון",
@@ -1841,7 +1845,10 @@ const pages = [
         `פירוט הכלים והמשתנים ב<a href="docs-ai-and-mcp.html">AI ו-MCP</a>.`,
       ],
       faq: [
-        ["MCP יכול לשנות תנועה?", "לא. כל הכלים בקריאה בלבד."],
+        [
+          "MCP יכול לשנות תנועה?",
+          "כברירת מחדל לא: הכלים בקריאה בלבד. אם מפעילים כתיבת MCP, הסוכן יכול להציע טיוטת שינוי שמופיעה בתיבה, והיא מיושמת רק אחרי אישור.",
+        ],
         ["צריך לפתוח פורט?", "לא. זה תהליך stdio שמדבר עם 127.0.0.1."],
       ],
     },
@@ -1849,10 +1856,10 @@ const pages = [
       title: "Connect an AI agent with MCP",
       time: "About 10 minutes",
       needs: ["Penny running", "An MCP-capable AI agent", "The full path to scripts/mcp.mjs"],
-      h1: "How to let an agent read the numbers, read-only.",
-      desc: "Run the MCP server, connect Claude Desktop or Code, the 12 tools, the local token and the limits.",
+      h1: "How to let an agent read the numbers, and optionally suggest drafts.",
+      desc: "Run the MCP server, connect Claude Desktop or Code, the 12 read tools, five optional draft tools, the local token and the limits.",
       intro:
-        "By the end of this guide the agent can ask about budgets, forecasts and net worth, without getting passwords and without the ability to change anything.",
+        "By the end of this guide the agent can ask about budgets, forecasts and net worth, without getting passwords. By default it only reads; if you turn on MCP write, it can propose a change as a draft that waits for your approval.",
       sections: [
         {
           h: "Start the app",
@@ -1864,7 +1871,11 @@ const pages = [
         },
         {
           h: "Check what the agent sees",
-          p: "The server exposes 12 read tools: overview, transactions, budgets, net worth, upcoming, forecast, cash ahead, health, insights, pension, insurance and sync status. There is no write tool.",
+          p: "The server exposes 12 read tools: overview, transactions, budgets, net worth, upcoming, forecast, cash ahead, health, insights, pension, insurance and sync status. No tool moves money, deletes or changes settings.",
+        },
+        {
+          h: "If you want drafts too",
+          p: "MCP write is off by default. Turning it on in Settings → AI → MCP write adds one tool (penny_suggest_write) that proposes five kinds of change as a draft only: category, manual cash expense, rule, note and tags. The draft waits in the Inbox until you approve or reject it.",
         },
         {
           h: "Understand the token",
@@ -1883,7 +1894,10 @@ const pages = [
         `The tools and environment variables are in <a href="docs-ai-and-mcp.html">AI and MCP</a>.`,
       ],
       faq: [
-        ["Can MCP change a transaction?", "No. Every tool is read-only."],
+        [
+          "Can MCP change a transaction?",
+          "Not by default: the tools only read. If you turn on MCP write, the agent can propose a draft that appears in the Inbox, and it is applied only after you approve it.",
+        ],
         ["Do I need to open a port?", "No. It is a stdio process talking to 127.0.0.1."],
       ],
     },

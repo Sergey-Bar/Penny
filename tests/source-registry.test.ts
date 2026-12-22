@@ -23,7 +23,16 @@ describe("source registry (IN-01)", () => {
   });
 
   it("marks the cross-border providers as API sources with a file fallback", () => {
-    for (const id of ["openBanking", "wise", "financy", "moneytor", "paypal", "ibkr", "crypto"]) {
+    for (const id of [
+      "openBanking",
+      "wise",
+      "financy",
+      "moneytor",
+      "riseup",
+      "paypal",
+      "ibkr",
+      "crypto",
+    ]) {
       const source = sourceById(id);
       expect(source, id).not.toBeNull();
       expect(source!.group).toBe("international");

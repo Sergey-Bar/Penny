@@ -1757,7 +1757,7 @@
         "crypto": "Read-only keys only. A key with withdrawal permission is rejected.",
         "feezback": "B2B aggregator; a partnership and licence are required.",
         "finanda": "B2B aggregator; a partnership and licence are required.",
-        "riseup": "No personal API found; export/import now, direct connection only by B2B contract.",
+        "riseup": "Read-only through your own Personal Access Token (30 days, 60/min, 1000/day). Budget scope reads transactions; not a partnership or endorsement.",
         "familybiz": "No personal API found; export/import now, direct connection only by B2B contract."
       }
     },
@@ -7300,6 +7300,8 @@
   },
   "navGroups": {
     "groups": {
+      "money": "Money",
+      "household": "Household",
       "home": "Home",
       "today": "Today",
       "dashboard": "Dashboard",
@@ -9466,6 +9468,29 @@
     "privacy": "The permission stays in your browser; you can revoke it at any time."
   },
   "v3": {
+    "homeHero": "How much is free until the end of the month",
+    "why": "Why?",
+    "whyBalance": "Account balance",
+    "whyBudget": "Remaining budget commitments",
+    "whyGoals": "Remaining goals",
+    "whyBuffer": "Buffer",
+    "whyDays": "Days left",
+    "asOf": "As of {date}",
+    "expected": "What's ahead",
+    "expectedPlanned": "Planned items",
+    "expectedCommitments": "Monthly commitments",
+    "expectedInsurance": "Insurance (monthly)",
+    "changed": "What changed",
+    "changedSpend": "Spending this month",
+    "changedPrev": "Compared with last month",
+    "changedNoPrev": "No spending data for last month",
+    "decide": "What needs a decision",
+    "decideInbox": "Documents in the Inbox",
+    "decideReview": "Transactions to review",
+    "decideClear": "Nothing is waiting for a decision",
+    "openInbox": "Open the Inbox",
+    "openPlan": "Open the plan",
+    "noAccountsHero": "No accounts yet. Import a file or connect a bank to see what is free.",
     "title": "Penny v3",
     "subtitle": "A fresh PostgreSQL install with the household hubs, PWA install and offline shell.",
     "today": "Today",

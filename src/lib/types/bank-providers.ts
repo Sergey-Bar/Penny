@@ -104,6 +104,33 @@ export const BANK_PROVIDERS: BankProviderInfo[] = [
     usesApi: true,
   },
   {
+    // Official read-only Exposed API with the household's own Personal Access Token (30 days).
+    id: "riseup",
+    name: "RiseUp",
+    kind: "bank",
+    color: "#12B886",
+    blurb: "Transactions from RiseUp's official API with your personal token",
+    domain: "riseup.co.il",
+    credentialFields: [
+      {
+        key: "apiToken",
+        label: "RiseUp personal access token",
+        type: "password",
+        placeholder: "riseup_pat_…",
+        hint: "Create it at input.riseup.co.il/developer/tokens with the Budget (budget:read) scope. Read-only, expires after 30 days.",
+      },
+      {
+        key: "baseUrl",
+        label: "API base URL (optional)",
+        type: "text",
+        placeholder: "https://input.riseup.co.il",
+      },
+    ],
+    enabled: true,
+    beta: true,
+    usesApi: true,
+  },
+  {
     id: "shavve",
     name: "Shavve",
     kind: "bank",

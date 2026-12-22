@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <title>AI и MCP — Справочник · Penny</title>
-<meta name="description" content="Поставщики и стоимость, согласие, то, что видит ИИ, импорт из текста, интерфейс командной строки и сервер MCP, доступный только для чтения.">
+<meta name="description" content="Поставщики и стоимость, согласие, то, что видит ИИ, импорт из текста, интерфейс командной строки и сервер MCP, который читает по умолчанию и разрешает утвержденные черновики.">
 <meta property="og:title" content="AI и MCP — Справочник · Penny">
-<meta property="og:description" content="Поставщики и стоимость, согласие, то, что видит ИИ, импорт из текста, интерфейс командной строки и сервер MCP, доступный только для чтения.">
+<meta property="og:description" content="Поставщики и стоимость, согласие, то, что видит ИИ, импорт из текста, интерфейс командной строки и сервер MCP, который читает по умолчанию и разрешает утвержденные черновики.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2315141a'/%3E%3Crect x='10' y='11' width='4' height='10' rx='2' fill='white'/%3E%3Crect x='18' y='11' width='4' height='10' rx='2' fill='white'/%3E%3C/svg%3E">
 <link rel="preload" href="../assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme: light)">
@@ -28,10 +28,10 @@
 <meta property="og:image:alt" content="Penny: all your household money, on your computer">
 <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="AI и MCP — Справочник · Penny">
-    <meta name="twitter:description" content="Поставщики и стоимость, согласие, то, что видит ИИ, импорт из текста, интерфейс командной строки и сервер MCP, доступный только для чтения.">
+    <meta name="twitter:description" content="Поставщики и стоимость, согласие, то, что видит ИИ, импорт из текста, интерфейс командной строки и сервер MCP, который читает по умолчанию и разрешает утвержденные черновики.">
     <meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
     <meta name="twitter:image:alt" content="AI and MCP — Reference">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"AI and MCP","description":"Providers and cost, consent, what the AI sees, importing from text, the CLI, and the read-only MCP server.","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-ai-and-mcp.html","dateModified":"2026-12-13","author":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"publisher":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knowledge center","item":"https://sergey-bar.github.io/Penny/en/docs.html"},{"@type":"ListItem","position":2,"name":"Automation and assistants","item":"https://sergey-bar.github.io/Penny/en/docs.html#automation"},{"@type":"ListItem","position":3,"name":"AI and MCP","item":"https://sergey-bar.github.io/Penny/en/docs-ai-and-mcp.html"}]},{"@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-ai-and-mcp.html","mainEntity":[{"@type":"Question","name":"Do I need AI to use Penny?","acceptedAnswer":{"@type":"Answer","text":"No. You can work without AI, using rules and the dictionary."}},{"@type":"Question","name":"What is sent to a cloud provider?","acceptedAnswer":{"@type":"Answer","text":"Only the data for that call, not the whole database or passwords."}},{"@type":"Question","name":"Can MCP change data?","acceptedAnswer":{"@type":"Answer","text":"No. Every tool is read-only."}},{"@type":"Question","name":"Does MCP work while the app is locked?","acceptedAnswer":{"@type":"Answer","text":"Yes, with the local token, unless there are separate user accounts."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"AI and MCP","description":"Providers and cost, consent, what the AI sees, importing from text, the CLI, and an MCP server that reads by default and allows approved drafts.","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-ai-and-mcp.html","dateModified":"2026-12-13","author":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"publisher":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knowledge center","item":"https://sergey-bar.github.io/Penny/en/docs.html"},{"@type":"ListItem","position":2,"name":"Automation and assistants","item":"https://sergey-bar.github.io/Penny/en/docs.html#automation"},{"@type":"ListItem","position":3,"name":"AI and MCP","item":"https://sergey-bar.github.io/Penny/en/docs-ai-and-mcp.html"}]},{"@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-ai-and-mcp.html","mainEntity":[{"@type":"Question","name":"Do I need AI to use Penny?","acceptedAnswer":{"@type":"Answer","text":"No. You can work without AI, using rules and the dictionary."}},{"@type":"Question","name":"What is sent to a cloud provider?","acceptedAnswer":{"@type":"Answer","text":"Only the data for that call, not the whole database or passwords."}},{"@type":"Question","name":"Can MCP change data?","acceptedAnswer":{"@type":"Answer","text":"Not by default: the tools only read. If you turn on MCP write, every change becomes a draft that waits for your approval in the Inbox; there is no delete and no money movement."}},{"@type":"Question","name":"Does MCP work while the app is locked?","acceptedAnswer":{"@type":"Answer","text":"Yes, with the local token, unless there are separate user accounts."}}]}]}</script>
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-ai-and-mcp.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-ai-and-mcp.html">
 <link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/docs-ai-and-mcp.html">
@@ -86,9 +86,9 @@
   <div class="page-head">
     <div class="wrap">
       <nav class="crumbs" aria-label="хлебные крошки"><a href="docs.html">Центр знаний</a><span aria-hidden="true">/</span><a href="docs.html#automation">Автоматизация и помощники</a><span aria-hidden="true">/</span><span aria-current="page">ИИ и MCP</span></nav>
-      <h1>AI и MCP: пусть агент читает, но никогда не пишет.</h1>
-      <p class="lead">ИИ не является обязательным. Penny может классифицировать транзакции, извлекать данные из текста и позволять внешнему агенту читать цифры через MCP, всегда только для чтения и с согласия.</p>
-      <p class="dx-meta"><span>Обновлено: 2026-12 · Версия 4.0.0-rc.1</span><span>2 минуты чтения</span><span>Расширенный</span></p>
+      <h1>AI и MCP: агент, который читает, и черновик, ожидающий одобрения.</h1>
+      <p class="lead">ИИ не является обязательным. Penny может классифицировать транзакции, извлекать данные из текста и позволять внешнему агенту читать цифры через MCP — чтение по умолчанию, с черновиками изменений, только если вы явно включите их и одобрите.</p>
+      <p class="dx-meta"><span>Обновлено: 2026-12 · Версия 4.0.0-rc.2</span><span>3 минуты чтения</span><span>Расширенный</span></p>
     </div>
   </div>
 
@@ -128,8 +128,10 @@
           <li><a href="#s-2">Что видит ИИ</a></li>
           <li><a href="#s-3">Импорт из текста и CLI</a></li>
           <li><a href="#s-4">МКП</a></li>
-          <li><a href="#s-5">Запускаем это</a></li>
-          <li><a href="#s-6">Краевые случаи</a></li>
+          <li><a href="#s-5">Два разных MCP</a></li>
+          <li><a href="#s-6">Написание черновиков (явное согласие)</a></li>
+          <li><a href="#s-7">Запускаем это</a></li>
+          <li><a href="#s-8">Краевые случаи</a></li>
           <li><a href="#faq">Общие вопросы</a></li>
           <li><a href="#sources">Источники</a></li>
         </ol>
@@ -151,14 +153,23 @@
       </section>
       <section class="dx-sec" id="s-4">
         <h2>МКП</h2>
-        <p>Сервер MCP — это процесс stdio, а не порт. Это позволяет Claudeу, ChatGPT или любому агенту MCP спрашивать о финансах простыми словами. Инструменты читают локальный API, и ни один инструмент не записывает, не классифицирует, не синхронизирует и не удаляет.</p>
-        <ul class="ticks"><li>12 инструментов: обзор, транзакции, бюджеты, собственный капитал, предстоящие, прогноз, денежные средства вперед, здоровье, аналитика, пенсия, страховка, статус синхронизации.</li><li>Локальный токен в файле mcp-token, доступный для чтения только вашему пользователю.</li><li>Он работает, пока приложение заблокировано, поскольку для инструментов не требуется ключ-пароль.</li><li>При использовании отдельных учетных записей пользователей MCP недоступен через токен.</li></ul>
+        <p>Сервер MCP — это процесс stdio, а не порт. Это позволяет Claudeу, ChatGPT или любому агенту MCP спрашивать о финансах простыми словами. Инструменты читают локальный API; ни один инструмент не удаляет, не перемещает деньги и не меняет настройки.</p>
+        <ul class="ticks"><li>12 инструментов чтения: обзор, транзакции, бюджеты, собственный капитал, предстоящие, прогноз, денежные средства вперед, здоровье, аналитика, пенсия, страховка, статус синхронизации.</li><li>Локальный токен в файле mcp-token, доступный для чтения только вашему пользователю.</li><li>Он работает, пока приложение заблокировано, поскольку для инструментов не требуется ключ-пароль.</li><li>При использовании отдельных учетных записей пользователей MCP недоступен через токен.</li></ul>
       </section>
       <section class="dx-sec" id="s-5">
+        <h2>Два разных MCP</h2>
+        <p>Локальный сервер MCP Penny (npm run mcp) позволяет агенту ИИ читать ваши данные. MCP/Expose API RiseUp — это отдельный источник данных RiseUp, к которому Penny подключается с помощью вашего собственного токена личного доступа для чтения транзакций. Эти два соединения независимы друг от друга.</p>
+      </section>
+      <section class="dx-sec" id="s-6">
+        <h2>Написание черновиков (явное согласие)</h2>
+        <p>Запись MCP отключена по умолчанию. Когда вы включаете его в настройках, один дополнительный инструмент (penny_suggest_write) может предлагать пять типов изменений только в виде черновика: установить категорию, добавить транзакцию с наличными вручную, создать правило, добавить заметку и добавить теги.</p>
+        <ul class="ticks"><li>Черновик попадает в папку «Входящие», и ничего не меняется, пока человек его не одобрит.</li><li>При утверждении изменение применяется с помощью того же запроса, который используется на экране, записывает одну строку аудита с актером: mcp и сохраняет полезные данные отмены.</li><li>Отклонение ничего не пишет; в двухкратной подаче заявки отказано.</li><li>Никакого удаления, никакого движения денег, никакого изменения настроек и никакого доступа к паролям.</li></ul>
+      </section>
+      <section class="dx-sec" id="s-7">
         <h2>Запускаем это</h2>
         <p>Приложение должно быть запущено. Запустите npm run mcp и настройте клиент с помощью команды node и пути к scripts/mcp.mjs. Вы можете смело указать его на демо, не касаясь реальных данных.</p>
       </section>
-      <section class="dx-sec" id="s-6">
+      <section class="dx-sec" id="s-8">
         <h2>Краевые случаи</h2>
         <p>Удаленный токен восстанавливается при следующем вызове. Заблокированное приложение сначала отказывается, и сервер повторяет попытку сам. Для переключения рабочего пространства требуется PENNY_WORKSPACE_ID. Доступ к данным снаружи машины отсутствует.</p>
       </section>
@@ -167,7 +178,7 @@
         <div class="faq">
           <details><summary>Нужен ли мне ИИ, чтобы использовать Penny?</summary><p>Нет. Вы можете работать без ИИ, используя правила и словарь.</p></details>
           <details><summary>Что отправляется облачному провайдеру?</summary><p>Только данные для этого звонка, а не вся база данных или пароли.</p></details>
-          <details><summary>Может ли MCP изменять данные?</summary><p>Нет. Каждый инструмент доступен только для чтения.</p></details>
+          <details><summary>Может ли MCP изменять данные?</summary><p>Не по умолчанию: инструменты только читают. Если вы включите запись MCP, каждое изменение становится черновиком, который ожидает вашего одобрения в папке «Входящие»; нет удаления и движения денег.</p></details>
           <details><summary>Работает ли MCP, пока приложение заблокировано?</summary><p>Да, с локальным токеном, если нет отдельных учетных записей пользователей.</p></details>
         </div>
       </section>
@@ -190,7 +201,7 @@
       <h2>Путеводители</h2>
       <div class="feat-grid">
         <a class="feat" href="guide-choose-an-ai-provider.html"><h2>Как выбрать ИИ, который сортирует транзакции и отвечает на вопросы, или пропустить ИИ.</h2><p>Разница между локальной моделью Олламы, облачным провайдером с собственным ключом и инструментами CLI.</p></a>
-        <a class="feat" href="guide-connect-an-ai-agent-mcp.html"><h2>Как позволить агенту читать цифры только для чтения.</h2><p>Запустите сервер MCP, подключите Claude Desktop или Code, 12 инструментов, локальный токен и лимиты.</p></a>
+        <a class="feat" href="guide-connect-an-ai-agent-mcp.html"><h2>Как позволить агенту читать цифры и, при необходимости, предлагать черновики.</h2><p>Запустите сервер MCP, подключите Claude Desktop или Code, 12 инструментов чтения, пять дополнительных инструментов черновиков, локальный токен и…</p></a>
       </div>
   <section id="related">
     <div class="wrap">

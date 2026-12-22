@@ -829,9 +829,9 @@ export const PAGES = [
     guides: ["choose-an-ai-provider", "connect-an-ai-agent-mcp"],
     he: {
       title: "AI ו-MCP",
-      desc: "ספקים ועלות, הסכמה, מה AI רואה, ייבוא מטקסט, CLI, ושרת MCP בקריאה בלבד.",
-      h1: "AI ו-MCP: לתת לסוכן לקרוא, לא לכתוב.",
-      lead: "AI הוא אופציונלי. Penny יכולה לסווג תנועות, לחלץ נתונים מטקסט, ולתת לסוכן חיצוני לקרוא את המספרים דרך MCP — תמיד בקריאה בלבד ובהסכמה.",
+      desc: "ספקים ועלות, הסכמה, מה AI רואה, ייבוא מטקסט, CLI, ושרת MCP שקורא כברירת מחדל ומאפשר טיוטות באישור.",
+      h1: "AI ו-MCP: סוכן שקורא, וטיוטה שמחכה לאישור.",
+      lead: "AI הוא אופציונלי. Penny יכולה לסווג תנועות, לחלץ נתונים מטקסט, ולתת לסוכן חיצוני לקרוא את המספרים דרך MCP — קריאה כברירת מחדל, וטיוטות שינוי רק אם הפעלתם אותן במפורש ואשרתן.",
       sections: [
         {
           h: "ספקים ועלות",
@@ -861,12 +861,26 @@ export const PAGES = [
         },
         {
           h: "MCP",
-          p: "שרת MCP הוא תהליך stdio, לא פורט. הוא מאפשר לקלוד, ל-ChatGPT או לכל סוכן MCP לשאול על הכספים בשפה חופשית. הכלים קוראים את ה-API המקומי, ואין כלי שכותב, מסווג, מסנכרן או מוחק.",
+          p: "שרת MCP הוא תהליך stdio, לא פורט. הוא מאפשר לקלוד, ל-ChatGPT או לכל סוכן MCP לשאול על הכספים בשפה חופשית. הכלים קוראים את ה-API המקומי; אין כלי שמוחק, מזיז כסף או משנה הגדרות.",
           list: [
-            "12 כלים: overview, transactions, budgets, net worth, upcoming, forecast, cash ahead, health, insights, pension, insurance, sync status.",
+            "12 כלי קריאה: overview, transactions, budgets, net worth, upcoming, forecast, cash ahead, health, insights, pension, insurance, sync status.",
             "אסימון מקומי בקובץ mcp-token, קריא רק למשתמש.",
             "עובד גם כשהאפליקציה נעולה, כי הכלים אינם דורשים את מפתח הסיסמאות.",
             "כשיש חשבונות משתמש נפרדים, MCP אינו זמין דרך האסימון.",
+          ],
+        },
+        {
+          h: "שני MCP שונים",
+          p: "שרת ה-MCP המקומי של Penny (npm run mcp) מאפשר לסוכן AI לקרוא את הנתונים שלכם. RiseUp MCP/Exposed API הוא מקור נתונים נפרד של RiseUp, שאליו Penny מתחברת עם Personal Access Token שלכם כדי לקרוא תנועות. אלה שני חיבורים שונים ואינם תלויים זה בזה.",
+        },
+        {
+          h: "טיוטות כתיבה (הפעלה מפורשת)",
+          p: "כתיבת MCP כבויה כברירת מחדל. כשהיא דלוקה בהגדרות, נוסף כלי אחד (penny_suggest_write) שיכול לנסח חמישה סוגי שינוי כטיוטה בלבד: קביעת קטגוריה, הוספת הוצאת מזומן ידנית, יצירת כלל, הוספת הערה והוספת תגיות.",
+          list: [
+            "הטיוטה נשמרת בתיבה ושום דבר לא משתנה עד שאדם מאשר אותה.",
+            "אישור מיישם את השינוי דרך אותה שאילתה של המסך, כותב שורת audit עם actor: mcp, ושומר נתוני undo.",
+            "דחייה לא כותבת דבר; יישום פעמיים נדחה.",
+            "אין מחיקה, אין תנועת כסף, אין שינוי הגדרות ואין גישה לסיסמאות.",
           ],
         },
         {
@@ -881,7 +895,10 @@ export const PAGES = [
       faq: [
         ["חייבים AI כדי להשתמש ב-Penny?", "לא. אפשר לעבוד בלי AI, עם כללים ומילון."],
         ["מה נשלח לספק ענן?", "רק הנתונים של אותה קריאה, לא כל המסד ולא סיסמאות."],
-        ["MCP יכול לשנות נתונים?", "לא. כל הכלים בקריאה בלבד."],
+        [
+          "MCP יכול לשנות נתונים?",
+          "כברירת מחדל לא: הכלים בקריאה בלבד. אם מפעילים כתיבת MCP, כל שינוי נשמר כטיוטה ומחכה לאישור בתיבה; אין מחיקה ואין תנועת כסף.",
+        ],
         ["MCP עובד כשהאפליקציה נעולה?", "כן, עם אסימון מקומי, אלא אם יש חשבונות משתמש נפרדים."],
       ],
       sources: [
@@ -892,9 +909,9 @@ export const PAGES = [
     },
     en: {
       title: "AI and MCP",
-      desc: "Providers and cost, consent, what the AI sees, importing from text, the CLI, and the read-only MCP server.",
-      h1: "AI and MCP: let an agent read, never write.",
-      lead: "AI is optional. Penny can categorize transactions, extract data from text, and let an outside agent read the numbers over MCP, always read-only and with consent.",
+      desc: "Providers and cost, consent, what the AI sees, importing from text, the CLI, and an MCP server that reads by default and allows approved drafts.",
+      h1: "AI and MCP: an agent that reads, and a draft that waits for approval.",
+      lead: "AI is optional. Penny can categorize transactions, extract data from text, and let an outside agent read the numbers over MCP — reading by default, with change drafts only if you enable them explicitly and approve them.",
       sections: [
         {
           h: "Providers and cost",
@@ -924,12 +941,26 @@ export const PAGES = [
         },
         {
           h: "MCP",
-          p: "The MCP server is a stdio process, not a port. It lets Claude, ChatGPT or any MCP agent ask about the finances in plain words. The tools read the local API, and no tool writes, categorizes, syncs or deletes.",
+          p: "The MCP server is a stdio process, not a port. It lets Claude, ChatGPT or any MCP agent ask about the finances in plain words. The tools read the local API; no tool deletes, moves money or changes settings.",
           list: [
-            "12 tools: overview, transactions, budgets, net worth, upcoming, forecast, cash ahead, health, insights, pension, insurance, sync status.",
+            "12 read tools: overview, transactions, budgets, net worth, upcoming, forecast, cash ahead, health, insights, pension, insurance, sync status.",
             "A local token in the mcp-token file, readable only by your user.",
             "It works while the app is locked, because the tools do not need the password key.",
             "With separate user accounts, MCP is not available through the token.",
+          ],
+        },
+        {
+          h: "Two different MCPs",
+          p: "Penny's local MCP server (npm run mcp) lets an AI agent read your data. RiseUp's MCP/Exposed API is a separate RiseUp data source that Penny connects to with your own Personal Access Token to read transactions. The two connections are independent of each other.",
+        },
+        {
+          h: "Draft writes (explicit opt-in)",
+          p: "MCP write is off by default. When you turn it on in Settings, one extra tool (penny_suggest_write) can propose five kinds of change as a draft only: set a category, add a manual cash transaction, create a rule, add a note and add tags.",
+          list: [
+            "The draft goes to the Inbox and nothing changes until a person approves it.",
+            "Approval applies the change through the same query the screen uses, writes one audit row with actor: mcp, and stores an undo payload.",
+            "Rejecting writes nothing; applying twice is refused.",
+            "There is no delete, no money movement, no settings change and no access to passwords.",
           ],
         },
         {
@@ -950,7 +981,10 @@ export const PAGES = [
           "What is sent to a cloud provider?",
           "Only the data for that call, not the whole database or passwords.",
         ],
-        ["Can MCP change data?", "No. Every tool is read-only."],
+        [
+          "Can MCP change data?",
+          "Not by default: the tools only read. If you turn on MCP write, every change becomes a draft that waits for your approval in the Inbox; there is no delete and no money movement.",
+        ],
         [
           "Does MCP work while the app is locked?",
           "Yes, with the local token, unless there are separate user accounts.",

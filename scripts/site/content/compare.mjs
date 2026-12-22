@@ -11,8 +11,8 @@ const list = [
     slug: "riseup",
     column: { he: "RiseUp", en: "RiseUp" },
     what: {
-      he: "RiseUp היא שירות במנוי חודשי לניהול תזרים, שמתחבר לבנק בבנקאות פתוחה מורשית ושומר את הנתונים אצלו.",
-      en: "RiseUp is a monthly subscription service for managing cash flow. It connects to your bank through licensed open banking and keeps the data on its side.",
+      he: "RiseUp היא שירות במנוי חודשי לניהול תזרים, שמתחבר לבנק בבנקאות פתוחה מורשית ושומר את הנתונים אצלו. Penny מתחברת ל-MCP/Exposed API הרשמי שלה באמצעות Personal Access Token שלכם, בקריאה בלבד; זו אינה שותפות או אישור מטעם RiseUp.",
+      en: "RiseUp is a monthly subscription service for managing cash flow. It connects to your bank through licensed open banking and keeps the data on its side. Penny connects to RiseUp's official MCP/Exposed API with your own Personal Access Token, read-only; this is not a partnership or endorsement by RiseUp.",
     },
     them: {
       he: "אתם רוצים חיבור לבנק בלי למסור סיסמה, אפליקציה בטלפון שעובדת גם כשהמחשב כבוי, וליווי של מומחי תזרים בוואטסאפ.",

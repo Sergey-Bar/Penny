@@ -53,7 +53,7 @@ Also: 25+ calculators (mortgage, tax credit points, rent vs. buy), household pro
 2. Connect a bank or credit card, or drop in a file you downloaded from the bank.
 3. That's it. From here your transactions update every day.
 
-On Windows the app updates itself. The Windows installer is unsigned, so Windows may warn you on first launch; the steps are in [docs/install.md](docs/install.md).
+On Windows the app updates itself. The Windows installer is unsigned, so Windows may warn you on first launch; the steps and how to check `SHA256SUMS.txt` are in [docs/install.md](docs/install.md).
 
 **Want a look first?** The [browser demo](https://penny-demo-wdzc.onrender.com) shows a made-up household with nothing to install. The same on your own machine: `npm run demo`.
 
@@ -153,7 +153,7 @@ All docs are in [docs](docs/README.md) (in English, with a [Hebrew index](docs/R
 | [Features](docs/features.md) | The full list |
 | [Security and privacy](docs/security.md) | What is stored, what leaves the machine, and how it is protected |
 | [v3 release and recovery](docs/v3/final-release.md) | PostgreSQL/PWA scope, gates, upgrade, rollback and open external items |
-| [Connect an AI agent](docs/mcp.md) | A read-only MCP server |
+| [Connect an AI agent](docs/mcp.md) | An MCP server that reads by default and allows approved drafts |
 | [Testing](docs/testing.md) | How the project is tested |
 
 ## Contributing

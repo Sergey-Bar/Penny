@@ -13,12 +13,12 @@ Registry source of truth: `src/server/aggregators/registry.ts`. Every provider a
 | Financy / Open-Finance.ai | bank | OAuth client credentials | available | yes | `/v2/connections`, `/v2/data/accounts`, `/v2/data/transactions`; read-only, paid plan |
 | Moneytor | bank | JWT personal token | available | yes | `/api/v1/assetWorth`, `/assets`, `/transactions`, `/insurance`; 30/hour, 300/day; six-month token |
 | Shavve | bank | MCP personal key | available | yes | read tools only: net worth, transactions, recurring, forecast; summary-only until raw accounts are exposed |
+| RiseUp | bank | personal access token (PAT, `riseup_pat_`, Bearer) | available | yes | official read-only Exposed API `/api/external/transactions` (same surface as `@riseup-oss/mcp`); needs `budget:read`; token 30 days; 60/min, 1000/day; not a partnership or endorsement |
 | PayPal | payments | OAuth client credentials | available | yes | Transaction Search and Balances; 31-day windows |
 | Interactive Brokers | broker | Flex token + query | available | yes | positions, trades, cash and NAV from Flex XML |
 | Coinbase / Binance / Kraken | crypto | read-only API key | available | yes | balances only in 1.0; a Binance key with withdrawal permission is refused |
 | Feezback | bank | partnership | partnership | yes | B2B aggregator; licence/partnership required |
 | Finanda / MyFinanda | bank | partnership | partnership | yes | B2B aggregator; licence/partnership required |
-| RiseUp | bank | none | partnership | yes | export/import now; direct connection only by B2B contract |
 | FamilyBiz | bank | none | partnership | yes | export/import now; direct connection only by B2B contract |
 
 ## Browser scrapers (beta)
@@ -35,7 +35,7 @@ The generic **Open Banking** connector (XS2A / NextGenPSD2) is also beta.
 ## Import-only institutions
 
 Bank of Jerusalem, Dexia, Diners, Pepper, Revolut, Israeli brokers (Meitav, Psagot, IBI,
-Altshuler), Bit/PayBox, RiseUp, FamilyBiz and MyFinanda have no normal personal API. Import a
+Altshuler), Bit/PayBox, FamilyBiz and MyFinanda have no normal personal API. Import a
 statement through `/import` or the Document Inbox. This is not a temporary UI gap; it is the
 supported path.
 

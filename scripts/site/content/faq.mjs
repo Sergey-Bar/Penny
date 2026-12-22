@@ -289,7 +289,7 @@ const faq = {
           ],
           [
             "MCP יכול לשנות נתונים?",
-            'לא. כל הכלים בקריאה בלבד. <a href="docs-ai-and-mcp.html">AI ו-MCP</a>.',
+            'כברירת מחדל לא: הכלים בקריאה בלבד. אפשר להפעיל בהגדרות כתיבת MCP, ואז הסוכן יכול ליצור טיוטה (קטגוריה, הוצאה ידנית, כלל, הערה או תגיות) שמופיעה בתיבה ומחכה לאישור; אין מחיקה ואין תנועת כסף. <a href="docs-ai-and-mcp.html">AI ו-MCP</a>.',
           ],
           [
             "מה בוט הטלגרם עושה?",
@@ -632,7 +632,7 @@ const faq = {
           ],
           [
             "Can MCP change data?",
-            'No. Every tool is read-only. <a href="docs-ai-and-mcp.html">AI and MCP</a>.',
+            'Not by default: the tools only read. If you turn on MCP write in Settings, the assistant can create a draft (a category, a manual cash transaction, a rule, a note or tags) that waits in the Inbox for your approval; there is no delete and no money movement. <a href="docs-ai-and-mcp.html">AI and MCP</a>.',
           ],
           [
             "What does the Telegram bot do?",

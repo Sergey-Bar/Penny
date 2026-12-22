@@ -412,6 +412,14 @@ const ROUTE_ROLES: Record<string, Record<string, readonly WorkspaceRole[]>> = {
     POST: ["admin", "editor"],
     DELETE: ["admin", "editor"],
   },
+  "/api/v3/mcp/drafts": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/mcp/drafts/[id]": {
+    GET: ["admin", "editor", "viewer"],
+    PATCH: ["admin", "editor"],
+  },
   "/api/v3/inbox": {
     GET: ["admin", "editor", "viewer"],
   },
