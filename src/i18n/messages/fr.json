@@ -2611,7 +2611,7 @@
     "pulling": "Chargement des opérations…",
     "bankFallback": "Banque",
     "needs2fa": "{label} demande un code de double authentification",
-    "needs2faDescription": "Sélectionnez Synchroniser et catégoriser dans Budget pour saisir le code à usage unique. Le jeton sera enregistré pour les prochaines synchronisations.",
+    "needs2faDescription": "Sélectionnez Synchroniser et catégoriser dans Réglages, Connexions, pour saisir le code à usage unique. Le jeton sera enregistré pour les prochaines synchronisations.",
     "solve2fa": "Validez la double authentification dans la fenêtre…",
     "categorizing": "Catégorisation…",
     "working": "Traitement…",

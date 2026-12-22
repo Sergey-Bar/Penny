@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { CalendarClock, Download, Percent, ReceiptText } from "lucide-react";
 import { toast } from "sonner";
+import { QueryState } from "@/components/ui/data-state";
 import { CardShell } from "@/components/home/card-shell";
 import { getBusinessProfile, getBusinessVat, saveBusinessProfile } from "@/lib/api";
 import { shekels } from "@/lib/money";
@@ -50,10 +51,14 @@ export function BusinessAutopilot() {
   const estimate = vatQuery.data?.estimate;
   const money = (n: number) => shekels(Math.round(n), locale);
 
-  if (profileQuery.isPending || !draft)
+  if (!draft)
     return (
       <CardShell label={t("profileTitle")} className="h-auto">
-        <LoadingRows label={t("loading")} />
+        {profileQuery.isError ? (
+          <QueryState error bare onRetry={() => void profileQuery.refetch()} />
+        ) : (
+          <LoadingRows label={t("loading")} />
+        )}
       </CardShell>
     );
 

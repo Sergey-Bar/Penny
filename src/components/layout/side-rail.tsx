@@ -51,14 +51,14 @@ export function SideRail({ initial }: { initial: SideRailState }) {
           type="button"
           onClick={() => toggle(true)}
           aria-expanded={false}
-          aria-label={total ? t("openCount", { count: total }) : t("open")}
           title={t("open")}
           className="flex w-14 shrink-0 flex-col items-center gap-5 py-5 hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
         >
+          <span className="sr-only">{total ? t("openCount", { count: total }) : t("open")}</span>
           <ChevronsRight className="size-4 text-muted-foreground ltr:rotate-180" aria-hidden />
           {pip && <span aria-hidden>{pip.face(30)}</span>}
-          <span className="relative">
-            <Bell className="size-5" aria-hidden />
+          <span className="relative" aria-hidden>
+            <Bell className="size-5" />
             {total > 0 && (
               <span
                 data-testid="alert-badge"
@@ -68,7 +68,9 @@ export function SideRail({ initial }: { initial: SideRailState }) {
               </span>
             )}
           </span>
-          <span className="text-footnote font-medium [writing-mode:vertical-rl]">{t("title")}</span>
+          <span aria-hidden className="text-footnote font-medium [writing-mode:vertical-rl]">
+            {t("title")}
+          </span>
         </button>
       )}
       <div

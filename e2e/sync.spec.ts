@@ -75,8 +75,11 @@ async function calls(page: Page): Promise<number> {
 }
 
 test.describe("sync stream", () => {
-  test.skip(({ isMobile }) => isMobile, "the sync button lives in the desktop top bar");
-  test.skip(({ viewport }) => (viewport?.width ?? 0) < 768, "the top bar is hidden on phones");
+  test.skip(
+    ({ isMobile }) => isMobile,
+    "desktop layout only; the button is on the connections page",
+  );
+  test.skip(({ viewport }) => (viewport?.width ?? 0) < 768, "desktop layout only");
 
   test.beforeEach(async ({ page, request, baseURL }) => {
     await page.context().addCookies([{ name: "NEXT_LOCALE", value: "en", url: baseURL! }]);
@@ -85,11 +88,29 @@ test.describe("sync stream", () => {
       data: { step: "complete" },
     });
     expect(complete.ok()).toBe(true);
+    // The sync button shows once a bank is connected.
+    await page.route("**/api/integrations", (route) =>
+      route.fulfill({
+        json: [
+          {
+            id: 1,
+            provider: "leumi",
+            label: "Leumi",
+            createdAt: "2026-01-01T00:00:00Z",
+            updatedAt: "2026-01-01T00:00:00Z",
+            lastSyncAt: null,
+            transactionCount: 0,
+            requiresManualTwoFactor: false,
+            hasTwoFactorToken: false,
+          },
+        ],
+      }),
+    );
   });
 
   test("@p0 streams progress, stage copy and a complete summary", async ({ page }) => {
     await installSyncStream(page);
-    await page.goto("/transactions");
+    await page.goto("/settings/connections");
     await page.getByRole("button", { name: "Sync and categorize" }).click();
 
     const dialog = page.getByRole("dialog");
@@ -120,7 +141,7 @@ test.describe("sync stream", () => {
 
   test("a provider error surfaces and the syncing state ends", async ({ page }) => {
     await installSyncStream(page);
-    await page.goto("/transactions");
+    await page.goto("/settings/connections");
     await page.getByRole("button", { name: "Sync and categorize" }).click();
     await expect(page.getByRole("dialog").getByText("Syncing your accounts")).toBeVisible();
 
@@ -149,7 +170,7 @@ test.describe("sync stream", () => {
 
   test("@p0 an interactive 2FA shows the code field and then completes", async ({ page }) => {
     await installSyncStream(page);
-    await page.goto("/transactions");
+    await page.goto("/settings/connections");
     await page.getByRole("button", { name: "Sync and categorize" }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByText("Syncing your accounts")).toBeVisible();
@@ -176,7 +197,7 @@ test.describe("sync stream", () => {
 
   test("the manual 2FA branch names the popup instead of an input", async ({ page }) => {
     await installSyncStream(page);
-    await page.goto("/transactions");
+    await page.goto("/settings/connections");
     await page.getByRole("button", { name: "Sync and categorize" }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByText("Syncing your accounts")).toBeVisible();
@@ -208,7 +229,7 @@ test.describe("sync stream", () => {
         body: JSON.stringify({ error: "sync-running" }),
       }),
     );
-    await page.goto("/transactions");
+    await page.goto("/settings/connections");
     await page.getByRole("button", { name: "Sync and categorize" }).click();
     await expect(page.getByText(/A sync is already running/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Sync and categorize" })).toBeEnabled();

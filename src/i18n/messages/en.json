@@ -2611,7 +2611,7 @@
     "pulling": "Loading transactions…",
     "bankFallback": "Bank",
     "needs2fa": "{label} needs a 2FA code",
-    "needs2faDescription": "Select Sync and categorize on Budget to enter the one-time code. We'll save the token for future syncs.",
+    "needs2faDescription": "Select Sync and categorize in Settings, Connections to enter the one-time code. We'll save the token for future syncs.",
     "solve2fa": "Solve 2FA in popup…",
     "categorizing": "Categorizing…",
     "working": "Working…",
