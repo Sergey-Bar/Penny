@@ -46,6 +46,7 @@ export default async function Home({
         <ProfileGate />
         <PageHeader
           title={more("control_title")}
+          forceTitle
           actions={
             <Button variant="outline" render={<Link href="/control/tower" />}>
               {tower("title")}

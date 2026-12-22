@@ -97,6 +97,7 @@ export function PageHeader({
   actions,
   largeTitle = true,
   titleSlot,
+  forceTitle = false,
 }: {
   /** Sits in the title's place on a phone where the title is hidden: Home's Focus/Detailed switch. */
   titleSlot?: ReactNode;
@@ -105,6 +106,8 @@ export function PageHeader({
   actions?: ReactNode;
   /** Off where the page opens with its own big heading (Home's greeting, a purple hero card); the title stays for screen readers. */
   largeTitle?: boolean;
+  /** Show `title` even on Home, for a Home tab with its own named screen (the Money Center tab). */
+  forceTitle?: boolean;
 }) {
   const tPurpose = useTranslations("purpose");
   const tNavGroups = useTranslations("navGroups");
@@ -124,13 +127,15 @@ export function PageHeader({
     ? settingsItem.labelKey.includes(".")
       ? tRoot(settingsItem.labelKey)
       : tSettings(settingsItem.labelKey)
-    : pathname === "/" || pathname === "/focus"
-      ? tNavGroups("groups.home")
-      : page
-        ? tNavGroups(`pages.${page.key}`)
-        : title;
+    : forceTitle
+      ? title
+      : pathname === "/" || pathname === "/focus"
+        ? tNavGroups("groups.home")
+        : page
+          ? tNavGroups(`pages.${page.key}`)
+          : title;
   // The dashboard speaks for itself: its title is kept for screen readers and the tab, not shown.
-  const hideTitle = pathname === "/" || pathname === "/focus";
+  const hideTitle = !forceTitle && (pathname === "/" || pathname === "/focus");
   const eyebrow = settingsItem
     ? tSettings("title")
     : group && group.items.length > 1
