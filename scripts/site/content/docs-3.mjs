@@ -10,7 +10,7 @@ export const PAGES = [
     guides: ["monthly-family-budget", "plan-ahead-forecast"],
     he: {
       title: "כלים ישראליים",
-      desc: "מעל 25 מחשבונים וכלים מודרכים לפי שלב חיים, עם שנת תוקף לכל מספר והסתייגות מידע כללי.",
+      desc: "36 מחשבונים וכלים מודרכים לפי שלב חיים, עם שנת תוקף לכל מספר והסתייגות מידע כללי.",
       h1: "כלים ישראליים: לחשב לפי החיים בישראל.",
       lead: "הכלים מסודרים לפי שלב חיים: מס, פנסיה ופרישה, כרית ביטחון, החלטות גדולות ויומיום. לכל כלי מסומנת השנה שאליה תקפים המספרים שלו.",
       sections: [
@@ -78,7 +78,7 @@ export const PAGES = [
     },
     en: {
       title: "Israeli tools",
-      desc: "Over 25 calculators and guided tools by life stage, each marked with the year its figures are valid for and a general-information disclaimer.",
+      desc: "36 calculators and guided tools by life stage, each marked with the year its figures are valid for and a general-information disclaimer.",
       h1: "Israeli tools: calculate for life in Israel.",
       lead: "The tools are ordered by life stage: tax, pension and retirement, safety net, big decisions and everyday. Each tool is marked with the year its figures are valid for.",
       sections: [

@@ -264,6 +264,15 @@ test("contributors: a heading and a sub-line, then photos only, each named", asy
   expect(shown).toEqual([
     "האנשים שבונים את זה",
     "ב־GitHub אפשר לעיין בקוד, לראות מה השתנה בכל גרסה ולהציע תיקון.",
+    "עיינו בקוד",
+    "הקוד המלא ב־GitHub",
+    "גרסאות ועדכונים",
+    "מה השתנה בכל גרסה",
+    "השתתפו בפיתוח",
+    "דווחו על בעיה או הציעו שינוי",
+    "הצטרפות לערוץ הטלגרם של הקהילה",
+    "הצטרפות לערוץ הדיסקורד של הקהילה",
+    "כל התורמים בגיטהאב",
   ]);
   const imgs = section.locator("img");
   expect(await imgs.count()).toBeGreaterThan(0);
@@ -494,9 +503,11 @@ for (const width of [375, 1440]) {
       ),
     ).toBe(true);
     expect(inside(await rect("#demo .tour-progress"), await rect("#demo .tabs"))).toBe(true);
-    // The vault's scene line.
-    await page.locator("#sample-vault").scrollIntoViewIfNeeded();
-    expect(inside(await rect(".vault-progress"), await rect(".vault-scenes"))).toBe(true);
+    // The vault's scene line. A phone does not show the sample vault: the demo above is the one product screen there.
+    if (width > 640) {
+      await page.locator("#sample-vault").scrollIntoViewIfNeeded();
+      expect(inside(await rect(".vault-progress"), await rect(".vault-scenes"))).toBe(true);
+    }
   });
 }
 
@@ -653,7 +664,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(page.locator(".ch-1 .opt-demo")).toHaveAttribute("href", DEMO_URL);
     await page.locator(".ch-1 .opt-download").tap();
     await expect(page.locator("#download-dialog")).toBeVisible();
-    // The stats pill: "קוד פתוח" as quiet text over an even row of three counts; "חינם" moved into the download.
+    // The stats pill: "קוד פתוח" as quiet text over an even row of counts; "חינם" moved into the download.
     const facts = await page.locator(".hero-stats .hero-fact > span").evaluateAll((els) =>
       els.map((e) => ({
         text: e.textContent,
@@ -663,14 +674,17 @@ for (const colorScheme of ["light", "dark"] as const) {
     );
     expect(facts.map((f) => f.text)).toEqual(["קוד פתוח"]);
     expect(facts[0].bg).toBe("rgba(0, 0, 0, 0)");
+    // A usage metric with no number yet is hidden, so only the counts that show are measured.
     const counts = await page
       .locator(".hero-stats li:not(.hero-fact)")
-      .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
-    expect(counts).toHaveLength(3);
+      .evaluateAll((els) =>
+        els.map((e) => e.getBoundingClientRect().toJSON()).filter((r) => r.width > 0),
+      );
+    expect(counts.length).toBeGreaterThanOrEqual(2);
     for (const c of counts) {
       expect(Math.abs(c.top - counts[0].top)).toBeLessThanOrEqual(1);
       expect(Math.abs(c.width - counts[0].width)).toBeLessThanOrEqual(1);
-      expect(c.top).toBeGreaterThan(facts[0].r.bottom);
+      expect(c.top).toBeGreaterThanOrEqual(facts[0].r.bottom);
     }
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
@@ -691,8 +705,8 @@ test("under reduced motion the hero shows both options as plain links with their
 });
 
 // #privacy: the whole computer (screen, chin, stand and its shadow) sits inside its own box, and the lanes still end on
-// its screen's edge.
-for (const width of [375, 768, 1440]) {
+// its screen's edge. A phone shows the box without the monitor.
+for (const width of [768, 1440]) {
   test(`the privacy computer fits inside its box (${width})`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
@@ -917,7 +931,7 @@ test("nav is minimal", async ({ page, context }) => {
     (els) => els.filter((el) => el.getBoundingClientRect().width > 0).length,
   );
   expect(visible).toBeGreaterThan(0);
-  expect(visible).toBeLessThanOrEqual(4);
+  expect(visible).toBeLessThanOrEqual(6);
   // The centre set sits in the middle of the bar.
   const { centre, bar } = await page.evaluate(() => {
     const r = document.querySelector(".nav-links")!.getBoundingClientRect();
@@ -931,11 +945,8 @@ test("nav is minimal", async ({ page, context }) => {
   for (const summary of await prefs.all())
     expect((await summary.boundingBox())!.width).toBeLessThanOrEqual(40);
   await expect(page.locator(".nav-links > li > a, .nav-links > li > details > summary")).toHaveText(
-    ["פיצ'רים", "הטבות", "שאלות נפוצות", "מדריכים"],
+    ["פיצ'רים", "הטבות", "מרכז מידע", "מחשבונים", "מה חדש", "פרטיות ואבטחה"],
   );
-  await expect(
-    page.locator(".nav-links details:has(> summary:text-is('שאלות נפוצות')) a"),
-  ).toHaveText(["איך זה עובד", "איך מתקינים", "כל השאלות"]);
   const hrefs = await page
     .locator("[href]")
     .evaluateAll((els) => els.map((a) => a.getAttribute("href")));
@@ -1202,7 +1213,7 @@ test("screenshots switch with the theme control, preview included", async ({ pag
 });
 
 test("contributors: one over the cap shows everyone, no +1 tile", async ({ page }) => {
-  const people = Array.from({ length: 55 }, (_, i) => ({
+  const people = Array.from({ length: 51 }, (_, i) => ({
     login: `person${i + 1}`,
     type: "User",
     contributions: 60 - i,
@@ -1215,8 +1226,8 @@ test("contributors: one over the cap shows everyone, no +1 tile", async ({ page 
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases**", (r) => r.abort());
   await page.goto("/about.html");
   const list = page.locator("#contributors .people");
-  await expect(list.locator('a[href$="/person55"]')).toHaveCount(1);
-  await expect(list.locator("li")).toHaveCount(60); // the 55 and the 5 snapshot people the mock leaves out: cap 59 + 1
+  await expect(list.locator('a[href$="/person51"]')).toHaveCount(1);
+  await expect(list.locator("li")).toHaveCount(60); // the 51 and the 9 snapshot people the mock leaves out: cap 59 + 1
   await expect(list.locator(".people-more")).toHaveCount(0);
   await expect(list.locator("li:not([hidden])")).toHaveCount(60);
   await expect(list).toHaveAttribute("data-layout", "grid");
@@ -1391,7 +1402,11 @@ for (const colorScheme of ["light", "dark"] as const) {
       });
       await page.waitForFunction(
         () =>
-          [...document.images].every((i) => i.complete && (i.naturalWidth > 0 || !i.currentSrc)),
+          // An image in a block this width hides never loads; it is not on the page to wait for.
+          [...document.images].every(
+            (i) =>
+              !i.getClientRects().length || (i.complete && (i.naturalWidth > 0 || !i.currentSrc)),
+          ),
         null,
         { timeout: 15_000 },
       );

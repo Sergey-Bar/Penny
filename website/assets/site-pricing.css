@@ -74,6 +74,10 @@
   font-size: 0.875rem;
   line-height: 1.5;
 }
+.price-note a {
+  display: inline-block;
+  padding-block: 4px;
+}
 @media (max-width: 720px) {
   .price-hero {
     grid-template-columns: 1fr;

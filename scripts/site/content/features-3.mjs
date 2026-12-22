@@ -255,9 +255,9 @@ const pages = [
     docs: ["israeli-tools", "tax-and-benefits", "mortgage-and-home"],
     he: {
       h1: "כלים לכסף בישראל, עם המספרים של השנה.",
-      desc: "יותר מ-25 מחשבונים וכלים מודרכים לכסף בישראל: החזר מס ונקודות זיכוי, משכנתא לפי כללי בנק ישראל, פנסיה, זכויות וכסף שנשכח. כל אחד עם השנה שהנתונים שלו תקפים לה.",
+      desc: "36 מחשבונים וכלים מודרכים לכסף בישראל: החזר מס ונקודות זיכוי, משכנתא לפי כללי בנק ישראל, פנסיה, זכויות וכסף שנשכח. כל אחד עם השנה שהנתונים שלו תקפים לה.",
       intro:
-        "יותר מ-25 מחשבונים וכלים מודרכים, מסודרים לפי שלב בחיים. כל אחד מסומן בשנה שהנתונים שלו תקפים לה, כך שיודעים על מה החישוב נשען.",
+        "36 מחשבונים וכלים מודרכים, מסודרים לפי שלב בחיים. כל אחד מסומן בשנה שהנתונים שלו תקפים לה, כך שיודעים על מה החישוב נשען.",
       sections: [
         {
           h: "מחשבונים לפי שלב בחיים",
@@ -327,9 +327,9 @@ const pages = [
     },
     en: {
       h1: "Israeli money tools, with this year's numbers.",
-      desc: "More than 25 calculators and guided tools for money in Israel: tax refund and credit points, mortgage under Bank of Israel rules, pension, benefits and forgotten money. Each marked with the year its figures are valid for.",
+      desc: "36 calculators and guided tools for money in Israel: tax refund and credit points, mortgage under Bank of Israel rules, pension, benefits and forgotten money. Each marked with the year its figures are valid for.",
       intro:
-        "More than 25 calculators and guided tools, ordered by life stage. Each is marked with the year its figures are valid for, so you know what the calculation rests on.",
+        "36 calculators and guided tools, ordered by life stage. Each is marked with the year its figures are valid for, so you know what the calculation rests on.",
       sections: [
         {
           h: "Calculators by life stage",

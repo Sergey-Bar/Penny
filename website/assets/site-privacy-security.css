@@ -24,7 +24,7 @@
   max-inline-size: 68ch;
   margin: 0 0 12px;
   color: var(--ink-2);
-  font-size: clamp(1.02rem, 1.8vw, 1.14rem);
+  font-size: clamp(16px, 1.3vw, 18px);
   line-height: 1.6;
 }
 .ps-hero .trust-meta {
@@ -150,7 +150,7 @@
 }
 .ps-motion-head h2 {
   margin: 0 0 5px;
-  font-size: clamp(1.2rem, 2.1vw, 1.5rem);
+  font-size: clamp(20px, 2vw, 24px);
   line-height: 1.2;
   letter-spacing: -0.015em;
 }
@@ -556,7 +556,7 @@ html:not(.js) .ps-wire .ps-dot {
   align-items: center;
   gap: 10px;
   margin: 0 0 7px;
-  font-size: clamp(1.28rem, 2.3vw, 1.6rem);
+  font-size: clamp(20px, 2vw, 24px);
   line-height: 1.2;
   letter-spacing: -0.018em;
 }

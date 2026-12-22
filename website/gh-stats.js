@@ -1,5 +1,5 @@
 // Live GitHub numbers (stars and latest version) for every [data-gh-stats] box on the page.
-// Downloads are internal reporting only and never rendered on the site.
+// Downloads count installer files only (.exe and .dmg) across every release.
 // The page ships a snapshot. The cached copy is rendered immediately, then revalidated. A hard reload always
 // revalidates, so a stale tab or a cached GitHub response cannot leave the site on older numbers.
 const REPO = "Sergey-Bar/Penny";
@@ -80,6 +80,12 @@ async function loadStats() {
   if (releases.status === "fulfilled") {
     next.version =
       releases.value.find((release) => !release.draft && !release.prerelease)?.tag_name ?? null;
+    const installers = releases.value.flatMap((release) =>
+      (release.assets || []).filter((asset) => /\.(exe|dmg)$/.test(asset.name)),
+    );
+    // No installers in the answer means a partial response: keep the snapshot instead of showing 0.
+    if (installers.length)
+      next.downloads = installers.reduce((sum, asset) => sum + asset.download_count, 0);
   }
   if (repo.status !== "fulfilled" && releases.status !== "fulfilled") return; // keep cache or snapshot
   next.at = Date.now();

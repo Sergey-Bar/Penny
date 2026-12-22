@@ -68,7 +68,7 @@
 .calc-group-head h2 {
   margin: 0 0 2px;
   color: var(--ink);
-  font-size: clamp(19px, 2vw, 24px);
+  font-size: clamp(20px, 2vw, 24px);
   font-weight: 750;
   line-height: 1.2;
   letter-spacing: -0.01em;
@@ -381,7 +381,7 @@ body:has(.calc-home) .end-band {
 .calc-primary {
   margin: 4px 0 0;
   color: var(--ink);
-  font-size: clamp(28px, 3vw, 38px);
+  font-size: clamp(28px, 3.2vw, 40px);
   font-weight: 780;
   line-height: 1.05;
   letter-spacing: -0.03em;
