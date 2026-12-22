@@ -112,22 +112,13 @@ for (const width of [375, 1440]) {
   });
 }
 
-const MOTION_SECTIONS = ["#how", "#automation", "#one-place", "#plan", "#privacy"];
+const MOTION_SECTIONS = ["#privacy"];
 test("reduced motion shows final states and no toggles", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(PAGE);
   await expect(page.locator(".motion-ctrl")).toHaveCount(0);
   for (const id of MOTION_SECTIONS)
     await expect(page.locator(`${id} button[aria-pressed]`)).toHaveCount(0);
-  await expect(page.locator('#how [data-output-view="transactions"]')).toBeVisible();
-  await expect(page.locator('#how [data-output-view="accounts"]')).toBeVisible();
-  for (const check of await page.locator("#how [data-flow-check]").all())
-    await expect(check).toHaveAttribute("data-state", "complete");
-  await expect(page.locator("#plan .plan-preview-label strong")).toHaveText([
-    "₪520",
-    "₪18,833",
-    "₪790",
-  ]);
   await expect(page.locator("#privacy .lane-packet, #privacy .row-packet")).toHaveCount(0);
   // The hero: both options as plain links, with their words.
   await expect(page.locator(".ch-1 .start-go")).toBeHidden();
@@ -148,7 +139,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.goto(PAGE);
     await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
     const urls = await shotUrls(page);
-    expect(urls.length).toBe(11);
+    expect(urls.length).toBe(8);
     for (const url of urls) {
       expect(url, url).toMatch(/^\.\.\/assets\/shots\/en\//);
       if (colorScheme === "dark") expect(url, url).toContain("/dark/");
@@ -453,71 +444,3 @@ async function mockLatestRelease(page: Page) {
     r.fulfill({ json: { assets: [] } }),
   );
 }
-
-test("motion controls: English labels, pause holds a demo, restart plays it again", async ({
-  page,
-}) => {
-  await page.goto(PAGE);
-  const section = page.locator("#automation");
-  await section.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(1500);
-  const toggle = section.locator("button[aria-pressed]");
-  await expect(toggle).toHaveAttribute("aria-label", "Pause the demo");
-  await expect(section.locator(".motion-restart")).toHaveAttribute(
-    "aria-label",
-    "Restart the demo",
-  );
-  await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  const plan = page.locator("#plan");
-  await plan.locator(".plan-grid").scrollIntoViewIfNeeded();
-  await expect(plan.locator(".plan-month")).not.toHaveText("January", { timeout: 8000 });
-  await plan.locator(".motion-restart").click();
-  await expect(plan.locator(".plan-month")).toHaveText("January");
-  await expect(plan.locator(".plan-month")).toHaveText("February", { timeout: 8000 });
-});
-
-test("left to right: the data flows run from the inline start, and arrows point right", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(PAGE);
-  // #how: each source curve starts at the rail's left edge (the sources) and ends at its right (the engine).
-  const rail = page.locator("#how .ingest-rail-input .ingest-flow-desktop");
-  await rail.scrollIntoViewIfNeeded();
-  const ends = await rail.evaluate((svg) =>
-    [...svg.querySelectorAll(".ingest-flow-tracks path")].map((p) => {
-      const path = p as SVGPathElement;
-      return [path.getPointAtLength(0).x, path.getPointAtLength(path.getTotalLength()).x];
-    }),
-  );
-  expect(ends.length).toBe(6);
-  for (const [a, b] of ends) expect(a).toBeLessThan(b);
-  // #privacy: the computer sits at the left; every lane ends at its screen's right edge.
-  const map = page.locator("#privacy .boundary-map");
-  await map.scrollIntoViewIfNeeded();
-  await expect(map).toHaveClass(/has-lanes/);
-  const geo = await map.evaluate((m) => {
-    const screen = m.querySelector(".desk-display")!.getBoundingClientRect();
-    const svg = m.querySelector(".privacy-wires svg") as SVGSVGElement;
-    const box = svg.getBoundingClientRect();
-    const ports = [...svg.querySelectorAll(".lane-port")].map(
-      (c) => box.left + Number(c.getAttribute("cx")),
-    );
-    return {
-      right: screen.right,
-      ports,
-      services: m.querySelector(".privacy-services")!.getBoundingClientRect().left,
-    };
-  });
-  expect(geo.ports.length).toBeGreaterThan(0);
-  for (const x of geo.ports) expect(Math.abs(x - geo.right)).toBeLessThanOrEqual(2);
-  expect(geo.services).toBeGreaterThan(geo.right);
-  // A "more" arrow is mirrored to point forwards (right).
-  expect(
-    await page
-      .locator(".vault-more svg.arw")
-      .first()
-      .evaluate((el) => getComputedStyle(el).scale),
-  ).toBe("-1 1");
-});
