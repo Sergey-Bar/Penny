@@ -374,52 +374,51 @@
       "sourceUrl": "https://www.cover.co.il/",
       "validFrom": "2026-12-19",
       "validUntil": null,
-      "lastVerified": "2026-12-19",
+      "lastVerified": "2026-12-22",
       "affiliate": true,
       "featured": true,
-      "referralLink": true,
       "compensation": null,
       "disclosure": {
-        "he": "קישור שותפים: אם תצטרפו דרכו, ייתכן שנקבל עמלה. זו לא המלצה ולא ייעוץ פיננסי.",
-        "en": "Affiliate link: if you join through it, we may receive a commission. This is not a recommendation or financial advice.",
-        "ru": "Партнёрская ссылка: если вы зарегистрируетесь по ней, мы можем получить комиссию. Это не рекомендация и не финансовый совет."
+        "he": "קישור שותפים: אם תירשמו דרכו ותעמדו בתנאי המבצע, נקבל מ-COVER שובר של ₪100. זו לא המלצה ולא ייעוץ פיננסי.",
+        "en": "Affiliate link: if you sign up through it and meet the promotion terms, we get a ₪100 voucher from COVER. This is not a recommendation or financial advice.",
+        "ru": "Партнёрская ссылка: если вы зарегистрируетесь по ней и выполните условия акции, мы получим от COVER ваучер на 100 ₪. Это не рекомендация и не финансовый совет."
       },
       "translations": {
         "he": {
           "title": "COVER",
-          "summary": "מצרפים חברים ומקבלים ₪100 על כל חבר ב-Wolt או Buyme! שלחו את הקישור האישי שלכם לחברים — על כל חבר שמתאים תקבלו ₪100 ב-Wolt או Buyme!",
-          "valueLabel": "₪100 לכל חבר",
+          "summary": "שירות חינמי שמרכז את הפנסיה, החסכונות והביטוחים שלכם מכל החברות, ומציג המלצות לשיפור התנאים.",
+          "valueLabel": "הרשמה חינם",
           "steps": [
-            "שולחים לחברים את הקישור האישי שלכם.",
-            "החבר מצטרף דרך הקישור.",
-            "מקבלים ₪100 ב-Wolt או Buyme על כל חבר שמתאים."
+            "נרשמים ל-COVER בחינם, דרך הקישור.",
+            "רואים את הפנסיה, החסכונות והביטוחים במקום אחד.",
+            "רוצים גם ₪100? שולחים לחברים את הקישור האישי שמקבלים ב-COVER."
           ],
-          "terms": "לפי תנאי התוכנית של Cover. בדקו את התנאים ב-cover.co.il.",
-          "eligibilityNote": "לפי תנאי התוכנית של Cover. בדקו את התנאים באתר cover.co.il."
+          "terms": "השירות וההרשמה בחינם. ₪100 ב-Wolt או Buyme ניתנים למי שצירף חבר חדש עם שכר פנסיוני חודשי מעל ₪10,000, אחרי שהחבר השלים את ההצטרפות. השובר נשלח עד 14 ימי עסקים. המבצע בתוקף עד גמר השוברים, ו-COVER רשאית לשנות או להפסיק אותו.",
+          "eligibilityNote": "ההרשמה עצמה חינם. ₪100 ניתנים רק למי שמצרף חבר, ולא על עצם ההרשמה."
         },
         "en": {
           "title": "COVER",
-          "summary": "Invite friends and get ₪100 for each friend on Wolt or Buyme! Send your personal link to friends — for each eligible friend you'll get ₪100 in Wolt or Buyme!",
-          "valueLabel": "₪100 per friend",
+          "summary": "A free service that brings your pension, savings and insurance from every company together, and suggests how to improve the terms.",
+          "valueLabel": "Free to join",
           "steps": [
-            "Send your personal link to your friends.",
-            "Your friend joins through the link.",
-            "Get ₪100 in Wolt or Buyme for each eligible friend."
+            "Sign up to COVER for free, through the link.",
+            "See your pension, savings and insurance in one place.",
+            "Want ₪100 too? Send friends the personal link you get in COVER."
           ],
-          "terms": "Per Cover's program terms. Check the terms on cover.co.il.",
-          "eligibilityNote": "Per Cover's program terms. Check the terms on cover.co.il."
+          "terms": "The service and sign-up are free. ₪100 on Wolt or Buyme goes to whoever refers a new friend with a pensionable salary above ₪10,000 a month, once the friend has finished joining. The voucher is sent within 14 business days. The promotion runs while vouchers last, and COVER may change or stop it.",
+          "eligibilityNote": "Signing up is free. The ₪100 is only for referring a friend, not for signing up."
         },
         "ru": {
           "title": "COVER",
-          "summary": "Приглашайте друзей и получайте 100 ₪ за каждого друга в Wolt или Buyme! Отправьте свою личную ссылку друзьям — за каждого подходящего друга вы получите 100 ₪ в Wolt или Buyme!",
-          "valueLabel": "100 ₪ за друга",
+          "summary": "Бесплатный сервис, который собирает вашу пенсию, сбережения и страховки из всех компаний и подсказывает, как улучшить условия.",
+          "valueLabel": "Бесплатная регистрация",
           "steps": [
-            "Отправьте свою личную ссылку друзьям.",
-            "Друг присоединяется по ссылке.",
-            "Получите 100 ₪ в Wolt или Buyme за каждого подходящего друга."
+            "Бесплатно зарегистрируйтесь в COVER по ссылке.",
+            "Смотрите пенсию, сбережения и страховки в одном месте.",
+            "Хотите ещё и 100 ₪? Отправьте друзьям личную ссылку, которую вы получите в COVER."
           ],
-          "terms": "Согласно условиям программы Cover. Проверьте условия на cover.co.il.",
-          "eligibilityNote": "Согласно условиям программы Cover. Проверьте условия на cover.co.il."
+          "terms": "Сервис и регистрация бесплатны. 100 ₪ в Wolt или Buyme получает тот, кто пригласил нового друга с пенсионной зарплатой выше 10 000 ₪ в месяц, после того как друг завершил регистрацию. Ваучер отправляют в течение 14 рабочих дней. Акция действует, пока есть ваучеры, и COVER может изменить или прекратить её.",
+          "eligibilityNote": "Регистрация бесплатна. 100 ₪ дают только за приглашённого друга, а не за саму регистрацию."
         }
       },
       "match": {

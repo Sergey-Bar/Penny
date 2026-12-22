@@ -678,10 +678,7 @@
   },
   "benefits": {
     "featuredTitle": "Новая льгота",
-    "referralLinkLabel": "Ваша личная ссылка",
-    "copyLink": "Копировать ссылку",
     "copied": "Скопировано",
-    "copyFailed": "Не скопировано",
     "openOffer": "Открыть сайт партнёра",
     "opensInNewTab": "(открывается в новой вкладке)"
   },

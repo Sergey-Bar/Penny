@@ -81,10 +81,6 @@ describe("website catalog sync", () => {
       expect(page, `${lang} disclosure`).toContain(
         normalise(cover!.disclosure[lang as "he" | "en" | "ru"]),
       );
-      expect(html, `${lang} personal link`).toContain(
-        `<bdi dir="ltr" class="ox-referral-url">${cover!.ctaUrl}</bdi>`,
-      );
-      expect(html, `${lang} copy`).toContain(`data-copy="${cover!.ctaUrl}"`);
       expect(html, `${lang} checked`).toContain(cover!.lastVerified);
       expect(html, `${lang} no separate section`).not.toContain("ox-featured");
       const tiles = html.slice(html.indexOf('class="ox-tiles"'), html.indexOf('class="ox-band"'));
@@ -94,7 +90,10 @@ describe("website catalog sync", () => {
       );
       expect(html, `${lang} pension tab`).toContain('data-tab-hash="pension"');
       const panel = html.slice(html.indexOf('id="op-3"'), html.indexOf('class="ox-sources"'));
-      expect(panel, `${lang} card in the pension tab`).toContain(`data-copy="${cover!.ctaUrl}"`);
+      expect(panel, `${lang} card in the pension tab`).toContain(`href="${cover!.ctaUrl}"`);
+      expect(html, `${lang} our link is not offered for copying`).not.toContain(
+        `data-copy="${cover!.ctaUrl}"`,
+      );
       expect(panel, `${lang} sponsored`).toContain('rel="sponsored noopener" target="_blank"');
     }
   });

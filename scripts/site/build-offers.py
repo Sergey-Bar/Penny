@@ -10,7 +10,7 @@ with open(os.path.join(ROOT, 'data', 'benefits.json'), encoding='utf-8') as cata
 CATALOG_BY_ID = {offer['id']: offer for offer in CATALOG}
 # The six offers the tabs render; a new catalog id must be added here deliberately.
 SITE_OFFER_IDS = ['onezero-bank', 'psagot-trade', 'ibi-trade', 'meitav-trade', 'riseup-cashflow', 'cover-referral']
-COVER_ID = 'cover-referral'  # a referral offer: its card also shows the link to share
+COVER_ID = 'cover-referral'
 os.chdir(site)
 ORIGIN = 'https://sergey-bar.github.io/Penny/'
 L = {'bank': 'https://onezero.onelink.me/kAPm/nsavhvci', 'riseup': 'https://riseup-friends.link/cmr?icrc=i0Cefk-9g',
@@ -70,14 +70,22 @@ def table(cid, cap, head, rows, offer_cols=(), cls='', own_rows=0):
     return ('<div class="ox-table %s" role="region" tabindex="0" aria-labelledby="%s"><table><caption id="%s">%s</caption><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>'
             % (cls, cid, cid, cap, th, body))
 
+MONTHS = 'January February March April May June July August September October November December'.split()
+
+def checked_on(word, iso, lang):
+    """A date people read, with the ISO date in the markup."""
+    y, mo, d = iso.split('-')
+    shown = '%d.%d.%s' % (int(d), int(mo), y) if lang == 'he' else '%d %s %s' % (int(d), MONTHS[int(mo) - 1], y)
+    return '%s%s<time datetime="%s">%s</time>' % (word, '' if lang == 'he' else ' ', iso, shown)
+
 def checked_for(lang, href):
     """The per-offer last-verified date, so a shared header date cannot overstate freshness."""
     for offer in CATALOG:
         if offer['ctaUrl'] == html.unescape(href):
-            return ('נבדק ב-%s' if lang == 'he' else 'Checked %s') % offer['lastVerified']
+            return checked_on('נבדק ב-' if lang == 'he' else 'Checked', offer['lastVerified'], lang)
     return M[lang]['asof']
 
-def card(kind, name, points, steps, terms, href, cta, badge_html, lang, fit=None, extra='', disclosure='', lead='', fine_note=''):
+def card(kind, name, points, steps, terms, href, cta, badge_html, lang, fit=None, disclosure=''):
     """An offer in scan-first form: one line per benefit, the number first, then the terms, the date and the disclosure."""
     m = M[lang]
     asof = checked_for(lang, href)
@@ -87,10 +95,9 @@ def card(kind, name, points, steps, terms, href, cta, badge_html, lang, fit=None
     if fit:
         ol += '<div class="ox-fit"><div class="ox-fit-col is-yes"><p class="ox-fit-h">%s</p><ul>%s</ul></div></div>' % (m['fit_yes'], ''.join('<li>%s</li>' % x for x in fit[0]))
     disc = ('<p class="ox-offer-disclosure"><b>%s</b> %s</p>' % (m['disclose'], disclosure)) if disclosure else ''
-    fine = ('<span>%s</span>' % fine_note) if fine_note else ''
-    return ('<article class="ox-offer"><header class="ox-offer-head">%s<div><p class="ox-kind">%s</p><h3>%s</h3></div></header>%s<ul class="ox-points">%s</ul>%s%s'
+    return ('<article class="ox-offer"><header class="ox-offer-head">%s<div><p class="ox-kind">%s</p><h3>%s</h3></div></header><ul class="ox-points">%s</ul>%s'
             '<p class="ox-terms"><b>%s</b> %s</p>%s<div class="ox-offer-foot"><a class="btn btn-primary" rel="sponsored noopener" target="_blank" href="%s">%s<span class="sr"> %s</span></a>'
-            '<p class="ox-fine"><span class="ox-tag">%s</span><span>%s</span>%s</p></div></article>') % (badge_html, kind, name, lead, pts, ol, extra, m['terms'], terms, disc, href, cta, m['newtab'], m['aff'], asof, fine)
+            '<p class="ox-fine"><span class="ox-tag">%s</span><span>%s</span></p></div></article>') % (badge_html, kind, name, pts, ol, m['terms'], terms, disc, href, cta, m['newtab'], m['aff'], asof)
 
 def mono(text):
     return '<span class="row-logo mono" aria-hidden="true">%s</span>' % text
@@ -256,13 +263,18 @@ def platform_table(lang):
     return out
 
 T = {
- 'he': dict(nav='הטבות', copy_link='העתקת קישור', link_label='הקישור האישי שלכם', open_offer='לפתיחת ההטבה ב-Cover',
-   cover=dict(kind='פנסיה וביטוחים', icon='gift', about_h='מה זה COVER',
-     about=[('pension', 'פנסיה וביטוחים במקום אחד', 'הנתונים מגיעים מהמסלקה הפנסיונית וממשרד האוצר.'), ('ai', 'המלצות וסוכן AI', 'זמין גם בוואטסאפ.'), ('fee', 'שירות חינמי', 'בלי להתקין שום דבר.')],
-     value_note='ב-Wolt או Buyme', link_bold='קישור אישי', link_note='ששולחים לחברים'),
+ 'he': dict(nav='הטבות', 
+   cover=dict(kind='פנסיה וביטוחים', cta='להרשמה ל-COVER בחינם', h='כל הפנסיה והביטוחים שלכם, במקום אחד', side='איך זה עובד',
+     rows=[('שלב 1', 'נרשמים בחינם', 'באתר COVER, בלי להתקין כלום'), ('שלב 2', 'רואים את הכול', 'פנסיה, חסכונות וביטוחים מכל החברות'), ('שלב 3', 'מקבלים המלצות', 'וסוכן AI שעונה גם בוואטסאפ')],
+     proof='הנתונים מגיעים מהמסלקה הפנסיונית וממשרד האוצר.',
+     points=[('pension', 'חינם', 'כל הפנסיה והביטוחים במקום אחד'), ('ai', 'המלצות', 'לשיפור התנאים שלכם'), ('gift', '₪100', 'על כל חבר מתאים שמצרפים, אחרי שנרשמתם')],
+     fit=['לא בטוחים איפה כל החסכונות והביטוחים שלכם', 'רוצים לדעת כמה אתם משלמים עליהם', 'נוח לכם שחברה חיצונית תרכז את המידע'],
+     ref_h='נרשמתם? ₪100 על כל חבר שתצרפו', ref_sub='בתוך COVER מחכה לכם קישור אישי משלכם. ההטבה היא על צירוף חברים, לא על ההרשמה עצמה.',
+     ref=[('שולחים את הקישור שלכם', 'מעתיקים אותו מהחשבון שלכם ב-COVER ושולחים לחברים.'), ('החבר משלים את ההצטרפות', 'חבר חדש, עם שכר פנסיוני מעל ₪10,000 בחודש.'), ('מקבלים ₪100 ב-Wolt או Buyme', 'השובר נשלח עד 14 ימי עסקים, בדרך כלל תוך ימים ספורים.')],
+     src='COVER: היכולות לפי אתר cover.co.il. תנאי "חבר מביא חבר" לפי מה שמוצג לרשומים בתוך השירות, נבדק ב-22 בדצמבר 2026. מספר השוברים מוגבל, והחברה רשאית לשנות או להפסיק את המבצע בכל עת.'),
    title='הטבות הצטרפות לבנק ולחשבון מסחר, והשוואת עמלות 2026 · Penny',
-   desc='הטבות הצטרפות ל-ONE ZERO, פסגות טרייד, IBI, מיטב טרייד ו-RiseUp, עם השוואה קצרה של מסלולי בנק, עמלות מסחר ותוכניות ניהול כסף.',
-   h1='הטבות הצטרפות, בלי אותיות קטנות', lead='עד ₪1,150 על פתיחת חשבון בנק ועד ₪300 לחשבון מסחר. ליד כל הטבה כתוב מה מקבלים, מה צריך לעשות בשבילה, למי היא מתאימה ולמי פחות, ואיך היא עומדת מול המתחרים.',
+   desc='הטבות הצטרפות ל-ONE ZERO, פסגות טרייד, IBI, מיטב טרייד, RiseUp ו-COVER, עם השוואה קצרה של מסלולי בנק, עמלות מסחר ותוכניות ניהול כסף.',
+   h1='הטבות הצטרפות, בלי אותיות קטנות', lead='עד ₪1,150 על פתיחת חשבון בנק, עד ₪300 לחשבון מסחר, והטבות לניהול תזרים ולפנסיה. בכל אחת כתוב מה מקבלים, מה צריך לעשות ומה התנאים.',
    note='קישורי שותפים: אם תצטרפו דרכם, ייתכן שנקבל עמלה או הטבה. זו לא המלצה ולא ייעוץ פיננסי.',
    tabs=['בנק', 'חשבון מסחר', 'ניהול תזרים', 'פנסיה'], tabs_label='תחומים',
    bank=dict(kind='בנק דיגיטלי', name='ONE ZERO', desc='עד 1,150 ₪ ב-BUYME על פתיחת חשבון.',
@@ -279,13 +291,18 @@ T = {
    riseup=dict(kind='מעקב תזרים במנוי', name='RiseUp', desc='מעקב תזרים חודשי עם AI, ליווי של מומחי תזרים ותווי קנייה לסופר בהנחה.', terms='ההנחה ניתנת למצטרפים חדשים דרך הקישור, לפי התנאים בדף ההצטרפות. אחריה המחיר הרגיל, 44–55 ₪ בחודש, בלי התחייבות.', cta='להצטרפות ל-RiseUp',
      h='פלטפורמות לניהול תזרים: השוואה', cap='פלטפורמות לניהול כסף', crit='פיצ׳ר',
      src='לפי מה שכל מוצר מפרסם על עצמו באתר שלו או בחנות האפליקציות. "לא צוין" פירושו שלא מצאנו מידע, לא שהיכולת חסרה. תווי הקנייה, היכולות והאבטחה של RiseUp: לפי האפליקציה ואתר RiseUp, נבדק ב-6 בדצמבר 2026.')),
- 'en': dict(nav='Offers', copy_link='Copy link', link_label='Your personal link', open_offer='Open the COVER offer',
-   cover=dict(kind='Pension and insurance', icon='gift', about_h='What COVER is',
-     about=[('pension', 'Pension and insurance in one place', 'The data comes from the pension clearing house and the Ministry of Finance.'), ('ai', 'Recommendations and an AI agent', 'Also on WhatsApp.'), ('fee', 'A free service', 'Nothing to install.')],
-     value_note='on Wolt or Buyme', link_bold='Personal link', link_note='to send to friends'),
+ 'en': dict(nav='Offers', 
+   cover=dict(kind='Pension and insurance', cta='Sign up to COVER for free', h='All your pension and insurance, in one place', side='How it works',
+     rows=[('Step 1', 'Sign up for free', 'On the COVER site, nothing to install'), ('Step 2', 'See everything', 'Pension, savings and insurance from every company'), ('Step 3', 'Get recommendations', 'And an AI agent that also answers on WhatsApp')],
+     proof='The data comes from the pension clearing house and the Ministry of Finance.',
+     points=[('pension', 'Free', 'all your pension and insurance in one place'), ('ai', 'Recommendations', 'for improving your terms'), ('gift', '₪100', 'for each eligible friend you refer, after you join')],
+     fit=['You’re not sure where all your savings and insurance are', 'You want to know what you pay for them', 'You’re comfortable with an outside company collecting the data'],
+     ref_h='Signed up? ₪100 for each friend you bring', ref_sub='Inside COVER you get a personal link of your own. The reward is for referring friends, not for signing up.',
+     ref=[('Send your link', 'Copy it from your COVER account and send it to friends.'), ('Your friend finishes joining', 'A new customer, with a pensionable salary above ₪10,000 a month.'), ('Get ₪100 on Wolt or Buyme', 'The voucher is sent within 14 business days, usually within a few days.')],
+     src='COVER: features per cover.co.il. The refer-a-friend terms are as shown to members inside the service, checked 22 December 2026. The number of vouchers is limited, and the company may change or stop the promotion at any time.'),
    title='Bank and trading offers with 2026 fee comparisons · Penny',
-   desc='Sign-up offers from ONE ZERO, Psagot Trade, IBI, Meitav Trade and RiseUp, with a short comparison of bank plans, trading fees and money-app features.',
-   h1='Sign-up offers, with the fine print up front', lead='Up to ₪1,150 for opening a bank account and up to ₪300 for a trading account. Next to each offer: what you get, what you need to do for it, who it suits and who it doesn’t, and how it compares.',
+   desc='Sign-up offers from ONE ZERO, Psagot Trade, IBI, Meitav Trade, RiseUp and COVER, with a short comparison of bank plans, trading fees and money-app features.',
+   h1='Sign-up offers, with the fine print up front', lead='Up to ₪1,150 for opening a bank account, up to ₪300 for a trading account, and offers for cash flow and pension. Each one says what you get, what you need to do and what the terms are.',
    note='Affiliate links: if you sign up through them, we may earn a commission or a benefit. This is not a recommendation or financial advice.',
    tabs=['Bank', 'Trading account', 'Cash flow', 'Pension'], tabs_label='Topics',
    bank=dict(kind='Digital bank', name='ONE ZERO', desc='Up to ₪1,150 in BUYME credit for opening an account.',
@@ -375,13 +392,13 @@ FAQ = {
    ('How do the RiseUp supermarket vouchers work?', 'You buy a chain\'s voucher inside the app, at a discount: Carrefour (Tav Plus) 7%, Victory 6%, Rami Levy (HaTav HaMale) and HaHishuk 5%. At the checkout you pay with the voucher. Availability depends on stock in the app.')]),
 }
 
-TILES = {
- 'he': [('onezero.png', 'ONE ZERO', 'עד 1,150 ₪', 'ב-BUYME על פתיחת חשבון', 0), ('psagot.co.il.png', 'פסגות טרייד', '200 ₪', 'מתנה לחשבון המסחר', 1),
-        ('ibi.co.il.png', 'IBI טרייד', '300 ₪', 'מתנה לחשבון המסחר', 1), ('meitav.png', 'מיטב טרייד', '100 ₪', 'ו-3 שנים בלי דמי טיפול', 1), ('riseup.co.il.png', 'RiseUp', 'חודש חינם', 'ואז 50% הנחה לחודשיים, ועד 7% בסופר', 2),
-        ('cover.co.il.png', 'COVER', '100 ₪ לכל חבר', 'ב-Wolt או Buyme, על כל חבר שמתאים', 3)],
- 'en': [('onezero.png', 'ONE ZERO', 'Up to ₪1,150', 'in BUYME credit for opening an account', 0), ('psagot.co.il.png', 'Psagot Trade', '₪200', 'gift into the trading account', 1),
-        ('ibi.co.il.png', 'IBI Trade', '₪300', 'gift into the trading account', 1), ('meitav.png', 'Meitav Trade', '₪100', 'and 3 years with no account fee', 1), ('riseup.co.il.png', 'RiseUp', 'A free month', 'then 50% off for two months, and up to 7% at the supermarket', 2),
-        ('cover.co.il.png', 'COVER', '₪100 per friend', 'on Wolt or Buyme, for each eligible friend', 3)],
+TILES = {  # (logo, tab, one short line: the rest of the offer and its main condition). Name and value come from the catalog.
+ 'he': [('onezero.png', 0, 'ב-BUYME על פתיחת חשבון, לפי תנאי המבצע'), ('psagot.co.il.png', 1, 'ובלי דמי טיפול. בהפקדה של ₪10,000'),
+        ('ibi.co.il.png', 1, 'ושנתיים בלי דמי טיפול. בהפקדה של ₪15,000, עד 31.12.2026'), ('meitav.png', 1, 'ו-3 שנים בלי דמי טיפול. בהפקדה של ₪5,000, עד 31.12.2026'),
+        ('riseup.co.il.png', 2, 'ואז 50% הנחה לחודשיים'), ('cover.co.il.png', 3, 'כל הפנסיה והביטוחים במקום אחד')],
+ 'en': [('onezero.png', 0, 'in BUYME credit for opening an account, per the promotion terms'), ('psagot.co.il.png', 1, 'and no account fee. With a ₪10,000 deposit'),
+        ('ibi.co.il.png', 1, 'and two years with no account fee. With a ₪15,000 deposit, until 31 December 2026'), ('meitav.png', 1, 'and 3 years with no account fee. With a ₪5,000 deposit, until 31 December 2026'),
+        ('riseup.co.il.png', 2, 'then 50% off for two months'), ('cover.co.il.png', 3, 'All your pension and insurance in one place')],
 }
 
 # RiseUp's extras, from the RiseUp app menu, its "supermarket discount" screen, and riseup.co.il: subscription, howitworks, savedynamic, security (read 2026-12-06).
@@ -462,7 +479,6 @@ def apply_catalog():
     """
     global CODE
     assert set(CATALOG_BY_ID) == set(SITE_OFFER_IDS), 'benefits.json ids must match the mapped offers'
-    assert CATALOG_BY_ID[COVER_ID].get('referralLink') is True, 'COVER is a referral offer'
     for offer in CATALOG:
         assert offer['ctaUrl'].startswith('https://'), offer['id']
         assert offer['termsUrl'].startswith('https://'), offer['id']
@@ -501,15 +517,13 @@ def apply_catalog():
         t['riseup'].update(name=catalog_text(rise['title']), desc=catalog_text(rise['summary']),
                            terms=catalog_text(rise['terms']))
         for index, offer_id in enumerate(SITE_OFFER_IDS):
-            logo, _, _, short, tab = TILES[lang][index]
+            logo, tab, short = TILES[lang][index]
             tr = CATALOG_BY_ID[offer_id]['translations'][lang]
-            TILES[lang][index] = (logo, catalog_text(tr['title']), catalog_text(tr['valueLabel']),
-                                  # COVER's summary is two sentences: the tile keeps the short line, the card has it all.
-                                  short if offer_id == COVER_ID else catalog_text(tr['summary']), tab)
+            TILES[lang][index] = (logo, catalog_text(tr['title']), catalog_text(tr['valueLabel']), short, tab)
     checked = max(offer['lastVerified'] for offer in CATALOG)
     for lang in ('he', 'en'):
-        META[lang] = (META[lang][0], ('עודכן ב-%s' if lang == 'he' else 'Updated %s') % checked)
-        M[lang]['asof'] = ('נבדק ב-%s' if lang == 'he' else 'Checked %s') % checked
+        META[lang] = (META[lang][0], checked_on('עודכן ב-' if lang == 'he' else 'Updated', checked, lang))
+        M[lang]['asof'] = checked_on('נבדק ב-' if lang == 'he' else 'Checked', checked, lang)
 
 def code_chip(lang):
     """The referral code, readable left to right inside Hebrew, with a button that copies it."""
@@ -518,26 +532,18 @@ def code_chip(lang):
 
 
 def cover_tab(lang, up):
-    """The pension tab: the COVER referral offer in the same card as the rest, next to what the service is."""
+    """The pension tab: what a person who signs up gets, then the refer-a-friend reward they can earn afterwards."""
     offer = CATALOG_BY_ID[COVER_ID]
     tr = offer['translations'][lang]
     c = T[lang]['cover']
     esc = lambda value: html.escape(str(value), quote=False)
     url = html.escape(offer['ctaUrl'], quote=True)
-    points = [(c['icon'], esc(tr['valueLabel']), esc(c['value_note'])),
-              ('link', esc(c['link_bold']), esc(c['link_note']))]
-    steps = [esc(step) for step in tr['steps']]
-    extra = (
-        '<div class="ox-referral"><p class="ox-referral-label">%s</p><div class="ox-link-row">'
-        '<bdi dir="ltr" class="ox-referral-url">%s</bdi>'
-        '<button type="button" class="ox-copy" data-copy="%s">%s</button></div></div>'
-    ) % (esc(T[lang]['link_label']), url, url, esc(T[lang]['copy_link']))
-    lead = '<p class="ox-offer-lead">%s</p>' % esc(tr['summary'])
-    card_html = card(c['kind'], esc(tr['title']), points, steps, esc(tr['terms']), url,
-                     esc(T[lang]['open_offer']), badge('', up, PLAT_LOGO['Cover']), lang, None, extra,
-                     esc(offer['disclosure'][lang]), lead, esc(tr['eligibilityNote']))
-    about = ''.join('<li>%s<div><h3>%s</h3><p>%s</p></div></li>' % (I[i], h, d) for i, h, d in c['about'])
-    return '<div class="ox-split">%s%s</div>' % (card_html, block(c['about_h'], '<ul class="ox-feats">%s</ul>' % about))
+    pitch = promo('cover-promo-h', c['h'], esc(tr['summary']), c['side'], c['rows'], go(url, c['cta'], lang), c['proof'])
+    offer_card = card(c['kind'], esc(tr['title']), c['points'], [], esc(tr['eligibilityNote']), url, c['cta'],
+                      badge('', up, PLAT_LOGO['Cover']), lang, (c['fit'],), esc(offer['disclosure'][lang]))
+    steps = '<ol class="ox-how">%s</ol>' % ''.join('<li><h3>%s</h3><p>%s</p></li>' % x for x in c['ref'])
+    steps += '<p class="ox-terms"><b>%s</b> %s</p>' % (M[lang]['terms'], esc(tr['terms']))
+    return '%s<div class="ox-split ox-after">%s%s</div>' % (pitch, offer_card, block(c['ref_h'], steps, c['ref_sub']))
 
 
 def go_rise(lang, cls='btn btn-primary btn-lg'):
@@ -548,8 +554,8 @@ def promo(hid, h, lead, side_h, rows, acts, proof):
     """The pitch at the top of a tab: the promise, the facts that decide it as labelled rows, then the button(s)."""
     side = ''.join('<li><span class="ox-price-when">%s</span><b>%s</b><span class="ox-price-note">%s</span></li>' % x for x in rows)
     return ('<section class="ox-promo" aria-labelledby="%s"><div class="ox-promo-copy"><h2 id="%s">%s</h2><p>%s</p></div>'
-            '<div class="ox-price"><h3>%s</h3><ol>%s</ol></div><div class="ox-promo-act"><div class="ox-acts">%s</div><p class="ox-proof">%s</p></div></section>'
-            % (hid, hid, h, lead, side_h, side, acts, proof))
+            '<div class="ox-price"><h3>%s</h3><ol>%s</ol></div><div class="ox-promo-act">%s<p class="ox-proof">%s</p></div></section>'
+            % (hid, hid, h, lead, side_h, side, '<div class="ox-acts">%s</div>' % acts if acts else '', proof))
 
 def go(href, text, lang, cls='btn btn-primary btn-lg'):
     return '<a class="%s" rel="sponsored noopener" target="_blank" href="%s">%s<span class="sr"> %s</span></a>' % (cls, href, text, M[lang]['newtab'])
@@ -564,12 +570,12 @@ def rise_promo(lang):
     return promo('rise-promo-h', q['h'], q['lead'], q['price_h'], q['price'], go_rise(lang), q['proof'])
 
 def rise_vouchers(lang):
-    """The four supermarket vouchers as tickets, the biggest discount first, then what that is worth in a month, then the button."""
+    """The four supermarket vouchers as tickets, the biggest discount first, then what that is worth in a month."""
     q, he = RISE[lang], lang == 'he'
     tix = ''.join('<li class="ox-voucher%s"><p class="ox-voucher-pct"><b>%s</b> <span>%s</span></p><p class="ox-voucher-store"><b>%s</b>%s</p></li>'
                   % (' is-top' if k == 0 else '', pct, q['off'], he_n if he else en_n, '<span>%s · %s</span>' % (q['tav'], he_t if he else en_t) if he_t else '<span>%s</span>' % q['tav'])
                   for k, (pct, he_n, en_n, he_t, en_t) in enumerate(VOUCHERS))
-    return block(q['v_h'], '<ul class="ox-vouchers">%s</ul>%s<p class="ox-act">%s</p>' % (tix, save_strip(q['save'], 1, q['save_note']), go_rise(lang)), q['v_sub'])
+    return block(q['v_h'], '<ul class="ox-vouchers">%s</ul>%s' % (tix, save_strip(q['save'], 1, q['save_note'])), q['v_sub'])
 
 def rise_feats(lang):
     q = RISE[lang]
@@ -603,7 +609,7 @@ def block(title, body, sub=''):
 def hero(lang, h1, lead, extra='', crumbs=''):
     """The page head: what the page compares, when it was checked, and the affiliate disclosure, before anything else."""
     m = M[lang]
-    meta = '<p class="ox-meta"><span class="ox-chip ox-chip-date">%s</span></p>' % META[lang][1]  # the affiliate note is the box below, once
+    meta = '<p class="ox-meta"><span class="ox-chip ox-chip-date"><span>%s</span></span></p>' % META[lang][1]  # the affiliate note is the box below, once
     disclose = '<p class="ox-disclose"><b>%s</b> %s</p>' % (m['disclose'], T[lang]['note'])
     return ('<div class="page-head ox-hero">\n    <div class="wrap">\n      %s<h1>%s</h1>\n      <p class="lead">%s</p>\n      %s\n      %s\n      %s\n    </div>\n  </div>\n'
             % (crumbs, h1, lead, meta, disclose, extra))
@@ -675,9 +681,7 @@ def main(lang, up):
     ibi_card = card(i['kind'], i['name'], x['ibi_points'], [], x['ibi_terms'], L['ibi'], i['cta'], badge('', up, 'ibi.co.il.png'), lang, x['ibi_fit'])
     mt = tr['meitav']
     meitav_card = card(mt['kind'], mt['name'], x['meitav_points'], [], x['meitav_terms'], L['meitav'], mt['cta'], badge('', up, 'meitav.png'), lang, x['meitav_fit'])
-    # Three equal choices: none of the three is marked as the recommended one.
-    acts = ''.join(go(L[k], c, lang, 'btn btn-ghost btn-lg') for k, c in (('psagot', p['cta']), ('ibi', i['cta']), ('meitav', mt['cta'])))
-    trade_pitch = promo('trade-promo-h', pt['trade_h'], pt['trade_lead'], pt['trade_side'], pt['trade_rows'], acts, pt['trade_proof'])
+    trade_pitch = promo('trade-promo-h', pt['trade_h'], pt['trade_lead'], pt['trade_side'], pt['trade_rows'], '', pt['trade_proof'])
     trade = '%s<div class="ox-pair ox-trio ox-after">%s%s%s</div>%s' % (trade_pitch, psagot_card, ibi_card, meitav_card, block(x['trade_h'], trade_table))
 
     phead = [r['crit']] + [(img(PLAT_LOGO[n]) if n in PLAT_LOGO else mono(PLAT_BADGE[n])) + n for n in PLATFORMS]
@@ -706,7 +710,7 @@ def main(lang, up):
     # No `hidden` in the markup: site-offers.css hides the unselected panels only when JS runs, so without JS all of them show.
     panels = ''.join('<div class="ox-panel" role="tabpanel" id="op-%d" aria-labelledby="ot-%d" tabindex="0">%s</div>' % (n, n, body)
                      for n, body in enumerate([bank, trade, rise, cover_tab(lang, up)]))
-    srcs = [b['src'], x['trade_src'], r['src']]
+    srcs = [b['src'], x['trade_src'], r['src'], t['cover']['src']]
     tiles = '<ul class="ox-tiles">%s</ul>' % ''.join(
         '<li><button type="button" data-tab-target="ot-%d"><span class="ox-tile-brand"><img class="row-logo" src="%sassets/logos/%s" alt="" width="36" height="36" decoding="async"><span>%s</span></span><b>%s</b><span class="ox-tile-sub">%s</span></button></li>'
         % (tab, up, logo, name, big, sub) for logo, name, big, sub, tab in TILES[lang])

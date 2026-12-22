@@ -68,8 +68,6 @@ export interface BenefitOffer {
   affiliate: boolean;
   /** Surfaced as the featured "new offer" above the filters and tabs. */
   featured?: boolean;
-  /** Shows the full referral URL with a copy button. */
-  referralLink?: boolean;
   /** Display-only. Never used for inclusion, filtering or order. */
   compensation?: string | null;
   disclosure: Record<BenefitLocale, string>;
