@@ -1,8 +1,8 @@
 // Trust-adjacent pages: about, contact, status, pricing, verify, licenses, roadmap. Rendered by build-trust.mjs.
 const P = (slug, updated, version, he, en, ru) => ({ slug, updated, version, he, en, ru });
-// Yearly prices of the paid plans, from each service's own price list (checked 22 December 2026). RiseUp has no yearly plan: 12 x 55. One source for all three languages.
+// Yearly prices of the paid plans, as listed on compare.html (checked 22 November 2026). One source for all three languages.
 const PRICE_ROWS = [
-  { name: "RiseUp", perYear: 660 },
+  { name: "RiseUp", perYear: 528 },
   { name: "Moneytor", perYear: 490, plan: "premium" },
   { name: "FamilyBiz", perYear: 349.9, plan: "premium" },
   { name: "Shavve", perYear: 199, plan: "pro" },
@@ -395,7 +395,7 @@ const PAGES = [
         othersTitle: "מחיר לשנה באפליקציות בתשלום",
         plans: { premium: "פרימיום", pro: "Pro" },
         rows: PRICE_ROWS,
-        note: "נבדק ב-22 בדצמבר 2026, לפי המחירון באתר של כל שירות. ב-RiseUp אין מסלול שנתי: 12 תשלומים של 55 ₪, והחודש הראשון חינם ללקוחות חדשים. לחלק מהשירותים יש גם מסלול חינמי מוגבל, ויש שירותים חינמיים נוספים.",
+        note: "נבדק ב-22 בנובמבר 2026, לפי המחירון באתר של כל שירות. לחלק מהשירותים יש גם מסלול חינמי מוגבל, ויש שירותים חינמיים נוספים.",
         compare: "להשוואה המלאה",
       },
       short: [
@@ -442,7 +442,7 @@ const PAGES = [
         othersTitle: "Yearly price of paid apps",
         plans: { premium: "Premium", pro: "Pro" },
         rows: PRICE_ROWS,
-        note: "Checked on 22 December 2026, from each service's own price list. RiseUp has no yearly plan: 12 payments of ₪55, and the first month is free for new customers. Some of them also have a limited free plan, and other free services exist.",
+        note: "Checked on 22 November 2026, from each service's own price list. Some of them also have a limited free plan, and other free services exist.",
         compare: "Full comparison",
       },
       short: [
@@ -488,7 +488,7 @@ const PAGES = [
         othersTitle: "Цена платных приложений за год",
         plans: { premium: "Премиум", pro: "Pro" },
         rows: PRICE_ROWS,
-        note: "Проверено 22 декабря 2026 года по прайс-листу каждого сервиса. У RiseUp нет годового тарифа: 12 платежей по ₪55, первый месяц для новых клиентов бесплатный. У некоторых есть и ограниченный бесплатный тариф; существуют и другие бесплатные сервисы.",
+        note: "Проверено 22 ноября 2026 года по прайс-листу каждого сервиса. У некоторых есть и ограниченный бесплатный тариф; существуют и другие бесплатные сервисы.",
         compare: "Полное сравнение",
       },
       short: [
