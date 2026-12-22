@@ -161,7 +161,7 @@ export function V3AuditLogCard({ workspaceId }: { workspaceId: string }) {
                             <p className="mb-1 font-medium text-muted-foreground">before</p>
                             <pre
                               dir="ltr"
-                              className="max-h-60 overflow-auto rounded-lg border border-border bg-background p-2 text-[11px]"
+                              className="max-h-60 overflow-auto rounded-lg border border-border bg-background p-2 text-xs"
                             >
                               {before}
                             </pre>
@@ -172,7 +172,7 @@ export function V3AuditLogCard({ workspaceId }: { workspaceId: string }) {
                             <p className="mb-1 font-medium text-muted-foreground">after</p>
                             <pre
                               dir="ltr"
-                              className="max-h-60 overflow-auto rounded-lg border border-border bg-background p-2 text-[11px]"
+                              className="max-h-60 overflow-auto rounded-lg border border-border bg-background p-2 text-xs"
                             >
                               {after}
                             </pre>
