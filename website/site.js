@@ -68,6 +68,27 @@ for (const opener of document.querySelectorAll("[data-tab-target]")) {
   });
 }
 
+// Long comparison tables on the offers page: a phone shows six rows and a button for the rest (site-offers.css).
+for (const box of document.querySelectorAll(".ox-panel .ox-table")) {
+  const rows = box.querySelectorAll("tbody tr").length;
+  if (rows <= 6) continue;
+  box.classList.add("is-folded");
+  const more = document.createElement("button");
+  more.type = "button";
+  more.className = "ox-more-rows";
+  more.textContent = he
+    ? `להשוואה המלאה (עוד ${rows - 6})`
+    : ru
+      ? `Всё сравнение (ещё ${rows - 6})`
+      : `Full comparison (${rows - 6} more)`;
+  more.addEventListener("click", () => {
+    box.classList.remove("is-folded");
+    more.remove();
+    box.focus({ preventScroll: true }); // the button is gone: keep the keyboard on the table
+  });
+  box.after(more);
+}
+
 // Copy buttons next to install commands.
 for (const btn of document.querySelectorAll("[data-copy]")) {
   const label = btn.textContent;

@@ -193,7 +193,8 @@ describe("OfferCard", () => {
   });
 
   it("marks a stale offer and never auto-fills the referral code", () => {
-    const offer = offers.find((entry) => entry.id === "onezero-bank") as BenefitOffer;
+    const found = offers.find((entry) => entry.id === "onezero-bank") as BenefitOffer;
+    const offer = { ...found, validUntil: null }; // an expired offer shows another label
     renderWithQuery(<OfferCard offer={offer} locale="he" today="2027-06-01" />);
     expect(screen.getByText("benefits.stale")).toBeInTheDocument();
     expect(screen.getByText("SBRARZA3")).toBeInTheDocument();
