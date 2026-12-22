@@ -351,8 +351,9 @@ dd { margin: 0; }
   .ch-1 .start-opt.opt-demo:hover { background: var(--brand-press); }
 }
 @media (max-width: 560px) {
-  .ch-1 .start-options { flex-wrap: nowrap; gap: 10px; width: min(100%, 360px); }
-  .ch-1 .start-opt { flex: 1 1 0; min-width: 0; min-height: 46px; padding-inline: 14px; gap: 8px; font-size: 16px; }
+  /* Two equal buttons in one row while both labels fit; a longer language or a narrower phone stacks them instead of cutting the text. */
+  .ch-1 .start-options { gap: 10px; width: min(100%, 360px); }
+  .ch-1 .start-opt { flex: 1 1 calc(50% - 5px); min-width: max-content; min-height: 46px; padding-inline: 8px; gap: 6px; font-size: 16px; }
   .ch-1 .start-opt svg { width: 18px; height: 18px; }
 }
 /* With JS and motion: one button. */

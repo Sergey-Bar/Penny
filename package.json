@@ -48,6 +48,7 @@
     "docs:openapi": "node scripts/generate-openapi.mjs",
     "metrics:downloads": "node scripts/metrics/release-downloads.mjs",
     "metrics:usage": "node scripts/metrics/fetch-usage.mjs",
+    "site:github": "node scripts/site/fetch-github.mjs",
     "check:openapi": "node scripts/generate-openapi.mjs --check",
     "check:openapi:break": "node scripts/check-openapi-break.mjs",
     "check:deps": "node scripts/qa/check-deps.mjs",
