@@ -336,6 +336,11 @@ jobs:
         env:
           CI: "1"
           PENNY_E2E_CHANNEL: "chromium"
+      # The homepage and the about page: static too, served by the spec.
+      - run: npm run e2e:home
+        env:
+          CI: "1"
+          PENNY_E2E_CHANNEL: "chromium"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

@@ -158,6 +158,7 @@
     "e2e:rest": "playwright test",
     "e2e:full": "node scripts/qa/e2e-full.mjs",
     "e2e:site": "playwright test --config playwright.site.config.ts",
+    "e2e:home": "playwright test --config playwright.home.config.ts --trace off",
     "test:a11y": "playwright test --project=a11y",
     "test:a11y:matrix": "node scripts/qa/browser-matrix.mjs --a11y",
     "e2e:matrix": "node scripts/qa/browser-matrix.mjs",

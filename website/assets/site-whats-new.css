@@ -2,7 +2,7 @@
    Loaded after site.bundle.css and trust.css. Uses the site tokens, so light/dark and RTL/LTR need no overrides. */
 .wn-main { padding-block: clamp(28px, 4vw, 56px) 72px; }
 .wn-hero h1 { margin: 0 0 10px; font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1.08; letter-spacing: -0.025em; }
-.wn-hero .lead { max-inline-size: 68ch; margin: 0 0 12px; color: var(--ink-2); font-size: clamp(1.05rem, 2vw, 1.18rem); line-height: 1.6; }
+.wn-hero .lead { max-inline-size: 68ch; margin: 0 0 12px; color: var(--ink-2); font-size: clamp(17px, 1.4vw, 20px); line-height: 1.6; }
 .wn-meta { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 10px; color: var(--ink-3); font-size: 0.9375rem; }
 .wn-meta strong { color: var(--ink); font-variant-numeric: tabular-nums; }
 .wn-hero-links { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 0; font-size: 0.9375rem; }
@@ -30,12 +30,12 @@
 .wn-release[hidden] { display: none; }
 .wn-release-head { margin-bottom: 14px; }
 .wn-release-kicker { display: none; margin: 0; color: var(--ink-3); font-size: 12px; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; }
-.wn-release h2 { margin: 0 0 4px; color: var(--ink); font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.wn-release h2 { margin: 0 0 4px; color: var(--ink); font-size: clamp(24px, 2.6vw, 32px); line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .wn-release h2:focus { outline: none; }
 .wn-release h2:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 4px; }
 .wn-release-date { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
 .wn-latest-badge { padding: 2px 8px; border-radius: var(--r-pill); background: var(--brand-soft); color: var(--brand-fg); font-size: 11px; font-weight: 700; }
-.wn-summary { max-inline-size: 68ch; margin: 0 0 18px; color: var(--ink); font-size: clamp(1.02rem, 1.5vw, 1.13rem); line-height: 1.6; }
+.wn-summary { max-inline-size: 68ch; margin: 0 0 18px; color: var(--ink); font-size: clamp(16px, 1.3vw, 18px); line-height: 1.6; }
 .wn-highlights-title,
 .wn-sub { margin: 18px 0 8px; color: var(--ink-2); font-size: 14px; font-weight: 700; letter-spacing: 0.01em; }
 .wn-highlights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
