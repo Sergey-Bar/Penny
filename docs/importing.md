@@ -7,6 +7,15 @@ For accounts Penny can't sync, or months the bank no longer shows:
 
 A transaction that arrives from both sync and a file is stored once (same account and amount, at most a day apart). The synced copy wins and keeps your category, notes and tags.
 
+## Bank-scraper exports (CSV or JSON)
+
+Files exported by local Israeli bank-scraper apps carry the transaction fields `date`,
+`description`, `chargedAmount`, `memo`, `category`, `accountNumber` and `installments`. Pick the
+"Bank scraper export (CSV or JSON)" preset in the import panel (the product copy names only the
+format, not another app). JSON may be an array of transaction objects or
+`{ "transactions": [...] }`; an ISO timestamp maps to its day, and `installments: { number, total }`
+becomes the two installment columns.
+
 ## Smart sheet import
 
 Settings → Accounts & import → Import files → "Smart sheet import". Paste a table as it is, from Excel or Google Sheets to a bank file or a list you typed. A header row is detected on its own (date, description, amount, type, account, category, tags, owner, business percentage, memo), and without one Penny asks you to map columns. Every cell is editable in place, Enter moves down, Ctrl+D copies the cell above, and you can download a CSV template or copy the header row.

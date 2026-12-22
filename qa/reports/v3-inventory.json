@@ -3391,12 +3391,12 @@
     ]
   },
   "api": {
-    "routeCount": 341,
+    "routeCount": 343,
     "methods": {
-      "GET": 239,
-      "POST": 171,
+      "GET": 241,
+      "POST": 172,
       "DELETE": 73,
-      "PATCH": 36,
+      "PATCH": 37,
       "PUT": 29
     },
     "routes": [
@@ -5402,6 +5402,22 @@
           "DELETE",
           "GET",
           "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/mcp/drafts",
+        "file": "src/app/api/v3/mcp/drafts/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/mcp/drafts/[id]",
+        "file": "src/app/api/v3/mcp/drafts/[id]/route.ts",
+        "methods": [
+          "GET",
+          "PATCH"
         ]
       },
       {

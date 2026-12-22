@@ -23,6 +23,19 @@ Download, install, open. No Node.js, no terminal. Bank sync uses the Chrome or E
 The macOS DMGs have not passed a real-device smoke and are not notarized. If you test one and macOS
 says the app is damaged, run `xattr -cr /Applications/Penny.app` in Terminal and open it again.
 
+### Verify what you downloaded
+
+Each release publishes `SHA256SUMS.txt` and a detached signature `SHA256SUMS.txt.sig`. The Windows
+auto-updater installs an update only when the checksum list matches the release key.
+
+- Windows (PowerShell): `Get-FileHash .\Penny-Setup-<version>.exe -Algorithm SHA256`, then compare
+  it with the matching line in `SHA256SUMS.txt`.
+- macOS / Linux: `sha256sum Penny-<version>-arm64.dmg`, then compare it the same way.
+
+The Windows installer is unsigned (no Authenticode certificate) and the macOS DMGs are unsigned and
+not notarized. SmartScreen or Gatekeeper may warn; that is a known limit, not something a checksum
+hides. Penny is not a licensed financial service and nothing in it is financial advice.
+
 Data lives in `%APPDATA%\Penny\data` (Windows) or `~/Library/Application Support/Penny/data` (Mac).
 The desktop app runs the v3 runtime with its own bundled PostgreSQL 17 cluster under that data folder.
 Windows downloads updates itself and asks to restart; automatic updates are Windows-only. macOS and

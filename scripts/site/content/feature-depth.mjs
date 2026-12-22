@@ -791,16 +791,17 @@ const depth = {
       sections: [
         {
           h: "מתחת למכסה המנוע",
-          p: "ספק AI הוא אופציונלי. אם הופעל, הוא מסווג רק תנועות שלא סווגו בכללים ובמילון, או מחלץ תנועות מטקסט. שרת MCP הוא תהליך stdio שקורא את ה-API המקומי ומחזיר תשובות בקריאה בלבד.",
+          p: "ספק AI הוא אופציונלי. אם הופעל, הוא מסווג רק תנועות שלא סווגו בכללים ובמילון, או מחלץ תנועות מטקסט. שרת MCP הוא תהליך stdio שקורא את ה-API המקומי; קריאה כברירת מחדל, וטיוטות שינוי רק אחרי הפעלה מפורשת ואישור.",
           list: [
             "Claude API, Ollama מקומי, CLI של סוכן, או בלי AI.",
-            "12 כלי MCP: overview, transactions, budgets, net worth, upcoming, forecast, cash ahead, health, insights, pension, insurance, sync status.",
+            "12 כלי MCP לקריאה: overview, transactions, budgets, net worth, upcoming, forecast, cash ahead, health, insights, pension, insurance, sync status.",
+            "חמישה כלי טיוטה (קטגוריה, הוצאה ידנית, כלל, הערה, תגיות) מופיעים רק כשמתג כתיבת ה-MCP דלוק.",
             "אסימון מקומי בקובץ mcp-token.",
           ],
         },
         {
           h: "כללים ומקרי קצה",
-          p: "AI אינו מקבל גישה לכתיבה, ולכן אינו יכול לשנות תנועה או להעביר כסף.",
+          p: "ל-AI אין גישה לכתיבה ישירה, ולכן אינו יכול לשנות תנועה או להעביר כסף. טיוטת MCP מאושרת רק על ידי אדם בתיבה.",
           list: [
             "בספק ענן, רק נתוני אותה קריאה יוצאים מהמחשב.",
             "בלי ספק, העבודה ממשיכה בכללים ובמילון.",
@@ -810,28 +811,32 @@ const depth = {
         },
         {
           h: "דוגמה",
-          p: 'שואלים את Claude Desktop על התחזית; הוא קורא את penny_balance_forecast ומקבל את המספרים, בלי סיסמאות ובלי יכולת לשנות. <a href="docs-ai-and-mcp.html">לעומק: AI ו-MCP</a>.',
+          p: 'שואלים את Claude Desktop על התחזית; הוא קורא את penny_balance_forecast ומקבל את המספרים, בלי סיסמאות. אינו יכול לשנות דבר בלי שתיצרו טיוטה במפורש ותאשרו אותה. <a href="docs-ai-and-mcp.html">לעומק: AI ו-MCP</a>.',
         },
       ],
       faq: [
         ["חייבים AI כדי להשתמש ב-Penny?", "לא; כללים, זיכרון והמילון מכסים את רוב התנועות."],
-        ["MCP יכול לשנות נתונים?", "לא; כל הכלים בקריאה בלבד."],
+        [
+          "MCP יכול לשנות נתונים?",
+          "כברירת מחדל לא; הכלים לקריאה בלבד. אפשר להפעיל כתיבת טיוטות, ואז כל שינוי נשמר כטיוטה ומחכה לאישור בתיבה.",
+        ],
       ],
     },
     en: {
       sections: [
         {
           h: "Under the hood",
-          p: "An AI provider is optional. If enabled, it categorizes only transactions the rules and dictionary did not sort, or extracts transactions from text. The MCP server is a stdio process that reads the local API and returns read-only answers.",
+          p: "An AI provider is optional. If enabled, it categorizes only transactions the rules and dictionary did not sort, or extracts transactions from text. The MCP server is a stdio process that reads the local API; reads are the default, and change drafts require an explicit opt-in and approval.",
           list: [
             "Claude API, local Ollama, a coding-agent CLI, or no AI.",
-            "12 MCP tools: overview, transactions, budgets, net worth, upcoming, forecast, cash ahead, health, insights, pension, insurance, sync status.",
+            "12 MCP read tools: overview, transactions, budgets, net worth, upcoming, forecast, cash ahead, health, insights, pension, insurance, sync status.",
+            "Five draft tools (category, manual transaction, rule, note, tags) appear only while the MCP write switch is on.",
             "A local token in the mcp-token file.",
           ],
         },
         {
           h: "Rules and edge cases",
-          p: "AI has no write access, so it cannot change a transaction or move money.",
+          p: "AI has no direct write access, so it cannot change a transaction or move money. An MCP draft is applied only when a person approves it in the Inbox.",
           list: [
             "With a cloud provider, only that call's data leaves the computer.",
             "With no provider, work continues with rules and the dictionary.",
@@ -841,7 +846,7 @@ const depth = {
         },
         {
           h: "A worked example",
-          p: 'You ask Claude Desktop about the forecast; it calls penny_balance_forecast and gets the numbers, with no passwords and no ability to change anything. <a href="docs-ai-and-mcp.html">Deeper: AI and MCP</a>.',
+          p: 'You ask Claude Desktop about the forecast; it calls penny_balance_forecast and gets the numbers, with no passwords. It cannot change anything unless you explicitly enable drafts and approve one. <a href="docs-ai-and-mcp.html">Deeper: AI and MCP</a>.',
         },
       ],
       faq: [
@@ -849,7 +854,10 @@ const depth = {
           "Do I need AI to use Penny?",
           "No; rules, memory and the dictionary cover most transactions.",
         ],
-        ["Can MCP change data?", "No; every tool is read-only."],
+        [
+          "Can MCP change data?",
+          "Not by default; the tools only read. You can turn on draft writes, and then every change becomes a draft waiting for approval in the Inbox.",
+        ],
       ],
     },
   },

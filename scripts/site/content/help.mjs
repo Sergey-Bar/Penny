@@ -129,7 +129,7 @@ const help = {
           [
             `${DOCS}/mcp.md`,
             "חיבור סוכן AI ב-MCP",
-            "איך נותנים לסוכן AI לקרוא את המספרים של הבית, בקריאה בלבד.",
+            "איך נותנים לסוכן AI לקרוא את המספרים של הבית, ומה מאפשרות טיוטות הכתיבה.",
           ],
           [`${DOCS}/security.md`, "סקירת האבטחה", "מה מוגן, איך, ומה נשאר באחריותכם."],
           [
@@ -308,7 +308,7 @@ const help = {
           [
             `${DOCS}/mcp.md`,
             "Connect an AI agent (MCP)",
-            "How to let an AI agent read the household's numbers, read-only.",
+            "How to let an AI agent read the household's numbers, and what the optional draft tools do.",
           ],
           [
             `${DOCS}/security.md`,

@@ -16,7 +16,7 @@
 | [importing.md](importing.md)               | ייבוא קבצי Excel ו-CSV מהבנק                                         |
 | [pension-report.md](pension-report.md)     | דוח הפנסיה                                                           |
 | [property-data.md](property-data.md)       | נתוני נדל"ן                                                          |
-| [mcp.md](mcp.md)                           | חיבור סוכן AI דרך שרת MCP לקריאה בלבד                                |
+| [mcp.md](mcp.md)                           | חיבור סוכן AI: קריאה כברירת מחדל, טיוטות באישור                      |
 | [remote-access.md](remote-access.md)       | גישה ל-Penny מחוץ לרשת הביתית (Tailscale Serve או Cloudflare Access) |
 | [self-host-remote.md](self-host-remote.md) | מארח Linux תמידי, LUKS, Tailscale Serve, גיבויים ותרגולי שחזור       |
 | [security.md](security.md)                 | מה נשמר, מה יוצא מהמחשב ואיך זה מוגן                                 |

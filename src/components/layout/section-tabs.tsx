@@ -7,7 +7,7 @@ import { NAVIGATION_GROUPS } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 /** Pages that live together under one main area, shown as tabs so each area is one place in the menu. */
-export const SECTIONS = [
+const SECTIONS = [
   [
     { href: "/overview?tab=period", key: "summary" },
     { href: "/overview?tab=ahead", key: "ahead" },

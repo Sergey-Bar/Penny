@@ -6,14 +6,21 @@ connect button unless a real API path exists.
 ## Beta (available now)
 
 - All 18 browser scrapers, and the generic Open Banking (XS2A) connector.
-- Financy, Moneytor, Shavve (read-only MCP), PayPal, Interactive Brokers Flex, Coinbase/Binance/Kraken.
+
+Browser scrapers honour `HTTPS_PROXY` (or `https_proxy` / `HTTP_PROXY`) and `NO_PROXY` (or
+`no_proxy`). The isolated child process receives the proxy variables, Chromium is started with
+`--proxy-server` and a `--proxy-bypass-list` derived from `NO_PROXY`, and `ALL_PROXY` is passed to
+the child for libraries that read it. TLS interception needs `NODE_EXTRA_CA_CERTS` or
+`SSL_CERT_FILE`.
+- Financy, Moneytor, Shavve (read-only MCP), RiseUp (official read-only MCP/Exposed API with a
+  Personal Access Token, 30 days), PayPal, Interactive Brokers Flex, Coinbase/Binance/Kraken.
 - Every beta screen shows a `Beta` badge and a one-time note: a provider can change its site and the
   connection may stop; file import always works.
 
 ## Coming soon (partnership required)
 
 - Feezback, Finanda/MyFinanda — B2B aggregators; a licence and partnership are required.
-- RiseUp, FamilyBiz — no personal API found; direct connection requires a B2B contract. Export/import
+- FamilyBiz — no personal API found; direct connection requires a B2B contract. Export/import
   works today.
 - Shavve REST — the public surface today is MCP. If a public REST API is published, the MCP adapter
   is replaced behind the same interface.

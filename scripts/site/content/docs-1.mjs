@@ -1488,7 +1488,7 @@ export const PAGES = [
     guides: ["connect-your-first-bank", "troubleshoot-install-and-sync"],
     he: {
       title: "סנכרון בנקים",
-      desc: "18 גופים, תזמון יומי, קוד חד-פעמי, בנקאות פתוחה XS2A, מצב בטא וכשלים, והגנת כפילויות.",
+      desc: "18 גופים, תזמון יומי, קוד חד-פעמי, בנקאות פתוחה XS2A, RiseUp דרך MCP/API רשמי, מצב בטא וכשלים, והגנת כפילויות.",
       h1: "סנכרון בנקים: אוטומטי, בתנאי שהוא עובד.",
       lead: "סנכרון מושך תנועות מבנק או מחברת כרטיס דרך הדפדפן, או דרך ספק בנקאות פתוחה. הוא בבטא, תלוי באתר הבנק, ותמיד יש לו חלופה: קובץ.",
       sections: [
@@ -1507,6 +1507,10 @@ export const PAGES = [
         {
           h: "בנקאות פתוחה",
           p: "כשקיים מסלול בנקאות פתוחה, אפשר לבחור בצורת חיבור בלי סיסמה לבנק, עם אישור מחדש לתקופה. המסלול תלוי בספק ובאישור שלכם אצל הבנק, ולא כל חשבון זכאי.",
+        },
+        {
+          h: "RiseUp דרך ה-MCP/API הרשמי",
+          p: "ל-RiseUp יש MCP/Exposed API רשמי לקריאה עם Personal Access Token (תוקף 30 יום, הרשאת budget:read). Penny קוראת דרכו תנועות; הקריאה היא בקריאה בלבד, האסימון נשמר מוצפן במחשב, ואין כאן שותפות או אישור מטעם RiseUp.",
         },
         {
           h: "כשהסנכרון נכשל",
@@ -1545,6 +1549,10 @@ export const PAGES = [
           "זו מגבלה ידועה של בטא. מייבאים קובץ עד שהסקרייפר מתעדכן.",
         ],
         ["אפשר סנכרון בלי סיסמה?", "כן, דרך מסלול בנקאות פתוחה כשהוא זמין ומאושר."],
+        [
+          "אפשר לקרוא נתונים מ-RiseUp?",
+          "כן, דרך ה-MCP/API הרשמי שלה עם Personal Access Token שלכם, בקריאה בלבד. זו אינה שותפות או אישור מטעם RiseUp.",
+        ],
       ],
       sources: [
         ["חיבורים", "docs/connections.md"],
@@ -1554,7 +1562,7 @@ export const PAGES = [
     },
     en: {
       title: "Bank sync",
-      desc: "18 institutions, the daily schedule, one-time codes, open banking XS2A, beta status and failures, and duplicate protection.",
+      desc: "18 institutions, the daily schedule, one-time codes, open banking XS2A, RiseUp through its official MCP/API, beta status and failures, and duplicate protection.",
       h1: "Bank sync: automatic, as long as it works.",
       lead: "Sync pulls transactions from a bank or card company through the browser, or through an open-banking provider. It is beta, it depends on the bank's website, and it always has a fallback: a file.",
       sections: [
@@ -1573,6 +1581,10 @@ export const PAGES = [
         {
           h: "Open banking",
           p: "When an open-banking path exists, you can choose a connection with no bank password, with periodic re-approval. The path depends on the provider and your approval at the bank, and not every account is eligible.",
+        },
+        {
+          h: "RiseUp through its official MCP/API",
+          p: "RiseUp publishes an official read-only MCP/Exposed API reached with a Personal Access Token (30 days, budget:read scope). Penny reads transactions from it; the token is stored encrypted on your computer, and this is not a partnership or endorsement by RiseUp.",
         },
         {
           h: "When a sync fails",
@@ -1614,6 +1626,10 @@ export const PAGES = [
           "Can I sync without a password?",
           "Yes, through an open-banking path when one is available and approved.",
         ],
+        [
+          "Can I read data from RiseUp?",
+          "Yes, through RiseUp's official MCP/API with your own Personal Access Token, read-only. This is not a partnership or endorsement by RiseUp.",
+        ],
       ],
       sources: [
         ["Connections", "docs/connections.md"],
@@ -1638,7 +1654,7 @@ export const PAGES = [
       sections: [
         {
           h: "פורמטים ומקורות",
-          p: "אפשר להעלות CSV, XLSX, או XLS אמיתי (שלפעמים הוא בעצם HTML), להדביק טבלה מהאקסל או מהגוגל שיטס, ולשלוח PDF או צילום דרך מסלול AI. קבצים מתיקיית הייבוא נקראים רק מתיקיית הייבוא.",
+          p: "אפשר להעלות CSV, XLSX, או XLS אמיתי (שלפעמים הוא בעצם HTML), קובץ JSON שהוא מערך של תנועות, להדביק טבלה מהאקסל או מהגוגל שיטס, ולשלוח PDF או צילום דרך מסלול AI. קבצים מתיקיית הייבוא נקראים רק מתיקיית הייבוא.",
           table: {
             caption: "מה נתמך",
             head: ["פורמט", "מתאים ל", "הערה"],
@@ -1647,6 +1663,7 @@ export const PAGES = [
               ["גיליון חכם", "טבלה שהודבקה או הוקלדה", "כל תא ניתן לעריכה"],
               ["PDF / צילום", "קבלות ודוחות", "דרך מסלול AI, אם הופעל"],
               ["OFX / QFX", "חשבונות בנק", "נתמך בייבוא"],
+              ["JSON", "ייצוא מאפליקציית סקרייפר", "preset עם העמודות המוכרות"],
             ],
           },
         },
@@ -1688,7 +1705,7 @@ export const PAGES = [
       faq: [
         [
           "אילו פורמטים נתמכים?",
-          "CSV, XLSX, XLS אמיתי, גיליון חכם, OFX/QFX, ו-PDF או צילום דרך AI.",
+          "CSV, XLSX, XLS אמיתי, JSON של ייצוא סקרייפר, גיליון חכם, OFX/QFX, ו-PDF או צילום דרך AI.",
         ],
         ["מה קורה לקובץ בתיקיית הייבוא?", "הוא מיובא ועובר ל-imported/, או ל-failed/ עם הערה."],
         ["אפשר לבטל ייבוא?", "כן, אצווה אחת או כל חלקי קובץ גדול. שורות שהסנכרון אימץ נשארות."],
@@ -1708,7 +1725,7 @@ export const PAGES = [
       sections: [
         {
           h: "Formats and sources",
-          p: "Upload CSV, XLSX, or a real XLS (which is sometimes HTML), paste a table from Excel or Google Sheets, or send a PDF or photo through the AI-assisted route. Files in the import folder are read only from the import folder.",
+          p: "Upload CSV, XLSX, a real XLS (which is sometimes HTML) or a JSON array of transactions, paste a table from Excel or Google Sheets, or send a PDF or photo through the AI-assisted route. Files in the import folder are read only from the import folder.",
           table: {
             caption: "What is supported",
             head: ["Format", "Best for", "Note"],
@@ -1717,6 +1734,7 @@ export const PAGES = [
               ["Smart sheet", "A pasted or typed table", "Every cell is editable"],
               ["PDF / photo", "Receipts and reports", "Through the AI route, if enabled"],
               ["OFX / QFX", "Bank accounts", "Supported on import"],
+              ["JSON", "Bank scraper app export", "Preset with the known columns"],
             ],
           },
         },
@@ -1758,7 +1776,7 @@ export const PAGES = [
       faq: [
         [
           "Which formats are supported?",
-          "CSV, XLSX, real XLS, the smart sheet, OFX/QFX, and PDF or photo through AI.",
+          "CSV, XLSX, real XLS, JSON from a scraper export, the smart sheet, OFX/QFX, and PDF or photo through AI.",
         ],
         [
           "What happens to a file in the import folder?",

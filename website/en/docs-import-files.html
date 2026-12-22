@@ -35,7 +35,7 @@
     <meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
     <meta name="twitter:image:alt" content="Importing files — Reference">
 <link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/docs-import-files.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Importing files","description":"CSV, XLSX and XLS, the import folder, the smart sheet, PDF and photo, per-account duplicates, and undo.","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-import-files.html","dateModified":"2026-12-13","author":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"publisher":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knowledge center","item":"https://sergey-bar.github.io/Penny/en/docs.html"},{"@type":"ListItem","position":2,"name":"Data and transactions","item":"https://sergey-bar.github.io/Penny/en/docs.html#data"},{"@type":"ListItem","position":3,"name":"Importing files","item":"https://sergey-bar.github.io/Penny/en/docs-import-files.html"}]},{"@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-import-files.html","mainEntity":[{"@type":"Question","name":"Which formats are supported?","acceptedAnswer":{"@type":"Answer","text":"CSV, XLSX, real XLS, the smart sheet, OFX/QFX, and PDF or photo through AI."}},{"@type":"Question","name":"What happens to a file in the import folder?","acceptedAnswer":{"@type":"Answer","text":"It is imported and moved to imported/, or to failed/ with a note."}},{"@type":"Question","name":"Can I undo an import?","acceptedAnswer":{"@type":"Answer","text":"Yes, one batch or every chunk of a large file. Rows a sync adopted are kept."}},{"@type":"Question","name":"Does importing twice create duplicates?","acceptedAnswer":{"@type":"Answer","text":"No. The same file is recognized, and rows are marked as duplicates."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Importing files","description":"CSV, XLSX and XLS, the import folder, the smart sheet, PDF and photo, per-account duplicates, and undo.","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-import-files.html","dateModified":"2026-12-13","author":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"publisher":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knowledge center","item":"https://sergey-bar.github.io/Penny/en/docs.html"},{"@type":"ListItem","position":2,"name":"Data and transactions","item":"https://sergey-bar.github.io/Penny/en/docs.html#data"},{"@type":"ListItem","position":3,"name":"Importing files","item":"https://sergey-bar.github.io/Penny/en/docs-import-files.html"}]},{"@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-import-files.html","mainEntity":[{"@type":"Question","name":"Which formats are supported?","acceptedAnswer":{"@type":"Answer","text":"CSV, XLSX, real XLS, JSON from a scraper export, the smart sheet, OFX/QFX, and PDF or photo through AI."}},{"@type":"Question","name":"What happens to a file in the import folder?","acceptedAnswer":{"@type":"Answer","text":"It is imported and moved to imported/, or to failed/ with a note."}},{"@type":"Question","name":"Can I undo an import?","acceptedAnswer":{"@type":"Answer","text":"Yes, one batch or every chunk of a large file. Rows a sync adopted are kept."}},{"@type":"Question","name":"Does importing twice create duplicates?","acceptedAnswer":{"@type":"Answer","text":"No. The same file is recognized, and rows are marked as duplicates."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -88,7 +88,7 @@
       <nav class="crumbs" aria-label="Breadcrumb"><a href="docs.html">Knowledge center</a><span aria-hidden="true">/</span><a href="docs.html#data">Data and transactions</a><span aria-hidden="true">/</span><span aria-current="page">Importing files</span></nav>
       <h1>Importing files: when the bank won't cooperate.</h1>
       <p class="lead">Import is the safe, stable way to get data in: a bank file, an Excel table or a photo. This page explains the supported formats, how duplicates are checked, and how to undo an import.</p>
-      <p class="dx-meta"><span>Updated: 2026-12 · Version 4.0.0-rc.1</span><span>2 min read</span><span>Intermediate</span></p>
+      <p class="dx-meta"><span>Updated: 2026-12 · Version 4.0.0-rc.2</span><span>2 min read</span><span>Intermediate</span></p>
     </div>
   </div>
 
@@ -137,8 +137,8 @@
       <div class="dx-body">
       <section class="dx-sec" id="s-1">
         <h2>Formats and sources</h2>
-        <p>Upload CSV, XLSX, or a real XLS (which is sometimes HTML), paste a table from Excel or Google Sheets, or send a PDF or photo through the AI-assisted route. Files in the import folder are read only from the import folder.</p>
-      <div class="dx-table" tabindex="0" role="region" aria-label="What is supported"><table><caption>What is supported</caption><thead><tr><th scope="col">Format</th><th scope="col">Best for</th><th scope="col">Note</th></tr></thead><tbody><tr><th scope="row">CSV / XLSX / XLS</th><td>Bank and card statements</td><td>Header detection is automatic</td></tr><tr><th scope="row">Smart sheet</th><td>A pasted or typed table</td><td>Every cell is editable</td></tr><tr><th scope="row">PDF / photo</th><td>Receipts and reports</td><td>Through the AI route, if enabled</td></tr><tr><th scope="row">OFX / QFX</th><td>Bank accounts</td><td>Supported on import</td></tr></tbody></table></div>
+        <p>Upload CSV, XLSX, a real XLS (which is sometimes HTML) or a JSON array of transactions, paste a table from Excel or Google Sheets, or send a PDF or photo through the AI-assisted route. Files in the import folder are read only from the import folder.</p>
+      <div class="dx-table" tabindex="0" role="region" aria-label="What is supported"><table><caption>What is supported</caption><thead><tr><th scope="col">Format</th><th scope="col">Best for</th><th scope="col">Note</th></tr></thead><tbody><tr><th scope="row">CSV / XLSX / XLS</th><td>Bank and card statements</td><td>Header detection is automatic</td></tr><tr><th scope="row">Smart sheet</th><td>A pasted or typed table</td><td>Every cell is editable</td></tr><tr><th scope="row">PDF / photo</th><td>Receipts and reports</td><td>Through the AI route, if enabled</td></tr><tr><th scope="row">OFX / QFX</th><td>Bank accounts</td><td>Supported on import</td></tr><tr><th scope="row">JSON</th><td>Bank scraper app export</td><td>Preset with the known columns</td></tr></tbody></table></div>
       </section>
       <section class="dx-sec" id="s-2">
         <h2>The import folder</h2>
@@ -166,7 +166,7 @@
       <section class="dx-sec dx-faq" id="faq">
         <h2>Common questions</h2>
         <div class="faq">
-          <details><summary>Which formats are supported?</summary><p>CSV, XLSX, real XLS, the smart sheet, OFX/QFX, and PDF or photo through AI.</p></details>
+          <details><summary>Which formats are supported?</summary><p>CSV, XLSX, real XLS, JSON from a scraper export, the smart sheet, OFX/QFX, and PDF or photo through AI.</p></details>
           <details><summary>What happens to a file in the import folder?</summary><p>It is imported and moved to imported/, or to failed/ with a note.</p></details>
           <details><summary>Can I undo an import?</summary><p>Yes, one batch or every chunk of a large file. Rows a sync adopted are kept.</p></details>
           <details><summary>Does importing twice create duplicates?</summary><p>No. The same file is recognized, and rows are marked as duplicates.</p></details>
@@ -185,7 +185,7 @@
     <div class="wrap">
       <h2>Related documentation</h2>
       <div class="feat-grid">
-        <a class="feat" href="docs-bank-sync.html"><h2>Bank sync</h2><p>18 institutions, the daily schedule, one-time codes, open banking XS2A, beta status and failures, and duplicate…</p></a>
+        <a class="feat" href="docs-bank-sync.html"><h2>Bank sync</h2><p>18 institutions, the daily schedule, one-time codes, open banking XS2A, RiseUp through its official MCP/API, beta…</p></a>
         <a class="feat" href="docs-transactions.html"><h2>Transactions</h2><p>The list, search and filters, bulk edit, cash and receipts, installments and pending rows, and CSV or OFX export.</p></a>
         <a class="feat" href="docs-rules-and-categorization.html"><h2>Rules and categorization</h2><p>Rules, merchant memory, the built-in dictionary, the priority order against AI, and category families.</p></a>
       </div>

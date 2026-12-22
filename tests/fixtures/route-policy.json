@@ -4434,6 +4434,46 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/v3/mcp/drafts": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/mcp/drafts/[id]": {
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "PATCH": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/v3/metrics": {
     "methods": [
       "GET"
