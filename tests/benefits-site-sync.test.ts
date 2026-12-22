@@ -27,6 +27,9 @@ describe("website catalog sync", () => {
     for (const offer of catalog)
       for (const [lang, html] of Object.entries(pages)) {
         expect(html, `${lang} ${offer.id}`).toContain(offer.ctaUrl);
+        // The Russian translator once spelled the referral code in Cyrillic.
+        const code = offer.eligibility.requiresCode;
+        if (code) expect(html, `${lang} ${offer.id} code`).toContain(`class="ox-code">${code}<`);
       }
   });
 
@@ -42,9 +45,10 @@ describe("website catalog sync", () => {
           );
         } else {
           // The ru pages are machine translated from English; the digits and currency still have to be there.
-          expect(normalise(html), `${lang} ${offer.id} value`).toContain(
-            normalise(text.valueLabel).replace(/[^\d]/g, ""),
-          );
+          expect(
+            normalise(html).replace(/(\d)\s(?=\d{3})/g, "$1"),
+            `${lang} ${offer.id} value`,
+          ).toContain(normalise(text.valueLabel).replace(/[^\d]/g, ""));
         }
         if (offer.id === "cover-referral") {
           expect(html, `${lang} ${offer.id} checked`).toContain(offer.lastVerified);
