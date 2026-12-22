@@ -53,9 +53,10 @@ const item = (href: string, key: string, Icon: typeof Wallet) => ({
 });
 
 /**
- * Seven hubs and one home. Home has a saved view switch (Today, Focus, Full); Settings stays
- * outside the seven and lives behind the gear. Labels live in messages under navGroups.
- * Every other page is reachable through its hub, search, or the generated /more index.
+ * One Home and five content areas (Money, Plan, Wealth, Household, Insights). Home has a saved
+ * view switch (Today, Focus, Full); Settings stays outside the areas and lives behind the gear.
+ * Labels live in messages under navGroups. Every other page is reachable through its area,
+ * search, or the generated /more index.
  */
 export const NAVIGATION_GROUPS = [
   {
@@ -65,49 +66,50 @@ export const NAVIGATION_GROUPS = [
     items: [item("/", "home", LayoutDashboard)],
   },
   {
-    key: "transactions",
+    key: "money",
     Icon: CreditCard,
     items: [
       item("/transactions", "transactions", CreditCard),
-      item("/reviews", "reviews", ListChecks),
-      item("/groups", "groups", Group),
-      item("/optimizations", "optimizations", Wrench),
-      item("/recurring", "recurring", Repeat),
-    ],
-  },
-  {
-    key: "budget",
-    Icon: Calculator,
-    items: [
+      item("/accounts", "accounts", Wallet),
       item("/budget", "budget", Calculator),
-      item("/planned", "planned", CalendarDays),
+      item("/recurring", "recurring", Repeat),
       item("/trackers", "trackers", Target),
-      item("/calendar", "calendar", CalendarDays),
+      item("/reviews", "reviews", ListChecks),
     ],
   },
   {
     key: "plan",
     Icon: Flag,
     items: [
-      item("/journey", "journey", Flag),
-      item("/life", "life", Milestone),
+      item("/planned", "planned", CalendarDays),
+      item("/calendar", "calendar", CalendarDays),
       item("/fi", "fi", Flame),
       item("/tax", "tax", BadgePercent),
-      item("/inbox", "inbox", Inbox),
+      item("/rights", "rights", Scale),
     ],
   },
   {
     key: "wealth",
     Icon: Layers,
     items: [
-      item("/accounts", "accounts", Wallet),
       item("/investments", "investments", TrendingUp),
       item("/pension", "pension", PiggyBank),
       item("/loans", "loans", HandCoins),
-      item("/ventures", "ventures", Rocket),
+      item("/housing", "housing", Building2),
       item("/car", "car", Car),
+      item("/ventures", "ventures", Rocket),
       item("/insurance", "insurance", ShieldCheck),
       item("/business", "business", Building2),
+    ],
+  },
+  {
+    key: "household",
+    Icon: Users,
+    items: [
+      item("/household", "household", Users),
+      item("/groups", "groups", Group),
+      item("/inbox", "inbox", Inbox),
+      item("/benefits", "benefits", Gift),
     ],
   },
   {
@@ -116,23 +118,21 @@ export const NAVIGATION_GROUPS = [
     items: [
       item("/overview", "overview", PieChart),
       item("/reports", "reports", ChartColumn),
-      item("/pivot", "pivot", Table2),
-      item("/net-worth", "netWorth", LineChart),
-      item("/recap", "recap", ScrollText),
-      item("/wellbeing", "wellbeing", HeartPulse),
       item("/ask", "ask", MessageCircleQuestion),
       item("/markets", "markets", CalendarClock),
     ],
-  },
-  {
-    key: "benefits",
-    Icon: BadgePercent,
-    items: [item("/benefits", "benefits", Gift)],
   },
 ];
 
 /** Pages that are not hub rows but must still be reachable from search and /more. */
 const EXTRA_NAV_PAGES = [
+  item("/optimizations", "optimizations", Wrench),
+  item("/journey", "journey", Flag),
+  item("/life", "life", Milestone),
+  item("/recap", "recap", ScrollText),
+  item("/pivot", "pivot", Table2),
+  item("/net-worth", "netWorth", LineChart),
+  item("/wellbeing", "wellbeing", HeartPulse),
   item("/calculators", "calculators", SquareFunction),
   item("/learn", "learn", GraduationCap),
   item("/trash", "trash", Wrench),
@@ -140,16 +140,13 @@ const EXTRA_NAV_PAGES = [
   item("/journal", "journal", NotebookPen),
   item("/beneficiaries", "beneficiaries", HeartHandshake),
   item("/status", "status", IdCard),
-  item("/rights", "rights", Scale),
   item("/accounts/portfolios", "portfolios", Layers),
   item("/debt", "debt", HandCoins),
-  item("/housing", "housing", Building2),
   item("/payslip", "payslip", ScrollText),
   item("/settings/connections?tab=import", "import", Wand2),
   item("/control/tower", "controlTower", Table2),
   item("/more", "more", Grid2X2),
   item("/vault", "vault", LockKeyhole),
-  item("/household", "household", Users),
   item("/settings", "settings", Settings),
   item("/help", "help", MessageCircleQuestion),
   item("/trust", "trust", ShieldCheck),

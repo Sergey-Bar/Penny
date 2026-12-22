@@ -1,6 +1,6 @@
 # Penny v3.0 implementation status
 
-**Branch:** `main` · **Date:** 2026-12-15.
+**Branch:** `main` · **Date:** 2026-12-20.
 **Not a market GA:** v3.0.0 is published as the final self-hosted/PWA engineering release, and
 3.0.1-3.0.5 are published bug-fix patches. The tags are SSH-signed and GitHub-verified. External signing,
 penetration testing, legal review, native Russian review, real devices and beta evidence remain
@@ -102,6 +102,23 @@ open in `docs/qa/v3.0-release.md`.
   `trackers.ts` serve the wellbeing history and tag/account/payee tracker spend from PostgreSQL;
   `/api/v3/wellbeing` and `/api/v3/trackers/spend` are in policy/OpenAPI, and
   `tests/v3/summary-widgets.test.ts` proves parity.
+- **Legacy port (Tax rights):** `packages/db/src/repositories/tax.ts` serves the business report,
+  profile/mode settings, VAT estimate/deadlines/tasks, accountant package and FIFO tax lots, sales,
+  dividends and summary from PostgreSQL with audit rows; `/api/v3/business*`, `/api/v3/tax/*`,
+  `/v3/business` and `/v3/tax` are in policy/OpenAPI, and `tests/v3/tax-rights.test.ts` proves
+  SQLite-vs-Postgres parity, isolation and writes. The shared VAT/export logic lives in
+  `@penny/core/vat` and `src/lib/business-export.ts`, and the legacy register is now 241 files.
+- **Planning inputs on real data:** `/v3/planning` loads `GET /api/v3/planning/inputs` from
+  PostgreSQL (observed salary, business profit, rent, dividends, assets, tax lots and spending),
+  shows source and as-of per section, lists missing data, and saves explicit overrides with an
+  as-of date through `POST /api/v3/planning/overrides` and an audit row; `tests/v3/planning-inputs.test.ts`
+  and the planning component tests cover it.
+- **Legacy port (v3.3 completion):** every domain in the legacy register is now marked ported with
+  PostgreSQL repositories and `/api/v3` surfaces: household profiles/loans/shares/snapshots/care/
+  support/managed and workspace split; setup status/onboarding/recommended; transaction writes,
+  tags, owners, kids, trash and edits; import batches/pending/profiles/accounts/receipts; price
+  alerts and market watchlist; Pip threads/memory/status; workspace/life/legacy/data controls; and
+  inbox/vault document lists. The remaining legacy files stay only as the v2.2 rollback runtime.
 - **Legacy port (Transaction reads):** `packages/db/src/repositories/transaction-summary.ts` serves the
   transactions summary and merchant rows from PostgreSQL; `/api/v3/transactions/summary` and
   `/api/v3/transactions/merchants` are in policy/OpenAPI, and
@@ -157,6 +174,25 @@ of the surface; they are not the v3 gate.
 Penetration testing, legal/privacy review, native Russian review, real devices, beta evidence and the
 signed release credentials are external. A PWA does not need App Store/Play review, but the security
 and legal evidence is still required before a market GA. No tag or release is claimed here.
+
+## 3.4.0 and 3.5.0 (2026-12-21)
+
+- **3.4.0 product surface:** Settings reduced to five groups with explicit redirects for merged pages
+  (language, tags, pip, telegram, legacy), `/v3/settings` uses the shared settings index, release
+  rows have real download/install/copy actions, `/v3/setup` provides a resumable wizard over
+  `/api/v3/setup/*`, the install prompt covers iOS/Android/desktop, and the public website no longer
+  ships the Pip widget or BoopFace assets (old reference page redirects to AI and MCP in he/en/ru).
+- **3.4.0 backend:** `/api/v3/setup/{ai,bank,bank/test}`, `/api/v3/documents/{status,[id]/apply,[id]/match}`
+  and inbox approve/ignore are in route policy, roles and OpenAPI; writes use workspace transactions,
+  audit rows and idempotency; `check:legacy-port` stays clean.
+- **3.5.0 finance depth:** dated 2026/2027 tax packs (2027 clearly marked provisional with source and
+  checked date), 30% substantial-shareholder track, monthly tax reserve and a 1320/1325/867/135 forms
+  checklist in Planning Lab, plus one shared safe-to-spend number on `/v3` Today. Golden tests cover
+  both packs, the shareholder track, reserve/forms and safe-to-spend.
+- **4.0.0-rc.1 candidate:** the 3.4/3.5 work plus `knip` cleanup (removed three duplicated settings
+  cards and an unused server export) is packaged as `4.0.0-rc.1`. **GA remains blocked:** the legacy
+  register still contains 241 files (v2.2 rollback runtime), and the ten external evidence packs are
+  still open. No 4.0.0 GA tag or evidence status was changed.
 
 ## Next safe steps
 

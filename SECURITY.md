@@ -60,9 +60,9 @@ only after the encrypted copy passes `quick_check`.
   assets, planned purchases, forecasts, insights, pension, insurance and
   sync state. It does not open any page, write, setting, backup, export or
   saved login, it never starts a session, and the Host and cross-site checks
-  still apply. Those routes read only what is plaintext in the database, so
-  anyone who can read the data folder to get the token could already read
-  the database file. Deleting the file revokes it.
+  still apply. Those routes read decrypted ledger data through the app, and
+  anyone who can read the token in the data folder can also read the
+  SQLCipher key there. Deleting the token file revokes it.
 - On Windows the key file and the MCP token are restricted to the current
   user with `icacls` when they are written (the folder's inherited ACL is
   removed). If that fails the app logs one warning and carries on.
@@ -329,11 +329,9 @@ defense.
   `data/.encryption-key` from disk entirely.
 - **OS keychain integration** for the encryption key (macOS Keychain
   via `node-keytar`, etc.).
-- **Whole-DB encryption** with SQLCipher instead of just the credential
-  columns. Hides transaction data from anyone with disk access. This is a
-  separate hardening epic; v1.1.3 records the plaintext-ledger risk as
-  accepted with OS full-disk encryption and an expiry of 2027-06-01, and
-  does not claim the database is encrypted at rest.
+- **SQLCipher database encryption** shipped in v2.0.0: the whole database
+  is encrypted at rest with an owner-only key (`data/.db-key` or the OS
+  keychain). Key rotation and keychain hardening continue in the roadmap.
 - **Per-credential key wrapping** (KEK/DEK pattern) so a compromised
   key only exposes one credential at a time.
 - **Audit log** of every API mutation with timestamps.

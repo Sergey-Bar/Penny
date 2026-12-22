@@ -23,9 +23,23 @@ Download, install, open. No Node.js, no terminal. Bank sync uses the Chrome or E
 The macOS DMGs have not passed a real-device smoke and are not notarized. If you test one and macOS
 says the app is damaged, run `xattr -cr /Applications/Penny.app` in Terminal and open it again.
 
+### Verify what you downloaded
+
+Each release publishes `SHA256SUMS.txt` and a detached signature `SHA256SUMS.txt.sig`. The Windows
+auto-updater installs an update only when the checksum list matches the release key.
+
+- Windows (PowerShell): `Get-FileHash .\Penny-Setup-<version>.exe -Algorithm SHA256`, then compare
+  it with the matching line in `SHA256SUMS.txt`.
+- macOS / Linux: `sha256sum Penny-<version>-arm64.dmg`, then compare it the same way.
+
+The Windows installer is unsigned (no Authenticode certificate) and the macOS DMGs are unsigned and
+not notarized. SmartScreen or Gatekeeper may warn; that is a known limit, not something a checksum
+hides. Penny is not a licensed financial service and nothing in it is financial advice.
+
 Data lives in `%APPDATA%\Penny\data` (Windows) or `~/Library/Application Support/Penny/data` (Mac).
-Windows downloads updates itself and asks to restart. macOS stays on source/Docker updates until the
-DMG is verified. Your data stays.
+The desktop app runs the v3 runtime with its own bundled PostgreSQL 17 cluster under that data folder.
+Windows downloads updates itself and asks to restart; automatic updates are Windows-only. macOS and
+Linux use manual downloads, and the macOS DMG is unsigned until a real-Mac smoke passes. Your data stays.
 
 ## Docker
 
@@ -61,6 +75,18 @@ or plain `docker compose up -d --build`.
 - **Statement files:** drop exports into `imports/` next to `docker-compose.yml`.
 - **Ollama on the host:** set `PENNY_ALLOW_REMOTE_OLLAMA=1` and use `http://host.docker.internal:11434`.
 - **Egress allowlist (optional):** `docker compose -f docker-compose.yml -f docker/egress/compose.yml up -d --build` lets the container reach only the hosts in `docker/egress/allowlist.txt`. See [security.md](security.md#12a-docker-egress-allowlist-optional-off-by-default).
+- **Runtime flavors:** the default Docker image and compose file remain v2.2 (SQLite). The v3 PostgreSQL
+  stack is the separate `deploy/v3/docker-compose.yml` (`migrate` + `bootstrap` + `app`, healthcheck on
+  `/api/health/ready`); see [v3 fresh install](v3/fresh-install.md). Source runs v2.2 unless `PENNY_V3=1`.
+  Self-host defaults to v2.2; `scripts/self-host/install.sh --backend v3` wires the PostgreSQL stack and
+  keeps `PENNY_BACKEND_V2=off` as the rollback flag (rerun with `--backend v2` to return).
+- **Phone/LAN and PWA:** Docker publishes on `127.0.0.1` by default. The in-app LAN toggle does not
+  change Docker's published port; set `PENNY_BIND_IP=0.0.0.0` (and keep the app lock on) only for
+  deliberate LAN access. Installing the PWA, its offline shell and push notifications require HTTPS
+  (localhost, Tailscale Serve or Cloudflare Tunnel); plain HTTP on the home network shows an explanation
+  instead of an install button.
+- **Backups:** v2.2 backups are encrypted `.pennybak` files. v3 backups from `/v3/data` are
+  passphrase-encrypted `.pennyv3` files stored in `data/backups/v3`; the formats are not interchangeable.
 
 ## Always-on home server with Tailscale
 
@@ -145,7 +171,7 @@ The demo is kept between runs so you can change things and try them. `npm run de
 
 The demo needs no domain and no server. `render.yaml` deploys the read-only app on Render's free plan, which gives it an `onrender.com` URL. The release workflow builds an image from every `vX.Y.Z` tag, pushes it to GitHub Container Registry, and triggers a Render deploy hook with that exact tag. Preview environments are disabled, so pull requests never deploy and never use the free tier.
 
-Set up Render once: push a release tag so the image exists, make the GHCR package public, create a Render Blueprint from this repository, then add the service's deploy hook as the `RENDER_DEPLOY_HOOK_URL` repository secret. The app accepts the Render-provided hostname automatically. The free service spins down after 15 minutes without traffic, and its ephemeral filesystem starts each release from a fresh made-up household; `PENNY_DEMO_READONLY=1` refuses every write, and nothing reaches a bank, an AI provider or Telegram. Full steps: [deploy/demo/README.md](../deploy/demo/README.md). Not for real data.
+Set up Render once: push a release tag so the image exists, make the GHCR package public, create a Render Blueprint from this repository (the service is named `penny-demo`, so Render assigns a free `penny-demo-<suffix>.onrender.com` hostname; the current demo is at `https://penny-demo-wdzc.onrender.com`), then add the service's deploy hook as the `RENDER_DEPLOY_HOOK_URL` repository secret. The app accepts the Render-provided hostname automatically. The free service spins down after 15 minutes without traffic, and its ephemeral filesystem starts each release from a fresh made-up household; `PENNY_DEMO_READONLY=1` refuses every write, and nothing reaches a bank, an AI provider or Telegram. Full steps: [deploy/demo/README.md](../deploy/demo/README.md). Not for real data.
 
 ## Where your data lives
 

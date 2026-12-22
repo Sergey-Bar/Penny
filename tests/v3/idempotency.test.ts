@@ -304,4 +304,49 @@ describe("idempotent mutations", () => {
       ),
     ).toMatchObject({ actor: "local" });
   });
+
+  it("enforces idempotency and audit on migrated write routes (categories)", async () => {
+    const categories = await import("@/app/api/v3/categories/route");
+    const headers = {
+      "content-type": "application/json",
+      "x-workspace-id": "1",
+      "idempotency-key": "category-key-1",
+      "x-request-id": "req-category-1",
+    };
+    const body = { name: "Idempotent category", kind: "expense" };
+    const first = await callRoute(categories.POST, "/api/v3/categories", {
+      method: "POST",
+      headers,
+      body,
+    });
+    expect(first.status).toBe(201);
+    const created = await readJson<{ id: number }>(first);
+    const replay = await callRoute(categories.POST, "/api/v3/categories", {
+      method: "POST",
+      headers,
+      body,
+    });
+    expect(replay.status).toBe(201);
+    expect(replay.headers.get("idempotent-replayed")).toBe("true");
+    expect((await readJson<{ id: number }>(replay)).id).toBe(created.id);
+    const count = await withWorkspaceTransaction(client, { workspaceId: "1" }, (tx) =>
+      tx.get<{ n: string }>(
+        "SELECT count(*)::text AS n FROM categories WHERE workspace_id = 1 AND name = 'Idempotent category'",
+      ),
+    );
+    expect(count?.n).toBe("1");
+    const conflict = await callRoute(categories.POST, "/api/v3/categories", {
+      method: "POST",
+      headers,
+      body: { name: "Other name", kind: "expense" },
+    });
+    expect(conflict.status).toBe(409);
+    expect(await readJson(conflict)).toMatchObject({ code: "idempotency_conflict" });
+    const missing = await callRoute(categories.POST, "/api/v3/categories", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-workspace-id": "1" },
+      body,
+    });
+    expect(missing.status).toBe(400);
+  });
 });

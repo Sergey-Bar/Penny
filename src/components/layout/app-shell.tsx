@@ -3,7 +3,6 @@
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "./app-sidebar";
-import { PageWheelNav } from "./page-wheel-nav";
 import { AlertNotifier } from "./alert-notifier";
 import { UpdateBanner } from "./update-banner";
 import { UsageNoticeBanner } from "./usage-notice-banner";
@@ -14,7 +13,7 @@ import { TopBar } from "./top-bar";
 import { SideRail } from "./side-rail";
 import { PrivacyHotkey } from "@/components/settings/privacy-mode-switch";
 import { useTranslations } from "next-intl";
-import { NAVIGATION_GROUPS } from "./navigation-groups";
+import { NAVIGATION_GROUPS } from "@/lib/navigation";
 import { SETTINGS_GROUPS, SETTINGS_HELP } from "@/components/settings/settings-sidebar";
 import { InfoTip } from "@/components/ui/info-tip";
 import { usePathname } from "next/navigation";
@@ -26,7 +25,6 @@ import { PetMini } from "@/components/home/pet-card";
 import { PipLife } from "@/components/home/pip-life";
 import { GlobalOtpDialog } from "@/components/layout/global-otp-dialog";
 import { SectionTabs } from "./section-tabs";
-import { AnalyticsNav } from "@/components/analytics/analytics-nav";
 import { PipDock } from "@/components/pip/pip-dock";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
 
@@ -41,9 +39,9 @@ export function SidebarRoot({
   return <SidebarProvider defaultOpen={defaultOpen}>{children}</SidebarProvider>;
 }
 
-// Screens without the app's frame: the lock screen, "who's using", the access sign-in and first-run setup
-// (on a phone the dock used to cover setup's own Continue button).
-const FRAMELESS = ["/lock", "/profiles", "/access", "/setup"];
+// Screens without the app's frame: the lock screen, "who's using", the access sign-in, first-run setup and
+// the v3 runtime (which renders its own V3Shell so no legacy sidebar/top bar/queries mount).
+const FRAMELESS = ["/lock", "/profiles", "/access", "/setup", "/v3"];
 
 /**
  * The app's frame (side menu, top bar, side rail, dock), mounted once in the root layout so it stays put
@@ -53,9 +51,6 @@ export function PersistentShell({ children }: { children: ReactNode }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   if (FRAMELESS.some((p) => pathname === p || pathname.startsWith(p + "/"))) return <>{children}</>;
-  const inHub =
-    NAVIGATION_GROUPS.find((g) => g.key === "insights")?.items.some((i) => i.match(pathname)) ??
-    false;
   // Settings animate inside their own frame (see SettingsFrame), so the frame itself is not re-keyed per section.
   const key = pathname.startsWith("/settings") ? "/settings" : pathname;
   return (
@@ -74,23 +69,9 @@ export function PersistentShell({ children }: { children: ReactNode }) {
         <DemoBanner />
         <InstallPrompt />
         <TopBar />
-        {inHub ? (
-          <div className="flex items-start gap-2 md:ps-6 lg:ps-8">
-            <div className="pt-[4.5rem]">
-              <AnalyticsNav />
-            </div>
-            <div key={key} className="page-in min-w-0 flex-1">
-              {children}
-            </div>
-          </div>
-        ) : (
-          <div key={key} className="page-in">
-            {children}
-          </div>
-        )}
-        <Suspense fallback={null}>
-          <PageWheelNav />
-        </Suspense>
+        <div key={key} className="page-in">
+          {children}
+        </div>
         <AlertNotifier />
         <PipDock />
         <BottomBar />

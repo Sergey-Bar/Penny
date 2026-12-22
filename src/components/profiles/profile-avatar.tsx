@@ -91,7 +91,7 @@ export function ProfileAvatar({
     >
       {profile.avatarPhoto ? (
         // A small data URL; next/image adds nothing here.
-        // eslint-disable-next-line @next/next/no-img-element
+        // eslint-disable-next-line @next/next/no-img-element -- a small inline data URL; next/image adds nothing here
         <img src={profile.avatarPhoto} alt="" className="size-full object-cover" />
       ) : art ? (
         <AvatarArt id={art} className="size-full" />

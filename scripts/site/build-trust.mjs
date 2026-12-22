@@ -127,8 +127,12 @@ function head(lang, page, chrome) {
     page.layout === "whats-new"
       ? `\n<link rel="stylesheet" href="${L.up}assets/site-whats-new.css?v=1">`
       : page.layout === "explainer"
-        ? `\n<link rel="stylesheet" href="${L.up}assets/site-privacy-security.css?v=1">`
-        : "";
+        ? `\n<link rel="stylesheet" href="${L.up}assets/site-privacy-security.css?v=2">`
+        : page.slug === "pricing"
+          ? `\n<link rel="stylesheet" href="${L.up}assets/site-pricing.css?v=1">`
+          : page.slug === "about"
+            ? `\n<link rel="stylesheet" href="${L.up}assets/site-about-project.css?v=1">`
+            : "";
   return `<!doctype html>
 <html lang="${L.html}" dir="${L.dir}">
 <head>
@@ -198,6 +202,29 @@ function crumbs(lang, page) {
   return `<nav class="trust-crumbs" aria-label="${esc(UI[lang].breadcrumb)}"><a href="${homeHref()}">${esc(UI[lang].home)}</a><span aria-hidden="true">/</span><span aria-current="page">${esc(c.title)}</span></nav>`;
 }
 
+// The pricing page leads with its number: Penny's price, then what the paid apps charge per year.
+function priceHtml(lang, c) {
+  const p = c.price;
+  if (!p) return "";
+  const money = (n) => {
+    const v = new Intl.NumberFormat(lang === "he" ? "he-IL" : "en-US", {
+      minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
+    }).format(n);
+    return lang === "he" ? `${v} ₪` : `₪${v}`;
+  };
+  const max = Math.max(...p.rows.map((r) => r.perYear));
+  const rows = p.rows
+    .map(
+      (r) =>
+        `<li><span class="price-name">${esc(r.name)}${r.plan ? ` <small>${esc(p.plans[r.plan])}</small>` : ""}</span><span class="price-bar" aria-hidden="true"><i style="inline-size:${Math.round((r.perYear / max) * 100)}%"></i></span><b>${money(r.perYear)}</b></li>`,
+    )
+    .join("");
+  return `<section class="price-hero" aria-label="${esc(p.label)}">
+    <div class="price-own"><p class="price-figure">${esc(p.own)}</p><p class="price-own-note">${esc(p.ownNote)}</p><a class="btn btn-primary" href="install.html">${esc(p.cta)}</a></div>
+    <div class="price-others"><h2>${esc(p.othersTitle)}</h2><ul>${rows}</ul><p class="price-note">${esc(p.note)} <a href="compare.html">${esc(p.compare)}</a></p></div>
+  </section>\n  `;
+}
+
 function trustBody(lang, page) {
   const c = page[lang];
   return `<main id="main" class="wrap trust-main">
@@ -205,11 +232,18 @@ function trustBody(lang, page) {
   <h1>${esc(c.h1)}</h1>
   <p class="lead">${esc(c.lead)}</p>
   <p class="trust-meta"><span>${esc(UI[lang].updated)}: <time datetime="${page.updated}">${page.updated}</time></span><span>${esc(UI[lang].version)}: ${esc(page.version)}</span></p>
-  <aside class="trust-short" aria-label="${esc(UI[lang].inShort)}"><h2>${esc(UI[lang].inShort)}</h2><ul>${c.short.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></aside>
+  ${priceHtml(lang, c)}<aside class="trust-short" aria-label="${esc(UI[lang].inShort)}"><h2>${esc(UI[lang].inShort)}</h2><ul>${c.short.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></aside>
   ${toc(lang, page)}
   <div class="trust-body">${sectionsHtml(lang, page)}</div>
   ${trustEnd(lang, page)}
-</main>`;
+</main>${projectHtml(lang, page)}`;
+}
+
+// The about page carries the contributors and the technical deep dive that used to sit on the homepage.
+function projectHtml(lang, page) {
+  if (page.slug !== "about") return "";
+  const file = path.join(HERE, "content", `about-project.${lang}.partial`);
+  return `\n<div class="proj"><div class="chapter ch-4">\n${fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n")}</div></div>`;
 }
 
 // ---- Structured privacy & security explainer ----
@@ -222,6 +256,48 @@ const QUICK_ICONS = {
 };
 const svgIcon = (d) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const MOTION_ICONS = {
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  db: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+  globe:
+    '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 4 5.6 4 9s-1.5 6.4-4 9c-2.5-2.6-4-5.6-4-9s1.5-6.4 4-9z"/>',
+};
+
+function motionSection(lang, page) {
+  const mo = page[lang].motion;
+  return `<section class="ps-motion" data-ps-motion aria-labelledby="ps-motion-title">
+    <header class="ps-motion-head">
+      <p class="ps-eyebrow">${esc(mo.eyebrow)}</p>
+      <h2 id="ps-motion-title">${esc(mo.h)}</h2>
+      <p class="ps-intro">${esc(mo.intro)}</p>
+    </header>
+    <div class="ps-map">
+      <div class="ps-map-card ps-map-source">
+        <span class="ps-map-icon">${svgIcon(MOTION_ICONS.file)}</span>
+        <div><h3>${esc(mo.sourceTitle)}</h3><p>${esc(mo.sourceSub)}</p></div>
+      </div>
+      <div class="ps-wire ps-wire-local" aria-hidden="true"><span class="ps-dot ps-dot-local"></span></div>
+      <div class="ps-map-card ps-map-local">
+        <div class="ps-map-head"><span class="ps-map-icon">${svgIcon(MOTION_ICONS.db)}</span><div><h3>${esc(mo.localTitle)}</h3><p>${esc(mo.localSub)}</p></div></div>
+        <ul class="ps-map-chips"><li>${svgIcon(QUICK_ICONS.lock)}<span>${esc(mo.lockChip1)}</span></li><li>${svgIcon(QUICK_ICONS.lock)}<span>${esc(mo.lockChip2)}</span></li></ul>
+        <p class="ps-map-note">${esc(mo.lockNote)}</p>
+      </div>
+      <div class="ps-bridge">
+        <div class="ps-gate"><span class="ps-map-icon">${svgIcon(QUICK_ICONS.sliders)}</span><div><b>${esc(mo.gateTitle)}</b><span>${esc(mo.gateSub)}</span></div></div>
+        <div class="ps-wire ps-wire-out" aria-hidden="true"><span class="ps-dot ps-dot-out"></span></div>
+      </div>
+      <div class="ps-map-card ps-map-outside">
+        <div class="ps-map-head"><span class="ps-map-icon">${svgIcon(MOTION_ICONS.globe)}</span><div><h3>${esc(mo.outTitle)}</h3><p>${esc(mo.outSub)}</p></div></div>
+        <ul class="ps-map-out-list">${mo.outItems.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
+        <p class="ps-map-note">${esc(mo.noServer)}</p>
+      </div>
+    </div>
+    <div class="ps-motion-foot">
+      <p class="ps-motion-caption">${esc(mo.caption)}</p>
+      <button type="button" class="ps-motion-toggle" data-ps-motion-toggle data-label-play="${esc(mo.play)}" data-label-pause="${esc(mo.pause)}" aria-pressed="true"><span data-ps-motion-label>${esc(mo.pause)}</span></button>
+    </div>
+  </section>`;
+}
 
 function explainerToc(lang, page) {
   const c = page[lang];
@@ -304,6 +380,7 @@ function explainerBody(lang, page) {
     <h2 class="sr" id="ps-quick-title">${esc(UI[lang].inShort)}</h2>
     <div class="ps-quick-grid">${quick}</div>
   </section>
+  ${motionSection(lang, page)}
   <nav class="ps-toc" aria-label="${esc(UI[lang].onThisPage)}">
     <p class="ps-toc-title">${esc(UI[lang].onThisPage)}</p>
     <ol>${tocItems}</ol>
@@ -484,7 +561,14 @@ function renderPage(lang, page) {
     });
   }
   const ld = { "@context": "https://schema.org", "@graph": graph };
-  const extraScripts = page.layout === "whats-new" ? [`${L.up}assets/site-whats-new.js?v=1`] : [];
+  const extraScripts =
+    page.layout === "whats-new"
+      ? [`${L.up}assets/site-whats-new.js?v=1`]
+      : page.layout === "explainer"
+        ? [`${L.up}assets/site-privacy-security.js?v=1`]
+        : page.slug === "about"
+          ? [`${L.up}gh-stats.js?v=7`, `${L.up}assets/about-project.js?v=1`]
+          : [];
   return `${head(lang, page, chrome)}
 <body class="trust-page">
 ${chrome.header}

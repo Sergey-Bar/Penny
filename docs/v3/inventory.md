@@ -14,10 +14,10 @@ by hand. `npm run check:v3:inventory` fails when the committed copy is stale.
 | Views | 4 |
 | Triggers | 8 |
 | Indexes | 139 |
-| API route files | 266 |
-| API methods | DELETE 55 · GET 183 · PATCH 26 · POST 134 · PUT 23 |
-| Pages | 132 |
-| Thin redirect pages | 9 |
+| API route files | 343 |
+| API methods | DELETE 73 · GET 241 · PATCH 37 · POST 172 · PUT 29 |
+| Pages | 139 |
+| Thin redirect pages | 14 |
 | Navigation hrefs | 52 |
 
 The plan's planning baseline named 130 migrations, 73 screens and 85 APIs. The repository is the source
@@ -375,7 +375,7 @@ routes that expose more than one method.
 | `/api/trash` | 1 |
 | `/api/update` | 1 |
 | `/api/usage` | 2 |
-| `/api/v3` | 53 |
+| `/api/v3` | 130 |
 | `/api/vault` | 2 |
 | `/api/wellbeing` | 1 |
 | `/api/workspaces` | 3 |
@@ -593,58 +593,135 @@ routes that expose more than one method.
 | `/api/usage` | GET, PATCH |
 | `/api/usage/ping` | POST |
 | `/api/v3/accounts` | GET, POST |
+| `/api/v3/alerts` | DELETE, GET, POST |
 | `/api/v3/assets` | POST |
+| `/api/v3/backup` | GET, POST |
+| `/api/v3/backup/restore` | POST |
+| `/api/v3/business` | GET |
+| `/api/v3/business/export` | GET |
+| `/api/v3/business/profile` | GET, POST |
+| `/api/v3/business/vat` | GET |
 | `/api/v3/categories` | GET, POST |
 | `/api/v3/categories/[id]` | DELETE, PATCH |
 | `/api/v3/categories/[id]/detail` | GET |
 | `/api/v3/categories/budget-modes` | PUT |
+| `/api/v3/credit-scores` | GET, POST |
+| `/api/v3/credit-scores/[id]` | DELETE |
 | `/api/v3/currencies` | GET |
 | `/api/v3/data/export` | GET |
+| `/api/v3/data/transactions` | DELETE |
 | `/api/v3/data/wipe` | POST |
 | `/api/v3/devices` | GET, POST |
 | `/api/v3/devices/[id]` | DELETE |
 | `/api/v3/diagnostics` | GET |
+| `/api/v3/documents/[id]/apply` | POST |
+| `/api/v3/documents/[id]/match` | POST |
+| `/api/v3/documents/status` | GET |
 | `/api/v3/excluded-merchants` | GET |
 | `/api/v3/excluded-merchants/[id]` | DELETE |
 | `/api/v3/goals` | POST |
 | `/api/v3/health` | GET |
 | `/api/v3/health/ready` | GET |
 | `/api/v3/household` | GET |
+| `/api/v3/household/care-costs` | GET, POST |
+| `/api/v3/household/care-costs/[id]` | DELETE |
+| `/api/v3/household/child-support` | GET, POST |
+| `/api/v3/household/child-support/[id]` | DELETE |
+| `/api/v3/household/child-support/[id]/payments` | POST |
+| `/api/v3/household/external-payments` | GET, POST |
+| `/api/v3/household/external-payments/[id]` | DELETE |
+| `/api/v3/household/roommates` | GET |
+| `/api/v3/household/shares` | GET, PUT |
+| `/api/v3/household/snapshots` | GET, POST |
+| `/api/v3/import/accounts` | GET, POST |
+| `/api/v3/import/batch/[id]` | DELETE, GET |
+| `/api/v3/import/batches` | GET |
+| `/api/v3/import/pending` | GET |
+| `/api/v3/import/pending/[id]` | POST |
+| `/api/v3/import/profiles` | GET, PUT |
+| `/api/v3/inbox` | GET |
+| `/api/v3/inbox/[id]` | GET, PATCH |
+| `/api/v3/insurance` | GET, POST |
+| `/api/v3/legacy` | GET, PUT |
+| `/api/v3/life` | GET, PUT |
+| `/api/v3/managed` | GET, POST |
+| `/api/v3/managed/[id]` | GET, PATCH |
+| `/api/v3/managed/[id]/report` | GET |
+| `/api/v3/markets/watchlist` | DELETE, GET, POST |
+| `/api/v3/mcp/drafts` | GET, POST |
+| `/api/v3/mcp/drafts/[id]` | GET, PATCH |
 | `/api/v3/metrics` | GET |
 | `/api/v3/obligations` | GET |
 | `/api/v3/overdraft` | GET |
 | `/api/v3/payees` | GET, POST |
+| `/api/v3/person-loans` | DELETE, GET, PATCH, POST |
 | `/api/v3/pip` | GET |
+| `/api/v3/pip/memory` | DELETE, GET, POST |
+| `/api/v3/pip/status` | GET |
+| `/api/v3/pip/threads` | GET, POST |
+| `/api/v3/pip/threads/[id]` | DELETE, GET |
+| `/api/v3/pip/threads/[id]/feedback` | POST |
+| `/api/v3/pip/threads/[id]/messages` | GET, POST |
 | `/api/v3/pivot` | GET |
 | `/api/v3/plan` | GET |
 | `/api/v3/plan/budget` | POST |
 | `/api/v3/planned` | GET, POST |
 | `/api/v3/planned/[id]` | DELETE, PATCH |
 | `/api/v3/planned/act` | POST |
+| `/api/v3/planning/inputs` | GET |
+| `/api/v3/planning/overrides` | POST |
 | `/api/v3/preferences` | GET, PUT |
+| `/api/v3/profiles` | GET, POST |
+| `/api/v3/profiles/[id]` | DELETE, PATCH |
 | `/api/v3/push/config` | GET |
 | `/api/v3/push/subscribe` | DELETE, POST |
 | `/api/v3/push/test` | POST |
 | `/api/v3/recap` | GET |
+| `/api/v3/receipts/[id]` | DELETE |
 | `/api/v3/reports/net-worth-drivers` | GET |
 | `/api/v3/rules` | GET, POST |
 | `/api/v3/rules/[id]` | DELETE |
 | `/api/v3/rules/preview` | POST |
 | `/api/v3/rules/undo` | POST |
 | `/api/v3/settings` | GET, PUT |
+| `/api/v3/setup/ai` | POST |
+| `/api/v3/setup/bank` | GET, POST |
+| `/api/v3/setup/bank/test` | POST |
+| `/api/v3/setup/onboarding` | GET, PUT |
+| `/api/v3/setup/recommended` | POST |
+| `/api/v3/setup/status` | GET |
+| `/api/v3/shares` | GET, POST |
 | `/api/v3/sync/conflicts` | GET |
 | `/api/v3/sync/conflicts/[id]/resolve` | POST |
+| `/api/v3/tax/dividends` | GET, POST |
+| `/api/v3/tax/lots` | GET, POST |
+| `/api/v3/tax/sales` | GET, POST |
+| `/api/v3/tax/summary` | GET |
 | `/api/v3/today` | GET |
 | `/api/v3/trackers/spend` | GET |
 | `/api/v3/transactions` | GET |
+| `/api/v3/transactions/[id]` | DELETE, GET, PATCH |
 | `/api/v3/transactions/[id]/approve` | POST |
 | `/api/v3/transactions/[id]/category` | POST |
 | `/api/v3/transactions/[id]/exclude` | POST |
-| `/api/v3/transactions/manual` | POST |
+| `/api/v3/transactions/[id]/receipts` | GET |
+| `/api/v3/transactions/cash` | DELETE, GET, POST |
+| `/api/v3/transactions/edit` | POST |
+| `/api/v3/transactions/kids` | GET |
+| `/api/v3/transactions/manual` | DELETE, PATCH, POST |
 | `/api/v3/transactions/merchants` | GET |
+| `/api/v3/transactions/owners` | GET, PUT |
 | `/api/v3/transactions/summary` | GET |
+| `/api/v3/transactions/tags` | DELETE, GET, PATCH |
+| `/api/v3/trash` | GET, POST |
+| `/api/v3/update` | GET, PATCH |
+| `/api/v3/usage` | GET, PATCH |
+| `/api/v3/vault/documents` | GET |
 | `/api/v3/wealth` | GET |
 | `/api/v3/wellbeing` | GET, POST |
+| `/api/v3/workspaces` | GET, POST |
+| `/api/v3/workspaces/[id]` | DELETE, GET, PATCH |
+| `/api/v3/workspaces/split` | POST |
 | `/api/vault` | GET, POST |
 | `/api/vault/[id]` | DELETE, GET |
 | `/api/wellbeing` | GET, POST |
@@ -749,19 +826,19 @@ routes that expose more than one method.
 | `/settings/devices` | `src/app/settings/devices/page.tsx` |  |
 | `/settings/general` | `src/app/settings/general/page.tsx` |  |
 | `/settings/household` | `src/app/settings/household/page.tsx` |  |
-| `/settings/language` | `src/app/settings/language/page.tsx` |  |
-| `/settings/legacy` | `src/app/settings/legacy/page.tsx` |  |
+| `/settings/language` | `src/app/settings/language/page.tsx` | `/settings/appearance#language` |
+| `/settings/legacy` | `src/app/settings/legacy/page.tsx` | `/v3/household/legacy` |
 | `/settings/notifications` | `src/app/settings/notifications/page.tsx` |  |
 | `/settings/payees` | `src/app/settings/payees/page.tsx` |  |
-| `/settings/pip` | `src/app/settings/pip/page.tsx` |  |
+| `/settings/pip` | `src/app/settings/pip/page.tsx` | `/settings/ai#pip` |
 | `/settings/privacy` | `src/app/settings/privacy/page.tsx` |  |
 | `/settings/releases` | `src/app/settings/releases/page.tsx` |  |
 | `/settings/remote` | `src/app/settings/remote/page.tsx` |  |
 | `/settings/rules` | `src/app/settings/rules/page.tsx` |  |
 | `/settings/sync-logs` | `src/app/settings/sync-logs/page.tsx` |  |
-| `/settings/tags` | `src/app/settings/tags/page.tsx` |  |
-| `/settings/telegram` | `src/app/settings/telegram/page.tsx` |  |
-| `/setup` | `src/app/setup/page.tsx` | `/` |
+| `/settings/tags` | `src/app/settings/tags/page.tsx` | `/settings/categories?tab=tags` |
+| `/settings/telegram` | `src/app/settings/telegram/page.tsx` | `/settings/remote#telegram` |
+| `/setup` | `src/app/setup/page.tsx` | `/v3`, `/` |
 | `/share` | `src/app/share/page.tsx` |  |
 | `/status` | `src/app/status/page.tsx` |  |
 | `/subscriptions` | `src/app/subscriptions/page.tsx` | `/recurring` |
@@ -773,18 +850,25 @@ routes that expose more than one method.
 | `/trash` | `src/app/trash/page.tsx` |  |
 | `/trust` | `src/app/trust/page.tsx` |  |
 | `/v3` | `src/app/v3/page.tsx` |  |
+| `/v3/business` | `src/app/v3/business/page.tsx` |  |
 | `/v3/categories` | `src/app/v3/categories/page.tsx` |  |
-| `/v3/data` | `src/app/v3/data/page.tsx` | `/v3/data?error=forbidden`, `/v3/data?error=confirm`, `/v3/data` |
+| `/v3/data` | `src/app/v3/data/page.tsx` | `/v3/data`, `/v3/data?error=lock_${body.error === `, `/v3/data?error=confirm`, `/v3/data?done=wipe` |
 | `/v3/household` | `src/app/v3/household/page.tsx` |  |
+| `/v3/household/legacy` | `src/app/v3/household/legacy/page.tsx` |  |
+| `/v3/import` | `src/app/v3/import/page.tsx` |  |
 | `/v3/money` | `src/app/v3/money/page.tsx` |  |
 | `/v3/obligations` | `src/app/v3/obligations/page.tsx` |  |
+| `/v3/pair` | `src/app/v3/pair/page.tsx` |  |
 | `/v3/pip` | `src/app/v3/pip/page.tsx` |  |
 | `/v3/plan` | `src/app/v3/plan/page.tsx` |  |
 | `/v3/planned` | `src/app/v3/planned/page.tsx` |  |
 | `/v3/planning` | `src/app/v3/planning/page.tsx` |  |
 | `/v3/recap` | `src/app/v3/recap/page.tsx` |  |
 | `/v3/rules` | `src/app/v3/rules/page.tsx` |  |
+| `/v3/settings` | `src/app/v3/settings/page.tsx` |  |
+| `/v3/setup` | `src/app/v3/setup/page.tsx` |  |
 | `/v3/sync` | `src/app/v3/sync/page.tsx` |  |
+| `/v3/tax` | `src/app/v3/tax/page.tsx` |  |
 | `/v3/wealth` | `src/app/v3/wealth/page.tsx` |  |
 | `/vault` | `src/app/vault/page.tsx` |  |
 | `/ventures` | `src/app/ventures/page.tsx` |  |

@@ -2,10 +2,10 @@
    Loaded after site.bundle.css and trust.css. Uses the site tokens, so light/dark and RTL/LTR need no overrides. */
 .wn-main { padding-block: clamp(28px, 4vw, 56px) 72px; }
 .wn-hero h1 { margin: 0 0 10px; font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1.08; letter-spacing: -0.025em; }
-.wn-hero .lead { max-inline-size: 68ch; margin: 0 0 12px; color: var(--ink-2); font-size: clamp(1.05rem, 2vw, 1.18rem); line-height: 1.6; }
-.wn-meta { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 10px; color: var(--ink-3); font-size: 0.92rem; }
+.wn-hero .lead { max-inline-size: 68ch; margin: 0 0 12px; color: var(--ink-2); font-size: clamp(17px, 1.4vw, 20px); line-height: 1.6; }
+.wn-meta { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 10px; color: var(--ink-3); font-size: 0.9375rem; }
 .wn-meta strong { color: var(--ink); font-variant-numeric: tabular-nums; }
-.wn-hero-links { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 0; font-size: 0.92rem; }
+.wn-hero-links { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 0; font-size: 0.9375rem; }
 .wn-hero-links a { min-height: 44px; display: inline-flex; align-items: center; color: var(--brand-fg); text-decoration: none; }
 .wn-hero-links a:hover,
 .wn-hero-links a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
@@ -16,13 +16,13 @@
   .wn-side { position: sticky; top: calc(var(--nav-h) + 20px); max-block-size: calc(100vh - var(--nav-h) - 40px); overflow: auto; padding: 2px; }
 }
 .wn-version-list { display: grid; gap: 4px; }
-.wn-tab { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; inline-size: 100%; min-height: 44px; padding: 8px 11px; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--ink-2); font: inherit; font-size: 13.5px; text-align: start; cursor: pointer; }
+.wn-tab { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; inline-size: 100%; min-height: 44px; padding: 8px 11px; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--ink-2); font: inherit; font-size: 14px; text-align: start; cursor: pointer; }
 .wn-tab:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 .wn-tab:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .wn-tab[aria-selected="true"] { border-color: color-mix(in srgb, var(--brand) 35%, var(--line)); background: color-mix(in srgb, var(--brand) 9%, var(--surface)); }
 .wn-tab-version { color: var(--ink); font-weight: 750; font-variant-numeric: tabular-nums; }
-.wn-tab time { color: var(--ink-3); font-size: 11.5px; font-variant-numeric: tabular-nums; }
-.wn-tab-latest { margin-inline-start: auto; padding: 1px 7px; border-radius: var(--r-pill); background: var(--brand-soft); color: var(--brand-fg); font-size: 10.5px; font-weight: 700; }
+.wn-tab time { color: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+.wn-tab-latest { margin-inline-start: auto; padding: 1px 7px; border-radius: var(--r-pill); background: var(--brand-soft); color: var(--brand-fg); font-size: 11px; font-weight: 700; }
 
 .wn-panels { min-width: 0; }
 .wn-release { padding: clamp(20px, 3vw, 34px); border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); scroll-margin-top: calc(var(--nav-h) + 20px); }
@@ -30,19 +30,19 @@
 .wn-release[hidden] { display: none; }
 .wn-release-head { margin-bottom: 14px; }
 .wn-release-kicker { display: none; margin: 0; color: var(--ink-3); font-size: 12px; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; }
-.wn-release h2 { margin: 0 0 4px; color: var(--ink); font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.wn-release h2 { margin: 0 0 4px; color: var(--ink); font-size: clamp(24px, 2.6vw, 32px); line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .wn-release h2:focus { outline: none; }
 .wn-release h2:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 4px; }
 .wn-release-date { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
 .wn-latest-badge { padding: 2px 8px; border-radius: var(--r-pill); background: var(--brand-soft); color: var(--brand-fg); font-size: 11px; font-weight: 700; }
-.wn-summary { max-inline-size: 68ch; margin: 0 0 18px; color: var(--ink); font-size: clamp(1.02rem, 1.5vw, 1.13rem); line-height: 1.6; }
+.wn-summary { max-inline-size: 68ch; margin: 0 0 18px; color: var(--ink); font-size: clamp(16px, 1.3vw, 18px); line-height: 1.6; }
 .wn-highlights-title,
-.wn-sub { margin: 18px 0 8px; color: var(--ink-2); font-size: 13.5px; font-weight: 700; letter-spacing: 0.01em; }
+.wn-sub { margin: 18px 0 8px; color: var(--ink-2); font-size: 14px; font-weight: 700; letter-spacing: 0.01em; }
 .wn-highlights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-.wn-highlights li { min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--canvas); color: var(--ink); font-size: 14.5px; line-height: 1.5; }
+.wn-highlights li { min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--canvas); color: var(--ink); font-size: 15px; line-height: 1.5; }
 .wn-fixes { margin: 0; padding-inline-start: 20px; color: var(--ink-2); font-size: 14px; line-height: 1.55; }
 .wn-fixes li + li { margin-block-start: 4px; }
-.wn-note { margin-top: 16px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--warn) 35%, var(--line)); border-radius: 14px; background: color-mix(in srgb, var(--warn) 8%, var(--surface)); }
+.wn-note { margin-top: 16px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--warn) 35%, var(--line)); border-radius: 16px; background: color-mix(in srgb, var(--warn) 8%, var(--surface)); }
 .wn-note .wn-sub { margin-top: 0; color: var(--warn); }
 .wn-note ul { margin: 0; padding-inline-start: 20px; color: var(--ink-2); font-size: 14px; line-height: 1.5; }
 .wn-details { margin: 18px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -52,8 +52,8 @@
 
 .wn-about { display: grid; gap: 18px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
 @media (min-width: 760px) { .wn-about { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 40px; } }
-.wn-about h2 { margin: 0 0 6px; font-size: 1.08rem; line-height: 1.3; }
-.wn-about p { margin: 0 0 8px; color: var(--ink-2); font-size: 14.5px; line-height: 1.6; }
+.wn-about h2 { margin: 0 0 6px; font-size: 1.125rem; line-height: 1.3; }
+.wn-about p { margin: 0 0 8px; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
 .wn-about a { color: var(--brand-fg); font-weight: 600; }
 
 html:not(.js) .wn-side { display: none; }

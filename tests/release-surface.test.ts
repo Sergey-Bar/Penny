@@ -65,9 +65,9 @@ describe("api misc wrappers", () => {
     await misc.deleteVaultDocument(9);
 
     const urls = calls.map((call) => call.url);
-    expect(urls).toContain("/api/business/profile");
-    expect(urls).toContain("/api/business/vat?from=2026-01-01&to=2026-01-31");
-    expect(urls).toContain("/api/business?from=2026-01-01&to=2026-01-31");
+    expect(urls).toContain("/api/v3/business/profile");
+    expect(urls).toContain("/api/v3/business/vat?from=2026-01-01&to=2026-01-31");
+    expect(urls).toContain("/api/v3/business?from=2026-01-01&to=2026-01-31");
     expect(urls).toContain("/api/vault/9");
     expect(calls.filter((call) => call.url === "/api/vault")).toHaveLength(3);
     const form = calls.find((call) => call.init?.body instanceof FormData)?.init?.body as FormData;

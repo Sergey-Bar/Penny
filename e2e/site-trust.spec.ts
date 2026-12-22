@@ -281,7 +281,7 @@ test("What's new and Privacy & security are real navigation tabs", async ({ page
 
 test("the contributors project links are visible", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/ru/");
+  await page.goto("/ru/about.html");
   const links = page.locator("#contributors .project-links a");
   await expect(links).toHaveCount(3);
   await expect(page.locator("#contributors .project-links")).toBeVisible();
@@ -293,11 +293,11 @@ test("the contributors project links are visible", async ({ page }) => {
 
 test("What's new shows localized highlights", async ({ page }) => {
   await page.goto("/ru/whats-new.html");
-  await expect(page.locator("body")).toContainText("Главное в 3.1.0");
+  await expect(page.locator("body")).toContainText("Главное в 4.0.0-rc.1");
   await page.goto("/whats-new.html");
-  await expect(page.locator("body")).toContainText("3.1.0 — עיקרי השינויים");
+  await expect(page.locator("body")).toContainText("4.0.0-rc.1 — עיקרי השינויים");
   await page.goto("/en/whats-new.html");
-  await expect(page.locator("body")).toContainText("Highlights in 3.1.0");
+  await expect(page.locator("body")).toContainText("Highlights in 4.0.0-rc.1");
 });
 
 test("the language switcher never links to a missing translation", async ({ page, request }) => {
@@ -369,16 +369,54 @@ test("calculators open on a grid, deep-link to one panel and filter from search"
   await expect(page).not.toHaveURL(/#budget$/);
 });
 
+test("canonical calculator pages wear the shared site chrome and language links", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/en/calculators/mortgage.html");
+  await expect(page.locator("header.nav")).toBeVisible();
+  await expect(page.locator("footer .foot-cols")).toBeVisible();
+  await expect(page.locator('main#main [data-calculator="mortgage"]')).toHaveCount(1);
+  const hrefs = await page
+    .locator("header .nav-prefs .lang-switch a[data-lang]")
+    .evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
+  expect(hrefs).toHaveLength(3);
+  for (const href of hrefs) {
+    const res = await request.get(href);
+    expect(res.status(), href).toBe(200);
+  }
+});
+
+test("homepage hero stats fit inside their card on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["index.html", "en/index.html", "ru/index.html"]) {
+    await page.goto(`/${path}`);
+    const overflow = await page.locator(".hero-stats").evaluate((stats) => {
+      const box = stats.getBoundingClientRect();
+      // A hidden item (a usage metric with no number yet) has no box to measure.
+      return [...stats.children].some((child) => {
+        if (!child.getClientRects().length) return false;
+        const item = child.getBoundingClientRect();
+        return item.left < box.left - 1 || item.right > box.right + 1;
+      });
+    });
+    expect(overflow, path).toBe(false);
+  }
+});
+
 test("What's new switches versions, deep-links by hash and supports the keyboard", async ({
   page,
 }) => {
   await page.goto("/whats-new.html");
-  await expect(page.locator('[id="v-3.1.0"]')).toBeVisible();
+  const latestId = await page.locator("[data-wn-release]").first().getAttribute("id");
+  expect(latestId).toMatch(/^v-/);
+  const latest = latestId!.slice(2);
+  await expect(page.locator(`[id="v-${latest}"]`)).toBeVisible();
   await expect(page.locator('[id="v-3.0.5"]')).toBeHidden();
 
   await page.locator('[id="wn-tab-3.0.5"]').click();
   await expect(page.locator('[id="v-3.0.5"]')).toBeVisible();
-  await expect(page.locator('[id="v-3.1.0"]')).toBeHidden();
+  await expect(page.locator(`[id="v-${latest}"]`)).toBeHidden();
   await expect(page).toHaveURL(/#v-3\.0\.5$/);
   await expect(page.locator('[id="wn-title-3.0.5"]')).toBeFocused();
   await expect(page.locator('[id="wn-tab-3.0.5"]')).toHaveAttribute("aria-selected", "true");
@@ -386,15 +424,15 @@ test("What's new switches versions, deep-links by hash and supports the keyboard
 
   await page.locator('[id="wn-tab-3.0.5"]').focus();
   await page.keyboard.press("Home");
-  await expect(page.locator('[id="v-3.1.0"]')).toBeVisible();
-  await expect(page.locator('[id="wn-tab-3.1.0"]')).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator(`[id="v-${latest}"]`)).toBeVisible();
+  await expect(page.locator(`[id="wn-tab-${latest}"]`)).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("End");
   await expect(page.locator('[id="v-0.1.0"]')).toBeVisible();
 
   await page.goto("about:blank");
   await page.goto("/whats-new.html#v-0.2.0");
   await expect(page.locator('[id="v-0.2.0"]')).toBeVisible();
-  await expect(page.locator('[id="v-3.1.0"]')).toBeHidden();
+  await expect(page.locator(`[id="v-${latest}"]`)).toBeHidden();
 });
 
 test("calculators and releases stay readable without JavaScript", async ({ browser }) => {
@@ -405,7 +443,9 @@ test("calculators and releases stay readable without JavaScript", async ({ brows
   await expect(page.locator("[data-calc-panel]:visible")).toHaveCount(36);
   await expect(page.locator("[data-calc-home]")).toBeVisible();
   await page.goto(`${origin}/whats-new.html`);
-  await expect(page.locator("[data-wn-release]:visible")).toHaveCount(27);
+  const releases = await page.locator("[data-wn-release]").count();
+  expect(releases).toBeGreaterThanOrEqual(33);
+  await expect(page.locator("[data-wn-release]:visible")).toHaveCount(releases);
   await expect(page.locator(".wn-side")).toBeHidden();
   await context.close();
 });
@@ -422,6 +462,40 @@ test("privacy & security explains the data flows, scenarios and policies", async
   await expect(page).toHaveURL(/#scenarios$/);
 });
 
+test("privacy & security motion explainer plays, pauses and stays static without JS", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    locale: "he-IL",
+    reducedMotion: "no-preference",
+  });
+  const page = await context.newPage();
+  await page.goto(`${origin}/privacy-security.html`);
+  const motion = page.locator("[data-ps-motion]");
+  await motion.scrollIntoViewIfNeeded();
+  await expect(motion).toHaveClass(/is-playing/);
+  await expect
+    .poll(() => page.locator(".ps-dot-local").evaluate((el) => getComputedStyle(el).animationName))
+    .toBe("ps-dot-x");
+  const toggle = page.locator("[data-ps-motion-toggle]");
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await toggle.click();
+  await expect(motion).not.toHaveClass(/is-playing/);
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await toggle.click();
+  await expect(motion).toHaveClass(/is-playing/);
+  await context.close();
+
+  const noJs = await browser.newContext({ javaScriptEnabled: false, locale: "he-IL" });
+  const staticPage = await noJs.newPage();
+  await staticPage.goto(`${origin}/privacy-security.html`);
+  await expect(staticPage.locator("[data-ps-motion]")).toBeVisible();
+  await expect(staticPage.locator(".ps-map-card")).toHaveCount(3);
+  await expect(staticPage.locator("[data-ps-motion-toggle]")).toBeHidden();
+  await noJs.close();
+});
+
 test("Russian calculator and knowledge-center tabs still switch", async ({ page }) => {
   await page.goto("/ru/calculators.html");
   await page.locator('[data-calc-target="budget"]').click();
@@ -431,21 +505,8 @@ test("Russian calculator and knowledge-center tabs still switch", async ({ page 
   await expect(page.locator("#tab-guides")).toBeVisible();
 });
 
-test("Pip opens a panel with a page tip and closes with Escape", async ({ page }) => {
-  await page.goto("/install.html");
-  const btn = page.locator(".pip-btn");
-  await btn.waitFor({ state: "visible", timeout: 20_000 });
-  await expect(btn).toHaveAttribute("aria-expanded", "false");
-  // Focus un-tucks the floating stack when a page control sits under it, so the keyboard path is the reliable one.
-  await btn.focus();
-  await page.keyboard.press("Enter");
-  const panel = page.locator("#pip-panel");
-  await expect(panel).toBeVisible();
-  await expect(btn).toHaveAttribute("aria-expanded", "true");
-  await expect(panel.locator(".pip-tip")).toContainText(/SHA-256|verify|אמת/i);
-  await expect(panel.locator(".pip-links a")).toHaveCount(4);
-  await page.keyboard.press("Escape");
-  await expect(panel).toBeHidden();
-  await expect(btn).toHaveAttribute("aria-expanded", "false");
-  await expect(btn).toBeFocused();
+test("the retired Pip page redirects to AI and MCP", async ({ page }) => {
+  await page.goto("/en/docs-pip-assistant.html");
+  await page.waitForURL("**/en/docs-ai-and-mcp.html");
+  await expect(page).toHaveURL(/docs-ai-and-mcp\.html$/);
 });

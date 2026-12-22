@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { translateCategoryName } from "@/lib/i18n-data";
-import { DataState } from "@/components/ui/data-state";
+import { QueryState } from "@/components/ui/data-state";
 import { useLocale, useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getInsights, listIntegrations, reviewRecurring, type InsightsPayload } from "@/lib/api";
@@ -67,7 +67,9 @@ export function InsightsView({ part }: { part: "ahead" | "recurring" }) {
     return (
       <div className="grid gap-6">
         {hero}
-        <DataState error onRetry={retry} />
+        <QueryState page error onRetry={retry}>
+          {null}
+        </QueryState>
       </div>
     );
   if (!data || banks.isPending) return <div className="grid gap-6">{hero}</div>;
@@ -80,7 +82,7 @@ export function InsightsView({ part }: { part: "ahead" | "recurring" }) {
     return (
       <div className="grid gap-6">
         {hero}
-        <DataState />
+        <QueryState page>{null}</QueryState>
       </div>
     );
 

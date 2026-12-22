@@ -39,7 +39,7 @@ export function ProviderBadge({ color, name, domain, size = 44, radius = 12 }: P
       }}
     >
       {logoUrl != null && imageOk !== false ? (
-        // eslint-disable-next-line @next/next/no-img-element
+        // eslint-disable-next-line @next/next/no-img-element -- a tiny bundled provider logo; next/image adds nothing here
         <img
           src={logoUrl}
           alt=""

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ALL_NAV_PAGES } from "./navigation-groups";
+import { ALL_NAV_PAGES } from "@/lib/navigation";
 import { SETTINGS_GROUPS } from "@/components/settings/settings-sidebar";
 import { matchesSearch } from "@/lib/search";
 import { useStudio } from "@/components/studio-provider";
@@ -15,6 +15,7 @@ import { PRIVACY_SHORTCUT } from "@/components/settings/privacy-mode-switch";
 import { cn } from "@/lib/utils";
 import { askQuestion } from "@/lib/api";
 import { looksLikeQuestion, type AskAnswer } from "@/lib/ask";
+import { useDemoState } from "@/lib/demo";
 import { AskAnswerView } from "@/components/ask/ask-answer";
 
 interface Command {
@@ -33,22 +34,22 @@ export const OPEN_INLINE_SEARCH = "penny:open-inline-search";
 
 const SETTINGS_KEYWORDS: Record<string, string> = {
   "/settings/general": "profile name locale timezone region",
-  "/settings/appearance": "theme dark light colour color font density",
-  "/settings/language": "hebrew english russian locale",
+  "/settings/appearance":
+    "theme dark light colour color font density hebrew english russian locale language",
   "/settings/accessibility": "motion contrast screen reader keyboard",
   "/settings/privacy": "app lock pin passphrase hide amounts נעילה פרטיות",
   "/settings/currencies": "currency shekel dollar euro rate מטבעות שער",
-  "/settings/categories": "category categories budget קטגוריות",
-  "/settings/tags": "tag tags labels תגיות",
+  "/settings/categories": "category categories budget tags labels תגיות קטגוריות",
   "/settings/payees": "merchant payee ספקים",
   "/settings/account-groups": "groups accounts חשבונות",
   "/settings/rules": "rule merchant categorize כלל",
   "/settings/connections": "bank card scraper connection open banking חיבור בנק",
   "/settings/sync-logs": "sync logs errors יומן סנכרון",
-  "/settings/ai": "ai provider claude openai gemini ollama model בינה ספק",
-  "/settings/pip": "pip memory consent memory chat",
+  "/settings/ai": "ai provider claude openai gemini ollama model pip memory consent בינה ספק",
   "/settings/devices": "devices sessions tokens מכשירים",
-  "/settings/telegram": "telegram bot chat טלגרם",
+  "/settings/remote": "remote access telegram bot chat גישה מרחוק טלגרם",
+  "/settings/notifications": "push notifications channels bill reminders quiet hours התראות",
+  "/settings/releases": "releases updates version channel עדכונים גרסאות",
   "/settings/data": "backup restore export import wipe diagnostics updates גיבוי שחזור",
   "/settings/household": "household family members roles משק בית משפחה",
 };
@@ -71,6 +72,7 @@ export function CommandPalette({
   const { preferences, save, resolvedStudioTheme } = useStudio();
   const resolvedTheme = resolvedStudioTheme === "midnight" ? "dark" : "light";
   const { plan, update } = usePlan();
+  const demoActive = useDemoState().data?.active === true;
   const tPrivacy = useTranslations("settings.privacy");
   const [privacyOn, togglePrivacy] = usePrivacyMode();
   const [open, setOpen] = useState(true);
@@ -119,47 +121,56 @@ export function CommandPalette({
 
   const commands = useMemo<Command[]>(() => {
     const go = (href: string) => () => router.push(href);
+    const navigationCommands: Command[] = ALL_NAV_PAGES.map((p) => ({
+      id: p.href,
+      label: tNavGroups(`pages.${p.key}`),
+      hint: tNavGroups(`groups.${p.group}`),
+      Icon: p.Icon,
+      run: go(p.href),
+    }));
+    const settingsCommands: Command[] = SETTINGS_GROUPS.flatMap((group) =>
+      group.items.map((item) => ({
+        id: `settings:${item.href}`,
+        label: tSettings(item.labelKey),
+        hint: tSettings(group.titleKey),
+        keywords: [item.href, SETTINGS_KEYWORDS[item.href] ?? "", item.labelKey],
+        Icon: item.Icon,
+        run: go(item.href),
+      })),
+    );
+    const readCommands: Command[] = demoActive
+      ? []
+      : [
+          {
+            id: "sync",
+            label: t("sync"),
+            hint: t("action"),
+            Icon: RefreshCw,
+            run: go("/settings/connections?sync=1"),
+          },
+          {
+            id: "simple",
+            label: plan.simpleMode ? t("simpleOff") : t("simpleOn"),
+            hint: t("action"),
+            Icon: Zap,
+            run: () => {
+              void update({ simpleMode: !plan.simpleMode }).catch(() =>
+                toast.error(t("saveFailed")),
+              );
+            },
+          },
+        ];
     return [
       // One route list feeds the sidebar, /more and search; a page cannot be missing from one of them.
-      ...ALL_NAV_PAGES.map((p) => ({
-        id: p.href,
-        label: tNavGroups(`pages.${p.key}`),
-        hint: tNavGroups(`groups.${p.group}`),
-        Icon: p.Icon,
-        run: go(p.href),
-      })),
-      {
-        id: "sync",
-        label: t("sync"),
-        hint: t("action"),
-        Icon: RefreshCw,
-        run: go("/settings/connections?sync=1"),
-      },
-      ...SETTINGS_GROUPS.flatMap((group) =>
-        group.items.map((item) => ({
-          id: `settings:${item.href}`,
-          label: tSettings(item.labelKey),
-          hint: tSettings(group.titleKey),
-          keywords: [item.href, SETTINGS_KEYWORDS[item.href] ?? "", item.labelKey],
-          Icon: item.Icon,
-          run: go(item.href),
-        })),
-      ),
+      ...navigationCommands,
+      ...readCommands,
+      ...settingsCommands,
       {
         id: "theme",
         label: resolvedTheme === "dark" ? t("light") : t("dark"),
         hint: t("action"),
         Icon: resolvedTheme === "dark" ? Sun : Moon,
         run: () => save({ ...preferences, theme: resolvedTheme === "dark" ? "pearl" : "midnight" }),
-      },
-      {
-        id: "simple",
-        label: plan.simpleMode ? t("simpleOff") : t("simpleOn"),
-        hint: t("action"),
-        Icon: Zap,
-        run: () => {
-          void update({ simpleMode: !plan.simpleMode }).catch(() => toast.error(t("saveFailed")));
-        },
       },
       {
         id: "privacy",
@@ -187,19 +198,21 @@ export function CommandPalette({
     tPrivacy,
     privacyOn,
     togglePrivacy,
+    demoActive,
   ]);
 
-  const askCommand: Command[] = looksLikeQuestion(q)
-    ? [
-        {
-          id: "ask",
-          label: tAsk("askPrefix", { q: q.trim() }),
-          hint: tAsk("hint"),
-          Icon: MessageCircleQuestion,
-          run: () => {},
-        },
-      ]
-    : [];
+  const askCommand: Command[] =
+    !demoActive && looksLikeQuestion(q)
+      ? [
+          {
+            id: "ask",
+            label: tAsk("askPrefix", { q: q.trim() }),
+            hint: tAsk("hint"),
+            Icon: MessageCircleQuestion,
+            run: () => {},
+          },
+        ]
+      : [];
   const results = [...askCommand, ...commands].filter(
     (c) => c.id === "ask" || matchesSearch(q, [c.label, c.hint, ...(c.keywords ?? [])]),
   );

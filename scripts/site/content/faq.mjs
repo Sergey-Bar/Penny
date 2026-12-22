@@ -277,7 +277,7 @@ const faq = {
       },
       {
         id: "ai-mcp",
-        h: "AI, ‏MCP ו-Pip",
+        h: "AI, ‏MCP וטלגרם",
         questions: [
           [
             "צריך AI כדי להשתמש ב-Penny?",
@@ -289,19 +289,15 @@ const faq = {
           ],
           [
             "MCP יכול לשנות נתונים?",
-            'לא. כל הכלים בקריאה בלבד. <a href="docs-ai-and-mcp.html">AI ו-MCP</a>.',
+            'כברירת מחדל לא: הכלים בקריאה בלבד. אפשר להפעיל בהגדרות כתיבת MCP, ואז הסוכן יכול ליצור טיוטה (קטגוריה, הוצאה ידנית, כלל, הערה או תגיות) שמופיעה בתיבה ומחכה לאישור; אין מחיקה ואין תנועת כסף. <a href="docs-ai-and-mcp.html">AI ו-MCP</a>.',
           ],
           [
-            "מה זה Pip?",
-            'עוזר שמשיב מהנתונים ומציג לכל תשובה כלים, תאריך ומזהי מקור. <a href="docs-pip-assistant.html">Pip — העוזר</a>.',
+            "מה בוט הטלגרם עושה?",
+            'שולח תזכורות, סיכומים וערוץ העדפות בצ׳אט, בלי לתת לסוכן הרשאות כתיבה. <a href="docs-telegram.html">טלגרם</a>.',
           ],
           [
-            "Pip עונה בלי מודל?",
-            'כן, ברירת המחדל דטרמיניסטית; ספק מודל רק מנסח אחרי הסכמה. <a href="docs-pip-assistant.html">Pip — העוזר</a>.',
-          ],
-          [
-            "איך מכבים את Pip?",
-            'PENNY_PIP_KILL=1 מכבה צ\'אט ותדריכים בלי למחוק נתונים. <a href="docs-pip-assistant.html">Pip — העוזר</a>.',
+            "אפשר להריץ את Penny בלי AI?",
+            'כן. כל היכולות הפיננסיות עובדות מקומית; AI הוא תוספת אופציונלית. <a href="docs-ai-and-mcp.html">AI ו-MCP</a>.',
           ],
         ],
       },
@@ -624,7 +620,7 @@ const faq = {
       },
       {
         id: "ai-mcp",
-        h: "AI, MCP and Pip",
+        h: "AI, MCP and Telegram",
         questions: [
           [
             "Do I need AI to use Penny?",
@@ -636,19 +632,15 @@ const faq = {
           ],
           [
             "Can MCP change data?",
-            'No. Every tool is read-only. <a href="docs-ai-and-mcp.html">AI and MCP</a>.',
+            'Not by default: the tools only read. If you turn on MCP write in Settings, the assistant can create a draft (a category, a manual cash transaction, a rule, a note or tags) that waits in the Inbox for your approval; there is no delete and no money movement. <a href="docs-ai-and-mcp.html">AI and MCP</a>.',
           ],
           [
-            "What is Pip?",
-            'An assistant that answers from the data and shows the tools, date and source ids for every answer. <a href="docs-pip-assistant.html">Pip, the assistant</a>.',
+            "What does the Telegram bot do?",
+            'It sends reminders, summaries and preference choices in chat without granting write access to an agent. <a href="docs-telegram.html">Telegram</a>.',
           ],
           [
-            "Does Pip answer without a model?",
-            'Yes. The default is deterministic; a model only phrases after consent. <a href="docs-pip-assistant.html">Pip, the assistant</a>.',
-          ],
-          [
-            "How do I turn Pip off?",
-            'PENNY_PIP_KILL=1 disables chat and briefings without deleting data. <a href="docs-pip-assistant.html">Pip, the assistant</a>.',
+            "Can Penny run without AI?",
+            'Yes. Every financial feature works locally; AI is an optional extra. <a href="docs-ai-and-mcp.html">AI and MCP</a>.',
           ],
         ],
       },

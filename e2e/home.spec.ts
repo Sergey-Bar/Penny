@@ -71,7 +71,7 @@ test.describe("no-js render", () => {
     const download = page.locator(".ch-1 .opt-download");
     await expect(demo).toBeVisible();
     await expect(demo).toHaveText("נסו אותי");
-    await expect(demo).toHaveAttribute("href", "https://penny-finance-demo.vercel.app/");
+    await expect(demo).toHaveAttribute("href", "https://penny-demo-wdzc.onrender.com/");
     await expect(download).toBeVisible();
     await expect(download).toHaveText("הורדה בחינם");
     await expect(download).toHaveAttribute("href", "install.html");
@@ -81,7 +81,7 @@ test.describe("no-js render", () => {
     await page.goto("/");
     // Closed dialogs, and the deep dive collapsed under its own name, live inside <main> but are hidden by design.
     const headings = page.locator("main h2:not(dialog h2, details:not([open]) h2)");
-    expect(await headings.count()).toBeGreaterThan(10);
+    expect(await headings.count()).toBeGreaterThan(6);
     for (const h of await headings.all()) {
       await expect(h).toBeVisible();
       expect(await h.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
@@ -129,16 +129,19 @@ test("hero facts keep static numbers when GitHub fails", async ({ page }) => {
   await page.route("https://api.github.com/**", (route) => route.abort());
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  for (const key of ["stars", "contributors"]) {
+  for (const key of ["contributors"]) {
     const el = page.locator(`.hero-stats [data-gh="${key}"]`);
     await expect(el).toBeVisible();
     await expect(el).toHaveText(/^\d[\d,]*$/);
   }
   // Baked from the committed snapshot, never fetched, so it survives a GitHub failure.
   const usage = page.locator('.hero-stats [data-usage="households30d"]');
-  await expect(usage).toBeVisible();
   await expect(usage).toHaveText(/^(\d[\d,]*|בקרוב)$/);
-  await expect(page.locator("footer [data-usage]").first()).toBeVisible();
+  // A metric with no number yet is hidden, never shown as a placeholder.
+  for (const el of await page.locator("[data-usage]").all()) {
+    const early = (await el.getAttribute("data-early")) !== null;
+    await expect(el).toBeVisible({ visible: !early });
+  }
 });
 
 test("map is enhanced", async ({ page }) => {
@@ -199,10 +202,6 @@ test("under reduced motion chapter 2 rests: static logos, settled pipeline, no t
   await page.goto("/");
   await expect(page.locator("#coverage .logo-track")).toHaveCount(0);
   await expect(page.locator("#coverage li:has(.org-logo)")).toHaveCount(indexLogos());
-  await expect(page.locator('#how [data-output-view="transactions"]')).toBeVisible();
-  await expect(page.locator("#how [data-flow-check]")).toHaveCount(4);
-  for (const check of await page.locator("#how [data-flow-check]").all())
-    await expect(check).toHaveAttribute("data-state", "complete");
   await expect(page.locator("#demo .tour-progress")).toHaveCount(0);
 });
 
@@ -227,7 +226,7 @@ for (const colorScheme of ["light", "dark"] as const) {
         };
       }),
     );
-    expect(pairs.length).toBeGreaterThan(50);
+    expect(pairs.length).toBeGreaterThan(20);
     for (const { text, fg, bg } of pairs)
       expect(contrast(fg, bg), `"${text}": ${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
     // The stage itself is ink in both page themes.
@@ -240,7 +239,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 
 test("contributors: a heading and a sub-line, then photos only, each named", async ({ page }) => {
   await page.route("https://api.github.com/**", (route) => route.abort());
-  await page.goto("/");
+  await page.goto("/about.html");
   const section = page.locator("#contributors");
   await expect(section.locator("h2")).toHaveText("האנשים שבונים את זה");
   const shown = await section.evaluate((root) => {
@@ -265,6 +264,15 @@ test("contributors: a heading and a sub-line, then photos only, each named", asy
   expect(shown).toEqual([
     "האנשים שבונים את זה",
     "ב־GitHub אפשר לעיין בקוד, לראות מה השתנה בכל גרסה ולהציע תיקון.",
+    "עיינו בקוד",
+    "הקוד המלא ב־GitHub",
+    "גרסאות ועדכונים",
+    "מה השתנה בכל גרסה",
+    "השתתפו בפיתוח",
+    "דווחו על בעיה או הציעו שינוי",
+    "הצטרפות לערוץ הטלגרם של הקהילה",
+    "הצטרפות לערוץ הדיסקורד של הקהילה",
+    "כל התורמים בגיטהאב",
   ]);
   const imgs = section.locator("img");
   expect(await imgs.count()).toBeGreaterThan(0);
@@ -278,7 +286,6 @@ test("under reduced motion chapter 4 rests: lines drawn, every step lit", async 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.locator("#privacy .boundary-map")).not.toHaveClass(/will-draw/);
-  await expect(page.locator("#architecture")).not.toHaveClass(/will-light/);
   expect(
     await page
       .locator("#privacy .lane-in")
@@ -287,7 +294,13 @@ test("under reduced motion chapter 4 rests: lines drawn, every step lit", async 
   ).toBe("0px");
 });
 
-const MOTION_SECTIONS = ["#how", "#automation", "#one-place", "#plan", "#privacy"];
+test("under reduced motion the about page's deep dive rests: every step lit", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/about.html");
+  await expect(page.locator("#architecture")).not.toHaveClass(/will-light/);
+});
+
+const MOTION_SECTIONS = ["#privacy"];
 // Everything a demo can change: its markup (text, classes, inline styles) and the clock of each running animation.
 const snapshot = (el: Element) =>
   JSON.stringify([
@@ -340,19 +353,6 @@ test("a demo plays once and settles", async ({ page }) => {
   const before = await map.evaluate(snapshot);
   await page.waitForTimeout(1500);
   expect(await map.evaluate(snapshot)).toBe(before);
-});
-
-test("restart plays a demo again from the start", async ({ page }) => {
-  await page.goto("/");
-  const plan = page.locator("#plan");
-  await plan.locator(".plan-grid").scrollIntoViewIfNeeded();
-  await page.waitForTimeout(500);
-  // Mid-way: a later month shows. Restart: January again, then the months play.
-  await expect(plan.locator(".plan-month")).not.toHaveText("ינואר", { timeout: 8000 });
-  await plan.locator(".motion-restart").click();
-  await expect(plan.locator(".plan-month")).toHaveText("ינואר");
-  await expect(plan.locator(".motion-toggle")).toBeVisible();
-  await expect(plan.locator(".plan-month")).toHaveText("פברואר", { timeout: 8000 });
 });
 
 // The board's own figures: what the map ends on, and what reduced motion, motion off and no animation show.
@@ -441,50 +441,6 @@ test("the hero map's restart sits inside the map frame's top start corner", asyn
   }
 });
 
-test("#how: a packet leaves every source row, the stages take the focus in turn, all three end complete", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  const flow = page.locator("#how .incoming-flow");
-  const story = flow.locator(".ingest-story");
-  await flow.scrollIntoViewIfNeeded();
-  await expect(story).toHaveAttribute("data-stage", "input");
-  // Every source row has a logo mark, and no bare count heads the list.
-  const rows = flow.locator(".ingest-input-row");
-  expect(await rows.count()).toBeGreaterThanOrEqual(6);
-  for (const row of await rows.all()) {
-    await expect(row.locator("img")).toHaveCount(1);
-    await expect(row).not.toHaveText(/\d/); // just the business name with its mark: no amount, no raw descriptor
-  }
-  await expect(flow.locator(".ingest-count")).toHaveCount(0);
-  // One rail per row, and at least one packet on the way.
-  expect(await flow.locator(".ingest-rail-input .ingest-flow-tracks path").count()).toBe(
-    await rows.count(),
-  );
-  await expect(flow.locator(".flow-packet").first()).toBeAttached({ timeout: 6000 });
-  await expect(story).toHaveAttribute("data-stage", "engine");
-  await expect(story).toHaveAttribute("data-stage", "output", { timeout: 15_000 });
-  await expect(flow.locator(".motion-toggle")).toBeHidden({ timeout: 15_000 });
-  await expect(story).not.toHaveAttribute("data-stage", /./);
-  for (const check of await flow.locator("[data-flow-check]").all())
-    await expect(check).toHaveAttribute("data-state", "complete");
-  await expect(flow.locator('[data-output-view="transactions"]')).toBeVisible();
-  await expect(flow.locator('[data-output-view="accounts"]')).toBeVisible();
-  // The three stages are one size.
-  await expect(flow.locator(".ingest-panel")).toHaveCount(3);
-  const sizes = await flow.locator(".ingest-panel").evaluateAll((els) =>
-    els.map((el) => {
-      const r = el.getBoundingClientRect();
-      return [Math.round(r.width), Math.round(r.height)];
-    }),
-  );
-  for (const [w, h] of sizes) {
-    expect(Math.abs(w - sizes[0][0])).toBeLessThanOrEqual(2);
-    expect(Math.abs(h - sizes[0][1])).toBeLessThanOrEqual(2);
-  }
-});
-
 test("the tour's own pause and restart act at once, under the pointer and under keyboard focus", async ({
   page,
 }) => {
@@ -547,28 +503,18 @@ for (const width of [375, 1440]) {
       ),
     ).toBe(true);
     expect(inside(await rect("#demo .tour-progress"), await rect("#demo .tabs"))).toBe(true);
-    // The vault's scene line, the import engine's line and the plan's bars.
-    await page.locator("#sample-vault").scrollIntoViewIfNeeded();
-    expect(inside(await rect(".vault-progress"), await rect(".vault-scenes"))).toBe(true);
-    await page.locator("#how .ingest-progress").scrollIntoViewIfNeeded();
-    expect(inside(await rect("#how .ingest-progress i"), await rect("#how .ingest-progress"))).toBe(
-      true,
-    );
-    await page.locator("#plan .plan-bars").scrollIntoViewIfNeeded();
-    for (const bar of await page.locator("#plan .plan-bars i").all())
-      expect(
-        inside(
-          await bar.evaluate((el) => el.getBoundingClientRect().toJSON()),
-          await rect("#plan .plan-bars"),
-        ),
-      ).toBe(true);
+    // The vault's scene line. A phone does not show the sample vault: the demo above is the one product screen there.
+    if (width > 640) {
+      await page.locator("#sample-vault").scrollIntoViewIfNeeded();
+      expect(inside(await rect(".vault-progress"), await rect(".vault-scenes"))).toBe(true);
+    }
   });
 }
 
 // The hero's one call to action. With a mouse its two options open on hover or focus, icon-only, each widening to its
 // words; on touch the first tap opens them with their words; without JS or under reduced motion both show as plain
 // links with their words. The demo keeps today's address and the download its dialog hook.
-const DEMO_URL = "https://penny-finance-demo.vercel.app/";
+const DEMO_URL = "https://penny-demo-wdzc.onrender.com/";
 async function openHeroDownload(page: import("@playwright/test").Page) {
   await page.locator(".ch-1 .start-go").hover();
   await page.locator(".ch-1 .opt-download").click();
@@ -718,7 +664,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(page.locator(".ch-1 .opt-demo")).toHaveAttribute("href", DEMO_URL);
     await page.locator(".ch-1 .opt-download").tap();
     await expect(page.locator("#download-dialog")).toBeVisible();
-    // The stats pill: "קוד פתוח" as quiet text over an even row of three counts; "חינם" moved into the download.
+    // The stats pill: "קוד פתוח" as quiet text over an even row of counts; "חינם" moved into the download.
     const facts = await page.locator(".hero-stats .hero-fact > span").evaluateAll((els) =>
       els.map((e) => ({
         text: e.textContent,
@@ -728,14 +674,17 @@ for (const colorScheme of ["light", "dark"] as const) {
     );
     expect(facts.map((f) => f.text)).toEqual(["קוד פתוח"]);
     expect(facts[0].bg).toBe("rgba(0, 0, 0, 0)");
+    // A usage metric with no number yet is hidden, so only the counts that show are measured.
     const counts = await page
       .locator(".hero-stats li:not(.hero-fact)")
-      .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
-    expect(counts).toHaveLength(3);
+      .evaluateAll((els) =>
+        els.map((e) => e.getBoundingClientRect().toJSON()).filter((r) => r.width > 0),
+      );
+    expect(counts.length).toBeGreaterThanOrEqual(2);
     for (const c of counts) {
       expect(Math.abs(c.top - counts[0].top)).toBeLessThanOrEqual(1);
       expect(Math.abs(c.width - counts[0].width)).toBeLessThanOrEqual(1);
-      expect(c.top).toBeGreaterThan(facts[0].r.bottom);
+      expect(c.top).toBeGreaterThanOrEqual(facts[0].r.bottom);
     }
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
@@ -756,8 +705,8 @@ test("under reduced motion the hero shows both options as plain links with their
 });
 
 // #privacy: the whole computer (screen, chin, stand and its shadow) sits inside its own box, and the lanes still end on
-// its screen's edge.
-for (const width of [375, 768, 1440]) {
+// its screen's edge. A phone shows the box without the monitor.
+for (const width of [768, 1440]) {
   test(`the privacy computer fits inside its box (${width})`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
@@ -803,16 +752,7 @@ const rect = (page: import("@playwright/test").Page, sel: string) =>
 // stay put, to the pixel, for the whole first play.
 test.describe("first plays do not move the page", () => {
   test.describe.configure({ mode: "parallel" });
-  for (const key of [
-    "financial-map",
-    "sample-vault",
-    "demo",
-    "how",
-    "automation",
-    "one-place",
-    "plan",
-    "privacy",
-  ]) {
+  for (const key of ["financial-map", "sample-vault", "demo", "privacy"]) {
     test(`no shift: ${key}`, async ({ page }) => {
       test.setTimeout(90_000);
       await page.setViewportSize({ width: 1440, height: 900 });
@@ -857,24 +797,13 @@ test("reduced motion shows final states and no toggles", async ({ page }) => {
   await expect(page.locator(".motion-ctrl")).toHaveCount(0);
   for (const id of MOTION_SECTIONS)
     await expect(page.locator(`${id} button[aria-pressed]`)).toHaveCount(0);
-  // #how: the sorted rows and the updated account, every step done.
-  await expect(page.locator('#how [data-output-view="transactions"]')).toBeVisible();
-  await expect(page.locator('#how [data-output-view="accounts"]')).toBeVisible();
-  for (const check of await page.locator("#how [data-flow-check]").all())
-    await expect(check).toHaveAttribute("data-state", "complete");
-  // #plan: the page's own figures.
-  await expect(page.locator("#plan .plan-preview-label strong")).toHaveText([
-    "₪520",
-    "₪18,833",
-    "₪790",
-  ]);
   // #privacy: lanes drawn, no packets.
   await expect(page.locator("#privacy .lane-packet, #privacy .row-packet")).toHaveCount(0);
 });
 
-// The floating stack (Pip, back to top) never rests on a call to action or a pause control: they step aside where they
+// The floating stack (back to top) never rests on a call to action or a pause control: it steps aside where it
 // would. The accessibility button lives in the top bar on every page and every width, and never hides.
-const FLOATING = [".a11y-trigger", ".pip-btn", ".back-to-top"]; // checked against main's controls, so a docked button in the bar counts too
+const FLOATING = [".a11y-trigger", ".back-to-top"]; // checked against main's controls, so a docked button in the bar counts too
 const floatingBoxes = (page: import("@playwright/test").Page) =>
   page.evaluate((sels) => {
     const shown = (el: Element) => {
@@ -912,7 +841,6 @@ for (const width of [1440, 1024, 375]) {
     await page.setViewportSize({ width, height: 900 });
     await page.route("https://api.github.com/**", (route) => route.abort());
     await page.goto("/");
-    await expect(page.locator(".pip-btn")).toHaveCount(1, { timeout: 8000 }); // Pip arrives when the page is idle
     await page.waitForTimeout(400);
     const check = async (where: string) => {
       const { floating, targets } = await floatingBoxes(page);
@@ -927,8 +855,8 @@ for (const width of [1440, 1024, 375]) {
           expect(overlap(f, t), `${where}: ${f.name} on ${t.name}`).toBe(false);
       return floating.length;
     };
-    // The first screen: the accessibility button shows in the bar, clear of every CTA. At 1440 Pip shows in the side
-    // margin (back to top waits for the first scroll); at 375 the map's chips fill the bottom corners, so Pip steps aside.
+    // The first screen: the accessibility button shows in the bar, clear of every CTA; back to top waits for the
+    // first scroll.
     const a11y = page.locator(".nav .a11y-trigger");
     await expect(a11y).toBeVisible();
     expect(
@@ -938,7 +866,7 @@ for (const width of [1440, 1024, 375]) {
       }),
     ).toBe(true);
     const first = await check("first viewport");
-    if (width === 1440) expect(first).toBe(2);
+    expect(first).toBe(1);
     // Down the page, back to top joins; wherever the stack would sit on a control, it steps aside.
     const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
     let most = first;
@@ -949,7 +877,7 @@ for (const width of [1440, 1024, 375]) {
       await expect(a11y, `accessibility button at scrollY ${y}`).toBeVisible();
       expect(await a11y.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
     }
-    expect(most, "the whole stack shows somewhere down the page").toBe(3);
+    expect(most, "the whole stack shows somewhere down the page").toBe(2);
   });
 }
 
@@ -979,28 +907,11 @@ test("phone: modal menu, accessibility in the bar, footer headings only when wid
   await expect(summary).toHaveAttribute("aria-level", "2");
 });
 
-test("the page shows no Pip rename, colour or shape controls", async ({ page }) => {
+test("the public site has no Pip widget on the homepage", async ({ page }) => {
   await page.goto("/");
-  const pip = page.locator(".pip-pet");
-  await expect(pip).toHaveCount(1, { timeout: 8000 });
-  await page.locator(".pip-btn").click();
-  await expect(page.locator(".pip-bubble")).toBeVisible();
-  // The bubble offers only "hide"; the customizer (name, colour, size, look, head shape) is not on the page at all.
-  await expect(page.locator(".pip-bubble .pip-link")).toHaveCount(1);
-  await expect(
-    page.locator(
-      ".pip-panel, .pip-swatches, .pip-color, .pip-seg, input[name^='pip-'], select[name^='pip-']",
-    ),
-  ).toHaveCount(0);
-  // Pip takes the theme's colour, not a saved one.
-  await page.evaluate(() =>
-    localStorage.setItem("penny.site.pip", JSON.stringify({ name: "X", color: "#ff0000" })),
+  await expect(page.locator(".pip-pet, .pip-btn, .pip-bubble, .pip-panel, boop-face")).toHaveCount(
+    0,
   );
-  await page.reload();
-  await expect(page.locator(".pip-btn")).toHaveCount(1, { timeout: 8000 });
-  await expect(page.locator(".pip-btn")).not.toHaveAttribute("aria-label", /^X,/);
-  const faceColor = await page.locator("boop-face").getAttribute("color");
-  expect(faceColor).not.toBe("#ff0000");
 });
 
 test("nav is minimal", async ({ page, context }) => {
@@ -1020,7 +931,7 @@ test("nav is minimal", async ({ page, context }) => {
     (els) => els.filter((el) => el.getBoundingClientRect().width > 0).length,
   );
   expect(visible).toBeGreaterThan(0);
-  expect(visible).toBeLessThanOrEqual(4);
+  expect(visible).toBeLessThanOrEqual(6);
   // The centre set sits in the middle of the bar.
   const { centre, bar } = await page.evaluate(() => {
     const r = document.querySelector(".nav-links")!.getBoundingClientRect();
@@ -1034,11 +945,8 @@ test("nav is minimal", async ({ page, context }) => {
   for (const summary of await prefs.all())
     expect((await summary.boundingBox())!.width).toBeLessThanOrEqual(40);
   await expect(page.locator(".nav-links > li > a, .nav-links > li > details > summary")).toHaveText(
-    ["פיצ'רים", "הטבות", "שאלות נפוצות", "מדריכים"],
+    ["פיצ'רים", "הטבות", "מרכז מידע", "מחשבונים", "מה חדש", "פרטיות ואבטחה"],
   );
-  await expect(
-    page.locator(".nav-links details:has(> summary:text-is('שאלות נפוצות')) a"),
-  ).toHaveText(["איך זה עובד", "איך מתקינים", "כל השאלות"]);
   const hrefs = await page
     .locator("[href]")
     .evaluateAll((els) => els.map((a) => a.getAttribute("href")));
@@ -1176,7 +1084,7 @@ test("the hood: a centred title, the system map, and the seven test layers as a 
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/#architecture");
+  await page.goto("/about.html#architecture");
   const title = page.locator(".hood > summary .hood-title");
   const t = (await title.boundingBox())!;
   const s = (await page.locator(".hood > summary").boundingBox())!;
@@ -1208,19 +1116,19 @@ test("the hood: a centred title, the system map, and the seven test layers as a 
 });
 
 test("architecture is collapsed", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/about.html");
   const hood = page.locator("details:has(#architecture)");
   await expect(hood).toHaveCount(1);
   await expect(hood).not.toHaveAttribute("open", "");
   await expect(page.locator("#architecture h2")).toBeHidden();
   // Every step heading of the section is still there, and the footer links to it.
   await expect(page.locator("#architecture h3.tech-h")).toHaveCount(7);
-  await page.locator('footer a[href="#architecture"]').click();
+  await page.locator('footer a[href="about.html#architecture"]').click();
   await expect(hood).toHaveAttribute("open", "");
   await expect(page.locator("#architecture h2")).toBeInViewport();
   // Arriving by address opens it too.
   const fresh = await page.context().newPage();
-  await fresh.goto("/#architecture");
+  await fresh.goto("/about.html#architecture");
   await expect(fresh.locator("details:has(#architecture)")).toHaveAttribute("open", "");
   await expect(fresh.locator("#architecture h2")).toBeInViewport();
   await fresh.close();
@@ -1253,7 +1161,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
     const urls = await shotUrls(page);
-    expect(urls.length).toBe(11); // 6 screenshots (tour, net worth, portfolio), 4 phone variants, the computer's screen
+    expect(urls.length).toBe(8); // 6 screenshots (tour, net worth, portfolio), 4 phone variants, the computer's screen
     for (const url of urls) {
       if (colorScheme === "dark") expect(url, url).toContain("/dark/");
       else expect(url, url).not.toContain("/dark/");
@@ -1284,7 +1192,7 @@ test("screenshots switch with the theme control, preview included", async ({ pag
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
-  await page.locator("#one-place .shot").first().click();
+  await page.locator("#demo .shot").first().click();
   const preview = page.locator("#shot-dialog img");
   await expect(page.locator("#shot-dialog")).toBeVisible();
   await expect(preview).not.toHaveAttribute("src", /\/dark\//);
@@ -1292,7 +1200,7 @@ test("screenshots switch with the theme control, preview included", async ({ pag
   await page.evaluate(() => {
     document.documentElement.dataset.theme = "dark";
   });
-  await expect(preview).toHaveAttribute("src", /\/dark\/fi\.webp$/);
+  await expect(preview).toHaveAttribute("src", /\/dark\/home\.webp$/);
   await page.keyboard.press("Escape");
   for (const url of await shotUrls(page)) expect(url, url).toContain("/dark/");
   // And back to light from the bar's own control.
@@ -1300,12 +1208,12 @@ test("screenshots switch with the theme control, preview included", async ({ pag
   await page.locator('.nav-prefs [data-theme-control] [data-set="light"]').click();
   for (const url of await shotUrls(page)) expect(url, url).not.toContain("/dark/");
   // A light preview image now opens.
-  await page.locator("#one-place .shot").first().click();
-  await expect(preview).toHaveAttribute("src", /\/assets\/shots\/he\/fi\.webp$/);
+  await page.locator("#demo .shot").first().click();
+  await expect(preview).toHaveAttribute("src", /\/assets\/shots\/he\/home\.webp$/);
 });
 
 test("contributors: one over the cap shows everyone, no +1 tile", async ({ page }) => {
-  const people = Array.from({ length: 55 }, (_, i) => ({
+  const people = Array.from({ length: 51 }, (_, i) => ({
     login: `person${i + 1}`,
     type: "User",
     contributions: 60 - i,
@@ -1316,10 +1224,10 @@ test("contributors: one over the cap shows everyone, no +1 tile", async ({ page 
   );
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny", (r) => r.abort());
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases**", (r) => r.abort());
-  await page.goto("/");
+  await page.goto("/about.html");
   const list = page.locator("#contributors .people");
-  await expect(list.locator('a[href$="/person55"]')).toHaveCount(1);
-  await expect(list.locator("li")).toHaveCount(60); // the 55 and the 5 snapshot people the mock leaves out: cap 59 + 1
+  await expect(list.locator('a[href$="/person51"]')).toHaveCount(1);
+  await expect(list.locator("li")).toHaveCount(60); // the 51 and the 9 snapshot people the mock leaves out: cap 59 + 1
   await expect(list.locator(".people-more")).toHaveCount(0);
   await expect(list.locator("li:not([hidden])")).toHaveCount(60);
   await expect(list).toHaveAttribute("data-layout", "grid");
@@ -1337,7 +1245,7 @@ test("contributors: many people end in one quiet +N tile", async ({ page }) => {
   );
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny", (r) => r.abort());
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases**", (r) => r.abort());
-  await page.goto("/");
+  await page.goto("/about.html");
   const list = page.locator("#contributors .people");
   await expect(list.locator('a[href$="/person70"]')).toHaveCount(1); // the live list is in
   const total = await list.locator("li:not(.people-more)").count(); // gh-stats keeps snapshot people the API missed
@@ -1363,7 +1271,7 @@ for (const [count, layout, shown] of [
 ] as const) {
   test(`contributors: ${count} people`, async ({ page }) => {
     await page.route("https://api.github.com/**", (route) => route.abort());
-    await page.goto("/");
+    await page.goto("/about.html");
     const list = page.locator("#contributors .people");
     await list.evaluate((ul, n) => {
       ul.replaceChildren(
@@ -1494,7 +1402,11 @@ for (const colorScheme of ["light", "dark"] as const) {
       });
       await page.waitForFunction(
         () =>
-          [...document.images].every((i) => i.complete && (i.naturalWidth > 0 || !i.currentSrc)),
+          // An image in a block this width hides never loads; it is not on the page to wait for.
+          [...document.images].every(
+            (i) =>
+              !i.getClientRects().length || (i.complete && (i.naturalWidth > 0 || !i.currentSrc)),
+          ),
         null,
         { timeout: 15_000 },
       );

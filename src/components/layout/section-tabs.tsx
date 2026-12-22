@@ -3,20 +3,16 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { NAVIGATION_GROUPS } from "./navigation-groups";
+import { NAVIGATION_GROUPS } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 /** Pages that live together under one main area, shown as tabs so each area is one place in the menu. */
-export const SECTIONS = [
+const SECTIONS = [
   [
     { href: "/overview?tab=period", key: "summary" },
     { href: "/overview?tab=ahead", key: "ahead" },
   ],
 ] as const;
-
-/** @unfinished unused since 6a643de (2026-11-21) removed its last caller; kept for the owner to decide */
-export const sectionOf = (pathname: string) =>
-  SECTIONS.find((s) => s.some((x) => pathname.startsWith(x.href.split("?")[0])));
 
 export function SectionTabs() {
   const t = useTranslations("sections");

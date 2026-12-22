@@ -2,11 +2,39 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Copy, MonitorSmartphone, ShieldOff } from "lucide-react";
+import { Copy, MonitorSmartphone, QrCode, ShieldOff } from "lucide-react";
+import qrcode from "qrcode-generator";
 import { toast } from "sonner";
 import type { DeviceSummary } from "@penny/db";
 import { fetchJSON, jsonInit } from "@/lib/api/core";
 import { Button } from "@/components/ui/button";
+
+function PairQr({ url, label }: { url: string; label: string }) {
+  const qr = qrcode(0, "M");
+  qr.addData(url);
+  qr.make();
+  const n = qr.getModuleCount();
+  const cells: string[] = [];
+  for (let r = 0; r < n; r += 1)
+    for (let c = 0; c < n; c += 1) if (qr.isDark(r, c)) cells.push(`M${c + 4},${r + 4}h1v1h-1z`);
+  return (
+    <svg
+      role="img"
+      aria-label={label}
+      viewBox={`0 0 ${n + 8} ${n + 8}`}
+      className="size-36 rounded bg-white p-1"
+      shapeRendering="crispEdges"
+    >
+      <path d={cells.join("")} fill="black" />
+    </svg>
+  );
+}
+
+function dateLocale(locale: string): string {
+  if (locale === "he") return "he-IL";
+  if (locale === "ru") return "ru-RU";
+  return "en-GB";
+}
 
 const PLATFORMS = ["ios", "android", "desktop", "web"] as const;
 type Platform = (typeof PLATFORMS)[number];
@@ -33,7 +61,7 @@ export function SyncDevices({
   const [paired, setPaired] = useState<PairedDevice | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [confirmRevoke, setConfirmRevoke] = useState<string | null>(null);
-  const date = new Intl.DateTimeFormat(locale, {
+  const date = new Intl.DateTimeFormat(dateLocale(locale), {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "Asia/Jerusalem",
@@ -139,6 +167,28 @@ export function SyncDevices({
                 {t("copy")}
               </Button>
             </div>
+            {typeof window !== "undefined" ? (
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <PairQr
+                  url={`${window.location.origin}/v3/pair?token=${encodeURIComponent(paired.token)}`}
+                  label={t("pairQr")}
+                />
+                <div className="min-w-0 space-y-1 text-xs text-muted-foreground">
+                  <p className="flex items-center gap-1 font-medium text-foreground">
+                    <QrCode className="size-4" aria-hidden />
+                    {t("pairLink")}
+                  </p>
+                  <a
+                    href={`/v3/pair?token=${encodeURIComponent(paired.token)}`}
+                    className="block break-all font-mono text-primary hover:underline"
+                    dir="ltr"
+                  >
+                    {`${window.location.origin}/v3/pair?token=${paired.token}`}
+                  </a>
+                  <p>{t("tokenHint")}</p>
+                </div>
+              </div>
+            ) : null}
           </div>
         ) : null}
       </div>

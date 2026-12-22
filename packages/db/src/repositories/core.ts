@@ -367,8 +367,10 @@ export async function listTransactions(
     if (filter.from) add("t.date >= $?", filter.from);
     if (filter.to) add("t.date <= $?", filter.to);
     // A literal search: %, _ and \ in the user's text must not act as LIKE wildcards.
-    if (filter.search)
-      add("t.description ILIKE $? ESCAPE '\\'", `%${filter.search.replace(/[\\%_]/g, "\\$&")}%`);
+    if (filter.search) {
+      const escapedSearch = filter.search.replace(/[\\%_]/g, "\\$&");
+      add("t.description ILIKE $? ESCAPE '\\'", `%${escapedSearch}%`);
+    }
     if (filter.categoryId) add("t.category_id = $?", filter.categoryId);
     if (filter.kind) add("t.kind = $?", filter.kind);
     if (filter.owner) add("t.owner = $?", filter.owner);
@@ -390,6 +392,7 @@ export async function listTransactions(
     const limitParam = `$${pageParams.length}`;
     const offsetParam = `$${pageParams.length + 1}`;
     if (!filter.cursor) pageParams.push(offset);
+    const offsetSql = filter.cursor ? "" : ` OFFSET ${offsetParam}`;
 
     const rows = await tx.all<{
       id: string;
@@ -422,7 +425,7 @@ export async function listTransactions(
          LEFT JOIN categories c ON c.workspace_id = t.workspace_id AND c.id = t.category_id
         WHERE ${pageWhereSql}
         ORDER BY t.date DESC, t.id DESC
-        LIMIT ${limitParam}${filter.cursor ? "" : ` OFFSET ${offsetParam}`}`,
+        LIMIT ${limitParam}${offsetSql}`,
       pageParams,
     );
     const total = await tx.get<{ n: string }>(
@@ -564,6 +567,25 @@ export async function setTransactionReviewed(
     return true;
   });
 }
+/**
+ * Transactions marked `needs_review` that are still live (not deleted, not excluded). The Today
+ * home uses this for the "what needs a decision" card.
+ */
+export async function countTransactionsNeedingReview(
+  client: SqlClient,
+  workspaceId: string,
+): Promise<number> {
+  return inWorkspace(client, workspaceId, async (tx) => {
+    const row = await tx.get<{ n: string }>(
+      `SELECT COUNT(*)::text AS n FROM transactions
+        WHERE workspace_id = $1 AND needs_review = true
+          AND deleted_at IS NULL AND NOT is_excluded`,
+      [workspaceId],
+    );
+    return Number(row?.n ?? 0);
+  });
+}
+
 export interface AccountRow {
   id: number;
   number: string;

@@ -207,3 +207,11 @@ know is refused. Transactional files run under a transaction-scoped advisory loc
 `-- @penny:non-transactional` runs on one pinned connection under a session advisory lock for
 statements such as `CREATE INDEX CONCURRENTLY`; `-- @penny:lock-timeout 250` overrides the lock
 timeout in milliseconds. Readiness reports INVALID indexes for recovery.
+
+### Cross-process limits and metrics
+
+Push subscribe/test limits use the same PostgreSQL token buckets (`rate_limit_buckets`) when a real
+database client is present, sharing state across processes and restarts. `/api/v3/metrics` combines
+process HTTP histograms with database-derived gauges (worker heartbeat age, outbox pending/dead,
+oldest pending age, last verified backup age, pg-boss job counts by queue/state), so worker and API
+processes are observable from one protected endpoint.

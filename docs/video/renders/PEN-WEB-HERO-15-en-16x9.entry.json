@@ -1,0 +1,73 @@
+{
+  "id": "M01",
+  "file": "PEN-WEB-HERO-15",
+  "slug": "penny-in-15",
+  "locale": "en",
+  "aspect": "16:9",
+  "width": 1920,
+  "height": 1080,
+  "fps": 25,
+  "duration": 15,
+  "frames": 375,
+  "title": "Penny in 15 seconds",
+  "role": "website hero loop",
+  "status": "internal-draft-pending-approval",
+  "gates": {
+    "G1": "Script, storyboard and super list approved before capture",
+    "G2": "R2 sign-off against the claims table before any public video",
+    "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+    "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+  },
+  "approvals": {
+    "G1": "pending",
+    "G2": "pending",
+    "G3": "pending",
+    "G4": "pending"
+  },
+  "qualifiers": [
+    "demo-data",
+    "savings-estimate"
+  ],
+  "disclaimer": "Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only.",
+  "demoBadge": true,
+  "audio": null,
+  "video": "PEN-WEB-HERO-15-en-16x9.webm",
+  "mp4": null,
+  "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+  "poster": "PEN-WEB-HERO-15-en-16x9-poster.webp",
+  "captions": {
+    "vtt": "PEN-WEB-HERO-15-en-16x9.en.vtt",
+    "srt": "PEN-WEB-HERO-15-en-16x9.en.srt",
+    "burnedIn": true
+  },
+  "bytes": 2366042,
+  "sha256": "a08d6e70aad7ec277bbc803ad74ea5fbcb54504e5ce7a1803c5d7ec2204584b1",
+  "sources": {
+    "shots": [
+      "home",
+      "budget",
+      "ahead",
+      "optimizations",
+      "pension",
+      "privacy"
+    ],
+    "shotLog": {
+      "appVersion": "3.5.0",
+      "day": "2026-12-21",
+      "demo": true
+    },
+    "links": [
+      "https://penny-demo-wdzc.onrender.com/",
+      "https://github.com/Sergey-Bar/Penny/releases/latest",
+      "https://sergey-bar.github.io/Penny/"
+    ],
+    "scriptText": "Penny All your household money. One picture. Accounts, cards, investments and pension — in one place.\nBudget Spending pace against the plan. A budget per category, not one lump sum.\nWhat's next What's already on its way. Recurring charges and cash flow — before they surprise you.\nOptimizations Money on the table. Pension, insurance and benefits — based on the data you entered.\nPrivacy Your data stays with you. Try the demo or download free. Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only."
+  },
+  "render": {
+    "renderer": "scripts/video/render.mjs",
+    "browser": "playwright-chromium",
+    "encoder": "playwright-ffmpeg-libvpx-vp9",
+    "renderedAt": "2026-12-21T18:39:12.897Z",
+    "elapsedSeconds": 36.9
+  }
+}

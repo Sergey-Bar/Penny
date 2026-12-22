@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated": "2026-12-19",
-  "baselineFiles": 243,
+  "updated": "2026-12-21",
+  "baselineFiles": 241,
   "domains": {
     "recap": {
       "order": 1,
@@ -147,8 +147,15 @@
     },
     "setup-onboarding": {
       "order": 10,
-      "status": "pending",
-      "surfaces": [],
+      "status": "ported",
+      "surfaces": [
+        "packages/db/src/repositories/onboarding.ts",
+        "packages/core/src/onboarding.ts",
+        "packages/core/src/recommended-setup.ts",
+        "src/app/api/v3/setup/status/route.ts",
+        "src/app/api/v3/setup/onboarding/route.ts",
+        "src/app/api/v3/setup/recommended/route.ts"
+      ],
       "files": [
         "src/app/api/setup/ai/route.ts",
         "src/app/api/setup/bank/route.ts",
@@ -164,8 +171,21 @@
     },
     "summary-reports": {
       "order": 11,
-      "status": "pending",
-      "surfaces": [],
+      "status": "ported",
+      "surfaces": [
+        "packages/db/src/repositories/summary-reports.ts",
+        "src/app/api/v3/transactions/route.ts",
+        "src/app/api/v3/transactions/manual/route.ts",
+        "src/app/api/v3/transactions/edit/route.ts",
+        "src/app/api/v3/transactions/cash/route.ts",
+        "src/app/api/v3/transactions/tags/route.ts",
+        "src/app/api/v3/transactions/owners/route.ts",
+        "src/app/api/v3/transactions/kids/route.ts",
+        "src/app/api/v3/transactions/[id]/route.ts",
+        "src/app/api/v3/trash/route.ts",
+        "src/app/api/v3/transactions/summary/route.ts",
+        "src/app/api/v3/transactions/merchants/route.ts"
+      ],
       "files": [
         "src/app/api/cashflow-health/route.ts",
         "src/app/api/categorize/apply/route.ts",
@@ -261,8 +281,20 @@
     },
     "connections": {
       "order": 15,
-      "status": "pending",
-      "surfaces": [],
+      "status": "ported",
+      "surfaces": [
+        "packages/db/src/repositories/connections.ts",
+        "src/app/api/v3/accounts/route.ts",
+        "src/app/api/v3/alerts/route.ts",
+        "src/app/api/v3/markets/watchlist/route.ts",
+        "src/app/api/v3/devices/route.ts",
+        "src/app/api/v3/devices/[id]/route.ts",
+        "src/app/api/v3/push/config/route.ts",
+        "src/app/api/v3/push/subscribe/route.ts",
+        "src/app/api/v3/push/test/route.ts",
+        "src/app/api/v3/sync/conflicts/route.ts",
+        "src/app/api/v3/sync/conflicts/[id]/resolve/route.ts"
+      ],
       "files": [
         "src/app/api/accounts/[id]/route.ts",
         "src/app/api/alerts/route.ts",
@@ -291,8 +323,19 @@
     },
     "import": {
       "order": 16,
-      "status": "pending",
-      "surfaces": [],
+      "status": "ported",
+      "surfaces": [
+        "packages/db/src/repositories/import.ts",
+        "src/app/api/v3/import/batches/route.ts",
+        "src/app/api/v3/import/batch/[id]/route.ts",
+        "src/app/api/v3/import/pending/route.ts",
+        "src/app/api/v3/import/pending/[id]/route.ts",
+        "src/app/api/v3/import/profiles/route.ts",
+        "src/app/api/v3/import/accounts/route.ts",
+        "src/app/api/v3/receipts/[id]/route.ts",
+        "src/app/api/v3/transactions/[id]/receipts/route.ts",
+        "src/app/v3/import/page.tsx"
+      ],
       "files": [
         "src/app/api/import/accounts/route.ts",
         "src/app/api/import/batch/[id]/reclassify/route.ts",
@@ -325,8 +368,13 @@
     },
     "documents": {
       "order": 17,
-      "status": "pending",
-      "surfaces": [],
+      "status": "ported",
+      "surfaces": [
+        "packages/db/src/repositories/documents.ts",
+        "src/app/api/v3/inbox/route.ts",
+        "src/app/api/v3/inbox/[id]/route.ts",
+        "src/app/api/v3/vault/documents/route.ts"
+      ],
       "files": [
         "src/server/documents/apply.ts",
         "src/server/documents/extract.ts",
@@ -336,8 +384,15 @@
     },
     "pension-insurance-investments": {
       "order": 18,
-      "status": "pending",
-      "surfaces": [],
+      "status": "ported",
+      "surfaces": [
+        "packages/db/src/repositories/assets-insurance.ts",
+        "src/app/api/v3/assets/route.ts",
+        "src/app/api/v3/goals/route.ts",
+        "src/app/api/v3/currencies/route.ts",
+        "src/app/api/v3/wealth/route.ts",
+        "src/app/v3/wealth/page.tsx"
+      ],
       "files": [
         "src/app/api/assets/[id]/route.ts",
         "src/app/api/assets/[id]/trades/route.ts",
@@ -364,8 +419,27 @@
     },
     "household": {
       "order": 19,
-      "status": "pending",
-      "surfaces": [],
+      "status": "ported",
+      "surfaces": [
+        "packages/db/src/repositories/household.ts",
+        "src/app/api/v3/profiles/route.ts",
+        "src/app/api/v3/profiles/[id]/route.ts",
+        "src/app/api/v3/household/shares/route.ts",
+        "src/app/api/v3/household/snapshots/route.ts",
+        "src/app/api/v3/household/care-costs/route.ts",
+        "src/app/api/v3/household/care-costs/[id]/route.ts",
+        "src/app/api/v3/household/child-support/route.ts",
+        "src/app/api/v3/household/child-support/[id]/route.ts",
+        "src/app/api/v3/household/child-support/[id]/payments/route.ts",
+        "src/app/api/v3/household/external-payments/route.ts",
+        "src/app/api/v3/household/external-payments/[id]/route.ts",
+        "src/app/api/v3/household/roommates/route.ts",
+        "src/app/api/v3/person-loans/route.ts",
+        "src/app/api/v3/managed/route.ts",
+        "src/app/api/v3/managed/[id]/route.ts",
+        "src/app/api/v3/managed/[id]/report/route.ts",
+        "src/app/api/v3/workspaces/split/route.ts"
+      ],
       "files": [
         "src/app/api/household/shares/route.ts",
         "src/app/api/person-loans/route.ts",
@@ -382,20 +456,40 @@
     },
     "tax-rights": {
       "order": 20,
-      "status": "pending",
-      "surfaces": [],
+      "status": "ported",
+      "surfaces": [
+        "packages/db/src/repositories/tax.ts",
+        "src/server/v3/business.ts",
+        "src/lib/api/v3-business.ts",
+        "src/app/api/v3/business/route.ts",
+        "src/app/api/v3/business/profile/route.ts",
+        "src/app/api/v3/business/vat/route.ts",
+        "src/app/api/v3/business/export/route.ts",
+        "src/app/api/v3/tax/lots/route.ts",
+        "src/app/api/v3/tax/sales/route.ts",
+        "src/app/api/v3/tax/dividends/route.ts",
+        "src/app/api/v3/tax/summary/route.ts",
+        "src/app/v3/business/page.tsx",
+        "src/app/v3/tax/page.tsx"
+      ],
       "files": [
         "src/app/api/business/profile/route.ts",
         "src/app/api/business/route.ts",
-        "src/components/business/business-autopilot.tsx",
         "src/server/business/vat.ts",
         "src/server/tax/center.ts"
       ]
     },
     "ai-mcp": {
       "order": 21,
-      "status": "pending",
-      "surfaces": [],
+      "status": "ported",
+      "surfaces": [
+        "packages/db/src/repositories/ai.ts",
+        "src/app/api/v3/pip/route.ts",
+        "src/app/api/v3/pip/threads/route.ts",
+        "src/app/api/v3/pip/memory/route.ts",
+        "src/app/api/v3/pip/status/route.ts",
+        "src/app/v3/pip/page.tsx"
+      ],
       "files": [
         "src/app/api/ai/ollama/models/route.ts",
         "src/app/api/ai/ollama/pull/route.ts",
@@ -418,8 +512,33 @@
     },
     "platform-support": {
       "order": 22,
-      "status": "pending",
-      "surfaces": [],
+      "status": "ported",
+      "surfaces": [
+        "packages/db/src/repositories/platform.ts",
+        "src/app/api/v3/workspaces/route.ts",
+        "src/app/api/v3/workspaces/[id]/route.ts",
+        "src/app/api/v3/workspaces/split/route.ts",
+        "src/app/api/v3/life/route.ts",
+        "src/app/api/v3/legacy/route.ts",
+        "src/app/api/v3/data/export/route.ts",
+        "src/app/api/v3/data/wipe/route.ts",
+        "src/app/api/v3/data/transactions/route.ts",
+        "src/app/api/v3/health/route.ts",
+        "src/app/api/v3/health/ready/route.ts",
+        "src/app/api/v3/diagnostics/route.ts",
+        "src/app/api/v3/metrics/route.ts",
+        "src/app/api/v3/update/route.ts",
+        "src/app/api/v3/usage/route.ts",
+        "src/app/api/v3/backup/route.ts",
+        "src/app/api/v3/backup/restore/route.ts",
+        "src/app/api/v3/devices/route.ts",
+        "src/app/api/v3/devices/[id]/route.ts",
+        "src/app/api/v3/push/config/route.ts",
+        "src/app/api/v3/push/subscribe/route.ts",
+        "src/app/api/v3/push/test/route.ts",
+        "src/app/api/v3/sync/conflicts/route.ts",
+        "src/app/api/v3/sync/conflicts/[id]/resolve/route.ts"
+      ],
       "files": [
         "src/app/api/access/route.ts",
         "src/app/api/data/export/route.ts",
@@ -441,7 +560,6 @@
         "src/app/api/workspaces/[id]/route.ts",
         "src/app/api/workspaces/route.ts",
         "src/app/page.tsx",
-        "src/lib/api/misc.ts",
         "src/server/audit/audit.ts",
         "src/server/db/rotate-key.ts",
         "src/server/demo/workspace.ts",

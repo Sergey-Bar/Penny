@@ -16,7 +16,6 @@ export function createWorkspace(
   });
 }
 
-/** @unfinished unused since 4447003 (2026-11-14) removed its last caller; kept for the owner to decide */
 export function renameWorkspace(
   id: number,
   name: string,
@@ -29,7 +28,6 @@ export function renameWorkspace(
   });
 }
 
-/** @unfinished unused since 4447003 (2026-11-14) removed its last caller; kept for the owner to decide */
 export function deleteWorkspace(id: number) {
   return fetchJSON<{ success: boolean }>(`/api/workspaces/${id}`, {
     method: "DELETE",

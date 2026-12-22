@@ -6,10 +6,10 @@ const pages = [
     id: "ai",
     slug: "ai-mcp",
     related: ["transactions", "import", "privacy"],
-    docs: ["ai-and-mcp", "pip-assistant", "privacy-and-security"],
+    docs: ["ai-and-mcp", "privacy-and-security"],
     he: {
       h1: "AI אם רוצים, בתנאים שלכם.",
-      desc: "AI לבחירתכם: Ollama מקומי, Claude או OpenAI עם מפתח API, ארבעה סוכני CLI נתמכים או בלי AI בכלל. מסווג תנועות ועונה על שאלות; שרת MCP נפרד וזמין לקריאה בלבד.",
+      desc: "AI לבחירתכם: Ollama מקומי, Claude או OpenAI עם מפתח API, ארבעה סוכני CLI נתמכים או בלי AI בכלל. מסווג תנועות ועונה על שאלות; שרת MCP נפרד קורא כברירת מחדל, וטיוטות שינוי אפשריות רק בהפעלה מפורשת ובאישור.",
       intro:
         "הכול עובד גם בלי AI. כשמפעילים אותו, הוא מסווג את התנועות שהכללים ומילון בתי העסק לא מכירים, ועונה על שאלות על הכסף בשפה רגילה. אתם בוחרים איפה הוא רץ.",
       sections: [
@@ -38,9 +38,10 @@ const pages = [
         },
         {
           h: "שרת MCP לסוכני AI",
-          p: "קלוד, ChatGPT או כל סוכן שתומך ב-MCP יכולים לשאול על הכסף של הבית: לאן הלך החודש, אילו מנויים התייקרו ומה צפוי עד המשכורת.",
+          p: "קלוד, ChatGPT או כל סוכן שתומך ב-MCP יכולים לשאול על הכסף של הבית: לאן הלך החודש, אילו מנויים התייקרו ומה צפוי עד המשכורת. זהו שרת MCP מקומי של Penny; ה-MCP/API הרשמי של RiseUp הוא מקור נתונים נפרד שאליו Penny מתחברת עם Personal Access Token שלכם.",
           list: [
-            "קריאה בלבד: אין כלי שכותב, מסווג, מסנכרן או מוחק",
+            "קריאה כברירת מחדל: אין כלי שמוחק, מזיז כסף או משנה הגדרות; כתיבת טיוטות נדלקת רק במפורש",
+            "כתיבת טיוטות: חמישה סוגי שינוי נשמרים כטיוטה בתיבה ולא מיושמים עד אישור",
             "מקומי: מדבר רק עם האפליקציה שעל המחשב שלכם",
             "לא רואה את קוד הנעילה או את פרטי הכניסה לבנק",
           ],
@@ -66,13 +67,13 @@ const pages = [
         ],
         [
           "סוכן AI יכול לשנות לי נתונים?",
-          "לא דרך ה-MCP. השרת קורא בלבד, ואין בו כלי שמשנה, מסנכרן או מוחק.",
+          "כברירת מחדל לא: השרת קורא בלבד. אם מפעילים בהגדרות את כתיבת MCP, הסוכן יכול ליצור טיוטה (קטגוריה, הוצאה ידנית, כלל, הערה או תגיות) שמופיעה בתיבה, והיא מיושמת רק אחרי אישור. אין מחיקה, אין תנועת כסף ואין גישה לסיסמאות.",
         ],
       ],
     },
     en: {
       h1: "AI if you want it, on your terms.",
-      desc: "AI on your terms in Penny: local Ollama, Claude or OpenAI with your API key, four supported CLI agents, or no AI at all. It sorts transactions and answers questions; the separate MCP server is read-only.",
+      desc: "AI on your terms in Penny: local Ollama, Claude or OpenAI with your API key, four supported CLI agents, or no AI at all. It sorts transactions and answers questions; the separate MCP server reads by default, and change drafts need an explicit opt-in and approval.",
       intro:
         "Everything works without AI. Turn it on and it sorts the transactions your rules and the merchant dictionary don't know, and answers questions about your money in plain language. You choose where it runs.",
       sections: [
@@ -101,9 +102,10 @@ const pages = [
         },
         {
           h: "An MCP server for AI assistants",
-          p: "Claude, ChatGPT or any MCP client can ask about the household's money: where the month went, which subscriptions got more expensive and what is coming up before payday.",
+          p: "Claude, ChatGPT or any MCP client can ask about the household's money: where the month went, which subscriptions got more expensive and what is coming up before payday. This is Penny's local MCP server; RiseUp's official MCP/API is a separate data source Penny connects to with your own Personal Access Token.",
           list: [
-            "Read-only: no tool writes, categorizes, syncs or deletes",
+            "Read-only by default: no tool deletes, moves money or changes settings; draft writes are an explicit opt-in",
+            "Draft writes: five kinds of change become a draft in the Inbox and are never applied without your approval",
             "Local: it talks only to the app on your computer",
             "It never sees the lock PIN or a bank login",
           ],
@@ -129,7 +131,7 @@ const pages = [
         ],
         [
           "Can an AI assistant change my data?",
-          "Not through MCP. The server only reads, and has no tool that changes, syncs or deletes anything.",
+          "Not by default: the server only reads. If you turn on MCP write in Settings, the assistant can create a draft (a category, a manual cash transaction, a rule, a note or tags) that waits in the Inbox and is applied only after you approve it. There is no delete, no money movement and no access to passwords.",
         ],
       ],
     },
@@ -255,9 +257,9 @@ const pages = [
     docs: ["israeli-tools", "tax-and-benefits", "mortgage-and-home"],
     he: {
       h1: "כלים לכסף בישראל, עם המספרים של השנה.",
-      desc: "יותר מ-25 מחשבונים וכלים מודרכים לכסף בישראל: החזר מס ונקודות זיכוי, משכנתא לפי כללי בנק ישראל, פנסיה, זכויות וכסף שנשכח. כל אחד עם השנה שהנתונים שלו תקפים לה.",
+      desc: "36 מחשבונים וכלים מודרכים לכסף בישראל: החזר מס ונקודות זיכוי, משכנתא לפי כללי בנק ישראל, פנסיה, זכויות וכסף שנשכח. כל אחד עם השנה שהנתונים שלו תקפים לה.",
       intro:
-        "יותר מ-25 מחשבונים וכלים מודרכים, מסודרים לפי שלב בחיים. כל אחד מסומן בשנה שהנתונים שלו תקפים לה, כך שיודעים על מה החישוב נשען.",
+        "36 מחשבונים וכלים מודרכים, מסודרים לפי שלב בחיים. כל אחד מסומן בשנה שהנתונים שלו תקפים לה, כך שיודעים על מה החישוב נשען.",
       sections: [
         {
           h: "מחשבונים לפי שלב בחיים",
@@ -327,9 +329,9 @@ const pages = [
     },
     en: {
       h1: "Israeli money tools, with this year's numbers.",
-      desc: "More than 25 calculators and guided tools for money in Israel: tax refund and credit points, mortgage under Bank of Israel rules, pension, benefits and forgotten money. Each marked with the year its figures are valid for.",
+      desc: "36 calculators and guided tools for money in Israel: tax refund and credit points, mortgage under Bank of Israel rules, pension, benefits and forgotten money. Each marked with the year its figures are valid for.",
       intro:
-        "More than 25 calculators and guided tools, ordered by life stage. Each is marked with the year its figures are valid for, so you know what the calculation rests on.",
+        "36 calculators and guided tools, ordered by life stage. Each is marked with the year its figures are valid for, so you know what the calculation rests on.",
       sections: [
         {
           h: "Calculators by life stage",
@@ -409,7 +411,7 @@ const pages = [
     docs: ["household-and-profiles", "splitting-and-business", "settings"],
     he: {
       h1: "משק בית אחד, ולכל אחד המסך שלו.",
-      desc: "פרופילים לכל בני הבית על אותו משק בית, התחשבנות עם אנשים, חלק עסקי ודוח עסקי, סיכום חודשי, מאמן בשם פיפ ותפריט נגישות שנשמר לכל פרופיל.",
+      desc: "פרופילים לכל בני הבית על אותו משק בית, התחשבנות עם אנשים, חלק עסקי ודוח עסקי, סיכום חודשי ותפריט נגישות שנשמר לכל פרופיל.",
       intro:
         "כסף של בית הוא של כמה אנשים. כולם רואים את אותם חשבונות ואותו תקציב, וכל אחד מסדר לעצמו את המסך כמו שנוח לו.",
       sections: [
@@ -432,7 +434,6 @@ const pages = [
             "סיכום חודשי, והמסע שלכם עם הרגעים הגדולים של הבית",
             "סקירות מודרכות בחמישה סבבים קצרים",
             "בדיקת רווחה כלכלית",
-            "פיפ, המאמן של הבית: התראות, תובנות ועצות לפי סדר חשיבות",
           ],
           shot: "assets/shots/recap",
           alt: "סיכום תקופה: החודש במשפט אחד, כמה נשאר בצד וכמה יצא",
@@ -462,15 +463,12 @@ const pages = [
           "אני עצמאי. אפשר להפריד הוצאות עסק?",
           "מסמנים אחוז עסקי בתנועה. הסכום המלא נשאר בתזרים, הדוחות האישיים מציגים את החלק של הבית, והדוח העסקי את השאר. זו לא תוכנת הנהלת חשבונות.",
         ],
-        [
-          "מי זה פיפ?",
-          "מלווה קטן שמצב הרוח שלו משתנה לפי מצב הכסף של הבית, והוא גם המאמן: התראות, תובנות ועצות במקום אחד.",
-        ],
+        ["אפשר לייצא את הדוח העסקי?", "כן, ל-CSV."],
       ],
     },
     en: {
       h1: "One household, and everyone gets their own screen.",
-      desc: "Profiles for everyone at home in the same household, splitting expenses with others, a business share and report, a monthly recap, a coach called Pip, and an accessibility menu saved per profile.",
+      desc: "Profiles for everyone at home in the same household, splitting expenses with others, a business share and report, a monthly recap, and an accessibility menu saved per profile.",
       intro:
         "A household's money belongs to several people. Everyone sees the same accounts and the same budget, and each person arranges their own screen the way that suits them.",
       sections: [
@@ -493,7 +491,6 @@ const pages = [
             "A monthly recap, and your journey with the household's big moments",
             "Guided reviews in five short rounds",
             "A well-being check",
-            "Pip, the household coach: alerts, insights and ranked advice",
           ],
           shot: "assets/shots/recap",
           alt: "Period recap: the month in one sentence, what was set aside and what went out",
@@ -523,10 +520,7 @@ const pages = [
           "I'm self-employed. Can I separate business expenses?",
           "Mark a business percentage on the transaction. The full amount stays in the cash flow, personal reports show the household's share, and the business report shows the rest. Penny is not bookkeeping software.",
         ],
-        [
-          "Who is Pip?",
-          "A small companion whose mood follows the household's finances, and also the coach: alerts, insights and advice in one place.",
-        ],
+        ["Can I export the business report?", "Yes, to CSV."],
       ],
     },
   },

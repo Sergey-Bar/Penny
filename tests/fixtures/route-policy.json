@@ -37,7 +37,34 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/accounts/[id]": {
+    "methods": [
+      "PATCH"
+    ],
+    "roles": {
+      "PATCH": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/activity": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/aggregators": {
     "methods": [
       "GET"
     ],
@@ -83,6 +110,31 @@
     "roles": {
       "POST": [
         "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/alerts": {
+    "methods": [
+      "GET",
+      "POST",
+      "DELETE"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ],
+      "DELETE": [
+        "admin",
+        "editor"
       ]
     },
     "workspaceScoped": true,
@@ -275,6 +327,27 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/budgets/members": {
+    "methods": [
+      "GET",
+      "POST",
+      "DELETE"
+    ],
+    "roles": {
+      "GET": [
+        "admin"
+      ],
+      "POST": [
+        "admin"
+      ],
+      "DELETE": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/budgets/moves": {
     "methods": [
       "GET",
@@ -404,6 +477,31 @@
       "GET": [
         "admin",
         "viewer",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/calendar": {
+    "methods": [
+      "GET",
+      "POST",
+      "DELETE"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ],
+      "DELETE": [
+        "admin",
         "editor"
       ]
     },
@@ -665,44 +763,6 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/alerts": {
-    "methods": [
-      "GET",
-      "POST",
-      "DELETE"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "viewer",
-        "editor"
-      ],
-      "POST": [
-        "admin",
-        "editor"
-      ],
-      "DELETE": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/aggregators": {
-    "methods": [
-      "GET"
-    ],
-    "roles": {
-      "GET": [
-        "admin"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
   "/api/device-tokens": {
     "methods": [
       "GET",
@@ -724,19 +784,6 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/e2e/reset": {
-    "methods": [
-      "POST"
-    ],
-    "roles": {
-      "POST": [
-        "admin"
-      ]
-    },
-    "workspaceScoped": false,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
   "/api/diagnostics": {
     "methods": [
       "GET"
@@ -747,6 +794,19 @@
       ]
     },
     "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/e2e/reset": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": false,
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
@@ -864,6 +924,162 @@
       "GET": [
         "admin",
         "viewer",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/household/care-costs": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/household/care-costs/[id]": {
+    "methods": [
+      "DELETE"
+    ],
+    "roles": {
+      "DELETE": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/household/child-support": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/household/child-support/[id]": {
+    "methods": [
+      "DELETE"
+    ],
+    "roles": {
+      "DELETE": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/household/child-support/[id]/payments": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/household/external-payments": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/household/external-payments/[id]": {
+    "methods": [
+      "DELETE"
+    ],
+    "roles": {
+      "DELETE": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/household/shares": {
+    "methods": [
+      "GET",
+      "PUT"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "PUT": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/household/snapshots": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
         "editor"
       ]
     },
@@ -1057,6 +1273,20 @@
     "bodyLimitBytes": 16777216,
     "rateLimit": null
   },
+  "/api/import/inbox": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 16777216,
+    "rateLimit": null
+  },
   "/api/import/parse": {
     "methods": [
       "POST"
@@ -1230,6 +1460,46 @@
     "bodyLimitBytes": 16777216,
     "rateLimit": null
   },
+  "/api/inbox": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/inbox/[id]": {
+    "methods": [
+      "GET",
+      "PATCH",
+      "DELETE"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "PATCH": [
+        "admin",
+        "editor"
+      ],
+      "DELETE": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/insights": {
     "methods": [
       "GET"
@@ -1350,61 +1620,6 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/budgets/members": {
-    "methods": [
-      "GET",
-      "POST",
-      "DELETE"
-    ],
-    "roles": {
-      "GET": [
-        "admin"
-      ],
-      "POST": [
-        "admin"
-      ],
-      "DELETE": [
-        "admin"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/integrations/email": {
-    "methods": [
-      "GET",
-      "POST",
-      "DELETE"
-    ],
-    "roles": {
-      "GET": [
-        "admin"
-      ],
-      "POST": [
-        "admin"
-      ],
-      "DELETE": [
-        "admin"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/integrations/email/poll": {
-    "methods": [
-      "POST"
-    ],
-    "roles": {
-      "POST": [
-        "admin"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
   "/api/integrations/[id]": {
     "methods": [
       "GET",
@@ -1439,6 +1654,40 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null,
     "requestBodyContentType": "multipart/form-data"
+  },
+  "/api/integrations/email": {
+    "methods": [
+      "GET",
+      "POST",
+      "DELETE"
+    ],
+    "roles": {
+      "GET": [
+        "admin"
+      ],
+      "POST": [
+        "admin"
+      ],
+      "DELETE": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/integrations/email/poll": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
   },
   "/api/lan": {
     "methods": [
@@ -1779,6 +2028,26 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/payees": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/pension": {
     "methods": [
       "GET",
@@ -1817,36 +2086,6 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/person-loans": {
-    "methods": [
-      "GET",
-      "POST",
-      "PATCH",
-      "DELETE"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "viewer",
-        "editor"
-      ],
-      "POST": [
-        "admin",
-        "editor"
-      ],
-      "PATCH": [
-        "admin",
-        "editor"
-      ],
-      "DELETE": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
   "/api/periodic": {
     "methods": [
       "GET",
@@ -1865,6 +2104,36 @@
         "editor"
       ],
       "PUT": [
+        "admin",
+        "editor"
+      ],
+      "DELETE": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/person-loans": {
+    "methods": [
+      "GET",
+      "POST",
+      "PATCH",
+      "DELETE"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ],
+      "PATCH": [
         "admin",
         "editor"
       ],
@@ -2213,26 +2482,6 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/payees": {
-    "methods": [
-      "GET",
-      "POST"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "viewer",
-        "editor"
-      ],
-      "POST": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
   "/api/preferences": {
     "methods": [
       "GET",
@@ -2336,136 +2585,6 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/vault": {
-    "methods": [
-      "GET",
-      "POST"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "viewer",
-        "editor"
-      ],
-      "POST": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 42991616,
-    "rateLimit": null
-  },
-  "/api/vault/[id]": {
-    "methods": [
-      "GET",
-      "DELETE"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "viewer",
-        "editor"
-      ],
-      "DELETE": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/reports/net-worth-drivers": {
-    "methods": [
-      "GET"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "viewer",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/tax/summary": {
-    "methods": [
-      "GET"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "viewer",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/tax/lots": {
-    "methods": [
-      "GET",
-      "POST"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "viewer",
-        "editor"
-      ],
-      "POST": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/tax/sales": {
-    "methods": [
-      "GET",
-      "POST"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "viewer",
-        "editor"
-      ],
-      "POST": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/tax/dividends": {
-    "methods": [
-      "GET",
-      "POST"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "viewer",
-        "editor"
-      ],
-      "POST": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
   "/api/reconciliation": {
     "methods": [
       "GET",
@@ -2539,6 +2658,21 @@
       ],
       "DELETE": [
         "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/reports/net-worth-drivers": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
       ]
     },
     "workspaceScoped": true,
@@ -2796,85 +2930,6 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/import/inbox": {
-    "methods": [
-      "POST"
-    ],
-    "roles": {
-      "POST": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 16777216,
-    "rateLimit": null
-  },
-  "/api/inbox": {
-    "methods": [
-      "GET"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "viewer",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/inbox/[id]": {
-    "methods": [
-      "GET",
-      "PATCH",
-      "DELETE"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "viewer",
-        "editor"
-      ],
-      "PATCH": [
-        "admin",
-        "editor"
-      ],
-      "DELETE": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/calendar": {
-    "methods": [
-      "GET",
-      "POST",
-      "DELETE"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "viewer",
-        "editor"
-      ],
-      "POST": [
-        "admin",
-        "editor"
-      ],
-      "DELETE": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
   "/api/suggestions": {
     "methods": [
       "GET",
@@ -2956,7 +3011,67 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/today": {
+  "/api/tax/dividends": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/tax/lots": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/tax/sales": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/tax/summary": {
     "methods": [
       "GET"
     ],
@@ -2996,19 +3111,14 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/trash": {
+  "/api/today": {
     "methods": [
-      "GET",
-      "POST"
+      "GET"
     ],
     "roles": {
       "GET": [
         "admin",
         "viewer",
-        "editor"
-      ],
-      "POST": [
-        "admin",
         "editor"
       ]
     },
@@ -3368,6 +3478,26 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/trash": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/update": {
     "methods": [
       "GET",
@@ -3417,269 +3547,44 @@
     "bodyLimitBytes": 1024,
     "rateLimit": null
   },
-  "/api/wellbeing": {
+  "/api/v3/accounts": {
     "methods": [
       "GET",
       "POST"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "viewer",
-        "editor"
-      ],
-      "POST": [
-        "admin"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/workspaces": {
-    "methods": [
-      "GET",
-      "POST"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "viewer",
-        "editor"
-      ],
-      "POST": [
-        "admin"
-      ]
-    },
-    "workspaceScoped": false,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/workspaces/split": {
-    "methods": [
-      "POST"
-    ],
-    "roles": {
-      "POST": [
-        "admin"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/workspaces/[id]": {
-    "methods": [
-      "PATCH",
-      "DELETE"
-    ],
-    "roles": {
-      "PATCH": [
-        "admin"
-      ],
-      "DELETE": [
-        "admin"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/accounts/[id]": {
-    "methods": [
-      "PATCH"
-    ],
-    "roles": {
-      "PATCH": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/household/snapshots": {
-    "methods": [
-      "GET",
-      "POST"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "viewer",
-        "editor"
-      ],
-      "POST": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/household/shares": {
-    "methods": [
-      "GET",
-      "PUT"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "viewer",
-        "editor"
-      ],
-      "PUT": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/household/external-payments": {
-    "methods": [
-      "GET",
-      "POST"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "viewer",
-        "editor"
-      ],
-      "POST": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/household/external-payments/[id]": {
-    "methods": [
-      "DELETE"
-    ],
-    "roles": {
-      "DELETE": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/household/child-support": {
-    "methods": [
-      "GET",
-      "POST"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "viewer",
-        "editor"
-      ],
-      "POST": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/household/child-support/[id]": {
-    "methods": [
-      "DELETE"
-    ],
-    "roles": {
-      "DELETE": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/household/child-support/[id]/payments": {
-    "methods": [
-      "POST"
-    ],
-    "roles": {
-      "POST": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/household/care-costs": {
-    "methods": [
-      "GET",
-      "POST"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "viewer",
-        "editor"
-      ],
-      "POST": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/household/care-costs/[id]": {
-    "methods": [
-      "DELETE"
-    ],
-    "roles": {
-      "DELETE": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/v3/push/config": {
-    "methods": [
-      "GET"
     ],
     "roles": {
       "GET": [
         "admin",
         "editor",
         "viewer"
+      ],
+      "POST": [
+        "admin",
+        "editor"
       ]
     },
-    "workspaceScoped": false,
+    "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/v3/push/subscribe": {
+  "/api/v3/alerts": {
     "methods": [
+      "GET",
       "POST",
       "DELETE"
     ],
     "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
       "POST": [
+        "admin",
         "editor"
       ],
       "DELETE": [
+        "admin",
         "editor"
       ]
     },
@@ -3687,7 +3592,38 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/v3/push/test": {
+  "/api/v3/assets": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/backup": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin"
+      ],
+      "POST": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/backup/restore": {
     "methods": [
       "POST"
     ],
@@ -3700,41 +3636,47 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/v3/health": {
+  "/api/v3/business": {
     "methods": [
       "GET"
     ],
     "roles": {
       "GET": [
         "admin",
-        "editor",
-        "viewer"
-      ]
-    },
-    "workspaceScoped": false,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/v3/sync/conflicts": {
-    "methods": [
-      "GET"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "editor",
-        "viewer"
+        "viewer",
+        "editor"
       ]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/v3/sync/conflicts/[id]/resolve": {
+  "/api/v3/business/export": {
     "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/business/profile": {
+    "methods": [
+      "GET",
       "POST"
     ],
     "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
       "POST": [
         "admin",
         "editor"
@@ -3744,45 +3686,15 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/v3/today": {
+  "/api/v3/business/vat": {
     "methods": [
       "GET"
     ],
     "roles": {
       "GET": [
         "admin",
-        "editor",
-        "viewer"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/v3/transactions/summary": {
-    "methods": [
-      "GET"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "editor",
-        "viewer"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/v3/transactions/merchants": {
-    "methods": [
-      "GET"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "editor",
-        "viewer"
+        "viewer",
+        "editor"
       ]
     },
     "workspaceScoped": true,
@@ -3857,13 +3769,49 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/v3/diagnostics": {
+  "/api/v3/credit-scores": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/credit-scores/[id]": {
+    "methods": [
+      "DELETE"
+    ],
+    "roles": {
+      "DELETE": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/currencies": {
     "methods": [
       "GET"
     ],
     "roles": {
       "GET": [
-        "admin"
+        "admin",
+        "editor",
+        "viewer"
       ]
     },
     "workspaceScoped": true,
@@ -3876,6 +3824,19 @@
     ],
     "roles": {
       "GET": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/data/transactions": {
+    "methods": [
+      "DELETE"
+    ],
+    "roles": {
+      "DELETE": [
         "admin"
       ]
     },
@@ -3926,7 +3887,20 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/v3/transactions": {
+  "/api/v3/diagnostics": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/excluded-merchants": {
     "methods": [
       "GET"
     ],
@@ -3941,7 +3915,21 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/v3/transactions/[id]/category": {
+  "/api/v3/excluded-merchants/[id]": {
+    "methods": [
+      "DELETE"
+    ],
+    "roles": {
+      "DELETE": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/goals": {
     "methods": [
       "POST"
     ],
@@ -3955,35 +3943,7 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/v3/transactions/[id]/exclude": {
-    "methods": [
-      "POST"
-    ],
-    "roles": {
-      "POST": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/v3/transactions/[id]/approve": {
-    "methods": [
-      "POST"
-    ],
-    "roles": {
-      "POST": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/v3/plan": {
+  "/api/v3/health": {
     "methods": [
       "GET"
     ],
@@ -3994,11 +3954,11 @@
         "viewer"
       ]
     },
-    "workspaceScoped": true,
+    "workspaceScoped": false,
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/v3/wealth": {
+  "/api/v3/health/ready": {
     "methods": [
       "GET"
     ],
@@ -4009,22 +3969,7 @@
         "viewer"
       ]
     },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/v3/obligations": {
-    "methods": [
-      "GET"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "editor",
-        "viewer"
-      ]
-    },
-    "workspaceScoped": true,
+    "workspaceScoped": false,
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
@@ -4043,22 +3988,7 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/v3/pip": {
-    "methods": [
-      "GET"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "editor",
-        "viewer"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/v3/accounts": {
+  "/api/v3/household/care-costs": {
     "methods": [
       "GET",
       "POST"
@@ -4066,8 +3996,8 @@
     "roles": {
       "GET": [
         "admin",
-        "editor",
-        "viewer"
+        "viewer",
+        "editor"
       ],
       "POST": [
         "admin",
@@ -4078,22 +4008,118 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/v3/recap": {
+  "/api/v3/household/care-costs/[id]": {
     "methods": [
-      "GET"
+      "DELETE"
     ],
     "roles": {
-      "GET": [
+      "DELETE": [
         "admin",
-        "editor",
-        "viewer"
+        "editor"
       ]
     },
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/v3/preferences": {
+  "/api/v3/household/child-support": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/household/child-support/[id]": {
+    "methods": [
+      "DELETE"
+    ],
+    "roles": {
+      "DELETE": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/household/child-support/[id]/payments": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/household/external-payments": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/household/external-payments/[id]": {
+    "methods": [
+      "DELETE"
+    ],
+    "roles": {
+      "DELETE": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/household/roommates": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/household/shares": {
     "methods": [
       "GET",
       "PUT"
@@ -4101,8 +4127,8 @@
     "roles": {
       "GET": [
         "admin",
-        "editor",
-        "viewer"
+        "viewer",
+        "editor"
       ],
       "PUT": [
         "admin",
@@ -4113,7 +4139,355 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/v3/pivot": {
+  "/api/v3/household/snapshots": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/import/accounts": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/import/batch/[id]": {
+    "methods": [
+      "GET",
+      "DELETE"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "editor"
+      ],
+      "DELETE": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/import/batches": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/import/pending": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/import/pending/[id]": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/import/profiles": {
+    "methods": [
+      "GET",
+      "PUT"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "PUT": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/inbox": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/inbox/[id]": {
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "PATCH": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/insurance": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/legacy": {
+    "methods": [
+      "GET",
+      "PUT"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "PUT": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/life": {
+    "methods": [
+      "GET",
+      "PUT"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "PUT": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/managed": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/managed/[id]": {
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "PATCH": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/managed/[id]/report": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/markets/watchlist": {
+    "methods": [
+      "GET",
+      "POST",
+      "DELETE"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ],
+      "DELETE": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/mcp/drafts": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/mcp/drafts/[id]": {
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "PATCH": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/metrics": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": false,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/obligations": {
     "methods": [
       "GET"
     ],
@@ -4143,75 +4517,6 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/v3/reports/net-worth-drivers": {
-    "methods": [
-      "GET"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "editor",
-        "viewer"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/v3/wellbeing": {
-    "methods": [
-      "GET",
-      "POST"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "editor",
-        "viewer"
-      ],
-      "POST": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/v3/trackers/spend": {
-    "methods": [
-      "GET"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "editor",
-        "viewer"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/v3/settings": {
-    "methods": [
-      "GET",
-      "PUT"
-    ],
-    "roles": {
-      "GET": [
-        "admin",
-        "editor",
-        "viewer"
-      ],
-      "PUT": [
-        "admin"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
   "/api/v3/payees": {
     "methods": [
       "GET",
@@ -4232,7 +4537,37 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/v3/currencies": {
+  "/api/v3/person-loans": {
+    "methods": [
+      "GET",
+      "POST",
+      "PATCH",
+      "DELETE"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ],
+      "PATCH": [
+        "admin",
+        "editor"
+      ],
+      "DELETE": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/pip": {
     "methods": [
       "GET"
     ],
@@ -4241,6 +4576,164 @@
         "admin",
         "editor",
         "viewer"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/pip/memory": {
+    "methods": [
+      "GET",
+      "POST",
+      "DELETE"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ],
+      "DELETE": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/pip/status": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/pip/threads": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/pip/threads/[id]": {
+    "methods": [
+      "GET",
+      "DELETE"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "DELETE": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/pip/threads/[id]/feedback": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/pip/threads/[id]/messages": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/pivot": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "editor",
+        "viewer"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/plan": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "editor",
+        "viewer"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/plan/budget": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin",
+        "editor"
       ]
     },
     "workspaceScoped": true,
@@ -4294,6 +4787,183 @@
       "POST": [
         "admin",
         "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/planning/inputs": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/planning/overrides": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/preferences": {
+    "methods": [
+      "GET",
+      "PUT"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "editor",
+        "viewer"
+      ],
+      "PUT": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/profiles": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/profiles/[id]": {
+    "methods": [
+      "PATCH",
+      "DELETE"
+    ],
+    "roles": {
+      "PATCH": [
+        "admin",
+        "editor"
+      ],
+      "DELETE": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/push/config": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "editor",
+        "viewer"
+      ]
+    },
+    "workspaceScoped": false,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/push/subscribe": {
+    "methods": [
+      "POST",
+      "DELETE"
+    ],
+    "roles": {
+      "POST": [
+        "editor"
+      ],
+      "DELETE": [
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/push/test": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/recap": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "editor",
+        "viewer"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/receipts/[id]": {
+    "methods": [
+      "DELETE"
+    ],
+    "roles": {
+      "DELETE": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/reports/net-worth-drivers": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "editor",
+        "viewer"
       ]
     },
     "workspaceScoped": true,
@@ -4362,7 +5032,95 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/v3/excluded-merchants": {
+  "/api/v3/settings": {
+    "methods": [
+      "GET",
+      "PUT"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "editor",
+        "viewer"
+      ],
+      "PUT": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/setup/onboarding": {
+    "methods": [
+      "GET",
+      "PUT"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "PUT": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/setup/recommended": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/setup/status": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/shares": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/sync/conflicts": {
     "methods": [
       "GET"
     ],
@@ -4377,11 +5135,156 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/v3/excluded-merchants/[id]": {
+  "/api/v3/sync/conflicts/[id]/resolve": {
     "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/tax/dividends": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/tax/lots": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/tax/sales": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/tax/summary": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/today": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "editor",
+        "viewer"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/trackers/spend": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "editor",
+        "viewer"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/transactions": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "editor",
+        "viewer"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/transactions/[id]": {
+    "methods": [
+      "GET",
+      "PATCH",
       "DELETE"
     ],
     "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "PATCH": [
+        "admin",
+        "editor"
+      ],
       "DELETE": [
         "admin",
         "editor"
@@ -4391,12 +5294,133 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
+  "/api/v3/transactions/[id]/approve": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/transactions/[id]/category": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/transactions/[id]/exclude": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/transactions/[id]/receipts": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/transactions/cash": {
+    "methods": [
+      "GET",
+      "POST",
+      "DELETE"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ],
+      "DELETE": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/transactions/edit": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/transactions/kids": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
   "/api/v3/transactions/manual": {
     "methods": [
+      "DELETE",
+      "PATCH",
       "POST"
     ],
     "roles": {
       "POST": [
+        "admin",
+        "editor"
+      ],
+      "PATCH": [
+        "admin",
+        "editor"
+      ],
+      "DELETE": [
         "admin",
         "editor"
       ]
@@ -4405,49 +5429,7 @@
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/v3/goals": {
-    "methods": [
-      "POST"
-    ],
-    "roles": {
-      "POST": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/v3/assets": {
-    "methods": [
-      "POST"
-    ],
-    "roles": {
-      "POST": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/v3/plan/budget": {
-    "methods": [
-      "POST"
-    ],
-    "roles": {
-      "POST": [
-        "admin",
-        "editor"
-      ]
-    },
-    "workspaceScoped": true,
-    "bodyLimitBytes": 1048576,
-    "rateLimit": null
-  },
-  "/api/v3/health/ready": {
+  "/api/v3/transactions/merchants": {
     "methods": [
       "GET"
     ],
@@ -4458,20 +5440,429 @@
         "viewer"
       ]
     },
-    "workspaceScoped": false,
+    "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   },
-  "/api/v3/metrics": {
+  "/api/v3/transactions/owners": {
+    "methods": [
+      "GET",
+      "PUT"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "PUT": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/transactions/summary": {
     "methods": [
       "GET"
     ],
     "roles": {
       "GET": [
+        "admin",
+        "editor",
+        "viewer"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/transactions/tags": {
+    "methods": [
+      "GET",
+      "PATCH",
+      "DELETE"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "PATCH": [
+        "admin",
+        "editor"
+      ],
+      "DELETE": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/trash": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/update": {
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "editor",
+        "viewer"
+      ],
+      "PATCH": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/usage": {
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "editor",
+        "viewer"
+      ],
+      "PATCH": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/vault/documents": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/wealth": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "editor",
+        "viewer"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/wellbeing": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "editor",
+        "viewer"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/workspaces": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/workspaces/[id]": {
+    "methods": [
+      "GET",
+      "PATCH",
+      "DELETE"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "PATCH": [
+        "admin"
+      ],
+      "DELETE": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/workspaces/split": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/vault": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 42991616,
+    "rateLimit": null
+  },
+  "/api/vault/[id]": {
+    "methods": [
+      "GET",
+      "DELETE"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "DELETE": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/wellbeing": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/workspaces": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
         "admin"
       ]
     },
     "workspaceScoped": false,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/workspaces/[id]": {
+    "methods": [
+      "PATCH",
+      "DELETE"
+    ],
+    "roles": {
+      "PATCH": [
+        "admin"
+      ],
+      "DELETE": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/workspaces/split": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/setup/ai": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/setup/bank": {
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ],
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/setup/bank/test": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/documents/status": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "admin",
+        "viewer",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/documents/[id]/apply": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/documents/[id]/match": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin",
+        "editor"
+      ]
+    },
+    "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
     "rateLimit": null
   }

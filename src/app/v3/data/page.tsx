@@ -2,36 +2,52 @@ import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { previewWorkspaceWipe, wipeWorkspaceData } from "@penny/db";
 import { Button } from "@/components/ui/button";
-import { headers } from "next/headers";
-import { pageWorkspaceId } from "@/server/v3/page-workspace";
+import { V3DataBackupCard } from "@/components/v3/data-backup-card";
+import { pageAccess } from "@/server/v3/page-workspace";
 import { requireV3Database, v3Database } from "@/server/v3/db";
 import { dumpPostgres } from "@/server/v3/pg-dump";
-import { accessEnabled, currentUser } from "@/server/lib/user-access";
+import { isLockEnabled } from "@/server/lib/app-lock";
+import { lockReauth } from "@/server/lib/lock-reauth";
 
 async function wipeAction(formData: FormData) {
   "use server";
-  // Server actions post to this page, outside the proxy's /api member rules: check here.
-  const user = currentUser(
-    new Request("http://localhost", { headers: new Headers(await headers()) }),
-  );
-  if (accessEnabled() && !user?.isAdmin) redirect("/v3/data?error=forbidden");
+  // Server actions post to this page outside the proxy's /api member rules: check the role here.
+  const access = await pageAccess();
+  if (access.role !== "admin") redirect("/v3/data");
+  const refused = await lockReauth(formData.get("secret"));
+  if (refused) {
+    const body = (await refused.json().catch(() => ({}))) as { error?: string };
+    redirect(
+      `/v3/data?error=lock_${body.error === "wait" ? "wait" : body.error === "wrong" ? "wrong" : "failed"}`,
+    );
+  }
   const outcome = await wipeWorkspaceData(
     requireV3Database(),
-    await pageWorkspaceId(),
+    access.workspaceId,
     { confirm: formData.get("confirm") },
     { beforeDelete: () => dumpPostgres("before-wipe") },
   );
   if (outcome.kind === "blocked") redirect("/v3/data?error=confirm");
-  redirect("/v3/data");
+  redirect("/v3/data?done=wipe");
+}
+
+function errorKey(error: string): string {
+  if (error === "confirm") return "confirmError";
+  if (error === "lock_wrong") return "lockErrorWrong";
+  if (error === "lock_wait") return "lockErrorWait";
+  if (error.startsWith("lock_")) return "lockErrorFailed";
+  if (error === "forbidden") return "forbiddenError";
+  return "confirmError";
 }
 
 export default async function V3DataPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; done?: string }>;
 }) {
   const t = await getTranslations("v3Data");
   const db = v3Database();
+  const params = await searchParams;
   if (!db) {
     return (
       <div className="space-y-2">
@@ -42,9 +58,22 @@ export default async function V3DataPage({
       </div>
     );
   }
-  const workspaceId = await pageWorkspaceId();
+  const access = await pageAccess();
+  if (access.role !== "admin") {
+    return (
+      <div
+        className="mx-auto max-w-2xl space-y-3 rounded-2xl border border-border bg-card p-6"
+        role="alert"
+      >
+        <p className="text-xs font-semibold uppercase tracking-wide text-primary">{t("title")}</p>
+        <h1 className="text-2xl font-semibold tracking-tight">{t("forbiddenTitle")}</h1>
+        <p className="text-sm text-muted-foreground">{t("forbiddenHint")}</p>
+      </div>
+    );
+  }
+  const workspaceId = access.workspaceId;
   const preview = await previewWorkspaceWipe(db, workspaceId);
-  const params = await searchParams;
+  const lockEnabled = isLockEnabled();
 
   return (
     <div className="space-y-6">
@@ -54,10 +83,23 @@ export default async function V3DataPage({
       </div>
 
       {params.error ? (
-        <p className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {t(params.error === "forbidden" ? "forbiddenError" : "confirmError")}
+        <p
+          role="alert"
+          className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+        >
+          {t(errorKey(params.error))}
         </p>
       ) : null}
+      {params.done === "wipe" ? (
+        <p
+          role="status"
+          className="rounded-xl border border-status-on-track/40 bg-status-on-track/10 px-3 py-2 text-sm"
+        >
+          {t("wipeSuccess")}
+        </p>
+      ) : null}
+
+      <V3DataBackupCard workspaceId={workspaceId} lockEnabled={lockEnabled} />
 
       <section className="rounded-2xl border border-border bg-card p-4">
         <h2 className="text-lg font-semibold">{t("exportTitle")}</h2>
@@ -65,7 +107,7 @@ export default async function V3DataPage({
         <a
           href="/api/v3/data/export"
           download
-          className="inline-flex items-center rounded-xl border border-border bg-background px-3 py-2 text-sm font-medium hover:bg-hover"
+          className="inline-flex min-h-11 items-center rounded-xl border border-border bg-background px-3 py-2 text-sm font-medium hover:bg-hover"
         >
           {t("export")}
         </a>
@@ -77,7 +119,7 @@ export default async function V3DataPage({
         <a
           href="/api/v3/diagnostics"
           download
-          className="inline-flex items-center rounded-xl border border-border bg-background px-3 py-2 text-sm font-medium hover:bg-hover"
+          className="inline-flex min-h-11 items-center rounded-xl border border-border bg-background px-3 py-2 text-sm font-medium hover:bg-hover"
         >
           {t("diagnosticsDownload")}
         </a>
@@ -101,9 +143,20 @@ export default async function V3DataPage({
               name="confirm"
               required
               autoComplete="off"
-              className="w-48 rounded-xl border border-input bg-background px-3 py-2"
+              className="h-11 w-48 rounded-xl border border-input bg-background px-3 py-2"
             />
           </label>
+          {lockEnabled ? (
+            <label className="grid gap-1 text-sm">
+              <span className="text-muted-foreground">{t("lockPassphrase")}</span>
+              <input
+                name="secret"
+                type="password"
+                autoComplete="current-password"
+                className="h-11 w-56 rounded-xl border border-input bg-background px-3 py-2"
+              />
+            </label>
+          ) : null}
           <p className="max-w-3xl text-xs text-muted-foreground">{t("confirmHint")}</p>
           <Button type="submit" variant="destructive">
             {t("wipeButton")}

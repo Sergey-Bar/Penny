@@ -49,6 +49,7 @@ export {
 } from "./migrate";
 export { bootstrapAppRole, enableAppRole, type BootstrapOptions } from "./bootstrap";
 export {
+  countTransactionsNeedingReview,
   createAccount,
   createAsset,
   createBudget,
@@ -172,8 +173,10 @@ export { getBaseCurrency, getCurrencyUsage, type CurrencyUsage } from "./reposit
 export {
   getAppSettings,
   getProfileName,
+  saveAiProviderConfig,
   SettingsError,
   updateAppSettings,
+  type AiProviderConfig,
   type AppSettingsRecord,
   type CategorizationMode,
   type SettingsPatch,
@@ -324,21 +327,37 @@ export {
   accessEnabledInPostgres,
   addWorkspaceMember,
   authenticatePlatformUser,
+  checkPlatformPassword,
   cleanupExpiredSessions,
+  consumePlatformTwoFactorChallenge,
   consumeTwoFactorChallengeRow,
   createPlatformSession,
   createPlatformUser,
   currentPlatformUser,
   defaultPlatformWorkspace,
+  disablePlatformTwoFactor,
+  enablePlatformTwoFactor,
+  getPlatformUserForAdminChange,
   hashPassword,
+  listPlatformAccessAudit,
+  listPlatformMembers,
+  listPlatformUsers,
   platformMembershipRole,
+  platformTwoFactorStatus,
+  recordAccessAudit,
   removeWorkspaceMember,
   revokeAllPlatformSessions,
   revokePlatformSession,
+  setPlatformMembership,
+  setupPlatformTwoFactor,
   USER_COOKIE,
   verifyPassword,
+  verifyPlatformSecondFactor,
   type AuthenticationResult,
   type MembershipRole,
+  type PlatformChallengeOutcome,
+  type PlatformTwoFactorSetup,
+  type PlatformTwoFactorStatus,
   type PlatformUser,
   type SessionMeta,
   type VerifiedSession,
@@ -421,3 +440,71 @@ export {
   type RestoreDrillResult,
   type VerifyBackupResult,
 } from "./ops/backup";
+
+export {
+  counterFor,
+  generateRecoveryCodes,
+  generateTotpSecret,
+  hashRecoveryCode,
+  normalizeRecoveryCode,
+  otpauthUrl,
+  packTotpSecret,
+  totpCode,
+  unpackTotpSecret,
+  verifyTotp,
+} from "./auth/totp";
+
+export {
+  createTaxDividend,
+  createTaxLot,
+  getBusinessProfile,
+  getBusinessReport,
+  isBusinessModeOn,
+  listBusinessDocuments,
+  listTaxDividends,
+  listTaxLots,
+  listTaxSales,
+  listVatDeductibleCategories,
+  parseBusinessProfile,
+  sellTaxLots,
+  setBusinessMode,
+  setBusinessProfile,
+  taxSummary,
+  type BusinessCategory,
+  type BusinessDocument,
+  type BusinessMerchant,
+  type BusinessMode,
+  type BusinessMonth,
+  type BusinessProfile,
+  type BusinessReport,
+  type BusinessRow,
+  type TaxDividend,
+  type TaxDividendInput,
+  type TaxLot,
+  type TaxLotInput,
+  type TaxSale,
+  type TaxSaleInput,
+  type TaxSummary,
+  type VatFrequency,
+} from "./repositories/tax";
+
+export {
+  getPlanningInputs,
+  parsePlanningOverrides,
+  sanitizeOverrides,
+  savePlanningOverrides,
+  type PlanningInputs,
+  type PlanningOverrides,
+  type PlanningSource,
+  type PlanningValues,
+} from "./repositories/planning-inputs";
+
+export * from "./repositories/household";
+export * from "./repositories/assets-insurance";
+export * from "./repositories/summary-reports";
+export * from "./repositories/connections";
+export * from "./repositories/import";
+export * from "./repositories/ai";
+export * from "./repositories/documents";
+export * from "./repositories/onboarding";
+export * from "./repositories/platform";

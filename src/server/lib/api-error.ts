@@ -273,8 +273,7 @@ export function handle<A extends unknown[]>(
  * The request body as JSON, or a 400 the client can word (`bad_json`) instead of a 500.
  * Like Request.json() the result is untyped unless the caller names T; callers validate it.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- mirrors Request.json(), which returns any
-export async function readJson<T = any>(request: Request): Promise<T> {
+export async function readJson<T = unknown>(request: Request): Promise<T> {
   try {
     return (await request.json()) as T;
   } catch {

@@ -11,7 +11,9 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/Sergey-Bar/Penny/ci.yml?branch=main&style=flat-square&label=tests)](https://github.com/Sergey-Bar/Penny/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 
-[**הורדה**](https://github.com/Sergey-Bar/Penny/releases/latest) · [לנסות בדפדפן](https://penny-finance-demo.vercel.app) · [אתר](https://sergey-bar.github.io/Penny/) · [English README](README.en.md)
+[**הורדה**](https://github.com/Sergey-Bar/Penny/releases/latest) · [לנסות בדפדפן](https://penny-demo-wdzc.onrender.com) · [אתר](https://sergey-bar.github.io/Penny/) · [English README](README.en.md)
+
+**קהילה:** [טלגרם](https://t.me/+BVmk9Ai6pwUxNGRk) · [דיסקורד](https://discord.gg/uazs6VBD8)
 
 ![מסך הבית של Penny עם משק בית לדוגמה](website/demo/he/home.webp)
 
@@ -36,7 +38,7 @@ Penny היא אפליקציית ניהול כספים למשקי בית בישר
 | **מוצאת כסף שהולך לאיבוד** | דמי ניהול גבוהים, ביטוח כפול, עמלות בנק והחזר מס שאולי מגיע לכם, בסכום שנתי אחד. |
 | **מעדכנת בטלגרם** | סיכום שלוש פעמים בשבוע, הוצאות חדשות ותזכורת לפני חיובים. |
 
-בנוסף: יותר מ-25 מחשבונים (משכנתא, נקודות זיכוי, שכירות מול קנייה), כרטיס הטבות עם התאמות מקומיות ושקיפות מלאה, פרופילים לבני הבית, גישה מהטלפון ברשת הביתית וחיבור לסוכני AI. הרשימה המלאה ב[אתר](https://sergey-bar.github.io/Penny/features.html) וב-[docs/features.md](docs/features.md).
+בנוסף: 36 מחשבונים (משכנתא, נקודות זיכוי, שכירות מול קנייה), כרטיס הטבות עם התאמות מקומיות ושקיפות מלאה, פרופילים לבני הבית, גישה מהטלפון ברשת הביתית וחיבור לסוכני AI. הרשימה המלאה ב[אתר](https://sergey-bar.github.io/Penny/features.html) וב-[docs/features.md](docs/features.md).
 
 <div align="center">
 
@@ -54,9 +56,9 @@ Penny היא אפליקציית ניהול כספים למשקי בית בישר
 2. מחברים בנק או כרטיס אשראי, או גוררים קובץ שהורדתם מהבנק.
 3. זהו. מכאן התנועות מתעדכנות כל יום.
 
-ב-Windows האפליקציה מתעדכנת לבד. מתקין ה-Windows אינו חתום, ולכן Windows עשוי להזהיר בהפעלה הראשונה. ההוראות לכך ב-[docs/install.md](docs/install.md).
+ב-Windows האפליקציה מתעדכנת לבד. מתקין ה-Windows אינו חתום, ולכן Windows עשוי להזהיר בהפעלה הראשונה. ההוראות ואיך בודקים את `SHA256SUMS.txt` ב-[docs/install.md](docs/install.md).
 
-**רוצים קודם להתרשם?** [הדמו בדפדפן](https://penny-finance-demo.vercel.app) מראה משק בית בדוי, בלי להתקין כלום. אותו דבר על המחשב שלכם: `npm run demo`.
+**רוצים קודם להתרשם?** [הדמו בדפדפן](https://penny-demo-wdzc.onrender.com) מראה משק בית בדוי, בלי להתקין כלום. אותו דבר על המחשב שלכם: `npm run demo`.
 
 <details>
 <summary><b>התקנה עם Docker (Windows, Mac, לינוקס)</b></summary>
@@ -162,7 +164,7 @@ npm run dev      # http://127.0.0.1:3000
 | [כל היכולות](docs/features.md) | הרשימה המלאה |
 | [אבטחה ופרטיות](docs/security.md) | מה נשמר, מה יוצא החוצה ואיך זה מוגן |
 | [גרסת v3 ושחזור](docs/v3/final-release.md) | היקף PostgreSQL/PWA, שערים, שדרוג, rollback ופריטים חיצוניים פתוחים |
-| [חיבור סוכן AI](docs/mcp.md) | שרת MCP לקריאה בלבד |
+| [חיבור סוכן AI](docs/mcp.md) | שרת MCP שקורא כברירת מחדל ומאפשר טיוטות באישור |
 | [בדיקות](docs/testing.md) | איך הפרויקט נבדק |
 
 ## תרומה לפרויקט

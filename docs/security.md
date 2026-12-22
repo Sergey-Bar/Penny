@@ -235,12 +235,15 @@ Each bank scrape runs in a separate Node process (`src/server/scrapers/isolate.t
   a process-tree kill on timeout or overflow, so a hung or runaway Chromium cannot hold the server;
 - writes one marked JSON line; other library stdout is ignored.
 
-`PENNY_SCRAPER_ISOLATION=on` is the default and falls back in-process with a one-time warning if the
-runtime cannot start the worker; `required` fails closed; `off` runs in-process. Node 22.7 or newer
-is required for transform-types. The container/OS sandbox is still the outer boundary: a compromised
-scraper can read the provider response and the data volume path, but not the app's other secrets.
-Evidence: `tests/scraper-isolation.test.ts` (success, failure, crash, timeout, output cap and a real
-worker import probe).
+`PENNY_SCRAPER_ISOLATION=on` (bank) and `PENNY_PENSION_ISOLATION=on` (pension, falling back to the
+shared setting) are the defaults and fall back in-process with a one-time warning if the runtime
+cannot start the worker; `required` fails closed; `off` runs in-process. Pension OTP codes and
+session cookies cross a parent bridge and the child never imports the database module. Node 22.7
+or newer is required for transform-types. The container/OS sandbox is still the outer boundary: a
+compromised scraper can read the provider response and the data volume path, but not the app's
+other secrets.
+Evidence: `tests/scraper-isolation.test.ts` and `tests/pension-isolation.test.ts` (success,
+failure, crash, timeout, output cap, bridge and real worker probes).
 
 ## 8c. Email ingestion
 

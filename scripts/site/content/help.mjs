@@ -99,6 +99,19 @@ const help = {
         ],
       },
       {
+        id: "community",
+        h: "קהילה",
+        p: "מקום משותף למשתמשים ולמפתחים לשאול, להציע רעיונות ולדבר על Penny.",
+        links: [
+          [
+            "https://t.me/+BVmk9Ai6pwUxNGRk",
+            "קבוצת טלגרם",
+            "קבוצת המשתמשים והמפתחים של Penny בטלגרם.",
+          ],
+          ["https://discord.gg/uazs6VBD8", "שרת דיסקורד", "שרת הקהילה של Penny בדיסקורד."],
+        ],
+      },
+      {
         id: "docs",
         h: "מסמכים מפורטים",
         p: "המסמכים המלאים נמצאים בגיטהאב, באנגלית.",
@@ -116,7 +129,7 @@ const help = {
           [
             `${DOCS}/mcp.md`,
             "חיבור סוכן AI ב-MCP",
-            "איך נותנים לסוכן AI לקרוא את המספרים של הבית, בקריאה בלבד.",
+            "איך נותנים לסוכן AI לקרוא את המספרים של הבית, ומה מאפשרות טיוטות הכתיבה.",
           ],
           [`${DOCS}/security.md`, "סקירת האבטחה", "מה מוגן, איך, ומה נשאר באחריותכם."],
           [
@@ -156,7 +169,7 @@ const help = {
             "איך תורמים",
             "הקמת סביבת פיתוח, כללי הקוד ואיך פותחים בקשת מיזוג.",
           ],
-          ["./#contributors", "התורמים לפרויקט", "האנשים שהפרויקט קיים בזכותם."],
+          ["about.html#contributors", "התורמים לפרויקט", "האנשים שהפרויקט קיים בזכותם."],
         ],
       },
     ],
@@ -261,6 +274,23 @@ const help = {
         ],
       },
       {
+        id: "community",
+        h: "Community",
+        p: "A shared place for users and developers to ask questions, share ideas and talk about Penny.",
+        links: [
+          [
+            "https://t.me/+BVmk9Ai6pwUxNGRk",
+            "Telegram group",
+            "The Penny users and developers group on Telegram.",
+          ],
+          [
+            "https://discord.gg/uazs6VBD8",
+            "Discord server",
+            "The Penny community server on Discord.",
+          ],
+        ],
+      },
+      {
         id: "docs",
         h: "Detailed docs",
         p: "The full documents are on GitHub.",
@@ -278,7 +308,7 @@ const help = {
           [
             `${DOCS}/mcp.md`,
             "Connect an AI agent (MCP)",
-            "How to let an AI agent read the household's numbers, read-only.",
+            "How to let an AI agent read the household's numbers, and what the optional draft tools do.",
           ],
           [
             `${DOCS}/security.md`,
@@ -326,7 +356,11 @@ const help = {
             "How to contribute",
             "Setting up a dev environment, the coding conventions and how to open a pull request.",
           ],
-          ["./#contributors", "Project contributors", "The people who make Penny possible."],
+          [
+            "about.html#contributors",
+            "Project contributors",
+            "The people who make Penny possible.",
+          ],
         ],
       },
     ],

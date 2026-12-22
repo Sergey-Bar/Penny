@@ -1,5 +1,5 @@
 // Shared by the API (validation) and the /profiles UI (pickers).
-import { PET_COLORS, PET_SKINS } from "./pet";
+import { PET_SKINS } from "./pet";
 import { AVATAR_GALLERY } from "./avatar-gallery";
 // The app's own blues and a few calm companions; no violet since the palette changed.
 export const AVATAR_COLORS = [
@@ -34,26 +34,6 @@ export function avatarColorFor(id: number, saved: string | null | undefined): st
   return retired >= 0 ? AVATAR_COLORS[retired % AVATAR_COLORS.length] : saved;
 }
 
-/** @unfinished unused since 4447003 (2026-11-14) removed its last caller; kept for the owner to decide */
-export const AVATAR_EMOJIS = [
-  "🙂",
-  "😎",
-  "🦊",
-  "🐼",
-  "🐱",
-  "🐶",
-  "🦁",
-  "🐸",
-  "🌻",
-  "🌙",
-  "⭐",
-  "🚀",
-  "🎧",
-  "🏠",
-  "💼",
-  "🎨",
-] as const;
-
 /** Illustrated avatars, stored in avatarEmoji as "@<id>" so no schema change is needed. */
 export const AVATAR_ART = AVATAR_GALLERY.map((item) => item.id) as readonly string[];
 export type AvatarArtId = string;
@@ -79,16 +59,6 @@ export interface ProfilePip {
   skin: string;
   name: string;
 }
-
-/**
- * A stable starting Pip for a profile that has none yet.
- * @unfinished unused since a0a45cf (2026-11-21) removed its last caller; kept for the owner to decide
- */
-export const defaultPip = (id: number): ProfilePip => ({
-  color: PET_COLORS[Math.abs(id - 1) % PET_COLORS.length],
-  skin: "",
-  name: "",
-});
 
 /** null when it isn't a Pip (stored JSON is read through this too). */
 export function parsePip(raw: unknown): ProfilePip | null {

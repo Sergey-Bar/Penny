@@ -14,9 +14,9 @@
 <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");try{if(document.querySelector&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.WebGLRenderingContext&&!/[?&]no3d\b/.test(location.search))d.classList.add("reveal-pending")}catch(e){}})()</script>
 <script src="../lang.js?v=2"></script>
-<link rel="stylesheet" href="../assets/site.bundle.css?v=e00d6e3c">
-<link rel="stylesheet" href="../assets/site.features.css?v=8d410a15">
-<link rel="stylesheet" href="../assets/site.guides.css?v=1bfab1ee">
+<link rel="stylesheet" href="../assets/site.bundle.css?v=e69a661c">
+<link rel="stylesheet" href="../assets/site.features.css?v=276023bf">
+<link rel="stylesheet" href="../assets/site.guides.css?v=95fe871f">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/ru/help.html">
 <meta property="og:type" content="website">
@@ -71,7 +71,7 @@
       </ul>
       <a class="menu-download" href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">Скачать</a>
       <ul class="menu-more">
-        <li><a href="./#how">Как это работает</a></li>
+        <li><a href="docs-how-penny-works.html">Как это работает</a></li>
         <li><a href="./#privacy">Конфиденциальность</a></li>
         <li><a href="compare.html">Сравнить</a></li>
         <li><a href="install.html">Установить</a></li>
@@ -96,6 +96,7 @@
     <a href="#start">Начало работы</a>
     <a href="#quick">Первое, что нужно сделать</a>
     <a href="#trouble">Что-то не работает</a>
+    <a href="#community">Сообщество</a>
     <a href="#docs">Подробная документация</a>
     <a href="#updates">Обновления проекта</a>
     <a href="#security">Безопасность и вклад</a>
@@ -158,6 +159,19 @@
     </div>
   </section>
 
+  <section class="gx-group" id="community">
+    <div class="wrap">
+      <div class="gx-group-head">
+        <h2>Сообщество</h2>
+        <p>Общее место для пользователей и разработчиков: задавать вопросы, делиться идеями и говорить о Penny.</p>
+      </div>
+      <div class="feat-grid gx-cards">
+        <a class="feat" href="https://t.me/+BVmk9Ai6pwUxNGRk"><h3>Группа в Telegram</h3><p>Группа пользователей и разработчиков Penny в Telegram.</p></a>
+        <a class="feat" href="https://discord.gg/uazs6VBD8"><h3>Сервер в Discord</h3><p>Сервер сообщества Penny в Discord.</p></a>
+      </div>
+    </div>
+  </section>
+
   <section class="gx-group" id="docs">
     <div class="wrap">
       <div class="gx-group-head">
@@ -167,7 +181,7 @@
       <div class="feat-grid gx-cards">
         <a class="feat" href="https://github.com/Sergey-Bar/Penny/blob/main/docs/features.md"><h3>Подробно о каждой возможности</h3><p>Что в приложении, кому оно подходит и какие учреждения поддерживаются.</p></a>
         <a class="feat" href="https://github.com/Sergey-Bar/Penny/blob/main/docs/importing.md"><h3>Импорт файлов</h3><p>Файлы выписок, папка импорта, смарт-лист и пенсионный отчет.</p></a>
-        <a class="feat" href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md"><h3>Подключите AI-агент (MCP)</h3><p>Как позволить ИИ-агенту читать номера домохозяйств, только для чтения.</p></a>
+        <a class="feat" href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md"><h3>Подключите AI-агент (MCP)</h3><p>Как позволить ИИ-агенту читать номера домохозяйств и что делают дополнительные инструменты составления проектов.</p></a>
         <a class="feat" href="https://github.com/Sergey-Bar/Penny/blob/main/docs/security.md"><h3>Проверка безопасности</h3><p>Что защищается, как и за что остается ваша ответственность.</p></a>
         <a class="feat" href="https://github.com/Sergey-Bar/Penny/blob/main/docs/pension-report.md"><h3>Форма пенсионного отчета</h3><p>Файл JSON, который вы импортируете из отчета вашего агента, поле за полем.</p></a>
         <a class="feat" href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md"><h3>Полное руководство по установке</h3><p>Каждый вариант установки, служебные команды и место хранения ваших данных.</p></a>
@@ -198,7 +212,7 @@
       <div class="feat-grid gx-cards">
         <a class="feat" href="https://github.com/Sergey-Bar/Penny/blob/main/SECURITY.md"><h3>Сообщить о проблеме безопасности</h3><p>Политика безопасности и способы ответственного раскрытия информации.</p></a>
         <a class="feat" href="https://github.com/Sergey-Bar/Penny/blob/main/CONTRIBUTING.md"><h3>Как внести свой вклад</h3><p>Настройка среды разработки, соглашения по кодированию и способ открытия запроса на включение.</p></a>
-        <a class="feat" href="./#contributors"><h3>Участники проекта</h3><p>Люди, которые делают Penny возможным.</p></a>
+        <a class="feat" href="about.html#contributors"><h3>Участники проекта</h3><p>Люди, которые делают Penny возможным.</p></a>
       </div>
     </div>
   </section>
@@ -223,15 +237,15 @@
     <div class="foot-brand"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><span></span><span></span></span>Penny</a><p>Полная финансовая картина вашего дома и бизнеса в одном месте. Открытый исходный код под лицензией MIT.</p><a href="../en/help.html" hreflang="en" lang="en">English</a></div>
     <nav class="foot-cols" aria-label="Нижний колонтитул">
       <details class="foot-col" open><summary role="heading" aria-level="2">Возможности</summary><ul><li><a href="feature-bank-sync.html">Синхронизация банка и карты</a></li><li><a href="feature-import-files.html">Файлы и импорт</a></li><li><a href="feature-budgeting.html">Бюджеты и трекеры</a></li><li><a href="feature-pension-savings.html">Пенсия и сбережения</a></li><li><a href="feature-telegram-bot.html">Telegram-бот</a></li><li><a href="feature-privacy-security.html">Конфиденциальность и безопасность</a></li><li><a href="features.html">Все функции</a></li></ul></details>
-      <details class="foot-col" open><summary role="heading" aria-level="2">Продукт</summary><ul><li><a href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">Скачать и установить</a></li><li><a href="calculators.html">Калькуляторы</a></li><li><a href="./#how">Как это работает</a></li><li><a href="compare.html#limits">Чего еще не хватает</a></li><li><a href="faq.html">Часто задаваемые вопросы</a></li></ul></details>
-      <details class="foot-col" open><summary role="heading" aria-level="2">Ресурсы</summary><ul><li><a href="guides.html">Путеводители</a></li><li><a href="docs.html">База знаний</a></li><li><a href="help.html">Помощь и ресурсы</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">Открытый исходный код</a></li><li><a href="./#contributors">Авторы</a></li><li><a href="./#architecture">Под капотом</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">Релизы и изменения</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">Полное руководство по установке</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">Подключите AI-агент (MCP)</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">Сообщить о проблеме</a></li></ul></details>
+      <details class="foot-col" open><summary role="heading" aria-level="2">Продукт</summary><ul><li><a href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">Скачать и установить</a></li><li><a href="calculators.html">Калькуляторы</a></li><li><a href="docs-how-penny-works.html">Как это работает</a></li><li><a href="compare.html#limits">Чего еще не хватает</a></li><li><a href="faq.html">Часто задаваемые вопросы</a></li></ul></details>
+      <details class="foot-col" open><summary role="heading" aria-level="2">Ресурсы</summary><ul><li><a href="guides.html">Путеводители</a></li><li><a href="docs.html">База знаний</a></li><li><a href="help.html">Помощь и ресурсы</a></li><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny">Открытый исходный код</a></li><li><a href="about.html#contributors">Авторы</a></li><li><a href="about.html#architecture">Под капотом</a></li><li><a href="https://github.com/Sergey-Bar/Penny/releases">Релизы и изменения</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/install.md">Полное руководство по установке</a></li><li><a href="https://github.com/Sergey-Bar/Penny/blob/main/docs/mcp.md">Подключите AI-агент (MCP)</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">Сообщить о проблеме</a></li></ul></details>
       <details class="foot-col" open><summary role="heading" aria-level="2">Доверие и право</summary><ul><li><a href="trust.html">Центр доверия</a></li><li><a href="privacy.html">Конфиденциальность</a></li><li><a href="cookies.html">Файлы cookie</a></li><li><a href="terms.html">Условия</a></li><li><a href="disclaimer.html">Юридический статус</a></li><li><a href="risk.html">Риск</a></li><li><a href="security.html">Безопасность</a></li><li><a href="privacy-security.html">Конфиденциальность и безопасность</a></li><li><a href="accessibility.html">Доступность</a></li><li><a href="privacy-rights.html#choices">Права на конфиденциальность</a></li><li><a href="subprocessors.html">Субпроцессоры</a></li></ul></details><details class="foot-col" open><summary role="heading" aria-level="2">Проект</summary><ul><li><a href="verify.html">Подтвердить загрузку</a></li><li><a href="whats-new.html">Что нового</a></li><li><a href="roadmap.html">Дорожная карта</a></li><li><a href="about.html">О проекте</a></li><li><a href="contact.html">Контакты</a></li><li><a href="licenses.html">Лицензии</a></li></ul></details>
     </nav>
     <nav class="foot-compare" aria-labelledby="foot-compare-title"><h2 id="foot-compare-title">Сравнить</h2><ul><li><a href="compare-riseup.html">RiseUp</a></li><li><a href="compare-shavve.html">Shavve</a></li><li><a href="compare-moneytor.html">Moneytor</a></li><li><a href="compare-bank-app.html">Приложение банка</a></li><li><a href="compare-excel.html">Excel</a></li><li><a href="compare.html">Все сравнения</a></li></ul></nav>
     <div class="foot-bar">
       <p class="foot-legal">© 2026 Penny · Открытый исходный код по лицензии MIT</p>
       <p class="disclaimer">Не финансовый совет. Penny — это программное обеспечение, которое вы запускаете самостоятельно, а не лицензированная служба финансовой информации.</p>
-      <ul class="foot-contact"><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">Вопросы и отчеты об ошибках</a></li></ul>
+      <ul class="foot-contact"><li><a href="https://github.com/Sergey-Bar/Penny">GitHub</a></li><li><a href="https://github.com/Sergey-Bar/Penny/issues">Вопросы и отчеты об ошибках</a></li><li><a href="https://t.me/+BVmk9Ai6pwUxNGRk" target="_blank" rel="noopener noreferrer">Сообщество в Telegram</a></li><li><a href="https://discord.gg/uazs6VBD8" target="_blank" rel="noopener noreferrer">Сообщество в Discord</a></li></ul>
     </div>
   </div>
 </footer>

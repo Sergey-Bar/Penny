@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:10,000
+Penny installs on your computer — Windows, macOS or Linux. Here are the steps from download to home screen.
+
+2
+00:00:10,000 --> 00:00:25,000
+Download from the official GitHub releases page. Pick the file for your computer, and if unsure, read the install guide.
+
+3
+00:00:25,000 --> 00:00:40,000
+Windows may show a warning because the installer is unsigned. Check that the file came from Penny's official page. Do not disable antivirus.
+
+4
+00:00:40,000 --> 00:00:50,000
+After opening, pick a profile. Each household member has their own profile on the same computer.
+
+5
+00:00:50,000 --> 00:01:05,000
+Your data is stored on your computer, with no cloud account. You can export an encrypted backup and restore it.
+
+6
+00:01:05,000 --> 00:01:15,000
+Connect a source or import a file — your choice. Connections are in beta, and you see a preview before saving. File import always stays available.
+Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only.

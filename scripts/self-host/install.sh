@@ -19,6 +19,7 @@ DRY_RUN=0
 SKIP_DOCKER=0
 SKIP_TAILSCALE=0
 ALLOW_UNENCRYPTED=0
+BACKEND="v2"
 PORT=41234
 
 usage() {
@@ -32,6 +33,8 @@ Usage: sudo bash scripts/self-host/install.sh [options]
                             Allowed Tailscale logins (required for proxy mode)
   --backup-remote <rclone:path>
                             rclone destination for daily encrypted backup copies
+  --backend <v2|v3>         Runtime flavor: v2 (SQLite, default) or v3 (PostgreSQL compose)
+  --v3                      Shorthand for --backend v3
   --dry-run                 Run every check, then print the plan without changing anything
   --skip-docker             Do not install Docker
   --skip-tailscale          Do not install or start Tailscale
@@ -71,6 +74,8 @@ while [ $# -gt 0 ]; do
     --host) HOST="${2:?--host needs a name}"; shift 2 ;;
     --users) USERS="${2:?--users needs a list}"; shift 2 ;;
     --backup-remote) BACKUP_REMOTE="${2:?--backup-remote needs a destination}"; shift 2 ;;
+    --backend) BACKEND="${2:?--backend needs v2 or v3}"; shift 2 ;;
+    --v3) BACKEND="v3"; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     --skip-docker) SKIP_DOCKER=1; shift ;;
     --skip-tailscale) SKIP_TAILSCALE=1; shift ;;
@@ -79,6 +84,10 @@ while [ $# -gt 0 ]; do
     *) die "Unknown option: $1 (use --help)" ;;
   esac
 done
+case "$BACKEND" in
+  v2 | v3) ;;
+  *) die "Unsupported backend '$BACKEND'. Use v2 or v3." ;;
+esac
 
 [ "$(id -u)" -eq 0 ] || die "Run this script with sudo."
 [ -r /etc/os-release ] || die "Unsupported system: /etc/os-release is missing."
@@ -167,6 +176,7 @@ case "$VERSION" in v[0-9]*) ;; *) die "Install a release tag such as v1.2.0, not
 note "Plan"
 echo "  directory : $PENNY_DIR"
 echo "  release   : $VERSION"
+echo "  backend   : $BACKEND"
 echo "  host      : ${HOST:-<from tailscale status>}"
 echo "  users     : ${USERS:-<none>}"
 echo "  backups   : ${BACKUP_REMOTE:-<local only>}"
@@ -264,7 +274,23 @@ else
 fi
 set_env PENNY_REMOTE_HOST "$HOST"
 set_env PENNY_REMOTE_USERS "$USERS"
-set_env PENNY_BACKEND_V2 on
+if [ "$BACKEND" = "v3" ]; then
+  # v3 PostgreSQL profile. PENNY_BACKEND_V2 stays off as the explicit rollback switch; rerun with
+  # --backend v2 to return to the SQLite compose file without deleting the PostgreSQL volume.
+  set_env PENNY_BACKEND_V2 off
+  set_env PENNY_V3 1
+  set_env PENNY_INSTALL docker
+  if ! grep -q '^POSTGRES_OWNER_PASSWORD=.' "$ENV_FILE"; then
+    set_env POSTGRES_OWNER_PASSWORD "$(openssl rand -hex 32 2>/dev/null || head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+  fi
+  if ! grep -q '^POSTGRES_APP_PASSWORD=.' "$ENV_FILE"; then
+    set_env POSTGRES_APP_PASSWORD "$(openssl rand -hex 32 2>/dev/null || head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+  fi
+  if ! grep -q '^PENNY_BIND_IP=' "$ENV_FILE"; then set_env PENNY_BIND_IP 127.0.0.1; fi
+else
+  set_env PENNY_BACKEND_V2 on
+  set_env PENNY_V3 0
+fi
 set_env PENNY_BACKUP_DIR /backups
 set_env PENNY_HOST_BACKUP_DIR "$PENNY_DIR/backups"
 set_env TZ Asia/Jerusalem
@@ -272,11 +298,19 @@ if [ -n "$BACKUP_REMOTE" ]; then set_env PENNY_BACKUP_REMOTE "$BACKUP_REMOTE"; f
 chown penny:penny "$ENV_FILE"
 REMOTE_MODE="$(sed -n 's/^PENNY_REMOTE_ACCESS=//p' "$ENV_FILE" | tail -n 1)"
 
+if [ "$BACKEND" = "v3" ]; then
+  COMPOSE_FILES=(-f deploy/v3/docker-compose.yml -f deploy/self-host/compose-v3.yml)
+  APP_SERVICE=app
+else
+  COMPOSE_FILES=(-f docker-compose.yml -f deploy/self-host/compose.yml)
+  APP_SERVICE=penny
+fi
+
 note "Build and start"
 cd "$PENNY_DIR"
 export PENNY_COMMIT="$(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
-run docker compose -f docker-compose.yml -f deploy/self-host/compose.yml build
-run docker compose -f docker-compose.yml -f deploy/self-host/compose.yml up -d --remove-orphans
+run docker compose "${COMPOSE_FILES[@]}" build
+run docker compose "${COMPOSE_FILES[@]}" up -d --remove-orphans
 
 note "Health"
 healthy=0
@@ -288,7 +322,7 @@ for _ in $(seq 1 40); do
   sleep 3
 done
 if [ "$healthy" != 1 ]; then
-  docker compose -f docker-compose.yml -f deploy/self-host/compose.yml logs --tail 40 penny || true
+  docker compose "${COMPOSE_FILES[@]}" logs --tail 40 "$APP_SERVICE" || true
   die "Penny did not become healthy. Data was not deleted. Fix the error and run this script again."
 fi
 

@@ -2,7 +2,7 @@
 import { TransactionViews } from "./transaction-views";
 import { UpcomingCharges } from "./upcoming-charges";
 
-import { DataState } from "@/components/ui/data-state";
+import { QueryState } from "@/components/ui/data-state";
 import { Segmented } from "@/components/ui/segmented";
 
 import { useSearchParams } from "next/navigation";
@@ -333,18 +333,25 @@ export function TransactionsPage() {
         ) : view === "settle" ? (
           <SettleLedger />
         ) : summaryQuery.isError || transactionsQuery.isError || integrationsQuery.isError ? (
-          <DataState
+          <QueryState
+            page
             error
             onRetry={() => {
               void summaryQuery.refetch();
               void transactionsQuery.refetch();
               void integrationsQuery.refetch();
             }}
-          />
+          >
+            {null}
+          </QueryState>
         ) : summaryInitialLoading || tableInitialLoading || integrationsQuery.isPending ? (
-          <DataState loading />
+          <QueryState page loading>
+            {null}
+          </QueryState>
         ) : noData ? (
-          <DataState period={integrationsQuery.data?.some((bank) => bank.lastSyncAt)} />
+          <QueryState page period={integrationsQuery.data?.some((bank) => bank.lastSyncAt)}>
+            {null}
+          </QueryState>
         ) : kidFilter ? (
           <>
             {kidSelect}

@@ -1,0 +1,70 @@
+{
+  "id": "M20",
+  "file": "PEN-TRUST-NOT-60",
+  "slug": "what-penny-is-not",
+  "locale": "en",
+  "aspect": "16:9",
+  "width": 1920,
+  "height": 1080,
+  "fps": 25,
+  "duration": 60,
+  "frames": 1500,
+  "title": "What Penny is — and is not",
+  "role": "compliance anchor; every trust page and campaign",
+  "status": "internal-draft-pending-approval",
+  "gates": {
+    "G1": "Script, storyboard and super list approved before capture",
+    "G2": "R2 sign-off against the claims table before any public video",
+    "G3": "Accessibility checks: captions, contrast, 16:9 and 9:16 safe areas",
+    "G4": "Final render pass: sound, caption sync, on-screen badges, disclaimer and stable links"
+  },
+  "approvals": {
+    "G1": "pending",
+    "G2": "pending",
+    "G3": "pending",
+    "G4": "pending"
+  },
+  "qualifiers": [
+    "tax-sources",
+    "ai-setup",
+    "beta-connection",
+    "preview-before-save",
+    "setup-required",
+    "savings-estimate"
+  ],
+  "disclaimer": "Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only.",
+  "demoBadge": false,
+  "audio": null,
+  "video": "PEN-TRUST-NOT-60-en-16x9.webm",
+  "mp4": null,
+  "mp4Note": "System FFmpeg with H.264 is not installed; WebM is the master draft until the MP4 fallback is encoded.",
+  "poster": "PEN-TRUST-NOT-60-en-16x9-poster.webp",
+  "captions": {
+    "vtt": "PEN-TRUST-NOT-60-en-16x9.en.vtt",
+    "srt": "PEN-TRUST-NOT-60-en-16x9.en.srt",
+    "burnedIn": true
+  },
+  "bytes": 1529268,
+  "sha256": "480f92728f561ad5f877008937ec83d5699c8b6310646657fe5ca161b1c59f6b",
+  "sources": {
+    "shots": [],
+    "shotLog": {
+      "appVersion": "3.5.0",
+      "day": "2026-12-21",
+      "demo": true
+    },
+    "links": [
+      "https://penny-demo-wdzc.onrender.com/",
+      "https://github.com/Sergey-Bar/Penny/releases/latest",
+      "https://sergey-bar.github.io/Penny/"
+    ],
+    "scriptText": "Transparency What Penny is — and is not. A local software tool for managing money.\nNot advice Penny is not financial, pension or tax advice. It shows data and figures; it does not decide for you.\nNot an institution Not a bank, an insurance agent or an investment adviser. Penny does not hold your money and does not perform actions in your accounts.\nWording We say 'may', not 'will'. Savings are an estimate based on the data you entered.\nSources Numbers with a year and a source. Tax and benefit figures are marked with their year and source. Check every figure.\nSetup Some things require setup. AI requires setup. A bank connection is in beta. Preview before saving.\nNext step Check every decision against the source. Try the demo or download free. Penny is not advice. Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only."
+  },
+  "render": {
+    "renderer": "scripts/video/render.mjs",
+    "browser": "playwright-chromium",
+    "encoder": "playwright-ffmpeg-libvpx-vp9",
+    "renderedAt": "2026-12-21T18:58:22.198Z",
+    "elapsedSeconds": 69.6
+  }
+}

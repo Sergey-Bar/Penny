@@ -26,10 +26,10 @@ fresh made-up household.
 
 2. In Render: **New → Blueprint**, select this repository, and apply `render.yaml`. Choose
    the **Free** plan if Render asks. The service pulls the image and gets a URL like
-   `https://penny-demo.onrender.com`.
-   If that name is already taken, change `name` in `render.yaml`; the `onrender.com`
-   hostname follows it and the app accepts it automatically through
-   `RENDER_EXTERNAL_HOSTNAME`. Add a custom domain later only if you want one (also add it
+   `https://penny-demo-wdzc.onrender.com`. The resource is named `penny-demo`, so Render
+   adds a suffix when that hostname is already taken; if you want a different name, change
+   `name` in `render.yaml`. The `onrender.com` hostname follows it and the app accepts it
+   automatically through `RENDER_EXTERNAL_HOSTNAME`. Add a custom domain later only if you want one (also add it
    to `PENNY_ALLOWED_HOSTS`).
 
 3. Open the Render service → **Settings → Deploy Hook**, copy the secret URL, and add it

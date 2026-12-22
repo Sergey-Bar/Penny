@@ -41,8 +41,8 @@ describe("usage summary snapshot", () => {
     }
   });
 
-  it("does not render downloads on either homepage", () => {
-    for (const { file } of homepages) expect(read(file)).not.toContain('data-gh="downloads"');
+  it("ships a downloads snapshot on both homepages", () => {
+    for (const { file } of homepages) expect(read(file)).toMatch(/data-gh="downloads">\d+</);
   });
 });
 

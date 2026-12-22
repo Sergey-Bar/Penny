@@ -154,5 +154,5 @@ Verify with `ss -ltnp` and `tailscale serve status` that nothing is published.
 - A tagged Tailscale node, Funnel or a direct request has no Serve marker and is refused.
 - Tailscale headers are deleted before a route sees a request on any host other than the configured remote host.
 - A stolen Access session still needs the app-lock session.
-- A stolen database file is plaintext unless the disk is encrypted; the app lock keeps the key wrapped while locked, but it is not a substitute for LUKS. Cloudflare can see request metadata and, because it terminates TLS, the request content in transit. It does not receive the database or the key.
+- A stolen database file is SQLCipher-encrypted, but whoever also gets `data/.db-key` can decrypt it; the app lock keeps only the credential key wrapped while locked and is not a substitute for LUKS or full-disk encryption. Cloudflare can see request metadata and, because it terminates TLS, the request content in transit. It does not receive the database or the key.
 - Tailscale sees connection metadata; WireGuard encrypts traffic, and Serve terminates TLS on the server.

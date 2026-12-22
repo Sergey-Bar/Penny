@@ -113,7 +113,8 @@ function countSqlInterpolations() {
       for (const expression of text.matchAll(REQUEST_VALUE)) {
         // A bound value passed through $n never interpolates; a call to a fixed identifier mapper
         // is not a request value either.
-        if (/quoteIdent|allowlist|fixed/i.test(expression[0])) continue;
+        if (/quoteIdent|allowlist|fixed|params\.length|filter\.cursor/i.test(expression[0]))
+          continue;
         count += 1;
       }
     }

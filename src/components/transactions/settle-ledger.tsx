@@ -6,7 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { DataState } from "@/components/ui/data-state";
+import { QueryState } from "@/components/ui/data-state";
 import {
   addSettlement,
   getSettle,
@@ -24,8 +24,18 @@ const field =
 export function SettleLedger() {
   const t = useTranslations("settle");
   const q = useQuery({ queryKey: ["settle"], queryFn: getSettle });
-  if (q.isError) return <DataState error onRetry={() => void q.refetch()} />;
-  if (q.isPending) return <DataState loading />;
+  if (q.isError)
+    return (
+      <QueryState page error onRetry={() => void q.refetch()}>
+        {null}
+      </QueryState>
+    );
+  if (q.isPending)
+    return (
+      <QueryState page loading>
+        {null}
+      </QueryState>
+    );
   if (!q.data.me || q.data.counterparts.length === 0) {
     return (
       <p className="card-surface text-sm text-muted-foreground">

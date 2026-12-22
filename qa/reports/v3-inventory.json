@@ -3391,13 +3391,13 @@
     ]
   },
   "api": {
-    "routeCount": 266,
+    "routeCount": 343,
     "methods": {
-      "GET": 183,
-      "POST": 134,
-      "DELETE": 55,
-      "PATCH": 26,
-      "PUT": 23
+      "GET": 241,
+      "POST": 172,
+      "DELETE": 73,
+      "PATCH": 37,
+      "PUT": 29
     },
     "routes": [
       {
@@ -4996,10 +4996,63 @@
         ]
       },
       {
+        "route": "/api/v3/alerts",
+        "file": "src/app/api/v3/alerts/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "POST"
+        ]
+      },
+      {
         "route": "/api/v3/assets",
         "file": "src/app/api/v3/assets/route.ts",
         "methods": [
           "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/backup",
+        "file": "src/app/api/v3/backup/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/backup/restore",
+        "file": "src/app/api/v3/backup/restore/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/business",
+        "file": "src/app/api/v3/business/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/business/export",
+        "file": "src/app/api/v3/business/export/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/business/profile",
+        "file": "src/app/api/v3/business/profile/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/business/vat",
+        "file": "src/app/api/v3/business/vat/route.ts",
+        "methods": [
+          "GET"
         ]
       },
       {
@@ -5033,6 +5086,21 @@
         ]
       },
       {
+        "route": "/api/v3/credit-scores",
+        "file": "src/app/api/v3/credit-scores/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/credit-scores/[id]",
+        "file": "src/app/api/v3/credit-scores/[id]/route.ts",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
         "route": "/api/v3/currencies",
         "file": "src/app/api/v3/currencies/route.ts",
         "methods": [
@@ -5044,6 +5112,13 @@
         "file": "src/app/api/v3/data/export/route.ts",
         "methods": [
           "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/data/transactions",
+        "file": "src/app/api/v3/data/transactions/route.ts",
+        "methods": [
+          "DELETE"
         ]
       },
       {
@@ -5071,6 +5146,27 @@
       {
         "route": "/api/v3/diagnostics",
         "file": "src/app/api/v3/diagnostics/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/documents/[id]/apply",
+        "file": "src/app/api/v3/documents/[id]/apply/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/documents/[id]/match",
+        "file": "src/app/api/v3/documents/[id]/match/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/documents/status",
+        "file": "src/app/api/v3/documents/status/route.ts",
         "methods": [
           "GET"
         ]
@@ -5118,6 +5214,213 @@
         ]
       },
       {
+        "route": "/api/v3/household/care-costs",
+        "file": "src/app/api/v3/household/care-costs/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/household/care-costs/[id]",
+        "file": "src/app/api/v3/household/care-costs/[id]/route.ts",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "route": "/api/v3/household/child-support",
+        "file": "src/app/api/v3/household/child-support/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/household/child-support/[id]",
+        "file": "src/app/api/v3/household/child-support/[id]/route.ts",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "route": "/api/v3/household/child-support/[id]/payments",
+        "file": "src/app/api/v3/household/child-support/[id]/payments/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/household/external-payments",
+        "file": "src/app/api/v3/household/external-payments/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/household/external-payments/[id]",
+        "file": "src/app/api/v3/household/external-payments/[id]/route.ts",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "route": "/api/v3/household/roommates",
+        "file": "src/app/api/v3/household/roommates/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/household/shares",
+        "file": "src/app/api/v3/household/shares/route.ts",
+        "methods": [
+          "GET",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/v3/household/snapshots",
+        "file": "src/app/api/v3/household/snapshots/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/import/accounts",
+        "file": "src/app/api/v3/import/accounts/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/import/batch/[id]",
+        "file": "src/app/api/v3/import/batch/[id]/route.ts",
+        "methods": [
+          "DELETE",
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/import/batches",
+        "file": "src/app/api/v3/import/batches/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/import/pending",
+        "file": "src/app/api/v3/import/pending/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/import/pending/[id]",
+        "file": "src/app/api/v3/import/pending/[id]/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/import/profiles",
+        "file": "src/app/api/v3/import/profiles/route.ts",
+        "methods": [
+          "GET",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/v3/inbox",
+        "file": "src/app/api/v3/inbox/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/inbox/[id]",
+        "file": "src/app/api/v3/inbox/[id]/route.ts",
+        "methods": [
+          "GET",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/v3/insurance",
+        "file": "src/app/api/v3/insurance/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/legacy",
+        "file": "src/app/api/v3/legacy/route.ts",
+        "methods": [
+          "GET",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/v3/life",
+        "file": "src/app/api/v3/life/route.ts",
+        "methods": [
+          "GET",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/v3/managed",
+        "file": "src/app/api/v3/managed/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/managed/[id]",
+        "file": "src/app/api/v3/managed/[id]/route.ts",
+        "methods": [
+          "GET",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/v3/managed/[id]/report",
+        "file": "src/app/api/v3/managed/[id]/report/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/markets/watchlist",
+        "file": "src/app/api/v3/markets/watchlist/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/mcp/drafts",
+        "file": "src/app/api/v3/mcp/drafts/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/mcp/drafts/[id]",
+        "file": "src/app/api/v3/mcp/drafts/[id]/route.ts",
+        "methods": [
+          "GET",
+          "PATCH"
+        ]
+      },
+      {
         "route": "/api/v3/metrics",
         "file": "src/app/api/v3/metrics/route.ts",
         "methods": [
@@ -5147,10 +5450,67 @@
         ]
       },
       {
+        "route": "/api/v3/person-loans",
+        "file": "src/app/api/v3/person-loans/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "PATCH",
+          "POST"
+        ]
+      },
+      {
         "route": "/api/v3/pip",
         "file": "src/app/api/v3/pip/route.ts",
         "methods": [
           "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/pip/memory",
+        "file": "src/app/api/v3/pip/memory/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/pip/status",
+        "file": "src/app/api/v3/pip/status/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/pip/threads",
+        "file": "src/app/api/v3/pip/threads/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/pip/threads/[id]",
+        "file": "src/app/api/v3/pip/threads/[id]/route.ts",
+        "methods": [
+          "DELETE",
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/pip/threads/[id]/feedback",
+        "file": "src/app/api/v3/pip/threads/[id]/feedback/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/pip/threads/[id]/messages",
+        "file": "src/app/api/v3/pip/threads/[id]/messages/route.ts",
+        "methods": [
+          "GET",
+          "POST"
         ]
       },
       {
@@ -5198,11 +5558,41 @@
         ]
       },
       {
+        "route": "/api/v3/planning/inputs",
+        "file": "src/app/api/v3/planning/inputs/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/planning/overrides",
+        "file": "src/app/api/v3/planning/overrides/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
         "route": "/api/v3/preferences",
         "file": "src/app/api/v3/preferences/route.ts",
         "methods": [
           "GET",
           "PUT"
+        ]
+      },
+      {
+        "route": "/api/v3/profiles",
+        "file": "src/app/api/v3/profiles/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/profiles/[id]",
+        "file": "src/app/api/v3/profiles/[id]/route.ts",
+        "methods": [
+          "DELETE",
+          "PATCH"
         ]
       },
       {
@@ -5232,6 +5622,13 @@
         "file": "src/app/api/v3/recap/route.ts",
         "methods": [
           "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/receipts/[id]",
+        "file": "src/app/api/v3/receipts/[id]/route.ts",
+        "methods": [
+          "DELETE"
         ]
       },
       {
@@ -5279,6 +5676,58 @@
         ]
       },
       {
+        "route": "/api/v3/setup/ai",
+        "file": "src/app/api/v3/setup/ai/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/setup/bank",
+        "file": "src/app/api/v3/setup/bank/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/setup/bank/test",
+        "file": "src/app/api/v3/setup/bank/test/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/setup/onboarding",
+        "file": "src/app/api/v3/setup/onboarding/route.ts",
+        "methods": [
+          "GET",
+          "PUT"
+        ]
+      },
+      {
+        "route": "/api/v3/setup/recommended",
+        "file": "src/app/api/v3/setup/recommended/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/setup/status",
+        "file": "src/app/api/v3/setup/status/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/shares",
+        "file": "src/app/api/v3/shares/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
         "route": "/api/v3/sync/conflicts",
         "file": "src/app/api/v3/sync/conflicts/route.ts",
         "methods": [
@@ -5290,6 +5739,37 @@
         "file": "src/app/api/v3/sync/conflicts/[id]/resolve/route.ts",
         "methods": [
           "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/tax/dividends",
+        "file": "src/app/api/v3/tax/dividends/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/tax/lots",
+        "file": "src/app/api/v3/tax/lots/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/tax/sales",
+        "file": "src/app/api/v3/tax/sales/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/tax/summary",
+        "file": "src/app/api/v3/tax/summary/route.ts",
+        "methods": [
+          "GET"
         ]
       },
       {
@@ -5314,6 +5794,15 @@
         ]
       },
       {
+        "route": "/api/v3/transactions/[id]",
+        "file": "src/app/api/v3/transactions/[id]/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "PATCH"
+        ]
+      },
+      {
         "route": "/api/v3/transactions/[id]/approve",
         "file": "src/app/api/v3/transactions/[id]/approve/route.ts",
         "methods": [
@@ -5335,9 +5824,41 @@
         ]
       },
       {
+        "route": "/api/v3/transactions/[id]/receipts",
+        "file": "src/app/api/v3/transactions/[id]/receipts/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/transactions/cash",
+        "file": "src/app/api/v3/transactions/cash/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/transactions/edit",
+        "file": "src/app/api/v3/transactions/edit/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/transactions/kids",
+        "file": "src/app/api/v3/transactions/kids/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
         "route": "/api/v3/transactions/manual",
         "file": "src/app/api/v3/transactions/manual/route.ts",
         "methods": [
+          "DELETE",
+          "PATCH",
           "POST"
         ]
       },
@@ -5349,8 +5870,56 @@
         ]
       },
       {
+        "route": "/api/v3/transactions/owners",
+        "file": "src/app/api/v3/transactions/owners/route.ts",
+        "methods": [
+          "GET",
+          "PUT"
+        ]
+      },
+      {
         "route": "/api/v3/transactions/summary",
         "file": "src/app/api/v3/transactions/summary/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/transactions/tags",
+        "file": "src/app/api/v3/transactions/tags/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/v3/trash",
+        "file": "src/app/api/v3/trash/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/update",
+        "file": "src/app/api/v3/update/route.ts",
+        "methods": [
+          "GET",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/v3/usage",
+        "file": "src/app/api/v3/usage/route.ts",
+        "methods": [
+          "GET",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/v3/vault/documents",
+        "file": "src/app/api/v3/vault/documents/route.ts",
         "methods": [
           "GET"
         ]
@@ -5367,6 +5936,30 @@
         "file": "src/app/api/v3/wellbeing/route.ts",
         "methods": [
           "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/workspaces",
+        "file": "src/app/api/v3/workspaces/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/workspaces/[id]",
+        "file": "src/app/api/v3/workspaces/[id]/route.ts",
+        "methods": [
+          "DELETE",
+          "GET",
+          "PATCH"
+        ]
+      },
+      {
+        "route": "/api/v3/workspaces/split",
+        "file": "src/app/api/v3/workspaces/split/route.ts",
+        "methods": [
           "POST"
         ]
       },
@@ -5420,8 +6013,8 @@
     ]
   },
   "pages": {
-    "pageCount": 132,
-    "redirectCount": 9,
+    "pageCount": 139,
+    "redirectCount": 14,
     "pages": [
       {
         "route": "/",
@@ -6169,17 +6762,21 @@
       {
         "route": "/settings/language",
         "file": "src/app/settings/language/page.tsx",
-        "redirect": null,
-        "redirects": [],
-        "redirectOnly": false,
+        "redirect": "/settings/appearance#language",
+        "redirects": [
+          "/settings/appearance#language"
+        ],
+        "redirectOnly": true,
         "dynamic": false
       },
       {
         "route": "/settings/legacy",
         "file": "src/app/settings/legacy/page.tsx",
-        "redirect": null,
-        "redirects": [],
-        "redirectOnly": false,
+        "redirect": "/v3/household/legacy",
+        "redirects": [
+          "/v3/household/legacy"
+        ],
+        "redirectOnly": true,
         "dynamic": false
       },
       {
@@ -6201,9 +6798,11 @@
       {
         "route": "/settings/pip",
         "file": "src/app/settings/pip/page.tsx",
-        "redirect": null,
-        "redirects": [],
-        "redirectOnly": false,
+        "redirect": "/settings/ai#pip",
+        "redirects": [
+          "/settings/ai#pip"
+        ],
+        "redirectOnly": true,
         "dynamic": false
       },
       {
@@ -6249,24 +6848,29 @@
       {
         "route": "/settings/tags",
         "file": "src/app/settings/tags/page.tsx",
-        "redirect": null,
-        "redirects": [],
-        "redirectOnly": false,
+        "redirect": "/settings/categories?tab=tags",
+        "redirects": [
+          "/settings/categories?tab=tags"
+        ],
+        "redirectOnly": true,
         "dynamic": false
       },
       {
         "route": "/settings/telegram",
         "file": "src/app/settings/telegram/page.tsx",
-        "redirect": null,
-        "redirects": [],
-        "redirectOnly": false,
+        "redirect": "/settings/remote#telegram",
+        "redirects": [
+          "/settings/remote#telegram"
+        ],
+        "redirectOnly": true,
         "dynamic": false
       },
       {
         "route": "/setup",
         "file": "src/app/setup/page.tsx",
-        "redirect": "/",
+        "redirect": "/v3",
         "redirects": [
+          "/v3",
           "/"
         ],
         "redirectOnly": false,
@@ -6365,6 +6969,14 @@
         "dynamic": false
       },
       {
+        "route": "/v3/business",
+        "file": "src/app/v3/business/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
         "route": "/v3/categories",
         "file": "src/app/v3/categories/page.tsx",
         "redirect": null,
@@ -6375,11 +6987,12 @@
       {
         "route": "/v3/data",
         "file": "src/app/v3/data/page.tsx",
-        "redirect": "/v3/data?error=forbidden",
+        "redirect": "/v3/data",
         "redirects": [
-          "/v3/data?error=forbidden",
+          "/v3/data",
+          "/v3/data?error=lock_${body.error === ",
           "/v3/data?error=confirm",
-          "/v3/data"
+          "/v3/data?done=wipe"
         ],
         "redirectOnly": false,
         "dynamic": false
@@ -6387,6 +7000,22 @@
       {
         "route": "/v3/household",
         "file": "src/app/v3/household/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/household/legacy",
+        "file": "src/app/v3/household/legacy/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/import",
+        "file": "src/app/v3/import/page.tsx",
         "redirect": null,
         "redirects": [],
         "redirectOnly": false,
@@ -6403,6 +7032,14 @@
       {
         "route": "/v3/obligations",
         "file": "src/app/v3/obligations/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/pair",
+        "file": "src/app/v3/pair/page.tsx",
         "redirect": null,
         "redirects": [],
         "redirectOnly": false,
@@ -6457,8 +7094,32 @@
         "dynamic": false
       },
       {
+        "route": "/v3/settings",
+        "file": "src/app/v3/settings/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/setup",
+        "file": "src/app/v3/setup/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
         "route": "/v3/sync",
         "file": "src/app/v3/sync/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/tax",
+        "file": "src/app/v3/tax/page.tsx",
         "redirect": null,
         "redirects": [],
         "redirectOnly": false,

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -255,42 +254,5 @@ function Tile({
         <p className="mt-3 text-footnote text-muted-foreground">{t("unavailable")}</p>
       )}
     </li>
-  );
-}
-
-/**
- * Three key markets in one line for Home.
- * @unfinished unused since af9ceff (2026-11-13) removed its last caller; kept for the owner to decide
- */
-export function MarketStrip() {
-  const t = useTranslations("markets");
-  const locale = useLocale();
-  const query = useQuery({
-    queryKey: ["markets"],
-    queryFn: getMarkets,
-    refetchInterval: 15 * 60 * 1000,
-    meta: { silentError: true },
-  });
-  const items =
-    query.data?.items.filter((i) => ["ta125", "sp500", "usdils"].includes(i.key) && i.quote) ?? [];
-  if (items.length === 0) return null;
-  return (
-    <Link
-      href="/investments#markets"
-      aria-label={t("stripLabel")}
-      className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl bg-card px-4 py-3 text-footnote transition-colors hover:bg-accent md:mb-8"
-    >
-      {items.map((i) => (
-        <span key={i.key} className="flex items-baseline gap-2">
-          <span className="text-muted-foreground">{t(`symbols.${i.key}`)}</span>
-          <span className="font-semibold tabular-nums" dir="ltr">
-            {price(i.quote!, i.group, locale)}
-          </span>
-          <span className={cn("tabular-nums", tone(i.quote!.changeDay))} dir="ltr">
-            {pct(i.quote!.changeDay, locale)}
-          </span>
-        </span>
-      ))}
-    </Link>
   );
 }

@@ -36,6 +36,11 @@ export interface DefineRouteConfig<TBody, TQuery, TParams, TResult> {
   params?: ZodType<TParams>;
   /** Defaults to true for non-GET methods with a workspace. Set false for non-idempotent writes. */
   idempotent?: boolean;
+  /**
+   * Set false for handlers that must run outside the workspace transaction (for example a full
+   * pg_restore that replaces the schema). Idempotency wrapping is disabled as well.
+   */
+  transaction?: boolean;
   /** Require Idempotency-Key even when the database client is a test double. */
   requireIdempotencyKey?: boolean;
   /** Health routes set false to answer their own database status when PostgreSQL is missing. */
@@ -157,8 +162,8 @@ function isResponse(value: unknown): value is Response {
  *   shared error handler map DomainError/DbError to stable envelopes (SQL text never escapes).
  */
 export function defineRoute<
-  TBody = undefined,
-  TQuery = undefined,
+  TBody = unknown,
+  TQuery = unknown,
   TParams = Record<string, string>,
   TResult = unknown,
 >(config: DefineRouteConfig<TBody, TQuery, TParams, TResult>): RouteHandler {
@@ -172,14 +177,19 @@ export function defineRoute<
     const startedAt = Date.now();
     const workspace = await resolveWorkspaceContext(req, {
       workspace: workspaceMode,
-      roles: config.roles ?? rolesForRoute(scope, method),
+      roles:
+        config.roles ??
+        rolesForRoute(scope, method) ??
+        (mutating ? (["admin", "editor"] as const) : undefined),
       allowDevice: config.allowDevice === true,
     });
     const requestId = workspace.requestId;
 
     let rawBody = "";
     let parsedBody: unknown = undefined;
-    if (mutating) {
+    const contentType = req.headers.get("content-type") ?? "";
+    const multipart = /^multipart\/form-data/i.test(contentType);
+    if (mutating && !multipart) {
       rawBody = await req.text().catch(() => "");
       if (rawBody.trim()) {
         try {
@@ -238,6 +248,7 @@ export function defineRoute<
       mutating &&
       workspaceMode === "required" &&
       config.idempotent !== false &&
+      config.transaction !== false &&
       hasTransaction &&
       config.requireIdempotencyKey !== false;
     if (idempotencyRequired && !idempotencyKey) {
@@ -249,6 +260,7 @@ export function defineRoute<
       mutating &&
       workspaceMode === "required" &&
       config.idempotent !== false &&
+      config.transaction !== false &&
       Boolean(idempotencyKey);
 
     const runHandler = async (client: SqlClient) => {
@@ -271,7 +283,7 @@ export function defineRoute<
     let response: Response;
     const signal = requestSignal(req);
     const withTx = runtime.withWorkspaceTransaction;
-    if (!hasTransaction || workspaceMode === "none" || !withTx) {
+    if (!hasTransaction || workspaceMode === "none" || !withTx || config.transaction === false) {
       response = await runHandler(clientForHandler);
     } else {
       const input = {
@@ -334,36 +346,6 @@ export function defineRoute<
       status: response.status,
       durationMs: Date.now() - startedAt,
     });
-    return response;
-  });
-}
-
-/**
- * Drop-in replacement for `handle(scope, fn)` on routes that are still on the migration baseline.
- * It enforces the shared workspace/principal gate, resolves roles if passed in `options`, strips
- * the JSON error leak, adds no-store, and keeps the handler's own parsing. Use defineRoute for new
- * code, which also parses Zod schemas and makes mutations idempotent.
- */
-export function defineLegacyRoute<A extends unknown[]>(
-  scope: string,
-  fn: (...args: A) => Response | Promise<Response>,
-  options: {
-    roles?: readonly WorkspaceRole[];
-    workspace?: "required" | "none";
-    allowDevice?: boolean;
-  } = {},
-): (...args: A) => Promise<Response> {
-  return handle(scope, async (...args) => {
-    const request = args[0] instanceof Request ? (args[0] as Request) : null;
-    if (request) {
-      await resolveWorkspaceContext(request, {
-        workspace: options.workspace ?? "required",
-        roles: options.roles ?? rolesForRoute(scope, request.method),
-        allowDevice: options.allowDevice === true,
-      });
-    }
-    const response = await fn(...args);
-    response.headers.set("Cache-Control", "no-store");
     return response;
   });
 }

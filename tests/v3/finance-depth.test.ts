@@ -8,6 +8,8 @@ import {
   rentalTax,
   selfEmployedBreakdown,
   taxCenter,
+  taxPack,
+  TAX_PACKS,
 } from "@penny/core/tax";
 import { IL } from "@penny/core/il";
 import {
@@ -90,6 +92,53 @@ describe("Israeli tax 2026", () => {
     expect(result.totalTax).toBeGreaterThan(result.incomeTax);
     expect(result.netAnnual).toBeLessThan(result.grossAnnual);
     expect(result.effectiveRate).toBeGreaterThan(0);
+  });
+});
+
+describe("tax pack 2026/2027", () => {
+  it("dates both packs and marks 2027 as carried forward, not invented", () => {
+    expect(TAX_PACKS[2026]).toMatchObject({
+      year: 2026,
+      basis: "published",
+      provisional: false,
+    });
+    expect(TAX_PACKS[2026].checkedOn).toMatch(/^\d{4}-\d{2}(-\d{2})?$/);
+    const p2027 = taxPack(2027);
+    expect(p2027).toMatchObject({ year: 2027, basis: "carried-forward", provisional: true });
+    expect(p2027.source).toContain("carried forward");
+    expect(p2027.checkedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect([...p2027.brackets]).toEqual([...TAX_PACKS[2026].brackets]);
+    expect(p2027.surtaxThresholdAnnual).toBe(TAX_PACKS[2026].surtaxThresholdAnnual);
+  });
+
+  it("applies the 30% substantial-shareholder track to gains and dividends", () => {
+    expect(capitalGains(100_000, 0).baseTax).toBe(25_000);
+    expect(capitalGains(100_000, 0, { substantialShareholder: true }).baseTax).toBe(30_000);
+    expect(dividends(100_000, 0).baseTax).toBe(25_000);
+    expect(dividends(100_000, 0, { substantialShareholder: true }).baseTax).toBe(30_000);
+    const center = taxCenter({
+      salary: { grossMonthly: 30_000 },
+      capitalGains: { proceeds: 200_000, costBasis: 100_000, substantialShareholder: true },
+      dividends: 50_000,
+      substantialShareholder: true,
+    });
+    expect(center.capitalTax).toBeGreaterThan(40_000);
+  });
+
+  it("returns a tax year, a monthly reserve and a forms checklist", () => {
+    const result = taxCenter({
+      salary: { grossMonthly: 20_000 },
+      selfEmployment: { profitMonthly: 5_000 },
+      capitalGains: { proceeds: 120_000, costBasis: 20_000 },
+      dividends: 10_000,
+      taxYear: 2027,
+    });
+    expect(result.taxYear).toBe(2027);
+    expect(result.taxPack.provisional).toBe(true);
+    expect(result.monthlyTaxReserve).toBeCloseTo(result.totalTax / 12, 2);
+    expect(result.formsChecklist.map((item) => item.form)).toEqual(["135", "1320", "1325", "867"]);
+    expect(result.formsChecklist.find((item) => item.form === "1320")?.relevant).toBe(true);
+    expect(result.formsChecklist.find((item) => item.form === "867")?.relevant).toBe(false);
   });
 });
 

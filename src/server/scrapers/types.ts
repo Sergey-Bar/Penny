@@ -13,6 +13,8 @@ export interface ScrapedTransaction {
   memo?: string;
   installments?: { number: number; total: number };
   status: "completed" | "pending";
+  /** Excluded from totals at the source (RiseUp `isExcluded`); shown, not counted. */
+  excluded?: boolean;
 }
 
 export interface ScrapedAccount {

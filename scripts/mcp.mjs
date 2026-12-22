@@ -2,11 +2,13 @@
 /**
  * Penny's MCP server over stdio.
  *
- * Read-only by design: every tool asks the running app over its local HTTP API,
+ * Read-only by default: every read tool asks the running app over its local HTTP API,
  * so this process never opens the database, never writes anything and never
- * listens on a port. Set PENNY_BASE_URL when the app runs somewhere other than
- * the default 127.0.0.1:41234, and PENNY_WORKSPACE_ID to read a specific
- * household workspace.
+ * listens on a port. When the person turns on MCP write in Settings, one extra
+ * tool (penny_suggest_write) records a draft for approval in the Inbox; nothing
+ * is applied until a person approves it. Set PENNY_BASE_URL when the app runs
+ * somewhere other than the default 127.0.0.1:41234, and PENNY_WORKSPACE_ID to
+ * read a specific household workspace.
  *
  * With the app lock on, the app keeps a token in its data folder that opens
  * these reads (and only these). PENNY_DATA_DIR, or PENNY_INSTALL=desktop, says
@@ -631,7 +633,7 @@ export async function handleMessage(message, deps = {}) {
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: SERVER_NAME, version: SERVER_VERSION },
         instructions:
-          "Read-only access to a local Penny household budget. Ask about spending, budgets, transactions, net worth, planned purchases, the balance ahead, subscriptions, insurance, pension and sync status. Nothing here can change the data.",
+          "Read-only access by default to a local Penny household budget. Ask about spending, budgets, transactions, net worth, planned purchases, the balance ahead, subscriptions, insurance, pension and sync status. When the person turns on MCP write in Settings, one draft tool (penny_suggest_write) records a proposed change for approval in the Inbox; nothing is applied until a person approves it, and no tool can delete, move money, change settings or read credentials.",
       },
     };
   }

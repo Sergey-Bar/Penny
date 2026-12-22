@@ -1,17 +1,6 @@
-import { getTranslations } from "next-intl/server";
-import { Languages } from "lucide-react";
-import { SectionShell } from "@/components/settings/section-shell";
-import { LanguageCard } from "@/components/settings/language-card";
+import { redirect } from "next/navigation";
 
-export default async function LanguageSettingsPage() {
-  const t = await getTranslations("settings.appearance");
-  return (
-    <SectionShell
-      title={t("languageCardTitle")}
-      description={t("languageCardDescription")}
-      icon={<Languages aria-hidden />}
-    >
-      <LanguageCard />
-    </SectionShell>
-  );
+/** Language now lives in Appearance; old links keep working through the #language anchor. */
+export default function LanguageSettingsRedirect() {
+  redirect("/settings/appearance#language");
 }

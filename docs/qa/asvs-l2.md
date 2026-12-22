@@ -37,7 +37,7 @@ Status: mapped. The gaps are listed at the end and tracked in `docs/qa/scorecard
 | V6.4 | Key storage | Windows Credential Locker and macOS Keychain through `src/server/lib/key-store.ts`; owner-only file fallback on Docker/Linux; `tests/key-store.test.ts` |
 | V7.1 | Error handling | `handle`/`errorResponse`; `tests/route-wrapper.test.ts`, `tests/response-contract.test.ts` |
 | V7.2 | Error logging | `src/server/lib/log.ts`, `tests/security/redaction.test.ts`, `tests/log-event.test.ts` |
-| V8.1 | Data protection | Credentials are AES-256-GCM encrypted at rest and backups are encrypted; the SQLite ledger is plaintext unless the OS disk is encrypted (accepted risk, `docs/qa/security-findings.md`, expiry 2027-06-01) |
+| V8.1 | Data protection | Credentials are AES-256-GCM encrypted at rest, backups are encrypted, and the SQLite ledger is encrypted with SQLCipher; a missing key refuses to start (`tests/db-encryption.test.ts`, `tests/encryption-key.test.ts`) |
 | V8.2 | Client-side storage | No secrets in localStorage; the privacy flag is a cookie |
 | V8.3 | Sensitive data in requests | `tests/privacy.test.ts`, `tests/security/redaction.test.ts` |
 | V9.1 | Communication security | Loopback by default; remote access behind Cloudflare Access, `tests/proxy-remote.test.ts` |
@@ -80,7 +80,7 @@ Each finding gets a severity, a reproduction, a regression test and a re-test da
 | Gap | Impact | Owner | Decision / expiry |
 |---|---|---|---|
 | Windows/macOS OS keychain | Disk read of the key file plus the DB decrypts secrets | crypto | Fixed in v2.0.x: Windows Credential Locker and macOS Keychain (`src/server/lib/key-store.ts`, `tests/key-store.test.ts`); Docker/Linux use the documented owner-only file |
-| Scraper process isolation | A compromised scraper package shares the server process | appsec | Fixed in v2.0.x: separate Node process with a minimal env, stdin credentials, heap/wall/output limits and a process-tree kill (`src/server/scrapers/isolate.ts`, `tests/scraper-isolation.test.ts`); `PENNY_SCRAPER_ISOLATION=required` fails closed |
+| Scraper process isolation | A compromised scraper package shares the server process | appsec | Fixed in v2.0.x: bank and pension scrapers run in separate Node processes with a minimal env, stdin credentials, heap/wall/output limits and a process-tree kill (`src/server/scrapers/isolate.ts`, `src/server/pension/isolate.ts`, `tests/scraper-isolation.test.ts`, `tests/pension-isolation.test.ts`); `PENNY_SCRAPER_ISOLATION=required` and `PENNY_PENSION_ISOLATION=required` fail closed |
 | Linux libsecret / headless keychain | A headless Linux install still keeps the key in the owner-only data file | crypto | By design: the documented Docker/Linux fallback; full-disk encryption remains required |
 | SQLCipher for the database | Transactions are encrypted at rest in SQLCipher; the database cannot be opened without the key. | crypto | Fixed in v2.0.0; tests/db-encryption.test.ts |
 | ZAP active scan in weekly job | Automated nightly in .github/workflows/security-dynamic.yml (zap-active), disposable local app, fail on a real active finding. | security | Fixed; report in the workflow artifact |

@@ -40,7 +40,25 @@ function markCurrent(header, slug) {
       `<li><a href="${slug}.html" aria-current="page">`,
     );
   }
+  if (slug.startsWith("calculators/")) {
+    out = out.replaceAll(
+      `<li><a href="calculators.html">`,
+      `<li><a href="calculators.html" aria-current="page">`,
+    );
+  }
   return out;
+}
+
+// Nested pages (calculators/<slug>.html) need every root-relative link in the borrowed chrome
+// shifted one directory deeper. Protocol, hash and root-absolute URLs are left untouched.
+function prefixRelativeLinks(html, nest) {
+  if (!nest) return html;
+  return html.replace(/\b(href|src)="([^"]*)"/g, (match, attr, value) => {
+    if (!value || /^(?:[a-z][a-z0-9+.-]*:|\/\/|\/|#)/i.test(value)) return match;
+    if (value === "./") return `${attr}="${nest}"`;
+    if (value.startsWith("./")) return `${attr}="${nest}${value.slice(2)}"`;
+    return `${attr}="${nest}${value}"`;
+  });
 }
 
 function adaptFooter(footer, slug) {
@@ -51,25 +69,32 @@ function adaptFooter(footer, slug) {
   );
 }
 
-export function loadSiteChrome({ siteDir, lang, slug }) {
+export function loadSiteChrome({ siteDir, lang, slug, depth = 0 }) {
   const prefix = PREFIX[lang];
   if (prefix === undefined) throw new Error(`site-chrome: unsupported language ${lang}`);
+  const nest = "../".repeat(depth);
   const source = fs
     .readFileSync(path.join(siteDir, `${prefix}features.html`), "utf8")
     .replace(/\r\n/g, "\n");
 
-  const header = adaptLanguageLinks(
-    markCurrent(grab(source, /<a class="skip"[\s\S]*?<\/header>\n/, "top bar"), slug),
-    lang,
-    slug,
-  );
-  const footer = adaptFooter(
-    grab(
-      source,
-      /<footer>[\s\S]*?<\/footer>\n(?:<dialog class="download-dialog"[\s\S]*?<\/dialog>\n)?/,
-      "footer",
+  const header = prefixRelativeLinks(
+    adaptLanguageLinks(
+      markCurrent(grab(source, /<a class="skip"[\s\S]*?<\/header>\n/, "top bar"), slug),
+      lang,
+      slug,
     ),
-    slug,
+    nest,
+  );
+  const footer = prefixRelativeLinks(
+    adaptFooter(
+      grab(
+        source,
+        /<footer>[\s\S]*?<\/footer>\n(?:<dialog class="download-dialog"[\s\S]*?<\/dialog>\n)?/,
+        "footer",
+      ),
+      slug,
+    ),
+    nest,
   );
   const bundle = source.match(
     /<link rel="stylesheet" href="((?:\.\.\/)?assets\/site\.bundle\.css\?v=[^"]*)">/,
@@ -80,13 +105,13 @@ export function loadSiteChrome({ siteDir, lang, slug }) {
   return {
     header,
     footer,
-    bundleHref: `${up}assets/${bundle[1].replace(/^.*assets\//, "")}`,
+    bundleHref: `${nest}${up}assets/${bundle[1].replace(/^.*assets\//, "")}`,
     up,
   };
 }
 
-export function siteScripts(lang, extra = []) {
-  const up = lang === "he" ? "" : "../";
+export function siteScripts(lang, extra = [], depth = 0) {
+  const up = "../".repeat(depth) + (lang === "he" ? "" : "../");
   const scripts = [
     [up + "assets/site-chrome.js?v=4", true],
     [up + "theme.js?v=0.5.0-29", true],

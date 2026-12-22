@@ -9,7 +9,9 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/Sergey-Bar/Penny/ci.yml?branch=main&style=flat-square&label=tests)](https://github.com/Sergey-Bar/Penny/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 
-[**Download**](https://github.com/Sergey-Bar/Penny/releases/latest) · [Try it in your browser](https://penny-finance-demo.vercel.app) · [Website](https://sergey-bar.github.io/Penny/en/) · [README בעברית](README.md)
+[**Download**](https://github.com/Sergey-Bar/Penny/releases/latest) · [Try it in your browser](https://penny-demo-wdzc.onrender.com) · [Website](https://sergey-bar.github.io/Penny/en/) · [README בעברית](README.md)
+
+**Community:** [Telegram](https://t.me/+BVmk9Ai6pwUxNGRk) · [Discord](https://discord.gg/uazs6VBD8)
 
 ![Penny's home screen with a sample household](website/demo/en/home.webp)
 
@@ -35,7 +37,7 @@ It installs like any other program: no sign-up, no subscription, and no server y
 | **Benefits** | A small approved catalogue of partner offers, with local data-backed matches, visible terms, affiliate disclosure and an off switch. |
 | **Keeps you posted on Telegram** | A summary three times a week, new spending, and a reminder before charges. |
 
-Also: 25+ calculators (mortgage, tax credit points, rent vs. buy), household profiles, phone access on your home network, and a connection for AI agents. The full list is on the [website](https://sergey-bar.github.io/Penny/en/features.html) and in [docs/features.md](docs/features.md).
+Also: 36 calculators (mortgage, tax credit points, rent vs. buy), household profiles, phone access on your home network, and a connection for AI agents. The full list is on the [website](https://sergey-bar.github.io/Penny/en/features.html) and in [docs/features.md](docs/features.md).
 
 <div align="center">
 
@@ -53,9 +55,9 @@ Also: 25+ calculators (mortgage, tax credit points, rent vs. buy), household pro
 2. Connect a bank or credit card, or drop in a file you downloaded from the bank.
 3. That's it. From here your transactions update every day.
 
-On Windows the app updates itself. The Windows installer is unsigned, so Windows may warn you on first launch; the steps are in [docs/install.md](docs/install.md).
+On Windows the app updates itself. The Windows installer is unsigned, so Windows may warn you on first launch; the steps and how to check `SHA256SUMS.txt` are in [docs/install.md](docs/install.md).
 
-**Want a look first?** The [browser demo](https://penny-finance-demo.vercel.app) shows a made-up household with nothing to install. The same on your own machine: `npm run demo`.
+**Want a look first?** The [browser demo](https://penny-demo-wdzc.onrender.com) shows a made-up household with nothing to install. The same on your own machine: `npm run demo`.
 
 <details>
 <summary><b>Install with Docker (Windows, Mac, Linux)</b></summary>
@@ -153,7 +155,7 @@ All docs are in [docs](docs/README.md) (in English, with a [Hebrew index](docs/R
 | [Features](docs/features.md) | The full list |
 | [Security and privacy](docs/security.md) | What is stored, what leaves the machine, and how it is protected |
 | [v3 release and recovery](docs/v3/final-release.md) | PostgreSQL/PWA scope, gates, upgrade, rollback and open external items |
-| [Connect an AI agent](docs/mcp.md) | A read-only MCP server |
+| [Connect an AI agent](docs/mcp.md) | An MCP server that reads by default and allows approved drafts |
 | [Testing](docs/testing.md) | How the project is tested |
 
 ## Contributing

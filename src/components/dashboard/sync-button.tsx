@@ -181,7 +181,7 @@ export function SyncButton({ onComplete, autoStart = false, showLabel = true }: 
       autoStartedRef.current = true;
       handleSync();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- auto-start runs once per mount; handleSync is recreated each render
   }, [autoStart]);
 
   return (

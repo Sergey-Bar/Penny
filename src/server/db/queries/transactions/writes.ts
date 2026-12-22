@@ -53,12 +53,12 @@ export function insertTransactions(
       workspace_id, account_number, account_id, date, processed_date, original_amount, original_currency,
       charged_amount, charged_currency, description, memo, type, status,
       identifier, installment_number, installment_total, provider, credential_id,
-      sync_run_id, dedup_hash, dedup_sequence, kind, merchant_key
+      sync_run_id, dedup_hash, dedup_sequence, kind, merchant_key, is_excluded
     ) VALUES (
       @workspaceId, @accountNumber, @accountId, @date, @processedDate, @originalAmount, @originalCurrency,
       @chargedAmount, @chargedCurrency, @description, @memo, @type, @status,
       @identifier, @installmentNumber, @installmentTotal, @provider, @credentialId,
-      @syncRunId, @dedupHash, @dedupSequence, @kind, @merchantKey
+      @syncRunId, @dedupHash, @dedupSequence, @kind, @merchantKey, @isExcluded
     )
     ON CONFLICT(workspace_id, dedup_hash, dedup_sequence) DO UPDATE SET
       status = CASE WHEN transactions.status = 'pending' THEN excluded.status ELSE transactions.status END,
@@ -98,6 +98,7 @@ export function insertTransactions(
       installment_total = @installmentTotal, provider = @provider, credential_id = @credentialId,
       sync_run_id = @syncRunId, dedup_hash = @dedupHash, dedup_sequence = @dedupSequence, updated_at = datetime('now'),
       origin = 'sync', adopted_at = datetime('now'),
+      is_excluded = CASE WHEN @isExcluded = 1 THEN 1 ELSE transactions.is_excluded END,
       merchant_key = CASE WHEN transactions.description_source = 'user' THEN transactions.merchant_key ELSE @merchantKey END,
       account_id = COALESCE(@accountId, account_id)
     WHERE id = @id`);
@@ -161,6 +162,7 @@ export function insertTransactions(
         dedupSequence: sequence,
         kind,
         merchantKey: normalizeMerchant(txn.description),
+        isExcluded: txn.excluded ? 1 : 0,
       };
 
       let twin = exists

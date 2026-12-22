@@ -10,8 +10,9 @@ import { pivotCsv, pivotTotals, type PivotRow } from "@/lib/pivot";
 import { shekels } from "@/lib/money";
 import { translateCategoryName } from "@/lib/i18n-data";
 import { Segmented } from "@/components/ui/segmented";
-import { DataState } from "@/components/ui/data-state";
+import { QueryState } from "@/components/ui/data-state";
 import { Button } from "@/components/ui/button";
+import { PromptDialog } from "@/components/ui/confirm-dialog";
 
 const RANGES = [3, 6, 12] as const;
 const SAVED_KEY = "penny:pivot-views:v1";
@@ -36,12 +37,13 @@ export function PivotView() {
   const [percent, setPercent] = useState(false);
   const [open, setOpen] = useState<number[]>([]);
   const [saved, setSaved] = useState<SavedView[]>([]);
+  const [promptOpen, setPromptOpen] = useState(false);
   useEffect(() => {
     try {
       const raw = JSON.parse(localStorage.getItem(SAVED_KEY) ?? "[]") as unknown;
       if (Array.isArray(raw)) {
         // Loading a local preference once after mount is the intended external-system read.
-        // eslint-disable-next-line react-hooks/set-state-in-effect
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- read local presets once after mount to avoid hydration mismatch
         setSaved(
           raw.filter(
             (v): v is SavedView =>
@@ -68,14 +70,22 @@ export function PivotView() {
     setPercent(view.percent);
     setOpen(view.open);
   };
-  const saveView = () => {
-    const name = window.prompt(t("viewName"))?.trim();
-    if (!name) return;
+  const saveView = (name: string) => {
     persist([...saved.filter((v) => v.name !== name), { name, months, percent, open }]);
   };
   const q = useQuery({ queryKey: ["pivot", months], queryFn: () => getPivot(months) });
-  if (q.isError) return <DataState error onRetry={() => void q.refetch()} />;
-  if (!q.data) return <DataState loading />;
+  if (q.isError)
+    return (
+      <QueryState page error onRetry={() => void q.refetch()}>
+        {null}
+      </QueryState>
+    );
+  if (!q.data)
+    return (
+      <QueryState page loading>
+        {null}
+      </QueryState>
+    );
   // A row that nets to nothing (refunds that cancel out) says nothing; leave it out.
   const rows = q.data.rows.filter((r) => r.amounts.some((a) => Math.round(a) !== 0));
   const monthLabel = (m: string) =>
@@ -194,7 +204,7 @@ export function PivotView() {
               </option>
             ))}
           </select>
-          <Button variant="outline" size="sm" onClick={saveView}>
+          <Button variant="outline" size="sm" onClick={() => setPromptOpen(true)}>
             {t("saveView")}
           </Button>
           <Button variant="outline" size="sm" onClick={exportCsv} disabled={rows.length === 0}>
@@ -203,7 +213,9 @@ export function PivotView() {
         </div>
       </div>
       {rows.length === 0 ? (
-        <DataState period />
+        <QueryState page period>
+          {null}
+        </QueryState>
       ) : (
         <div className="relative overflow-x-auto rounded-2xl border border-border bg-card">
           <table className="w-full min-w-[640px] border-collapse text-sm">
@@ -257,6 +269,12 @@ export function PivotView() {
           </table>
         </div>
       )}
+      <PromptDialog
+        open={promptOpen}
+        onOpenChange={setPromptOpen}
+        title={t("viewName")}
+        onConfirm={saveView}
+      />
     </section>
   );
 }

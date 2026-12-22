@@ -1,0 +1,28 @@
+WEBVTT
+
+NOTE M14 en draft captions
+
+1
+00:00:00.000 --> 00:00:12.000
+Import a bank or card statement. CSV and XLSX files always work. A PDF or image statement with an AI provider requires setup.
+
+2
+00:00:12.000 --> 00:00:25.000
+This is the most private path: you sign in to your bank or card site yourself, download the transactions file and upload it here. We never see your password, and the file is read on this computer.
+
+3
+00:00:25.000 --> 00:00:38.000
+Penny detects the header row, and every column can be mapped: date, description, amount, debit or credit. You can pick an existing account so nothing is counted twice.
+
+4
+00:00:38.000 --> 00:00:51.000
+Before saving you see a preview: the first ten rows, how many rows are ready to import and how many duplicates will be skipped.
+
+5
+00:00:51.000 --> 00:01:03.000
+Duplicates are matched by account, amount, date, description and reference. If there is doubt, a row is never skipped silently. An import can be undone later.
+
+6
+00:01:03.000 --> 00:01:15.000
+A legacy xls file is not supported yet; open it in Excel and save as xlsx or CSV. There is a preview before saving. Penny is a software tool, not financial advice.
+Penny is a software tool, not financial, pension or tax advice. Demo data is for illustration only.

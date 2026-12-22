@@ -9,7 +9,7 @@ interface TaxPackSource {
   checkedAt: string;
 }
 
-export interface TaxPackDeadline {
+interface TaxPackDeadline {
   date: string;
   label: string;
   kind: "vat" | "tax" | "ni" | "other";

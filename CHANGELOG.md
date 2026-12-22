@@ -2,6 +2,74 @@
 
 All notable changes to Penny. Versions follow [Semantic Versioning](https://semver.org/); dates are Israel time.
 
+## [4.0.0-rc.2] - 2026-12-22
+
+**Trust fixes from the 2026-12 premium finance plan (rc.2).**
+
+- MCP is described truthfully everywhere: read-only by default, five opt-in draft tools (`penny_set_category`, `penny_add_transaction`, `penny_create_rule`, `penny_add_note`, `penny_add_tag`), approval in the Inbox, audit and no delete, money movement, settings change or credential access. `docs/mcp.md`, both READMEs, feature, doc, guide and FAQ pages and the MCP server instructions agree; `npm run check:mcp-parity` guards the tool names, docs, settings copy and built pages.
+- MCP drafts run on PostgreSQL in the v3 runtime: `GET/POST /api/v3/mcp/drafts` and `GET/PATCH /api/v3/mcp/drafts/[id]` use the existing `mcp_drafts` table with RLS (viewer reads, admin/editor writes), and the legacy `/api/mcp/drafts` path delegates to PostgreSQL when `PENNY_V3=1` so no draft write touches SQLite there. Tests cover flag-off refusal, approval-once, audit rows, every draft tool and workspace isolation.
+- RiseUp is an official read-only adapter (`src/server/riseup/`): PAT bearer (`riseup_pat_`), `budget:read`, 30-day tokens, 60/min and 1000/day, `cashflowMonth` backfill capped at 12 months, direction from `isIncome`, `riseup:<transactionId>` identifiers, an unassigned bucket for a missing `accountNumberHash`, installment and excluded flags, sanitized free text, and an explicit deny list for `get_riseup_context` and `send_riseup_feedback`. Registry, bank providers, connections/open-banking docs and the re-dated compare pages (22 December 2026) now say so; `npm run check:provider-contracts` blocks the old "no personal API" claim.
+- Import reads JSON arrays of transactions (and `{transactions:[...]}`) and ships a bank-scraper CSV/JSON preset (`scraper-csv`, no competitor name in product copy); ISO timestamps map to their day. Browser scrapers map `NO_PROXY` to Chromium's `--proxy-bypass-list` and pass `ALL_PROXY` to the isolated child.
+- Navigation keeps one model: the page wheel and the duplicate analytics card are removed; the sidebar, mobile dock, section tabs and command palette remain. `npm run check:nav` guards it.
+- Navigation now has Home and five content areas (Money, Plan, Wealth, Household, Insights), with a Home / Money / + / Plan / More mobile dock and en/he/ru labels; `tests/navigation-routes.test.ts` pins the six areas.
+- The v3 Today home has one safe-to-spend hero with a "why?" breakdown (balance, remaining budget, goals, buffer, days left) and three cards: what's ahead, what changed vs last month, and what needs a decision from Inbox documents and transactions to review; `countTransactionsNeedingReview` and the breakdown are unit-tested.
+- Web Push now honours workspace quiet hours (the explicit test send bypasses them), and a prompt-injection corpus test covers RiseUp notes, the AI planner and the five-tool MCP contract.
+- New gates wired into `qa:all` and CI: `check:nav`, `check:mcp-parity`, `check:provider-contracts`, `check:money-paths`, `check:family-isolation`, `check:backup-restore`, `check:localization`. `docs/roadmap/GAP-REGISTER.md` records the verified state of BUG-01..23.
+- `docs/install.md` explains how to check `SHA256SUMS.txt` and the unsigned-installer limits; both READMEs link to it.
+
+## [4.0.0-rc.1] - 2026-12-21
+
+**Release candidate for v4 GA — not market GA yet.**
+
+- Carries the full 3.4.0 and 3.5.0 product, website, settings, backend and finance-depth work: a Pip-free public site, five-group settings with explicit redirects, the shared/guided v3 setup, dated 2026/2027 tax packs, the 30% substantial-shareholder track, forms/reserve and one safe-to-spend number.
+- Polish: `knip` reports no unused files or exports (removed the three duplicated settings cards and an unused server export), `check:duplication` is 0.55%, encoding/tokens/architecture/legacy-port/contract/OpenAPI/SEO/docs-parity/site checks pass, and the site What's New page carries this candidate.
+- **GA is withheld on purpose:** `docs/v3/legacy-port.json` still registers 241 legacy SQLite files as the v2.2 rollback runtime, and the ten external evidence packs in `docs/qa/evidence/external/index.json` remain `open` (penetration test, legal/privacy review, native Russian review, real devices/beta, signing). See `docs/qa/v3.0-release.md`; no evidence status was changed or fabricated.
+
+## [3.5.0] - 2026-12-21
+
+**Financial depth: dated tax packs, shareholder track, and one safe-to-spend number.**
+
+- `@penny/core/tax` now exposes dated 2026 and 2027 tax packs (`TAX_PACKS`, `taxPack`). The 2027 pack carries the 2026 figures forward with `basis: "carried-forward"`, `provisional: true`, its source and checked date instead of inventing rates. `capitalGains`/`dividends` accept the 30% substantial-shareholder track; `taxCenter` reports the tax year, monthly tax reserve and a 1320/1325/867/135 forms checklist (with relevance flags).
+- Planning Lab has a 2026/2027 year switch, substantial-shareholder toggle, a source/checked-date staleness banner, monthly reserve stat and the forms checklist; all inputs still come from PostgreSQL planning inputs with explicit source/as-of/missing markers.
+- `/v3` Today shows the shared safe-to-spend number from `@penny/core/safe-to-spend`: total available balance minus remaining budget and goal commitments, plus the per-day figure and an overspend flag, so tax projections never present a second competing number.
+- Golden tests cover the 2026/2027 packs, the 30% track, forms/reserve, and safe-to-spend; contract, route policy, OpenAPI, inventory and legacy-port checks stay green.
+
+## [3.4.0] - 2026-12-21
+
+**Settings cleanup, guided setup, and a Pip-free public site.**
+
+- Settings keeps five groups of at most five rows: Personal (general, appearance with language, accessibility), Money (currencies, categories with tags, payees, account groups), Connections (connections, rules, sync logs, notifications with push/channels/reminders, remote access with Telegram), AI & access (AI with Pip, household with the family document link, devices, privacy) and Data (data, releases). The old language, tags, pip, telegram and legacy URLs are explicit redirects to the merged section; `/settings/household` links to `/v3/household/legacy`.
+- `/v3/settings` now renders the shared settings index and v3 data shortcuts instead of duplicating cards; `/settings/privacy` keeps security and points to remote, notifications and releases; `/settings/releases` upgrade rows have real download, install-guide and copy-command actions.
+- New `/v3/setup` wizard reads `/api/v3/setup/{status,onboarding,recommended}`, persists progress, supports skip/resume, applies the recommended setup and saves a first AI choice; `/v3` offers a resume banner when onboarding is unfinished. `InstallPrompt` covers the iOS, Android and desktop paths.
+- The public site is free of the Pip widget: `pip.js`, the BoopFace assets, `.pip-*` styles, `site.js` loading, docs/FAQ/feature/legal references and the `docs-pip-assistant` reference page are removed; the retired page and its localized copies redirect to AI and MCP (noindex). Website copy and the Russian translation cache are regenerated.
+- New v3 APIs: `POST /api/v3/setup/ai`, `GET/POST /api/v3/setup/bank`, `POST /api/v3/setup/bank/test` (validated 501 while the scraper service stays separate), `GET /api/v3/documents/status`, `POST /api/v3/documents/[id]/{apply,match}` and `PATCH /api/v3/inbox/[id]` with approve/ignore, audit rows and idempotency. Route policy, route roles, OpenAPI and the v3 inventory are in sync; `check:legacy-port` stays clean.
+- New tests cover the settings IA/dead pages/redirects, the Pip-free site scan, and the public-site version expectations (What's New 3.4.0).
+
+## [3.3.0] - 2026-12-21
+
+**In short**
+
+- deepen the v3.3 port with more legacy parity endpoints: insurance policies, credit scores, expense shares settlement, and Pip thread detail/messages/feedback on `/api/v3`.
+- keep the legacy register clean and the OpenAPI/policy/role tables in sync.
+
+## [3.2.0] - 2026-12-21
+
+**v3 usability and operations polish.**
+
+- The v3 runtime renders its own responsive shell (`/v3/settings` included) without mounting the legacy sidebar, top bar or SQLite queries; `/setup` redirects to `/v3` in a v3 process.
+- `/v3/data` now creates passphrase-encrypted PostgreSQL backups (`.pennyv3`) under `data/backups/v3`, restores uploads after a pre-restore safety dump, requires app-lock reauth, and shows a localized admin-only page to non-admin roles.
+- Added `/v3/import` (CSV statement import + v2.2 ETL instructions) and `/v3/pair` (QR/link device pairing token), localized sync conflict labels and dates.
+- Health checks: Docker healthchecks, desktop startup and self-host scripts use `/api/health/ready`, which now verifies the v3 schema version; `/v3` shows a classified setup screen (not configured / transient / migrations incomplete).
+- Desktop shell keeps a stable persisted port, localizes startup/dialogs in Hebrew/English/Russian, shows staged startup with retry/log/quit, and treats a locked `/api/update` as retry later.
+- PWA: runtime manifest (`/v3` start URL, locale-aware lang/dir), versioned offline cache with localized offline shell and queued-mutation status, and a smarter install prompt.
+- Russian API/error wording and `uiLang` support; Planning Lab defers the 5,000-path Monte Carlo recomputation while typing.
+- Navigation now has one source (`src/lib/navigation.ts`) for the sidebar, command palette, `/more`, page wheel and mobile dock; the legacy navigation shim and four unreferenced components were removed, and `DataState` was unified into `QueryState`.
+- All 13 browser `window.confirm`/`window.prompt` flows use the branded, accessible `ConfirmDialog`/`PromptDialog`; dialog and sheet transitions share Base UI animation attributes, and sheets scroll internally with a sticky footer on mobile.
+- Pension scrapers run in an isolated child process with a minimal environment, stdin credentials, heap/wall-clock/output caps, process-tree kill and an OTP/session bridge (`tests/pension-isolation.test.ts`); SQLCipher and scraper-isolation security docs now match the implementation.
+- The tax-rights domain is ported to PostgreSQL (`packages/db/src/repositories/tax.ts`, `/api/v3/business*`, `/api/v3/tax/*`, `/v3/business`, `/v3/tax`) with parity/isolation tests; the legacy register is 241 files.
+- Planning inputs load from PostgreSQL (`/api/v3/planning/inputs`, `/api/v3/planning/overrides`), show source and as-of per section, list missing data, and save audited manual overrides with an as-of date.
+- All 22 domains in the legacy register are marked ported with PostgreSQL repositories and `/api/v3` routes covering household (profiles, shares, loans, snapshots, care costs, child support, external payments, managed people, separation split), setup/onboarding/recommended, transaction writes/tags/owners/kids/trash/edit, import batches/pending/profiles/accounts/receipts, price alerts and market watchlist, Pip threads/memory/status, workspaces/life/legacy/data controls, and inbox/vault document lists.
+
 ## [3.1.0] - 2026-12-18
 
 **Legacy port (v3.1).** The first eight v2.2 domains now read and write PostgreSQL through `@penny/db` with workspace RLS, audit and SQLite-vs-Postgres parity: Recap, Planned, Rules, Categories, Preferences, Payees, Currencies and Settings. `npm run check:legacy-port` keeps the remaining 212 files in a shrink-only register, so the v2.2 app stays the rollback runtime until the next slices land.

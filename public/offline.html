@@ -5,22 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Penny — אין חיבור</title>
 <style>
-  :root { color-scheme: light dark; --bg: #f4f4f6; --fg: #1a1830; --accent: #15141a; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #0c0b0e; --fg: #eeeae3; --accent: #f2f1f5; } }
+  :root { color-scheme: light dark; --bg: #f4f4f6; --fg: #1a1830; --accent: #15141a; --muted: #5b5770; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0c0b0e; --fg: #eeeae3; --accent: #f2f1f5; --muted: #b6b0c9; } }
   body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--fg);
          font-family: system-ui, "Segoe UI", Arial, sans-serif; text-align: center; padding: 16px; box-sizing: border-box; }
   .wordmark { font-size: 2rem; font-weight: 700; color: var(--accent); margin-bottom: 16px; }
   h1 { font-size: 1.4rem; margin: 0 0 8px; }
-  p { margin: 0 0 20px; opacity: .8; line-height: 1.5; }
-  button { font: inherit; padding: 10px 22px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; cursor: pointer; }
+  p { margin: 0 0 14px; opacity: .85; line-height: 1.5; }
+  .queue { font-size: .9rem; padding: 10px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); margin: 0 0 18px; }
+  .queue[data-state="none"] { display: none; }
+  button { font: inherit; padding: 10px 22px; border: 0; border-radius: 999px; background: var(--accent); color: var(--bg); cursor: pointer; }
 </style>
 </head>
 <body>
 <main>
   <div class="wordmark">Penny</div>
-  <h1>אין כרגע חיבור לשרת</h1>
-  <p>הנתונים שלך בטוחים. בדקו את החיבור ונסו שוב.<br><span lang="en" dir="ltr">You're offline — your data is safe.</span></p>
-  <button type="button" onclick="location.reload()">לנסות שוב</button>
+  <h1 id="offline-title">אין כרגע חיבור לשרת</h1>
+  <p id="offline-body">הנתונים שלך בטוחים. בדקו את החיבור ונסו שוב.<br><span lang="en" dir="ltr">You're offline — your data is safe.</span></p>
+  <p id="queue-status" class="queue" data-state="none" role="status" aria-live="polite"></p>
+  <button type="button" id="retry-button">לנסות שוב</button>
 </main>
+<script src="/offline.js" defer></script>
 </body>
 </html>

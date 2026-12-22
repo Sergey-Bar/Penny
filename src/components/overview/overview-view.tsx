@@ -30,7 +30,7 @@ import { CategoryDonut, CategoryOverTime } from "@/components/overview/category-
 import { PeriodHero } from "@/components/ui/page-hero";
 import { PagerNav } from "@/components/ui/month-nav";
 import { Skeleton } from "@/components/ui/skeleton";
-import { DataState } from "@/components/ui/data-state";
+import { QueryState } from "@/components/ui/data-state";
 import { Segmented } from "@/components/ui/segmented";
 import { IconButton } from "@/components/ui/icon-button";
 import { InfoTip } from "@/components/ui/info-tip";
@@ -197,7 +197,12 @@ export function OverviewView() {
           <Skeleton className="h-64 rounded-2xl md:col-span-4" />
         </div>
       ) : query.data.totals.income === 0 && query.data.totals.expenses === 0 ? (
-        <DataState period={integrations.data?.some((bank) => Boolean(bank.lastSyncAt)) ?? false} />
+        <QueryState
+          page
+          period={integrations.data?.some((bank) => Boolean(bank.lastSyncAt)) ?? false}
+        >
+          {null}
+        </QueryState>
       ) : (
         <Body data={query.data} />
       )}

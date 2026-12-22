@@ -2,16 +2,18 @@
 
 **Status:** implemented in `main` by `origin/main` #708. This document is the design rationale.
 **Code:** `src/server/scrapers/isolate.ts`, `src/server/scrapers/worker.mjs`,
-`tests/scraper-isolation.test.ts` and `check:scraper-isolation`.
+`src/server/pension/isolate.ts`, `src/server/pension/worker.mjs`,
+`tests/scraper-isolation.test.ts`, `tests/pension-isolation.test.ts` and `check:scraper-isolation`.
 **Owners:** sync, security, release.
 **Related:** `docs/security.md`, `docs/qa/asvs-l2.md`, `docs/qa/internal-security-validation.md`.
 
 ## Current state
 
-Bank, pension and broker scrapers run inside the Next.js server process. A scraper can read the
-database module, the process environment and the in-memory keys. A hang is bounded by
-`PROVIDER_DEADLINE_MS`, but a native crash, an unbounded allocation or a compromised page script can
-still take the server down or reach data it does not need.
+Bank and pension scrapers run in their own Node child processes with a minimal environment,
+credentials on stdin, heap/wall-clock/output caps and a process-tree kill. Pension OTP codes and
+session cookies cross an explicit parent bridge; neither child imports the database module. A
+compromised scraper package can still crash, hang or write memory in its child, but it cannot read
+the server environment, database handle or field keys.
 
 ## Goal
 
@@ -27,36 +29,20 @@ Each scrape runs in a child process with the narrowest possible surface:
 
 ## Process protocol
 
-The parent forks `scripts/scrapers/host.mjs` (built entry in the image) with an allowlisted env:
+The parent spawns the worker with the TypeScript resolver loader
+(`scripts/scrapers/ts-resolve.mjs`), `--experimental-transform-types`, a 768 MB heap cap and the
+allowlisted environment. The bank job and pension job arrive as JSON on stdin; credentials never
+travel through argv or the environment. Bank and pension workers mark protocol lines on stdout:
 
-```json
-{
-  "type": "scrape",
-  "provider": "hapoalim",
-  "startDate": "2026-01-01",
-  "credentials": { "password": "..." }
-}
-```
+- `__PENNY_SCRAPER_EVENT__` / `__PENNY_PENSION_EVENT__` for progress,
+- `__PENNY_SCRAPER_REQUEST__` / `__PENNY_PENSION_REQUEST__` for OTP and, for pension, session
+  load/save,
+- `__PENNY_SCRAPER_INPUT__` / `__PENNY_PENSION_INPUT__` for parent responses,
+- `__PENNY_SCRAPER_RESULT__` / `__PENNY_PENSION_RESULT__` for the typed result envelope.
 
-The child may send:
-
-```json
-{ "type": "progress", "phase": "login" }
-{ "type": "otp-request" }
-{ "type": "otp-submitted" }
-{ "type": "result", "result": { "success": true, "accounts": [] } }
-{ "type": "error", "message": "redacted" }
-```
-
-The parent may send:
-
-```json
-{ "type": "otp", "code": "123456" }
-{ "type": "cancel" }
-```
-
-The child imports only `src/server/scrapers/*` and shared pure parsers. It never imports
-`server/db`, `server/lib/encryption`, `server/sync/orchestrator` or `process.env.PENNY_DATA_DIR`.
+The parent resolves OTP and session requests through the existing bridge, validates the envelope,
+redacts errors and kills the process tree on timeout, overflow or completion. Neither worker
+imports the database module.
 
 ## Parent flow
 
@@ -98,11 +84,13 @@ brokers and is not required for the issue.
 | Deadline reached | Kill tree, `timeout`, retryable |
 | OTP timeout | Kill tree, `provider_2fa_timeout`, retryable |
 | Malformed result envelope | Failed run, `scraper_contract`, not retryable until fixed |
-| Parent cannot spawn | Failed run with a clear install message; never fall back to in-process silently |
+| Parent cannot spawn (mode `required`) | Failed run with a clear install message; never falls back |
+| Parent cannot spawn (mode `on`) | One-time warning, in-process fallback |
 | Child writes stderr with a secret | Redact before log; test must fail |
 
-A fallback to in-process is allowed only when `PENNY_SCRAPER_ISOLATION=off` is explicit and recorded
-in diagnostics. It is never the default after SEC-03 closes.
+`PENNY_SCRAPER_ISOLATION` and `PENNY_PENSION_ISOLATION` accept `off`, `on` (default, with a one-time
+in-process fallback) and `required` (fail closed). The fallback is logged once and never hides a
+failure in `required` mode.
 
 ## Test matrix
 

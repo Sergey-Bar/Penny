@@ -71,16 +71,16 @@ const htmlFiles = (dir: string): string[] =>
   });
 
 describe("deep documentation content", () => {
-  it("has the eight topics, 36 pages and unique slugs and order", () => {
+  it("has the eight topics, 35 pages and unique slugs and order", () => {
     expect(docsFiles.length).toBeGreaterThanOrEqual(4);
     expect(sections).toHaveLength(8);
     expect(new Set(sections.map((s: { id: string }) => s.id)).size).toBe(8);
-    expect(pages).toHaveLength(36);
-    expect(slugs.size).toBe(36);
+    expect(pages).toHaveLength(35);
+    expect(slugs.size).toBe(35);
     const order = pages
       .map((p: { order: number }) => p.order)
       .sort((a: number, b: number) => a - b);
-    expect(order).toEqual(Array.from({ length: 36 }, (_, i) => i + 1));
+    expect(order).toEqual(Array.from({ length: 35 }, (_, i) => i + 1));
   });
 
   it("puts every page in a real section, with both languages and the reference shape", () => {
@@ -216,7 +216,7 @@ describe("generated documentation site", () => {
       const entries = index.pages.filter((p) => p.lang === lang);
       expect(entries.length, lang).toBeGreaterThanOrEqual(140);
       const count = (kind: string) => entries.filter((p) => p.kind === kind).length;
-      expect(count("reference"), `${lang} reference`).toBe(36);
+      expect(count("reference"), `${lang} reference`).toBe(35);
       expect(count("guide"), `${lang} guides`).toBe(guides.length);
       expect(count("answer"), `${lang} answers`).toBe(faqCount);
       expect(count("learn"), `${lang} articles`).toBe(learnArticles.length);
@@ -340,8 +340,10 @@ describe("generated documentation site", () => {
     for (const dir of ["", "en"] as const) {
       const html = readFileSync(path.join(site, dir, "index.html"), "utf8");
       const count = Number(html.match(/data-gh="contributors">(\d+)</)?.[1]);
-      const listStart = html.indexOf("data-contributors");
-      const list = html.slice(listStart, html.indexOf("</ul>", listStart));
+      // The hero shows the count; the list itself lives on the about page.
+      const about = readFileSync(path.join(site, dir, "about.html"), "utf8");
+      const listStart = about.indexOf("data-contributors");
+      const list = about.slice(listStart, about.indexOf("</ul>", listStart));
       const people = [...list.matchAll(/<li>/g)].length;
       expect(count, dir || "he").toBe(people);
     }

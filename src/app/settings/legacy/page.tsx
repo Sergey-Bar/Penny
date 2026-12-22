@@ -1,7 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { LegacyDocument } from "@/components/settings/legacy-document";
-
-export default function LegacySettingsPage() {
-  return <LegacyDocument />;
+/** The family document now lives under the v3 household hub. */
+export default function LegacySettingsRedirect() {
+  redirect("/v3/household/legacy");
 }

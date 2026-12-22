@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { ALL_NAV_PAGES, NAVIGATION_GROUPS } from "@/components/layout/navigation-groups";
+import { ALL_NAV_PAGES, NAVIGATION_GROUPS } from "@/lib/navigation";
 import { SETTINGS_GROUPS } from "@/components/settings/settings-sidebar";
 
 const APP = "src/app";
@@ -50,9 +50,16 @@ const NOT_A_HUB_ROW = [
   "/v3/wealth",
   "/v3/obligations",
   "/v3/household",
+  "/v3/household/legacy",
   "/v3/pip",
   "/v3/sync",
+  "/v3/setup",
   "/v3/data",
+  "/v3/settings",
+  "/v3/business",
+  "/v3/tax",
+  "/v3/import",
+  "/v3/pair",
   "/share",
 ];
 
@@ -74,13 +81,31 @@ const hrefFile = (href: string) => {
 };
 
 describe("navigation route list", () => {
-  it("has seven hubs and at most 32 rows", () => {
-    expect(NAVIGATION_GROUPS).toHaveLength(7);
+  it("has one Home and five content areas, with at most 32 rows", () => {
+    expect(NAVIGATION_GROUPS.map((group) => group.key)).toEqual([
+      "home",
+      "money",
+      "plan",
+      "wealth",
+      "household",
+      "insights",
+    ]);
     expect(NAVIGATION_GROUPS.flatMap((group) => group.items).length).toBeLessThanOrEqual(32);
-    expect(new Set(NAVIGATION_GROUPS.map((group) => group.key)).size).toBe(7);
-    expect(
-      NAVIGATION_GROUPS.some((group) => group.items.some((entry) => entry.href === "/benefits")),
-    ).toBe(true);
+    expect(new Set(NAVIGATION_GROUPS.map((group) => group.key)).size).toBe(
+      NAVIGATION_GROUPS.length,
+    );
+    const household = NAVIGATION_GROUPS.find((group) => group.key === "household")!;
+    expect(household.items.map((entry) => entry.href)).toEqual(
+      expect.arrayContaining(["/household", "/benefits", "/groups", "/inbox"]),
+    );
+    const money = NAVIGATION_GROUPS.find((group) => group.key === "money")!;
+    expect(money.items.map((entry) => entry.href)).toEqual(
+      expect.arrayContaining(["/transactions", "/accounts", "/budget", "/recurring", "/trackers"]),
+    );
+    const wealth = NAVIGATION_GROUPS.find((group) => group.key === "wealth")!;
+    expect(wealth.items.map((entry) => entry.href)).toEqual(
+      expect.arrayContaining(["/investments", "/pension", "/loans", "/insurance"]),
+    );
   });
 
   it("every nav destination exists and no page is unreachable", () => {
@@ -102,8 +127,8 @@ describe("navigation route list", () => {
     expect(ALL_NAV_PAGES.some((page) => page.href === "/more")).toBe(true);
   });
 
-  it("settings has at most six groups of five, and every row has a page", () => {
-    expect(SETTINGS_GROUPS.length).toBeLessThanOrEqual(6);
+  it("settings has at most five groups of five, and every row has a page", () => {
+    expect(SETTINGS_GROUPS.length).toBeLessThanOrEqual(5);
     for (const group of SETTINGS_GROUPS) {
       expect(group.items.length, group.titleKey).toBeLessThanOrEqual(5);
       for (const item of group.items) {
@@ -114,8 +139,17 @@ describe("navigation route list", () => {
       (route) => route.startsWith("/settings/") && route !== "/settings",
     );
     const listed = new Set(SETTINGS_GROUPS.flatMap((group) => group.items.map((i) => i.href)));
+    const redirects = [
+      "/settings/bank",
+      "/settings/aggregators",
+      "/settings/language",
+      "/settings/tags",
+      "/settings/legacy",
+      "/settings/pip",
+      "/settings/telegram",
+    ];
     const unlisted = settingsPages.filter(
-      (route) => !listed.has(route) && !["/settings/bank", "/settings/aggregators"].includes(route),
+      (route) => !listed.has(route) && !redirects.includes(route),
     );
     expect(unlisted).toEqual([]);
   });

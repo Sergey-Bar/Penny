@@ -437,10 +437,10 @@ addEventListener(
 );
 paintProgress();
 
-// Pip and back to top, the floating stack in the inline-end corner (assets/site-shell.css), step aside (.float-tucked on
-// <html>) while a link, button or field of the page is under them, so they never cover a call to action, a pause control
+// Back to top, the floating button in the inline-end corner (assets/site-shell.css), steps aside (.float-tucked on
+// <html>) while a link, button or field of the page is under it, so it never covers a call to action, a pause control
 // or the footer's last links. The one copy for every page, the homepage included.
-const FLOATING = ".pip-btn, .back-to-top:not([hidden])";
+const FLOATING = ".back-to-top:not([hidden])";
 // Page controls, and the device pictures (a floating button on the phone's frame read as part of it).
 const UNDER = "main :is(a, button, summary, input, select, [tabindex], .phone, .test-tiers li, figcaption), footer a";
 export function floatingCollides() {
@@ -460,14 +460,11 @@ export function floatingCollides() {
   const check = () => { frame = 0; document.documentElement.classList.toggle("float-tucked", floatingCollides()); };
   const queue = () => { if (!frame) frame = requestAnimationFrame(check); };
   for (const ev of ["scroll", "resize"]) addEventListener(ev, queue, { passive: true });
-  const watch = new MutationObserver(queue); // Pip arrives in <body> when the page is idle, back to top after the first screen
+  const watch = new MutationObserver(queue); // back to top arrives after the first screen
   watch.observe(document.body, { childList: true });
   watch.observe(backToTop, { attributes: true, attributeFilter: ["hidden"] });
   queue();
 }
-
-// Pip, the app's pet: fetched only once the page is idle, so it never competes with the content.
-(window.requestIdleCallback || setTimeout)(() => import(new URL("assets/pip.js?v=12", import.meta.url)).catch(() => {}));
 
 // FAQ search: hides questions (and whole topics) that don't contain every word typed.
 const faqSearch = document.querySelector("[data-faq-search]");

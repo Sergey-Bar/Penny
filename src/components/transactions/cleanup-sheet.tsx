@@ -25,6 +25,7 @@ import {
 } from "@/lib/api";
 import { formatCurrency, formatDate } from "@/lib/formatters";
 import type { Locale } from "@/i18n/routing";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 type Tab = "duplicates" | "pending" | "generic" | "recurring";
 
@@ -167,6 +168,7 @@ function Pending() {
   const [days, setDays] = useState(14);
   const q = useQuery({ queryKey: ["reconcile", days], queryFn: () => getReconcile(days) });
   const stale = q.data?.stale ?? [];
+  const [confirmOpen, setConfirmOpen] = useState(false);
   return (
     <div className="grid gap-3">
       <div className="flex items-center gap-2">
@@ -196,18 +198,22 @@ function Pending() {
               </li>
             ))}
           </ul>
-          <Button
-            variant="destructive"
-            onClick={() => {
-              if (!window.confirm(t("confirmClear", { count: stale.length }))) return;
+          <Button variant="destructive" onClick={() => setConfirmOpen(true)}>
+            {t("clearStale", { count: stale.length })}
+          </Button>
+          <ConfirmDialog
+            open={confirmOpen}
+            onOpenChange={setConfirmOpen}
+            title={t("clearStale", { count: stale.length })}
+            description={t("confirmClear", { count: stale.length })}
+            destructive
+            onConfirm={() =>
               void act(
                 { action: "remove", ids: stale.map((r) => r.id) },
                 t("cleared", { count: stale.length }),
-              );
-            }}
-          >
-            {t("clearStale", { count: stale.length })}
-          </Button>
+              )
+            }
+          />
         </>
       )}
     </div>

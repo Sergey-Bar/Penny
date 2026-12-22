@@ -11,6 +11,8 @@ interface SetupPageProps {
 }
 
 export default async function SetupPage({ searchParams }: SetupPageProps) {
+  // First-run onboarding is the v2.2 SQLite flow; a v3 process never opens the legacy store.
+  if (process.env.PENNY_V3 === "1") redirect("/v3");
   const { force, mode, step: rawRequested } = await searchParams;
   const requested = normalizeOnboardingStep(rawRequested);
 

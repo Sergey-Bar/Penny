@@ -16,6 +16,14 @@ const ROUTE_ROLES: Record<string, Record<string, readonly WorkspaceRole[]>> = {
   "/api/v3/push/test": {
     POST: ["admin"],
   },
+  "/api/v3/usage": {
+    GET: ["admin", "editor", "viewer"],
+    PATCH: ["admin"],
+  },
+  "/api/v3/update": {
+    GET: ["admin", "editor", "viewer"],
+    PATCH: ["admin"],
+  },
   "/api/v3/health": {
     GET: ["admin", "editor", "viewer"],
   },
@@ -55,6 +63,13 @@ const ROUTE_ROLES: Record<string, Record<string, readonly WorkspaceRole[]>> = {
     GET: ["admin"],
   },
   "/api/v3/data/wipe": {
+    POST: ["admin"],
+  },
+  "/api/v3/backup": {
+    GET: ["admin"],
+    POST: ["admin"],
+  },
+  "/api/v3/backup/restore": {
     POST: ["admin"],
   },
   "/api/v3/devices": {
@@ -161,6 +176,8 @@ const ROUTE_ROLES: Record<string, Record<string, readonly WorkspaceRole[]>> = {
   },
   "/api/v3/transactions/manual": {
     POST: ["admin", "editor"],
+    PATCH: ["admin", "editor"],
+    DELETE: ["admin", "editor"],
   },
   "/api/v3/goals": {
     POST: ["admin", "editor"],
@@ -169,6 +186,274 @@ const ROUTE_ROLES: Record<string, Record<string, readonly WorkspaceRole[]>> = {
     POST: ["admin", "editor"],
   },
   "/api/v3/plan/budget": {
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/business": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/business/profile": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/business/vat": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/business/export": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/tax/lots": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/tax/sales": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/tax/dividends": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/tax/summary": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/planning/inputs": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/planning/overrides": {
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/setup/status": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/setup/onboarding": {
+    GET: ["admin", "editor", "viewer"],
+    PUT: ["admin", "editor"],
+  },
+  "/api/v3/setup/recommended": {
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/setup/ai": {
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/setup/bank": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/setup/bank/test": {
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/documents/status": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/documents/[id]/apply": {
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/documents/[id]/match": {
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/workspaces": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin"],
+  },
+  "/api/v3/workspaces/[id]": {
+    GET: ["admin", "editor", "viewer"],
+    PATCH: ["admin"],
+    DELETE: ["admin"],
+  },
+  "/api/v3/life": {
+    GET: ["admin", "editor", "viewer"],
+    PUT: ["admin", "editor"],
+  },
+  "/api/v3/legacy": {
+    GET: ["admin", "editor", "viewer"],
+    PUT: ["admin", "editor"],
+  },
+  "/api/v3/data/transactions": {
+    DELETE: ["admin"],
+  },
+  "/api/v3/transactions/cash": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+    DELETE: ["admin", "editor"],
+  },
+  "/api/v3/transactions/tags": {
+    GET: ["admin", "editor", "viewer"],
+    PATCH: ["admin", "editor"],
+    DELETE: ["admin", "editor"],
+  },
+  "/api/v3/transactions/owners": {
+    GET: ["admin", "editor", "viewer"],
+    PUT: ["admin", "editor"],
+  },
+  "/api/v3/transactions/kids": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/transactions/edit": {
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/transactions/[id]": {
+    GET: ["admin", "editor", "viewer"],
+    PATCH: ["admin", "editor"],
+    DELETE: ["admin", "editor"],
+  },
+  "/api/v3/trash": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/profiles": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/profiles/[id]": {
+    PATCH: ["admin", "editor"],
+    DELETE: ["admin", "editor"],
+  },
+  "/api/v3/household/shares": {
+    GET: ["admin", "editor", "viewer"],
+    PUT: ["admin", "editor"],
+  },
+  "/api/v3/person-loans": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+    PATCH: ["admin", "editor"],
+    DELETE: ["admin", "editor"],
+  },
+  "/api/v3/household/snapshots": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/household/care-costs": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/household/care-costs/[id]": {
+    DELETE: ["admin", "editor"],
+  },
+  "/api/v3/household/child-support": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/household/child-support/[id]": {
+    DELETE: ["admin", "editor"],
+  },
+  "/api/v3/household/child-support/[id]/payments": {
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/household/external-payments": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/household/external-payments/[id]": {
+    DELETE: ["admin", "editor"],
+  },
+  "/api/v3/household/roommates": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/managed": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin"],
+  },
+  "/api/v3/managed/[id]": {
+    GET: ["admin", "editor", "viewer"],
+    PATCH: ["admin", "editor"],
+  },
+  "/api/v3/managed/[id]/report": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/workspaces/split": {
+    POST: ["admin"],
+  },
+  "/api/v3/import/batches": {
+    GET: ["admin", "editor"],
+  },
+  "/api/v3/import/batch/[id]": {
+    GET: ["admin", "editor"],
+    DELETE: ["admin", "editor"],
+  },
+  "/api/v3/import/pending": {
+    GET: ["admin", "editor"],
+  },
+  "/api/v3/import/pending/[id]": {
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/import/profiles": {
+    GET: ["admin", "editor", "viewer"],
+    PUT: ["admin", "editor"],
+  },
+  "/api/v3/import/accounts": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/transactions/[id]/receipts": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/receipts/[id]": {
+    DELETE: ["admin", "editor"],
+  },
+  "/api/v3/pip/threads": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/pip/memory": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+    DELETE: ["admin", "editor"],
+  },
+  "/api/v3/pip/status": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/alerts": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+    DELETE: ["admin", "editor"],
+  },
+  "/api/v3/markets/watchlist": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+    DELETE: ["admin", "editor"],
+  },
+  "/api/v3/mcp/drafts": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/mcp/drafts/[id]": {
+    GET: ["admin", "editor", "viewer"],
+    PATCH: ["admin", "editor"],
+  },
+  "/api/v3/inbox": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/inbox/[id]": {
+    GET: ["admin", "editor", "viewer"],
+    PATCH: ["admin", "editor"],
+  },
+  "/api/v3/vault/documents": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/insurance": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/credit-scores": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/credit-scores/[id]": {
+    DELETE: ["admin", "editor"],
+  },
+  "/api/v3/shares": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/pip/threads/[id]": {
+    GET: ["admin", "editor", "viewer"],
+    DELETE: ["admin", "editor"],
+  },
+  "/api/v3/pip/threads/[id]/messages": {
+    GET: ["admin", "editor", "viewer"],
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/pip/threads/[id]/feedback": {
     POST: ["admin", "editor"],
   },
   "/api/v3/health/ready": {

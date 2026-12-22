@@ -29,6 +29,7 @@ const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 const DEFAULT_API_BODY_BYTES = 16 * 1024 * 1024;
 const API_BODY_BYTES: [RegExp, number][] = [
   [/^\/api\/backup\/restore$/, 128 * 1024 * 1024],
+  [/^\/api\/v3\/backup\/restore$/, 512 * 1024 * 1024],
   [/^\/api\/insurance\/[^/]+\/documents$/, 41 * 1024 * 1024],
   [/^\/api\/transactions\/[^/]+\/receipts$/, 41 * 1024 * 1024],
   [/^\/api\/vault$/, 41 * 1024 * 1024],
@@ -56,7 +57,12 @@ export function proxy(request: NextRequest) {
   const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
   const pathname = request.nextUrl.pathname;
   const nonce = crypto.randomUUID().replace(/-/g, "");
-  const csp = contentSecurityPolicy(nonce, pathname === "/_global-error");
+  // Static fallback pages (global-error and the cached offline shell) are plain HTML with a
+  // fixed external script and no per-request nonce, so they use the legacy inline policy.
+  const csp = contentSecurityPolicy(
+    nonce,
+    pathname === "/_global-error" || pathname === "/offline.html",
+  );
   const requestHeaders = new Headers(request.headers);
   // Only the proxy names the signed-in user; a client-sent value would be trusted as the audit actor.
   requestHeaders.delete("x-penny-user");
@@ -147,6 +153,14 @@ export function proxy(request: NextRequest) {
   if (locked) return finish(locked);
 
   const path = request.nextUrl.pathname;
+  if (
+    process.env.PENNY_V3 === "1" &&
+    (process.env.PENNY_DATABASE_URL || process.env.PENNY_DATABASE_APP_URL)
+  ) {
+    // v3 authenticates against PostgreSQL sessions. The promise is only returned in this mode;
+    // v2.2 keeps the synchronous path so existing callers and tests are unchanged.
+    return finishV3AfterLock(request, requestHeaders, finish) as unknown as NextResponse;
+  }
   const staticAsset =
     !path.startsWith("/api/") && (path.startsWith("/_next/") || /\.[a-z0-9]+$/i.test(path));
   if (
@@ -182,65 +196,7 @@ export function proxy(request: NextRequest) {
     }
   }
 
-  if (!request.nextUrl.pathname.startsWith("/api/")) {
-    return finish(NextResponse.next({ request: { headers: requestHeaders } }));
-  }
-
-  // Browsers mark requests from other sites; no API call, read or write, should come from one.
-  // ("same-site" covers sibling hosts such as other *.localhost apps.)
-  const fetchSite = request.headers.get("sec-fetch-site");
-  if (fetchSite === "cross-site" || fetchSite === "same-site") {
-    return finish(new NextResponse("Forbidden: cross-site request blocked", { status: 403 }));
-  }
-
-  if (!MUTATING_METHODS.has(request.method) && !ORIGIN_CHECKED_GETS.has(request.nextUrl.pathname)) {
-    return finish(NextResponse.next({ request: { headers: requestHeaders } }));
-  }
-
-  // SSE streams use POST too (sync), but they're still subject to the
-  // same-origin requirement, so no exception needed.
-
-  const origin = request.headers.get("origin");
-  const referer = request.headers.get("referer");
-  const host = request.headers.get("host");
-
-  // Accept requests where Origin or Referer points to our own host.
-  // Reject requests with no origin AND no referer (suspicious for a
-  // mutating call from a browser context).
-  if (!origin && !referer) {
-    return finish(
-      new NextResponse("Forbidden: missing origin/referer", {
-        status: 403,
-      }),
-    );
-  }
-
-  const allowed = (value: string | null): boolean => {
-    if (!value) return false;
-    try {
-      const url = new URL(value);
-      return url.host === host;
-    } catch {
-      return false;
-    }
-  };
-
-  if (origin && !allowed(origin)) {
-    return finish(
-      new NextResponse("Forbidden: cross-origin request blocked", {
-        status: 403,
-      }),
-    );
-  }
-  if (!origin && referer && !allowed(referer)) {
-    return finish(
-      new NextResponse("Forbidden: cross-origin referer", {
-        status: 403,
-      }),
-    );
-  }
-
-  return finish(NextResponse.next({ request: { headers: requestHeaders } }));
+  return finishAfterAuth(request, requestHeaders, finish);
 }
 
 // Reachable without a session: the lock screen, its API, the health probe, and static files.
@@ -308,3 +264,85 @@ function lockGate(request: NextRequest): NextResponse | null {
 export const config = {
   matcher: ["/:path*"],
 };
+
+function finishAfterAuth(
+  request: NextRequest,
+  requestHeaders: Headers,
+  finish: (response: NextResponse) => NextResponse,
+): NextResponse {
+  if (!request.nextUrl.pathname.startsWith("/api/")) {
+    return finish(NextResponse.next({ request: { headers: requestHeaders } }));
+  }
+
+  // Browsers mark requests from other sites; no API call, read or write, should come from one.
+  // ("same-site" covers sibling hosts such as other *.localhost apps.)
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (fetchSite === "cross-site" || fetchSite === "same-site") {
+    return finish(new NextResponse("Forbidden: cross-site request blocked", { status: 403 }));
+  }
+
+  if (!MUTATING_METHODS.has(request.method) && !ORIGIN_CHECKED_GETS.has(request.nextUrl.pathname)) {
+    return finish(NextResponse.next({ request: { headers: requestHeaders } }));
+  }
+
+  // SSE streams use POST too (sync), but they're still subject to the
+  // same-origin requirement, so no exception needed.
+
+  const origin = request.headers.get("origin");
+  const referer = request.headers.get("referer");
+  const host = request.headers.get("host");
+
+  // Accept requests where Origin or Referer points to our own host.
+  // Reject requests with no origin AND no referer (suspicious for a
+  // mutating call from a browser context).
+  if (!origin && !referer) {
+    return finish(
+      new NextResponse("Forbidden: missing origin/referer", {
+        status: 403,
+      }),
+    );
+  }
+
+  const allowed = (value: string | null): boolean => {
+    if (!value) return false;
+    try {
+      const url = new URL(value);
+      return url.host === host;
+    } catch {
+      return false;
+    }
+  };
+
+  if (origin && !allowed(origin)) {
+    return finish(
+      new NextResponse("Forbidden: cross-origin request blocked", {
+        status: 403,
+      }),
+    );
+  }
+  if (!origin && referer && !allowed(referer)) {
+    return finish(
+      new NextResponse("Forbidden: cross-origin referer", {
+        status: 403,
+      }),
+    );
+  }
+
+  return finish(NextResponse.next({ request: { headers: requestHeaders } }));
+}
+
+async function finishV3AfterLock(
+  request: NextRequest,
+  requestHeaders: Headers,
+  finish: (response: NextResponse) => NextResponse,
+): Promise<NextResponse> {
+  const path = request.nextUrl.pathname;
+  const staticAsset =
+    !path.startsWith("/api/") && (path.startsWith("/_next/") || /\.[a-z0-9]+$/i.test(path));
+  if (!staticAsset) {
+    const { applyV3ProxyAuth } = await import("@/server/v3/auth/proxy-auth");
+    const authResponse = await applyV3ProxyAuth(request, requestHeaders);
+    if (authResponse) return finish(authResponse);
+  }
+  return finishAfterAuth(request, requestHeaders, finish);
+}

@@ -9,6 +9,7 @@ import { addTrade, deleteTrade, getTrades } from "@/lib/api";
 import { formatMoney, formatNumber } from "@/lib/money";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { Asset } from "@/lib/types";
 
 const today = () =>
@@ -21,6 +22,7 @@ export function HoldingTrades({ asset }: { asset: Asset }) {
   const qc = useQueryClient();
   const key = ["trades", asset.id];
   const q = useQuery({ queryKey: key, queryFn: () => getTrades(asset.id) });
+  const [deleteId, setDeleteId] = useState<number | null>(null);
   const [draft, setDraft] = useState<{
     date: string;
     kind: "buy" | "sell";
@@ -238,9 +240,7 @@ export function HoldingTrades({ asset }: { asset: Asset }) {
                 variant="ghost"
                 aria-label={t("delete")}
                 disabled={remove.isPending}
-                onClick={() => {
-                  if (window.confirm(t("confirmDelete"))) remove.mutate(tr.id);
-                }}
+                onClick={() => setDeleteId(tr.id)}
               >
                 <Trash2 aria-hidden />
               </Button>
@@ -249,6 +249,15 @@ export function HoldingTrades({ asset }: { asset: Asset }) {
         </ul>
       )}
       <p className="mt-3 text-xs text-muted-foreground">{t("hint")}</p>
+      <ConfirmDialog
+        open={deleteId != null}
+        onOpenChange={(open) => !open && setDeleteId(null)}
+        description={t("confirmDelete")}
+        destructive
+        onConfirm={() => {
+          if (deleteId != null) remove.mutate(deleteId);
+        }}
+      />
     </section>
   );
 }

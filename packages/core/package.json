@@ -30,6 +30,9 @@
     "./pivot": "./src/pivot.ts",
     "./overdraft": "./src/overdraft.ts",
     "./net-worth-drivers": "./src/net-worth-drivers.ts",
-    "./wellbeing": "./src/wellbeing.ts"
+    "./wellbeing": "./src/wellbeing.ts",
+    "./vat": "./src/vat.ts",
+    "./onboarding": "./src/onboarding.ts",
+    "./recommended-setup": "./src/recommended-setup.ts"
   }
 }

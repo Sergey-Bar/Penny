@@ -9,7 +9,8 @@
 import { splitCsvLine } from "@/lib/pension-clearing";
 import type { ImportMapping } from "./types";
 
-export type AppSourceId = "ynab" | "wallet" | "actual" | "firefly" | "israeli-template";
+export type AppSourceId =
+  "ynab" | "wallet" | "actual" | "firefly" | "israeli-template" | "scraper-csv";
 
 export interface AppImportPreset {
   id: AppSourceId;
@@ -107,6 +108,23 @@ export const APP_IMPORT_PRESETS: AppImportPreset[] = [
       account: ["חשבון", "Account"],
     },
   },
+  {
+    // CSV or JSON exported by a local Israeli bank scraper app. The columns are the standard
+    // scraped-transaction fields; the file format the user picks carries no product name.
+    id: "scraper-csv",
+    label: "Bank scraper export (CSV or JSON)",
+    kind: "app",
+    dateOrder: "ymd",
+    signConvention: "negativeExpense",
+    columns: {
+      date: ["date", "Date"],
+      description: ["description", "Description"],
+      amount: ["chargedAmount", "originalAmount", "Amount"],
+      category: ["category", "Category"],
+      memo: ["memo", "Memo", "notes", "Notes"],
+      account: ["accountNumber", "Account"],
+    },
+  },
 ];
 
 export function appPreset(id: string): AppImportPreset | null {
@@ -180,6 +198,9 @@ function normalizeDate(value: string, order: AppImportPreset["dateOrder"]): stri
   const trimmed = value.trim();
   const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
   if (iso) return trimmed;
+  // Scraper exports often carry a full ISO timestamp; the first ten characters are the day.
+  const isoStamp = /^(\d{4})-(\d{2})-(\d{2})[T ]\d{2}:\d{2}/.exec(trimmed);
+  if (isoStamp) return `${isoStamp[1]}-${isoStamp[2]}-${isoStamp[3]}`;
   const parts = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})$/.exec(trimmed);
   if (!parts) return null;
   const [, a, b, rawYear] = parts;

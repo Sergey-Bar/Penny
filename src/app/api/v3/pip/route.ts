@@ -1,17 +1,10 @@
-﻿import { NextResponse } from "next/server";
-import { getPipSummary } from "@penny/db";
-import { defineLegacyRoute } from "@/server/v3/http/define-route";
-import { v3Database, v3WorkspaceId } from "@/server/v3/db";
+﻿import { getPipSummary } from "@penny/db";
+import { defineRoute } from "@/server/v3/http/define-route";
 
 export const dynamic = "force-dynamic";
 
-export const GET = defineLegacyRoute("v3/pip", async (request: Request) => {
-  const db = v3Database();
-  if (!db) {
-    return NextResponse.json(
-      { error: "PostgreSQL is not configured", code: "postgres_not_configured" },
-      { status: 503 },
-    );
-  }
-  return NextResponse.json(await getPipSummary(db, v3WorkspaceId(request)));
+export const GET = defineRoute({
+  route: "v3/pip",
+  method: "GET",
+  handler: async ({ client, workspace }) => getPipSummary(client, workspace.workspaceId),
 });

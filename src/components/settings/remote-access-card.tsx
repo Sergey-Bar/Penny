@@ -24,7 +24,23 @@ export function RemoteAccessCard() {
   const [aud, setAud] = useState("");
   const [users, setUsers] = useState("");
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+
+  function errorCopy(error: unknown): string {
+    const code =
+      error && typeof error === "object" && "code" in error
+        ? String((error as { code?: unknown }).code ?? "")
+        : "";
+    if (code === "lock_required") return t("lockRequired");
+    if (code === "lan_enabled") return t("errorLanEnabled");
+    if (code === "host_required") return t("errorHostRequired");
+    if (code === "users_required") return t("usersRequired");
+    if (code === "local_host") return t("errorLocalHost");
+    if (code === "bad_mode") return t("errorBadMode");
+    if (code === "remote_proxy_conflict") return t("errorProxyConflict");
+    if (code === "wrong" || code === "wait") return t(`errorLock_${code}`);
+    return t("errorFailed");
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -66,9 +82,9 @@ export function RemoteAccessCard() {
       setStatus(next);
       setUsers(next.users.join(", "));
       setSecret("");
-      setMessage(t("saved"));
+      setMessage({ kind: "ok", text: t("saved") });
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : t("lockRequired"));
+      setMessage({ kind: "error", text: errorCopy(error) });
     } finally {
       setSaving(false);
     }
@@ -82,9 +98,9 @@ export function RemoteAccessCard() {
       setStatus(next);
       setMode("off");
       setUsers("");
-      setMessage(t("saved"));
-    } catch {
-      setMessage(t("lockRequired"));
+      setMessage({ kind: "ok", text: t("saved") });
+    } catch (error) {
+      setMessage({ kind: "error", text: errorCopy(error) });
     } finally {
       setSaving(false);
     }
@@ -96,6 +112,8 @@ export function RemoteAccessCard() {
   const proxyNeedsUsers = mode === "proxy" && normalizeRemoteUsers(users).length === 0;
   // Turning the second network path on asks for the lock passphrase again.
   const needsSecret = status.lockEnabled && !active && mode !== "off";
+  const lockRequired = !status.lockEnabled && mode !== "off";
+  const hostMissing = mode !== "off" && host.trim().length === 0;
 
   return (
     <SettingCard
@@ -242,7 +260,14 @@ export function RemoteAccessCard() {
         <div className="flex flex-wrap items-center gap-2">
           <Button
             onClick={() => void save()}
-            disabled={saving || envManaged || (needsSecret && !secret)}
+            disabled={
+              saving ||
+              envManaged ||
+              (needsSecret && !secret) ||
+              lockRequired ||
+              hostMissing ||
+              proxyNeedsUsers
+            }
           >
             {t("save")}
           </Button>
@@ -250,8 +275,15 @@ export function RemoteAccessCard() {
             {t("disable")}
           </Button>
           {message && (
-            <span className="text-footnote text-muted-foreground" role="status">
-              {message}
+            <span
+              className={
+                message.kind === "error"
+                  ? "text-footnote text-destructive"
+                  : "text-footnote text-muted-foreground"
+              }
+              role={message.kind === "error" ? "alert" : "status"}
+            >
+              {message.text}
             </span>
           )}
         </div>

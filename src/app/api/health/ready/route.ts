@@ -19,12 +19,16 @@ export const dynamic = "force-dynamic";
  */
 export const GET = handle("health/ready", async () => {
   const locked = isKeyLocked();
-  // v3 compatibility: when the PostgreSQL runtime is selected, readiness is the v3 probe
-  // (database, migrations, limited role, invalid indexes, worker heartbeat, backup age).
-  if (
-    process.env.PENNY_V3 === "1" &&
-    (process.env.PENNY_DATABASE_APP_URL || process.env.PENNY_DATABASE_URL)
-  ) {
+  // v3 runtime: readiness is the PostgreSQL probe (database, migrations, schema version, role,
+  // indexes, worker heartbeat, backup age). A missing URL is not ready either — never fall back
+  // to the SQLite file in a v3 process.
+  if (process.env.PENNY_V3 === "1") {
+    if (!(process.env.PENNY_DATABASE_APP_URL || process.env.PENNY_DATABASE_URL)) {
+      return NextResponse.json(
+        { ok: false, code: "postgres_not_configured", locked },
+        { status: 503, headers: { "Cache-Control": "no-store" } },
+      );
+    }
     const result = await checkV3Readiness();
     return NextResponse.json(
       { ...result, locked },

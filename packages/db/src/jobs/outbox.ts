@@ -177,26 +177,62 @@ export async function dispatchOutbox(
 }
 
 /** Returns queue depth, oldest pending age, dead letters and recent failures for readiness/metrics. */
-export async function outboxStats(client: SqlClient): Promise<{
+export async function outboxStats(
+  client: SqlClient,
+  workspaceId?: string | number | bigint,
+): Promise<{
   pending: number;
   dead: number;
   oldestPendingSeconds: number | null;
 }> {
-  const row = await client.get<{
-    pending: string;
-    dead: string;
-    oldest: string | null;
-  }>(
-    `SELECT
-       count(*) FILTER (WHERE processed_at IS NULL AND dead_at IS NULL)::text AS pending,
-       count(*) FILTER (WHERE dead_at IS NOT NULL)::text AS dead,
-       EXTRACT(EPOCH FROM (now() - min(created_at) FILTER (WHERE processed_at IS NULL AND dead_at IS NULL)))::text AS oldest
-       FROM outbox_events`,
-  );
-  return {
-    pending: Number(row?.pending ?? 0),
-    dead: Number(row?.dead ?? 0),
-    oldestPendingSeconds:
-      row?.oldest === null || row?.oldest === undefined ? null : Math.round(Number(row.oldest)),
+  const one = async (tx: SqlClient) => {
+    const row = await tx.get<{
+      pending: string;
+      dead: string;
+      oldest: string | null;
+    }>(
+      `SELECT
+         count(*) FILTER (WHERE processed_at IS NULL AND dead_at IS NULL)::text AS pending,
+         count(*) FILTER (WHERE dead_at IS NOT NULL)::text AS dead,
+         EXTRACT(EPOCH FROM (now() - min(created_at) FILTER (WHERE processed_at IS NULL AND dead_at IS NULL)))::text AS oldest
+         FROM outbox_events`,
+    );
+    return {
+      pending: Number(row?.pending ?? 0),
+      dead: Number(row?.dead ?? 0),
+      oldestPendingSeconds:
+        row?.oldest === null || row?.oldest === undefined ? null : Math.round(Number(row.oldest)),
+    };
   };
+  if (workspaceId !== undefined) {
+    return withWorkspaceTransaction(
+      client,
+      { workspaceId, actor: "system", principalType: "system" },
+      one,
+    );
+  }
+  // outbox_events is workspace-isolated under RLS; an aggregate for readiness/metrics must read
+  // each workspace in its context instead of silently returning zero rows under the app role.
+  const workspaces = await client.all<{ id: string }>(
+    "SELECT id::text AS id FROM workspaces ORDER BY id",
+  );
+  let pending = 0;
+  let dead = 0;
+  let oldestPendingSeconds: number | null = null;
+  for (const workspace of workspaces) {
+    const stats = await withWorkspaceTransaction(
+      client,
+      { workspaceId: workspace.id, actor: "system", principalType: "system" },
+      one,
+    );
+    pending += stats.pending;
+    dead += stats.dead;
+    if (
+      stats.oldestPendingSeconds !== null &&
+      (oldestPendingSeconds === null || stats.oldestPendingSeconds > oldestPendingSeconds)
+    ) {
+      oldestPendingSeconds = stats.oldestPendingSeconds;
+    }
+  }
+  return { pending, dead, oldestPendingSeconds };
 }

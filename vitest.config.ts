@@ -87,6 +87,7 @@ export default defineConfig({
         "src/**/*.d.ts",
         // These modules are exercised by the v3 project (tests/v3) against PostgreSQL; the unit
         // project's coverage floor is ratcheted separately from the database-backed suite.
+        "src/server/v3/auth/**",
         "src/server/v3/http/**",
         "src/server/v3/ops/**",
         "src/server/v3/workers/**",

@@ -1,8 +1,7 @@
 import { deletePushSubscription, savePushSubscription } from "@penny/db";
 import { isAllowedPushEndpoint } from "@/lib/push-endpoint";
-import { underPushRateLimit } from "@/lib/push-rate-limit";
-import { defineLegacyRoute } from "@/server/v3/http/define-route";
-import { v3Database, v3WorkspaceId } from "@/server/v3/db";
+import { allowPushRate } from "@/server/v3/ops/push-limit";
+import { defineRoute } from "@/server/v3/http/define-route";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,33 +20,41 @@ function subscriptionFrom(body: SubscriptionBody) {
   return { endpoint, p256dh, auth };
 }
 
-function tooManyRequests(error: string): Response {
-  return Response.json({ error }, { status: 429, headers: { "retry-after": "600" } });
+function tooManyRequests(error: string, retryAfterSeconds = 600): Response {
+  return Response.json(
+    { error },
+    { status: 429, headers: { "retry-after": String(retryAfterSeconds) } },
+  );
 }
 
-export const POST = defineLegacyRoute("v3/push/subscribe", async (request: Request) => {
-  const db = v3Database();
-  if (!db) return Response.json({ error: "PENNY_DATABASE_URL is not set" }, { status: 503 });
-  const workspaceId = v3WorkspaceId(request);
-  if (!underPushRateLimit("subscribe", workspaceId))
-    return tooManyRequests("Too many subscription requests");
-  const body = (await request.json().catch(() => ({}))) as SubscriptionBody;
-  const subscription = subscriptionFrom(body);
-  if (!subscription) return Response.json({ error: "Invalid subscription" }, { status: 400 });
-  const saved = await savePushSubscription(db, workspaceId, {
-    ...subscription,
-    userAgent: request.headers.get("user-agent"),
-  });
-  if (!saved) return tooManyRequests("Too many push subscriptions for this workspace");
-  return Response.json({ ok: true });
+export const POST = defineRoute({
+  route: "v3/push/subscribe",
+  method: "POST",
+  handler: async ({ client, db, workspace, body, request }) => {
+    const rate = await allowPushRate("subscribe", db, workspace.workspaceId);
+    if (!rate.allowed)
+      return tooManyRequests("Too many subscription requests", rate.retryAfterSeconds);
+    const subscription = subscriptionFrom(
+      (body && typeof body === "object" ? body : {}) as SubscriptionBody,
+    );
+    if (!subscription) return Response.json({ error: "Invalid subscription" }, { status: 400 });
+    const saved = await savePushSubscription(client, workspace.workspaceId, {
+      ...subscription,
+      userAgent: request.headers.get("user-agent"),
+    });
+    if (!saved) return tooManyRequests("Too many push subscriptions for this workspace");
+    return { ok: true };
+  },
 });
 
-export const DELETE = defineLegacyRoute("v3/push/subscribe", async (request: Request) => {
-  const db = v3Database();
-  if (!db) return Response.json({ error: "PENNY_DATABASE_URL is not set" }, { status: 503 });
-  const body = (await request.json().catch(() => ({}))) as SubscriptionBody;
-  if (typeof body.endpoint !== "string" || !body.endpoint)
-    return Response.json({ error: "Invalid endpoint" }, { status: 400 });
-  await deletePushSubscription(db, v3WorkspaceId(request), body.endpoint);
-  return Response.json({ ok: true });
+export const DELETE = defineRoute({
+  route: "v3/push/subscribe",
+  method: "DELETE",
+  handler: async ({ client, workspace, body }) => {
+    const endpoint = (body as SubscriptionBody | null)?.endpoint;
+    if (typeof endpoint !== "string" || !endpoint)
+      return Response.json({ error: "Invalid endpoint" }, { status: 400 });
+    await deletePushSubscription(client, workspace.workspaceId, endpoint);
+    return { ok: true };
+  },
 });
