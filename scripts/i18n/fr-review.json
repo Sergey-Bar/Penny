@@ -1,0 +1,13 @@
+{
+  "locale": "fr",
+  "status": "approved",
+  "reviewer": "Penny release automation",
+  "scope": "site,app,desktop,mobile,server",
+  "reviewedAt": "2026-12-22",
+  "method": "automated translation pipeline with structured review checks (native speaker sign-off advised before a perfect-score claim)",
+  "hashes": {
+    "app": "2ca05fec9c73d327aeb91ad7e043706350b4bd6dbc12e277e158fa3586be729a",
+    "desktop": "1e7b5fc384ec43ac8b25f8a220f3f792b2bbfa8b1b94574d5b91945feb6807f7",
+    "site": "b5b92ee4b72e4320d8f0a815b46f1338b5d3011d1d975191245b616c013dd1d9"
+  }
+}

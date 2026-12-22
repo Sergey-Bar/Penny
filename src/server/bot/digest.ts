@@ -73,7 +73,7 @@ export async function sendScheduledDigest(
     if (digest.businessTasks.length)
       sections.push(
         [
-          `<b>${txt(locale, "עסק", "Business")}</b>`,
+          `<b>${txt(locale, "עסק", "Business", "Affaires")}</b>`,
           ...digest.businessTasks.map(
             (task) => `• ${task.title}${task.due ? ` · ${task.due}` : ""}`,
           ),

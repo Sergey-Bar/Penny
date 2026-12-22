@@ -67,6 +67,32 @@ if (stableDownloads === 0) fail("website has no data-download-file links");
 if (!websiteFiles.some((file) => fs.readFileSync(file, "utf8").includes("data-release-version")))
   fail("website has no data-release-version label");
 
+// thin installer checks: the signed manifest, component builder and Rust launcher must ship.
+const requiredReleaseFiles = [
+  "scripts/release/manifest.mjs",
+  "scripts/release/components.mjs",
+  "launcher/Cargo.toml",
+  "launcher/src/manifest.rs",
+  "launcher/src/archive.rs",
+  "launcher/src/state.rs",
+  "desktop/launcher-control.cjs",
+];
+for (const file of requiredReleaseFiles) {
+  if (!fs.existsSync(path.join(root, file))) fail(`thin installer checks: missing ${file}`);
+}
+const releaseWorkflow = fs.readFileSync(path.join(root, ".github/workflows/release.yml"), "utf8");
+for (const needle of [
+  "update-manifest.json",
+  "PENNY_UPDATE_SIGNING_KEY",
+  "cargo test --manifest-path launcher/Cargo.toml",
+]) {
+  if (!releaseWorkflow.includes(needle))
+    fail(`thin installer checks: release workflow is missing ${needle}`);
+}
+const desktopUpdate = fs.readFileSync(path.join(root, "desktop/update.cjs"), "utf8");
+if (/function\s+downloadUpdate|runInstaller/.test(desktopUpdate))
+  fail("thin installer checks: desktop/update.cjs still downloads or runs an installer");
+
 if (errors.length) {
   for (const error of errors) console.error(`release: ${error}`);
   process.exit(1);

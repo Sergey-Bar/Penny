@@ -365,3 +365,24 @@ The Windows app installs an update only when the installer's SHA-256 is in the r
 lives only in the `PENNY_UPDATE_SIGNING_KEY` GitHub secret (and the maintainer's offline copy); the public key is
 built into `desktop/update.cjs`. A release published without the key (a stolen token, a hijacked workflow) is
 never installed silently. The release workflow fails when the secret is missing. **Fixed.**
+
+## 13. Thin installer and companion phone (2026-12)
+
+- Release components are fetched only after `update-manifest.json` passes Ed25519 verification with the
+  release key; the manifest contains file names, sizes and SHA-256 values only, never URLs. The launcher
+  builds GitHub URLs from the signed tag and validated file name, rejects path traversal/escaping
+  symlinks during extraction, verifies every component before reuse/extraction, and swaps `state.json`
+  atomically. A failed start rolls back only when the database schema still allows it; otherwise the
+  pre-update backup is required.
+- Automatic rollback after a schema migration is intentionally disabled; data is never deleted by
+  rollback or by the installer. The Windows installer remains unsigned (SmartScreen warning); the
+  signed manifest protects downloaded components, not the initial installer.
+- The companion phone uses native Ed25519 device authentication over Tailscale Serve `proxy` only,
+  read-only `companion:read` scope, one-time nonces, locked Core `423 core_locked` without data reads,
+  and snapshot responses limited to the closed aggregate contract (no names, ids, merchants,
+  descriptions or categories). Refresh tokens rotate; device revocation immediately invalidates
+  access and refresh tokens. Phone cache deletion after offline revocation is best-effort until the
+  phone reconnects; on-device SecureStore/secured SQLCipher protects the local cache.
+- The website and app French locale are machine-translated drafts with review records checked by
+  `npm run check:fr`; a native French speaker should still review legal, tax and benefits wording
+  before treating the translation as a professional review.

@@ -1,12 +1,15 @@
-// Builds the Penny desktop installer: a standalone Next.js server inside an Electron shell.
-// Usage: npm run desktop:build  (output in dist-desktop/)
+// Builds the Penny desktop components for the thin installer: a standalone Next.js server, desktop
+// shell, Electron runtime and PostgreSQL, archived per component plus a signed update manifest.
+// Usage: npm run desktop:build  (output in dist-desktop/release/)
 import { execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { packageComponents } from "./release/components.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const standalone = path.join(root, ".next", "standalone");
+const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 const run = (cmd, env = {}) =>
   execSync(cmd, { cwd: root, stdio: "inherit", env: { ...process.env, ...env } });
 
@@ -123,7 +126,23 @@ if (usageUrl)
     `${JSON.stringify({ url: usageUrl })}\n`,
   );
 
-console.log("4/4 Packaging the installer…");
-// --publish never: the release workflow uploads the installers itself; a tag alone would make electron-builder try to.
-run("npx electron-builder --config desktop/electron-builder.yml --publish never");
-console.log("Done: see dist-desktop/");
+console.log("4/4 Packaging the signed components (thin installer)…");
+const targetPlatform = process.env.PENNY_TARGET_PLATFORM || process.platform;
+const targetArch = process.env.PENNY_TARGET_ARCH || process.arch;
+const packaged = packageComponents({
+  root,
+  outDir: path.join(root, "dist-desktop"),
+  platform: targetPlatform,
+  arch: targetArch,
+  version: String(pkg.version),
+  standaloneDir: standalone,
+  minLauncher: process.env.PENNY_MIN_LAUNCHER || "1.0.0",
+  dbSchemaMax: Number(process.env.PENNY_DB_SCHEMA_MAX || 0),
+  sign: process.env.PENNY_UPDATE_SIGNING_KEY ? true : false,
+});
+console.log(
+  `Done: ${packaged.archives.length} components and update-manifest.json in dist-desktop/release/`,
+);
+console.log(
+  "The desktop:build step no longer produces an NSIS/DMG installer; the Rust launcher/installer is built with cargo (launcher/).",
+);

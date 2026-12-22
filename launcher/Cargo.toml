@@ -1,0 +1,45 @@
+[package]
+name = "penny-launcher"
+version = "1.0.0"
+edition = "2021"
+description = "Penny thin installer and launcher (no Electron, Node or PostgreSQL)"
+license = "MIT"
+
+[lib]
+name = "penny_launcher"
+path = "src/lib.rs"
+
+[[bin]]
+name = "penny-launcher"
+path = "src/bin/launcher.rs"
+
+[[bin]]
+name = "penny-installer"
+path = "src/bin/installer.rs"
+
+[features]
+default = []
+# Optional native wizard window (egui/eframe). The launcher and installer always have a console
+# progress fallback so the release binaries stay small.
+gui = ["dep:eframe", "dep:egui"]
+
+[dependencies]
+base64 = "0.22"
+ed25519-dalek = { version = "2", features = ["verify", "signing"] }
+fs2 = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tar = "0.4"
+ureq = { version = "2", features = ["json"] }
+walkdir = "2"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+zstd = "0.13"
+eframe = { version = "0.31", optional = true }
+egui = { version = "0.31", optional = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Storage_FileSystem"] }
+
+[dev-dependencies]
+tempfile = "3"

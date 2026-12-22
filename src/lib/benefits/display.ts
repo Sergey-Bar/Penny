@@ -159,6 +159,68 @@ const COPY = {
     evidencePolicies: "Пересекающиеся полисы: {names}.",
     evidenceItems: "Позиции: {names}.",
   },
+  fr: {
+    feesTitle: "Frais bancaires",
+    feesReason: "La banque a facturé {montant} de frais bancaires au cours des 12 derniers mois.",
+    feesBasis: "Sur la base des frais effectivement payés, plafonnés au {cap} maximum de l'offre.",
+    feesReviewBasis: "Sur la base des frais effectivement payés au cours des 12 derniers mois.",
+    feeSplit: "Répartition : frais de compte {account}, frais de carte {card}.",
+    feeSplitAccount: "Répartition : frais de compte {montant}.",
+    feeSplitCard: "Répartition : frais de carte {montant}.",
+    fxTitle: "Frais de conversion",
+    fxReason: "Vous avez payé {amount} de frais de conversion au cours des 12 derniers mois.",
+    fxBasis:
+      "Sur la base des frais de conversion effectivement payés, plafonnés au {cap} maximum de l'offre.",
+    fxReviewBasis:
+      "Sur la base des frais de conversion effectivement payés au cours des 12 derniers mois.",
+    fxMarkupTitle: "Majoration du taux de change de la carte",
+    fxMarkupReason:
+      "Vous avez payé {amount} au-dessus du taux du marché pour les frais de carte en devise étrangère.",
+    fxMarkupBasis: "Basé sur la majoration réelle, plafonnée au maximum de {cap} de l'offre.",
+    fxMarkupReviewBasis: "Basé sur la majoration réelle des frais de carte en devise étrangère.",
+    commissionsTitle: "Commissions de négociation",
+    commissionsReason:
+      "Vous avez payé {amount} en commissions d'achat, de vente ou de négociation au cours des 12 derniers mois.",
+    commissionsBasis:
+      "Sur la base des commissions de trading effectivement payées, plafonnées au {cap} maximum de l'offre.",
+    commissionsReviewBasis:
+      "Sur la base des commissions de trading effectivement payées au cours des 12 derniers mois.",
+    interestTitle: "Intérêts de découvert",
+    interestReason: "Les intérêts de découvert vous coûtent {amount} par an.",
+    interestBasis: "Basé sur les frais d’intérêt des 12 derniers mois.",
+    fundFeesTitle: "Frais de gestion du fonds",
+    fundFeesReason:
+      "Les frais de gestion de votre fonds sont de {amount} un an au-dessus de l'indice de référence.",
+    fundFeesBasis:
+      "Sur la base du solde, des dépôts et des frais que vous avez saisis, par rapport à l'indice de référence publié.",
+    insuranceTitle: "Cumul de couvertures d'assurance",
+    insuranceReason: "Nous avons trouvé une couverture qui se chevauche et coûte {amount} par an.",
+    insuranceBasis:
+      "Basé sur la prime mensuelle la plus basse parmi les polices qui se chevauchent.",
+    priceTitle: "Les frais récurrents ont augmenté",
+    priceReason: "Les frais récurrents coûtent désormais {amount} de plus par an.",
+    priceBasis: "Basé sur la différence entre l'ancien et le nouveau prix, multiplié par 12.",
+    leakTitle: "Petits frais récurrents",
+    leakReason: "Il y a {count} petits frais chez {name}, pour un total de {amount} par an.",
+    leakBasis: "Sur la base des frais des 30 derniers jours, échelonnés sur 12 mois.",
+    groceryTitle: "Remise au supermarché",
+    groceryReason:
+      "Les dépenses chez {name} s'élèvent à {amount} par an, et la catégorie correspond aux bons de supermarché.",
+    groceryBasis:
+      "Basé sur 7 % des dépenses annuelles réelles chez le commerçant, plafonné au {cap} maximum de l'offre.",
+    idleTitle: "Argent inactif",
+    idleReason:
+      "{amount} se trouve dans le compte au-dessus du tampon de sécurité et ne rapporte rien.",
+    idleBasis:
+      "Basé sur un rendement annuel de 4 % sur le solde excédentaire, le même taux que celui utilisé dans l'aperçu.",
+    evidenceCharges: "{count} frais correspondants sur {months} mois.",
+    evidenceOffer: "L'offre a été vérifiée le {date}.",
+    evidenceMonths: "Basé sur {months} mois de données.",
+    evidenceThin: "Il y a moins de trois mois de données, donc la confiance est faible.",
+    evidenceFunds: "Fonds avec un écart : {names}.",
+    evidencePolicies: "Règles qui se chevauchent : {names}.",
+    evidenceItems: "Objets : {noms}.",
+  },
 } as const;
 
 function fill(template: string, values: Record<string, string | number>): string {
@@ -168,11 +230,14 @@ function fill(template: string, values: Record<string, string | number>): string
 }
 
 function shortDate(value: string, locale: BenefitLocale): string {
-  return new Intl.DateTimeFormat(locale === "he" ? "he-IL" : locale === "ru" ? "ru-IL" : "en-US", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(`${value}T12:00:00Z`));
+  return new Intl.DateTimeFormat(
+    locale === "he" ? "he-IL" : locale === "ru" ? "ru-IL" : locale === "fr" ? "fr-FR" : "en-US",
+    {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    },
+  ).format(new Date(`${value}T12:00:00Z`));
 }
 
 function confidenceFor(amount: number, months: number): BenefitConfidence {

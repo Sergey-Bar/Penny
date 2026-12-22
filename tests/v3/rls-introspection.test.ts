@@ -2,7 +2,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { withWorkspaceTransaction, type SqlClient } from "../../packages/db/src";
 import { createTestDatabase, stopSharedPostgres, type TestDatabase } from "./helpers/postgres";
 
-const REVIEWED_LOOKUPS = ["device_access_lookup", "device_refresh_lookup", "device_token_lookup"];
+const REVIEWED_LOOKUPS = [
+  "device_access_lookup",
+  "device_pairing_lookup",
+  "device_refresh_lookup",
+  "device_token_lookup",
+];
 
 const CHILD_TABLES = [
   "asset_snapshots",
@@ -63,6 +68,7 @@ describe("RLS, roles, views and grants introspection gate", () => {
       "device_pairing_challenges",
       "device_access_tokens",
       "device_refresh_tokens",
+      "device_request_nonces",
     ]) {
       expect(
         rows.find((row) => row.table === table),

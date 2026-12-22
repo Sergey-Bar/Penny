@@ -23,7 +23,7 @@ export function allowedMemberRoute(
     // allowed for every member; changing them is admin-only.
     if (/^\/api\/v3\/(usage|update)$/.test(path) && method === "GET") return true;
     if (
-      /^\/api\/v3\/(data|diagnostics|devices|metrics|push\/test|backup|usage|update)(\/|$)/.test(
+      /^\/api\/v3\/(data|diagnostics|devices|metrics|push\/test|backup|usage|update|companion)(\/|$)/.test(
         path,
       )
     )

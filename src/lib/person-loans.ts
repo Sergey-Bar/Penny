@@ -164,10 +164,12 @@ export function personLoanTotals(loans: PersonLoan[]): PersonLoanTotals {
 export function personLoanReminderText(
   loan: Pick<PersonLoan, "person">,
   outstanding: number,
-  locale: "he" | "en",
+  locale: "he" | "en" | "ru" | "fr",
 ): string {
   const amount = shekels(Math.round(Math.max(0, outstanding)), locale);
   return locale === "he"
     ? `היי ${loan.person}, תזכורת ידידותית לגבי ${amount} שעדיין פתוחים מההלוואה. בלי לחץ, מתי שנוח לך.`
-    : `Hi ${loan.person}, a friendly reminder about the ${amount} still open from the loan. No pressure, whenever works for you.`;
+    : locale === "fr"
+      ? `Bonjour ${loan.person}, un rappel amical concernant les ${amount} encore ouverts du prêt. Aucune pression, quand cela vous convient.`
+      : `Hi ${loan.person}, a friendly reminder about the ${amount} still open from the loan. No pressure, whenever works for you.`;
 }

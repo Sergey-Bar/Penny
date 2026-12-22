@@ -79,6 +79,9 @@ const ROUTE_ROLES: Record<string, Record<string, readonly WorkspaceRole[]>> = {
   "/api/v3/devices/[id]": {
     DELETE: ["admin"],
   },
+  "/api/v3/companion/challenges": {
+    POST: ["admin"],
+  },
   "/api/v3/transactions": {
     GET: ["admin", "editor", "viewer"],
   },

@@ -1,5 +1,6 @@
 "use client";
 
+import { intlLocale } from "@/i18n/locales";
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -33,7 +34,7 @@ const FILTERS: { key: Filter; labelKey: string }[] = [
 ];
 
 function formatDate(value: string, locale: BenefitLocale): string {
-  return new Intl.DateTimeFormat(locale === "he" ? "he-IL" : "en-US", {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -272,7 +273,7 @@ export function BenefitsHub({
 
   return (
     <div className="space-y-5">
-      <section className="rounded-2xl border border-border/70 bg-card p-4 sm:p-5">
+      <section className="rounded-3xl bg-card p-4 sm:p-5">
         <p className="text-footnote text-pretty">{t("disclosure")}</p>
         {lastVerified && (
           <p className="mt-2 text-caption text-muted-foreground">
@@ -313,7 +314,7 @@ export function BenefitsHub({
               onClick={() => chooseFilter(item.key)}
               className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
                 selected
-                  ? "bg-primary text-primary-foreground"
+                  ? "bg-selection text-strong"
                   : "bg-muted text-muted-foreground hover:bg-accent"
               }`}
             >

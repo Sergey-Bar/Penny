@@ -195,3 +195,34 @@ One backup file holds the database and the bank encryption key, encrypted with a
 - **A bank sync fails with a Cloudflare page:** try `PENNY_DISABLE_CHROMIUM_SANDBOX=1`, or import that month's statement file.
 - **Docker: "Docker is not running":** start Docker Desktop (on Linux, `sudo systemctl start docker` and make sure you are in the `docker` group), then run the command again.
 - **Something looks stale after an update:** hard-refresh the page (Ctrl+F5).
+
+## Thin installer and components (2026-12)
+
+The desktop download is now a thin native launcher and installer. Release assets include a signed
+`update-manifest.json` and `.sig` plus four signed components per platform/architecture:
+
+| Component | Content | Updated when |
+| --- | --- | --- |
+| `runtime` | Electron binaries | Electron changes |
+| `desktop` | desktop shell (`desktop/*.cjs`, icons, i18n) | shell changes |
+| `server` | Next.js standalone server, migrations and runtime modules | almost every release |
+| `postgres` | PostgreSQL 17 for that platform/arch | rarely |
+
+The launcher checks the latest GitHub release only while Penny is open, interactive, unlocked and
+the update setting is enabled; it downloads into the user's data cache, verifies every SHA-256 and
+size against the signed manifest before extraction, stages the component set, and switches
+`state.json` atomically. If a new set fails to start before reporting ready, the launcher rolls back
+to the previous set; if the new set already applied a database schema that the previous set cannot
+read, automatic rollback is refused and Penny points to the pre-update database backup instead of
+downloading anything destructive. The existing data location (`%APPDATA%\Penny\data`,
+`~/Library/Application Support/Penny/data` or the Linux data folder) is left in place; nothing is
+migrated or deleted by the installer. `PENNY_DATA_DIR`, `PENNY_SERVER_DIR`, `PENNY_POSTGRES_DIR`,
+`PENNY_DESKTOP_VERSION` and the loopback control endpoint (`PENNY_LAUNCHER_CONTROL` /
+`PENNY_LAUNCHER_TOKEN`) are the only runtime inputs the launcher passes to the shell.
+
+The old `Penny-Setup-<version>.exe` name remains for one transition release: existing installs run it
+with `/S` and it installs the thin launcher. The Windows installer is still unsigned, so SmartScreen
+warns; manifest signing protects the components it downloads, not the installer binary itself.
+macOS is not promoted as a supported installer until Developer ID signing and notarization exist.
+`SHA256SUMS.txt` and `SHA256SUMS.txt.sig` continue to cover every published asset, including the
+manifest and the transition installer.

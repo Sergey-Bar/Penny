@@ -80,5 +80,34 @@ export default function whatsNew({ latest }) {
         "Обновляйтесь только после проверки. Если новая версия не работает, вернитесь к предыдущей и восстановите данные из зашифрованной копии.",
       indexHeadings: ["Что нового", "Выпуски", "Как выходят выпуски", "Что это значит для вас"],
     },
+    fr: {
+      title: "Nouveautés",
+      desc: `Les nouveautés de Penny : chaque version de la plus récente à la plus ancienne, avec un résumé clair et les correctifs. Dernière version : ${version}.`,
+      h1: "Nouveautés de Penny",
+      lead: "Chaque version de Penny, de la plus récente à la plus ancienne, avec ce qui a changé en langage clair. Le journal technique complet se trouve sur GitHub.",
+      latestLabel: "Dernière version",
+      latestBadge: "Dernière",
+      versionsAria: "Choisir une version",
+      highlightsTitle: "Points clés de {v}",
+      fixesLabel: "Correctifs",
+      notesLabel: "Remarques",
+      detailsLabel: "Détails techniques sur GitHub",
+      verifyLink: "Vérifier un téléchargement",
+      changelogLink: "Journal technique sur GitHub",
+      releasesLink: "Toutes les versions sur GitHub",
+      rssLink: "RSS",
+      howTitle: "Comment fonctionnent les versions",
+      howBody:
+        "Les versions suivent le versionnage sémantique. Chaque version fournit une étiquette, une liste de sommes de contrôle, une signature, une provenance de construction et un inventaire logiciel. L’installateur n’est pas signé — vérifiez sa somme de contrôle avant de l’exécuter.",
+      meaningTitle: "Ce que cela signifie pour vous",
+      meaningBody:
+        "Mettez à jour seulement après vérification. Si une nouvelle version échoue, revenez à la précédente et restaurez depuis une sauvegarde chiffrée.",
+      indexHeadings: [
+        "Nouveautés",
+        "Versions",
+        "Comment fonctionnent les versions",
+        "Ce que cela signifie pour vous",
+      ],
+    },
   };
 }

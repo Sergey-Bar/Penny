@@ -7,8 +7,12 @@ const lang =
     ? "en"
     : document.documentElement.lang === "ru"
       ? "ru"
-      : "he";
-const money = new Intl.NumberFormat(lang === "he" ? "he-IL" : lang === "ru" ? "ru-RU" : "en-US", {
+      : document.documentElement.lang === "fr"
+        ? "fr"
+        : "he";
+const money = new Intl.NumberFormat(
+  lang === "he" ? "he-IL" : lang === "ru" ? "ru-RU" : lang === "fr" ? "fr-FR" : "en-US",
+  {
   style: "currency",
   currency: "ILS",
   maximumFractionDigits: 0,
@@ -63,7 +67,7 @@ const read = (panel) =>
 const render = (panel) => {
   if (panel.dataset.live !== "true") return;
   const id = panel.dataset.calcPanel;
-  const result = compute(id, read(panel), lang === "he" ? "he" : "en");
+  const result = compute(id, read(panel), lang);
   const primary = result.rows[result.primary];
   const primaryEl = panel.querySelector("[data-calc-primary]");
   if (primaryEl)

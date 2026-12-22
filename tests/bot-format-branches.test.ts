@@ -25,6 +25,8 @@ describe("bot format branches", () => {
     settings.setGlobalSetting("language", "en");
     expect(format.botLocale()).toBe("en");
     settings.setGlobalSetting("language", "fr");
+    expect(format.botLocale()).toBe("fr");
+    settings.setGlobalSetting("language", "xx");
     expect(format.botLocale()).toBe("he");
   });
 

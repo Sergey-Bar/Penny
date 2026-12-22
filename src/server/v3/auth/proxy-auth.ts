@@ -32,12 +32,35 @@ const AUTH_OPEN_PATHS = new Set([
   "/api/lock/unlock",
   "/api/health",
   "/api/health/ready",
+  // Native companion routes authenticate with an Ed25519 device signature and their own app-lock
+  // check (423 core_locked); they never use the browser session cookie.
+  "/api/v3/companion/pair",
+  "/api/v3/companion/token",
+  "/api/v3/companion/snapshot",
 ]);
 
 function isAuthOpenPath(path: string): boolean {
   if (AUTH_OPEN_PATHS.has(path)) return true;
   if (path.startsWith("/api/")) return false;
   return path.startsWith("/_next/") || /\.[a-z0-9]+$/i.test(path);
+}
+
+/**
+ * Native companion routes skip the browser session without being public: snapshot must present an
+ * Ed25519 access token (Bearer pna_) and pair/token are POST-only challenge/signature endpoints.
+ */
+export function isCompanionNativeOpen(request: NextRequest | Request): boolean {
+  const path = new URL(request.url).pathname;
+  const method = (request.method || "GET").toUpperCase();
+  if (path === "/api/v3/companion/snapshot") {
+    return (
+      method === "GET" && /^Bearer\s+pna_/i.test(request.headers.get("authorization")?.trim() ?? "")
+    );
+  }
+  if (path === "/api/v3/companion/pair" || path === "/api/v3/companion/token") {
+    return method === "POST";
+  }
+  return false;
 }
 
 /**
@@ -70,7 +93,7 @@ async function resolveV3RequestAuth(request: NextRequest | Request): Promise<
   if (!enabled) {
     return { response: null, user: null, workspaceId: null, role: null, token: null };
   }
-  if (isAuthOpenPath(path)) {
+  if (isAuthOpenPath(path) || isCompanionNativeOpen(request)) {
     return { response: null, user: null, workspaceId: null, role: null, token: null };
   }
   const token = cookieToken(request);

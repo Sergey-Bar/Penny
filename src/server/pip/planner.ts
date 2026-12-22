@@ -40,21 +40,53 @@ function spendingPeriod(
     return {
       from: addDays(sunday, -7),
       to: addDays(sunday, -1),
-      label: input.locale === "he" ? "שבוע שעבר" : "last week",
+      label:
+        input.locale === "he"
+          ? "שבוע שעבר"
+          : input.locale === "fr"
+            ? "semaine dernière"
+            : input.locale === "ru"
+              ? "прошлая неделя"
+              : "last week",
     };
   if (has(question, ["this week", "השבוע"]))
-    return { from: sunday, to: input.today, label: input.locale === "he" ? "השבוע" : "this week" };
+    return {
+      from: sunday,
+      to: input.today,
+      label:
+        input.locale === "he"
+          ? "השבוע"
+          : input.locale === "fr"
+            ? "cette semaine"
+            : input.locale === "ru"
+              ? "эта неделя"
+              : "this week",
+    };
   if (has(question, ["last 3 months", "3 months", "three months", "3 חודשים", "שלושה חודשים"]))
     return {
       from: addDays(current.to, -90),
       to: current.to,
-      label: input.locale === "he" ? "90 ימים" : "90 days",
+      label:
+        input.locale === "he"
+          ? "90 ימים"
+          : input.locale === "fr"
+            ? "90 jours"
+            : input.locale === "ru"
+              ? "90 дней"
+              : "90 days",
     };
   if (has(question, ["last 30 days", "30 days", "30 ימים", "חודש אחרון"]))
     return {
       from: addDays(input.today, -29),
       to: input.today,
-      label: input.locale === "he" ? "30 ימים" : "30 days",
+      label:
+        input.locale === "he"
+          ? "30 ימים"
+          : input.locale === "fr"
+            ? "30 jours"
+            : input.locale === "ru"
+              ? "30 дней"
+              : "30 days",
     };
   if (has(question, ["this year", "year", "השנה", "שנה"]))
     return {

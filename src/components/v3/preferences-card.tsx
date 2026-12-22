@@ -13,6 +13,7 @@ const LOCALES: { value: Locale; label: string }[] = [
   { value: "he", label: "עברית" },
   { value: "en", label: "English" },
   { value: "ru", label: "Русский" },
+  { value: "fr", label: "Français" },
 ];
 
 export function V3PreferencesCard() {

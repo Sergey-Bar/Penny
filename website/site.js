@@ -1,6 +1,7 @@
 // Page behaviour shared by both languages: the mobile menu, tab sets and copy buttons.
 const he = document.documentElement.lang.startsWith("he");
 const ru = document.documentElement.lang.startsWith("ru");
+const fr = document.documentElement.lang.startsWith("fr");
 
 // Mobile menu: a disclosure. Escape or picking a link closes it and returns focus to the button.
 const menuBtn = document.querySelector(".menu-btn");
@@ -76,9 +77,9 @@ for (const btn of document.querySelectorAll("[data-copy]")) {
     const text = btn.dataset.copy || btn.parentElement.querySelector("pre").textContent.trim(); // a code on the button itself, or the command next to it
     try {
       await navigator.clipboard.writeText(text);
-      btn.textContent = he ? "הועתק" : ru ? "Скопировано" : "Copied";
+      btn.textContent = he ? "הועתק" : ru ? "Скопировано" : fr ? "Copié" : "Copied";
     } catch {
-      btn.textContent = he ? "לא הועתק" : ru ? "Не скопировано" : "Copy failed";
+      btn.textContent = he ? "לא הועתק" : ru ? "Не скопировано" : fr ? "Échec de la copie" : "Copy failed";
     }
     setTimeout(() => (btn.textContent = label), 1800);
   });
@@ -110,13 +111,19 @@ const markLang = (v) => {
   for (const b of document.querySelectorAll("[data-lang-control] [data-lang]"))
     if (b.dataset.lang === v) b.setAttribute("aria-current", "true");
     else b.removeAttribute("aria-current");
-  const current = document.documentElement.lang.startsWith("en") ? "English" : "עברית";
+  const current = document.documentElement.lang.startsWith("en")
+    ? "English"
+    : document.documentElement.lang.startsWith("ru")
+      ? "Русский"
+      : document.documentElement.lang.startsWith("fr")
+        ? "Français"
+        : "עברית";
   for (const el of document.querySelectorAll("[data-lang-value]")) el.textContent = current;
 };
 let savedLang = null;
 try { savedLang = localStorage.getItem(LANG); } catch {}
 for (const b of document.querySelectorAll('[data-lang="auto"]')) b.hidden = false;
-markLang(savedLang === "he" || savedLang === "en" || savedLang === "ru" ? savedLang : "auto");
+markLang(savedLang === "he" || savedLang === "en" || savedLang === "ru" || savedLang === "fr" ? savedLang : "auto");
 document.addEventListener("click", (e) => {
   const a = e.target.closest("a[hreflang], [data-lang]");
   if (!a) return;
@@ -205,8 +212,9 @@ if (downloadFiles.length || versionLabels.length) {
       const asset = (name) => release.assets?.find((a) => a.name === name)?.browser_download_url;
       const files = {
         win: asset(`Penny-Setup-${v}.exe`),
-        "mac-arm64": asset(`Penny-${v}-arm64.dmg`),
-        "mac-x64": asset(`Penny-${v}-x64.dmg`),
+        "mac-arm64": asset(`Penny-${v}-installer-darwin-arm64`),
+        "mac-x64": asset(`Penny-${v}-installer-darwin-x64`),
+        linux: asset(`Penny-${v}-installer-linux-x64`),
         checksums: asset("SHA256SUMS.txt"),
       };
       for (const el of versionLabels) if (release.tag_name) el.textContent = release.tag_name;
@@ -246,6 +254,15 @@ const accessibilityText = he ? {
   hideImages: "Hide images and decoration", readingGuide: "Reading guide", reset: "Reset all",
   motionSystem: "Set by your device", top: "Back to top", down: "Continue down",
 };
+const accessibilityTextFr = {
+  open: "Menu d’accessibilité", close: "Fermer le menu d’accessibilité", title: "Paramètres d’accessibilité", size: "Taille du texte",
+  contrast: "Contraste", standard: "Standard", contrastLight: "Élevé, clair", contrastDark: "Élevé, sombre",
+  spacing: "Espacement des lignes et des lettres", readableFont: "Police lisible", links: "Souligner les liens", headings: "Souligner les titres",
+  bigCursor: "Grand curseur", stopMotion: "Arrêter les animations", focus: "Contour de focus renforcé",
+  hideImages: "Masquer les images et décorations", readingGuide: "Guide de lecture", reset: "Tout réinitialiser",
+  motionSystem: "Défini par votre appareil", top: "Retour en haut", down: "Continuer vers le bas",
+};
+const a11yText = fr ? accessibilityTextFr : accessibilityText;
 const A11Y_DEFAULT = {
   textScale: 100, contrast: "off", spacing: false, readableFont: false, links: false, headings: false,
   bigCursor: false, stopMotion: false, focus: false, hideImages: false, readingGuide: false,
@@ -288,14 +305,14 @@ function applyAccessibility() {
     if (input.type === "checkbox") {
       input.checked = key === "stopMotion" ? isMotionOff() : Boolean(a11y[key]);
       input.disabled = key === "stopMotion" && reduceMotionQuery.matches;
-      input.title = input.disabled ? accessibilityText.motionSystem : "";
+      input.title = input.disabled ? a11yText.motionSystem : "";
     } else input.checked = String(input.value) === String(a11y[key]);
   }
 }
 const a11yButton = document.createElement("button");
 a11yButton.type = "button";
 a11yButton.className = "a11y-trigger";
-a11yButton.setAttribute("aria-label", accessibilityText.open);
+a11yButton.setAttribute("aria-label", a11yText.open);
 a11yButton.setAttribute("aria-expanded", "false");
 a11yButton.setAttribute("aria-controls", "site-a11y-panel");
 a11yButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.600" r="1.900" fill="currentColor" stroke="none"/><path d="M4.500 9c2.500.700 5 1.050 7.500 1.050S17 9.700 19.500 9M12 10.050V15m0 0-3.200 5.500M12 15l3.200 5.500"/></svg>';
@@ -305,10 +322,10 @@ panel.className = "a11y-panel";
 panel.setAttribute("role", "dialog");
 panel.setAttribute("aria-labelledby", "site-a11y-title");
 panel.hidden = true;
-panel.innerHTML = `<div class="a11y-panel-head"><h2 id="site-a11y-title">${accessibilityText.title}</h2><button type="button" class="a11y-close" aria-label="${accessibilityText.close}">×</button></div>
-  <fieldset class="a11y-group"><legend>${accessibilityText.size}</legend><div class="a11y-choice-row">${textScales.map((scale) => `<label><input type="radio" name="site-a11y-size" data-a11y="textScale" value="${scale}"><span>${scale}%</span></label>`).join("")}</div></fieldset>
-  <fieldset class="a11y-group"><legend>${accessibilityText.contrast}</legend><div class="a11y-choice-row a11y-contrast-choices"><label><input type="radio" name="site-a11y-contrast" data-a11y="contrast" value="off"><span>${accessibilityText.standard}</span></label><label><input type="radio" name="site-a11y-contrast" data-a11y="contrast" value="light"><span>${accessibilityText.contrastLight}</span></label><label><input type="radio" name="site-a11y-contrast" data-a11y="contrast" value="dark"><span>${accessibilityText.contrastDark}</span></label></div></fieldset>
-  <div class="a11y-toggle-list">${a11yToggles.map((key) => `<label class="a11y-option"><input type="checkbox" data-a11y="${key}"><span>${accessibilityText[key]}</span></label>`).join("")}</div><button type="button" class="a11y-reset" data-a11y-reset>${accessibilityText.reset}</button>`;
+panel.innerHTML = `<div class="a11y-panel-head"><h2 id="site-a11y-title">${a11yText.title}</h2><button type="button" class="a11y-close" aria-label="${a11yText.close}">×</button></div>
+  <fieldset class="a11y-group"><legend>${a11yText.size}</legend><div class="a11y-choice-row">${textScales.map((scale) => `<label><input type="radio" name="site-a11y-size" data-a11y="textScale" value="${scale}"><span>${scale}%</span></label>`).join("")}</div></fieldset>
+  <fieldset class="a11y-group"><legend>${a11yText.contrast}</legend><div class="a11y-choice-row a11y-contrast-choices"><label><input type="radio" name="site-a11y-contrast" data-a11y="contrast" value="off"><span>${a11yText.standard}</span></label><label><input type="radio" name="site-a11y-contrast" data-a11y="contrast" value="light"><span>${a11yText.contrastLight}</span></label><label><input type="radio" name="site-a11y-contrast" data-a11y="contrast" value="dark"><span>${a11yText.contrastDark}</span></label></div></fieldset>
+  <div class="a11y-toggle-list">${a11yToggles.map((key) => `<label class="a11y-option"><input type="checkbox" data-a11y="${key}"><span>${a11yText[key]}</span></label>`).join("")}</div><button type="button" class="a11y-reset" data-a11y-reset>${a11yText.reset}</button>`;
 // The button sits in the top bar of every page, just before the language menu (assets/site-shell.css styles it there).
 const navEnd = document.querySelector(".nav-end");
 if (navEnd) navEnd.prepend(a11yButton);
@@ -317,7 +334,7 @@ document.body.append(panel);
 const setA11yOpen = (open, restoreFocus = false) => {
   panel.hidden = !open;
   a11yButton.setAttribute("aria-expanded", String(open));
-  a11yButton.setAttribute("aria-label", open ? accessibilityText.close : accessibilityText.open);
+  a11yButton.setAttribute("aria-label", open ? a11yText.close : a11yText.open);
   if (open) panel.querySelector("button:not(:disabled)")?.focus();
   else if (restoreFocus) a11yButton.focus();
 };
@@ -352,7 +369,7 @@ applyAccessibility();
 
 // Count-up figures start only when seen and finish at the real, readable value.
 const counters = [...document.querySelectorAll("[data-count]")];
-const formatCount = new Intl.NumberFormat(he ? "he-IL" : "en-US");
+const formatCount = new Intl.NumberFormat(he ? "he-IL" : ru ? "ru-RU" : fr ? "fr-FR" : "en-US");
 function countUp(element) {
   const target = Number(element.dataset.count);
   const suffix = element.dataset.countSuffix || "";
@@ -384,7 +401,7 @@ if ("IntersectionObserver" in window) {
 const backToTop = document.createElement("button");
 backToTop.type = "button";
 backToTop.className = "back-to-top";
-backToTop.setAttribute("aria-label", accessibilityText.top);
+backToTop.setAttribute("aria-label", a11yText.top);
 backToTop.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>';
 backToTop.hidden = true;
 document.body.append(backToTop);

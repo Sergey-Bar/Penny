@@ -2,8 +2,8 @@
 /**
  * Legal/trust page contract.
  *
- * Every Tier-1 page exists in Hebrew, English and Russian. Each one is indexable, self-canonical,
- * declares he/en/ru and x-default, carries JSON-LD with a dateModified, shows a visible update date
+ * Every Tier-1 page exists in Hebrew, English, Russian and French. Each one is indexable, self-canonical,
+ * declares he/en/ru/fr and x-default, carries JSON-LD with a dateModified, shows a visible update date
  * and version, links the trust center, and appears in the sitemap. The main site footer links the
  * trust center on every top-level page.
  *
@@ -36,7 +36,7 @@ const REQUIRED = [
   "whats-new",
   "roadmap",
 ];
-const LANGS = { he: "", en: "en/", ru: "ru/" };
+const LANGS = { he: "", en: "en/", ru: "ru/", fr: "fr/" };
 const problems = [];
 const read = (rel) => fs.readFileSync(path.join(SITE, rel), "utf8");
 
@@ -57,14 +57,16 @@ for (const slug of REQUIRED) {
     const og = html.match(/property="og:image" content="([^"]+)"/)?.[1] ?? "";
     if (!og.startsWith(ORIGIN) || !fs.existsSync(path.join(SITE, og.slice(ORIGIN.length))))
       problems.push(`${rel}: og:image is missing`);
-    for (const hreflang of ["he", "en", "ru", "x-default"])
+    for (const hreflang of ["he", "en", "ru", "fr", "x-default"])
       if (!html.includes(`hreflang="${hreflang}"`))
         problems.push(`${rel}: no hreflang=${hreflang}`);
     if (!html.includes(`"@type":"${"WebPage"}"`) && !html.includes('"@type":"CollectionPage"'))
       problems.push(`${rel}: no WebPage JSON-LD`);
     if (!html.includes('"dateModified"')) problems.push(`${rel}: no dateModified`);
     if (!/<time datetime="\d{4}-\d{2}-\d{2}">/.test(html)) problems.push(`${rel}: no visible date`);
-    if (!/Version:\s*[\d.]+|גרסה:\s*[\d.]+|Версия:\s*[\d.]+/.test(html))
+    if (
+      !/Version\s*:\s*[\d.]+|גרסה\s*:\s*[\d.]+|Версия\s*:\s*[\d.]+|Version\s*:\s*[\d.]+/.test(html)
+    )
       problems.push(`${rel}: no visible version`);
     if (!html.includes('href="trust.html"')) problems.push(`${rel}: no trust-center link`);
     const sitemap = read("sitemap.xml");
@@ -74,7 +76,16 @@ for (const slug of REQUIRED) {
 
 // The main footer links the trust center on every top-level page except the 404 and the token file,
 // and the calculator pages link it one level up.
-for (const dir of ["", "en/", "calculators/", "en/calculators/"]) {
+for (const dir of [
+  "",
+  "en/",
+  "ru/",
+  "fr/",
+  "calculators/",
+  "en/calculators/",
+  "ru/calculators/",
+  "fr/calculators/",
+]) {
   const trustHref = dir.includes("calculators") ? 'href="../trust.html"' : 'href="trust.html"';
   for (const file of fs.readdirSync(path.join(SITE, dir))) {
     if (
@@ -96,5 +107,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `check:legal: ${REQUIRED.length} pages in he/en/ru are indexable, canonical, dated, versioned, in the sitemap and linked from every footer.`,
+  `check:legal: ${REQUIRED.length} pages in he/en/ru/fr are indexable, canonical, dated, versioned, in the sitemap and linked from every footer.`,
 );

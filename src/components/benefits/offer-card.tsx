@@ -1,5 +1,6 @@
 "use client";
 
+import { intlLocale } from "@/i18n/locales";
 import { useState } from "react";
 import { ChevronDown, Copy, ExternalLink, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -13,7 +14,7 @@ import {
 } from "@/lib/benefits";
 
 function formatDate(value: string, locale: BenefitLocale): string {
-  return new Intl.DateTimeFormat(locale === "he" ? "he-IL" : "en-US", {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -93,14 +94,11 @@ export function OfferCard({
   return (
     <article
       id={anchorId}
-      className="min-w-0 rounded-2xl border border-border/70 bg-card p-5 shadow-[0_1px_2px_rgb(0_0_0/4%)] sm:p-6"
+      className="min-w-0 rounded-3xl bg-card p-5 shadow-[0_1px_2px_rgb(0_0_0/4%)] sm:p-6"
     >
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-caption font-medium text-muted-foreground">
-            {t(`categories.${offer.category}`)}
-          </p>
-          <h2 className="mt-1 text-xl font-bold tracking-tight">{text.title}</h2>
+          <h2 className="text-xl font-bold tracking-tight">{text.title}</h2>
         </div>
         <p className="shrink-0 rounded-full bg-primary/10 px-3 py-1 text-footnote font-semibold text-primary tabular-nums">
           {text.valueLabel}
@@ -153,7 +151,7 @@ export function OfferCard({
       )}
 
       {offer.referralLink && (
-        <div className="mt-3 min-w-0 rounded-xl border border-border/60 bg-background p-3">
+        <div className="mt-3 min-w-0 rounded-2xl bg-background p-3">
           <p className="text-caption font-semibold text-muted-foreground">
             {t("referralLinkLabel")}
           </p>
@@ -181,7 +179,7 @@ export function OfferCard({
         </div>
       )}
 
-      <details className="group mt-4 rounded-xl border border-border/60 px-3 py-2">
+      <details className="group mt-4 rounded-2xl bg-hover px-3 py-2">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-footnote font-semibold [&::-webkit-details-marker]:hidden">
           {t("stepsAndTerms")}
           <ChevronDown

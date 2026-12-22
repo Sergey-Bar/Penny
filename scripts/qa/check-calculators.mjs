@@ -105,7 +105,7 @@ for (const calculator of siteCalculators) {
   }
   if (siteSlugs.has(calculator.slug)) errors.push(`${calculator.slug}: duplicate site slug`);
   siteSlugs.add(calculator.slug);
-  for (const dir of ["", "en"]) {
+  for (const dir of ["", "en", "ru", "fr"]) {
     const page = path.join(ROOT, "website", dir, "calculators", `${calculator.slug}.html`);
     if (!fs.existsSync(page))
       errors.push(`${calculator.slug}: missing canonical page ${path.relative(ROOT, page)}`);
@@ -118,5 +118,5 @@ if (errors.length) {
 }
 
 console.log(
-  `check:calculators: ${rows.length} app calculators with route, fixture, source and date; ${siteCalculators.length} canonical site pages in both languages`,
+  `check:calculators: ${rows.length} app calculators with route, fixture, source and date; ${siteCalculators.length} canonical site pages in every published language`,
 );

@@ -1,7 +1,14 @@
 import { currencyDecimals } from "./currencies";
 
 export function fmt(n: number, locale: string, digits = 0): string {
-  const tag = locale === "he" ? "he-IL" : locale === "ru" ? "ru-RU" : "en-US";
+  const tag =
+    locale === "he"
+      ? "he-IL"
+      : locale === "ru"
+        ? "ru-RU"
+        : locale === "fr" || locale === "fr-FR"
+          ? "fr-FR"
+          : "en-US";
   return n.toLocaleString(tag, {
     maximumFractionDigits: digits,
     minimumFractionDigits: digits,
@@ -18,12 +25,14 @@ function bcp47(locale: string): string {
   if (locale === "he" || locale === "he-IL") return "he-IL";
   if (locale === "en" || locale === "en-IL") return "en-IL";
   if (locale === "ru" || locale === "ru-RU") return "ru-RU";
+  if (locale === "fr" || locale === "fr-FR") return "fr-FR";
   return locale || "en-IL";
 }
 
 function numberLocale(locale: string): string {
   if (locale === "he" || locale === "he-IL") return "he";
   if (locale === "ru" || locale === "ru-RU") return "ru";
+  if (locale === "fr" || locale === "fr-FR") return "fr";
   return "en";
 }
 
@@ -125,7 +134,14 @@ export function formatPercent(
 
 /** Compact plain numbers for chart axes and counts (1.5K, 2.4M). */
 export function formatCompactNumber(n: number, locale: string, digits = 1): string {
-  const tag = locale === "he" ? "he-IL" : locale === "ru" ? "ru-RU" : "en-US";
+  const tag =
+    locale === "he"
+      ? "he-IL"
+      : locale === "ru"
+        ? "ru-RU"
+        : locale === "fr" || locale === "fr-FR"
+          ? "fr-FR"
+          : "en-US";
   return new Intl.NumberFormat(tag, {
     notation: "compact",
     maximumFractionDigits: digits,
@@ -136,7 +152,14 @@ export function formatCompactNumber(n: number, locale: string, digits = 1): stri
 
 /** Narrow unit formatting for durations such as "3 min". */
 export function formatUnit(n: number, unit: string, locale: string): string {
-  const tag = locale === "he" ? "he-IL" : locale === "ru" ? "ru-RU" : "en-US";
+  const tag =
+    locale === "he"
+      ? "he-IL"
+      : locale === "ru"
+        ? "ru-RU"
+        : locale === "fr" || locale === "fr-FR"
+          ? "fr-FR"
+          : "en-US";
   return new Intl.NumberFormat(tag, {
     style: "unit",
     unit,
@@ -152,9 +175,11 @@ export function formatCurrency(
   digits = 2,
 ): string {
   const russian = locale === "ru" || locale === "ru-RU";
-  if (currency === "ILS") return `${SHEKEL}${fmt(Math.abs(amount), russian ? "ru" : "en", digits)}`;
+  const french = locale === "fr" || locale === "fr-FR";
+  if (currency === "ILS")
+    return `${SHEKEL}${fmt(Math.abs(amount), russian ? "ru" : french ? "fr" : "en", digits)}`;
   try {
-    return new Intl.NumberFormat(russian ? "ru-RU" : "en-US", {
+    return new Intl.NumberFormat(russian ? "ru-RU" : french ? "fr-FR" : "en-US", {
       style: "currency",
       currency,
       minimumFractionDigits: digits,
