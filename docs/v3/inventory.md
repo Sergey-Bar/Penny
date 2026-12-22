@@ -17,7 +17,7 @@ by hand. `npm run check:v3:inventory` fails when the committed copy is stale.
 | API route files | 347 |
 | API methods | DELETE 73 · GET 245 · PATCH 37 · POST 173 · PUT 29 |
 | Pages | 139 |
-| Thin redirect pages | 14 |
+| Thin redirect pages | 17 |
 | Navigation hrefs | 52 |
 
 The plan's planning baseline named 130 migrations, 73 screens and 85 APIs. The repository is the source
@@ -768,9 +768,9 @@ routes that expose more than one method.
 | `/calculators/rights` | `src/app/calculators/rights/page.tsx` |  |
 | `/calculators/severance` | `src/app/calculators/severance/page.tsx` |  |
 | `/calculators/track` | `src/app/calculators/track/page.tsx` |  |
-| `/calendar` | `src/app/calendar/page.tsx` |  |
+| `/calendar` | `src/app/calendar/page.tsx` | `/planned?tab=calendar` |
 | `/car` | `src/app/car/page.tsx` |  |
-| `/control` | `src/app/control/page.tsx` |  |
+| `/control` | `src/app/control/page.tsx` | `/?view=today&tab=control` |
 | `/control/tower` | `src/app/control/tower/page.tsx` |  |
 | `/debt` | `src/app/debt/page.tsx` |  |
 | `/discounted-home` | `src/app/discounted-home/page.tsx` |  |
@@ -801,10 +801,10 @@ routes that expose more than one method.
 | `/overview` | `src/app/overview/page.tsx` |  |
 | `/payslip` | `src/app/payslip/page.tsx` |  |
 | `/pension` | `src/app/pension/page.tsx` |  |
-| `/pivot` | `src/app/pivot/page.tsx` |  |
+| `/pivot` | `src/app/pivot/page.tsx` | `/reports?tab=pivot` |
 | `/planned` | `src/app/planned/page.tsx` |  |
 | `/profiles` | `src/app/profiles/page.tsx` |  |
-| `/recap` | `src/app/recap/page.tsx` |  |
+| `/recap` | `src/app/recap/page.tsx` | `/overview?tab=recap` |
 | `/reconciliation` | `src/app/reconciliation/page.tsx` |  |
 | `/recurring` | `src/app/recurring/page.tsx` |  |
 | `/reports` | `src/app/reports/page.tsx` |  |
@@ -848,7 +848,7 @@ routes that expose more than one method.
 | `/subscriptions` | `src/app/subscriptions/page.tsx` | `/recurring` |
 | `/tax` | `src/app/tax/page.tsx` |  |
 | `/tips` | `src/app/tips/page.tsx` |  |
-| `/today` | `src/app/today/page.tsx` | `/?view=today` |
+| `/today` | `src/app/today/page.tsx` |  |
 | `/trackers` | `src/app/trackers/page.tsx` |  |
 | `/transactions` | `src/app/transactions/page.tsx` |  |
 | `/trash` | `src/app/trash/page.tsx` |  |
