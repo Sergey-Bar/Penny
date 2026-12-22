@@ -8,10 +8,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 with open(os.path.join(ROOT, 'data', 'benefits.json'), encoding='utf-8') as catalog_file:
     CATALOG = json.load(catalog_file)['offers']
 CATALOG_BY_ID = {offer['id']: offer for offer in CATALOG}
-# The five offers the tabs render; a new catalog id must be added here deliberately.
-SITE_OFFER_IDS = ['onezero-bank', 'psagot-trade', 'ibi-trade', 'meitav-trade', 'riseup-cashflow']
-# The featured referral offer is rendered above the tabs from the catalog, not inside a tab.
-FEATURED_ID = 'cover-referral'
+# The six offers the tabs render; a new catalog id must be added here deliberately.
+SITE_OFFER_IDS = ['onezero-bank', 'psagot-trade', 'ibi-trade', 'meitav-trade', 'riseup-cashflow', 'cover-referral']
+COVER_ID = 'cover-referral'  # a referral offer: its card also shows the link to share
 os.chdir(site)
 ORIGIN = 'https://sergey-bar.github.io/Penny/'
 L = {'bank': 'https://onezero.onelink.me/kAPm/nsavhvci', 'riseup': 'https://riseup-friends.link/cmr?icrc=i0Cefk-9g',
@@ -257,13 +256,15 @@ def platform_table(lang):
     return out
 
 T = {
- 'he': dict(nav='הטבות', new_offer='הטבה חדשה', copy_link='העתקת קישור', link_label='הקישור האישי שלכם', open_offer='לפתיחת ההטבה ב-Cover',
-   cover=dict(kind='הטבת הפניה', icon='gift', value_note='ב-Wolt או Buyme', link_bold='קישור אישי', link_note='ששולחים לחברים'),
+ 'he': dict(nav='הטבות', copy_link='העתקת קישור', link_label='הקישור האישי שלכם', open_offer='לפתיחת ההטבה ב-Cover',
+   cover=dict(kind='פנסיה וביטוחים', icon='gift', about_h='מה זה COVER',
+     about=[('pension', 'פנסיה וביטוחים במקום אחד', 'הנתונים מגיעים מהמסלקה הפנסיונית וממשרד האוצר.'), ('ai', 'המלצות וסוכן AI', 'זמין גם בוואטסאפ.'), ('fee', 'שירות חינמי', 'בלי להתקין שום דבר.')],
+     value_note='ב-Wolt או Buyme', link_bold='קישור אישי', link_note='ששולחים לחברים'),
    title='הטבות הצטרפות לבנק ולחשבון מסחר, והשוואת עמלות 2026 · Penny',
    desc='הטבות הצטרפות ל-ONE ZERO, פסגות טרייד, IBI, מיטב טרייד ו-RiseUp, עם השוואה קצרה של מסלולי בנק, עמלות מסחר ותוכניות ניהול כסף.',
    h1='הטבות הצטרפות, בלי אותיות קטנות', lead='עד ₪1,150 על פתיחת חשבון בנק ועד ₪300 לחשבון מסחר. ליד כל הטבה כתוב מה מקבלים, מה צריך לעשות בשבילה, למי היא מתאימה ולמי פחות, ואיך היא עומדת מול המתחרים.',
    note='קישורי שותפים: אם תצטרפו דרכם, ייתכן שנקבל עמלה או הטבה. זו לא המלצה ולא ייעוץ פיננסי.',
-   tabs=['בנק', 'חשבון מסחר', 'ניהול תזרים'], tabs_label='תחומים',
+   tabs=['בנק', 'חשבון מסחר', 'ניהול תזרים', 'פנסיה'], tabs_label='תחומים',
    bank=dict(kind='בנק דיגיטלי', name='ONE ZERO', desc='עד 1,150 ₪ ב-BUYME על פתיחת חשבון.',
      steps=['מורידים את האפליקציה ופותחים חשבון One או ‎+One', 'מזינים את הקוד <bdi dir="ltr"><b>SBRARZA3</b></bdi> במסך "ניהול הטבות"', 'מעבירים לחשבון 500 ₪ תוך 90 ימים'],
      terms='ההטבות כפופות לתנאי המבצעים באתר הבנק.', cta='לפתיחת חשבון ב-ONE ZERO',
@@ -278,13 +279,15 @@ T = {
    riseup=dict(kind='מעקב תזרים במנוי', name='RiseUp', desc='מעקב תזרים חודשי עם AI, ליווי של מומחי תזרים ותווי קנייה לסופר בהנחה.', terms='ההנחה ניתנת למצטרפים חדשים דרך הקישור, לפי התנאים בדף ההצטרפות. אחריה המחיר הרגיל, 44–55 ₪ בחודש, בלי התחייבות.', cta='להצטרפות ל-RiseUp',
      h='פלטפורמות לניהול תזרים: השוואה', cap='פלטפורמות לניהול כסף', crit='פיצ׳ר',
      src='לפי מה שכל מוצר מפרסם על עצמו באתר שלו או בחנות האפליקציות. "לא צוין" פירושו שלא מצאנו מידע, לא שהיכולת חסרה. תווי הקנייה, היכולות והאבטחה של RiseUp: לפי האפליקציה ואתר RiseUp, נבדק ב-6 בדצמבר 2026.')),
- 'en': dict(nav='Offers', new_offer='New offer', copy_link='Copy link', link_label='Your personal link', open_offer='Open the COVER offer',
-   cover=dict(kind='Referral offer', icon='gift', value_note='on Wolt or Buyme', link_bold='Personal link', link_note='to send to friends'),
+ 'en': dict(nav='Offers', copy_link='Copy link', link_label='Your personal link', open_offer='Open the COVER offer',
+   cover=dict(kind='Pension and insurance', icon='gift', about_h='What COVER is',
+     about=[('pension', 'Pension and insurance in one place', 'The data comes from the pension clearing house and the Ministry of Finance.'), ('ai', 'Recommendations and an AI agent', 'Also on WhatsApp.'), ('fee', 'A free service', 'Nothing to install.')],
+     value_note='on Wolt or Buyme', link_bold='Personal link', link_note='to send to friends'),
    title='Bank and trading offers with 2026 fee comparisons · Penny',
    desc='Sign-up offers from ONE ZERO, Psagot Trade, IBI, Meitav Trade and RiseUp, with a short comparison of bank plans, trading fees and money-app features.',
    h1='Sign-up offers, with the fine print up front', lead='Up to ₪1,150 for opening a bank account and up to ₪300 for a trading account. Next to each offer: what you get, what you need to do for it, who it suits and who it doesn’t, and how it compares.',
    note='Affiliate links: if you sign up through them, we may earn a commission or a benefit. This is not a recommendation or financial advice.',
-   tabs=['Bank', 'Trading account', 'Cash flow'], tabs_label='Topics',
+   tabs=['Bank', 'Trading account', 'Cash flow', 'Pension'], tabs_label='Topics',
    bank=dict(kind='Digital bank', name='ONE ZERO', desc='Up to ₪1,150 in BUYME credit for opening an account.',
      steps=['Download the app and open a One or One+ account', 'Enter the code <b>SBRARZA3</b> on the "Manage benefits" screen', 'Transfer ₪500 into the account within 90 days'],
      terms='Benefits are subject to the promotion terms on the bank\'s site.', cta='Open a ONE ZERO account',
@@ -352,7 +355,7 @@ X = {
 }
 
 META = {'he': ('הקישורים בדף הם קישורי שותפים', 'עודכן ב-1 בדצמבר 2026'), 'en': ('The links on this page are affiliate links', 'Updated 1 December 2026')}
-HASHES = ['bank', 'trading', 'cashflow']
+HASHES = ['bank', 'trading', 'cashflow', 'pension']
 FAQ = {
  'he': ('שאלות על ההטבות', [
    ('ההטבה מגיעה גם למי שכבר לקוח?', 'לא. ב-IBI, בפסגות טרייד ובמיטב טרייד ההטבה ניתנת רק ללקוח חדש שמשלים את ההצטרפות דרך הקישור, וב-RiseUp ההנחה היא למצטרפים חדשים. ב-ONE ZERO התנאים מופיעים בדף המבצע של הבנק.'),
@@ -374,9 +377,11 @@ FAQ = {
 
 TILES = {
  'he': [('onezero.png', 'ONE ZERO', 'עד 1,150 ₪', 'ב-BUYME על פתיחת חשבון', 0), ('psagot.co.il.png', 'פסגות טרייד', '200 ₪', 'מתנה לחשבון המסחר', 1),
-        ('ibi.co.il.png', 'IBI טרייד', '300 ₪', 'מתנה לחשבון המסחר', 1), ('meitav.png', 'מיטב טרייד', '100 ₪', 'ו-3 שנים בלי דמי טיפול', 1), ('riseup.co.il.png', 'RiseUp', 'חודש חינם', 'ואז 50% הנחה לחודשיים, ועד 7% בסופר', 2)],
+        ('ibi.co.il.png', 'IBI טרייד', '300 ₪', 'מתנה לחשבון המסחר', 1), ('meitav.png', 'מיטב טרייד', '100 ₪', 'ו-3 שנים בלי דמי טיפול', 1), ('riseup.co.il.png', 'RiseUp', 'חודש חינם', 'ואז 50% הנחה לחודשיים, ועד 7% בסופר', 2),
+        ('cover.co.il.png', 'COVER', '100 ₪ לכל חבר', 'ב-Wolt או Buyme, על כל חבר שמתאים', 3)],
  'en': [('onezero.png', 'ONE ZERO', 'Up to ₪1,150', 'in BUYME credit for opening an account', 0), ('psagot.co.il.png', 'Psagot Trade', '₪200', 'gift into the trading account', 1),
-        ('ibi.co.il.png', 'IBI Trade', '₪300', 'gift into the trading account', 1), ('meitav.png', 'Meitav Trade', '₪100', 'and 3 years with no account fee', 1), ('riseup.co.il.png', 'RiseUp', 'A free month', 'then 50% off for two months, and up to 7% at the supermarket', 2)],
+        ('ibi.co.il.png', 'IBI Trade', '₪300', 'gift into the trading account', 1), ('meitav.png', 'Meitav Trade', '₪100', 'and 3 years with no account fee', 1), ('riseup.co.il.png', 'RiseUp', 'A free month', 'then 50% off for two months, and up to 7% at the supermarket', 2),
+        ('cover.co.il.png', 'COVER', '₪100 per friend', 'on Wolt or Buyme, for each eligible friend', 3)],
 }
 
 # RiseUp's extras, from the RiseUp app menu, its "supermarket discount" screen, and riseup.co.il: subscription, howitworks, savedynamic, security (read 2026-12-06).
@@ -456,9 +461,8 @@ def apply_catalog():
     from the catalog. compensation is deliberately never read: it cannot affect order or copy.
     """
     global CODE
-    assert set(CATALOG_BY_ID) == set(SITE_OFFER_IDS) | {FEATURED_ID}, 'benefits.json ids must match the mapped offers'
-    featured = CATALOG_BY_ID[FEATURED_ID]
-    assert featured.get('featured') is True and featured.get('referralLink') is True, 'featured referral offer flags'
+    assert set(CATALOG_BY_ID) == set(SITE_OFFER_IDS), 'benefits.json ids must match the mapped offers'
+    assert CATALOG_BY_ID[COVER_ID].get('referralLink') is True, 'COVER is a referral offer'
     for offer in CATALOG:
         assert offer['ctaUrl'].startswith('https://'), offer['id']
         assert offer['termsUrl'].startswith('https://'), offer['id']
@@ -497,10 +501,11 @@ def apply_catalog():
         t['riseup'].update(name=catalog_text(rise['title']), desc=catalog_text(rise['summary']),
                            terms=catalog_text(rise['terms']))
         for index, offer_id in enumerate(SITE_OFFER_IDS):
-            logo, _, _, _, tab = TILES[lang][index]
+            logo, _, _, short, tab = TILES[lang][index]
             tr = CATALOG_BY_ID[offer_id]['translations'][lang]
             TILES[lang][index] = (logo, catalog_text(tr['title']), catalog_text(tr['valueLabel']),
-                                  catalog_text(tr['summary']), tab)
+                                  # COVER's summary is two sentences: the tile keeps the short line, the card has it all.
+                                  short if offer_id == COVER_ID else catalog_text(tr['summary']), tab)
     checked = max(offer['lastVerified'] for offer in CATALOG)
     for lang in ('he', 'en'):
         META[lang] = (META[lang][0], ('עודכן ב-%s' if lang == 'he' else 'Updated %s') % checked)
@@ -512,9 +517,9 @@ def code_chip(lang):
     return '<bdi dir="ltr" class="ox-code">%s</bdi> <button type="button" class="ox-copy" data-copy="%s">%s</button>' % (code, code, PITCH[lang]['copy'])
 
 
-def featured_offer(lang):
-    """The featured referral offer (COVER), rendered above the tabs through the same card() structure as the rest."""
-    offer = CATALOG_BY_ID[FEATURED_ID]
+def cover_tab(lang, up):
+    """The pension tab: the COVER referral offer in the same card as the rest, next to what the service is."""
+    offer = CATALOG_BY_ID[COVER_ID]
     tr = offer['translations'][lang]
     c = T[lang]['cover']
     esc = lambda value: html.escape(str(value), quote=False)
@@ -527,19 +532,12 @@ def featured_offer(lang):
         '<bdi dir="ltr" class="ox-referral-url">%s</bdi>'
         '<button type="button" class="ox-copy" data-copy="%s">%s</button></div></div>'
     ) % (esc(T[lang]['link_label']), url, url, esc(T[lang]['copy_link']))
-    badge_html = '<span class="ox-badge ox-badge-icon" aria-hidden="true">%s</span>' % I[c['icon']]
     lead = '<p class="ox-offer-lead">%s</p>' % esc(tr['summary'])
     card_html = card(c['kind'], esc(tr['title']), points, steps, esc(tr['terms']), url,
-                     esc(T[lang]['open_offer']), badge_html, lang, None, extra,
+                     esc(T[lang]['open_offer']), badge('', up, PLAT_LOGO['Cover']), lang, None, extra,
                      esc(offer['disclosure'][lang]), lead, esc(tr['eligibilityNote']))
-    return (
-        '<section class="ox-featured" aria-labelledby="cover-featured-h">\n'
-        '    <div class="wrap">\n'
-        '      <h2 id="cover-featured-h" class="ox-featured-title">%s<span class="sr">: %s</span></h2>\n'
-        '      <div class="ox-pair ox-solo">%s</div>\n'
-        '    </div>\n'
-        '  </section>\n'
-    ) % (esc(T[lang]['new_offer']), esc(tr['title']), card_html)
+    about = ''.join('<li>%s<div><h3>%s</h3><p>%s</p></div></li>' % (I[i], h, d) for i, h, d in c['about'])
+    return '<div class="ox-split">%s%s</div>' % (card_html, block(c['about_h'], '<ul class="ox-feats">%s</ul>' % about))
 
 
 def go_rise(lang, cls='btn btn-primary btn-lg'):
@@ -702,19 +700,19 @@ def main(lang, up):
         platforms=table('cmp-platforms', r['cap'], phead, plat, offer_cols=(0,), cls='ox-marks ox-wide'), rise_src=r['src'],
         rise_facts=table('facts-riseup', r['cap'], [r['crit'], 'RiseUp'], [[q[0], q[1]] for q in plat], cls='ox-facts'),
     )
-    icons = [I['bank'], I['chart'], I['flow']]
+    icons = [I['bank'], I['chart'], I['flow'], I['pension']]
     tabs = ''.join('<button type="button" role="tab" id="ot-%d" aria-controls="op-%d" aria-selected="%s" data-tab-hash="%s"%s>%s<span>%s</span></button>'
-                   % (n, n, 'true' if n == 0 else 'false', HASHES[n], '' if n == 0 else ' tabindex="-1"', icons[n], t['tabs'][n]) for n in range(3))
-    # No `hidden` in the markup: site-offers.css hides the unselected panels only when JS runs, so without JS all three show.
+                   % (n, n, 'true' if n == 0 else 'false', HASHES[n], '' if n == 0 else ' tabindex="-1"', icons[n], t['tabs'][n]) for n in range(len(HASHES)))
+    # No `hidden` in the markup: site-offers.css hides the unselected panels only when JS runs, so without JS all of them show.
     panels = ''.join('<div class="ox-panel" role="tabpanel" id="op-%d" aria-labelledby="ot-%d" tabindex="0">%s</div>' % (n, n, body)
-                     for n, body in enumerate([bank, trade, rise]))
+                     for n, body in enumerate([bank, trade, rise, cover_tab(lang, up)]))
     srcs = [b['src'], x['trade_src'], r['src']]
     tiles = '<ul class="ox-tiles">%s</ul>' % ''.join(
         '<li><button type="button" data-tab-target="ot-%d"><span class="ox-tile-brand"><img class="row-logo" src="%sassets/logos/%s" alt="" width="36" height="36" decoding="async"><span>%s</span></span><b>%s</b><span class="ox-tile-sub">%s</span></button></li>'
         % (tab, up, logo, name, big, sub) for logo, name, big, sub, tab in TILES[lang])
-    return ('<main id="main" class="ox-page">\n  %s%s'
+    return ('<main id="main" class="ox-page">\n  %s'
             '  <section class="ox-band">\n    <div class="wrap">\n      <div class="ox-tabs" role="tablist" aria-label="%s">%s</div>\n      %s\n    </div>\n  </section>\n  %s\n  %s\n</main>'
-            % (hero(lang, t['h1'], t['lead'], tiles), featured_offer(lang), t['tabs_label'], tabs, panels, '', sources(lang, srcs))), P
+            % (hero(lang, t['h1'], t['lead'], tiles), t['tabs_label'], tabs, panels, '', sources(lang, srcs))), P
 
 
 # ---------- topic pages ----------
