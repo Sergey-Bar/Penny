@@ -901,7 +901,9 @@ const CSS_V = Object.fromEntries(
 
 // Which page-type sheets a page needs, by file name. Offers pages are regenerated later and load legacy themselves.
 const CSS_FOR = (file) => {
-  if (/^(?:feature-|features\.html$)/.test(file)) return ["features"];
+  // The hub on features.html is built from the legacy component sheet (.hub-*, the island scene).
+  if (/^features\.html$/.test(file)) return ["features", "legacy"];
+  if (/^feature-/.test(file)) return ["features"];
   if (/^(?:guide-|guides\.html$)/.test(file)) return ["guides"];
   if (/^(?:docs|faq\.html$)/.test(file)) return ["docs"];
   if (/^(?:calculator|calculators\.html$)/.test(file)) return ["calculators"];

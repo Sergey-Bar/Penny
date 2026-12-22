@@ -827,6 +827,8 @@ def write_page(lang, d, file, title, desc, main_html, crumb=None):
     i, j = s.index('<main id="main">'), s.index('</main>') + len('</main>')
     s = s[:i] + main_html + s[j:]
     # The offers components and the legacy component sheet are kept out of the shared bundle; load them here only.
+    # features.html loads the legacy sheet itself; drop that link so the page gets exactly one.
+    s = re.sub(r'\n<link rel="stylesheet" href="(?:\.\./)?assets/site\.legacy\.css\?v=[^"]*">', '', s)
     m = re.search(r'<link rel="stylesheet" href="((?:\.\./)?assets/)site\.bundle\.css\?v=[^"]*">', s)
     assert m, 'bundle link in features.html'
     s = s.replace(
