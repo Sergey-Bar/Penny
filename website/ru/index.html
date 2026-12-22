@@ -29,8 +29,8 @@
       type="font/woff2"
       crossorigin
     />
-    <meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4f6f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#13171c" media="(prefers-color-scheme: dark)" />
     <script>
       (function () {
         var d = document.documentElement,
@@ -42,15 +42,24 @@
           t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         d.dataset.theme = t;
         d.classList.add("js");
+        var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
         try {
-          if (localStorage.getItem("penny.site.motion") === "off") d.classList.add("motion-off");
+          if (localStorage.getItem("penny.site.motion") === "off") {
+            d.classList.add("motion-off");
+            calm = true;
+          }
+        } catch (e) {}
+        if (calm) d.classList.add("calm");
+        // The opening doors play once a visit, and never over a link into the page.
+        try {
+          if (!calm && !location.hash && !sessionStorage.getItem("penny.site.doors")) d.classList.add("intro");
+          sessionStorage.setItem("penny.site.doors", "1");
         } catch (e) {}
       })();
     </script>
     <script src="../lang.js?v=2"></script>
-    <link rel="stylesheet" href="../poc-home.css?v=14" />
-    <link rel="stylesheet" href="../assets/site-pricing.css?v=1" />
-    <link rel="stylesheet" href="../assets/site-shell.css?v=4" />
+    <link rel="stylesheet" href="../assets/site.bundle.css?v=ed08b959">
+    <link rel="stylesheet" href="../assets/site-home.css?v=1">
     <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.png" />
     <link rel="canonical" href="https://sergey-bar.github.io/Penny/ru/" />
                 <meta property="og:type" content="website" />
@@ -133,7 +142,7 @@
       <a class="brand" href="./" aria-label="Penny, дома"><span class="brand-mark" aria-hidden="true"><span></span><span></span></span>Penny</a>
       <nav aria-label="Главная">
         <ul class="nav-links">
-          <li><details class="mega"><summary>Возможности<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="mega-pop"><div class="feat-index"><div><strong>Отслеживайте свои деньги</strong><ul><li><a href="feature-bank-sync.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg>Синхронизация банка и карты</a></li><li><a href="feature-import-files.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.500l2.500 2.500 2.500-2.500"/></svg>Файлы и импорт</a></li><li><a href="feature-transactions-rules.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Транзакции и правила</a></li></ul></div><div><strong>Планируйте и анализируйте</strong><ul><li><a href="feature-budgeting.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h.01"/></svg>Бюджеты и трекеры</a></li><li><a href="feature-forecasts-insights.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Прогнозы и идеи</a></li><li><a href="feature-money-on-the-table.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14.500 9.200a6 6 0 1 1-5.300 5.300"/></svg>Деньги, которые ждут</a></li><li><a href="feature-pension-savings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Пенсия и сбережения</a></li><li><a href="feature-investments-markets.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M11 20V4M17 20v-7M2 20h20"/></svg>Инвестиции и рынки</a></li><li><a href="feature-net-worth-goals.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Капитал и цели</a></li><li><a href="feature-insurance-family-document.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z"/></svg>Страховка и семейный документ</a></li><li><a href="feature-israeli-money-tools.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/></svg>Израильские денежные инструменты</a></li></ul></div><div><strong>ИИ, семья и ваши данные</strong><ul><li><a href="feature-ai-mcp.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.800 4.700L17.500 10.500l-4.700 1.800L11 17l-1.800-4.700L4.500 10.500l4.700-1.800zM19 15v4M17 17h4"/></svg>ИИ и MCP</a></li><li><a href="feature-telegram-bot.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"/></svg>Telegram-бот</a></li><li><a href="feature-household-profiles.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.600a3.500 3.500 0 0 1 0 6.800M18 14.200a6.500 6.500 0 0 1 3.500 5.800"/></svg>Домохозяйство и профили</a></li><li><a href="feature-privacy-security.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Конфиденциальность и безопасность</a></li><li><a href="feature-desktop-docker-phone.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Компьютер, Docker и телефон</a></li></ul></div></div><a class="mega-all more" href="features.html"><span>Просмотреть все функции </span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div></details></li>
+          <li><details class="mega"><summary>Возможности<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="mega-pop"><div class="feat-index"><div><strong>Отслеживайте свои деньги</strong><ul><li><a href="feature-bank-sync.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg>Синхронизация банка и карты</a></li><li><a href="feature-import-files.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.500l2.500 2.500 2.500-2.500"/></svg>Файлы и импорт</a></li><li><a href="feature-transactions-rules.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Операции и правила</a></li></ul></div><div><strong>Планируйте и анализируйте</strong><ul><li><a href="feature-budgeting.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h.01"/></svg>Бюджеты и трекеры</a></li><li><a href="feature-forecasts-insights.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Прогнозы и выводы</a></li><li><a href="feature-money-on-the-table.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14.500 9.200a6 6 0 1 1-5.300 5.300"/></svg>Деньги, которые ждут</a></li><li><a href="feature-pension-savings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Пенсия и сбережения</a></li><li><a href="feature-investments-markets.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M11 20V4M17 20v-7M2 20h20"/></svg>Инвестиции и рынки</a></li><li><a href="feature-net-worth-goals.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Капитал и цели</a></li><li><a href="feature-insurance-family-document.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z"/></svg>Страховка и семейный документ</a></li><li><a href="feature-israeli-money-tools.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/></svg>Израильские денежные инструменты</a></li></ul></div><div><strong>ИИ, семья и ваши данные</strong><ul><li><a href="feature-ai-mcp.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.800 4.700L17.500 10.500l-4.700 1.800L11 17l-1.800-4.700L4.500 10.500l4.700-1.800zM19 15v4M17 17h4"/></svg>ИИ и MCP</a></li><li><a href="feature-telegram-bot.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"/></svg>Telegram-бот</a></li><li><a href="feature-household-profiles.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.600a3.500 3.500 0 0 1 0 6.800M18 14.200a6.500 6.500 0 0 1 3.500 5.800"/></svg>Домохозяйство и профили</a></li><li><a href="feature-privacy-security.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Конфиденциальность и безопасность</a></li><li><a href="feature-desktop-docker-phone.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Компьютер, Docker и телефон</a></li></ul></div></div><a class="mega-all more" href="features.html"><span>Просмотреть все функции </span><svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div></details></li>
           <li><a href="benefits.html">Предложения</a></li>
           <li><a href="docs.html">База знаний</a></li>
           <li><a href="calculators.html">Калькуляторы</a></li>
@@ -148,7 +157,7 @@
     </div>
     <nav class="mobile-menu" id="mobile-menu" aria-label="Основной, мобильный" hidden>
       <ul class="menu-main">
-        <li><details class="menu-feat"><summary>Возможности</summary><div class="feat-index"><div><strong>Отслеживайте свои деньги</strong><ul><li><a href="feature-bank-sync.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg>Синхронизация банка и карты</a></li><li><a href="feature-import-files.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.500l2.500 2.500 2.500-2.500"/></svg>Файлы и импорт</a></li><li><a href="feature-transactions-rules.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Транзакции и правила</a></li></ul></div><div><strong>Планируйте и анализируйте</strong><ul><li><a href="feature-budgeting.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h.01"/></svg>Бюджеты и трекеры</a></li><li><a href="feature-forecasts-insights.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Прогнозы и идеи</a></li><li><a href="feature-money-on-the-table.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14.500 9.200a6 6 0 1 1-5.300 5.300"/></svg>Деньги, которые ждут</a></li><li><a href="feature-pension-savings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Пенсия и сбережения</a></li><li><a href="feature-investments-markets.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M11 20V4M17 20v-7M2 20h20"/></svg>Инвестиции и рынки</a></li><li><a href="feature-net-worth-goals.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Капитал и цели</a></li><li><a href="feature-insurance-family-document.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z"/></svg>Страховка и семейный документ</a></li><li><a href="feature-israeli-money-tools.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/></svg>Израильские денежные инструменты</a></li></ul></div><div><strong>ИИ, семья и ваши данные</strong><ul><li><a href="feature-ai-mcp.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.800 4.700L17.500 10.500l-4.700 1.800L11 17l-1.800-4.700L4.500 10.500l4.700-1.800zM19 15v4M17 17h4"/></svg>ИИ и MCP</a></li><li><a href="feature-telegram-bot.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"/></svg>Telegram-бот</a></li><li><a href="feature-household-profiles.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.600a3.500 3.500 0 0 1 0 6.800M18 14.200a6.500 6.500 0 0 1 3.500 5.800"/></svg>Домохозяйство и профили</a></li><li><a href="feature-privacy-security.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Конфиденциальность и безопасность</a></li><li><a href="feature-desktop-docker-phone.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Компьютер, Docker и телефон</a></li></ul></div></div><a class="menu-feat-all" href="features.html">Просмотреть все функции </a></details></li>
+        <li><details class="menu-feat"><summary>Возможности</summary><div class="feat-index"><div><strong>Отслеживайте свои деньги</strong><ul><li><a href="feature-bank-sync.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg>Синхронизация банка и карты</a></li><li><a href="feature-import-files.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.500l2.500 2.500 2.500-2.500"/></svg>Файлы и импорт</a></li><li><a href="feature-transactions-rules.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Операции и правила</a></li></ul></div><div><strong>Планируйте и анализируйте</strong><ul><li><a href="feature-budgeting.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h.01"/></svg>Бюджеты и трекеры</a></li><li><a href="feature-forecasts-insights.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Прогнозы и выводы</a></li><li><a href="feature-money-on-the-table.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14.500 9.200a6 6 0 1 1-5.300 5.300"/></svg>Деньги, которые ждут</a></li><li><a href="feature-pension-savings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Пенсия и сбережения</a></li><li><a href="feature-investments-markets.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M11 20V4M17 20v-7M2 20h20"/></svg>Инвестиции и рынки</a></li><li><a href="feature-net-worth-goals.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Капитал и цели</a></li><li><a href="feature-insurance-family-document.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z"/></svg>Страховка и семейный документ</a></li><li><a href="feature-israeli-money-tools.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/></svg>Израильские денежные инструменты</a></li></ul></div><div><strong>ИИ, семья и ваши данные</strong><ul><li><a href="feature-ai-mcp.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.800 4.700L17.500 10.500l-4.700 1.800L11 17l-1.800-4.700L4.500 10.500l4.700-1.800zM19 15v4M17 17h4"/></svg>ИИ и MCP</a></li><li><a href="feature-telegram-bot.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"/></svg>Telegram-бот</a></li><li><a href="feature-household-profiles.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.600a3.500 3.500 0 0 1 0 6.800M18 14.200a6.500 6.500 0 0 1 3.500 5.800"/></svg>Домохозяйство и профили</a></li><li><a href="feature-privacy-security.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Конфиденциальность и безопасность</a></li><li><a href="feature-desktop-docker-phone.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Компьютер, Docker и телефон</a></li></ul></div></div><a class="menu-feat-all" href="features.html">Просмотреть все функции </a></details></li>
         <li><a href="benefits.html">Предложения</a></li>
         <li><a href="docs.html">База знаний</a></li>
         <li><a href="calculators.html">Калькуляторы</a></li>
@@ -168,1966 +177,207 @@
   </div>
 </header>
 
+    <div class="doors" aria-hidden="true"><div class="door r"><i></i></div><div class="door l"><i></i></div></div>
+
     <main id="main">
-      <div class="chapter ch-1">
-        <div class="hero">
-          <div class="wrap">
-            <div class="forecast-intro">
-              <div class="hero-copy">
-                <h1>
-                  <span class="hl"><span>Все твои деньги,</span></span>
-                  <span class="hl"><span>организовано дома.</span></span>
-                </h1>
-                <p class="lead">
-                  Каждый счет, карта, актив, инвестиция и пенсия — на одной фотографии, с автоматические обновления, где это возможно. Penny отслеживает ваши транзакции и формирует бюджет и прогнозирует, и показывает, что на самом деле происходит с вашими деньгами. Все остается на вашем компьютере: без облака, без электронных таблиц и без компромиссов в отношении конфиденциальности.
-                </p>
-                <div class="cta start-cta">
-                  <button
-                    type="button"
-                    class="btn btn-primary btn-lg start-go"
-                    aria-expanded="false"
-                    aria-controls="start-options"
-                  >
-                    Давайте начнем<svg
-                      class="arw"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.25"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M19 12H5m6-6-6 6 6 6" />
-                    </svg>
-                  </button>
-                  <div class="start-options" id="start-options">
-                    <a
-                      class="start-opt opt-demo"
-                      href="https://penny-demo-wdzc.onrender.com/"
-                      aria-label="Попробуйте демо"
-                      title="Попробуйте демо"
-                      ><svg
-                        aria-hidden="true"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.7"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      >
-                        <circle cx="12" cy="12" r="9" />
-                        <path d="M10 8.6v6.8l5.4-3.4z" /></svg
-                      ><span>Попробуйте демо</span></a
-                    ><a
-                      class="start-opt opt-download"
-                      href="install.html"
-                      data-download-open
-                      aria-haspopup="dialog"
-                      aria-controls="download-dialog"
-                      aria-label="Бесплатная загрузка"
-                      ><svg
-                        aria-hidden="true"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      >
-                        <path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14" /></svg
-                      ><span>Бесплатная загрузка</span></a
-                    >
-                  </div>
-                </div>
-                <ul class="hero-stats" data-gh-stats aria-label="Penny в цифрах">
-                  <li class="hero-fact"><span>Открытый исходный код</span></li>
-                  <li>
-                    <a href="privacy.html"
-                      ><svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M3 12h4l3 7 4-14 3 7h4" /></svg
-                      ><b data-usage="households30d" data-early>ранний доступ</b
-                      ><span>активные домохозяйства (30 дней)</span></a
-                    >
-                  </li>
-                  <li>
-                    <a href="about.html#contributors"
-                      ><svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <circle cx="9" cy="8" r="3.300" />
-                        <path
-                          d="M2.800 19.500a6.200 6.200 0 0 1 12.400 0M16 5a3.300 3.300 0 0 1 0 6.300M17.800 14.300a6.200 6.200 0 0 1 3.400 5.200"
-                        /></svg
-                      ><b data-gh="contributors">9</b> <span>участники</span></a
-                    >
-                  </li>
-                <li>
-                    <a href="https://github.com/Sergey-Bar/Penny/releases"
-                      ><svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14" /></svg
-                      ><b data-gh="downloads">447</b> <span>загрузки</span></a
-                    >
-                  </li>
-                </ul>
-              </div>
-              <div class="hero-board" id="financial-map" data-reveal>
-                <h2 class="sr">Чем можно управлять в Penny</h2>
-                <div class="board-fallback">
-                  <div class="fallback-card">
-                    <b>Ожидаемый баланс</b> <span>Главный экран с последними транзакциями</span>
-                    <div class="fallback-bars">
-                      <i style="--h: 40%"></i><i style="--h: 62%"></i><i style="--h: 48%"></i
-                      ><i style="--h: 80%"></i>
-                    </div>
-                  </div>
-                  <div class="fallback-card">
-                    <b>Бюджет</b> <span>Темп по каждой категории, а не только по сумме</span>
-                    <div class="fallback-bars">
-                      <i style="--h: 78%"></i><i style="--h: 52%"></i><i style="--h: 66%"></i
-                      ><i style="--h: 38%"></i>
-                    </div>
-                  </div>
-                  <div class="fallback-card">
-                    <b>Транзакции</b> <span>Все аккаунты в одном списке</span>
-                    <div class="fallback-bars">
-                      <i style="--h: 34%"></i><i style="--h: 56%"></i><i style="--h: 72%"></i
-                      ><i style="--h: 46%"></i>
-                    </div>
-                  </div>
-                  <div class="fallback-card">
-                    <b>Пенсия</b> <span>Балансы 8 пенсионных и инвестиционных домов</span>
-                    <div class="fallback-bars">
-                      <i style="--h: 60%"></i><i style="--h: 74%"></i><i style="--h: 50%"></i
-                      ><i style="--h: 88%"></i>
-                    </div>
-                  </div>
-                  <p class="fallback-link">
-                    <a class="more" href="features.html"
-                      ><span>Просмотреть все функции </span
-                      ><svg
-                        class="arw"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2.25"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M19 12H5m6-6-6 6 6 6" /></svg
-                    ></a>
-                  </p>
-                </div>
-                <div class="hub-wrap">
-                  <div class="map-stage">
-                    <div class="hub" data-hub data-variant="hero">
-                      <div class="hub-stage">
-                        <div class="hub-scene-wrap">
-                          <div class="hub-scene" aria-hidden="true"></div>
-                        </div>
-                        <div class="hub-cards" aria-live="polite">
-                          <article class="hub-card" id="hc-banks">
-                            <div class="hub-card-head"><h3>Синхронизация банка и карты</h3></div>
-                            <p>Счета и карты в одном списке, обновляемом каждый день.</p>
-                            <ul class="ticks">
-                              <li>18 израильских банков и карточных компаний</li>
-                              <li>Ежедневная синхронизация по расписанию или по вашему запросу.</li>
-                              <li>В приложение вводится одноразовый код банка.</li>
-                              <li>Банковские пароли зашифрованы на вашем компьютере</li>
-                            </ul>
-                          </article>
-                          <article class="hub-card" id="hc-assets" hidden>
-                            <div class="hub-card-head"><h3>Недвижимость и активы</h3></div>
-                            <p>Ваш дом, ваша машина и ваши сбережения рядом с повседневными деньгами.</p>
-                            <ul class="ticks">
-                              <li>Дом, оцененный по индексу цен на жилье</li>
-                              <li>Автомобили, депозиты, металлы и криптовалюта</li>
-                              <li>Частные инвестиции, отслеживаемые отдельно</li>
-                              <li>Текущая цена или заданное вручную значение для каждого актива</li>
-                            </ul>
-                          </article>
-                          <article class="hub-card" id="hc-transactions" hidden>
-                            <div class="hub-card-head"><h3>Транзакции и правила</h3></div>
-                            <p>Каждый шекель в одном списке, отсортирован так, как вы его учили.</p>
-                            <ul class="ticks">
-                              <li>Сгруппировано по неделям, с поиском и фильтрами.</li>
-                              <li>Сплиты, теги и владелец для каждой транзакции</li>
-                              <li>Правила устанавливают категорию при каждой синхронизации.</li>
-                              <li>Встроенный словарь израильских купцов</li>
-                            </ul>
-                          </article>
-                          <article class="hub-card" id="hc-budgets" hidden>
-                            <div class="hub-card-head"><h3>Бюджеты и трекеры</h3></div>
-                            <p>Бюджет, который показывает темп, а не только общую сумму.</p>
-                            <ul class="ticks">
-                              <li>Бюджет для каждой категории, построенный на основе среднего значения</li>
-                              <li>Темп в течение месяца, поэтому проблемы проявляются рано</li>
-                              <li>Конверты и вид 50/30/20</li>
-                              <li>Сводные данные по месяцам, кварталам, полугодиям и годам</li>
-                            </ul>
-                          </article>
-                          <article class="hub-card" id="hc-forecasts" hidden>
-                            <div class="hub-card-head"><h3>Прогнозы и идеи</h3></div>
-                            <p>Что останется, а что будет на подходе.</p>
-                            <ul class="ticks">
-                              <li>Прогноз баланса для каждого счета в диапазоне</li>
-                              <li>Регулярные платежи и подписки, обнаруживаемые автоматически</li>
-                              <li>Остающиеся платежи и предстоящие обязательства</li>
-                              <li>Изменения расходов по продавцам</li>
-                            </ul>
-                          </article>
-                          <article class="hub-card" id="hc-pension" hidden>
-                            <div class="hub-card-head"><h3>Пенсия и инвестиции</h3></div>
-                            <p>Пенсии, фонды обучения и резервные фонды наряду с повседневными деньгами.</p>
-                            <ul class="ticks">
-                              <li>Балансы 8 пенсионных и инвестиционных домов</li>
-                              <li>Ваши комиссии за управление по отношению к рынку</li>
-                              <li>Вложения, покупка и продажа в любой валюте</li>
-                              <li>Чистая стоимость с течением времени</li>
-                            </ul>
-                          </article>
-                          <article class="hub-card" id="hc-loans" hidden>
-                            <div class="hub-card-head"><h3>Кредиты и ипотека</h3></div>
-                            <p>Все, что вы должны, и когда это закончится.</p>
-                            <ul class="ticks">
-                              <li>Ипотека, кредиты и другие долги</li>
-                              <li>График платежей и прогресс по каждому кредиту</li>
-                              <li>Ваш кредитный рейтинг рядом с вашими кредитами</li>
-                              <li>Калькуляторы погашения ипотеки и долга</li>
-                            </ul>
-                          </article>
-                          <article class="hub-card" id="hc-business" hidden>
-                            <div class="hub-card-head"><h3>Ваш бизнес</h3></div>
-                            <p>
-                              Освобожденный дилер, лицензированный дилер или компания, расположенная рядом с домом вашей семьи. деньги.
-                            </p>
-                            <ul class="ticks">
-                              <li>Бизнес-профиль для вашего вида бизнеса</li>
-                              <li>Оценка НДС и следующая дата подачи декларации</li>
-                              <li>Бизнес-отчет, который можно экспортировать</li>
-                              <li>Доля в бизнесе для любой сделки</li>
-                            </ul>
-                          </article>
-                        </div>
-                      </div>
-                      <div class="hub-chips" role="group" aria-label="Части Penny">
-                        <button
-                          type="button"
-                          class="chip"
-                          data-island="banks"
-                          data-sample="18 providers"
-                          data-cell="-2,0"
-                          data-icon="bank"
-                          data-c="--k-blue"
-                          data-short="Banks"
-                          aria-pressed="true"
-                          aria-controls="hc-banks"
-                        >
-                          Синхронизация банка и карты
-                        </button>
-                        <button
-                          type="button"
-                          class="chip"
-                          data-island="assets"
-                          data-sample="Home · Car"
-                          data-cell="-2,-2"
-                          data-icon="house"
-                          data-c="--k-blue"
-                          data-short="Assets"
-                          aria-pressed="false"
-                          aria-controls="hc-assets"
-                          tabindex="-1"
-                        >
-                          Недвижимость и активы
-                        </button>
-                        <button
-                          type="button"
-                          class="chip"
-                          data-island="transactions"
-                          data-sample="Правила и теги"
-                          data-cell="0,-2"
-                          data-icon="list"
-                          data-c="--k-purple"
-                          data-short="Transactions"
-                          aria-pressed="false"
-                          aria-controls="hc-transactions"
-                          tabindex="-1"
-                        >
-                          Транзакции и правила
-                        </button>
-                        <button
-                          type="button"
-                          class="chip"
-                          data-island="budgets"
-                          data-sample="By category"
-                          data-cell="2,-2"
-                          data-icon="jars"
-                          data-c="--k-green"
-                          data-short="Budget"
-                          aria-pressed="false"
-                          aria-controls="hc-budgets"
-                          tabindex="-1"
-                        >
-                          Бюджеты и трекеры
-                        </button>
-                        <button
-                          type="button"
-                          class="chip"
-                          data-island="forecasts"
-                          data-sample="Предстоящие счета"
-                          data-cell="2,0"
-                          data-icon="calendar"
-                          data-c="--k-blue"
-                          data-short="Forecasts"
-                          aria-pressed="false"
-                          aria-controls="hc-forecasts"
-                          tabindex="-1"
-                        >
-                          Прогнозы и идеи
-                        </button>
-                        <button
-                          type="button"
-                          class="chip"
-                          data-island="pension"
-                          data-sample="₪58,000"
-                          data-cell="2,2"
-                          data-icon="bars"
-                          data-c="--k-purple"
-                          data-short="Pension"
-                          aria-pressed="false"
-                          aria-controls="hc-pension"
-                          tabindex="-1"
-                        >
-                          Пенсия и инвестиции
-                        </button>
-                        <button
-                          type="button"
-                          class="chip"
-                          data-island="loans"
-                          data-sample="График платежей"
-                          data-cell="0,2"
-                          data-icon="doc"
-                          data-c="--k-green"
-                          data-short="Loans"
-                          aria-pressed="false"
-                          aria-controls="hc-loans"
-                          tabindex="-1"
-                        >
-                          Кредиты и ипотека
-                        </button>
-                        <button
-                          type="button"
-                          class="chip"
-                          data-island="business"
-                          data-sample="НДС и отчеты"
-                          data-cell="-2,2"
-                          data-icon="desk"
-                          data-c="--k-blue"
-                          data-short="Business"
-                          aria-pressed="false"
-                          aria-controls="hc-business"
-                          tabindex="-1"
-                        >
-                          Ваш бизнес
-                        </button>
-                      </div>
-                      <p class="hub-hint">Выберите остров, чтобы увидеть, что он добавляет в хранилище.</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+      <section class="stage" id="top" aria-labelledby="h1">
+        <div class="pin">
+          <h1 id="h1"><span class="wa"><span class="rise">Финансовый сейф</span></span> <span class="wb"><span class="rise">вашего дома</span></span></h1>
+          <p class="mid">Все счета, карты и инвестиции. Один сейф.</p>
+          <canvas class="scene" aria-hidden="true"></canvas>
+          <div class="fallback" aria-hidden="true"><i></i><i></i></div>
+          <div class="hero-foot">
+            <p>Все деньги семьи в одной картине, с бюджетом и прогнозом. Данные остаются на вашем компьютере.</p>
+            <div class="cta">
+              <a class="btn btn-primary btn-lg" href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">Скачать бесплатно<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+              <div class="cta-sub"><a href="https://penny-demo-wdzc.onrender.com/">Живое демо</a><span>Windows, macOS и Linux</span><button class="motion" type="button" aria-pressed="false" aria-label="Остановить движение на странице"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="pause" d="M7 5v10M13 5v10"/><path class="play" d="M7 4.500v11l8.500-5.500z"/></svg></button></div>
             </div>
           </div>
+          <div class="screen"><picture><source media="(max-width: 760px)" srcset="../assets/shots/en/m-home.webp" width="563" height="1218"><img src="../assets/shots/en/home.webp" width="1440" height="900" alt="Главный экран Penny с демо-данными: ожидаемый остаток, прогноз на три месяца и упущенные деньги"></picture></div>
         </div>
-        <div class="wrap ch-1-rest">
-          <ul class="proof" aria-label="Penny в цифрах">
-            <li><b data-count="18" aria-label="18">18</b> <span>банки и карточные компании</span></li>
-            <li>
-              <b data-count="8" aria-label="8">8</b> <span>пенсионные и инвестиционные дома</span>
-            </li>
-            <li>
-              <b data-count="36" aria-label="36">36</b
-              ><span>Калькуляторы израильских денег</span>
-            </li>
-            <li><b>Бесплатно</b> <span>никакой подписки, никогда</span></li>
-            <li class="proof-tests">
-              <button
-                type="button"
-                data-tests-open
-                aria-haspopup="dialog"
-                aria-controls="tests-dialog"
-              >
-                <b data-count="1200" data-count-suffix="+" aria-label="Более 1200">1,200+</b
-                ><span>автоматизированные тесты</span>
-              </button>
-            </li>
+      </section>
+
+      <section class="banks" id="coverage" aria-labelledby="h-banks">
+        <div class="pin">
+          <h2 id="h-banks">18 банков и карточных компаний. Один список.</h2>
+          <ul class="tiles">
+          <li><img src="../assets/logos/hapoalim.png" width="44" height="44" alt="" loading="lazy"><span>Hapoalim</span></li>
+          <li><img src="../assets/logos/leumi.png" width="44" height="44" alt="" loading="lazy"><span>Leumi</span></li>
+          <li><img src="../assets/logos/discount.png" width="44" height="44" alt="" loading="lazy"><span>Discount</span></li>
+          <li><img src="../assets/logos/mizrahi.png" width="44" height="44" alt="" loading="lazy"><span>Mizrahi Tefahot</span></li>
+          <li><img src="../assets/logos/mercantile.png" width="44" height="44" alt="" loading="lazy"><span>Mercantile</span></li>
+          <li><img src="../assets/logos/fibi.png" width="44" height="44" alt="" loading="lazy"><span>First International</span></li>
+          <li><img class="wide" src="../assets/logos/otsar.png" width="44" height="44" alt="" loading="lazy"><span>Otsar Ha-Hayal</span></li>
+          <li><img class="wide" src="../assets/logos/pagi.png" width="44" height="44" alt="" loading="lazy"><span>Pagi</span></li>
+          <li><img src="../assets/logos/yahav.png" width="44" height="44" alt="" loading="lazy"><span>Yahav</span></li>
+          <li><img src="../assets/logos/massad.png" width="44" height="44" alt="" loading="lazy"><span>Massad</span></li>
+          <li><img src="../assets/logos/union.png" width="44" height="44" alt="" loading="lazy"><span>Union</span></li>
+          <li><img src="../assets/logos/onezero.png" width="44" height="44" alt="" loading="lazy"><span>ONE ZERO</span></li>
+          <li><img src="../assets/logos/max.png" width="44" height="44" alt="" loading="lazy"><span>max</span></li>
+          <li><img src="../assets/logos/cal.png" width="44" height="44" alt="" loading="lazy"><span>Cal</span></li>
+          <li><img src="../assets/logos/isracard.png" width="44" height="44" alt="" loading="lazy"><span>Isracard</span></li>
+          <li><img src="../assets/logos/amex.png" width="44" height="44" alt="" loading="lazy"><span>American Express</span></li>
+          <li><img src="../assets/logos/behatsdaa.png" width="44" height="44" alt="" loading="lazy"><span>Behatsdaa</span></li>
+          <li><img class="wide" src="../assets/logos/beyahad.png" width="44" height="44" alt="" loading="lazy"><span>Beyahad Bishvilha</span></li>
           </ul>
-          <div class="trust-note">
-            <p>Открытый исходный код (MIT) · Данные в первую очередь локальные · Никакой аналитики · Нелицензированная финансовая услуга.</p>
-            <nav aria-label="Доверие и законность">
-              <a href="trust.html">Центр доверия</a>
-              <a href="security.html">Безопасность</a>
-              <a href="privacy.html">Конфиденциальность</a>
-            </nav>
-          </div>
-          <div class="vault-stage">
-            <section class="sample-vault" id="sample-vault" aria-labelledby="sample-vault-title">
-              <div class="vault-heading">
-                <h2 id="sample-vault-title">Финансовое хранилище</h2>
-                <span>Пример данных</span>
-              </div>
-              <div class="vault-switcher">
-                <div class="vault-scenes">
-                  <div class="vault-scene-window">
-                    <div class="vault-scene-copy">
-                      <strong data-scene-title>Семья</strong
-                      ><span data-scene-note>Домашние расходы, сбережения и страхование</span>
-                    </div>
-                  </div>
-                  <span class="vault-progress" aria-hidden="true"></span>
-                </div>
-                <div class="vault-tabs" role="tablist" aria-label="Бытовые финансы">
-                  <button
-                    type="button"
-                    id="vault-tab-cash"
-                    role="tab"
-                    aria-selected="true"
-                    aria-controls="vault-cash"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.6"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M3 7h18v13H3zM3 11h18M6 16h4" /></svg
-                    ><span>Банк и карты</span
-                    ><bdi
-                      class="vault-tab-value"
-                      dir="ltr"
-                      aria-hidden="true"
-                      data-scene-value="forecast"
-                      >₪18,833</bdi
-                    >
-                  </button>
-                  <button
-                    type="button"
-                    id="vault-tab-pension"
-                    role="tab"
-                    aria-selected="false"
-                    aria-controls="vault-pension"
-                    tabindex="-1"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.6"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M4 20h16M7 17v-5m5 5V9m5 8V5" /></svg
-                    ><span>Пенсия и сбережения</span
-                    ><bdi
-                      class="vault-tab-value"
-                      dir="ltr"
-                      aria-hidden="true"
-                      data-scene-value="savings"
-                      >₪286,400</bdi
-                    >
-                  </button>
-                  <button
-                    type="button"
-                    id="vault-tab-insurance"
-                    role="tab"
-                    aria-selected="false"
-                    aria-controls="vault-insurance"
-                    tabindex="-1"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.6"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6" /></svg
-                    ><span>Страховка и документы</span
-                    ><bdi class="vault-tab-value" aria-hidden="true" data-scene-value="renewal"
-                      >За 42 дня</bdi
-                    >
-                  </button>
-                </div>
-              </div>
-              <div class="vault-panels">
-                <div
-                  class="vault-panel"
-                  id="vault-cash"
-                  role="tabpanel"
-                  aria-labelledby="vault-tab-cash"
-                  tabindex="0"
-                >
-                  <p class="vault-metric">
-                    Прогнозируемый остаток после расходов<strong dir="ltr" data-scene-value="forecast"
-                      >₪18,833</strong
-                    >
-                  </p>
-                  <div class="vault-chart-frame">
-                    <svg
-                      class="vault-chart"
-                      data-cash-chart
-                      viewBox="0 0 270 58"
-                      preserveAspectRatio="none"
-                      role="img"
-                      aria-label="Ежемесячный прогноз баланса"
-                    >
-                      <defs>
-                        <linearGradient id="vault-cash-fill" x1="0" y1="0" x2="0" y2="1">
-                          <stop class="vault-fill-start" />
-                          <stop class="vault-fill-end" offset="1" />
-                        </linearGradient>
-                      </defs>
-                      <path class="vault-chart-guide" d="M0 20H270M0 48H270" />
-                      <path
-                        class="vault-chart-area"
-                        d="M0 16H76C90 16 99 36.48 112 36.48H270V58H0Z"
-                      />
-                      <path
-                        class="vault-chart-line"
-                        pathLength="100"
-                        d="M0 16H76C90 16 99 36.48 112 36.48H270"
-                      />
-                    </svg>
-                    <div class="vault-chart-labels" dir="ltr" aria-hidden="true">
-                      <span>Сегодня</span><span>Ежемесячный прогноз</span>
-                    </div>
-                  </div>
-                  <dl class="vault-details">
-                    <div>
-                      <dt>Текущий баланс</dt>
-                      <dd dir="ltr" data-scene-value="cash">₪24,680</dd>
-                    </div>
-                    <div>
-                      <dt>Следующий счет по карте</dt>
-                      <dd dir="ltr" data-scene-value="bill">₪5,847</dd>
-                    </div>
-                  </dl>
-                  <a class="vault-more more" href="feature-bank-sync.html"
-                    ><span>Изучите подключенные аккаунты</span
-                    ><svg
-                      class="arw"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.25"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M19 12H5m6-6-6 6 6 6" /></svg
-                  ></a>
-                </div>
-                <div
-                  class="vault-panel"
-                  id="vault-pension"
-                  role="tabpanel"
-                  aria-labelledby="vault-tab-pension"
-                  tabindex="0"
-                  hidden
-                >
-                  <p class="vault-metric">
-                    Пенсионно-накопительный баланс<strong dir="ltr" data-scene-value="savings"
-                      >₪286,400</strong
-                    >
-                  </p>
-                  <svg
-                    class="vault-chart vault-breakdown"
-                    viewBox="0 0 270 58"
-                    role="img"
-                    aria-label="Распределение пенсионного и учебного фонда"
-                  >
-                    <rect class="vault-chart-track" x="1" y="21" width="268" height="16" rx="8" />
-                    <rect
-                      class="vault-bar-primary"
-                      data-pension-bar
-                      x="1"
-                      y="21"
-                      width="201"
-                      height="16"
-                      rx="8"
-                    />
-                  </svg>
-                  <dl class="vault-details">
-                    <div>
-                      <dt>Пенсионный фонд</dt>
-                      <dd dir="ltr" data-scene-value="pension">₪214,800</dd>
-                    </div>
-                    <div>
-                      <dt>Учебный фонд</dt>
-                      <dd dir="ltr" data-scene-value="fund">₪71,600</dd>
-                    </div>
-                    <div>
-                      <dt>Годовой пенсионный взнос на балансе</dt>
-                      <dd dir="ltr">0.22%</dd>
-                    </div>
-                  </dl>
-                  <a class="vault-more more" href="feature-pension-savings.html"
-                    ><span>Как работают пенсии в Penny</span
-                    ><svg
-                      class="arw"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.25"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M19 12H5m6-6-6 6 6 6" /></svg
-                  ></a>
-                </div>
-                <div
-                  class="vault-panel"
-                  id="vault-insurance"
-                  role="tabpanel"
-                  aria-labelledby="vault-tab-insurance"
-                  tabindex="0"
-                  hidden
-                >
-                  <p class="vault-metric">Следующее продление полиса<strong>Страхование жилья</strong></p>
-                  <svg
-                    class="vault-chart vault-renewal"
-                    viewBox="0 0 270 58"
-                    role="img"
-                    aria-label="Время, оставшееся до продления, по шкале 90 дней."
-                  >
-                    <path class="vault-chart-guide" d="M6 29H264" />
-                    <path
-                      class="vault-chart-line"
-                      pathLength="100"
-                      data-renewal-line
-                      d="M6 29H126.4"
-                    />
-                    <circle
-                      class="vault-renewal-point"
-                      data-renewal-point
-                      cx="126.4"
-                      cy="29"
-                      r="5"
-                    />
-                  </svg>
-                  <dl class="vault-details">
-                    <div>
-                      <dt>Обновление</dt>
-                      <dd data-scene-value="renewal">За 42 дня</dd>
-                    </div>
-                    <div>
-                      <dt>Годовая премия</dt>
-                      <dd dir="ltr" data-scene-value="premium">₪1,860</dd>
-                    </div>
-                  </dl>
-                  <button
-                    type="button"
-                    class="vault-document"
-                    aria-haspopup="dialog"
-                    aria-controls="policy-dialog"
-                    data-policy-open
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.6"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6" /></svg
-                    ><span>Образец жилищной политики.pdf</span>
-                  </button>
-                  <a class="vault-more more" href="feature-insurance-family-document.html"
-                    ><span>Изучите страхование</span
-                    ><svg
-                      class="arw"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.25"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M19 12H5m6-6-6 6 6 6" /></svg
-                  ></a>
-                </div>
-              </div>
-            </section>
-          </div>
-          <a class="scroll-cue" href="#demo"
-            ><span>Как это работает</span
-            ><svg
-              class="arw"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.25"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M19 12H5m6-6-6 6 6 6" /></svg
-          ></a>
+          <p class="after">Операции приходят с сайта банка прямо на ваш компьютер. Нет вашего банка? Импортируйте файл Excel или CSV.</p>
         </div>
-      </div>
+      </section>
 
-      <div class="chapter ch-2">
-        <section id="demo" class="tint">
-          <div class="wrap">
-            <div class="head-center" data-reveal>
-              <h2>Увидеть свои деньги</h2>
-              <p>
-                Перемещайтесь между транзакциями, бюджетом, прогнозом и домашней информационной панелью с примерами данных. Ваши активы, кредиты, пенсии и бизнес живут в одном месте.
-              </p>
-            </div>
-            <div class="product-tour" data-reveal>
-              <div class="tabs" role="tablist" aria-label="Экраны в приложении">
-                <button type="button" role="tab" id="t-0" aria-controls="p-0" aria-selected="true">
-                  Главная</button
-                ><button
-                  type="button"
-                  role="tab"
-                  id="t-1"
-                  aria-controls="p-1"
-                  aria-selected="false"
-                  tabindex="-1"
-                >
-                  Бюджет</button
-                ><button
-                  type="button"
-                  role="tab"
-                  id="t-2"
-                  aria-controls="p-2"
-                  aria-selected="false"
-                  tabindex="-1"
-                >
-                  Прогноз</button
-                ><button
-                  type="button"
-                  role="tab"
-                  id="t-3"
-                  aria-controls="p-3"
-                  aria-selected="false"
-                  tabindex="-1"
-                >
-                  Транзакции
-                </button>
-              </div>
-              <div class="spread panel" role="tabpanel" id="p-0" aria-labelledby="t-0" tabindex="0">
-                <div class="window">
-                  <a
-                    class="shot"
-                    data-preview-shot
-                    data-shot-focus="home"
-                    aria-haspopup="dialog"
-                    href="../assets/shots/en/home.webp"
-                    ><span class="shot-viewport"
-                      ><picture
-                        ><source
-                          media="(max-width: 540px)"
-                          srcset="../assets/shots/en/m-home.webp" />
-                        <img
-                          src="../assets/shots/en/home.webp"
-                          width="1440"
-                          height="900"
-                          alt="Домашняя панель управления"
-                          loading="lazy"
-                          decoding="async" /></picture></span
-                    ><span class="shot-zoom-label"
-                      ><svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.7"
-                        stroke-linecap="round"
-                        aria-hidden="true"
-                      >
-                        <circle cx="10.5" cy="10.5" r="6.5" />
-                        <path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5" /></svg
-                      >Увеличить скриншот</span
-                    ></a
-                  >
-                </div>
-                <div class="copy">
-                  <h3>Вся семья как на ладони</h3>
-                  <p>
-                    Панель мониторинга с плитками, которые вы можете показать или скрыть, а также спокойный экран фокусировки, когда вы хочу только итогов.
-                  </p>
-                  <ul class="ticks">
-                    <li>
-                      <b>Семейные профили:</b> одно общее домохозяйство, каждый со своей планировкой
-                    </li>
-                    <li><b>Режим конфиденциальности</b> скрывает каждую сумму в один клик</li>
-                    <li>
-                      <b>Меню специальных возможностей</b> (Alt+A): размер текста, контрастность, интервал, читаемый шрифт. и управление движением
-                    </li>
-                  </ul>
-                </div>
-              </div>
-              <div
-                class="spread panel"
-                role="tabpanel"
-                id="p-1"
-                aria-labelledby="t-1"
-                tabindex="0"
-                hidden
-              >
-                <div class="window">
-                  <a
-                    class="shot"
-                    data-preview-shot
-                    data-shot-focus="budget"
-                    aria-haspopup="dialog"
-                    href="../assets/shots/en/budget.webp"
-                    ><span class="shot-viewport"
-                      ><picture
-                        ><source
-                          media="(max-width: 540px)"
-                          srcset="../assets/shots/en/m-budget.webp" />
-                        <img
-                          src="../assets/shots/en/budget.webp"
-                          width="1440"
-                          height="900"
-                          alt="Бюджет по категориям и темпам расходов"
-                          loading="lazy"
-                          decoding="async" /></picture></span
-                    ><span class="shot-zoom-label"
-                      ><svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.7"
-                        stroke-linecap="round"
-                        aria-hidden="true"
-                      >
-                        <circle cx="10.5" cy="10.5" r="6.5" />
-                        <path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5" /></svg
-                      >Увеличить скриншот</span
-                    ></a
-                  >
-                </div>
-                <div class="copy">
-                  <h3>Бюджет, который показывает темп, а не только общий объем</h3>
-                  <p>
-                    У каждой категории есть бюджет: что потрачено и что осталось. Создайте один из своих собственный средний показатель в один клик.
-                  </p>
-                  <ul class="ticks">
-                    <li><b>Темп по категориям</b>, значит, вы видите проблемы в середине месяца</li>
-                    <li><b>Конверты и вид 50/30/20</b></li>
-                    <li>
-                      <b>Резюме</b> по месяцам, кварталам, полугодиям и годам, с нормой сбережений
-                    </li>
-                  </ul>
-                </div>
-              </div>
-              <div
-                class="spread panel"
-                role="tabpanel"
-                id="p-2"
-                aria-labelledby="t-2"
-                tabindex="0"
-                hidden
-              >
-                <div class="window">
-                  <a
-                    class="shot"
-                    data-preview-shot
-                    data-shot-focus="ahead"
-                    aria-haspopup="dialog"
-                    href="../assets/shots/en/ahead.webp"
-                    ><span class="shot-viewport"
-                      ><img
-                        src="../assets/shots/en/ahead.webp"
-                        width="1440"
-                        height="900"
-                        alt="Прогноз остатка денежных средств и предстоящих платежей"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="shot-zoom-label"
-                      ><svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.7"
-                        stroke-linecap="round"
-                        aria-hidden="true"
-                      >
-                        <circle cx="10.5" cy="10.5" r="6.5" />
-                        <path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5" /></svg
-                      >Увеличить скриншот</span
-                    ></a
-                  >
-                </div>
-                <div class="copy">
-                  <h3>Что останется, и что будет на подходе</h3>
-                  <p>
-                    Прогноз баланса для каждой учетной записи и календарь предстоящих платежей. в этом месяце и следующем.
-                  </p>
-                  <ul class="ticks">
-                    <li><b>Регулярные платежи и подписки</b>, найдено автоматически</li>
-                    <li><b>Оставшиеся взносы</b> и плановые расходы</li>
-                    <li>
-                      <b>Деньги, которые ждут:</b> один годовой показатель высоких пенсионных взносов, двойной страховка, банковские сборы и возврат налогов, которые вам могут причитаться
-                    </li>
-                  </ul>
-                </div>
-              </div>
-              <div
-                class="spread panel"
-                role="tabpanel"
-                id="p-3"
-                aria-labelledby="t-3"
-                tabindex="0"
-                hidden
-              >
-                <div class="window">
-                  <a
-                    class="shot"
-                    data-preview-shot
-                    data-shot-focus="transactions"
-                    aria-haspopup="dialog"
-                    href="../assets/shots/en/transactions.webp"
-                    ><span class="shot-viewport"
-                      ><picture
-                        ><source
-                          media="(max-width: 540px)"
-                          srcset="../assets/shots/en/m-transactions.webp" />
-                        <img
-                          src="../assets/shots/en/transactions.webp"
-                          width="1440"
-                          height="900"
-                          alt="Транзакции сгруппированы по неделям, каждая со своей категорией"
-                          loading="lazy"
-                          decoding="async" /></picture></span
-                    ><span class="shot-zoom-label"
-                      ><svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.7"
-                        stroke-linecap="round"
-                        aria-hidden="true"
-                      >
-                        <circle cx="10.5" cy="10.5" r="6.5" />
-                        <path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5" /></svg
-                      >Увеличить скриншот</span
-                    ></a
-                  >
-                </div>
-                <div class="copy">
-                  <h3>Каждая транзакция с каждого счета</h3>
-                  <p>
-                    Один список, сгруппированный по неделям, по цветам категорий, с поиском, разделением и тегами.
-                  </p>
-                  <ul class="ticks">
-                    <li>
-                      <b>Очередь «На проверку»</b> для новых транзакций, при этом расчеты проводятся отдельно
-                    </li>
-                    <li><b>Автоматические правила</b> для продавцов, которые продолжают возвращаться</li>
-                    <li>
-                      <b>Почему изменились расходы</b> по сравнению с прошлым месяцем, по продавцу: цена, количество, что-то новое или единичное
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="coverage">
-          <div class="wrap">
-            <div class="head-split" data-reveal>
-              <div>
-                <h2>Поддерживаемые банки и финансовые учреждения</h2>
-                <p>
-                  18 израильских банков и карточных компаний, а также 8 пенсионных и инвестиционных домов. что-нибудь else поступает из файла, вставки или импорта отчета. Синхронизация выполняется каждый день, и транзакции классифицируются самостоятельно.
-                </p>
-              </div>
-              <dl class="cover-figures">
-                <div>
-                  <dt>банки и карточные компании</dt>
-                  <dd>18</dd>
-                </div>
-                <div>
-                  <dt>пенсионные и инвестиционные дома</dt>
-                  <dd>8</dd>
-                </div>
-              </dl>
-            </div>
-            <nav class="coverage-methods" aria-label="Способы подключения">
-              <a href="docs-bank-sync.html"
-                ><b>Открытый банкинг</b> <span>Подключите совместимый API с согласием и токеном.</span
-                ><svg
-                  class="arw"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.25"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M19 12H5m6-6-6 6 6 6" /></svg></a
-              ><a href="feature-bank-sync.html"
-                ><b>Синхронизация с сайтом банка</b
-                ><span>Чтение транзакций от поддерживаемых банков и карт.</span
-                ><svg
-                  class="arw"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.25"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M19 12H5m6-6-6 6 6 6" /></svg></a
-              ><a href="feature-import-files.html"
-                ><b>Из файла</b> <span>Импортируйте экспортированный оператор или вставьте таблицу.</span
-                ><svg
-                  class="arw"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.25"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M19 12H5m6-6-6 6 6 6" /></svg
-              ></a>
-            </nav>
-            <div class="coverage-grid" data-reveal>
-              <div class="coverage-card" data-reveal-item>
-                <h3>Банки и карточные компании</h3>
-                <p>Автоматическая синхронизация или открытие банковских операций с помощью токена доступа вместо пароля.</p>
-                <ul class="chips" aria-label="Поддерживаемые банки и карточные компании">
-                  <li title="Хапоалим">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/hapoalim.png"
-                        alt="Логотип Хапоалима"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Хапоалим</span>
-                  </li>
-                  <li title="Леуми">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/leumi.png"
-                        alt="Логотип Леуми"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Леуми</span>
-                  </li>
-                  <li title="Скидка">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/discount.png"
-                        alt="Логотип скидки"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Скидка</span>
-                  </li>
-                  <li title="Мизрахи Тефахот">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/mizrahi.png"
-                        alt="Логотип Мизрахи Тефахот"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Мизрахи Тефахот</span>
-                  </li>
-                  <li title="Первый Интернационал">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/fibi.png"
-                        alt="Первый международный логотип"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Первый Интернационал</span>
-                  </li>
-                  <li title="Торговый">
-                    <span class="org-logo org-mono" aria-hidden="true">Я</span
-                    ><span class="org-name">Торговый</span>
-                  </li>
-                  <li title="Оцар Хахайал">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/otsar.png"
-                        alt="Логотип Оцар Хахайал"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Оцар Хахайал</span>
-                  </li>
-                  <li title="Юнион Банк">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/union.png"
-                        alt="Логотип Юнион Банка"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Юнион Банк</span>
-                  </li>
-                  <li title="Массад">
-                    <span class="org-logo org-mono" aria-hidden="true">Ма</span
-                    ><span class="org-name">Массад</span>
-                  </li>
-                  <li title="Яхав">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/yahav.png"
-                        alt="Логотип Яхав"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Яхав</span>
-                  </li>
-                  <li title="Паги">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/pagi.png"
-                        alt="Логотип Паги"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Паги</span>
-                  </li>
-                  <li title="Один ноль">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/onezero.png"
-                        alt="Логотип One Zero"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Один ноль</span>
-                  </li>
-                  <li title="Исракард">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/isracard.png"
-                        alt="Логотип Исракарда"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Исракард</span>
-                  </li>
-                  <li title="Макс">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/max.png"
-                        alt="Логотип Макса"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Макс</span>
-                  </li>
-                  <li title="Виза Кал">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/cal.png"
-                        alt="Логотип Visa Cal"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Виза Кал</span>
-                  </li>
-                  <li title="Американ Экспресс">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/amex.png"
-                        alt="Логотип Американ Экспресс"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Американ Экспресс</span>
-                  </li>
-                  <li title="Бейахад Бишвилха">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/beyahad.png"
-                        alt="Логотип Бейахад Бишвилха"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Бейахад Бишвилха</span>
-                  </li>
-                  <li title="Бехатсдаа">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/behatsdaa.png"
-                        alt="Логотип Бехатсдаа"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Бехатсдаа</span>
-                  </li>
-                </ul>
-                <a class="feat-more more" href="feature-bank-sync.html"
-                  ><span>Синхронизация банка </span
-                  ><svg
-                    class="arw"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.25"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M19 12H5m6-6-6 6 6 6" /></svg
-                ></a>
-              </div>
-              <div class="coverage-card" data-reveal-item>
-                <h3>Пенсионные и инвестиционные дома</h3>
-                <p>Балансы синхронизируются, а также комиссии за управление и депозиты.</p>
-                <ul class="houses" aria-label="Пенсионные фонды и инвестиционные дома, которые синхронизируются">
-                  <li title="Альтшулер Шахам">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/altshuler.png"
-                        alt="Логотип Альтшулер Шахам"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Альтшулер Шахам</span>
-                  </li>
-                  <li title="Финикс">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/phoenix.png"
-                        alt="Логотип Феникса"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Финикс</span>
-                  </li>
-                  <li title="Эксклюзив Трейд">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/excellence.svg"
-                        alt="Логотип Экселанс Трейд"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Эксклюзив Трейд</span>
-                  </li>
-                  <li title="Клал">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/clal.png"
-                        alt="Логотип Клал"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Клал</span>
-                  </li>
-                  <li title="Харель">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/harel.png"
-                        alt="Логотип Харель"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Харель</span>
-                  </li>
-                  <li title="Мейтав">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/meitav.png"
-                        alt="Логотип Мейтав"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Мейтав</span>
-                  </li>
-                  <li title="Менора">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/menora.png"
-                        alt="Логотип Менора"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Менора</span>
-                  </li>
-                  <li title="Мигдал">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/migdal.png"
-                        alt="Логотип Мигдал"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Мигдал</span>
-                  </li>
-                </ul>
-                <a class="feat-more more" href="feature-pension-savings.html"
-                  ><span>Пенсия и сбережения </span
-                  ><svg
-                    class="arw"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.25"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M19 12H5m6-6-6 6 6 6" /></svg
-                ></a>
-              </div>
-            </div>
-            <p class="coverage-note" data-reveal>
-              <b>Только чтение.</b> Penny читает счета и никогда не переводит деньги.
-              <a href="feature-bank-sync.html">Подробнее о банковской синхронизации</a>
-            </p>
-            <p class="logo-note">Товарные знаки принадлежат их владельцам; никакой принадлежности.</p>
-          </div>
-        </section>
-      </div>
-
-
-      <div class="chapter ch-4">
-        <section id="privacy" class="tint">
-          <div class="wrap">
-            <div class="head-center">
-              <h2>Ваши данные хранятся на вашем компьютере</h2>
-              <p>
-                Транзакции, бюджеты и балансы остаются в локальном файле базы данных. Когда вы включаете внешнее соединение, передаваемые данные зависят от сервиса.
-              </p>
-            </div>
-            <div class="boundary-map" data-reveal role="group" aria-labelledby="boundary-title">
-              <h3 id="boundary-title">Что входит и выходит из вашего компьютера</h3>
-              <div class="privacy-map-layout">
-                <div class="privacy-device">
-                  <p><strong>Ваш компьютер</strong><span>Локальная база данных Penny</span></p>
-                  <div class="desk" aria-hidden="true">
-                    <div class="desk-display">
-                      <div
-                        class="desk-screen crop"
-                        style="--cx: 295; --cy: 0; --cw: 1075; --ch: 672"
-                      >
-                        <img
-                          src="../assets/shots/en/home.webp"
-                          width="1440"
-                          height="900"
-                          alt=""
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      </div>
-                      <div class="desk-chin"></div>
-                    </div>
-                    <div class="desk-stand"></div>
-                  </div>
-                </div>
-                <span class="privacy-wires" aria-hidden="true"
-                  ><svg viewBox="0 0 72 400" preserveAspectRatio="none" focusable="false">
-                    <g class="wire-track">
-                      <path pathLength="100" d="M72 200 C36 200 36 50 0 50" />
-                      <path pathLength="100" d="M72 200 C36 200 36 150 0 150" />
-                      <path pathLength="100" d="M72 200 C36 200 36 250 0 250" />
-                      <path pathLength="100" d="M72 200 C36 200 36 350 0 350" />
-                    </g>
-                    <g class="wire-out">
-                      <path pathLength="100" d="M72 200 C36 200 36 50 0 50" />
-                      <path pathLength="100" d="M72 200 C36 200 36 150 0 150" />
-                      <path pathLength="100" d="M72 200 C36 200 36 250 0 250" />
-                      <path pathLength="100" d="M72 200 C36 200 36 350 0 350" />
-                    </g>
-                    <g class="wire-in">
-                      <path pathLength="100" d="M72 200 C36 200 36 50 0 50" />
-                      <path pathLength="100" d="M72 200 C36 200 36 150 0 150" />
-                      <path pathLength="100" d="M72 200 C36 200 36 250 0 250" />
-                    </g></svg
-                ></span>
-                <ul class="privacy-services" role="list">
-                  <li class="privacy-service">
-                    <div class="privacy-service-name">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.65"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 20h20M12 3l9 5H3z" />
-                      </svg>
-                      <strong>Банк</strong>
-                    </div>
-                    <ul class="privacy-transfers" role="list">
-                      <li class="privacy-transfer" data-direction="out">
-                        <div>
-                          <strong>Данные для входа во время прямой синхронизации</strong
-                          ><span>С компьютера</span>
-                        </div>
-                        <span class="privacy-track" aria-hidden="true"></span>
-                      </li>
-                      <li class="privacy-transfer" data-direction="in">
-                        <div>
-                          <strong>Транзакции и балансы</strong><span>К компьютеру</span>
-                        </div>
-                        <span class="privacy-track" aria-hidden="true"></span>
-                      </li>
-                    </ul>
-                  </li>
-                  <li class="privacy-service">
-                    <div class="privacy-service-name">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.65"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M12 3l1.7 5.6L19 10l-5.3 1.4L12 17l-1.7-5.6L5 10l5.3-1.4z" />
-                        <path d="M19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z" />
-                      </svg>
-                      <strong>Облачный ИИ</strong>
-                    </div>
-                    <ul class="privacy-transfers" role="list">
-                      <li class="privacy-transfer" data-direction="out">
-                        <div>
-                          <strong>Транзакции для классификации</strong><span>С компьютера</span>
-                        </div>
-                        <span class="privacy-track" aria-hidden="true"></span>
-                      </li>
-                      <li class="privacy-transfer" data-direction="in">
-                        <div><strong>Предложения по категориям</strong><span>К компьютеру</span></div>
-                        <span class="privacy-track" aria-hidden="true"></span>
-                      </li>
-                    </ul>
-                  </li>
-                  <li class="privacy-service">
-                    <div class="privacy-service-name">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.65"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M22 3L2 11l7 3 3 7 3-6 5 4z" />
-                        <path d="M9 14l11-11" />
-                      </svg>
-                      <strong>Telegramма</strong>
-                    </div>
-                    <ul class="privacy-transfers" role="list">
-                      <li class="privacy-transfer" data-direction="out">
-                        <div>
-                          <strong>Сводки и оповещения</strong><span>С компьютера</span>
-                        </div>
-                        <span class="privacy-track" aria-hidden="true"></span>
-                      </li>
-                      <li class="privacy-transfer" data-direction="in">
-                        <div><strong>Команды бота</strong><span>К компьютеру</span></div>
-                        <span class="privacy-track" aria-hidden="true"></span>
-                      </li>
-                    </ul>
-                  </li>
-                  <li class="privacy-service">
-                    <div class="privacy-service-name">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.65"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M7 17H6a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8a4.5 4.5 0 0 1 1 9h-1" />
-                        <path d="M12 20v-8m-3 3 3-3 3 3" />
-                      </svg>
-                      <strong>Облачное резервное копирование</strong>
-                    </div>
-                    <ul class="privacy-transfers" role="list">
-                      <li class="privacy-transfer" data-direction="out">
-                        <div>
-                          <strong>Зашифрованный файл резервной копии</strong><span>С компьютера</span>
-                        </div>
-                        <span class="privacy-track" aria-hidden="true"></span>
-                      </li>
-                    </ul>
-                  </li>
-                </ul>
-              </div>
-            </div>
-            <details class="privacy-details">
-              <summary>Сведения о хранилище, подключениях и обновлении</summary>
-              <ul class="ledger">
-                <li>
-                  <b>Ваши транзакции, бюджеты и балансы</b
-                  ><span>Хранится на вашем компьютере, в одном файле базы данных.</span
-                  ><em class="stay">Остается дома</em>
-                </li>
-                <li>
-                  <b>Банковские пароли</b
-                  ><span
-                    >Зашифровано с помощью AES-256-GCM, отправляется только на сайт вашего банка во время прямой связи. синхронизировать</span
-                  ><em class="opt">только банк</em>
-                </li>
-                <li>
-                  <b>Транзакции для сортировки</b
-                  ><span>К облачному ИИ, который вы выбрали. С Олламой или без ИИ ничего не выходит</span
-                  ><em class="opt">Если вы выберете</em>
-                </li>
-                <li>
-                  <b>Сводки и оповещения</b> <span>В Telegram, если привязать бота</span
-                  ><em class="opt">Если вы выберете</em>
-                </li>
-                <li>
-                  <b>Зашифрованное резервное копирование</b
-                  ><span
-                    >В папку, которую синхронизирует ваш Google Диск, OneDrive, Dropbox или iCloud, доступная только для чтения. с вашей парольной фразой</span
-                  ><em class="opt">Если вы выберете</em>
-                </li>
-                <li>
-                  <b>Рыночные цены</b
-                  ><span
-                    >Только тикер или название серии для Yahoo Finance и общедоступных сайтов данных, если вы отслеживать инвестиции</span
-                  ><em class="opt">Если вы выберете</em>
-                </li>
-                <li>
-                  <b>Проверка обновлений</b
-                  ><span>Запрашивает у GitHub новейшую версию, ее можно отключить.</span
-                  ><em class="opt">Включено по умолчанию</em>
-                </li>
-                <li>
-                  <b>Счетчик использования</b
-                  ><span
-                    >Один ежедневный контрольный сигнал: случайный идентификатор установки, версия, тип установки и первый запуск. флаг. Нет IP, ОС, аккаунта или сумм, можно отключить.</span
-                  ><em class="opt">Включено по умолчанию</em>
-                </li>
-              </ul>
-            </details>
-            <ul class="facts">
-              <li>
-                <h3>Блокировка приложения</h3>
-                <p>
-                  Парольная фраза или PIN-код, а также ключ доступа с проверкой устройства, где браузер и устройство поддерживает это. Пока он заблокирован, ключ шифрования не хранится на диске. без этого.
-                </p>
-              </li>
-              <li>
-                <h3>Откройте код, который вы можете проверить</h3>
-                <p>
-                  Каждая строка находится на GitHub под лицензией MIT и содержит более 1200 автоматических тестов.
-                </p>
-              </li>
-              <li>
-                <h3>Ты можешь взять или стереть</h3>
-                <p>
-                  Полный экспорт, автоматическое резервное копирование и восстановление, а также резервное копирование перед каждым изменением структура базы данных.
-                </p>
-              </li>
-            </ul>
-          </div>
-        </section>
-
-        <!-- The price block is the one build-trust renders on pricing.html; keep the two in step. -->
-        <section id="price">
-          <div class="wrap">
-            <div class="head-center"><h2>Сколько это стоит</h2></div>
-            <section class="price-hero" aria-label="Цена Penny">
-    <div class="price-own"><p class="price-figure">₪0</p><p class="price-own-note">в год на всю семью. Никакой подписки, никакой кредитной карты и никакой регистрации.</p><a class="btn btn-primary" href="install.html">Бесплатная загрузка</a></div>
-    <div class="price-others"><h2>Годовая цена платных приложений</h2><ul><li><span class="price-name">RiseUp</span><span class="price-bar" aria-hidden="true"><i style="inline-size:100%"></i></span><b>₪528</b></li><li><span class="price-name">Moneytor <small>Премиум</small></span><span class="price-bar" aria-hidden="true"><i style="inline-size:93%"></i></span><b>₪490</b></li><li><span class="price-name">СемейныйБиз <small>Премиум</small></span><span class="price-bar" aria-hidden="true"><i style="inline-size:66%"></i></span><b>₪349.90</b></li><li><span class="price-name">Shavve <small>Про</small></span><span class="price-bar" aria-hidden="true"><i style="inline-size:38%"></i></span><b>₪199</b></li></ul><p class="price-note">Проверено 22 ноября 2026 г., из собственного прайс-листа каждой услуги. Некоторые из них также имеют ограниченный бесплатный план, существуют и другие бесплатные услуги. <a href="compare.html">Полное сравнение</a></p></div>
-  </section>
-          </div>
-        </section>
-      </div>
-
-      <div class="chapter ch-5">
-        <section id="start">
-          <div class="wrap">
-            <div class="head" data-reveal>
-              <h2>От загрузки до полной картинки в три шага.</h2>
-              <p>Без регистрации, без учетной записи и без терминала.</p>
-            </div>
-            <ol class="steps">
-              <li>
-                <h3>Скачать и установить</h3>
-                <p>Один установщик для Windows или Mac. Запустите его, и Penny окажется на вашем компьютере.</p>
-              </li>
-              <li>
-                <h3>Подключите свои деньги</h3>
-                <p>
-                  Банки и кредитные карты с автоматической синхронизацией или файл Excel или CSV. Короткий онбординг проведет вас через первый раз.
-                </p>
-              </li>
-              <li>
-                <h3>Смотрите картинку</h3>
-                <p>
-                  Куда ушли деньги, что останется в конце месяца и что будет дальше следующий, обновляется каждый день. Добавляйте активы, кредиты и свой бизнес, когда захотите.
-                </p>
-              </li>
-            </ol>
-            <div class="cta after">
-              <a
-                class="btn btn-lg start-download"
-                href="install.html"
-                data-download-open
-                aria-haspopup="dialog"
-                aria-controls="download-dialog"
-                ><svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14" /></svg
-                >Скачать</a
-              ><a class="btn btn-ghost" href="install.html">Полная инструкция по установке</a>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <dialog class="shot-dialog" id="shot-dialog" aria-labelledby="shot-title">
-        <div class="shot-dialog-bar">
-          <h2 id="shot-title">Скриншот продукта</h2>
-          <button type="button" class="shot-size" data-shot-size aria-pressed="false">
-            Исходный размер
-          </button>
-          <form method="dialog">
-            <button type="submit" class="tests-close" aria-label="Закрыть скриншот" autofocus>
-              ×
-            </button>
-          </form>
-        </div>
-        <div
-          class="shot-frame"
-          role="region"
-          tabindex="0"
-          aria-label="Скриншот продукта"
-          dir="ltr"
-        >
-          <img alt="" />
-        </div>
-      </dialog>
-      <dialog class="policy-dialog" id="policy-dialog" aria-labelledby="policy-title">
-        <div class="policy-sheet">
-          <header class="policy-header">
-            <div>
-              <p>Образец политики</p>
-              <h2 id="policy-title">Страхование жилья</h2>
-            </div>
-            <form method="dialog">
-              <button type="submit" class="tests-close" aria-label="Закрыть политику" autofocus>
-                ×
-              </button>
+      <section class="fees" id="fees" aria-labelledby="h-fees">
+        <div class="wrap">
+          <h2 id="h-fees">Во сколько вам обходится комиссия за управление?</h2>
+          <div class="calc">
+            <form>
+              <label for="f-b">Накоплено сегодня<output id="o-b" for="f-b">₪300,000</output></label><input id="f-b" type="range" min="50000" max="1500000" step="10000" value="300000">
+              <label for="f-f">Годовая комиссия с накоплений<output id="o-f" for="f-f">0.50%</output></label><input id="f-f" type="range" min="0.05" max="1.05" step="0.01" value="0.5">
+              <label for="f-y">Лет до пенсии<output id="o-y" for="f-y">25</output></label><input id="f-y" type="range" min="5" max="35" step="1" value="25">
             </form>
-          </header>
-          <dl class="policy-fields">
-            <div>
-              <dt>Покрытие</dt>
-              <dd>Здание и содержание</dd>
+            <div class="result">
+              <p>Столько уйдёт из ваших накоплений</p>
+              <strong class="lost" dir="ltr">₪90,777</strong>
+              <svg class="curve" viewBox="0 0 640 240" preserveAspectRatio="none" aria-hidden="true"><path class="gap"/><path class="gross"/><path class="net"/></svg>
+              <div class="ends"><span>Без комиссий <b id="o-g" dir="ltr">₪799,751</b></span><span>С комиссией <b id="o-n" dir="ltr">₪708,973</b></span></div>
             </div>
-            <div>
-              <dt>Франшиза</dt>
-              <dd dir="ltr">₪750</dd>
+          </div>
+          <p class="note">Допущение: доходность 4% в год до комиссии, без новых взносов. Только иллюстрация, не рекомендация. <a href="calculators.html">Все 36 калькуляторов</a></p>
+        </div>
+      </section>
+
+      <section class="inside" id="demo" aria-labelledby="h-in">
+        <h2 id="h-in">Что внутри</h2>
+        <div class="stack">
+          <article class="panel p-sort">
+            <div class="panel-copy"><h3>Куда ушли деньги</h3><p>Каждая операция получает понятное название и категорию, а приложению можно задать собственные правила.</p><a class="link" href="feature-transactions-rules.html">Операции и правила<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a></div>
+            <div class="sort">
+              <ul>
+              <li style="--i:0"><img src="../assets/logos/shufersal.co.il.png" width="48" height="48" alt="" loading="lazy"><span class="names"><b>Shufersal</b><s aria-hidden="true" dir="ltr">SHUFERSAL DEAL 0342</s></span><em class="c0">Продукты</em><strong dir="ltr">₪412.30</strong></li>
+              <li style="--i:1"><img src="../assets/logos/paz.co.il.webp" width="48" height="48" alt="" loading="lazy"><span class="names"><b>Paz</b><s aria-hidden="true" dir="ltr">PAZ YELLOW TLV 118</s></span><em class="c1">Топливо</em><strong dir="ltr">₪217.47</strong></li>
+              <li style="--i:2"><img src="../assets/logos/super-pharm.co.il.webp" width="48" height="48" alt="" loading="lazy"><span class="names"><b>Super-Pharm</b><s aria-hidden="true" dir="ltr">SUPERPHARM 0071</s></span><em class="c2">Аптека</em><strong dir="ltr">₪128.60</strong></li>
+              <li style="--i:3"><img src="../assets/logos/netflix.com.png" width="48" height="48" alt="" loading="lazy"><span class="names"><b>Netflix</b><s aria-hidden="true" dir="ltr">NETFLIX.COM 866</s></span><em class="c3">Подписки</em><strong dir="ltr">₪54.90</strong></li>
+              <li style="--i:4"><img src="../assets/logos/aroma.co.il.png" width="48" height="48" alt="" loading="lazy"><span class="names"><b>Aroma</b><s aria-hidden="true" dir="ltr">AROMA IBN GVIROL</s></span><em class="c4">Кафе</em><strong dir="ltr">₪46.00</strong></li>
+              </ul>
+              <div class="split" aria-hidden="true"><i class="c0" style="--i:0;flex:0.48"></i><i class="c1" style="--i:1;flex:0.253"></i><i class="c2" style="--i:2;flex:0.15"></i><i class="c3" style="--i:3;flex:0.064"></i><i class="c4" style="--i:4;flex:0.054"></i></div>
+              <small>Демо-данные</small>
             </div>
-            <div>
-              <dt>Обновление</dt>
-              <dd data-policy-value="renewal"></dd>
+          </article>
+          <article class="panel p-left">
+            <div class="panel-copy"><h3>Сколько осталось в этом месяце</h3><a class="link" href="feature-budgeting.html">Бюджет и трекеры<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a></div>
+            <div class="left">
+              <strong class="big" dir="ltr" data-from="18000" data-to="12106">₪12,106</strong>
+              <div class="gauge" aria-hidden="true"><i></i></div>
+              <ul>
+              <li style="--i:0;--v:0.279"><span>Продукты</span><b>₪781 из ₪2,800</b><u aria-hidden="true"><i></i></u></li>
+              <li style="--i:1;--v:0.171"><span>Рестораны</span><b>₪154 из ₪900</b><u aria-hidden="true"><i></i></u></li>
+              <li class="over" style="--i:2;--v:1"><span>Одежда и обувь</span><b>₪1,243 из ₪600</b><u aria-hidden="true"><i></i></u></li>
+              </ul>
+              <small>Потрачено ₪5,894 из бюджета ₪18,000. Демо-данные</small>
             </div>
-            <div>
-              <dt>Годовая премия</dt>
-              <dd dir="ltr" data-policy-value="premium"></dd>
+          </article>
+          <article class="panel p-next">
+            <div class="panel-copy"><h3>Что впереди</h3><p>Остаток на ближайшие 90 дней, включая предстоящие списания по картам. Потяните вдоль линии.</p><a class="link" href="feature-forecasts-insights.html">Прогнозы и выводы<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a></div>
+            <div class="next">
+              <output class="tip" for="day"><b dir="ltr"></b> <span></span></output>
+              <svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#8fb0ea" stop-opacity=".42"/><stop offset="1" stop-color="#8fb0ea" stop-opacity="0"/></linearGradient></defs><path class="area" fill="url(#g)"/><path class="line"/></svg>
+              <i class="dot" aria-hidden="true"></i>
+              <input id="day" type="range" min="0" max="89" value="21" dir="ltr" aria-label="День в прогнозе">
+              <small>Демо-данные</small>
             </div>
-          </dl>
+          </article>
         </div>
-      </dialog>
-      <dialog class="download-dialog" id="download-dialog" aria-labelledby="download-title">
-        <div class="download-head">
-          <div>
-            <div class="download-title">
-              <h2 id="download-title" tabindex="-1" autofocus>Скачать Penny</h2>
-              <bdi class="download-ver" dir="ltr" data-release-version>Последние</bdi>
+      </section>
+
+      <section class="life" id="life" aria-labelledby="h-life">
+        <div class="wrap">
+          <h2 id="h-life">Для каждого этапа жизни</h2>
+          <p class="lead">На каждом этапе приложение открывает короткий список того, что стоит уладить сейчас, со ссылками на официальные источники.</p>
+          <div class="life-grid">
+            <div class="life-tabs" role="tablist" aria-orientation="vertical" aria-label="Этапы жизни">
+            <button type="button" role="tab" id="lt-single" aria-controls="lp-single" aria-selected="true">Живу один</button>
+            <button type="button" role="tab" id="lt-couple" aria-controls="lp-couple" aria-selected="false" tabindex="-1">Пары</button>
+            <button type="button" role="tab" id="lt-parents" aria-controls="lp-parents" aria-selected="false" tabindex="-1">Родители</button>
+            <button type="button" role="tab" id="lt-lone" aria-controls="lp-lone" aria-selected="false" tabindex="-1">Родители-одиночки</button>
+            <button type="button" role="tab" id="lt-freelance" aria-controls="lp-freelance" aria-selected="false" tabindex="-1">Фрилансеры</button>
+            <button type="button" role="tab" id="lt-retire" aria-controls="lp-retire" aria-selected="false" tabindex="-1">Перед пенсией</button>
             </div>
-            <p>Выберите версию для вашего компьютера.</p>
+            <div class="life-cards">
+            <div class="life-card" role="tabpanel" id="lp-single" aria-labelledby="lt-single">
+              <h3>Дом держится на одном доходе</h3>
+              <ul><li>Создать резервный фонд: второй зарплаты в доме нет</li><li>Проверить страховку от потери трудоспособности: в пенсии или в полисе</li><li>Указать получателей в пенсии и страховках</li><li>Выбрать одну цель, которая только ваша</li></ul>
+              <a class="link" href="calculators/emergency.html">Калькулятор резервного фонда<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            </div>
+            <div class="life-card" role="tabpanel" id="lp-couple" aria-labelledby="lt-couple">
+              <h3>Два счёта, одна картина</h3>
+              <ul><li>Вместе посмотреть на полную картину денег</li><li>Решить: общий бюджет, раздельный или смешанный</li><li>Открыть цель на свадьбу, если она в планах</li><li>Обновить получателей в пенсии и страховках</li></ul>
+              <a class="link" href="feature-household-profiles.html">Домохозяйство и профили<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            </div>
+            <div class="life-card" role="tabpanel" id="lp-parents" aria-labelledby="lt-parents">
+              <h3>От рождения до карманных денег</h3>
+              <ul><li>Проверить пособие при рождении и декретные выплаты</li><li>Убедиться, что детское пособие поступает</li><li>Отложить на сентябрь и летние лагеря</li><li>Договориться о регулярных карманных деньгах</li></ul>
+              <a class="link" href="learn-kids-savings.html">Накопления для детей<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            </div>
+            <div class="life-card" role="tabpanel" id="lp-lone" aria-labelledby="lt-lone">
+              <h3>Проверка прав показывает, что стоит проверить</h3>
+              <ul><li>Учебный грант для родителей-одиночек</li><li>Повышенный трудовой грант</li><li>Скидка на арнону</li><li>Приоритет в яслях</li></ul>
+              <a class="link" href="calculators/rights.html">Проверить права<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            </div>
+            <div class="life-card" role="tabpanel" id="lp-freelance" aria-labelledby="lt-freelance">
+              <h3>Бизнес отдельно, дом отдельно</h3>
+              <ul><li>Разделить расходы бизнеса и дома</li><li>Откладывать НДС и налог с каждого поступления</li><li>Платить себе постоянную «зарплату»</li><li>Накопить запас на слабые месяцы</li></ul>
+              <a class="link" href="docs-splitting-and-business.html">Разделение операций и бизнес<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            </div>
+            <div class="life-card" role="tabpanel" id="lp-retire" aria-labelledby="lt-retire">
+              <h3>Знать заранее, сколько будет поступать каждый месяц</h3>
+              <ul><li>Скачать отчёт пенсионного клиринга и увидеть все накопления</li><li>Сравнить комиссии за управление</li><li>Проверить свой пенсионный возраст</li><li>Оценить, сколько понадобится в месяц</li></ul>
+              <a class="link" href="docs-retirement-tools.html">Инструменты для пенсии<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            </div>
+            </div>
           </div>
-          <button
-            type="button"
-            class="tests-close download-close"
-            data-download-close
-            aria-label="Закрыть"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              aria-hidden="true"
-            >
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
-          </button>
         </div>
-        <div class="download-options">
-          <a
-            class="download-option"
-            data-os="win"
-            data-arch="x64"
-            data-download-file="win"
-            href="https://github.com/Sergey-Bar/Penny/releases/latest"
-            ><span class="download-icon" aria-hidden="true"
-              ><svg viewBox="0 0 24 24" fill="currentColor">
-                <path
-                  d="M3 4.6l7.6-1v7.3H3zM12.4 3.4L21 2v8.9h-8.6zM3 12.9h7.6v7.3L3 19.2zM12.4 12.9H21V22l-8.6-1.2z"
-                /></svg></span
-            ><span class="download-copy"><b>Windows</b><small>Установщик</small></span
-            ><bdi class="download-ext" dir="ltr">.exe</bdi
-            ><span class="download-go" aria-hidden="true"
-              ><svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14" /></svg></span></a
-          ><a
-            class="download-option"
-            data-os="mac"
-            data-arch="arm64"
-            data-download-file="mac-arm64"
-            href="https://github.com/Sergey-Bar/Penny/releases/latest"
-            ><span class="download-icon" aria-hidden="true"
-              ><svg viewBox="0 0 24 24" fill="currentColor">
-                <path
-                  d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"
-                /></svg></span
-            ><span class="download-copy"
-              ><b>macOS <span class="download-chip">Apple Silicon</span></b
-              ><small>М1 и новее</small></span
-            ><bdi class="download-ext" dir="ltr">.dmg</bdi
-            ><span class="download-go" aria-hidden="true"
-              ><svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14" /></svg></span></a
-          ><a
-            class="download-option"
-            data-os="mac"
-            data-arch="x64"
-            data-download-file="mac-x64"
-            href="https://github.com/Sergey-Bar/Penny/releases/latest"
-            ><span class="download-icon" aria-hidden="true"
-              ><svg viewBox="0 0 24 24" fill="currentColor">
-                <path
-                  d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"
-                /></svg></span
-            ><span class="download-copy"
-              ><b>macOS <span class="download-chip">Intel</span></b
-              ><small>Mac с процессором Intel</small></span
-            ><bdi class="download-ext" dir="ltr">.dmg</bdi
-            ><span class="download-go" aria-hidden="true"
-              ><svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14" /></svg></span></a
-          ><a class="download-option" data-os="linux" href="install.html"
-            ><span class="download-icon" aria-hidden="true"
-              ><svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <rect x="3" y="4" width="18" height="16" rx="2" />
-                <path d="M7 9l4 4-4 4M13 15h4" /></svg></span
-            ><span class="download-copy"><b>Linux и Docker</b><small>Руководство по установке</small></span
-            ><span class="download-go" aria-hidden="true"
-              ><svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M19 12H5m6-6-6 6 6 6" /></svg></span
-          ></a>
+      </section>
+
+      <section class="privacy" id="privacy" aria-labelledby="h-priv">
+        <div class="pin">
+          <div class="wrap">
+            <h2 id="h-priv" class="lit">Операции, бюджеты и остатки хранятся на вашем компьютере, в одном файле. Банковские пароли зашифрованы и отправляются только на сайт самого банка.</h2>
+            <p>Подсчёт использования (случайный идентификатор установки) и проверка обновлений включены по умолчанию, и то и другое можно отключить. <a href="privacy-security.html">Всё, что покидает ваш компьютер, и когда</a></p>
+          </div>
         </div>
-        <div class="download-foot">
-          <a class="btn btn-ghost" href="install.html">Полная инструкция по установке</a
-          ><span class="download-links"
-            ><a
-              class="download-all"
-              data-download-file="checksums"
-              href="https://github.com/Sergey-Bar/Penny/releases/latest"
-              >Контрольные суммы <bdi dir="ltr">SHA-256</bdi></a
-            ><a class="download-all" href="https://github.com/Sergey-Bar/Penny/releases"
-              >Все выпуски на GitHub<svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M8 16 16 8M9 8h7v7" /></svg></a
-          ></span>
+      </section>
+
+      <section class="price" id="price" aria-labelledby="h-price">
+        <div class="wrap">
+          <h2 id="h-price"><span class="sr">₪0 в год, на всю семью</span><span class="zero" dir="ltr" aria-hidden="true">₪<span class="n">0</span></span></h2>
+          <div class="price-side">
+            <p class="lead">В год, на всю семью. Без подписки, без карты и без регистрации.</p>
+            <ul class="prices">
+            <li style="--v:1"><span>RiseUp</span><i></i><b dir="ltr">₪528</b></li>
+            <li style="--v:0.928"><span>Moneytor Premium</span><i></i><b dir="ltr">₪490</b></li>
+            <li style="--v:0.663"><span>FamilyBiz Premium</span><i></i><b dir="ltr">₪349.90</b></li>
+            <li style="--v:0.377"><span>Shavve Pro</span><i></i><b dir="ltr">₪199</b></li>
+            <li class="us" style="--v:0"><span>Penny</span><i></i><b dir="ltr">₪0</b></li>
+            </ul>
+            <p class="note">Цена за год, проверено 22 ноября 2026 года по прайс-листу каждого сервиса. У некоторых есть и бесплатный тариф. <a href="compare.html">Полное сравнение</a></p>
+          </div>
         </div>
-      </dialog>
-      <dialog class="tests-dialog" id="tests-dialog" aria-labelledby="tests-title">
-        <div class="tests-dialog-head">
-          <h2 id="tests-title">Что на самом деле тестируется</h2>
-          <button type="button" class="tests-close" data-tests-close aria-label="Закрыть">×</button>
-        </div>
-        <div class="tests-grid">
-          <div>
-            <h3>Безопасность и доступ</h3>
-            <p class="test-desc">
-              Заголовки безопасности, политика, прокси, защита хоста, доступ к локальной сети, разрешения и конфиденциальность.
-            </p>
-            <ul>
-              <li>заголовки безопасности</li>
-              <li>политика безопасности</li>
-              <li>прокси</li>
-              <li>прокси-удаленный</li>
-              <li>хозяин-охранник</li>
-              <li>доступ к локальной сети</li>
-              <li>пользовательский доступ</li>
-              <li>маршрут доступа</li>
-              <li>конфиденциальность</li>
-            </ul>
-          </div>
-          <div>
-            <h3>API-контракт</h3>
-            <p class="test-desc">API заключает контракт между интерфейсом и локальным сервером.</p>
-            <ul>
-              <li>API-контракт</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Импорт и торговцы</h3>
-            <p class="test-desc">
-              Импорт файлов, словарь продавца и нормализация имени продавца.
-            </p>
-            <ul>
-              <li>импорт-*</li>
-              <li>торговый словарь</li>
-              <li>торговец-нормализовать-v2</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Задания и синхронизация</h3>
-            <p class="test-desc">
-              Очередь заданий, работа после синхронизации, планировщик, блокировки и планирование синхронизации.
-            </p>
-            <ul>
-              <li>очередь заданий</li>
-              <li>синхронизация-пост-обработка</li>
-              <li>ядро планировщика</li>
-              <li>синхронизация</li>
-              <li>расписание синхронизации</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Intelлект</h3>
-            <p class="test-desc">Разведывательные ворота и нормализация торговли.</p>
-            <ul>
-              <li>разведывательные ворота</li>
-              <li>торговец-нормализовать-v2</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Инфраструктура и данные</h3>
-            <p class="test-desc">
-              Миграция данных, целостность, идемпотентность, денежный контракт и резервное копирование.
-            </p>
-            <ul>
-              <li>бэкэнд-v2-миграция</li>
-              <li>целостность</li>
-              <li>идемпотентность</li>
-              <li>денежный контракт</li>
-              <li>ежечасное резервное копирование</li>
-            </ul>
-          </div>
-          <div>
-            <h3>PIP, AI и MCP</h3>
-            <p class="test-desc">
-              Калькуляторы PIP, планировщик, верификатор, инструменты, ответы, сообщения, интеграция, AI провайдер, маршрут и удаленный доступ.
-            </p>
-            <ul>
-              <li>pip-миграция</li>
-              <li>пипс-калькуляторы</li>
-              <li>пип-планировщик</li>
-              <li>пип-верификатор</li>
-              <li>пип-инструменты</li>
-              <li>пип-ответы</li>
-              <li>pip-сообщения</li>
-              <li>pip-интеграция</li>
-              <li>pip-агент-поставщик</li>
-              <li>пип-маршрут</li>
-              <li>pip-удаленный доступ</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Браузер и статика</h3>
-            <p class="test-desc">Браузер E2E, ESLint, Некст-сборка и сборка сайта.</p>
-            <ul>
-              <li>Драматург e2e</li>
-              <li>ESLint</li>
-              <li>Следующая сборка</li>
-              <li>сайт: построить</li>
+      </section>
+
+      <section class="close" id="start" aria-labelledby="h-close">
+        <div class="pin">
+          <div class="half r" aria-hidden="true"><i></i></div>
+          <div class="half l" aria-hidden="true"><i></i></div>
+          <div class="close-in">
+            <h2 id="h-close">Ваши деньги. Ваш компьютер.</h2>
+            <a class="btn btn-primary btn-lg" href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">Скачать бесплатно<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            <p>Открытый код по лицензии MIT. <a href="https://github.com/Sergey-Bar/Penny">Код на GitHub</a></p>
+            <ul class="proof" data-gh-stats aria-label="Penny в цифрах">
+              <li><a href="https://github.com/Sergey-Bar/Penny/releases"><b data-gh="downloads">447</b> <span>загрузок</span></a></li>
+              <li><a href="about.html#contributors"><b data-gh="contributors">9</b> <span>участников</span></a></li>
+              <li><a href="privacy.html"><b data-usage="households30d" data-early>ранний доступ</b> <span>активные домохозяйства (30 дней)</span></a></li>
             </ul>
           </div>
         </div>
-        <p class="tests-note">
-          В списке следуют 40 наборов тестов.
-          <a href="https://github.com/Sergey-Bar/Penny/tree/main/tests">тесты/</a> и
-          <a href="https://github.com/Sergey-Bar/Penny/tree/main/e2e">е2е/</a>.
-        </p>
-      </dialog>
+      </section>
     <p class="mt-note" style="margin:28px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--ink-3);font-size:.85rem">Автоматический перевод. <a href="../en/">Полная версия на английском</a>.</p>
 </main>
 
@@ -2239,17 +489,13 @@
         </div>
       </div>
     </footer>
+<dialog class="download-dialog" id="download-dialog" aria-labelledby="download-title"><div class="download-head"><div><div class="download-title"><h2 id="download-title" tabindex="-1" autofocus>Скачать Penny</h2><bdi class="download-ver" dir="ltr" data-release-version>Последние</bdi></div><p>Выберите версию для вашего компьютера.</p></div><button type="button" class="tests-close download-close" data-download-close aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="download-options"><a class="download-option" data-os="win" data-arch="x64" data-download-file="win" href="https://github.com/Sergey-Bar/Penny/releases/latest"><span class="download-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4.6l7.6-1v7.3H3zM12.4 3.4L21 2v8.9h-8.6zM3 12.9h7.6v7.3L3 19.2zM12.4 12.9H21V22l-8.6-1.2z"/></svg></span><span class="download-copy"><b>Windows</b><small>Установщик</small></span><bdi class="download-ext" dir="ltr">.exe</bdi><span class="download-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14"/></svg></span></a><a class="download-option" data-os="mac" data-arch="arm64" data-download-file="mac-arm64" href="https://github.com/Sergey-Bar/Penny/releases/latest"><span class="download-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg></span><span class="download-copy"><b>macOS <span class="download-chip">Apple Silicon</span></b><small>М1 и новее</small></span><bdi class="download-ext" dir="ltr">.dmg</bdi><span class="download-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14"/></svg></span></a><a class="download-option" data-os="mac" data-arch="x64" data-download-file="mac-x64" href="https://github.com/Sergey-Bar/Penny/releases/latest"><span class="download-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg></span><span class="download-copy"><b>macOS <span class="download-chip">Intel</span></b><small>Mac с процессором Intel</small></span><bdi class="download-ext" dir="ltr">.dmg</bdi><span class="download-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14"/></svg></span></a><a class="download-option" data-os="linux" href="install.html"><span class="download-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l4 4-4 4M13 15h4"/></svg></span><span class="download-copy"><b>Linux и Docker</b><small>Руководство по установке</small></span><span class="download-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a></div><div class="download-foot"><a class="btn btn-ghost" href="install.html">Полная инструкция по установке</a><span class="download-links"><a class="download-all" data-download-file="checksums" href="https://github.com/Sergey-Bar/Penny/releases/latest">Контрольные суммы <bdi dir="ltr">SHA-256</bdi></a><a class="download-all" href="https://github.com/Sergey-Bar/Penny/releases">Все выпуски на GitHub<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg></a></span></div></dialog>
 
+    <script type="module" src="../assets/site-chrome.js?v=4"></script>
     <script type="module" src="../theme.js?v=0.5.0-29"></script>
-    <script type="module" src="../assets/hub-map.js?v=0.5.0-43"></script>
-    <script type="module" src="../site.js?v=1.2.0-2"></script>
-    <script type="module" src="../assets/reveal.js?v=0.5.0-53"></script>
-    <script type="module" src="../assets/life-preview.js?v=14"></script>
-    <script type="module" src="../assets/showcase.js?v=31-poc"></script>
-    <script type="module" src="../assets/hub-live.js?v=0.5.0-44-poc"></script>
-    <script type="module" src="../os-lead.js"></script>
+    <script type="module" src="../site.js?v=1.3.0"></script>
     <script type="module" src="../gh-stats.js?v=7"></script>
     <script type="module" src="../usage-stats.js?v=1"></script>
-    <script type="module" src="../poc-home.js"></script>
+    <script type="module" src="../assets/site-home.js?v=1"></script>
   </body>
 </html>

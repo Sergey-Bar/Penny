@@ -29,8 +29,8 @@
       type="font/woff2"
       crossorigin
     />
-    <meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0c0b0e" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4f6f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#13171c" media="(prefers-color-scheme: dark)" />
     <script>
       (function () {
         var d = document.documentElement,
@@ -42,15 +42,24 @@
           t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         d.dataset.theme = t;
         d.classList.add("js");
+        var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
         try {
-          if (localStorage.getItem("penny.site.motion") === "off") d.classList.add("motion-off");
+          if (localStorage.getItem("penny.site.motion") === "off") {
+            d.classList.add("motion-off");
+            calm = true;
+          }
+        } catch (e) {}
+        if (calm) d.classList.add("calm");
+        // The opening doors play once a visit, and never over a link into the page.
+        try {
+          if (!calm && !location.hash && !sessionStorage.getItem("penny.site.doors")) d.classList.add("intro");
+          sessionStorage.setItem("penny.site.doors", "1");
         } catch (e) {}
       })();
     </script>
     <script src="../lang.js?v=2"></script>
-    <link rel="stylesheet" href="../poc-home.css?v=14" />
-    <link rel="stylesheet" href="../assets/site-pricing.css?v=1" />
-    <link rel="stylesheet" href="../assets/site-shell.css?v=4" />
+    <link rel="stylesheet" href="../assets/site.bundle.css?v=ed08b959">
+    <link rel="stylesheet" href="../assets/site-home.css?v=1">
     <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.png" />
     <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/" />
     <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/" />
@@ -168,1990 +177,207 @@
   </div>
 </header>
 
+    <div class="doors" aria-hidden="true"><div class="door r"><i></i></div><div class="door l"><i></i></div></div>
+
     <main id="main">
-      <div class="chapter ch-1">
-        <div class="hero">
-          <div class="wrap">
-            <div class="forecast-intro">
-              <div class="hero-copy">
-                <h1>
-                  <span class="hl"><span>All your money,</span></span>
-                  <span class="hl"><span>organized at home.</span></span>
-                </h1>
-                <p class="lead">
-                  Every account, card, asset, investment and pension — in one picture, with
-                  automatic updates where possible. Penny pulls your transactions, builds the budget
-                  and forecast, and shows what is really happening with your money. Everything stays
-                  on your computer: no cloud, no spreadsheets and no privacy trade-offs.
-                </p>
-                <div class="cta start-cta">
-                  <button
-                    type="button"
-                    class="btn btn-primary btn-lg start-go"
-                    aria-expanded="false"
-                    aria-controls="start-options"
-                  >
-                    Let's get started<svg
-                      class="arw"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.25"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M19 12H5m6-6-6 6 6 6" />
-                    </svg>
-                  </button>
-                  <div class="start-options" id="start-options">
-                    <a
-                      class="start-opt opt-demo"
-                      href="https://penny-demo-wdzc.onrender.com/"
-                      aria-label="Try the demo"
-                      title="Try the demo"
-                      ><svg
-                        aria-hidden="true"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.7"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      >
-                        <circle cx="12" cy="12" r="9" />
-                        <path d="M10 8.6v6.8l5.4-3.4z" /></svg
-                      ><span>Try the demo</span></a
-                    ><a
-                      class="start-opt opt-download"
-                      href="install.html"
-                      data-download-open
-                      aria-haspopup="dialog"
-                      aria-controls="download-dialog"
-                      aria-label="Free download"
-                      ><svg
-                        aria-hidden="true"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      >
-                        <path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14" /></svg
-                      ><span>Free download</span></a
-                    >
-                  </div>
-                </div>
-                <ul class="hero-stats" data-gh-stats aria-label="Penny by the numbers">
-                  <li class="hero-fact"><span>Open source</span></li>
-                  <li>
-                    <a href="privacy.html"
-                      ><svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M3 12h4l3 7 4-14 3 7h4" /></svg
-                      ><b data-usage="households30d" data-early>early access</b
-                      ><span>active households (30 days)</span></a
-                    >
-                  </li>
-                  <li>
-                    <a href="about.html#contributors"
-                      ><svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <circle cx="9" cy="8" r="3.300" />
-                        <path
-                          d="M2.800 19.500a6.200 6.200 0 0 1 12.400 0M16 5a3.300 3.300 0 0 1 0 6.300M17.800 14.300a6.200 6.200 0 0 1 3.400 5.200"
-                        /></svg
-                      ><b data-gh="contributors">9</b> <span>contributors</span></a
-                    >
-                  </li>
-                <li>
-                    <a href="https://github.com/Sergey-Bar/Penny/releases"
-                      ><svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14" /></svg
-                      ><b data-gh="downloads">447</b> <span>downloads</span></a
-                    >
-                  </li>
-                </ul>
-              </div>
-              <div class="hero-board" id="financial-map" data-reveal>
-                <h2 class="sr">What you can manage in Penny</h2>
-                <div class="board-fallback">
-                  <div class="fallback-card">
-                    <b>Expected balance</b> <span>The home screen with the latest transactions</span>
-                    <div class="fallback-bars">
-                      <i style="--h: 40%"></i><i style="--h: 62%"></i><i style="--h: 48%"></i
-                      ><i style="--h: 80%"></i>
-                    </div>
-                  </div>
-                  <div class="fallback-card">
-                    <b>Budget</b> <span>Pace for every category, not just the total</span>
-                    <div class="fallback-bars">
-                      <i style="--h: 78%"></i><i style="--h: 52%"></i><i style="--h: 66%"></i
-                      ><i style="--h: 38%"></i>
-                    </div>
-                  </div>
-                  <div class="fallback-card">
-                    <b>Transactions</b> <span>Every account in one list</span>
-                    <div class="fallback-bars">
-                      <i style="--h: 34%"></i><i style="--h: 56%"></i><i style="--h: 72%"></i
-                      ><i style="--h: 46%"></i>
-                    </div>
-                  </div>
-                  <div class="fallback-card">
-                    <b>Pension</b> <span>Balances from 8 pension and investment houses</span>
-                    <div class="fallback-bars">
-                      <i style="--h: 60%"></i><i style="--h: 74%"></i><i style="--h: 50%"></i
-                      ><i style="--h: 88%"></i>
-                    </div>
-                  </div>
-                  <p class="fallback-link">
-                    <a class="more" href="features.html"
-                      ><span>Browse all features </span
-                      ><svg
-                        class="arw"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2.25"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M19 12H5m6-6-6 6 6 6" /></svg
-                    ></a>
-                  </p>
-                </div>
-                <div class="hub-wrap">
-                  <div class="map-stage">
-                    <div class="hub" data-hub data-variant="hero">
-                      <div class="hub-stage">
-                        <div class="hub-scene-wrap">
-                          <div class="hub-scene" aria-hidden="true"></div>
-                        </div>
-                        <div class="hub-cards" aria-live="polite">
-                          <article class="hub-card" id="hc-banks">
-                            <div class="hub-card-head"><h3>Bank and card sync</h3></div>
-                            <p>Accounts and cards in one list, updated every day.</p>
-                            <ul class="ticks">
-                              <li>18 Israeli banks and card companies</li>
-                              <li>Daily sync on a schedule, or whenever you ask</li>
-                              <li>The bank's one-time code is typed into the app</li>
-                              <li>Bank passwords are encrypted on your computer</li>
-                            </ul>
-                          </article>
-                          <article class="hub-card" id="hc-assets" hidden>
-                            <div class="hub-card-head"><h3>Property and assets</h3></div>
-                            <p>Your home, your car and your savings, next to everyday money.</p>
-                            <ul class="ticks">
-                              <li>A home valued by the housing price index</li>
-                              <li>Cars, deposits, metals and crypto</li>
-                              <li>Private investments, tracked separately</li>
-                              <li>A live price or a manual value for every asset</li>
-                            </ul>
-                          </article>
-                          <article class="hub-card" id="hc-transactions" hidden>
-                            <div class="hub-card-head"><h3>Transactions and rules</h3></div>
-                            <p>Every shekel in one list, sorted the way you taught it.</p>
-                            <ul class="ticks">
-                              <li>Grouped by week, with search and filters</li>
-                              <li>Splits, tags and an owner for every transaction</li>
-                              <li>Rules set the category on every sync</li>
-                              <li>A built-in dictionary of Israeli merchants</li>
-                            </ul>
-                          </article>
-                          <article class="hub-card" id="hc-budgets" hidden>
-                            <div class="hub-card-head"><h3>Budgets and trackers</h3></div>
-                            <p>A budget that shows the pace, not just the total.</p>
-                            <ul class="ticks">
-                              <li>A budget for every category, built from your average</li>
-                              <li>Pace through the month, so trouble shows early</li>
-                              <li>Envelopes and a 50/30/20 view</li>
-                              <li>Summaries by month, quarter, half-year and year</li>
-                            </ul>
-                          </article>
-                          <article class="hub-card" id="hc-forecasts" hidden>
-                            <div class="hub-card-head"><h3>Forecasts and insights</h3></div>
-                            <p>What will be left, and what is on the way.</p>
-                            <ul class="ticks">
-                              <li>A balance forecast for each account, with a range</li>
-                              <li>Recurring charges and subscriptions, found automatically</li>
-                              <li>Remaining installments and upcoming commitments</li>
-                              <li>Spending changes, by merchant</li>
-                            </ul>
-                          </article>
-                          <article class="hub-card" id="hc-pension" hidden>
-                            <div class="hub-card-head"><h3>Pension and investments</h3></div>
-                            <p>Pension, study funds and provident funds, next to everyday money.</p>
-                            <ul class="ticks">
-                              <li>Balances from 8 pension and investment houses</li>
-                              <li>Your management fees against the market</li>
-                              <li>Holdings, buys and sells in every currency</li>
-                              <li>Net worth over time</li>
-                            </ul>
-                          </article>
-                          <article class="hub-card" id="hc-loans" hidden>
-                            <div class="hub-card-head"><h3>Loans and mortgages</h3></div>
-                            <p>Everything you owe, and when it ends.</p>
-                            <ul class="ticks">
-                              <li>Mortgage, loans and other debts</li>
-                              <li>A payment schedule and progress for every loan</li>
-                              <li>Your credit score next to your loans</li>
-                              <li>Mortgage and debt payoff calculators</li>
-                            </ul>
-                          </article>
-                          <article class="hub-card" id="hc-business" hidden>
-                            <div class="hub-card-head"><h3>Your business</h3></div>
-                            <p>
-                              Exempt dealer, licensed dealer or company, next to your household's
-                              money.
-                            </p>
-                            <ul class="ticks">
-                              <li>A business profile for your kind of business</li>
-                              <li>A VAT estimate and the next filing date</li>
-                              <li>A business report you can export</li>
-                              <li>A business share for any transaction</li>
-                            </ul>
-                          </article>
-                        </div>
-                      </div>
-                      <div class="hub-chips" role="group" aria-label="The parts of Penny">
-                        <button
-                          type="button"
-                          class="chip"
-                          data-island="banks"
-                          data-sample="18 providers"
-                          data-cell="-2,0"
-                          data-icon="bank"
-                          data-c="--k-blue"
-                          data-short="Banks"
-                          aria-pressed="true"
-                          aria-controls="hc-banks"
-                        >
-                          Bank and card sync
-                        </button>
-                        <button
-                          type="button"
-                          class="chip"
-                          data-island="assets"
-                          data-sample="Home · Car"
-                          data-cell="-2,-2"
-                          data-icon="house"
-                          data-c="--k-blue"
-                          data-short="Assets"
-                          aria-pressed="false"
-                          aria-controls="hc-assets"
-                          tabindex="-1"
-                        >
-                          Property and assets
-                        </button>
-                        <button
-                          type="button"
-                          class="chip"
-                          data-island="transactions"
-                          data-sample="Rules &amp; tags"
-                          data-cell="0,-2"
-                          data-icon="list"
-                          data-c="--k-purple"
-                          data-short="Transactions"
-                          aria-pressed="false"
-                          aria-controls="hc-transactions"
-                          tabindex="-1"
-                        >
-                          Transactions and rules
-                        </button>
-                        <button
-                          type="button"
-                          class="chip"
-                          data-island="budgets"
-                          data-sample="By category"
-                          data-cell="2,-2"
-                          data-icon="jars"
-                          data-c="--k-green"
-                          data-short="Budget"
-                          aria-pressed="false"
-                          aria-controls="hc-budgets"
-                          tabindex="-1"
-                        >
-                          Budgets and trackers
-                        </button>
-                        <button
-                          type="button"
-                          class="chip"
-                          data-island="forecasts"
-                          data-sample="Upcoming bills"
-                          data-cell="2,0"
-                          data-icon="calendar"
-                          data-c="--k-blue"
-                          data-short="Forecasts"
-                          aria-pressed="false"
-                          aria-controls="hc-forecasts"
-                          tabindex="-1"
-                        >
-                          Forecasts and insights
-                        </button>
-                        <button
-                          type="button"
-                          class="chip"
-                          data-island="pension"
-                          data-sample="₪58,000"
-                          data-cell="2,2"
-                          data-icon="bars"
-                          data-c="--k-purple"
-                          data-short="Pension"
-                          aria-pressed="false"
-                          aria-controls="hc-pension"
-                          tabindex="-1"
-                        >
-                          Pension and investments
-                        </button>
-                        <button
-                          type="button"
-                          class="chip"
-                          data-island="loans"
-                          data-sample="Payment schedule"
-                          data-cell="0,2"
-                          data-icon="doc"
-                          data-c="--k-green"
-                          data-short="Loans"
-                          aria-pressed="false"
-                          aria-controls="hc-loans"
-                          tabindex="-1"
-                        >
-                          Loans and mortgages
-                        </button>
-                        <button
-                          type="button"
-                          class="chip"
-                          data-island="business"
-                          data-sample="VAT &amp; reports"
-                          data-cell="-2,2"
-                          data-icon="desk"
-                          data-c="--k-blue"
-                          data-short="Business"
-                          aria-pressed="false"
-                          aria-controls="hc-business"
-                          tabindex="-1"
-                        >
-                          Your business
-                        </button>
-                      </div>
-                      <p class="hub-hint">Choose an island to see what it adds to the vault.</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+      <section class="stage" id="top" aria-labelledby="h1">
+        <div class="pin">
+          <h1 id="h1"><span class="wa"><span class="rise">The financial vault</span></span> <span class="wb"><span class="rise">for your home</span></span></h1>
+          <p class="mid">Every account, card and investment. One vault.</p>
+          <canvas class="scene" aria-hidden="true"></canvas>
+          <div class="fallback" aria-hidden="true"><i></i><i></i></div>
+          <div class="hero-foot">
+            <p>All the household’s money in one picture, with a budget and a forecast. The data stays on your computer.</p>
+            <div class="cta">
+              <a class="btn btn-primary btn-lg" href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">Free download<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+              <div class="cta-sub"><a href="https://penny-demo-wdzc.onrender.com/">Try the live demo</a><span>Windows, macOS and Linux</span><button class="motion" type="button" aria-pressed="false" aria-label="Stop motion on this page"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="pause" d="M7 5v10M13 5v10"/><path class="play" d="M7 4.500v11l8.500-5.500z"/></svg></button></div>
             </div>
           </div>
+          <div class="screen"><picture><source media="(max-width: 760px)" srcset="../assets/shots/en/m-home.webp" width="563" height="1218"><img src="../assets/shots/en/home.webp" width="1440" height="900" alt="The Penny home screen with demo data: expected balance, a three-month forecast and money on the table"></picture></div>
         </div>
-        <div class="wrap ch-1-rest">
-          <ul class="proof" aria-label="Penny in numbers">
-            <li><b data-count="18" aria-label="18">18</b> <span>banks and card companies</span></li>
-            <li>
-              <b data-count="8" aria-label="8">8</b> <span>pension and investment houses</span>
-            </li>
-            <li>
-              <b data-count="36" aria-label="36">36</b
-              ><span>Israeli money calculators</span>
-            </li>
-            <li><b>Free</b> <span>no subscription, ever</span></li>
-            <li class="proof-tests">
-              <button
-                type="button"
-                data-tests-open
-                aria-haspopup="dialog"
-                aria-controls="tests-dialog"
-              >
-                <b data-count="1200" data-count-suffix="+" aria-label="More than 1,200">1,200+</b
-                ><span>automated tests</span>
-              </button>
-            </li>
+      </section>
+
+      <section class="banks" id="coverage" aria-labelledby="h-banks">
+        <div class="pin">
+          <h2 id="h-banks">18 banks and card companies. One list.</h2>
+          <ul class="tiles">
+          <li><img src="../assets/logos/hapoalim.png" width="44" height="44" alt="" loading="lazy"><span>Hapoalim</span></li>
+          <li><img src="../assets/logos/leumi.png" width="44" height="44" alt="" loading="lazy"><span>Leumi</span></li>
+          <li><img src="../assets/logos/discount.png" width="44" height="44" alt="" loading="lazy"><span>Discount</span></li>
+          <li><img src="../assets/logos/mizrahi.png" width="44" height="44" alt="" loading="lazy"><span>Mizrahi Tefahot</span></li>
+          <li><img src="../assets/logos/mercantile.png" width="44" height="44" alt="" loading="lazy"><span>Mercantile</span></li>
+          <li><img src="../assets/logos/fibi.png" width="44" height="44" alt="" loading="lazy"><span>First International</span></li>
+          <li><img class="wide" src="../assets/logos/otsar.png" width="44" height="44" alt="" loading="lazy"><span>Otsar Ha-Hayal</span></li>
+          <li><img class="wide" src="../assets/logos/pagi.png" width="44" height="44" alt="" loading="lazy"><span>Pagi</span></li>
+          <li><img src="../assets/logos/yahav.png" width="44" height="44" alt="" loading="lazy"><span>Yahav</span></li>
+          <li><img src="../assets/logos/massad.png" width="44" height="44" alt="" loading="lazy"><span>Massad</span></li>
+          <li><img src="../assets/logos/union.png" width="44" height="44" alt="" loading="lazy"><span>Union</span></li>
+          <li><img src="../assets/logos/onezero.png" width="44" height="44" alt="" loading="lazy"><span>ONE ZERO</span></li>
+          <li><img src="../assets/logos/max.png" width="44" height="44" alt="" loading="lazy"><span>max</span></li>
+          <li><img src="../assets/logos/cal.png" width="44" height="44" alt="" loading="lazy"><span>Cal</span></li>
+          <li><img src="../assets/logos/isracard.png" width="44" height="44" alt="" loading="lazy"><span>Isracard</span></li>
+          <li><img src="../assets/logos/amex.png" width="44" height="44" alt="" loading="lazy"><span>American Express</span></li>
+          <li><img src="../assets/logos/behatsdaa.png" width="44" height="44" alt="" loading="lazy"><span>Behatsdaa</span></li>
+          <li><img class="wide" src="../assets/logos/beyahad.png" width="44" height="44" alt="" loading="lazy"><span>Beyahad Bishvilha</span></li>
           </ul>
-          <div class="trust-note">
-            <p>Open source (MIT) · local-first data · no analytics · not a licensed financial service.</p>
-            <nav aria-label="Trust and legal">
-              <a href="trust.html">Trust center</a>
-              <a href="security.html">Security</a>
-              <a href="privacy.html">Privacy</a>
-            </nav>
-          </div>
-          <div class="vault-stage">
-            <section class="sample-vault" id="sample-vault" aria-labelledby="sample-vault-title">
-              <div class="vault-heading">
-                <h2 id="sample-vault-title">Financial vault</h2>
-                <span>Sample data</span>
-              </div>
-              <div class="vault-switcher">
-                <div class="vault-scenes">
-                  <div class="vault-scene-window">
-                    <div class="vault-scene-copy">
-                      <strong data-scene-title>A family</strong
-                      ><span data-scene-note>Household expenses, savings and insurance</span>
-                    </div>
-                  </div>
-                  <span class="vault-progress" aria-hidden="true"></span>
-                </div>
-                <div class="vault-tabs" role="tablist" aria-label="Household finances">
-                  <button
-                    type="button"
-                    id="vault-tab-cash"
-                    role="tab"
-                    aria-selected="true"
-                    aria-controls="vault-cash"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.6"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M3 7h18v13H3zM3 11h18M6 16h4" /></svg
-                    ><span>Bank &amp; cards</span
-                    ><bdi
-                      class="vault-tab-value"
-                      dir="ltr"
-                      aria-hidden="true"
-                      data-scene-value="forecast"
-                      >₪18,833</bdi
-                    >
-                  </button>
-                  <button
-                    type="button"
-                    id="vault-tab-pension"
-                    role="tab"
-                    aria-selected="false"
-                    aria-controls="vault-pension"
-                    tabindex="-1"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.6"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M4 20h16M7 17v-5m5 5V9m5 8V5" /></svg
-                    ><span>Pension &amp; savings</span
-                    ><bdi
-                      class="vault-tab-value"
-                      dir="ltr"
-                      aria-hidden="true"
-                      data-scene-value="savings"
-                      >₪286,400</bdi
-                    >
-                  </button>
-                  <button
-                    type="button"
-                    id="vault-tab-insurance"
-                    role="tab"
-                    aria-selected="false"
-                    aria-controls="vault-insurance"
-                    tabindex="-1"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.6"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6" /></svg
-                    ><span>Insurance &amp; documents</span
-                    ><bdi class="vault-tab-value" aria-hidden="true" data-scene-value="renewal"
-                      >In 42 days</bdi
-                    >
-                  </button>
-                </div>
-              </div>
-              <div class="vault-panels">
-                <div
-                  class="vault-panel"
-                  id="vault-cash"
-                  role="tabpanel"
-                  aria-labelledby="vault-tab-cash"
-                  tabindex="0"
-                >
-                  <p class="vault-metric">
-                    Projected balance after expenses<strong dir="ltr" data-scene-value="forecast"
-                      >₪18,833</strong
-                    >
-                  </p>
-                  <div class="vault-chart-frame">
-                    <svg
-                      class="vault-chart"
-                      data-cash-chart
-                      viewBox="0 0 270 58"
-                      preserveAspectRatio="none"
-                      role="img"
-                      aria-label="Monthly balance forecast"
-                    >
-                      <defs>
-                        <linearGradient id="vault-cash-fill" x1="0" y1="0" x2="0" y2="1">
-                          <stop class="vault-fill-start" />
-                          <stop class="vault-fill-end" offset="1" />
-                        </linearGradient>
-                      </defs>
-                      <path class="vault-chart-guide" d="M0 20H270M0 48H270" />
-                      <path
-                        class="vault-chart-area"
-                        d="M0 16H76C90 16 99 36.48 112 36.48H270V58H0Z"
-                      />
-                      <path
-                        class="vault-chart-line"
-                        pathLength="100"
-                        d="M0 16H76C90 16 99 36.48 112 36.48H270"
-                      />
-                    </svg>
-                    <div class="vault-chart-labels" dir="ltr" aria-hidden="true">
-                      <span>Today</span><span>Monthly forecast</span>
-                    </div>
-                  </div>
-                  <dl class="vault-details">
-                    <div>
-                      <dt>Current balance</dt>
-                      <dd dir="ltr" data-scene-value="cash">₪24,680</dd>
-                    </div>
-                    <div>
-                      <dt>Next card bill</dt>
-                      <dd dir="ltr" data-scene-value="bill">₪5,847</dd>
-                    </div>
-                  </dl>
-                  <a class="vault-more more" href="feature-bank-sync.html"
-                    ><span>Explore connected accounts</span
-                    ><svg
-                      class="arw"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.25"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M19 12H5m6-6-6 6 6 6" /></svg
-                  ></a>
-                </div>
-                <div
-                  class="vault-panel"
-                  id="vault-pension"
-                  role="tabpanel"
-                  aria-labelledby="vault-tab-pension"
-                  tabindex="0"
-                  hidden
-                >
-                  <p class="vault-metric">
-                    Pension and savings balance<strong dir="ltr" data-scene-value="savings"
-                      >₪286,400</strong
-                    >
-                  </p>
-                  <svg
-                    class="vault-chart vault-breakdown"
-                    viewBox="0 0 270 58"
-                    role="img"
-                    aria-label="Pension and study fund breakdown"
-                  >
-                    <rect class="vault-chart-track" x="1" y="21" width="268" height="16" rx="8" />
-                    <rect
-                      class="vault-bar-primary"
-                      data-pension-bar
-                      x="1"
-                      y="21"
-                      width="201"
-                      height="16"
-                      rx="8"
-                    />
-                  </svg>
-                  <dl class="vault-details">
-                    <div>
-                      <dt>Pension fund</dt>
-                      <dd dir="ltr" data-scene-value="pension">₪214,800</dd>
-                    </div>
-                    <div>
-                      <dt>Study fund</dt>
-                      <dd dir="ltr" data-scene-value="fund">₪71,600</dd>
-                    </div>
-                    <div>
-                      <dt>Annual pension fee on balance</dt>
-                      <dd dir="ltr">0.22%</dd>
-                    </div>
-                  </dl>
-                  <a class="vault-more more" href="feature-pension-savings.html"
-                    ><span>How pensions work in Penny</span
-                    ><svg
-                      class="arw"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.25"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M19 12H5m6-6-6 6 6 6" /></svg
-                  ></a>
-                </div>
-                <div
-                  class="vault-panel"
-                  id="vault-insurance"
-                  role="tabpanel"
-                  aria-labelledby="vault-tab-insurance"
-                  tabindex="0"
-                  hidden
-                >
-                  <p class="vault-metric">Next policy renewal<strong>Home insurance</strong></p>
-                  <svg
-                    class="vault-chart vault-renewal"
-                    viewBox="0 0 270 58"
-                    role="img"
-                    aria-label="Time remaining until renewal, on a 90-day scale"
-                  >
-                    <path class="vault-chart-guide" d="M6 29H264" />
-                    <path
-                      class="vault-chart-line"
-                      pathLength="100"
-                      data-renewal-line
-                      d="M6 29H126.4"
-                    />
-                    <circle
-                      class="vault-renewal-point"
-                      data-renewal-point
-                      cx="126.4"
-                      cy="29"
-                      r="5"
-                    />
-                  </svg>
-                  <dl class="vault-details">
-                    <div>
-                      <dt>Renewal</dt>
-                      <dd data-scene-value="renewal">In 42 days</dd>
-                    </div>
-                    <div>
-                      <dt>Annual premium</dt>
-                      <dd dir="ltr" data-scene-value="premium">₪1,860</dd>
-                    </div>
-                  </dl>
-                  <button
-                    type="button"
-                    class="vault-document"
-                    aria-haspopup="dialog"
-                    aria-controls="policy-dialog"
-                    data-policy-open
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.6"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6" /></svg
-                    ><span>Sample home policy.pdf</span>
-                  </button>
-                  <a class="vault-more more" href="feature-insurance-family-document.html"
-                    ><span>Explore insurance</span
-                    ><svg
-                      class="arw"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.25"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M19 12H5m6-6-6 6 6 6" /></svg
-                  ></a>
-                </div>
-              </div>
-            </section>
-          </div>
-          <a class="scroll-cue" href="#demo"
-            ><span>How it works</span
-            ><svg
-              class="arw"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.25"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M19 12H5m6-6-6 6 6 6" /></svg
-          ></a>
+          <p class="after">Transactions come straight from the bank’s site to your computer. Bank not here? Import an Excel or CSV file.</p>
         </div>
-      </div>
+      </section>
 
-      <div class="chapter ch-2">
-        <section id="demo" class="tint">
-          <div class="wrap">
-            <div class="head-center" data-reveal>
-              <h2>See your money</h2>
-              <p>
-                Move between transactions, budget, forecast and the home dashboard with sample data.
-                Your assets, loans, pension and business live in the same place.
-              </p>
-            </div>
-            <div class="product-tour" data-reveal>
-              <div class="tabs" role="tablist" aria-label="Screens in the app">
-                <button type="button" role="tab" id="t-0" aria-controls="p-0" aria-selected="true">
-                  Home screen</button
-                ><button
-                  type="button"
-                  role="tab"
-                  id="t-1"
-                  aria-controls="p-1"
-                  aria-selected="false"
-                  tabindex="-1"
-                >
-                  Budget</button
-                ><button
-                  type="button"
-                  role="tab"
-                  id="t-2"
-                  aria-controls="p-2"
-                  aria-selected="false"
-                  tabindex="-1"
-                >
-                  Forecast</button
-                ><button
-                  type="button"
-                  role="tab"
-                  id="t-3"
-                  aria-controls="p-3"
-                  aria-selected="false"
-                  tabindex="-1"
-                >
-                  Transactions
-                </button>
-              </div>
-              <div class="spread panel" role="tabpanel" id="p-0" aria-labelledby="t-0" tabindex="0">
-                <div class="window">
-                  <a
-                    class="shot"
-                    data-preview-shot
-                    data-shot-focus="home"
-                    aria-haspopup="dialog"
-                    href="../assets/shots/en/home.webp"
-                    ><span class="shot-viewport"
-                      ><picture
-                        ><source
-                          media="(max-width: 540px)"
-                          srcset="../assets/shots/en/m-home.webp" />
-                        <img
-                          src="../assets/shots/en/home.webp"
-                          width="1440"
-                          height="900"
-                          alt="The home dashboard"
-                          loading="lazy"
-                          decoding="async" /></picture></span
-                    ><span class="shot-zoom-label"
-                      ><svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.7"
-                        stroke-linecap="round"
-                        aria-hidden="true"
-                      >
-                        <circle cx="10.5" cy="10.5" r="6.5" />
-                        <path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5" /></svg
-                      >Enlarge screenshot</span
-                    ></a
-                  >
-                </div>
-                <div class="copy">
-                  <h3>The whole household at a glance</h3>
-                  <p>
-                    A dashboard of tiles you can show or hide, and a calm Focus screen for when you
-                    only want the bottom line.
-                  </p>
-                  <ul class="ticks">
-                    <li>
-                      <b>Family profiles:</b> one shared household, everyone with their own layout
-                    </li>
-                    <li><b>Privacy mode</b> hides every amount in one click</li>
-                    <li>
-                      <b>Accessibility menu</b> (Alt+A): text size, contrast, spacing, readable font
-                      and motion controls
-                    </li>
-                  </ul>
-                </div>
-              </div>
-              <div
-                class="spread panel"
-                role="tabpanel"
-                id="p-1"
-                aria-labelledby="t-1"
-                tabindex="0"
-                hidden
-              >
-                <div class="window">
-                  <a
-                    class="shot"
-                    data-preview-shot
-                    data-shot-focus="budget"
-                    aria-haspopup="dialog"
-                    href="../assets/shots/en/budget.webp"
-                    ><span class="shot-viewport"
-                      ><picture
-                        ><source
-                          media="(max-width: 540px)"
-                          srcset="../assets/shots/en/m-budget.webp" />
-                        <img
-                          src="../assets/shots/en/budget.webp"
-                          width="1440"
-                          height="900"
-                          alt="Budget by category, with spending pace"
-                          loading="lazy"
-                          decoding="async" /></picture></span
-                    ><span class="shot-zoom-label"
-                      ><svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.7"
-                        stroke-linecap="round"
-                        aria-hidden="true"
-                      >
-                        <circle cx="10.5" cy="10.5" r="6.5" />
-                        <path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5" /></svg
-                      >Enlarge screenshot</span
-                    ></a
-                  >
-                </div>
-                <div class="copy">
-                  <h3>A budget that shows the pace, not just the total</h3>
-                  <p>
-                    Every category has a budget, what's spent and what's left. Build one from your
-                    own average in one click.
-                  </p>
-                  <ul class="ticks">
-                    <li><b>Pace per category</b>, so you see trouble mid-month</li>
-                    <li><b>Envelopes and a 50/30/20 view</b></li>
-                    <li>
-                      <b>Summaries</b> by month, quarter, half-year and year, with savings rate
-                    </li>
-                  </ul>
-                </div>
-              </div>
-              <div
-                class="spread panel"
-                role="tabpanel"
-                id="p-2"
-                aria-labelledby="t-2"
-                tabindex="0"
-                hidden
-              >
-                <div class="window">
-                  <a
-                    class="shot"
-                    data-preview-shot
-                    data-shot-focus="ahead"
-                    aria-haspopup="dialog"
-                    href="../assets/shots/en/ahead.webp"
-                    ><span class="shot-viewport"
-                      ><img
-                        src="../assets/shots/en/ahead.webp"
-                        width="1440"
-                        height="900"
-                        alt="Cash balance forecast and upcoming payments"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="shot-zoom-label"
-                      ><svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.7"
-                        stroke-linecap="round"
-                        aria-hidden="true"
-                      >
-                        <circle cx="10.5" cy="10.5" r="6.5" />
-                        <path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5" /></svg
-                      >Enlarge screenshot</span
-                    ></a
-                  >
-                </div>
-                <div class="copy">
-                  <h3>What will be left, and what is on the way</h3>
-                  <p>
-                    A balance forecast for each account, and a calendar of the charges still coming
-                    this month and next.
-                  </p>
-                  <ul class="ticks">
-                    <li><b>Recurring charges and subscriptions</b>, found automatically</li>
-                    <li><b>Remaining installments</b> and planned expenses</li>
-                    <li>
-                      <b>Money on the table:</b> one yearly figure for high pension fees, double
-                      insurance, bank fees and a tax refund you may be owed
-                    </li>
-                  </ul>
-                </div>
-              </div>
-              <div
-                class="spread panel"
-                role="tabpanel"
-                id="p-3"
-                aria-labelledby="t-3"
-                tabindex="0"
-                hidden
-              >
-                <div class="window">
-                  <a
-                    class="shot"
-                    data-preview-shot
-                    data-shot-focus="transactions"
-                    aria-haspopup="dialog"
-                    href="../assets/shots/en/transactions.webp"
-                    ><span class="shot-viewport"
-                      ><picture
-                        ><source
-                          media="(max-width: 540px)"
-                          srcset="../assets/shots/en/m-transactions.webp" />
-                        <img
-                          src="../assets/shots/en/transactions.webp"
-                          width="1440"
-                          height="900"
-                          alt="Transactions grouped by week, each with its category"
-                          loading="lazy"
-                          decoding="async" /></picture></span
-                    ><span class="shot-zoom-label"
-                      ><svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.7"
-                        stroke-linecap="round"
-                        aria-hidden="true"
-                      >
-                        <circle cx="10.5" cy="10.5" r="6.5" />
-                        <path d="m16 16 4 4m-12-9.5h5m-2.5-2.5v5" /></svg
-                      >Enlarge screenshot</span
-                    ></a
-                  >
-                </div>
-                <div class="copy">
-                  <h3>Every transaction, from every account</h3>
-                  <p>
-                    One list, grouped by week, in category colors, with search, splits and tags.
-                  </p>
-                  <ul class="ticks">
-                    <li>
-                      <b>A "To review" queue</b> for new transactions, with settle-ups kept apart
-                    </li>
-                    <li><b>Automatic rules</b> for merchants that keep coming back</li>
-                    <li>
-                      <b>Why spending changed</b> compared with last month, by merchant: price,
-                      quantity, something new or one-off
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="coverage">
-          <div class="wrap">
-            <div class="head-split" data-reveal>
-              <div>
-                <h2>Supported banks and financial institutions</h2>
-                <p>
-                  18 Israeli banks and card companies, and 8 pension and investment houses. Anything
-                  else comes in from a file, a paste or a report import. Sync runs every day, and transactions are
-                  categorised on their own.
-                </p>
-              </div>
-              <dl class="cover-figures">
-                <div>
-                  <dt>banks and card companies</dt>
-                  <dd>18</dd>
-                </div>
-                <div>
-                  <dt>pension and investment houses</dt>
-                  <dd>8</dd>
-                </div>
-              </dl>
-            </div>
-            <nav class="coverage-methods" aria-label="Connection methods">
-              <a href="docs-bank-sync.html"
-                ><b>Open banking</b> <span>Connect a compatible API with consent and a token.</span
-                ><svg
-                  class="arw"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.25"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M19 12H5m6-6-6 6 6 6" /></svg></a
-              ><a href="feature-bank-sync.html"
-                ><b>Bank website sync</b
-                ><span>Read transactions from supported banks and cards.</span
-                ><svg
-                  class="arw"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.25"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M19 12H5m6-6-6 6 6 6" /></svg></a
-              ><a href="feature-import-files.html"
-                ><b>From a file</b> <span>Import an exported statement or paste a table.</span
-                ><svg
-                  class="arw"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.25"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M19 12H5m6-6-6 6 6 6" /></svg
-              ></a>
-            </nav>
-            <div class="coverage-grid" data-reveal>
-              <div class="coverage-card" data-reveal-item>
-                <h3>Banks and card companies</h3>
-                <p>Automatic sync, or open banking with an access token instead of a password.</p>
-                <ul class="chips" aria-label="Supported banks and card companies">
-                  <li title="Hapoalim">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/hapoalim.png"
-                        alt="Hapoalim logo"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Hapoalim</span>
-                  </li>
-                  <li title="Leumi">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/leumi.png"
-                        alt="Leumi logo"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Leumi</span>
-                  </li>
-                  <li title="Discount">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/discount.png"
-                        alt="Discount logo"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Discount</span>
-                  </li>
-                  <li title="Mizrahi Tefahot">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/mizrahi.png"
-                        alt="Mizrahi Tefahot logo"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Mizrahi Tefahot</span>
-                  </li>
-                  <li title="First International">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/fibi.png"
-                        alt="First International logo"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">First International</span>
-                  </li>
-                  <li title="Mercantile">
-                    <span class="org-logo org-mono" aria-hidden="true">Me</span
-                    ><span class="org-name">Mercantile</span>
-                  </li>
-                  <li title="Otsar Hahayal">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/otsar.png"
-                        alt="Otsar Hahayal logo"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Otsar Hahayal</span>
-                  </li>
-                  <li title="Union Bank">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/union.png"
-                        alt="Union Bank logo"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Union Bank</span>
-                  </li>
-                  <li title="Massad">
-                    <span class="org-logo org-mono" aria-hidden="true">Ma</span
-                    ><span class="org-name">Massad</span>
-                  </li>
-                  <li title="Yahav">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/yahav.png"
-                        alt="Yahav logo"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Yahav</span>
-                  </li>
-                  <li title="Pagi">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/pagi.png"
-                        alt="Pagi logo"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Pagi</span>
-                  </li>
-                  <li title="One Zero">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/onezero.png"
-                        alt="One Zero logo"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">One Zero</span>
-                  </li>
-                  <li title="Isracard">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/isracard.png"
-                        alt="Isracard logo"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Isracard</span>
-                  </li>
-                  <li title="Max">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/max.png"
-                        alt="Max logo"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Max</span>
-                  </li>
-                  <li title="Visa Cal">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/cal.png"
-                        alt="Visa Cal logo"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Visa Cal</span>
-                  </li>
-                  <li title="American Express">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/amex.png"
-                        alt="American Express logo"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">American Express</span>
-                  </li>
-                  <li title="Beyahad Bishvilha">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/beyahad.png"
-                        alt="Beyahad Bishvilha logo"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Beyahad Bishvilha</span>
-                  </li>
-                  <li title="Behatsdaa">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/behatsdaa.png"
-                        alt="Behatsdaa logo"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Behatsdaa</span>
-                  </li>
-                </ul>
-                <a class="feat-more more" href="feature-bank-sync.html"
-                  ><span>Bank sync </span
-                  ><svg
-                    class="arw"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.25"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M19 12H5m6-6-6 6 6 6" /></svg
-                ></a>
-              </div>
-              <div class="coverage-card" data-reveal-item>
-                <h3>Pension and investment houses</h3>
-                <p>Balances sync, next to management fees and deposits.</p>
-                <ul class="houses" aria-label="Pension funds and investment houses that sync">
-                  <li title="Altshuler Shaham">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/altshuler.png"
-                        alt="Altshuler Shaham logo"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Altshuler Shaham</span>
-                  </li>
-                  <li title="Phoenix">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/phoenix.png"
-                        alt="Phoenix logo"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Phoenix</span>
-                  </li>
-                  <li title="Excellence Trade">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/excellence.svg"
-                        alt="Excellence Trade logo"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Excellence Trade</span>
-                  </li>
-                  <li title="Clal">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/clal.png"
-                        alt="Clal logo"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Clal</span>
-                  </li>
-                  <li title="Harel">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/harel.png"
-                        alt="Harel logo"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Harel</span>
-                  </li>
-                  <li title="Meitav">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/meitav.png"
-                        alt="Meitav logo"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Meitav</span>
-                  </li>
-                  <li title="Menora">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/menora.png"
-                        alt="Menora logo"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Menora</span>
-                  </li>
-                  <li title="Migdal">
-                    <span class="org-logo"
-                      ><img
-                        src="../assets/logos/migdal.png"
-                        alt="Migdal logo"
-                        loading="lazy"
-                        decoding="async" /></span
-                    ><span class="org-name">Migdal</span>
-                  </li>
-                </ul>
-                <a class="feat-more more" href="feature-pension-savings.html"
-                  ><span>Pension and savings </span
-                  ><svg
-                    class="arw"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.25"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M19 12H5m6-6-6 6 6 6" /></svg
-                ></a>
-              </div>
-            </div>
-            <p class="coverage-note" data-reveal>
-              <b>Read-only sync.</b> Penny reads accounts and never moves money.
-              <a href="feature-bank-sync.html">More about bank sync</a>
-            </p>
-            <p class="logo-note">Trademarks belong to their owners; no affiliation.</p>
-          </div>
-        </section>
-      </div>
-
-
-      <div class="chapter ch-4">
-        <section id="privacy" class="tint">
-          <div class="wrap">
-            <div class="head-center">
-              <h2>Your data is stored on your computer</h2>
-              <p>
-                Transactions, budgets and balances stay in a local database file. When you enable an
-                external connection, the data it transfers depends on the service.
-              </p>
-            </div>
-            <div class="boundary-map" data-reveal role="group" aria-labelledby="boundary-title">
-              <h3 id="boundary-title">What goes in and out of your computer</h3>
-              <div class="privacy-map-layout">
-                <div class="privacy-device">
-                  <p><strong>Your computer</strong><span>Penny’s local database</span></p>
-                  <div class="desk" aria-hidden="true">
-                    <div class="desk-display">
-                      <div
-                        class="desk-screen crop"
-                        style="--cx: 295; --cy: 0; --cw: 1075; --ch: 672"
-                      >
-                        <img
-                          src="../assets/shots/en/home.webp"
-                          width="1440"
-                          height="900"
-                          alt=""
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      </div>
-                      <div class="desk-chin"></div>
-                    </div>
-                    <div class="desk-stand"></div>
-                  </div>
-                </div>
-                <span class="privacy-wires" aria-hidden="true"
-                  ><svg viewBox="0 0 72 400" preserveAspectRatio="none" focusable="false">
-                    <g class="wire-track">
-                      <path pathLength="100" d="M72 200 C36 200 36 50 0 50" />
-                      <path pathLength="100" d="M72 200 C36 200 36 150 0 150" />
-                      <path pathLength="100" d="M72 200 C36 200 36 250 0 250" />
-                      <path pathLength="100" d="M72 200 C36 200 36 350 0 350" />
-                    </g>
-                    <g class="wire-out">
-                      <path pathLength="100" d="M72 200 C36 200 36 50 0 50" />
-                      <path pathLength="100" d="M72 200 C36 200 36 150 0 150" />
-                      <path pathLength="100" d="M72 200 C36 200 36 250 0 250" />
-                      <path pathLength="100" d="M72 200 C36 200 36 350 0 350" />
-                    </g>
-                    <g class="wire-in">
-                      <path pathLength="100" d="M72 200 C36 200 36 50 0 50" />
-                      <path pathLength="100" d="M72 200 C36 200 36 150 0 150" />
-                      <path pathLength="100" d="M72 200 C36 200 36 250 0 250" />
-                    </g></svg
-                ></span>
-                <ul class="privacy-services" role="list">
-                  <li class="privacy-service">
-                    <div class="privacy-service-name">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.65"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 20h20M12 3l9 5H3z" />
-                      </svg>
-                      <strong>Bank</strong>
-                    </div>
-                    <ul class="privacy-transfers" role="list">
-                      <li class="privacy-transfer" data-direction="out">
-                        <div>
-                          <strong>Sign-in details during direct sync</strong
-                          ><span>From the computer</span>
-                        </div>
-                        <span class="privacy-track" aria-hidden="true"></span>
-                      </li>
-                      <li class="privacy-transfer" data-direction="in">
-                        <div>
-                          <strong>Transactions and balances</strong><span>To the computer</span>
-                        </div>
-                        <span class="privacy-track" aria-hidden="true"></span>
-                      </li>
-                    </ul>
-                  </li>
-                  <li class="privacy-service">
-                    <div class="privacy-service-name">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.65"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M12 3l1.7 5.6L19 10l-5.3 1.4L12 17l-1.7-5.6L5 10l5.3-1.4z" />
-                        <path d="M19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z" />
-                      </svg>
-                      <strong>Cloud AI</strong>
-                    </div>
-                    <ul class="privacy-transfers" role="list">
-                      <li class="privacy-transfer" data-direction="out">
-                        <div>
-                          <strong>Transactions to categorize</strong><span>From the computer</span>
-                        </div>
-                        <span class="privacy-track" aria-hidden="true"></span>
-                      </li>
-                      <li class="privacy-transfer" data-direction="in">
-                        <div><strong>Category suggestions</strong><span>To the computer</span></div>
-                        <span class="privacy-track" aria-hidden="true"></span>
-                      </li>
-                    </ul>
-                  </li>
-                  <li class="privacy-service">
-                    <div class="privacy-service-name">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.65"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M22 3L2 11l7 3 3 7 3-6 5 4z" />
-                        <path d="M9 14l11-11" />
-                      </svg>
-                      <strong>Telegram</strong>
-                    </div>
-                    <ul class="privacy-transfers" role="list">
-                      <li class="privacy-transfer" data-direction="out">
-                        <div>
-                          <strong>Summaries and alerts</strong><span>From the computer</span>
-                        </div>
-                        <span class="privacy-track" aria-hidden="true"></span>
-                      </li>
-                      <li class="privacy-transfer" data-direction="in">
-                        <div><strong>Bot commands</strong><span>To the computer</span></div>
-                        <span class="privacy-track" aria-hidden="true"></span>
-                      </li>
-                    </ul>
-                  </li>
-                  <li class="privacy-service">
-                    <div class="privacy-service-name">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.65"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M7 17H6a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8a4.5 4.5 0 0 1 1 9h-1" />
-                        <path d="M12 20v-8m-3 3 3-3 3 3" />
-                      </svg>
-                      <strong>Cloud backup</strong>
-                    </div>
-                    <ul class="privacy-transfers" role="list">
-                      <li class="privacy-transfer" data-direction="out">
-                        <div>
-                          <strong>Encrypted backup file</strong><span>From the computer</span>
-                        </div>
-                        <span class="privacy-track" aria-hidden="true"></span>
-                      </li>
-                    </ul>
-                  </li>
-                </ul>
-              </div>
-            </div>
-            <details class="privacy-details">
-              <summary>Storage, connections and update details</summary>
-              <ul class="ledger">
-                <li>
-                  <b>Your transactions, budgets and balances</b
-                  ><span>Stored on your computer, in one database file</span
-                  ><em class="stay">Stays home</em>
-                </li>
-                <li>
-                  <b>Bank passwords</b
-                  ><span
-                    >Encrypted with AES-256-GCM, sent only to your bank's own site during direct
-                    sync</span
-                  ><em class="opt">Bank only</em>
-                </li>
-                <li>
-                  <b>Transactions to sort</b
-                  ><span>To the cloud AI you chose. With Ollama or no AI, nothing goes out</span
-                  ><em class="opt">If you choose</em>
-                </li>
-                <li>
-                  <b>Summaries and alerts</b> <span>To Telegram, if you link the bot</span
-                  ><em class="opt">If you choose</em>
-                </li>
-                <li>
-                  <b>Encrypted backup</b
-                  ><span
-                    >To a folder your Google Drive, OneDrive, Dropbox or iCloud syncs, readable only
-                    with your passphrase</span
-                  ><em class="opt">If you choose</em>
-                </li>
-                <li>
-                  <b>Market prices</b
-                  ><span
-                    >Only the ticker or series name, to Yahoo Finance and public data sites, if you
-                    track investments</span
-                  ><em class="opt">If you choose</em>
-                </li>
-                <li>
-                  <b>Update check</b
-                  ><span>Asks GitHub for the newest version, and can be turned off</span
-                  ><em class="opt">On by default</em>
-                </li>
-                <li>
-                  <b>Usage count</b
-                  ><span
-                    >One daily heartbeat: a random install ID, version, install type and first-run
-                    flag. No IP, OS, account or amounts, and can be turned off</span
-                  ><em class="opt">On by default</em>
-                </li>
-              </ul>
-            </details>
-            <ul class="facts">
-              <li>
-                <h3>App lock</h3>
-                <p>
-                  A passphrase or PIN, plus a passkey with device verification where the browser and
-                  device support it. While it's locked, the encryption key isn't kept on disk
-                  without it.
-                </p>
-              </li>
-              <li>
-                <h3>Open code you can check</h3>
-                <p>
-                  Every line is on GitHub under the MIT license, with over 1,200 automated tests.
-                </p>
-              </li>
-              <li>
-                <h3>Yours to take or wipe</h3>
-                <p>
-                  Full export, automatic backup and restore, and a backup before every change to the
-                  database structure.
-                </p>
-              </li>
-            </ul>
-          </div>
-        </section>
-
-        <!-- The price block is the one build-trust renders on pricing.html; keep the two in step. -->
-        <section id="price">
-          <div class="wrap">
-            <div class="head-center"><h2>What it costs</h2></div>
-            <section class="price-hero" aria-label="Penny's price">
-    <div class="price-own"><p class="price-figure">₪0</p><p class="price-own-note">per year, for the whole household. No subscription, no credit card and no sign-up.</p><a class="btn btn-primary" href="install.html">Free download</a></div>
-    <div class="price-others"><h2>Yearly price of paid apps</h2><ul><li><span class="price-name">RiseUp</span><span class="price-bar" aria-hidden="true"><i style="inline-size:100%"></i></span><b>₪528</b></li><li><span class="price-name">Moneytor <small>Premium</small></span><span class="price-bar" aria-hidden="true"><i style="inline-size:93%"></i></span><b>₪490</b></li><li><span class="price-name">FamilyBiz <small>Premium</small></span><span class="price-bar" aria-hidden="true"><i style="inline-size:66%"></i></span><b>₪349.90</b></li><li><span class="price-name">Shavve <small>Pro</small></span><span class="price-bar" aria-hidden="true"><i style="inline-size:38%"></i></span><b>₪199</b></li></ul><p class="price-note">Checked on 22 November 2026, from each service's own price list. Some of them also have a limited free plan, and other free services exist. <a href="compare.html">Full comparison</a></p></div>
-  </section>
-          </div>
-        </section>
-      </div>
-
-      <div class="chapter ch-5">
-        <section id="start">
-          <div class="wrap">
-            <div class="head" data-reveal>
-              <h2>From download to the full picture, in three steps.</h2>
-              <p>No sign-up, no account and no terminal.</p>
-            </div>
-            <ol class="steps">
-              <li>
-                <h3>Download and install</h3>
-                <p>One installer for Windows or Mac. Run it, and Penny is on your computer.</p>
-              </li>
-              <li>
-                <h3>Connect your money</h3>
-                <p>
-                  Banks and credit cards with automatic sync, or an Excel or CSV file. A short
-                  onboarding walks you through the first time.
-                </p>
-              </li>
-              <li>
-                <h3>See the picture</h3>
-                <p>
-                  Where the money went, what will be left at the end of the month and what is coming
-                  next, updated every day. Add assets, loans and your business whenever you like.
-                </p>
-              </li>
-            </ol>
-            <div class="cta after">
-              <a
-                class="btn btn-lg start-download"
-                href="install.html"
-                data-download-open
-                aria-haspopup="dialog"
-                aria-controls="download-dialog"
-                ><svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14" /></svg
-                >Download</a
-              ><a class="btn btn-ghost" href="install.html">Full install instructions</a>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <dialog class="shot-dialog" id="shot-dialog" aria-labelledby="shot-title">
-        <div class="shot-dialog-bar">
-          <h2 id="shot-title">Product screenshot</h2>
-          <button type="button" class="shot-size" data-shot-size aria-pressed="false">
-            Original size
-          </button>
-          <form method="dialog">
-            <button type="submit" class="tests-close" aria-label="Close screenshot" autofocus>
-              ×
-            </button>
-          </form>
-        </div>
-        <div
-          class="shot-frame"
-          role="region"
-          tabindex="0"
-          aria-label="Product screenshot"
-          dir="ltr"
-        >
-          <img alt="" />
-        </div>
-      </dialog>
-      <dialog class="policy-dialog" id="policy-dialog" aria-labelledby="policy-title">
-        <div class="policy-sheet">
-          <header class="policy-header">
-            <div>
-              <p>Sample policy</p>
-              <h2 id="policy-title">Home insurance</h2>
-            </div>
-            <form method="dialog">
-              <button type="submit" class="tests-close" aria-label="Close policy" autofocus>
-                ×
-              </button>
+      <section class="fees" id="fees" aria-labelledby="h-fees">
+        <div class="wrap">
+          <h2 id="h-fees">What do management fees cost you?</h2>
+          <div class="calc">
+            <form>
+              <label for="f-b">Savings today<output id="o-b" for="f-b">₪300,000</output></label><input id="f-b" type="range" min="50000" max="1500000" step="10000" value="300000">
+              <label for="f-f">Yearly fee on savings<output id="o-f" for="f-f">0.50%</output></label><input id="f-f" type="range" min="0.05" max="1.05" step="0.01" value="0.5">
+              <label for="f-y">Years to retirement<output id="o-y" for="f-y">25</output></label><input id="f-y" type="range" min="5" max="35" step="1" value="25">
             </form>
-          </header>
-          <dl class="policy-fields">
-            <div>
-              <dt>Coverage</dt>
-              <dd>Building and contents</dd>
+            <div class="result">
+              <p>Taken out of your savings</p>
+              <strong class="lost" dir="ltr">₪90,777</strong>
+              <svg class="curve" viewBox="0 0 640 240" preserveAspectRatio="none" aria-hidden="true"><path class="gap"/><path class="gross"/><path class="net"/></svg>
+              <div class="ends"><span>Without fees <b id="o-g" dir="ltr">₪799,751</b></span><span>After fees <b id="o-n" dir="ltr">₪708,973</b></span></div>
             </div>
-            <div>
-              <dt>Deductible</dt>
-              <dd dir="ltr">₪750</dd>
+          </div>
+          <p class="note">Assumes a 4% yearly return before fees and no new deposits. An illustration only, not advice. <a href="calculators.html">See all 36 calculators</a></p>
+        </div>
+      </section>
+
+      <section class="inside" id="demo" aria-labelledby="h-in">
+        <h2 id="h-in">What’s inside</h2>
+        <div class="stack">
+          <article class="panel p-sort">
+            <div class="panel-copy"><h3>Where the money went</h3><p>Every transaction gets a clear name and a category, and you can teach the app rules of your own.</p><a class="link" href="feature-transactions-rules.html">Transactions and rules<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a></div>
+            <div class="sort">
+              <ul>
+              <li style="--i:0"><img src="../assets/logos/shufersal.co.il.png" width="48" height="48" alt="" loading="lazy"><span class="names"><b>Shufersal</b><s aria-hidden="true" dir="ltr">SHUFERSAL DEAL 0342</s></span><em class="c0">Groceries</em><strong dir="ltr">₪412.30</strong></li>
+              <li style="--i:1"><img src="../assets/logos/paz.co.il.webp" width="48" height="48" alt="" loading="lazy"><span class="names"><b>Paz</b><s aria-hidden="true" dir="ltr">PAZ YELLOW TLV 118</s></span><em class="c1">Fuel</em><strong dir="ltr">₪217.47</strong></li>
+              <li style="--i:2"><img src="../assets/logos/super-pharm.co.il.webp" width="48" height="48" alt="" loading="lazy"><span class="names"><b>Super-Pharm</b><s aria-hidden="true" dir="ltr">SUPERPHARM 0071</s></span><em class="c2">Pharmacy</em><strong dir="ltr">₪128.60</strong></li>
+              <li style="--i:3"><img src="../assets/logos/netflix.com.png" width="48" height="48" alt="" loading="lazy"><span class="names"><b>Netflix</b><s aria-hidden="true" dir="ltr">NETFLIX.COM 866</s></span><em class="c3">Subscriptions</em><strong dir="ltr">₪54.90</strong></li>
+              <li style="--i:4"><img src="../assets/logos/aroma.co.il.png" width="48" height="48" alt="" loading="lazy"><span class="names"><b>Aroma</b><s aria-hidden="true" dir="ltr">AROMA IBN GVIROL</s></span><em class="c4">Cafés</em><strong dir="ltr">₪46.00</strong></li>
+              </ul>
+              <div class="split" aria-hidden="true"><i class="c0" style="--i:0;flex:0.48"></i><i class="c1" style="--i:1;flex:0.253"></i><i class="c2" style="--i:2;flex:0.15"></i><i class="c3" style="--i:3;flex:0.064"></i><i class="c4" style="--i:4;flex:0.054"></i></div>
+              <small>Demo data</small>
             </div>
-            <div>
-              <dt>Renewal</dt>
-              <dd data-policy-value="renewal"></dd>
+          </article>
+          <article class="panel p-left">
+            <div class="panel-copy"><h3>What’s left this month</h3><a class="link" href="feature-budgeting.html">Budget and trackers<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a></div>
+            <div class="left">
+              <strong class="big" dir="ltr" data-from="18000" data-to="12106">₪12,106</strong>
+              <div class="gauge" aria-hidden="true"><i></i></div>
+              <ul>
+              <li style="--i:0;--v:0.279"><span>Groceries</span><b>₪781 of ₪2,800</b><u aria-hidden="true"><i></i></u></li>
+              <li style="--i:1;--v:0.171"><span>Restaurants</span><b>₪154 of ₪900</b><u aria-hidden="true"><i></i></u></li>
+              <li class="over" style="--i:2;--v:1"><span>Clothing and shoes</span><b>₪1,243 of ₪600</b><u aria-hidden="true"><i></i></u></li>
+              </ul>
+              <small>You spent ₪5,894 of an ₪18,000 budget. Demo data</small>
             </div>
-            <div>
-              <dt>Annual premium</dt>
-              <dd dir="ltr" data-policy-value="premium"></dd>
+          </article>
+          <article class="panel p-next">
+            <div class="panel-copy"><h3>What’s coming next</h3><p>Your balance over the next 90 days, card bills on the way included. Drag along the line.</p><a class="link" href="feature-forecasts-insights.html">Forecasts and insights<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a></div>
+            <div class="next">
+              <output class="tip" for="day"><b dir="ltr"></b><span></span></output>
+              <svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#8fb0ea" stop-opacity=".42"/><stop offset="1" stop-color="#8fb0ea" stop-opacity="0"/></linearGradient></defs><path class="area" fill="url(#g)"/><path class="line"/></svg>
+              <i class="dot" aria-hidden="true"></i>
+              <input id="day" type="range" min="0" max="89" value="21" dir="ltr" aria-label="Day in the forecast">
+              <small>Demo data</small>
             </div>
-          </dl>
+          </article>
         </div>
-      </dialog>
-      <dialog class="download-dialog" id="download-dialog" aria-labelledby="download-title">
-        <div class="download-head">
-          <div>
-            <div class="download-title">
-              <h2 id="download-title" tabindex="-1" autofocus>Download Penny</h2>
-              <bdi class="download-ver" dir="ltr" data-release-version>Latest</bdi>
+      </section>
+
+      <section class="life" id="life" aria-labelledby="h-life">
+        <div class="wrap">
+          <h2 id="h-life">For every stage of life</h2>
+          <p class="lead">At each stage the app opens a short list of what is worth sorting out now, with links to the official sources.</p>
+          <div class="life-grid">
+            <div class="life-tabs" role="tablist" aria-orientation="vertical" aria-label="Stages of life">
+            <button type="button" role="tab" id="lt-single" aria-controls="lp-single" aria-selected="true">On my own</button>
+            <button type="button" role="tab" id="lt-couple" aria-controls="lp-couple" aria-selected="false" tabindex="-1">Couples</button>
+            <button type="button" role="tab" id="lt-parents" aria-controls="lp-parents" aria-selected="false" tabindex="-1">Parents</button>
+            <button type="button" role="tab" id="lt-lone" aria-controls="lp-lone" aria-selected="false" tabindex="-1">Single parents</button>
+            <button type="button" role="tab" id="lt-freelance" aria-controls="lp-freelance" aria-selected="false" tabindex="-1">Freelancers</button>
+            <button type="button" role="tab" id="lt-retire" aria-controls="lp-retire" aria-selected="false" tabindex="-1">Nearing retirement</button>
             </div>
-            <p>Choose a version for your computer.</p>
+            <div class="life-cards">
+            <div class="life-card" role="tabpanel" id="lp-single" aria-labelledby="lt-single">
+              <h3>One income holds the home</h3>
+              <ul><li>Open an emergency fund: there is no second income to lean on</li><li>Check that you have disability cover, in the pension or a policy</li><li>Name beneficiaries on pension and insurance</li><li>Pick one goal that is only yours</li></ul>
+              <a class="link" href="calculators/emergency.html">Emergency fund calculator<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            </div>
+            <div class="life-card" role="tabpanel" id="lp-couple" aria-labelledby="lt-couple">
+              <h3>Two accounts, one picture</h3>
+              <ul><li>Sit together over the full money picture</li><li>Decide: joint, separate or mixed</li><li>Open a wedding goal if planning one</li><li>Update beneficiaries on pension and insurance</li></ul>
+              <a class="link" href="feature-household-profiles.html">Household and profiles<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            </div>
+            <div class="life-card" role="tabpanel" id="lp-parents" aria-labelledby="lt-parents">
+              <h3>From birth to pocket money</h3>
+              <ul><li>Check the birth grant and maternity pay</li><li>Make sure the child allowance is arriving</li><li>Set money aside for September and summer camps</li><li>Agree on regular pocket money</li></ul>
+              <a class="link" href="learn-kids-savings.html">Saving for children<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            </div>
+            <div class="life-card" role="tabpanel" id="lp-lone" aria-labelledby="lt-lone">
+              <h3>The rights check lists what is worth checking</h3>
+              <ul><li>Study grant for single parents</li><li>Higher work grant</li><li>Property tax (arnona) discount</li><li>Daycare priority</li></ul>
+              <a class="link" href="calculators/rights.html">Open the rights check<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            </div>
+            <div class="life-card" role="tabpanel" id="lp-freelance" aria-labelledby="lt-freelance">
+              <h3>The business apart, the home apart</h3>
+              <ul><li>Separate business and home spending</li><li>Set aside VAT and tax from every payment</li><li>Pay yourself a steady "salary"</li><li>Build a cushion for slow months</li></ul>
+              <a class="link" href="docs-splitting-and-business.html">Splitting and business<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            </div>
+            <div class="life-card" role="tabpanel" id="lp-retire" aria-labelledby="lt-retire">
+              <h3>Know in advance what will come in each month</h3>
+              <ul><li>Download the clearing-house report and see all savings</li><li>Compare management fees</li><li>Check your retirement age</li><li>Estimate what you will need each month</li></ul>
+              <a class="link" href="docs-retirement-tools.html">Retirement tools<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            </div>
+            </div>
           </div>
-          <button
-            type="button"
-            class="tests-close download-close"
-            data-download-close
-            aria-label="Close"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              aria-hidden="true"
-            >
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
-          </button>
         </div>
-        <div class="download-options">
-          <a
-            class="download-option"
-            data-os="win"
-            data-arch="x64"
-            data-download-file="win"
-            href="https://github.com/Sergey-Bar/Penny/releases/latest"
-            ><span class="download-icon" aria-hidden="true"
-              ><svg viewBox="0 0 24 24" fill="currentColor">
-                <path
-                  d="M3 4.6l7.6-1v7.3H3zM12.4 3.4L21 2v8.9h-8.6zM3 12.9h7.6v7.3L3 19.2zM12.4 12.9H21V22l-8.6-1.2z"
-                /></svg></span
-            ><span class="download-copy"><b>Windows</b><small>Installer</small></span
-            ><bdi class="download-ext" dir="ltr">.exe</bdi
-            ><span class="download-go" aria-hidden="true"
-              ><svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14" /></svg></span></a
-          ><a
-            class="download-option"
-            data-os="mac"
-            data-arch="arm64"
-            data-download-file="mac-arm64"
-            href="https://github.com/Sergey-Bar/Penny/releases/latest"
-            ><span class="download-icon" aria-hidden="true"
-              ><svg viewBox="0 0 24 24" fill="currentColor">
-                <path
-                  d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"
-                /></svg></span
-            ><span class="download-copy"
-              ><b>macOS <span class="download-chip">Apple Silicon</span></b
-              ><small>M1 and newer</small></span
-            ><bdi class="download-ext" dir="ltr">.dmg</bdi
-            ><span class="download-go" aria-hidden="true"
-              ><svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14" /></svg></span></a
-          ><a
-            class="download-option"
-            data-os="mac"
-            data-arch="x64"
-            data-download-file="mac-x64"
-            href="https://github.com/Sergey-Bar/Penny/releases/latest"
-            ><span class="download-icon" aria-hidden="true"
-              ><svg viewBox="0 0 24 24" fill="currentColor">
-                <path
-                  d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"
-                /></svg></span
-            ><span class="download-copy"
-              ><b>macOS <span class="download-chip">Intel</span></b
-              ><small>Mac with an Intel processor</small></span
-            ><bdi class="download-ext" dir="ltr">.dmg</bdi
-            ><span class="download-go" aria-hidden="true"
-              ><svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14" /></svg></span></a
-          ><a class="download-option" data-os="linux" href="install.html"
-            ><span class="download-icon" aria-hidden="true"
-              ><svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <rect x="3" y="4" width="18" height="16" rx="2" />
-                <path d="M7 9l4 4-4 4M13 15h4" /></svg></span
-            ><span class="download-copy"><b>Linux and Docker</b><small>Install guide</small></span
-            ><span class="download-go" aria-hidden="true"
-              ><svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M19 12H5m6-6-6 6 6 6" /></svg></span
-          ></a>
+      </section>
+
+      <section class="privacy" id="privacy" aria-labelledby="h-priv">
+        <div class="pin">
+          <div class="wrap">
+            <h2 id="h-priv" class="lit">Your transactions, budgets and balances are kept on your computer, in one file. Bank passwords are encrypted, and sent only to the bank’s own site.</h2>
+            <p>The usage count (a random install ID) and the update check are on by default, and you can turn both off. <a href="privacy-security.html">Everything that leaves your computer, and when</a></p>
+          </div>
         </div>
-        <div class="download-foot">
-          <a class="btn btn-ghost" href="install.html">Full install instructions</a
-          ><span class="download-links"
-            ><a
-              class="download-all"
-              data-download-file="checksums"
-              href="https://github.com/Sergey-Bar/Penny/releases/latest"
-              >Checksums <bdi dir="ltr">SHA-256</bdi></a
-            ><a class="download-all" href="https://github.com/Sergey-Bar/Penny/releases"
-              >All releases on GitHub<svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M8 16 16 8M9 8h7v7" /></svg></a
-          ></span>
+      </section>
+
+      <section class="price" id="price" aria-labelledby="h-price">
+        <div class="wrap">
+          <h2 id="h-price"><span class="sr">₪0 a year, for the whole household</span><span class="zero" dir="ltr" aria-hidden="true">₪<span class="n">0</span></span></h2>
+          <div class="price-side">
+            <p class="lead">Per year, for the whole household. No subscription, no credit card and no sign-up.</p>
+            <ul class="prices">
+            <li style="--v:1"><span>RiseUp</span><i></i><b dir="ltr">₪528</b></li>
+            <li style="--v:0.928"><span>Moneytor Premium</span><i></i><b dir="ltr">₪490</b></li>
+            <li style="--v:0.663"><span>FamilyBiz Premium</span><i></i><b dir="ltr">₪349.90</b></li>
+            <li style="--v:0.377"><span>Shavve Pro</span><i></i><b dir="ltr">₪199</b></li>
+            <li class="us" style="--v:0"><span>Penny</span><i></i><b dir="ltr">₪0</b></li>
+            </ul>
+            <p class="note">Price per year, checked on 22 November 2026 against each service’s own price list. Some of them also have a free plan. <a href="compare.html">See the full comparison</a></p>
+          </div>
         </div>
-      </dialog>
-      <dialog class="tests-dialog" id="tests-dialog" aria-labelledby="tests-title">
-        <div class="tests-dialog-head">
-          <h2 id="tests-title">What is actually tested</h2>
-          <button type="button" class="tests-close" data-tests-close aria-label="Close">×</button>
-        </div>
-        <div class="tests-grid">
-          <div>
-            <h3>Security and access</h3>
-            <p class="test-desc">
-              Security headers, policy, proxy, host guard, LAN access, permissions and privacy.
-            </p>
-            <ul>
-              <li>security-headers</li>
-              <li>security-policy</li>
-              <li>proxy</li>
-              <li>proxy-remote</li>
-              <li>host-guard</li>
-              <li>lan-access</li>
-              <li>user-access</li>
-              <li>access-route</li>
-              <li>privacy</li>
-            </ul>
-          </div>
-          <div>
-            <h3>API contract</h3>
-            <p class="test-desc">The API contracts between the interface and the local server.</p>
-            <ul>
-              <li>api-contract</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Import and merchants</h3>
-            <p class="test-desc">
-              File import, the merchant dictionary and merchant-name normalization.
-            </p>
-            <ul>
-              <li>import-*</li>
-              <li>merchant-dictionary</li>
-              <li>merchant-normalize-v2</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Jobs and sync</h3>
-            <p class="test-desc">
-              Job queue, post-sync work, scheduler, locks and sync scheduling.
-            </p>
-            <ul>
-              <li>jobs-queue</li>
-              <li>sync-post-process</li>
-              <li>scheduler-core</li>
-              <li>sync-lock</li>
-              <li>sync-schedule</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Intelligence</h3>
-            <p class="test-desc">The intelligence gate and merchant normalization.</p>
-            <ul>
-              <li>intelligence-gate</li>
-              <li>merchant-normalize-v2</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Infrastructure and data</h3>
-            <p class="test-desc">
-              Data migration, integrity, idempotency, the money contract and backup.
-            </p>
-            <ul>
-              <li>backend-v2-migration</li>
-              <li>integrity</li>
-              <li>idempotency</li>
-              <li>money-contract</li>
-              <li>hourly-backup</li>
-            </ul>
-          </div>
-          <div>
-            <h3>PIP, AI and MCP</h3>
-            <p class="test-desc">
-              PIP calculators, planner, verifier, tools, answers, messages, integration, AI
-              provider, route and remote access.
-            </p>
-            <ul>
-              <li>pip-migration</li>
-              <li>pip-calculators</li>
-              <li>pip-planner</li>
-              <li>pip-verifier</li>
-              <li>pip-tools</li>
-              <li>pip-answers</li>
-              <li>pip-messages</li>
-              <li>pip-integration</li>
-              <li>pip-agent-provider</li>
-              <li>pip-route</li>
-              <li>pip-remote-access</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Browser and static</h3>
-            <p class="test-desc">Browser E2E, ESLint, the Next build and the site build.</p>
-            <ul>
-              <li>Playwright e2e</li>
-              <li>ESLint</li>
-              <li>Next build</li>
-              <li>site:build</li>
+      </section>
+
+      <section class="close" id="start" aria-labelledby="h-close">
+        <div class="pin">
+          <div class="half r" aria-hidden="true"><i></i></div>
+          <div class="half l" aria-hidden="true"><i></i></div>
+          <div class="close-in">
+            <h2 id="h-close">Your money. Your computer.</h2>
+            <a class="btn btn-primary btn-lg" href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">Free download<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg></a>
+            <p>Open source under the MIT licence. <a href="https://github.com/Sergey-Bar/Penny">Code on GitHub</a></p>
+            <ul class="proof" data-gh-stats aria-label="Penny by the numbers">
+              <li><a href="https://github.com/Sergey-Bar/Penny/releases"><b data-gh="downloads">447</b> <span>downloads</span></a></li>
+              <li><a href="about.html#contributors"><b data-gh="contributors">9</b> <span>contributors</span></a></li>
+              <li><a href="privacy.html"><b data-usage="households30d" data-early>early access</b> <span>active households (30 days)</span></a></li>
             </ul>
           </div>
         </div>
-        <p class="tests-note">
-          The list follows 40 test suites in
-          <a href="https://github.com/Sergey-Bar/Penny/tree/main/tests">tests/</a> and
-          <a href="https://github.com/Sergey-Bar/Penny/tree/main/e2e">e2e/</a>.
-        </p>
-      </dialog>
+      </section>
     </main>
 
     <footer>
@@ -2264,17 +490,13 @@
         </div>
       </div>
     </footer>
+<dialog class="download-dialog" id="download-dialog" aria-labelledby="download-title"><div class="download-head"><div><div class="download-title"><h2 id="download-title" tabindex="-1" autofocus>Download Penny</h2><bdi class="download-ver" dir="ltr" data-release-version>Latest</bdi></div><p>Choose a version for your computer.</p></div><button type="button" class="tests-close download-close" data-download-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="download-options"><a class="download-option" data-os="win" data-arch="x64" data-download-file="win" href="https://github.com/Sergey-Bar/Penny/releases/latest"><span class="download-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4.6l7.6-1v7.3H3zM12.4 3.4L21 2v8.9h-8.6zM3 12.9h7.6v7.3L3 19.2zM12.4 12.9H21V22l-8.6-1.2z"/></svg></span><span class="download-copy"><b>Windows</b><small>Installer</small></span><bdi class="download-ext" dir="ltr">.exe</bdi><span class="download-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14"/></svg></span></a><a class="download-option" data-os="mac" data-arch="arm64" data-download-file="mac-arm64" href="https://github.com/Sergey-Bar/Penny/releases/latest"><span class="download-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg></span><span class="download-copy"><b>macOS <span class="download-chip">Apple Silicon</span></b><small>M1 and newer</small></span><bdi class="download-ext" dir="ltr">.dmg</bdi><span class="download-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14"/></svg></span></a><a class="download-option" data-os="mac" data-arch="x64" data-download-file="mac-x64" href="https://github.com/Sergey-Bar/Penny/releases/latest"><span class="download-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg></span><span class="download-copy"><b>macOS <span class="download-chip">Intel</span></b><small>Mac with an Intel processor</small></span><bdi class="download-ext" dir="ltr">.dmg</bdi><span class="download-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14"/></svg></span></a><a class="download-option" data-os="linux" href="install.html"><span class="download-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l4 4-4 4M13 15h4"/></svg></span><span class="download-copy"><b>Linux and Docker</b><small>Install guide</small></span><span class="download-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a></div><div class="download-foot"><a class="btn btn-ghost" href="install.html">Full install instructions</a><span class="download-links"><a class="download-all" data-download-file="checksums" href="https://github.com/Sergey-Bar/Penny/releases/latest">Checksums <bdi dir="ltr">SHA-256</bdi></a><a class="download-all" href="https://github.com/Sergey-Bar/Penny/releases">All releases on GitHub<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg></a></span></div></dialog>
 
+    <script type="module" src="../assets/site-chrome.js?v=4"></script>
     <script type="module" src="../theme.js?v=0.5.0-29"></script>
-    <script type="module" src="../assets/hub-map.js?v=0.5.0-43"></script>
-    <script type="module" src="../site.js?v=1.2.0-2"></script>
-    <script type="module" src="../assets/reveal.js?v=0.5.0-53"></script>
-    <script type="module" src="../assets/life-preview.js?v=14"></script>
-    <script type="module" src="../assets/showcase.js?v=31-poc"></script>
-    <script type="module" src="../assets/hub-live.js?v=0.5.0-44-poc"></script>
-    <script type="module" src="../os-lead.js"></script>
+    <script type="module" src="../site.js?v=1.3.0"></script>
     <script type="module" src="../gh-stats.js?v=7"></script>
     <script type="module" src="../usage-stats.js?v=1"></script>
-    <script type="module" src="../poc-home.js"></script>
+    <script type="module" src="../assets/site-home.js?v=1"></script>
   </body>
 </html>

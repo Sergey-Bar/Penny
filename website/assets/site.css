@@ -1,5 +1,5 @@
 /* The site's shared design layer: every subpage (he and en) loads this one file. It is the premium homepage's system
-   (poc-home.css: tokens, type, top bar, menus, footer, buttons, arrow links) plus page-type layouts for feature pages,
+   (tokens, type, top bar, menus, footer, buttons, arrow links) plus page-type layouts for feature pages,
    guides, comparisons, hubs, help, FAQ, install and the legal pages.
    The pre-premium styles.css still styles the page-specific components (offers, chat, tables); scripts/site/build-pages.mjs bundles it into the
    `legacy` layer of assets/site.bundle.css (the file pages link), so anything here wins over it without a specificity fight, and its colours resolve to the new tokens. */
@@ -14,30 +14,30 @@
 /* ---------- tokens ---------- */
 :root {
   color-scheme: light dark;
-  --canvas: light-dark(#f7f6f3, #0c0b0e);
-  --surface: light-dark(#ffffff, #16151a);
-  --ink: light-dark(#0e0d12, #f3f2f5);
-  --ink-2: light-dark(#57555f, #b4b1bc);
-  --ink-3: light-dark(#6b6974, #908d99);
-  --line: light-dark(rgb(14 13 18 / 10%), rgb(255 255 255 / 10%));
+  --canvas: light-dark(#f4f6f9, #13171c);
+  --surface: light-dark(#ffffff, #1c2128);
+  --ink: light-dark(#191c1f, #eef1f6);
+  --ink-2: light-dark(#3f4650, #bac2ce);
+  --ink-3: light-dark(#555865, #a3abb8);
+  --line: light-dark(#e3e8f0, #2c323b);
   /* Dark brand stays a saturated blue under white text (5.1:1). On dark ground, brand-coloured text and icons use
      --brand-fg, a lighter tint of the same blue: no one blue passes 4.5:1 against both white and the dark canvas. */
-  --brand: light-dark(#1440e6, #3a60f0);
-  --brand-press: light-dark(#0f33bd, #2c52e0);
+  --brand: light-dark(#3562bd, #4a6fc0);
+  --brand-press: light-dark(#2a4f9b, #3f62ae);
   --brand-ink: #ffffff;
-  --brand-fg: light-dark(#1440e6, #8ea8ff);
-  --brand-soft: light-dark(#e7ecff, rgb(127 160 255 / 14%));
+  --brand-fg: light-dark(#3562bd, #9db9ee);
+  --brand-soft: light-dark(#e4ecf8, #263248);
   --ok: light-dark(#12703c, #5fd08f);
   /* Warm gold for the star on hover: 3.5:1 on the light pill, 9:1 on the dark one (a graphic needs 3:1). */
-  --gold: light-dark(#b7791f, #f2c14e);
+  --gold: light-dark(#a97a24, #d8a650);
   --warn: light-dark(#9a4d00, #f0a95a);
-  --alert: light-dark(#b3261e, #ff8a80);
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --r-card: 24px;
+  --alert: light-dark(#9c4431, #f0a48f);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --r-card: 28px;
   --r-pill: 999px;
   /* One elevation recipe: a hairline ring drawn by the shadow (no border), plus an offset soft shadow. */
-  --shadow-1: 0 0 0 1px var(--line), 0 1px 2px light-dark(rgb(14 13 18 / 6%), rgb(0 0 0 / 40%));
-  --shadow-2: 0 0 0 1px var(--line), 0 2px 4px light-dark(rgb(14 13 18 / 5%), rgb(0 0 0 / 30%)), 0 24px 48px -20px light-dark(rgb(20 40 120 / 30%), rgb(0 0 0 / 70%));
+  --shadow-1: 0 0 0 1px var(--line);
+  --shadow-2: 0 0 0 1px var(--line), 0 30px 60px -32px light-dark(rgb(60 84 130 / 45%), rgb(0 0 0 / 70%));
   --wrap: min(1200px, 100% - 48px);
   --nav-h: 64px;
 }
@@ -49,7 +49,7 @@
   --paper: var(--canvas);
   --raised: var(--surface);
   --ink-strong: var(--ink);
-  --line-strong: light-dark(#8a8893, #6e6b78);
+  --line-strong: light-dark(#838b98, #6d7684);
   --accent: var(--brand);
   --accent-hover: var(--brand-press);
   --accent-press: var(--brand-press);
@@ -63,7 +63,7 @@
   --font: "Rubik", system-ui, sans-serif;
   --radius-l: var(--r-card);
   --radius-m: 20px;
-  --lift: 0 1px 2px light-dark(rgb(14 13 18 / 6%), rgb(0 0 0 / 40%));
+  --lift: 0 1px 2px light-dark(rgb(25 28 31 / 6%), rgb(0 0 0 / 40%));
 }
 
 @layer base {
@@ -77,7 +77,7 @@ html {
   font-variant-numeric: tabular-nums;
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--nav-h) + 16px);
-  scrollbar-color: light-dark(#c9c7cf, #3a3842) var(--canvas);
+  scrollbar-color: light-dark(#c5cddb, #3a424e) var(--canvas);
   caret-color: var(--brand);
   -webkit-text-size-adjust: 100%;
 }
@@ -106,8 +106,8 @@ p, li { text-wrap: pretty; }
 
 /* Type scale. :where() keeps it low-specificity so chrome and components can size their own headings. */
 :where(h1, h2, h3, h4) { margin: 0 0 0.5em; color: var(--ink); text-wrap: balance; }
-:where(h1) { font-size: clamp(44px, 6.4vw, 88px); font-weight: 700; line-height: 0.98; letter-spacing: -0.04em; }
-:where(h2) { font-size: clamp(34px, 4vw, 56px); font-weight: 700; line-height: 1.05; letter-spacing: -0.035em; }
+:where(h1) { font-size: clamp(44px, 6.4vw, 88px); font-weight: 600; line-height: 0.98; letter-spacing: -0.04em; }
+:where(h2) { font-size: clamp(34px, 4vw, 56px); font-weight: 600; line-height: 1.05; letter-spacing: -0.035em; }
 :where(h3) { font-size: clamp(19px, 1.6vw, 22px); font-weight: 600; line-height: 1.3; letter-spacing: -0.015em; }
 :where(h4) { font-size: 1rem; font-weight: 600; line-height: 1.4; }
 }
@@ -122,13 +122,13 @@ p, li { text-wrap: pretty; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding-inline: 22px; border: 0; border-radius: var(--r-pill); font-size: 15px; font-weight: 600; line-height: 1.2; text-decoration: none; white-space: nowrap; transition: background-color 160ms var(--ease), box-shadow 160ms var(--ease), transform 120ms var(--ease); }
 .btn:active { transform: scale(0.97); }
 .btn svg { width: 20px; height: 20px; }
-.btn-primary { background: var(--brand); color: var(--brand-ink); box-shadow: 0 1px 2px color-mix(in srgb, var(--brand) 30%, transparent), 0 8px 20px -8px color-mix(in srgb, var(--brand) 60%, transparent); }
+.btn-primary { background: var(--ink); color: var(--canvas); }
 .btn-ghost { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1); }
 .btn-lg { min-height: 56px; padding-inline: 30px; font-size: 17px; }
 @media (max-width: 380px) { .btn { max-width: 100%; height: auto; min-height: 44px; padding-block: 10px; text-align: center; white-space: normal; } }
 @media (hover: hover) {
-  .btn-primary:hover { background: var(--brand-press); }
-  .btn-ghost:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent), 0 1px 2px rgb(14 13 18 / 6%); }
+  .btn-primary:hover { background: color-mix(in srgb, var(--ink) 86%, var(--canvas)); }
+  .btn-ghost:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent), 0 1px 2px rgb(25 28 31 / 6%); }
 }
 
 /* ---------- arrow links ----------
@@ -141,7 +141,7 @@ svg.arw { width: 12px; height: 12px; flex: none; vertical-align: 0; transition: 
 .more > span { padding-bottom: 2px; background: linear-gradient(currentColor, currentColor) no-repeat 100% 100% / 0 1px; transition: background-size 320ms var(--ease); }
 @media (hover: hover) {
   .more:hover > span { background-size: 100% 1px; }
-  :is(.more, .coverage-methods a):hover svg.arw { translate: -2px 0; }
+  .more:hover svg.arw { translate: -2px 0; }
 }
 .more:focus-visible > span { background-size: 100% 1px; }
 @media (prefers-reduced-motion: reduce) { .more > span, svg.arw { transition: none; } }
@@ -158,7 +158,7 @@ footer a { color: var(--ink-2); text-decoration: none; transition: color 160ms v
 :is(.foot-cols, .foot-compare) h2, .foot-col > summary { margin: 0 0 12px; color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.4; letter-spacing: 0; }
 .foot-cols ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .foot-cols a { display: inline-flex; align-items: center; min-height: 34px; }
-/* Columns are accordions only on a phone (poc-home.js folds them there); wider, the heading is just a heading. */
+/* Columns are accordions only on a phone (site-chrome.js folds them there); wider, the heading is just a heading. */
 .foot-col > summary { display: flex; align-items: center; justify-content: space-between; }
 @media (min-width: 641px) { .foot-col > summary { pointer-events: none; } }
 /* The comparisons: one compact row of links. */
@@ -194,7 +194,7 @@ footer a { color: var(--ink-2); text-decoration: none; transition: color 160ms v
 .nav { padding: 0; }
 .nav-bar { padding: 0; border: 0; border-radius: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
 .brand { margin: 0; }
-.nav-links a, .mega > summary, .mega-mini .mega-pop a { border: 0; }
+.nav-links a, .mega > summary { border: 0; }
 .mega-pop { border: 0; }
 .mega-pop strong:not(:first-child) { margin-top: 0; }
 .pref-menu > summary { min-height: 0; border: 0; background: transparent; font-size: inherit; gap: 0; }
@@ -213,13 +213,13 @@ main > section, footer { content-visibility: visible; }
 :lang(ru) .pref-pop .theme button[data-set="system"]::after { content: "Системная"; }
 :lang(ru) .pref-pop .theme button[data-set="light"]::after { content: "Светлая"; }
 :lang(ru) .pref-pop .theme button[data-set="dark"]::after { content: "Тёмная"; }
-@media (hover: hover) { [dir="ltr"] :is(.more, .coverage-methods a):hover svg.arw { translate: 2px 0; } }
+@media (hover: hover) { [dir="ltr"] .more:hover svg.arw { translate: 2px 0; } }
 
 /* ---------- page type: shared page head (feature, guide, hub, comparison, help, FAQ, install, offers) ---------- */
 main { display: block; overflow-x: clip; }
 .page-head { position: relative; isolation: isolate; padding-block: clamp(40px, 6vw, 88px) clamp(32px, 4.5vw, 64px); }
 .page-head::before { inset: 0 0 auto; height: 520px; background: radial-gradient(52% 78% at 50% 0%, color-mix(in srgb, var(--brand) 9%, transparent), transparent 72%); }
-.page-head h1 { max-inline-size: 20ch; margin: 0 0 20px; font-size: clamp(38px, 5.2vw, 68px); font-weight: 700; line-height: 1.04; letter-spacing: -0.01em; } /* as the homepage H1 */
+.page-head h1 { max-inline-size: 20ch; margin: 0 0 20px; font-size: clamp(38px, 5.2vw, 68px); font-weight: 600; line-height: 1.04; letter-spacing: -0.01em; } /* as the homepage H1 */
 .page-head .lead { max-inline-size: 40rem; margin: 0 0 28px; color: var(--ink-2); font-size: clamp(17px, 1.4vw, 20px); line-height: 1.55; }
 .page-head .lead:last-child { margin-bottom: 0; }
 .page-head .cta { gap: 12px; }
@@ -233,7 +233,7 @@ section, .step { padding-block: clamp(56px, 7vw, 104px); }
 .tint { border-block: 1px solid var(--line); background: var(--surface); }
 .wrap { width: var(--wrap); }
 .head { max-width: 46rem; margin-bottom: clamp(28px, 4vw, 48px); }
-.head h2, .spread h2, .narrow h2, #know h2, #faq h2 { margin: 0 0 14px; font-size: clamp(28px, 3.2vw, 40px); font-weight: 700; line-height: 1.08; letter-spacing: -0.03em; }
+.head h2, .spread h2, .narrow h2, #know h2, #faq h2 { margin: 0 0 14px; font-size: clamp(28px, 3.2vw, 40px); font-weight: 600; line-height: 1.08; letter-spacing: -0.03em; }
 .head p, .spread .copy > p, .narrow .copy > p { max-inline-size: min(68ch, 36em); color: var(--ink-2); font-size: clamp(17px, 1.4vw, 20px); line-height: 1.6; }
 .narrow > * { max-width: 68ch; }
 .spread { gap: clamp(32px, 5vw, 72px); }
@@ -250,7 +250,7 @@ section, .step { padding-block: clamp(56px, 7vw, 104px); }
 
 /* Product screenshots: a framed window, lifted, swapping to the dark twin with the theme (assets/site-chrome.js). */
 .shot { border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-2); transition: box-shadow 240ms var(--ease), translate 240ms var(--ease); }
-@media (hover: hover) { a.shot:hover { translate: 0 -2px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 40%, transparent), 0 24px 48px -20px light-dark(rgb(20 40 120 / 34%), rgb(0 0 0 / 70%)); } }
+@media (hover: hover) { a.shot:hover { translate: 0 -2px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 40%, transparent), 0 24px 48px -20px light-dark(rgb(60 84 130 / 45%), rgb(0 0 0 / 70%)); } }
 
 /* ---------- cards: feature grids, hubs, help, related ---------- */
 .feat-grid { gap: 16px; }
@@ -285,14 +285,10 @@ a.feat { display: block; color: var(--ink); text-decoration: none; }
 .faq summary::after { position: absolute; inset-inline-end: 8px; top: 50%; width: 8px; height: 8px; border-width: 0 1.5px 1.5px 0; border-style: solid; border-color: var(--ink-2); translate: 0 -70%; transform: none; rotate: 45deg; transition: rotate 240ms var(--ease), translate 240ms var(--ease); }
 .faq details[open] summary::after { transform: none; rotate: 225deg; translate: 0 -20%; }
 @media (hover: hover) { .faq summary:hover { color: var(--brand-fg); } }
-.faq details p { max-width: 68ch; margin: 0 0 22px; color: var(--ink-2); line-height: 1.65; }
 .faq-topics { gap: 8px; width: var(--wrap); }
 .faq-topics a { min-height: 40px; padding-inline: 16px; border: 0; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--shadow-1); color: var(--ink-2); font-size: 15px; font-weight: 500; }
 .faq-topics a:hover { border: 0; color: var(--ink); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent); }
-.faq-topic { padding-block: clamp(28px, 4vw, 48px); border-top: 1px solid var(--line); }
-.faq-topic-title h2 { font-size: clamp(22px, 2.2vw, 28px); font-weight: 700; letter-spacing: -0.02em; }
-.faq-topic-title span { display: inline-grid; place-items: center; min-width: 36px; height: 24px; border-radius: var(--r-pill); background: var(--brand-soft); color: var(--brand-fg); font-size: 13px; font-weight: 600; }
-@media (max-width: 760px) { .faq-topic-wrap { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+.faq details p { max-width: 68ch; margin: 0 0 22px; color: var(--ink-2); line-height: 1.65; }
 
 /* ---------- comparisons: refined tables, a sticky head row, a scroll hint on phones ---------- */
 .compare { border: 0; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); }
@@ -327,7 +323,7 @@ a.feat { display: block; color: var(--ink); text-decoration: none; }
 .tabs { border: 0; background: var(--surface); box-shadow: var(--shadow-1); }
 .tabs [role="tab"][aria-selected="true"] { background: var(--ink); color: var(--canvas); }
 .install .panel { padding: clamp(24px, 3.5vw, 40px); border: 0; border-radius: var(--r-card); box-shadow: var(--shadow-1); }
-.install .panel h3 { font-size: clamp(22px, 2.2vw, 28px); font-weight: 700; letter-spacing: -0.02em; }
+.install .panel h3 { font-size: clamp(22px, 2.2vw, 28px); font-weight: 600; letter-spacing: -0.02em; }
 .install .panel h4 { margin: 28px 0 6px; font-size: 16px; font-weight: 600; }
 .install ol { gap: 12px; line-height: 1.6; }
 @media (max-width: 760px) { .install { grid-template-columns: minmax(0, 1fr); } .install .tabs { flex-direction: row; flex-wrap: wrap; border-radius: 20px; } }
@@ -342,9 +338,9 @@ main:has(.crumbs a[href="guides.html"]) .step:not(.step-cards) h2 { font-size: c
 
 /* ---------- legal pages: comfortable reading ---------- */
 .legal { max-width: min(68ch, 38em); padding-block: clamp(40px, 6vw, 88px); line-height: 1.7; }
-.legal h1 { margin: 0 0 12px; font-size: clamp(38px, 5.2vw, 68px); font-weight: 700; line-height: 1.04; letter-spacing: -0.01em; } /* the page-head H1 */
+.legal h1 { margin: 0 0 12px; font-size: clamp(38px, 5.2vw, 68px); font-weight: 600; line-height: 1.04; letter-spacing: -0.01em; } /* the page-head H1 */
 .legal h1 + p { color: var(--ink-3); font-size: 15px; }
-.legal h2 { margin: 44px 0 10px; font-size: clamp(20px, 2vw, 24px); font-weight: 700; letter-spacing: -0.02em; }
+.legal h2 { margin: 44px 0 10px; font-size: clamp(20px, 2vw, 24px); font-weight: 600; letter-spacing: -0.02em; }
 .legal p, .legal li { color: var(--ink-2); }
 .legal a { color: var(--brand-fg); }
 
@@ -360,7 +356,7 @@ main:has(.crumbs a[href="guides.html"]) .step:not(.step-cards) h2 { font-size: c
 /* Scrolling tables hold their own visually hidden labels: unpositioned, those would stretch the page sideways. */
 :is(.compare, .runs, td) { position: relative; }
 
-/* ---------- the download sheet (from poc-home.css; site.js opens it and puts this machine first) ---------- */
+/* ---------- the download sheet (site.js opens it and puts this machine first) ---------- */
 /* ---------- dialogs ---------- */
 dialog { max-width: calc(100% - 24px); max-height: min(86dvh, 900px); padding: 0; border: 0; border-radius: var(--r-card); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-2); overscroll-behavior: contain; }
 dialog::backdrop { background: rgb(10 9 13 / 44%); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
@@ -368,12 +364,12 @@ dialog[open] { animation: dialog-in 320ms var(--ease); }
 dialog[open]::backdrop { animation: fade-in 320ms var(--ease); }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } }
 @keyframes fade-in { from { opacity: 0; } }
-dialog :where(h2) { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; }
+dialog :where(h2) { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; }
 dialog form { margin: 0; }
 .tests-close { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0 0 2px; border: 0; border-radius: var(--r-pill); background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink-2); font-size: 24px; font-weight: 400; line-height: 1; transition: background-color 160ms var(--ease), color 160ms var(--ease); }
 @media (hover: hover) { .tests-close:hover { background: color-mix(in srgb, var(--ink) 11%, transparent); color: var(--ink); } }
 
-/* Download: an install sheet. site.js puts this machine's rows first and names its system (data-os); poc-home.js turns
+/* Download: an install sheet. site.js puts this machine's rows first and names its system (data-os), and turns
    the first into the large card (version, arch, size once GitHub answers) and the rest into a quiet list under a label.
    With no system detected (phones, tablets) every row is the quiet kind. The title takes focus on open (autofocus,
    tabindex -1), so no ring lands on the close button; Tab reaches it next. */
@@ -408,7 +404,7 @@ dialog form { margin: 0; }
 .download-option.is-recommended :is(.download-ext, .download-go, small) { display: none; }
 .download-rec { color: var(--brand-fg); font-size: 13px; font-weight: 600; letter-spacing: 0.01em; }
 .download-meta { justify-self: start; color: var(--ink-3); font: 500 12.5px/1.5 ui-monospace, "SF Mono", Consolas, monospace; }
-.download-cta { grid-area: cta; display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: var(--r-pill); background: var(--brand); color: var(--brand-ink); font-size: 16px; font-weight: 600; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--brand-ink) 14%, transparent); transition: background-color 160ms var(--ease), transform 120ms var(--ease); }
+.download-cta { grid-area: cta; display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: var(--r-pill); background: var(--ink); color: var(--canvas); font-size: 16px; font-weight: 600; transition: background-color 160ms var(--ease), transform 120ms var(--ease); }
 .download-option.is-recommended:active .download-cta { transform: scale(0.985); }
 .download-others { margin: 10px 12px 2px; color: var(--ink-3); font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
 .download-option:not(.is-recommended) { position: relative; }
@@ -418,7 +414,7 @@ dialog form { margin: 0; }
   .download-option:not(.is-recommended):hover::before, .download-option:not(.is-recommended):hover + .download-option::before { opacity: 0; }
   .download-option:hover .download-go { color: var(--brand-fg); translate: 0 2px; }
   .download-option[data-os="linux"]:hover .download-go { translate: -2px 0; }
-  .download-option.is-recommended:hover .download-cta { background: var(--brand-press); }
+  .download-option.is-recommended:hover .download-cta { background: color-mix(in srgb, var(--ink) 86%, var(--canvas)); }
   .download-close:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
 }
 /* The foot is three quiet links in one line: the guide, the checksums, every release. */
@@ -475,7 +471,7 @@ dialog form { margin: 0; }
 .end-cta:not(:first-child) { margin-top: clamp(40px, 5vw, 64px); }
 .tint .end-cta { background: var(--canvas); }
 .end-cta > div:first-child { flex: 1 1 22rem; }
-.end-cta h2 { margin: 0 0 8px; color: var(--ink); font-size: clamp(24px, 2.6vw, 32px); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
+.end-cta h2 { margin: 0 0 8px; color: var(--ink); font-size: clamp(24px, 2.6vw, 32px); font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; }
 .end-cta p { max-width: 52ch; margin: 0; color: var(--ink-2); font-size: clamp(16px, 1.3vw, 18px); line-height: 1.6; }
 .end-cta .cta { display: flex; flex-wrap: wrap; gap: 12px; }
 @media (max-width: 640px) { .end-cta .cta, .end-cta .btn { width: 100%; } }
@@ -495,7 +491,7 @@ dialog form { margin: 0; }
 .fq { padding-block: clamp(40px, 6vw, 88px); }
 .fq-grid { display: grid; grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.6fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
 .fq-side { position: sticky; inset-block-start: 96px; }
-.fq-side h1 { margin: 0 0 14px; font-size: clamp(34px, 4vw, 56px); font-weight: 750; line-height: 1.04; letter-spacing: -0.035em; }
+.fq-side h1 { margin: 0 0 14px; font-size: clamp(34px, 4vw, 56px); font-weight: 600; line-height: 1.04; letter-spacing: -0.035em; }
 .fq-side .lead { margin: 0 0 26px; color: var(--ink-2); }
 .fq-help { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .fq-help-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease); }
@@ -512,7 +508,7 @@ dialog form { margin: 0; }
 .fq-topics a { display: inline-flex; align-items: center; min-height: 36px; padding-inline: 14px; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--shadow-1); color: var(--ink-2); font-size: 14px; text-decoration: none; }
 .fq-topics a:hover { color: var(--ink); }
 .fq-group { padding-block-start: 28px; scroll-margin-block-start: 96px; }
-.fq-group h2 { margin: 0 0 12px; font-size: clamp(20px, 2vw, 24px); font-weight: 700; letter-spacing: -0.02em; }
+.fq-group h2 { margin: 0 0 12px; font-size: clamp(20px, 2vw, 24px); font-weight: 600; letter-spacing: -0.02em; }
 .fq-list { padding-inline: clamp(16px, 2.4vw, 24px); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
 .fq-item + .fq-item { border-top: 1px solid var(--line); }
 .fq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding-block: 14px; cursor: pointer; list-style: none; font-size: 17px; font-weight: 600; line-height: 1.4; }

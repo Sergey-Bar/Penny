@@ -1,4 +1,4 @@
-/* The site shell, one source for every page (the homepage links it after poc-home.css; build-pages.mjs bundles it for
+/* The site shell, one source for every page (build-pages.mjs bundles it for
    the rest): the top bar, the accessibility menu and back to top. */
 
 /* ---------- nav ----------
@@ -17,7 +17,7 @@
 @media (prefers-reduced-transparency: reduce) { .nav { background: var(--canvas); backdrop-filter: none; -webkit-backdrop-filter: none; } }
 .nav-bar { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px; min-height: var(--nav-h); }
 .nav-bar > .brand { justify-self: start; }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-size: 20px; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-size: 20px; font-weight: 600; letter-spacing: -0.02em; text-decoration: none; }
 .brand-mark { display: inline-grid; grid-auto-flow: column; place-content: center; gap: 3.5px; width: 28px; height: 28px; border-radius: 8px; background: var(--ink); }
 .brand-mark span { width: 4px; height: 11px; border-radius: 2px; background: var(--canvas); }
 /* The top bar's mark is alive: its eyes blink every ~5-6s (one double blink per 17s cycle) and glance toward the inline end
@@ -60,12 +60,7 @@ html.motion-off .nav .brand-mark span { animation: none !important; }
 @media (hover: hover) { .feat-index a:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); } }
 .nav-links .mega-all { display: flex; justify-content: center; padding: 16px; border-top: 1px solid var(--line); color: var(--brand-fg); font-size: 15px; font-weight: 600; }
 
-/* Guides: a small menu under its own label. */
-.mega-mini { position: relative; }
-.mega-mini .mega-pop { inset-inline: 0 auto; inset-block-start: calc(100% + 8px); width: 240px; padding: 8px; }
-.mega-mini .mega-pop ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.mega-mini .mega-pop a { display: flex; align-items: center; min-height: 42px; padding-inline: 12px; border-radius: 12px; color: var(--ink); font-size: 15px; font-weight: 500; text-decoration: none; }
-@media (hover: hover) { .mega-mini .mega-pop a:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); } }
+
 
 /* Language and appearance: two quiet icon buttons, each opening a small list. The words stay for assistive tech. */
 .pref-menu { position: relative; }
@@ -127,8 +122,8 @@ html:not(.js) :is(.pref-menu:has(.theme), .menu-pref-theme) { display: none; }
   .mobile-menu .menu-feat .feat-index a { min-height: 44px; padding: 4px 10px; font-size: 15px; font-weight: 500; letter-spacing: normal; }
   .menu-feat .feat-index a svg { padding: 6px; }
   .mobile-menu .menu-main .menu-feat-all { display: flex; align-items: center; min-height: 44px; margin: 2px 4px 6px; padding-inline: 10px; border-radius: 12px; color: var(--brand-fg); font-size: 15px; font-weight: 600; letter-spacing: normal; text-decoration: none; }
-  .mobile-menu .menu-download { display: flex; align-items: center; justify-content: center; min-height: 48px; margin: 6px 4px 0; border-radius: var(--r-pill); background: var(--brand); color: var(--brand-ink); font-size: 16px; font-weight: 600; text-decoration: none; }
-  .mobile-menu .menu-download:active { background: var(--brand-press); }
+  .mobile-menu .menu-download { display: flex; align-items: center; justify-content: center; min-height: 48px; margin: 6px 4px 0; border-radius: var(--r-pill); background: var(--ink); color: var(--canvas); font-size: 16px; font-weight: 600; text-decoration: none; }
+  .mobile-menu .menu-download:active { background: color-mix(in srgb, var(--ink) 86%, var(--canvas)); }
   .mobile-menu .menu-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 6px 4px 0; padding-top: 10px; border-top: 1px solid var(--line); }
   .mobile-menu .menu-more a { display: flex; align-items: center; min-height: 44px; padding-inline: 10px; border-radius: 12px; color: var(--ink-2); font-size: 15px; font-weight: 500; text-decoration: none; }
   .mobile-menu a:active { background: color-mix(in srgb, var(--ink) 6%, transparent); }
@@ -166,7 +161,7 @@ html { scroll-padding-block-end: calc(var(--float-inset) + var(--float-size) + 8
 /* The accessibility menu: a non-modal card under the bar, at the side of its button. */
 .a11y-panel { position: fixed; z-index: 70; inset-block: calc(var(--nav-h) + 4px) auto; inset-inline: auto var(--float-inset); transform-origin: top; width: min(360px, 100vw - 24px); max-height: calc(100dvh - var(--nav-h) - 16px); padding: 18px 18px 16px; overflow-y: auto; overscroll-behavior: contain; border-radius: 20px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-2); font-size: 15px; line-height: 1.45; animation: pop-in 260ms var(--ease); transform-origin: bottom; }
 .a11y-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-.a11y-panel-head h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+.a11y-panel-head h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
 .a11y-close { display: grid; place-items: center; width: 36px; height: 36px; padding: 0 0 2px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ink-3); font-size: 22px; line-height: 1; }
 @media (hover: hover) { .a11y-close:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); } }
 .a11y-group { min-width: 0; margin: 0 0 14px; padding: 0; border: 0; }
@@ -200,3 +195,22 @@ html { scroll-padding-block-end: calc(var(--float-inset) + var(--float-size) + 8
   .a11y-panel { inset-inline: 12px; width: auto; }
   footer { padding-block-end: calc(40px + 44px + env(safe-area-inset-bottom)); }
 }
+
+/* ---------- accessibility menu modes (site.js classes on <html>) ---------- */
+/* Text size: the whole page scales, as browser zoom does, so px-set type grows too. */
+:root[class*="a11y-text-"] { font-size: 100% !important; }
+:root[class*="a11y-text-"] body { zoom: var(--a11y-scale, 1); }
+/* High contrast: every token, in every chapter, resolves to a plain high-contrast pair. */
+:root.a11y-hc-light, :root.a11y-hc-light * { color-scheme: light !important; --canvas: #fff !important; --surface: #fff !important; --ink: #000 !important; --ink-2: #1f1f1f !important; --ink-3: #333 !important; --line: #555 !important; --brand: #0036a8 !important; --brand-press: #002a85 !important; --brand-ink: #fff !important; --brand-soft: #e5edff !important; --shadow-1: 0 0 0 1px #555 !important; --shadow-2: 0 0 0 2px #000 !important; }
+:root.a11y-hc-dark, :root.a11y-hc-dark * { color-scheme: dark !important; --canvas: #000 !important; --surface: #000 !important; --ink: #fff !important; --ink-2: #eee !important; --ink-3: #ccc !important; --line: #aaa !important; --brand: #9ccaff !important; --brand-press: #c4e0ff !important; --brand-ink: #000 !important; --brand-soft: #102040 !important; --shadow-1: 0 0 0 1px #aaa !important; --shadow-2: 0 0 0 2px #fff !important; }
+:root.a11y-hc a:not(.btn, .menu-download, .brand) { text-decoration: underline !important; text-underline-offset: 0.18em; }
+:root.a11y-spacing body :where(*:not(svg, svg *)) { line-height: 1.6 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
+:root.a11y-spacing body :is(p, li) + :is(p, li) { margin-block-start: 0.75em; }
+:root.a11y-font, :root.a11y-font body, :root.a11y-font body * { font-family: Arial, "Arial Hebrew", sans-serif !important; }
+:root.a11y-links a[href] { text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: 3px !important; outline: 2px dashed currentColor; outline-offset: 2px; }
+:root.a11y-headings :is(h1, h2, h3, h4, h5, h6, [role="heading"]) { outline: 2px solid var(--brand); outline-offset: 3px; background: color-mix(in srgb, var(--brand) 10%, transparent); }
+:root.a11y-cursor, :root.a11y-cursor * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l15 11.5-6.6.6 3.9 7.4-3 1.6-3.9-7.5L4 20z' fill='%23000' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E") 6 3, auto !important; }
+:root.a11y-focus :focus-visible { outline: 3px solid #000 !important; outline-offset: 2px !important; box-shadow: 0 0 0 2px #fff, 0 0 0 8px #ffe14d !important; }
+:root.a11y-no-images :is(img, picture, video, canvas, [data-decorative]) { visibility: hidden !important; }
+:root.a11y-guide .a11y-reading-guide { display: block; }
+:root.a11y-no-motion *, :root.a11y-no-motion *::before, :root.a11y-no-motion *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }

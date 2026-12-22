@@ -87,7 +87,7 @@ for (const width of [375, 1440]) {
       await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
     ).toBeLessThanOrEqual(0);
     // The banks slide in from the sides, and the budget bars fill inside their tracks.
-    const INTENTIONAL = ".sr, .tiles *, .p-left i";
+    const INTENTIONAL = ".sr, .stage h1 *, .tiles *, .p-left i";
     const out = await page.evaluate(
       (skip) =>
         [...document.querySelectorAll("main *, footer *")]
