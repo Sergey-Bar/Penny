@@ -35,6 +35,7 @@ export interface RawTransaction {
   identifier?: string | number;
   installmentNumber?: number;
   installmentTotal?: number;
+  excluded?: boolean;
 }
 
 export interface InsertResult {

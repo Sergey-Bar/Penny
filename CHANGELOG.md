@@ -2,6 +2,21 @@
 
 All notable changes to Penny. Versions follow [Semantic Versioning](https://semver.org/); dates are Israel time.
 
+## [4.0.0-rc.2] - 2026-12-22
+
+**Trust fixes from the 2026-12 premium finance plan (rc.2).**
+
+- MCP is described truthfully everywhere: read-only by default, five opt-in draft tools (`penny_set_category`, `penny_add_transaction`, `penny_create_rule`, `penny_add_note`, `penny_add_tag`), approval in the Inbox, audit and no delete, money movement, settings change or credential access. `docs/mcp.md`, both READMEs, feature, doc, guide and FAQ pages and the MCP server instructions agree; `npm run check:mcp-parity` guards the tool names, docs, settings copy and built pages.
+- MCP drafts run on PostgreSQL in the v3 runtime: `GET/POST /api/v3/mcp/drafts` and `GET/PATCH /api/v3/mcp/drafts/[id]` use the existing `mcp_drafts` table with RLS (viewer reads, admin/editor writes), and the legacy `/api/mcp/drafts` path delegates to PostgreSQL when `PENNY_V3=1` so no draft write touches SQLite there. Tests cover flag-off refusal, approval-once, audit rows, every draft tool and workspace isolation.
+- RiseUp is an official read-only adapter (`src/server/riseup/`): PAT bearer (`riseup_pat_`), `budget:read`, 30-day tokens, 60/min and 1000/day, `cashflowMonth` backfill capped at 12 months, direction from `isIncome`, `riseup:<transactionId>` identifiers, an unassigned bucket for a missing `accountNumberHash`, installment and excluded flags, sanitized free text, and an explicit deny list for `get_riseup_context` and `send_riseup_feedback`. Registry, bank providers, connections/open-banking docs and the re-dated compare pages (22 December 2026) now say so; `npm run check:provider-contracts` blocks the old "no personal API" claim.
+- Import reads JSON arrays of transactions (and `{transactions:[...]}`) and ships a bank-scraper CSV/JSON preset (`scraper-csv`, no competitor name in product copy); ISO timestamps map to their day. Browser scrapers map `NO_PROXY` to Chromium's `--proxy-bypass-list` and pass `ALL_PROXY` to the isolated child.
+- Navigation keeps one model: the page wheel and the duplicate analytics card are removed; the sidebar, mobile dock, section tabs and command palette remain. `npm run check:nav` guards it.
+- Navigation now has Home and five content areas (Money, Plan, Wealth, Household, Insights), with a Home / Money / + / Plan / More mobile dock and en/he/ru labels; `tests/navigation-routes.test.ts` pins the six areas.
+- The v3 Today home has one safe-to-spend hero with a "why?" breakdown (balance, remaining budget, goals, buffer, days left) and three cards: what's ahead, what changed vs last month, and what needs a decision from Inbox documents and transactions to review; `countTransactionsNeedingReview` and the breakdown are unit-tested.
+- Web Push now honours workspace quiet hours (the explicit test send bypasses them), and a prompt-injection corpus test covers RiseUp notes, the AI planner and the five-tool MCP contract.
+- New gates wired into `qa:all` and CI: `check:nav`, `check:mcp-parity`, `check:provider-contracts`, `check:money-paths`, `check:family-isolation`, `check:backup-restore`, `check:localization`. `docs/roadmap/GAP-REGISTER.md` records the verified state of BUG-01..23.
+- `docs/install.md` explains how to check `SHA256SUMS.txt` and the unsigned-installer limits; both READMEs link to it.
+
 ## [4.0.0-rc.1] - 2026-12-21
 
 **Release candidate for v4 GA — not market GA yet.**

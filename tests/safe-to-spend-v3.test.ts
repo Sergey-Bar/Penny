@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { safeToSpendForToday } from "@/lib/safe-to-spend-v3";
 
+const zeroes = {
+  available: 0,
+  perDay: 0,
+  overspent: false,
+  balance: 0,
+  committed: 0,
+  goals: 0,
+  buffer: 0,
+  daysRemaining: 0,
+  daysInMonth: 0,
+};
+
 describe("Today's safe-to-spend view", () => {
   it("subtracts remaining budget and goal commitments and spreads over the days left", () => {
     const view = safeToSpendForToday(
@@ -15,6 +27,14 @@ describe("Today's safe-to-spend view", () => {
     expect(view.overspent).toBe(false);
     expect(view.available).toBe(5500.5);
     expect(view.perDay).toBe(500.04);
+    expect(view).toMatchObject({
+      balance: 11500.5,
+      committed: 3000,
+      goals: 3000,
+      buffer: 0,
+      daysRemaining: 11,
+      daysInMonth: 31,
+    });
   });
 
   it("flags overspend and returns zero spendable", () => {
@@ -30,6 +50,7 @@ describe("Today's safe-to-spend view", () => {
     expect(view.overspent).toBe(true);
     expect(view.available).toBe(0);
     expect(view.perDay).toBe(0);
+    expect(view).toMatchObject({ balance: 1000, committed: 2500, goals: 5000, daysRemaining: 31 });
   });
 
   it("tolerates malformed numbers and dates", () => {
@@ -43,7 +64,7 @@ describe("Today's safe-to-spend view", () => {
         },
         "bad-date",
       ),
-    ).toEqual({ available: 0, perDay: 0, overspent: false });
+    ).toEqual(zeroes);
     expect(
       safeToSpendForToday(
         {
@@ -54,6 +75,6 @@ describe("Today's safe-to-spend view", () => {
         },
         "2026-12-01",
       ),
-    ).toEqual({ available: 0, perDay: 0, overspent: false });
+    ).toEqual({ ...zeroes, daysRemaining: 31, daysInMonth: 31 });
   });
 });

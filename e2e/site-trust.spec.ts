@@ -408,12 +408,15 @@ test("What's new switches versions, deep-links by hash and supports the keyboard
   page,
 }) => {
   await page.goto("/whats-new.html");
-  await expect(page.locator('[id="v-4.0.0-rc.1"]')).toBeVisible();
+  const latestId = await page.locator("[data-wn-release]").first().getAttribute("id");
+  expect(latestId).toMatch(/^v-/);
+  const latest = latestId!.slice(2);
+  await expect(page.locator(`[id="v-${latest}"]`)).toBeVisible();
   await expect(page.locator('[id="v-3.0.5"]')).toBeHidden();
 
   await page.locator('[id="wn-tab-3.0.5"]').click();
   await expect(page.locator('[id="v-3.0.5"]')).toBeVisible();
-  await expect(page.locator('[id="v-4.0.0-rc.1"]')).toBeHidden();
+  await expect(page.locator(`[id="v-${latest}"]`)).toBeHidden();
   await expect(page).toHaveURL(/#v-3\.0\.5$/);
   await expect(page.locator('[id="wn-title-3.0.5"]')).toBeFocused();
   await expect(page.locator('[id="wn-tab-3.0.5"]')).toHaveAttribute("aria-selected", "true");
@@ -421,15 +424,15 @@ test("What's new switches versions, deep-links by hash and supports the keyboard
 
   await page.locator('[id="wn-tab-3.0.5"]').focus();
   await page.keyboard.press("Home");
-  await expect(page.locator('[id="v-4.0.0-rc.1"]')).toBeVisible();
-  await expect(page.locator('[id="wn-tab-4.0.0-rc.1"]')).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator(`[id="v-${latest}"]`)).toBeVisible();
+  await expect(page.locator(`[id="wn-tab-${latest}"]`)).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("End");
   await expect(page.locator('[id="v-0.1.0"]')).toBeVisible();
 
   await page.goto("about:blank");
   await page.goto("/whats-new.html#v-0.2.0");
   await expect(page.locator('[id="v-0.2.0"]')).toBeVisible();
-  await expect(page.locator('[id="v-4.0.0-rc.1"]')).toBeHidden();
+  await expect(page.locator(`[id="v-${latest}"]`)).toBeHidden();
 });
 
 test("calculators and releases stay readable without JavaScript", async ({ browser }) => {
@@ -440,7 +443,9 @@ test("calculators and releases stay readable without JavaScript", async ({ brows
   await expect(page.locator("[data-calc-panel]:visible")).toHaveCount(36);
   await expect(page.locator("[data-calc-home]")).toBeVisible();
   await page.goto(`${origin}/whats-new.html`);
-  await expect(page.locator("[data-wn-release]:visible")).toHaveCount(32);
+  const releases = await page.locator("[data-wn-release]").count();
+  expect(releases).toBeGreaterThanOrEqual(33);
+  await expect(page.locator("[data-wn-release]:visible")).toHaveCount(releases);
   await expect(page.locator(".wn-side")).toBeHidden();
   await context.close();
 });

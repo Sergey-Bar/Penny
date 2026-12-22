@@ -12,7 +12,7 @@ Back to the [README](../README.en.md) ([בעברית](../README.md)). The docs a
 | [importing.md](importing.md)               | Bringing in Excel and CSV files from your bank                                       |
 | [pension-report.md](pension-report.md)     | The pension report                                                                   |
 | [property-data.md](property-data.md)       | Property data                                                                        |
-| [mcp.md](mcp.md)                           | Connecting an AI agent through the read-only MCP server                              |
+| [mcp.md](mcp.md)                           | Connecting an AI agent: reads by default, approved drafts opt-in                    |
 | [remote-access.md](remote-access.md)       | Reaching Penny from outside your home network (Tailscale Serve or Cloudflare Access) |
 | [self-host-remote.md](self-host-remote.md) | Always-on Linux host, LUKS, Tailscale Serve, backups and restore drills              |
 | [security.md](security.md)                 | What is stored, what leaves the machine, and how it is protected                     |

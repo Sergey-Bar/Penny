@@ -55,16 +55,17 @@ test.describe("security", () => {
 });
 
 test.describe("navigation", () => {
-  test("the sidebar reaches the calculators hub through Insights", async ({ page, isMobile }) => {
+  test("the /more index keeps the calculators hub reachable from any content area", async ({
+    page,
+    isMobile,
+  }) => {
     test.skip(isMobile, "the phone layout uses the bottom dock");
-    // Insights is one hub; its pages share a menu card. The sidebar route list itself is covered
-    // by the navigation-routes test, so this test focuses on the in-page card.
+    // The old in-page analytics card was removed so there is one navigation model; calculators
+    // are an extra page reachable from /more, the command palette and search.
     await page.goto("/overview");
     await expect(page).toHaveURL(/\/overview$/);
-    await page
-      .getByRole("navigation", { name: "תובנות" })
-      .getByRole("link", { name: /^מחשבונים/ })
-      .click();
+    await page.goto("/more");
+    await page.getByRole("link", { name: "מחשבונים", exact: true }).first().click();
     await expect(page).toHaveURL(/\/calculators$/);
     await expect(page.getByRole("link", { name: /משכנתא/ })).toBeVisible();
   });

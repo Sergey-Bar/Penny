@@ -23,6 +23,7 @@ export type BankProvider =
   | "wise"
   | "financy"
   | "moneytor"
+  | "riseup"
   | "shavve"
   | "paypal"
   | "ibkr"

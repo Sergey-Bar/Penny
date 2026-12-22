@@ -5,7 +5,14 @@
     <link>https://sergey-bar.github.io/Penny/en/whats-new.html</link>
     <description>Every Penny release, newest first, with what changed in plain language. The full technical changelog lives on GitHub.</description>
     <language>en</language>
-    <lastBuildDate>Mon, 21 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>What's new: Penny 4.0.0-rc.2</title>
+      <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-4.0.0-rc.2</link>
+      <guid isPermaLink="false">penny-4.0.0-rc.2-en</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Trust fixes: truthful MCP, RiseUp's official API, JSON import and one navigation.</description>
+    </item>
     <item>
       <title>What's new: Penny 4.0.0-rc.1</title>
       <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-4.0.0-rc.1</link>
@@ -208,13 +215,6 @@
       <guid isPermaLink="false">penny-0.3.0-en</guid>
       <pubDate>Sun, 22 Nov 2026 00:00:00 GMT</pubDate>
       <description>Three migrations: PDF and image statements, remembered column mappings, quick add from the phone and a cleanup screen.</description>
-    </item>
-    <item>
-      <title>What's new: Penny 0.2.1</title>
-      <link>https://sergey-bar.github.io/Penny/en/whats-new.html#v-0.2.1</link>
-      <guid isPermaLink="false">penny-0.2.1-en</guid>
-      <pubDate>Sun, 22 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Security, privacy and install fixes: desktop links, signed updates, workspace isolation and permissions.</description>
     </item>
   </channel>
 </rss>

@@ -11,6 +11,7 @@ import type { ScrapeResult, ScrapedSecurity } from "./types";
 import { toScrapeResult, type RawScrapeResult } from "./result";
 import { scrapeHapoalimSecurities } from "./hapoalim-securities";
 import { needsSiteIsolationDisabled, usesScraperFork } from "./select";
+import { chromiumProxyArgs } from "./proxy";
 import { preparePage } from "./user-agent";
 import { SYNC_ERRORS } from "@/lib/sync-errors";
 import { redact, redactKnownSecrets } from "@/server/lib/redact";
@@ -145,8 +146,7 @@ async function runScrape(
     chromiumArgs.push("--no-sandbox");
   }
   // Egress allowlist (docker-compose.egress.yml): the browser reaches the internet only through the proxy.
-  const proxy = process.env.HTTPS_PROXY ?? process.env.https_proxy;
-  if (proxy) chromiumArgs.push(`--proxy-server=${proxy}`);
+  chromiumArgs.push(...chromiumProxyArgs());
 
   const forkCompany = !usesScraperFork(provider)
     ? null

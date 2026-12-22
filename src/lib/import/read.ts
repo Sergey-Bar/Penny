@@ -134,6 +134,53 @@ function rowCount(sheets: ReadSheet[]): number {
 }
 
 /**
+ * Convert an array of JSON objects (a scraper or app export) into table rows. The union of keys
+ * becomes the header; scalar values become text; `installments: {number,total}` becomes the two
+ * columns the mapping panel understands. Returns null when the JSON is not an array of objects.
+ */
+export function jsonRecordsToRows(value: unknown): string[][] | null {
+  let records: unknown = value;
+  if (records && typeof records === "object" && !Array.isArray(records)) {
+    const container = records as { transactions?: unknown };
+    if (Array.isArray(container.transactions)) records = container.transactions;
+  }
+  if (!Array.isArray(records) || records.length === 0) return null;
+  if (!records.every((row) => row && typeof row === "object" && !Array.isArray(row))) return null;
+  const headers: string[] = [];
+  const seen = new Set<string>();
+  const addHeader = (name: string) => {
+    if (seen.has(name) || headers.length >= 200) return;
+    seen.add(name);
+    headers.push(name);
+  };
+  const cells: Record<string, string>[] = [];
+  for (const record of records as Record<string, unknown>[]) {
+    const out: Record<string, string> = {};
+    for (const [key, raw] of Object.entries(record)) {
+      if (key === "installments" && raw && typeof raw === "object" && !Array.isArray(raw)) {
+        const installment = raw as { number?: unknown; total?: unknown };
+        if (
+          Number.isFinite(Number(installment.number)) &&
+          Number.isFinite(Number(installment.total))
+        ) {
+          addHeader("Installment Number");
+          addHeader("Installments");
+          out["Installment Number"] = String(installment.number);
+          out["Installments"] = String(installment.total);
+          continue;
+        }
+      }
+      addHeader(key);
+      if (raw === null || raw === undefined) out[key] = "";
+      else if (typeof raw === "object") out[key] = JSON.stringify(raw);
+      else out[key] = String(raw);
+    }
+    cells.push(out);
+  }
+  return [headers, ...cells.map((row) => headers.map((header) => row[header] ?? ""))];
+}
+
+/**
  * File bytes -> sheets of text rows. The browser runs this in a Worker; the server runs the same
  * function for pending folder files. No network, no AI, and a clear error code for formats that
  * need a conversion step (BIFF .xls, scanned PDF).
@@ -224,6 +271,24 @@ export async function readImportSource(input: {
         encoding,
         warnings,
       };
+    }
+  }
+
+  const trimmed = text.trim();
+  if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
+    try {
+      const rows = jsonRecordsToRows(JSON.parse(trimmed));
+      if (rows && rows.length > 1) {
+        return {
+          format: "csv",
+          sheets: [{ name: input.name, hidden: false, rows }],
+          date1904: false,
+          encoding,
+          warnings,
+        };
+      }
+    } catch {
+      // Not JSON after all; fall through to the CSV reader.
     }
   }
 

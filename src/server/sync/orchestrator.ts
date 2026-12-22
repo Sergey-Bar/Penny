@@ -34,6 +34,7 @@ import { connectPayPal } from "@/server/paypal/sync";
 import { connectIbkr } from "@/server/ibkr/sync";
 import { connectCrypto } from "@/server/crypto/sync";
 import { connectShavve } from "@/server/shavve/sync";
+import { connectRiseUp } from "@/server/riseup/sync";
 import { scrapeOneZeroFirstTime, scrapeOneZeroWithToken } from "@/server/scrapers/one-zero";
 import { createAIProvider } from "@/server/ai/factory";
 import { ensureOllamaRunning } from "@/server/ai/ollama-manager";
@@ -219,6 +220,9 @@ export async function runScrapeForProvider(args: RunScrapeArgs): Promise<ScrapeR
   }
   if (provider === "shavve") {
     return connectShavve(workspaceId, credentials, startDate);
+  }
+  if (provider === "riseup") {
+    return connectRiseUp(workspaceId, credentials, startDate);
   }
 
   if (manualTwoFactor) {

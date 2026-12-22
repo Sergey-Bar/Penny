@@ -18,6 +18,7 @@ const fake = vi.hoisted(() => ({
   oneZeroToken: null as null | Scrape,
   openBanking: null as null | Scrape,
   wise: null as null | Scrape,
+  riseup: null as null | Scrape,
   calls: [] as { fn: string; args: unknown[] }[],
   ai: null as null | AIProvider | "throw",
   ollama: { ok: true } as { ok: boolean; error?: string },
@@ -64,6 +65,9 @@ vi.mock("@/server/open-banking/client", () => ({
 }));
 vi.mock("@/server/wise/client", () => ({
   connectWise: (...a: unknown[]) => call("wise", fake.wise)(...a),
+}));
+vi.mock("@/server/riseup/sync", () => ({
+  connectRiseUp: (...a: unknown[]) => call("riseup", fake.riseup)(...a),
 }));
 vi.mock("@/server/ai/factory", () => ({
   createAIProvider: () => {
@@ -122,7 +126,13 @@ beforeAll(async () => {
 beforeEach(() => {
   db.prepare("DELETE FROM bank_credentials").run();
   db.prepare("DELETE FROM pension_connections").run();
-  fake.scrapeBank = fake.oneZeroFirst = fake.oneZeroToken = fake.openBanking = fake.wise = null;
+  fake.scrapeBank =
+    fake.oneZeroFirst =
+    fake.oneZeroToken =
+    fake.openBanking =
+    fake.wise =
+    fake.riseup =
+      null;
   fake.calls.length = 0;
   fake.ai = null;
   fake.ollama = { ok: true };
@@ -409,6 +419,17 @@ describe("syncWorkspace", () => {
     expect(fake.calls[0].fn).toBe("wise");
     expect(fake.calls[0].args[0]).toEqual({ apiToken: "tok" });
     expect(fake.calls[0].args[1]).toBeInstanceOf(Date);
+  });
+
+  it("RiseUp goes to its official API client with the saved token and the start date", async () => {
+    creds.saveBankCredentials(ws, "riseup", { apiToken: "riseup_pat_test" });
+    fake.riseup = async () => ok();
+    const s = await sync();
+    expect(s.providers[0]).toMatchObject({ provider: "riseup", ok: true, added: 1 });
+    expect(fake.calls[0].fn).toBe("riseup");
+    expect(fake.calls[0].args[0]).toBe(ws);
+    expect(fake.calls[0].args[1]).toEqual({ apiToken: "riseup_pat_test" });
+    expect(fake.calls[0].args[2]).toBeInstanceOf(Date);
   });
 
   it("a statement import save keeps the pending rows it does not cover", async () => {
