@@ -83,7 +83,7 @@ html[dir="ltr"] .page-hero .chat-back svg { scale: 1 1; } /* in English the back
 @media (max-width: 640px) {
   .feat-index.fx-index { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; }
   .fx-index ul { display: none; }
-  .fx-index h2 { margin: 0; }
+  .fx-index h2 { margin: 0; hyphens: auto; overflow-wrap: anywhere; }
   .fx-hub-head ~ #map { display: none; }
   .fx-domain .feat .ticks { display: none; }
 }

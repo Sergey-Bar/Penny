@@ -127,6 +127,9 @@ html[dir="ltr"] :is(.gx-card, .gx-all) svg.arw { scale: -1 1; }
 .gx-cards .gx-card { padding: clamp(24px, 2.6vw, 32px); }
 
 /* ---------- topic links that stay in reach (help and FAQ) ---------- */
+/* The topic pills' layout once came from the legacy sheet, which these pages no longer load. */
+.faq-topics { display: flex; flex-wrap: wrap; margin-inline: auto; padding-block: 0 18px; }
+.faq-topics a { display: inline-flex; align-items: center; text-decoration: none; }
 .gx-topics { position: sticky; top: var(--nav-h); z-index: 5; padding-block: 12px; background: color-mix(in srgb, var(--canvas) 90%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .faq-topic { scroll-margin-top: calc(var(--nav-h) + 56px); }
 .gx-topics a[href]:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }

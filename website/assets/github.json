@@ -1,0 +1,97 @@
+{
+  "generatedAt": "2026-12-22T09:22:51.114Z",
+  "stars": 32,
+  "downloads": 450,
+  "latest": {
+    "tag_name": "v3.3.0",
+    "assets": [
+      {
+        "name": "SHA256SUMS.txt",
+        "browser_download_url": "https://github.com/Sergey-Bar/Penny/releases/download/v3.3.0/SHA256SUMS.txt",
+        "size": 419
+      },
+      {
+        "name": "Penny-3.3.0-x64.dmg",
+        "browser_download_url": "https://github.com/Sergey-Bar/Penny/releases/download/v3.3.0/Penny-3.3.0-x64.dmg",
+        "size": 413367433
+      },
+      {
+        "name": "Penny-v3.3.0.sbom.cdx.json",
+        "browser_download_url": "https://github.com/Sergey-Bar/Penny/releases/download/v3.3.0/Penny-v3.3.0.sbom.cdx.json",
+        "size": 293286
+      },
+      {
+        "name": "Penny-Setup-3.3.0.exe",
+        "browser_download_url": "https://github.com/Sergey-Bar/Penny/releases/download/v3.3.0/Penny-Setup-3.3.0.exe",
+        "size": 245335732
+      },
+      {
+        "name": "Penny-3.3.0-arm64.dmg",
+        "browser_download_url": "https://github.com/Sergey-Bar/Penny/releases/download/v3.3.0/Penny-3.3.0-arm64.dmg",
+        "size": 406394727
+      },
+      {
+        "name": "SHA256SUMS.txt.sig",
+        "browser_download_url": "https://github.com/Sergey-Bar/Penny/releases/download/v3.3.0/SHA256SUMS.txt.sig",
+        "size": 88
+      },
+      {
+        "name": "v3.3.0.tar.gz",
+        "browser_download_url": "https://github.com/Sergey-Bar/Penny/releases/download/v3.3.0/v3.3.0.tar.gz",
+        "size": 44656625
+      },
+      {
+        "name": "v3.3.0.zip",
+        "browser_download_url": "https://github.com/Sergey-Bar/Penny/releases/download/v3.3.0/v3.3.0.zip",
+        "size": 48063661
+      }
+    ]
+  },
+  "contributors": [
+    {
+      "login": "Sergey-Bar",
+      "avatar": "assets/people/sergey-bar.png",
+      "count": 597
+    },
+    {
+      "login": "IsraelShok",
+      "avatar": "assets/people/israelshok.png",
+      "count": 28
+    },
+    {
+      "login": "dhyabi2",
+      "avatar": "assets/people/dhyabi2.png",
+      "count": 10
+    },
+    {
+      "login": "Joelvdb",
+      "avatar": "assets/people/joelvdb.png",
+      "count": 3
+    },
+    {
+      "login": "RajGahoi",
+      "avatar": "assets/people/rajgahoi.png",
+      "count": 3
+    },
+    {
+      "login": "tzurielweisberg",
+      "avatar": "assets/people/tzurielweisberg.jpg",
+      "count": 2
+    },
+    {
+      "login": "Divyanshgupta2580",
+      "avatar": "assets/people/divyanshgupta2580.jpg",
+      "count": 1
+    },
+    {
+      "login": "clawbot-earn",
+      "avatar": "assets/people/clawbot-earn.png",
+      "count": 1
+    },
+    {
+      "login": "victorvlr",
+      "avatar": "assets/people/victorvlr.png",
+      "count": 1
+    }
+  ]
+}

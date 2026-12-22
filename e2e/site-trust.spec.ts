@@ -510,3 +510,36 @@ test("the retired Pip page redirects to AI and MCP", async ({ page }) => {
   await page.waitForURL("**/en/docs-ai-and-mcp.html");
   await expect(page).toHaveURL(/docs-ai-and-mcp\.html$/);
 });
+
+// The release, the counts and the contributors come from assets/github.json, written by the site build.
+test("no page makes a visitor's browser call GitHub's API", async ({ page }) => {
+  const calls: string[] = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).hostname === "api.github.com") calls.push(request.url());
+  });
+  for (const path of [
+    "index.html",
+    "en/index.html",
+    "ru/index.html",
+    "about.html",
+    "pricing.html",
+    "install.html",
+    "features.html",
+    "docs.html",
+    "calculators.html",
+    "benefits.html",
+  ]) {
+    const response = await page.goto(`/${path}`);
+    expect(response?.status(), path).toBe(200);
+    await page.waitForLoadState("networkidle");
+  }
+  // The download sheet's size line used to ask GitHub when it opened.
+  await page.goto("/index.html");
+  await page
+    .locator("[data-download-open]")
+    .first()
+    .evaluate((el) => (el as HTMLElement).click());
+  await expect(page.locator("#download-dialog")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(calls).toEqual([]);
+});
