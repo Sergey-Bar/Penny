@@ -1,60 +1,13 @@
-// Live GitHub numbers (stars and latest version) for every [data-gh-stats] box on the page.
-// Downloads count installer files only (.exe and .dmg) across every release.
-// The page ships a snapshot. The cached copy is rendered immediately, then revalidated. A hard reload always
-// revalidates, so a stale tab or a cached GitHub response cannot leave the site on older numbers.
-const REPO = "Sergey-Bar/Penny";
-const KEY = "penny-gh-stats-v2";
-const CACHE_MS = 2 * 60 * 1000;
+// GitHub numbers (stars, latest version, downloads) for every [data-gh-stats] box, and the contributor list.
+// They come from assets/github.json, a snapshot the site build writes: this page never calls GitHub.
+// The markup already carries a snapshot, so a failed read leaves it in place.
 const boxes = document.querySelectorAll("[data-gh-stats]");
-// Coding agents commit under ordinary user accounts, so GitHub lists them as people. They are not contributors here.
-const AI_ACCOUNTS = new Set([
-  "claude",
-  "copilot",
-  "codex",
-  "cursoragent",
-  "devin-ai-integration",
-  "google-labs-jules",
-  "openhands-agent",
-  "sweep-ai",
-  "aider",
-]);
-
-const isReload = (() => {
-  try {
-    return performance.getEntriesByType("navigation")[0]?.type === "reload";
-  } catch {
-    return false;
-  }
-})();
-
-function read(key) {
-  try {
-    const value = JSON.parse(sessionStorage.getItem(key) || "null");
-    return value && typeof value.at === "number" ? value : null;
-  } catch {
-    return null;
-  }
-}
-
-function write(key, value) {
-  try {
-    sessionStorage.setItem(key, JSON.stringify(value));
-  } catch {}
-}
-
-function fresh(path) {
-  const separator = path.includes("?") ? "&" : "?";
-  return `https://api.github.com/repos/${REPO}${path}${separator}x=${Date.now()}`;
-}
-
-async function get(path) {
-  const response = await fetch(fresh(path), {
-    cache: "no-store",
-    headers: { Accept: "application/vnd.github+json" },
-  });
-  if (!response.ok) throw new Error(String(response.status));
-  return response.json();
-}
+let pending;
+const github = () =>
+  (pending ??= fetch(new URL("assets/github.json", import.meta.url)).then((response) => {
+    if (!response.ok) throw new Error(String(response.status));
+    return response.json();
+  }));
 
 function renderStats(stats) {
   const formatter = new Intl.NumberFormat(document.documentElement.lang);
@@ -70,36 +23,15 @@ function renderStats(stats) {
 }
 
 async function loadStats() {
-  const cached = read(KEY);
-  if (cached) renderStats(cached);
-  if (cached && !isReload && Date.now() - cached.at < CACHE_MS) return;
-
-  const [repo, releases] = await Promise.allSettled([get(""), get("/releases?per_page=100")]);
-  const next = { ...(cached || {}) };
-  if (repo.status === "fulfilled") next.stars = repo.value.stargazers_count;
-  if (releases.status === "fulfilled") {
-    next.version =
-      releases.value.find((release) => !release.draft && !release.prerelease)?.tag_name ?? null;
-    const installers = releases.value.flatMap((release) =>
-      (release.assets || []).filter((asset) => /\.(exe|dmg)$/.test(asset.name)),
-    );
-    // No installers in the answer means a partial response: keep the snapshot instead of showing 0.
-    if (installers.length)
-      next.downloads = installers.reduce((sum, asset) => sum + asset.download_count, 0);
-  }
-  if (repo.status !== "fulfilled" && releases.status !== "fulfilled") return; // keep cache or snapshot
-  next.at = Date.now();
-  write(KEY, next);
-  renderStats(next);
+  const data = await github();
+  renderStats({ stars: data.stars, version: data.latest.tag_name, downloads: data.downloads });
 }
 
 if (boxes.length) loadStats().catch(() => {}); // no numbers beats wrong numbers
 
-// Contributors: the list in the page is a snapshot; this replaces it with the current one from GitHub, so a new
-// contributor shows up without a site change. Bots are left out. The cached list renders first, then revalidates;
-// a hard reload always revalidates.
+// Contributors: the list in the page is the build's; this renders the newer one from the snapshot file, so a new
+// contributor shows up without a page rebuild.
 const people = document.querySelector("[data-contributors]");
-const PEOPLE_KEY = "penny-gh-people-4";
 
 function renderPeople(list) {
   if (!people || !list.length) return;
@@ -118,7 +50,7 @@ function renderPeople(list) {
       href: `https://github.com/${encodeURIComponent(contributor.login)}`,
     });
     const avatar = Object.assign(document.createElement("img"), {
-      src: `${contributor.avatar}&s=128`,
+      src: new URL(contributor.avatar, import.meta.url).href, // a path from the site root
       width: 64,
       height: 64,
       alt: "",
@@ -148,27 +80,7 @@ function renderPeople(list) {
 }
 
 async function loadPeople() {
-  const cached = read(PEOPLE_KEY);
-  if (cached?.list?.length) renderPeople(cached.list);
-  if (cached && !isReload && Date.now() - cached.at < CACHE_MS) return;
-  const response = await fetch(fresh("/contributors?per_page=100"), {
-    cache: "no-store",
-    headers: { Accept: "application/vnd.github+json" },
-  });
-  if (!response.ok) throw new Error(String(response.status));
-  const list = (await response.json())
-    .filter(
-      (contributor) =>
-        contributor.type === "User" && !AI_ACCOUNTS.has(contributor.login.toLowerCase()),
-    )
-    .map((contributor) => ({
-      login: contributor.login,
-      avatar: contributor.avatar_url,
-      count: contributor.contributions,
-    }));
-  if (!list.length) return;
-  write(PEOPLE_KEY, { at: Date.now(), list });
-  renderPeople(list);
+  renderPeople((await github()).contributors);
 }
 
 if (people) loadPeople().catch(() => {}); // the snapshot in the page stays

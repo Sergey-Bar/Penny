@@ -189,24 +189,12 @@ if (downloadDialog) {
 }
 
 // Downloads follow the latest published release. The markup carries stable fallbacks (the releases
-// page); this fills the exact asset URLs and the version from one cached API call, so a release does
-// not require a website edit. GitHub allows 60 anonymous calls an hour, hence the session cache.
-const RELEASE_KEY = "penny.latest-release";
+// page); this fills the exact asset URLs and the version from assets/github.json, a snapshot the site
+// build writes, so the page never calls GitHub.
 const latestRelease = async () => {
-  try {
-    const cached = JSON.parse(sessionStorage.getItem(RELEASE_KEY) || "null");
-    if (cached && Date.now() - cached.at < 300_000) return cached.release;
-  } catch {}
-  const r = await fetch("https://api.github.com/repos/Sergey-Bar/Penny/releases/latest", {
-    cache: "no-store",
-    headers: { Accept: "application/vnd.github+json" },
-  });
+  const r = await fetch(new URL("assets/github.json", import.meta.url));
   if (!r.ok) throw new Error(String(r.status));
-  const release = await r.json();
-  try {
-    sessionStorage.setItem(RELEASE_KEY, JSON.stringify({ at: Date.now(), release }));
-  } catch {}
-  return release;
+  return (await r.json()).latest;
 };
 const downloadFiles = [...document.querySelectorAll("[data-download-file]")];
 const versionLabels = [...document.querySelectorAll("[data-release-version]")];

@@ -23,6 +23,9 @@ on:
       - 'playwright.site.config.ts'
       - '.github/workflows/docs.yml'
   workflow_dispatch:
+  # The site reads GitHub's numbers and the latest release from a snapshot file; this keeps it under a day old.
+  schedule:
+    - cron: '17 3 * * *'
 
 permissions:
   contents: read
@@ -56,6 +59,12 @@ jobs:
       # fail when they drift from scripts/site/content, so a source edit cannot ship a stale site.
       - name: Check generated pages are current
         run: npm run site:build && python3 scripts/site/build-offers.py website && node scripts/site/translate-ru.mjs && npm run check:seo && npm run check:claims && npm run check:legal && npm run check:links && npm run check:site-weight && npm run check:ru && git diff --exit-code -- website
+
+      # After the drift check, so the committed snapshot stays the fallback: a failed fetch ships that one.
+      - name: Refresh the GitHub snapshot
+        run: node scripts/site/fetch-github.mjs || true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
       # Plain static files: nothing to build.
       - name: Upload artifact
