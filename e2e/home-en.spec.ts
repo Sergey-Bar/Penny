@@ -263,11 +263,15 @@ test("the phone hero: one tap turns the button into the two options in its own r
     els.map((e) => ({
       r: e.getBoundingClientRect().toJSON(),
       label: e.querySelector("span")!.getBoundingClientRect().width,
+      cut: e.querySelector("span")!.scrollWidth - e.querySelector("span")!.clientWidth,
     })),
   );
   expect(opts).toHaveLength(2);
-  expect(Math.abs(opts[0].r.top - opts[1].r.top)).toBeLessThanOrEqual(1);
-  expect(opts[0].r.left).toBeLessThan(opts[1].r.left); // Try me first, reading left to right
+  // One row while both labels fit; where the font runs wider they stack, and no label is ever cut.
+  for (const o of opts) expect(o.cut).toBeLessThanOrEqual(1);
+  if (Math.abs(opts[0].r.top - opts[1].r.top) <= 1)
+    expect(opts[0].r.left).toBeLessThan(opts[1].r.left); // Try me first, reading left to right
+  else expect(opts[0].r.top).toBeLessThan(opts[1].r.top); // stacked: Try me on top
   for (const o of opts) {
     expect(o.label).toBeGreaterThan(20);
     expect(o.r.left).toBeGreaterThanOrEqual(0);

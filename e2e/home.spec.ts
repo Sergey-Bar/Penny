@@ -1054,7 +1054,7 @@ test("the download sheet leads with this machine's file as a large card", async 
   });
   const sizeCalls: string[] = [];
   page.on("request", (r) => {
-    if (r.url().includes("api.github.com")) sizeCalls.push(r.url());
+    if (new URL(r.url()).hostname === "api.github.com") sizeCalls.push(r.url());
   });
   await page.goto("/");
   await page.waitForLoadState("networkidle");
