@@ -123,6 +123,7 @@ describe("overdraft", () => {
     expect(monthlyToClear(4200, 6)).toBe(700);
     expect(monthlyToClear(1000, 3)).toBe(350);
     expect(monthlyToClear(0, 3)).toBe(0);
+    expect(monthlyToClear(4200, 0)).toBe(0);
     expect(shouldShowOverdraft({ yearlyInterest: 0, monthsInOverdraft: 0 }, 100)).toBe(false);
     expect(shouldShowOverdraft({ yearlyInterest: 0, monthsInOverdraft: 0 }, -1)).toBe(true);
   });

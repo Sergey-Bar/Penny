@@ -16,6 +16,21 @@ describe("parseSharedCharge", () => {
     });
   });
 
+  it("reads thousands separators without leaving stray digits in the description", () => {
+    expect(parseSharedCharge({ text: "Supermarket ₪1,234.56" })).toEqual({
+      description: "Supermarket",
+      amount: "1234.56",
+    });
+    expect(parseSharedCharge({ title: "Order", text: "1.234,56 ILS" })).toEqual({
+      description: "Order ILS",
+      amount: "1234.56",
+    });
+    expect(parseSharedCharge({ text: "שופרסל 1,234 ש״ח" })).toEqual({
+      description: "שופרסל ש״ח",
+      amount: "1234",
+    });
+  });
+
   it("does not repeat the title when the text already contains it", () => {
     expect(parseSharedCharge({ title: "סופר", text: "שילמת ₪45.90 בסופר" })).toEqual({
       description: "שילמת בסופר",

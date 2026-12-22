@@ -36,7 +36,7 @@ export function overdraftDepth(balance: number | null, forecastLow: number | nul
 
 /** Monthly amount to clear `depth` in `months`, rounded up to ₪50. */
 export const monthlyToClear = (depth: number, months: number) =>
-  depth > 0 ? Math.ceil(depth / months / 50) * 50 : 0;
+  depth > 0 && months > 0 ? Math.ceil(depth / months / 50) * 50 : 0;
 
 export const shouldShowOverdraft = (cost: OverdraftCost, forecastLow: number | null) =>
   cost.yearlyInterest > 0 || (forecastLow ?? 0) < 0;
