@@ -148,7 +148,7 @@ export function PayslipDecoder() {
                   <span className="min-w-0">
                     <span className="block truncate">{line.label}</span>
                     <span className="text-caption text-muted-foreground">
-                      {explainLine(line).explanation}
+                      {explainLine(line, locale).explanation}
                     </span>
                   </span>
                   <span className="tabular-nums">{money(line.amount)}</span>
