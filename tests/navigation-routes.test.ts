@@ -116,11 +116,22 @@ describe("navigation route list", () => {
     expect(missing).toEqual([]);
   });
 
-  it("has one Home route, and the old Home URLs redirect to its saved views", () => {
+  it("has one Home route, and the old Home and alias URLs redirect to their saved views and tabs", () => {
     const home = NAVIGATION_GROUPS.find((group) => group.key === "home")!;
     expect(home.items.map((entry) => entry.href)).toEqual(["/"]);
-    expect(readFileSync(join(APP, "today/page.tsx"), "utf8")).toContain('redirect("/?view=today")');
+    const today = readFileSync(join(APP, "today/page.tsx"), "utf8");
+    expect(today).toContain("/?view=today");
+    expect(today).toContain("encodeURIComponent(tab)");
     expect(readFileSync(join(APP, "focus/page.tsx"), "utf8")).toContain('redirect("/?view=focus")');
+    for (const [route, target] of [
+      ["control", "/?view=today&tab=control"],
+      ["recap", "/overview?tab=recap"],
+      ["pivot", "/reports?tab=pivot"],
+      ["calendar", "/planned?tab=calendar"],
+    ] as const)
+      expect(readFileSync(join(APP, `${route}/page.tsx`), "utf8")).toContain(
+        `redirect("${target}")`,
+      );
   });
 
   it("puts the generated /more index in the same graph as the palette", () => {

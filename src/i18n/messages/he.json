@@ -2838,7 +2838,9 @@
     "tab_period": "התקופה",
     "tab_ahead": "מה צפוי",
     "tab_recurring": "חיובים קבועים",
-    "tab_tags": "תגיות"
+    "tab_tags": "תגיות",
+    "tab_recap": "סיכום",
+    "tab_back": "חזרה לסקירה"
   },
   "investments": {
     "title": "השקעות",

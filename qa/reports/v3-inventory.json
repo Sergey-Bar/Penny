@@ -6043,7 +6043,7 @@
   },
   "pages": {
     "pageCount": 139,
-    "redirectCount": 14,
+    "redirectCount": 17,
     "pages": [
       {
         "route": "/",
@@ -6283,9 +6283,11 @@
       {
         "route": "/calendar",
         "file": "src/app/calendar/page.tsx",
-        "redirect": null,
-        "redirects": [],
-        "redirectOnly": false,
+        "redirect": "/planned?tab=calendar",
+        "redirects": [
+          "/planned?tab=calendar"
+        ],
+        "redirectOnly": true,
         "dynamic": false
       },
       {
@@ -6299,9 +6301,11 @@
       {
         "route": "/control",
         "file": "src/app/control/page.tsx",
-        "redirect": null,
-        "redirects": [],
-        "redirectOnly": false,
+        "redirect": "/?view=today&tab=control",
+        "redirects": [
+          "/?view=today&tab=control"
+        ],
+        "redirectOnly": true,
         "dynamic": false
       },
       {
@@ -6553,9 +6557,11 @@
       {
         "route": "/pivot",
         "file": "src/app/pivot/page.tsx",
-        "redirect": null,
-        "redirects": [],
-        "redirectOnly": false,
+        "redirect": "/reports?tab=pivot",
+        "redirects": [
+          "/reports?tab=pivot"
+        ],
+        "redirectOnly": true,
         "dynamic": false
       },
       {
@@ -6577,9 +6583,11 @@
       {
         "route": "/recap",
         "file": "src/app/recap/page.tsx",
-        "redirect": null,
-        "redirects": [],
-        "redirectOnly": false,
+        "redirect": "/overview?tab=recap",
+        "redirects": [
+          "/overview?tab=recap"
+        ],
+        "redirectOnly": true,
         "dynamic": false
       },
       {
@@ -6950,11 +6958,9 @@
       {
         "route": "/today",
         "file": "src/app/today/page.tsx",
-        "redirect": "/?view=today",
-        "redirects": [
-          "/?view=today"
-        ],
-        "redirectOnly": true,
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
         "dynamic": false
       },
       {

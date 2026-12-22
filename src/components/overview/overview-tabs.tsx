@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -8,8 +8,9 @@ import { getTagReport } from "@/lib/api";
 import { OverviewView } from "./overview-view";
 import { InsightsView } from "@/components/insights/insights-view";
 import { TagReport } from "@/components/insights/tag-report";
+import { RecapStory } from "@/components/recap/recap-story";
 
-const TABS = ["period", "ahead", "recurring", "tags"] as const;
+const TABS = ["period", "ahead", "recurring", "tags", "recap"] as const;
 type Tab = (typeof TABS)[number];
 const KEY = "overview-tab";
 
@@ -53,6 +54,15 @@ export function OverviewTabs() {
   return (
     <div className="space-y-4 md:space-y-6">
       {/* The view tabs live in the Budget area's tab row; only the rare tag report gets a link here. */}
+      {tab === "recap" && (
+        <button
+          type="button"
+          onClick={() => go("period")}
+          className="print-hidden min-h-11 text-footnote font-medium text-primary"
+        >
+          {t("tab_back")}
+        </button>
+      )}
       {hasTags && tab !== "tags" && (
         <button
           type="button"
@@ -67,6 +77,11 @@ export function OverviewTabs() {
         {tab === "ahead" && <InsightsView part="ahead" />}
         {tab === "recurring" && <InsightsView part="recurring" />}
         {tab === "tags" && <TagReport />}
+        {tab === "recap" && (
+          <Suspense>
+            <RecapStory />
+          </Suspense>
+        )}
       </div>
     </div>
   );

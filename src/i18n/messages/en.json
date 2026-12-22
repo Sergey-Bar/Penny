@@ -2838,7 +2838,9 @@
     "tab_period": "The period",
     "tab_ahead": "Coming up",
     "tab_recurring": "Recurring charges",
-    "tab_tags": "Tags"
+    "tab_tags": "Tags",
+    "tab_recap": "Recap",
+    "tab_back": "Back to overview"
   },
   "investments": {
     "title": "Investments",
