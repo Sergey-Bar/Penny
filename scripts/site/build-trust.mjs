@@ -567,7 +567,7 @@ function renderPage(lang, page) {
       : page.layout === "explainer"
         ? [`${L.up}assets/site-privacy-security.js?v=1`]
         : page.slug === "about"
-          ? [`${L.up}gh-stats.js?v=6`, `${L.up}assets/about-project.js?v=1`]
+          ? [`${L.up}gh-stats.js?v=7`, `${L.up}assets/about-project.js?v=1`]
           : [];
   return `${head(lang, page, chrome)}
 <body class="trust-page">

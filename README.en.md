@@ -37,7 +37,7 @@ It installs like any other program: no sign-up, no subscription, and no server y
 | **Benefits** | A small approved catalogue of partner offers, with local data-backed matches, visible terms, affiliate disclosure and an off switch. |
 | **Keeps you posted on Telegram** | A summary three times a week, new spending, and a reminder before charges. |
 
-Also: 25+ calculators (mortgage, tax credit points, rent vs. buy), household profiles, phone access on your home network, and a connection for AI agents. The full list is on the [website](https://sergey-bar.github.io/Penny/en/features.html) and in [docs/features.md](docs/features.md).
+Also: 36 calculators (mortgage, tax credit points, rent vs. buy), household profiles, phone access on your home network, and a connection for AI agents. The full list is on the [website](https://sergey-bar.github.io/Penny/en/features.html) and in [docs/features.md](docs/features.md).
 
 <div align="center">
 

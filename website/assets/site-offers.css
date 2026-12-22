@@ -15,7 +15,7 @@
 .ox-stats, .ox-tiles { display: grid; gap: 16px; margin: 28px 0 0; padding: 0; list-style: none; }
 .ox-stats { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .ox-stats li { display: grid; gap: 4px; padding: 18px 20px; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); }
-.ox-stats b, .ox-tiles b { color: var(--ink); font-size: clamp(24px, 2.4vw, 30px); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ox-stats b, .ox-tiles b { color: var(--ink); font-size: clamp(24px, 2.6vw, 32px); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .ox-stats span, .ox-tile-sub { color: var(--ink-2); font-size: 15px; line-height: 1.45; }
 .ox-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .ox-tiles button { display: grid; align-content: start; gap: 6px; inline-size: 100%; block-size: 100%; padding: 20px; border: 0; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); color: inherit; font: inherit; text-align: start; cursor: pointer; transition: box-shadow 240ms var(--ease), translate 240ms var(--ease); }
@@ -29,9 +29,9 @@
 .ox-band { padding-block: 0 clamp(48px, 6vw, 88px); }
 .ox-block { margin-top: clamp(40px, 5vw, 64px); }
 .ox-block-head { margin-bottom: 18px; }
-.ox-block-head h2 { margin: 0; font-size: clamp(22px, 2.3vw, 30px); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+.ox-block-head h2 { margin: 0; font-size: clamp(22px, 2.2vw, 28px); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
 .ox-block-head p { max-inline-size: 68ch; margin: 8px 0 0; color: var(--ink-2); }
-.ox-intro { max-inline-size: min(68ch, 36em); margin: 0; color: var(--ink-2); font-size: clamp(17px, 1.3vw, 19px); line-height: 1.6; }
+.ox-intro { max-inline-size: min(68ch, 36em); margin: 0; color: var(--ink-2); font-size: clamp(17px, 1.4vw, 20px); line-height: 1.6; }
 .ox-intro + .ox-block { margin-top: 32px; }
 .ox-topic > .wrap > .ox-block:first-child { margin-top: 0; }
 .ox-more { margin: 16px 0 0; color: var(--brand-fg); font-weight: 600; }
@@ -214,7 +214,7 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 .ox-price ol { margin: 0; padding: 0; list-style: none; }
 .ox-price li { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); grid-template-areas: "when value" "when note"; column-gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); }
 .ox-price-when { grid-area: when; padding-top: 8px; color: var(--ink-2); font-size: 15px; font-weight: 600; }
-.ox-price b { grid-area: value; color: var(--ink); font-size: clamp(26px, 2.6vw, 34px); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ox-price b { grid-area: value; color: var(--ink); font-size: clamp(24px, 2.6vw, 32px); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .ox-price-note { grid-area: note; color: var(--ink-3); font-size: 14px; }
 
 /* Vouchers as tickets: the discount on top, a perforated line at a fixed height with the notches on it, the chain under it. */
@@ -309,7 +309,7 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 /* ---------- featured offer above the tabs (COVER referral) ---------- */
 /* COVER uses the same .ox-offer card as the other offers; these rules only add its referral link and icon badge. */
 .ox-featured { padding-block: 0 clamp(20px, 3vw, 36px); }
-.ox-featured-title { margin: 0 0 14px; color: var(--ink); font-size: clamp(20px, 2vw, 26px); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+.ox-featured-title { margin: 0 0 14px; color: var(--ink); font-size: clamp(20px, 2vw, 24px); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
 .ox-featured .ox-solo { grid-template-columns: minmax(0, 560px); }
 .ox-badge-icon { display: grid; place-items: center; inline-size: 48px; block-size: 48px; flex: none; border-radius: 16px; background: var(--brand-soft); color: var(--brand-fg); box-shadow: 0 0 0 1px var(--line); }
 .ox-badge-icon svg { inline-size: 24px; block-size: 24px; }

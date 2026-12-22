@@ -36,7 +36,7 @@ It is a poor fit if you want a fully hosted multi-tenant service, or bookkeeping
 
 ## Israeli money tools
 
-More than 25 calculators and guided tools, ordered by life stage, each marked with the year its figures are valid for:
+36 calculators and guided tools, ordered by life stage, each marked with the year its figures are valid for:
 
 | Area | Tools |
 |---|---|

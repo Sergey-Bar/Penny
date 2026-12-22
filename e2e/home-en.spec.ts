@@ -294,13 +294,8 @@ test("nav is minimal and keeps every link of the English index header", async ({
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(PAGE);
   await expect(page.locator(".nav-links > li > a, .nav-links > li > details > summary")).toHaveText(
-    ["Features", "Offers", "FAQ", "Guides"],
+    ["Features", "Offers", "Knowledge", "Calculators", "What's new", "Privacy & security"],
   );
-  await expect(page.locator(".nav-links details:has(> summary:text-is('FAQ')) a")).toHaveText([
-    "How it works",
-    "How to install",
-    "All questions",
-  ]);
   const { centre, bar } = await page.evaluate(() => {
     const r = document.querySelector(".nav-links")!.getBoundingClientRect();
     const b = document.querySelector(".nav-bar")!.getBoundingClientRect();
