@@ -393,7 +393,9 @@ test("homepage hero stats fit inside their card on a phone", async ({ page }) =>
     await page.goto(`/${path}`);
     const overflow = await page.locator(".hero-stats").evaluate((stats) => {
       const box = stats.getBoundingClientRect();
+      // A hidden item (a usage metric with no number yet) has no box to measure.
       return [...stats.children].some((child) => {
+        if (!child.getClientRects().length) return false;
         const item = child.getBoundingClientRect();
         return item.left < box.left - 1 || item.right > box.right + 1;
       });
