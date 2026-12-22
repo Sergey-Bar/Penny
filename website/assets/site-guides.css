@@ -9,13 +9,13 @@
 .gx-meta > div { display: flex; align-items: baseline; gap: 8px; min-height: 40px; padding: 8px 16px; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--shadow-1); }
 .gx-meta dt { color: var(--ink-3); font-size: 13px; font-weight: 500; }
 .gx-meta dd { margin: 0; color: var(--ink); font-size: 15px; font-weight: 600; }
-.gx-meta .gx-needs { flex-basis: 100%; align-items: flex-start; border-radius: 18px; }
+.gx-meta .gx-needs { flex-basis: 100%; align-items: flex-start; border-radius: 20px; }
 .gx-meta .gx-needs dt { flex: none; }
 .gx-meta ul { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 0; padding: 0; list-style: none; }
 .gx-meta li:not(:last-child)::after { content: "·"; margin-inline: 10px; color: var(--ink-3); font-weight: 400; }
 @media (min-width: 961px) { .gx-meta .gx-needs { flex-basis: auto; border-radius: var(--r-pill); } }
 @media (max-width: 640px) {
-  .gx-meta { display: grid; gap: 10px; padding: 16px 18px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-1); }
+  .gx-meta { display: grid; gap: 10px; padding: 16px 18px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-1); }
   .gx-meta > div, .gx-meta .gx-needs { display: grid; grid-template-columns: 80px minmax(0, 1fr); min-height: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; }
   .gx-meta ul { display: grid; gap: 4px; }
   .gx-meta li:not(:last-child)::after { content: none; }
@@ -32,7 +32,7 @@
 .gx-toc summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; color: var(--ink-3); font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
 .gx-toc ol { display: grid; gap: 2px; margin: 4px 0 0; padding: 0; list-style: none; border-inline-start: 1px solid var(--line); counter-reset: gx; }
 .gx-toc li { counter-increment: gx; }
-.gx-toc a { display: flex; gap: 10px; margin-inline-start: -1px; padding: 7px 14px; border-inline-start: 2px solid transparent; color: var(--ink-2); font-size: 14.5px; line-height: 1.4; text-decoration: none; transition: color 160ms var(--ease), border-color 160ms var(--ease); }
+.gx-toc a { display: flex; gap: 10px; margin-inline-start: -1px; padding: 7px 14px; border-inline-start: 2px solid transparent; color: var(--ink-2); font-size: 15px; line-height: 1.4; text-decoration: none; transition: color 160ms var(--ease), border-color 160ms var(--ease); }
 .gx-toc a::before { content: counter(gx); flex: none; min-width: 1.2em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .gx-toc a:is(:hover, [aria-current]) { color: var(--ink); }
 .gx-toc a[aria-current] { border-inline-start-color: var(--brand); font-weight: 500; }
@@ -42,7 +42,7 @@
   .gx-toc summary { pointer-events: none; }
 }
 @media (max-width: 960px) {
-  .gx-toc { padding: 4px 20px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-1); }
+  .gx-toc { padding: 4px 20px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-1); }
   .gx-toc summary { color: var(--ink); font-size: 15px; letter-spacing: 0; }
   .gx-toc summary::after { content: ""; width: 8px; height: 8px; border: solid var(--ink-2); border-width: 0 1.5px 1.5px 0; rotate: 45deg; translate: 0 -25%; transition: rotate 240ms var(--ease); }
   .gx-toc[open] summary::after { rotate: 225deg; translate: 0 25%; }
@@ -61,7 +61,7 @@
 .gx-step > p a, .gx-callout a, .gx-faq .faq a { color: var(--brand-fg); }
 .gx-step b { color: var(--ink); font-weight: 600; }
 .gx-step .ticks { max-width: 68ch; margin: 18px 0 0; padding: 0; }
-.gx-step .ticks li { font-size: 16.5px; }
+.gx-step .ticks li { font-size: 17px; }
 @media (max-width: 640px) {
   .gx-step { padding-inline-start: 48px; }
   .gx-step::before { inset-inline-start: 15px; top: 40px; }

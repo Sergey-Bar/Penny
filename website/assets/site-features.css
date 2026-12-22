@@ -47,7 +47,7 @@ div.fx-sub:not(.spread) > p { max-width: 68ch; margin: 0 0 28px; color: var(--in
 .page-hero .avatar ellipse { fill: var(--brand-ink); }
 .page-hero .chat-title { flex: 1; display: grid; justify-items: center; min-width: 0; line-height: 1.25; text-align: center; }
 .page-hero .chat-title b { font-size: 15px; font-weight: 600; }
-.page-hero .chat-bot { display: inline-block; margin-inline-start: 4px; padding: 1px 6px; border-radius: 5px; background: var(--brand-soft); color: var(--brand-fg); font-size: 11px; font-weight: 600; vertical-align: 1px; }
+.page-hero .chat-bot { display: inline-block; margin-inline-start: 4px; padding: 1px 6px; border-radius: 4px; background: var(--brand-soft); color: var(--brand-fg); font-size: 11px; font-weight: 600; vertical-align: 1px; }
 .page-hero .chat-title small { color: var(--ink-2); font-size: 12px; }
 .page-hero .chat-title small::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-inline-end: 5px; border-radius: 50%; background: var(--ok); vertical-align: 1px; }
 .page-hero .chat-pinned { display: flex; flex: none; align-items: center; gap: 8px; padding: 6px 14px; border-bottom: 1px solid var(--line); box-shadow: inset -2px 0 0 var(--brand); color: var(--ink-2); font-size: 12px; }
@@ -60,8 +60,8 @@ div.fx-sub:not(.spread) > p { max-width: 68ch; margin: 0 0 28px; color: var(--in
 .page-hero .chat .msg.me { align-self: flex-end; border-end-start-radius: 16px; border-end-end-radius: 5px; background: var(--brand-soft); }
 .page-hero .chat .msg b { font-weight: 600; }
 .page-hero .chat .msg time { display: block; margin-top: 0; color: var(--ink-3); font-size: 11px; text-align: end; }
-.page-hero .kbd span { padding: 4px; border-radius: 9px; background: color-mix(in srgb, var(--brand) 8%, var(--surface)); color: var(--brand-fg); font-size: 12px; font-weight: 500; text-align: center; }
-.page-hero .chat-typing { display: inline-flex; align-items: center; gap: 3px; align-self: flex-start; padding: 7px 12px; border-radius: 14px; border-end-start-radius: 5px; background: var(--surface); color: var(--ink-2); font-size: 12px; }
+.page-hero .kbd span { padding: 4px; border-radius: 8px; background: color-mix(in srgb, var(--brand) 8%, var(--surface)); color: var(--brand-fg); font-size: 12px; font-weight: 500; text-align: center; }
+.page-hero .chat-typing { display: inline-flex; align-items: center; gap: 3px; align-self: flex-start; padding: 7px 12px; border-radius: 16px; border-end-start-radius: 5px; background: var(--surface); color: var(--ink-2); font-size: 12px; }
 .page-hero .chat-typing span { margin-inline-end: 4px; }
 .page-hero .chat-typing i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.5; }
 .page-hero .chat-compose { display: flex; flex: none; align-items: center; gap: 8px; padding: 8px 12px 24px; background: var(--surface); border-top: 1px solid var(--line); color: var(--ink-3); }
