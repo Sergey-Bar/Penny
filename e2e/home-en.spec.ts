@@ -157,7 +157,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 }
 
 test("usage numbers are baked and survive a GitHub failure", async ({ page }) => {
-  await page.route("https://api.github.com/**", (route) => route.abort());
+  await page.route("**/assets/github.json", (route) => route.abort());
   await page.goto(PAGE);
   await page.waitForLoadState("networkidle");
   const usage = page.locator('.hero-stats [data-usage="households30d"]');
@@ -252,7 +252,7 @@ test("the phone hero: one tap turns the button into the two options in its own r
     locale: "en-US",
   });
   const page = await context.newPage();
-  await page.route("https://api.github.com/**", (route) => route.abort());
+  await page.route("**/assets/github.json", (route) => route.abort());
   await page.goto(PAGE);
   const go = page.locator(".ch-1 .start-go");
   await expect(page.locator(".ch-1 .start-options")).toBeHidden();
@@ -263,11 +263,15 @@ test("the phone hero: one tap turns the button into the two options in its own r
     els.map((e) => ({
       r: e.getBoundingClientRect().toJSON(),
       label: e.querySelector("span")!.getBoundingClientRect().width,
+      cut: e.querySelector("span")!.scrollWidth - e.querySelector("span")!.clientWidth,
     })),
   );
   expect(opts).toHaveLength(2);
-  expect(Math.abs(opts[0].r.top - opts[1].r.top)).toBeLessThanOrEqual(1);
-  expect(opts[0].r.left).toBeLessThan(opts[1].r.left); // Try me first, reading left to right
+  // One row while both labels fit; where the font runs wider they stack, and no label is ever cut.
+  for (const o of opts) expect(o.cut).toBeLessThanOrEqual(1);
+  if (Math.abs(opts[0].r.top - opts[1].r.top) <= 1)
+    expect(opts[0].r.left).toBeLessThan(opts[1].r.left); // Try me first, reading left to right
+  else expect(opts[0].r.top).toBeLessThan(opts[1].r.top); // stacked: Try me on top
   for (const o of opts) {
     expect(o.label).toBeGreaterThan(20);
     expect(o.r.left).toBeGreaterThanOrEqual(0);
@@ -313,26 +317,30 @@ test("nav is minimal and keeps every link of the English index header", async ({
 });
 
 test("the download sheet leads with this machine's file, in English", async ({ page }) => {
-  // site.js reads the latest release for the version and the file links; the size comes from that release's tag.
+  // site.js reads the latest release from the site's own snapshot file: the version, the file links and the sizes.
   const dl = "https://github.com/Sergey-Bar/Penny/releases/download/v1.2.0/";
-  await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases/latest", (r) =>
+  const sizes: Record<string, number> = {
+    "Penny-Setup-1.2.0.exe": 94371840,
+    "Penny-1.2.0-arm64.dmg": 120586240,
+    "Penny-1.2.0-x64.dmg": 125829120,
+  };
+  await page.route("**/assets/github.json", (r) =>
     r.fulfill({
       json: {
-        tag_name: "v1.2.0",
-        assets: [
-          "Penny-Setup-1.2.0.exe",
-          "Penny-1.2.0-arm64.dmg",
-          "Penny-1.2.0-x64.dmg",
-          "SHA256SUMS.txt",
-        ].map((name) => ({
-          name,
-          browser_download_url: dl + name,
-        })),
+        stars: 1,
+        downloads: 1,
+        contributors: [],
+        latest: {
+          tag_name: "v1.2.0",
+          assets: [
+            "Penny-Setup-1.2.0.exe",
+            "Penny-1.2.0-arm64.dmg",
+            "Penny-1.2.0-x64.dmg",
+            "SHA256SUMS.txt",
+          ].map((name) => ({ name, browser_download_url: dl + name, size: sizes[name] })),
+        },
       },
     }),
-  );
-  await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases/tags/**", (r) =>
-    r.fulfill({ json: { assets: [{ name: "Penny-Setup-1.2.0.exe", size: 94371840 }] } }),
   );
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "userAgentData", { get: () => undefined });
@@ -372,7 +380,7 @@ test("the download sheet picks the Intel Mac file when Chromium reports x86", as
   await expect(card).toHaveAttribute("data-os", "mac");
   await expect(card).toHaveAttribute("data-arch", "x64");
   await expect(card.locator(".download-rec")).toHaveText("Right for your computer");
-  await expect(card.locator(".download-meta")).toHaveText("v1.2.0 · x64");
+  await expect(card.locator(".download-meta")).toHaveText("v1.2.0 · x64 · 120 MB");
 });
 
 test("the download sheet calls Apple silicon the common Mac build when the chip is hidden", async ({
@@ -419,23 +427,27 @@ test("the install sheet puts the matching Mac chip first when the browser expose
 
 async function mockLatestRelease(page: Page) {
   const dl = "https://github.com/Sergey-Bar/Penny/releases/download/v1.2.0/";
-  await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases/latest", (r) =>
+  const sizes: Record<string, number> = {
+    "Penny-Setup-1.2.0.exe": 94371840,
+    "Penny-1.2.0-arm64.dmg": 120586240,
+    "Penny-1.2.0-x64.dmg": 125829120,
+  };
+  await page.route("**/assets/github.json", (r) =>
     r.fulfill({
       json: {
-        tag_name: "v1.2.0",
-        assets: [
-          "Penny-Setup-1.2.0.exe",
-          "Penny-1.2.0-arm64.dmg",
-          "Penny-1.2.0-x64.dmg",
-          "SHA256SUMS.txt",
-        ].map((name) => ({
-          name,
-          browser_download_url: dl + name,
-        })),
+        stars: 1,
+        downloads: 1,
+        contributors: [],
+        latest: {
+          tag_name: "v1.2.0",
+          assets: [
+            "Penny-Setup-1.2.0.exe",
+            "Penny-1.2.0-arm64.dmg",
+            "Penny-1.2.0-x64.dmg",
+            "SHA256SUMS.txt",
+          ].map((name) => ({ name, browser_download_url: dl + name, size: sizes[name] })),
+        },
       },
     }),
-  );
-  await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases/tags/**", (r) =>
-    r.fulfill({ json: { assets: [] } }),
   );
 }

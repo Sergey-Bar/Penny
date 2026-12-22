@@ -126,7 +126,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 }
 
 test("hero facts keep static numbers when GitHub fails", async ({ page }) => {
-  await page.route("https://api.github.com/**", (route) => route.abort());
+  await page.route("**/assets/github.json", (route) => route.abort());
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   for (const key of ["contributors"]) {
@@ -238,7 +238,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 }
 
 test("contributors: a heading and a sub-line, then photos only, each named", async ({ page }) => {
-  await page.route("https://api.github.com/**", (route) => route.abort());
+  await page.route("**/assets/github.json", (route) => route.abort());
   await page.goto("/about.html");
   const section = page.locator("#contributors");
   await expect(section.locator("h2")).toHaveText("האנשים שבונים את זה");
@@ -621,7 +621,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       colorScheme,
     });
     const page = await context.newPage();
-    await page.route("https://api.github.com/**", (route) => route.abort());
+    await page.route("**/assets/github.json", (route) => route.abort());
     await page.goto("/");
     const go = page.locator(".ch-1 .start-go");
     await expect(go).toBeVisible();
@@ -839,7 +839,7 @@ const overlap = (a: { x: number; y: number; w: number; h: number }, b: typeof a)
 for (const width of [1440, 1024, 375]) {
   test(`floating buttons never overlap (${width})`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.route("https://api.github.com/**", (route) => route.abort());
+    await page.route("**/assets/github.json", (route) => route.abort());
     await page.goto("/");
     await page.waitForTimeout(400);
     const check = async (where: string) => {
@@ -1023,32 +1023,28 @@ test("wide footer columns stay open: their headings are not tab stops and do not
 });
 
 test("the download sheet leads with this machine's file as a large card", async ({ page }) => {
-  // site.js reads the latest release for the version and the file links; the size comes from that release's tag.
+  // site.js reads the latest release from the site's own snapshot file: the version, the file links and the sizes.
   const dl = "https://github.com/Sergey-Bar/Penny/releases/download/v1.2.0/";
-  await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases/latest", (r) =>
+  const sizes: Record<string, number> = {
+    "Penny-Setup-1.2.0.exe": 94371840,
+    "Penny-1.2.0-arm64.dmg": 120586240,
+    "Penny-1.2.0-x64.dmg": 125829120,
+  };
+  await page.route("**/assets/github.json", (r) =>
     r.fulfill({
       json: {
-        tag_name: "v1.2.0",
-        assets: [
-          "Penny-Setup-1.2.0.exe",
-          "Penny-1.2.0-arm64.dmg",
-          "Penny-1.2.0-x64.dmg",
-          "SHA256SUMS.txt",
-        ].map((name) => ({
-          name,
-          browser_download_url: dl + name,
-        })),
-      },
-    }),
-  );
-  await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases/tags/**", (r) =>
-    r.fulfill({
-      json: {
-        assets: [
-          { name: "Penny-Setup-1.2.0.exe", size: 94371840 },
-          { name: "Penny-1.2.0-arm64.dmg", size: 120586240 },
-          { name: "Penny-1.2.0-x64.dmg", size: 125829120 },
-        ],
+        stars: 1,
+        downloads: 1,
+        contributors: [],
+        latest: {
+          tag_name: "v1.2.0",
+          assets: [
+            "Penny-Setup-1.2.0.exe",
+            "Penny-1.2.0-arm64.dmg",
+            "Penny-1.2.0-x64.dmg",
+            "SHA256SUMS.txt",
+          ].map((name) => ({ name, browser_download_url: dl + name, size: sizes[name] })),
+        },
       },
     }),
   );
@@ -1058,11 +1054,11 @@ test("the download sheet leads with this machine's file as a large card", async 
   });
   const sizeCalls: string[] = [];
   page.on("request", (r) => {
-    if (r.url().includes("/releases/tags/")) sizeCalls.push(r.url());
+    if (new URL(r.url()).hostname === "api.github.com") sizeCalls.push(r.url());
   });
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  expect(sizeCalls).toEqual([]); // the size is asked for only once the sheet opens
+  expect(sizeCalls).toEqual([]); // the page reads its own snapshot file, never GitHub
   await openHeroDownload(page);
   const dialog = page.locator("#download-dialog");
   await expect(dialog).toBeVisible();
@@ -1215,15 +1211,12 @@ test("screenshots switch with the theme control, preview included", async ({ pag
 test("contributors: one over the cap shows everyone, no +1 tile", async ({ page }) => {
   const people = Array.from({ length: 51 }, (_, i) => ({
     login: `person${i + 1}`,
-    type: "User",
-    contributions: 60 - i,
-    avatar_url: `http://127.0.0.1:9/a${i}.png?v=4`,
+    count: 60 - i,
+    avatar: `http://127.0.0.1:9/a${i}.png?v=4`,
   }));
-  await page.route("https://api.github.com/repos/Sergey-Bar/Penny/contributors**", (r) =>
-    r.fulfill({ json: people }),
+  await page.route("**/assets/github.json", (r) =>
+    r.fulfill({ json: { contributors: people, latest: { tag_name: "v1.2.0", assets: [] } } }),
   );
-  await page.route("https://api.github.com/repos/Sergey-Bar/Penny", (r) => r.abort());
-  await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases**", (r) => r.abort());
   await page.goto("/about.html");
   const list = page.locator("#contributors .people");
   await expect(list.locator('a[href$="/person51"]')).toHaveCount(1);
@@ -1236,19 +1229,16 @@ test("contributors: one over the cap shows everyone, no +1 tile", async ({ page 
 test("contributors: many people end in one quiet +N tile", async ({ page }) => {
   const people = Array.from({ length: 70 }, (_, i) => ({
     login: `person${i + 1}`,
-    type: "User",
-    contributions: 80 - i,
-    avatar_url: `http://127.0.0.1:9/a${i}.png?v=4`,
+    count: 80 - i,
+    avatar: `http://127.0.0.1:9/a${i}.png?v=4`,
   }));
-  await page.route("https://api.github.com/repos/Sergey-Bar/Penny/contributors**", (r) =>
-    r.fulfill({ json: people }),
+  await page.route("**/assets/github.json", (r) =>
+    r.fulfill({ json: { contributors: people, latest: { tag_name: "v1.2.0", assets: [] } } }),
   );
-  await page.route("https://api.github.com/repos/Sergey-Bar/Penny", (r) => r.abort());
-  await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases**", (r) => r.abort());
   await page.goto("/about.html");
   const list = page.locator("#contributors .people");
   await expect(list.locator('a[href$="/person70"]')).toHaveCount(1); // the live list is in
-  const total = await list.locator("li:not(.people-more)").count(); // gh-stats keeps snapshot people the API missed
+  const total = await list.locator("li:not(.people-more)").count(); // gh-stats keeps the page's people the snapshot file missed
   expect(total).toBeGreaterThanOrEqual(70);
   await expect(list.locator("li:not([hidden])")).toHaveCount(60); // 59 photos and the tile
   const more = list.locator(".people-more a");
@@ -1270,7 +1260,7 @@ for (const [count, layout, shown] of [
   [200, "more", 60],
 ] as const) {
   test(`contributors: ${count} people`, async ({ page }) => {
-    await page.route("https://api.github.com/**", (route) => route.abort());
+    await page.route("**/assets/github.json", (route) => route.abort());
     await page.goto("/about.html");
     const list = page.locator("#contributors .people");
     await list.evaluate((ul, n) => {
@@ -1387,7 +1377,7 @@ test("reduced motion leaves nothing hidden", async ({ page }) => {
 // shot in its designed final state rather than wherever its loop happened to be.
 for (const colorScheme of ["light", "dark"] as const) {
   test(`screenshot matrix (${colorScheme})`, async ({ page }) => {
-    await page.route("https://api.github.com/**", (route) => route.abort());
+    await page.route("**/assets/github.json", (route) => route.abort());
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     for (const width of [375, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
