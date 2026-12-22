@@ -79,10 +79,10 @@
   <div class="page-head">
     <div class="wrap">
       <h1>Скачать и установить.</h1>
-      <p class="lead">Выберите свою систему и следуйте инструкциям по порядку. Windows и Mac не нуждаются в терминале.</p>
+      <p class="lead">Выберите свою систему и следуйте инструкциям по порядку. В Windows терминал не нужен; в Mac используйте Docker или исходный код, пока DMG не проверен.</p>
       <h2 class="sr">Прежде чем начать</h2>
       <ul class="runs reqs">
-        <li><h3>Компьютер</h3><p>Windows, Mac или Linux с Docker.</p></li>
+        <li><h3>Компьютер</h3><p>Windows; Mac и Linux с Docker или исходным кодом.</p></li>
         <li><h3>Браузер</h3><p>Установлен Chrome или Edge. Синхронизация банка использует его.</p></li>
         <li><h3>Способ подключения аккаунта</h3><p>Используйте поддерживаемый банк, открытый банкинг или файл выписки. Penny может запросить одноразовый код для поддерживаемых соединений; если синхронизация не может работать с аутентификацией банка, оставьте ее включенной и выберите один из вариантов.</p></li>
       </ul>
@@ -92,7 +92,7 @@
   <section id="install" class="tint">
     <div class="wrap">
       <div class="install">
-        <div class="tabs" role="tablist" aria-label="Как установить" aria-orientation="vertical"><button type="button" role="tab" id="i-0" aria-controls="ip-0" aria-selected="true">Windows<small>Самый простой</small></button><button type="button" role="tab" id="i-1" aria-controls="ip-1" aria-selected="false" tabindex="-1">Мак<small>Самый простой</small></button><button type="button" role="tab" id="i-2" aria-controls="ip-2" aria-selected="false" tabindex="-1">Docker<small>Linux, сервер или NAS</small></button><button type="button" role="tab" id="i-3" aria-controls="ip-3" aria-selected="false" tabindex="-1">Из источника<small>Для разработчиков</small></button></div>
+        <div class="tabs" role="tablist" aria-label="Как установить" aria-orientation="vertical"><button type="button" role="tab" id="i-0" aria-controls="ip-0" aria-selected="true">Windows<small>Самый простой</small></button><button type="button" role="tab" id="i-1" aria-controls="ip-1" aria-selected="false" tabindex="-1">Мак<small>Еще не проверено</small></button><button type="button" role="tab" id="i-2" aria-controls="ip-2" aria-selected="false" tabindex="-1">Docker<small>Linux, сервер или NAS</small></button><button type="button" role="tab" id="i-3" aria-controls="ip-3" aria-selected="false" tabindex="-1">Из источника<small>Для разработчиков</small></button></div>
         <div class="panel" role="tabpanel" id="ip-0" aria-labelledby="i-0" tabindex="0">
           <h3>Windows</h3>
           <a class="btn btn-primary" data-download-file="win" href="https://github.com/Sergey-Bar/Penny/releases/latest">Скачать для Windows</a>
@@ -104,6 +104,7 @@
         </div>
         <div class="panel" role="tabpanel" id="ip-1" aria-labelledby="i-1" tabindex="0" hidden>
           <h3>Мак</h3>
+          <p class="note">DMG не подписан и еще не проверен на настоящем Mac. Пока он не проверен, лучше использовать Docker или исходный код.</p>
           <div class="cta"><a class="btn btn-primary" data-download-file="mac-arm64" href="https://github.com/Sergey-Bar/Penny/releases/latest">Apple Silicon (M1 и новее)</a><a class="btn btn-ghost" data-download-file="mac-x64" href="https://github.com/Sergey-Bar/Penny/releases/latest">Intel</a></div>
           <ol><li><b>Скачать</b> файл .dmg, соответствующий вашему процессору. Не уверен? <b>Об этом Mac</b> в меню Apple называет чип.</li><li><b>Установить:</b> откройте файл и перетащите Penny в «Приложения».</li><li><b>Запустить:</b> при первом открытии macOS блокирует неподписанное приложение. Перейти к <b>Системные настройки, конфиденциальность и безопасность</b> и выбери <b>Все равно открыть</b>. Затем вам будет предоставлена ​​короткая информация: профиль, банк или файл, ежемесячная цель и бюджеты.</li></ol>
           <h4>Если macOS сообщает, что приложение повреждено</h4>

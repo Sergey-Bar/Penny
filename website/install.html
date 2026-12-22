@@ -80,10 +80,10 @@
   <div class="page-head">
     <div class="wrap">
       <h1>הורדה והתקנה.</h1>
-      <p class="lead">בוחרים מערכת ועוברים על הצעדים לפי הסדר. ב-Windows וב-Mac אין צורך בטרמינל.</p>
+      <p class="lead">בוחרים מערכת ועוברים על הצעדים לפי הסדר. ב-Windows אין צורך בטרמינל; ב-Mac עדיין מומלץ Docker או מקוד המקור, וקובץ ה-DMG טרם אומת.</p>
       <h2 class="sr">מה צריך לפני שמתחילים</h2>
       <ul class="runs reqs">
-        <li><h3>מחשב</h3><p>Windows או Mac, או לינוקס עם Docker.</p></li>
+        <li><h3>מחשב</h3><p>Windows; Mac ולינוקס עם Docker או מקוד המקור.</p></li>
         <li><h3>דפדפן</h3><p>Chrome או Edge מותקן. הסנכרון עם הבנק משתמש בו.</p></li>
         <li><h3>דרך לחבר חשבון</h3><p>אפשר להשתמש בבנק נתמך, בבנקאות פתוחה או בקובץ תנועות. האפליקציה יכולה לבקש קוד חד־פעמי בחיבורים נתמכים; אם הסנכרון לא עובד עם מנגנון האימות של הבנק, השאירו אותו פעיל ובחרו באחת החלופות.</p></li>
       </ul>
@@ -93,7 +93,7 @@
   <section id="install" class="tint">
     <div class="wrap">
       <div class="install">
-        <div class="tabs" role="tablist" aria-label="דרכי התקנה" aria-orientation="vertical"><button type="button" role="tab" id="i-0" aria-controls="ip-0" aria-selected="true">Windows<small>הכי פשוט</small></button><button type="button" role="tab" id="i-1" aria-controls="ip-1" aria-selected="false" tabindex="-1">Mac<small>הכי פשוט</small></button><button type="button" role="tab" id="i-2" aria-controls="ip-2" aria-selected="false" tabindex="-1">Docker<small>לינוקס, שרת או נאס</small></button><button type="button" role="tab" id="i-3" aria-controls="ip-3" aria-selected="false" tabindex="-1">מקוד המקור<small>למפתחים</small></button></div>
+        <div class="tabs" role="tablist" aria-label="דרכי התקנה" aria-orientation="vertical"><button type="button" role="tab" id="i-0" aria-controls="ip-0" aria-selected="true">Windows<small>הכי פשוט</small></button><button type="button" role="tab" id="i-1" aria-controls="ip-1" aria-selected="false" tabindex="-1">Mac<small>טרם אומת</small></button><button type="button" role="tab" id="i-2" aria-controls="ip-2" aria-selected="false" tabindex="-1">Docker<small>לינוקס, שרת או נאס</small></button><button type="button" role="tab" id="i-3" aria-controls="ip-3" aria-selected="false" tabindex="-1">מקוד המקור<small>למפתחים</small></button></div>
         <div class="panel" role="tabpanel" id="ip-0" aria-labelledby="i-0" tabindex="0">
           <h3>Windows</h3>
           <a class="btn btn-primary" data-download-file="win" href="https://github.com/Sergey-Bar/Penny/releases/latest">הורדה ל-Windows</a>
@@ -105,6 +105,7 @@
         </div>
         <div class="panel" role="tabpanel" id="ip-1" aria-labelledby="i-1" tabindex="0" hidden>
           <h3>Mac</h3>
+          <p class="note">קובץ ה-DMG אינו חתום וטרם נבדק על Mac אמיתי. עד שזה יקרה, עדיף להתקין דרך Docker או מקוד המקור.</p>
           <div class="cta"><a class="btn btn-primary" data-download-file="mac-arm64" href="https://github.com/Sergey-Bar/Penny/releases/latest">Apple silicon (M1 ומעלה)</a><a class="btn btn-ghost" data-download-file="mac-x64" href="https://github.com/Sergey-Bar/Penny/releases/latest">Intel</a></div>
           <ol><li><b>מורידים</b> את קובץ ה-dmg שמתאים למעבד. לא בטוחים? בתפריט התפוח, <b>אודות ה-Mac</b>, כתוב איזה שבב יש לכם.</li><li><b>מתקינים:</b> פותחים את הקובץ וגוררים את האפליקציה ל-Applications.</li><li><b>מפעילים:</b> בפתיחה הראשונה macOS חוסם אפליקציה לא חתומה. נכנסים ל<b>הגדרות המערכת, פרטיות ואבטחה</b>, ולוחצים <b>לפתוח בכל זאת</b>. אחר כך היכרות קצרה מלווה אתכם: פרופיל, בנק או קובץ, יעד חודשי ותקציבים.</li></ol>
           <h4>אם macOS אומר שהאפליקציה פגומה</h4>

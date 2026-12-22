@@ -49,6 +49,25 @@ describe("docs match what the defaults actually do", () => {
     expect(read("website/index.html")).not.toContain("94 מיגרציות");
     expect(read("website/en/index.html")).not.toContain("94 numbered migrations");
   });
+
+  it("install pages describe the Mac DMG as unverified instead of the easiest option", () => {
+    const he = read("website/install.html");
+    const en = read("website/en/install.html");
+    const ru = read("website/ru/install.html");
+    expect(en).toContain("Mac<small>Not yet verified</small>");
+    expect(en).toContain("The DMG is unsigned and has not been tested on a real Mac yet.");
+    expect(en).not.toContain("Windows and Mac need no terminal");
+    expect(he).toContain("Mac<small>טרם אומת</small>");
+    expect(he).toContain("קובץ ה-DMG אינו חתום וטרם נבדק על Mac אמיתי");
+    expect(ru).toContain("<small>Еще не проверено</small>");
+    expect(ru).not.toContain("Мак<small>Самый простой</small>");
+  });
+
+  it("calculator hubs say how many calculators are available", () => {
+    expect(read("website/calculators.html")).toContain("36 זמינים כאן");
+    expect(read("website/en/calculators.html")).toContain("36 available");
+    expect(read("website/ru/calculators.html")).toContain("36 доступно");
+  });
 });
 
 describe("docs workflow keeps the generated site in sync", () => {

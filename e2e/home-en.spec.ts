@@ -161,7 +161,7 @@ test("usage numbers are baked and survive a GitHub failure", async ({ page }) =>
   await page.goto(PAGE);
   await page.waitForLoadState("networkidle");
   const usage = page.locator('.hero-stats [data-usage="households30d"]');
-  await expect(usage).toHaveText(/^(\d[\d,]*|early access)$/);
+  await expect(usage).toHaveText(/^(\d[\d,]*|no data yet)$/);
   // A metric with no number yet is hidden, never shown as a placeholder.
   for (const el of await page.locator("[data-usage]").all()) {
     const early = (await el.getAttribute("data-early")) !== null;

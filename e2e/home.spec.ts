@@ -136,7 +136,7 @@ test("hero facts keep static numbers when GitHub fails", async ({ page }) => {
   }
   // Baked from the committed snapshot, never fetched, so it survives a GitHub failure.
   const usage = page.locator('.hero-stats [data-usage="households30d"]');
-  await expect(usage).toHaveText(/^(\d[\d,]*|בקרוב)$/);
+  await expect(usage).toHaveText(/^(\d[\d,]*|אין נתונים עדיין)$/);
   // A metric with no number yet is hidden, never shown as a placeholder.
   for (const el of await page.locator("[data-usage]").all()) {
     const early = (await el.getAttribute("data-early")) !== null;

@@ -71,8 +71,8 @@ const USAGE = JSON.parse(fs.readFileSync(path.join(SITE, "assets/usage.json"), "
 const usageValue = (value, locale) =>
   value == null
     ? locale === "he-IL"
-      ? "בקרוב"
-      : "early access"
+      ? "אין נתונים עדיין"
+      : "no data yet"
     : new Intl.NumberFormat(locale).format(value);
 const usageAsOf = String(USAGE.generatedAt).slice(0, 10);
 const bakeUsage = (html, locale) => {
@@ -225,7 +225,7 @@ const LANGS = {
       noResults: "לא נמצא מחשבון מתאים. נסו מילה אחרת.",
       groupLabel: "נושאים",
       total: "מחשבונים",
-      liveCount: "חיים",
+      liveCount: "זמינים כאן",
       count: "מחשבונים",
       single: "מחשבון",
       relatedDocs: "התיעוד שמאחורי המחשבון",
@@ -556,7 +556,7 @@ const LANGS = {
       noResults: "No matching calculator. Try another word.",
       groupLabel: "Topics",
       total: "calculators",
-      liveCount: "live",
+      liveCount: "available",
       count: "calculators",
       single: "Calculator",
       relatedDocs: "The documentation behind it",
