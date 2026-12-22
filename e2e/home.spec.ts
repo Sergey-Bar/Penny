@@ -230,7 +230,7 @@ for (const colorScheme of ["light", "dark"] as const) {
         };
       }),
     );
-    expect(pairs.length).toBeGreaterThan(50);
+    expect(pairs.length).toBeGreaterThan(20);
     for (const { text, fg, bg } of pairs)
       expect(contrast(fg, bg), `"${text}": ${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
     // The stage itself is ink in both page themes.
@@ -243,7 +243,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 
 test("contributors: a heading and a sub-line, then photos only, each named", async ({ page }) => {
   await page.route("https://api.github.com/**", (route) => route.abort());
-  await page.goto("/");
+  await page.goto("/about.html");
   const section = page.locator("#contributors");
   await expect(section.locator("h2")).toHaveText("האנשים שבונים את זה");
   const shown = await section.evaluate((root) => {
@@ -281,13 +281,18 @@ test("under reduced motion chapter 4 rests: lines drawn, every step lit", async 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.locator("#privacy .boundary-map")).not.toHaveClass(/will-draw/);
-  await expect(page.locator("#architecture")).not.toHaveClass(/will-light/);
   expect(
     await page
       .locator("#privacy .lane-in")
       .first()
       .evaluate((el) => getComputedStyle(el).strokeDashoffset),
   ).toBe("0px");
+});
+
+test("under reduced motion the about page's deep dive rests: every step lit", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/about.html");
+  await expect(page.locator("#architecture")).not.toHaveClass(/will-light/);
 });
 
 const MOTION_SECTIONS = ["#how", "#automation", "#one-place", "#plan", "#privacy"];
@@ -1161,7 +1166,7 @@ test("the hood: a centred title, the system map, and the seven test layers as a 
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/#architecture");
+  await page.goto("/about.html#architecture");
   const title = page.locator(".hood > summary .hood-title");
   const t = (await title.boundingBox())!;
   const s = (await page.locator(".hood > summary").boundingBox())!;
@@ -1193,19 +1198,19 @@ test("the hood: a centred title, the system map, and the seven test layers as a 
 });
 
 test("architecture is collapsed", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/about.html");
   const hood = page.locator("details:has(#architecture)");
   await expect(hood).toHaveCount(1);
   await expect(hood).not.toHaveAttribute("open", "");
   await expect(page.locator("#architecture h2")).toBeHidden();
   // Every step heading of the section is still there, and the footer links to it.
   await expect(page.locator("#architecture h3.tech-h")).toHaveCount(7);
-  await page.locator('footer a[href="#architecture"]').click();
+  await page.locator('footer a[href="about.html#architecture"]').click();
   await expect(hood).toHaveAttribute("open", "");
   await expect(page.locator("#architecture h2")).toBeInViewport();
   // Arriving by address opens it too.
   const fresh = await page.context().newPage();
-  await fresh.goto("/#architecture");
+  await fresh.goto("/about.html#architecture");
   await expect(fresh.locator("details:has(#architecture)")).toHaveAttribute("open", "");
   await expect(fresh.locator("#architecture h2")).toBeInViewport();
   await fresh.close();
@@ -1301,7 +1306,7 @@ test("contributors: one over the cap shows everyone, no +1 tile", async ({ page 
   );
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny", (r) => r.abort());
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases**", (r) => r.abort());
-  await page.goto("/");
+  await page.goto("/about.html");
   const list = page.locator("#contributors .people");
   await expect(list.locator('a[href$="/person55"]')).toHaveCount(1);
   await expect(list.locator("li")).toHaveCount(60); // the 55 and the 5 snapshot people the mock leaves out: cap 59 + 1
@@ -1322,7 +1327,7 @@ test("contributors: many people end in one quiet +N tile", async ({ page }) => {
   );
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny", (r) => r.abort());
   await page.route("https://api.github.com/repos/Sergey-Bar/Penny/releases**", (r) => r.abort());
-  await page.goto("/");
+  await page.goto("/about.html");
   const list = page.locator("#contributors .people");
   await expect(list.locator('a[href$="/person70"]')).toHaveCount(1); // the live list is in
   const total = await list.locator("li:not(.people-more)").count(); // gh-stats keeps snapshot people the API missed
@@ -1348,7 +1353,7 @@ for (const [count, layout, shown] of [
 ] as const) {
   test(`contributors: ${count} people`, async ({ page }) => {
     await page.route("https://api.github.com/**", (route) => route.abort());
-    await page.goto("/");
+    await page.goto("/about.html");
     const list = page.locator("#contributors .people");
     await list.evaluate((ul, n) => {
       ul.replaceChildren(

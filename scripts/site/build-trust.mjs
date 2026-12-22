@@ -130,7 +130,9 @@ function head(lang, page, chrome) {
         ? `\n<link rel="stylesheet" href="${L.up}assets/site-privacy-security.css?v=2">`
         : page.slug === "pricing"
           ? `\n<link rel="stylesheet" href="${L.up}assets/site-pricing.css?v=1">`
-          : "";
+          : page.slug === "about"
+            ? `\n<link rel="stylesheet" href="${L.up}assets/site-about-project.css?v=1">`
+            : "";
   return `<!doctype html>
 <html lang="${L.html}" dir="${L.dir}">
 <head>
@@ -234,7 +236,14 @@ function trustBody(lang, page) {
   ${toc(lang, page)}
   <div class="trust-body">${sectionsHtml(lang, page)}</div>
   ${trustEnd(lang, page)}
-</main>`;
+</main>${projectHtml(lang, page)}`;
+}
+
+// The about page carries the contributors and the technical deep dive that used to sit on the homepage.
+function projectHtml(lang, page) {
+  if (page.slug !== "about") return "";
+  const file = path.join(HERE, "content", `about-project.${lang}.partial`);
+  return `\n<div class="proj"><div class="chapter ch-4">\n${fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n")}</div></div>`;
 }
 
 // ---- Structured privacy & security explainer ----
@@ -557,7 +566,9 @@ function renderPage(lang, page) {
       ? [`${L.up}assets/site-whats-new.js?v=1`]
       : page.layout === "explainer"
         ? [`${L.up}assets/site-privacy-security.js?v=1`]
-        : [];
+        : page.slug === "about"
+          ? [`${L.up}gh-stats.js?v=6`, `${L.up}assets/about-project.js?v=1`]
+          : [];
   return `${head(lang, page, chrome)}
 <body class="trust-page">
 ${chrome.header}

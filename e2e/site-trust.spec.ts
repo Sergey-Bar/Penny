@@ -281,7 +281,7 @@ test("What's new and Privacy & security are real navigation tabs", async ({ page
 
 test("the contributors project links are visible", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/ru/");
+  await page.goto("/ru/about.html");
   const links = page.locator("#contributors .project-links a");
   await expect(links).toHaveCount(3);
   await expect(page.locator("#contributors .project-links")).toBeVisible();
