@@ -142,7 +142,7 @@ The catalogue validator fails a missing translation, an HTTP link, an out-of-win
 - `tests/suggestions.test.ts` – trading commissions and FX charges stay separate from bank fees.
 - `tests/benefits-route.test.ts` – `GET /api/suggestions` contract for `benefitMatches`.
 - `tests/benefits-i18n.test.ts` – Hebrew/English key parity.
-- `tests/benefits-site-sync.test.ts` – website values, links, featured COVER card and checked date match the catalogue in he, en and ru.
+- `tests/benefits-site-sync.test.ts` – website values, links, the COVER card in the pension tab and checked date match the catalogue in he, en and ru.
 - `tests/components/benefits-hub.test.tsx` – filters, disclosure, external-link safety, empty/error states, review-only cards and Russian strings.
 - `tests/navigation-routes.test.ts` – seven hubs, `/benefits` reachable, row budget.
 - `e2e/benefits.spec.ts` – route, filters, disclosure, responsive layout and no console errors.

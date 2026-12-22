@@ -63,12 +63,9 @@ describe("website catalog sync", () => {
     for (const html of Object.values(pages)) expect(html).toContain(checked);
   });
 
-  it("renders the featured COVER referral above the tabs in he, en and ru", () => {
+  it("lists COVER with the other offers and renders its card in the pension tab in he, en and ru", () => {
     const cover = catalog.find((offer) => offer.id === "cover-referral");
-    expect(cover?.featured).toBe(true);
     if (!cover) throw new Error("cover-referral missing");
-    expect(builder).toContain("FEATURED_ID = 'cover-referral'");
-    expect(builder).toContain("def featured_offer(lang)");
     const normalise = (text: string) =>
       text
         .replace(/&(amp|#x27|#39);/g, (_match, entity: string) => (entity === "amp" ? "&" : "'"))
@@ -89,20 +86,16 @@ describe("website catalog sync", () => {
       );
       expect(html, `${lang} copy`).toContain(`data-copy="${cover!.ctaUrl}"`);
       expect(html, `${lang} checked`).toContain(cover!.lastVerified);
-      expect(html, `${lang} featured before tabs`).toMatch(
-        /class="ox-featured"[\s\S]*class="ox-tabs"/,
+      expect(html, `${lang} no separate section`).not.toContain("ox-featured");
+      const tiles = html.slice(html.indexOf('class="ox-tiles"'), html.indexOf('class="ox-band"'));
+      expect(tiles.match(/data-tab-target=/g), `${lang} tiles`).toHaveLength(catalog.length);
+      expect(tiles, `${lang} tile opens the pension tab`).toMatch(
+        /data-tab-target="ot-3"[\s\S]*?assets\/logos\/cover\.co\.il\.png[\s\S]*?COVER/,
       );
-      expect(html, `${lang} one featured card`).toContain(
-        '<section class="ox-featured" aria-labelledby="cover-featured-h">',
-      );
-      expect(html.match(/id="cover-featured-h"/g)).toHaveLength(1);
-      const featuredOnly = html.slice(
-        html.indexOf('class="ox-featured"'),
-        html.indexOf('class="ox-band"'),
-      );
-      expect(featuredOnly, `${lang} sponsored`).toContain(
-        'rel="sponsored noopener" target="_blank"',
-      );
+      expect(html, `${lang} pension tab`).toContain('data-tab-hash="pension"');
+      const panel = html.slice(html.indexOf('id="op-3"'), html.indexOf('class="ox-sources"'));
+      expect(panel, `${lang} card in the pension tab`).toContain(`data-copy="${cover!.ctaUrl}"`);
+      expect(panel, `${lang} sponsored`).toContain('rel="sponsored noopener" target="_blank"');
     }
   });
 });
