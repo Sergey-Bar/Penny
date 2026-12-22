@@ -9,7 +9,7 @@
   gap: 4px 16px;
   margin: 14px 0 0;
   color: var(--ink-3);
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .calc-meta span + span::before {
@@ -34,7 +34,7 @@
   background: var(--surface);
   color: var(--ink);
   font: inherit;
-  font-size: 16.5px;
+  font-size: 17px;
   box-shadow: var(--shadow-1);
 }
 .calc-search input:focus-visible {
@@ -76,7 +76,7 @@
 .calc-group-head p {
   margin: 0;
   color: var(--ink-3);
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.45;
 }
 .calc-cards {
@@ -100,7 +100,7 @@
   min-height: 44px;
   padding: 14px;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 20px;
   background: var(--surface);
   box-shadow: var(--shadow-1);
   color: inherit;
@@ -143,7 +143,7 @@
 }
 .calc-card-name {
   color: var(--ink);
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -281,7 +281,7 @@ body:has(.calc-home) .end-band {
   max-width: 66ch;
   margin: 0;
   color: var(--ink-2);
-  font-size: 15.5px;
+  font-size: 16px;
   line-height: 1.55;
 }
 .calc-work {
@@ -311,7 +311,7 @@ body:has(.calc-home) .end-band {
 }
 .cf-field > span:first-child {
   color: var(--ink-2);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
 }
 .cf-input {
@@ -353,7 +353,7 @@ body:has(.calc-home) .end-band {
   background: var(--surface);
   color: var(--ink-2);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 650;
   cursor: pointer;
 }
@@ -367,13 +367,13 @@ body:has(.calc-home) .end-band {
 }
 .calc-result {
   padding: 18px;
-  border-radius: 18px;
+  border-radius: 20px;
   background: color-mix(in srgb, var(--brand) 7%, var(--canvas));
 }
 .calc-result-label {
   display: block;
   color: var(--ink-2);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -415,7 +415,7 @@ body:has(.calc-home) .end-band {
 .calc-out dd {
   margin: 0;
   color: var(--ink);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -428,7 +428,7 @@ body:has(.calc-home) .end-band {
 .calc-app-panel p {
   margin: 0;
   color: var(--ink-2);
-  font-size: 14.5px;
+  font-size: 15px;
 }
 .calc-how {
   margin-top: 20px;
@@ -440,7 +440,7 @@ body:has(.calc-home) .end-band {
   display: inline-flex;
   align-items: center;
   color: var(--ink-3);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 650;
   cursor: pointer;
 }
@@ -452,7 +452,7 @@ body:has(.calc-home) .end-band {
 }
 .calc-docs a {
   color: var(--brand-fg);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   text-decoration: none;
 }
@@ -492,7 +492,7 @@ body:has(.calc-home) .page-head h1 {
   min-height: 44px;
   margin-top: 4px;
   color: var(--brand-fg);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 650;
   text-decoration: none;
 }
