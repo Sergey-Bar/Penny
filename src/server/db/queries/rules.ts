@@ -23,9 +23,10 @@ export function listRules(workspaceId: number): Rule[] {
   // rule matched the entire history and stamped it as user-chosen.
   const invalid = rules.filter(
     (rule) =>
-      (rule.field === "merchant" || rule.field === "account") &&
-      (rule.op === "contains" || rule.op === "equals") &&
-      normalizeMerchant(rule.value) === "",
+      ((rule.field === "merchant" || rule.field === "account") &&
+        (rule.op === "contains" || rule.op === "equals") &&
+        normalizeMerchant(rule.value) === "") ||
+      (rule.op === "regex" && rule.value.trim() === ""),
   );
   if (invalid.length > 0) {
     const remove = getDb().prepare("DELETE FROM rules WHERE workspace_id = ? AND id = ?");
@@ -48,7 +49,7 @@ export function validateRule(workspaceId: number, rule: NewRule): void {
   }
   if (
     rule.field === "amount" &&
-    !(Number.isFinite(Number(rule.value)) && Number(rule.value) >= 0)
+    (rule.value.trim() === "" || !(Number.isFinite(Number(rule.value)) && Number(rule.value) >= 0))
   ) {
     throw new Error("Amount must be a non-negative number");
   }
@@ -58,6 +59,9 @@ export function validateRule(workspaceId: number, rule: NewRule): void {
     normalizeMerchant(rule.value) === ""
   ) {
     throw new Error("Rule value must contain a merchant name");
+  }
+  if (rule.op === "regex" && rule.value.trim() === "") {
+    throw new Error("Regex pattern must not be empty");
   }
   if (rule.op === "regex" && !isSafeRegex(rule.value)) {
     throw new Error("Unsafe or invalid regex pattern");

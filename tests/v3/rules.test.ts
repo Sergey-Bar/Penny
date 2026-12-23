@@ -238,6 +238,12 @@ describe("v3 rules parity and writes", () => {
       }),
     ).rejects.toMatchObject({ code: "unsafe-regex" });
     await expect(
+      previewRule(client, String(ws), { field: "merchant", op: "regex", value: "   " }),
+    ).rejects.toMatchObject({ code: "invalid-rule" });
+    await expect(
+      previewRule(client, String(ws), { field: "amount", op: "gt", value: "  " }),
+    ).rejects.toMatchObject({ code: "invalid-rule" });
+    await expect(
       previewRule(client, String(ws), {
         field: "merchant",
         op: "contains",

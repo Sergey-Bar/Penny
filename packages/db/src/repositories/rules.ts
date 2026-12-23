@@ -57,6 +57,7 @@ export async function listRules(client: SqlClient, workspaceId: string): Promise
         (rule.op === "contains" || rule.op === "equals")
       )
         return normalizeMerchant(rule.value) !== "";
+      if (rule.op === "regex" && rule.value.trim() === "") return false;
       return true;
     });
   });
@@ -68,7 +69,7 @@ async function validateRule(tx: SqlClient, workspaceId: string, rule: NewRule): 
   }
   if (rule.field === "amount") {
     const limit = Number(rule.value);
-    if (!Number.isFinite(limit) || limit < 0)
+    if (rule.value.trim() === "" || !Number.isFinite(limit) || limit < 0)
       throw new RuleError("invalid-rule", "Amount must be a non-negative number");
   }
   if (
@@ -77,6 +78,9 @@ async function validateRule(tx: SqlClient, workspaceId: string, rule: NewRule): 
     normalizeMerchant(rule.value) === ""
   ) {
     throw new RuleError("invalid-rule", "Rule value must contain a merchant name");
+  }
+  if (rule.op === "regex" && rule.value.trim() === "") {
+    throw new RuleError("invalid-rule", "Regex pattern must not be empty");
   }
   if (rule.op === "regex" && !isSafeRegex(rule.value)) {
     throw new RuleError("unsafe-regex", "Unsafe or invalid regex pattern");
