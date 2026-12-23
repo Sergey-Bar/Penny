@@ -6,7 +6,7 @@ import { toBeancount } from "@/lib/beancount";
 import { parseWatchBalance, validateWatchAddress, watchAddressUrl } from "@/lib/crypto-address";
 import { summarizeComparables, validateComparable } from "@/lib/property-comparables";
 import { normalizeWithholdingRecord, reconcileWithholding } from "@/lib/withholding";
-import { localOcrAvailable } from "@/server/documents/local-ocr";
+import { localOcrAvailable, runLocalOcr } from "@/server/documents/local-ocr";
 
 let db: ReturnType<typeof import("@/server/db").getDb>;
 let settings: typeof import("@/server/db/queries/settings");
@@ -197,6 +197,59 @@ describe("local OCR", () => {
     }
     if (old === undefined) delete process.env.PENNY_LOCAL_OCR_BIN;
     else process.env.PENNY_LOCAL_OCR_BIN = old;
+  });
+});
+
+describe("local OCR program", () => {
+  it("passes the bytes on stdin and returns the text, or fails as unavailable", async () => {
+    const old = process.env.PENNY_LOCAL_OCR_BIN;
+    // Node runs the script it is given on stdin, which makes it a program every platform has.
+    process.env.PENNY_LOCAL_OCR_BIN = process.execPath;
+    const run = (script: string) => runLocalOcr(new TextEncoder().encode(script));
+    try {
+      expect(localOcrAvailable()).toBe(true);
+      expect(await run("console.log(' Total 50 ')")).toBe("Total 50");
+      await expect(run("process.exit(1)")).rejects.toMatchObject({
+        code: "local_ocr_unavailable",
+      });
+    } finally {
+      if (old === undefined) delete process.env.PENNY_LOCAL_OCR_BIN;
+      else process.env.PENNY_LOCAL_OCR_BIN = old;
+    }
+  });
+});
+
+describe("billing cycle and budget schedule", () => {
+  it("stores a valid card cycle only", async () => {
+    const accounts = await import("@/server/db/queries/accounts");
+    const { id, number } = accounts.resolveAccount(ws, {
+      provider: "visa",
+      kind: "card",
+      number: "cycle-1",
+      label: "Card",
+      create: true,
+    } as never)!.account as unknown as { id: number; number: string };
+    expect(accounts.updateAccountCardCycle(ws, id, 29, 0)).toBe(false);
+    expect(accounts.updateAccountCardCycle(ws, id, 10, 31)).toBe(false);
+    expect(accounts.updateAccountCardCycle(ws, 999_999, 10, 2)).toBe(false);
+    expect(accounts.updateAccountCardCycle(ws, id, 10, 2)).toBe(true);
+    expect(accounts.listCardCycles(ws).get(number)).toEqual({ chargeDay: 10, postingDays: 2 });
+    expect(accounts.updateAccountCardCycle(ws, id, null, 0)).toBe(true);
+    expect(accounts.listCardCycles(ws).size).toBe(0);
+  });
+
+  it("keeps the old start day and the schedule in step", async () => {
+    const { getPlan, savePlan } = await import("@/server/db/queries/plan");
+    const plan = getPlan(ws);
+    const schedule = (kind: string, anchorDay: number) =>
+      ({ ...plan.budgetSchedule, kind, anchorDay }) as typeof plan.budgetSchedule;
+    savePlan(ws, { ...plan, monthStartDay: 1, budgetSchedule: schedule("monthly", 1) });
+    savePlan(ws, { ...plan, monthStartDay: 10, budgetSchedule: schedule("monthly", 1) });
+    expect(getPlan(ws).budgetSchedule.anchorDay).toBe(10);
+    savePlan(ws, { ...plan, monthStartDay: 10, budgetSchedule: schedule("monthly", 5) });
+    expect(getPlan(ws).monthStartDay).toBe(5);
+    savePlan(ws, { ...plan, monthStartDay: 7, budgetSchedule: schedule("semimonthly", 5) });
+    expect(getPlan(ws).budgetSchedule.anchorDay).toBe(7);
   });
 });
 
