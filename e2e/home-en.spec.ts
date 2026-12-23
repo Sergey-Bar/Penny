@@ -163,7 +163,7 @@ test("usage numbers are baked and survive a GitHub failure", async ({ page }) =>
   await page.goto(PAGE);
   await page.waitForLoadState("networkidle");
   const usage = page.locator('.proof [data-usage="households30d"]');
-  await expect(usage).toHaveText(/^(\d[\d,]*|early access)$/);
+  await expect(usage).toHaveText(/^(\d[\d,]*|no data yet)$/);
   // A metric with no number yet is hidden, never shown as a placeholder.
   for (const el of await page.locator("[data-usage]").all()) {
     const early = (await el.getAttribute("data-early")) !== null;
@@ -232,6 +232,8 @@ test("the download sheet leads with this machine's file, in English", async ({ p
     Object.defineProperty(navigator, "userAgentData", { get: () => undefined });
     Object.defineProperty(navigator, "platform", { get: () => "Win32" });
   });
+  // The hero animates on load; without motion the button stays still for the click.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(PAGE);
   await page.waitForLoadState("networkidle");
   await page.locator("#top [data-download-open]").click();
@@ -257,6 +259,8 @@ test("the download sheet picks the Intel Mac file when Chromium reports x86", as
     });
     Object.defineProperty(navigator, "platform", { get: () => "MacIntel" });
   });
+  // The hero animates on load; without motion the button stays still for the click.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(PAGE);
   await page.waitForLoadState("networkidle");
   await page.locator("#top [data-download-open]").click();
@@ -275,6 +279,8 @@ test("the download sheet calls Apple silicon the common Mac build when the chip 
     Object.defineProperty(navigator, "userAgentData", { get: () => undefined });
     Object.defineProperty(navigator, "platform", { get: () => "MacIntel" });
   });
+  // The hero animates on load; without motion the button stays still for the click.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(PAGE);
   await page.waitForLoadState("networkidle");
   await page.locator("#top [data-download-open]").click();

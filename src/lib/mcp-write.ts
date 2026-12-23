@@ -1,3 +1,5 @@
+import { isISODate } from "./finance-period";
+
 /**
  * MCP write tools, off by default.
  *
@@ -90,34 +92,53 @@ export function checkWriteCall(
   return null;
 }
 
+function numberValue(value: unknown): number | null {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
+function positiveInteger(value: unknown): boolean {
+  const parsed = numberValue(value);
+  return parsed != null && Number.isInteger(parsed) && parsed > 0;
+}
+
 /** Validate the arguments of each write tool before a draft exists. */
 export function validateWriteArgs(tool: MCPToolName, args: Record<string, unknown>): string | null {
-  const amount = Number(args.amount);
+  const amount = numberValue(args.amount);
   switch (tool) {
     case "add_transaction":
-      if (typeof args.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(args.date))
-        return "date must be YYYY-MM-DD";
-      if (!Number.isFinite(amount) || amount === 0) return "amount must be non-zero";
+      if (!isISODate(args.date)) return "date must be YYYY-MM-DD";
+      if (amount == null || amount === 0) return "amount must be non-zero";
       if (typeof args.description !== "string" || !args.description.trim())
         return "description is required";
-      if (!Number.isInteger(Number(args.accountId))) return "accountId is required";
+      if (!positiveInteger(args.accountId)) return "accountId is required";
       return null;
     case "set_budget":
-      if (!Number.isInteger(Number(args.categoryId))) return "categoryId is required";
-      if (!Number.isFinite(amount) || amount < 0) return "amount must be zero or more";
+      if (!positiveInteger(args.categoryId)) return "categoryId is required";
+      if (amount == null || amount < 0) return "amount must be zero or more";
       return null;
     case "create_goal":
       if (typeof args.name !== "string" || !args.name.trim()) return "name is required";
-      if (!Number.isFinite(amount) || amount <= 0) return "targetAmount must be positive";
+      if (amount == null || amount <= 0) return "targetAmount must be positive";
       return null;
-    case "add_holding":
+    case "add_holding": {
       if (typeof args.symbol !== "string" || !args.symbol.trim()) return "symbol is required";
-      if (!Number.isFinite(Number(args.quantity)) || Number(args.quantity) <= 0)
-        return "quantity must be positive";
+      const quantity = numberValue(args.quantity);
+      if (quantity == null || quantity <= 0) return "quantity must be positive";
       return null;
+    }
     case "tag_transaction":
-      if (!Number.isInteger(Number(args.transactionId))) return "transactionId is required";
-      if (!Array.isArray(args.tags) || args.tags.length === 0) return "tags are required";
+      if (!positiveInteger(args.transactionId)) return "transactionId is required";
+      if (
+        !Array.isArray(args.tags) ||
+        args.tags.length === 0 ||
+        !args.tags.every((tag) => typeof tag === "string" && tag.trim() !== "")
+      )
+        return "tags are required";
       return null;
     default:
       return "unknown write tool";

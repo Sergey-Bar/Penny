@@ -93,6 +93,29 @@ describe("Israeli tax 2026", () => {
     expect(result.netAnnual).toBeLessThan(result.grossAnnual);
     expect(result.effectiveRate).toBeGreaterThan(0);
   });
+
+  it("applies surtax once across combined capital gains and dividends", () => {
+    const combined = taxCenter({
+      capitalGains: { proceeds: 500_000, costBasis: 0 },
+      dividends: 500_000,
+    });
+    expect(combined.capitalTax).toBeCloseTo(
+      500_000 * 0.25 + 500_000 * 0.25 + (1_000_000 - IL.surtax.thresholdAnnual) * IL.surtax.rate,
+      2,
+    );
+
+    const near = taxCenter({
+      otherAnnualIncome: 700_000,
+      capitalGains: { proceeds: 100_000, costBasis: 0 },
+      dividends: 100_000,
+    });
+    expect(near.capitalTax).toBeCloseTo(
+      100_000 * 0.25 +
+        100_000 * 0.25 +
+        (200_000 - (IL.surtax.thresholdAnnual - 700_000)) * IL.surtax.rate,
+      2,
+    );
+  });
 });
 
 describe("tax pack 2026/2027", () => {

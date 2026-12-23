@@ -68,5 +68,7 @@ describe("card billing month (DB-07)", () => {
       chargeDay: 15,
       postingDays: 2,
     });
+    expect(parseCardCycle({ chargeDay: true, postingDays: 0 })).toContain("1-28");
+    expect(parseCardCycle({ chargeDay: 15, postingDays: "  " })).toContain("0-30");
   });
 });

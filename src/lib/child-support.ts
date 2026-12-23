@@ -31,23 +31,19 @@ export function supportSchedule(input: {
   payments: { paidAt: string; amount: number }[];
 }): SupportSchedule {
   const months = monthsBetween(input.startDate, input.throughDate);
-  const startYear = Number(input.startDate.slice(0, 4));
-  const throughYear = Number(input.throughDate.slice(0, 4));
-  const years = Math.max(0, throughYear - startYear);
   let expected = 0;
   for (let index = 0; index < months; index++) {
-    const date = new Date(`${input.startDate}T12:00:00`);
-    date.setMonth(date.getMonth() + index);
-    const elapsed = Math.max(0, date.getFullYear() - startYear);
-    expected += indexedMonthly(input.baseMonthly, input.annualIndexPct, elapsed);
+    // Indexation starts after each full year from the start month, not at the calendar year change.
+    expected += indexedMonthly(input.baseMonthly, input.annualIndexPct, Math.floor(index / 12));
   }
   const paid = input.payments
     .filter((payment) => payment.paidAt <= input.throughDate)
     .reduce((sum, payment) => sum + Math.max(0, payment.amount), 0);
+  const yearsElapsed = months > 0 ? Math.floor((months - 1) / 12) : 0;
   const round = (value: number) => Math.round(value * 100) / 100;
   return {
     months,
-    currentMonthly: indexedMonthly(input.baseMonthly, input.annualIndexPct, years),
+    currentMonthly: indexedMonthly(input.baseMonthly, input.annualIndexPct, yearsElapsed),
     expected: round(expected),
     paid: round(paid),
     arrears: round(Math.max(0, expected - paid)),

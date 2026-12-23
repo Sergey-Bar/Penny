@@ -3,6 +3,7 @@ import "server-only";
 import { POLICY_KINDS, type InsurancePolicy } from "@/lib/types";
 import type { InsurancePolicyInput } from "@/server/db/queries/insurance";
 import { assertCanonicalAmount } from "@/lib/money-contract";
+import { isISODate } from "@/lib/finance-period";
 
 const text = (v: unknown, max: number): string | null =>
   typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null;
@@ -17,7 +18,7 @@ const amount = (v: unknown): number | null => {
 };
 const day = (v: unknown): string | null | undefined => {
   if (v === "" || v === null || v === undefined) return null;
-  return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined;
+  return isISODate(v) ? v : undefined;
 };
 const month = (v: unknown): string | null | undefined => {
   if (v === "" || v === null || v === undefined) return null;
@@ -27,8 +28,13 @@ const month = (v: unknown): string | null | undefined => {
 /** Validates the policy form. Returns a message in English (the API's language) or the clean input. */
 export function parsePolicyInput(body: unknown): InsurancePolicyInput | string {
   const item = (body ?? {}) as Record<string, unknown>;
-  const id = item.id == null ? undefined : Number(item.id);
-  if (id !== undefined && !Number.isInteger(id)) return "invalid id";
+  const id =
+    item.id == null || item.id === ""
+      ? undefined
+      : typeof item.id === "number" || typeof item.id === "string"
+        ? Number(item.id)
+        : Number.NaN;
+  if (id !== undefined && (!Number.isInteger(id) || id <= 0)) return "invalid id";
 
   const name = text(item.name, 60);
   const kind = POLICY_KINDS.find((k) => k === item.kind) as InsurancePolicy["kind"] | undefined;

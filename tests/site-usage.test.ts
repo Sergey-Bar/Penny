@@ -4,8 +4,8 @@ import { readFileSync } from "node:fs";
 const read = (file: string) => readFileSync(file, "utf8");
 const summary = JSON.parse(read("website/assets/usage.json")) as Record<string, unknown>;
 const homepages = [
-  { file: "website/index.html", locale: "he-IL", early: "בקרוב" },
-  { file: "website/en/index.html", locale: "en-US", early: "early access" },
+  { file: "website/index.html", locale: "he-IL", early: "אין נתונים עדיין" },
+  { file: "website/en/index.html", locale: "en-US", early: "no data yet" },
 ] as const;
 const KEYS = ["schema", "households30d", "households7d", "installsTotal", "generatedAt"];
 const METRICS = ["households30d", "households7d", "installsTotal"] as const;

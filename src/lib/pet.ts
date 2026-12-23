@@ -1,6 +1,7 @@
 /** Pocket Pal: a small household pet whose mood comes from the finances. Pure. */
 
 import { hexToOklch } from "@/lib/category-colors";
+import { isISODate } from "./finance-period";
 import { PET_SKIN_LOOKS, SKIN_VARIANTS } from "@/lib/pet-skins";
 
 export type PetMood = "happy" | "ok" | "hungry" | "caring";
@@ -182,10 +183,7 @@ export function parsePet(raw: unknown): PetSettings {
         : null,
     snooze: Object.fromEntries(
       Object.entries(r.snooze && typeof r.snooze === "object" ? r.snooze : {})
-        .filter(
-          ([k, v]) =>
-            /^[a-z]+:[a-zA-Z]+$/.test(k) && typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v),
-        )
+        .filter(([k, v]) => /^[a-z]+:[a-zA-Z]+$/.test(k) && isISODate(v))
         .slice(0, 20),
     ),
   };

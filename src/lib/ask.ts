@@ -92,8 +92,8 @@ function parsePeriod(q: string, today: Date, startDay = 1): AskPeriod {
   const t = iso(today);
   const current = budgetMonthRange(startDay, t);
   const key = current.key;
-  const year = Number(key.slice(0, 4));
-  const monthIndex = Number(key.slice(5, 7)) - 1;
+  const year = today.getFullYear();
+  const monthIndex = today.getMonth();
   const lastN = q.match(/(\d+)\s*(?:החודשים|חודשים|months)/);
   if (lastN) {
     const n = Math.max(1, Math.min(36, Number(lastN[1])));
@@ -127,8 +127,10 @@ function parsePeriod(q: string, today: Date, startDay = 1): AskPeriod {
       explicit: true,
     };
   }
-  if (/השנה|this year|year to date/.test(q))
-    return { from: budgetMonthByKey(startDay, `${year}-01`).from, to: t, explicit: true };
+  if (/השנה|this year|year to date/.test(q)) {
+    const start = budgetMonthByKey(startDay, `${year}-01`).from;
+    return { from: start <= t ? start : `${year}-01-01`, to: t, explicit: true };
+  }
   const words = q.split(" ");
   for (let i = 0; i < 12; i++) {
     if (words.some((w) => variants(w).includes(HE_MONTHS[i])) || words.includes(EN_MONTHS[i])) {

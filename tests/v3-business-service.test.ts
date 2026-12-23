@@ -36,7 +36,7 @@ const report = {
   categories: [],
   merchants: [],
   rows: [
-    { category: "Office", business: 1000, kind: "expense" as const },
+    { category: "Office", business: -1000, kind: "expense" as const },
     { category: "Sales", business: 2000, kind: "income" as const },
   ],
 };

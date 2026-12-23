@@ -140,6 +140,39 @@ describe("MCP write flag", () => {
     expect(mcpWriteConsentText()).toContain("approve");
     expect(mcpWriteConsentText()).toContain("no delete");
   });
+
+  it("rejects impossible dates, boolean ids/amounts and empty-string numbers", () => {
+    expect(
+      validateMcpWrite("penny_add_transaction", {
+        date: "2026-02-30",
+        amount: -10,
+        description: "Coffee",
+        accountId: 1,
+      }),
+    ).toContain("date");
+    expect(
+      validateMcpWrite("penny_add_transaction", {
+        date: "2026-12-08",
+        amount: true,
+        description: "Coffee",
+        accountId: 1,
+      }),
+    ).toContain("amount");
+    expect(
+      validateMcpWrite("penny_add_transaction", {
+        date: "2026-12-08",
+        amount: -10,
+        description: "Coffee",
+        accountId: "",
+      }),
+    ).toContain("accountId");
+    expect(
+      validateMcpWrite("penny_set_category", { transactionId: true, categoryId: 1 }),
+    ).toContain("transactionId");
+    expect(
+      validateMcpWrite("penny_set_category", { transactionId: 1, categoryId: "  " }),
+    ).toContain("categoryId");
+  });
 });
 
 describe("MCP drafts", () => {

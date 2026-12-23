@@ -5,6 +5,7 @@ import type {
   BenefitTranslation,
 } from "./types";
 import { BENEFIT_CATEGORIES, BENEFIT_LOCALES, BENEFIT_OPPORTUNITY_TYPES } from "./types";
+import { isCalendarDate } from "../dates";
 
 function record(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value);
@@ -54,7 +55,7 @@ function https(value: unknown, path: string): string {
 
 function isoDate(value: unknown, path: string): string {
   const date = text(value, path);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`))) {
+  if (!isCalendarDate(date)) {
     throw new Error(`${path} must be a YYYY-MM-DD date`);
   }
   return date;

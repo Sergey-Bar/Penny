@@ -7,6 +7,7 @@
  * skipped and unmapped rows before anything is written.
  */
 import { splitCsvLine } from "@/lib/pension-clearing";
+import { isISODate } from "@/lib/finance-period";
 import type { ImportMapping } from "./types";
 
 export type AppSourceId =
@@ -189,26 +190,68 @@ export interface AppImportRow {
 }
 
 const parseNumber = (value: string): number | null => {
-  const cleaned = value.replace(/[₪$€£,\s]/g, "").replace(/^\((.*)\)$/, "-$1");
-  const number = Number(cleaned);
-  return Number.isFinite(number) ? number : null;
+  let cleaned = value.trim().replace(/[₪$€£\s]/g, "");
+  let negative = false;
+  if (/^\(.*\)$/.test(cleaned)) {
+    negative = true;
+    cleaned = cleaned.slice(1, -1);
+  }
+  if (cleaned.startsWith("-")) {
+    negative = true;
+    cleaned = cleaned.slice(1);
+  } else if (cleaned.startsWith("+")) {
+    cleaned = cleaned.slice(1);
+  }
+  const lastComma = cleaned.lastIndexOf(",");
+  const lastDot = cleaned.lastIndexOf(".");
+  let normalized = cleaned;
+  if (lastComma >= 0 && lastDot >= 0) {
+    normalized =
+      lastComma > lastDot
+        ? cleaned.replace(/\./g, "").replace(",", ".")
+        : cleaned.replace(/,/g, "");
+  } else if (lastComma >= 0) {
+    const tail = cleaned.slice(lastComma + 1);
+    normalized =
+      cleaned.indexOf(",") === lastComma && /^\d{1,2}$/.test(tail)
+        ? cleaned.replace(",", ".")
+        : cleaned.replace(/,/g, "");
+  }
+  if (!normalized) return null;
+  const number = Number(normalized);
+  if (!Number.isFinite(number)) return null;
+  return negative ? -Math.abs(number) : number;
 };
 
 function normalizeDate(value: string, order: AppImportPreset["dateOrder"]): string | null {
   const trimmed = value.trim();
-  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
-  if (iso) return trimmed;
   // Scraper exports often carry a full ISO timestamp; the first ten characters are the day.
-  const isoStamp = /^(\d{4})-(\d{2})-(\d{2})[T ]\d{2}:\d{2}/.exec(trimmed);
-  if (isoStamp) return `${isoStamp[1]}-${isoStamp[2]}-${isoStamp[3]}`;
-  const parts = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})$/.exec(trimmed);
+  const isoStamp = /^(\d{4}-\d{2}-\d{2})[T ]\d{2}:\d{2}/.exec(trimmed);
+  if (isoStamp) return isISODate(isoStamp[1]) ? isoStamp[1] : null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return isISODate(trimmed) ? trimmed : null;
+  const parts = /^(\d{1,4})[/.-](\d{1,2})[/.-](\d{1,4})$/.exec(trimmed);
   if (!parts) return null;
-  const [, a, b, rawYear] = parts;
-  const year = rawYear.length === 2 ? `20${rawYear}` : rawYear;
-  const month = order === "mdy" ? Number(a) : order === "ymd" ? Number(b) : Number(b);
-  const day = order === "mdy" ? Number(b) : Number(a);
-  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
-  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  const [, a, b, c] = parts;
+  let year: string;
+  let month: number;
+  let day: number;
+  if (order === "ymd") {
+    year = a;
+    month = Number(b);
+    day = Number(c);
+  } else if (order === "mdy") {
+    month = Number(a);
+    day = Number(b);
+    year = c;
+  } else {
+    day = Number(a);
+    month = Number(b);
+    year = c;
+  }
+  if (year.length === 2) year = `20${year}`;
+  if (year.length !== 4 || month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const iso = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  return isISODate(iso) ? iso : null;
 }
 
 /** Read the CSV rows using the preset's columns; a row with no date or amount is skipped. */

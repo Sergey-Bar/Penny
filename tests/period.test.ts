@@ -43,6 +43,12 @@ describe("sameElapsed", () => {
     });
     expect(sameElapsed(samePeriodLastYear(q4), q4, nov5).to).toBe("2025-11-05");
   });
+
+  it("counts calendar days across a daylight-saving switch", () => {
+    const current = periodRange("month", new Date(2026, 2, 1));
+    const base = periodRange("month", new Date(2026, 1, 1));
+    expect(sameElapsed(base, current, new Date(2026, 2, 28, 0, 30)).to).toBe("2026-02-28");
+  });
 });
 
 describe("month start day", () => {

@@ -1,4 +1,6 @@
 /** Private venture deals: SPVs, syndicates, fund deals. */
+import { isISODate } from "./finance-period";
+
 export const VENTURE_STATUSES = ["outstanding", "exited", "written_off"] as const;
 type VentureStatus = (typeof VENTURE_STATUSES)[number];
 
@@ -31,8 +33,7 @@ export function parseVentures(raw: unknown): Venture[] {
         v.principal > 0 &&
         num(v.entryFee) &&
         num(v.proceeds) &&
-        typeof v.date === "string" &&
-        /^\d{4}-\d{2}-\d{2}$/.test(v.date) &&
+        isISODate(v.date) &&
         (VENTURE_STATUSES as readonly unknown[]).includes(v.status),
     )
     .slice(0, 100);

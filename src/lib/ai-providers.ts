@@ -206,17 +206,24 @@ export function presetById(id: string): AIProviderPreset | null {
   return AI_PRESETS.find((preset) => preset.id === id) ?? null;
 }
 
+function isLoopbackBaseUrl(baseUrl: string): boolean {
+  try {
+    const url = new URL(baseUrl.trim());
+    if (url.protocol !== "http:" && url.protocol !== "https:") return false;
+    const host = url.hostname
+      .toLowerCase()
+      .replace(/^\[|\]$/g, "")
+      .replace(/\.$/, "");
+    return host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "0.0.0.0";
+  } catch {
+    return false;
+  }
+}
+
 /** Local providers skip the cloud-consent gate; everything else requires it. */
 export function requiresConsent(type: AIProviderType | string, baseUrl?: string | null): boolean {
   if (type === "ollama" || type === "cli") return false;
-  const url = (baseUrl ?? "").toLowerCase();
-  if (
-    url.includes("127.0.0.1") ||
-    url.includes("localhost") ||
-    url.includes("0.0.0.0") ||
-    url.includes("[::1]")
-  )
-    return false;
+  if (isLoopbackBaseUrl(baseUrl ?? "")) return false;
   return true;
 }
 
