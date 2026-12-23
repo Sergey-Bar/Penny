@@ -3,29 +3,126 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { getDb } from "../index";
 import { getAppSettings } from "./settings";
-import { applyRules, isSafeRegex, type Rule, type TxnKind } from "@/server/rules/engine";
+import {
+  applyRules,
+  normalizeConditionValue,
+  ruleActions,
+  ruleConditions,
+  validateRule as coreValidateRule,
+  type Rule,
+  type RuleActions,
+  type RuleCondition,
+  type RuleResult,
+  type TxnKind,
+} from "@/server/rules/engine";
 import { normalizeMerchant } from "@/server/rules/normalize";
+import { normalizeTag } from "@/lib/tags";
+import { writeAudit } from "@/server/audit/audit";
 
 export type NewRule = Omit<Rule, "id">;
 
+interface StoredRuleRow {
+  id: number;
+  field: string | null;
+  op: string | null;
+  value: string | null;
+  categoryId: number | null;
+  kind: TxnKind | null;
+  conditionsJson: string | null;
+  actionsJson: string | null;
+  matchMode: string | null;
+  stopOnMatch: number | null;
+  priority: number | null;
+  enabled: number | null;
+}
+
+function parseJson<T>(raw: string | null): T | null {
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return null;
+  }
+}
+
+function cleanActions(actions: RuleActions | null): RuleActions {
+  const out: RuleActions = {};
+  if (!actions) return out;
+  if (actions.setCategory != null) out.setCategory = actions.setCategory;
+  if (actions.setKind != null) out.setKind = actions.setKind;
+  if (actions.addTags?.length) out.addTags = actions.addTags;
+  if (actions.removeTags?.length) out.removeTags = actions.removeTags;
+  if (actions.setOwner !== undefined) out.setOwner = actions.setOwner;
+  if (actions.setBusinessPct !== undefined) out.setBusinessPct = actions.setBusinessPct;
+  if (actions.setNote !== undefined) out.setNote = actions.setNote;
+  if (actions.setPayeeName !== undefined) out.setPayeeName = actions.setPayeeName;
+  if (actions.excludeFromReports !== undefined) out.excludeFromReports = actions.excludeFromReports;
+  if (actions.setDestination !== undefined) out.setDestination = actions.setDestination;
+  return out;
+}
+
+function ruleOf(row: StoredRuleRow): Rule {
+  const storedConditions = parseJson<RuleCondition[]>(row.conditionsJson);
+  const conditions =
+    Array.isArray(storedConditions) && storedConditions.length > 0
+      ? storedConditions
+      : row.field && row.op
+        ? [
+            {
+              field: row.field as RuleCondition["field"],
+              op: row.op as RuleCondition["op"],
+              value: row.value ?? "",
+            },
+          ]
+        : [];
+  const storedActions = cleanActions(parseJson<RuleActions>(row.actionsJson));
+  const actions: RuleActions = { ...storedActions };
+  if (actions.setCategory === undefined && row.categoryId != null)
+    actions.setCategory = row.categoryId;
+  if (actions.setKind === undefined && row.kind != null) actions.setKind = row.kind;
+  const rule: Rule = {
+    id: row.id,
+    conditions,
+    match: row.matchMode === "any" ? "any" : "all",
+    actions,
+    stopOnMatch: row.stopOnMatch !== 0,
+    priority: row.priority ?? 0,
+    enabled: row.enabled !== 0,
+  };
+  if (row.field && row.op) {
+    rule.field = row.field as Rule["field"];
+    rule.op = row.op as Rule["op"];
+    rule.value = row.value ?? "";
+  }
+  rule.categoryId = actions.setCategory;
+  rule.kind = actions.setKind;
+  return rule;
+}
+
 export function listRules(workspaceId: number): Rule[] {
-  const rules = getDb()
-    .prepare(
-      `SELECT id, field, op, value, category_id as categoryId, kind
-       FROM rules WHERE workspace_id = ? ORDER BY id`,
-    )
-    .all(workspaceId)
-    .map((r) => {
-      const row = r as Rule & { categoryId: number | null; kind: TxnKind | null };
-      return { ...row, categoryId: row.categoryId ?? undefined, kind: row.kind ?? undefined };
-    });
+  const rules = (
+    getDb()
+      .prepare(
+        `SELECT id, field, op, value, category_id as categoryId, kind,
+                conditions_json as conditionsJson, actions_json as actionsJson,
+                match_mode as matchMode, stop_on_match as stopOnMatch,
+                priority, enabled
+           FROM rules WHERE workspace_id = ? ORDER BY priority, id`,
+      )
+      .all(workspaceId) as StoredRuleRow[]
+  ).map(ruleOf);
   // Clean old rules whose value normalizes to nothing: before the runtime guard existed, such a
   // rule matched the entire history and stamped it as user-chosen.
-  const invalid = rules.filter(
-    (rule) =>
-      (rule.field === "merchant" || rule.field === "account") &&
-      (rule.op === "contains" || rule.op === "equals") &&
-      normalizeMerchant(rule.value) === "",
+  const invalid = rules.filter((rule) =>
+    ruleConditions(rule).some(
+      (condition) =>
+        (condition.field === "merchant" || condition.field === "account") &&
+        (condition.op === "contains" ||
+          condition.op === "equals" ||
+          condition.op === "startsWith") &&
+        typeof condition.value === "string" &&
+        normalizeMerchant(condition.value) === "",
+    ),
   );
   if (invalid.length > 0) {
     const remove = getDb().prepare("DELETE FROM rules WHERE workspace_id = ? AND id = ?");
@@ -36,55 +133,210 @@ export function listRules(workspaceId: number): Rule[] {
   return invalid.length > 0 ? rules.filter((rule) => !invalid.includes(rule)) : rules;
 }
 
-const OPS_BY_FIELD: Record<Rule["field"], Rule["op"][]> = {
-  merchant: ["contains", "equals", "regex"],
-  account: ["contains", "equals", "regex"],
-  amount: ["gt", "lt"],
-};
-
 export function validateRule(workspaceId: number, rule: NewRule): void {
-  if (!OPS_BY_FIELD[rule.field]?.includes(rule.op)) {
-    throw new Error(`The ${rule.op} operator cannot be used on ${rule.field}`);
+  const error = coreValidateRule(rule);
+  if (error) throw new Error(error);
+  const actions = ruleActions(rule);
+  const conditions = ruleConditions(rule);
+  const categoryIds = new Set<number>();
+  if (actions.setCategory != null) categoryIds.add(actions.setCategory);
+  for (const condition of conditions) {
+    if (condition.field !== "categoryId" || condition.value == null) continue;
+    const values = Array.isArray(condition.value)
+      ? condition.value
+      : String(condition.value).split(",");
+    for (const value of values) {
+      const id = Number(value);
+      if (Number.isInteger(id)) categoryIds.add(id);
+    }
   }
-  if (
-    rule.field === "amount" &&
-    !(Number.isFinite(Number(rule.value)) && Number(rule.value) >= 0)
-  ) {
-    throw new Error("Amount must be a non-negative number");
+  const check = getDb().prepare("SELECT 1 FROM categories WHERE id = ? AND workspace_id = ?");
+  for (const id of categoryIds) {
+    if (!check.get(id, workspaceId)) throw new Error("Unknown category");
   }
-  if (
-    (rule.field === "merchant" || rule.field === "account") &&
-    (rule.op === "contains" || rule.op === "equals") &&
-    normalizeMerchant(rule.value) === ""
-  ) {
-    throw new Error("Rule value must contain a merchant name");
-  }
-  if (rule.op === "regex" && !isSafeRegex(rule.value)) {
-    throw new Error("Unsafe or invalid regex pattern");
-  }
-  if (
-    rule.categoryId != null &&
-    !getDb()
-      .prepare("SELECT 1 FROM categories WHERE id = ? AND workspace_id = ?")
-      .get(rule.categoryId, workspaceId)
-  ) {
-    throw new Error("Unknown category");
-  }
+}
+
+interface StoredRuleInput {
+  conditionsJson: string;
+  actionsJson: string;
+  matchMode: "all" | "any";
+  stopOnMatch: number;
+  priority: number;
+  enabled: number;
+  legacyField: string | null;
+  legacyOp: string | null;
+  legacyValue: string | null;
+  categoryId: number | null;
+  kind: TxnKind | null;
+}
+
+function storedInput(rule: NewRule): StoredRuleInput {
+  const conditions = ruleConditions(rule);
+  const actions = cleanActions(ruleActions(rule));
+  const first = conditions[0];
+  const legacyField =
+    first && ["merchant", "amount", "account"].includes(first.field) ? first.field : null;
+  const legacyOp =
+    first && ["contains", "equals", "regex", "gt", "lt"].includes(first.op) ? first.op : null;
+  const legacyValue =
+    legacyField && legacyOp
+      ? Array.isArray(first.value)
+        ? first.value.join(",")
+        : first.value == null
+          ? ""
+          : String(first.value)
+      : null;
+  return {
+    conditionsJson: JSON.stringify(conditions.map(normalizeConditionValue)),
+    actionsJson: JSON.stringify(actions),
+    matchMode: rule.match === "any" ? "any" : "all",
+    stopOnMatch: rule.stopOnMatch === false ? 0 : 1,
+    priority: rule.priority ?? 0,
+    enabled: rule.enabled === false ? 0 : 1,
+    legacyField,
+    legacyOp,
+    legacyValue: legacyValue != null && legacyValue.length <= 200 ? legacyValue : null,
+    categoryId: actions.setCategory ?? null,
+    kind: actions.setKind ?? null,
+  };
 }
 
 export function createRule(workspaceId: number, rule: NewRule): number {
   validateRule(workspaceId, rule);
+  const stored = storedInput(rule);
   return getDb()
     .prepare(
-      `INSERT INTO rules (workspace_id, field, op, value, category_id, kind)
-       VALUES (?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO rules (
+         workspace_id, field, op, value, category_id, kind,
+         conditions_json, actions_json, match_mode, stop_on_match, priority, enabled
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-    .run(workspaceId, rule.field, rule.op, rule.value, rule.categoryId ?? null, rule.kind ?? null)
-    .lastInsertRowid as number;
+    .run(
+      workspaceId,
+      stored.legacyField,
+      stored.legacyOp,
+      stored.legacyValue,
+      stored.categoryId,
+      stored.kind,
+      stored.conditionsJson,
+      stored.actionsJson,
+      stored.matchMode,
+      stored.stopOnMatch,
+      stored.priority,
+      stored.enabled,
+    ).lastInsertRowid as number;
+}
+
+export function updateRule(workspaceId: number, id: number, rule: NewRule): boolean {
+  validateRule(workspaceId, rule);
+  const stored = storedInput(rule);
+  return (
+    getDb()
+      .prepare(
+        `UPDATE rules SET field = ?, op = ?, value = ?, category_id = ?, kind = ?,
+                conditions_json = ?, actions_json = ?, match_mode = ?, stop_on_match = ?,
+                priority = ?, enabled = ?
+          WHERE id = ? AND workspace_id = ?`,
+      )
+      .run(
+        stored.legacyField,
+        stored.legacyOp,
+        stored.legacyValue,
+        stored.categoryId,
+        stored.kind,
+        stored.conditionsJson,
+        stored.actionsJson,
+        stored.matchMode,
+        stored.stopOnMatch,
+        stored.priority,
+        stored.enabled,
+        id,
+        workspaceId,
+      ).changes > 0
+  );
 }
 
 export function deleteRule(workspaceId: number, id: number): void {
   getDb().prepare("DELETE FROM rules WHERE workspace_id = ? AND id = ?").run(workspaceId, id);
+}
+
+interface RuleTxnRow {
+  id: number;
+  description: string;
+  chargedAmount: number;
+  accountNumber: string;
+  categoryId: number | null;
+  kind: TxnKind | null;
+}
+
+type RulePatch = RuleResult;
+
+/**
+ * Applies one rule result's actions to a row and, when `snapshot` is supplied, returns the row's
+ * previous values so the caller can undo them. No destructive action exists in the rule language.
+ */
+function applyPatch(
+  workspaceId: number,
+  rowId: number,
+  patch: RulePatch,
+  reviewMode: boolean,
+): void {
+  const db = getDb();
+  const sets: string[] = [];
+  const values: (string | number | null)[] = [];
+  const hasCategory = patch.categoryId != null;
+  if (hasCategory) {
+    sets.push("category_id = ?", "category_source = 'user'", "category_origin = 'rule'");
+    values.push(patch.categoryId!);
+    sets.push("needs_review = ?");
+    values.push(reviewMode ? 1 : 0);
+  }
+  if (patch.kind != null) {
+    sets.push("kind = ?");
+    values.push(patch.kind);
+  }
+  if (patch.owner !== undefined) {
+    sets.push("owner = ?");
+    values.push(patch.owner);
+  }
+  if (patch.businessPct !== undefined) {
+    sets.push("business_share_pct = ?");
+    values.push(patch.businessPct);
+  }
+  if (patch.note !== undefined) {
+    sets.push("memo = ?", "memo_source = 'user'");
+    values.push(patch.note);
+  }
+  if (patch.payeeName !== undefined) {
+    sets.push("description = ?", "description_source = 'user'");
+    values.push(patch.payeeName);
+  }
+  if (patch.excludeFromReports !== undefined) {
+    sets.push("is_excluded = ?");
+    values.push(patch.excludeFromReports ? 1 : 0);
+  }
+  if (sets.length > 0) {
+    sets.push("updated_at = datetime('now')");
+    db.prepare(`UPDATE transactions SET ${sets.join(", ")} WHERE id = ? AND workspace_id = ?`).run(
+      ...values,
+      rowId,
+      workspaceId,
+    );
+  }
+  for (const tag of patch.removeTags ?? []) {
+    const clean = normalizeTag(tag);
+    if (clean)
+      db.prepare(
+        "DELETE FROM transaction_tags WHERE workspace_id = ? AND transaction_id = ? AND tag = ?",
+      ).run(workspaceId, rowId, clean);
+  }
+  for (const tag of patch.addTags ?? []) {
+    const clean = normalizeTag(tag);
+    if (clean)
+      db.prepare(
+        "INSERT OR IGNORE INTO transaction_tags (workspace_id, transaction_id, tag) VALUES (?, ?, ?)",
+      ).run(workspaceId, rowId, clean);
+  }
 }
 
 /** Applies rules to this run's rows the user has not categorized by hand. Returns how many rows changed. */
@@ -97,61 +349,35 @@ export function applyRulesToSyncRun(workspaceId: number, syncRunId: number): num
   const db = getDb();
   const rows = db
     .prepare(
-      `SELECT id, description, charged_amount as chargedAmount, account_number as accountNumber
+      `SELECT id, description, charged_amount as chargedAmount, account_number as accountNumber,
+              category_id as categoryId, kind
        FROM transactions
-       WHERE workspace_id = ? AND sync_run_id = ? AND category_source IS NULL`,
+       WHERE workspace_id = ? AND sync_run_id = ? AND COALESCE(category_source, '') != 'user'`,
     )
-    .all(workspaceId, syncRunId) as {
-    id: number;
-    description: string;
-    chargedAmount: number;
-    accountNumber: string;
-  }[];
-
-  const update = db.prepare(
-    `UPDATE transactions
-     SET category_id = COALESCE(?, category_id),
-         category_source = CASE WHEN ? IS NULL THEN category_source ELSE 'user' END,
-         category_origin = CASE WHEN ? IS NULL THEN category_origin ELSE 'rule' END,
-         kind = COALESCE(?, kind),
-         needs_review = CASE WHEN ? IS NULL THEN needs_review ELSE ? END,
-         updated_at = datetime('now')
-     WHERE id = ? AND workspace_id = ?`,
-  );
+    .all(workspaceId, syncRunId) as RuleTxnRow[];
 
   let changed = 0;
   db.transaction(() => {
     for (const row of rows) {
       const hit = applyRules(row, rules);
       if (!hit) continue;
-      update.run(
-        hit.categoryId ?? null,
-        hit.categoryId ?? null,
-        hit.categoryId ?? null,
-        hit.kind ?? null,
-        hit.categoryId ?? null,
-        reviewMode ? 1 : 0,
-        row.id,
-        workspaceId,
-      );
+      applyPatch(workspaceId, row.id, hit, reviewMode);
       changed++;
     }
   })();
   return changed;
 }
 
-type PastRow = { id: number; description: string; chargedAmount: number; accountNumber: string };
-
-// Skips rows with category_source = 'user': hand-picked categories, and rows an earlier rule already set (rules mark theirs 'user' too, so first rule keeps winning).
-function matchPast(workspaceId: number, rule: NewRule): PastRow[] {
+function matchPast(workspaceId: number, rule: NewRule): RuleTxnRow[] {
   const rows = getDb()
     .prepare(
-      `SELECT id, description, charged_amount as chargedAmount, account_number as accountNumber
+      `SELECT id, description, charged_amount as chargedAmount, account_number as accountNumber,
+              category_id as categoryId, kind
        FROM transactions
-       WHERE workspace_id = ? AND category_source IS NOT 'user'
+       WHERE workspace_id = ? AND COALESCE(category_source, '') != 'user'
        ORDER BY date DESC, id DESC`,
     )
-    .all(workspaceId) as PastRow[];
+    .all(workspaceId) as RuleTxnRow[];
   const asRule = [{ ...rule, id: 0 }];
   return rows.filter((row) => applyRules(row, asRule));
 }
@@ -164,14 +390,28 @@ export function previewRule(
   return { count: hits.length, sample: [...new Set(hits.map((h) => h.description))].slice(0, 5) };
 }
 
-type RuleSnapshotRow = {
+interface RuleSnapshotRow {
   id: number;
   categoryId: number | null;
   categorySource: string | null;
   categoryOrigin: string | null;
   needsReview: number;
   kind: string | null;
-};
+  owner: string | null;
+  businessPct: number;
+  memo: string | null;
+  memoSource: string | null;
+  description: string;
+  descriptionSource: string | null;
+  isExcluded: number | null;
+  tags: string[];
+}
+
+const SNAPSHOT_SQL = `SELECT id, category_id as categoryId, category_source as categorySource,
+       category_origin as categoryOrigin, needs_review as needsReview, kind,
+       owner, business_share_pct as businessPct, memo, memo_source as memoSource,
+       description, description_source as descriptionSource, is_excluded as isExcluded
+  FROM transactions WHERE workspace_id = ? AND id = ?`;
 
 /**
  * Applies one rule to existing transactions it matches (see matchPast for what is skipped).
@@ -184,32 +424,37 @@ export function applyRuleToPastWithUndo(
   const hits = matchPast(workspaceId, rule);
   if (hits.length === 0) return { applied: 0, undoToken: null };
   const db = getDb();
-  const snap = db.prepare(
-    `SELECT id, category_id as categoryId, category_source as categorySource,
-            category_origin as categoryOrigin, needs_review as needsReview, kind
-     FROM transactions WHERE workspace_id = ? AND id = ?`,
+  const snap = db.prepare(SNAPSHOT_SQL);
+  const tagSnap = db.prepare(
+    "SELECT tag FROM transaction_tags WHERE workspace_id = ? AND transaction_id = ? ORDER BY tag",
   );
-  const update = db.prepare(
-    `UPDATE transactions
-     SET category_id = COALESCE(?, category_id),
-         category_source = CASE WHEN ? IS NULL THEN category_source ELSE 'user' END,
-         category_origin = CASE WHEN ? IS NULL THEN category_origin ELSE 'rule' END,
-         kind = COALESCE(?, kind),
-         needs_review = CASE WHEN ? IS NULL THEN needs_review ELSE 0 END,
-         updated_at = datetime('now')
-     WHERE id = ? AND workspace_id = ?`,
-  );
-  const cat = rule.categoryId ?? null;
   const undoToken = randomUUID();
   db.transaction(() => {
-    const rows = hits.map((row) => snap.get(workspaceId, row.id) as RuleSnapshotRow);
+    const rows = hits.map((row) => ({
+      ...(snap.get(workspaceId, row.id) as Omit<RuleSnapshotRow, "tags">),
+      tags: (tagSnap.all(workspaceId, row.id) as { tag: string }[]).map((r) => r.tag),
+    }));
     db.prepare("INSERT INTO reconcile_undo (token,workspace_id,before_json) VALUES (?,?,?)").run(
       undoToken,
       workspaceId,
       JSON.stringify({ rows }),
     );
     db.prepare("DELETE FROM reconcile_undo WHERE created_at<datetime('now','-1 day')").run();
-    for (const row of hits) update.run(cat, cat, cat, rule.kind ?? null, cat, row.id, workspaceId);
+    const asRule = [{ ...rule, id: 0 }];
+    for (const row of hits) {
+      const hit = applyRules(row, asRule);
+      if (!hit) continue;
+      applyPatch(workspaceId, row.id, hit, false);
+      writeAudit({
+        workspaceId,
+        actor: "user",
+        action: "transaction.rule_apply",
+        entityType: "transactions",
+        entityId: row.id,
+        before: row,
+        after: hit,
+      });
+    }
   })();
   return { applied: hits.length, undoToken };
 }
@@ -234,19 +479,37 @@ export function undoRuleApplication(workspaceId: number, token: string): void {
     const restore = db.prepare(
       `UPDATE transactions
        SET category_id = ?, category_source = ?, category_origin = ?,
-           needs_review = ?, kind = ?, updated_at = datetime('now')
+           needs_review = ?, kind = ?, owner = ?, business_share_pct = ?,
+           memo = ?, memo_source = ?, description = ?, description_source = ?,
+           is_excluded = ?, updated_at = datetime('now')
        WHERE id = ? AND workspace_id = ?`,
     );
-    for (const row of rows)
+    const clearTags = db.prepare(
+      "DELETE FROM transaction_tags WHERE workspace_id = ? AND transaction_id = ?",
+    );
+    const addTag = db.prepare(
+      "INSERT OR IGNORE INTO transaction_tags (workspace_id, transaction_id, tag) VALUES (?, ?, ?)",
+    );
+    for (const row of rows) {
       restore.run(
         row.categoryId,
         row.categorySource,
         row.categoryOrigin,
         row.needsReview,
         row.kind,
+        row.owner ?? null,
+        row.businessPct ?? 0,
+        row.memo ?? null,
+        row.memoSource ?? "bank",
+        row.description,
+        row.descriptionSource ?? "bank",
+        row.isExcluded ?? 0,
         row.id,
         workspaceId,
       );
+      clearTags.run(workspaceId, row.id);
+      for (const tag of row.tags ?? []) addTag.run(workspaceId, row.id, tag);
+    }
     db.prepare("DELETE FROM reconcile_undo WHERE token = ?").run(token);
   })();
 }

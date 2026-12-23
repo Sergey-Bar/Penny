@@ -9,6 +9,7 @@ export const FLOW_TYPES = [
   "income",
   "refund",
   "transfer_internal",
+  "transfer_external",
   "investment",
   "loan_drawdown",
   "loan_repayment",
@@ -41,9 +42,11 @@ export function classifyFlow(input: FlowInput): FlowType {
 }
 
 /**
- * Signed cash effect on the household. Money moving between our own accounts and borrowed
- * principal are real movements but not income or spending, so they contribute zero here.
+ * Signed cash effect on the household. Money moving between our own accounts, money moved to a
+ * tracked external wallet and borrowed principal are real movements but not income or spending.
  */
 export function cashAmount(flow: FlowType, amount: number): number {
-  return flow === "transfer_internal" || flow === "loan_drawdown" ? 0 : amount;
+  return flow === "transfer_internal" || flow === "transfer_external" || flow === "loan_drawdown"
+    ? 0
+    : amount;
 }

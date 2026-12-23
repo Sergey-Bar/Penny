@@ -27,8 +27,8 @@ export const GET = handle("budgets/period", async (request: Request) => {
   const workspaceId = getWorkspaceIdFromRequest(request);
   const params = new URL(request.url).searchParams;
   const plan = getPlan(workspaceId);
-  const startDay = plan.monthStartDay;
   const schedule = budgetScheduleOf(plan);
+  const startDay = schedule.anchorDay;
   const today = israelToday();
   const month = params.get("month");
   const months = Math.min(Math.max(Math.trunc(Number(params.get("months") ?? "6")) || 6, 1), 12);
@@ -81,7 +81,7 @@ export const PATCH = handle("budgets/period", async (request: Request) => {
         ? getStoredBudgetPeriod(workspaceId, body.period)
         : budgetSchedulePeriod(schedule, israelToday());
     if (!range) return NextResponse.json({ error: "unknown period" }, { status: 404 });
-    ensureBudgetPeriod(workspaceId, range, plan.monthStartDay, schedule);
+    ensureBudgetPeriod(workspaceId, range, schedule.anchorDay, schedule);
     return setBudgetLineGoal(workspaceId, range.key, categoryId, amount, due)
       ? NextResponse.json({ success: true })
       : NextResponse.json({ error: "not found" }, { status: 404 });

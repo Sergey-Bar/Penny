@@ -40,6 +40,12 @@ vi.mock("@/server/db/queries/plan", () => ({
 }));
 vi.mock("@/lib/finance-period", () => ({
   budgetMonthRange: () => ({ from: "2026-11-01", to: "2026-11-30", key: "2026-11" }),
+  activeBudgetPeriodOf: () => ({
+    schedule: { kind: "monthly", anchorDay: 1, weekStart: 0 },
+    period: { from: "2026-11-01", to: "2026-11-30", key: "2026-11" },
+    basis: "budget",
+    label: "November",
+  }),
 }));
 vi.mock("@/server/insights/cash-ahead", () => ({
   computeCashAhead: () => state.cash,

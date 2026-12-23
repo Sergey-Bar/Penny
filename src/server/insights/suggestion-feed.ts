@@ -6,7 +6,8 @@ import {
   type SuggestionTxn,
 } from "@/lib/suggestions";
 import { loadInsights } from "@/server/insights/data";
-import { listPolicies, getPlan, listGoals } from "@/server/db/queries/plan";
+import { listPolicies, listGoals } from "@/server/db/queries/plan";
+import { activeBudgetPeriod } from "@/server/lib/active-period";
 import { listAssets } from "@/server/db/queries/assets";
 import { israelDay, israelToday } from "@/server/lib/date-utils";
 import { listRules } from "@/server/db/queries/rules";
@@ -226,7 +227,7 @@ export async function buildSuggestionFeed(
     ...buildSuggestions(txns, {
       today,
       known,
-      monthStartDay: getPlan(ws).monthStartDay,
+      monthStartDay: activeBudgetPeriod(ws, today).schedule.anchorDay,
       priceChanges,
       ruleCandidates,
       fxMarkup: fx,

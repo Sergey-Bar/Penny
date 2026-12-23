@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { AppShell, PageHeader } from "@/components/layout/app-shell";
 import { TaxCenterView } from "@/components/tax/tax-center-view";
 import { TaxWhatIfCard } from "@/components/tax/tax-what-if-card";
+import { WithholdingCard } from "@/components/tax/withholding-card";
 import { requireOnboardingComplete } from "@/server/lib/active-workspace";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +17,9 @@ export default async function TaxPage() {
         <TaxCenterView />
         <div className="mt-4">
           <TaxWhatIfCard />
+        </div>
+        <div className="mt-4">
+          <WithholdingCard />
         </div>
       </div>
     </AppShell>

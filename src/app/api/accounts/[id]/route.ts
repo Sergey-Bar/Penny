@@ -1,7 +1,11 @@
 import { handle } from "@/server/lib/api-error";
 import { NextResponse } from "next/server";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
-import { getAccount, updateAccountOwnership } from "@/server/db/queries/accounts";
+import {
+  getAccount,
+  updateAccountCardCycle,
+  updateAccountOwnership,
+} from "@/server/db/queries/accounts";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +36,24 @@ export const PATCH = handle(
           ? (body.origin as (typeof ORIGINS)[number])
           : null;
     if (!origin) return NextResponse.json({ error: "invalid origin" }, { status: 400 });
+    if (body.cardChargeDay !== undefined || body.cardPostingDays !== undefined) {
+      const chargeDay =
+        body.cardChargeDay === undefined
+          ? (current.cardChargeDay ?? null)
+          : body.cardChargeDay === null || body.cardChargeDay === ""
+            ? null
+            : Number(body.cardChargeDay);
+      const postingDays =
+        body.cardPostingDays === undefined
+          ? (current.cardPostingDays ?? 0)
+          : Number(body.cardPostingDays);
+      if (chargeDay !== null && (!Number.isInteger(chargeDay) || chargeDay < 1 || chargeDay > 28))
+        return NextResponse.json({ error: "charge day must be 1-28" }, { status: 400 });
+      if (!Number.isInteger(postingDays) || postingDays < 0 || postingDays > 30)
+        return NextResponse.json({ error: "posting days must be 0-30" }, { status: 400 });
+      if (!updateAccountCardCycle(workspaceId, id, chargeDay, postingDays))
+        return NextResponse.json({ error: "could not update card cycle" }, { status: 400 });
+    }
     updateAccountOwnership(workspaceId, id, share, origin);
     return NextResponse.json(getAccount(workspaceId, id));
   },

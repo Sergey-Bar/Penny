@@ -87,6 +87,8 @@ export interface ResolvePeriodInput {
   to?: string | null;
   basis?: string | null;
   monthStartDay?: number;
+  /** Active budget schedule; a plan without one keeps the legacy monthly start day. */
+  schedule?: BudgetSchedule;
   now?: string | Date;
   timeZone?: string;
 }
@@ -112,8 +114,24 @@ export function resolvePeriod(input: ResolvePeriodInput = {}): ResolvedPeriod {
   const to = isISODate(input.to) ? input.to : null;
 
   if (basis === "budget") {
-    const range = budgetPeriodRange(input.monthStartDay ?? 1, from ?? nowIso);
-    return { ...range, basis, label: monthName(range.from) };
+    const schedule =
+      input.schedule ??
+      normalizeBudgetSchedule(
+        { kind: "monthly", anchorDay: input.monthStartDay ?? 1, weekStart: 0 },
+        input.monthStartDay ?? 1,
+      );
+    if (schedule.kind === "monthly") {
+      const range = budgetPeriodRange(schedule.anchorDay, from ?? nowIso);
+      return { ...range, basis, label: monthName(range.from) };
+    }
+    const period = budgetSchedulePeriod(schedule, from ? from.slice(0, 10) : nowIso, 0);
+    return {
+      key: period.key,
+      from: period.from,
+      to: period.to,
+      basis,
+      label: period.key,
+    };
   }
 
   let resolvedFrom: string;
@@ -144,7 +162,28 @@ export function resolvePeriod(input: ResolvePeriodInput = {}): ResolvedPeriod {
   return { key: firstMonth, from: resolvedFrom, to: resolvedTo, basis, label };
 }
 
-/** Household-month arithmetic is shared with `@penny/db` through `@penny/core/period`. */
+/** One active budget period for every screen: schedule, dates, basis and a short label. */
+export interface ActiveBudgetPeriod {
+  schedule: BudgetSchedule;
+  period: BudgetSchedulePeriod;
+  basis: PeriodBasis;
+  label: string;
+}
+
+/** The active period for a plan at `now` (or `now` shifted by whole periods). */
+export function activeBudgetPeriodOf(
+  plan: { budgetSchedule?: unknown; monthStartDay?: number } | null | undefined,
+  now: string | Date,
+  offset = 0,
+): ActiveBudgetPeriod {
+  const schedule = budgetScheduleOf(plan);
+  const today = typeof now === "string" ? dayOf(now) : dayOf(now);
+  const period = budgetSchedulePeriod(schedule, today, offset);
+  const label = schedule.kind === "monthly" ? monthName(period.from) : period.key;
+  return { schedule, period, basis: "budget", label };
+}
+
+/** The period that starts in the calendar month `key`. */
 export const shiftBudgetMonthKey = coreShiftBudgetMonthKey;
 
 /** The period that starts in the calendar month `key`. */

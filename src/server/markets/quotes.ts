@@ -6,6 +6,7 @@ import { markFailed, recentlyFailed } from "@/server/lib/fetch-backoff";
 import { getDb } from "../db/index";
 import type { Quote } from "@/lib/types";
 import { isDemoMode } from "@/server/demo/mode";
+import { utcDay } from "@/lib/dates";
 
 const TTL_MS = 15 * 60 * 1000;
 const YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/";
@@ -59,6 +60,7 @@ export function parseChart(symbol: string, json: unknown, now = israelNoon()): Q
         : (closes[0] ?? null);
   const change = (base: number | null) => (base ? price / base - 1 : null);
   const step = Math.max(1, Math.floor(closes.length / 52));
+  const sampled = points.filter((_, i) => i % step === 0 || i === closes.length - 1);
 
   return {
     symbol,
@@ -68,7 +70,8 @@ export function parseChart(symbol: string, json: unknown, now = israelNoon()): Q
     changeDay: change(prevClose),
     changeYtd: change(ytdBase),
     change12m: change(closes[0] ?? null),
-    series: closes.filter((_, i) => i % step === 0 || i === closes.length - 1),
+    series: sampled.map((p) => p.c * scale),
+    seriesDates: sampled.map((p) => utcDay(new Date(p.t))),
     asOf: new Date((meta.regularMarketTime ?? Date.now() / 1000) * 1000).toISOString(),
     stale: false,
   };

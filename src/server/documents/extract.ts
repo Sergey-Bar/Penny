@@ -13,6 +13,7 @@ import { inferPositiveIsExpense, statementRows } from "@/lib/file-import";
 import { isRefundLike } from "@/lib/import/patterns";
 import { parsePensionReport } from "@/lib/pension-report";
 import { parsePensionReportCsv } from "@/lib/pension-report-csv";
+import { localOcrAvailable, runLocalOcr } from "./local-ocr";
 import type {
   DocumentEvidence,
   DocumentExtraction,
@@ -335,6 +336,68 @@ export async function extractDocument(input: ExtractInput): Promise<DocumentExtr
 
   if (imageType) {
     if (kind !== "receipt") base.warnings.push("image_read_as_receipt");
+    // Optional local OCR runs on this machine first; without it the user's explicit consent is
+    // still required before any image goes to a model (and a binary failure never falls back quietly).
+    if (localOcrAvailable()) {
+      try {
+        const text = await runLocalOcr(bytes);
+        const lines = text
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean);
+        const totalLine = lines.find(
+          (line) => /total|סה["״']?כ|לתשלום/i.test(line) && !/sub\s*-?\s*total|ביניים/i.test(line),
+        );
+        const amount = totalLine
+          ? num(
+              totalLine
+                .replace(/\d+(?:\.\d+)?\s*%/g, " ")
+                .match(/-?\d[\d,]*(?:\.\d{1,2})?/g)
+                ?.at(-1),
+            )
+          : null;
+        const dateLine = lines.find((line) => /\d{1,2}[./]\d{1,2}[./]\d{2,4}/.test(line));
+        const rawDate = dateLine?.match(/(\d{1,2})[./](\d{1,2})[./](\d{2,4})/);
+        const receiptDate = rawDate
+          ? iso(
+              `${Number(rawDate[3]) < 100 ? 2000 + Number(rawDate[3]) : Number(rawDate[3])}-${rawDate[2].padStart(2, "0")}-${rawDate[1].padStart(2, "0")}`,
+            )
+          : null;
+        const receipt: ProposedReceipt | null =
+          amount != null && receiptDate
+            ? {
+                merchant: lines[0]?.slice(0, 120) ?? name,
+                date: receiptDate,
+                amount,
+                currency: "ILS",
+                transactionId: null,
+              }
+            : null;
+        if (receipt) {
+          return finish({
+            ...base,
+            kind: "receipt",
+            confidence: 0.6,
+            fields: { merchant: receipt.merchant, date: receipt.date, amount: receipt.amount },
+            receipt,
+            evidence: totalLine ? [{ label: "total", quote: totalLine }] : [],
+          });
+        }
+        return finish({
+          ...base,
+          kind: "receipt",
+          manual: true,
+          warnings: ["local_ocr_unreadable"],
+        });
+      } catch {
+        return finish({
+          ...base,
+          kind: "receipt",
+          manual: true,
+          warnings: ["local_ocr_unavailable"],
+        });
+      }
+    }
     if (!consent) return finish({ ...base, kind: "receipt", needsConsent: true });
     if (!aiSupportsImages() || aiDisabled()) {
       return finish({ ...base, kind: "receipt", manual: true, warnings: ["vision_unavailable"] });

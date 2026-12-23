@@ -21,6 +21,7 @@
     "./providers": "./src/providers.ts",
     "./merchant-normalize": "./src/merchant-normalize.ts",
     "./rules": "./src/rules.ts",
+    "./performance": "./src/performance.ts",
     "./category-colors": "./src/category-colors.ts",
     "./household": "./src/household.ts",
     "./period": "./src/period.ts",

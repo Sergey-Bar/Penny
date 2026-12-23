@@ -2,6 +2,10 @@ import { IL } from "./il-defaults";
 import { bracketTax } from "./net-salary";
 import { RELATIONSHIP_STATUSES, type RelationshipStatus } from "./household";
 
+const annualTax = (annualIncome: number) => bracketTax(Math.max(0, annualIncome) / 12) * 12;
+const deductionSaving = (annualIncome: number, deduction: number) =>
+  annualTax(annualIncome) - annualTax(Math.max(0, annualIncome - deduction));
+
 /** Estimates for an Israeli resident, not tax advice. All money is annual unless named monthly. */
 
 const POINT_YEAR = IL.creditPointMonthly * 12;
@@ -217,17 +221,23 @@ export function depositPlan({
       max: (se.pensionCreditPct + se.pensionDeductPct) * q,
       value: (d) =>
         credit * Math.min(d, creditPart) +
-        m * Math.min(Math.max(0, d - creditPart), se.pensionDeductPct * q),
+        deductionSaving(annual, Math.min(Math.max(0, d - creditPart), se.pensionDeductPct * q)),
     };
     const sMax = se.studyDeductPct * Math.min(annual, se.studyIncomeCap);
-    study = { max: sMax, value: (d) => m * Math.min(d, sMax) };
+    study = {
+      max: sMax,
+      value: (d) => deductionSaving(annual, Math.min(d, sMax)),
+    };
   } else {
     const pMax =
       IL.pensionCredit.ofSalary * Math.min(monthlyIncome, IL.pensionCredit.salaryCeiling) * 12;
     pension = { max: pMax, value: (d) => credit * Math.min(d, pMax) };
     // 10% of salary up to the ceiling (7.5% employer + 2.5% you); the employer's three quarters is untaxed income.
     const sMax = 0.1 * Math.min(monthlyIncome, IL.studyFundSalaryCeiling) * 12;
-    study = { max: sMax, value: (d) => m * 0.75 * Math.min(d, sMax) };
+    study = {
+      max: sMax,
+      value: (d) => annualTax(annual + 0.75 * Math.min(d, sMax)) - annualTax(annual),
+    };
   }
   const row = (p: typeof pension, monthly: number) => {
     const now = monthly * 12;

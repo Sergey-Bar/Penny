@@ -17,7 +17,7 @@ export interface Snapshot {
 }
 
 export function buildSnapshot(ws: number, today: string): Snapshot {
-  const i = loadInsights(ws, today, Number(process.env.CARD_BILLING_DAY) || 10);
+  const i = loadInsights(ws, today);
   const bills = forecastCards({
     today,
     cards: i.cards,

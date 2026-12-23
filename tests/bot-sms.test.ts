@@ -65,4 +65,14 @@ describe("bot bank texts", () => {
     expect(smsAction(ws, first)).toContain("פג תוקף");
     expect(smsAction(ws, lastIgnore)).toContain("לא נשמר");
   });
+
+  it("keeps a pending proposal across a restart (an empty in-memory cache)", async () => {
+    const { smsCard, smsAction } = await import("@/server/bot/sms");
+    const { listAllWorkspaceIds } = await import("@/server/lib/workspace-context");
+    const ws = listAllWorkspaceIds()[0];
+    const card = smsCard('אושרה עסקה ב-שופרסל בסך 45.00 ש"ח', "2026-11-22")!;
+    const [save] = card.markup.inline_keyboard[0].map((b) => b.callback_data);
+    globalThis.__pennySmsProposals?.clear();
+    expect(smsAction(ws, save)).toContain("נשמר");
+  });
 });

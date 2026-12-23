@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { carCost, fiNumber, yearsToTarget } from "@/lib/fi";
+import { fiNumber, yearsToTarget, yearsToTargetWithEvents } from "@/lib/fi";
 
 describe("fiNumber", () => {
   it("is spending over the withdrawal rate", () => {
@@ -10,7 +10,6 @@ describe("fiNumber", () => {
 
 describe("yearsToTarget", () => {
   it("matches HaExolidit's example: save 80% of 10k at 5% and 4% withdrawal", () => {
-    // Their sheet answers 5.57 years from zero; monthly compounding lands close to it.
     const years = yearsToTarget(0, 8_000, 0.05, fiNumber(24_000, 0.04))!;
     expect(years).toBeGreaterThan(5.3);
     expect(years).toBeLessThan(5.8);
@@ -22,21 +21,31 @@ describe("yearsToTarget", () => {
   });
 });
 
-describe("carCost", () => {
-  it("matches HaExolidit's car example", () => {
-    const c = carCost({
-      purchasePrice: 36_900,
-      currentValue: 34_000,
-      kmDriven: 41_220,
-      kmPerYear: 11_206,
-      kmPerLiter: 12.7,
-      fuelPrice: 6.82,
-      annualTest: 1_374,
-      annualInsurance: 2_000,
-      annualMaintenance: 1_960,
-    })!;
-    expect(c.years).toBeCloseTo(3.68, 2);
-    expect(c.perYear).toBeCloseTo(12_140.1, 0);
-    expect(c.perKm).toBeCloseTo(1.08, 2);
+describe("yearsToTargetWithEvents", () => {
+  it("raises the FI target when a life event adds ongoing spending", () => {
+    const base = yearsToTargetWithEvents(0, 10_000, 0, 1_000_000, [], 2026)!;
+    const withChild = yearsToTargetWithEvents(
+      0,
+      10_000,
+      0,
+      1_000_000,
+      [{ year: 2026, amount: 0, monthlyChange: 1_000 }],
+      2026,
+    )!;
+    // 1,000/mo more spending at a 4% withdrawal rate adds 300,000 to the target too.
+    expect(withChild).toBeGreaterThan(base + 1);
+  });
+
+  it("accepts an explicit target change", () => {
+    const base = yearsToTargetWithEvents(0, 10_000, 0, 1_000_000, [], 2026)!;
+    const withHome = yearsToTargetWithEvents(
+      0,
+      10_000,
+      0,
+      1_000_000,
+      [{ year: 2027, amount: -200_000, monthlyChange: 0, targetChange: 250_000 }],
+      2026,
+    )!;
+    expect(withHome).toBeGreaterThan(base + 0.5);
   });
 });

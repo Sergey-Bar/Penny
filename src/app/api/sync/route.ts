@@ -95,8 +95,8 @@ export const POST = handle("sync", async (request: Request) => {
       });
 
       const headerPathTracking = headerPresent;
-      if (headerPathTracking) markSyncStart("manual");
       try {
+        if (headerPathTracking) markSyncStart("manual");
         const summaries: WorkspaceSummary[] = [];
         if (headerPresent) {
           const workspaceId = getWorkspaceIdFromRequest(request);
@@ -166,8 +166,11 @@ export const POST = handle("sync", async (request: Request) => {
           error instanceof Error ? redact(error.message) : "An unexpected error occurred";
         send("error", { message });
       } finally {
-        if (headerPathTracking) markSyncEnd();
-        releaseSync();
+        try {
+          if (headerPathTracking) markSyncEnd();
+        } finally {
+          releaseSync();
+        }
       }
 
       controller.close();

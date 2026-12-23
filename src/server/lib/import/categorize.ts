@@ -33,6 +33,7 @@ export interface ServerCategorizeResult {
 export interface RuleMatch {
   categoryId: number | null;
   kind: ImportKind | null;
+  actions?: import("@/server/rules/engine").RuleResult | null;
 }
 
 /**
@@ -145,7 +146,16 @@ export function importRuleMatches(
       },
       rules,
     );
-    if (rule) out.set(index, { categoryId: rule.categoryId ?? null, kind: rule.kind ?? null });
+    if (rule) {
+      const match: RuleMatch = {
+        categoryId: rule.categoryId ?? null,
+        kind: rule.kind ?? null,
+      };
+      // Keep the legacy `{ categoryId, kind }` shape for callers that compare it, while carrying
+      // the full action patch for save.ts.
+      Object.defineProperty(match, "actions", { value: rule, enumerable: false });
+      out.set(index, match);
+    }
   });
   return out;
 }

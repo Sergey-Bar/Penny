@@ -124,7 +124,24 @@ export function saveImport(input: SaveImportInput): SaveImportResult {
   );
   rows.forEach((row, index) => {
     const rule = ruleMatches.get(index);
-    if (!rule?.kind) return;
+    if (!rule) return;
+    const actions = rule.actions;
+    if (actions) {
+      if (actions.addTags?.length || actions.removeTags?.length) {
+        const removed = new Set((actions.removeTags ?? []).map((tag) => tag.trim()));
+        const tags = row.tags.filter((tag) => !removed.has(tag.trim()));
+        for (const tag of actions.addTags ?? []) {
+          const clean = tag.trim();
+          if (clean && !tags.includes(clean)) tags.push(clean);
+        }
+        row.tags = tags.slice(0, 20);
+      }
+      if (actions.owner !== undefined) row.owner = actions.owner;
+      if (actions.businessPct !== undefined) row.businessSharePct = actions.businessPct;
+      if (actions.note !== undefined) row.memo = actions.note ?? "";
+      if (actions.payeeName !== undefined) row.description = actions.payeeName ?? "";
+    }
+    if (!rule.kind) return;
     if (row.kindSource === "user") return;
     row.kind = rule.kind;
     row.kindSource = "rule";
@@ -400,6 +417,11 @@ export function saveImport(input: SaveImportInput): SaveImportResult {
       }
       const transactionId = Number(inserted.lastInsertRowid);
       for (const tag of row.tags) insertTag.run(input.workspaceId, transactionId, tag);
+      if (ruleMatches.get(index)?.actions?.excludeFromReports === true) {
+        db.prepare(
+          "UPDATE transactions SET is_excluded = 1, updated_at = datetime('now') WHERE id = ? AND workspace_id = ?",
+        ).run(transactionId, input.workspaceId);
+      }
       counts.added++;
       outcomes.push({ rowIndex: row.rowIndex, status: "added", transactionId });
       insertBatchRow({

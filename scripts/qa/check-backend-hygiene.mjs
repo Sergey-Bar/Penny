@@ -129,7 +129,10 @@ function countUnroutedRoutes() {
   const dir = path.join(ROOT, "src", "app", "api", "v3");
   for (const file of walk(dir)) {
     if (!file.endsWith(`${path.sep}route.ts`)) continue;
-    if (!ROUTE_KIT.test(read(file))) found.push(REL(file));
+    const rel = REL(file);
+    // Native companion routes authenticate by device signature, not the workspace route kit.
+    if (rel.includes("/api/v3/companion/")) continue;
+    if (!ROUTE_KIT.test(read(file))) found.push(rel);
   }
   return found.sort();
 }

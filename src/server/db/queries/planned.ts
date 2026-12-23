@@ -19,6 +19,7 @@ import {
   type PlannedPayload,
   type PlannedStatus,
 } from "@/lib/planned";
+import { listCardCycles } from "./accounts";
 
 export interface PlannedInput {
   id?: number;
@@ -114,18 +115,21 @@ function loadCharges(workspaceId: number, today: string): PlannedCharge[] {
 
 /** The card timing each planned card item needs, keyed by item id. */
 function timingsFor(
+  workspaceId: number,
   items: PlannedItem[],
   charges: PlannedCharge[],
   fallbackDay: number,
 ): Map<number, CardTiming | null> {
   const out = new Map<number, CardTiming | null>();
+  const cycles = listCardCycles(workspaceId);
   for (const item of items) {
-    out.set(
-      item.id,
-      item.accountKind === "card" && item.account
-        ? cardTiming(charges, item.account, fallbackDay)
-        : null,
-    );
+    if (item.accountKind !== "card" || !item.account) {
+      out.set(item.id, null);
+      continue;
+    }
+    const learned = cardTiming(charges, item.account, fallbackDay);
+    const stored = cycles.get(item.account);
+    out.set(item.id, stored ? { ...learned, day: stored.chargeDay } : learned);
   }
   return out;
 }
@@ -144,7 +148,7 @@ export function plannedPayload(
       .all(workspaceId) as Row[]
   ).map(itemOf);
   const charges = loadCharges(workspaceId, today);
-  const timings = timingsFor(all, charges, billingDay);
+  const timings = timingsFor(workspaceId, all, charges, billingDay);
   const claimed = new Set(all.map((i) => i.matchedTxnId).filter((id): id is number => id != null));
 
   const items: PlannedItemView[] = all.map((item) => {
@@ -386,7 +390,7 @@ export function plannedSpendBetween(
 ) {
   const items = listPlanned(workspaceId, ["planned"]);
   const charges = loadCharges(workspaceId, today);
-  const timings = timingsFor(items, charges, billingDay);
+  const timings = timingsFor(workspaceId, items, charges, billingDay);
   return plannedSpend(items, timings, from, to, today);
 }
 
@@ -398,6 +402,6 @@ export function plannedPaymentsForForecast(
 ): PlannedPayment[] {
   const items = listPlanned(workspaceId, ["planned"]);
   const charges = loadCharges(workspaceId, today);
-  const timings = timingsFor(items, charges, billingDay);
+  const timings = timingsFor(workspaceId, items, charges, billingDay);
   return items.flatMap((item) => plannedPayments(item, timings.get(item.id) ?? null));
 }

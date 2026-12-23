@@ -34,6 +34,8 @@ export type Kind = "expense" | "income" | "transfer";
 export interface TransactionsTableProps {
   transactions: TransactionWithCategory[];
   total: number;
+  /** Net per day over the whole filtered range, computed by the server. */
+  dayTotals?: Record<string, number>;
   categories: Category[];
   integrations: Integration[];
   loading: boolean;
@@ -69,6 +71,7 @@ export const PAGE_SIZE = 50;
 export function useTransactionsTable({
   transactions,
   total,
+  dayTotals,
   categories,
   integrations,
   loading,
@@ -112,13 +115,25 @@ export function useTransactionsTable({
   const [editing, setEditing] = useState(false);
   const [split, setSplit] = useState<TransactionWithCategory | null>(null);
   const [undoToken, setUndoToken] = useState<string | null>(null);
-  const selectionKey = transactions.map((t) => t.id).join(",");
-  const [prevSelectionKey, setPrevSelectionKey] = useState(selectionKey);
-  if (selectionKey !== prevSelectionKey) {
-    setPrevSelectionKey(selectionKey);
+  // Selection is scoped to the current query: a new filter, search, sort or page clears it so no
+  // invisible row stays selected. A refetch of the same query only drops rows that disappeared.
+  const selectionScope = [
+    search,
+    categoryFilter.join(","),
+    accountFilter.join(","),
+    page,
+    sortField,
+    sortOrder,
+  ].join("|");
+  const [prevSelectionScope, setPrevSelectionScope] = useState(selectionScope);
+  if (selectionScope !== prevSelectionScope) {
+    setPrevSelectionScope(selectionScope);
     setSelected([]);
   }
-  const selectedRows = transactions.filter((t) => selected.includes(t.id));
+  const visibleIds = new Set(transactions.map((t) => t.id));
+  const visibleSelected = selected.filter((id) => visibleIds.has(id));
+  if (visibleSelected.length !== selected.length) setSelected(visibleSelected);
+  const selectedRows = transactions.filter((t) => visibleSelected.includes(t.id));
   const selectedKind = selectedRows[0]?.kind;
   const bulkCategories = categories.filter(
     (c) =>
@@ -156,9 +171,9 @@ export function useTransactionsTable({
   }
   const bulkExclude = () =>
     bulk(async () => {
-      await Promise.all(selected.map((id) => updateTransactionFields(id, { excluded: true })));
+      await Promise.all(selectedRows.map((r) => updateTransactionFields(r.id, { excluded: true })));
       await queryClient.invalidateQueries();
-      toast.success(tManual("bulkExcluded", { count: selected.length }));
+      toast.success(tManual("bulkExcluded", { count: selectedRows.length }));
     });
   // Batch edit: tag or assign many rows at once.
   const [bulkTag, setBulkTag] = useState("");
@@ -175,9 +190,9 @@ export function useTransactionsTable({
     });
   const bulkOwner = (owner: string | null) =>
     bulk(async () => {
-      await Promise.all(selected.map((id) => setTransactionOwner(id, owner)));
+      await Promise.all(selectedRows.map((r) => setTransactionOwner(r.id, owner)));
       await queryClient.invalidateQueries();
-      toast.success(tManual("bulkOwned", { count: selected.length }));
+      toast.success(tManual("bulkOwned", { count: selectedRows.length }));
     });
   const bulkDelete = () =>
     bulk(() => deleteWithUndo(selectedManual, tManual, () => void queryClient.invalidateQueries()));
@@ -353,10 +368,16 @@ export function useTransactionsTable({
       ? longDay.format(utc(iso))
       : new Intl.RelativeTimeFormat(bcp, { numeric: "auto" }).format(near, "day");
   };
-  // Days only make sense in date order; other sorts show one flat list.
-  // shortcut: day totals cover the rows on this page (50), so a day split across pages shows partial totals; sum server-side if that bites.
+  // Days only make sense in date order; other sorts show one flat list. Totals come from the server
+  // over the whole filtered range, so a day split across two pages shows the same total on each.
   const days =
     sortField === "date" ? groupByDay(transactions) : [{ date: "", items: transactions }];
+  const dayNet = (day: (typeof days)[number]) =>
+    day.date && dayTotals?.[day.date] !== undefined
+      ? dayTotals[day.date]
+      : day.items
+          .filter((x) => !x.isExcluded && x.kind !== "transfer")
+          .reduce((s, x) => s + x.chargedAmount, 0);
 
   const handleClearFilters = () => {
     onCategoryFilterChange([]);
@@ -384,7 +405,7 @@ export function useTransactionsTable({
     locale,
     queryClient,
     updatingId,
-    selected,
+    selected: visibleSelected,
     setSelected,
     remember,
     setRemember,
@@ -423,6 +444,7 @@ export function useTransactionsTable({
     setFiltersOpen,
     rowDate,
     days,
+    dayNet,
     dayHeading,
     handleClearFilters,
     allCategoryIds,

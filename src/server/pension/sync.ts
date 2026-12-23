@@ -28,9 +28,34 @@ export type PensionState = {
   message?: string;
 };
 
-// shortcut: in-memory status, like the OTP bridge; fine for this single-process local app.
+// The map holds live progress; completed and failed states are also recoverable from
+// pension_sync_logs so a restart keeps the last result instead of showing "idle".
 const status = new Map<number, PensionState>();
-const pensionStatus = (id: number): PensionState => status.get(id) ?? { state: "idle" };
+const pensionStatus = (id: number): PensionState => {
+  const live = status.get(id);
+  if (live) return live;
+  try {
+    const row = getDb()
+      .prepare(
+        `SELECT status, message, accounts_count FROM pension_sync_logs
+          WHERE connection_id = ? ORDER BY id DESC LIMIT 1`,
+      )
+      .get(id) as
+      { status: string; message: string | null; accounts_count: number | null } | undefined;
+    if (!row) return { state: "idle" };
+    if (row.status === "done")
+      return {
+        state: "done",
+        message: row.accounts_count != null ? String(row.accounts_count) : undefined,
+      };
+    if (row.status === "error") return { state: "error", message: row.message ?? undefined };
+    if (row.status === "running" || row.status === "otp")
+      return { state: "error", message: "Sync was interrupted before finishing." };
+  } catch {
+    // A read failure must not hide the connection; treat it as idle.
+  }
+  return { state: "idle" };
+};
 
 /** OTP bridge keys are sync-run ids; pension syncs use the negative connection id so they never collide. */
 export const otpKey = (connectionId: number) => -connectionId;

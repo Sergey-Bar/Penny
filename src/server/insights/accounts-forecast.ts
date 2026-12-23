@@ -13,7 +13,7 @@ import { matchPaidBills } from "@/lib/cash-ahead";
 import { getDb } from "@/server/db";
 import { listAccountBalances } from "@/server/db/queries/assets";
 import { cashReserve } from "@/server/db/queries/financial-control";
-import { getPlan } from "@/server/db/queries/plan";
+import { activeBudgetPeriod } from "@/server/lib/active-period";
 import { plannedPaymentsForForecast } from "@/server/db/queries/planned";
 import { getWorkspaceSetting, setWorkspaceSetting } from "@/server/db/queries/settings";
 import { israelDay, israelToday, monthKey } from "@/server/lib/date-utils";
@@ -263,8 +263,7 @@ export function buildAccountsForecast(
   const banks = bankAccounts(workspaceId);
   if (!banks.length) return null;
 
-  const billingDay = Number(process.env.CARD_BILLING_DAY) || 10;
-  const insights = loadInsights(workspaceId, today, billingDay);
+  const insights = loadInsights(workspaceId, today);
   const cards = cardAccounts(workspaceId);
   const primary = banks[0] ?? null;
   const links = cardBankLinks(workspaceId, banks, cards, primary);
@@ -275,7 +274,8 @@ export function buildAccountsForecast(
   const tomorrow = addDays(today, 1);
 
   // Salary: each account's own average income, on the payday the household already uses.
-  const payday = getPlan(workspaceId).monthStartDay;
+  const active = activeBudgetPeriod(workspaceId, today);
+  const payday = active.schedule.anchorDay;
   for (const [account, income] of incomeByAccount(workspaceId, today, banks)) {
     if (!(income > 0)) continue;
     const [y, m] = today.split("-").map(Number);
@@ -350,7 +350,7 @@ export function buildAccountsForecast(
   }
 
   // Planned purchases: a bank item leaves its own account, a card item leaves with the statement.
-  for (const p of plannedPaymentsForForecast(workspaceId, today, billingDay)) {
+  for (const p of plannedPaymentsForForecast(workspaceId, today)) {
     if (!p.account) continue;
     const account =
       p.accountKind === "bank"

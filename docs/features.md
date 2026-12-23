@@ -96,8 +96,13 @@ Pip has two layers. The companion keeps its mood and care list. The assistant an
 
 - **Ask your money** in plain language, and a **Telegram bot** for instant spending feedback, sync alerts and a summary three mornings a week.
 - **Phone access on your Wi-Fi** (opt-in, protected by an access code), installable as a web app.
-- **Rules** for recurring merchants: category, tags and owner are set on every sync and import.
+- **Rules** for recurring merchants: a rule can test several conditions on merchant, description, account, amount, category or type (all/any), and apply category, type, tags, owner, business share, note, display name or hide-from-reports in one action, ordered with stop-on-match. The same engine runs on sync, import and retroactive apply (with preview and one-step undo); the screen builds multiple conditions (all/any) and all actions, previews matching transactions, applies to past and undoes.
 - **Insights:** balance forecast, recurring charges and subscriptions, spending anomalies, remaining installments and upcoming obligations.
+- **Budget period:** choose a monthly, weekly, bi-weekly or twice-a-month budget period in Settings, with the active period shown on every screen that says "this month"; each credit card stores its own charge day and posting delay for card-month and forecast views.
+- **Investment performance:** time-weighted return, money-weighted return (XIRR) and maximum drawdown from the stored net-worth history, with missing-data states instead of invented numbers.
+- **External transfers:** mark a payment as moving money to a tracked child wallet (transfer, added to that asset, not spending) or an untracked recipient (single expense with a recipient tag), with preview and undo.
+- **Report pack and exports:** one printable/CSV pack (cash flow, budget, net worth, investments, pension, tax, insurance, goals), saved date/section views, and a Beancount journal export.
+- **Local integration and controls:** read-only local API tokens (hashed, scoped, loopback-only), signed webhooks with SSRF checks and backoff, an opt-in local connector runner, withholding reconciliation, watch-only public crypto addresses, official-source-only property comparables, and optional local OCR for images.
 - **Trackers** for a period (say, "eating out until month end"), **guided reviews** in five short rounds, a **monthly recap**, and **your journey** with the household's big moments.
 - **Financial independence (FI):** when your investments can cover your spending, with life events.
 - **Markets:** indices, currencies and commodities, FX rates and fund prices for holdings; **ventures** (private deals) with invested, outstanding and realized gain.

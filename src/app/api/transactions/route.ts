@@ -59,6 +59,7 @@ export const GET = handle("transactions", async (request: Request) => {
     hiddenOnly: searchParams.get("hidden") === "1",
     accountNumber: searchParams.get("account")?.slice(0, 40) || undefined,
     excludeAccountNumbers: viewerHiddenRows(request, workspaceId),
+    withDayTotals: true,
   });
 
   return NextResponse.json(result);
