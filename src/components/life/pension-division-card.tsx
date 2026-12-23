@@ -91,10 +91,7 @@ export function PensionDivisionCard() {
   );
 
   return (
-    <section
-      className="rounded-xl border border-border bg-card p-4"
-      aria-labelledby="division-title"
-    >
+    <section className="rounded-2xl bg-card p-4" aria-labelledby="division-title">
       <h4 id="division-title" className="text-footnote font-semibold">
         {t("title")}
       </h4>

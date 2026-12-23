@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { ALL_NAV_PAGES, NAVIGATION_GROUPS } from "@/lib/navigation";
+import { ALL_NAV_PAGES, areaOf, NAVIGATION_GROUPS } from "@/lib/navigation";
 import { SETTINGS_GROUPS } from "@/components/settings/settings-sidebar";
 
 const APP = "src/app";
@@ -31,6 +31,7 @@ const NOT_A_HUB_ROW = [
   "/household/roommates",
   "/control",
   "/lock",
+  "/markets",
   "/profiles",
   "/access",
   "/accessibility",
@@ -55,6 +56,7 @@ const NOT_A_HUB_ROW = [
   "/v3/sync",
   "/v3/setup",
   "/v3/data",
+  "/v3/audit",
   "/v3/settings",
   "/v3/business",
   "/v3/tax",
@@ -96,7 +98,7 @@ describe("navigation route list", () => {
     );
     const household = NAVIGATION_GROUPS.find((group) => group.key === "household")!;
     expect(household.items.map((entry) => entry.href)).toEqual(
-      expect.arrayContaining(["/household", "/benefits", "/groups", "/inbox"]),
+      expect.arrayContaining(["/household", "/insurance", "/benefits", "/groups", "/inbox"]),
     );
     const money = NAVIGATION_GROUPS.find((group) => group.key === "money")!;
     expect(money.items.map((entry) => entry.href)).toEqual(
@@ -104,7 +106,7 @@ describe("navigation route list", () => {
     );
     const wealth = NAVIGATION_GROUPS.find((group) => group.key === "wealth")!;
     expect(wealth.items.map((entry) => entry.href)).toEqual(
-      expect.arrayContaining(["/investments", "/pension", "/loans", "/insurance"]),
+      expect.arrayContaining(["/investments", "/pension", "/loans", "/net-worth"]),
     );
   });
 
@@ -116,11 +118,22 @@ describe("navigation route list", () => {
     expect(missing).toEqual([]);
   });
 
-  it("has one Home route, and the old Home URLs redirect to its saved views", () => {
+  it("has one Home route, and the old Home and alias URLs redirect to their saved views and tabs", () => {
     const home = NAVIGATION_GROUPS.find((group) => group.key === "home")!;
     expect(home.items.map((entry) => entry.href)).toEqual(["/"]);
-    expect(readFileSync(join(APP, "today/page.tsx"), "utf8")).toContain('redirect("/?view=today")');
+    const today = readFileSync(join(APP, "today/page.tsx"), "utf8");
+    expect(today).toContain("/?view=today");
+    expect(today).toContain("encodeURIComponent(tab)");
     expect(readFileSync(join(APP, "focus/page.tsx"), "utf8")).toContain('redirect("/?view=focus")');
+    for (const [route, target] of [
+      ["control", "/?view=today&tab=control"],
+      ["recap", "/overview?tab=recap"],
+      ["pivot", "/reports?tab=pivot"],
+      ["calendar", "/planned?tab=calendar"],
+    ] as const)
+      expect(readFileSync(join(APP, `${route}/page.tsx`), "utf8")).toContain(
+        `redirect("${target}")`,
+      );
   });
 
   it("puts the generated /more index in the same graph as the palette", () => {
@@ -156,6 +169,25 @@ describe("navigation route list", () => {
 });
 
 describe("navigation item matching", () => {
+  it("finds the area of a page, the quiet ones and the longest address included", () => {
+    const at = (path: string) => {
+      const found = areaOf(path);
+      return found && [found.group.key, found.page.href.split("?")[0]];
+    };
+    expect(at("/accounts/123")).toEqual(["money", "/accounts"]);
+    expect(at("/accounts/portfolios")).toEqual(["wealth", "/accounts/portfolios"]);
+    expect(at("/debt")).toEqual(["wealth", "/debt"]);
+    expect(at("/settings/general")?.[0]).not.toBe("money");
+  });
+
+  it("lists every page once and keeps the tabs of an area short", () => {
+    const hrefs = NAVIGATION_GROUPS.flatMap((g) => [...g.items, ...(g.extra ?? [])]).map(
+      (page) => page.href,
+    );
+    expect(new Set(hrefs).size).toBe(hrefs.length);
+    for (const group of NAVIGATION_GROUPS) expect(group.items.length).toBeLessThanOrEqual(6);
+  });
+
   it("matches its own href and children, and only the exact root for Home", () => {
     for (const group of NAVIGATION_GROUPS) {
       for (const item of group.items) {

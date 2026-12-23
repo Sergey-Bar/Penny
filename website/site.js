@@ -68,6 +68,27 @@ for (const opener of document.querySelectorAll("[data-tab-target]")) {
   });
 }
 
+// Long comparison tables on the offers page: a phone shows six rows and a button for the rest (site-offers.css).
+for (const box of document.querySelectorAll(".ox-panel .ox-table")) {
+  const rows = box.querySelectorAll("tbody tr").length;
+  if (rows <= 6) continue;
+  box.classList.add("is-folded");
+  const more = document.createElement("button");
+  more.type = "button";
+  more.className = "ox-more-rows";
+  more.textContent = he
+    ? `להשוואה המלאה (עוד ${rows - 6})`
+    : ru
+      ? `Всё сравнение (ещё ${rows - 6})`
+      : `Full comparison (${rows - 6} more)`;
+  more.addEventListener("click", () => {
+    box.classList.remove("is-folded");
+    more.remove();
+    box.focus({ preventScroll: true }); // the button is gone: keep the keyboard on the table
+  });
+  box.after(more);
+}
+
 // Copy buttons next to install commands.
 for (const btn of document.querySelectorAll("[data-copy]")) {
   const label = btn.textContent;
@@ -127,15 +148,6 @@ document.addEventListener("click", (e) => {
   if (a.dataset.lang && v === document.documentElement.lang) { e.preventDefault(); markLang(v); } // already here
 });
 
-// Close a preference dropdown when the click lands outside it, and let Escape close it too.
-document.addEventListener("click", (e) => {
-  for (const d of document.querySelectorAll("details.pref-menu[open]"))
-    if (!d.contains(e.target)) d.open = false;
-});
-document.addEventListener("keydown", (e) => {
-  if (e.key !== "Escape") return;
-  for (const d of document.querySelectorAll("details.pref-menu[open]")) d.open = false;
-});
 // The automated-tests list is a real dialog: hidden by default, opened only from the proof strip.
 const testsDialog = document.getElementById("tests-dialog");
 if (testsDialog) {
@@ -186,16 +198,58 @@ if (downloadDialog) {
   });
   for (const option of downloadDialog.querySelectorAll(".download-option"))
     option.addEventListener("click", () => setTimeout(() => downloadDialog.close(), 120));
+  featureDownload(downloadDialog).catch(() => {}); // without it every row stays the quiet kind
+}
+
+/**
+ * The file for this machine becomes the sheet's large card: what it is, its version, chip and size (site.css styles it).
+ * Chromium can tell an Intel Mac from Apple silicon. Safari and Firefox cannot, so there the Apple silicon file is
+ * offered as the common Mac build instead of being labelled as the exact match.
+ */
+async function featureDownload(dialog) {
+  const os = dialog.dataset.os;
+  const rows = os ? [...dialog.querySelectorAll(`.download-option[data-os="${os}"]`)] : [];
+  let row = rows[0];
+  if (!row) return;
+  let certain = os !== "mac";
+  if (os === "mac") {
+    const arch = await navigator.userAgentData?.getHighEntropyValues?.(["architecture"])
+      .then((v) => (v.architecture === "x86" ? "x64" : v.architecture === "arm" ? "arm64" : null), () => null);
+    const exact = arch && rows.find((r) => r.dataset.arch === arch);
+    if (exact) {
+      certain = true;
+      row = exact;
+      row.parentNode.prepend(row);
+    }
+  }
+  const span = (className, textContent) => Object.assign(document.createElement("span"), { className, textContent });
+  const name = row.querySelector("b").firstChild.textContent.trim();
+  const copy = row.querySelector(".download-copy");
+  const meta = Object.assign(span("download-meta", row.dataset.arch || ""), { dir: "ltr" });
+  row.classList.add("is-recommended");
+  copy.prepend(span("download-rec", certain
+    ? he ? "מתאים למחשב שלכם" : ru ? "Подходит вашему компьютеру" : "Right for your computer"
+    : he ? "הגרסה הנפוצה ל-Mac" : ru ? "Для большинства Mac" : "Most Macs"));
+  copy.append(meta);
+  row.append(span("download-cta", he ? `הורדה ל-${name}` : ru ? `Скачать для ${name}` : `Download for ${name}`));
+  row.nextElementSibling?.before(Object.assign(document.createElement("p"), {
+    className: "download-others", textContent: he ? "מערכות אחרות" : ru ? "Другие системы" : "Other systems",
+  }));
+  const release = await latestRelease();
+  const file = `${release.tag_name}`.replace(/^v/, "");
+  const wanted = { win: `Penny-Setup-${file}.exe`, mac: `Penny-${file}-${row.dataset.arch}.dmg` }[os];
+  const size = release.assets?.find((x) => x.name === wanted)?.size; // no size beats a wrong one
+  meta.textContent = [release.tag_name, row.dataset.arch, size && `${Math.round(size / 1048576)} MB`].filter(Boolean).join(" · ");
 }
 
 // Downloads follow the latest published release. The markup carries stable fallbacks (the releases
 // page); this fills the exact asset URLs and the version from assets/github.json, a snapshot the site
 // build writes, so the page never calls GitHub.
-const latestRelease = async () => {
+async function latestRelease() {
   const r = await fetch(new URL("assets/github.json", import.meta.url));
   if (!r.ok) throw new Error(String(r.status));
   return (await r.json()).latest;
-};
+}
 const downloadFiles = [...document.querySelectorAll("[data-download-file]")];
 const versionLabels = [...document.querySelectorAll("[data-release-version]")];
 if (downloadFiles.length || versionLabels.length) {
@@ -230,21 +284,21 @@ const accessibilityText = he ? {
   spacing: "ריווח שורות ואותיות", readableFont: "גופן קריא", links: "הדגשת קישורים", headings: "הדגשת כותרות",
   bigCursor: "סמן גדול", stopMotion: "עצירת אנימציות", focus: "מסגרת מיקוד בולטת",
   hideImages: "הסתרת תמונות וקישוטים", readingGuide: "סרגל קריאה", reset: "איפוס הכול",
-  motionSystem: "ההפחתה פעילה לפי הגדרות המכשיר", top: "חזרה לראש העמוד", down: "המשך למטה",
+  motionSystem: "ההפחתה פעילה לפי הגדרות המכשיר", top: "חזרה לראש העמוד",
 } : ru ? {
   open: "Меню доступности", close: "Закрыть меню доступности", title: "Настройки доступности", size: "Размер текста",
   contrast: "Контрастность", standard: "Стандартная", contrastLight: "Высокая, светлая", contrastDark: "Высокая, тёмная",
   spacing: "Шире интервал строк и букв", readableFont: "Читаемый шрифт", links: "Выделять ссылки", headings: "Выделять заголовки",
   bigCursor: "Большой курсор", stopMotion: "Остановить анимации", focus: "Заметная рамка фокуса",
   hideImages: "Скрыть изображения и декор", readingGuide: "Линейка для чтения", reset: "Сбросить всё",
-  motionSystem: "Задано настройками устройства", top: "К началу страницы", down: "Продолжить вниз",
+  motionSystem: "Задано настройками устройства", top: "К началу страницы",
 } : {
   open: "Accessibility menu", close: "Close accessibility menu", title: "Accessibility settings", size: "Text size",
   contrast: "Contrast", standard: "Standard", contrastLight: "High, light", contrastDark: "High, dark",
   spacing: "Wider line and letter spacing", readableFont: "Readable font", links: "Highlight links", headings: "Highlight headings",
   bigCursor: "Big cursor", stopMotion: "Stop animations", focus: "Strong focus outline",
   hideImages: "Hide images and decoration", readingGuide: "Reading guide", reset: "Reset all",
-  motionSystem: "Set by your device", top: "Back to top", down: "Continue down",
+  motionSystem: "Set by your device", top: "Back to top",
 };
 const A11Y_DEFAULT = {
   textScale: 100, contrast: "off", spacing: false, readableFont: false, links: false, headings: false,
@@ -350,36 +404,6 @@ document.addEventListener("pointermove", (event) => {
 reduceMotionQuery.addEventListener("change", applyAccessibility);
 applyAccessibility();
 
-// Count-up figures start only when seen and finish at the real, readable value.
-const counters = [...document.querySelectorAll("[data-count]")];
-const formatCount = new Intl.NumberFormat(he ? "he-IL" : "en-US");
-function countUp(element) {
-  const target = Number(element.dataset.count);
-  const suffix = element.dataset.countSuffix || "";
-  if (reduceMotionQuery.matches || a11yRoot.classList.contains("motion-off")) {
-    element.textContent = `${formatCount.format(target)}${suffix}`;
-    return;
-  }
-  const start = performance.now();
-  const duration = 1050;
-  const tick = (now) => {
-    const progress = Math.min(1, (now - start) / duration);
-    const eased = 1 - Math.pow(1 - progress, 4);
-    element.textContent = `${formatCount.format(Math.round(target * eased))}${suffix}`;
-    if (progress < 1) requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
-}
-if ("IntersectionObserver" in window) {
-  const countObserver = new IntersectionObserver((entries) => {
-    for (const entry of entries) if (entry.isIntersecting) {
-      countUp(entry.target);
-      countObserver.unobserve(entry.target);
-    }
-  }, { threshold: 0.45 });
-  counters.forEach((counter) => countObserver.observe(counter));
-} else counters.forEach(countUp);
-
 // A predictable way back to the top on long pages.
 const backToTop = document.createElement("button");
 backToTop.type = "button";
@@ -388,22 +412,19 @@ backToTop.setAttribute("aria-label", accessibilityText.top);
 backToTop.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>';
 backToTop.hidden = true;
 document.body.append(backToTop);
-const scrollCue = document.querySelector(".scroll-cue");
 let scrollQueued = false;
 addEventListener("scroll", () => {
   if (scrollQueued) return;
   scrollQueued = true;
   requestAnimationFrame(() => {
     backToTop.hidden = scrollY < 500;
-    if (scrollCue) scrollCue.hidden = scrollY > 360;
     scrollQueued = false;
   });
 }, { passive: true });
 backToTop.hidden = scrollY < 500;
-if (scrollCue) scrollCue.hidden = scrollY > 360;
 backToTop.addEventListener("click", () => scrollTo({ top: 0, behavior: a11yRoot.classList.contains("motion-off") ? "auto" : "smooth" }));
 
-// Reading progress along the top edge, and the flag that retires the hero's scroll invitation.
+// Reading progress along the top edge.
 const progress = Object.assign(document.createElement("div"), { className: "scroll-progress" });
 progress.setAttribute("aria-hidden", "true");
 document.body.append(progress);
@@ -425,12 +446,10 @@ addEventListener(
 );
 paintProgress();
 
-// Back to top, the floating button in the inline-end corner (assets/site-shell.css), steps aside (.float-tucked on
-// <html>) while a link, button or field of the page is under it, so it never covers a call to action, a pause control
-// or the footer's last links. The one copy for every page, the homepage included.
+// Back to top steps aside (.float-tucked on <html>) while a link, button or field of the page is under it.
 const FLOATING = ".back-to-top:not([hidden])";
 // Page controls, and the device pictures (a floating button on the phone's frame read as part of it).
-const UNDER = "main :is(a, button, summary, input, select, [tabindex], .phone, .test-tiers li, figcaption), footer a";
+const UNDER = "main :is(a, button, summary, input, select, [tabindex], .phone, .test-tiers li, figcaption, .after), footer a";
 export function floatingCollides() {
   const boxes = [...document.querySelectorAll(FLOATING)].map((el) => el.getBoundingClientRect()).filter((r) => r.width);
   if (!boxes.length) return false;
@@ -444,9 +463,13 @@ export function floatingCollides() {
   return false;
 }
 {
-  let frame = 0;
-  const check = () => { frame = 0; document.documentElement.classList.toggle("float-tucked", floatingCollides()); };
-  const queue = () => { if (!frame) frame = requestAnimationFrame(check); };
+  // Homepage scenes keep easing after the last scroll event, so keep checking for a moment.
+  let frame = 0, until = 0;
+  const check = (now) => {
+    document.documentElement.classList.toggle("float-tucked", floatingCollides());
+    frame = now < until ? requestAnimationFrame(check) : 0;
+  };
+  const queue = () => { until = performance.now() + 800; if (!frame) frame = requestAnimationFrame(check); };
   for (const ev of ["scroll", "resize"]) addEventListener(ev, queue, { passive: true });
   const watch = new MutationObserver(queue); // back to top arrives after the first screen
   watch.observe(document.body, { childList: true });

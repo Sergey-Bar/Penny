@@ -136,8 +136,9 @@ export function SyncProgressDialog({
               label={t("connectAi")}
               variant="default"
               size="icon-sm"
-              nativeButton={false}
               className="self-start sm:self-auto"
+              nativeButton={false}
+              role="link"
               render={<Link href="/settings/ai" />}
             >
               <Plug className="size-3.5" aria-hidden />
@@ -409,7 +410,7 @@ function SummaryStat({ label, value, accent }: { label: string; value: number; a
       >
         {value}
       </span>
-      <span className="text-xs uppercase tracking-[0.08em] text-muted-foreground">{label}</span>
+      <span className="text-xs text-muted-foreground">{label}</span>
     </div>
   );
 }

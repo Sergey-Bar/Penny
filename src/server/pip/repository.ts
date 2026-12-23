@@ -80,10 +80,16 @@ export function createThread(input: {
   locale: PipLocale;
   title?: string;
 }): PipThread {
-  const title = (input.title ?? (input.locale === "he" ? "שיחה חדשה" : "New conversation")).slice(
-    0,
-    120,
-  );
+  const title = (
+    input.title ??
+    (input.locale === "he"
+      ? "שיחה חדשה"
+      : input.locale === "fr"
+        ? "Nouvelle conversation"
+        : input.locale === "ru"
+          ? "Новый разговор"
+          : "New conversation")
+  ).slice(0, 120);
   const result = getDb()
     .prepare(
       `INSERT INTO pip_threads (workspace_id, profile_id, title, locale, last_message_at)

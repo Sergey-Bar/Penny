@@ -36,7 +36,7 @@ export function AskAnswerView({
         </dl>
       )}
       {answer.rows.length > 0 && (
-        <ul className="divide-y divide-border rounded-xl border border-border">
+        <ul className="divide-y divide-border">
           {answer.rows.map((r, i) => (
             <li key={i} className="flex items-center gap-3 px-3 py-2 text-footnote">
               <span dir="ltr" className="shrink-0 text-caption text-muted-foreground tabular-nums">

@@ -53,10 +53,7 @@ test.describe("visual regression", () => {
       });
 
       for (const route of VISUAL_ROUTES) {
-        test(`${route} matches its baseline`, async ({ page, baseURL }) => {
-          await page
-            .context()
-            .addCookies([{ name: "home_view", value: "detailed", url: baseURL! }]);
+        test(`${route} matches its baseline`, async ({ page }) => {
           // The update banner is live external state and shifts the whole page when GitHub answers.
           // It is not part of any screen under test; pin it off for every comparison.
           await page.route("**/api/update", (route) =>
@@ -67,7 +64,7 @@ test.describe("visual regression", () => {
             }),
           );
           await page.clock.install({ time: VISUAL_NOW });
-          await page.goto(route);
+          await page.goto(route === "/" ? "/?view=full" : route);
           await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
           // A cold server (the update run) paints skeletons after the H1. Waiting for the data
           // requests and fonts to settle is what keeps a baseline from capturing a loading state.

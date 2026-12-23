@@ -1,3 +1,4 @@
+import { intlLocale } from "@/i18n/locales";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AppShell, PageHeader } from "@/components/layout/app-shell";
 
@@ -16,14 +17,14 @@ export default async function AccessibilityStatementPage() {
   // Grouped like Settings: the title sits above the card.
   const section = "[&>div]:rounded-2xl [&>div]:bg-card [&>div]:px-4 [&>div]:py-3";
   const h2 = "mb-2 px-4 text-sm font-semibold text-muted-foreground";
-  const date = new Intl.DateTimeFormat(locale === "he" ? "he-IL" : "en-IL", {
+  const date = new Intl.DateTimeFormat(intlLocale(locale), {
     dateStyle: "long",
     timeZone: "Asia/Jerusalem",
   }).format(REVIEWED);
   return (
     <AppShell>
       <PageHeader title={t("title")} />
-      <div className="mx-auto w-full max-w-3xl space-y-6 px-4 pb-8 pt-3 md:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-5xl space-y-6 px-4 pb-8 pt-3 md:px-6 lg:px-8">
         <p className="text-base">{t("intro")}</p>
 
         <section className={section} aria-labelledby="a11y-standard">

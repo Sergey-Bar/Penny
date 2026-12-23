@@ -372,7 +372,7 @@ const LANGS = {
         },
       ],
       quickCta: "למדריך ההתקנה",
-      quickDemo: "לדמו בלי נתונים",
+      quickDemo: "לדמו חי",
       openStep: "פתיחת המדריך",
       quickNotAll: "לא צריך לקרוא הכול. חפשו מה שצריך, או בחרו מסלול למטה.",
       guidesTitle: "מדריכים צעד אחר צעד",
@@ -703,7 +703,7 @@ const LANGS = {
         },
       ],
       quickCta: "Open the install guide",
-      quickDemo: "Try the demo",
+      quickDemo: "Try the live demo",
       openStep: "Open the guide",
       quickNotAll:
         "You do not have to read it all. Search for what you need, or pick a path below.",
@@ -872,10 +872,10 @@ const bundleCss = () => {
     // The shared, render-blocking base: the token system, type, top bar and floating stack.
     base: own + lf("assets/site-shell.css"),
     // Page-type sheets are loaded only by the pages that use them.
-    features: lf("assets/site-features.css"),
+    features: lf("assets/site-components.css") + lf("assets/site-features.css"),
     guides: lf("assets/site-guides.css"),
-    docs: lf("assets/site-docs.css"),
-    calculators: lf("assets/site-calculators.css"),
+    docs: lf("assets/site-components.css") + lf("assets/site-docs.css"),
+    calculators: lf("assets/site-components.css") + lf("assets/site-calculators.css"),
     // The legacy component sheet and the offers components load only on offer and comparison pages.
     legacy:
       `@layer legacy {\n${lf("styles.css").replace(/url\("assets\//g, 'url("')}\n}\n` +
@@ -1002,17 +1002,17 @@ for (const [lang, t] of Object.entries(LANGS)) {
       ),
     ].map((m) => [m[1], { icon: m[2], title: m[3], blurb: m[4] }]),
   );
+  const readPartial = (name) =>
+    fs
+      .readFileSync(path.join(CONTENT, `${name}.${lang}.partial`), "utf8")
+      .replace(/\r\n/g, "\n")
+      .trim();
   const EMBED = {
     banks: () => grab(feat, /<ul class="chips"[\s\S]*?<\/ul>/, "bank chips")[0],
     houses: () => grab(feat, /<ul class="houses"[\s\S]*?<\/ul>/, "pension houses")[0],
-    // The home page no longer shows the chat, so its markup lives in content/telegram-chat.<lang>.partial.
-    chat: () =>
-      fs
-        .readFileSync(path.join(CONTENT, `telegram-chat.${lang}.partial`), "utf8")
-        .replace(/\r\n/g, "\n")
-        .trim(),
-    ledger: () =>
-      grab(read(t.dir + "index.html"), /<ul class="ledger">[\s\S]*?<\/ul>/, "privacy ledger")[0],
+    // The home page shows neither, so their markup lives in content/<name>.<lang>.partial.
+    chat: () => readPartial("telegram-chat"),
+    ledger: () => readPartial("privacy-ledger"),
   };
   const INLINE = new Set(["banks", "houses"]); // these sit under the text; the others stand beside it
 
@@ -1064,7 +1064,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
       pageHead.replace(/(<link rel="stylesheet" href="[^"]*assets\/site)/, `${preload}$1`) +
         `<script type="application/ld+json">${jsonLd(ld || pageLd(file, title, desc))}</script>\n` +
         `</head>\n<body>\n${bar}\n${NOTE}<main id="main">\n${body}</main>\n\n${foot}\n` +
-        `<script type="module" src="${t.up}assets/site-chrome.js?v=4"></script>\n<script type="module" src="${t.up}theme.js?v=0.5.0-29"></script>\n<script type="module" src="${t.up}site.js?v=1.2.0-2"></script>\n<script type="module" src="${t.up}assets/site-docs-nav.js?v=1"></script>\n<script type="module" src="${t.up}os-lead.js"></script>\n</body>\n</html>\n`,
+        `<script type="module" src="${t.up}assets/site-chrome.js?v=4"></script>\n<script type="module" src="${t.up}theme.js?v=0.5.0-29"></script>\n<script type="module" src="${t.up}site.js?v=1.3.0"></script>\n<script type="module" src="${t.up}assets/site-docs-nav.js?v=1"></script>\n<script type="module" src="${t.up}os-lead.js"></script>\n</body>\n</html>\n`,
     );
   };
   // ---- the other hand-written pages: the same top bar, footer and stylesheet as every other page ----
@@ -2387,7 +2387,7 @@ for (const [lang, t] of Object.entries(LANGS)) {
           `          <li><span class="dx-step-n" aria-hidden="true">${step.n}</span><div><h3>${step.h}</h3><p>${step.p}</p><span class="dx-step-meta">${step.time}</span></div><a href="${quickSteps[i][0]}">${dx.openStep}</a></li>\n`,
       )
       .join("") +
-    `        </ol>\n      </div>\n      <div class="dx-quick-cta"><a class="btn btn-primary" href="guide-install-step-by-step.html">${dx.quickCta}</a><a class="btn btn-ghost" href="./#demo">${dx.quickDemo}</a></div>\n    </div>\n  </section>\n\n`;
+    `        </ol>\n      </div>\n      <div class="dx-quick-cta"><a class="btn btn-primary" href="guide-install-step-by-step.html">${dx.quickCta}</a><a class="btn btn-ghost" href="https://penny-demo-wdzc.onrender.com/">${dx.quickDemo}</a></div>\n    </div>\n  </section>\n\n`;
 
   const pathBand =
     `  <section class="dx-paths-band">\n    <div class="wrap">\n      <div class="dx-group-head"><h2>${dx.pathsTitle}</h2><p>${dx.pathsLead}</p></div>\n      <div class="dx-paths">\n` +

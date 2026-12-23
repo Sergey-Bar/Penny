@@ -65,6 +65,7 @@ export async function answerForTelegram(
       locale,
       "לא הצלחתי לקרוא את הנתונים לשאלה הזו. נסו שאלה ממוקדת יותר, או פתחו את האפליקציה.",
       "I could not read the data for that. Try a more focused question, or open the app.",
+      "Je n'ai pas pu lire les données pour cela. Essayez une question plus ciblée ou ouvrez l'application.",
     );
   const answer = buildDeterministicAnswer({
     locale,
@@ -98,13 +99,14 @@ export async function findForTelegram(
       locale,
       `לא נמצאו תנועות ל־${esc(text)}.`,
       `No transactions found for ${esc(text)}.`,
+      `Aucune transaction trouvée pour ${esc(text)}.`,
     );
   return [
-    `<b>${txt(locale, "מצאתי", "Found")}: ${data.total ?? rows.length}</b>`,
+    `<b>${txt(locale, "מצאתי", "Found", "Trouvé")}: ${data.total ?? rows.length}</b>`,
     ...rows.slice(0, 8).map((row) => {
       const amount = botMoney(Math.abs(row.amount), hide, locale);
       return `• ${botDate(row.date, locale)} · ${esc(row.description)} · ${row.kind === "income" ? "+" : "−"}${amount}`;
     }),
-    `<i>${txt(locale, "אין ייצוא המוני בצ׳אט.", "No bulk export in chat.")}</i>`,
+    `<i>${txt(locale, "אין ייצוא המוני בצ׳אט.", "No bulk export in chat.", "Pas d'exportation groupée dans le chat.")}</i>`,
   ].join("\n");
 }

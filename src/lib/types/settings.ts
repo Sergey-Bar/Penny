@@ -40,7 +40,7 @@ export interface AppSettings {
   benefitPersonalization: boolean;
   /** How Penny applies inferred categories: hybrid writes certain sources, review queues them all. */
   categorizationMode: CategorizationMode;
-  language: "en" | "he" | "ru";
+  language: "en" | "he" | "ru" | "fr";
   /** Global opt-in for the MCP draft tools; off by default. */
   mcpWrite: boolean;
   /** ISO code the dashboard and reports display; amounts stay normalized to ILS. */

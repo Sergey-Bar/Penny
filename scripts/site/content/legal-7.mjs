@@ -4,7 +4,7 @@
 const PAGES = [
   {
     slug: "privacy-security",
-    updated: "2026-12-19",
+    updated: "2026-12-23",
     version: "2.0",
     layout: "explainer",
     related: ["privacy", "security", "cookies", "privacy-rights", "subprocessors", "verify"],
@@ -82,7 +82,7 @@ const PAGES = [
           },
           {
             h: "האתר הזה",
-            p: "בלי עוגיות, בלי כלי ניתוח תנועה ובלי פרסומות. העדפות תצוגה נשמרות בדפדפן. מספר הכוכבים והגרסה נטענים מ-GitHub API, ולכן GitHub רואה את כתובת ה-IP שלכם; אין לנו גישה ליומנים שלו. האתר מתארח ב-GitHub Pages, שחלה עליו מדיניות GitHub.",
+            p: "בלי עוגיות, בלי כלי ניתוח תנועה ובלי פרסומות. העדפות תצוגה נשמרות בדפדפן. מספרי ההורדות והגרסה האחרונה נקראים מקובץ באתר עצמו, בלי פנייה ל-GitHub API מהדפדפן. האתר מתארח ב-GitHub Pages, שחלה עליו מדיניות GitHub.",
           },
         ],
         outboundTitle: "יוצא מהמחשב רק כשאתם מפעילים חיבור",
@@ -358,7 +358,7 @@ const PAGES = [
           },
           {
             h: "This website",
-            p: "No cookies, no analytics and no ads. Display preferences are stored in the browser. The star count and version are loaded from the GitHub API, so GitHub sees your IP address; we have no access to its logs. The site is hosted on GitHub Pages, which follows GitHub's policy.",
+            p: "No cookies, no analytics and no ads. Display preferences are stored in the browser. The download numbers and the latest version are read from a file on this site, with no GitHub API call from your browser. The site is hosted on GitHub Pages, which follows GitHub's policy.",
           },
         ],
         outboundTitle: "Leaves the computer only when you enable a connection",
@@ -654,7 +654,7 @@ const PAGES = [
           },
           {
             h: "Этот сайт",
-            p: "Без cookie, аналитики и рекламы. Настройки отображения хранятся в браузере. Число звёзд и версия загружаются из GitHub API, поэтому GitHub видит ваш IP-адрес; у нас нет доступа к его журналам. Сайт размещён на GitHub Pages, на него действует политика GitHub.",
+            p: "Без cookie, аналитики и рекламы. Настройки отображения хранятся в браузере. Число загрузок и последняя версия читаются из файла на самом сайте, без обращения к GitHub API из браузера. Сайт размещён на GitHub Pages, на него действует политика GitHub.",
           },
         ],
         outboundTitle: "Уходит с компьютера только при включённом подключении",

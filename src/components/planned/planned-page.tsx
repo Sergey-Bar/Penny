@@ -55,6 +55,7 @@ import {
   setPlannedItemStatus as setV3PlannedItemStatus,
 } from "@/lib/api/v3-planned";
 import { formatDate } from "@/lib/formatters";
+import { FigureHero } from "@/components/ui/figure-hero";
 import { shekels } from "@/lib/money";
 import type { PlannedItemView, PlannedPayload } from "@/lib/planned";
 
@@ -237,8 +238,6 @@ export function PlannedPage({
 
   return (
     <div className="space-y-5">
-      <p className="text-footnote text-pretty text-muted-foreground">{t("subtitle")}</p>
-
       {query.isLoading && <Skeleton className="h-32 w-full rounded-2xl" />}
       {query.isError && (
         <CardShell>
@@ -253,16 +252,22 @@ export function PlannedPage({
 
       {data && (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Stat label={t("plannedCount")} value={String(data.totals.planned)} />
-            <Stat label={t("upcoming")} value={shekels(data.totals.upcoming, locale)} />
-            <Stat
-              label={t("overdue")}
-              value={String(data.totals.overdue)}
-              tone={data.totals.overdue > 0 ? "warn" : undefined}
-            />
-            <Stat label={t("matchedCount")} value={String(data.totals.matched)} />
-          </div>
+          <FigureHero
+            name={t("upcoming")}
+            label={t("upcoming")}
+            amount={data.totals.upcoming}
+            sentence={t("subtitle")}
+            stats={[
+              { key: "planned", label: t("plannedCount"), value: data.totals.planned },
+              {
+                key: "overdue",
+                label: t("overdue"),
+                value: data.totals.overdue,
+                tone: data.totals.overdue > 0 ? "negative" : undefined,
+              },
+              { key: "matched", label: t("matchedCount"), value: data.totals.matched },
+            ]}
+          />
 
           {waiting.length > 0 && (
             <CardShell label={t("candidatesTitle")}>
@@ -415,23 +420,6 @@ export function PlannedPage({
 
 function shortAccount(account: string): string {
   return account.length > 4 ? account.slice(-4) : account;
-}
-
-function Stat({ label, value, tone }: { label: string; value: string; tone?: "warn" }) {
-  return (
-    <div className="card-surface px-4 py-3">
-      <p className="text-caption text-muted-foreground">{label}</p>
-      <p
-        className={
-          tone === "warn"
-            ? "mt-1 text-title font-semibold tabular-nums text-status-heads-up"
-            : "mt-1 text-title font-semibold tabular-nums"
-        }
-      >
-        {value}
-      </p>
-    </div>
-  );
 }
 
 function Row({
@@ -608,7 +596,14 @@ function PlannedDialog({
               onValueChange={(v) => v && set("account", v === NONE ? "" : v)}
             >
               <SelectTrigger aria-label={t("account")} className="w-full">
-                <SelectValue />
+                <SelectValue>
+                  {(v: string) => {
+                    const a = data.accounts.find((x) => x.account === v);
+                    return a
+                      ? `${t(`accountKind_${a.kind}`)} · ${shortAccount(a.account)}`
+                      : t("noAccount");
+                  }}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={NONE}>{t("noAccount")}</SelectItem>

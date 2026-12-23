@@ -118,7 +118,7 @@ function offer(id: string, sortValue = 1, steps = 2): BenefitOffer {
     validUntil: null,
     lastVerified: "2026-12-01",
     affiliate: false,
-    disclosure: { he: "", en: "", ru: "" },
+    disclosure: { he: "", en: "", ru: "", fr: "" },
     translations: {
       he: {
         title: id,
@@ -130,6 +130,7 @@ function offer(id: string, sortValue = 1, steps = 2): BenefitOffer {
       },
       en: { title: id, summary: "", valueLabel: "", steps: [], terms: "", eligibilityNote: "" },
       ru: { title: id, summary: "", valueLabel: "", steps: [], terms: "", eligibilityNote: "" },
+      fr: { title: id, summary: "", valueLabel: "", steps: [], terms: "", eligibilityNote: "" },
     },
     match: { opportunityTypes: [], categories: [], maxSaving: 1000, estimatedValue: 500 },
     sortValue,

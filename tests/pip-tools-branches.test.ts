@@ -70,6 +70,7 @@ vi.mock("@/server/pip/repository", () => ({
 }));
 
 import { availableToolNames, runTool } from "@/server/pip/tools";
+import { expectTranslated } from "./locale-text";
 
 const AS_OF = "2026-11-27T00:00:00.000Z";
 const context = (locale: PipLocale) => ({
@@ -387,6 +388,38 @@ describe("tool validation", () => {
     mocks.state.accountsMissingAsOf = true;
     await expect(call("accounts.list", "en")).rejects.toMatchObject({
       code: "bad_tool_output",
+    });
+  });
+});
+
+describe("tool summaries in French and Russian", () => {
+  const inputs: [string, unknown][] = [
+    ...simpleTools.map((name): [string, unknown] => [name, {}]),
+    ["spending.summary", {}],
+    ["spending.summary", { category: "Food" }],
+    ["cash.toPayday", {}],
+    ["forecast.balance", {}],
+    ["knowledge.search", { query: "emergency fund" }],
+    ["calculator.run", { name: "emergency_fund", monthlyExpenses: 10_000 }],
+    ["memory.read", {}],
+    ["memory.write", { kind: "preference", key: "currency", value: "ILS" }],
+    ["memory.delete", { id: 3 }],
+  ];
+  describe.each(["fr", "ru"] as const)("%s", (locale) => {
+    it.each(inputs)("%s %j", async (name, input) => {
+      const english = await call(name, "en", input);
+      expectTranslated((await call(name, locale, input)).summary, english.summary, locale);
+    });
+
+    it("explains missing cash and a missing forecast", async () => {
+      mocks.state.cashMissing = true;
+      mocks.state.forecastMissing = true;
+      for (const name of ["cash.toPayday", "forecast.balance"])
+        expectTranslated(
+          (await call(name, locale)).summary,
+          (await call(name, "en")).summary,
+          locale,
+        );
     });
   });
 });

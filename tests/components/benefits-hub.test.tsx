@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { BenefitsHub } from "@/components/benefits/benefits-hub";
@@ -161,10 +161,10 @@ describe("BenefitsHub", () => {
     expect(await screen.findByText("benefits.noEligibleTitle")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "benefits.browseAll" }));
     expect(screen.getAllByRole("article")).toHaveLength(offers.length);
-    await userEvent.click(screen.getByRole("button", { name: "benefits.worth" }));
-    expect(screen.getByText("benefits.reviewOnly")).toBeInTheDocument();
-    for (const link of screen.queryAllByRole("link", { name: /benefits.openOffer/ }))
-      expect(link.closest("#offer-cover-referral-featured")).not.toBeNull();
+    // The finding has its own place, with no partner link inside it.
+    const findings = screen.getByRole("region", { name: "benefits.findingsTitle" });
+    expect(within(findings).getByText("benefits.perYear")).toBeInTheDocument();
+    expect(within(findings).queryByRole("link", { name: /benefits.openOffer/ })).toBeNull();
   });
 });
 
@@ -193,7 +193,8 @@ describe("OfferCard", () => {
   });
 
   it("marks a stale offer and never auto-fills the referral code", () => {
-    const offer = offers.find((entry) => entry.id === "onezero-bank") as BenefitOffer;
+    const found = offers.find((entry) => entry.id === "onezero-bank") as BenefitOffer;
+    const offer = { ...found, validUntil: null }; // an expired offer shows another label
     renderWithQuery(<OfferCard offer={offer} locale="he" today="2027-06-01" />);
     expect(screen.getByText("benefits.stale")).toBeInTheDocument();
     expect(screen.getByText("SBRARZA3")).toBeInTheDocument();

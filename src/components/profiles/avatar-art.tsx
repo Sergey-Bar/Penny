@@ -1,67 +1,77 @@
-"use client";
-
-import { createElement, type SVGProps } from "react";
-import { avatarGalleryItem, type AvatarPalette } from "@/lib/avatar-gallery";
+import { avatarGalleryItem } from "@/lib/avatar-gallery";
 import { cn } from "@/lib/utils";
-import { AVATAR_GLYPH_FALLBACK, AVATAR_GLYPHS } from "./avatar-art-data";
-import { ACCENT, INK, type AvatarArtNode } from "./avatar-art-data-base";
+import { AVATAR_DRAWINGS, type Shape } from "./avatar-drawings";
 
-function Glyph({ node, palette }: { node: AvatarArtNode; palette: AvatarPalette }) {
-  const props: Record<string, string | number> = {};
-  if (node.props) {
-    for (const [name, value] of Object.entries(node.props)) {
-      props[name] = value === INK ? palette.ink : value === ACCENT ? palette.accent : value;
-    }
+function Draw({ shape }: { shape: Shape }) {
+  if ("c" in shape) {
+    const [cx, cy, r] = shape.at;
+    return <circle cx={cx} cy={cy} r={r} fill={shape.c} />;
   }
-  const children = node.children?.map((child, index) => (
-    <Glyph key={index} node={child} palette={palette} />
-  ));
-  return createElement(node.tag, props as SVGProps<SVGElement>, children);
+  if ("e" in shape) {
+    const [cx, cy, rx, ry, turn = 0] = shape.at;
+    return (
+      <ellipse
+        cx={cx}
+        cy={cy}
+        rx={rx}
+        ry={ry}
+        fill={shape.e}
+        transform={turn ? `rotate(${turn} ${cx} ${cy})` : undefined}
+      />
+    );
+  }
+  if ("r" in shape) {
+    const [x, y, w, h, round = 0, turn = 0] = shape.at;
+    return (
+      <rect
+        x={x}
+        y={y}
+        width={w}
+        height={h}
+        rx={round}
+        fill={shape.r}
+        transform={turn ? `rotate(${turn} ${x + w / 2} ${y + h / 2})` : undefined}
+      />
+    );
+  }
+  if ("p" in shape) return <path d={shape.d} fill={shape.p} />;
+  if ("l" in shape)
+    return (
+      <path
+        d={shape.d}
+        fill="none"
+        stroke={shape.l}
+        strokeWidth={shape.w}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    );
+  const half = shape.both.map((s, i) => <Draw key={i} shape={s} />);
+  return (
+    <>
+      {half}
+      <g transform="translate(64 0) scale(-1 1)">{half}</g>
+    </>
+  );
 }
 
-/** One gallery tile: a soft background, a little light, and the drawing. */
-export function AvatarArt({
-  id,
-  size = 64,
-  color,
-  decorative = true,
-  className,
-}: {
-  id: string;
-  size?: number;
-  color?: string | null;
-  decorative?: boolean;
-  className?: string;
-}) {
+/** One gallery tile: a full colour and a large drawing. The caller rounds and names it. */
+export function AvatarArt({ id, className }: { id: string; className?: string }) {
   const item = avatarGalleryItem(id);
-  if (!item) return null;
-  const palette = color ? { ...item.palette, accent: color } : item.palette;
+  const art = item && AVATAR_DRAWINGS[item.id];
+  if (!art) return null;
   return (
     <svg
-      width={size}
-      height={size}
       viewBox="0 0 64 64"
-      role={decorative ? "presentation" : "img"}
-      aria-hidden={decorative || undefined}
+      aria-hidden
       focusable="false"
       data-avatar-id={item.id}
       className={cn("shrink-0", className)}
     >
-      <rect width="64" height="64" rx="19" fill={palette.bg} />
-      <circle cx="17" cy="13" r="24" fill="white" opacity="0.34" />
-      <circle cx="55" cy="55" r="20" fill={palette.ink} opacity="0.05" />
-      <Glyph node={AVATAR_GLYPHS[item.glyph] ?? AVATAR_GLYPH_FALLBACK} palette={palette} />
-      <rect
-        x="1"
-        y="1"
-        width="62"
-        height="62"
-        rx="18"
-        fill="none"
-        stroke={palette.ink}
-        strokeOpacity="0.1"
-        strokeWidth="2"
-      />
+      <rect width="64" height="64" fill={art.bg} />
+      {art.shapes.map((shape, i) => (
+        <Draw key={i} shape={shape} />
+      ))}
     </svg>
   );
 }

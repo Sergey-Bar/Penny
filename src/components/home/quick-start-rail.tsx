@@ -5,7 +5,7 @@ import { useState, useSyncExternalStore } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Circle, X } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Circle, X } from "lucide-react";
 import { getAssets, getHome, getPlan, getTagReport } from "@/lib/api";
 import { loadPreference, storePreference } from "@/lib/preference-sync";
 import { quickStart, type QuickStartTaskId } from "@/lib/quick-start";
@@ -111,33 +111,26 @@ export function QuickStartRail() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={t("openLabel", { n: q.remaining })}
-        className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 text-sm hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring xl:sticky xl:top-[calc(var(--app-header-h,0px)+16px)] xl:w-14 xl:flex-col xl:py-4"
+        className="flex w-full items-center gap-3 rounded-3xl bg-card p-4 text-sm hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
       >
-        <ChevronLeft
-          className="hidden size-4 text-muted-foreground xl:block ltr:rotate-180"
-          aria-hidden
-        />
         <span className="relative grid place-items-center">
           {ring}
           <span className="absolute text-caption font-semibold tabular-nums">{q.remaining}</span>
         </span>
-        <span className="font-medium xl:[writing-mode:vertical-rl]">{t("title")}</span>
+        <span className="font-medium">{t("title")}</span>
       </button>
     );
 
   return (
-    <aside
-      aria-label={t("title")}
-      className="rounded-2xl border border-border bg-card xl:sticky xl:top-[calc(var(--app-header-h,0px)+16px)] xl:w-80"
-    >
-      <div className="border-b border-border p-4">
+    <aside aria-label={t("title")} className="rounded-3xl bg-card">
+      <div className="p-5 pb-2">
         <div className="flex items-start justify-between gap-2">
           <h2 className="text-base font-semibold">{t("title")}</h2>
           <button
             type="button"
             onClick={() => setOpen(false)}
             aria-label={t("close")}
-            className="grid size-9 place-items-center rounded-lg text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+            className="press grid size-11 place-items-center rounded-full bg-hover hover:bg-press focus-visible:outline-2 focus-visible:outline-ring"
           >
             <X className="size-4" aria-hidden />
           </button>
@@ -167,7 +160,7 @@ export function QuickStartRail() {
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => setExpanded(isOpen ? null : g.group)}
-                className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-start text-sm hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+                className="flex min-h-11 w-full items-center gap-3 rounded-2xl px-3 text-start text-sm hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
               >
                 <span
                   className={`grid size-6 shrink-0 place-items-center rounded-full ${g.done === g.tasks.length ? "bg-status-on-track/15 text-status-on-track" : "bg-primary/12 text-primary"}`}

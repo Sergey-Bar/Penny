@@ -199,7 +199,7 @@ export function ImportMappingPanel({ workbench }: { workbench: ImportWorkbenchSt
             </div>
           )}
 
-          <div className="flex flex-wrap items-end gap-2 rounded-xl border border-border bg-muted/30 p-3">
+          <div className="flex flex-wrap items-end gap-2 rounded-2xl bg-muted/30 p-3">
             <div className="min-w-48 flex-1 space-y-1.5">
               <Label htmlFor="import-app-preset">{t("appPreset")}</Label>
               <select

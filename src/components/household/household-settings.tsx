@@ -1,5 +1,6 @@
 "use client";
 
+import { intlLocale } from "@/i18n/locales";
 import { israelToday } from "@/lib/dates";
 import { useState } from "react";
 import Link from "next/link";
@@ -125,7 +126,7 @@ function GentleSuggestion() {
   const t = useTranslations("household");
   const { save } = useHousehold();
   return (
-    <div role="status" className="rounded-2xl border border-border bg-muted/40 p-5">
+    <div role="status" className="rounded-3xl bg-muted/40 p-5">
       <p className="text-sm">{t("gentleSuggestion")}</p>
       <div className="mt-3 flex gap-2">
         <Button
@@ -197,7 +198,11 @@ function MembersCard() {
                   className="w-44"
                   aria-label={t("allowanceRecipient", { name: m.name })}
                 >
-                  <SelectValue />
+                  <SelectValue>
+                    {(v: string) =>
+                      household.members.find((x) => x.id === v)?.name ?? t("allowanceRecipientNone")
+                    }
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">{t("allowanceRecipientNone")}</SelectItem>
@@ -415,7 +420,7 @@ function LifeEventsCard() {
   const [date, setDate] = useState(() => israelToday());
 
   const events = [...household.events].sort((a, b) => b.date.localeCompare(a.date));
-  const fmt = new Intl.DateTimeFormat(locale === "he" ? "he-IL" : "en-IL", {
+  const fmt = new Intl.DateTimeFormat(intlLocale(locale), {
     year: "numeric",
     month: "long",
   });

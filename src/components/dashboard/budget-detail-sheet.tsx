@@ -176,7 +176,7 @@ function DetailContent({ data }: { data: CategoryDetail }) {
             <Icon className="h-5 w-5" style={{ color: iconColor }} />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">
+            <div className="text-xs font-semibold text-muted-foreground">
               {data.category.kind === "income" ? tb("incomeCategory") : tb("expenseCategory")}
             </div>
             <SheetTitle className="text-xl leading-tight font-semibold sm:text-2xl">
@@ -417,13 +417,9 @@ function DetailContent({ data }: { data: CategoryDetail }) {
 function Stat({ label, value, sublabel }: { label: string; value: string; sublabel?: string }) {
   return (
     <div>
-      <div className="text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">
-        {label}
-      </div>
+      <div className="text-xs font-semibold text-muted-foreground">{label}</div>
       <div className="mt-0.5 font-semibold text-xl tabular-nums">{value}</div>
-      {sublabel && (
-        <div className="text-xs uppercase tracking-wide text-muted-foreground">{sublabel}</div>
-      )}
+      {sublabel && <div className="text-xs text-muted-foreground">{sublabel}</div>}
     </div>
   );
 }
@@ -433,9 +429,5 @@ function Card({ children }: { children: React.ReactNode }) {
 }
 
 function CardLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">
-      {children}
-    </div>
-  );
+  return <div className="text-xs font-semibold text-muted-foreground">{children}</div>;
 }

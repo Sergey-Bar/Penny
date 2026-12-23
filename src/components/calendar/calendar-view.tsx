@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingRows } from "@/components/ui/skeleton";
 import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -73,9 +74,9 @@ export function CalendarView() {
   return (
     <div className="grid gap-4 xl:grid-cols-3">
       <div className="xl:col-span-2">
-        <CardShell label={t("title")} className="h-auto">
+        <CardShell className="h-auto">
           {calendar.isPending ? (
-            <p className="text-sm text-muted-foreground">{t("loading")}</p>
+            <LoadingRows label={t("loading")} />
           ) : events.length ? (
             <div className="space-y-5">
               <section aria-label={t("heatmapTitle")}>
@@ -99,11 +100,10 @@ export function CalendarView() {
                               : cell.level === 3
                                 ? "bg-primary/70"
                                 : "bg-primary"
-                      } ${new Date(`${cell.date}T00:00:00Z`).getUTCDay() === 6 ? "ring-1 ring-foreground/40" : ""}`}
+                      }`}
                     />
                   ))}
                 </div>
-                <p className="mt-1 text-caption text-muted-foreground">{t("shabbatLegend")}</p>
               </section>
               <div className="flex flex-wrap items-center gap-2">
                 <div className="flex flex-wrap gap-1">
@@ -113,8 +113,11 @@ export function CalendarView() {
                         key={value}
                         type="button"
                         onClick={() => setKind(value)}
-                        className={`rounded-full px-3 py-1 text-caption ${
-                          kind === value ? "bg-primary text-primary-foreground" : "bg-muted/50"
+                        aria-pressed={kind === value}
+                        className={`min-h-9 rounded-full px-3 text-footnote ${
+                          kind === value
+                            ? "bg-selection font-medium text-strong"
+                            : "text-muted-foreground hover:bg-hover"
                         }`}
                       >
                         {value === "all" ? t("filterAll") : t(`kinds.${value}`)}
@@ -126,8 +129,11 @@ export function CalendarView() {
                   <button
                     type="button"
                     onClick={() => setView("month")}
-                    className={`rounded-full px-3 py-1 text-caption ${
-                      view === "month" ? "bg-primary text-primary-foreground" : "bg-muted/50"
+                    aria-pressed={view === "month"}
+                    className={`min-h-9 rounded-full px-3 text-footnote ${
+                      view === "month"
+                        ? "bg-selection font-medium text-strong"
+                        : "text-muted-foreground hover:bg-hover"
                     }`}
                   >
                     {t("viewMonth")}
@@ -135,8 +141,11 @@ export function CalendarView() {
                   <button
                     type="button"
                     onClick={() => setView("week")}
-                    className={`rounded-full px-3 py-1 text-caption ${
-                      view === "week" ? "bg-primary text-primary-foreground" : "bg-muted/50"
+                    aria-pressed={view === "week"}
+                    className={`min-h-9 rounded-full px-3 text-footnote ${
+                      view === "week"
+                        ? "bg-selection font-medium text-strong"
+                        : "text-muted-foreground hover:bg-hover"
                     }`}
                   >
                     {t("viewWeek")}
@@ -147,9 +156,9 @@ export function CalendarView() {
               {view === "week" ? (
                 <section className="space-y-2">
                   <h3 className="text-sm font-semibold">{t("nextSeven")}</h3>
-                  <ul className="divide-y divide-border/60 rounded-xl border border-border">
+                  <ul className="divide-y divide-border/60">
                     {weekEvents.map((event) => (
-                      <li key={event.id} className="flex items-center gap-3 px-3 py-2.5">
+                      <li key={event.id} className="flex items-center gap-3 py-3">
                         <span className="w-14 shrink-0 text-caption tabular-nums text-muted-foreground">
                           {dayLabel(event.date)}
                         </span>
@@ -175,9 +184,9 @@ export function CalendarView() {
                 [...byMonth.entries()].map(([key, list]) => (
                   <section key={key} className="space-y-2">
                     <h3 className="text-sm font-semibold">{monthLabel(key)}</h3>
-                    <ul className="divide-y divide-border/60 rounded-xl border border-border">
+                    <ul className="divide-y divide-border/60">
                       {list.map((event) => (
-                        <li key={event.id} className="flex items-center gap-3 px-3 py-2.5">
+                        <li key={event.id} className="flex items-center gap-3 py-3">
                           <span className="w-14 shrink-0 text-caption tabular-nums text-muted-foreground">
                             {dayLabel(event.date)}
                           </span>
@@ -197,7 +206,7 @@ export function CalendarView() {
                             <button
                               type="button"
                               aria-label={t("delete")}
-                              className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-accent"
+                              className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-accent"
                               onClick={() => remove.mutate(event.sourceId!)}
                             >
                               <Trash2 className="size-4" aria-hidden />
@@ -206,10 +215,10 @@ export function CalendarView() {
                           {event.href && (
                             <Link
                               href={event.href}
-                              className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-accent"
+                              className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-accent"
                               aria-label={t("open")}
                             >
-                              <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden />
+                              <ChevronLeft className="size-4 ltr:rotate-180" aria-hidden />
                             </Link>
                           )}
                         </li>

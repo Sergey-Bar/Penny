@@ -67,7 +67,7 @@ export function RecommendedSetupCard() {
       description={t("description")}
       aside={<StatusBadge label={t("badge")} />}
     >
-      <div className="rounded-2xl border border-border bg-background/60 p-4">
+      <div className="rounded-3xl bg-background/60 p-4">
         <p className="text-sm font-medium">{t("riskTitle")}</p>
         <div
           className="mt-3 grid gap-2 sm:grid-cols-3"

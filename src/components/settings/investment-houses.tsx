@@ -1,10 +1,11 @@
 "use client";
 
+import { intlLocale } from "@/i18n/locales";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { ExternalLink, Pencil, Plus } from "lucide-react";
+import { Ellipsis, ExternalLink, Pencil, Plus, RefreshCw, Unplug } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,6 +15,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { SourceRow } from "@/components/settings/source-row";
 import { Input } from "@/components/ui/input";
 import { InfoTip } from "@/components/ui/info-tip";
 import { InstitutionGrid, InstitutionTile } from "@/components/settings/institution-grid";
@@ -39,7 +47,7 @@ function formatSyncTime(ts: string, locale: string): string {
   const iso = ts.includes("T") ? ts : `${ts.replace(" ", "T")}Z`;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return ts;
-  return new Intl.DateTimeFormat(locale === "he" ? "he-IL" : "en-US", {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     dateStyle: "short",
     timeStyle: "short",
   }).format(d);
@@ -71,6 +79,7 @@ const STEPS: Partial<
 /** Investment houses: the wired funds connect and sync balances into assets; the rest are listed as coming soon. */
 export function InvestmentHouses({ mode = "all" }: { mode?: "all" | "connected" | "catalog" }) {
   const t = useTranslations("settings.bank");
+  const tc = useTranslations("settings.connections");
   const th = useTranslations("investmentHouses");
   const tError = useTranslations("syncErrors");
   // Known sync errors are stored in English; show them in the user's language.
@@ -165,8 +174,8 @@ export function InvestmentHouses({ mode = "all" }: { mode?: "all" | "connected" 
       className="space-y-3"
     >
       {showCatalog && (
-        <div className="mb-2 flex items-center gap-1 px-4">
-          <h3 id="investment-houses" className="text-sm font-semibold text-muted-foreground">
+        <div className="mb-2 flex items-center gap-1">
+          <h3 id="investment-houses" className="text-base font-semibold">
             {t("groupInvestment")}
           </h3>
           <InfoTip text={t("investmentNote")} />
@@ -177,110 +186,133 @@ export function InvestmentHouses({ mode = "all" }: { mode?: "all" | "connected" 
         <div className="space-y-2">
           <h3
             id={showCatalog ? undefined : "investment-houses-connected"}
-            className="px-4 text-sm font-semibold text-muted-foreground"
+            className="text-base font-semibold"
           >
             {th("connectedHeading", { count: connections.length })}
           </h3>
-          <InstitutionGrid>
+          <ul className="divide-y divide-border/60">
             {connections.map((c) => {
               const h = INVESTMENT_HOUSES.find((x) => x.id === c.fundId);
               if (!h) return null;
               const houseName = locale === "he" ? h.name.he : h.name.en;
               const title = c.label ? `${houseName} · ${c.label}` : houseName;
+              const busy = c.state === "running" || c.state === "otp";
               return (
-                <InstitutionTile
+                <SourceRow
                   key={c.id}
-                  label={title}
+                  name={title}
                   color={h.color}
                   domain={h.domain}
-                  subline={<span role="status">{statusLine(c)}</span>}
-                >
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap gap-1">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={c.state === "running" || c.state === "otp"}
-                        onClick={() => act.mutate({ sync: c.id })}
-                      >
-                        {t("syncShort")}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        aria-label={`${t("connect")} · ${title}`}
-                        onClick={() => void openEdit(c)}
-                      >
-                        <Pencil className="size-3.5" aria-hidden />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() =>
-                          setConfirmDisconnectId((prev) => (prev === c.id ? null : c.id))
+                  tone={
+                    c.state === "error" || (c.state === "idle" && c.lastError)
+                      ? "error"
+                      : c.lastSyncAt
+                        ? "ok"
+                        : "warn"
+                  }
+                  status={<span role="status">{statusLine(c)}</span>}
+                  trailing={
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        render={
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            aria-label={`${tc("manage")} · ${title}`}
+                          />
                         }
                       >
-                        {t("pensionDisconnect")}
-                      </Button>
-                    </div>
-                    {confirmDisconnectId === c.id && (
-                      <div className="flex flex-wrap items-center gap-1 rounded-lg bg-muted/60 p-2 text-xs">
-                        <span className="basis-full text-muted-foreground">
-                          {th("deleteAssetsQuestion")}
-                        </span>
-                        <Button
-                          size="sm"
+                        <Ellipsis className="size-5" aria-hidden />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                          disabled={busy}
+                          onClick={() => act.mutate({ sync: c.id })}
+                        >
+                          <RefreshCw aria-hidden />
+                          {t("syncShort")}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => void openEdit(c)}>
+                          <Pencil aria-hidden />
+                          {t("editLogin")}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
                           variant="destructive"
-                          className="h-7 px-2 text-xs"
-                          onClick={() => {
-                            setConfirmDisconnectId(null);
-                            void deletePension(c.id, true).then(refresh);
+                          onClick={() => setConfirmDisconnectId(c.id)}
+                        >
+                          <Unplug aria-hidden />
+                          {t("pensionDisconnect")}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  }
+                >
+                  {(confirmDisconnectId === c.id || c.state === "otp") && (
+                    <>
+                      {confirmDisconnectId === c.id && (
+                        <div className="flex flex-wrap items-center gap-1 rounded-2xl bg-muted/60 p-3 text-sm">
+                          <span className="basis-full text-muted-foreground">
+                            {th("deleteAssetsQuestion")}
+                          </span>
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => {
+                              setConfirmDisconnectId(null);
+                              void deletePension(c.id, true).then(refresh);
+                            }}
+                          >
+                            {th("disconnectDelete")}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setConfirmDisconnectId(null);
+                              void deletePension(c.id, false).then(refresh);
+                            }}
+                          >
+                            {th("keepAssets")}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => setConfirmDisconnectId(null)}
+                          >
+                            {t("pensionCancel")}
+                          </Button>
+                        </div>
+                      )}
+                      {c.state === "otp" && (
+                        <form
+                          className="flex items-center gap-1.5"
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            act.mutate({ otp: c.id, code: codes[c.id] ?? "" });
                           }}
                         >
-                          {th("disconnectDelete")}
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="h-7 px-2 text-xs"
-                          onClick={() => {
-                            setConfirmDisconnectId(null);
-                            void deletePension(c.id, false).then(refresh);
-                          }}
-                        >
-                          {th("keepAssets")}
-                        </Button>
-                      </div>
-                    )}
-                    {c.state === "otp" && (
-                      <form
-                        className="flex items-center gap-1.5"
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          act.mutate({ otp: c.id, code: codes[c.id] ?? "" });
-                        }}
-                      >
-                        <Input
-                          inputMode="numeric"
-                          autoComplete="one-time-code"
-                          autoFocus
-                          placeholder={t("pensionCode")}
-                          aria-label={t("pensionCode")}
-                          value={codes[c.id] ?? ""}
-                          onChange={(e) => setCodes({ ...codes, [c.id]: e.target.value })}
-                          required
-                          className="h-8 min-w-0 flex-1 text-xs"
-                        />
-                        <Button type="submit" size="sm" className="h-8 shrink-0 px-2.5 text-xs">
-                          {t("pensionSend")}
-                        </Button>
-                      </form>
-                    )}
-                  </div>
-                </InstitutionTile>
+                          <Input
+                            inputMode="numeric"
+                            autoComplete="one-time-code"
+                            autoFocus
+                            placeholder={t("pensionCode")}
+                            aria-label={t("pensionCode")}
+                            value={codes[c.id] ?? ""}
+                            onChange={(e) => setCodes({ ...codes, [c.id]: e.target.value })}
+                            required
+                            className="max-w-48 min-w-0 flex-1"
+                          />
+                          <Button type="submit" className="shrink-0">
+                            {t("pensionSend")}
+                          </Button>
+                        </form>
+                      )}
+                    </>
+                  )}
+                </SourceRow>
               );
             })}
-          </InstitutionGrid>
+          </ul>
         </div>
       )}
 
@@ -297,34 +329,37 @@ export function InvestmentHouses({ mode = "all" }: { mode?: "all" | "connected" 
               const wired = isPensionFund(h.id);
               const count = connections.filter((c) => c.fundId === h.id).length;
               return (
-                <InstitutionTile key={h.id} label={name} color={h.color} domain={h.domain}>
-                  {!wired ? (
-                    <span className="self-start rounded-full bg-muted px-2.5 py-1 text-caption text-muted-foreground">
-                      {t("comingSoon")}
-                    </span>
-                  ) : (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      aria-label={`${t("connect")} · ${name}`}
-                      onClick={() => {
-                        if (isPensionFund(h.id)) {
-                          setForm({
-                            fundId: h.id,
-                            label: count > 0 ? `#${count + 1}` : "",
-                            id: "",
-                            phone: "",
-                            username: "",
-                            password: "",
-                          });
+                <InstitutionTile
+                  key={h.id}
+                  label={name}
+                  color={h.color}
+                  domain={h.domain}
+                  labelFor={`${t("connect")} · ${name}`}
+                  onClick={
+                    wired
+                      ? () => {
+                          if (isPensionFund(h.id))
+                            setForm({
+                              fundId: h.id,
+                              label: count > 0 ? `#${count + 1}` : "",
+                              id: "",
+                              phone: "",
+                              username: "",
+                              password: "",
+                            });
                         }
-                      }}
-                    >
-                      <Plus className="size-3.5" aria-hidden />
-                      {t("connect")}
-                    </Button>
-                  )}
-                </InstitutionTile>
+                      : undefined
+                  }
+                  trailing={
+                    wired ? (
+                      <Plus className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                    ) : (
+                      <span className="shrink-0 text-caption text-muted-foreground">
+                        {t("comingSoon")}
+                      </span>
+                    )
+                  }
+                />
               );
             })}
         </InstitutionGrid>

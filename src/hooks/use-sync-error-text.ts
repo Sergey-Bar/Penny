@@ -8,8 +8,9 @@ export function useSyncErrorText() {
   return (message: string): { message: string; detail: string | null } => {
     const { key, detail } = parseSyncError(message);
     if (key) return { message: t(key), detail: detail || null };
-    // Unmapped scraper text is English; in Hebrew show a generic line and keep the raw text as detail.
-    if (locale === "he" && !/[֐-׿]/.test(message))
+    // Unmapped scraper text is English; non-English apps show a generic translated line and keep
+    // the raw text as detail.
+    if (locale !== "en" && !/[\u0590-\u05FF]/.test(message))
       return { message: t("unknown"), detail: message || null };
     return { message, detail: null };
   };

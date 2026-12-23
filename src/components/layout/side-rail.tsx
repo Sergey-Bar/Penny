@@ -1,154 +1,124 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { Bell, ChevronsLeft, X } from "lucide-react";
+import { Bell, ChevronsRight } from "lucide-react";
 import { getSuggestions } from "@/lib/api";
 import { SuggestionsCard } from "@/components/home/suggestions-card";
+import { NotificationsList, useNotifications } from "./notifications-list";
 import { usePip } from "@/components/home/pet-card";
 
-// Open or closed survives page changes and reloads (each page mounts its own shell).
-const KEY = "penny.sideRail";
-const listeners = new Set<() => void>();
-const read = () => {
-  try {
-    return localStorage.getItem(KEY) === "open";
-  } catch {
-    return false;
-  }
-};
-// Only a toggle animates: a page that loads with the rail open shows it open at once.
-let toggled = false;
-function setSideRail(open: boolean) {
-  toggled = true;
-  try {
-    localStorage.setItem(KEY, open ? "open" : "closed");
-  } catch {
-    // Storage is blocked or full: only a remembered preference is lost.
-  }
-  listeners.forEach((l) => l());
-}
-function useSideRail() {
-  return useSyncExternalStore(
-    (l) => {
-      listeners.add(l);
-      return () => listeners.delete(l);
-    },
-    read,
-    () => false,
-  );
-}
+/** Open or closed, remembered in a cookie so the server already draws the right width. */
+const SIDE_RAIL_COOKIE = "side_rail";
+export type SideRailState = "open" | "closed";
 
-/** The notification count the rail and the top bar's bell share. */
+/** How many suggestions are waiting. */
 function useAlertCount() {
   const { data } = useQuery({ queryKey: ["suggestions"], queryFn: getSuggestions });
   return data?.suggestions.length ?? 0;
 }
 
 /**
- * The second rail on the far edge (wide screens): closed, a slim strip with Pip and the alert count;
- * open, a panel beside the page with Pip and everything worth a look. It pushes the page, never covers it.
+ * Pip's own side bar, always there on the far edge (wide screens): what Pip sees, what happened, what is worth
+ * doing. Folded (the default), it is a narrow strip: Pip, the bell with its count and what is inside.
  */
-export function SideRail() {
+export function SideRail({ initial }: { initial: SideRailState }) {
   const t = useTranslations("sideRail");
-  const open = useSideRail();
+  const [state, setState] = useState(initial);
+  const [toggled, setToggled] = useState(false);
   const pip = usePip();
   const count = useAlertCount();
-  // Pip's count already includes the alerts; without Pip, the alerts alone.
-  const total = pip ? pip.count : count;
+  const { fresh } = useNotifications();
+  // Pip's count already includes the new events; without Pip, events and suggestions.
+  const total = pip ? pip.count : count + fresh.length;
+  const toggle = (open: boolean) => {
+    setToggled(true);
+    setState(open ? "open" : "closed");
+    document.cookie = `${SIDE_RAIL_COOKIE}=${open ? "open" : "closed"}; path=/; max-age=31536000; samesite=lax`;
+  };
+  const open = state === "open";
 
   return (
     // One panel that grows and shrinks in width, pushing the page, with its content fading in once there is room.
     <aside
-      aria-label={t("title")}
-      className={`sticky top-0 hidden h-svh shrink-0 overflow-hidden border-s border-border md:flex ${open ? "w-[22rem] bg-card" : "w-12 bg-background"} ${toggled ? "transition-[width,background-color] duration-300 ease-[var(--ease-soft)] motion-reduce:transition-none" : ""}`}
+      aria-label={pip?.name ?? t("title")}
+      data-tour="pip"
+      className={`glass-pane sticky top-2 my-2 me-2 hidden h-[calc(100svh-1rem)] shrink-0 overflow-hidden rounded-3xl bg-card md:flex ${open ? "w-[22rem]" : "w-14"} ${toggled ? "transition-[width] duration-300 ease-[var(--ease-soft)] motion-reduce:transition-none" : ""}`}
     >
-      {!open ? (
-        <div className="flex w-12 flex-col items-center gap-3 py-3">
-          <button
-            type="button"
-            onClick={() => setSideRail(true)}
-            aria-expanded={false}
-            title={t("open")}
-            className="flex flex-col items-center gap-3 rounded-xl px-1 py-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            <ChevronsLeft className="size-4 ltr:rotate-0 rtl:rotate-180" aria-hidden />
-            {pip && (
-              <span aria-hidden className="relative grid size-9 place-items-center">
-                {pip.face(32)}
+      {!open && (
+        <button
+          type="button"
+          onClick={() => toggle(true)}
+          aria-expanded={false}
+          title={t("open")}
+          className="flex w-14 shrink-0 flex-col items-center gap-5 py-5 hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+        >
+          <span className="sr-only">{total ? t("openCount", { count: total }) : t("open")}</span>
+          <ChevronsRight className="size-4 text-muted-foreground ltr:rotate-180" aria-hidden />
+          {pip && <span aria-hidden>{pip.face(30)}</span>}
+          <span className="relative" aria-hidden>
+            <Bell className="size-5" />
+            {total > 0 && (
+              <span
+                data-testid="alert-badge"
+                className="absolute -end-2.5 -top-2.5 grid min-w-5 place-items-center rounded-full bg-primary px-1 text-caption font-semibold leading-5 text-primary-foreground tabular-nums"
+              >
+                {total > 9 ? "9+" : total}
               </span>
             )}
-            <span className="relative grid size-8 place-items-center">
-              <Bell className="size-4" aria-hidden />
-              {total > 0 && (
-                <span
-                  data-testid="alert-badge"
-                  className="absolute -end-1 -top-1 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-caption font-semibold leading-4 text-primary-foreground tabular-nums"
-                >
-                  {total > 9 ? "9+" : total}
-                </span>
-              )}
+          </span>
+          <span aria-hidden className="text-footnote font-medium [writing-mode:vertical-rl]">
+            {t("title")}
+          </span>
+        </button>
+      )}
+      <div
+        className={`${open ? "flex" : "hidden"} w-[22rem] shrink-0 flex-col motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300`}
+      >
+        <div className="flex min-h-20 items-center gap-3 px-5 pt-2">
+          {/* One header for the one panel: Pip's own, or the plain title when Pip is off. */}
+          {pip && (
+            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-selection">
+              {pip.face(36)}
             </span>
-            <span className="text-caption font-medium [writing-mode:vertical-rl]">
-              {t("title")}
-            </span>
-            <span className="sr-only">{total ? t("openCount", { count: total }) : t("open")}</span>
+          )}
+          <div className="min-w-0 flex-1">
+            <h2 className="text-lg font-semibold tracking-tight">{pip?.name ?? t("title")}</h2>
+            {pip && <p className="text-xs text-muted-foreground">{pip.mood}</p>}
+          </div>
+          <button
+            type="button"
+            onClick={() => toggle(false)}
+            aria-expanded
+            aria-label={t("close")}
+            title={t("close")}
+            className="press grid size-11 place-items-center rounded-full bg-hover hover:bg-press focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            <ChevronsRight className="size-4 rtl:rotate-180" aria-hidden />
           </button>
         </div>
-      ) : (
-        <div className="flex w-[22rem] shrink-0 flex-col motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
-          <div className="flex min-h-14 items-center gap-2 border-b border-border px-4">
-            <h2 className="flex-1 text-sm font-semibold">{t("title")}</h2>
-            <button
-              type="button"
-              onClick={() => setSideRail(false)}
-              aria-expanded
-              aria-label={t("close")}
-              title={t("close")}
-              className="grid size-9 place-items-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              <X className="size-4" aria-hidden />
-            </button>
-          </div>
-          <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-4">
-            {pip && (
-              <section aria-labelledby="rail-pip">
-                <div className="mb-3 flex items-center gap-3">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-muted">
-                    {pip.face(40)}
-                  </span>
-                  <div className="min-w-0">
-                    <h3 id="rail-pip" className="text-sm font-semibold">
-                      {pip.name}
-                    </h3>
-                    <p className="text-xs text-muted-foreground">{pip.mood}</p>
-                  </div>
-                </div>
-                {pip.body(() => {})}
-              </section>
-            )}
-            <section aria-labelledby="rail-alerts">
-              <h3 id="rail-alerts" className="mb-2 text-sm font-semibold">
-                {t("alerts")}
-                {count > 0 && (
-                  <span className="ms-1.5 text-muted-foreground tabular-nums">{count}</span>
-                )}
-              </h3>
-              <SuggestionsCard
-                bare
-                limit={8}
-                href="/more"
-                empty={
-                  <p className="py-4 text-center text-footnote text-muted-foreground">
-                    {t("empty")}
-                  </p>
-                }
-              />
-            </section>
-          </div>
+        <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 pt-2 pb-6">
+          {!pip && <NotificationsList />}
+          {pip && <section aria-label={pip.name}>{pip.body(() => {})}</section>}
+          <section aria-labelledby="rail-alerts">
+            <h3 id="rail-alerts" className="mb-2 text-sm font-semibold">
+              {t("alerts")}
+              {count > 0 && (
+                <span className="ms-1.5 text-muted-foreground tabular-nums">{count}</span>
+              )}
+            </h3>
+            <SuggestionsCard
+              bare
+              limit={3}
+              href="/more"
+              empty={
+                <p className="py-4 text-center text-footnote text-muted-foreground">{t("empty")}</p>
+              }
+            />
+          </section>
         </div>
-      )}
+      </div>
     </aside>
   );
 }

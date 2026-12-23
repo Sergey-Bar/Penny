@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { intlLocale } from "@/i18n/locales";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -18,10 +19,13 @@ import {
 } from "@/lib/benefits";
 import { EmptyState, QueryState } from "@/components/ui/data-state";
 import { Button } from "@/components/ui/button";
-import { BenefitMatchRow, ReviewOnlyRow } from "./benefit-match-row";
+import { BenefitMatchRow, FindingRow } from "./benefit-match-row";
 import { OfferCard } from "./offer-card";
+import { RightsSection } from "./rights-section";
+import { Fold, FoldList } from "@/components/ui/fold";
+import { useBenefitsReminder } from "@/hooks/use-benefits-reminder";
 
-type Filter = "forYou" | "all" | "bank" | "trading" | "everyday" | "worth";
+type Filter = "forYou" | "all" | "bank" | "trading" | "everyday";
 
 const FILTERS: { key: Filter; labelKey: string }[] = [
   { key: "forYou", labelKey: "forYou" },
@@ -29,21 +33,14 @@ const FILTERS: { key: Filter; labelKey: string }[] = [
   { key: "bank", labelKey: "bank" },
   { key: "trading", labelKey: "trading" },
   { key: "everyday", labelKey: "everyday" },
-  { key: "worth", labelKey: "worth" },
 ];
 
 function formatDate(value: string, locale: BenefitLocale): string {
-  return new Intl.DateTimeFormat(locale === "he" ? "he-IL" : "en-US", {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     day: "numeric",
     month: "long",
     year: "numeric",
   }).format(new Date(`${value}T12:00:00Z`));
-}
-
-function SectionTitle({ children }: { children: ReactNode }) {
-  return (
-    <h2 className="mb-3 px-1 text-footnote font-semibold text-muted-foreground">{children}</h2>
-  );
 }
 
 export function BenefitsHub({
@@ -71,11 +68,20 @@ export function BenefitsHub({
     onError: () => toast.error(t("dismissFailed")),
   });
 
+  // Opening this page is what the reminder asked for, so it goes quiet; a failure just leaves it on Home.
+  const { reminder, seen } = useBenefitsReminder();
+  const marked = useRef(false);
+  useEffect(() => {
+    if (!reminder || marked.current) return;
+    marked.current = true;
+    void seen().catch(() => {});
+  }, [reminder, seen]);
+
   const active = activeBenefitOffers(offers, today);
   const personalizationOff = query.data?.benefitPersonalization === false;
   const matches = personalizationOff ? [] : (query.data?.benefitMatches ?? []);
   const forYou = forYouMatches(matches, offers, today);
-  const worth = matches.filter((match) => match.kind === "reviewOnly");
+  const findings = matches.filter((match) => match.kind === "reviewOnly");
   const featuredOffer = active.find((offer) => offer.featured);
   const featuredInList = featuredOffer
     ? filter === "all" ||
@@ -136,7 +142,7 @@ export function BenefitsHub({
         action={
           <Link
             href="/settings/general"
-            className="inline-flex min-h-11 items-center rounded-xl border border-border px-4 text-sm font-semibold hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="inline-flex min-h-11 items-center rounded-full bg-hover px-5 text-sm font-semibold hover:bg-press focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             {t("personalizationOffCta")}
           </Link>
@@ -201,27 +207,6 @@ export function BenefitsHub({
       );
     }
 
-    if (filter === "worth") {
-      if (query.isLoading) return <QueryState loading>{null}</QueryState>;
-      if (query.isError)
-        return (
-          <QueryState error onRetry={() => void query.refetch()}>
-            {null}
-          </QueryState>
-        );
-      if (worth.length === 0) {
-        if (personalizationOff) return personalizationOffState();
-        return <EmptyState title={t("worthEmptyTitle")} description={t("worthEmpty")} />;
-      }
-      return (
-        <div className="grid gap-4">
-          {worth.map((match) => (
-            <ReviewOnlyRow key={match.id} match={match} locale={locale} onDismiss={dismissMatch} />
-          ))}
-        </div>
-      );
-    }
-
     if (active.length === 0) {
       return <EmptyState title={t("allEmptyTitle")} description={t("allEmpty")} />;
     }
@@ -229,7 +214,7 @@ export function BenefitsHub({
       if (allStale) {
         return (
           <div className="space-y-6">
-            <p className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-footnote">
+            <p className="rounded-xl bg-status-heads-up/10 p-3 text-footnote">
               {t("staleCatalog")}
             </p>
             {renderGroups(active)}
@@ -271,62 +256,82 @@ export function BenefitsHub({
   }
 
   return (
-    <div className="space-y-5">
-      <section className="rounded-2xl border border-border/70 bg-card p-4 sm:p-5">
-        <p className="text-footnote text-pretty">{t("disclosure")}</p>
-        {lastVerified && (
-          <p className="mt-2 text-caption text-muted-foreground">
-            {t("lastVerified", { date: formatDate(lastVerified, locale) })}
-          </p>
-        )}
-      </section>
-
-      {showFeatured && featuredOffer && (
-        <section aria-labelledby="benefits-featured-title" className="grid gap-2">
-          <h2
-            id="benefits-featured-title"
-            className="px-1 text-footnote font-semibold text-muted-foreground"
-          >
-            {t("featuredTitle")}
-          </h2>
-          <OfferCard
-            offer={featuredOffer}
-            locale={locale}
-            today={today}
-            id={`offer-${featuredOffer.id}-featured`}
-          />
+    <div className="space-y-10">
+      {findings.length > 0 && (
+        <section aria-labelledby="benefits-findings" className="space-y-3">
+          <div className="px-1">
+            <h2 id="benefits-findings" className="text-title font-semibold">
+              {t("findingsTitle")}
+            </h2>
+            <p className="text-footnote text-pretty text-muted-foreground">{t("findingsBody")}</p>
+          </div>
+          <FoldList>
+            {findings.map((match) => (
+              <FindingRow key={match.id} match={match} locale={locale} onDismiss={dismissMatch} />
+            ))}
+          </FoldList>
         </section>
       )}
 
-      <div
-        role="group"
-        aria-label={t("filtersLabel")}
-        className="sticky top-[var(--app-header-h,4rem)] z-10 -mx-1 flex flex-wrap gap-1 rounded-xl bg-background/95 px-1 py-2 backdrop-blur md:flex-nowrap md:overflow-x-auto md:[scrollbar-width:none] md:[&::-webkit-scrollbar]:hidden"
-      >
-        {FILTERS.map((item) => {
-          const selected = filter === item.key;
-          return (
-            <button
-              key={item.key}
-              type="button"
-              aria-pressed={selected}
-              onClick={() => chooseFilter(item.key)}
-              className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
-                selected
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground hover:bg-accent"
-              }`}
+      <RightsSection year={Number(today.slice(0, 4))} />
+
+      <section aria-labelledby="benefits-partners" className="space-y-4">
+        <div className="px-1">
+          <h2 id="benefits-partners" className="text-title font-semibold">
+            {t("partnersTitle")}
+          </h2>
+          <p className="mt-1 text-footnote text-pretty text-muted-foreground">{t("disclosure")}</p>
+          {lastVerified && (
+            <p className="text-caption text-muted-foreground">
+              {t("lastVerified", { date: formatDate(lastVerified, locale) })}
+            </p>
+          )}
+        </div>
+
+        <div role="group" aria-label={t("filtersLabel")} className="flex flex-wrap gap-1.5">
+          {FILTERS.map((item) => {
+            const selected = filter === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => chooseFilter(item.key)}
+                className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
+                  selected
+                    ? "bg-selection text-strong"
+                    : "bg-card text-muted-foreground hover:bg-hover"
+                }`}
+              >
+                {t(item.labelKey)}
+              </button>
+            );
+          })}
+        </div>
+
+        {content()}
+
+        {showFeatured && featuredOffer && (
+          <section aria-labelledby="benefits-featured-title" className="grid gap-2">
+            <h2
+              id="benefits-featured-title"
+              className="px-1 text-footnote font-semibold text-muted-foreground"
             >
-              {t(item.labelKey)}
-            </button>
-          );
-        })}
-      </div>
+              {t("featuredTitle")}
+            </h2>
+            <OfferCard
+              offer={featuredOffer}
+              locale={locale}
+              today={today}
+              id={`offer-${featuredOffer.id}-featured`}
+            />
+          </section>
+        )}
 
-      {content()}
-
-      <SectionTitle>{t("howRanked")}</SectionTitle>
-      <p className="px-1 text-caption text-pretty text-muted-foreground">{t("rankingNote")}</p>
+        <Fold title={t("howRanked")}>
+          <p className="text-footnote text-pretty text-muted-foreground">{t("rankingNote")}</p>
+        </Fold>
+      </section>
     </div>
   );
 }

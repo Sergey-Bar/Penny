@@ -1,5 +1,6 @@
 "use client";
 
+import { intlLocale } from "@/i18n/locales";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { fmt, shekels } from "@/lib/money";
@@ -148,7 +149,7 @@ function SelfEmployed() {
   const [advancePct, setAdvancePct] = useState(10);
   const [vatRegistered, setVatRegistered] = useState(false);
   const r = freelanceSetAside({ income, expenses, advanceRate: advancePct / 100, vatRegistered });
-  const due = nextVatDue(new Date()).toLocaleDateString(locale === "he" ? "he-IL" : "en-US", {
+  const due = nextVatDue(new Date()).toLocaleDateString(intlLocale(locale), {
     day: "numeric",
     month: "long",
   });

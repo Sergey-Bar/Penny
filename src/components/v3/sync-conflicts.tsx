@@ -22,6 +22,7 @@ function valueText(value: unknown): string {
 function dateLocale(locale: string): string {
   if (locale === "he") return "he-IL";
   if (locale === "ru") return "ru-RU";
+  if (locale === "fr") return "fr-FR";
   return "en-GB";
 }
 
@@ -180,9 +181,7 @@ export function SyncConflicts({
             </div>
 
             <div className="mt-3 rounded-xl border border-border/70 bg-background/40 p-3 text-sm">
-              <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                {t("localValue")}
-              </p>
+              <p className="mb-2 text-xs font-medium text-muted-foreground">{t("localValue")}</p>
               {conflict.payload ? (
                 <dl className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
                   {Object.entries(conflict.payload).map(([key, value]) => (

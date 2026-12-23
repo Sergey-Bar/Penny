@@ -45,6 +45,11 @@ PRefund
     expect(parseQif("D1/2/2024\nT-1\nPShop\n^")[0].date).toBe("2024-02-01");
   });
 
+  it("reads Quicken's apostrophe years and space-padded parts", () => {
+    const rows = parseQif("!Type:Bank\nD12/31'24\nT-1\nPShop\n^\nD1/ 5'25\nT-2\nPCafe\n^");
+    expect(rows.map((r) => r.date)).toEqual(["2024-12-31", "2025-01-05"]);
+  });
+
   it("turns QIF into import rows", async () => {
     const result = await readImportSource({
       name: "money.qif",

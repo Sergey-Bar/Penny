@@ -1,5 +1,7 @@
 "use client";
 
+import { LoadingRows } from "@/components/ui/skeleton";
+import { intlLocale } from "@/i18n/locales";
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -53,13 +55,10 @@ export function ReviewsView() {
 
   const money = (n: number) => shekels(Math.round(n), locale);
   const catName = (name: string) => translateCategoryName(name, tCat);
-  const monthLabel = new Date(`${month}-01T12:00:00`).toLocaleDateString(
-    locale === "he" ? "he-IL" : "en-US",
-    {
-      month: "long",
-      year: "numeric",
-    },
-  );
+  const monthLabel = new Date(`${month}-01T12:00:00`).toLocaleDateString(intlLocale(locale), {
+    month: "long",
+    year: "numeric",
+  });
 
   const recap = useQuery({
     queryKey: ["recap", month],
@@ -112,7 +111,7 @@ export function ReviewsView() {
 
   const pending = (q: UseQueryResult) =>
     q.isPending ? (
-      <p className="text-sm text-muted-foreground">{t("loading")}</p>
+      <LoadingRows label={t("loading")} />
     ) : q.isError ? (
       <div className="grid gap-2">
         <p className="text-sm text-destructive" role="alert">
@@ -134,11 +133,7 @@ export function ReviewsView() {
         const diff = r.spent - r.prevSpent;
         const pct = r.prevSpent > 0 ? Math.round((Math.abs(diff) / r.prevSpent) * 100) : null;
         return (
-          <StepCard
-            title={t("month_title")}
-            lede={t("month_lede", { month: monthLabel })}
-            index={index}
-          >
+          <StepCard title={t("month_title")} lede={t("month_lede", { month: monthLabel })}>
             <Figures
               items={[
                 { label: t("month_spent"), value: money(r.spent) },
@@ -202,7 +197,7 @@ export function ReviewsView() {
         const audit = auditSubscriptions(series, today);
         const anomalies = insights.data?.anomalies.length ?? 0;
         return (
-          <StepCard title={t("subs_title")} lede={t("subs_lede")} index={index}>
+          <StepCard title={t("subs_title")} lede={t("subs_lede")}>
             {audit.count === 0 ? (
               <p className="text-sm text-muted-foreground">{t("subs_none")}</p>
             ) : (
@@ -254,7 +249,7 @@ export function ReviewsView() {
         const d = detail.data;
         const vs = d?.vsLastMonth;
         return (
-          <StepCard title={t("cat_title")} lede={t("cat_lede")} index={index}>
+          <StepCard title={t("cat_title")} lede={t("cat_lede")}>
             <Chips
               label={t("cat_pick")}
               items={categories
@@ -303,7 +298,7 @@ export function ReviewsView() {
         const detailState = pending(tagDetail);
         const d = tagDetail.data;
         return (
-          <StepCard title={t("trip_title")} lede={t("trip_lede")} index={index}>
+          <StepCard title={t("trip_title")} lede={t("trip_lede")}>
             <Chips
               label={t("trip_pick")}
               items={tagList.slice(0, 8).map((x) => ({ id: x.tag, label: `#${x.tag}` }))}
@@ -346,7 +341,7 @@ export function ReviewsView() {
         const missingDocs = ins.policies.filter((p) => p.documents.length === 0).length;
         const unlinkedTotal = ins.unlinked.reduce((sum, u) => sum + u.total, 0);
         return (
-          <StepCard title={t("cover_title")} lede={t("cover_lede")} index={index}>
+          <StepCard title={t("cover_title")} lede={t("cover_lede")}>
             <Figures
               items={[
                 { label: t("cover_policies"), value: String(ins.totals.count) },
@@ -381,7 +376,7 @@ export function ReviewsView() {
   return (
     <div className="space-y-4">
       <nav aria-label={t("steps")} className="flex flex-wrap gap-1.5">
-        {STEPS.map((s, i) => (
+        {STEPS.map((s) => (
           <button
             key={s}
             type="button"
@@ -389,12 +384,10 @@ export function ReviewsView() {
             onClick={() => go(s)}
             className={cn(
               "min-h-11 rounded-full px-3.5 text-footnote font-medium focus-visible:outline-2 focus-visible:outline-ring",
-              s === step
-                ? "bg-primary text-primary-foreground"
-                : "bg-muted text-foreground hover:bg-accent",
+              s === step ? "bg-selection text-strong" : "bg-muted text-foreground hover:bg-accent",
             )}
           >
-            {i + 1}. {t(`step_${s}`)}
+            {t(`step_${s}`)}
           </button>
         ))}
       </nav>
@@ -420,24 +413,10 @@ export function ReviewsView() {
   );
 }
 
-function StepCard({
-  title,
-  lede,
-  index,
-  children,
-}: {
-  title: string;
-  lede: string;
-  index: number;
-  children: ReactNode;
-}) {
-  const t = useTranslations("reviews");
+function StepCard({ title, lede, children }: { title: string; lede: string; children: ReactNode }) {
   return (
     <Card>
       <CardHeader>
-        <p className="text-caption font-semibold text-primary">
-          {t("stepOf", { n: index + 1, total: STEPS.length })}
-        </p>
         <CardTitle>{title}</CardTitle>
       </CardHeader>
       <CardContent className="grid gap-4">

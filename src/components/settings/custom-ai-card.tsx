@@ -95,7 +95,7 @@ export function CustomAiCard() {
         ) : null}
         {provider === "bedrock" || provider === "vertex" ? field("region", t("region")) : null}
         {provider === "vertex" ? field("project", t("project")) : null}
-        <div className="flex items-end gap-2 sm:col-span-2">
+        <div className="flex flex-wrap items-end gap-2 sm:col-span-2">
           <Button
             type="button"
             variant="outline"

@@ -159,9 +159,7 @@ export function AIStep({ onComplete, onBack }: AIStepProps) {
   return (
     <div className="mx-auto w-full max-w-[520px] space-y-6">
       <header className="space-y-2">
-        <div className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
-          {t("aiStepLabel")}
-        </div>
+        <div className="text-xs font-semibold text-muted-foreground">{t("aiStepLabel")}</div>
         <h1 className="font-semibold text-4xl leading-[1.08] tracking-tight">{t("aiTitle")}</h1>
         <p className="text-sm leading-relaxed text-muted-foreground">{t("aiDescription")}</p>
       </header>
@@ -266,7 +264,7 @@ function ProviderRow({
           <span className="text-sm font-bold tracking-tight">{t(provider.titleKey)}</span>
           {provider.recommended && (
             <span
-              className="rounded-full px-1.5 py-0.5 text-caption font-bold uppercase tracking-[0.06em] text-white"
+              className="rounded-full px-1.5 py-0.5 text-caption font-semibold text-white"
               style={{ background: tint.mid }}
             >
               {t("aiRecommendedBadge")}
@@ -306,10 +304,7 @@ function ClaudeConfig({
   return (
     <div className="space-y-2 rounded-xl bg-card/60 p-4">
       <div className="flex items-center justify-between gap-2">
-        <Label
-          htmlFor="claude-api-key"
-          className="text-xs font-bold uppercase tracking-[0.1em] text-muted-foreground"
-        >
+        <Label htmlFor="claude-api-key" className="text-xs font-semibold text-muted-foreground">
           {t("aiClaudeKeyLabel")}
         </Label>
         <a
@@ -403,10 +398,7 @@ function OllamaConfig({
       </div>
 
       <div className="space-y-1">
-        <Label
-          htmlFor="ollama-url"
-          className="text-xs font-bold uppercase tracking-[0.1em] text-muted-foreground"
-        >
+        <Label htmlFor="ollama-url" className="text-xs font-semibold text-muted-foreground">
           {t("aiOllamaServerUrl")}
         </Label>
         <Input
@@ -418,7 +410,7 @@ function OllamaConfig({
       </div>
 
       <div className="space-y-1.5">
-        <Label className="text-xs font-bold uppercase tracking-[0.1em] text-muted-foreground">
+        <Label className="text-xs font-semibold text-muted-foreground">
           {t("aiOllamaPickModel")}
         </Label>
         <div className="grid grid-cols-3 gap-1.5">
@@ -436,7 +428,7 @@ function OllamaConfig({
               <div className="flex items-baseline justify-between gap-1">
                 <span className="truncate text-xs font-bold tracking-tight">{m.name}</span>
                 {m.recommended && (
-                  <span className="rounded-full bg-primary/10 px-1 py-0 text-caption font-bold uppercase tracking-wider text-primary">
+                  <span className="rounded-full bg-primary/10 px-1 py-0 text-caption font-semibold text-primary">
                     {t("aiRecShort")}
                   </span>
                 )}
@@ -511,7 +503,7 @@ function OllamaPullCTA({
     const percent =
       pullState.total > 0 ? Math.round((pullState.completed / pullState.total) * 100) : 0;
     return (
-      <div className="space-y-2 rounded-lg border border-border bg-background/50 p-2.5">
+      <div className="space-y-2 rounded-xl bg-background/50 p-2.5">
         <div className="flex items-center justify-between text-caption">
           <span className="font-medium">
             {pullState.status === "starting" ? t("aiOllamaStartingDownload") : pullState.status}

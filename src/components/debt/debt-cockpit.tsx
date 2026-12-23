@@ -4,6 +4,7 @@ import { startTransition, useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Plus, Trash2 } from "lucide-react";
 
+import { uiText } from "@/content/ui-text";
 import { CardShell } from "@/components/home/card-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -178,7 +179,7 @@ export function DebtCockpit() {
               onValueChange={(value) => setDraft({ ...draft, kind: value as DebtKind })}
             >
               <SelectTrigger id="debt-kind">
-                <SelectValue />
+                <SelectValue>{(v: DebtKind) => t(`kind_${v}`)}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {KINDS.map((kind) => (
@@ -241,7 +242,7 @@ export function DebtCockpit() {
               onValueChange={(value) => setDraft({ ...draft, state: value as DebtState })}
             >
               <SelectTrigger id="debt-state">
-                <SelectValue />
+                <SelectValue>{(v: DebtState) => t(`state_${v}`)}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {(["current", "default", "settlement"] as const).map((state) => (
@@ -273,7 +274,9 @@ export function DebtCockpit() {
         <div className="px-4 pb-2">
           <Select value={strategy} onValueChange={(value) => setStrategy(value as typeof strategy)}>
             <SelectTrigger aria-label={t("strategy")}>
-              <SelectValue />
+              <SelectValue>
+                {(v: typeof strategy) => t(v === "highest_apr" ? "highestApr" : "smallestBalance")}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="highest_apr">{t("highestApr")}</SelectItem>
@@ -454,7 +457,9 @@ export function DebtCockpit() {
               <dd>{t(`credit_${scoreBand.band}`)}</dd>
             </div>
           </dl>
-          <p className="text-caption text-muted-foreground sm:col-span-3">{scoreBand.note}</p>
+          <p className="text-caption text-muted-foreground sm:col-span-3">
+            {uiText(scoreBand.note, locale)}
+          </p>
         </div>
       </CardShell>
     </div>

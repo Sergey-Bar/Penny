@@ -64,7 +64,7 @@ export function NetWorthView() {
 
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
-      <section aria-label={t("title")} className="rounded-2xl border border-border bg-card p-5">
+      <section aria-label={t("title")} className="rounded-3xl bg-card p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-sm text-muted-foreground">{t("today")}</p>
@@ -148,7 +148,7 @@ export function NetWorthView() {
           </div>
         )}
       </section>
-      <section aria-labelledby="nw-parts" className="rounded-2xl border border-border bg-card p-5">
+      <section aria-labelledby="nw-parts" className="rounded-3xl bg-card p-5">
         <h2 id="nw-parts" className="mb-3 text-footnote font-semibold">
           {t("parts")}
         </h2>
@@ -207,10 +207,7 @@ export function NetWorthView() {
         </dl>
       </section>
       {groupPoints.length >= 2 && (
-        <section
-          aria-label={t("composition")}
-          className="rounded-2xl border border-border bg-card p-5 xl:col-span-2"
-        >
+        <section aria-label={t("composition")} className="rounded-3xl bg-card p-5 xl:col-span-2">
           <h2 className="text-footnote font-semibold">{t("composition")}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{t("compositionHint")}</p>
           <div className="mt-4 h-72" role="img" aria-label={t("composition")}>

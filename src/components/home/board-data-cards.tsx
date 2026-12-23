@@ -54,7 +54,7 @@ export function LatestTransactions({ data }: { data: HomePayload }) {
                   </span>
                   <span className="hidden truncate text-footnote text-muted-foreground @xs:block">
                     {r.categoryName ? cat(r.categoryName) : t("uncategorized")}
-                    {" Â· "}
+                    {" · "}
                     {new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(
                       new Date(r.date),
                     )}

@@ -13,6 +13,10 @@ import {
   SettingList,
   SettingRow,
 } from "@/components/settings/section-shell";
+import { AboutCard } from "@/components/settings/about-card";
+import { InstallAppCard } from "@/components/settings/install-app-card";
+import { RestartOnboardingCard } from "@/components/settings/restart-onboarding-card";
+import { StarBanner } from "@/components/settings/star-banner";
 import { fetchJSON } from "@/lib/api";
 import { parseUpdateOffer } from "@/lib/update";
 
@@ -115,7 +119,7 @@ export default function ReleasesSettingsPage() {
           href={offer?.url ?? CHANGELOG_URL}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-3 text-sm font-medium text-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-muted px-4 text-sm font-medium text-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
         >
           <ExternalLink className="size-4" aria-hidden />
           {t("openRelease")}
@@ -126,7 +130,7 @@ export default function ReleasesSettingsPage() {
         <div
           role="group"
           aria-label={t("channel")}
-          className="inline-flex rounded-full border border-border p-1"
+          className="inline-flex rounded-full bg-muted p-1"
         >
           {(["stable", "beta"] as const).map((value) => (
             <Button
@@ -134,6 +138,7 @@ export default function ReleasesSettingsPage() {
               variant="ghost"
               size="sm"
               aria-pressed={channel === value}
+              className={channel === value ? "bg-card shadow-sm hover:bg-card" : undefined}
               disabled={saveChannel.isPending || update.isPending}
               onClick={() => saveChannel.mutate(value)}
             >
@@ -179,6 +184,11 @@ export default function ReleasesSettingsPage() {
       <SettingCard title={t("before")}>
         <p className="text-sm leading-6 text-muted-foreground">{t("beforeHint")}</p>
       </SettingCard>
+
+      <AboutCard />
+      <InstallAppCard />
+      <RestartOnboardingCard />
+      <StarBanner />
     </SectionShell>
   );
 }
