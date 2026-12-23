@@ -36,6 +36,11 @@ export function MoneyFlowCard({
       flow.links.filter((l) => l.source === i).reduce((s, l) => s + l.value, 0),
       flow.links.filter((l) => l.target === i).reduce((s, l) => s + l.value, 0),
     );
+  // The chart keeps 150px beside the end nodes, about 23 characters; the tooltip has the full name.
+  const fit = (name: string, amount: string) => {
+    const room = 22 - amount.length;
+    return name.length > room ? `${name.slice(0, room - 1).trimEnd()}…` : name;
+  };
   const summary = t("summary", {
     income: money(data.totals.income),
     expenses: money(flow.expenses),
@@ -87,7 +92,7 @@ export function MoneyFlowCard({
                     fontSize={12}
                     fill="var(--foreground)"
                   >
-                    {label(n)}{" "}
+                    {end ? fit(label(n), money(nodeValue(index))) : label(n)}{" "}
                     {/* On a phone the amount would run into the next column; the summary above has it. */}
                     <tspan
                       fill="var(--muted-foreground)"
