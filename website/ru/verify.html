@@ -15,8 +15,8 @@
 <meta name="theme-color" content="#13171c" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js")})()</script>
 <script src="../lang.js?v=3"></script>
-<link rel="stylesheet" href="../assets/site.bundle.css?v=170a3cd5">
-<link rel="stylesheet" href="../assets/trust.css?v=2">
+<link rel="stylesheet" href="../assets/site.bundle.css?v=02b81a33">
+<link rel="stylesheet" href="../assets/trust.css?v=3">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/ru/verify.html">
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/verify.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/verify.html">
@@ -90,11 +90,11 @@
   <p class="lead">Установщик не подписан кодом. Перед запуском проверьте SHA-256 и источник выпуска. Команды здесь короткие.</p>
   <p class="trust-meta"><span>Обновлено: <time datetime="2026-12-16">2026-12-16</time></span><span>Версия: <bdi>1.0</bdi></span></p>
   <aside class="trust-short" aria-label="Коротко"><h2>Коротко</h2><ul><li>Сравните SHA-256 с SHA256SUMS.txt.</li><li>Проверьте подпись и SLSA provenance.</li><li>SBOM перечисляет зависимости.</li><li>Не запускайте непроверенный файл.</li></ul></aside>
-  <nav class="trust-toc" aria-label="На этой странице"><h2>На этой странице</h2><ol><li><a href="#s1">1. Скачайте файлы</a></li><li><a href="#s2">2. Вычислите и сравните</a></li><li><a href="#s3">3. Подпись и provenance</a></li><li><a href="#s4">4. SBOM</a></li><li><a href="#s5">Что это значит для вас</a></li></ol></nav>
-  <div class="trust-body"><section aria-labelledby="s1"><h2 id="s1">1. Скачайте файлы</h2><p>Скачайте установщик, <code>SHA256SUMS.txt</code> и подпись с той же страницы выпуска. Не используйте неофициальное зеркало.</p></section>
-<section aria-labelledby="s2"><h2 id="s2">2. Вычислите и сравните</h2><pre><code>sha256sum -c SHA256SUMS.txt</code></pre><p>В Windows: <code>certutil -hashfile FILE SHA256</code> и сравните вручную. Если строка не совпадает, удалите файл.</p></section>
-<section aria-labelledby="s3"><h2 id="s3">3. Подпись и provenance</h2><pre><code>gh attestation verify FILE --repo Sergey-Bar/Penny</code></pre><p>Если подпись или provenance не совпадают, не запускайте. Подробности — в <a href="security.html">политике безопасности</a>.</p></section>
-<section aria-labelledby="s4"><h2 id="s4">4. SBOM</h2><p>SBOM перечисляет зависимости и версии. Используйте его для проверки компонентов перед установкой в чувствительной среде.</p></section>
+  <nav class="trust-toc" aria-label="На этой странице"><h2>На этой странице</h2><ol><li><a href="#s1">Скачайте файлы</a></li><li><a href="#s2">Вычислите и сравните</a></li><li><a href="#s3">Подпись и provenance</a></li><li><a href="#s4">SBOM</a></li><li><a href="#s5">Что это значит для вас</a></li></ol></nav>
+  <div class="trust-body"><section aria-labelledby="s1"><h2 id="s1">Скачайте файлы</h2><p>Скачайте установщик, <code>SHA256SUMS.txt</code> и подпись с той же страницы выпуска. Не используйте неофициальное зеркало.</p></section>
+<section aria-labelledby="s2"><h2 id="s2">Вычислите и сравните</h2><pre><code>sha256sum -c SHA256SUMS.txt</code></pre><p>В Windows: <code>certutil -hashfile FILE SHA256</code> и сравните вручную. Если строка не совпадает, удалите файл.</p></section>
+<section aria-labelledby="s3"><h2 id="s3">Подпись и provenance</h2><pre><code>gh attestation verify FILE --repo Sergey-Bar/Penny</code></pre><p>Если подпись или provenance не совпадают, не запускайте. Подробности — в <a href="security.html">политике безопасности</a>.</p></section>
+<section aria-labelledby="s4"><h2 id="s4">SBOM</h2><p>SBOM перечисляет зависимости и версии. Используйте его для проверки компонентов перед установкой в чувствительной среде.</p></section>
 <section aria-labelledby="s5"><h2 id="s5">Что это значит для вас</h2><p>Проверка занимает минуту и снижает риск подменённого файла. Если проверить нельзя, используйте отдельный компьютер или дождитесь подписанного выпуска.</p></section></div>
   <div class="trust-end">
     <a href="https://github.com/Sergey-Bar/Penny/issues/new/choose">Обратная связь</a>
