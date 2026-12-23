@@ -197,6 +197,19 @@ describe("resolvePeriod", () => {
       key: "2026-11",
       label: "November",
     });
+    expect(
+      resolvePeriod({
+        to: "2026-11-05",
+        basis: "budget",
+        monthStartDay: 10,
+        now: "2026-12-06",
+      }),
+    ).toMatchObject({
+      from: "2026-10-10",
+      to: "2026-11-09",
+      basis: "budget",
+      key: "2026-10",
+    });
   });
 
   it("validates real dates only", () => {

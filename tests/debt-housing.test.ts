@@ -98,7 +98,9 @@ describe("debt cockpit", () => {
       total: 10_000,
       markup: 0,
     });
-    expect(installmentPlan({ price: 12_000, months: 12, fixedFee: 600 }).total).toBe(12_600);
+    const total = installmentPlan({ price: 12_000, months: 12, fixedFee: 600 });
+    expect(total.total).toBe(12_600);
+    expect(total.markup).toBe(5);
     expect(debtReconciliation({ balance: 1_000 }, -1_000)).toEqual({
       difference: 0,
       matches: true,
@@ -141,6 +143,7 @@ describe("purchase tax 2026", () => {
     });
     expect(costs.lawyer).toBeCloseTo(14_750, 2);
     expect(costs.broker).toBeCloseTo(59_000, 2);
+    expect(costs.overheadRate).toBeCloseTo(6.02, 2);
     const cash = cashToClose({
       price: 2_500_000,
       downPayment: 750_000,
@@ -149,7 +152,7 @@ describe("purchase tax 2026", () => {
     });
     expect(cash.loanNeeded).toBe(1_750_000);
     expect(cash.cashRequired).toBeGreaterThan(750_000);
-    expect(cash.overheadRate).toBeGreaterThan(0);
+    expect(cash.overheadRate).toBeCloseTo(1.62, 2);
   });
 });
 
