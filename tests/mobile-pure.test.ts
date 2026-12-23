@@ -15,9 +15,11 @@ import {
   snapshotReducer,
 } from "../mobile/src/sync/state-machine";
 import {
+  formatDate,
   formatDecimalMoney,
   formatPercent,
   formatRelativeTime,
+  intlLocale,
   parseDecimalAmount,
 } from "../mobile/src/format";
 import { DEMO_SNAPSHOT } from "../mobile/src/demo";
@@ -185,6 +187,14 @@ describe("mobile formatting and locale", () => {
     expect(formatDecimalMoney("-10.00", "ILS", "en-US")).toContain("-");
     expect(formatPercent(0.5, "en-US")).toBe("50%");
     expect(formatPercent(2, "en-US")).toBe("100%");
+    expect(intlLocale("en")).toBe("en-US");
+    expect(intlLocale("fr")).toBe("fr-FR");
+    expect(intlLocale("he")).toBe("he-IL");
+    expect(intlLocale("ru")).toBe("ru-RU");
+    expect(formatDecimalMoney("1234.50", "ILS", "en")).toContain("1,234.50");
+    expect(formatDecimalMoney("1234.50", "ILS", "en")).not.toContain("\u202f");
+    expect(formatDate("2026-12-22", "en-US")).toContain("22");
+    expect(formatDate("2026-12-22", "en-US")).toContain("2026");
   });
 
   it("formats relative times with Intl", () => {
