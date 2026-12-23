@@ -1,61 +1,15 @@
 /* Privacy & security explainer layout. Loaded after site.bundle.css and trust.css. */
-.ps-main {
-  max-width: 74rem;
-  padding-block: clamp(24px, 3.4vw, 46px) 72px;
-}
-.ps-main section {
+:where(.ps-main) section {
   padding-block: 0;
 }
-
 .ps-hero {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: clamp(14px, 2.2vw, 22px);
-  align-items: start;
-  margin-bottom: clamp(20px, 2.8vw, 30px);
+  padding-bottom: 0;
 }
-.ps-hero h1 {
-  margin: 0 0 8px;
-  font-size: clamp(2rem, 4.2vw, 2.85rem);
-  line-height: 1.06;
-  letter-spacing: -0.03em;
+.ps-hero .ta-vault {
+  width: min(400px, 62%);
 }
-.ps-hero .lead {
-  max-inline-size: 68ch;
-  margin: 0 0 12px;
-  color: var(--ink-2);
-  font-size: clamp(16px, 1.3vw, 18px);
-  line-height: 1.6;
-}
-.ps-hero .trust-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  margin: 0;
-  color: var(--ink-3);
-  font-size: 0.9375rem;
-}
-.ps-shield {
-  position: relative;
-  display: grid;
-  place-items: center;
-  inline-size: clamp(50px, 6vw, 66px);
-  block-size: clamp(50px, 6vw, 66px);
-  border-radius: 20px;
-  background: var(--brand-soft);
-  color: var(--brand-fg);
-}
-.ps-shield::after {
-  content: "";
-  position: absolute;
-  inset: -5px;
-  border: 1px solid color-mix(in srgb, var(--brand) 28%, transparent);
-  border-radius: 24px;
-  opacity: 0.7;
-}
-.ps-shield svg {
-  inline-size: 54%;
-  block-size: 54%;
+.ps-body {
+  padding-block: 16px 72px;
 }
 
 /* The four "in short" cards. */
@@ -918,4 +872,156 @@ html:not(.js) .ps-wire .ps-dot {
   .ps-policy-link {
     transition: none;
   }
+}
+
+/* ---------- the page as colour fields: the short answers on the dark one, the map on blue, the rest in white cards ---------- */
+.ps-quick {
+  margin-top: calc(-1 * clamp(40px, 7vw, 110px));
+  position: relative;
+}
+.ps-quick-grid {
+  gap: clamp(24px, 3vw, 48px);
+  padding: clamp(28px, 5vw, 72px);
+  border-radius: var(--r-panel);
+  background: var(--night);
+}
+.ps-quick-card {
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.ps-quick-card h3 {
+  color: #fff;
+  font-size: clamp(19px, 1.7vw, 24px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.ps-quick-card p {
+  color: rgb(255 255 255 / 78%);
+  font-size: 16px;
+}
+.ps-quick-icon {
+  inline-size: 48px;
+  block-size: 48px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 14%);
+  color: #fff;
+}
+.ps-quick-icon svg {
+  inline-size: 22px;
+  block-size: 22px;
+}
+:root.a11y-hc .ps-quick-grid {
+  border: 2px solid var(--ink);
+}
+:root.a11y-hc .ps-quick-card * {
+  color: #fff !important;
+}
+.ps-motion {
+  margin-block: 16px clamp(40px, 5vw, 72px);
+  padding: clamp(24px, 4.5vw, 64px);
+  border: 0;
+  border-radius: var(--r-panel);
+  background: var(--sky);
+  box-shadow: none;
+}
+.ps-motion-head h2,
+.ps-section > h2,
+.ps-report > h2 {
+  margin: 0 0 14px;
+  font-size: clamp(32px, 4vw, 56px);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.ps-motion-head .ps-intro,
+.ps-section > .ps-intro {
+  max-inline-size: 60ch;
+  font-size: clamp(17px, 1.4vw, 20px);
+}
+.ps-section {
+  margin-bottom: clamp(56px, 7vw, 104px);
+}
+.ps-map-card,
+.ps-gate {
+  border: 0;
+  box-shadow: none;
+}
+.ps-map-card {
+  padding: 20px;
+  border-radius: 24px;
+}
+.ps-map-card h3 {
+  font-size: 17px;
+}
+.ps-map-card p,
+.ps-map-out-list {
+  font-size: 14px;
+}
+:is(.ps-local-card, .ps-protect-card, .ps-case, .ps-control, .ps-policy-link) {
+  padding: clamp(20px, 2.2vw, 30px);
+  border: 0;
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: none;
+}
+:is(.ps-local-card, .ps-protect-card, .ps-case, .ps-control, .ps-policy-link) h3 {
+  font-size: 19px;
+  letter-spacing: -0.015em;
+}
+:is(.ps-local-card, .ps-protect-card, .ps-case, .ps-control, .ps-policy-link) p {
+  font-size: 16px;
+}
+.ps-section.ps-limits {
+  padding: clamp(28px, 4.5vw, 64px);
+  border: 0;
+  border-radius: var(--r-panel);
+  background: var(--sand);
+  box-shadow: none;
+}
+.ps-report {
+  display: grid;
+  justify-items: center;
+  padding: clamp(48px, 7vw, 104px) clamp(24px, 5vw, 72px) !important;
+  border: 0;
+  border-radius: var(--r-panel);
+  background: var(--dusk);
+  box-shadow: none;
+  color: #fff;
+  text-align: center;
+}
+.ps-report :is(h2, p) {
+  max-inline-size: 52ch;
+  color: #fff;
+}
+.ps-report p {
+  margin-bottom: 28px;
+  font-size: clamp(17px, 1.4vw, 20px);
+}
+.ps-report .btn-primary {
+  background: #fff;
+  color: #191c1f;
+}
+:root.a11y-hc .ps-report :is(h2, p) {
+  color: #fff !important;
+}
+:root.a11y-hc .ps-report .btn-primary {
+  background: #fff !important;
+  color: #000 !important;
+}
+.ps-section > h2 {
+  padding: 0;
+  border: 0;
+}
+.ps-section > h2::before {
+  content: none;
+}
+:is(.ps-local-grid, .ps-protect-grid, .ps-cases, .ps-controls) > :nth-child(odd):last-child {
+  grid-column: 1 / -1;
 }

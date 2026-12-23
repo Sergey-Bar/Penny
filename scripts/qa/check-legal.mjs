@@ -64,7 +64,7 @@ for (const slug of REQUIRED) {
       problems.push(`${rel}: no WebPage JSON-LD`);
     if (!html.includes('"dateModified"')) problems.push(`${rel}: no dateModified`);
     if (!/<time datetime="\d{4}-\d{2}-\d{2}">/.test(html)) problems.push(`${rel}: no visible date`);
-    if (!/Version:\s*[\d.]+|גרסה:\s*[\d.]+|Версия:\s*[\d.]+/.test(html))
+    if (!/(?:Version|גרסה|Версия):\s*(?:<bdi>)?[\d.]+/.test(html))
       problems.push(`${rel}: no visible version`);
     if (!html.includes('href="trust.html"')) problems.push(`${rel}: no trust-center link`);
     const sitemap = read("sitemap.xml");
