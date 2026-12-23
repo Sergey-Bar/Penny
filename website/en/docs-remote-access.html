@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
-<title>Remote access — Reference · Penny</title>
+<title>Remote access — Explanations · Penny</title>
 <meta name="description" content="Tailscale Serve, a tunnel with Cloudflare Access, a quick tunnel for development, identity, the lock and rollback.">
-<meta property="og:title" content="Remote access — Reference · Penny">
+<meta property="og:title" content="Remote access — Explanations · Penny">
 <meta property="og:description" content="Tailscale Serve, a tunnel with Cloudflare Access, a quick tunnel for development, identity, the lock and rollback.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/favicon.png" sizes="96x96">
@@ -32,10 +32,10 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: all your household money, on your computer">
 <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Remote access — Reference · Penny">
+    <meta name="twitter:title" content="Remote access — Explanations · Penny">
     <meta name="twitter:description" content="Tailscale Serve, a tunnel with Cloudflare Access, a quick tunnel for development, identity, the lock and rollback.">
     <meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg?v=2">
-    <meta name="twitter:image:alt" content="Remote access — Reference">
+    <meta name="twitter:image:alt" content="Remote access — Explanations">
 <link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/docs-remote-access.html">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Remote access","description":"Tailscale Serve, a tunnel with Cloudflare Access, a quick tunnel for development, identity, the lock and rollback.","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-remote-access.html","dateModified":"2026-12-13","author":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"publisher":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knowledge center","item":"https://sergey-bar.github.io/Penny/en/docs.html"},{"@type":"ListItem","position":2,"name":"Operations, privacy and troubleshooting","item":"https://sergey-bar.github.io/Penny/en/docs.html#operations"},{"@type":"ListItem","position":3,"name":"Remote access","item":"https://sergey-bar.github.io/Penny/en/docs-remote-access.html"}]},{"@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-remote-access.html","mainEntity":[{"@type":"Question","name":"Is remote access on by default?","acceptedAnswer":{"@type":"Answer","text":"No. It is off, and cannot be enabled without the lock."}},{"@type":"Question","name":"Can I use Tailscale Funnel?","acceptedAnswer":{"@type":"Answer","text":"No. Serve only; Funnel is refused."}},{"@type":"Question","name":"What if I lose access?","acceptedAnswer":{"@type":"Answer","text":"Disable the tunnel or run tailscale serve reset, and delete the config file."}},{"@type":"Question","name":"Does Cloudflare see the data?","acceptedAnswer":{"@type":"Answer","text":"It terminates TLS in transit and sees metadata and request content, not the database or key."}}]}]}</script>
 </head>
@@ -99,7 +99,7 @@
 <a href="docs.html">Knowledge center</a>
 <a href="docs.html#quick">Quick start</a>
 <a href="docs.html#guides">Guides</a>
-<a href="docs.html#reference" aria-current="page">Reference</a>
+<a href="docs.html#reference" aria-current="page">Explanations</a>
 <a href="docs.html#answers">Answers</a>
 <a href="docs.html#learn">Learn</a>
 <a href="docs.html#glossary">Glossary</a>
@@ -195,9 +195,9 @@
         <h2>Related features</h2>
       </div>
       <div class="feat-grid">
-        <a class="feat" href="feature-desktop-docker-phone.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3>Desktop, Docker and phone</h3><p>On your computer, your home server, and your phone at home.</p></a>
-        <a class="feat" href="feature-privacy-security.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Privacy and security</h3><p>Your data stays in one file on your computer.</p></a>
-        <a class="feat" href="feature-telegram-bot.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"/></svg></div><h3>Telegram bot</h3><p>A private bot that answers only your own chat.</p></a>
+        <a class="feat" href="feature-desktop-docker-phone.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3>Computer, home server and phone</h3><p>Choose where the app runs.</p></a>
+        <a class="feat" href="feature-privacy-security.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Privacy and security</h3><p>Your data is stored on your computer.</p></a>
+        <a class="feat" href="feature-telegram-bot.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"/></svg></div><h3>Telegram bot</h3><p>Updates on your phone, from a private bot that answers only you.</p></a>
       </div>
     </div>
   </section>

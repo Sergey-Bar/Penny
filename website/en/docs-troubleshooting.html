@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
-<title>Troubleshooting — Reference · Penny</title>
+<title>Troubleshooting — Explanations · Penny</title>
 <meta name="description" content="Install, sync and OTP, Docker, a busy port, updating, data locations, backup and restore, logs and a support file.">
-<meta property="og:title" content="Troubleshooting — Reference · Penny">
+<meta property="og:title" content="Troubleshooting — Explanations · Penny">
 <meta property="og:description" content="Install, sync and OTP, Docker, a busy port, updating, data locations, backup and restore, logs and a support file.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/favicon.png" sizes="96x96">
@@ -32,10 +32,10 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: all your household money, on your computer">
 <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Troubleshooting — Reference · Penny">
+    <meta name="twitter:title" content="Troubleshooting — Explanations · Penny">
     <meta name="twitter:description" content="Install, sync and OTP, Docker, a busy port, updating, data locations, backup and restore, logs and a support file.">
     <meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg?v=2">
-    <meta name="twitter:image:alt" content="Troubleshooting — Reference">
+    <meta name="twitter:image:alt" content="Troubleshooting — Explanations">
 <link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/docs-troubleshooting.html">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Troubleshooting","description":"Install, sync and OTP, Docker, a busy port, updating, data locations, backup and restore, logs and a support file.","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-troubleshooting.html","dateModified":"2026-12-13","author":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"publisher":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knowledge center","item":"https://sergey-bar.github.io/Penny/en/docs.html"},{"@type":"ListItem","position":2,"name":"Operations, privacy and troubleshooting","item":"https://sergey-bar.github.io/Penny/en/docs.html#operations"},{"@type":"ListItem","position":3,"name":"Troubleshooting","item":"https://sergey-bar.github.io/Penny/en/docs-troubleshooting.html"}]},{"@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-troubleshooting.html","mainEntity":[{"@type":"Question","name":"The app won't open. What first?","acceptedAnswer":{"@type":"Answer","text":"Check the port, try 127.0.0.1:41234, and read the log."}},{"@type":"Question","name":"Sync keeps failing. What now?","acceptedAnswer":{"@type":"Answer","text":"Import a file for the missing month and report the error; it is a beta limitation."}},{"@type":"Question","name":"Docker won't start. What do I check?","acceptedAnswer":{"@type":"Answer","text":"That Docker is running, the volume exists and the port is free."}},{"@type":"Question","name":"How do I send a support file?","acceptedAnswer":{"@type":"Answer","text":"Through GitHub Issues, without passwords or personal data."}}]}]}</script>
 </head>
@@ -99,7 +99,7 @@
 <a href="docs.html">Knowledge center</a>
 <a href="docs.html#quick">Quick start</a>
 <a href="docs.html#guides">Guides</a>
-<a href="docs.html#reference" aria-current="page">Reference</a>
+<a href="docs.html#reference" aria-current="page">Explanations</a>
 <a href="docs.html#answers">Answers</a>
 <a href="docs.html#learn">Learn</a>
 <a href="docs.html#glossary">Glossary</a>
@@ -201,9 +201,9 @@
         <h2>Related features</h2>
       </div>
       <div class="feat-grid">
-        <a class="feat" href="feature-desktop-docker-phone.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3>Desktop, Docker and phone</h3><p>On your computer, your home server, and your phone at home.</p></a>
-        <a class="feat" href="feature-bank-sync.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></div><h3>Bank and card sync</h3><p>Your accounts and cards in one list, updated every day.</p></a>
-        <a class="feat" href="feature-privacy-security.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Privacy and security</h3><p>Your data stays in one file on your computer.</p></a>
+        <a class="feat" href="feature-desktop-docker-phone.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3>Computer, home server and phone</h3><p>Choose where the app runs.</p></a>
+        <a class="feat" href="feature-bank-sync.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></div><h3>Connect banks and cards</h3><p>Every account in one list, updated every day.</p></a>
+        <a class="feat" href="feature-privacy-security.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Privacy and security</h3><p>Your data is stored on your computer.</p></a>
       </div>
     </div>
   </section>
