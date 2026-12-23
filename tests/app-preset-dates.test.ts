@@ -34,7 +34,7 @@ describe("app import date normalization", () => {
     expect(amount('"12,50"')).toBe(12.5);
     expect(amount('"1,234.50"')).toBe(1234.5);
     expect(amount('"1.234,56"')).toBe(1234.56);
-    expect(amount("(1,234.50)")).toBe(-1234.5);
+    expect(amount('"(1,234.50)"')).toBe(-1234.5);
     expect(amount("-12.5")).toBe(-12.5);
     expect(amount("x")).toBeUndefined();
   });
