@@ -23,6 +23,13 @@ beforeEach(() => {
 });
 
 describe("tax center", () => {
+  it("reads typed numbers and rejects text that is not a number", () => {
+    const lot = { name: "Acme", symbol: "ACME", acquiredAt: "2024-01-10", costIls: 1000 };
+    expect(tax.createTaxLot(ws, { ...lot, quantity: "10" as unknown as number })).not.toBeNull();
+    expect(tax.createTaxLot(ws, { ...lot, quantity: "ten" as unknown as number })).toBeNull();
+    expect(tax.createTaxLot(ws, { ...lot, quantity: "" as unknown as number })).toBeNull();
+  });
+
   it("matches a sale FIFO across lots and computes nominal, real and tax", () => {
     tax.createTaxLot(ws, {
       name: "Acme",

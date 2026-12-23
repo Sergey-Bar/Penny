@@ -232,6 +232,8 @@ test("the download sheet leads with this machine's file, in English", async ({ p
     Object.defineProperty(navigator, "userAgentData", { get: () => undefined });
     Object.defineProperty(navigator, "platform", { get: () => "Win32" });
   });
+  // The hero animates on load; without motion the button stays still for the click.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(PAGE);
   await page.waitForLoadState("networkidle");
   await page.locator("#top [data-download-open]").click();
@@ -257,6 +259,8 @@ test("the download sheet picks the Intel Mac file when Chromium reports x86", as
     });
     Object.defineProperty(navigator, "platform", { get: () => "MacIntel" });
   });
+  // The hero animates on load; without motion the button stays still for the click.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(PAGE);
   await page.waitForLoadState("networkidle");
   await page.locator("#top [data-download-open]").click();
@@ -275,6 +279,8 @@ test("the download sheet calls Apple silicon the common Mac build when the chip 
     Object.defineProperty(navigator, "userAgentData", { get: () => undefined });
     Object.defineProperty(navigator, "platform", { get: () => "MacIntel" });
   });
+  // The hero animates on load; without motion the button stays still for the click.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(PAGE);
   await page.waitForLoadState("networkidle");
   await page.locator("#top [data-download-open]").click();
