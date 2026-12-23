@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSession } from "../session";
 import { useT } from "../components/useT";
-import { formatDate, formatDecimalMoney, formatRelativeTime } from "../format";
+import { formatDate, formatDecimalMoney, formatRelativeTime, intlLocale } from "../format";
 import { colors, spacing } from "../theme";
 
 export function SnapshotScreen({ onOpenSettings }: { onOpenSettings: () => void }) {
@@ -74,22 +74,14 @@ export function SnapshotScreen({ onOpenSettings }: { onOpenSettings: () => void 
           <View style={styles.card}>
             <Text style={styles.label}>{t("netWorth")}</Text>
             <Text style={styles.big}>
-              {formatDecimalMoney(
-                snapshot.currencyView.netWorth.amount,
-                "ILS",
-                locale === "he" ? "he-IL" : `${locale}-FR`,
-              )}
+              {formatDecimalMoney(snapshot.currencyView.netWorth.amount, "ILS", intlLocale(locale))}
             </Text>
             <Text style={styles.muted}>{t("byCurrency")}</Text>
             {snapshot.currencyView.byCurrency.map((bucket) => (
               <View key={bucket.currency} style={styles.row}>
                 <Text style={styles.rowLabel}>{bucket.currency}</Text>
                 <Text style={styles.rowValue}>
-                  {formatDecimalMoney(
-                    bucket.amount,
-                    bucket.currency,
-                    locale === "he" ? "he-IL" : `${locale}-FR`,
-                  )}
+                  {formatDecimalMoney(bucket.amount, bucket.currency, intlLocale(locale))}
                 </Text>
               </View>
             ))}

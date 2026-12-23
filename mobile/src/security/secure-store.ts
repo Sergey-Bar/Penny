@@ -79,7 +79,8 @@ export async function getOrCreateCacheKey(): Promise<Uint8Array> {
   const existing = await get(KEYS.cacheKey);
   if (existing) {
     try {
-      return decodeBase64Url(existing);
+      const decoded = decodeBase64Url(existing);
+      if (decoded.length === 32) return decoded;
     } catch {
       // fall through to a fresh random key; the cache is disposable
     }
