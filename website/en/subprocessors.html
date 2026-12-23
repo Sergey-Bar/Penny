@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#13171c" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js")})()</script>
 <script src="../lang.js?v=3"></script>
-<link rel="stylesheet" href="../assets/site.bundle.css?v=d9224252">
+<link rel="stylesheet" href="../assets/site.bundle.css?v=170a3cd5">
 <link rel="stylesheet" href="../assets/trust.css?v=2">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/subprocessors.html">
 <meta property="og:type" content="article">
@@ -88,7 +88,7 @@
   <nav class="trust-crumbs" aria-label="Breadcrumb"><a href="./">Home</a><span aria-hidden="true">/</span><span aria-current="page">Subprocessors and transfers</span></nav>
   <h1>Subprocessors and transfers</h1>
   <p class="lead">Penny is local, but optional parts rely on third parties. This is the list, with the purpose and the known region.</p>
-  <p class="trust-meta"><span>Updated: <time datetime="2026-12-16">2026-12-16</time></span><span>Version: 1.0</span></p>
+  <p class="trust-meta"><span>Updated: <time datetime="2026-12-16">2026-12-16</time></span><span>Version: <bdi>1.0</bdi></span></p>
   <aside class="trust-short" aria-label="In short"><h2>In short</h2><ul><li>Most data never reaches a provider.</li><li>GitHub hosts the site and downloads.</li><li>Cloudflare runs the usage collector.</li><li>AI providers, Telegram and market data run only when you enable them.</li></ul></aside>
   <nav class="trust-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#s1">Map</a></li><li><a href="#s2">User-initiated transfers</a></li><li><a href="#s3">Change notice</a></li><li><a href="#s4">What this means for you</a></li></ol></nav>
   <div class="trust-body"><section aria-labelledby="s1"><h2 id="s1">Map</h2><div class="table-scroll"><table><caption>Providers</caption><thead><tr><th scope="col">Provider</th><th scope="col">Purpose</th><th scope="col">Data</th><th scope="col">Region</th></tr></thead><tbody><tr><th scope="row">GitHub</th><td>Pages, API, releases</td><td>IP, browser requests</td><td>US / global</td></tr><tr><th scope="row">Cloudflare</th><td>Usage collector, optional Tunnel/Access</td><td>HMAC ID, day, version</td><td>Global</td></tr><tr><th scope="row">AI provider (Anthropic, OpenAI, Google, Bedrock)</th><td>Optional questions</td><td>The text you send</td><td>Per provider</td></tr><tr><th scope="row">Local Ollama</th><td>Local AI</td><td>Stays on the device</td><td>Local</td></tr><tr><th scope="row">Telegram</th><td>Optional bot</td><td>Bot messages</td><td>Global</td></tr><tr><th scope="row">Yahoo Finance, data.gov.il, CBS</th><td>Market data</td><td>Symbol/series name</td><td>Global/Israel</td></tr><tr><th scope="row">Demo host</th><td>Public demo</td><td>Demo data only</td><td>Per host</td></tr></tbody></table></div></section>

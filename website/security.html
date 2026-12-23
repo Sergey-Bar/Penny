@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#13171c" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js")})()</script>
 <script src="lang.js?v=3"></script>
-<link rel="stylesheet" href="assets/site.bundle.css?v=d9224252">
+<link rel="stylesheet" href="assets/site.bundle.css?v=170a3cd5">
 <link rel="stylesheet" href="assets/trust.css?v=2">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/security.html">
 <meta property="og:type" content="article">
@@ -89,7 +89,7 @@
   <nav class="trust-crumbs" aria-label="מסלול ניווט"><a href="./">דף הבית</a><span aria-hidden="true">/</span><span aria-current="page">אבטחה וגילוי פגיעויות</span></nav>
   <h1>אבטחה וגילוי פגיעויות</h1>
   <p class="lead">Penny מתוכננת להיות מקומית ומוצפנת, אבל אין אבטחה מושלמת. העמוד הזה מסביר מה מוגן, מה לא, ואיך לדווח על פגיעות.</p>
-  <p class="trust-meta"><span>עודכן: <time datetime="2026-12-16">2026-12-16</time></span><span>גרסה: 1.0</span></p>
+  <p class="trust-meta"><span>עודכן: <time datetime="2026-12-16">2026-12-16</time></span><span>גרסה: <bdi>1.0</bdi></span></p>
   <aside class="trust-short" aria-label="בקצרה"><h2>בקצרה</h2><ul><li>הצפנה בזמן מנוחה, מנעול אפליקציה והאזנה מקומית כברירת מחדל.</li><li>אין לנו גישה לנתונים או למפתחות שלכם.</li><li>התקנה אינה חתומה בקוד; אמתו SHA-256.</li><li>אין תעודות, ביקורת חיצונית או פרסום על פרסים על אבטחה.</li></ul></aside>
   <nav class="trust-toc" aria-label="בעמוד הזה"><h2>בעמוד הזה</h2><ol><li><a href="#s1">מודל האבטחה</a></li><li><a href="#s2">מה מוגן ומה לא</a></li><li><a href="#s3">אימות הורדות</a></li><li><a href="#s4">גילוי פגיעויות</a></li><li><a href="#s5">גרסות נתמכות ושקיפות</a></li><li><a href="#s6">מגבלות אירוח</a></li><li><a href="#s7">מה זה אומר בשבילכם</a></li></ol></nav>
   <div class="trust-body"><section aria-labelledby="s1"><h2 id="s1">מודל האבטחה</h2><ul><li>מסד נתונים מוצפן (SQLCipher; AES-256-GCM לנתונים רגישים).</li><li>קובץ מפתח בהרשאות 0600.</li><li>האזנה ל-127.0.0.1 כברירת מחדל; גישה מרחוק היא בחירה מודעת.</li><li>מנעול אפליקציה, מצב פרטיות ו-CSP/CSRF בצד האפליקציה.</li><li>קלט ופלט מוגבלים; אין טלמטריית תוכן.</li></ul></section>

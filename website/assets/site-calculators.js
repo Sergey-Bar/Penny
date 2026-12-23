@@ -216,3 +216,26 @@ if (search) {
   });
   filter();
 }
+
+// The head's calculator: two sliders over the same formula as the compound-interest card.
+const play = document.querySelector("[data-calc-play]");
+if (play) {
+  const values = JSON.parse(play.dataset.calcPlay);
+  const sum = play.querySelector("[data-calc-sum]");
+  const draw = () => {
+    for (const input of play.querySelectorAll("[data-calc-slide]")) {
+      const key = input.dataset.calcSlide;
+      values[key] = Number(input.value);
+      const text = key === "monthly" ? money.format(values[key]) : input.value;
+      play.querySelector(`[data-calc-shown="${key}"]`).textContent = text;
+      input.setAttribute("aria-valuetext", text);
+      input.style.setProperty(
+        "--fill",
+        `${((input.value - input.min) / (input.max - input.min)) * 100}%`,
+      );
+    }
+    sum.textContent = money.format(compute("compound", values, lang).rows.balance);
+  };
+  play.addEventListener("input", draw);
+  draw();
+}

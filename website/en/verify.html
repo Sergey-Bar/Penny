@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#13171c" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js")})()</script>
 <script src="../lang.js?v=3"></script>
-<link rel="stylesheet" href="../assets/site.bundle.css?v=d9224252">
+<link rel="stylesheet" href="../assets/site.bundle.css?v=170a3cd5">
 <link rel="stylesheet" href="../assets/trust.css?v=2">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/verify.html">
 <meta property="og:type" content="article">
@@ -88,7 +88,7 @@
   <nav class="trust-crumbs" aria-label="Breadcrumb"><a href="./">Home</a><span aria-hidden="true">/</span><span aria-current="page">Verify a download</span></nav>
   <h1>Verify a download</h1>
   <p class="lead">The installer is not code-signed. Before running it, verify the SHA-256 and the release source. The commands here are short.</p>
-  <p class="trust-meta"><span>Updated: <time datetime="2026-12-16">2026-12-16</time></span><span>Version: 1.0</span></p>
+  <p class="trust-meta"><span>Updated: <time datetime="2026-12-16">2026-12-16</time></span><span>Version: <bdi>1.0</bdi></span></p>
   <aside class="trust-short" aria-label="In short"><h2>In short</h2><ul><li>Compare the SHA-256 with SHA256SUMS.txt.</li><li>Check the signature and SLSA provenance.</li><li>The SBOM lists dependencies.</li><li>Do not run a file you could not verify.</li></ul></aside>
   <nav class="trust-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#s1">1. Download the files</a></li><li><a href="#s2">2. Compute and compare</a></li><li><a href="#s3">3. Signature and provenance</a></li><li><a href="#s4">4. SBOM</a></li><li><a href="#s5">What this means for you</a></li></ol></nav>
   <div class="trust-body"><section aria-labelledby="s1"><h2 id="s1">1. Download the files</h2><p>Download the installer, <code>SHA256SUMS.txt</code> and the signature from the same release page. Do not use an unofficial mirror.</p></section>

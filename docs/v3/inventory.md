@@ -14,9 +14,9 @@ by hand. `npm run check:v3:inventory` fails when the committed copy is stale.
 | Views | 4 |
 | Triggers | 8 |
 | Indexes | 139 |
-| API route files | 348 |
-| API methods | DELETE 73 · GET 246 · PATCH 37 · POST 173 · PUT 29 |
-| Pages | 140 |
+| API route files | 351 |
+| API methods | DELETE 73 · GET 247 · PATCH 37 · POST 175 · PUT 29 |
+| Pages | 141 |
 | Thin redirect pages | 17 |
 | Navigation hrefs | 51 |
 
@@ -375,7 +375,7 @@ routes that expose more than one method.
 | `/api/trash` | 1 |
 | `/api/update` | 1 |
 | `/api/usage` | 2 |
-| `/api/v3` | 135 |
+| `/api/v3` | 138 |
 | `/api/vault` | 2 |
 | `/api/wellbeing` | 1 |
 | `/api/workspaces` | 3 |
@@ -695,6 +695,9 @@ routes that expose more than one method.
 | `/api/v3/setup/onboarding` | GET, PUT |
 | `/api/v3/setup/recommended` | POST |
 | `/api/v3/setup/status` | GET |
+| `/api/v3/shared-config` | GET |
+| `/api/v3/shared-config/apply` | POST |
+| `/api/v3/shared-config/preview` | POST |
 | `/api/v3/shares` | GET, POST |
 | `/api/v3/sync/conflicts` | GET |
 | `/api/v3/sync/conflicts/[id]/resolve` | POST |
@@ -872,6 +875,7 @@ routes that expose more than one method.
 | `/v3/recap` | `src/app/v3/recap/page.tsx` |  |
 | `/v3/rules` | `src/app/v3/rules/page.tsx` |  |
 | `/v3/settings` | `src/app/v3/settings/page.tsx` |  |
+| `/v3/settings/shared-config` | `src/app/v3/settings/shared-config/page.tsx` |  |
 | `/v3/setup` | `src/app/v3/setup/page.tsx` |  |
 | `/v3/sync` | `src/app/v3/sync/page.tsx` |  |
 | `/v3/tax` | `src/app/v3/tax/page.tsx` |  |

@@ -9,6 +9,15 @@ const ROUTE_ROLES: Record<string, Record<string, readonly WorkspaceRole[]>> = {
   "/api/v3/audit": {
     GET: ["admin"],
   },
+  "/api/v3/shared-config": {
+    GET: ["admin", "editor", "viewer"],
+  },
+  "/api/v3/shared-config/preview": {
+    POST: ["admin", "editor"],
+  },
+  "/api/v3/shared-config/apply": {
+    POST: ["admin", "editor"],
+  },
   "/api/v3/push/config": {
     GET: ["admin", "editor", "viewer"],
   },

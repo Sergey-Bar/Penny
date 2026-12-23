@@ -2,7 +2,6 @@
    Tokens only, from site.css. The legacy offers rules in styles.css no longer match: every component here has an ox- class. */
 
 /* ---------- hero: what the page compares, when it was checked, the disclosure ---------- */
-.ox-hero { padding-block: clamp(40px, 6vw, 88px) clamp(28px, 3.5vw, 48px); }
 .ox-hero .lead { margin-bottom: 20px; }
 .ox-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; }
 .ox-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding-inline: 12px; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--shadow-1); color: var(--ink-2); font-size: 14px; font-weight: 500; }
@@ -18,7 +17,7 @@
 .ox-stats b, .ox-tiles b { color: var(--ink); font-size: clamp(24px, 2.6vw, 32px); font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .ox-stats span, .ox-tile-sub { color: var(--ink-2); font-size: 15px; line-height: 1.45; }
 .ox-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.ox-tiles button { display: grid; align-content: start; gap: 6px; inline-size: 100%; block-size: 100%; padding: 20px; border: 0; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); color: inherit; font: inherit; text-align: start; cursor: pointer; transition: box-shadow 240ms var(--ease), translate 240ms var(--ease); }
+.ox-tiles button { display: grid; align-content: start; gap: 6px; inline-size: 100%; block-size: 100%; padding: 20px; border: 0; border-radius: var(--r-card); background: var(--surface); color: inherit; font: inherit; text-align: start; cursor: pointer; transition: box-shadow 240ms var(--ease), translate 240ms var(--ease); }
 @media (hover: hover) { .ox-tiles button:hover { translate: 0 -2px; box-shadow: var(--shadow-2); } }
 .ox-tiles button:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
 .ox-tile-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; color: var(--ink-2); font-size: 14px; font-weight: 600; }
@@ -320,3 +319,51 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
   .ox-more-rows { display: block; inline-size: 100%; min-height: 48px; margin-top: 12px; border: 0; border-radius: var(--r-pill); background: var(--brand-soft); color: var(--brand-fg); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
   .ox-more-rows:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 }
+
+/* The offers' head: the largest offer takes the blue field, with its coins; the other five sit around it. */
+.tab-hero .ox-tiles { width: 100%; margin-top: clamp(28px, 4vw, 56px); }
+.ox-tiles button { padding: clamp(20px, 2.2vw, 30px); }
+.ox-tiles b { font-size: clamp(26px, 2.8vw, 40px); letter-spacing: -0.035em; }
+@media (min-width: 961px) { .ox-tiles li:first-child { grid-area: span 2 / span 2; } }
+.ox-tiles li:first-child button { position: relative; isolation: isolate; overflow: clip; align-content: end; min-height: clamp(300px, 34vw, 440px); padding: clamp(24px, 3.6vw, 52px); border-radius: var(--r-panel); background: var(--dusk); color: #fff; }
+.ox-tiles li:first-child button::before, .ox-tiles li:first-child button::after { content: ""; position: absolute; z-index: -1; aspect-ratio: 1; background: center / contain no-repeat; }
+.ox-tiles li:first-child button::before { inset-block-start: -8%; inset-inline-end: 4%; width: clamp(120px, 18vw, 240px); background-image: url("hero/coin-gold.webp"); }
+.ox-tiles li:first-child button::after { inset-block-start: 40%; inset-inline-end: 27%; width: clamp(50px, 6vw, 84px); background-image: url("hero/coin-silver.webp"); }
+.ox-tiles li:first-child :is(b, .ox-tile-brand, .ox-tile-sub) { color: #fff; }
+.ox-tiles li:first-child { container-type: inline-size; }
+.ox-tiles li:first-child b { font-size: clamp(36px, 13.4cqi, 116px); line-height: 1; white-space: nowrap; }
+.ox-tiles li:first-child .ox-tile-sub { max-inline-size: 30em; font-size: clamp(16px, 1.3vw, 19px); }
+:root.a11y-hc .ox-tiles li:first-child button { border: 2px solid var(--ink); }
+:root.a11y-hc .ox-tiles li:first-child * { color: #fff !important; }
+@media (max-width: 960px) { .ox-tiles li:is(:first-child, :last-child) { grid-column: 1 / -1; } }
+@media (max-width: 420px) { .tab-hero .ox-tiles { gap: 10px; } }
+
+/* ---------- comparisons: refined tables, a sticky head row, a scroll hint on phones ---------- */
+.compare { border: 0; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); }
+.compare table { font-size: 15px; }
+.compare th, .compare td { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.compare thead th { background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: var(--ink); font-size: 14px; font-weight: 600; letter-spacing: 0.01em; box-shadow: 0 1px 0 var(--line); }
+.compare tbody th { color: var(--ink); font-weight: 600; }
+.compare td:nth-child(2), .compare thead th:nth-child(2) { background: color-mix(in srgb, var(--brand) 6%, var(--surface)); }
+.compare thead th:nth-child(2) { color: var(--brand-fg); }
+.compare tbody tr:last-child :is(th, td) { border-bottom: 0; }
+.compare tbody tr:hover :is(td, th) { background: color-mix(in srgb, var(--brand) 4%, var(--surface)); }
+.compare tr.group th { background: var(--canvas); color: var(--ink-3); font-size: 13px; font-weight: 600; letter-spacing: 0.04em; }
+.compare .y { color: var(--brand-fg); }
+.compare .n { color: var(--alert); }
+.compare:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+.compare.vs table { min-width: 560px; }
+@media (max-width: 720px) { .table-scroll-hint { display: block; color: var(--ink-3); font-size: 14px; } .compare th, .compare td { padding: 12px 14px; } }
+.choose > div { padding: 28px; border: 0; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); }
+.tint .choose > div { background: var(--surface); box-shadow: none; }
+.choose :is(h2, h3) { color: var(--ink); font-size: 20px; font-weight: 600; letter-spacing: -0.015em; }
+@media (max-width: 720px) { .choose { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- install: tabs, panels, steps, commands ---------- */
+.tabs { border: 0; background: var(--surface); box-shadow: var(--shadow-1); }
+.tabs [role="tab"][aria-selected="true"] { background: var(--ink); color: var(--canvas); }
+.install .panel { padding: clamp(24px, 3.5vw, 40px); border: 0; border-radius: var(--r-card); box-shadow: var(--shadow-1); }
+.install .panel h3 { font-size: clamp(22px, 2.2vw, 28px); font-weight: 600; letter-spacing: -0.02em; }
+.install .panel h4 { margin: 28px 0 6px; font-size: 16px; font-weight: 600; }
+.install ol { gap: 12px; line-height: 1.6; }
+@media (max-width: 760px) { .install { grid-template-columns: minmax(0, 1fr); } .install .tabs { flex-direction: row; flex-wrap: wrap; border-radius: 20px; } }
