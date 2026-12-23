@@ -11,11 +11,17 @@ import { isDemoWorkspace } from "./workspace";
  */
 export function demoBlockedResponse(): NextResponse | null {
   if (!isDemoMode()) return null;
-  return NextResponse.json({ error: DEMO_BLOCKED_MESSAGE }, { status: 403 });
+  return NextResponse.json(
+    { error: DEMO_BLOCKED_MESSAGE, code: "demo_read_only" },
+    { status: 403 },
+  );
 }
 
 /** The same fail-closed answer for the in-app demo workspace, which lives beside real data. */
 export function demoWorkspaceBlockedResponse(workspaceId: number): NextResponse | null {
   if (!isDemoWorkspace(workspaceId)) return null;
-  return NextResponse.json({ error: DEMO_BLOCKED_MESSAGE }, { status: 403 });
+  return NextResponse.json(
+    { error: DEMO_BLOCKED_MESSAGE, code: "demo_read_only" },
+    { status: 403 },
+  );
 }

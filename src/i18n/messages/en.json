@@ -2367,7 +2367,8 @@
     "Pet Food": "Pet Food",
     "Electronics": "Electronics",
     "Rental Income": "Rental Income",
-    "Pension": "Pension"
+    "Pension": "Pension",
+    "Uncategorized": "Uncategorized"
   },
   "banks": {
     "cash": {
@@ -4018,7 +4019,10 @@
     "loading": "Loading the report…",
     "loadFailed": "The report did not load. Try again.",
     "csv": "Download CSV",
-    "hint": "The business share is derived from what was actually charged. Changing it on a transaction updates this report and the household totals together."
+    "hint": "The business share is derived from what was actually charged. Changing it on a transaction updates this report and the household totals together.",
+    "vatNotePatur": "Not VAT registered (osek patur): there is no output or input VAT to report.",
+    "vatNoteOver": "Not VAT registered (osek patur), but this year’s business turnover is above the official ceiling. Check the registration with a professional before continuing.",
+    "vatNoteEstimate": "An estimate from the business share of tagged transactions. It is not a VAT report and nothing is filed."
   },
   "sheetImport": {
     "aiRead": "Read with AI",
@@ -8219,7 +8223,7 @@
     "addDocument": "Document or receipt"
   },
   "bottomBar": {
-    "placeholder": "Ask about your money, search, or / for actions",
+    "placeholder": "Ask, search, or / for actions",
     "footer": "Enter to choose · Shift+Enter for a new line · / for actions · Esc to close · Ctrl+K anywhere",
     "connectAi": "Connect AI",
     "aiSettings": "AI settings",
@@ -9158,8 +9162,7 @@
     "employer": "Employer",
     "useAsPrevious": "Use as previous",
     "restorePrevious": "Restore saved",
-    "lines": "Lines: code, label, amount, kind",
-    "linesHint": "One line per row. Kinds: gross, tax, national_insurance, health, pension, study_fund, deduction, benefit, net.",
+    "lines": "Payslip lines",
     "decoded": "Decoded",
     "gross": "Gross",
     "net": "Net",
@@ -9175,7 +9178,21 @@
     "deposit_studyFund": "Study fund",
     "deposit_tax": "Income tax",
     "deposit_nationalInsurance": "National Insurance",
-    "deposit_health": "Health"
+    "deposit_health": "Health",
+    "kind": "Line type",
+    "lineName": "Name on the payslip (optional)",
+    "lineAmount": "Amount: {name}",
+    "removeLine": "Remove the line {name}",
+    "addLine": "Add a line",
+    "kind_gross": "Gross salary",
+    "kind_tax": "Income tax",
+    "kind_national_insurance": "National Insurance",
+    "kind_health": "Health insurance",
+    "kind_pension": "Pension",
+    "kind_study_fund": "Study fund",
+    "kind_deduction": "Other deduction",
+    "kind_benefit": "Addition or benefit",
+    "kind_net": "Net"
   },
   "budgetInsights": {
     "title": "Safe to spend and tag budgets",

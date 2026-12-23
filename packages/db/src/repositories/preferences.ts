@@ -13,6 +13,7 @@ export const PREFERENCE_KEYS = [
   "home-board",
   "trackers",
   "transaction-views",
+  "control-tower-views",
   "transactions-upcoming",
   "card-limits",
   "ventures",

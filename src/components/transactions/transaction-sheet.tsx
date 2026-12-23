@@ -62,16 +62,24 @@ export async function deleteWithUndo(
   });
 }
 
+interface TransactionDraft {
+  description: string;
+  amount: string;
+}
+
 /** Add (txn = null) or edit sheet. Manual rows: every field. Bank rows: display fields only, amount/date locked. */
 export function TransactionSheet({
   open,
   onOpenChange,
   txn,
+  draft,
   members = [],
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   txn: TransactionWithCategory | null;
+  /** What a new transaction starts with, e.g. a charge shared from another app. */
+  draft?: TransactionDraft;
   members?: HouseholdMember[];
 }) {
   const isMobile = useIsMobile();
@@ -103,6 +111,7 @@ export function TransactionSheet({
         <Form
           key={shown?.id ?? "new"}
           txn={shown}
+          draft={draft}
           members={members}
           close={() => onOpenChange(false)}
         />
@@ -113,10 +122,12 @@ export function TransactionSheet({
 
 function Form({
   txn,
+  draft,
   members,
   close,
 }: {
   txn: TransactionWithCategory | null;
+  draft?: TransactionDraft;
   members: HouseholdMember[];
   close: () => void;
 }) {
@@ -134,9 +145,11 @@ function Form({
   // A positive expense is a refund or a linked payback. Its sign is what nets it against the charge,
   // so this sheet leaves its kind and amount alone or the totals would count it twice.
   const netted = !!txn && txn.kind === "expense" && txn.chargedAmount > 0;
-  const [amount, setAmount] = useState(txn ? String(Math.abs(txn.chargedAmount)) : "");
+  const [amount, setAmount] = useState(
+    txn ? String(Math.abs(txn.chargedAmount)) : (draft?.amount ?? ""),
+  );
   const [date, setDate] = useState(txn ? txn.date.slice(0, 10) : today());
-  const [description, setDescription] = useState(txn?.description ?? "");
+  const [description, setDescription] = useState(txn?.description ?? draft?.description ?? "");
   const [categoryId, setCategoryId] = useState<number | null>(
     txn?.allocations?.length ? null : (txn?.categoryId ?? null),
   );
