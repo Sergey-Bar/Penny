@@ -33,6 +33,13 @@ describe("detectStageChanges", () => {
     ).toEqual([]);
     expect(detectStageChanges(mortgage, ["homePurchase"], today)).toEqual([]);
   });
+  it("keeps the six-month window on month-end dates and ignores future rows", () => {
+    const nearEdge = [t("2026-03-01", "משכנתא", -4000), t("2026-04-01", "משכנתא", -4000)];
+    expect(detectStageChanges(nearEdge, [], "2026-08-31")).toEqual([
+      { key: "stageask:homePurchase", event: "homePurchase" },
+    ]);
+    expect(detectStageChanges([t("2027-01-01", "דמי לידה", 8000)], [], "2026-08-31")).toEqual([]);
+  });
   it("birth: maternity income, or two baby expenses; known birth/newChild suppress", () => {
     const m = [t("2026-10-05", "דמי לידה", 8000)];
     expect(detectStageChanges(m, [], today)).toEqual([{ key: "stageask:birth", event: "birth" }]);
