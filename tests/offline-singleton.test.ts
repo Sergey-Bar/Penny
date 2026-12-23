@@ -30,4 +30,31 @@ describe("offline queue singleton", () => {
     const singleton = await import("@/lib/offline/singleton");
     expect(() => singleton.emitOfflineQueueChange()).not.toThrow();
   });
+
+  it("falls back to memory and keeps the mutation when IndexedDB refuses to open", async () => {
+    vi.stubGlobal("indexedDB", {
+      open: () => {
+        const request: Record<string, unknown> = {};
+        setTimeout(() => {
+          (request.onerror as (() => void) | undefined)?.();
+        }, 0);
+        return request;
+      },
+    });
+    const singleton = await import("@/lib/offline/singleton");
+    const queue = singleton.getOfflineQueue();
+    const queued = await queue.enqueue(
+      {
+        url: "/api/v3/transactions",
+        method: "POST",
+        body: "{}",
+        headers: {},
+        label: "Add transaction",
+      },
+      "idem-1",
+    );
+    expect(queued.id).toBe("idem-1");
+    expect(singleton.offlineStorageIsMemory()).toBe(true);
+    expect(await queue.list()).toHaveLength(1);
+  });
 });
