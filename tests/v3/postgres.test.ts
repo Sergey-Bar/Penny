@@ -131,7 +131,7 @@ describe("Penny v3 PostgreSQL schema and ETL", () => {
     const policies = await client.get<{ n: string }>(
       "SELECT count(*)::text AS n FROM pg_policies WHERE schemaname = 'public'",
     );
-    expect(Number(policies?.n)).toBe(118);
+    expect(Number(policies?.n)).toBe(124);
   });
 
   it("uses numeric money, boolean flags, a generated personal amount and deferrable FKs", async () => {
