@@ -7,7 +7,7 @@ import {
   allowedMemberRoute,
 } from "@/server/lib/user-access";
 import { isAllowedHost, allowedHostsFromEnv } from "@/lib/host-guard";
-import { isLockEnabled, SESSION_COOKIE, touchSession } from "@/server/lib/app-lock";
+import { hasLiveSession, isLockEnabled, SESSION_COOKIE, touchSession } from "@/server/lib/app-lock";
 import { isLanEnabled } from "@/server/lib/lan-access";
 import { getRemoteAccess, isRemoteHost } from "@/server/remote-access/config";
 import { remoteAccessCheck } from "@/server/remote-access";
@@ -157,6 +157,10 @@ export function proxy(request: NextRequest) {
     request.nextUrl.pathname.startsWith("/api/v1/") &&
     /^Bearer\s+pny_/i.test(request.headers.get("authorization")?.trim() ?? "")
   ) {
+    // The data key stays in memory after a lock (background sync needs it), so ask for a live
+    // session instead: once the app is locked, by hand or by idling, a token reads nothing.
+    if (isLockEnabled() && !hasLiveSession())
+      return finish(NextResponse.json({ error: "locked", code: "core_locked" }, { status: 423 }));
     const headers = new Headers(requestHeaders);
     headers.delete("cookie");
     headers.delete("x-workspace-id");

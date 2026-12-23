@@ -12,8 +12,8 @@ export const GET = handle("v1/pension", async (request: Request) => {
   if (!verified) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const rows = getDb()
     .prepare(
-      `SELECT id, label, provider, manual_value AS value, currency FROM assets
-        WHERE workspace_id = ? AND type = 'pension' ORDER BY label`,
+      `SELECT id, name AS label, manual_value AS value, currency FROM assets
+        WHERE workspace_id = ? AND type = 'pension' ORDER BY name`,
     )
     .all(verified.workspaceId);
   return NextResponse.json({ accounts: rows });
