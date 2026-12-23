@@ -27,7 +27,7 @@ function loopbackControl(value: string | undefined, token: string | undefined): 
  * this install is not managed by the launcher or the endpoint is unreachable; no token is exposed.
  */
 export async function launcherUpdateState(
-  env: NodeJS.ProcessEnv = process.env,
+  env: Record<string, string | undefined> = process.env,
 ): Promise<LauncherUpdateState | null> {
   const origin = loopbackControl(env.PENNY_LAUNCHER_CONTROL, env.PENNY_LAUNCHER_TOKEN);
   if (!origin) return null;

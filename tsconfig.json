@@ -25,6 +25,30 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@penny/contracts": [
+        "./packages/contracts/src/index.ts"
+      ],
+      "@penny/contracts/*": [
+        "./packages/contracts/src/*"
+      ],
+      "@penny/core": [
+        "./packages/core/src/index.ts"
+      ],
+      "@penny/core/*": [
+        "./packages/core/src/*"
+      ],
+      "@penny/db": [
+        "./packages/db/src/index.ts"
+      ],
+      "@penny/db/*": [
+        "./packages/db/src/*"
+      ],
+      "@penny/design": [
+        "./packages/design/src/index.ts"
+      ],
+      "@penny/offline-client": [
+        "./packages/offline-client/src/index.ts"
       ]
     }
   },
