@@ -14,8 +14,12 @@ export function parseCsv(text: string): string[][] {
         i++;
       } else if (ch === '"') quoted = false;
       else field += ch;
-    } else if (ch === '"') quoted = true;
-    else if (ch === delimiter) {
+    } else if (ch === '"') {
+      if (field.trim() === "") {
+        field = "";
+        quoted = true;
+      } else field += ch;
+    } else if (ch === delimiter) {
       row.push(field.trim());
       field = "";
     } else if (ch === "\n" || ch === "\r") {
