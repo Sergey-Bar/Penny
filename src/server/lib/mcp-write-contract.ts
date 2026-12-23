@@ -1,3 +1,5 @@
+import { isISODate } from "@/lib/finance-period";
+
 /**
  * Pure contract for the five opt-in MCP draft tools. Kept free of database imports so the v2.2
  * SQLite runtime, the v3 PostgreSQL runtime and tests share one list and one validator.
@@ -21,9 +23,18 @@ export function isMcpWriteTool(value: unknown): value is McpWriteTool {
   return typeof value === "string" && (MCP_WRITE_TOOLS as readonly string[]).includes(value);
 }
 
+const numberValue = (value: unknown): number | null => {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+};
+
 const positiveInt = (value: unknown) => {
-  const number = Number(value);
-  return Number.isInteger(number) && number > 0 ? number : null;
+  const number = numberValue(value);
+  return number != null && Number.isInteger(number) && number > 0 ? number : null;
 };
 
 /** Validate one write call before a draft exists. Returns an error message or null. */
@@ -35,10 +46,9 @@ export function validateMcpWrite(tool: McpWriteTool, args: Record<string, unknow
       return null;
     }
     case "penny_add_transaction": {
-      if (typeof args.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(args.date))
-        return "date must be YYYY-MM-DD";
-      const amount = Number(args.amount);
-      if (!Number.isFinite(amount) || amount === 0) return "amount must be non-zero";
+      if (!isISODate(args.date)) return "date must be YYYY-MM-DD";
+      const amount = numberValue(args.amount);
+      if (amount == null || amount === 0) return "amount must be non-zero";
       if (typeof args.description !== "string" || !args.description.trim())
         return "description is required";
       if (!positiveInt(args.accountId)) return "accountId is required";
