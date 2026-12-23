@@ -14,15 +14,15 @@ const raw = JSON.parse(
   readFileSync(path.join(process.cwd(), "data", "benefits.json"), "utf8"),
 ) as unknown;
 const catalog = parseBenefitCatalog(raw);
-const TODAY = "2026-12-19";
+const TODAY = "2026-12-22";
 
 function cloneRaw(): { offers: Record<string, unknown>[] } {
   return JSON.parse(JSON.stringify(raw)) as { offers: Record<string, unknown>[] };
 }
 
 describe("shared benefits catalog", () => {
-  it("has six approved offers with unique ids and complete translations", () => {
-    expect(catalog).toHaveLength(6);
+  it("has seven approved offers with unique ids and complete translations", () => {
+    expect(catalog).toHaveLength(7);
     expect(new Set(catalog.map((offer) => offer.id)).size).toBe(catalog.length);
     for (const offer of catalog) {
       for (const locale of ["he", "en", "ru"] as const) {
@@ -75,7 +75,7 @@ describe("shared benefits catalog", () => {
   it("orders the general catalog by category, then sortValue", () => {
     const active = activeBenefitOffers(catalog, TODAY);
     const categories = active.map((offer) => offer.category);
-    const expected = ["bank", "trading", "trading", "trading", "everyday", "cashflow"];
+    const expected = ["bank", "trading", "trading", "trading", "everyday", "everyday", "cashflow"];
     expect(categories).toEqual(expected);
     const trading = active.filter((offer) => offer.category === "trading");
     expect(trading.map((offer) => offer.sortValue)).toEqual([20, 30, 40]);
