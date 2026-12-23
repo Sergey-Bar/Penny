@@ -171,6 +171,22 @@ export {
 } from "./repositories/payees";
 export { getBaseCurrency, getCurrencyUsage, type CurrencyUsage } from "./repositories/currencies";
 export {
+  SHARED_CONFIG_FORMAT,
+  SHARED_CONFIG_LIMITS,
+  SHARED_CONFIG_VERSION,
+  applySharedConfigImport,
+  exportSharedConfig,
+  parseSharedConfig,
+  previewSharedConfigImport,
+  sharedConfigChecksum,
+  type SharedConfigCategory,
+  type SharedConfigChanges,
+  type SharedConfigImportResult,
+  type SharedConfigMode,
+  type SharedConfigRule,
+  type SharedConfigSnapshot,
+} from "./shared-config";
+export {
   AUDIT_ACTION_PREFIX,
   listWorkspaceAudit,
   type AuditEntry,

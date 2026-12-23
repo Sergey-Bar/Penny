@@ -73,9 +73,10 @@ new gates below are wired into `qa:all` so later slices cannot regress them.
 - What is still not closable from code in this repository: the external Stage 6 packs
   (penetration test, legal/privacy review, native Russian review, real devices, beta households,
   signing), the full legacy-to-PostgreSQL runtime retirement (tracked in `docs/v3/status.md`), and
-  the remaining long-run feature depth rows in plan §5.2 (e.g. mortgage multi-track UI, remote MCP
-  OAuth, family shared-config merge; investment lots, dividends, splits, FIRE Monte Carlo and the
-  Israeli tax packs already exist).
+  the remaining long-run feature depth rows in plan §5.2 (remote MCP OAuth/scopes, RSU and option
+  grant modeling, deeper vehicle/FIRE scenario UI). Shared config, audit history, the Exit bundle,
+  price alerts, mortgage multi-track, investment lots/dividends/splits, FIRE Monte Carlo and the
+  Israeli tax packs now exist.
 - Stage 6 evidence (penetration test, legal/privacy review, native Russian review, real devices,
   beta households, signing) is external and stays open in `docs/qa/evidence/external/index.json`;
   nothing here changes those statuses.
@@ -86,3 +87,8 @@ new gates below are wired into `qa:all` so later slices cannot regress them.
 - Alias pass: `/control`, `/recap`, `/pivot` and `/calendar` are redirects to their content-area
   tabs now (`/?view=today&tab=control`, `/overview?tab=recap`, `/reports?tab=pivot`,
   `/planned?tab=calendar`), with the tab views rendering the same components and headings.
+- Shared-config pass: categories, budgets and rules export as a checksummed
+  `penny-shared-config` snapshot; import previews the merge and applies it add-only or
+  prefer-import without deleting anything (`packages/db/src/shared-config.ts`, `/v3/settings/
+  shared-config`, `/api/v3/shared-config`), with PostgreSQL and route-role tests and en/he/ru/fr
+  copy.
