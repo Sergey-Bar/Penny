@@ -9,9 +9,6 @@ const WEBHOOK_EVENTS = [
 ] as const;
 export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number];
 
-const PRIVATE_HOST =
-  /^(localhost|127\.|10\.|192\.168\.|169\.254\.|0\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1\]?$|\[?fc|\[?fd|\[?fe80|metadata\.google\.internal)/i;
-
 /**
  * Outbound webhooks go only to a user-configured public HTTPS URL. Blocks credentials in the URL,
  * non-HTTPS schemes, loopback, private networks, link-local/metadata addresses and obvious internal
@@ -29,28 +26,25 @@ export function validateWebhookUrl(
   if (url.protocol !== "https:") return { ok: false, error: "Webhook URL must use HTTPS" };
   if (url.username || url.password)
     return { ok: false, error: "Webhook URL must not contain credentials" };
-  const host = url.hostname.toLowerCase();
-  if (!host || host === "localhost" || host.endsWith(".local") || host.endsWith(".internal"))
-    return { ok: false, error: "Webhook URL must be public" };
-  if (PRIVATE_HOST.test(host) || (/^\d+\.\d+\.\d+\.\d+$/.test(host) && isPrivateIpv4(host)))
-    return { ok: false, error: "Webhook URL must be public" };
-  if (host.startsWith("[")) {
-    const v6 = host.slice(1, -1);
-    if (v6 === "::1" || v6.startsWith("fc") || v6.startsWith("fd") || v6.startsWith("fe80"))
-      return { ok: false, error: "Webhook URL must be public" };
-  }
+  // URL parsing already turns every IPv4 spelling (hex, short, decimal) into four plain numbers.
+  const host = url.hostname.toLowerCase().replace(/\.$/, "");
+  const internal =
+    host === "localhost" ||
+    /\.(localhost|local|internal)$/.test(host) ||
+    // "::" covers loopback, unspecified and IPv4-mapped addresses.
+    /^\[(::|f[cd]|fe[89ab])/.test(host) ||
+    (/^\d+\.\d+\.\d+\.\d+$/.test(host) && isPrivateIpv4(host));
+  if (internal) return { ok: false, error: "Webhook URL must be public" };
   return { ok: true, url };
 }
 
 function isPrivateIpv4(host: string): boolean {
-  const parts = host.split(".").map(Number);
-  if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255))
-    return true;
-  const [a, b] = parts;
+  const [a, b] = host.split(".").map(Number);
   return (
     a === 0 ||
     a === 10 ||
     a === 127 ||
+    (a === 100 && b >= 64 && b <= 127) ||
     (a === 169 && b === 254) ||
     (a === 172 && b >= 16 && b <= 31) ||
     (a === 192 && b === 168) ||

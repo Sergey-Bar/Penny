@@ -5,6 +5,7 @@ import { getWorkspaceSetting, setWorkspaceSetting } from "@/server/db/queries/se
 import { listGoals, listPolicies } from "@/server/db/queries/plan";
 import { netWorthHistory } from "@/server/db/queries/assets";
 import { activeBudgetPeriod } from "@/server/lib/active-period";
+import { listTaxDividends, listTaxSales } from "@/server/tax/center";
 import { israelToday } from "@/lib/dates";
 import {
   REPORT_SECTIONS,
@@ -133,27 +134,25 @@ function pension(workspaceId: number): ReportTable {
 
 function tax(workspaceId: number, to: string): ReportTable {
   const year = to.slice(0, 4);
-  let rows: (string | number | null)[][] = [];
-  try {
-    const sales = getDb()
-      .prepare(
-        `SELECT COALESCE(SUM(gain), 0) AS gain, COUNT(*) AS count FROM tax_sales
-          WHERE workspace_id = ? AND substr(sale_date, 1, 4) = ?`,
-      )
-      .get(workspaceId, year) as { gain: number; count: number };
-    const dividends = getDb()
-      .prepare(
-        `SELECT COALESCE(SUM(amount), 0) AS amount FROM tax_dividends
-          WHERE workspace_id = ? AND substr(date, 1, 4) = ?`,
-      )
-      .get(workspaceId, year) as { amount: number };
-    rows = [
-      ["realized_gains", Math.round(Number(sales.gain) * 100) / 100],
-      ["dividends", Math.round(Number(dividends.amount) * 100) / 100],
-    ];
-  } catch {
-    rows = [];
-  }
+  const total = (values: number[]) => Math.round(values.reduce((a, b) => a + b, 0) * 100) / 100;
+  const rows = [
+    [
+      "realized_gains",
+      total(
+        listTaxSales(workspaceId)
+          .filter((sale) => sale.soldAt.startsWith(year))
+          .map((sale) => sale.gainIls),
+      ),
+    ],
+    [
+      "dividends",
+      total(
+        listTaxDividends(workspaceId)
+          .filter((dividend) => dividend.paidAt.startsWith(year))
+          .map((dividend) => dividend.grossIls),
+      ),
+    ],
+  ];
   return table("tax", "Tax", ["item", "amount"], rows);
 }
 

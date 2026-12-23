@@ -99,6 +99,66 @@ describe("external destinations", () => {
     ).toBe(1000);
   });
 
+  it("counts a payment once, and moves it when the recipient changes", () => {
+    const wallet = (name: string) => {
+      const assetId = Number(
+        db
+          .prepare(
+            "INSERT INTO assets (workspace_id, name, type, currency, manual_value) VALUES (?, ?, 'cash', 'ILS', 1000)",
+          )
+          .run(ws, name).lastInsertRowid,
+      );
+      const value = () =>
+        (
+          db.prepare("SELECT manual_value AS v FROM assets WHERE id = ?").get(assetId) as {
+            v: number;
+          }
+        ).v;
+      return {
+        value,
+        id: destinations.createTransferDestination(ws, { name, tracked: true, assetId }),
+      };
+    };
+    const first = wallet("First wallet");
+    const second = wallet("Second wallet");
+    const txnId = addTxn("Allowance", -300);
+    destinations.markTransactionDestination(ws, txnId, first.id);
+    destinations.markTransactionDestination(ws, txnId, first.id);
+    expect(first.value()).toBe(1300);
+    const moved = destinations.markTransactionDestination(ws, txnId, second.id);
+    expect([first.value(), second.value()]).toEqual([1000, 1300]);
+    destinations.undoTransactionDestination(ws, moved.undoToken);
+    expect([first.value(), second.value()]).toEqual([1300, 1000]);
+    destinations.markTransactionDestination(ws, txnId, null);
+    expect(first.value()).toBe(1000);
+    expect(() => destinations.undoTransactionDestination(ws, "missing")).toThrow("expired");
+    expect(() => destinations.markTransactionDestination(ws, 999_999, null)).toThrow("transaction");
+    expect(() => destinations.markTransactionDestination(ws, txnId, 999_999)).toThrow(
+      "destination",
+    );
+  });
+
+  it("edits, archives a used recipient and deletes an unused one", () => {
+    const id = destinations.createTransferDestination(ws, { name: "Gardener", kind: " " });
+    const get = () => destinations.listTransferDestinations(ws).find((d) => d.id === id);
+    expect(get()).toMatchObject({ kind: "person", tracked: false });
+    expect(
+      destinations.updateTransferDestination(ws, id, { name: "Garden", kind: "service" }),
+    ).toBe(true);
+    expect(() => destinations.updateTransferDestination(ws, id, { name: " " })).toThrow("required");
+    expect(() =>
+      destinations.updateTransferDestination(ws, id, { tracked: true, assetId: 999_999 }),
+    ).toThrow("Unknown asset");
+    expect(() => destinations.createTransferDestination(ws, { name: "" })).toThrow("required");
+    expect(destinations.updateTransferDestination(ws, 999_999, {})).toBe(false);
+    destinations.markTransactionDestination(ws, addTxn("Garden work", -90), id);
+    expect(destinations.deleteTransferDestination(ws, id)).toBe(true);
+    expect(get()).toMatchObject({ name: "Garden", archived: true });
+    const unused = destinations.createTransferDestination(ws, { name: "Unused" });
+    expect(destinations.deleteTransferDestination(ws, unused)).toBe(true);
+    expect(destinations.deleteTransferDestination(ws, unused)).toBe(false);
+  });
+
   it("keeps an untracked recipient as a single tagged expense", () => {
     const destId = destinations.createTransferDestination(ws, {
       name: "Contractor",

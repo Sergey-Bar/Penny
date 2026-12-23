@@ -256,6 +256,12 @@ interface UndoRow {
   tags: string[];
 }
 
+interface AssetEffect {
+  assetId: number;
+  before: number;
+  after: number;
+}
+
 /** Marks or unmarks a recipient explicitly (never automatic) and records an undo token. */
 export function markTransactionDestination(
   workspaceId: number,
@@ -271,16 +277,27 @@ export function markTransactionDestination(
   const planned = planMark(txn, destination);
   const db = getDb();
   const undoToken = randomUUID();
-  const assetEffect: { assetId: number; before: number; after: number } | null = (() => {
-    if (!destination?.tracked || destination.assetId == null) return null;
-    const asset = db
-      .prepare("SELECT manual_value AS value FROM assets WHERE id = ? AND workspace_id = ?")
-      .get(destination.assetId, workspaceId) as { value: number } | undefined;
-    if (!asset) return null;
-    const before = Number(asset.value) || 0;
-    const delta = -txn.chargedAmount;
-    return { assetId: destination.assetId, before, after: Math.max(0, before + delta) };
-  })();
+  // Marking the same recipient again changes nothing; moving or clearing a mark takes the amount
+  // back out of the asset it was added to.
+  const assetEffects: AssetEffect[] = [];
+  if (txn.destinationId !== destinationId) {
+    const previous = listTransferDestinations(workspaceId).find((d) => d.id === txn.destinationId);
+    const deltas = new Map<number, number>();
+    const add = (d: TransferDestination | null | undefined, delta: number) => {
+      if (d?.tracked && d.assetId != null)
+        deltas.set(d.assetId, (deltas.get(d.assetId) ?? 0) + delta);
+    };
+    if (txn.flowType === "transfer_external") add(previous, txn.chargedAmount);
+    add(destination, -txn.chargedAmount);
+    for (const [assetId, delta] of deltas) {
+      const asset = db
+        .prepare("SELECT manual_value AS value FROM assets WHERE id = ? AND workspace_id = ?")
+        .get(assetId, workspaceId) as { value: number } | undefined;
+      if (!asset) continue;
+      const before = Number(asset.value) || 0;
+      assetEffects.push({ assetId, before, after: Math.max(0, before + delta) });
+    }
+  }
   db.transaction(() => {
     db.prepare(
       `INSERT INTO reconcile_undo (token, workspace_id, before_json) VALUES (?, ?, ?)`,
@@ -298,7 +315,7 @@ export function markTransactionDestination(
             tags: txn.tags,
           } satisfies UndoRow,
         ],
-        assetEffect,
+        assetEffects,
       }),
     );
     db.prepare(
@@ -315,10 +332,10 @@ export function markTransactionDestination(
           "INSERT OR IGNORE INTO transaction_tags (workspace_id, transaction_id, tag) VALUES (?, ?, ?)",
         ).run(workspaceId, transactionId, planned.addTag);
     }
-    if (assetEffect)
+    for (const effect of assetEffects)
       db.prepare("UPDATE assets SET manual_value = ? WHERE id = ? AND workspace_id = ?").run(
-        assetEffect.after,
-        assetEffect.assetId,
+        effect.after,
+        effect.assetId,
         workspaceId,
       );
   })();
@@ -348,7 +365,7 @@ export function undoTransactionDestination(workspaceId: number, token: string): 
     const parsed = JSON.parse(entry.before_json) as {
       kind?: string;
       rows?: UndoRow[];
-      assetEffect?: { assetId: number; before: number; after: number } | null;
+      assetEffects?: AssetEffect[];
     };
     if (parsed.kind !== "destination" || !parsed.rows?.[0]) throw new Error("Unknown undo token");
     const row = parsed.rows[0];
@@ -364,10 +381,10 @@ export function undoTransactionDestination(workspaceId: number, token: string): 
       db.prepare(
         "INSERT OR IGNORE INTO transaction_tags (workspace_id, transaction_id, tag) VALUES (?, ?, ?)",
       ).run(workspaceId, row.id, tag);
-    if (parsed.assetEffect)
+    for (const effect of parsed.assetEffects ?? [])
       db.prepare("UPDATE assets SET manual_value = ? WHERE id = ? AND workspace_id = ?").run(
-        parsed.assetEffect.before,
-        parsed.assetEffect.assetId,
+        effect.before,
+        effect.assetId,
         workspaceId,
       );
     db.prepare("DELETE FROM reconcile_undo WHERE token = ?").run(token);

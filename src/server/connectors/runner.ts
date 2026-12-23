@@ -56,7 +56,7 @@ export function listLocalConnectors(): ConnectorManifest[] {
   return out.sort((a, b) => a.id.localeCompare(b.id));
 }
 
-export interface ConnectorContext {
+interface ConnectorContext {
   connectorId: string;
   permissions: string[];
   fetch: typeof fetch;

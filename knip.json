@@ -20,7 +20,6 @@
       "project": ["src/**/*.ts"]
     }
   },
-  "ignoreFiles": ["src/server/connectors/runner.ts"],
   "ignoreDependencies": [
     "tailwindcss",
     "tw-animate-css",

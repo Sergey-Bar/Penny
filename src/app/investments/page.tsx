@@ -34,16 +34,14 @@ export default async function Page() {
           <PortfolioAnalyticsCard />
         </div>
         <div className="mb-4 md:mb-6">
-          <PerformanceCard />
-        </div>
-        <div className="mb-4 md:mb-6 grid gap-4">
-          <WatchOnlyCard />
-          <ComparablesCard />
-        </div>
-        <div className="mb-4 md:mb-6">
           <VolatileHoldings />
         </div>
         <InvestmentsView />
+        <div className="mt-4 grid gap-4 md:mt-6">
+          <PerformanceCard />
+          <WatchOnlyCard />
+          <ComparablesCard />
+        </div>
         <div className="mt-4 md:mt-6">
           <FoldList>
             <EquityAlternativesCard />
