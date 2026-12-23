@@ -190,9 +190,37 @@ export interface AppImportRow {
 }
 
 const parseNumber = (value: string): number | null => {
-  const cleaned = value.replace(/[₪$€£,\s]/g, "").replace(/^\((.*)\)$/, "-$1");
-  const number = Number(cleaned);
-  return Number.isFinite(number) ? number : null;
+  let cleaned = value.trim().replace(/[₪$€£\s]/g, "");
+  let negative = false;
+  if (/^\(.*\)$/.test(cleaned)) {
+    negative = true;
+    cleaned = cleaned.slice(1, -1);
+  }
+  if (cleaned.startsWith("-")) {
+    negative = true;
+    cleaned = cleaned.slice(1);
+  } else if (cleaned.startsWith("+")) {
+    cleaned = cleaned.slice(1);
+  }
+  const lastComma = cleaned.lastIndexOf(",");
+  const lastDot = cleaned.lastIndexOf(".");
+  let normalized = cleaned;
+  if (lastComma >= 0 && lastDot >= 0) {
+    normalized =
+      lastComma > lastDot
+        ? cleaned.replace(/\./g, "").replace(",", ".")
+        : cleaned.replace(/,/g, "");
+  } else if (lastComma >= 0) {
+    const tail = cleaned.slice(lastComma + 1);
+    normalized =
+      cleaned.indexOf(",") === lastComma && /^\d{1,2}$/.test(tail)
+        ? cleaned.replace(",", ".")
+        : cleaned.replace(/,/g, "");
+  }
+  if (!normalized) return null;
+  const number = Number(normalized);
+  if (!Number.isFinite(number)) return null;
+  return negative ? -Math.abs(number) : number;
 };
 
 function normalizeDate(value: string, order: AppImportPreset["dateOrder"]): string | null {

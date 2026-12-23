@@ -25,4 +25,17 @@ describe("app import date normalization", () => {
     expect(read("2026/04/31", "actual").rows).toEqual([]);
     expect(read("2026-02-30T10:00:00Z", "actual").rows).toEqual([]);
   });
+
+  it("parses both decimal conventions and accounting negatives", () => {
+    const amount = (value: string) => {
+      const csv = `Date,Payee,Amount\n2026-01-05,Coffee,${value}`;
+      return readAppCsv(csv, appPreset("ynab")!).rows[0]?.amount;
+    };
+    expect(amount('"12,50"')).toBe(12.5);
+    expect(amount('"1,234.50"')).toBe(1234.5);
+    expect(amount('"1.234,56"')).toBe(1234.56);
+    expect(amount("(1,234.50)")).toBe(-1234.5);
+    expect(amount("-12.5")).toBe(-12.5);
+    expect(amount("x")).toBeUndefined();
+  });
 });
