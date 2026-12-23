@@ -121,6 +121,7 @@ export function portfolioAnalytics(holdings: AnalyticsHolding[]): PortfolioAnaly
     })
     .sort((a, b) => Math.abs(b.contributionIls) - Math.abs(a.contributionIls));
   const dayAmount = round2(movers.reduce((sum, mover) => sum + mover.contributionIls, 0));
+  const previousTotal = total - dayAmount;
   return {
     total,
     priced: pricedList.length,
@@ -140,7 +141,7 @@ export function portfolioAnalytics(holdings: AnalyticsHolding[]): PortfolioAnaly
     },
     dayChange: {
       amount: dayAmount,
-      pct: total > 0 ? round2((dayAmount / total) * 100) : 0,
+      pct: previousTotal > 0 ? round2((dayAmount / previousTotal) * 100) : 0,
       movers: movers.slice(0, 5),
     },
   };
