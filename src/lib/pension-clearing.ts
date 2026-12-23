@@ -221,8 +221,12 @@ export function splitCsvLine(line: string): string[] {
         i++;
       } else if (ch === '"') quoted = false;
       else cell += ch;
-    } else if (ch === '"') quoted = true;
-    else if (ch === ",") {
+    } else if (ch === '"') {
+      if (cell.trim() === "") {
+        cell = "";
+        quoted = true;
+      } else cell += ch;
+    } else if (ch === ",") {
       cells.push(cell);
       cell = "";
     } else cell += ch;
