@@ -19,6 +19,7 @@ import { israelToday } from "@/server/lib/date-utils";
 import { formatMoney, roundCents } from "@/lib/money";
 import type { PipLocale, PipMoney } from "@/lib/pip";
 import type { AssetsPayload } from "@/lib/types";
+import { categoryLabel } from "./labels";
 
 export interface PipFactPeriod {
   from: string;
@@ -154,10 +155,11 @@ export function spendingFact(
   category?: string,
   merchant?: string,
 ): SpendingFact {
-  const filter = category ? " AND (c.name LIKE ? OR p.name LIKE ?)" : "";
+  // The exact category and its subcategories: a partial match would count "Pet Food" as Food.
+  const filter = category ? " AND (c.name = ? OR p.name = ?)" : "";
   // v_spend_rows now carries the description; use the view for every spend total.
   const viewMerchantFilter = merchant ? " AND lower(t.description) LIKE ?" : "";
-  const filterParams = category ? [`%${category}%`, `%${category}%`] : [];
+  const filterParams = category ? [category, category] : [];
   const merchantParams = merchant ? [`%${merchant.toLowerCase()}%`] : [];
   const catRows = getDb()
     .prepare(
@@ -199,7 +201,7 @@ export function spendingFact(
       )
       .get(workspaceId, from, to, ...filterParams, ...merchantParams) as { n: number }
   ).n;
-  const scope = category ?? merchant ?? null;
+  const scope = category ? categoryLabel(category, locale) : (merchant ?? null);
   const spendTotal = (
     getDb()
       .prepare(
@@ -220,7 +222,7 @@ export function spendingFact(
     net: money((scope ? 0 : totals.income) - total, locale),
     transactionCount: count,
     categories: catRows.map((r) => ({
-      name: r.category_name,
+      name: categoryLabel(r.category_name, locale),
       amount: money(r.amount, locale),
       share: total > 0 ? r.amount / total : 0,
     })),
@@ -275,7 +277,7 @@ export function incomeFact(workspaceId: number, locale: PipLocale): IncomeFact {
     stability: Math.max(0, Math.min(1, 1 - cv)),
     largestSourceShare: total > 0 ? Math.max(...sourceRows.map((r) => r.amount / total)) : 0,
     sources: sourceRows.map((r) => ({
-      name: r.source_name,
+      name: categoryLabel(r.source_name, locale),
       amount: money(r.amount, locale),
       share: total > 0 ? r.amount / total : 0,
       count: r.count,
@@ -331,7 +333,7 @@ export function budgetFact(workspaceId: number, locale: PipLocale): BudgetFact {
         const used = spentBy.get(b.categoryId) ?? 0;
         return {
           categoryId: b.categoryId,
-          name: categories.get(b.categoryId) ?? `#${b.categoryId}`,
+          name: categoryLabel(categories.get(b.categoryId) ?? `#${b.categoryId}`, locale),
           budget: money(b.monthlyAmount, locale),
           spent: money(used, locale),
           remaining: money(b.monthlyAmount - used, locale),
@@ -574,7 +576,7 @@ export function feesFact(workspaceId: number, locale: PipLocale, wealth?: Assets
     last12Months: money(total, locale),
     monthlyAverage: money(total / 12, locale),
     feeTransactions: rows.map((r) => ({
-      name: r.category_name,
+      name: categoryLabel(r.category_name, locale),
       amount: money(r.amount, locale),
       count: r.count,
     })),
@@ -945,7 +947,7 @@ export function transactionSearchFact(
       description: r.description,
       amount: money(Math.abs(r.amount), locale),
       kind: r.kind,
-      category: r.category,
+      category: categoryLabel(r.category, locale),
       account: `••${r.account.slice(-4)}`,
     })),
   };
