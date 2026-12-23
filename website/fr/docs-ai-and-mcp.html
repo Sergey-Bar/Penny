@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
-<title>AI et MCP — Référence · Penny</title>
+<title>IA et MCP — Explications · Penny</title>
 <meta name="description" content="Fournisseurs et coût, consentement, ce que l'IA voit, importation à partir de texte, CLI et un serveur MCP qui lit par défaut et autorise les brouillons approuvés.">
-<meta property="og:title" content="AI et MCP — Référence · Penny">
+<meta property="og:title" content="IA et MCP — Explications · Penny">
 <meta property="og:description" content="Fournisseurs et coût, consentement, ce que l'IA voit, importation à partir de texte, CLI et un serveur MCP qui lit par défaut et autorise les brouillons approuvés.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/favicon.png" sizes="96x96">
@@ -29,10 +29,10 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: all your household money, on your computer">
 <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="AI et MCP — Référence · Penny">
+    <meta name="twitter:title" content="IA et MCP — Explications · Penny">
     <meta name="twitter:description" content="Fournisseurs et coût, consentement, ce que l'IA voit, importation à partir de texte, CLI et un serveur MCP qui lit par défaut et autorise les brouillons approuvés.">
     <meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg?v=2">
-    <meta name="twitter:image:alt" content="AI and MCP — Reference">
+    <meta name="twitter:image:alt" content="AI and MCP — Explanations">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"AI and MCP","description":"Providers and cost, consent, what the AI sees, importing from text, the CLI, and an MCP server that reads by default and allows approved drafts.","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-ai-and-mcp.html","dateModified":"2026-12-13","author":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"publisher":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knowledge center","item":"https://sergey-bar.github.io/Penny/en/docs.html"},{"@type":"ListItem","position":2,"name":"Automation and assistants","item":"https://sergey-bar.github.io/Penny/en/docs.html#automation"},{"@type":"ListItem","position":3,"name":"AI and MCP","item":"https://sergey-bar.github.io/Penny/en/docs-ai-and-mcp.html"}]},{"@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-ai-and-mcp.html","mainEntity":[{"@type":"Question","name":"Do I need AI to use Penny?","acceptedAnswer":{"@type":"Answer","text":"No. You can work without AI, using rules and the dictionary."}},{"@type":"Question","name":"What is sent to a cloud provider?","acceptedAnswer":{"@type":"Answer","text":"Only the data for that call, not the whole database or passwords."}},{"@type":"Question","name":"Can MCP change data?","acceptedAnswer":{"@type":"Answer","text":"Not by default: the tools only read. If you turn on MCP write, every change becomes a draft that waits for your approval in the Inbox; there is no delete and no money movement."}},{"@type":"Question","name":"Does MCP work while the app is locked?","acceptedAnswer":{"@type":"Answer","text":"Yes, with the local token, unless there are separate user accounts."}}]}]}</script>
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-ai-and-mcp.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-ai-and-mcp.html">
@@ -100,7 +100,7 @@
 <a href="docs.html">Centre de connaissances</a>
 <a href="docs.html#quick">Démarrage rapide</a>
 <a href="docs.html#guides">Guides</a>
-<a href="docs.html#reference" aria-current="page">Référence</a>
+<a href="docs.html#reference" aria-current="page">Explications</a>
 <a href="docs.html#answers">Réponses</a>
 <a href="docs.html#learn">Apprendre</a>
 <a href="docs.html#glossary">Glossaire</a>
@@ -212,9 +212,9 @@
         <h2>Fonctionnalités associées</h2>
       </div>
       <div class="feat-grid">
-        <a class="feat" href="feature-ai-mcp.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.800 4.700L17.500 10.500l-4.700 1.800L11 17l-1.800-4.700L4.500 10.500l4.700-1.800zM19 15v4M17 17h4"/></svg></div><h3>IA et MCP</h3><p>Choisissez votre fournisseur d'IA et comment il se connecte.</p></a>
-        <a class="feat" href="feature-telegram-bot.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"/></svg></div><h3>Bot de télégramme</h3><p>Un bot privé qui répond uniquement à votre propre chat.</p></a>
-        <a class="feat" href="feature-privacy-security.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Confidentialité et sécurité</h3><p>Vos données restent dans un seul fichier sur votre ordinateur.</p></a>
+        <a class="feat" href="feature-ai-mcp.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.800 4.700L17.500 10.500l-4.700 1.800L11 17l-1.800-4.700L4.500 10.500l4.700-1.800zM19 15v4M17 17h4"/></svg></div><h3>Assistant IA</h3><p>Renseignez-vous sur votre argent et obtenez une réponse.</p></a>
+        <a class="feat" href="feature-telegram-bot.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"/></svg></div><h3>Bot de télégramme</h3><p>Des mises à jour sur votre téléphone, depuis un bot privé qui ne répond qu'à vous.</p></a>
+        <a class="feat" href="feature-privacy-security.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Confidentialité et sécurité</h3><p>Vos données sont stockées sur votre ordinateur.</p></a>
       </div>
     </div>
   </section>

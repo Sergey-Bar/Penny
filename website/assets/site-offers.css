@@ -336,6 +336,7 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 :root.a11y-hc .ox-tiles li:first-child button { border: 2px solid var(--ink); }
 :root.a11y-hc .ox-tiles li:first-child * { color: #fff !important; }
 @media (max-width: 960px) { .ox-tiles li:is(:first-child, :last-child) { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .ox-tiles li:first-child button::after { content: none; } } /* on a phone the silver coin would cover the amount */
 @media (max-width: 420px) { .tab-hero .ox-tiles { gap: 10px; } }
 
 /* ---------- comparisons: refined tables, a sticky head row, a scroll hint on phones ---------- */

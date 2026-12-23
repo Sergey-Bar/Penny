@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>תוכנית יציאה מחובות — מחשבון · Penny</title>
-<meta name="description" content="איזה חוב לסגור קודם, ומתי אהיה חופשי? מחלק תקציב בין כל החובות, לפי מפולת (ריבית גבוהה) או כדור שלג (יתרה קטנה).">
+<meta name="description" content="איזה חוב לסגור קודם, ומתי הכול ייגמר? מחלק תקציב בין כל החובות, ומתחיל מהריבית הגבוהה (שיטת המפולת) או מהחוב הקטן (שיטת כדור השלג).">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js")})()</script>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -13,7 +13,7 @@
 <script src="../lang.js?v=3"></script>
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/calculators/debt.html">
 <meta property="og:title" content="תוכנית יציאה מחובות — מחשבון · Penny">
-<meta property="og:description" content="איזה חוב לסגור קודם, ומתי אהיה חופשי? מחלק תקציב בין כל החובות, לפי מפולת (ריבית גבוהה) או כדור שלג (יתרה קטנה).">
+<meta property="og:description" content="איזה חוב לסגור קודם, ומתי הכול ייגמר? מחלק תקציב בין כל החובות, ומתחיל מהריבית הגבוהה (שיטת המפולת) או מהחוב הקטן (שיטת כדור השלג).">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sergey-bar.github.io/Penny/calculators/debt.html">
 <meta property="og:site_name" content="Penny">
@@ -22,9 +22,9 @@
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-he.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="תוכנית יציאה מחובות — מחשבון · Penny">
-<meta name="twitter:description" content="איזה חוב לסגור קודם, ומתי אהיה חופשי? מחלק תקציב בין כל החובות, לפי מפולת (ריבית גבוהה) או כדור שלג (יתרה קטנה).">
+<meta name="twitter:description" content="איזה חוב לסגור קודם, ומתי הכול ייגמר? מחלק תקציב בין כל החובות, ומתחיל מהריבית הגבוהה (שיטת המפולת) או מהחוב הקטן (שיטת כדור השלג).">
 <meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-he.png?v=2">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"תוכנית יציאה מחובות","applicationCategory":"FinanceApplication","operatingSystem":"Any","url":"https://sergey-bar.github.io/Penny/calculators/debt.html","inLanguage":"he","description":"איזה חוב לסגור קודם, ומתי אהיה חופשי? מחלק תקציב בין כל החובות, לפי מפולת (ריבית גבוהה) או כדור שלג (יתרה קטנה).","offers":{"@type":"Offer","price":"0","priceCurrency":"ILS"},"isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"מחשבונים","item":"https://sergey-bar.github.io/Penny/calculators.html"},{"@type":"ListItem","position":2,"name":"חובות","item":"https://sergey-bar.github.io/Penny/calculators.html"},{"@type":"ListItem","position":3,"name":"תוכנית יציאה מחובות","item":"https://sergey-bar.github.io/Penny/calculators/debt.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"תוכנית יציאה מחובות","applicationCategory":"FinanceApplication","operatingSystem":"Any","url":"https://sergey-bar.github.io/Penny/calculators/debt.html","inLanguage":"he","description":"איזה חוב לסגור קודם, ומתי הכול ייגמר? מחלק תקציב בין כל החובות, ומתחיל מהריבית הגבוהה (שיטת המפולת) או מהחוב הקטן (שיטת כדור השלג).","offers":{"@type":"Offer","price":"0","priceCurrency":"ILS"},"isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"מחשבונים","item":"https://sergey-bar.github.io/Penny/calculators.html"},{"@type":"ListItem","position":2,"name":"חובות","item":"https://sergey-bar.github.io/Penny/calculators.html"},{"@type":"ListItem","position":3,"name":"תוכנית יציאה מחובות","item":"https://sergey-bar.github.io/Penny/calculators/debt.html"}]}]}</script>
 <link rel="stylesheet" href="../assets/site.bundle.css?v=170a3cd5">
 <style>
 .calc-wrap{max-width:52rem;margin:0 auto;padding:clamp(22px,3.5vw,40px) 1rem 4rem}
@@ -117,7 +117,7 @@
     <span aria-current="page">תוכנית יציאה מחובות</span>
   </nav>
   <h1>תוכנית יציאה מחובות</h1>
-  <p class="calc-lead">איזה חוב לסגור קודם, ומתי אהיה חופשי? מחלק תקציב בין כל החובות, לפי מפולת (ריבית גבוהה) או כדור שלג (יתרה קטנה).</p>
+  <p class="calc-lead">איזה חוב לסגור קודם, ומתי הכול ייגמר? מחלק תקציב בין כל החובות, ומתחיל מהריבית הגבוהה (שיטת המפולת) או מהחוב הקטן (שיטת כדור השלג).</p>
   <p class="calc-note">מחשבון מקומי. שום נתון לא נשלח לשום מקום, אין צורך בחשבון ואין העלאת קבצים. הערכה בלבד, לא ייעוץ פיננסי.</p>
   <form class="calc-form" data-site-calculator="debt" data-locale="he">
         <label class="calc-field" for="f-balance1"><span>חוב 1 — יתרה</span><input id="f-balance1" name="balance1" type="number" value="12000" step="500" inputmode="decimal" data-site-field><small>₪</small></label>
@@ -145,7 +145,7 @@
   <p class="calc-note">מקורות ותאריך בדיקה: <a href="../docs-budgets.html">תקציב</a> · <a href="../docs-transactions.html">תנועות</a> · 2026-12-13</p>
   
   <p><a class="btn btn-primary" href="../install.html">להתקין את Penny</a></p>
-  <aside class="calc-related" aria-label="מחשבונים קשורים"><h2>מחשבונים קשורים</h2><a href="./credit.html"><b>החזר אשראי</b><small>מתי ייגמר החוב באשראי או במינוס?</small></a><a href="./loan.html"><b>הלוואה</b><small>כמה באמת עולה ההלוואה הזאת?</small></a></aside>
+  <aside class="calc-related" aria-label="מחשבונים קשורים"><h2>מחשבונים קשורים</h2><a href="./credit.html"><b>סגירת חוב באשראי</b><small>מתי ייגמר החוב באשראי או במינוס?</small></a><a href="./loan.html"><b>הלוואה</b><small>כמה באמת עולה ההלוואה הזאת?</small></a></aside>
 </main>
 <footer>
   <div class="wrap">

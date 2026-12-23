@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
-<title>Accès à distance — Référence · Penny</title>
+<title>Accès à distance — Explications · Penny</title>
 <meta name="description" content="Tailscale Serve, un tunnel avec Cloudflare Access, un tunnel rapide pour le développement, l'identité, le verrouillage et le rollback.">
-<meta property="og:title" content="Accès à distance — Référence · Penny">
+<meta property="og:title" content="Accès à distance — Explications · Penny">
 <meta property="og:description" content="Tailscale Serve, un tunnel avec Cloudflare Access, un tunnel rapide pour le développement, l'identité, le verrouillage et le rollback.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/favicon.png" sizes="96x96">
@@ -29,10 +29,10 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: all your household money, on your computer">
 <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Accès à distance — Référence · Penny">
+    <meta name="twitter:title" content="Accès à distance — Explications · Penny">
     <meta name="twitter:description" content="Tailscale Serve, un tunnel avec Cloudflare Access, un tunnel rapide pour le développement, l'identité, le verrouillage et le rollback.">
     <meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg?v=2">
-    <meta name="twitter:image:alt" content="Remote access — Reference">
+    <meta name="twitter:image:alt" content="Remote access — Explanations">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Remote access","description":"Tailscale Serve, a tunnel with Cloudflare Access, a quick tunnel for development, identity, the lock and rollback.","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-remote-access.html","dateModified":"2026-12-13","author":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"publisher":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knowledge center","item":"https://sergey-bar.github.io/Penny/en/docs.html"},{"@type":"ListItem","position":2,"name":"Operations, privacy and troubleshooting","item":"https://sergey-bar.github.io/Penny/en/docs.html#operations"},{"@type":"ListItem","position":3,"name":"Remote access","item":"https://sergey-bar.github.io/Penny/en/docs-remote-access.html"}]},{"@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-remote-access.html","mainEntity":[{"@type":"Question","name":"Is remote access on by default?","acceptedAnswer":{"@type":"Answer","text":"No. It is off, and cannot be enabled without the lock."}},{"@type":"Question","name":"Can I use Tailscale Funnel?","acceptedAnswer":{"@type":"Answer","text":"No. Serve only; Funnel is refused."}},{"@type":"Question","name":"What if I lose access?","acceptedAnswer":{"@type":"Answer","text":"Disable the tunnel or run tailscale serve reset, and delete the config file."}},{"@type":"Question","name":"Does Cloudflare see the data?","acceptedAnswer":{"@type":"Answer","text":"It terminates TLS in transit and sees metadata and request content, not the database or key."}}]}]}</script>
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-remote-access.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-remote-access.html">
@@ -100,7 +100,7 @@
 <a href="docs.html">Centre de connaissances</a>
 <a href="docs.html#quick">Démarrage rapide</a>
 <a href="docs.html#guides">Guides</a>
-<a href="docs.html#reference" aria-current="page">Référence</a>
+<a href="docs.html#reference" aria-current="page">Explications</a>
 <a href="docs.html#answers">Réponses</a>
 <a href="docs.html#learn">Apprendre</a>
 <a href="docs.html#glossary">Glossaire</a>
@@ -196,9 +196,9 @@
         <h2>Fonctionnalités associées</h2>
       </div>
       <div class="feat-grid">
-        <a class="feat" href="feature-desktop-docker-phone.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3>Ordinateur de bureau, Docker et téléphone</h3><p>Sur votre ordinateur, votre serveur domestique et votre téléphone à la maison.</p></a>
-        <a class="feat" href="feature-privacy-security.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Confidentialité et sécurité</h3><p>Vos données restent dans un seul fichier sur votre ordinateur.</p></a>
-        <a class="feat" href="feature-telegram-bot.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"/></svg></div><h3>Bot de télégramme</h3><p>Un bot privé qui répond uniquement à votre propre chat.</p></a>
+        <a class="feat" href="feature-desktop-docker-phone.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3>Ordinateur, serveur domestique et téléphone</h3><p>Choisissez où l'application s'exécute.</p></a>
+        <a class="feat" href="feature-privacy-security.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Confidentialité et sécurité</h3><p>Vos données sont stockées sur votre ordinateur.</p></a>
+        <a class="feat" href="feature-telegram-bot.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"/></svg></div><h3>Bot de télégramme</h3><p>Des mises à jour sur votre téléphone, depuis un bot privé qui ne répond qu'à vous.</p></a>
       </div>
     </div>
   </section>

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
-<title>Emplacements et formats des données — Référence · Penny</title>
+<title>Emplacements et formats des données — Explications · Penny</title>
 <meta name="description" content="penny.db, clés de chiffrement, sauvegardes, importations, journaux, chemins par installation et formats d'entrée et de sortie.">
-<meta property="og:title" content="Emplacements et formats des données — Référence · Penny">
+<meta property="og:title" content="Emplacements et formats des données — Explications · Penny">
 <meta property="og:description" content="penny.db, clés de chiffrement, sauvegardes, importations, journaux, chemins par installation et formats d'entrée et de sortie.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/favicon.png" sizes="96x96">
@@ -29,10 +29,10 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: all your household money, on your computer">
 <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Emplacements et formats des données — Référence · Penny">
+    <meta name="twitter:title" content="Emplacements et formats des données — Explications · Penny">
     <meta name="twitter:description" content="penny.db, clés de chiffrement, sauvegardes, importations, journaux, chemins par installation et formats d'entrée et de sortie.">
     <meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg?v=2">
-    <meta name="twitter:image:alt" content="Data locations and formats — Reference">
+    <meta name="twitter:image:alt" content="Data locations and formats — Explanations">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Data locations and formats","description":"penny.db, encryption keys, backups, imports, logs, paths per install, and input and output formats.","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-data-locations-and-formats.html","dateModified":"2026-12-13","author":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"publisher":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knowledge center","item":"https://sergey-bar.github.io/Penny/en/docs.html"},{"@type":"ListItem","position":2,"name":"Operations, privacy and troubleshooting","item":"https://sergey-bar.github.io/Penny/en/docs.html#operations"},{"@type":"ListItem","position":3,"name":"Data locations and formats","item":"https://sergey-bar.github.io/Penny/en/docs-data-locations-and-formats.html"}]},{"@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-data-locations-and-formats.html","mainEntity":[{"@type":"Question","name":"Where is the database?","acceptedAnswer":{"@type":"Answer","text":"penny.db in the data folder; the path depends on the install."}},{"@type":"Question","name":"Can I move data/ by hand?","acceptedAnswer":{"@type":"Answer","text":"Yes, with the keys and permissions; an encrypted backup is safer."}},{"@type":"Question","name":"What is a .pennybak?","acceptedAnswer":{"@type":"Answer","text":"One encrypted backup with the database and the encryption key."}},{"@type":"Question","name":"Do the logs contain data?","acceptedAnswer":{"@type":"Answer","text":"Not the database, but possibly details; check before sharing."}}]}]}</script>
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/docs-data-locations-and-formats.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/docs-data-locations-and-formats.html">
@@ -100,7 +100,7 @@
 <a href="docs.html">Centre de connaissances</a>
 <a href="docs.html#quick">Démarrage rapide</a>
 <a href="docs.html#guides">Guides</a>
-<a href="docs.html#reference" aria-current="page">Référence</a>
+<a href="docs.html#reference" aria-current="page">Explications</a>
 <a href="docs.html#answers">Réponses</a>
 <a href="docs.html#learn">Apprendre</a>
 <a href="docs.html#glossary">Glossaire</a>
@@ -197,9 +197,9 @@
         <h2>Fonctionnalités associées</h2>
       </div>
       <div class="feat-grid">
-        <a class="feat" href="feature-privacy-security.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Confidentialité et sécurité</h3><p>Vos données restent dans un seul fichier sur votre ordinateur.</p></a>
-        <a class="feat" href="feature-desktop-docker-phone.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3>Ordinateur de bureau, Docker et téléphone</h3><p>Sur votre ordinateur, votre serveur domestique et votre téléphone à la maison.</p></a>
-        <a class="feat" href="feature-import-files.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.500l2.500 2.500 2.500-2.500"/></svg></div><h3>Fichiers et importation</h3><p>Tout ce qu'une banque ou votre ancienne application peut exporter entre en jeu.</p></a>
+        <a class="feat" href="feature-privacy-security.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Confidentialité et sécurité</h3><p>Vos données sont stockées sur votre ordinateur.</p></a>
+        <a class="feat" href="feature-desktop-docker-phone.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3>Ordinateur, serveur domestique et téléphone</h3><p>Choisissez où l'application s'exécute.</p></a>
+        <a class="feat" href="feature-import-files.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.500l2.500 2.500 2.500-2.500"/></svg></div><h3>Importer un fichier</h3><p>Effectuez des transactions depuis n'importe quelle banque ou depuis votre ancienne application.</p></a>
       </div>
     </div>
   </section>

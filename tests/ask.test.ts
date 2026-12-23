@@ -80,6 +80,21 @@ describe("parseQuestion", () => {
   });
 });
 
+describe("category match", () => {
+  it("takes the category of that name before one that only contains the word", () => {
+    const seeded = [
+      { id: 7, names: ["Food Delivery", "משלוחי אוכל"] },
+      { id: 8, names: ["Food", "מזון"] },
+    ];
+    const match = (q: string) => parseQuestion(q, today, seeded, []).categoryId;
+    expect(match("כמה הוצאתי על אוכל החודש")).toBe(8);
+    expect(match("How much did I spend on food")).toBe(8);
+    expect(match("How much did I spend on food delivery")).toBe(7);
+    expect(match("כמה הוצאתי על משלוחי אוכל החודש")).toBe(7);
+    expect(match("כמה הוצאתי על משלוחי החודש")).toBe(7);
+  });
+});
+
 describe("month start day", () => {
   // Months start on the 10th, and 6 Nov is still the October household month.
   const askShifted = (q: string) => parseQuestion(q, today, cats, descs, 10).period;

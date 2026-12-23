@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
-<title>Synchronisation bancaire et par carte — Capacité · Penny</title>
+<title>Connectez les banques et les cartes — Capacité · Penny</title>
 <meta name="description" content="Synchronisation automatique de 18 banques et sociétés de cartes israéliennes, chaque jour, avec des mots de passe cryptés sur votre propre ordinateur.">
-<meta property="og:title" content="Synchronisation bancaire et par carte — Capacité · Penny">
+<meta property="og:title" content="Connectez les banques et les cartes — Capacité · Penny">
 <meta property="og:description" content="Synchronisation automatique de 18 banques et sociétés de cartes israéliennes, chaque jour, avec des mots de passe cryptés sur votre propre ordinateur.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/favicon.png" sizes="96x96">
@@ -18,7 +18,7 @@
 <script src="../lang.js?v=2"></script>
 <link rel="preload" as="image" href="../demo/en/accounts.webp" imagesrcset="../demo/en/accounts.webp 1440w" imagesizes="(max-width: 760px) 100vw, 50vw" fetchpriority="high" media="(prefers-color-scheme: light)">
 <link rel="stylesheet" href="../assets/site.bundle.css?v=170a3cd5">
-<link rel="stylesheet" href="../assets/site.features.css?v=1991d47a">
+<link rel="stylesheet" href="../assets/site.features.css?v=19e24974">
 <meta property="og:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg?v=2">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/fr/feature-bank-sync.html">
 <meta property="og:type" content="website">
@@ -30,11 +30,11 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: all your household money, on your computer">
 <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Synchronisation bancaire et par carte — Capacité · Penny">
+    <meta name="twitter:title" content="Connectez les banques et les cartes — Capacité · Penny">
     <meta name="twitter:description" content="Synchronisation automatique de 18 banques et sociétés de cartes israéliennes, chaque jour, avec des mots de passe cryptés sur votre propre ordinateur.">
     <meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg?v=2">
-    <meta name="twitter:image:alt" content="Bank and card sync — Capability">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/feature-bank-sync.html","mainEntity":[{"@type":"Question","name":"Which banks and cards are supported?","acceptedAnswer":{"@type":"Answer","text":"Hapoalim, Leumi, Discount, Mizrahi Tefahot, First International, Mercantile, Otsar Hahayal, Union, Massad, Yahav, Pagi, One Zero, Beyahad Bishvilha and Behatsdaa, plus Isracard, Max, Cal and American Express cards."}},{"@type":"Question","name":"Can I read transactions from RiseUp?","acceptedAnswer":{"@type":"Answer","text":"Yes, with a Personal Access Token you create in RiseUp with the budget:read scope. Reading is read-only and the token lasts 30 days. This is not a partnership or endorsement by RiseUp."}},{"@type":"Question","name":"My bank isn't listed. What now?","acceptedAnswer":{"@type":"Answer","text":"Import its statement files: CSV, Excel, or a pasted table. How importing works."}},{"@type":"Question","name":"Is it safe to give the app my bank password?","acceptedAnswer":{"@type":"Answer","text":"The password is stored only on your computer, encrypted with AES-256-GCM, and is sent only to the bank's own site during a sync. There is no Penny server for it to pass through, and the code is open to inspect."}},{"@type":"Question","name":"How often are accounts updated?","acceptedAnswer":{"@type":"Answer","text":"Once a day on a schedule, and any time you ask for a manual sync. The computer has to be on."}},{"@type":"Question","name":"Does the bank ask for a code on every sync?","acceptedAnswer":{"@type":"Answer","text":"After the first verification a token is kept, so usually no new code is needed. If the token expires, the bank asks again."}},{"@type":"Question","name":"Can I sync without a password?","acceptedAnswer":{"@type":"Answer","text":"Yes, through an open-banking path when it is available and approved at the bank."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Features","item":"https://sergey-bar.github.io/Penny/en/features.html"},{"@type":"ListItem","position":2,"name":"Bank and card sync","item":"https://sergey-bar.github.io/Penny/en/feature-bank-sync.html"}]}]}</script>
+    <meta name="twitter:image:alt" content="Connect banks and cards — Capability">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/feature-bank-sync.html","mainEntity":[{"@type":"Question","name":"Which banks and cards are supported?","acceptedAnswer":{"@type":"Answer","text":"Hapoalim, Leumi, Discount, Mizrahi Tefahot, First International, Mercantile, Otsar Hahayal, Union, Massad, Yahav, Pagi, One Zero, Beyahad Bishvilha and Behatsdaa, plus Isracard, Max, Cal and American Express cards."}},{"@type":"Question","name":"Can I read transactions from RiseUp?","acceptedAnswer":{"@type":"Answer","text":"Yes, with a Personal Access Token you create in RiseUp with the budget:read scope. Reading is read-only and the token lasts 30 days. This is not a partnership or endorsement by RiseUp."}},{"@type":"Question","name":"My bank isn't listed. What now?","acceptedAnswer":{"@type":"Answer","text":"Import its statement files: CSV, Excel, or a pasted table. How importing works."}},{"@type":"Question","name":"Is it safe to give the app my bank password?","acceptedAnswer":{"@type":"Answer","text":"The password is stored only on your computer, encrypted with AES-256-GCM, and is sent only to the bank's own site during a sync. There is no Penny server for it to pass through, and the code is open to inspect."}},{"@type":"Question","name":"How often are accounts updated?","acceptedAnswer":{"@type":"Answer","text":"Once a day on a schedule, and any time you ask for a manual sync. The computer has to be on."}},{"@type":"Question","name":"Does the bank ask for a code on every sync?","acceptedAnswer":{"@type":"Answer","text":"After the first verification a token is kept, so usually no new code is needed. If the token expires, the bank asks again."}},{"@type":"Question","name":"Can I sync without a password?","acceptedAnswer":{"@type":"Answer","text":"Yes, through an open-banking path when it is available and approved at the bank."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Features","item":"https://sergey-bar.github.io/Penny/en/features.html"},{"@type":"ListItem","position":2,"name":"Connect banks and cards","item":"https://sergey-bar.github.io/Penny/en/feature-bank-sync.html"}]}]}</script>
 <link rel="alternate" hreflang="he" href="https://sergey-bar.github.io/Penny/feature-bank-sync.html">
 <link rel="alternate" hreflang="en" href="https://sergey-bar.github.io/Penny/en/feature-bank-sync.html">
 <link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/feature-bank-sync.html">
@@ -90,7 +90,7 @@
   <div class="page-head page-hero">
     <div class="wrap">
       <div class="hero-copy">
-      <nav class="crumbs" aria-label="Fil d'Ariane"><a href="features.html">Caractéristiques</a><span aria-hidden="true">/</span><span aria-current="page">Synchronisation bancaire et carte</span></nav>
+      <nav class="crumbs" aria-label="Fil d'Ariane"><a href="features.html">Caractéristiques</a><span aria-hidden="true">/</span><span aria-current="page">Connectez les banques et les cartes</span></nav>
       <h1>Chaque banque et carte de crédit, synchronisées automatiquement.</h1>
       <p class="lead">Penny se connecte pour vous aux sites Web de votre banque et de votre société de cartes, extrait les transactions et les soldes et les actualise chaque jour. Les mots de passe sont stockés cryptés sur votre ordinateur et ne transitent jamais par un serveur.</p>
       <div class="cta"><a class="btn btn-primary" href="install.html" data-download-open aria-haspopup="dialog" aria-controls="download-dialog">Télécharger</a></div>
@@ -201,9 +201,9 @@
         <h2>Fonctionnalités associées</h2>
       </div>
       <div class="feat-grid">
-        <a class="feat" href="feature-import-files.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.500l2.500 2.500 2.500-2.500"/></svg></div><h3>Fichiers et importation</h3><p>Tout ce qu'une banque ou votre ancienne application peut exporter entre en jeu.</p></a>
-        <a class="feat" href="feature-transactions-rules.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div><h3>Transactions et règles</h3><p>Chaque shekel dans une seule liste, trié comme vous l'avez enseigné.</p></a>
-        <a class="feat" href="feature-privacy-security.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Confidentialité et sécurité</h3><p>Vos données restent dans un seul fichier sur votre ordinateur.</p></a>
+        <a class="feat" href="feature-import-files.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.500l2.500 2.500 2.500-2.500"/></svg></div><h3>Importer un fichier</h3><p>Effectuez des transactions depuis n'importe quelle banque ou depuis votre ancienne application.</p></a>
+        <a class="feat" href="feature-transactions-rules.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div><h3>Transactions et catégories</h3><p>Voyez où est passé l’argent, sans trier à la main.</p></a>
+        <a class="feat" href="feature-privacy-security.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Confidentialité et sécurité</h3><p>Vos données sont stockées sur votre ordinateur.</p></a>
       </div>
       <div class="end-cta">
         <div>

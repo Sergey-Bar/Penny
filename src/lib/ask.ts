@@ -186,13 +186,32 @@ export function parseQuestion(
         .flatMap(variants),
     ),
   }));
-  for (const w of words) {
-    const hit = catForms.find((c) => variants(w).some((v) => v.length >= 3 && c.forms.has(v)));
-    if (hit) {
-      result.categoryId = hit.id;
-      break;
-    }
-  }
+  // A category's whole name comes before one that only shares a word with the question, and a longer name before a
+  // shorter one: "food delivery" is Food Delivery, "food" is Food.
+  const asked = q.split(" ");
+  const names = categories
+    // "אוכל" is what people call Food, whose Hebrew name is "מזון".
+    .flatMap((c) =>
+      [...c.names, ...(c.names.includes("Food") ? ["אוכל"] : [])].map((n) => ({
+        id: c.id,
+        parts: normalize(n).split(" "),
+      })),
+    )
+    .sort((a, b) => b.parts.length - a.parts.length);
+  const whole = names.find(({ parts: [first, ...rest] }) =>
+    asked.some(
+      (w, i) =>
+        first.length >= 3 &&
+        (rest.length > 0 || words.includes(w)) &&
+        variants(w).includes(first) &&
+        rest.every((part, k) => asked[i + 1 + k] === part),
+    ),
+  );
+  const partial = catForms.find((c) =>
+    words.some((w) => variants(w).some((v) => v.length >= 3 && c.forms.has(v))),
+  );
+  const category = whole ?? partial;
+  if (category) result.categoryId = category.id;
   if (result.categoryId == null) {
     const lower = descriptions.map((d) => d.toLowerCase());
     outer: for (const w of words) {
