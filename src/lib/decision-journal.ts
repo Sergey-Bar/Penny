@@ -1,3 +1,5 @@
+import { isISODate } from "./finance-period";
+
 export interface JournalEntry {
   id: string;
   title: string;
@@ -12,8 +14,7 @@ export interface JournalEntry {
 
 const text = (value: unknown, max: number): string =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
-const date = (value: unknown): string =>
-  typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : "";
+const date = (value: unknown): string => (isISODate(value) ? value : "");
 
 /** Journals are user-authored; malformed entries are dropped rather than half-rendered. */
 export function parseJournal(value: unknown): JournalEntry[] {

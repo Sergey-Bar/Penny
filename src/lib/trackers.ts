@@ -1,4 +1,6 @@
 /** Spending trackers: chosen categories over a date range, against a limit. */
+import { isISODate } from "./finance-period";
+
 export interface Tracker {
   id: string;
   name: string;
@@ -21,7 +23,7 @@ export interface TrackerRow {
 /** Keeps only well-formed trackers from stored data. */
 export function parseTrackers(raw: unknown): Tracker[] {
   if (!Array.isArray(raw)) return [];
-  const day = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const day = (v: unknown) => isISODate(v);
   return raw
     .filter(
       (t): t is Tracker =>
