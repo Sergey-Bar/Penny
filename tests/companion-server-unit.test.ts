@@ -78,6 +78,7 @@ describe("companion server helpers", () => {
     );
     expect(auth.decodeBase64Flexible("YWJj").toString()).toBe("abc");
     expect(auth.decodeBase64Flexible("YWJjZA").toString()).toBe("abcd");
+    expect(auth.decodeBase64Flexible("YWJjZA==").toString()).toBe("abcd");
     expect(() => auth.decodeBase64Flexible("not base64!!")).toThrow(/base64/i);
 
     const request = new Request("http://127.0.0.1/api/v3/companion/snapshot", {

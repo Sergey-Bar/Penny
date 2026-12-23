@@ -31,6 +31,18 @@ describe("launcher update state", () => {
         PENNY_LAUNCHER_TOKEN: "short",
       }),
     ).toBeNull();
+    expect(
+      await launcherUpdateState({
+        PENNY_LAUNCHER_CONTROL: "not a url",
+        PENNY_LAUNCHER_TOKEN: "t".repeat(32),
+      }),
+    ).toBeNull();
+    expect(
+      await launcherUpdateState({
+        PENNY_LAUNCHER_CONTROL: "http://user:pass@127.0.0.1:43111",
+        PENNY_LAUNCHER_TOKEN: "t".repeat(32),
+      }),
+    ).toBeNull();
   });
 
   it("normalizes a valid status response and sends the bearer token", async () => {
