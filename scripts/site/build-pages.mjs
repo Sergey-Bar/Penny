@@ -71,8 +71,8 @@ const USAGE = JSON.parse(fs.readFileSync(path.join(SITE, "assets/usage.json"), "
 const usageValue = (value, locale) =>
   value == null
     ? locale === "he-IL"
-      ? "בקרוב"
-      : "early access"
+      ? "אין נתונים עדיין"
+      : "no data yet"
     : new Intl.NumberFormat(locale).format(value);
 const usageAsOf = String(USAGE.generatedAt).slice(0, 10);
 const bakeUsage = (html, locale) => {

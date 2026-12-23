@@ -87,7 +87,7 @@ export const pivotTotals = (rows: PivotRow[], n: number) =>
 
 const csvCell = (value: string | number) => {
   const raw = String(value);
-  const text = /^\s*[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  const text = typeof value === "string" && /^\s*[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
   return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 };
 

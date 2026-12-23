@@ -2,7 +2,6 @@ import {
   createOfflineIndexedDbStorage,
   MemoryOfflineStorage,
   OfflineQueue,
-  type QueuedRequest,
 } from "@penny/offline-client";
 
 export const OFFLINE_QUEUE_EVENT = "penny:offline-queue-change";
@@ -10,51 +9,21 @@ export const OFFLINE_QUEUE_EVENT = "penny:offline-queue-change";
 let instance: OfflineQueue | null = null;
 let mode: "indexeddb" | "memory" = "indexeddb";
 
-function createStorage() {
-  const memory = new MemoryOfflineStorage();
+// The first read decides once: falling back later would hide the requests IndexedDB already holds.
+function createStorage(): ReturnType<typeof createOfflineIndexedDbStorage> {
   const idb = createOfflineIndexedDbStorage();
-  let useMemory = false;
-  const degrade = () => {
-    mode = "memory";
-    useMemory = true;
-  };
+  const chosen = idb.all().then(
+    () => idb,
+    () => {
+      mode = "memory";
+      return new MemoryOfflineStorage();
+    },
+  );
   return {
-    async all() {
-      if (useMemory) return memory.all();
-      try {
-        return await idb.all();
-      } catch {
-        degrade();
-        return memory.all();
-      }
-    },
-    async put(request: QueuedRequest) {
-      if (useMemory) return memory.put(request);
-      try {
-        return await idb.put(request);
-      } catch {
-        degrade();
-        return memory.put(request);
-      }
-    },
-    async delete(id: string) {
-      if (useMemory) return memory.delete(id);
-      try {
-        return await idb.delete(id);
-      } catch {
-        degrade();
-        return memory.delete(id);
-      }
-    },
-    async clear() {
-      if (useMemory) return memory.clear();
-      try {
-        return await idb.clear();
-      } catch {
-        degrade();
-        return memory.clear();
-      }
-    },
+    all: async () => (await chosen).all(),
+    put: async (request) => (await chosen).put(request),
+    delete: async (id) => (await chosen).delete(id),
+    clear: async () => (await chosen).clear(),
   };
 }
 

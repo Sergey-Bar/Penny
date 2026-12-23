@@ -55,4 +55,10 @@ it("neutralizes spreadsheet formulas in category names", () => {
     new Map(),
   );
   expect(pivotCsv(["2026-01"], rows)).toContain("'=CMD(),100,100,100");
+  const refund = buildPivot(
+    ["2026-01"],
+    [[{ categoryId: 1, name: "Food", color: "#a", amount: -100 }]],
+    new Map(),
+  );
+  expect(pivotCsv(["2026-01"], refund)).toContain("Food,-100,-100,-100");
 });
