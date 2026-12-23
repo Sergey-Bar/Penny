@@ -49,6 +49,11 @@ describe("clearing house parser", () => {
     expect(report.summary).toMatchObject({ clearingHouse: true, year: 2026 });
   });
 
+  it("rejects non-object JSON rows instead of throwing", () => {
+    expect(parseClearingHouseJson([null])).toContain("every product");
+    expect(parseClearingHouseJson({ products: [null, "x"] })).toContain("every product");
+  });
+
   it("reads JSON with camelCase keys and maps every clearing kind", () => {
     const report = parseClearingHouseJson({
       member: "Dana",

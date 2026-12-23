@@ -172,10 +172,16 @@ function fail(errors: string[]): string {
 /** Parse the clearing-house JSON: either an array of rows or `{ products: [...] }`. */
 export function parseClearingHouseJson(input: unknown): PensionReport | string {
   if (!input || typeof input !== "object") return "clearing house report: expected a JSON object";
-  if (Array.isArray(input)) return buildReport(input as Record<string, unknown>[], {});
+  if (Array.isArray(input)) {
+    if (input.some((row) => !row || typeof row !== "object" || Array.isArray(row)))
+      return "clearing house report: every product must be an object";
+    return buildReport(input as Record<string, unknown>[], {});
+  }
   const body = input as Record<string, unknown>;
   const rows = body.products ?? body.rows ?? body.policies;
   if (!Array.isArray(rows)) return "clearing house report: missing products";
+  if (rows.some((row) => !row || typeof row !== "object" || Array.isArray(row)))
+    return "clearing house report: every product must be an object";
   return buildReport(rows as Record<string, unknown>[], body);
 }
 
