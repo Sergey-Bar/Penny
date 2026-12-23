@@ -3391,10 +3391,10 @@
     ]
   },
   "api": {
-    "routeCount": 348,
+    "routeCount": 351,
     "methods": {
-      "GET": 246,
-      "POST": 173,
+      "GET": 247,
+      "POST": 175,
       "DELETE": 73,
       "PATCH": 37,
       "PUT": 29
@@ -5756,6 +5756,27 @@
         ]
       },
       {
+        "route": "/api/v3/shared-config",
+        "file": "src/app/api/v3/shared-config/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/v3/shared-config/apply",
+        "file": "src/app/api/v3/shared-config/apply/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "route": "/api/v3/shared-config/preview",
+        "file": "src/app/api/v3/shared-config/preview/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
         "route": "/api/v3/shares",
         "file": "src/app/api/v3/shares/route.ts",
         "methods": [
@@ -6049,7 +6070,7 @@
     ]
   },
   "pages": {
-    "pageCount": 140,
+    "pageCount": 141,
     "redirectCount": 17,
     "pages": [
       {
@@ -7146,6 +7167,14 @@
       {
         "route": "/v3/settings",
         "file": "src/app/v3/settings/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/settings/shared-config",
+        "file": "src/app/v3/settings/shared-config/page.tsx",
         "redirect": null,
         "redirects": [],
         "redirectOnly": false,

@@ -58,6 +58,7 @@ const NOT_A_HUB_ROW = [
   "/v3/data",
   "/v3/audit",
   "/v3/settings",
+  "/v3/settings/shared-config",
   "/v3/business",
   "/v3/tax",
   "/v3/import",
