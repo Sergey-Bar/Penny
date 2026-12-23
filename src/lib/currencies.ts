@@ -41,8 +41,8 @@ const THREE_DECIMALS = new Set(["BHD", "IQD", "JOD", "KWD", "LYD", "OMR", "TND"]
 const CRYPTO: CurrencyInfo[] = [
   { code: "BTC", name: "Bitcoin", symbol: "₿", decimals: 8, kind: "crypto" },
   { code: "ETH", name: "Ether", symbol: "Ξ", decimals: 8, kind: "crypto" },
-  { code: "USDT", name: "Tether", symbol: "₮", decimals: 2, kind: "crypto" },
-  { code: "USDC", name: "USD Coin", symbol: "$", decimals: 2, kind: "crypto" },
+  { code: "USDT", name: "Tether", symbol: "₮", decimals: 6, kind: "crypto" },
+  { code: "USDC", name: "USD Coin", symbol: "$", decimals: 6, kind: "crypto" },
   { code: "SOL", name: "Solana", symbol: "◎", decimals: 8, kind: "crypto" },
   { code: "XRP", name: "XRP", symbol: "XRP", decimals: 6, kind: "crypto" },
 ];

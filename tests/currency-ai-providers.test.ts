@@ -35,6 +35,8 @@ describe("currencies", () => {
     expect(currencyDecimals("KWD")).toBe(3);
     expect(currencyDecimals("USD")).toBe(2);
     expect(currencyDecimals("BTC")).toBe(8);
+    expect(currencyDecimals("USDT")).toBe(6);
+    expect(currencyDecimals("USDC")).toBe(6);
     expect(currencyInfo("usd")?.code).toBe("USD");
     expect(isKnownCurrency("ZZZ")).toBe(false);
   });
