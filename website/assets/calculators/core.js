@@ -1977,12 +1977,14 @@ define("src/lib/calculators", ["require", "exports", "src/lib/tools"], function 
         const r = Math.pow(1 + annualReturn, 1 / 12) - 1;
         const yearly = [];
         let balance = initial;
-        for (let m = 1; m <= Math.round(years * 12); m++) {
+        // 100-year cap: a typed 1e9 years would otherwise loop billions of times and freeze the page.
+        const months = Number.isFinite(years) ? Math.min(1200, Math.max(0, Math.round(years * 12))) : 0;
+        for (let m = 1; m <= months; m++) {
             balance = balance * (1 + r) + monthly;
             if (m % 12 === 0)
                 yearly.push({ year: m / 12, deposited: initial + monthly * m, balance });
         }
-        const deposited = initial + monthly * Math.round(years * 12);
+        const deposited = initial + monthly * months;
         return { balance, deposited, earned: balance - deposited, yearly };
     }
     /**

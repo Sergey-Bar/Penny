@@ -13,7 +13,7 @@ export function payment(amount, annualPct, years) {
 
 export function growth(initial, monthly, years, annualPct) {
   const r = monthlyRate(annualPct);
-  const months = Math.max(0, Math.round(years * 12));
+  const months = Number.isFinite(years) ? Math.min(1200, Math.max(0, Math.round(years * 12))) : 0;
   let balance = initial;
   for (let m = 0; m < months; m++) balance = balance * (1 + r) + monthly;
   const deposited = initial + monthly * months;
@@ -108,7 +108,7 @@ function remainingMortgage(amount, annualPct, years, afterYears) {
   const pay = payment(amount, annualPct, years);
   const r = annualPct / 100 / 12;
   let balance = amount;
-  const n = Math.min(Math.round(years * 12), Math.round(afterYears * 12));
+  const n = Math.max(0, Math.min(1200, Math.round(years * 12), Math.round(afterYears * 12)));
   for (let m = 0; m < n; m++) balance = balance * (1 + r) - pay;
   return Math.max(0, balance);
 }
@@ -268,7 +268,9 @@ export function compute(id, v, lang = "he") {
       return { primary: "balance", rows: g };
     }
     case "fees": {
-      const months = Math.max(0, Math.round(v.years * 12));
+      const months = Number.isFinite(v.years)
+        ? Math.min(1200, Math.max(0, Math.round(v.years * 12)))
+        : 0;
       const r = monthlyRate(v.ret);
       const withF = { balance: v.balance };
       const noF = { balance: v.balance };

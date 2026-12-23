@@ -110,7 +110,10 @@
         var f = def.fields[i];
         var el = form.querySelector("[name='" + f.id + "']");
         var v = el ? Number(el.value) : f.defaultValue;
-        out[f.id] = Number.isFinite(v) ? v : f.defaultValue;
+        if (!Number.isFinite(v)) v = f.defaultValue;
+        if (typeof f.min === "number") v = Math.max(f.min, v);
+        if (typeof f.max === "number") v = Math.min(f.max, v);
+        out[f.id] = v;
       }
       return out;
     }
