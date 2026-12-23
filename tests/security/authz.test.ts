@@ -75,7 +75,7 @@ async function call(
   );
 }
 
-const ROLE_COOKIE: Record<Exclude<RouteRole, "device">, keyof Cookies> = {
+const ROLE_COOKIE: Record<Exclude<RouteRole, "device" | "companion">, keyof Cookies> = {
   anon: "anon",
   viewer: "viewer",
   editor: "editor",
@@ -94,9 +94,13 @@ describe("authz matrix: manifest roles match the proxy for every route and metho
   for (const { apiPath, method, policy } of routes) {
     it(`${method} ${apiPath}`, async () => {
       const methodRoles = policy.roles[method] ?? [];
+      const companionOnly = methodRoles.length === 1 && methodRoles[0] === "companion";
       for (const role of ["anon", "viewer", "editor", "admin"] as const) {
         const res = await call(apiPath, method, cookies[ROLE_COOKIE[role]]);
         expect(res.status, `${role} ${method} ${apiPath}`).toBeLessThan(500);
+        // Companion routes never accept a browser session; their signature/nonce/lock rules are
+        // covered by the companion route suite.
+        if (companionOnly) continue;
         // Public paths skip the session check for everyone; a device-token path bypasses cookies
         // entirely, so even an owner without the bearer token is refused there.
         const allowed = methodRoles.includes("anon")

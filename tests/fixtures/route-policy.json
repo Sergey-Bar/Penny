@@ -5977,5 +5977,63 @@
     "workspaceScoped": true,
     "bodyLimitBytes": 1048576,
     "rateLimit": null
+  },
+  "/api/v3/companion/challenges": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "admin"
+      ]
+    },
+    "workspaceScoped": true,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/companion/pair": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "companion"
+      ]
+    },
+    "workspaceScoped": false,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": {
+      "limit": 10,
+      "windowMs": 60000
+    }
+  },
+  "/api/v3/companion/snapshot": {
+    "methods": [
+      "GET"
+    ],
+    "roles": {
+      "GET": [
+        "companion"
+      ]
+    },
+    "workspaceScoped": false,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": null
+  },
+  "/api/v3/companion/token": {
+    "methods": [
+      "POST"
+    ],
+    "roles": {
+      "POST": [
+        "companion"
+      ]
+    },
+    "workspaceScoped": false,
+    "bodyLimitBytes": 1048576,
+    "rateLimit": {
+      "limit": 30,
+      "windowMs": 60000
+    }
   }
 }

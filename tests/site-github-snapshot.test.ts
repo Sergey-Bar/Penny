@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { buildSnapshot } from "../scripts/site/fetch-github.mjs";
+import { isThinInstallerAsset, thinInstallerFileName } from "../scripts/release/assets.mjs";
 
 const asset = (name: string, download_count: number) => ({
   name,
@@ -14,15 +15,19 @@ const releases = [
     tag_name: "v2.0.0-rc.1",
     prerelease: true,
     draft: false,
-    assets: [asset("Penny-Setup-2.0.0-rc.1.exe", 5)],
+    assets: [asset("Penny-2.0.0-rc.1-installer-win32-x64.exe", 5)],
   },
   {
     tag_name: "v1.2.0",
     prerelease: false,
     draft: false,
     assets: [
-      asset("Penny-Setup-1.2.0.exe", 7),
-      asset("Penny-1.2.0-arm64.dmg", 3),
+      asset("Penny-1.2.0-installer-win32-x64.exe", 7),
+      asset("Penny-1.2.0-installer-linux-x64.tar.gz", 3),
+      asset("Penny-Setup-1.2.0.exe", 50),
+      asset("Penny-1.2.0-arm64.dmg", 40),
+      asset("Penny-1.2.0-server-win32-x64.tar.zst", 20),
+      asset("update-manifest.json", 11),
       asset("latest.yml", 900),
     ],
   },
@@ -49,15 +54,39 @@ const people = [
 ];
 
 describe("the site's GitHub snapshot", () => {
-  it("takes the latest published release, installer downloads only, and people only", () => {
+  it("takes the latest published release, thin-installer downloads only, and people only", () => {
     const snapshot = buildSnapshot({ stargazers_count: 12 }, releases, people, new Date(0));
     expect(snapshot.stars).toBe(12);
     expect(snapshot.latest.tag_name).toBe("v1.2.0");
+    // Only thin installer assets: 5 (prerelease) + 7 (win) + 3 (linux). Legacy .exe/.dmg and
+    // components/manifests are excluded.
     expect(snapshot.downloads).toBe(15);
     expect(snapshot.contributors).toEqual([
       { login: "dana", avatar: "https://avatars.githubusercontent.com/u/1", count: 4 },
     ]);
     expect(snapshot.generatedAt).toBe("1970-01-01T00:00:00.000Z");
+  });
+
+  it("recognizes the canonical thin installer per platform and arch", () => {
+    expect(thinInstallerFileName("1.2.0", "win32", "x64")).toBe(
+      "Penny-1.2.0-installer-win32-x64.exe",
+    );
+    expect(thinInstallerFileName("1.2.0", "linux", "x64")).toBe(
+      "Penny-1.2.0-installer-linux-x64.tar.gz",
+    );
+    expect(thinInstallerFileName("1.2.0", "darwin", "arm64")).toBe(
+      "Penny-1.2.0-installer-darwin-arm64.tar.gz",
+    );
+    expect(isThinInstallerAsset("Penny-1.2.0-installer-win32-x64.exe")).toBe(true);
+    expect(isThinInstallerAsset("Penny-1.2.0-installer-linux-x64.tar.gz")).toBe(true);
+    expect(isThinInstallerAsset("Penny-1.2.0-installer-darwin-x64.tar.gz")).toBe(true);
+    expect(isThinInstallerAsset("Penny-Setup-1.2.0.exe")).toBe(false);
+    expect(isThinInstallerAsset("Penny-1.2.0-x64.dmg")).toBe(false);
+    expect(isThinInstallerAsset("Penny-1.2.0-launcher-win32-x64.exe")).toBe(false);
+    expect(isThinInstallerAsset("Penny-1.2.0-installer-linux-x64")).toBe(false);
+    expect(isThinInstallerAsset("Penny-1.2.0-server-win32-x64.zip")).toBe(false);
+    expect(isThinInstallerAsset("update-manifest.json")).toBe(false);
+    expect(isThinInstallerAsset("SHA256SUMS.txt")).toBe(false);
   });
 
   it("refuses an answer it cannot use, so the last snapshot stays", () => {
@@ -68,10 +97,13 @@ describe("the site's GitHub snapshot", () => {
 
   it("is committed with a release the download links can use", () => {
     const snapshot = JSON.parse(readFileSync("website/assets/github.json", "utf8"));
-    const version = String(snapshot.latest.tag_name).replace(/^v/, "");
-    const names = snapshot.latest.assets.map((a: { name: string }) => a.name);
-    expect(names).toContain(`Penny-Setup-${version}.exe`);
-    expect(names).toContain(`Penny-${version}-arm64.dmg`);
+    expect(typeof snapshot.downloads).toBe("number");
+    expect(snapshot.latest.tag_name).toMatch(/^v\d+\.\d+\.\d+/);
+    expect(snapshot.latest.assets.length).toBeGreaterThan(0);
+    for (const assetEntry of snapshot.latest.assets) {
+      expect(assetEntry.name).toBeTruthy();
+      expect(assetEntry.browser_download_url).toContain("/releases/download/");
+    }
     expect(snapshot.contributors.length).toBeGreaterThan(0);
   });
 

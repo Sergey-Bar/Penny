@@ -37,7 +37,7 @@ const faq = {
           ],
           [
             "איך מתקינים ב-Mac?",
-            "macOS עדיין לא אומת על חומרה אמיתית. משתמשים ב-source או ב-Docker; קובץ ה-DMG מפורסם אבל אינו חתום ואינו נתמך עד שבדיקת Mac אמיתי תעבור.",
+            "macOS עדיין לא אומת על חומרה אמיתית. משתמשים ב-source או ב-Docker; קובץ המתקין הדק מפורסם אבל אינו חתום ואינו נתמך עד שבדיקת Mac אמיתי תעבור.",
           ],
           [
             "יש גרסה ללינוקס, לשרת ביתי או לנאס?",
@@ -45,7 +45,7 @@ const faq = {
           ],
           [
             "איך מעדכנים, והנתונים נשמרים?",
-            "ב-Windows העדכון יורד לבד ומבקש הפעלה מחדש. ב-macOS מעדכנים דרך source או Docker כמו בהתקנה. ב-Docker מריצים שוב את אותה פקודה. בכל המקרים הנתונים נשארים.",
+            "האפליקציה מתעדכנת לבד ומבקשת הפעלה מחדש ב-Windows, Linux ו-macOS. ב-Docker מריצים שוב את אותה פקודה. בכל המקרים הנתונים נשארים.",
           ],
           [
             "איפה הנתונים נשמרים במחשב?",
@@ -380,15 +380,15 @@ const faq = {
           ],
           [
             "How do I install on Mac?",
-            "macOS is not yet verified on real hardware. Use source or Docker; the published DMG is unsigned and unsupported until a real-Mac smoke passes.",
+            "macOS is not yet verified on real hardware. Use source or Docker; the thin installer is unsigned and unsupported until signing/notarization and a real-Mac smoke pass.",
           ],
           [
             "Is there a version for Linux, a home server or a NAS?",
-            'Yes, via Docker. One terminal command checks Docker is running, downloads the latest version and starts it at http://127.0.0.1:41234. Full commands are on the <a href="install.html">install page</a>.',
+            'Yes. On Linux desktop use the thin installer (tar.gz); for a home server or NAS use Docker. Full commands are on the <a href="install.html">install page</a>.',
           ],
           [
             "How do I update, and is my data kept?",
-            "On Windows the update downloads itself and asks to restart. On macOS you update through source or Docker as you installed. On Docker you rerun the same command. Your data stays in every case.",
+            "The desktop app updates itself and asks to restart on Windows, Linux and macOS. On Docker you rerun the same command. Your data stays in every case.",
           ],
           [
             "Where is my data stored?",
@@ -472,7 +472,7 @@ const faq = {
           ],
           [
             "Do I need to be technical?",
-            "No. On Windows and Mac, download and run the installer; no terminal is needed. Other systems have separate install instructions.",
+            "No. On Windows, Linux and macOS, download and run the thin installer; no terminal is needed.",
           ],
           [
             "How is it different from RiseUp and other money apps?",

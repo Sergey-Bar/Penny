@@ -6,20 +6,36 @@ const fs = require("node:fs");
 const net = require("node:net");
 const path = require("node:path");
 const { createEmbeddedPostgres, LOG_ROTATE_BYTES } = require("./embedded-postgres.cjs");
-const { downloadUpdate, shouldCheckForUpdates } = require("./update.cjs");
+const {
+  launcherControlConfig,
+  reportLauncherState,
+  readLauncherUpdateState,
+  requestLauncherUpdateCheck,
+  requestLauncherRestart,
+  shouldRequestLauncherUpdate,
+} = require("./launcher-control.cjs");
 const { isAppUrl, isSafeExternal } = require("./navigation.cjs");
 const { normalizeLocale, resolveLocale, translate, dirFor } = require("./i18n.cjs");
 const { chooseStablePort, writeSavedPort } = require("./port-store.cjs");
 
-// The data folder is named after the product.
+// The data folder is named after the product. The launcher passes explicit component paths through
+// PENNY_APP_ROOT / PENNY_SERVER_DIR / PENNY_POSTGRES_DIR / PENNY_DATA_DIR / PENNY_LAUNCHER_CONTROL;
+// an old full installer without them keeps the packaged Electron layout.
 app.setName("Penny");
 app.setPath("userData", path.join(app.getPath("appData"), "Penny"));
+const shellVersion = () => process.env.PENNY_DESKTOP_VERSION || app.getVersion();
+const launcherControl = launcherControlConfig(process.env);
+if (process.env.PENNY_DESKTOP_VERSION) {
+  try {
+    app.setVersion(process.env.PENNY_DESKTOP_VERSION);
+  } catch {
+    // Cosmetic only: shellVersion() still reports the component version.
+  }
+}
 
 let server = null;
 let win = null;
 let embedded = null;
-/** A downloaded, checksum-verified installer waiting to run. */
-let pendingUpdate = null;
 /** Cached UI locale; refreshed after the app loads from <html lang> and persisted in userData. */
 let locale = "en";
 let serverLogFile = null;
@@ -209,10 +225,12 @@ async function waitFor(url, ms = 60000, options = {}) {
 async function start() {
   locale = resolveLocale(app.getLocale(), savedLocale());
   rememberLocale(locale);
-  // Packaged: the server ships in resources/server. In development: the standalone build in the repo.
-  const serverDir = app.isPackaged
-    ? path.join(process.resourcesPath, "server")
-    : path.join(__dirname, "..", ".next", "standalone");
+  // The launcher passes the verified component paths; legacy packaged installs keep the old layout.
+  const serverDir =
+    process.env.PENNY_SERVER_DIR ||
+    (app.isPackaged
+      ? path.join(process.resourcesPath, "server")
+      : path.join(__dirname, "..", ".next", "standalone"));
   const entry = path.join(serverDir, "server.js");
   if (!fs.existsSync(entry)) {
     dialog.showErrorBox("Penny", translate(locale, "missingFiles", { entry }));
@@ -228,7 +246,7 @@ async function start() {
     // No config: the usage count is unavailable, which is the intended local-build behavior.
   }
   const usageUrl = process.env.PENNY_USAGE_STATS_URL || buildUsageUrl;
-  const dataDir = path.join(app.getPath("userData"), "data");
+  const dataDir = process.env.PENNY_DATA_DIR || path.join(app.getPath("userData"), "data");
   fs.mkdirSync(dataDir, { recursive: true });
   // Phone access (Settings > Privacy) listens on the network, on a fixed port so the phone URL stays the same.
   // Phone access only behind the app lock: a leftover flag without a lock never opens the network.
@@ -259,16 +277,25 @@ async function start() {
   const browser = findBrowser();
   const url = `http://127.0.0.1:${port}`;
   appUrl = url;
+  const iconPath = path.join(__dirname, "icon.png");
   win = new BrowserWindow({
     width: 1360,
     height: 900,
     minWidth: 380,
     show: false,
     title: "Penny",
+    icon: fs.existsSync(iconPath) ? iconPath : undefined,
     backgroundColor: "#f5f5fa",
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, sandbox: true },
   });
+  if (process.platform === "darwin" && app.dock && fs.existsSync(iconPath)) {
+    try {
+      app.dock.setIcon(iconPath);
+    } catch {
+      // Dock icon is cosmetic.
+    }
+  }
   // Links to other sites open in the user's browser, never inside the app.
   // The rules live in navigation.cjs. The loading page's buttons navigate to penny-action:.
   const appOrigin = new URL(url).origin;
@@ -303,6 +330,7 @@ async function start() {
   if (!databaseUrl) {
     const postgres = createEmbeddedPostgres({
       resourcesPath: app.isPackaged ? process.resourcesPath : __dirname,
+      ...(process.env.PENNY_POSTGRES_DIR ? { binDir: process.env.PENNY_POSTGRES_DIR } : {}),
       dataRoot: dataDir,
       logger: (message) => console.error("[postgres]", message),
     });
@@ -313,7 +341,7 @@ async function start() {
       // A copy before the server applies any migration. A failed copy is logged, not fatal: the
       // user's data is still in the cluster, and refusing to start would lock them out of it.
       try {
-        const dump = postgres.snapshot({ version: app.getVersion() });
+        const dump = postgres.snapshot({ version: shellVersion() });
         if (dump) console.error("[postgres] backup written", dump);
       } catch (error) {
         console.error("[postgres] backup failed:", error instanceof Error ? error.message : error);
@@ -396,7 +424,8 @@ async function start() {
     waitCancel = false;
     const result = await waitFor(`${url}/api/health/ready`, 600000, {
       cancelled: () => waitCancel,
-      onStage: (key, code) => updateLoading(key, code ? `${translate(locale, "waitingFor")} ${code}` : ""),
+      onStage: (key, code) =>
+        updateLoading(key, code ? `${translate(locale, "waitingFor")} ${code}` : ""),
     });
     if (result.ok) {
       ready = true;
@@ -407,7 +436,11 @@ async function start() {
       continue;
     }
     const detail = serverLogFile ? translate(locale, "detailsLog", { log: serverLogFile }) : "";
-    await showFailurePage(translate(locale, "timeoutTitle"), translate(locale, "timeoutBody"), detail);
+    await showFailurePage(
+      translate(locale, "timeoutTitle"),
+      translate(locale, "timeoutBody"),
+      detail,
+    );
     const choice = await new Promise((resolve) => {
       actionWaiter = resolve;
     });
@@ -422,11 +455,23 @@ async function start() {
   await showMigrationNotice(dataDir);
   await warnOnVersionMismatch(url);
   await win.loadURL(url);
+  if (launcherControl) {
+    const report = () => void reportShellState();
+    win.on("focus", report);
+    win.on("blur", report);
+    win.on("show", report);
+    win.on("hide", report);
+    report();
+    setInterval(report, 30_000).unref?.();
+  }
   // Keep the shell locale in step with the language chosen inside the app.
   win.webContents
     .executeJavaScript("document.documentElement.lang")
     .then((lang) => {
-      if (normalizeLocale(lang)) rememberLocale(lang);
+      if (normalizeLocale(lang)) {
+        rememberLocale(lang);
+        if (launcherControl) void reportShellState();
+      }
     })
     .catch(() => {});
 }
@@ -464,16 +509,15 @@ async function warnOnVersionMismatch(url) {
   try {
     const health = await fetch(`${url}/api/health`).then((r) => (r.ok ? r.json() : null));
     const serverVersion = typeof health?.version === "string" ? health.version : null;
-    if (serverVersion && serverVersion !== app.getVersion()) {
-      console.warn(
-        `[desktop] version mismatch: shell ${app.getVersion()}, server ${serverVersion}`,
-      );
+    const shell = shellVersion();
+    if (serverVersion && serverVersion !== shell) {
+      console.warn(`[desktop] version mismatch: shell ${shell}, server ${serverVersion}`);
       void dialog.showMessageBox(win, {
         type: "warning",
         title: "Penny",
         message: translate(locale, "versionMismatchTitle"),
         detail: translate(locale, "versionMismatchBody", {
-          shell: app.getVersion(),
+          shell,
           server: serverVersion,
         }),
         buttons: ["OK"],
@@ -484,62 +528,94 @@ async function warnOnVersionMismatch(url) {
   }
 }
 
-/** Runs the installer silently after this process exits; with `relaunch` it opens Penny again when done. */
-function runInstaller(relaunch) {
-  if (!pendingUpdate) return;
-  spawn(pendingUpdate.file, ["/S", ...(relaunch ? ["--force-run"] : [])], {
-    detached: true,
-    stdio: "ignore",
-  }).unref();
-  pendingUpdate = null;
+let appUrl = null;
+
+/** Shares the app's interactive/unlocked/update-setting state with the launcher. */
+async function reportShellState() {
+  if (!launcherControl || !win || win.isDestroyed()) return;
+  const visible = win.isVisible() && !win.isMinimized();
+  const focused = win.isFocused();
+  let unlocked = false;
+  let updateEnabled = false;
+  if (appUrl) {
+    try {
+      const response = await fetch(`${appUrl}/api/update`, {
+        signal: AbortSignal.timeout(3000),
+      });
+      if (response.ok) {
+        const body = await response.json().catch(() => null);
+        unlocked = true;
+        updateEnabled = body?.enabled !== false;
+      } else if (response.status === 401) {
+        unlocked = false;
+      }
+    } catch {
+      // The server may still be starting; the launcher treats this as not interactive.
+    }
+  }
+  await reportLauncherState(launcherControl, {
+    appUrl,
+    locale,
+    interactive: visible && focused,
+    unlocked,
+    updateEnabled,
+    version: shellVersion(),
+  });
 }
 
-/** Windows only: fetch a newer release in the background, then ask to restart (or install on quit). Off with PENNY_UPDATE_CHECK=0. */
-let appUrl = null;
-async function checkForUpdate() {
-  const gate = {
-    platform: process.platform,
-    packaged: app.isPackaged,
-    pending: Boolean(pendingUpdate),
-    envDisabled: process.env.PENNY_UPDATE_CHECK === "0",
-  };
-  // Only the platform/packaging/environment part is known before the setting is read.
-  if (!shouldCheckForUpdates({ ...gate, setting: { enabled: true } })) return;
+/**
+ * The launcher owns update checks and downloads. Electron only reports the gate state and shows the
+ * launcher's result; it never downloads or runs an installer itself.
+ */
+async function pollLauncherUpdate() {
+  if (!launcherControl) return;
   try {
-    // The Settings > Privacy switch lives in the app's database. A locked app (401) cannot read
-    // it: treat that as "try later" (not "updates are disabled") and recheck after unlock.
+    const state = await readLauncherUpdateState(launcherControl);
+    if (!state || !win || win.isDestroyed()) return;
+    if (state.restartRequired && state.version) {
+      const { response: choice } = await dialog.showMessageBox(win, {
+        type: "info",
+        buttons: [translate(locale, "updateNow"), translate(locale, "updateLater")],
+        defaultId: 0,
+        cancelId: 1,
+        message: translate(locale, "updateReadyTitle", { version: state.version }),
+        detail: translate(locale, "updateReadyDetail"),
+      });
+      if (choice === 0) {
+        app.isQuitting = true;
+        await requestLauncherRestart(launcherControl);
+        app.quit();
+      }
+    }
+  } catch (err) {
+    console.error("[update]", err && err.message);
+  }
+}
+
+async function checkForUpdate() {
+  if (!launcherControl) return;
+  try {
     let response = null;
     try {
       if (appUrl) response = await fetch(`${appUrl}/api/update`);
     } catch {
       response = null;
     }
-    if (response && response.status === 401) {
-      setTimeout(() => void checkForUpdate(), 15 * 60 * 1000).unref?.();
-      return;
-    }
+    if (response && response.status === 401) return;
     const setting = response && response.ok ? await response.json() : null;
-    if (!shouldCheckForUpdates({ ...gate, setting })) return;
-    const found = await downloadUpdate({
-      repo: process.env.PENNY_UPDATE_REPO || "Sergey-Bar/Penny",
-      current: app.getVersion(),
-      dir: path.join(app.getPath("temp"), "penny-update"),
-      log: (m) => console.error(m),
-    });
-    if (!found || !win) return;
-    pendingUpdate = found;
-    const { response: choice } = await dialog.showMessageBox(win, {
-      type: "info",
-      buttons: [translate(locale, "updateNow"), translate(locale, "updateLater")],
-      defaultId: 0,
-      cancelId: 1,
-      message: translate(locale, "updateReadyTitle", { version: found.version }),
-      detail: translate(locale, "updateReadyDetail"),
-    });
-    if (choice === 0) {
-      runInstaller(true);
-      app.quit();
-    }
+    const state = await readLauncherUpdateState(launcherControl);
+    if (
+      !shouldRequestLauncherUpdate({
+        platform: process.platform,
+        packaged: app.isPackaged || Boolean(process.env.PENNY_SERVER_DIR),
+        envDisabled: process.env.PENNY_UPDATE_CHECK === "0",
+        setting,
+        state,
+      })
+    )
+      return;
+    await requestLauncherUpdateCheck(launcherControl);
+    await pollLauncherUpdate();
   } catch (err) {
     console.error("[update]", err && err.message);
   }
@@ -547,8 +623,11 @@ async function checkForUpdate() {
 
 app.whenReady().then(async () => {
   await start();
-  setTimeout(() => void checkForUpdate(), 30_000).unref?.();
-  setInterval(() => void checkForUpdate(), 6 * 60 * 60 * 1000).unref?.();
+  if (launcherControl) {
+    setTimeout(() => void checkForUpdate(), 30_000).unref?.();
+    setInterval(() => void checkForUpdate(), 6 * 60 * 60 * 1000).unref?.();
+    setInterval(() => void pollLauncherUpdate(), 30_000).unref?.();
+  }
 });
 app.on("before-quit", () => {
   app.isQuitting = true;
@@ -561,6 +640,5 @@ app.on("before-quit", () => {
     }
     embedded = null;
   }
-  runInstaller(false);
 });
 app.on("window-all-closed", () => app.quit());

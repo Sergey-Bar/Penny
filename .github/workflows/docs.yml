@@ -58,7 +58,7 @@ jobs:
       # The generated pages (build-pages, the calculator pages, then build-offers) are committed. Rebuild them and
       # fail when they drift from scripts/site/content, so a source edit cannot ship a stale site.
       - name: Check generated pages are current
-        run: npm run site:build && python3 scripts/site/build-offers.py website && node scripts/site/translate-ru.mjs && npm run check:seo && npm run check:claims && npm run check:mcp-parity && npm run check:provider-contracts && npm run check:legal && npm run check:links && npm run check:site-weight && npm run check:ru && git diff --exit-code -- website
+        run: npm run site:build && python3 scripts/site/build-offers.py website && node scripts/site/translate-ru.mjs && node scripts/site/translate-fr.mjs && npm run check:seo && npm run check:claims && npm run check:mcp-parity && npm run check:provider-contracts && npm run check:legal && npm run check:links && npm run check:site-weight && npm run check:ru && npm run check:fr && npm run check:docs-parity && git diff --exit-code -- website
 
       # After the drift check, so the committed snapshot stays the fallback: a failed fetch ships that one.
       - name: Refresh the GitHub snapshot

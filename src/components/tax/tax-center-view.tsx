@@ -205,7 +205,7 @@ export function TaxCenterView() {
             {t("obligations.disclaimer")}
           </p>
         </section>
-      ) : tab === "overview" && !lots.length && !sales.length && !dividends.length ? (
+      ) : tab === "overview" && [lots, sales, dividends].every((rows) => !rows.length) ? (
         <EmptyState
           icon={<ReceiptText className="size-8 text-accent-c" />}
           title={t("emptyTitle")}

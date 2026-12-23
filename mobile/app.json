@@ -1,0 +1,78 @@
+{
+  "expo": {
+    "name": "Penny",
+    "slug": "penny-companion",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "scheme": "pennycompanion",
+    "newArchEnabled": true,
+    "updates": {
+      "enabled": false,
+      "checkAutomatically": "NEVER"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.penny.companion",
+      "buildNumber": "1",
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": false,
+          "NSAllowsLocalNetworking": false,
+          "NSExceptionDomains": {
+            "ts.net": {
+              "NSIncludesSubdomains": true,
+              "NSExceptionAllowsInsecureHTTPLoads": false,
+              "NSRequiresCertificateTransparency": true
+            }
+          }
+        },
+        "NSCameraUsageDescription": "Penny utilise la caméra uniquement pour lire le code QR d’appairage affiché sur votre ordinateur.",
+        "NSFaceIDUsageDescription": "Penny utilise Face ID pour verrouiller l’accès aux soldes sur ce téléphone.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "app.penny.companion",
+      "versionCode": 1,
+      "allowBackup": false,
+      "usesCleartextTraffic": false,
+      "permissions": ["android.permission.CAMERA", "android.permission.USE_BIOMETRIC"],
+      "blockedPermissions": [
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.READ_CONTACTS",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": false,
+            "enableProguardInReleaseBuilds": true
+          },
+          "ios": {
+            "deploymentTarget": "16.4"
+          }
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Penny utilise la caméra uniquement pour lire le code QR d’appairage."
+        }
+      ],
+      "expo-secure-store",
+      "expo-local-authentication",
+      "expo-screen-capture"
+    ],
+    "extra": {
+      "privacyPolicyUrl": "https://sergey-bar.github.io/Penny/privacy.html",
+      "telemetry": false,
+      "analytics": false,
+      "otaUpdates": false
+    }
+  }
+}

@@ -114,7 +114,8 @@ function remainingMortgage(amount, annualPct, years, afterYears) {
 }
 
 export function compute(id, v, lang = "he") {
-  const he = lang !== "en";
+  const locale = ["he", "en", "ru", "fr"].includes(lang) ? lang : "he";
+  const he = locale === "he";
   switch (id) {
     case "budget":
       return {
@@ -160,29 +161,29 @@ export function compute(id, v, lang = "he") {
       const rows = [];
       if (v.income < 12_000)
         rows.push([
-          he ? "מענק עבודה" : "Work grant",
+          locale === "fr" ? "Prime de travail" : he ? "מענק עבודה" : "Work grant",
           he
             ? "בדקו זכאות לפי הכנסה ומצב משפחתי."
             : "Check eligibility by income and family status.",
         ]);
       if (v.children > 0)
         rows.push([
-          he ? "חיסכון לילדים" : "Child savings",
-          he ? "בדקו את החשבון וחברו את ההפקדה." : "Check the account and the matching deposit.",
+          locale === "fr" ? "Épargne enfants" : he ? "חיסכון לילדים" : "Child savings",
+          locale === "fr" ? "Vérifiez le compte et le dépôt correspondant." : he ? "בדקו את החשבון וחברו את ההפקדה." : "Check the account and the matching deposit.",
         ]);
       if (v.reserve > 0)
         rows.push([
-          he ? "תשלום מילואים" : "Reserve pay",
-          he ? "הגישו דיווח ימי מילואים למעסיק." : "Report the reserve days to the employer.",
+          locale === "fr" ? "Indemnité de réserve" : he ? "תשלום מילואים" : "Reserve pay",
+          locale === "fr" ? "Déclarez les jours de réserve à l’employeur." : he ? "הגישו דיווח ימי מילואים למעסיק." : "Report the reserve days to the employer.",
         ]);
       if (v.rent > 0)
         rows.push([
-          he ? "הנחת ארנונה" : "Arnona discount",
-          he ? "בדקו הנחות ברשות המקומית." : "Check discounts at the municipality.",
+          locale === "fr" ? "Remise d’arnona" : he ? "הנחת ארנונה" : "Arnona discount",
+          locale === "fr" ? "Vérifiez les remises auprès de la municipalité." : he ? "בדקו הנחות ברשות המקומית." : "Check discounts at the municipality.",
         ]);
       const first = rows[0] ?? [
-        he ? "אין זכות בולטת" : "No obvious right",
-        he ? "הזינו הכנסה, ילדים או מילואים." : "Enter income, children or reserve days.",
+        locale === "fr" ? "Aucun droit manifeste" : he ? "אין זכות בולטת" : "No obvious right",
+        locale === "fr" ? "Saisissez le revenu, les enfants ou les jours de réserve." : he ? "הזינו הכנסה, ילדים או מילואים." : "Enter income, children or reserve days.",
       ];
       return { primary: "right", rows: { right: first[0], action: first[1] } };
     }
@@ -303,7 +304,26 @@ export function compute(id, v, lang = "he") {
     }
     case "track": {
       const risk = Math.max(0, Math.min(2, Math.round(v.risk)));
-      const labels = he
+      const labels =
+        locale === "fr"
+          ? {
+              bonds: "Obligations",
+              general: "Général",
+              ageBased: "Selon l’âge",
+              stocks: "Actions",
+              sp500: "S&P 500",
+              self: "Gestion libre",
+            }
+          : locale === "ru"
+            ? {
+                bonds: "Облигации",
+                general: "Общий",
+                ageBased: "По возрасту",
+                stocks: "Акции",
+                sp500: "S&P 500",
+                self: "Самостоятельно",
+              }
+            : he
         ? {
             bonds: "אג״ח",
             general: "כללי",

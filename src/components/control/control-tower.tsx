@@ -61,6 +61,44 @@ interface SavedView {
 const PREFERENCE_KEY = "control-tower-views";
 const PAGE_SIZE = 100;
 
+/** The same calls against each backend, so the component never asks which one it talks to. */
+const SOURCES = {
+  legacy: {
+    transactions: getTransactions,
+    categories: getCategories,
+    accounts: async () => {
+      const today = todayInIsrael();
+      const known = await getOwners(`${Number(today.slice(0, 4)) - 1}${today.slice(4)}`, today);
+      return known.accounts.map((a) => ({
+        number: a.accountNumber,
+        label: a.label,
+        provider: a.provider,
+      }));
+    },
+    exclude: (id: number, excluded: boolean) => setTransactionExcluded(id, excluded),
+    categorize: (id: number, categoryId: number) => updateTransactionCategory(id, categoryId),
+    approve: approveTransactionCategory,
+    unapprove: unapproveTransaction,
+  },
+  v3: {
+    transactions: getV3Transactions,
+    categories: getV3Categories,
+    accounts: async () =>
+      (await getV3Today()).accounts.map((a) => ({
+        number: a.number,
+        label: a.label,
+        provider: "",
+      })),
+    exclude: setV3TransactionExcluded,
+    categorize: setV3TransactionCategory,
+    approve: (id: number) => setV3TransactionReviewed(id, true),
+    unapprove: (id: number) => setV3TransactionReviewed(id, false),
+  },
+};
+
+/** An empty field means no filter. */
+const filled = (value: string) => value || undefined;
+
 function todayInIsrael(): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Jerusalem",
@@ -123,14 +161,15 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
     return () => clearTimeout(id);
   }, [filters.search]);
 
+  const api = SOURCES[source];
   const query = {
-    from: filters.from || undefined,
-    to: filters.to || undefined,
-    search: search || undefined,
+    from: filled(filters.from),
+    to: filled(filters.to),
+    search: filled(search),
     kind: filters.kind === "all" ? undefined : filters.kind,
     category: filters.category ? Number(filters.category) : undefined,
-    owner: filters.owner || undefined,
-    account: filters.account || undefined,
+    owner: filled(filters.owner),
+    account: filled(filters.account),
     hidden: filters.hidden ? "1" : undefined,
     sort: "date",
     order: "desc" as const,
@@ -139,28 +178,18 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
   };
   const transactions = useQuery({
     queryKey: ["control-tower", source, query],
-    queryFn: () => (source === "v3" ? getV3Transactions(query) : getTransactions(query)),
+    queryFn: () => api.transactions(query),
     placeholderData: keepPreviousData,
   });
 
   const categories = useQuery({
     queryKey: ["categories", source],
-    queryFn: () => (source === "v3" ? getV3Categories() : getCategories()),
+    queryFn: () => api.categories(),
   });
+  const categoryList = categories.data ?? [];
   const accounts = useQuery({
     queryKey: ["control-tower-accounts", source],
-    queryFn: async () => {
-      if (source === "v3")
-        return (await getV3Today()).accounts.map((a) => ({ number: a.number, label: a.label }));
-      const today = todayInIsrael();
-      const known = await getOwners(`${Number(today.slice(0, 4)) - 1}${today.slice(4)}`, today);
-      return known.accounts.map((a) => ({
-        number: a.accountNumber,
-        label:
-          a.label?.trim() ||
-          `${translateProviderName(a.provider, a.provider, tBanks)} ${a.accountNumber}`,
-      }));
-    },
+    queryFn: api.accounts,
   });
   const { household } = useHousehold();
   const tPlanned = useTranslations("planned");
@@ -203,15 +232,8 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
     });
   };
 
+  const errorText = (error: unknown) => (error instanceof Error ? error.message : t("failed"));
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["control-tower"] });
-  const excludeOne = source === "v3" ? setV3TransactionExcluded : setTransactionExcluded;
-  const categoryOne = source === "v3" ? setV3TransactionCategory : updateTransactionCategory;
-  const approveOne =
-    source === "v3"
-      ? (id: number) => setV3TransactionReviewed(id, true)
-      : approveTransactionCategory;
-  const unapproveOne =
-    source === "v3" ? (id: number) => setV3TransactionReviewed(id, false) : unapproveTransaction;
 
   const refreshSavedViews = (next: SavedView[]) => {
     setViews(next);
@@ -230,47 +252,45 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
   };
 
   const bulk = async (action: "exclude" | "include" | "categorize" | "approve") => {
-    if (selectedRows.length === 0) return;
     try {
-      if (action === "exclude" || action === "include") {
-        const excluded = action === "exclude";
-        const previous = selectedRows.map((row) => ({ id: row.id, excluded: row.isExcluded }));
-        await Promise.all(selectedRows.map((row) => excludeOne(row.id, excluded)));
-        toast.success(`${selectedRows.length} ${t("updated")}`, {
-          action: {
-            label: t("undo"),
-            onClick: () => {
-              void Promise.all(previous.map((entry) => excludeOne(entry.id, entry.excluded))).then(
-                invalidate,
-              );
-            },
-          },
-        });
-      } else if (action === "approve") {
+      if (action === "approve") {
         const previous = selectedRows.filter((row) => row.needsReview).map((row) => row.id);
-        await Promise.all(selectedRows.map((row) => approveOne(row.id)));
+        await Promise.all(selectedRows.map((row) => api.approve(row.id)));
         toast.success(`${selectedRows.length} ${t("updated")}`, {
           action: {
             label: t("undo"),
             onClick: () => {
-              void Promise.all(previous.map((id) => unapproveOne(id))).then(invalidate);
+              void Promise.all(previous.map((id) => api.unapprove(id))).then(invalidate);
             },
           },
         });
-      } else {
-        if (!categoryToApply) return;
+      } else if (action === "categorize") {
         const categoryId = Number(categoryToApply);
         const previous = selectedRows.map((row) => ({ id: row.id, categoryId: row.categoryId }));
-        await Promise.all(selectedRows.map((row) => categoryOne(row.id, categoryId)));
+        await Promise.all(selectedRows.map((row) => api.categorize(row.id, categoryId)));
         toast.success(`${selectedRows.length} ${t("updated")}`, {
           action: {
             label: t("undo"),
             onClick: () => {
               void Promise.all(
                 previous.map((entry) =>
-                  entry.categoryId ? categoryOne(entry.id, entry.categoryId) : Promise.resolve(),
+                  entry.categoryId ? api.categorize(entry.id, entry.categoryId) : Promise.resolve(),
                 ),
               ).then(invalidate);
+            },
+          },
+        });
+      } else {
+        const excluded = action === "exclude";
+        const previous = selectedRows.map((row) => ({ id: row.id, excluded: row.isExcluded }));
+        await Promise.all(selectedRows.map((row) => api.exclude(row.id, excluded)));
+        toast.success(`${selectedRows.length} ${t("updated")}`, {
+          action: {
+            label: t("undo"),
+            onClick: () => {
+              void Promise.all(previous.map((entry) => api.exclude(entry.id, entry.excluded))).then(
+                invalidate,
+              );
             },
           },
         });
@@ -278,7 +298,7 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
       setSelected(new Set());
       void invalidate();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t("failed"));
+      toast.error(errorText(error));
     }
   };
 
@@ -377,7 +397,7 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
               all={t("allCategories")}
               value={filters.category}
               onChange={(category) => change({ category })}
-              options={(categories.data ?? []).map((category) => ({
+              options={categoryList.map((category) => ({
                 value: String(category.id),
                 label: translateCategoryName(category.name, tCat),
               }))}
@@ -399,7 +419,12 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
               all={t("allAccounts")}
               value={filters.account}
               onChange={(account) => change({ account })}
-              options={(accounts.data ?? []).map((a) => ({ value: a.number, label: a.label }))}
+              options={(accounts.data ?? []).map((a) => ({
+                value: a.number,
+                label:
+                  a.label?.trim() ||
+                  `${translateProviderName(a.provider, a.provider, tBanks)} ${a.number}`,
+              }))}
             />
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -452,7 +477,7 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
                 aria-label={t("categorize")}
               >
                 <option value="">{t("categorize")}</option>
-                {(categories.data ?? []).map((category) => (
+                {categoryList.map((category) => (
                   <option key={category.id} value={category.id}>
                     {translateCategoryName(category.name, tCat)}
                   </option>
@@ -482,9 +507,7 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
         </div>
 
         {transactions.isError ? (
-          <div className="p-6 text-sm text-destructive">
-            {transactions.error instanceof Error ? transactions.error.message : t("failed")}
-          </div>
+          <div className="p-6 text-sm text-destructive">{errorText(transactions.error)}</div>
         ) : transactions.isLoading ? (
           <div className="p-6 text-sm text-muted-foreground">{t("loading")}</div>
         ) : rows.length === 0 ? (

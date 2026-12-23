@@ -3,7 +3,7 @@
  * Technical and on-page SEO gate for the built website.
  *
  * Every indexable page needs a unique title and description, a canonical URL that
- * matches its own path, he/en hreflang and valid JSON-LD. The sitemap must contain
+ * matches its own path, he/en/ru/fr hreflang and valid JSON-LD. The sitemap must contain
  * every indexable page exactly once, with a lastmod, and the old flat calculator
  * URLs must not return. Run after `npm run site:build`.
  */
@@ -65,7 +65,8 @@ for (const file of htmlFiles(SITE)) {
   // Every hreflang must resolve to that language's version of this same page, not to another page's twin.
   const languageUrl = (language) => {
     let base = rel;
-    if (base.startsWith("en/") || base.startsWith("ru/")) base = base.slice(3);
+    if (base.startsWith("en/") || base.startsWith("ru/") || base.startsWith("fr/"))
+      base = base.slice(3);
     if (language !== "he") base = `${language}/${base}`;
     if (base === "index.html") return ORIGIN;
     if (base.endsWith("/index.html")) return ORIGIN + base.slice(0, -"index.html".length);
@@ -126,7 +127,7 @@ for (const [index, entry] of entries.entries()) {
 for (const page of indexed)
   if (!seenLocs.has(page.url)) errors.push(`${page.rel}: missing from sitemap`);
 for (const calculator of CALCULATORS)
-  for (const prefix of ["", "en/"]) {
+  for (const prefix of ["", "en/", "ru/", "fr/"]) {
     const loc = `${ORIGIN}${prefix}calculators/${calculator.slug}.html`;
     if (!seenLocs.has(loc)) errors.push(`${loc}: missing calculator page in sitemap`);
   }

@@ -45,7 +45,7 @@ function isStrLike(node) {
 function templateParts(node) {
   if (ts.isStringLiteral(node)) return { kind: "string", text: node.text };
   if (ts.isNoSubstitutionTemplateLiteral(node)) return { kind: "template", text: node.text };
-  // One marker per expression: head + marker + literal...
+  // We need a marker for each expression separately. Rebuild as head + marker + literal...
   let combined = node.head.text;
   node.templateSpans.forEach((span, index) => {
     combined += `[[[E${index}]]]${span.literal.text}`;

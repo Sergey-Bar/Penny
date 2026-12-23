@@ -36,7 +36,7 @@ const REQUIRED = [
   "whats-new",
   "roadmap",
 ];
-const LANGS = { he: "", en: "en/", ru: "ru/" };
+const LANGS = { he: "", en: "en/", ru: "ru/", fr: "fr/" };
 const problems = [];
 const read = (rel) => fs.readFileSync(path.join(SITE, rel), "utf8");
 
@@ -57,14 +57,14 @@ for (const slug of REQUIRED) {
     const og = html.match(/property="og:image" content="([^"]+)"/)?.[1] ?? "";
     if (!og.startsWith(ORIGIN) || !fs.existsSync(path.join(SITE, og.slice(ORIGIN.length))))
       problems.push(`${rel}: og:image is missing`);
-    for (const hreflang of ["he", "en", "ru", "x-default"])
+    for (const hreflang of ["he", "en", "ru", "fr", "x-default"])
       if (!html.includes(`hreflang="${hreflang}"`))
         problems.push(`${rel}: no hreflang=${hreflang}`);
     if (!html.includes(`"@type":"${"WebPage"}"`) && !html.includes('"@type":"CollectionPage"'))
       problems.push(`${rel}: no WebPage JSON-LD`);
     if (!html.includes('"dateModified"')) problems.push(`${rel}: no dateModified`);
     if (!/<time datetime="\d{4}-\d{2}-\d{2}">/.test(html)) problems.push(`${rel}: no visible date`);
-    if (!/(?:Version|גרסה|Версия):\s*(?:<bdi>)?[\d.]+/.test(html))
+    if (!/(?:Version|גרסה|Версия)\s*:\s*(?:<bdi[^>]*>)?\s*[\d.]+/.test(html))
       problems.push(`${rel}: no visible version`);
     if (!html.includes('href="trust.html"')) problems.push(`${rel}: no trust-center link`);
     const sitemap = read("sitemap.xml");
@@ -96,5 +96,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `check:legal: ${REQUIRED.length} pages in he/en/ru are indexable, canonical, dated, versioned, in the sitemap and linked from every footer.`,
+  `check:legal: ${REQUIRED.length} pages in he/en/ru/fr are indexable, canonical, dated, versioned, in the sitemap and linked from every footer.`,
 );
