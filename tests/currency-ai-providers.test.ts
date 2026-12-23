@@ -104,8 +104,18 @@ describe("AI providers", () => {
   it("marks local endpoints as no-consent and cloud endpoints as consent", () => {
     expect(requiresConsent("openai_compatible", "http://127.0.0.1:1234/v1")).toBe(false);
     expect(requiresConsent("openai_compatible", "http://localhost:8080/v1")).toBe(false);
+    expect(requiresConsent("openai_compatible", "http://[::1]:8080/v1")).toBe(false);
     expect(requiresConsent("ollama", "http://localhost:11434")).toBe(false);
     expect(requiresConsent("gemini", "https://generativelanguage.googleapis.com")).toBe(true);
+  });
+
+  it("does not treat a localhost substring in a remote URL as local", () => {
+    expect(requiresConsent("openai_compatible", "https://localhost.evil.com/v1")).toBe(true);
+    expect(requiresConsent("openai_compatible", "https://evil.com/v1?next=localhost")).toBe(true);
+    expect(requiresConsent("openai_compatible", "https://evil.com/127.0.0.1/v1")).toBe(true);
+    expect(requiresConsent("openai_compatible", "https://localhost@evil.com/v1")).toBe(true);
+    expect(requiresConsent("openai_compatible", "file://localhost/tmp/model")).toBe(true);
+    expect(requiresConsent("openai_compatible", "not a url")).toBe(true);
   });
 
   it("resolves a preset without ever returning the key", () => {
