@@ -118,7 +118,7 @@ export function HousingCockpit() {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <CardShell label={t("inputs")}>
-        <div className="grid gap-3 px-4 pb-4 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           {field("price", t("price"))}
           <div>
             <Label htmlFor="housing-kind">{t("purchaseKind")}</Label>
@@ -146,7 +146,7 @@ export function HousingCockpit() {
       </CardShell>
 
       <CardShell label={t("costs")}>
-        <dl className="grid grid-cols-2 gap-3 px-4 pb-4">
+        <dl className="grid grid-cols-2 gap-3">
           <div>
             <dt className="text-caption text-muted-foreground">{t("purchaseTax")}</dt>
             <dd className="tabular-nums">{money(tax.tax)}</dd>
@@ -164,11 +164,11 @@ export function HousingCockpit() {
             <dd className="tabular-nums">{money(cash.cashRequired)}</dd>
           </div>
         </dl>
-        <p className="px-4 pb-4 text-caption text-muted-foreground">{t("taxSource")}</p>
+        <p className="mt-4 text-caption text-muted-foreground">{t("taxSource")}</p>
       </CardShell>
 
       <CardShell label={t("mortgage")}>
-        <dl className="grid grid-cols-2 gap-3 px-4 pb-4">
+        <dl className="grid grid-cols-2 gap-3">
           <div>
             <dt className="text-caption text-muted-foreground">{t("loan")}</dt>
             <dd className="tabular-nums">{money(mortgage.loan)}</dd>
@@ -203,13 +203,13 @@ export function HousingCockpit() {
       </CardShell>
 
       <CardShell label={t("ownership")}>
-        <div className="grid gap-3 px-4 pb-2 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           {field("arnona", t("arnona"))}
           {field("vaad", t("vaad"))}
           {field("insurance", t("insurance"))}
           {field("maintenance", t("maintenance"))}
         </div>
-        <dl className="grid grid-cols-2 gap-3 px-4 pb-4">
+        <dl className="grid grid-cols-2 gap-3 mt-4">
           <div>
             <dt className="text-caption text-muted-foreground">{t("monthlyOwnership")}</dt>
             <dd className="tabular-nums">{money(own.totalMonthly)}</dd>
@@ -222,12 +222,12 @@ export function HousingCockpit() {
       </CardShell>
 
       <CardShell label={t("rental")} className="lg:col-span-2">
-        <div className="grid gap-3 px-4 pb-2 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-3">
           {field("rent", t("rent"))}
           {field("vacancy", t("vacancy"), "numeric")}
           {field("expenses", t("annualExpenses"))}
         </div>
-        <dl className="grid grid-cols-2 gap-3 px-4 pb-4 sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-3 mt-4 sm:grid-cols-4">
           <div>
             <dt className="text-caption text-muted-foreground">{t("grossYield")}</dt>
             <dd className="tabular-nums">{rental.grossYield}%</dd>

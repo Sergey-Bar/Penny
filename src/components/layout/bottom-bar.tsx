@@ -97,6 +97,7 @@ export function BottomBar() {
   const [q, setQ] = useState("");
   const [view, setView] = useState<"closed" | "list" | "chat">("closed");
   const [active, setActive] = useState(0);
+  const [tucked, setTucked] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [request, setRequest] = useState<{ id: number; text: string } | null>(null);
   const [pipBusy, setPipBusy] = useState(false);
@@ -252,6 +253,18 @@ export function BottomBar() {
     document.addEventListener("pointerdown", onPointer);
     return () => document.removeEventListener("pointerdown", onPointer);
   }, [view]);
+  // On phones it steps aside while the page is read downwards and comes back on the first scroll up.
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 8) return;
+      setTucked(y > last && y > 80);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   useEffect(() => {
     list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
   }, [current, panel]);
@@ -285,7 +298,12 @@ export function BottomBar() {
           e.preventDefault();
           close();
         }}
-        className="pointer-events-auto relative w-full max-w-3xl rounded-3xl bg-popover p-2 text-popover-foreground shadow-[0_12px_32px_-12px_rgb(0_0_0/28%)] ring-1 ring-foreground/10 transition-shadow focus-within:ring-foreground/25"
+        className={cn(
+          "pointer-events-auto relative w-full max-w-3xl rounded-3xl bg-popover p-2 text-popover-foreground shadow-[0_12px_32px_-12px_rgb(0_0_0/28%)] ring-1 ring-foreground/10 transition-[box-shadow,transform,opacity] duration-200 ease-out focus-within:ring-foreground/25 motion-reduce:transition-none",
+          tucked &&
+            view === "closed" &&
+            "max-md:not-focus-within:pointer-events-none max-md:not-focus-within:translate-y-4 max-md:not-focus-within:opacity-0",
+        )}
       >
         {panel !== "closed" && (
           <div className="absolute inset-x-0 bottom-full z-50 mb-2 flex max-h-[min(34rem,60dvh)] flex-col overflow-hidden rounded-3xl bg-popover shadow-xl ring-1 ring-foreground/10 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-150">

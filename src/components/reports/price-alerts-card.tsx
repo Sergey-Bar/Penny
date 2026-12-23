@@ -106,7 +106,7 @@ export function PriceAlertsCard() {
           <label className="text-xs text-muted-foreground">
             {t("symbol")}
             <Input
-              className="mt-1 w-24"
+              className="mt-1 h-11 w-24"
               value={symbol}
               onChange={(e) => setSymbol(e.target.value.toUpperCase())}
             />
@@ -126,7 +126,7 @@ export function PriceAlertsCard() {
           <label className="text-xs text-muted-foreground">
             {t("price")}
             <Input
-              className="mt-1 w-28"
+              className="mt-1 h-11 w-28"
               inputMode="decimal"
               value={price}
               onChange={(e) => setPrice(e.target.value)}

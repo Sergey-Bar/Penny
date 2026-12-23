@@ -8,12 +8,7 @@ import { viewerHiddenRows } from "@/server/lib/account-privacy";
 import { parseListQuery } from "@/server/lib/http/list";
 import { TRANSACTION_SORT_FIELDS } from "@/lib/transaction-sort";
 
-function parseKind(raw: string | null): TransactionKindFilter | undefined {
-  if (raw === "expense" || raw === "income" || raw === "all") {
-    return raw;
-  }
-  return undefined;
-}
+const KINDS: TransactionKindFilter[] = ["expense", "income", "transfer", "all"];
 
 /** A query value that must be a whole number; anything else is treated as "not provided" (never trusted as SQL). */
 function intParam(raw: string | null): number | undefined {
@@ -55,7 +50,7 @@ export const GET = handle("transactions", async (request: Request) => {
     order: list.order,
     limit: list.limit,
     offset: list.offset,
-    kind: parseKind(searchParams.get("kind")),
+    kind: KINDS.find((kind) => kind === searchParams.get("kind")),
     provider: searchParams.get("provider") ?? undefined,
     credentialIds: credentialIds.length > 0 ? credentialIds : undefined,
     needsReview: searchParams.get("needsReview") === "1",
