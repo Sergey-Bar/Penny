@@ -30,6 +30,7 @@ export interface TransactionDetail {
   syncRunId: number;
   kind: string;
   businessSharePct: number;
+  destinationId: number | null;
   needsReview: boolean;
   isExcluded: boolean;
   createdAt: string;
@@ -68,6 +69,7 @@ export interface TransactionDetailRow extends Record<string, unknown> {
   sync_run_id: string;
   kind: string;
   business_share_pct: number | null;
+  destination_id: string | null;
   needs_review: boolean;
   is_excluded: boolean;
   created_at: string;
@@ -90,7 +92,7 @@ export const TRANSACTION_ROW_SELECT = `
          t.installment_total, t.category_id::text AS category_id, t.category_source,
          t.category_origin, t.category_confidence::text AS category_confidence,
          t.ai_confidence, t.provider, t.credential_id::text AS credential_id,
-         t.sync_run_id::text AS sync_run_id, t.kind, t.business_share_pct, t.needs_review,
+         t.sync_run_id::text AS sync_run_id, t.kind, t.business_share_pct, t.destination_id::text AS destination_id, t.needs_review,
          t.is_excluded, t.created_at::text AS created_at, t.updated_at::text AS updated_at,
          t.owner, c.name AS category_name, c.color AS category_color, bc.label AS account_label,
          (SELECT jsonb_agg(jsonb_build_object('categoryId', a.category_id, 'amount', a.amount_cents / 100.0) ORDER BY a.position)
@@ -128,6 +130,7 @@ export function mapTransactionRow(row: TransactionDetailRow): TransactionDetail 
     syncRunId: Number(row.sync_run_id),
     kind: row.kind,
     businessSharePct: row.business_share_pct ?? 0,
+    destinationId: row.destination_id == null ? null : Number(row.destination_id),
     needsReview: row.needs_review === true,
     isExcluded: row.is_excluded === true,
     createdAt: row.created_at,
