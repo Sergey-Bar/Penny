@@ -18,6 +18,8 @@ interface RouteContext<TBody, TQuery, TParams> extends WorkspaceContext {
   db: SqlClient;
   client: SqlClient;
   body: TBody;
+  /** Raw JSON body text before validation (empty for GET and multipart requests). */
+  rawBody: string;
   query: TQuery;
   params: TParams;
   /** The same workspace context under a nested name for handlers that prefer it. */
@@ -36,6 +38,10 @@ export interface DefineRouteConfig<TBody, TQuery, TParams, TResult> {
   params?: ZodType<TParams>;
   /** Defaults to true for non-GET methods with a workspace. Set false for non-idempotent writes. */
   idempotent?: boolean;
+  /** Companion routes authenticate with an Ed25519 device signature and skip the cookie resolver. */
+  nativeCompanion?: boolean;
+  /** Refuse a larger raw JSON body before parsing it. */
+  maxBodyBytes?: number;
   /**
    * Set false for handlers that must run outside the workspace transaction (for example a full
    * pg_restore that replaces the schema). Idempotency wrapping is disabled as well.
@@ -175,14 +181,30 @@ export function defineRoute<
   return handle(scope, async (request, routeContext) => {
     const req = request instanceof Request ? request : new Request("http://localhost/", { method });
     const startedAt = Date.now();
-    const workspace = await resolveWorkspaceContext(req, {
-      workspace: workspaceMode,
-      roles:
-        config.roles ??
-        rolesForRoute(scope, method) ??
-        (mutating ? (["admin", "editor"] as const) : undefined),
-      allowDevice: config.allowDevice === true,
-    });
+    let workspace: WorkspaceContext;
+    if (config.nativeCompanion) {
+      const requestId = req.headers.get("x-request-id")?.trim() || crypto.randomUUID();
+      workspace = {
+        workspaceId: "",
+        role: "admin",
+        principal: {
+          type: "device",
+          id: "companion",
+          isAdmin: false,
+          scopes: ["companion:read"],
+        },
+        requestId,
+      };
+    } else {
+      workspace = await resolveWorkspaceContext(req, {
+        workspace: workspaceMode,
+        roles:
+          config.roles ??
+          rolesForRoute(scope, method) ??
+          (mutating ? (["admin", "editor"] as const) : undefined),
+        allowDevice: config.allowDevice === true,
+      });
+    }
     const requestId = workspace.requestId;
 
     let rawBody = "";
@@ -191,14 +213,21 @@ export function defineRoute<
     const multipart = /^multipart\/form-data/i.test(contentType);
     if (mutating && !multipart) {
       rawBody = await req.text().catch(() => "");
-      if (rawBody.trim()) {
-        try {
-          parsedBody = JSON.parse(rawBody);
-        } catch {
-          throw new ApiError("Invalid JSON", 400, "bad_json");
+      if (config.maxBodyBytes && Buffer.byteLength(rawBody, "utf8") > config.maxBodyBytes) {
+        throw new ApiError("Request body is too large", 413, "bad_request");
+      }
+      // Native companion routes check the app lock before parsing the body, so they parse it in
+      // their handler from rawBody.
+      if (!config.nativeCompanion) {
+        if (rawBody.trim()) {
+          try {
+            parsedBody = JSON.parse(rawBody);
+          } catch {
+            throw new ApiError("Invalid JSON", 400, "bad_json");
+          }
+        } else {
+          parsedBody = undefined;
         }
-      } else {
-        parsedBody = undefined;
       }
     }
     let body: TBody = (parsedBody ?? undefined) as TBody;
@@ -269,6 +298,7 @@ export function defineRoute<
         db: clientForHandler,
         client,
         body,
+        rawBody,
         query,
         params,
         ...workspace,

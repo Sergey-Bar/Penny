@@ -105,7 +105,7 @@ export async function getCompanionSnapshot(
   });
 
   const byKind = emptyAlertKinds();
-  byKind.price = Number(priceRow?.n ?? 0);
+  byKind.price = Number.parseInt(priceRow?.n ?? "0", 10) || 0;
   byKind.other = needsReview;
 
   let warning = 0;

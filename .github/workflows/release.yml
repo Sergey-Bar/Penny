@@ -313,12 +313,13 @@ jobs:
       - name: Build and sign the update manifest
         env:
           PENNY_UPDATE_SIGNING_KEY: ${{ secrets.PENNY_UPDATE_SIGNING_KEY }}
+          PENNY_DB_SCHEMA_MAX: ${{ vars.PENNY_DB_SCHEMA_MAX || '0' }}
         run: |
           set -euo pipefail
           test -n "$PENNY_UPDATE_SIGNING_KEY" || { echo "::error::Secret PENNY_UPDATE_SIGNING_KEY is not set"; exit 1; }
           v="${GITHUB_REF_NAME#v}"
           node scripts/release/manifest.mjs --build --dir out --version "$v" \
-            --min-launcher "1.0.0" --db-schema-max "${{ vars.PENNY_DB_SCHEMA_MAX || '0' }}"
+            --min-launcher "1.0.0" --db-schema-max "$PENNY_DB_SCHEMA_MAX"
           node scripts/release/manifest.mjs --verify --manifest out/update-manifest.json --dir out
       # Only the thin installer per platform is published; the old full installers and DMGs are gone.
       - name: Keep only the thin installers in the asset list
