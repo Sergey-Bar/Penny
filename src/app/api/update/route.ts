@@ -9,6 +9,7 @@ import {
 } from "@/server/update/latest";
 import { getWorkspaceIdFromRequest } from "@/server/lib/workspace-context";
 import { demoWorkspaceBlockedResponse } from "@/server/demo/guard";
+import { launcherUpdateState } from "@/server/update/launcher";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,7 @@ export const GET = handle("update", async () => {
       update: await latestUpdate(),
       enabled: updateCheckSetting(),
       channel: updateChannelSetting(),
+      launcher: await launcherUpdateState(),
     },
     { headers: { "Cache-Control": "no-store" } },
   );

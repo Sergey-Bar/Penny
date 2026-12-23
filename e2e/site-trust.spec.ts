@@ -306,7 +306,7 @@ test("the language switcher never links to a missing translation", async ({ page
     const hrefs = await page
       .locator("header .nav-prefs .lang-switch a[data-lang]")
       .evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
-    expect(hrefs).toHaveLength(3);
+    expect(hrefs).toHaveLength(4);
     for (const href of hrefs) {
       const res = await request.get(href);
       expect(res.status(), href).toBe(200);
@@ -380,7 +380,7 @@ test("canonical calculator pages wear the shared site chrome and language links"
   const hrefs = await page
     .locator("header .nav-prefs .lang-switch a[data-lang]")
     .evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
-  expect(hrefs).toHaveLength(3);
+  expect(hrefs).toHaveLength(4);
   for (const href of hrefs) {
     const res = await request.get(href);
     expect(res.status(), href).toBe(200);
@@ -548,7 +548,10 @@ test("offers page: the pension tab is accessible, and a phone unfolds a long com
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/benefits.html");
+  await expect(page.locator(".ox-panel:visible")).toHaveCount(1);
   await page.goto("/benefits.html#pension");
+  await page.reload();
   await expect(page.locator("#op-3")).toBeVisible();
   const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(axe.violations).toEqual([]);

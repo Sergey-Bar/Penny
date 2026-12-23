@@ -52,7 +52,7 @@ Penny היא אפליקציית ניהול כספים למשקי בית בישר
 
 **הכי פשוט, אפליקציית שולחן עבודה:**
 
-1. מורידים את קובץ ההתקנה ל-Windows מ[דף הגרסה האחרונה](https://github.com/Sergey-Bar/Penny/releases/latest) ומריצים אותו. ב-macOS משתמשים ב-source או ב-Docker עד שה-DMG יעבור בדיקת חומרה אמיתית; ה-DMG אינו חתום ואינו מאומת.
+1. מורידים את ה-thin installer מ[דף הגרסה האחרונה](https://github.com/Sergey-Bar/Penny/releases/latest) ומריצים אותו (Windows קובץ `.exe`; Linux/macOS קובץ `.tar.gz`). ב-macOS משתמשים ב-source או ב-Docker עד שהמתקין הדק הלא חתום יעבור חתימה/notarization ובדיקת חומרה אמיתית.
 2. מחברים בנק או כרטיס אשראי, או גוררים קובץ שהורדתם מהבנק.
 3. זהו. מכאן התנועות מתעדכנות כל יום.
 

@@ -50,7 +50,8 @@
 .js .ox-band:has(#ot-0[aria-selected="false"]) #op-0,
 .js .ox-band:has(#ot-1[aria-selected="false"]) #op-1,
 .js .ox-band:has(#ot-2[aria-selected="false"]) #op-2,
-.js .ox-band:has(#ot-3[aria-selected="false"]) #op-3 { display: none; }
+.js .ox-band:has(#ot-3[aria-selected="false"]) #op-3,
+.js .ox-band:has(#ot-4[aria-selected="false"]) #op-4 { display: none; }
 html:not(.js) .ox-tabs { display: none; }
 html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 
@@ -333,6 +334,7 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 .ox-tiles li:first-child :is(b, .ox-tile-brand, .ox-tile-sub) { color: #fff; }
 .ox-tiles li:first-child { container-type: inline-size; }
 .ox-tiles li:first-child b { font-size: clamp(36px, 13.4cqi, 116px); line-height: 1; white-space: nowrap; }
+.ox-tiles li:first-child b:lang(fr) { font-size: clamp(30px, 10.5cqi, 92px); } /* "Jusqu'à" is longer */
 .ox-tiles li:first-child .ox-tile-sub { max-inline-size: 30em; font-size: clamp(16px, 1.3vw, 19px); }
 :root.a11y-hc .ox-tiles li:first-child button { border: 2px solid var(--ink); }
 :root.a11y-hc .ox-tiles li:first-child * { color: #fff !important; }

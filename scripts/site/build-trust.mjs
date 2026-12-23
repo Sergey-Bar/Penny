@@ -753,7 +753,7 @@ const expires = "2027-12-16T00:00:00.000Z";
 if (new Date(expires) < new Date()) throw new Error("build-trust: renew security.txt Expires");
 const securityTxt = `Contact: ${REPO}/security/advisories/new
 Expires: ${expires}
-Preferred-Languages: en, he, ru
+Preferred-Languages: en, he, ru, fr
 Canonical: ${ORIGIN}.well-known/security.txt
 Policy: ${ORIGIN}security.html
 Acknowledgments: ${ORIGIN}trust.html

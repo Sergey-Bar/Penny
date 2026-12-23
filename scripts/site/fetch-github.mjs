@@ -27,6 +27,8 @@ const AI_ACCOUNTS = new Set([
   "aider",
 ]);
 
+import { isThinInstallerAsset } from "../release/assets.mjs";
+
 /** The snapshot from GitHub's three answers. Throws when an answer is not usable, so a bad fetch never ships. */
 export function buildSnapshot(repo, releases, contributors, now = new Date()) {
   if (!Number.isSafeInteger(repo?.stargazers_count)) throw new Error("repo has no star count");
@@ -34,9 +36,10 @@ export function buildSnapshot(repo, releases, contributors, now = new Date()) {
     throw new Error("releases and contributors must be lists");
   const latest = releases.find((release) => !release.draft && !release.prerelease);
   if (!latest?.tag_name || !latest.assets?.length) throw new Error("no published release");
-  // Downloads count installer files only (.exe and .dmg) across every release.
+  // Downloads count the thin installer only, across every release. Components, manifests,
+  // checksums, source archives and legacy installers are excluded.
   const installers = releases.flatMap((release) =>
-    (release.assets ?? []).filter((asset) => /\.(exe|dmg)$/.test(asset.name)),
+    (release.assets ?? []).filter((asset) => isThinInstallerAsset(asset.name)),
   );
   const people = contributors
     .filter((person) => person.type === "User" && !AI_ACCOUNTS.has(person.login.toLowerCase()))

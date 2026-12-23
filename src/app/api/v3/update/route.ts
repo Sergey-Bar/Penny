@@ -5,6 +5,7 @@ import { ApiError } from "@/server/lib/api-error";
 import { checkForUpdate, HOW_TO_UPDATE, installKind, type UpdateInfo } from "@/server/update/check";
 import { readV3LocalPrefs, writeV3LocalPrefs } from "@/server/v3/local-prefs";
 import { defineRoute } from "@/server/v3/http/define-route";
+import { launcherUpdateState } from "@/server/update/launcher";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -72,7 +73,7 @@ export const GET = defineRoute({
   roles: ["admin", "editor", "viewer"],
   handler: async () =>
     NextResponse.json(
-      { update: await latestV3Update(), ...updateState() },
+      { update: await latestV3Update(), ...updateState(), launcher: await launcherUpdateState() },
       { headers: { "Cache-Control": "no-store" } },
     ),
 });

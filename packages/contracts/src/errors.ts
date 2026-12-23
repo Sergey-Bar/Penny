@@ -29,6 +29,7 @@ export const API_ERROR_CODES = [
   "workspace-access-denied",
   "postgres_not_configured",
   "backup_failed",
+  "core_locked",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

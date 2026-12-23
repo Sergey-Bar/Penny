@@ -17,6 +17,21 @@ const builder = readFileSync(
 );
 
 describe("website catalog sync", () => {
+  it("keeps the partner names and the referral code untranslated on the French page", () => {
+    const fr = readFileSync(path.join(process.cwd(), "website", "fr", "benefits.html"), "utf8");
+    for (const name of [
+      "ONE ZERO",
+      "Psagot Trade",
+      "IBI Trade",
+      "Meitav Trade",
+      "RiseUp",
+      "COVER",
+      "Wise",
+    ])
+      expect(fr, name).toContain(`<span>${name}</span>`);
+    expect(fr).toContain('class="ox-code">SBRARZA3<');
+  });
+
   it("reads the shared catalog and does not sort by compensation", () => {
     expect(builder).toContain("data', 'benefits.json");
     expect(builder).toContain("apply_catalog");
