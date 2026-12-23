@@ -1,4 +1,5 @@
 /** Vacation plan stored on a goal (kind "vacation"). Pure, unit-tested. */
+import { isCalendarDate } from "./dates";
 import { goalMonthly } from "./plan";
 
 export const TRIP_LINES = [
@@ -21,13 +22,11 @@ export interface Trip {
   lines: Partial<Record<TripLine, number>>;
 }
 
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
-
 /** Validate a trip from the client or storage; null when the dates are missing or reversed. */
 export function parseTrip(raw: unknown): Trip | null {
   const r = (raw ?? {}) as Record<string, unknown>;
-  const start = typeof r.start === "string" && DATE.test(r.start) ? r.start : null;
-  const end = typeof r.end === "string" && DATE.test(r.end) ? r.end : null;
+  const start = isCalendarDate(r.start) ? r.start : null;
+  const end = isCalendarDate(r.end) ? r.end : null;
   if (!start || !end || end < start) return null;
   const travelers = Number(r.travelers);
   const l = (r.lines ?? {}) as Record<string, unknown>;

@@ -3,7 +3,7 @@
  * concentration of employer stock in the portfolio. Estimates only; no trading and no advice.
  */
 
-import { addMonths as addCalendarMonths } from "./dates";
+import { addMonths as addCalendarMonths, isCalendarDate } from "./dates";
 
 type GrantKind = "rsu" | "option" | "espp";
 
@@ -149,8 +149,7 @@ export function parseEquityGrant(raw: unknown): Omit<EquityGrant, "id"> | string
     return "kind must be rsu, option or espp";
   const company = text(body.company, 120);
   if (!company) return "company is required";
-  if (typeof body.grantDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(body.grantDate))
-    return "grantDate must be YYYY-MM-DD";
+  if (!isCalendarDate(body.grantDate)) return "grantDate must be YYYY-MM-DD";
   const totalUnits = number(body.totalUnits);
   const vestingMonths = number(body.vestingMonths);
   if (!Number.isFinite(totalUnits) || (totalUnits as number) <= 0)

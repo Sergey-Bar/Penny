@@ -1,4 +1,5 @@
 // Per-child spending summary and investments (pure, unit-tested).
+import { isCalendarDate } from "./dates";
 import { IL } from "./il-defaults";
 import { projectBalance } from "./project-balance";
 
@@ -137,16 +138,13 @@ const num = (v: unknown, max: number) => {
   const n = Number(v);
   return Number.isFinite(n) && n >= 0 && n <= max ? n : 0;
 };
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-
 function parseOtherHomeCosts(raw: unknown): OtherHomeCost[] {
   return (Array.isArray(raw) ? raw : [])
     .filter(
       (c): c is Record<string, unknown> =>
         !!c &&
         typeof c === "object" &&
-        typeof c.date === "string" &&
-        DATE_RE.test(c.date) &&
+        isCalendarDate(c.date) &&
         Number.isFinite(Number(c.amount)) &&
         Number(c.amount) >= 0,
     )
