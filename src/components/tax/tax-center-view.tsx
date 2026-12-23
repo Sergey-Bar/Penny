@@ -136,7 +136,7 @@ export function TaxCenterView() {
           <span className="sr-only">{t("loading")}</span>
         </div>
       ) : data.isError ? (
-        <div className="rounded-2xl border border-border bg-card p-6">
+        <div className="rounded-3xl bg-card p-6">
           <p className="text-sm text-destructive">{t("loadFailed")}</p>
           <Button variant="outline" className="mt-3" onClick={() => void data.refetch()}>
             {t("retry")}
@@ -153,7 +153,7 @@ export function TaxCenterView() {
           ].map((row) => {
             const external = row.href.startsWith("http");
             return (
-              <article key={row.key} className="rounded-2xl border border-border bg-card p-4">
+              <article key={row.key} className="rounded-3xl bg-card p-4">
                 <h2 className="font-semibold text-strong">{t(`obligations.${row.key}`)}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {t(`obligations.${row.key}Body`)}
@@ -204,7 +204,7 @@ export function TaxCenterView() {
       ) : tab === "lots" ? (
         <section className="space-y-5">
           <form
-            className="grid gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4"
+            className="grid gap-3 rounded-3xl bg-card p-4 sm:grid-cols-2 lg:grid-cols-4"
             onSubmit={(e) => {
               e.preventDefault();
               addLot.mutate();
@@ -290,7 +290,7 @@ export function TaxCenterView() {
       ) : tab === "sales" ? (
         <section className="space-y-5">
           <form
-            className="grid gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4"
+            className="grid gap-3 rounded-3xl bg-card p-4 sm:grid-cols-2 lg:grid-cols-4"
             onSubmit={(e) => {
               e.preventDefault();
               sell.mutate();
@@ -379,7 +379,7 @@ export function TaxCenterView() {
       ) : tab === "dividends" ? (
         <section className="space-y-5">
           <form
-            className="grid gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4"
+            className="grid gap-3 rounded-3xl bg-card p-4 sm:grid-cols-2 lg:grid-cols-4"
             onSubmit={(e) => {
               e.preventDefault();
               addDividend.mutate();
@@ -482,8 +482,8 @@ function Overview({
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map(({ label, value, Icon }) => (
-          <section key={label} className="rounded-2xl border border-border bg-card p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+          <section key={label} className="rounded-3xl bg-card p-4">
+            <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
               <Icon className="size-4" aria-hidden />
               {label}
             </div>
@@ -491,9 +491,7 @@ function Overview({
           </section>
         ))}
       </div>
-      <p className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
-        {t("estimateNote")}
-      </p>
+      <p className="rounded-2xl bg-status-heads-up/10 p-4 text-sm">{t("estimateNote")}</p>
     </div>
   );
 }
@@ -508,9 +506,9 @@ function LotTable({
   t: ReturnType<typeof useTranslations<"tax">>;
 }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+    <div className="overflow-x-auto rounded-3xl bg-card">
       <table className="w-full min-w-[640px] text-sm">
-        <thead className="bg-muted text-start text-xs uppercase tracking-[0.06em] text-muted-foreground">
+        <thead className="bg-muted text-start text-xs text-muted-foreground">
           <tr>
             <th className="p-3 text-start">{t("name")}</th>
             <th className="p-3 text-start">{t("acquiredAt")}</th>
@@ -558,9 +556,9 @@ function SalesTable({
   t: ReturnType<typeof useTranslations<"tax">>;
 }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+    <div className="overflow-x-auto rounded-3xl bg-card">
       <table className="w-full min-w-[760px] text-sm">
-        <thead className="bg-muted text-start text-xs uppercase tracking-[0.06em] text-muted-foreground">
+        <thead className="bg-muted text-start text-xs text-muted-foreground">
           <tr>
             <th className="p-3 text-start">{t("name")}</th>
             <th className="p-3 text-start">{t("soldAt")}</th>
@@ -605,9 +603,9 @@ function DividendTable({
   t: ReturnType<typeof useTranslations<"tax">>;
 }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+    <div className="overflow-x-auto rounded-3xl bg-card">
       <table className="w-full min-w-[600px] text-sm">
-        <thead className="bg-muted text-start text-xs uppercase tracking-[0.06em] text-muted-foreground">
+        <thead className="bg-muted text-start text-xs text-muted-foreground">
           <tr>
             <th className="p-3 text-start">{t("name")}</th>
             <th className="p-3 text-start">{t("paidAt")}</th>
@@ -641,7 +639,7 @@ function DividendTable({
 function Checklist({ t }: { t: ReturnType<typeof useTranslations<"tax">> }) {
   return (
     <div className="space-y-4">
-      <section className="rounded-2xl border border-border bg-card p-5">
+      <section className="rounded-3xl bg-card p-5">
         <h2 className="font-semibold text-strong">{t("formsTitle")}</h2>
         <p className="text-sm text-muted-foreground">{t("formsHint")}</p>
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -663,7 +661,7 @@ function Checklist({ t }: { t: ReturnType<typeof useTranslations<"tax">> }) {
           {t("formsLink")}
         </a>
       </section>
-      <section className="rounded-2xl border border-border bg-card p-5">
+      <section className="rounded-3xl bg-card p-5">
         <h2 className="font-semibold text-strong">{t("checklistTitle")}</h2>
         <ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-muted-foreground">
           <li>{t("check1")}</li>

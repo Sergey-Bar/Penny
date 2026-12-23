@@ -20,7 +20,8 @@ import { buildCashflow, cashflowMonth } from "@/lib/simple-cashflow";
 import { Card, getAllTransactions, Signed, useMoney, type Run } from "./simple-home-parts";
 import { SimpleHomeHero } from "./simple-home-hero";
 import { SimpleHomeBoard } from "./simple-home-board";
-import { FreshHome, QuickAddLine } from "./simple-home-empty";
+import { FreshHome } from "./simple-home-empty";
+import { RecentTransactionsCard } from "./recent-transactions-card";
 import type { ChartFilter, ChartSort } from "./simple-home-lines";
 
 /**
@@ -142,7 +143,7 @@ export function SimpleHome({
     : [];
 
   // A new household has nothing to show yet: one card that says how to begin, instead of a page of zeros.
-  if (initialFresh) return <FreshHome cardOnly={cardOnly} extra={extra} />;
+  if (initialFresh) return <FreshHome cardOnly={cardOnly} />;
   const fresh =
     offset === 0 &&
     homeQuery.isSuccess &&
@@ -150,12 +151,10 @@ export function SimpleHome({
     Array.isArray(txns.data) &&
     txns.data.length === 0 &&
     wealth.length === 0;
-  if (fresh) return <FreshHome cardOnly={cardOnly} extra={extra} />;
+  if (fresh) return <FreshHome cardOnly={cardOnly} />;
 
   return (
-    <div className={cardOnly ? "" : "mx-auto w-full max-w-md md:max-w-2xl lg:max-w-6xl"}>
-      {/* One quick-add line; the menu itself lives in the page's top corner, so nothing more sits above the card. */}
-      {!cardOnly && <QuickAddLine />}
+    <div className={cardOnly ? "" : "w-full"}>
       {failed ? (
         <Card>
           <div role="alert" className="flex flex-col items-start gap-3 p-5 sm:p-6">
@@ -220,6 +219,7 @@ export function SimpleHome({
               onMonthChange={goMonth}
               cash={cash.data}
               run={run}
+              review={homeQuery.data?.needsAttention?.flagged ?? 0}
             />
           );
           if (cardOnly) return <div className="mb-6 md:mb-8">{hero}</div>;
@@ -227,6 +227,11 @@ export function SimpleHome({
           return (
             <>
               {hero}
+              {offset === 0 && homeQuery.data?.recentTransactions && (
+                <div className="mt-4">
+                  <RecentTransactionsCard items={homeQuery.data.recentTransactions} />
+                </div>
+              )}
               <SimpleHomeBoard
                 cf={cf}
                 trackable={trackable}

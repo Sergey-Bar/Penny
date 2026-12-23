@@ -2,15 +2,15 @@
 
 import { cn } from "@/lib/utils";
 
-/** Pill tabs (text only, the chosen one filled with the accent): one choice from a few. Arrow keys move between options, as in a radio group.
- *  variant="track": the quieter iOS segmented control (grey track, raised thumb), for a filter that sits under a pill row. */
+/** One choice from a few: a grey track with a raised thumb. Arrow keys move between options, as in a radio group.
+ *  variant="pill": text pills, the chosen one filled. The filled pill belongs to the area tabs, so use it sparingly. */
 export function Segmented<T extends string | number>({
   options,
   value,
   onChange,
   label,
   className,
-  variant = "pill",
+  variant = "track",
 }: {
   options: { value: T; label: string }[];
   value: T;
@@ -25,12 +25,12 @@ export function Segmented<T extends string | number>({
       role="radiogroup"
       aria-label={label}
       tabIndex={0}
-      // The track wraps on phones: three long English labels cannot share a 320px row,
+      // The track wraps when it runs out of room: three long English labels cannot share a 320px row,
       // and keeping them on one line pushed the whole settings page sideways.
       className={cn(
         "inline-flex flex-wrap gap-1",
         variant === "track" &&
-          "max-w-full gap-x-0 gap-y-0.5 rounded-2xl bg-[var(--segmented)] p-0.5 sm:flex-nowrap sm:rounded-full",
+          "max-w-full gap-x-0 gap-y-0.5 rounded-3xl bg-[var(--segmented)] p-0.5",
         className,
       )}
       onKeyDown={(e) => {
@@ -68,7 +68,7 @@ export function Segmented<T extends string | number>({
                 ? cn(
                     "min-h-10 flex-1 whitespace-nowrap px-3 text-footnote md:min-h-8",
                     selected
-                      ? "bg-[var(--segmented-thumb)] font-semibold text-foreground shadow-sm"
+                      ? "glass-thumb bg-[var(--segmented-thumb)] font-semibold text-foreground shadow-sm"
                       : "text-muted-foreground hover:text-foreground",
                   )
                 : selected

@@ -113,11 +113,20 @@
 }
 
 :root {
-  /* Setup AI-provider tiles (warm brand-ish tints; dark values in .dark). */
-  --tint-claude-bg: #fad6c0; --tint-claude-mid: #e89968; --tint-claude-ink: #7a4222;
-  --tint-ollama-bg: #dbedd1; --tint-ollama-mid: #a8d18d; --tint-ollama-ink: #3e5a2e;
-  --tint-none-bg: #e6dfd1; --tint-none-mid: #a89978; --tint-none-ink: #5b5240;
-  --tint-warn-ink: #9a4a26; --tint-warn-dot: #c97b5c;
+  /* Setup AI-provider tiles (dark values in .dark). */
+  --tint-claude-bg: #dfe7fb;
+  --tint-claude-mid: #7f9fe6;
+  --tint-claude-ink: #274a9c;
+  --tint-ollama-bg: #d5eee9;
+  --tint-ollama-mid: #6cbdae;
+  --tint-ollama-ink: #1c5a50;
+  --tint-none-bg: #e4e7ee;
+  --tint-none-mid: #97a0b3;
+  --tint-none-ink: #485063;
+  --tint-warn-ink: #80500f;
+  --tint-warn-dot: #c98412;
+  /* Bars and dots that warn: >=3:1 on the card; text uses --status-heads-up. */
+  --fill-warn: #c98412;
   /* Headings use the UI sans (Inter / Heebo), no display serif */
   --font-serif: var(--font-sans);
   /* Inspired by ESH bank: soft lavender ground, white cards, deep indigo action colour.
@@ -170,7 +179,7 @@
   --status-plenty-left: #55535f;
   --success: var(--status-on-track);
   --warning: var(--status-heads-up);
-  --radius: 0.875rem;
+  --radius: 1rem;
   /* iOS segmented control: tertiary fill track, white thumb. */
   --segmented: #76728f1f;
   --segmented-thumb: #ffffff;
@@ -185,10 +194,18 @@
 }
 
 .dark {
-  --tint-claude-bg: #4a2a18; --tint-claude-mid: #c9805a; --tint-claude-ink: #f6c9ad;
-  --tint-ollama-bg: #26381c; --tint-ollama-mid: #7fae63; --tint-ollama-ink: #cfe8be;
-  --tint-none-bg: #35302a; --tint-none-mid: #a89978; --tint-none-ink: #e0d7c4;
-  --tint-warn-ink: #f0a982; --tint-warn-dot: #d98b6c;
+  --tint-claude-bg: #1f2c4c;
+  --tint-claude-mid: #7f9fe6;
+  --tint-claude-ink: #c3d3fa;
+  --tint-ollama-bg: #173b36;
+  --tint-ollama-mid: #6cbdae;
+  --tint-ollama-ink: #b9e8df;
+  --tint-none-bg: #2a2f3a;
+  --tint-none-mid: #97a0b3;
+  --tint-none-ink: #d5dae5;
+  --tint-warn-ink: #f0c078;
+  --tint-warn-dot: #e0a94a;
+  --fill-warn: #e0a94a;
   --background: #0c0b0f;
   --foreground: #f3f1f6;
   --card: #17161d;
@@ -266,20 +283,23 @@
   color: var(--foreground);
   border: 1px solid rgb(255 255 255 / 8%);
 }
-/* Tesla-style figures: big, thin, tight. */
+/* Figures: big, solid, tight. */
 .figure {
-  font-weight: 300;
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
 }
 
 /* Privacy mode: hide figures on screen (shoulder-surfing, screen sharing). Screen readers still read them. */
-html[data-privacy="on"] :is(.tabular-nums, .figure, [data-money], .recharts-text, .recharts-tooltip-wrapper) {
+html[data-privacy="on"]
+  :is(.tabular-nums, .figure, [data-money], .recharts-text, .recharts-tooltip-wrapper) {
   filter: blur(0.45em);
   user-select: none;
 }
 @media print {
-  html[data-privacy="on"] :is(.tabular-nums, .figure, [data-money]) { filter: none; }
+  html[data-privacy="on"] :is(.tabular-nums, .figure, [data-money]) {
+    filter: none;
+  }
 }
 
 /* Hebrew: Heebo everywhere (sans and serif headings); mono falls back to Heebo for Hebrew glyphs.
@@ -301,6 +321,8 @@ html[lang="he"] {
     @apply bg-background text-foreground;
   }
   html {
+    /* Room for the scrollbar is always kept, so short and long pages have the same width. */
+    scrollbar-gutter: stable;
     @apply font-sans;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -311,7 +333,8 @@ html[lang="he"] {
     outline-offset: 2px;
   }
   /* Money reads in columns */
-  .tabular-nums, [data-money] {
+  .tabular-nums,
+  [data-money] {
     font-variant-numeric: tabular-nums;
   }
   /* Disable Inter's stylistic sets for Hebrew - they don't apply and can confuse fallback rendering */
@@ -331,45 +354,89 @@ html[lang="he"] {
 }
 
 @keyframes dotPulse {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(0.85); opacity: 0.55; }
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.85);
+    opacity: 0.55;
+  }
 }
 
 @keyframes checkPop {
-  0% { transform: scale(0.3); opacity: 0; }
-  60% { transform: scale(1.15); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 @keyframes pop {
-  0% { transform: scale(0.95); }
-  50% { transform: scale(1.05); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(0.95);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 @keyframes fadeIn {
-  0% { opacity: 0; transform: translateY(4px); }
-  100% { opacity: 1; transform: translateY(0); }
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes countIn {
-  0% { opacity: 0; transform: translateY(8px); }
-  100% { opacity: 1; transform: translateY(0); }
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Reduced motion: drop movement, keep fades. Every keyframe becomes an opacity-only fade
    (loops become a gentle pulse), spinners keep spinning, transitions keep only color/opacity. */
 @keyframes reducedFade {
-  from { opacity: 0.4; }
-  to { opacity: 1; }
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto !important; }
-  *:not(.animate-spin), *::before, *::after {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *:not(.animate-spin),
+  *::before,
+  *::after {
     animation-name: reducedFade !important;
     animation-direction: alternate !important;
   }
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     transition-property: opacity, color, background-color, border-color, fill, stroke !important;
   }
 }
@@ -383,17 +450,37 @@ html[lang="he"] .text-display {
 
 /* Printed reports (Overview → Print): content only, on white, no app chrome. */
 @media print {
-  [data-slot="sidebar"], [data-slot="sidebar-gap"], header.glass, .print-hidden { display: none !important; }
-  html, body, main { background: #fff !important; }
-  .wallet { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  [class*="rounded-"] { break-inside: avoid; }
+  [data-slot="sidebar"],
+  [data-slot="sidebar-gap"],
+  header.glass,
+  .print-hidden {
+    display: none !important;
+  }
+  html,
+  body,
+  main {
+    background: #fff !important;
+  }
+  .wallet {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  [class*="rounded-"] {
+    break-inside: avoid;
+  }
 }
 
 /* Shared page rhythm. */
-#main-content { padding-bottom: env(safe-area-inset-bottom); min-width: 0; }
+#main-content {
+  padding-bottom: env(safe-area-inset-bottom);
+  min-width: 0;
+}
 /* Full width; 1920px only stops lines running forever on ultra-wide screens. */
-#main-content > :is(div, section) { width: 100%; max-width: 1920px; margin-inline: auto; }
-
+#main-content > :is(div, section) {
+  width: 100%;
+  max-width: 1920px;
+  margin-inline: auto;
+}
 
 /* ESH-style frosted tile for things laid over the indigo hero (stats, next step). Solid fallback without blur. */
 @utility glass-tile {
@@ -425,9 +512,17 @@ html[lang="he"] .text-display {
     min-width: 0;
     text-overflow: ellipsis;
   }
-  select:not([multiple]):dir(rtl) { background-position: left 0.6rem center; }
-  select:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-  select:disabled { opacity: 0.5; cursor: not-allowed; }
+  select:not([multiple]):dir(rtl) {
+    background-position: left 0.6rem center;
+  }
+  select:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 }
 
 @layer base {
@@ -437,19 +532,26 @@ html[lang="he"] .text-display {
     align-items: center;
     gap: 0.25rem;
   }
-  summary:not(.list-none)::-webkit-details-marker { display: none; }
+  summary:not(.list-none)::-webkit-details-marker {
+    display: none;
+  }
   summary:not(.list-none)::after {
     content: "";
     width: 1rem;
     height: 1rem;
     flex-shrink: 0;
     background-color: currentColor;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      center / contain no-repeat;
     transition: rotate 150ms ease-out;
   }
-  details[open] > summary:not(.list-none)::after { rotate: 180deg; }
+  details[open] > summary:not(.list-none)::after {
+    rotate: 180deg;
+  }
   @media (prefers-reduced-motion: reduce) {
-    summary:not(.list-none)::after { transition: none; }
+    summary:not(.list-none)::after {
+      transition: none;
+    }
   }
 }
 
@@ -459,57 +561,195 @@ html[lang="he"] .text-display {
    under it; one action (14 medium, primary) on the end. Big number: 22/28 semibold tabular. Body: 14/20. */
 @layer components {
   /* A list of label-and-amount rows: two columns on wide screens, so an amount never sits a screen away from its label. */
-  .row-grid { display: grid; column-gap: 2rem; }
-  .row-grid > * + * { border-top: 1px solid var(--border); }
-  @media (min-width: 64rem) { .row-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .row-grid > :nth-child(-n+2) { border-top: 0; } }
-  @media (min-width: 90rem) { .row-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .row-grid > :nth-child(-n+3) { border-top: 0; } }
-  @media (min-width: 120rem) { .row-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .row-grid > :nth-child(-n+4) { border-top: 0; } }
-  .card-surface { border-radius: var(--radius-2xl); border: 1px solid color-mix(in oklab, var(--border) 85%, transparent); background-color: var(--card); color: var(--card-foreground); padding: 1.25rem; box-shadow: var(--card-elevation); }
-  @media (min-width: 40rem) { .card-surface { padding: 1.5rem; } }
-  .card-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 0.75rem; margin-bottom: 1rem; }
-  .card-title { display: flex; align-items: center; gap: 0.25rem; min-width: 0; font-size: var(--text-headline); line-height: var(--text-headline--line-height); font-weight: 600; color: var(--foreground); text-wrap: balance; }
-  .card-sub { margin-top: 0.125rem; font-size: var(--text-footnote); line-height: 1.25rem; color: var(--muted-foreground); }
-  .card-action { flex-shrink: 0; max-width: 100%; font-size: var(--text-footnote); font-weight: 500; color: var(--primary); }
-  .card-figure { font-size: var(--text-title); line-height: var(--text-title--line-height); font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
-  .card-body { font-size: var(--text-footnote); line-height: 1.25rem; }
+  .row-grid {
+    display: grid;
+    column-gap: 2rem;
+  }
+  .row-grid > * + * {
+    border-top: 1px solid var(--border);
+  }
+  .card-surface {
+    border-radius: var(--radius-2xl);
+    border: 1px solid color-mix(in oklab, var(--border) 85%, transparent);
+    background-color: var(--card);
+    color: var(--card-foreground);
+    padding: 1.25rem;
+    box-shadow: var(--card-elevation);
+  }
+  @media (min-width: 40rem) {
+    .card-surface {
+      padding: 1.5rem;
+    }
+  }
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .card-title {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+    font-size: var(--text-headline);
+    line-height: var(--text-headline--line-height);
+    font-weight: 600;
+    color: var(--foreground);
+    text-wrap: balance;
+  }
+  .card-sub {
+    margin-top: 0.125rem;
+    font-size: var(--text-footnote);
+    line-height: 1.25rem;
+    color: var(--muted-foreground);
+  }
+  .card-action {
+    flex-shrink: 0;
+    max-width: 100%;
+    font-size: var(--text-footnote);
+    font-weight: 500;
+    color: var(--primary);
+  }
+  .card-figure {
+    font-size: var(--text-title);
+    line-height: var(--text-title--line-height);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .card-body {
+    font-size: var(--text-footnote);
+    line-height: 1.25rem;
+  }
 }
 
 /* ---- Motion and surface primitives (2026 pass) ------------------------------------ */
-@keyframes riseIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 
 /* Motion vocabulary. Three things move, each for a reason:
      press  — a control answers the finger at once (--t-press, scale only, never delays the action);
      open   — a surface grows from where it was asked for and folds back to it (--dur-open, interruptible transitions);
-     page   — a route change is a short fade, no travel, so going back lands where you were.
+     page   — a route change is one short rise and fade.
    Nothing loops, and content does not re-enter with a flourish each time a screen is opened. */
-:root { --t-press: 90ms; }
+:root {
+  --t-press: 90ms;
+}
 /* Was a staggered entrance on every visit; a screen you open twenty times a day should simply be there. */
-.rise-in { animation: none; }
-.press { transition: transform var(--t-press) ease-out, background-color var(--t-press) ease-out, border-color var(--t-press) ease-out; -webkit-tap-highlight-color: transparent; }
-.press:active { transform: scale(0.97); }
+.rise-in {
+  animation: none;
+}
+.press {
+  transition:
+    transform var(--t-press) ease-out,
+    background-color var(--t-press) ease-out,
+    border-color var(--t-press) ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.press:active {
+  transform: scale(0.97);
+}
 /* Hover used to raise the card; a card that moves under the pointer makes its targets harder to hit. */
-.lift { transition: border-color var(--t-press) ease-out, background-color var(--t-press) ease-out; }
-@media (hover: hover) { .lift:hover { border-color: var(--border-interactive, var(--input)); } }
+.lift {
+  transition:
+    border-color var(--t-press) ease-out,
+    background-color var(--t-press) ease-out;
+}
+@media (hover: hover) {
+  .lift:hover {
+    border-color: var(--border-interactive, var(--input));
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .press:active { transform: none; }
+  .press:active {
+    transform: none;
+  }
 }
 
 /* ---- Open and close: one soft curve for the whole app ----------------------------- */
-:root { --ease-soft: cubic-bezier(0.22, 1, 0.36, 1); --dur-open: 220ms; interpolate-size: allow-keywords; }
+:root {
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-open: 220ms;
+  interpolate-size: allow-keywords;
+}
 /* Every <details> (account groups, lists) opens and closes by height instead of jumping. */
-details::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size var(--dur-open) var(--ease-soft), opacity 160ms ease, content-visibility var(--dur-open) allow-discrete; }
-details[open]::details-content { block-size: auto; opacity: 1; }
+details::details-content {
+  block-size: 0;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    block-size var(--dur-open) var(--ease-soft),
+    opacity 160ms ease,
+    content-visibility var(--dur-open) allow-discrete;
+}
+details[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
 /* A region that expands and folds (menu groups, category groups): its row grows from 0 to its height.
    Pair with `inert` when closed so its links leave the tab order. */
-.reveal { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--dur-open) var(--ease-soft), opacity 160ms ease; }
-.reveal[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
-.reveal > * { min-height: 0; overflow: hidden; } /* keep padding and margins on its child, or they show when closed */
-/* A route change: a short fade, no travel. */
-@keyframes pageIn { from { opacity: 0; } to { opacity: 1; } }
-.page-in { animation: pageIn 140ms ease-out both; }
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--dur-open) var(--ease-soft),
+    opacity 160ms ease;
+}
+.reveal[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.reveal > * {
+  min-height: 0;
+  overflow: hidden;
+} /* keep padding and margins on its child, or they show when closed */
+/* A route change: the new screen rises a few pixels as it fades in. `backwards`, not `both`: a kept transform would
+   trap the page's fixed and sticky parts inside it. */
+@keyframes pageIn {
+  from {
+    opacity: 0;
+  }
+}
+/* The title and tabs stay put between pages; only what is under them fades in, without moving. */
+.page-in header[data-page-header] ~ *,
+.section-in {
+  animation: pageIn 180ms ease-out backwards;
+}
+/* A bar that fills from its start edge when it first appears. */
+@keyframes barIn {
+  from {
+    transform: scaleX(0);
+  }
+}
+.bar-in {
+  transform-origin: left;
+  animation: barIn 700ms var(--ease-soft) backwards;
+}
+[dir="rtl"] .bar-in {
+  transform-origin: right;
+}
 @media (prefers-reduced-motion: reduce) {
-  details::details-content, .reveal { transition: none; }
-  .page-in { animation: none; }
+  details::details-content,
+  .reveal {
+    transition: none;
+  }
+  .page-in header[data-page-header] ~ *,
+  .section-in,
+  .bar-in {
+    animation: none;
+  }
 }
 
 /* The four things people do on Home: four tiles on a phone, four pills from 40rem up. */
@@ -530,40 +770,106 @@ details[open]::details-content { block-size: auto; opacity: 1; }
   font-weight: 500;
   color: var(--foreground);
 }
-.quick-chip:hover { border-color: color-mix(in oklab, var(--primary) 45%, var(--border)); }
-.quick-chip svg { color: var(--primary); }
+.quick-chip:hover {
+  border-color: color-mix(in oklab, var(--primary) 45%, var(--border));
+}
+.quick-chip svg {
+  color: var(--primary);
+}
 @media (min-width: 40rem) {
-  .quick-chip { flex-direction: row; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.875rem; border-radius: 999px; text-align: start; font-size: var(--text-footnote); }
+  .quick-chip {
+    flex-direction: row;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 0.875rem;
+    border-radius: 999px;
+    text-align: start;
+    font-size: var(--text-footnote);
+  }
 }
 
 /* A toast never grows past the screen: a long message with an action button wraps instead of pushing the page wide
    (which, in a right-to-left layout, scrolled the whole app sideways on a phone). */
-.cn-toast { max-width: calc(100vw - 1.5rem); flex-wrap: wrap; row-gap: 0.5rem; }
-.cn-toast [data-content] { min-width: 0; flex: 1 1 12rem; }
-.cn-toast [data-title], .cn-toast [data-description] { overflow-wrap: anywhere; }
+.cn-toast {
+  max-width: calc(100vw - 1.5rem);
+  flex-wrap: wrap;
+  row-gap: 0.5rem;
+}
+.cn-toast [data-content] {
+  min-width: 0;
+  flex: 1 1 12rem;
+}
+.cn-toast [data-title],
+.cn-toast [data-description] {
+  overflow-wrap: anywhere;
+}
 
 /* Tap targets (Apple asks for 44pt). On touch screens a small control keeps its look but answers a finger across at
    least 44px: an invisible pad centred on it. Selects cannot carry a pad, so they simply grow. */
 @media (pointer: coarse) {
-  .tap-target { position: relative; }
-  .tap-target::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%; }
-  select:not([multiple]) { min-height: 44px; }
+  .tap-target {
+    position: relative;
+  }
+  .tap-target::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    translate: -50% -50%;
+  }
+  select:not([multiple]) {
+    min-height: 44px;
+  }
   /* iOS zooms the page into any field under 16px. Fields sized larger on purpose keep their size. */
-  :is(input, select, textarea):not([class*="text-lg"], [class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-5xl"], [class*="text-display"], [class*="text-title"], [class*="text-headline"]) {
+  :is(input, select, textarea):not(
+    [class*="text-lg"],
+    [class*="text-xl"],
+    [class*="text-2xl"],
+    [class*="text-3xl"],
+    [class*="text-4xl"],
+    [class*="text-5xl"],
+    [class*="text-display"],
+    [class*="text-title"],
+    [class*="text-headline"]
+  ) {
     font-size: max(16px, 1em);
   }
   /* A fold's heading line is tall enough for a finger. */
-  summary { padding-block: 0.75rem; }
+  summary {
+    padding-block: 0.75rem;
+  }
 }
 
 /* A grid item may shrink below its content. Without this a single long word, figure or enlarged text makes its
    column, and then the whole page, wider than the screen. */
-.grid > * { min-width: 0; }
+.grid > * {
+  min-width: 0;
+}
 
 /* Large text (people who raise the browser's or the system's font size): nothing may push the page sideways.
    Tab strips scroll inside themselves, buttons and links wrap their label, and a figure column gives way. */
-[data-slot="tabs-list"] { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-[data-slot="tabs"] { min-width: 0; max-width: 100%; }
-:is(a, button)[data-slot="button"] { max-width: 100%; }
-.card-surface > a[data-slot="button"], .card-surface > a.inline-flex { height: auto; min-height: 2.75rem; padding-block: 0.5rem; white-space: normal; text-align: center; }
-.studio-panel-heading { flex-wrap: wrap; }
+[data-slot="tabs-list"] {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+[data-slot="tabs"] {
+  min-width: 0;
+  max-width: 100%;
+}
+:is(a, button)[data-slot="button"] {
+  max-width: 100%;
+}
+.card-surface > a[data-slot="button"],
+.card-surface > a.inline-flex {
+  height: auto;
+  min-height: 2.75rem;
+  padding-block: 0.5rem;
+  white-space: normal;
+  text-align: center;
+}
+.studio-panel-heading {
+  flex-wrap: wrap;
+}

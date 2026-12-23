@@ -3,9 +3,9 @@
 import { startTransition, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, BriefcaseBusiness, Gem } from "lucide-react";
 
-import { CardShell } from "@/components/home/card-shell";
+import { Fold } from "@/components/ui/fold";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -117,9 +117,9 @@ export function EquityAlternativesCard() {
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <CardShell label={t("equityTitle")}>
-        <div className="grid gap-3 px-4 pb-4 sm:grid-cols-2">
+    <>
+      <Fold title={t("equityTitle")} Icon={BriefcaseBusiness}>
+        <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <Label htmlFor="equity-kind">{t("kind")}</Label>
             <Select
@@ -127,7 +127,7 @@ export function EquityAlternativesCard() {
               onValueChange={(value) => setGrant({ ...grant, kind: value ?? "rsu" })}
             >
               <SelectTrigger id="equity-kind">
-                <SelectValue />
+                <SelectValue>{(v: "rsu" | "option" | "espp") => t(`kind_${v}`)}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="rsu">{t("kind_rsu")}</SelectItem>
@@ -229,10 +229,10 @@ export function EquityAlternativesCard() {
             ))}
           </ul>
         </div>
-      </CardShell>
+      </Fold>
 
-      <CardShell label={t("alternativesTitle")}>
-        <div className="grid gap-3 px-4 pb-4 sm:grid-cols-2">
+      <Fold title={t("alternativesTitle")} Icon={Gem}>
+        <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <Label htmlFor="alt-kind">{t("altKind")}</Label>
             <Select
@@ -240,12 +240,12 @@ export function EquityAlternativesCard() {
               onValueChange={(value) => setAlt({ ...alt, kind: value ?? "real_estate" })}
             >
               <SelectTrigger id="alt-kind">
-                <SelectValue />
+                <SelectValue>{(v: string) => t(`alt_${v}`)}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {ALTERNATIVE_TYPES.map((type) => (
                   <SelectItem key={type.kind} value={type.kind}>
-                    {type.label}
+                    {t(`alt_${type.kind}`)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -314,7 +314,7 @@ export function EquityAlternativesCard() {
             </p>
           )}
         </div>
-      </CardShell>
-    </div>
+      </Fold>
+    </>
   );
 }

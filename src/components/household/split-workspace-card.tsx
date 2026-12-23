@@ -5,7 +5,9 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
+import { Split } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Fold } from "@/components/ui/fold";
 import { Input } from "@/components/ui/input";
 import {
   applyWorkspaceSplit,
@@ -42,9 +44,7 @@ export function SplitWorkspaceCard() {
   const accounts = shares.data?.accounts ?? [];
 
   return (
-    <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
-      <h2 className="font-semibold text-strong">{t("title")}</h2>
-      <p className="mt-1 text-sm text-muted-foreground">{t("hint")}</p>
+    <Fold title={t("title")} hint={t("hint")} Icon={Split}>
       <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
         {accounts.map((account) => (
           <li key={account.id}>
@@ -122,6 +122,6 @@ export function SplitWorkspaceCard() {
           ))}
         </div>
       )}
-    </section>
+    </Fold>
   );
 }

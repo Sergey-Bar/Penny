@@ -40,6 +40,7 @@ import {
 } from "@/lib/api";
 import { translateCategoryName } from "@/lib/i18n-data";
 import { formatNumber, formatPercent, shekels } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import { gentleKey } from "@/lib/gentle";
 import { useGentle } from "@/hooks/use-gentle";
 import type { Suggestion } from "@/lib/suggestions";
@@ -261,13 +262,21 @@ export function SuggestionsCard({
           const insight = insights.get(s.key);
           const benefit = benefitMatches.find((match) => match.opportunityType === s.type);
           return (
-            <li key={s.key} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-              <span
-                className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"
-                aria-hidden
-              >
-                <Icon className="size-4" />
-              </span>
+            <li
+              key={s.key}
+              className={cn(
+                "gap-3 py-3 first:pt-0 last:pb-0",
+                bare ? "block" : "flex items-center",
+              )}
+            >
+              {!bare && (
+                <span
+                  className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"
+                  aria-hidden
+                >
+                  <Icon className="size-4" />
+                </span>
+              )}
               <div className="min-w-0 flex-1">
                 <p className="text-footnote text-pretty">{text(s)}</p>
                 {insight && (
@@ -301,16 +310,27 @@ export function SuggestionsCard({
                   </Link>
                 )}
               </div>
-              <div className="flex shrink-0 gap-1">
-                <IconButton
-                  label={INFO.includes(s.type) ? t("gotIt") : t("add")}
-                  variant={INFO.includes(s.type) ? "ghost" : "default"}
-                  size="icon-sm"
-                  disabled={accept.isPending}
-                  onClick={() => onAccept(s)}
-                >
-                  <Check className="size-4" aria-hidden />
-                </IconButton>
+              <div className={cn("flex shrink-0 items-center gap-1", bare && "mt-1 -ms-2.5")}>
+                {bare ? (
+                  <button
+                    type="button"
+                    disabled={accept.isPending}
+                    onClick={() => onAccept(s)}
+                    className="min-h-9 rounded-full px-2.5 text-footnote font-medium text-primary hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    {INFO.includes(s.type) ? t("gotIt") : t("add")}
+                  </button>
+                ) : (
+                  <IconButton
+                    label={INFO.includes(s.type) ? t("gotIt") : t("add")}
+                    variant={INFO.includes(s.type) ? "ghost" : "default"}
+                    size="icon-sm"
+                    disabled={accept.isPending}
+                    onClick={() => onAccept(s)}
+                  >
+                    <Check className="size-4" aria-hidden />
+                  </IconButton>
+                )}
                 <IconButton
                   label={t("snooze")}
                   size="icon-sm"

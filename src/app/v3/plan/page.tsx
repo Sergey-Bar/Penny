@@ -34,19 +34,19 @@ export default async function V3PlanPage() {
       <BudgetForm />
       <section className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-2xl border border-border bg-card p-5">
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">{h("budgeted")}</p>
+          <p className="text-xs text-muted-foreground">{h("budgeted")}</p>
           <p className="mt-2 text-2xl font-semibold tabular-nums">
             <Money value={Number(plan.budgetsTotal)} />
           </p>
         </div>
         <div className="rounded-2xl border border-border bg-card p-5">
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">{h("target")}</p>
+          <p className="text-xs text-muted-foreground">{h("target")}</p>
           <p className="mt-2 text-2xl font-semibold tabular-nums">
             <Money value={Number(plan.goals.target)} />
           </p>
         </div>
         <div className="rounded-2xl border border-border bg-card p-5">
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">{h("saved")}</p>
+          <p className="text-xs text-muted-foreground">{h("saved")}</p>
           <p className="mt-2 text-2xl font-semibold tabular-nums">
             <Money value={Number(plan.goals.saved)} />
           </p>

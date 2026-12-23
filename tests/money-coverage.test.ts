@@ -17,7 +17,7 @@ describe("formatMoney", () => {
   it("resolves every locale shape", () => {
     expect(formatMoney(1234, { locale: "he-IL" })).toBe(iso("₪1,234"));
     expect(formatMoney(1234, { locale: "en-IL" })).toBe(iso("₪1,234"));
-    expect(formatMoney(1234, { locale: "fr" })).toBe(iso("₪1,234"));
+    expect(formatMoney(1234, { locale: "fr" })).toBe(iso("₪1\u202f234"));
     expect(formatMoney(1234, { locale: "" })).toBe(iso("₪1,234"));
     expect(formatMoney(1234)).toBe(iso("₪1,234"));
   });

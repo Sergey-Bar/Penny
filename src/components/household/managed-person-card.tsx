@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { Download } from "lucide-react";
+import { Download, UserRoundCog } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Fold } from "@/components/ui/fold";
 import { Input } from "@/components/ui/input";
 import { createManagedPerson, getManagedPeople } from "@/lib/api";
 
@@ -38,9 +39,7 @@ export function ManagedPersonCard() {
   });
 
   return (
-    <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
-      <h2 className="font-semibold text-strong">{t("title")}</h2>
-      <p className="mt-1 text-sm text-muted-foreground">{t("hint")}</p>
+    <Fold title={t("title")} hint={t("hint")} Icon={UserRoundCog}>
       <div className="mt-3 grid gap-2 sm:grid-cols-4">
         <label className="grid gap-1 text-sm sm:col-span-2">
           {t("person")}
@@ -111,6 +110,6 @@ export function ManagedPersonCard() {
       {(people.data?.people ?? []).length === 0 && (
         <p className="mt-2 text-sm text-muted-foreground">{t("empty")}</p>
       )}
-    </section>
+    </Fold>
   );
 }

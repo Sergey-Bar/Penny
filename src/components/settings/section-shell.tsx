@@ -13,29 +13,28 @@ interface SectionShellProps {
 export function SectionShell({ title, description, icon, badge, children }: SectionShellProps) {
   return (
     // One surface per screen: the title, then each group of settings as a section divided by a hairline.
-    <div className="rounded-[20px] border border-border/60 bg-card shadow-[0_1px_2px_rgb(20_18_43/0.04),0_12px_28px_-24px_rgb(20_18_43/0.45)]">
-      <header className="flex items-start gap-3 px-5 pb-5 pt-5 sm:px-6">
+    <div className="rounded-3xl bg-card">
+      {/* The page header already shows the title; here it stays for screen readers. */}
+      <header className="flex items-center gap-3 px-5 pt-5 sm:px-6">
         {icon && (
           <span
             aria-hidden
-            className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-primary/12 text-primary ring-1 ring-primary/15 ring-inset [&_svg]:size-5"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-selection text-accent-c [&_svg]:size-5"
           >
             {icon}
           </span>
         )}
         <div className="min-w-0 flex-1">
-          <h2 className="flex flex-wrap items-center gap-2 text-[1.75rem] leading-9 font-bold tracking-tight">
-            {title}
-            {badge}
-          </h2>
+          <h2 className="sr-only">{title}</h2>
+          {badge}
           {description && (
-            <p className="mt-0.5 text-footnote leading-5 text-pretty text-muted-foreground">
+            <p className="text-footnote leading-5 text-pretty text-muted-foreground">
               {description}
             </p>
           )}
         </div>
       </header>
-      <div className="space-y-6 border-t border-border px-5 py-5 sm:px-6 [&>section+section]:border-t [&>section+section]:border-border [&>section+section]:pt-6">
+      <div className="space-y-6 px-5 py-6 sm:px-6 [&>section+section]:border-t [&>section+section]:border-border [&>section+section]:pt-6">
         {children}
       </div>
     </div>
@@ -96,7 +95,7 @@ export function SettingRow({
         {icon && (
           <span
             aria-hidden
-            className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-muted text-foreground/70 [&_svg]:size-4"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-muted text-foreground/70 [&_svg]:size-4"
           >
             {icon}
           </span>

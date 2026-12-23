@@ -7,7 +7,7 @@ import type { BenefitOffer } from "@/lib/benefits";
 
 export const dynamic = "force-dynamic";
 
-const FILTERS = ["forYou", "all", "bank", "trading", "everyday", "worth"] as const;
+const FILTERS = ["forYou", "all", "bank", "trading", "everyday"] as const;
 type Filter = (typeof FILTERS)[number];
 
 export default async function BenefitsPage({

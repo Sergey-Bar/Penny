@@ -14,9 +14,15 @@ interface SyncButtonProps {
   showLabel?: boolean;
   onComplete: () => void;
   autoStart?: boolean;
+  className?: string;
 }
 
-export function SyncButton({ onComplete, autoStart = false, showLabel = true }: SyncButtonProps) {
+export function SyncButton({
+  onComplete,
+  autoStart = false,
+  showLabel = true,
+  className,
+}: SyncButtonProps) {
   const t = useTranslations("dashboard");
   const errorText = useSyncErrorText();
   const [syncing, setSyncing] = useState(false);
@@ -188,6 +194,7 @@ export function SyncButton({ onComplete, autoStart = false, showLabel = true }: 
     <>
       <IconButton
         showLabel={showLabel}
+        className={className}
         label={syncing ? t("syncing") : t("syncAndCategorize")}
         variant={showLabel ? "default" : "ghost"}
         size="icon-sm"

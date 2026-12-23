@@ -9,6 +9,8 @@ import { Plus } from "lucide-react";
 import { getAssets } from "@/lib/api";
 import { debtPayoff } from "@/lib/plan";
 import { monthsFrom, weightedRate } from "@/lib/loans";
+import { FigureHero } from "@/components/ui/figure-hero";
+import { intlLocale } from "@/i18n/locales";
 import { shekels } from "@/lib/money";
 import { LOAN_COLORS as COLORS } from "@/lib/chart-palettes";
 import { CardError, CardSkeleton } from "@/components/home/card-shell";
@@ -22,7 +24,7 @@ export function LoansView() {
   const q = useQuery({ queryKey: ["assets"], queryFn: getAssets });
   const money = (n: number) => shekels(Math.round(n), locale);
   const month = (ym: string) =>
-    new Intl.DateTimeFormat(locale, { month: "short", year: "numeric" }).format(
+    new Intl.DateTimeFormat(intlLocale(locale), { month: "short", year: "numeric" }).format(
       new Date(`${ym}-01T12:00:00`),
     );
   if (q.isError) return <CardError label={t("title")} />;
@@ -55,7 +57,7 @@ export function LoansView() {
   const add = (
     <Link
       href="/investments"
-      className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-ring"
+      className="press inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-ring"
     >
       <Plus className="size-4" aria-hidden />
       {t("add")}
@@ -65,7 +67,7 @@ export function LoansView() {
     return (
       <div className="space-y-4">
         <div className="flex justify-end">{add}</div>
-        <p className="rounded-2xl border border-dashed border-border px-6 py-10 text-center text-sm text-muted-foreground">
+        <p className="rounded-3xl bg-card px-6 py-10 text-center text-sm text-muted-foreground">
           {t("empty")}
         </p>
       </div>
@@ -78,33 +80,47 @@ export function LoansView() {
   const interest = known.reduce((s, l) => s + l.payoff!.interest, 0);
   const lastMonths =
     known.length === loans.length ? Math.max(...known.map((l) => l.payoff!.months)) : null;
-  const label = "text-caption font-semibold uppercase tracking-wide text-muted-foreground";
   const originalTotal = loans.reduce((s, l) => s + (l.original ?? 0), 0);
   const totalWithOriginal = loans.reduce((s, l) => s + (l.original ? l.balance : 0), 0);
 
   return (
     <div className="space-y-5">
-      <div className="flex justify-end">{add}</div>
-      <section
-        aria-label={t("summary")}
-        className="grid gap-5 rounded-2xl border border-border bg-card p-5 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center"
+      <FigureHero
+        name={t("summary")}
+        label={t("totalOwed")}
+        amount={total}
+        sentence={
+          originalTotal > 0 &&
+          t("repaidOf", {
+            pct: Math.round((1 - totalWithOriginal / originalTotal) * 100),
+            original: money(originalTotal),
+          })
+        }
+        stats={[
+          {
+            key: "monthly",
+            label: t("monthly"),
+            value: <bdi data-money>{money(monthly)}</bdi>,
+          },
+          {
+            key: "rate",
+            label: t("avgRate"),
+            value: rate == null ? "—" : <bdi>{rate.toFixed(2)}%</bdi>,
+          },
+          {
+            key: "interest",
+            label: t("interestLeft"),
+            value: <bdi data-money>{known.length ? money(interest) : "—"}</bdi>,
+          },
+          {
+            key: "free",
+            label: t("debtFree"),
+            value: lastMonths == null ? "—" : month(monthsFrom(today, lastMonths)),
+          },
+        ]}
       >
-        <div>
-          <p className={label}>{t("totalOwed")}</p>
-          <p className="text-3xl font-semibold tabular-nums" data-money>
-            <bdi>{money(total)}</bdi>
-          </p>
-          {originalTotal > 0 && (
-            <p className="mt-1 text-xs text-muted-foreground">
-              {t("repaidOf", {
-                pct: Math.round((1 - totalWithOriginal / originalTotal) * 100),
-                original: money(originalTotal),
-              })}
-            </p>
-          )}
-        </div>
-        <div>
-          <div className="flex h-2.5 gap-0.5 overflow-hidden rounded-full" aria-hidden>
+        <div className="mx-auto mt-6 max-w-xl">
+          <div className="flex h-3 gap-0.5 overflow-hidden rounded-full" aria-hidden>
             {loans.map((l) => (
               <div
                 key={l.id}
@@ -112,7 +128,7 @@ export function LoansView() {
               />
             ))}
           </div>
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+          <ul className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-footnote">
             {loans.map((l) => (
               <li key={l.id} className="flex items-center gap-1.5">
                 <span className="size-2 rounded-full" style={{ background: l.color }} aria-hidden />
@@ -124,47 +140,22 @@ export function LoansView() {
             ))}
           </ul>
         </div>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-3">
-          <div>
-            <dt className={label}>{t("monthly")}</dt>
-            <dd className="font-semibold tabular-nums" data-money>
-              <bdi>{money(monthly)}</bdi>
-            </dd>
-          </div>
-          <div>
-            <dt className={label}>{t("avgRate")}</dt>
-            <dd className="font-semibold tabular-nums">
-              {rate == null ? "—" : <bdi>{rate.toFixed(2)}%</bdi>}
-            </dd>
-          </div>
-          <div>
-            <dt className={label}>{t("interestLeft")}</dt>
-            <dd className="font-semibold tabular-nums" data-money>
-              <bdi>{known.length ? money(interest) : "—"}</bdi>
-            </dd>
-          </div>
-          <div>
-            <dt className={label}>{t("debtFree")}</dt>
-            <dd className="font-semibold">
-              {lastMonths == null ? "—" : month(monthsFrom(today, lastMonths))}
-            </dd>
-          </div>
-        </dl>
-      </section>
+        <div className="mt-6 flex justify-center">{add}</div>
+      </FigureHero>
 
       {/* Loan cards: what is left of what was borrowed, how far along, and the four numbers that matter. */}
-      <ul aria-label={t("list")} className="grid gap-3 xl:grid-cols-2">
+      <ul aria-label={t("list")} className="space-y-1 rounded-3xl bg-card p-2">
         {loans.map((l) => {
           const paid = l.original ? 1 - l.balance / l.original : null;
           return (
-            <li key={l.id} className="overflow-hidden rounded-2xl border border-border bg-card">
+            <li key={l.id}>
               <Link
                 href={`/accounts/${l.id}`}
-                className="block px-5 py-4 hover:bg-accent/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                className="block rounded-2xl px-3 py-4 hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
               >
                 <div className="flex items-start gap-3">
                   <span
-                    className="grid size-9 shrink-0 place-items-center rounded-lg text-sm"
+                    className="grid size-11 shrink-0 place-items-center rounded-full text-sm"
                     style={{ background: `color-mix(in oklab, ${l.color} 20%, transparent)` }}
                     aria-hidden
                   >
@@ -191,9 +182,9 @@ export function LoansView() {
                     )}
                   </span>
                 </div>
-                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
+                <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
                   <div
-                    className="h-full rounded-full bg-status-on-track"
+                    className="bar-in h-full rounded-full bg-status-on-track"
                     style={{ width: `${Math.max(0, Math.min(100, (paid ?? 0) * 100))}%` }}
                   />
                 </div>

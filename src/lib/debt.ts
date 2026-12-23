@@ -249,14 +249,23 @@ export function debtToIncome(
 /** A user-entered credit score band; Penny does not pull a score from a bureau. */
 export function creditScoreBand(score: number | null): {
   band: "excellent" | "good" | "fair" | "poor" | "unknown";
-  note: string;
+  note: { he: string; en: string };
 } {
   if (score == null || !Number.isFinite(score)) {
-    return { band: "unknown", note: "No score entered; Penny does not fetch a credit score." };
+    return {
+      band: "unknown",
+      note: {
+        he: "לא הוזן דירוג. דירוג אשראי לא נשלף אוטומטית.",
+        en: "No score entered; Penny does not fetch a credit score.",
+      },
+    };
   }
   const value = Math.max(0, Math.min(1000, Math.round(score)));
   return {
     band: value >= 750 ? "excellent" : value >= 680 ? "good" : value >= 600 ? "fair" : "poor",
-    note: "A score you entered, not a bureau report.",
+    note: {
+      he: "דירוג שהזנתם בעצמכם, לא דוח של לשכת אשראי.",
+      en: "A score you entered, not a bureau report.",
+    },
   };
 }

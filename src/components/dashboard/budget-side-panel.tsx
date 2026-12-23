@@ -17,7 +17,7 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section aria-label={title} className="rounded-2xl border border-border bg-card p-4">
+    <section aria-label={title} className="rounded-2xl bg-[var(--hover)] p-4">
       <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
         <span className="grid size-7 place-items-center rounded-lg bg-primary/15 text-primary">
           <Icon className="size-4" aria-hidden />
@@ -29,8 +29,8 @@ function Panel({
   );
 }
 
-/** "period overview" beside the budget: totals, pace, recent months, and what is over. */
-export function BudgetSidePanel({ summary, month }: { summary: DashboardSummary; month: string }) {
+/** "Period overview" under the budget: totals, pace, recent months, and what is over. */
+export function BudgetSidePanel({ summary }: { summary: DashboardSummary }) {
   const t = useTranslations("budgetPanel");
   const tCat = useTranslations("categoriesSeeded");
   const locale = useLocale();
@@ -53,19 +53,7 @@ export function BudgetSidePanel({ summary, month }: { summary: DashboardSummary;
     </div>
   );
   return (
-    <aside
-      aria-label={t("title")}
-      className="space-y-3 xl:sticky xl:top-[calc(var(--app-header-h,0px)+16px)]"
-    >
-      <div className="px-1">
-        <h2 className="text-base font-semibold">{t("title")}</h2>
-        <p className="text-xs text-muted-foreground">
-          {new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(
-            new Date(`${month}-01T12:00:00`),
-          )}
-        </p>
-      </div>
-
+    <div className="grid gap-3 p-3 pt-1 sm:grid-cols-2 [&>:last-child:nth-child(odd)]:sm:col-span-2">
       <Panel title={t("breakdown")} Icon={LayoutList}>
         <dl className="space-y-1.5 text-sm">
           {[
@@ -208,6 +196,6 @@ export function BudgetSidePanel({ summary, month }: { summary: DashboardSummary;
           </ul>
         </Panel>
       )}
-    </aside>
+    </div>
   );
 }

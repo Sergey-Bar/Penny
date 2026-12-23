@@ -3,6 +3,9 @@
  * General education, not personal advice. Figures that change yearly stay vague or come from il-defaults.
  */
 
+import fr from "./learn.fr.json";
+import ru from "./learn.ru.json";
+
 export type Topic = "basics" | "debt" | "investing" | "home" | "car" | "retirement" | "family";
 type Text = { he: string; en: string };
 
@@ -893,5 +896,8 @@ export const TOPIC_LABEL: Record<Topic, Text> = {
   family: { he: "משפחה", en: "Family" },
 };
 
-export const pick = (t: Text, locale: string) => (locale === "he" ? t.he : t.en);
+const TRANSLATIONS: Record<string, Record<string, string>> = { fr, ru };
+/** The reader's language, keyed by the English text; English when a translation is missing. */
+export const pick = (t: Text, locale: string): string =>
+  locale === "he" ? t.he : (TRANSLATIONS[locale]?.[t.en] ?? t.en);
 export const articleBySlug = (slug: string) => ARTICLES.find((a) => a.slug === slug);

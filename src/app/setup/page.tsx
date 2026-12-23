@@ -32,6 +32,7 @@ export default async function SetupPage({ searchParams }: SetupPageProps) {
       mode="first-run"
       initialStep={force === "1" && !requested ? "welcome" : initialStep}
       resumable={force !== "1" || !!requested}
+      single={!step && !!requested && !["welcome", "profile", "review", "done"].includes(requested)}
     />
   );
 }

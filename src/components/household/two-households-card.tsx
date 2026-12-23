@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeftRight } from "lucide-react";
+import { Fold } from "@/components/ui/fold";
 import { Input } from "@/components/ui/input";
 import { formatCurrency } from "@/lib/money";
 import { modelTwoHouseholds } from "@/lib/two-households";
@@ -35,14 +36,7 @@ export function TwoHouseholdsCard() {
   });
 
   return (
-    <section className="space-y-4 rounded-2xl border border-border bg-card p-4 sm:p-5">
-      <div>
-        <h2 className="flex items-center gap-2 font-semibold text-strong">
-          <ArrowLeftRight className="size-5" aria-hidden />
-          {t("title")}
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">{t("hint")}</p>
-      </div>
+    <Fold title={t("title")} hint={t("hint")} Icon={ArrowLeftRight}>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Field label={t("incomeA")}>
           <Input
@@ -135,7 +129,7 @@ export function TwoHouseholdsCard() {
         })}
       </div>
       <p className="text-xs text-muted-foreground">{t("estimate")}</p>
-    </section>
+    </Fold>
   );
 }
 

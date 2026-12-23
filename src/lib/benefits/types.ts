@@ -4,7 +4,7 @@ import type { InsurancePolicy } from "../types";
 export const BENEFIT_CATEGORIES = ["bank", "trading", "everyday", "cashflow"] as const;
 export type BenefitCategory = (typeof BENEFIT_CATEGORIES)[number];
 
-export const BENEFIT_LOCALES = ["he", "en", "ru"] as const;
+export const BENEFIT_LOCALES = ["he", "en", "ru", "fr"] as const;
 export type BenefitLocale = (typeof BENEFIT_LOCALES)[number];
 
 export const BENEFIT_OPPORTUNITY_TYPES = [

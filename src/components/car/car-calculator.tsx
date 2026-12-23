@@ -1,5 +1,6 @@
 "use client";
 
+import { CHART_PALETTE } from "@/lib/chart-palettes";
 import { useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -26,16 +27,7 @@ const PARTS = [
   "interest",
   "missedReturn",
 ] as const;
-const PART_COLOR: Record<(typeof PARTS)[number], string> = {
-  depreciation: "bg-indigo-500",
-  lease: "bg-fuchsia-500",
-  energy: "bg-amber-500",
-  insurance: "bg-sky-500",
-  maintenance: "bg-teal-500",
-  license: "bg-slate-400",
-  interest: "bg-rose-400",
-  missedReturn: "bg-emerald-500",
-};
+const partColor = (part: (typeof PARTS)[number]) => CHART_PALETTE[PARTS.indexOf(part)];
 
 const newCar = (type: Powertrain, price: number): CarInputs => ({
   ...CAR_DEFAULTS[type],
@@ -299,12 +291,16 @@ export function CarCalculator() {
         <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-1.5 text-footnote text-muted-foreground">
           {PARTS.map((p) => (
             <li key={p} className="inline-flex items-center gap-1.5">
-              <span className={`size-2.5 rounded-full ${PART_COLOR[p]}`} aria-hidden />
+              <span
+                className="size-2.5 rounded-full"
+                style={{ background: partColor(p) }}
+                aria-hidden
+              />
               {t(`part.${p}`)}
             </li>
           ))}
         </ul>
-        <div className="mt-5 rounded-xl bg-emerald-500/10 p-4 text-sm text-pretty">
+        <div className="mt-5 rounded-xl bg-status-on-track/10 p-4 text-sm text-pretty">
           <p>{t("investNudge", { amount: shekels(saving / (shared.years * 12), locale) })}</p>
           <Link
             href="/investments"
@@ -343,8 +339,7 @@ export function CarCalculator() {
               r[p] > 0 && (
                 <span
                   key={p}
-                  className={PART_COLOR[p]}
-                  style={{ width: `${(r[p] / r.total) * 100}%` }}
+                  style={{ width: `${(r[p] / r.total) * 100}%`, background: partColor(p) }}
                 />
               ),
           )}

@@ -12,7 +12,8 @@ import {
   type EmailIngestStatus,
 } from "@/lib/api-email";
 import { formatDateTime } from "@/lib/formatters";
-import { SettingCard } from "@/components/settings/section-shell";
+import { Mail } from "lucide-react";
+import { Fold } from "@/components/ui/fold";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -51,7 +52,7 @@ export function EmailIngestCard() {
   if (!data) return null;
   const when = data.lastPollAt ? formatDateTime(data.lastPollAt, locale) : t("never");
   return (
-    <SettingCard title={t("title")} description={t("description")}>
+    <Fold title={t("title")} hint={t("description")} Icon={Mail}>
       <div className="space-y-4">
         <EmailIngestForm key={data.user ?? "new"} initial={data} />
 
@@ -93,7 +94,7 @@ export function EmailIngestCard() {
           </p>
         )}
       </div>
-    </SettingCard>
+    </Fold>
   );
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingRows } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -18,6 +19,7 @@ import { shekels } from "@/lib/money";
 
 export function TodayView() {
   const t = useTranslations("today");
+  const tCalendar = useTranslations("calendarPage");
   const locale = useLocale();
   const qc = useQueryClient();
   const todayData = useQuery({ queryKey: ["today"], queryFn: getToday });
@@ -66,7 +68,7 @@ export function TodayView() {
       <div className="space-y-4 xl:col-span-2">
         <CardShell label={t("nextAction")} className="h-auto">
           {todayData.isPending && suggestions.isPending ? (
-            <p className="text-sm text-muted-foreground">{t("loading")}</p>
+            <LoadingRows label={t("loading")} />
           ) : action ? (
             <div className="space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -111,7 +113,7 @@ export function TodayView() {
                     className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium text-primary hover:bg-accent"
                   >
                     {t("open")}
-                    <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden />
+                    <ChevronLeft className="size-4 ltr:rotate-180" aria-hidden />
                   </Link>
                 )}
               </div>
@@ -131,7 +133,7 @@ export function TodayView() {
           }
         >
           {todayData.isPending ? (
-            <p className="text-sm text-muted-foreground">{t("loading")}</p>
+            <LoadingRows label={t("loading")} />
           ) : events.length ? (
             <ul className="divide-y divide-border/60">
               {events.slice(0, 6).map((event) => (
@@ -139,7 +141,10 @@ export function TodayView() {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{event.title}</p>
                     <p className="text-caption text-muted-foreground">
-                      {date(event.date)} · {event.source}
+                      {date(event.date)} ·{" "}
+                      {tCalendar.has(`sources.${event.source}`)
+                        ? tCalendar(`sources.${event.source}`)
+                        : event.source}
                     </p>
                   </div>
                   {event.amount != null && (
@@ -183,7 +188,7 @@ export function TodayView() {
               )}
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">{t("loading")}</p>
+            <LoadingRows label={t("loading")} />
           )}
         </CardShell>
 

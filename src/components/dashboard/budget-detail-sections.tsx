@@ -37,7 +37,7 @@ export function ChildrenBreakdownSection({
         <h3 className="text-sm font-medium">
           {tb("subcategoriesHeading", { count: children.length })}
         </h3>
-        <span className="text-xs uppercase tracking-wide text-muted-foreground">
+        <span className="text-xs text-muted-foreground">
           {budgetSource === "own" ? td("ownBudgetTag") : td("rolledUpTag")}
         </span>
       </div>
@@ -225,9 +225,7 @@ export function BudgetStat({
 
   return (
     <div>
-      <div className="text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">
-        {tb("budget")}
-      </div>
+      <div className="text-xs font-semibold text-muted-foreground">{tb("budget")}</div>
       {editing ? (
         <input
           ref={inputRef}
@@ -266,7 +264,7 @@ export function BudgetStat({
         </button>
       )}
       {!editing && isAuto && amount > 0 && (
-        <div className="text-xs uppercase tracking-wide text-muted-foreground">{tb("auto")}</div>
+        <div className="text-xs text-muted-foreground">{tb("auto")}</div>
       )}
     </div>
   );

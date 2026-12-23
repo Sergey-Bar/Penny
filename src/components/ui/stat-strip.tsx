@@ -70,7 +70,7 @@ export function StatStrip({
           >
             <dt
               className={cn(
-                "flex items-center gap-1.5 text-[0.625rem] font-semibold uppercase tracking-[0.08em] sm:text-[0.6875rem]",
+                "flex items-center gap-1.5 text-[0.625rem] font-semibold sm:text-[0.6875rem]",
                 hero ? "text-[var(--ov-2)]" : "text-muted-foreground",
               )}
             >

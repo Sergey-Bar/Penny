@@ -99,9 +99,7 @@ export function V3SetupState({ state, code }: { state: SetupState; code?: string
           <Terminal className="size-5" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold uppercase tracking-wide text-primary">
-            {t("eyebrow")}
-          </p>
+          <p className="text-xs font-semibold text-primary">{t("eyebrow")}</p>
           <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{body}</p>
           {code ? (

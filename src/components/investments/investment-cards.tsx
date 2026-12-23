@@ -39,10 +39,7 @@ export function InvestmentCards() {
   const money = (n: number) => shekels(Math.round(n), locale);
   const pct = (ratio: number) => formatPercent(ratio * 100, locale, 2, "always");
   return (
-    <ul
-      aria-label={t("holdingsCards")}
-      className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
-    >
+    <ul aria-label={t("holdingsCards")} className="space-y-1 rounded-3xl bg-card p-2">
       {holdings.map((a) => {
         const cost = a.valueIls != null && a.gainIls != null ? a.valueIls - a.gainIls : null;
         const up = (a.gainIls ?? 0) >= 0;
@@ -51,11 +48,11 @@ export function InvestmentCards() {
           <li key={a.id}>
             <Link
               href={`/accounts/${a.id}`}
-              className="flex h-full flex-col rounded-2xl border border-border bg-card p-5 hover:bg-accent/40 focus-visible:outline-2 focus-visible:outline-ring"
+              className="flex min-h-18 items-center gap-3.5 rounded-2xl px-3 py-3 hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
             >
-              <span className="flex items-center gap-3">
+              <span className="flex min-w-0 flex-1 items-center gap-3.5">
                 <span
-                  className="grid size-10 shrink-0 place-items-center rounded-xl bg-selection text-sm font-semibold text-accent-c"
+                  className="grid size-11 shrink-0 place-items-center rounded-full bg-selection text-sm font-semibold text-accent-c"
                   aria-hidden
                 >
                   {a.symbol?.slice(0, 3) ?? a.name.slice(0, 2)}
@@ -68,28 +65,32 @@ export function InvestmentCards() {
                     {t(`type_${a.type}`)}
                     {a.expiresOn ? ` · ${t("expiresOn", { date: a.expiresOn })}` : ""}
                   </span>
+                  {a.note && (
+                    <span className="block truncate text-xs text-muted-foreground" title={a.note}>
+                      {a.note}
+                    </span>
+                  )}
                 </span>
               </span>
-              <bdi data-money className="mt-4 block text-2xl font-semibold tabular-nums">
-                {a.valueIls == null ? "—" : money(a.valueIls)}
-              </bdi>
-              {a.gainIls != null && cost ? (
-                <span
-                  className={`mt-0.5 flex items-center gap-1 text-sm tabular-nums ${up ? "text-status-on-track" : "text-expense"}`}
-                >
-                  <Trend className="size-3.5" aria-hidden />
-                  <bdi data-money>{money(a.gainIls)}</bdi>
-                  <bdi className="text-xs">({pct(a.gainIls / cost)})</bdi>
-                </span>
-              ) : null}
-              {cost != null && (
-                <span className="mt-1 text-xs text-muted-foreground">
-                  {t("costBasisLine", { amount: money(cost) })}
-                </span>
-              )}
-              {a.note && (
-                <span className="mt-3 line-clamp-2 text-xs text-muted-foreground">{a.note}</span>
-              )}
+              <span className="shrink-0 text-end">
+                <bdi data-money className="block font-semibold tabular-nums">
+                  {a.valueIls == null ? "—" : money(a.valueIls)}
+                </bdi>
+                {a.gainIls != null && cost ? (
+                  <span
+                    className={`mt-0.5 flex items-center justify-end gap-1 text-footnote tabular-nums ${up ? "text-status-on-track" : "text-expense"}`}
+                  >
+                    <Trend className="size-3.5" aria-hidden />
+                    <bdi data-money>{money(a.gainIls)}</bdi>
+                    <bdi className="text-xs">({pct(a.gainIls / cost)})</bdi>
+                  </span>
+                ) : null}
+                {cost != null && (
+                  <span className="mt-0.5 block text-xs text-muted-foreground">
+                    {t("costBasisLine", { amount: money(cost) })}
+                  </span>
+                )}
+              </span>
             </Link>
           </li>
         );

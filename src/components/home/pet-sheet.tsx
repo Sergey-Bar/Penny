@@ -31,6 +31,7 @@ import {
 import { usePlan } from "@/hooks/use-plan";
 import { useGentle } from "@/hooks/use-gentle";
 import { PetFace } from "@/components/home/pet-face";
+import { NotificationsList } from "@/components/layout/notifications-list";
 import { PipCoach } from "@/components/home/pet-coach";
 import type { PetState } from "@/components/home/pet-card-hooks";
 
@@ -41,8 +42,6 @@ const NEXT: Record<PetStat, string> = {
   energy: "/journey",
   joy: "/journey",
 };
-const pill =
-  "inline-flex min-h-11 items-center rounded-full px-4 text-footnote font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 const iconBtn =
   "grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring";
 
@@ -103,10 +102,14 @@ export function PipBody({
         />
       )}
       <PipCoach onNavigate={() => onNavigate()} />
+      <NotificationsList onNavigate={onNavigate} />
       {todo.length ? (
-        <ol className="space-y-3" aria-label={t("todoLabel")}>
+        <ol
+          className="divide-y divide-border/60 border-y border-border/60"
+          aria-label={t("todoLabel")}
+        >
           {todo.map((l) => (
-            <li key={petKey(l)} className="rounded-2xl bg-muted/60 p-3">
+            <li key={petKey(l)} className="py-3">
               <div className="flex items-start gap-1">
                 <p className="min-w-0 flex-1 pt-2.5 text-footnote">
                   {t(reason(`reason_${l.reason}`), vars(l))}
@@ -137,7 +140,7 @@ export function PipBody({
               <Link
                 href={NEXT[l.stat]}
                 onClick={() => onNavigate()}
-                className={`${pill} mt-1 bg-primary text-primary-foreground`}
+                className="inline-flex min-h-9 items-center rounded-full text-footnote font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring"
               >
                 {t(`next_${l.stat}`)}
               </Link>

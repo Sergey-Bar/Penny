@@ -190,3 +190,29 @@ export async function sendTypedJob<T>(
     deadLetter: definition.deadLetter,
   });
 }
+
+interface SenderGlobal {
+  __pennyHttpJobBoss?: { url: string; boss: Promise<PgBoss> };
+}
+
+/**
+ * Sends a typed job from the HTTP process through a lazily-started sender-only PgBoss
+ * connection (one per process and connection string). The worker still owns execution.
+ */
+export async function sendTypedJobFromConnection<T>(
+  connectionString: string,
+  input: SendJobInput<T>,
+): Promise<string | null> {
+  const holder = globalThis as unknown as SenderGlobal;
+  const existing = holder.__pennyHttpJobBoss;
+  let boss: Promise<PgBoss>;
+  if (existing && existing.url === connectionString) {
+    boss = existing.boss;
+  } else {
+    const created = new PgBoss({ connectionString, schema: "pgboss", max: 2 });
+    created.on("error", (error) => console.error("[penny-jobs] http sender error:", error.message));
+    boss = created.start().then(() => created);
+    holder.__pennyHttpJobBoss = { url: connectionString, boss };
+  }
+  return sendTypedJob(await boss, input);
+}

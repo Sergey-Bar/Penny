@@ -127,7 +127,7 @@ export function RemoteAccessCard() {
           {active ? t("active", { host: status.host ?? "" }) : t("inactive")}
         </p>
         {active && status.host ? (
-          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-muted/30 p-3">
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-muted/30 p-3">
             <div
               role="img"
               className="[&_svg]:size-28"
@@ -147,9 +147,7 @@ export function RemoteAccessCard() {
           </p>
         )}
         {envManaged && (
-          <p className="rounded-xl border border-border bg-muted/40 p-3 text-footnote">
-            {t("envManaged")}
-          </p>
+          <p className="rounded-2xl bg-muted/40 p-3 text-footnote">{t("envManaged")}</p>
         )}
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">

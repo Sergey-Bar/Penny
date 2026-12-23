@@ -1,73 +1,113 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { NAVIGATION_GROUPS } from "@/lib/navigation";
+import { areaOf, navPath } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
-/** Pages that live together under one main area, shown as tabs so each area is one place in the menu. */
-const SECTIONS = [
-  [
-    { href: "/overview?tab=period", key: "summary" },
-    { href: "/overview?tab=ahead", key: "ahead" },
-  ],
+/** The overview is one page with two views; each is a tab of its own beside the area's other pages. */
+const OVERVIEW_VIEWS = [
+  { href: "/overview?tab=period", key: "summary", tab: "period" },
+  { href: "/overview?tab=ahead", key: "ahead", tab: "ahead" },
 ] as const;
 
+/** Where the active tab was on the page before, so its pill can slide from there. */
+let previous: { group: string; left: number; width: number } | null = null;
+
+/** Centres the active tab and slides its pill over from the last one of the same area. */
+function settle(link: HTMLAnchorElement | null) {
+  if (!link) return;
+  const group = link.dataset.area ?? "";
+  link.scrollIntoView({ block: "nearest", inline: "center" });
+  const { left, width } = link.getBoundingClientRect();
+  const from = previous;
+  previous = { group, left, width };
+  if (from?.group !== group || (from.left === left && from.width === width)) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  link.querySelector("[data-pill]")?.animate?.(
+    [
+      {
+        transform: `translateX(${from.left - left}px)`,
+        width: `${from.width}px`,
+        left: 0,
+        right: "auto",
+      },
+      { transform: "none", width: `${width}px`, left: 0, right: "auto" },
+    ],
+    { duration: 220, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
+  );
+}
+
+/** The pages of the area you are in. The side menu lists only the areas, so this is the way between their pages. */
 export function SectionTabs() {
   const t = useTranslations("sections");
   const tNavGroups = useTranslations("navGroups");
   const pathname = usePathname();
   const tab = useSearchParams().get("tab") ?? "period";
-  // A tab matches by path, and by ?tab= when it names one.
-  const isActive = (href: string) => {
-    const [path, query] = href.split("?");
-    return pathname.startsWith(path) && (!query || query === `tab=${tab}`);
-  };
-  const section = SECTIONS.find((s) => s.some((x) => pathname.startsWith(x.href.split("?")[0])));
-  // Home has its own view switch in the header; showing the group here duplicates it on phones.
-  const group = NAVIGATION_GROUPS.find(
-    (group) => group.key !== "home" && group.items.some((item) => item.match(pathname)),
-  );
-  // An area's own tabs everywhere; its menu group's pages only on phones, since wider screens show them in the side menu.
-  const links = section
-    ? section.map((x) => ({ href: x.href, label: t(x.key), active: isActive(x.href) }))
-    : group && group.items.length > 1 && !pathname.startsWith("/settings")
-      ? group.items.map((item) => ({
-          href: item.href,
-          label: tNavGroups(`pages.${item.key}`),
-          active: item.match(pathname),
+  // The tab reacts to the press itself, not to the page that arrives later. Forgotten once the address changes.
+  const here = `${pathname}?${tab}`;
+  const [pressed, setPressed] = useState<{ from: string; href: string } | null>(null);
+  const target = pressed?.from === here ? pressed.href : null;
+  // Home switches its views in the header instead.
+  const at = navPath(pathname, tab);
+  const area = areaOf(at);
+  const group = area && area.group.items.length > 1 ? area.group : undefined;
+  if (!group) return null;
+  // A quieter page of the area joins its tabs while it is open, so the way back is always in the same place.
+  const pages = group.items.some((item) => item.href === area.page.href)
+    ? group.items
+    : [...group.items, area.page];
+  const links = pages.flatMap((item) =>
+    item.href.startsWith("/overview")
+      ? OVERVIEW_VIEWS.map((v) => ({
+          href: v.href as string,
+          label: t(v.key),
+          active: item.href === area.page.href && tab === v.tab,
         }))
-      : null;
-  if (!links) return null;
+      : [
+          {
+            href: item.href as string,
+            label: tNavGroups(`pages.${item.key}`),
+            active: item.href === area.page.href,
+          },
+        ],
+  );
   return (
     <nav
-      aria-label={section ? t(section[0].key) : tNavGroups(`groups.${group!.key}`)}
-      className={cn(
-        "mx-auto flex max-w-[1920px] gap-1 overflow-x-auto px-4 pb-3 [scrollbar-width:none] md:px-8 [&::-webkit-scrollbar]:hidden",
-        !section && "md:hidden",
-      )}
+      aria-label={tNavGroups(`groups.${group.key}`)}
+      className="mx-auto max-w-5xl px-4 pb-3 md:px-6 lg:px-8"
     >
-      {links.map((x) => (
-        <Link
-          key={x.href}
-          href={x.href}
-          ref={
-            x.active
-              ? (el) => el?.scrollIntoView({ block: "nearest", inline: "center" })
-              : undefined
-          }
-          aria-current={x.active ? "page" : undefined}
-          className={cn(
-            "min-h-11 shrink-0 content-center rounded-lg px-4 text-sm focus-visible:outline-2 focus-visible:outline-ring",
-            x.active
-              ? "bg-primary/10 font-semibold text-primary"
-              : "text-muted-foreground hover:bg-accent",
-          )}
-        >
-          {x.label}
-        </Link>
-      ))}
+      <div className="glass-bar flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-card p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {links
+          .map((x) => (target ? { ...x, active: x.href === target } : x))
+          .map((x) => (
+            <Link
+              key={x.href}
+              href={x.href}
+              onNavigate={() => setPressed({ from: here, href: x.href })}
+              data-area={group.key}
+              ref={x.active ? settle : undefined}
+              aria-current={x.active ? "page" : undefined}
+              className={cn(
+                "press relative isolate min-h-11 shrink-0 content-center rounded-full px-4 text-sm font-medium md:px-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring md:min-h-9",
+                x.active
+                  ? "font-semibold text-foreground"
+                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
+              )}
+            >
+              {x.active && (
+                <span
+                  data-pill
+                  aria-hidden
+                  className="glass-thumb absolute inset-0 -z-10 rounded-full bg-hover"
+                />
+              )}
+              {x.label}
+            </Link>
+          ))}
+      </div>
     </nav>
   );
 }

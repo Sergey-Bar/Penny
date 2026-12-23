@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
-import { CardShell } from "@/components/home/card-shell";
+import { Baby, Compass, Heart, Medal, ScrollText } from "lucide-react";
+import { Fold, FoldList } from "@/components/ui/fold";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -133,9 +134,9 @@ export function LifePlanningHub() {
   );
 
   return (
-    <div className="grid gap-4">
-      <CardShell label={t("childTitle")}>
-        <div className="grid gap-3 px-4 pb-4 sm:grid-cols-3">
+    <FoldList>
+      <Fold title={t("childTitle")} Icon={Baby}>
+        <div className="grid gap-3 sm:grid-cols-3">
           {field(
             "child-year",
             t("birthYear"),
@@ -170,10 +171,10 @@ export function LifePlanningHub() {
             </div>
           </dl>
         </div>
-      </CardShell>
+      </Fold>
 
-      <CardShell label={t("serviceTitle")}>
-        <div className="grid gap-3 px-4 pb-4 sm:grid-cols-3">
+      <Fold title={t("serviceTitle")} Icon={Medal}>
+        <div className="grid gap-3 sm:grid-cols-3">
           {field("service-date", t("releaseDate"), service.releaseDate, (v) =>
             setService({ ...service, releaseDate: v }),
           )}
@@ -198,10 +199,10 @@ export function LifePlanningHub() {
             </div>
           </dl>
         </div>
-      </CardShell>
+      </Fold>
 
-      <CardShell label={t("coupleTitle")}>
-        <div className="grid gap-3 px-4 pb-4 sm:grid-cols-3">
+      <Fold title={t("coupleTitle")} Icon={Heart}>
+        <div className="grid gap-3 sm:grid-cols-3">
           {field(
             "couple-guests",
             t("guests"),
@@ -239,10 +240,10 @@ export function LifePlanningHub() {
             </div>
           </dl>
         </div>
-      </CardShell>
+      </Fold>
 
-      <CardShell label={t("estateTitle")}>
-        <div className="space-y-3 px-4 pb-4">
+      <Fold title={t("estateTitle")} Icon={ScrollText}>
+        <div className="space-y-3">
           <ul className="grid gap-2 sm:grid-cols-2">
             {checks.map((check) => (
               <li key={check.id} className="flex items-center gap-2 text-footnote">
@@ -281,15 +282,15 @@ export function LifePlanningHub() {
             {t("careGap", { gap: money(care.totalGap), funded: care.fundedPct })}
           </p>
         </div>
-      </CardShell>
+      </Fold>
 
-      <CardShell label={t("coachingTitle")}>
-        <div className="grid gap-3 px-4 pb-4 sm:grid-cols-2">
+      <Fold title={t("coachingTitle")} Icon={Compass}>
+        <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <Label htmlFor="coaching-stage">{t("stage")}</Label>
             <Select value={stage} onValueChange={(value) => setStage(value ?? "home")}>
               <SelectTrigger id="coaching-stage">
-                <SelectValue />
+                <SelectValue>{(v: string) => t(`stage_${v}`)}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {["birth", "home", "wedding", "retirement", "divorce", "jobLoss"].map((id) => (
@@ -308,7 +309,7 @@ export function LifePlanningHub() {
             <p className="text-footnote text-muted-foreground sm:col-span-2">{scenario.prompt}</p>
           )}
         </div>
-      </CardShell>
-    </div>
+      </Fold>
+    </FoldList>
   );
 }

@@ -41,6 +41,12 @@ export default async function V3SettingsPage() {
           >
             {t("pair")}
           </Link>
+          <Link
+            href="/v3/audit"
+            className="inline-flex min-h-11 items-center rounded-xl border border-border bg-background px-4 font-medium hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            {t("audit")}
+          </Link>
         </div>
       </section>
     </div>

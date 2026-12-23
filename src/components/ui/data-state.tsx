@@ -51,27 +51,28 @@ export function QueryState({
 }: QueryStateProps) {
   const t = useTranslations("dataState");
   const className = bare ? "" : "rounded-xl border border-border bg-card p-4";
+  if (page && loading)
+    return (
+      <div role="status" aria-busy="true" aria-label={t("loading")} className="space-y-4">
+        <Skeleton className="h-64 rounded-3xl" />
+        <Skeleton className="h-96 rounded-3xl" />
+      </div>
+    );
   if (page) {
     return (
-      <section
-        className="rounded-2xl border border-border/60 bg-card px-6 py-10 sm:px-10"
-        aria-busy={loading}
-      >
+      <section className="rounded-3xl bg-card px-6 py-10 sm:px-10">
         <Wallet className="mb-5 size-7 text-muted-foreground" aria-hidden />
         <h2 className="text-xl font-semibold" role={error ? "alert" : "status"}>
-          {t(loading ? "loading" : error ? "error" : period ? "periodTitle" : "title")}
+          {t(error ? "error" : period ? "periodTitle" : "title")}
         </h2>
-        {!loading && (
-          <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground">
-            {t(error ? "errorHint" : period ? "periodHint" : "hint")}
-          </p>
-        )}
+        <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground">
+          {t(error ? "errorHint" : period ? "periodHint" : "hint")}
+        </p>
         {error && onRetry ? (
           <Button size="lg" onClick={onRetry} className="mt-6">
             {t("retry")}
           </Button>
         ) : (
-          !loading &&
           !error && (
             <Link
               href="/settings/connections"
@@ -128,7 +129,7 @@ export function QueryState({
       <div className="space-y-2">
         <p
           role="status"
-          className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-footnote text-amber-800 dark:text-amber-200"
+          className="rounded-lg bg-status-heads-up/10 px-3 py-2 text-footnote text-status-heads-up"
         >
           {staleLabel ?? t("stale")}
         </p>

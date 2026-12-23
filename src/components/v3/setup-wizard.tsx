@@ -141,9 +141,7 @@ export function V3SetupWizard({ initialProgress, initialStatus }: Props) {
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <header className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-primary">
-          {t(`phase_${phaseFor(step)}`)}
-        </p>
+        <p className="text-xs font-semibold text-primary">{t(`phase_${phaseFor(step)}`)}</p>
         <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">
           {t("stepOf", { current: index + 1, total: ONBOARDING_STEPS.length })}

@@ -21,6 +21,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -135,9 +136,9 @@ export function WorkspaceSwitcher({
             }
           >
             {active ? (
-              // The menu button shrinks every svg to 16px; the avatar art must fill its 28px box.
+              // The menu button shrinks every svg to 16px; the avatar art must fill its box.
               <span className="relative shrink-0">
-                <ProfileAvatar profile={active} className="size-7 text-base [&_svg]:size-full!" />
+                <ProfileAvatar profile={active} className="size-9 text-lg [&_svg]:size-full!" />
                 {/* A failed or stale sync shows on the avatar, since its line now lives in this menu. */}
                 {sync?.alert && (
                   <span
@@ -147,7 +148,7 @@ export function WorkspaceSwitcher({
                 )}
               </span>
             ) : (
-              <div className="size-7 shrink-0 rounded-[28%] bg-primary" />
+              <div className="size-9 shrink-0 rounded-[28%] bg-primary" />
             )}
             <div className="flex min-w-0 flex-1 flex-col text-start group-data-[collapsible=icon]:sr-only">
               <span className="truncate text-sm font-medium">
@@ -157,11 +158,11 @@ export function WorkspaceSwitcher({
             <ChevronsUpDown className="ms-auto size-4 shrink-0 opacity-60 group-data-[collapsible=icon]:hidden" />
           </DropdownMenuTrigger>
 
-          <DropdownMenuContent align="start" side={side} sideOffset={8} className="min-w-[14rem]">
+          <DropdownMenuContent align="start" side={side} sideOffset={8} className="min-w-64">
             {workspaces.length > 1 &&
               workspaces.map((w) => (
-                <DropdownMenuItem key={w.id} onClick={() => switchProfile(w)} className="gap-2">
-                  <ProfileAvatar profile={w} className="size-5 text-xs" px={20} />
+                <DropdownMenuItem key={w.id} onClick={() => switchProfile(w)}>
+                  <ProfileAvatar profile={w} className="size-8 text-base" px={32} />
                   <span className="flex-1 truncate">{profileName(w.name, tp("me"))}</span>
                   {w.id === activeId ? <Check className="size-4 text-primary" /> : null}
                 </DropdownMenuItem>
@@ -169,62 +170,57 @@ export function WorkspaceSwitcher({
             {workspaces.length > 1 && <DropdownMenuSeparator />}
             {sync && (
               <>
-                <DropdownMenuItem
-                  onClick={() => router.push("/settings/connections")}
-                  className="gap-2"
-                >
-                  <RefreshCw className={`size-4 ${sync.busy ? "motion-safe:animate-spin" : ""}`} />
+                <DropdownMenuItem onClick={() => router.push("/settings/connections")}>
+                  <RefreshCw className={`size-5 ${sync.busy ? "motion-safe:animate-spin" : ""}`} />
                   <span className="flex-1">{sync.label}</span>
                   <span aria-hidden className={`size-2 shrink-0 rounded-full ${sync.dot}`} />
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
               </>
             )}
-            <DropdownMenuItem onClick={() => router.push("/profiles")} className="gap-2">
-              <Users className="size-4" />
+            <DropdownMenuItem onClick={() => router.push("/profiles")}>
+              <Users className="size-5" aria-hidden />
               {tp("manage")}
             </DropdownMenuItem>
             {onSettings && (
-              <DropdownMenuItem onClick={onSettings} className="gap-2">
-                <Settings className="size-4" />
+              <DropdownMenuItem onClick={onSettings}>
+                <Settings className="size-5" aria-hidden />
                 {tm("settings")}
               </DropdownMenuItem>
             )}
-            <DropdownMenuItem onClick={() => a11y.setOpen(true)} className="gap-2">
-              <Accessibility className="size-4" />
+            <DropdownMenuItem onClick={() => a11y.setOpen(true)}>
+              <Accessibility className="size-5" aria-hidden />
               {tm("accessibility")}
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => router.push("/help")} className="gap-2">
-              <LifeBuoy className="size-4" />
+            <DropdownMenuItem onClick={() => router.push("/help")}>
+              <LifeBuoy className="size-5" aria-hidden />
               {tm("help")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel className="px-1.5 text-xs font-medium text-muted-foreground">
-              {tm("community")}
-            </DropdownMenuLabel>
-            <DropdownMenuItem
-              className="gap-2"
-              render={
-                <a href={COMMUNITY_LINKS.telegram} target="_blank" rel="noopener noreferrer" />
-              }
-            >
-              <Send className="size-4" />
-              {tm("telegram")}
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              className="gap-2"
-              render={
-                <a href={COMMUNITY_LINKS.discord} target="_blank" rel="noopener noreferrer" />
-              }
-            >
-              <MessagesSquare className="size-4" />
-              {tm("discord")}
-            </DropdownMenuItem>
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>{tm("community")}</DropdownMenuLabel>
+              <DropdownMenuItem
+                render={
+                  <a href={COMMUNITY_LINKS.telegram} target="_blank" rel="noopener noreferrer" />
+                }
+              >
+                <Send className="size-5" aria-hidden />
+                {tm("telegram")}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                render={
+                  <a href={COMMUNITY_LINKS.discord} target="_blank" rel="noopener noreferrer" />
+                }
+              >
+                <MessagesSquare className="size-5" aria-hidden />
+                {tm("discord")}
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
             {onLock && (
               <>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={onLock} className="gap-2 text-expense">
-                  <Lock className="size-4" />
+                <DropdownMenuItem onClick={onLock} className="text-expense">
+                  <Lock className="size-5" aria-hidden />
                   {tm("lock")}
                 </DropdownMenuItem>
               </>

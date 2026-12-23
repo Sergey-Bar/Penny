@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   ONBOARDING_STEPS,
+  SETUP_FLOW,
+  setupStepFor,
   OPTIONAL_ONBOARDING_STEPS,
   isOnboardingStep,
   nextOnboardingStep,
@@ -36,5 +38,12 @@ describe("onboarding journey model", () => {
     expect(isOnboardingStep(null)).toBe(false);
     expect(OPTIONAL_ONBOARDING_STEPS).not.toContain("welcome");
     expect(OPTIONAL_ONBOARDING_STEPS).toContain("protect");
+  });
+
+  it("continues every stored step on a screen first-run still shows", () => {
+    for (const step of ONBOARDING_STEPS) expect(SETUP_FLOW).toContain(setupStepFor(step));
+    expect(setupStepFor("connect")).toBe("connect");
+    expect(setupStepFor("profile")).toBe("welcome");
+    expect(setupStepFor("review")).toBe("essentials");
   });
 });

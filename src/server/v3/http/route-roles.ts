@@ -6,6 +6,9 @@ import type { WorkspaceRole } from "@penny/contracts";
  * means a legacy-migrated handler cannot silently accept a viewer for a write.
  */
 const ROUTE_ROLES: Record<string, Record<string, readonly WorkspaceRole[]>> = {
+  "/api/v3/audit": {
+    GET: ["admin"],
+  },
   "/api/v3/push/config": {
     GET: ["admin", "editor", "viewer"],
   },
@@ -60,6 +63,19 @@ const ROUTE_ROLES: Record<string, Record<string, readonly WorkspaceRole[]>> = {
     GET: ["admin"],
   },
   "/api/v3/data/export": {
+    GET: ["admin"],
+  },
+  "/api/v3/data/export/preview": {
+    GET: ["admin"],
+  },
+  "/api/v3/data/export/jobs": {
+    GET: ["admin"],
+    POST: ["admin"],
+  },
+  "/api/v3/data/export/jobs/[id]": {
+    GET: ["admin"],
+  },
+  "/api/v3/data/export/jobs/[id]/download": {
     GET: ["admin"],
   },
   "/api/v3/data/wipe": {

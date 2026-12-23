@@ -115,7 +115,7 @@ export function siteScripts(lang, extra = [], depth = 0) {
   const scripts = [
     [up + "assets/site-chrome.js?v=4", true],
     [up + "theme.js?v=0.5.0-29", true],
-    [up + "site.js?v=1.2.0-2", true],
+    [up + "site.js?v=1.3.0", true],
     [up + "assets/site-docs-nav.js?v=1", true],
     [up + "os-lead.js", true],
     ...extra.map((src) => [src, true]),

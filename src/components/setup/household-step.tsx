@@ -1,33 +1,50 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Minus, Plus } from "lucide-react";
+import {
+  Armchair,
+  Baby,
+  BriefcaseBusiness,
+  Gem,
+  GraduationCap,
+  Heart,
+  Minus,
+  Plus,
+  Sprout,
+  User,
+  Users,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Forward } from "@/components/ui/dir-chevron";
+import { Switch } from "@/components/ui/switch";
 import { useProfiles } from "@/components/layout/workspace-switcher";
-import { getSettings, updateSettings } from "@/lib/api";
+import { getPlan, getSettings, savePlan, updateSettings } from "@/lib/api";
+import { EMPTY_HOUSEHOLD } from "@/lib/household";
 import {
-  EMPTY_HOUSEHOLD,
-  INCOME_SHAPES,
-  MONEY_STYLES,
-  RELATIONSHIP_STATUSES,
-  type Household,
-  type HouseholdMember,
-  type IncomeShape,
-  type MemberRole,
-  type MoneyStyle,
-  type RelationshipStatus,
-} from "@/lib/household";
+  LIFE_PROFILES,
+  WITH_CHILDREN,
+  applyLifeAnswer,
+  lifeAnswerOf,
+  situationOf,
+  type LifeAnswer,
+  type LifeProfile,
+} from "@/lib/life-profile";
 
-const title = "font-semibold text-4xl leading-[1.08] tracking-tight text-balance";
-const eyebrow = "text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground";
-const chip =
-  "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring";
+const ICONS: Record<LifeProfile, typeof User> = {
+  single: User,
+  couple: Heart,
+  married: Gem,
+  parents: Users,
+  singleParent: Baby,
+  divorced: Sprout,
+  student: GraduationCap,
+  retired: Armchair,
+};
 
-/** Family status and shape, without turning a single parent into a separate category. */
+/** One question about life, one tap to answer: the rest of the household is filled in from it. */
 export function HouseholdStep({
   onComplete,
   onSkip,
@@ -40,244 +57,149 @@ export function HouseholdStep({
   const qc = useQueryClient();
   const { active } = useProfiles();
   const settings = useQuery({ queryKey: ["settings"], queryFn: getSettings });
-
+  const plan = useQuery({ queryKey: ["plan"], queryFn: getPlan });
   const base = settings.data?.household ?? EMPTY_HOUSEHOLD;
-  const existingRoles = useMemo(
-    () => new Set(base.members.map((member) => member.role)),
-    [base.members],
-  );
-  const existingChildren = base.members.filter((member) => member.role === "child").length;
-  const [status, setStatus] = useState<RelationshipStatus | null>(base.relationshipStatus);
-  const [partner, setPartner] = useState(
-    existingRoles.has("partner") ||
-      status === "married" ||
-      status === "commonLaw" ||
-      base.moneyStyle != null,
-  );
-  const [children, setChildren] = useState(existingChildren);
-  const [roommates, setRoommates] = useState(existingRoles.has("roommate"));
-  const [parents, setParents] = useState(existingRoles.has("parent"));
-  const [siblings, setSiblings] = useState(existingRoles.has("sibling"));
-  const [income, setIncome] = useState<IncomeShape | null>(base.incomeShape);
-  const [moneyStyle, setMoneyStyle] = useState<MoneyStyle | null>(base.moneyStyle);
+  const stored = lifeAnswerOf(base, plan.data?.plan.profile.situation);
+  const [touched, setTouched] = useState<LifeAnswer | null>(null);
+  const answer = touched ?? stored;
 
   const save = useMutation({
-    mutationFn: (household: Household) => updateSettings({ household }),
+    mutationFn: async (next: LifeAnswer) => {
+      const me = active && active.name !== "Default" ? active.name : t("meFallback");
+      await updateSettings({
+        household: applyLifeAnswer(base, next, (role, n) =>
+          role === "me" ? me : role === "partner" ? t("memberPartner") : t("memberChild", { n }),
+        ),
+      });
+      const situation = situationOf(next);
+      if (plan.data && plan.data.plan.profile.situation !== situation)
+        await savePlan({
+          ...plan.data.plan,
+          profile: { ...plan.data.plan.profile, situation },
+        });
+    },
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["settings"] });
+      void qc.invalidateQueries({ queryKey: ["plan"] });
       onComplete();
     },
     onError: () => toast.error(t("saveFailed")),
   });
 
-  const submit = () => {
-    const meName = active && active.name !== "Default" ? active.name : t("meFallback");
-    const byRole = new Map<string, HouseholdMember[]>();
-    for (const member of base.members) {
-      byRole.set(member.role, [...(byRole.get(member.role) ?? []), member]);
-    }
-    const take = (role: MemberRole, fallbackId: string, fallbackName: string): HouseholdMember => {
-      const found = byRole.get(role)?.shift();
-      return found ?? { id: fallbackId, name: fallbackName, role, birthYear: null };
-    };
-    const existingMe = byRole.get("me")?.shift();
-    const members: HouseholdMember[] = [
-      {
-        ...(existingMe ?? { id: "me", name: meName, role: "me" as const, birthYear: null }),
-        name: meName,
-      },
-    ];
-    if (partner) members.push(take("partner", "partner", t("memberPartner")));
-    for (let i = 1; i <= children; i++)
-      members.push(take("child", `child-${i}`, t("memberChild", { n: i })));
-    if (roommates) members.push(take("roommate", "roommate", t("memberRoommate")));
-    if (parents) members.push(take("parent", "parent", t("memberParent")));
-    if (siblings) members.push(take("sibling", "sibling", t("memberSibling")));
-    save.mutate({
-      ...base,
-      members,
-      relationshipStatus: status,
-      incomeShape: income,
-      moneyStyle: partner ? moneyStyle : null,
+  const pick = (profile: LifeProfile) =>
+    setTouched({
+      profile,
+      children: WITH_CHILDREN.includes(profile)
+        ? answer?.children || (profile === "divorced" ? 0 : 1)
+        : 0,
+      selfEmployed: answer?.selfEmployed ?? false,
     });
-  };
-
-  const statusOptions: { value: RelationshipStatus | null; key: string }[] = [
-    ...RELATIONSHIP_STATUSES.map((value) => ({ value, key: value })),
-    { value: null, key: "preferNotToSay" },
-  ];
+  const kidsMin = answer?.profile === "divorced" ? 0 : 1;
+  const round =
+    "press grid size-11 place-items-center rounded-full bg-hover hover:bg-press disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-ring";
 
   return (
     <form
       className="mx-auto w-full max-w-[620px] space-y-7"
       onSubmit={(event) => {
         event.preventDefault();
-        submit();
+        if (answer) save.mutate(answer);
       }}
     >
       <header className="space-y-2">
-        <div className={eyebrow}>{tOn("stepHousehold")}</div>
-        <h1 className={title}>{t("title")}</h1>
-        <p className="text-sm leading-6 text-muted-foreground">{t("body")}</p>
+        <h1 className="text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">
+          {t("title")}
+        </h1>
+        <p className="text-pretty text-muted-foreground">{t("body")}</p>
       </header>
 
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-semibold">{t("statusTitle")}</legend>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {statusOptions.map((option) => {
-            const selected = status === option.value;
-            return (
-              <button
-                key={option.key}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => setStatus(option.value)}
-                className={`${chip} justify-center ${
-                  selected
-                    ? "border-primary bg-primary/10 text-strong"
-                    : "border-border bg-card hover:bg-hover"
-                }`}
-              >
-                {t(`status_${option.key}`)}
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
-
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-semibold">{t("membersTitle")}</legend>
-        <p className="-mt-1 text-footnote text-muted-foreground">{t("membersHint")}</p>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            aria-pressed={partner}
-            onClick={() => {
-              setPartner(!partner);
-              if (partner) setMoneyStyle(null);
-            }}
-            className={`${chip} ${
-              partner
-                ? "border-primary bg-primary/10 text-strong"
-                : "border-border bg-card hover:bg-hover"
-            }`}
-          >
-            {t("memberPartner")}
-          </button>
-          <span className="inline-flex min-h-11 items-center gap-1 rounded-full border border-border bg-card px-2">
-            <span className="ps-2 text-sm font-medium">{t("children")}</span>
+      <div
+        role="radiogroup"
+        aria-label={t("title")}
+        className="grid grid-cols-2 gap-2.5 sm:grid-cols-4"
+      >
+        {LIFE_PROFILES.map((profile) => {
+          const Icon = ICONS[profile];
+          const selected = answer?.profile === profile;
+          return (
             <button
+              key={profile}
               type="button"
-              aria-label={t("childLess")}
-              onClick={() => setChildren(Math.max(0, children - 1))}
-              className="grid size-9 place-items-center rounded-full hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              <Minus className="size-3.5" aria-hidden />
-            </button>
-            <span className="min-w-5 text-center text-sm font-semibold tabular-nums">
-              {children}
-            </span>
-            <button
-              type="button"
-              aria-label={t("childMore")}
-              onClick={() => setChildren(Math.min(8, children + 1))}
-              className="grid size-9 place-items-center rounded-full hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              <Plus className="size-3.5" aria-hidden />
-            </button>
-          </span>
-          {(
-            [
-              [roommates, setRoommates, "memberRoommate"],
-              [parents, setParents, "memberParents"],
-              [siblings, setSiblings, "memberSiblings"],
-            ] as const
-          ).map(([value, setter, key]) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={value}
-              onClick={() => setter(!value)}
-              className={`${chip} ${
-                value
-                  ? "border-primary bg-primary/10 text-strong"
-                  : "border-border bg-card hover:bg-hover"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => pick(profile)}
+              className={`press flex min-h-28 flex-col items-start justify-between gap-3 rounded-3xl p-4 text-start text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+                selected
+                  ? "bg-selection text-strong ring-2 ring-accent-c ring-inset"
+                  : "bg-card hover:bg-hover"
               }`}
             >
-              {t(key)}
+              <Icon
+                className={`size-6 ${selected ? "text-accent-c" : "text-muted-foreground"}`}
+                aria-hidden
+              />
+              {t(`profile_${profile}`)}
             </button>
-          ))}
-        </div>
-        {status === "single" && children > 0 && (
-          <p className="text-footnote text-muted-foreground">{t("singleParent")}</p>
-        )}
-      </fieldset>
+          );
+        })}
+      </div>
 
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-semibold">{t("incomeTitle")}</legend>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {INCOME_SHAPES.map((shape) => {
-            const selected = income === shape;
-            return (
+      {answer && (
+        <div className="divide-y divide-border/60 rounded-3xl bg-card px-5">
+          {WITH_CHILDREN.includes(answer.profile) && (
+            <div className="flex min-h-16 items-center gap-3 py-2.5">
+              <span className="flex-1 font-medium">{t("children")}</span>
               <button
-                key={shape}
                 type="button"
-                aria-pressed={selected}
-                onClick={() => setIncome(shape)}
-                className={`${chip} justify-center ${
-                  selected
-                    ? "border-primary bg-primary/10 text-strong"
-                    : "border-border bg-card hover:bg-hover"
-                }`}
+                aria-label={t("childLess")}
+                disabled={answer.children <= kidsMin}
+                onClick={() => setTouched({ ...answer, children: answer.children - 1 })}
+                className={round}
               >
-                {t(`income_${shape}`)}
+                <Minus className="size-4" aria-hidden />
               </button>
-            );
-          })}
+              <output className="min-w-6 text-center text-lg font-semibold tabular-nums">
+                {answer.children}
+              </output>
+              <button
+                type="button"
+                aria-label={t("childMore")}
+                disabled={answer.children >= 12}
+                onClick={() => setTouched({ ...answer, children: answer.children + 1 })}
+                className={round}
+              >
+                <Plus className="size-4" aria-hidden />
+              </button>
+            </div>
+          )}
+          {answer.profile !== "retired" && (
+            <label className="flex min-h-16 items-center gap-3 py-2.5">
+              <BriefcaseBusiness className="size-5 text-muted-foreground" aria-hidden />
+              <span className="flex-1 font-medium">{t("selfEmployed")}</span>
+              <Switch
+                checked={answer.selfEmployed}
+                onCheckedChange={(selfEmployed) => setTouched({ ...answer, selfEmployed })}
+              />
+            </label>
+          )}
         </div>
-      </fieldset>
-
-      {partner && (
-        <fieldset className="space-y-2">
-          <legend className="text-sm font-semibold">{t("moneyTitle")}</legend>
-          <div className="flex flex-wrap gap-2">
-            {MONEY_STYLES.map((style) => {
-              const selected = moneyStyle === style;
-              return (
-                <button
-                  key={style}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => setMoneyStyle(style)}
-                  className={`${chip} ${
-                    selected
-                      ? "border-primary bg-primary/10 text-strong"
-                      : "border-border bg-card hover:bg-hover"
-                  }`}
-                >
-                  {t(`money_${style}`)}
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
       )}
 
-      <p className="rounded-2xl bg-muted/60 px-4 py-3 text-footnote leading-5 text-muted-foreground">
-        {t("privacy")}
-      </p>
+      <p className="text-footnote text-pretty text-muted-foreground">{t("privacy")}</p>
 
-      <footer className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <div className="flex items-center gap-2">
-          {onSkip && (
-            <Button type="button" variant="ghost" size="lg" onClick={onSkip}>
-              {tOn("later")}
-            </Button>
-          )}
-          <Button type="submit" size="lg" disabled={save.isPending}>
-            {save.isPending ? tOn("saving") : tOn("next")} <Forward />
+      <footer className="flex flex-wrap items-center gap-3">
+        <Button
+          type="submit"
+          size="lg"
+          disabled={!answer || save.isPending || settings.isPending || plan.isPending}
+        >
+          {save.isPending ? tOn("saving") : tOn("next")} <Forward />
+        </Button>
+        {onSkip && (
+          <Button type="button" variant="ghost" size="lg" onClick={onSkip}>
+            {tOn("later")}
           </Button>
-        </div>
+        )}
       </footer>
     </form>
   );

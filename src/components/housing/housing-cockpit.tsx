@@ -127,7 +127,7 @@ export function HousingCockpit() {
               onValueChange={(value) => setForm({ ...form, kind: value as PurchaseKind })}
             >
               <SelectTrigger id="housing-kind">
-                <SelectValue />
+                <SelectValue>{(v: PurchaseKind) => t(`kind_${v}`)}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {KINDS.map((kind) => (

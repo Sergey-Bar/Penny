@@ -122,10 +122,8 @@ export function ArticleView({ a }: { a: Article }) {
         ))}
       </div>
 
-      <aside className="rounded-2xl bg-emerald-500/10 p-5" aria-label={t("takeaway")}>
-        <p className="text-footnote font-semibold text-emerald-700 dark:text-emerald-300">
-          {t("takeaway")}
-        </p>
+      <aside className="rounded-2xl bg-status-on-track/10 p-5" aria-label={t("takeaway")}>
+        <p className="text-footnote font-semibold text-status-on-track">{t("takeaway")}</p>
         <p className="mt-1 font-medium text-pretty">{pick(a.takeaway, locale)}</p>
         {a.calculator && (
           <Link

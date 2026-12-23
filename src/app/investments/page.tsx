@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { FoldList } from "@/components/ui/fold";
 import { AppShell, PageHeader } from "@/components/layout/app-shell";
 import { FutureHero } from "@/components/ui/page-hero";
 import { InvestmentsView } from "@/components/investments/investments-view";
@@ -18,7 +19,10 @@ export default async function Page() {
   return (
     <AppShell>
       <PageHeader title={t("title")} largeTitle={false} />
-      <div className="mx-auto w-full max-w-[1920px] px-4 pb-8 pt-3 md:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-5xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
+        <div className="mb-4 md:mb-6">
+          <FutureHero />
+        </div>
         <ProviderFilterBar />
         <div className="mb-4 md:mb-6">
           <InvestmentCards />
@@ -27,18 +31,15 @@ export default async function Page() {
           <PortfolioAnalyticsCard />
         </div>
         <div className="mb-4 md:mb-6">
-          <EquityAlternativesCard />
-        </div>
-        <div className="mb-4 md:mb-6">
-          <CorporateActionsCard />
-        </div>
-        <div className="mb-4 md:mb-6">
-          <FutureHero />
-        </div>
-        <div className="mb-4 md:mb-6">
           <VolatileHoldings />
         </div>
         <InvestmentsView />
+        <div className="mt-4 md:mt-6">
+          <FoldList>
+            <EquityAlternativesCard />
+            <CorporateActionsCard />
+          </FoldList>
+        </div>
       </div>
     </AppShell>
   );

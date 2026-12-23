@@ -94,9 +94,13 @@ function providerAnswer(
   if (!provider) return Promise.resolve(null);
   const system =
     input.locale === "he"
-      ? "אתה Pip, העוזר הפיננסי של המשק בית. השתמש רק בעובדות שסופקו. אל תמציא מספרים, תשואות, מסים או המלצות. ענה בעברית, בשתיים עד שלוש משפטים קצרים ורגועים. אם העובדות לא מספיקות, אמור זאת בפשטות. אל תיתן ייעוץ השקעות, מס או ביטוח."
-      : "You are Pip, the household finance assistant. Use only the supplied facts. Never invent numbers, returns, tax rules or recommendations. Answer in English, in two or three short, calm sentences. If the facts are insufficient, say so plainly. Do not give investment, tax or insurance advice.";
-  const user = `${input.locale === "he" ? "שאלה" : "Question"}: ${input.question}\n${input.locale === "he" ? "עובדות" : "Facts"}: ${providerFacts(results)}`;
+      ? "אתה פיפ, העוזר הפיננסי של המשק בית. השתמש רק בעובדות שסופקו. אל תמציא מספרים, תשואות, מסים או המלצות. ענה בעברית, בשתיים עד שלוש משפטים קצרים ורגועים. אם העובדות לא מספיקות, אמור זאת בפשטות. אל תיתן ייעוץ השקעות, מס או ביטוח."
+      : input.locale === "fr"
+        ? "Vous êtes Pip, l’assistant financier du foyer. Utilisez uniquement les faits fournis. N’inventez jamais de chiffres, de rendements, de règles fiscales ni de recommandations. Répondez en français, en deux ou trois phrases courtes et calmes. Si les faits sont insuffisants, dites-le simplement. Ne donnez pas de conseils en matière d’investissement, de fiscalité ou d’assurance."
+        : input.locale === "ru"
+          ? "Ты Pip, финансовый помощник домохозяйства. Используй только предоставленные факты. Никогда не выдумывай цифры, доходность, налоговые правила или рекомендации. Отвечай по-русски, двумя-тремя короткими спокойными предложениями, обращайся к пользователю на «вы». Если фактов недостаточно, скажи об этом прямо. Не давай инвестиционных, налоговых или страховых советов."
+          : "You are Pip, the household finance assistant. Use only the supplied facts. Never invent numbers, returns, tax rules or recommendations. Answer in English, in two or three short, calm sentences. If the facts are insufficient, say so plainly. Do not give investment, tax or insurance advice.";
+  const user = `${input.locale === "he" ? "שאלה" : input.locale === "fr" ? "Question" : input.locale === "ru" ? "Вопрос" : "Question"}: ${input.question}\n${input.locale === "he" ? "עובדות" : input.locale === "fr" ? "Faits" : input.locale === "ru" ? "Факты" : "Facts"}: ${providerFacts(results)}`;
   let usage: AIUsage | null = null;
   return completeAI(system, user, 500, undefined, (reported) => {
     usage = reported;

@@ -11,6 +11,7 @@ function requestLocale(cookieValue: string | undefined, acceptLanguage: string |
   for (const language of languages) {
     if (language.startsWith("he") || language.startsWith("iw")) return "he";
     if (language.startsWith("ru")) return "ru";
+    if (language.startsWith("fr")) return "fr";
     if (language.startsWith("en")) return "en";
   }
   return defaultLocale;
@@ -21,6 +22,7 @@ const SHORTCUTS: Record<Locale, { today: string; money: string; plan: string; pl
     he: { today: "היום", money: "כסף", plan: "תכנון", planning: "מתכנן" },
     en: { today: "Today", money: "Money", plan: "Plan", planning: "Planning" },
     ru: { today: "Сегодня", money: "Деньги", plan: "План", planning: "Планирование" },
+    fr: { today: "Aujourd’hui", money: "Argent", plan: "Plan", planning: "Planification" },
   };
 
 /**

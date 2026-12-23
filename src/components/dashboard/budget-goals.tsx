@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingRows } from "@/components/ui/skeleton";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
@@ -174,9 +175,7 @@ export function BudgetGoals() {
           </Button>
         </div>
       ) : !q.data ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("loading")}
-        </p>
+        <LoadingRows label={t("loading")} />
       ) : q.data.lines.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">{t("empty")}</p>
       ) : (

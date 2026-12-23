@@ -1,15 +1,39 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { BarChart3, Calculator, Coins, Landmark, PieChart, TrendingUp } from "lucide-react";
+import {
+  BarChart3,
+  Calculator,
+  ChevronRight,
+  Coins,
+  Landmark,
+  PieChart,
+  TrendingUp,
+} from "lucide-react";
 import { AppShell, PageHeader } from "@/components/layout/app-shell";
-import { SettingCard } from "@/components/settings/section-shell";
+import { PivotView } from "@/components/analytics/pivot-view";
 
 import { requireOnboardingComplete } from "@/server/lib/active-workspace";
 export const dynamic = "force-dynamic";
 
-export default async function ReportsPage() {
+export default async function ReportsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
   await requireOnboardingComplete();
+  const { tab } = await searchParams;
   const t = await getTranslations("reports");
+  if (tab === "pivot") {
+    const pivot = await getTranslations("pivot");
+    return (
+      <AppShell>
+        <PageHeader title={pivot("title")} largeTitle={false} />
+        <div className="mx-auto w-full max-w-5xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
+          <PivotView />
+        </div>
+      </AppShell>
+    );
+  }
   const links = [
     { href: "/reports/trends", title: t("trends"), description: t("trendsDesc"), Icon: TrendingUp },
     {
@@ -37,30 +61,41 @@ export default async function ReportsPage() {
       description: t("investmentProjectionDesc"),
       Icon: Calculator,
     },
-    { href: "/pivot", title: t("pivot"), description: t("description"), Icon: PieChart },
+    {
+      href: "/reports?tab=pivot",
+      title: t("pivot"),
+      description: t("description"),
+      Icon: PieChart,
+    },
     { href: "/fi", title: t("fi"), description: t("description"), Icon: Coins },
   ];
   return (
     <AppShell>
       <PageHeader title={t("title")} largeTitle={false} />
-      <div className="mx-auto w-full max-w-3xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-5xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
         <p className="mb-4 text-sm text-muted-foreground">{t("description")}</p>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <ul className="rounded-3xl bg-card p-2">
           {links.map(({ href, title, description, Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              className="block rounded-2xl focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              <SettingCard title={title}>
-                <div className="flex items-start gap-3">
-                  <Icon className="mt-0.5 size-5 text-muted-foreground" aria-hidden />
-                  <p className="text-sm text-muted-foreground">{description}</p>
-                </div>
-              </SettingCard>
-            </Link>
+            <li key={href}>
+              <Link
+                href={href}
+                className="flex min-h-18 items-center gap-3.5 rounded-2xl px-3 py-3 hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-selection text-accent-c">
+                  <Icon className="size-5" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium">{title}</span>
+                  <span className="block text-footnote text-muted-foreground">{description}</span>
+                </span>
+                <ChevronRight
+                  className="size-4 shrink-0 text-muted-foreground rtl:rotate-180"
+                  aria-hidden
+                />
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </AppShell>
   );

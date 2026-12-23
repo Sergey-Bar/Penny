@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 
+import { intlLocale } from "@/i18n/locales";
 import { CardShell } from "@/components/home/card-shell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,6 +36,17 @@ export function CardMonthCard() {
   const months = cardMonthTotals(rows, parsedCycle);
   const money = (value: number) => shekels(Math.round(value), locale);
 
+  const day = (iso: string) =>
+    new Intl.DateTimeFormat(intlLocale(locale), {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(new Date(`${iso}T12:00:00`));
+  const monthName = (month: string) =>
+    new Intl.DateTimeFormat(intlLocale(locale), { month: "long", year: "numeric" }).format(
+      new Date(`${month}-15T12:00:00`),
+    );
+
   return (
     <CardShell label={t("title")}>
       <div className="grid gap-3 px-4 pb-4 sm:grid-cols-3">
@@ -58,15 +70,15 @@ export function CardMonthCard() {
         </div>
         <div>
           <p className="text-caption text-muted-foreground">{t("nextCharge")}</p>
-          <p className="font-medium tabular-nums">{nextChargeDate(parsedCycle, israelToday())}</p>
+          <p className="font-medium tabular-nums">
+            {day(nextChargeDate(parsedCycle, israelToday()))}
+          </p>
         </div>
         <ul className="divide-y divide-border/60 sm:col-span-3">
           {months.map((month) => (
             <li key={month.month} className="flex items-center justify-between gap-2 py-2">
-              <span>{month.month}</span>
-              <span className="tabular-nums">
-                {money(month.total)} · {month.count}
-              </span>
+              <span>{monthName(month.month)}</span>
+              <span className="tabular-nums">{money(month.total)}</span>
             </li>
           ))}
           {months.length === 0 && (
@@ -77,8 +89,8 @@ export function CardMonthCard() {
         <p className="text-caption text-muted-foreground sm:col-span-3">
           {rows[0]
             ? t("example", {
-                date: rows[0].date,
-                month: cardBillingMonth(rows[0].date, parsedCycle),
+                date: day(rows[0].date),
+                month: monthName(cardBillingMonth(rows[0].date, parsedCycle)),
               })
             : null}
         </p>

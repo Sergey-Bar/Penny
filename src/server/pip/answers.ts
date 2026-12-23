@@ -52,10 +52,18 @@ function spendingAnswer(data: SpendingData, locale: PipLocale): string[] {
     data.scope
       ? locale === "he"
         ? `על ${data.scope} בתקופה ${period} יצאו ${data.spent.formatted}.`
-        : `On ${data.scope} in ${period}, spending was ${data.spent.formatted}.`
+        : locale === "fr"
+          ? `${data.scope} (${period}) : ${data.spent.formatted} de dépenses.`
+          : locale === "ru"
+            ? `${data.scope} (${period}): потрачено ${data.spent.formatted}.`
+            : `On ${data.scope} in ${period}, spending was ${data.spent.formatted}.`
       : locale === "he"
         ? `בתקופה ${period} יצאו ${data.spent.formatted} ונכנסו ${data.income?.formatted ?? ""}.`
-        : `In ${period}, spending was ${data.spent.formatted} and income was ${data.income?.formatted ?? ""}.`,
+        : locale === "fr"
+          ? `Période (${period}) : dépenses ${data.spent.formatted}, revenus ${data.income?.formatted ?? ""}.`
+          : locale === "ru"
+            ? `За период (${period}): расходы ${data.spent.formatted}, доходы ${data.income?.formatted ?? ""}.`
+            : `In ${period}, spending was ${data.spent.formatted} and income was ${data.income?.formatted ?? ""}.`,
   );
   const previous = data.previous?.spent?.amount;
   const current = data.spent.amount;
@@ -66,7 +74,11 @@ function spendingAnswer(data: SpendingData, locale: PipLocale): string[] {
       sentences.push(
         locale === "he"
           ? `זה ${delta > 0 ? "גבוה" : "נמוך"} ב-${pct}% מהתקופה הקודמת.`
-          : `That is ${pct}% ${delta > 0 ? "higher" : "lower"} than the previous period.`,
+          : locale === "fr"
+            ? `C’est ${pct} % de ${delta > 0 ? "plus" : "moins"} que sur la période précédente.`
+            : locale === "ru"
+              ? `Это на ${pct}% ${delta > 0 ? "больше" : "меньше"}, чем за предыдущий период.`
+              : `That is ${pct}% ${delta > 0 ? "higher" : "lower"} than the previous period.`,
       );
   }
   const top = data.categories?.slice(0, 3) ?? [];
@@ -74,14 +86,22 @@ function spendingAnswer(data: SpendingData, locale: PipLocale): string[] {
     sentences.push(
       locale === "he"
         ? `הקטגוריות הגדולות: ${top.map((c) => `${c.name} (${c.amount.formatted})`).join(", ")}.`
-        : `Largest categories: ${top.map((c) => `${c.name} (${c.amount.formatted})`).join(", ")}.`,
+        : locale === "fr"
+          ? `Principales catégories : ${top.map((c) => `${c.name} (${c.amount.formatted})`).join(", ")}.`
+          : locale === "ru"
+            ? `Крупнейшие категории: ${top.map((c) => `${c.name} (${c.amount.formatted})`).join(", ")}.`
+            : `Largest categories: ${top.map((c) => `${c.name} (${c.amount.formatted})`).join(", ")}.`,
     );
   const merchants = data.merchants?.slice(0, 3) ?? [];
   if (merchants.length)
     sentences.push(
       locale === "he"
         ? `הבתי עסק הבולטים: ${merchants.map((m) => `${m.merchant} (${m.amount.formatted})`).join(", ")}.`
-        : `Top merchants: ${merchants.map((m) => `${m.merchant} (${m.amount.formatted})`).join(", ")}.`,
+        : locale === "fr"
+          ? `Principaux commerçants : ${merchants.map((m) => `${m.merchant} (${m.amount.formatted})`).join(", ")}.`
+          : locale === "ru"
+            ? `Больше всего потрачено в: ${merchants.map((m) => `${m.merchant} (${m.amount.formatted})`).join(", ")}.`
+            : `Top merchants: ${merchants.map((m) => `${m.merchant} (${m.amount.formatted})`).join(", ")}.`,
     );
   return sentences;
 }
@@ -91,17 +111,29 @@ function cashAnswer(data: CashData, locale: PipLocale): string[] {
     return [
       locale === "he"
         ? "אין עדיין יתרת בנק מסונכרנת, ולכן אי אפשר לחשב כמה פנוי עד המשכורת."
-        : "There is no synced bank balance yet, so I cannot calculate what is available until payday.",
+        : locale === "fr"
+          ? "Aucun solde bancaire n’est encore synchronisé ; je ne peux donc pas calculer ce qui est disponible jusqu’au jour de paie."
+          : locale === "ru"
+            ? "Баланс банковского счёта ещё не синхронизирован, поэтому рассчитать, сколько можно потратить до зарплаты, пока нельзя."
+            : "There is no synced bank balance yet, so I cannot calculate what is available until payday.",
     ];
   return [
     locale === "he"
       ? `פנויים ${data.safeToSpend.formatted} עד ${data.until} (${data.daysLeft} ימים), אחרי ${data.billsDue?.formatted ?? "0"} חיובי כרטיס ופעולות מתוכננות.`
-      : `${data.safeToSpend.formatted} is available until ${data.until} (${data.daysLeft} days), after ${data.billsDue?.formatted ?? "0"} in card bills and known debits.`,
+      : locale === "fr"
+        ? `${data.safeToSpend.formatted} disponibles jusqu’au ${data.until} (${data.daysLeft} j), après ${data.billsDue?.formatted ?? "0"} de factures de carte et de débits connus.`
+        : locale === "ru"
+          ? `До ${data.until} (${data.daysLeft} дн.) можно потратить ${data.safeToSpend.formatted}: счета по картам и известные списания (${data.billsDue?.formatted ?? "0"}) уже вычтены.`
+          : `${data.safeToSpend.formatted} is available until ${data.until} (${data.daysLeft} days), after ${data.billsDue?.formatted ?? "0"} in card bills and known debits.`,
     ...(data.salaryExpected && (data.salaryExpected.amount ?? 0) > 0
       ? [
           locale === "he"
             ? `משכורת צפויה: ${data.salaryExpected.formatted}; היא עדיין לא נכללת בכסף הפנוי.`
-            : `Expected salary: ${data.salaryExpected.formatted}; it is not included in available cash yet.`,
+            : locale === "fr"
+              ? `Salaire attendu : ${data.salaryExpected.formatted} ; il n’est pas encore inclus dans le montant disponible.`
+              : locale === "ru"
+                ? `Ожидаемая зарплата: ${data.salaryExpected.formatted}; в доступную сумму она пока не входит.`
+                : `Expected salary: ${data.salaryExpected.formatted}; it is not included in available cash yet.`,
         ]
       : []),
   ];
@@ -113,18 +145,30 @@ function recurringAnswer(data: RecurringData, locale: PipLocale): string[] {
     return [
       locale === "he"
         ? "לא נמצאו תשלומים קבועים פעילים."
-        : "No active recurring charges were found.",
+        : locale === "fr"
+          ? "Aucun paiement récurrent actif n’a été trouvé."
+          : locale === "ru"
+            ? "Активных регулярных платежей не найдено."
+            : "No active recurring charges were found.",
     ];
   const top = items.slice(0, 4);
   return [
     locale === "he"
       ? `${items.length} תשלומים קבועים, ${data.monthlyTotal?.formatted ?? ""} בחודש. הבולטים: ${top.map((i) => `${i.merchant} (${i.monthly.formatted})`).join(", ")}.`
-      : `${items.length} recurring charges, ${data.monthlyTotal?.formatted ?? ""} a month. Largest: ${top.map((i) => `${i.merchant} (${i.monthly.formatted})`).join(", ")}.`,
+      : locale === "fr"
+        ? `Paiements récurrents : ${items.length}, ${data.monthlyTotal?.formatted ?? ""} par mois. Les plus élevés : ${top.map((i) => `${i.merchant} (${i.monthly.formatted})`).join(", ")}.`
+        : locale === "ru"
+          ? `Регулярных платежей: ${items.length}, ${data.monthlyTotal?.formatted ?? ""} в месяц. Самые крупные: ${top.map((i) => `${i.merchant} (${i.monthly.formatted})`).join(", ")}.`
+          : `${items.length} recurring charges, ${data.monthlyTotal?.formatted ?? ""} a month. Largest: ${top.map((i) => `${i.merchant} (${i.monthly.formatted})`).join(", ")}.`,
     ...(items.some((i) => i.priceChange)
       ? [
           locale === "he"
             ? "לפחות אחד מהתשלומים עלה במחיר לאחרונה; אפשר לבדוק אותו מול החלופה הזולה יותר."
-            : "At least one charge increased in price recently; it is worth comparing with a cheaper alternative.",
+            : locale === "fr"
+              ? "Au moins un paiement a récemment augmenté ; comparez-le avec une offre moins chère."
+              : locale === "ru"
+                ? "Как минимум один платёж недавно подорожал; стоит сравнить его с более дешёвым вариантом."
+                : "At least one charge increased in price recently; it is worth comparing with a cheaper alternative.",
         ]
       : []),
   ];
@@ -136,12 +180,20 @@ function budgetAnswer(data: BudgetData, locale: PipLocale): string[] {
   return [
     locale === "he"
       ? `התקציב ${data.planned.formatted}, הוצאות ${data.spent.formatted}, נותר ${data.remaining.formatted}. ${data.elapsedPercent ?? 0}% מהחודש עבר.`
-      : `Budget ${data.planned.formatted}, spent ${data.spent.formatted}, remaining ${data.remaining.formatted}. ${data.elapsedPercent ?? 0}% of the month has passed.`,
+      : locale === "fr"
+        ? `Budget ${data.planned.formatted}, dépenses ${data.spent.formatted}, reste ${data.remaining.formatted}. ${data.elapsedPercent ?? 0} % du mois est écoulé.`
+        : locale === "ru"
+          ? `Бюджет ${data.planned.formatted}, потрачено ${data.spent.formatted}, осталось ${data.remaining.formatted}. Прошло ${data.elapsedPercent ?? 0}% месяца.`
+          : `Budget ${data.planned.formatted}, spent ${data.spent.formatted}, remaining ${data.remaining.formatted}. ${data.elapsedPercent ?? 0}% of the month has passed.`,
     ...(over.length
       ? [
           locale === "he"
             ? `חריגה ב: ${over.map((l) => l.name).join(", ")}.`
-            : `Over budget in: ${over.map((l) => l.name).join(", ")}.`,
+            : locale === "fr"
+              ? `Budget dépassé pour : ${over.map((l) => l.name).join(", ")}.`
+              : locale === "ru"
+                ? `Бюджет превышен: ${over.map((l) => l.name).join(", ")}.`
+                : `Over budget in: ${over.map((l) => l.name).join(", ")}.`,
         ]
       : []),
   ];
@@ -153,7 +205,11 @@ function knowledgeAnswer(data: KnowledgeData, locale: PipLocale): string[] {
     return [
       locale === "he"
         ? "לא נמצא מקור מתאים בידע המצורף."
-        : "No matching source was found in the seeded knowledge.",
+        : locale === "fr"
+          ? "Aucune source correspondante n’a été trouvée dans la base de connaissances."
+          : locale === "ru"
+            ? "Подходящего источника во встроенной базе знаний не нашлось."
+            : "No matching source was found in the seeded knowledge.",
     ];
   const first = entries[0];
   return [
@@ -161,7 +217,11 @@ function knowledgeAnswer(data: KnowledgeData, locale: PipLocale): string[] {
     ...entries.slice(1, 2).map((e) => `${e.title}: ${e.body}`),
     locale === "he"
       ? `מקור: ${first.source} (${first.citation}).`
-      : `Source: ${first.source} (${first.citation}).`,
+      : locale === "fr"
+        ? `Source : ${first.source} (${first.citation}).`
+        : locale === "ru"
+          ? `Источник: ${first.source} (${first.citation}).`
+          : `Source: ${first.source} (${first.citation}).`,
   ];
 }
 
@@ -172,12 +232,20 @@ function calculatorAnswer(data: CalculatorData, locale: PipLocale): string[] {
   return [
     locale === "he"
       ? `תוצאת המחשבון (${data.name}): ${body}.`
-      : `Calculator result (${data.name}): ${body}.`,
+      : locale === "fr"
+        ? `Résultat du calculateur (${data.name}) : ${body}.`
+        : locale === "ru"
+          ? `Результат калькулятора (${data.name}): ${body}.`
+          : `Calculator result (${data.name}): ${body}.`,
     ...(data.assumptions?.length
       ? [
           locale === "he"
             ? `הנחות: ${data.assumptions.join("; ")}.`
-            : `Assumptions: ${data.assumptions.join("; ")}.`,
+            : locale === "fr"
+              ? `Hypothèses : ${data.assumptions.join(" ; ")}.`
+              : locale === "ru"
+                ? `Допущения: ${data.assumptions.join("; ")}.`
+                : `Assumptions: ${data.assumptions.join("; ")}.`,
         ]
       : []),
   ];
@@ -192,7 +260,11 @@ function genericAnswer(results: PipToolResult[], locale: PipLocale): string[] {
     return [
       locale === "he"
         ? "לא הצלחתי לקרוא את הנתונים הדרושים. אפשר לנסות שאלה ממוקדת יותר."
-        : "I could not read the data needed for that. Try a more specific question.",
+        : locale === "fr"
+          ? "Je n’ai pas pu lire les données nécessaires. Essayez une question plus précise."
+          : locale === "ru"
+            ? "Не удалось прочитать нужные данные. Попробуйте задать более конкретный вопрос."
+            : "I could not read the data needed for that. Try a more specific question.",
     ];
   return summaries;
 }
