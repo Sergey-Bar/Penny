@@ -244,7 +244,12 @@ describe("connector contract edge branches", () => {
 describe("app presets edge branches", () => {
   it("reads every preset and rejects bad headers", () => {
     for (const preset of APP_IMPORT_PRESETS) {
-      const date = preset.dateOrder === "mdy" ? "12/31/2026" : "31/12/2026";
+      const date =
+        preset.dateOrder === "mdy"
+          ? "12/31/2026"
+          : preset.dateOrder === "ymd"
+            ? "2026/12/31"
+            : "31/12/2026";
       const header =
         preset.columns.date[0] +
         "," +
