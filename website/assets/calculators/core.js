@@ -2675,7 +2675,7 @@ define("src/lib/calculators/savings", ["require", "exports", "src/lib/calculator
             },
         ],
         labels: {
-            saved: { he: "ההפרש מול עמלות שוק", en: "Difference from benchmark fees" },
+            saved: { he: "עלות דמי הניהול", en: "Fee cost" },
             withFees: { he: "עם העמלות שלך", en: "With your fees" },
             noFees: { he: "בלי עמלות", en: "Without fees" },
             benchmark: { he: "פער מול עמלות שוק", en: "Gap from benchmark" },
