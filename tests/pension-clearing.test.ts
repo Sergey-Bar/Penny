@@ -123,6 +123,8 @@ describe("clearing house parser", () => {
 
   it("splits quoted CSV cells", () => {
     expect(splitCsvLine('a,"b,c","d""e",f')).toEqual(["a", "b,c", 'd"e', "f"]);
+    expect(splitCsvLine('2" pipe,30,next')).toEqual(['2" pipe', "30", "next"]);
+    expect(splitCsvLine('a, "b,c" ,d')).toEqual(["a", "b,c", "d"]);
   });
 });
 
