@@ -36,20 +36,22 @@ afterEach(() => {
 });
 
 describe("desktop i18n helper", () => {
-  it("resolves he/en/ru from a saved setting, env or the OS locale", () => {
+  it("resolves he/en/ru/fr from a saved setting, env or the OS locale", () => {
     expect(i18n.resolveLocale("en-US", "he")).toBe("he");
     expect(i18n.resolveLocale("he-IL", "ru")).toBe("ru");
     expect(i18n.resolveLocale("ru-RU", null)).toBe("ru");
     expect(i18n.resolveLocale("he-IL", null)).toBe("he");
-    expect(i18n.resolveLocale("fr-FR", null)).toBe("en");
+    expect(i18n.resolveLocale("fr-FR", null)).toBe("fr");
     expect(i18n.resolveLocale("en-US", null, "ru")).toBe("ru");
+    expect(i18n.resolveLocale("en-US", null, "fr")).toBe("fr");
     expect(i18n.normalizeLocale("iw")).toBe("he");
     expect(i18n.dirFor("he")).toBe("rtl");
     expect(i18n.dirFor("ru")).toBe("ltr");
+    expect(i18n.dirFor("fr")).toBe("ltr");
   });
 
   it("localizes startup, dialog and update copy in every supported language", () => {
-    for (const locale of ["he", "en", "ru"]) {
+    for (const locale of ["he", "en", "ru", "fr"]) {
       for (const key of [
         "loadingTitle",
         "stageStartingDb",

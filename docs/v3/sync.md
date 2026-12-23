@@ -114,3 +114,27 @@ token again.
 - Wire the separate first-party HTTP queue into the remaining edit controls and package the mobile
   client (Phase 3). The v3 manual transaction, budget, goal and asset creates and the transaction
   categorise/exclude/approve toggles are wired.
+
+## Companion mobile auth (2026-12-22)
+
+The companion app uses the same Ed25519 device primitives but a narrower profile (ADR 0011):
+
+- Pairing challenge creation is an authenticated admin route: `POST /api/v3/companion/challenges`
+  returns `{ v: 1, host, challenge, code }` where `host` is the Tailscale Serve `.ts.net` host from
+  `data/remote-access.json`. The QR carries a one-time grant, never a token.
+- `POST /api/v3/companion/pair` verifies the Ed25519 signature over the challenge and code, consumes
+  the challenge (5 minutes), records the device with scope `companion:read` only and returns access
+  (15 min) and refresh (30 day) tokens once.
+- `POST /api/v3/companion/token` rotates the refresh token and additionally requires a signed
+  request (`keyId`, `timestamp`, `nonce`, `signature`) with the device key. Reuse still revokes the
+  whole token family.
+- `GET /api/v3/companion/snapshot` requires `companion:read`, an Ed25519 signature over method,
+  canonical path+query, body SHA-256, timestamp and nonce, and `If-None-Match` support. Responses
+  are `Cache-Control: no-store`; 304 has no body. A locked Core answers `423 core_locked` on `/pair`,
+  `/token` and `/snapshot` without reading financial data.
+- Every companion request consumes a nonce in `device_request_nonces` (migration `0022`); a replay
+  is rejected. The snapshot payload is the closed schema in `packages/contracts/src/companion.ts`:
+  no account names/numbers, merchant names, descriptions, transaction ids, categories, free text,
+  tokens or identifiers.
+- Revoking a device (`DELETE /api/v3/devices/:id`) revokes access, refresh and legacy token rows
+  immediately. Local cache deletion on a disconnected phone is best-effort until it reconnects.

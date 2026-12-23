@@ -206,9 +206,9 @@ test("the download sheet leads with this machine's file, in English", async ({ p
   // site.js reads the latest release from the site's own snapshot file: the version, the file links and the sizes.
   const dl = "https://github.com/Sergey-Bar/Penny/releases/download/v1.2.0/";
   const sizes: Record<string, number> = {
-    "Penny-Setup-1.2.0.exe": 94371840,
-    "Penny-1.2.0-arm64.dmg": 120586240,
-    "Penny-1.2.0-x64.dmg": 125829120,
+    "Penny-1.2.0-installer-win32-x64.exe": 94371840,
+    "Penny-1.2.0-installer-darwin-arm64.tar.gz": 120586240,
+    "Penny-1.2.0-installer-darwin-x64.tar.gz": 125829120,
   };
   await page.route("**/assets/github.json", (r) =>
     r.fulfill({
@@ -219,9 +219,9 @@ test("the download sheet leads with this machine's file, in English", async ({ p
         latest: {
           tag_name: "v1.2.0",
           assets: [
-            "Penny-Setup-1.2.0.exe",
-            "Penny-1.2.0-arm64.dmg",
-            "Penny-1.2.0-x64.dmg",
+            "Penny-1.2.0-installer-win32-x64.exe",
+            "Penny-1.2.0-installer-darwin-arm64.tar.gz",
+            "Penny-1.2.0-installer-darwin-x64.tar.gz",
             "SHA256SUMS.txt",
           ].map((name) => ({ name, browser_download_url: dl + name, size: sizes[name] })),
         },
@@ -311,9 +311,9 @@ test("the install sheet puts the matching Mac chip first when the browser expose
 async function mockLatestRelease(page: Page) {
   const dl = "https://github.com/Sergey-Bar/Penny/releases/download/v1.2.0/";
   const sizes: Record<string, number> = {
-    "Penny-Setup-1.2.0.exe": 94371840,
-    "Penny-1.2.0-arm64.dmg": 120586240,
-    "Penny-1.2.0-x64.dmg": 125829120,
+    "Penny-1.2.0-installer-win32-x64.exe": 94371840,
+    "Penny-1.2.0-installer-darwin-arm64.tar.gz": 120586240,
+    "Penny-1.2.0-installer-darwin-x64.tar.gz": 125829120,
   };
   await page.route("**/assets/github.json", (r) =>
     r.fulfill({
@@ -324,9 +324,9 @@ async function mockLatestRelease(page: Page) {
         latest: {
           tag_name: "v1.2.0",
           assets: [
-            "Penny-Setup-1.2.0.exe",
-            "Penny-1.2.0-arm64.dmg",
-            "Penny-1.2.0-x64.dmg",
+            "Penny-1.2.0-installer-win32-x64.exe",
+            "Penny-1.2.0-installer-darwin-arm64.tar.gz",
+            "Penny-1.2.0-installer-darwin-x64.tar.gz",
             "SHA256SUMS.txt",
           ].map((name) => ({ name, browser_download_url: dl + name, size: sizes[name] })),
         },

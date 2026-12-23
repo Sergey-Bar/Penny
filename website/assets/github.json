@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-22T09:22:51.114Z",
+  "generatedAt": "2026-12-23T05:49:59.173Z",
   "stars": 32,
-  "downloads": 450,
+  "downloads": 0,
   "latest": {
     "tag_name": "v3.3.0",
     "assets": [
@@ -11,24 +11,9 @@
         "size": 419
       },
       {
-        "name": "Penny-3.3.0-x64.dmg",
-        "browser_download_url": "https://github.com/Sergey-Bar/Penny/releases/download/v3.3.0/Penny-3.3.0-x64.dmg",
-        "size": 413367433
-      },
-      {
         "name": "Penny-v3.3.0.sbom.cdx.json",
         "browser_download_url": "https://github.com/Sergey-Bar/Penny/releases/download/v3.3.0/Penny-v3.3.0.sbom.cdx.json",
         "size": 293286
-      },
-      {
-        "name": "Penny-Setup-3.3.0.exe",
-        "browser_download_url": "https://github.com/Sergey-Bar/Penny/releases/download/v3.3.0/Penny-Setup-3.3.0.exe",
-        "size": 245335732
-      },
-      {
-        "name": "Penny-3.3.0-arm64.dmg",
-        "browser_download_url": "https://github.com/Sergey-Bar/Penny/releases/download/v3.3.0/Penny-3.3.0-arm64.dmg",
-        "size": 406394727
       },
       {
         "name": "SHA256SUMS.txt.sig",
@@ -51,7 +36,7 @@
     {
       "login": "Sergey-Bar",
       "avatar": "assets/people/sergey-bar.png",
-      "count": 597
+      "count": 606
     },
     {
       "login": "IsraelShok",
@@ -61,7 +46,7 @@
     {
       "login": "dhyabi2",
       "avatar": "assets/people/dhyabi2.png",
-      "count": 10
+      "count": 11
     },
     {
       "login": "Joelvdb",

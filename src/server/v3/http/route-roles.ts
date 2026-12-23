@@ -104,6 +104,21 @@ const ROUTE_ROLES: Record<string, Record<string, readonly WorkspaceRole[]>> = {
   "/api/v3/devices/[id]": {
     DELETE: ["admin"],
   },
+  "/api/v3/companion/challenges": {
+    POST: ["admin"],
+  },
+  // Native companion routes authenticate by Ed25519 device signature and bind the workspace from
+  // the device token, never from the workspace header. The role entries keep the shared policy
+  // registry complete; nativeCompanion mode does not use them for cookie sessions.
+  "/api/v3/companion/pair": {
+    POST: ["admin"],
+  },
+  "/api/v3/companion/snapshot": {
+    GET: ["admin"],
+  },
+  "/api/v3/companion/token": {
+    POST: ["admin"],
+  },
   "/api/v3/transactions": {
     GET: ["admin", "editor", "viewer"],
   },

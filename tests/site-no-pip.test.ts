@@ -9,6 +9,7 @@ const RETIRED_PAGES = [
   "website/docs-pip-assistant.html",
   "website/en/docs-pip-assistant.html",
   "website/ru/docs-pip-assistant.html",
+  "website/fr/docs-pip-assistant.html",
 ];
 
 function files(dir: string): string[] {

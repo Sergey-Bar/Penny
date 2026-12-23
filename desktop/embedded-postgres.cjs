@@ -96,6 +96,8 @@ function fileStore(dir) {
 
 function createEmbeddedPostgres(options = {}) {
   const resourcesPath = options.resourcesPath ?? process.resourcesPath;
+  const explicitBinDir =
+    typeof options.binDir === "string" && options.binDir ? options.binDir : null;
   const dataRoot = options.dataRoot;
   const platform = options.platform ?? process.platform;
   const runner = options.run ?? run;
@@ -110,6 +112,12 @@ function createEmbeddedPostgres(options = {}) {
   const passwordName = "postgres-password";
 
   function binDir() {
+    if (explicitBinDir) {
+      const direct = fs.existsSync(path.join(explicitBinDir, executableName("initdb", platform)))
+        ? explicitBinDir
+        : path.join(explicitBinDir, "bin");
+      if (fs.existsSync(path.join(direct, executableName("initdb", platform)))) return direct;
+    }
     const dir = resolveBinDir(resourcesPath, platform);
     if (!dir) {
       throw new Error(

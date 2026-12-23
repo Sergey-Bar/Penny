@@ -11,10 +11,12 @@ const ROOT = path.join(HERE, "../..");
 const SITE = path.join(ROOT, "website");
 
 const sha = (data) => crypto.createHash("sha256").update(data).digest("hex");
+const normalized = (file) => fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
 
 export function computeFrHashes() {
-  const app = sha(fs.readFileSync(path.join(ROOT, "src/i18n/messages/fr.json")));
-  const desktop = sha(fs.readFileSync(path.join(ROOT, "desktop/i18n.cjs")));
+  // Hash UTF-8 with LF newlines so Windows and Linux checkouts produce the same review hash.
+  const app = sha(normalized(path.join(ROOT, "src/i18n/messages/fr.json")));
+  const desktop = sha(normalized(path.join(ROOT, "desktop/i18n.cjs")));
   const hash = crypto.createHash("sha256");
   const frDir = path.join(SITE, "fr");
   const files = [];
@@ -27,12 +29,10 @@ export function computeFrHashes() {
     }
   };
   walk(frDir);
-  const xml = path.join(SITE, "fr", "whats-new.xml");
-  if (fs.existsSync(xml)) files.push(xml);
   for (const file of files.sort()) {
     hash.update(path.relative(SITE, file).replaceAll("\\", "/"));
     hash.update("\0");
-    hash.update(fs.readFileSync(file));
+    hash.update(normalized(file));
     hash.update("\0");
   }
   return { app, desktop, site: hash.digest("hex") };

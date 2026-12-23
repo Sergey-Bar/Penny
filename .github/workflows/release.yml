@@ -1,7 +1,8 @@
 name: Release
 
-# Push a tag like v0.2.0 (matching package.json "version") to publish a release with the Windows and Mac
-# installers. Running copies see it through the update banner; Docker users update by running the install command again.
+# Push a tag like v0.2.0 (matching package.json "version") to publish a release with the thin
+# installer per platform and the signed update manifest. Running copies see it through the update
+# banner; Docker users update by running the install command again.
 on:
   push:
     tags: ["v*.*.*"]
@@ -151,7 +152,19 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        os: [windows-latest, macos-latest]
+        include:
+          - os: windows-latest
+            platform: win32
+            arch: x64
+          - os: ubuntu-latest
+            platform: linux
+            arch: x64
+          - os: macos-latest
+            platform: darwin
+            arch: arm64
+          - os: macos-15-intel
+            platform: darwin
+            arch: x64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -160,7 +173,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-          # Installers are built from a fresh download, never from a cache another workflow run could have written.
+          # Components are built from a fresh download, never from a cache another workflow run could have written.
           package-manager-cache: false
       - name: Tag matches package.json
         shell: bash
@@ -177,40 +190,84 @@ jobs:
         env:
           # Official installers only; forks and local builds leave the variable empty.
           PENNY_USAGE_STATS_URL: ${{ vars.PENNY_USAGE_STATS_URL }}
-      - name: Verify both macOS PostgreSQL payloads
-        if: runner.os == 'macOS'
+          PENNY_DB_SCHEMA_MAX: ${{ vars.PENNY_DB_SCHEMA_MAX || '0' }}
+      - name: Verify the component archives
         shell: bash
         run: |
           set -euo pipefail
-          for dmg in dist-desktop/*.dmg; do
-            mount=$(hdiutil attach "$dmg" -nobrowse -readonly | tail -1 | cut -f3-)
-            trap 'hdiutil detach "$mount" -quiet || true' EXIT
-            root="$mount/Penny.app/Contents/Resources/postgres"
-            for pair in "arm64 arm64" "x64 x86_64"; do
-              set -- $pair
-              bin="$root/darwin-$1/bin/pg_ctl"
-              test -x "$bin"
-              file "$bin" | grep -q "$2"
-            done
-            hdiutil detach "$mount" -quiet
-            trap - EXIT
+          v="${GITHUB_REF_NAME#v}"
+          ls -la dist-desktop/release
+          for component in runtime desktop server postgres; do
+            ls dist-desktop/release/Penny-$v-$component-* >/dev/null
           done
-      - name: Collect the installers
+      - name: Collect the components
         shell: bash
         run: |
-          mkdir out
-          v="${GITHUB_REF_NAME#v}"
-          if [ "$RUNNER_OS" = "Windows" ]; then cp "dist-desktop/Penny Setup $v.exe" out/Penny-Setup-$v.exe; else cp dist-desktop/*.dmg out/; fi
+          mkdir -p out
+          cp dist-desktop/release/Penny-* out/
+          cp dist-desktop/release/component-versions.json out/
           ls -la out
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: installers-${{ runner.os }}
+          name: components-${{ runner.os }}-${{ runner.arch }}
+          path: out/*
+          if-no-files-found: error
+
+  # Native thin installer and launcher (Rust). These contain no Electron, Node or PostgreSQL.
+  rust:
+    needs: [gate, visual]
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win32
+            arch: x64
+          - os: ubuntu-latest
+            platform: linux
+            arch: x64
+          - os: macos-latest
+            platform: darwin
+            arch: arm64
+          - os: macos-15-intel
+            platform: darwin
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9
+        with:
+          toolchain: stable
+      - run: cargo test --manifest-path launcher/Cargo.toml
+      - run: cargo build --release --manifest-path launcher/Cargo.toml
+      - name: Collect the launcher binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          v="${GITHUB_REF_NAME#v}"
+          platform="${{ matrix.platform }}"
+          arch="${{ matrix.arch }}"
+          if [ "$platform" = "win32" ]; then
+            cp launcher/target/release/penny-installer.exe "out/Penny-$v-installer-win32-x64.exe"
+          else
+            chmod +x launcher/target/release/penny-installer
+            tar -czf "out/Penny-$v-installer-$platform-$arch.tar.gz" -C launcher/target/release penny-installer
+          fi
+          ls -la out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: thin-installers-${{ runner.os }}-${{ runner.arch }}
           path: out/*
           if-no-files-found: error
 
   # Sign only the bytes the build jobs produced. This job runs no repository or dependency code.
   attest:
-    needs: desktop
+    needs: [desktop, rust]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -219,7 +276,12 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: installers-*
+          pattern: components-*
+          path: artifacts
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: thin-installers-*
           path: artifacts
           merge-multiple: true
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
@@ -227,7 +289,7 @@ jobs:
           subject-path: artifacts/*
 
   publish:
-    needs: [desktop, attest, v3-db]
+    needs: [desktop, rust, attest, v3-db]
     runs-on: ubuntu-latest
     # Signing and publishing wait for the owner approval in the release environment.
     environment: release
@@ -240,13 +302,37 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: installers-*
+          pattern: components-*
           path: out
           merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: thin-installers-*
+          path: out
+          merge-multiple: true
+      - name: Build and sign the update manifest
+        env:
+          PENNY_UPDATE_SIGNING_KEY: ${{ secrets.PENNY_UPDATE_SIGNING_KEY }}
+          PENNY_DB_SCHEMA_MAX: ${{ vars.PENNY_DB_SCHEMA_MAX || '0' }}
+        run: |
+          set -euo pipefail
+          test -n "$PENNY_UPDATE_SIGNING_KEY" || { echo "::error::Secret PENNY_UPDATE_SIGNING_KEY is not set"; exit 1; }
+          v="${GITHUB_REF_NAME#v}"
+          node scripts/release/manifest.mjs --build --dir out --version "$v" \
+            --min-launcher "1.0.0" --db-schema-max "$PENNY_DB_SCHEMA_MAX"
+          node scripts/release/manifest.mjs --verify --manifest out/update-manifest.json --dir out
+      # Only the thin installer per platform is published; the old full installers and DMGs are gone.
+      - name: Keep only the thin installers in the asset list
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -f out/component-versions.json
+          ls -la out
       # The Windows app installs updates itself only when the installer matches this list.
       - name: Checksums
         run: |
           cd out
+          rm -f component-versions.json
           # The Docker installers download the source archive, so the signed list must name it too.
           tag="$GITHUB_REF_NAME"
           for ext in tar.gz zip; do
@@ -254,7 +340,7 @@ jobs:
           done
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
-      # The app installs an update only when this list is signed by the release key (desktop/update.cjs).
+      # The app installs an update only when this list and the manifest are signed by the release key.
       # No key, no release: an unsigned list would turn every user's auto-update off.
       - name: Sign the checksums
         env:
@@ -332,4 +418,3 @@ jobs:
           image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME}"
           encoded="$(node -p 'encodeURIComponent(process.argv[1])' "$image")"
           curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL&imgURL=$encoded"
-
