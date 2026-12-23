@@ -1076,7 +1076,7 @@
       "themeSystemDesc": "Suit les réglages de votre système",
       "languageCardTitle": "Langue",
       "languageCardDescription": "Choisissez la langue et le sens de lecture.",
-      "languageEnglish": "Anglais",
+      "languageEnglish": "English",
       "languageHebrew": "עברית",
       "languageRussian": "Русский",
       "languageSaving": "Changement de langue…",
@@ -2367,7 +2367,8 @@
     "Pet Food": "Nourriture pour animaux",
     "Electronics": "Électronique",
     "Rental Income": "Revenus locatifs",
-    "Pension": "Retraite"
+    "Pension": "Retraite",
+    "Uncategorized": "Sans catégorie"
   },
   "banks": {
     "cash": {
@@ -4018,7 +4019,10 @@
     "loading": "Chargement du rapport…",
     "loadFailed": "Le rapport ne s’est pas chargé. Réessayez.",
     "csv": "Télécharger le CSV",
-    "hint": "La part professionnelle est calculée sur le montant réellement débité. La modifier sur une opération met à jour à la fois ce rapport et les totaux du foyer."
+    "hint": "La part professionnelle est calculée sur le montant réellement débité. La modifier sur une opération met à jour à la fois ce rapport et les totaux du foyer.",
+    "vatNotePatur": "Non assujetti à la TVA (osek patur) : aucune TVA collectée ou déductible à déclarer.",
+    "vatNoteOver": "Non assujetti à la TVA (osek patur), mais le chiffre d’affaires de l’année dépasse le plafond officiel. Vérifiez votre statut avec un professionnel avant de continuer.",
+    "vatNoteEstimate": "Estimation d’après la part professionnelle des opérations étiquetées. Ce n’est pas une déclaration de TVA et rien n’est transmis."
   },
   "sheetImport": {
     "aiRead": "Lire avec l’IA",
@@ -8219,7 +8223,7 @@
     "addDocument": "Document ou reçu"
   },
   "bottomBar": {
-    "placeholder": "Une question, une recherche, ou / pour les actions",
+    "placeholder": "Question, recherche ou / actions",
     "footer": "Entrée pour choisir · Maj+Entrée pour une nouvelle ligne · / pour les actions · Échap pour fermer · Ctrl+K partout",
     "connectAi": "Connecter l’IA",
     "aiSettings": "Réglages de l’IA",
@@ -9158,8 +9162,7 @@
     "employer": "Employeur",
     "useAsPrevious": "Utiliser comme précédent",
     "restorePrevious": "Restaurer la version enregistrée",
-    "lines": "Lignes : code, libellé, montant, type",
-    "linesHint": "Un élément par ligne. Types : gross, tax, national_insurance, health, pension, study_fund, deduction, benefit, net.",
+    "lines": "Lignes de la fiche de paie",
     "decoded": "Décodé",
     "gross": "Brut",
     "net": "Net",
@@ -9175,7 +9178,21 @@
     "deposit_studyFund": "Keren hishtalmut",
     "deposit_tax": "Impôt sur le revenu",
     "deposit_nationalInsurance": "Bituah Leumi",
-    "deposit_health": "Santé"
+    "deposit_health": "Santé",
+    "kind": "Type de ligne",
+    "lineName": "Nom sur la fiche (facultatif)",
+    "lineAmount": "Montant : {name}",
+    "removeLine": "Supprimer la ligne {name}",
+    "addLine": "Ajouter une ligne",
+    "kind_gross": "Salaire brut",
+    "kind_tax": "Impôt sur le revenu",
+    "kind_national_insurance": "Bituah Leumi",
+    "kind_health": "Assurance santé",
+    "kind_pension": "Pension",
+    "kind_study_fund": "Keren hishtalmut",
+    "kind_deduction": "Autre retenue",
+    "kind_benefit": "Prime ou avantage",
+    "kind_net": "Net"
   },
   "budgetInsights": {
     "title": "Montant disponible et budgets par étiquette",

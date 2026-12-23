@@ -54,7 +54,7 @@ describe("v3 server database helper", () => {
     try {
       requireV3Database();
     } catch (error) {
-      expect(error).toMatchObject({ status: 503, code: "db_unavailable" });
+      expect(error).toMatchObject({ status: 503, code: "postgres_not_configured" });
     }
 
     process.env.PENNY_DATABASE_URL = "postgres://penny@localhost/penny";

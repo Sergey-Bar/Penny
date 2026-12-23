@@ -851,7 +851,7 @@ routes that expose more than one method.
 | `/settings/tags` | `src/app/settings/tags/page.tsx` | `/settings/categories?tab=tags` |
 | `/settings/telegram` | `src/app/settings/telegram/page.tsx` | `/settings/remote#telegram` |
 | `/setup` | `src/app/setup/page.tsx` | `/v3`, `/` |
-| `/share` | `src/app/share/page.tsx` |  |
+| `/share` | `src/app/share/page.tsx` | `/transactions?${new URLSearchParams({ add: ` |
 | `/status` | `src/app/status/page.tsx` |  |
 | `/subscriptions` | `src/app/subscriptions/page.tsx` | `/recurring` |
 | `/tax` | `src/app/tax/page.tsx` |  |

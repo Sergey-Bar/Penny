@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDate } from "@/lib/formatters";
 import { LoadingRows } from "@/components/ui/skeleton";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -189,7 +190,7 @@ export function BusinessAutopilot() {
                 )}
               </div>
               <p className="text-caption text-muted-foreground">
-                {t("checkedAt", { date: estimate.source.checkedAt })}
+                {t("checkedAt", { date: formatDate(estimate.source.checkedAt) })}
               </p>
               <p className="flex items-center justify-between gap-2">
                 <span>{t("outputVat")}</span>
@@ -208,7 +209,15 @@ export function BusinessAutopilot() {
                   {t("carryForward", { amount: money(estimate.carryForward) })}
                 </p>
               )}
-              <p className="text-caption text-muted-foreground">{estimate.note}</p>
+              <p className="text-caption text-muted-foreground">
+                {t(
+                  profileQuery.data?.profile.vatRegistered
+                    ? "vatNoteEstimate"
+                    : estimate.patur?.overCeiling
+                      ? "vatNoteOver"
+                      : "vatNotePatur",
+                )}
+              </p>
             </div>
           ) : (
             <LoadingRows label={t("loading")} />

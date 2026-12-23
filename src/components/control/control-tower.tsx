@@ -2,6 +2,7 @@
 
 import { intlLocale } from "@/i18n/locales";
 import { useEffect, useMemo, useState } from "react";
+import { useHousehold } from "@/hooks/use-household";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -135,6 +136,14 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
     queryKey: ["categories", source],
     queryFn: () => (source === "v3" ? getV3Categories() : getCategories()),
   });
+  const { household } = useHousehold();
+  const tPlanned = useTranslations("planned");
+  const ownerName = (owner: string | null | undefined) =>
+    !owner
+      ? "—"
+      : owner === "shared"
+        ? tPlanned("shared")
+        : (household.members.find((m) => m.id === owner)?.name ?? owner);
   const rows = useMemo(
     () => (transactions.data?.transactions ?? []) as TransactionWithCategory[],
     [transactions.data],
@@ -407,9 +416,9 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
           <span className="text-sm text-muted-foreground">
             {selectedRows.length} {t("selected")} · {total} {t("rows")}
           </span>
-          <div className="ms-auto flex flex-wrap items-center gap-2">
+          <div className="ms-auto flex max-w-full min-w-0 flex-wrap items-center gap-2">
             <select
-              className="h-11 rounded-xl border border-input bg-background px-3"
+              className="h-11 max-w-full min-w-0 rounded-xl border border-input bg-background px-3"
               value={categoryToApply}
               onChange={(event) => setCategoryToApply(event.target.value)}
               aria-label={t("categorize")}
@@ -521,7 +530,7 @@ export function ControlTower({ source = "legacy" }: { source?: "legacy" | "v3" }
                       {row.categoryName ? translateCategoryName(row.categoryName, tCat) : "—"}
                     </span>
                   </TableCell>
-                  <TableCell className="text-sm">{row.owner ?? "—"}</TableCell>
+                  <TableCell className="text-sm">{ownerName(row.owner)}</TableCell>
                   <TableCell className="text-end text-sm">
                     <Money value={row.chargedAmount} currency={row.chargedCurrency ?? "ILS"} tone />
                   </TableCell>

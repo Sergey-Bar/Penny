@@ -6972,8 +6972,10 @@
       {
         "route": "/share",
         "file": "src/app/share/page.tsx",
-        "redirect": null,
-        "redirects": [],
+        "redirect": "/transactions?${new URLSearchParams({ add: ",
+        "redirects": [
+          "/transactions?${new URLSearchParams({ add: "
+        ],
         "redirectOnly": false,
         "dynamic": false
       },

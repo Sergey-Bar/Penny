@@ -11,7 +11,7 @@ export default async function RemoteAccessPage() {
       <SectionShell title={t("title")} description={t("description")} icon={<Globe2 aria-hidden />}>
         <RemoteAccessCard />
       </SectionShell>
-      <div id="telegram" className="scroll-mt-20">
+      <div id="telegram" className="mt-6 scroll-mt-20">
         <TelegramSettings />
       </div>
     </>

@@ -1,4 +1,24 @@
-import { fetchJSON, jsonBody } from "./core";
+import { ApiError, fetchJSON, jsonBody } from "./core";
+
+/** Set once the server says it runs without PostgreSQL; the same screens then use the local database's routes. */
+let local = false;
+
+const path = (rest: string) => `/api/${local ? "" : "v3/"}${rest}`;
+
+async function request<T>(rest: string, init?: RequestInit): Promise<T> {
+  try {
+    return await fetchJSON<T>(path(rest), init);
+  } catch (error) {
+    if (local || !(error instanceof ApiError) || error.code !== "postgres_not_configured")
+      throw error;
+    local = true;
+    return fetchJSON<T>(path(rest), init);
+  }
+}
+
+/** The CSV link of the report on screen: read it after the report has loaded. */
+export const businessCsvUrl = (from: string, to: string) =>
+  path(`business?${new URLSearchParams({ from, to, format: "csv" })}`);
 
 export type BusinessProfile = import("@penny/db").BusinessProfile;
 export type BusinessReport = import("@penny/db").BusinessReport;
@@ -10,15 +30,15 @@ export type TaxDividend = import("@penny/db").TaxDividend;
 export type TaxSummary = import("@penny/db").TaxSummary;
 
 export function getBusinessProfile() {
-  return fetchJSON<{ profile: BusinessProfile; enabled: boolean }>("/api/v3/business/profile");
+  return request<{ profile: BusinessProfile; enabled: boolean }>("business/profile");
 }
 
 export function saveBusinessProfile(body: {
   enabled?: boolean;
   profile: Partial<BusinessProfile>;
 }) {
-  return fetchJSON<{ profile: BusinessProfile; enabled: boolean }>(
-    "/api/v3/business/profile",
+  return request<{ profile: BusinessProfile; enabled: boolean }>(
+    "business/profile",
     jsonBody("POST", body),
   );
 }
@@ -27,35 +47,32 @@ export function getBusinessVat(from?: string, to?: string) {
   const params = new URLSearchParams();
   if (from) params.set("from", from);
   if (to) params.set("to", to);
-  return fetchJSON<{ estimate: VatEstimate; deadlines: BusinessDeadline[] }>(
-    `/api/v3/business/vat${params.size ? `?${params}` : ""}`,
+  return request<{ estimate: VatEstimate; deadlines: BusinessDeadline[] }>(
+    `business/vat${params.size ? `?${params}` : ""}`,
   );
 }
 
 export function getBusinessReport(from: string, to: string) {
-  return fetchJSON<BusinessReport>(`/api/v3/business?${new URLSearchParams({ from, to })}`);
+  return request<BusinessReport>(`business?${new URLSearchParams({ from, to })}`);
 }
 
 export function getTaxCenter() {
-  return fetchJSON<{
+  return request<{
     summary: TaxSummary;
     lots: TaxLot[];
     sales: TaxSale[];
     dividends: TaxDividend[];
-  }>("/api/v3/tax/summary");
+  }>("tax/summary");
 }
 
 export function createTaxLot(input: Record<string, unknown>) {
-  return fetchJSON<TaxLot>("/api/v3/tax/lots", jsonBody("POST", input));
+  return request<TaxLot>("tax/lots", jsonBody("POST", input));
 }
 
 export function sellTaxLots(input: Record<string, unknown>) {
-  return fetchJSON<{ sales: TaxSale[]; unallocated: number }>(
-    "/api/v3/tax/sales",
-    jsonBody("POST", input),
-  );
+  return request<{ sales: TaxSale[]; unallocated: number }>("tax/sales", jsonBody("POST", input));
 }
 
 export function createTaxDividend(input: Record<string, unknown>) {
-  return fetchJSON<TaxDividend>("/api/v3/tax/dividends", jsonBody("POST", input));
+  return request<TaxDividend>("tax/dividends", jsonBody("POST", input));
 }
