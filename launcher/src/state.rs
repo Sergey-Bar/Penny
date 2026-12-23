@@ -229,7 +229,7 @@ mod tests {
                 id: "server".into(),
                 platform: "win32-x64".into(),
                 version: version.into(),
-                file: format!("Penny-{version}-server-win32-x64.zip"),
+                file: format!("Penny-{version}-server-win32-x64.tar.zst"),
                 sha256: "a".repeat(64),
                 size: 1,
             }],

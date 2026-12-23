@@ -64,7 +64,7 @@ describe("release update manifest", () => {
     expect(runtime).toMatchObject({
       platform: "win32-x64",
       version: "45.4.1",
-      file: "Penny-4.1.0-runtime-win32-x64.zip",
+      file: "Penny-4.1.0-runtime-win32-x64.tar.zst",
       size: 7,
     });
     expect(runtime.sha256).toMatch(/^[a-f0-9]{64}$/);
@@ -111,13 +111,13 @@ describe("release update manifest", () => {
     expect(() =>
       validateManifest({
         ...manifest,
-        components: [{ ...manifest.components[0], file: "https://evil.example/a.zip" }],
+        components: [{ ...manifest.components[0], file: "https://evil.example/a.tar.zst" }],
       }),
     ).toThrow(/URL|unsafe component file name/);
     expect(() =>
       validateManifest({
         ...manifest,
-        components: [{ ...manifest.components[0], file: "../a.zip" }],
+        components: [{ ...manifest.components[0], file: "../a.tar.zst" }],
       }),
     ).toThrow(/unsafe component file name/);
     expect(() =>
@@ -139,9 +139,9 @@ describe("release update manifest", () => {
   it("rejects a wrong platform extension and unsafe file names", () => {
     expect(() => assertSafeFileName("Penny Setup 4.1.0.exe")).toThrow();
     expect(() => assertSafeFileName("Penny-4.1.0-server-win32-x64.tar.zst")).not.toThrow();
-    expect(() => assertSafeFileName("https://github.com/x/y.zip")).toThrow();
-    expect(() => assertSafeFileName("../x.zip")).toThrow();
-    expect(() => assertSafeFileName("C:\\x.zip")).toThrow();
+    expect(() => assertSafeFileName("https://github.com/x/y.tar.zst")).toThrow();
+    expect(() => assertSafeFileName("../x.tar.zst")).toThrow();
+    expect(() => assertSafeFileName("C:\\x.tar.zst")).toThrow();
     expect(
       expectedComponentFile({ version: "4.1.0", id: "desktop", platform: "darwin-arm64" }),
     ).toBe("Penny-4.1.0-desktop-darwin-arm64.tar.zst");
@@ -151,13 +151,13 @@ describe("release update manifest", () => {
   });
 
   it("builds the download URL from tag and validates the file name", () => {
-    expect(releaseDownloadUrl("v4.1.0", "Penny-4.1.0-server-win32-x64.zip")).toBe(
-      "https://github.com/Sergey-Bar/Penny/releases/download/v4.1.0/Penny-4.1.0-server-win32-x64.zip",
+    expect(releaseDownloadUrl("v4.1.0", "Penny-4.1.0-server-win32-x64.tar.zst")).toBe(
+      "https://github.com/Sergey-Bar/Penny/releases/download/v4.1.0/Penny-4.1.0-server-win32-x64.tar.zst",
     );
     expect(() =>
-      releaseDownloadUrl("v4.1.0/../../x", "Penny-4.1.0-server-win32-x64.zip"),
+      releaseDownloadUrl("v4.1.0/../../x", "Penny-4.1.0-server-win32-x64.tar.zst"),
     ).toThrow();
-    expect(() => releaseDownloadUrl("v4.1.0", "../evil.zip")).toThrow();
+    expect(() => releaseDownloadUrl("v4.1.0", "../evil.tar.zst")).toThrow();
   });
 
   it("verifies size and checksum of every asset and rejects missing or changed files", () => {
@@ -168,9 +168,9 @@ describe("release update manifest", () => {
       componentVersions: { runtime: "45.4.1", postgres: "17.2" },
     });
     expect(verifyManifestAssets(manifest, dir)).toBe(true);
-    fs.writeFileSync(path.join(dir, "Penny-4.1.0-server-win32-x64.zip"), "changed");
+    fs.writeFileSync(path.join(dir, "Penny-4.1.0-server-win32-x64.tar.zst"), "changed");
     expect(() => verifyManifestAssets(manifest, dir)).toThrow(/size mismatch/);
-    fs.rmSync(path.join(dir, "Penny-4.1.0-desktop-win32-x64.zip"));
+    fs.rmSync(path.join(dir, "Penny-4.1.0-desktop-win32-x64.tar.zst"));
     expect(() => verifyManifestAssets(manifest, dir)).toThrow(/missing component file/);
   });
 

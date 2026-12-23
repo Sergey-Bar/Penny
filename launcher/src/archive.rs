@@ -65,48 +65,15 @@ pub fn safe_link_target(destination: &Path, link_path: &Path, target: &str) -> R
     Ok(resolved)
 }
 
-/// Extracts a ZIP (Windows) or tar.zst (macOS/Linux) into `destination` after validating every
-/// entry path and symlink target.
-pub fn extract_archive(archive_path: &Path, destination: &Path, platform: &str) -> Result<(), String> {
+/// Extracts a tar.zst component archive into `destination` after validating every entry path and
+/// symlink target. Every platform uses tar.zst so the launcher does not link a ZIP parser.
+pub fn extract_archive(
+    archive_path: &Path,
+    destination: &Path,
+    _platform: &str,
+) -> Result<(), String> {
     fs::create_dir_all(destination).map_err(|error| error.to_string())?;
-    if platform.starts_with("win32") {
-        extract_zip(archive_path, destination)
-    } else {
-        extract_tar_zst(archive_path, destination)
-    }
-}
-
-fn extract_zip(archive_path: &Path, destination: &Path) -> Result<(), String> {
-    let file = fs::File::open(archive_path).map_err(|error| error.to_string())?;
-    let mut archive = zip::ZipArchive::new(file).map_err(|error| error.to_string())?;
-    for index in 0..archive.len() {
-        let mut entry = archive.by_index(index).map_err(|error| error.to_string())?;
-        let raw_name = entry.name().to_string();
-        if raw_name.ends_with('/') {
-            let trimmed = raw_name.trim_start_matches("./").trim_end_matches('/');
-            if trimmed.is_empty() || trimmed == "." {
-                continue;
-            }
-            let _ = safe_join(destination, trimmed)
-                .and_then(|path| fs::create_dir_all(path).map_err(|error| error.to_string()));
-            continue;
-        }
-        let out_path = safe_join(destination, &raw_name)?;
-        if entry.unix_mode().map(|mode| (mode & 0o170000) == 0o120000).unwrap_or(false) {
-            return Err(format!("symlink entries are not allowed in zip: {raw_name}"));
-        }
-        if let Some(parent) = out_path.parent() {
-            fs::create_dir_all(parent).map_err(|error| error.to_string())?;
-        }
-        let mut out = fs::File::create(&out_path).map_err(|error| error.to_string())?;
-        io::copy(&mut entry, &mut out).map_err(|error| error.to_string())?;
-        #[cfg(unix)]
-        if let Some(mode) = entry.unix_mode() {
-            use std::os::unix::fs::PermissionsExt;
-            let _ = fs::set_permissions(&out_path, fs::Permissions::from_mode(mode & 0o777));
-        }
-    }
-    Ok(())
+    extract_tar_zst(archive_path, destination)
 }
 
 fn extract_tar_zst(archive_path: &Path, destination: &Path) -> Result<(), String> {

@@ -24,8 +24,8 @@ export const PLATFORM_ARCHES = [
 const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
 const SEMVER_PATTERN = /^\d+\.\d+\.\d+$/;
 const SHA256_PATTERN = /^[a-f0-9]{64}$/;
-const FILE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,180}\.(?:zip|tar\.zst)$/;
-const COMPONENT_ARCHIVE = { win32: "zip", darwin: "tar.zst", linux: "tar.zst" };
+const FILE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,180}\.tar\.zst$/;
+const COMPONENT_ARCHIVE = { win32: "tar.zst", darwin: "tar.zst", linux: "tar.zst" };
 
 /** Stable asset URL on GitHub; never stored in the manifest. */
 export function releaseDownloadUrl(tag, file) {
@@ -192,7 +192,7 @@ export function buildManifest({
       : JSON.parse(fs.readFileSync(versionsFile, "utf8"));
   const files = fs
     .readdirSync(dir)
-    .filter((name) => /^Penny-.*\.(?:zip|tar\.zst)$/.test(name))
+    .filter((name) => /^Penny-.*\.tar\.zst$/.test(name))
     .sort();
   const components = [];
   const prefix = `Penny-${version}-`;

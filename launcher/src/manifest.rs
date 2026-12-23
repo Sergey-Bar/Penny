@@ -62,8 +62,7 @@ pub fn is_plain_version(value: &str) -> bool {
 
 pub fn archive_extension(platform: &str) -> Result<&'static str, String> {
     match platform.split('-').next().unwrap_or("") {
-        "win32" => Ok("zip"),
-        "darwin" | "linux" => Ok("tar.zst"),
+        "win32" | "darwin" | "linux" => Ok("tar.zst"),
         _ => Err(format!("unsupported platform: {platform}")),
     }
 }
@@ -84,7 +83,7 @@ pub fn is_safe_file_name(file: &str) -> bool {
             .next()
             .map(|c| c.is_ascii_alphanumeric())
             .unwrap_or(false);
-    allowed && (file.ends_with(".zip") || file.ends_with(".tar.zst"))
+    allowed && file.ends_with(".tar.zst")
 }
 
 pub fn expected_component_file(version: &str, id: &str, platform: &str) -> Result<String, String> {
@@ -273,7 +272,7 @@ mod tests {
                 id: "server".into(),
                 platform: "win32-x64".into(),
                 version: "4.1.0".into(),
-                file: "Penny-4.1.0-server-win32-x64.zip".into(),
+                file: "Penny-4.1.0-server-win32-x64.tar.zst".into(),
                 sha256: "a".repeat(64),
                 size: 42,
             }],
@@ -294,19 +293,19 @@ mod tests {
         assert!(parsed.is_err());
 
         let mut manifest = sample_manifest();
-        manifest.components[0].file = "https://evil.example/a.zip".into();
+        manifest.components[0].file = "https://evil.example/a.tar.zst".into();
         assert!(validate_manifest(&manifest).is_err());
 
         let mut manifest = sample_manifest();
-        manifest.components[0].file = "../evil.zip".into();
+        manifest.components[0].file = "../evil.tar.zst".into();
         assert!(validate_manifest(&manifest).is_err());
 
         let mut manifest = sample_manifest();
-        manifest.components[0].file = "C:\\evil.zip".into();
+        manifest.components[0].file = "C:\\evil.tar.zst".into();
         assert!(validate_manifest(&manifest).is_err());
 
         let mut manifest = sample_manifest();
-        manifest.components[0].file = "Penny-4.1.0-server-win32-x64.tar.zst".into();
+        manifest.components[0].file = "Penny-4.1.0-server-win32-x64.zip".into();
         assert!(validate_manifest(&manifest).is_err());
 
         let mut manifest = sample_manifest();
@@ -321,25 +320,25 @@ mod tests {
 
     #[test]
     fn rejects_http_free_but_bad_file_names() {
-        assert!(is_safe_file_name("Penny-4.1.0-server-win32-x64.zip"));
+        assert!(is_safe_file_name("Penny-4.1.0-server-win32-x64.tar.zst"));
         assert!(is_safe_file_name("Penny-4.1.0-server-linux-x64.tar.zst"));
-        assert!(!is_safe_file_name("https://github.com/x/y.zip"));
-        assert!(!is_safe_file_name("../x.zip"));
-        assert!(!is_safe_file_name("a/b.zip"));
-        assert!(!is_safe_file_name("a\\b.zip"));
+        assert!(!is_safe_file_name("https://github.com/x/y.tar.zst"));
+        assert!(!is_safe_file_name("../x.tar.zst"));
+        assert!(!is_safe_file_name("a/b.tar.zst"));
+        assert!(!is_safe_file_name("a\\b.tar.zst"));
         assert!(!is_safe_file_name("Penny Setup 4.1.0.exe"));
-        assert!(!is_safe_file_name("Penny-4.1.0-server-win32-x64.tar.zst"));
+        assert!(!is_safe_file_name("Penny-4.1.0-server-win32-x64.zip"));
     }
 
     #[test]
     fn builds_download_url_only_from_validated_tag_and_file() {
         assert_eq!(
-            download_url("Sergey-Bar/Penny", "v4.1.0", "Penny-4.1.0-server-win32-x64.zip").unwrap(),
-            "https://github.com/Sergey-Bar/Penny/releases/download/v4.1.0/Penny-4.1.0-server-win32-x64.zip"
+            download_url("Sergey-Bar/Penny", "v4.1.0", "Penny-4.1.0-server-win32-x64.tar.zst").unwrap(),
+            "https://github.com/Sergey-Bar/Penny/releases/download/v4.1.0/Penny-4.1.0-server-win32-x64.tar.zst"
         );
-        assert!(download_url("Sergey-Bar/Penny", "v4.1.0/../x", "Penny-4.1.0-server-win32-x64.zip").is_err());
-        assert!(download_url("Sergey-Bar/Penny", "v4.1.0", "../evil.zip").is_err());
-        assert!(download_url("https://evil", "v4.1.0", "Penny-4.1.0-server-win32-x64.zip").is_err());
+        assert!(download_url("Sergey-Bar/Penny", "v4.1.0/../x", "Penny-4.1.0-server-win32-x64.tar.zst").is_err());
+        assert!(download_url("Sergey-Bar/Penny", "v4.1.0", "../evil.tar.zst").is_err());
+        assert!(download_url("https://evil", "v4.1.0", "Penny-4.1.0-server-win32-x64.tar.zst").is_err());
     }
 
     #[test]
@@ -368,12 +367,12 @@ mod tests {
     #[test]
     fn verifies_size_and_sha256_of_a_component_before_use() {
         let dir = tempfile::tempdir().unwrap();
-        let file = dir.path().join("component.zip");
+        let file = dir.path().join("component.tar.zst");
         fs::write(&file, b"hello world").unwrap();
         let digest = sha256_file(&file).unwrap();
         assert!(verify_component_file(&file, &digest, 11).is_ok());
         assert!(verify_component_file(&file, &digest, 12).is_err());
         assert!(verify_component_file(&file, &"0".repeat(64), 11).is_err());
-        assert!(verify_component_file(&dir.path().join("missing.zip"), &digest, 11).is_err());
+        assert!(verify_component_file(&dir.path().join("missing.tar.zst"), &digest, 11).is_err());
     }
 }
