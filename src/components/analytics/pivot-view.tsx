@@ -113,7 +113,10 @@ export function PivotView() {
     const name = r.id === 0 ? tBoard("uncategorized") : translateCategoryName(r.name, tCat);
     return (
       <tr key={`${depth}-${r.id}`} className={depth ? "bg-muted/30" : "border-t border-border"}>
-        <th scope="row" className="sticky start-0 z-10 bg-card px-3 py-2 text-start font-normal">
+        <th
+          scope="row"
+          className="sticky start-0 z-10 min-w-40 bg-card px-3 py-2 text-start font-normal max-sm:ps-1"
+        >
           <span className={`flex items-center gap-2 ${depth ? "ps-7" : ""}`}>
             {depth === 0 && r.children.length > 0 ? (
               <button

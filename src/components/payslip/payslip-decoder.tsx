@@ -52,6 +52,9 @@ const KINDS: PayslipLineKind[] = [
   "net",
 ];
 
+/** Only these can stand for more than one thing, so only these ask for a name. */
+const NAMED = new Set<PayslipLineKind>(["deduction", "benefit"]);
+
 const ADDS = new Set<PayslipLineKind>(["gross", "benefit", "net"]);
 
 export function PayslipDecoder() {
@@ -65,7 +68,6 @@ export function PayslipDecoder() {
   const edit = (id: number, change: Partial<Row>) =>
     setRows((all) => all.map((row) => (row.id === id ? { ...row, ...change } : row)));
   const [previous, setPrevious] = useState<Payslip | null>(null);
-  const [saved, setSaved] = useState<Payslip | null>(null);
 
   const lines = rows.flatMap((row): PayslipLine[] => {
     const value = parseAmount(row.amount);
@@ -83,7 +85,7 @@ export function PayslipDecoder() {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <CardShell label={t("input")} className="lg:col-span-2">
-        <div className="grid gap-3 px-4 pb-4 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="payslip-month">{t("month")}</Label>
             <Input
@@ -101,21 +103,8 @@ export function PayslipDecoder() {
               onChange={(event) => setEmployer(event.target.value)}
             />
           </div>
-          <div className="flex flex-wrap items-end gap-2">
-            <Button onClick={() => setPrevious(payslip)} disabled={!payslip}>
-              {t("useAsPrevious")}
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setPrevious(saved);
-              }}
-              disabled={!saved}
-            >
-              {t("restorePrevious")}
-            </Button>
-          </div>
-          <fieldset className="mt-2 min-w-0 sm:col-span-3">
+          <p className="text-footnote text-muted-foreground sm:col-span-2">{t("sampleHint")}</p>
+          <fieldset className="mt-2 min-w-0 sm:col-span-2">
             <legend className="mb-2 text-sm font-medium">{t("lines")}</legend>
             <ul className="space-y-3 sm:space-y-2">
               {rows.map((row) => {
@@ -123,7 +112,7 @@ export function PayslipDecoder() {
                 return (
                   <li
                     key={row.id}
-                    className="grid grid-cols-[minmax(0,1fr)_4rem_2.75rem] items-center gap-2 sm:grid-cols-[12rem_minmax(0,1fr)_9rem_2.75rem]"
+                    className="grid grid-cols-[minmax(0,1fr)_6rem_2.75rem] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_10rem_2.75rem]"
                   >
                     <select
                       aria-label={t("kind")}
@@ -131,7 +120,7 @@ export function PayslipDecoder() {
                       onChange={(event) =>
                         edit(row.id, { kind: event.target.value as PayslipLineKind })
                       }
-                      className="col-span-2 h-11 min-w-0 rounded-xl border border-input bg-background px-3 text-sm sm:col-span-1"
+                      className="h-11 min-w-0 rounded-xl border border-input bg-background px-3 text-sm"
                     >
                       {KINDS.map((kind) => (
                         <option key={kind} value={kind}>
@@ -140,28 +129,29 @@ export function PayslipDecoder() {
                       ))}
                     </select>
                     <Input
-                      aria-label={t("lineName")}
-                      placeholder={t("lineName")}
-                      value={row.label}
-                      onChange={(event) => edit(row.id, { label: event.target.value })}
-                    />
-                    <Input
                       aria-label={t("lineAmount", { name })}
                       inputMode="decimal"
                       dir="ltr"
-                      className="max-sm:col-span-2"
                       value={row.amount}
                       onChange={(event) => edit(row.id, { amount: event.target.value })}
                     />
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="max-sm:col-start-3 max-sm:row-start-1"
                       aria-label={t("removeLine", { name })}
                       onClick={() => setRows((all) => all.filter((other) => other.id !== row.id))}
                     >
                       <X className="size-4" aria-hidden />
                     </Button>
+                    {NAMED.has(row.kind) && (
+                      <Input
+                        className="col-span-2"
+                        aria-label={t("lineName")}
+                        placeholder={t("lineName")}
+                        value={row.label}
+                        onChange={(event) => edit(row.id, { label: event.target.value })}
+                      />
+                    )}
                   </li>
                 );
               })}
@@ -190,7 +180,7 @@ export function PayslipDecoder() {
 
       <CardShell label={t("decoded")}>
         {payslip ? (
-          <div className="px-4 pb-4">
+          <div>
             <dl className="grid grid-cols-2 gap-3">
               <div>
                 <dt className="text-caption text-muted-foreground">{t("gross")}</dt>
@@ -232,7 +222,7 @@ export function PayslipDecoder() {
             </ul>
           </div>
         ) : (
-          <p className="px-4 pb-4 text-footnote text-muted-foreground">
+          <p className="text-footnote text-muted-foreground">
             {typeof result === "string" ? result : null}
           </p>
         )}
@@ -240,7 +230,7 @@ export function PayslipDecoder() {
 
       <CardShell label={t("compare")}>
         {changes ? (
-          <ul className="divide-y divide-border/60 px-4 pb-4">
+          <ul className="divide-y divide-border/60">
             {changes.changes.map((change) => (
               <li key={change.code} className="flex items-center justify-between gap-3 py-2">
                 <span>{change.label}</span>
@@ -257,27 +247,24 @@ export function PayslipDecoder() {
             )}
           </ul>
         ) : (
-          <div className="px-4 pb-4 text-footnote text-muted-foreground">
+          <div className="text-footnote text-muted-foreground">
             <p>{t("compareEmpty")}</p>
-            {payslip && (
-              <Button
-                variant="outline"
-                className="mt-2"
-                onClick={() => {
-                  setSaved(payslip);
-                  setPrevious(payslip);
-                }}
-              >
-                {t("saveCurrent")}
-              </Button>
-            )}
           </div>
+        )}
+        {payslip && (
+          <Button
+            variant="outline"
+            className="mt-4 self-start"
+            onClick={() => setPrevious(payslip)}
+          >
+            {t("saveCurrent")}
+          </Button>
         )}
       </CardShell>
 
       {payslip && (
         <CardShell label={t("deposits")} className="lg:col-span-2">
-          <div className="grid grid-cols-2 gap-3 px-4 pb-4 sm:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
             {Object.entries(depositTotals(payslip)).map(([key, value]) => (
               <div key={key}>
                 <p className="text-caption text-muted-foreground">{t(`deposit_${key}`)}</p>

@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Target } from "lucide-react";
+import { formatDate } from "@/lib/formatters";
 import { shekels } from "@/lib/money";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,6 +19,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Forward } from "@/components/ui/dir-chevron";
 import { Input } from "@/components/ui/input";
 import { SettingCard } from "@/components/settings/section-shell";
 import { fetchJSON } from "@/lib/api";
@@ -56,6 +58,7 @@ function GoalRow({
   const [amount, setAmount] = useState(line.goalAmount?.toString() ?? "");
   const [due, setDue] = useState(line.goalDue ?? "");
   const [saving, setSaving] = useState(false);
+  const [open, setOpen] = useState(false);
 
   async function save() {
     setSaving(true);
@@ -75,84 +78,80 @@ function GoalRow({
       return toast.error(t("saveFailed"));
     }
     setSaving(false);
+    setOpen(false);
     await onSaved();
     toast.success(t("saved"));
   }
 
   return (
-    <li className="flex flex-wrap items-end gap-2 py-3">
-      <div className="min-w-0 flex-1">
-        <Dialog>
-          <DialogTrigger
-            render={
-              <button
-                ref={triggerRef}
-                type="button"
-                aria-label={t("openGoal", { name: translateCategoryName(line.name, tCat) })}
-                className="max-w-full truncate text-start text-sm font-medium underline-offset-4 hover:underline focus-visible:underline"
-              />
-            }
-          >
-            {translateCategoryName(line.name, tCat)}
-          </DialogTrigger>
-          <DialogContent finalFocus={() => triggerRef.current}>
-            <DialogHeader>
-              <DialogTitle>{translateCategoryName(line.name, tCat)}</DialogTitle>
-              <DialogDescription>{t("description")}</DialogDescription>
-            </DialogHeader>
-            <label className="text-xs text-muted-foreground">
-              {t("goal")}
-              <Input
-                className="mt-1"
-                inputMode="numeric"
-                value={amount}
-                onChange={(event) => setAmount(event.target.value)}
-              />
-            </label>
-            <label className="text-xs text-muted-foreground">
-              {t("due")}
-              <Input
-                className="mt-1"
-                type="date"
-                value={due}
-                onChange={(event) => setDue(event.target.value)}
-              />
-            </label>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => void save()} disabled={saving}>
-                <Target className="size-4" aria-hidden />
-                {t("save")}
-              </Button>
-              <DialogClose render={<Button variant="ghost">{t("cancel")}</Button>} />
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-        <div className="text-xs text-muted-foreground">
-          {t("base")} {shekels(line.base, locale)}
-        </div>
-      </div>
-      <label className="text-xs text-muted-foreground">
-        {t("goal")}
-        <Input
-          className="mt-1 w-28"
-          inputMode="numeric"
-          value={amount}
-          onChange={(event) => setAmount(event.target.value)}
-        />
-      </label>
-      <label className="text-xs text-muted-foreground">
-        {t("due")}
-        <Input
-          className="mt-1 w-36"
-          type="date"
-          value={due}
-          onChange={(event) => setDue(event.target.value)}
-        />
-      </label>
-      <Button variant="outline" size="sm" onClick={() => void save()} disabled={saving}>
-        <Target className="size-4" aria-hidden />
-        {t("save")}
-      </Button>
+    <li>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger
+          render={
+            <button
+              ref={triggerRef}
+              type="button"
+              aria-label={t("openGoal", { name: translateCategoryName(line.name, tCat) })}
+              className="flex min-h-16 w-full items-center gap-3 rounded-2xl px-2 py-2 text-start text-sm transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+            />
+          }
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-medium">
+              {translateCategoryName(line.name, tCat)}
+            </span>
+            <span className="block text-xs text-muted-foreground">
+              {t("base")} {shekels(line.base, locale)}
+            </span>
+          </span>
+          {line.goalAmount === null ? (
+            <span className="shrink-0 text-footnote text-primary">{t("set")}</span>
+          ) : (
+            <span className="shrink-0 text-end">
+              <span className="block font-semibold tabular-nums">
+                {shekels(line.goalAmount, locale)}
+              </span>
+              {line.goalDue && (
+                <span className="block text-xs text-muted-foreground">
+                  {formatDate(line.goalDue)}
+                </span>
+              )}
+            </span>
+          )}
+          <Forward />
+        </DialogTrigger>
+        <DialogContent finalFocus={() => triggerRef.current}>
+          <DialogHeader>
+            <DialogTitle>{translateCategoryName(line.name, tCat)}</DialogTitle>
+            <DialogDescription>{t("description")}</DialogDescription>
+          </DialogHeader>
+          <label className="text-xs text-muted-foreground">
+            {t("goal")}
+            <Input
+              className="mt-1"
+              inputMode="numeric"
+              value={amount}
+              onChange={(event) => setAmount(event.target.value)}
+            />
+          </label>
+          <label className="text-xs text-muted-foreground">
+            {t("due")}
+            <Input
+              className="mt-1"
+              type="date"
+              value={due}
+              onChange={(event) => setDue(event.target.value)}
+            />
+          </label>
+          <DialogFooter>
+            <Button onClick={() => void save()} disabled={saving}>
+              <Target className="size-4" aria-hidden />
+              {t("save")}
+            </Button>
+            <DialogClose render={<Button variant="ghost">{t("cancel")}</Button>} />
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </li>
   );
 }

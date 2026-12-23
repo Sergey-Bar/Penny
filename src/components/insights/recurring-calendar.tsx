@@ -142,9 +142,9 @@ export function RecurringCalendar({ data, today }: { data: InsightsPayload; toda
                   >
                     <span className="flex min-w-0 items-center gap-0.5">
                       {it.flag === "late" ? (
-                        <AlertTriangle className="size-3.5 shrink-0" aria-hidden />
+                        <AlertTriangle className="size-3.5 shrink-0 max-sm:hidden" aria-hidden />
                       ) : it.flag === "up" ? (
-                        <TrendingUp className="size-3.5 shrink-0" aria-hidden />
+                        <TrendingUp className="size-3.5 shrink-0 max-sm:hidden" aria-hidden />
                       ) : null}
                       <span className="truncate">{it.name}</span>
                     </span>
@@ -154,7 +154,7 @@ export function RecurringCalendar({ data, today }: { data: InsightsPayload; toda
                       <bdi className="max-sm:hidden">{money(it.amount)}</bdi>
                     </span>
                     {it.flag && (
-                      <span className="block text-[var(--status-heads-up)]">
+                      <span className="block text-[var(--status-heads-up)] max-sm:hidden">
                         {flagText(it.flag)}
                       </span>
                     )}

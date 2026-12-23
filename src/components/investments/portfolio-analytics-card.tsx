@@ -27,7 +27,7 @@ export function PortfolioAnalyticsCard() {
 
   return (
     <CardShell label={t("title")}>
-      <div className="grid gap-4 px-4 pb-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <p className="text-caption text-muted-foreground">{t("priced")}</p>
           <p className="text-title tabular-nums">{analytics.priced}</p>

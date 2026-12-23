@@ -9,7 +9,7 @@ import { parseListQuery } from "@/server/lib/http/list";
 import { TRANSACTION_SORT_FIELDS } from "@/lib/transaction-sort";
 
 function parseKind(raw: string | null): TransactionKindFilter | undefined {
-  if (raw === "expense" || raw === "income" || raw === "all") {
+  if (raw === "expense" || raw === "income" || raw === "transfer" || raw === "all") {
     return raw;
   }
   return undefined;

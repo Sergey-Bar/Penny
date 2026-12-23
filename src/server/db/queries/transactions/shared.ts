@@ -6,7 +6,7 @@ import type { TransactionWithCategory } from "@/lib/types";
 import { isTransactionSortField, TRANSACTION_SORT_SQL } from "@/lib/transaction-sort";
 import { getDb } from "../../index";
 
-export type TransactionKindFilter = "expense" | "income" | "all";
+export type TransactionKindFilter = "expense" | "income" | "transfer" | "all";
 
 /** A viewer's private accounts are removed from every aggregate, not just the row list. */
 export function excludeAccounts(

@@ -61,6 +61,8 @@ export function queryTransactions(
     conditions.push("t.kind = 'income'");
   } else if (kind === "expense") {
     conditions.push("t.kind = 'expense'");
+  } else if (kind === "transfer") {
+    conditions.push("t.kind = 'transfer'");
   }
   if (params.provider) {
     conditions.push("t.provider = ?");

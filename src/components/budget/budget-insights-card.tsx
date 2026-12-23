@@ -100,7 +100,7 @@ export function BudgetInsightsCard() {
 
   return (
     <CardShell label={t("title")}>
-      <div className="grid gap-4 px-4 pb-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <div>
           {safe ? (
             <>

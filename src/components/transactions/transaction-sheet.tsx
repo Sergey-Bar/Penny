@@ -339,7 +339,7 @@ function Form({
         )}
         {/* The amount leads, large and in the colour of its kind. */}
         <div
-          className="rounded-2xl p-4 text-center"
+          className="rounded-2xl p-4 text-center focus-within:ring-2 focus-within:ring-ring"
           style={{ background: `color-mix(in oklab, ${tone} 10%, transparent)` }}
         >
           <Label htmlFor="mt-amount" className="justify-center text-footnote text-muted-foreground">
@@ -363,7 +363,7 @@ function Form({
               aria-invalid={manual && amount !== "" && !amountOk}
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="w-40 bg-transparent text-center text-4xl font-bold rounded-lg tabular-nums outline-none placeholder:text-current placeholder:opacity-30 focus-visible:underline focus-visible:decoration-2 focus-visible:underline-offset-8 disabled:opacity-70"
+              className="w-40 max-w-full bg-transparent supports-[field-sizing:content]:w-auto supports-[field-sizing:content]:min-w-8 supports-[field-sizing:content]:field-sizing-content text-center text-4xl font-bold rounded-lg tabular-nums outline-none! placeholder:text-current placeholder:opacity-30 disabled:opacity-70"
             />
           </div>
           {manual && amount !== "" && !amountOk && (

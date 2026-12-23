@@ -49,7 +49,7 @@ export function CardMonthCard() {
 
   return (
     <CardShell label={t("title")}>
-      <div className="grid gap-3 px-4 pb-4 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-3">
         <div>
           <Label htmlFor="card-charge-day">{t("chargeDay")}</Label>
           <Input

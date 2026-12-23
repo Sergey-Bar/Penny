@@ -255,7 +255,8 @@
     "endBalance": "Solde final",
     "difference": "Écart",
     "versusBaseline": "par rapport au scénario de référence",
-    "empty": "Connectez un compte pour projeter un scénario."
+    "empty": "Connectez un compte pour projeter un scénario.",
+    "more": "Autres hypothèses : logement, retraite et rendement"
   },
   "nav": {
     "home": "Accueil",
@@ -840,7 +841,8 @@
     "loading": "Chargement des objectifs de budget…",
     "loadFailed": "Impossible de charger les objectifs de budget.",
     "retry": "Réessayer",
-    "empty": "Aucun poste de budget pour l’instant."
+    "empty": "Aucun poste de budget pour l’instant.",
+    "set": "Définir un objectif"
   },
   "reports": {
     "title": "Rapports",
@@ -8864,7 +8866,9 @@
     "check3": "Vérifiez le taux de retenue et toute surtaxe correspondant à votre niveau de revenu.",
     "check4": "Conservez les confirmations du courtier et une copie de l’indice officiel.",
     "sourceNote": "Chiffres et liens à jour en 2026-12 ; vérifiez sur gov.il avant de déclarer. Ceci n’est pas un conseil.",
-    "loading": "Chargement…"
+    "loading": "Chargement…",
+    "emptyTitle": "Pas encore de gain ni d’impôt",
+    "emptyBody": "Ajoutez un achat de titre, puis une vente ou un dividende. Le gain et l’impôt estimé se calculent tout seuls."
   },
   "householdHub": {
     "title": "Foyer",
@@ -9160,8 +9164,6 @@
     "input": "Bulletin de salaire",
     "month": "Mois",
     "employer": "Employeur",
-    "useAsPrevious": "Utiliser comme précédent",
-    "restorePrevious": "Restaurer la version enregistrée",
     "lines": "Lignes de la fiche de paie",
     "decoded": "Décodé",
     "gross": "Brut",
@@ -9192,7 +9194,8 @@
     "kind_study_fund": "Keren hishtalmut",
     "kind_deduction": "Autre retenue",
     "kind_benefit": "Prime ou avantage",
-    "kind_net": "Net"
+    "kind_net": "Net",
+    "sampleHint": "Ces montants sont un exemple. Remplacez-les par ceux de votre bulletin de paie."
   },
   "budgetInsights": {
     "title": "Montant disponible et budgets par étiquette",
@@ -9450,7 +9453,6 @@
     "from": "Du",
     "to": "Au",
     "kind": "Type",
-    "allKinds": "Tous les types",
     "expense": "Dépenses",
     "income": "Revenu",
     "transfer": "Virements",
@@ -9461,13 +9463,11 @@
     "account": "Compte",
     "allAccounts": "Tous les comptes",
     "hiddenOnly": "Lignes masquées uniquement",
-    "apply": "Appliquer",
     "reset": "Réinitialiser",
     "saveView": "Enregistrer la vue",
     "viewNamePlaceholder": "Nom de la vue",
     "savedViews": "Vues enregistrées",
     "deleteView": "Supprimer la vue",
-    "noViews": "Aucune vue enregistrée pour l’instant",
     "selected": "sélectionnées",
     "rows": "lignes",
     "of": "sur",
@@ -9492,7 +9492,9 @@
     "colFlags": "Indicateurs",
     "excludedFlag": "Masquée",
     "reviewFlag": "À vérifier",
-    "sharedFlag": "Commune"
+    "sharedFlag": "Commune",
+    "all": "Tout",
+    "selectAll": "Sélectionner toutes les lignes"
   },
   "pwa": {
     "title": "Installer Penny",

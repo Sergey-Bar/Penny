@@ -4,6 +4,7 @@ import { formatDate } from "@/lib/formatters";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
+import { ChevronDown } from "lucide-react";
 import { getBalanceForecast } from "@/lib/api";
 import { scenarioPoints } from "@/lib/scenario";
 import { shekels } from "@/lib/money";
@@ -65,84 +66,6 @@ export function ScenarioPlanner() {
 
   return (
     <div className="space-y-6">
-      <CardShell label={t("title")}>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <Field id="plan-date" label={t("when")}>
-            <Input
-              id="plan-date"
-              type="date"
-              min={start}
-              max={end}
-              value={date || start}
-              aria-label={t("when")}
-              onChange={(event) => setDate(event.target.value)}
-            />
-          </Field>
-          <Field id="plan-expense" label={t("expense")}>
-            <NumberInput
-              id="plan-expense"
-              label={t("expense")}
-              value={expense}
-              onChange={setExpense}
-            />
-          </Field>
-          <Field id="plan-saving" label={t("saving")}>
-            <NumberInput id="plan-saving" label={t("saving")} value={saving} onChange={setSaving} />
-          </Field>
-          <Field id="plan-income" label={t("income")}>
-            <NumberInput id="plan-income" label={t("income")} value={income} onChange={setIncome} />
-          </Field>
-          <Field id="plan-recurring" label={t("recurring")}>
-            <NumberInput
-              id="plan-recurring"
-              label={t("recurring")}
-              value={recurring}
-              onChange={setRecurring}
-            />
-          </Field>
-          <Field id="plan-housing" label={t("housing")}>
-            <NumberInput
-              id="plan-housing"
-              label={t("housing")}
-              value={housing}
-              onChange={setHousing}
-            />
-          </Field>
-          <Field id="plan-retirement" label={t("retirementDate")}>
-            <Input
-              id="plan-retirement"
-              type="date"
-              min={start}
-              max={end}
-              value={retirementDate}
-              aria-label={t("retirementDate")}
-              onChange={(event) => setRetirementDate(event.target.value)}
-            />
-          </Field>
-          <Field id="plan-pension" label={t("pension")}>
-            <NumberInput
-              id="plan-pension"
-              label={t("pension")}
-              value={pension}
-              onChange={setPension}
-            />
-          </Field>
-          <Field id="plan-return" label={t("return")}>
-            <Input
-              id="plan-return"
-              type="number"
-              min="0"
-              max="30"
-              step="0.5"
-              value={annualReturn}
-              aria-label={t("return")}
-              onChange={(event) => setAnnualReturn(event.target.value)}
-            />
-          </Field>
-        </div>
-        <p className="mt-3 text-xs text-muted-foreground">{t("hint")}</p>
-      </CardShell>
-
       <CardShell label={t("results")}>
         <svg viewBox="0 0 600 175" role="img" aria-label={t("chartLabel")} className="w-full">
           <polyline
@@ -171,6 +94,100 @@ export function ScenarioPlanner() {
             note={t("versusBaseline")}
           />
         </div>
+      </CardShell>
+
+      <CardShell label={t("title")}>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <Field id="plan-date" label={t("when")}>
+            <Input
+              id="plan-date"
+              type="date"
+              min={start}
+              max={end}
+              value={date || start}
+              aria-label={t("when")}
+              onChange={(event) => setDate(event.target.value)}
+            />
+          </Field>
+          <Field id="plan-expense" label={t("expense")}>
+            <NumberInput
+              id="plan-expense"
+              label={t("expense")}
+              value={expense}
+              onChange={setExpense}
+            />
+          </Field>
+          <Field id="plan-saving" label={t("saving")}>
+            <NumberInput id="plan-saving" label={t("saving")} value={saving} onChange={setSaving} />
+          </Field>
+        </div>
+        <details className="group mt-2">
+          <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
+            {t("more")}
+            <ChevronDown
+              className="size-4 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
+              aria-hidden
+            />
+          </summary>
+          <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <Field id="plan-income" label={t("income")}>
+              <NumberInput
+                id="plan-income"
+                label={t("income")}
+                value={income}
+                onChange={setIncome}
+              />
+            </Field>
+            <Field id="plan-recurring" label={t("recurring")}>
+              <NumberInput
+                id="plan-recurring"
+                label={t("recurring")}
+                value={recurring}
+                onChange={setRecurring}
+              />
+            </Field>
+            <Field id="plan-housing" label={t("housing")}>
+              <NumberInput
+                id="plan-housing"
+                label={t("housing")}
+                value={housing}
+                onChange={setHousing}
+              />
+            </Field>
+            <Field id="plan-retirement" label={t("retirementDate")}>
+              <Input
+                id="plan-retirement"
+                type="date"
+                min={start}
+                max={end}
+                value={retirementDate}
+                aria-label={t("retirementDate")}
+                onChange={(event) => setRetirementDate(event.target.value)}
+              />
+            </Field>
+            <Field id="plan-pension" label={t("pension")}>
+              <NumberInput
+                id="plan-pension"
+                label={t("pension")}
+                value={pension}
+                onChange={setPension}
+              />
+            </Field>
+            <Field id="plan-return" label={t("return")}>
+              <Input
+                id="plan-return"
+                type="number"
+                min="0"
+                max="30"
+                step="0.5"
+                value={annualReturn}
+                aria-label={t("return")}
+                onChange={(event) => setAnnualReturn(event.target.value)}
+              />
+            </Field>
+          </div>
+        </details>
+        <p className="mt-3 text-xs text-muted-foreground">{t("hint")}</p>
       </CardShell>
     </div>
   );
@@ -211,12 +228,12 @@ function NumberInput({
 
 function Result({ label, value, note }: { label: string; value: string; note: string }) {
   return (
-    <div className="rounded-xl bg-muted p-3">
+    <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 rounded-2xl bg-hover px-4 py-3 sm:block">
       <p className="text-sm">{label}</p>
-      <strong className="block text-2xl">
+      <strong className="row-span-2 block text-xl sm:text-2xl">
         <bdi>{value}</bdi>
       </strong>
-      <span className="text-xs">{note}</span>
+      <span className="text-xs text-muted-foreground">{note}</span>
     </div>
   );
 }

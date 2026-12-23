@@ -77,7 +77,7 @@ export function TaxWhatIfCard() {
     label: string,
     inputMode: "decimal" | "numeric" = "decimal",
   ) => (
-    <div>
+    <div className="space-y-1.5">
       <Label htmlFor={`tax-${id}`}>{label}</Label>
       <Input
         id={`tax-${id}`}
@@ -91,8 +91,8 @@ export function TaxWhatIfCard() {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <CardShell label={t("profileTitle")}>
-        <div className="grid gap-3 px-4 pb-4 sm:grid-cols-2">
-          <div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1.5">
             <Label htmlFor="tax-shareholder">{t("profile")}</Label>
             <Select
               value={form.shareholder}
@@ -123,7 +123,7 @@ export function TaxWhatIfCard() {
       </CardShell>
 
       <CardShell label={t("saleTitle")}>
-        <div className="grid gap-3 px-4 pb-4 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           {field("cost", t("cost"))}
           {field("proceeds", t("proceeds"))}
           {field("cpi", t("cpi"))}
@@ -151,7 +151,7 @@ export function TaxWhatIfCard() {
       </CardShell>
 
       <CardShell label={t("whatIfTitle")}>
-        <div className="grid gap-3 px-4 pb-4 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           {field("annualReturn", t("annualReturn"))}
           {field("annualCpi", t("annualCpi"))}
           <dl className="grid grid-cols-2 gap-3 sm:col-span-2">
@@ -171,7 +171,7 @@ export function TaxWhatIfCard() {
       </CardShell>
 
       <CardShell label={t("lossTitle")}>
-        <div className="grid gap-3 px-4 pb-4 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           {field("gains", t("gains"))}
           {field("losses", t("losses"))}
           <dl className="grid grid-cols-2 gap-3 sm:col-span-2">
