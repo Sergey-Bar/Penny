@@ -11,12 +11,16 @@ if (menuBtn && menu) {
     menuBtn.setAttribute("aria-expanded", open);
     menu.hidden = !open;
     // Modal while open: the page behind the sheet is out of reach of Tab and of assistive tech.
-    for (const el of document.body.children) if (el !== menu.closest("header") && !el.matches("script")) el.inert = open;
+    for (const el of document.body.children)
+      if (el !== menu.closest("header") && !el.matches("script")) el.inert = open;
     if (!open && focus) menuBtn.focus();
   };
   menuBtn.addEventListener("click", () => set(menuBtn.getAttribute("aria-expanded") !== "true"));
   menu.addEventListener("click", (e) => e.target.closest("a") && set(false));
-  document.addEventListener("keydown", (e) => e.key === "Escape" && !menu.hidden && set(false, true));
+  document.addEventListener(
+    "keydown",
+    (e) => e.key === "Escape" && !menu.hidden && set(false, true),
+  );
   matchMedia("(min-width: 1041px)").addEventListener("change", (e) => e.matches && set(false));
 }
 
@@ -41,7 +45,11 @@ for (const list of document.querySelectorAll('[role="tablist"]')) {
     t.addEventListener("keydown", (e) => {
       const vertical = list.getAttribute("aria-orientation") === "vertical";
       const flip = document.dir === "rtl" ? -1 : 1;
-      const dir = { ArrowRight: flip, ArrowLeft: -flip, ...(vertical && { ArrowDown: 1, ArrowUp: -1 }) }[e.key];
+      const dir = {
+        ArrowRight: flip,
+        ArrowLeft: -flip,
+        ...(vertical && { ArrowDown: 1, ArrowUp: -1 }),
+      }[e.key];
       if (e.key === "Home") pick(tabs[0], true);
       else if (e.key === "End") pick(tabs.at(-1), true);
       else if (dir) pick(tabs[(i + dir + tabs.length) % tabs.length], true);
@@ -57,7 +65,10 @@ for (const list of document.querySelectorAll('[role="tablist"]')) {
   openFromHash();
   // A shared link to a tab lands on that tab's content, not on the page head above it.
   const landed = tabs.find((x) => x.dataset.tabHash && `#${x.dataset.tabHash}` === location.hash);
-  if (landed) document.getElementById(landed.getAttribute("aria-controls")).scrollIntoView({ block: "start" });
+  if (landed)
+    document
+      .getElementById(landed.getAttribute("aria-controls"))
+      .scrollIntoView({ block: "start" });
 }
 
 // A control elsewhere on the page can open a tab (the offer tiles do).
@@ -79,7 +90,13 @@ for (const btn of document.querySelectorAll("[data-copy]")) {
       await navigator.clipboard.writeText(text);
       btn.textContent = he ? "הועתק" : ru ? "Скопировано" : fr ? "Copié" : "Copied";
     } catch {
-      btn.textContent = he ? "לא הועתק" : ru ? "Не скопировано" : fr ? "Échec de la copie" : "Copy failed";
+      btn.textContent = he
+        ? "לא הועתק"
+        : ru
+          ? "Не скопировано"
+          : fr
+            ? "Échec de la copie"
+            : "Copy failed";
     }
     setTimeout(() => (btn.textContent = label), 1800);
   });
@@ -121,17 +138,30 @@ const markLang = (v) => {
   for (const el of document.querySelectorAll("[data-lang-value]")) el.textContent = current;
 };
 let savedLang = null;
-try { savedLang = localStorage.getItem(LANG); } catch {}
+try {
+  savedLang = localStorage.getItem(LANG);
+} catch {}
 for (const b of document.querySelectorAll('[data-lang="auto"]')) b.hidden = false;
-markLang(savedLang === "he" || savedLang === "en" || savedLang === "ru" || savedLang === "fr" ? savedLang : "auto");
+markLang(
+  savedLang === "he" || savedLang === "en" || savedLang === "ru" || savedLang === "fr"
+    ? savedLang
+    : "auto",
+);
 document.addEventListener("click", (e) => {
   const a = e.target.closest("a[hreflang], [data-lang]");
   if (!a) return;
   const v = a.dataset.lang || a.hreflang;
-  if (v === "auto") { saveLang(null); location.reload(); return; }
+  if (v === "auto") {
+    saveLang(null);
+    location.reload();
+    return;
+  }
   saveLang(v);
   a.closest("details.pref-menu")?.removeAttribute("open");
-  if (a.dataset.lang && v === document.documentElement.lang) { e.preventDefault(); markLang(v); } // already here
+  if (a.dataset.lang && v === document.documentElement.lang) {
+    e.preventDefault();
+    markLang(v);
+  } // already here
 });
 
 // Close a preference dropdown when the click lands outside it, and let Escape close it too.
@@ -151,7 +181,9 @@ if (testsDialog) {
       if (typeof testsDialog.showModal === "function") testsDialog.showModal();
       else testsDialog.setAttribute("open", "");
     });
-  testsDialog.querySelector("[data-tests-close]")?.addEventListener("click", () => testsDialog.close());
+  testsDialog
+    .querySelector("[data-tests-close]")
+    ?.addEventListener("click", () => testsDialog.close());
   testsDialog.addEventListener("click", (e) => {
     if (e.target === testsDialog) testsDialog.close();
   });
@@ -161,8 +193,16 @@ const downloadDialog = document.getElementById("download-dialog");
 if (downloadDialog) {
   const ua = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
   const mac = /mac/i.test(ua);
-  const os = /android|iphone|ipad/i.test(navigator.userAgent) || (mac && navigator.maxTouchPoints > 1) ? null
-    : mac ? "mac" : /linux|x11|cros|chrome os/i.test(ua) ? "linux" : /win/i.test(ua) ? "win" : null;
+  const os =
+    /android|iphone|ipad/i.test(navigator.userAgent) || (mac && navigator.maxTouchPoints > 1)
+      ? null
+      : mac
+        ? "mac"
+        : /linux|x11|cros|chrome os/i.test(ua)
+          ? "linux"
+          : /win/i.test(ua)
+            ? "win"
+            : null;
   const options = downloadDialog.querySelector(".download-options");
   // Put this system first, then the exact chip when the browser exposes it. Safari and Firefox on
   // macOS cannot tell Intel from Apple silicon, so both Mac rows stay visible instead of guessing.
@@ -176,10 +216,14 @@ if (downloadDialog) {
   };
   reorder(null);
   if (mac && navigator.userAgentData?.getHighEntropyValues) {
-    navigator.userAgentData.getHighEntropyValues(["architecture"]).then((values) => {
-      const arch = values.architecture === "x86" ? "x64" : values.architecture === "arm" ? "arm64" : null;
-      if (arch) reorder(arch);
-    }).catch(() => {});
+    navigator.userAgentData
+      .getHighEntropyValues(["architecture"])
+      .then((values) => {
+        const arch =
+          values.architecture === "x86" ? "x64" : values.architecture === "arm" ? "arm64" : null;
+        if (arch) reorder(arch);
+      })
+      .catch(() => {});
   }
   for (const trigger of document.querySelectorAll("[data-download-open]"))
     trigger.addEventListener("click", (event) => {
@@ -187,7 +231,9 @@ if (downloadDialog) {
       event.preventDefault();
       downloadDialog.showModal();
     });
-  downloadDialog.querySelector("[data-download-close]")?.addEventListener("click", () => downloadDialog.close());
+  downloadDialog
+    .querySelector("[data-download-close]")
+    ?.addEventListener("click", () => downloadDialog.close());
   downloadDialog.addEventListener("click", (e) => {
     if (e.target === downloadDialog) downloadDialog.close();
   });
@@ -211,7 +257,7 @@ if (downloadFiles.length || versionLabels.length) {
       const v = String(release.tag_name || "").replace(/^v/, "");
       const asset = (name) => release.assets?.find((a) => a.name === name)?.browser_download_url;
       const files = {
-        win: asset(`Penny-Setup-${v}.exe`),
+        win: asset(`Penny-${v}-installer-win32-x64.exe`),
         "mac-arm64": asset(`Penny-${v}-installer-darwin-arm64`),
         "mac-x64": asset(`Penny-${v}-installer-darwin-x64`),
         linux: asset(`Penny-${v}-installer-linux-x64`),
@@ -232,42 +278,125 @@ const a11yKey = "penny.site.a11y";
 const motionKey = "penny.site.motion";
 const a11yRoot = document.documentElement;
 const reduceMotionQuery = matchMedia("(prefers-reduced-motion: reduce)");
-const accessibilityText = he ? {
-  open: "תפריט נגישות", close: "סגירת תפריט הנגישות", title: "התאמות נגישות", size: "גודל הטקסט",
-  contrast: "ניגודיות", standard: "רגילה", contrastLight: "גבוהה, בהירה", contrastDark: "גבוהה, כהה",
-  spacing: "ריווח שורות ואותיות", readableFont: "גופן קריא", links: "הדגשת קישורים", headings: "הדגשת כותרות",
-  bigCursor: "סמן גדול", stopMotion: "עצירת אנימציות", focus: "מסגרת מיקוד בולטת",
-  hideImages: "הסתרת תמונות וקישוטים", readingGuide: "סרגל קריאה", reset: "איפוס הכול",
-  motionSystem: "ההפחתה פעילה לפי הגדרות המכשיר", top: "חזרה לראש העמוד", down: "המשך למטה",
-} : ru ? {
-  open: "Меню доступности", close: "Закрыть меню доступности", title: "Настройки доступности", size: "Размер текста",
-  contrast: "Контрастность", standard: "Стандартная", contrastLight: "Высокая, светлая", contrastDark: "Высокая, тёмная",
-  spacing: "Шире интервал строк и букв", readableFont: "Читаемый шрифт", links: "Выделять ссылки", headings: "Выделять заголовки",
-  bigCursor: "Большой курсор", stopMotion: "Остановить анимации", focus: "Заметная рамка фокуса",
-  hideImages: "Скрыть изображения и декор", readingGuide: "Линейка для чтения", reset: "Сбросить всё",
-  motionSystem: "Задано настройками устройства", top: "К началу страницы", down: "Продолжить вниз",
-} : {
-  open: "Accessibility menu", close: "Close accessibility menu", title: "Accessibility settings", size: "Text size",
-  contrast: "Contrast", standard: "Standard", contrastLight: "High, light", contrastDark: "High, dark",
-  spacing: "Wider line and letter spacing", readableFont: "Readable font", links: "Highlight links", headings: "Highlight headings",
-  bigCursor: "Big cursor", stopMotion: "Stop animations", focus: "Strong focus outline",
-  hideImages: "Hide images and decoration", readingGuide: "Reading guide", reset: "Reset all",
-  motionSystem: "Set by your device", top: "Back to top", down: "Continue down",
-};
+const accessibilityText = he
+  ? {
+      open: "תפריט נגישות",
+      close: "סגירת תפריט הנגישות",
+      title: "התאמות נגישות",
+      size: "גודל הטקסט",
+      contrast: "ניגודיות",
+      standard: "רגילה",
+      contrastLight: "גבוהה, בהירה",
+      contrastDark: "גבוהה, כהה",
+      spacing: "ריווח שורות ואותיות",
+      readableFont: "גופן קריא",
+      links: "הדגשת קישורים",
+      headings: "הדגשת כותרות",
+      bigCursor: "סמן גדול",
+      stopMotion: "עצירת אנימציות",
+      focus: "מסגרת מיקוד בולטת",
+      hideImages: "הסתרת תמונות וקישוטים",
+      readingGuide: "סרגל קריאה",
+      reset: "איפוס הכול",
+      motionSystem: "ההפחתה פעילה לפי הגדרות המכשיר",
+      top: "חזרה לראש העמוד",
+      down: "המשך למטה",
+    }
+  : ru
+    ? {
+        open: "Меню доступности",
+        close: "Закрыть меню доступности",
+        title: "Настройки доступности",
+        size: "Размер текста",
+        contrast: "Контрастность",
+        standard: "Стандартная",
+        contrastLight: "Высокая, светлая",
+        contrastDark: "Высокая, тёмная",
+        spacing: "Шире интервал строк и букв",
+        readableFont: "Читаемый шрифт",
+        links: "Выделять ссылки",
+        headings: "Выделять заголовки",
+        bigCursor: "Большой курсор",
+        stopMotion: "Остановить анимации",
+        focus: "Заметная рамка фокуса",
+        hideImages: "Скрыть изображения и декор",
+        readingGuide: "Линейка для чтения",
+        reset: "Сбросить всё",
+        motionSystem: "Задано настройками устройства",
+        top: "К началу страницы",
+        down: "Продолжить вниз",
+      }
+    : {
+        open: "Accessibility menu",
+        close: "Close accessibility menu",
+        title: "Accessibility settings",
+        size: "Text size",
+        contrast: "Contrast",
+        standard: "Standard",
+        contrastLight: "High, light",
+        contrastDark: "High, dark",
+        spacing: "Wider line and letter spacing",
+        readableFont: "Readable font",
+        links: "Highlight links",
+        headings: "Highlight headings",
+        bigCursor: "Big cursor",
+        stopMotion: "Stop animations",
+        focus: "Strong focus outline",
+        hideImages: "Hide images and decoration",
+        readingGuide: "Reading guide",
+        reset: "Reset all",
+        motionSystem: "Set by your device",
+        top: "Back to top",
+        down: "Continue down",
+      };
 const accessibilityTextFr = {
-  open: "Menu d’accessibilité", close: "Fermer le menu d’accessibilité", title: "Paramètres d’accessibilité", size: "Taille du texte",
-  contrast: "Contraste", standard: "Standard", contrastLight: "Élevé, clair", contrastDark: "Élevé, sombre",
-  spacing: "Espacement des lignes et des lettres", readableFont: "Police lisible", links: "Souligner les liens", headings: "Souligner les titres",
-  bigCursor: "Grand curseur", stopMotion: "Arrêter les animations", focus: "Contour de focus renforcé",
-  hideImages: "Masquer les images et décorations", readingGuide: "Guide de lecture", reset: "Tout réinitialiser",
-  motionSystem: "Défini par votre appareil", top: "Retour en haut", down: "Continuer vers le bas",
+  open: "Menu d’accessibilité",
+  close: "Fermer le menu d’accessibilité",
+  title: "Paramètres d’accessibilité",
+  size: "Taille du texte",
+  contrast: "Contraste",
+  standard: "Standard",
+  contrastLight: "Élevé, clair",
+  contrastDark: "Élevé, sombre",
+  spacing: "Espacement des lignes et des lettres",
+  readableFont: "Police lisible",
+  links: "Souligner les liens",
+  headings: "Souligner les titres",
+  bigCursor: "Grand curseur",
+  stopMotion: "Arrêter les animations",
+  focus: "Contour de focus renforcé",
+  hideImages: "Masquer les images et décorations",
+  readingGuide: "Guide de lecture",
+  reset: "Tout réinitialiser",
+  motionSystem: "Défini par votre appareil",
+  top: "Retour en haut",
+  down: "Continuer vers le bas",
 };
 const a11yText = fr ? accessibilityTextFr : accessibilityText;
 const A11Y_DEFAULT = {
-  textScale: 100, contrast: "off", spacing: false, readableFont: false, links: false, headings: false,
-  bigCursor: false, stopMotion: false, focus: false, hideImages: false, readingGuide: false,
+  textScale: 100,
+  contrast: "off",
+  spacing: false,
+  readableFont: false,
+  links: false,
+  headings: false,
+  bigCursor: false,
+  stopMotion: false,
+  focus: false,
+  hideImages: false,
+  readingGuide: false,
 };
-const a11yToggles = ["spacing", "readableFont", "links", "headings", "bigCursor", "stopMotion", "focus", "hideImages", "readingGuide"];
+const a11yToggles = [
+  "spacing",
+  "readableFont",
+  "links",
+  "headings",
+  "bigCursor",
+  "stopMotion",
+  "focus",
+  "hideImages",
+  "readingGuide",
+];
 const textScales = [100, 115, 130, 150];
 let a11y = { ...A11Y_DEFAULT };
 try {
@@ -275,24 +404,37 @@ try {
   a11y = {
     ...A11Y_DEFAULT,
     ...saved,
-    textScale: textScales.includes(saved.textScale) ? saved.textScale : textScales[Math.max(0, Math.min(3, Number(saved.size) || 0))],
-    contrast: typeof saved.contrast === "string" ? saved.contrast : saved.contrast ? "light" : "off",
+    textScale: textScales.includes(saved.textScale)
+      ? saved.textScale
+      : textScales[Math.max(0, Math.min(3, Number(saved.size) || 0))],
+    contrast:
+      typeof saved.contrast === "string" ? saved.contrast : saved.contrast ? "light" : "off",
     links: saved.links ?? saved.underline ?? false,
   };
   if (localStorage.getItem(motionKey) === "off") a11y.stopMotion = true;
 } catch {}
 const isMotionOff = () => {
-  try { return a11y.stopMotion || localStorage.getItem(motionKey) === "off" || reduceMotionQuery.matches; }
-  catch { return reduceMotionQuery.matches; }
+  try {
+    return (
+      a11y.stopMotion || localStorage.getItem(motionKey) === "off" || reduceMotionQuery.matches
+    );
+  } catch {
+    return reduceMotionQuery.matches;
+  }
 };
 function applyAccessibility() {
   a11yRoot.style.setProperty("--a11y-scale", String(a11y.textScale / 100));
   a11yRoot.style.fontSize = `${a11y.textScale}%`;
-  for (const scale of textScales) a11yRoot.classList.toggle(`a11y-text-${scale}`, scale === a11y.textScale && scale !== 100);
+  for (const scale of textScales)
+    a11yRoot.classList.toggle(`a11y-text-${scale}`, scale === a11y.textScale && scale !== 100);
   a11yRoot.classList.toggle("a11y-hc", a11y.contrast !== "off");
   a11yRoot.classList.toggle("a11y-hc-light", a11y.contrast === "light");
   a11yRoot.classList.toggle("a11y-hc-dark", a11y.contrast === "dark");
-  for (const key of a11yToggles) a11yRoot.classList.toggle(`a11y-${({ readableFont: "font", bigCursor: "cursor", stopMotion: "no-motion", hideImages: "no-images", readingGuide: "guide" })[key] || key}`, Boolean(a11y[key]));
+  for (const key of a11yToggles)
+    a11yRoot.classList.toggle(
+      `a11y-${{ readableFont: "font", bigCursor: "cursor", stopMotion: "no-motion", hideImages: "no-images", readingGuide: "guide" }[key] || key}`,
+      Boolean(a11y[key]),
+    );
   a11yRoot.classList.toggle("motion-off", isMotionOff());
   document.dispatchEvent(new Event("penny:motion-change"));
   try {
@@ -315,7 +457,8 @@ a11yButton.className = "a11y-trigger";
 a11yButton.setAttribute("aria-label", a11yText.open);
 a11yButton.setAttribute("aria-expanded", "false");
 a11yButton.setAttribute("aria-controls", "site-a11y-panel");
-a11yButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.600" r="1.900" fill="currentColor" stroke="none"/><path d="M4.500 9c2.500.700 5 1.050 7.500 1.050S17 9.700 19.500 9M12 10.050V15m0 0-3.200 5.500M12 15l3.200 5.500"/></svg>';
+a11yButton.innerHTML =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.600" r="1.900" fill="currentColor" stroke="none"/><path d="M4.500 9c2.500.700 5 1.050 7.500 1.050S17 9.700 19.500 9M12 10.050V15m0 0-3.200 5.500M12 15l3.200 5.500"/></svg>';
 const panel = document.createElement("section");
 panel.id = "site-a11y-panel";
 panel.className = "a11y-panel";
@@ -341,29 +484,43 @@ const setA11yOpen = (open, restoreFocus = false) => {
 a11yButton.addEventListener("click", () => setA11yOpen(panel.hidden));
 panel.querySelector(".a11y-close").addEventListener("click", () => setA11yOpen(false, true));
 document.addEventListener("click", (event) => {
-  if (!panel.hidden && !panel.contains(event.target) && !event.target.closest(".a11y-trigger")) setA11yOpen(false);
+  if (!panel.hidden && !panel.contains(event.target) && !event.target.closest(".a11y-trigger"))
+    setA11yOpen(false);
 });
 document.addEventListener("keydown", (event) => {
-  if (event.altKey && event.key.toLowerCase() === "a" && !/input|textarea|select/i.test(event.target.tagName)) {
+  if (
+    event.altKey &&
+    event.key.toLowerCase() === "a" &&
+    !/input|textarea|select/i.test(event.target.tagName)
+  ) {
     event.preventDefault();
     setA11yOpen(panel.hidden);
   } else if (event.key === "Escape" && !panel.hidden) setA11yOpen(false, true);
 });
-panel.querySelectorAll("[data-a11y]").forEach((input) => input.addEventListener("change", () => {
-  const pref = input.dataset.a11y;
-  if (pref === "textScale") a11y.textScale = Number(input.value);
-  else if (pref === "contrast") a11y.contrast = input.value;
-  else if (input.type === "checkbox") a11y[pref] = input.checked;
+panel.querySelectorAll("[data-a11y]").forEach((input) =>
+  input.addEventListener("change", () => {
+    const pref = input.dataset.a11y;
+    if (pref === "textScale") a11y.textScale = Number(input.value);
+    else if (pref === "contrast") a11y.contrast = input.value;
+    else if (input.type === "checkbox") a11y[pref] = input.checked;
+    applyAccessibility();
+  }),
+);
+panel.querySelector("[data-a11y-reset]").addEventListener("click", () => {
+  a11y = { ...A11Y_DEFAULT };
   applyAccessibility();
-}));
-panel.querySelector("[data-a11y-reset]").addEventListener("click", () => { a11y = { ...A11Y_DEFAULT }; applyAccessibility(); });
+});
 const readingGuide = document.createElement("div");
 readingGuide.className = "a11y-reading-guide";
 readingGuide.setAttribute("aria-hidden", "true");
 document.body.append(readingGuide);
-document.addEventListener("pointermove", (event) => {
-  if (a11y.readingGuide) readingGuide.style.top = `${event.clientY + 14}px`;
-}, { passive: true });
+document.addEventListener(
+  "pointermove",
+  (event) => {
+    if (a11y.readingGuide) readingGuide.style.top = `${event.clientY + 14}px`;
+  },
+  { passive: true },
+);
 reduceMotionQuery.addEventListener("change", applyAccessibility);
 applyAccessibility();
 
@@ -388,12 +545,16 @@ function countUp(element) {
   requestAnimationFrame(tick);
 }
 if ("IntersectionObserver" in window) {
-  const countObserver = new IntersectionObserver((entries) => {
-    for (const entry of entries) if (entry.isIntersecting) {
-      countUp(entry.target);
-      countObserver.unobserve(entry.target);
-    }
-  }, { threshold: 0.45 });
+  const countObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries)
+        if (entry.isIntersecting) {
+          countUp(entry.target);
+          countObserver.unobserve(entry.target);
+        }
+    },
+    { threshold: 0.45 },
+  );
   counters.forEach((counter) => countObserver.observe(counter));
 } else counters.forEach(countUp);
 
@@ -402,23 +563,30 @@ const backToTop = document.createElement("button");
 backToTop.type = "button";
 backToTop.className = "back-to-top";
 backToTop.setAttribute("aria-label", a11yText.top);
-backToTop.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>';
+backToTop.innerHTML =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>';
 backToTop.hidden = true;
 document.body.append(backToTop);
 const scrollCue = document.querySelector(".scroll-cue");
 let scrollQueued = false;
-addEventListener("scroll", () => {
-  if (scrollQueued) return;
-  scrollQueued = true;
-  requestAnimationFrame(() => {
-    backToTop.hidden = scrollY < 500;
-    if (scrollCue) scrollCue.hidden = scrollY > 360;
-    scrollQueued = false;
-  });
-}, { passive: true });
+addEventListener(
+  "scroll",
+  () => {
+    if (scrollQueued) return;
+    scrollQueued = true;
+    requestAnimationFrame(() => {
+      backToTop.hidden = scrollY < 500;
+      if (scrollCue) scrollCue.hidden = scrollY > 360;
+      scrollQueued = false;
+    });
+  },
+  { passive: true },
+);
 backToTop.hidden = scrollY < 500;
 if (scrollCue) scrollCue.hidden = scrollY > 360;
-backToTop.addEventListener("click", () => scrollTo({ top: 0, behavior: a11yRoot.classList.contains("motion-off") ? "auto" : "smooth" }));
+backToTop.addEventListener("click", () =>
+  scrollTo({ top: 0, behavior: a11yRoot.classList.contains("motion-off") ? "auto" : "smooth" }),
+);
 
 // Reading progress along the top edge, and the flag that retires the hero's scroll invitation.
 const progress = Object.assign(document.createElement("div"), { className: "scroll-progress" });
@@ -447,23 +615,41 @@ paintProgress();
 // or the footer's last links. The one copy for every page, the homepage included.
 const FLOATING = ".back-to-top:not([hidden])";
 // Page controls, and the device pictures (a floating button on the phone's frame read as part of it).
-const UNDER = "main :is(a, button, summary, input, select, [tabindex], .phone, .test-tiers li, figcaption), footer a";
+const UNDER =
+  "main :is(a, button, summary, input, select, [tabindex], .phone, .test-tiers li, figcaption), footer a";
 export function floatingCollides() {
-  const boxes = [...document.querySelectorAll(FLOATING)].map((el) => el.getBoundingClientRect()).filter((r) => r.width);
+  const boxes = [...document.querySelectorAll(FLOATING)]
+    .map((el) => el.getBoundingClientRect())
+    .filter((r) => r.width);
   if (!boxes.length) return false;
   const bar = document.querySelector(".nav")?.getBoundingClientRect().bottom ?? 0; // what scrolled under the bar is hidden
   const top = Math.min(...boxes.map((r) => r.top)) - 4;
   for (const el of document.querySelectorAll(UNDER)) {
     const c = el.getBoundingClientRect();
     if (!c.width || c.bottom < top || c.bottom <= bar) continue; // cheap reject: above the stack
-    if (boxes.some((r) => c.left < r.right + 4 && r.left - 4 < c.right && c.top < r.bottom + 4 && r.top - 4 < c.bottom) && el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) !== false) return true;
+    if (
+      boxes.some(
+        (r) =>
+          c.left < r.right + 4 &&
+          r.left - 4 < c.right &&
+          c.top < r.bottom + 4 &&
+          r.top - 4 < c.bottom,
+      ) &&
+      el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) !== false
+    )
+      return true;
   }
   return false;
 }
 {
   let frame = 0;
-  const check = () => { frame = 0; document.documentElement.classList.toggle("float-tucked", floatingCollides()); };
-  const queue = () => { if (!frame) frame = requestAnimationFrame(check); };
+  const check = () => {
+    frame = 0;
+    document.documentElement.classList.toggle("float-tucked", floatingCollides());
+  };
+  const queue = () => {
+    if (!frame) frame = requestAnimationFrame(check);
+  };
   for (const ev of ["scroll", "resize"]) addEventListener(ev, queue, { passive: true });
   const watch = new MutationObserver(queue); // back to top arrives after the first screen
   watch.observe(document.body, { childList: true });

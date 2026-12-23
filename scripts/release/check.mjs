@@ -85,13 +85,31 @@ for (const needle of [
   "update-manifest.json",
   "PENNY_UPDATE_SIGNING_KEY",
   "cargo test --manifest-path launcher/Cargo.toml",
+  "Penny-$v-installer-",
+  "thin-installers-*",
 ]) {
   if (!releaseWorkflow.includes(needle))
     fail(`thin installer checks: release workflow is missing ${needle}`);
 }
+if (/Penny-Setup-|\.dmg|penny-launcher\.exe|penny-launcher"/.test(releaseWorkflow))
+  fail(
+    "thin installer checks: release workflow still publishes a legacy installer or launcher asset",
+  );
+const thinAssets = fs.readFileSync(path.join(root, "scripts/release/assets.mjs"), "utf8");
+if (!thinAssets.includes("THIN_INSTALLER_NAME"))
+  fail(
+    "thin installer checks: scripts/release/assets.mjs does not define the canonical installer name",
+  );
+const siteScript = fs.readFileSync(path.join(root, "website/site.js"), "utf8");
+if (/Penny-Setup-|\$\{v\}-(?:arm64|x64)\.dmg/.test(siteScript))
+  fail("thin installer checks: website/site.js still resolves a legacy installer asset");
+if (!siteScript.includes("installer-win32-x64.exe"))
+  fail("thin installer checks: website/site.js does not resolve the thin Windows installer");
 const desktopUpdate = fs.readFileSync(path.join(root, "desktop/update.cjs"), "utf8");
 if (/function\s+downloadUpdate|runInstaller/.test(desktopUpdate))
   fail("thin installer checks: desktop/update.cjs still downloads or runs an installer");
+if (/Penny-Setup-/.test(desktopUpdate))
+  fail("thin installer checks: desktop/update.cjs still references the legacy installer");
 
 if (errors.length) {
   for (const error of errors) console.error(`release: ${error}`);

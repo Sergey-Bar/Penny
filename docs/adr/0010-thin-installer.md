@@ -39,10 +39,12 @@ independently versioned components per platform and architecture:
 - `dbSchema.max` tells the launcher whether an automatic rollback after a failed start is safe. If
   the new set already applied a migration the previous set cannot read, automatic rollback is
   refused and recovery instructions are shown; the data directory is never deleted.
-- The legacy `Penny-Setup-<version>.exe` asset name remains for one transition release so existing
-  installations download and run the thin installer with `/S`.
+- The legacy `Penny-Setup-<version>.exe` alias and the old DMG/NSIS/launcher assets are no longer
+  published. Each release ships exactly one thin installer per platform/architecture, and download
+  counting reports only those thin installer assets.
 - macOS stays officially unsupported until Developer ID signing and notarization exist. Windows and
-  Linux are supported; the Windows installer is still unsigned, so SmartScreen keeps warning.
+  Linux are supported; the Windows and Linux installers are still unsigned, so SmartScreen keeps
+  warning.
 
 ## Consequences
 

@@ -68,7 +68,7 @@ async function latestRelease({ repo, current, fetchImpl = fetch }) {
       "update-manifest.json.sig",
       `Penny-${version}-server-win32-x64.zip`,
       `Penny-${version}-server-linux-x64.tar.zst`,
-      `Penny-Setup-${version}.exe`,
+      `Penny-${version}-installer-win32-x64.exe`,
     ],
   };
 }

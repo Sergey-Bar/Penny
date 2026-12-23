@@ -51,7 +51,7 @@ Also: 36 calculators (mortgage, tax credit points, rent vs. buy), household prof
 
 **Easiest, the desktop app:**
 
-1. Download the Windows installer from the [latest release](https://github.com/Sergey-Bar/Penny/releases/latest) and run it. On macOS, use source or Docker until the published DMG passes a real-Mac smoke; the DMGs are unsigned and unverified.
+1. Download the thin installer from the [latest release](https://github.com/Sergey-Bar/Penny/releases/latest) and run it. On macOS, use source or Docker until the unsigned thin installer is signed/notarized and passes a real-Mac smoke; the DMGs are unsigned and unverified.
 2. Connect a bank or credit card, or drop in a file you downloaded from the bank.
 3. That's it. From here your transactions update every day.
 
