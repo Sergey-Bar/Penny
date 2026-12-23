@@ -51,7 +51,7 @@ function https(value: unknown, path: string): string {
   const url = text(value, path);
   try {
     const parsed = new URL(url);
-    if (parsed.protocol !== "https:" || !parsed.hostname) throw new Error("bad url");
+    if (parsed.protocol !== "https:" || !parsed.hostname.includes(".")) throw new Error("bad url");
   } catch {
     throw new Error(`${path} must be an HTTPS URL`);
   }
