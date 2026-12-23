@@ -3391,9 +3391,9 @@
     ]
   },
   "api": {
-    "routeCount": 347,
+    "routeCount": 348,
     "methods": {
-      "GET": 245,
+      "GET": 246,
       "POST": 173,
       "DELETE": 73,
       "PATCH": 37,
@@ -5012,6 +5012,13 @@
         ]
       },
       {
+        "route": "/api/v3/audit",
+        "file": "src/app/api/v3/audit/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
         "route": "/api/v3/backup",
         "file": "src/app/api/v3/backup/route.ts",
         "methods": [
@@ -6042,7 +6049,7 @@
     ]
   },
   "pages": {
-    "pageCount": 139,
+    "pageCount": 140,
     "redirectCount": 17,
     "pages": [
       {
@@ -6998,6 +7005,14 @@
       {
         "route": "/v3",
         "file": "src/app/v3/page.tsx",
+        "redirect": null,
+        "redirects": [],
+        "redirectOnly": false,
+        "dynamic": false
+      },
+      {
+        "route": "/v3/audit",
+        "file": "src/app/v3/audit/page.tsx",
         "redirect": null,
         "redirects": [],
         "redirectOnly": false,
