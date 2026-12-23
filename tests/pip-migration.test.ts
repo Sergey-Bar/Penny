@@ -8,7 +8,7 @@ const MIGRATIONS = path.join(process.cwd(), "src/server/db/migrations");
 const tempDirs: string[] = [];
 const databases: Database.Database[] = [];
 
-function dbThrough082(): Database.Database {
+function dbBefore(migration: string): Database.Database {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "penny-pip-migration-"));
   tempDirs.push(dir);
   const db = new Database(path.join(dir, "probe.db"));
@@ -16,7 +16,7 @@ function dbThrough082(): Database.Database {
   db.pragma("foreign_keys = ON");
   const files = fs
     .readdirSync(MIGRATIONS)
-    .filter((file) => file.endsWith(".sql") && file < "083")
+    .filter((file) => file.endsWith(".sql") && file < migration)
     .sort();
   for (const file of files) db.exec(fs.readFileSync(path.join(MIGRATIONS, file), "utf8"));
   return db;
@@ -35,7 +35,7 @@ afterAll(() => {
 
 describe("migration 083 (Pip)", () => {
   it("adds the Pip tables and keeps workspace and thread cascades", () => {
-    const db = dbThrough082();
+    const db = dbBefore("083");
     db.exec(fs.readFileSync(path.join(MIGRATIONS, "083_pip.sql"), "utf8"));
 
     for (const table of [
@@ -147,5 +147,53 @@ describe("migration 083 (Pip)", () => {
     );
     expect(db.pragma("foreign_key_check")).toEqual([]);
     db.close();
+  }, 180_000);
+});
+
+describe("migration 133 (Pip locales)", () => {
+  it("allows ru and fr and keeps the stored threads, messages and briefings", () => {
+    const db = dbBefore("133");
+    db.exec(`
+      INSERT INTO pip_threads (id, workspace_id, title, locale, autonomy_level)
+        VALUES (7, 1, 'Kept', 'en', 2);
+      INSERT INTO pip_messages (thread_id, workspace_id, role, content) VALUES (7, 1, 'user', 'q');
+      INSERT INTO pip_briefings (id, workspace_id, as_of, locale, payload_json, feedback)
+        VALUES (9, 1, '2026-11-27', 'he', '{"items":[]}', 'helpful');
+    `);
+    const all = () =>
+      ["pip_threads", "pip_messages", "pip_briefings"].map((table) =>
+        db.prepare(`SELECT * FROM ${table}`).all(),
+      );
+    const indexes = () =>
+      db
+        .prepare(
+          "SELECT name, replace(sql, char(13), '') AS sql FROM sqlite_master WHERE type = 'index' AND tbl_name IN ('pip_threads', 'pip_briefings') AND sql IS NOT NULL ORDER BY name",
+        )
+        .all();
+    const before = { rows: all(), indexes: indexes() };
+
+    // The migrator turns foreign keys off around each file.
+    db.pragma("foreign_keys = OFF");
+    db.exec(fs.readFileSync(path.join(MIGRATIONS, "133_pip_locales.sql"), "utf8"));
+    db.pragma("foreign_keys = ON");
+
+    expect({ rows: all(), indexes: indexes() }).toEqual(before);
+    expect(db.pragma("foreign_key_check")).toEqual([]);
+
+    const thread = db.prepare(
+      "INSERT INTO pip_threads (workspace_id, title, locale) VALUES (1, 'New', ?)",
+    );
+    const briefing = db.prepare(
+      "INSERT INTO pip_briefings (workspace_id, as_of, locale, payload_json) VALUES (1, '2026-11-27', ?, '{}')",
+    );
+    for (const locale of ["ru", "fr"]) {
+      thread.run(locale);
+      briefing.run(locale);
+    }
+    expect(() => thread.run("de")).toThrow(/CHECK/);
+    expect(() => briefing.run("de")).toThrow(/CHECK/);
+
+    db.prepare("DELETE FROM pip_threads WHERE id = 7").run();
+    expect(db.prepare("SELECT COUNT(*) AS n FROM pip_messages").get()).toEqual({ n: 0 });
   }, 180_000);
 });
