@@ -44,14 +44,14 @@ describe("PipPanel driven by the bottom bar", () => {
     // The request waits for the status, so the bar must already be held.
     expect(onBusy).toHaveBeenLastCalledWith(true);
     await waitFor(() => expect(sent).toEqual(["First"]));
-    expect(onBusy).toHaveBeenLastCalledWith(true);
+    await waitFor(() => expect(onBusy).toHaveBeenLastCalledWith(true));
     view.rerender(<PipPanel request={{ id: 1, text: "First" }} onBusy={onBusy} />);
     expect(sent).toEqual(["First"]);
     expect(screen.queryByRole("textbox")).toBeNull();
 
     await finish("Answer one");
     expect(await screen.findByText("Answer one")).toBeInTheDocument();
-    expect(onBusy).toHaveBeenLastCalledWith(false);
+    await waitFor(() => expect(onBusy).toHaveBeenLastCalledWith(false));
     view.rerender(<PipPanel request={{ id: 2, text: "Second" }} onBusy={onBusy} />);
     await waitFor(() => expect(sent).toEqual(["First", "Second"]));
     await finish("Answer two");
@@ -66,7 +66,7 @@ describe("PipPanel driven by the bottom bar", () => {
     await waitFor(() => expect(sent).toEqual(["First"]));
     await finish();
     expect(await screen.findByRole("alert")).toBeInTheDocument();
-    expect(onBusy).toHaveBeenLastCalledWith(false);
+    await waitFor(() => expect(onBusy).toHaveBeenLastCalledWith(false));
   });
 
   it("can be closed when the assistant is off", async () => {
