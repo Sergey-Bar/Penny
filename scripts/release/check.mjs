@@ -103,8 +103,11 @@ if (!thinAssets.includes("THIN_INSTALLER_NAME"))
 const siteScript = fs.readFileSync(path.join(root, "website/site.js"), "utf8");
 if (/Penny-Setup-|\$\{v\}-(?:arm64|x64)\.dmg/.test(siteScript))
   fail("thin installer checks: website/site.js still resolves a legacy installer asset");
-if (!siteScript.includes("installer-win32-x64.exe"))
-  fail("thin installer checks: website/site.js does not resolve the thin Windows installer");
+if (
+  !siteScript.includes("installer-win32-x64.exe") ||
+  !siteScript.includes("installer-linux-x64.tar.gz")
+)
+  fail("thin installer checks: website/site.js does not resolve the thin installers");
 const desktopUpdate = fs.readFileSync(path.join(root, "desktop/update.cjs"), "utf8");
 if (/function\s+downloadUpdate|runInstaller/.test(desktopUpdate))
   fail("thin installer checks: desktop/update.cjs still downloads or runs an installer");

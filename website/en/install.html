@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Download and install · Penny</title>
-<meta name="description" content="How to download, install and run Penny on Windows, Mac, Docker or from source: requirements, steps, updating, where your data lives and troubleshooting.">
+<meta name="description" content="How to download, install and run Penny on Windows, Linux, macOS, Docker or from source: requirements, steps, updating, where your data lives and troubleshooting.">
 <meta property="og:title" content="Download and install · Penny">
-<meta property="og:description" content="How to download, install and run Penny on Windows, Mac, Docker or from source: requirements, steps, updating, where your data lives and troubleshooting.">
+<meta property="og:description" content="How to download, install and run Penny on Windows, Linux, macOS, Docker or from source: requirements, steps, updating, where your data lives and troubleshooting.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2315141a'/%3E%3Crect x='10' y='11' width='4' height='10' rx='2' fill='white'/%3E%3Crect x='18' y='11' width='4' height='10' rx='2' fill='white'/%3E%3C/svg%3E">
 <link rel="preload" href="../assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme: light)">
@@ -80,10 +80,10 @@
   <div class="page-head">
     <div class="wrap">
       <h1>Download and install.</h1>
-      <p class="lead">Pick your system and follow the steps in order. Windows and Mac need no terminal.</p>
+      <p class="lead">Pick your system and follow the steps in order. Windows, Linux and macOS need no terminal.</p>
       <h2 class="sr">Before you start</h2>
       <ul class="runs reqs">
-        <li><h3>A computer</h3><p>Windows or Mac, or Linux with Docker.</p></li>
+        <li><h3>A computer</h3><p>Windows, Linux or macOS. Docker and source remain options for servers.</p></li>
         <li><h3>A browser</h3><p>Chrome or Edge installed. Bank sync uses it.</p></li>
         <li><h3>A way to connect an account</h3><p>Use a supported bank, open banking or a statement file. Penny can prompt for a one-time code on supported connections; if sync cannot work with the bank's authentication, keep it enabled and choose one of the alternatives.</p></li>
       </ul>
@@ -93,11 +93,12 @@
   <section id="install" class="tint">
     <div class="wrap">
       <div class="install">
-        <div class="tabs" role="tablist" aria-label="How to install" aria-orientation="vertical"><button type="button" role="tab" id="i-0" aria-controls="ip-0" aria-selected="true">Windows<small>Easiest</small></button><button type="button" role="tab" id="i-1" aria-controls="ip-1" aria-selected="false" tabindex="-1">Mac<small>Easiest</small></button><button type="button" role="tab" id="i-2" aria-controls="ip-2" aria-selected="false" tabindex="-1">Docker<small>Linux, a server or a NAS</small></button><button type="button" role="tab" id="i-3" aria-controls="ip-3" aria-selected="false" tabindex="-1">From source<small>For developers</small></button></div>
+        <div class="tabs" role="tablist" aria-label="How to install" aria-orientation="vertical"><button type="button" role="tab" id="i-0" aria-controls="ip-0" aria-selected="true">Windows / Linux<small>Easiest</small></button><button type="button" role="tab" id="i-1" aria-controls="ip-1" aria-selected="false" tabindex="-1">Mac<small>Easiest</small></button><button type="button" role="tab" id="i-2" aria-controls="ip-2" aria-selected="false" tabindex="-1">Docker<small>Linux, a server or a NAS</small></button><button type="button" role="tab" id="i-3" aria-controls="ip-3" aria-selected="false" tabindex="-1">From source<small>For developers</small></button></div>
         <div class="panel" role="tabpanel" id="ip-0" aria-labelledby="i-0" tabindex="0">
           <h3>Windows</h3>
           <a class="btn btn-primary" data-download-file="win" href="https://github.com/Sergey-Bar/Penny/releases/latest">Download for Windows</a>
-          <ol><li><b>Download</b> <b>the Windows installer</b>. You don't need Node.js or anything else.</li><li><b>Install:</b> run the file. If SmartScreen warns about an unsigned app, choose <b>More info</b>, then <b>Run anyway</b>.</li><li><b>Run:</b> open Penny. The first time, a short onboarding walks you through it: a profile, a bank or a file, security, and a monthly target.</li></ol>
+          <a class="btn btn-ghost" data-download-file="linux" href="https://github.com/Sergey-Bar/Penny/releases/latest">Download for Linux</a>
+          <ol><li><b>Download</b> the thin installer. You don't need Node.js or anything else.</li><li><b>Install:</b> on Windows run the .exe; on Linux extract the .tar.gz and run <bdi dir="ltr">./penny-installer</bdi>. If SmartScreen warns about an unsigned app, choose <b>More info</b>, then <b>Run anyway</b>.</li><li><b>Run:</b> open Penny. The first time, a short onboarding walks you through it: a profile, a bank or a file, security, and a monthly target.</li></ol>
           <h4>Good to know</h4>
           <p>Bank sync uses the Chrome or Edge you already have. Your data is kept in <bdi dir="ltr">%APPDATA%\Penny\data</bdi>.</p>
           <h4>Updating</h4>
@@ -106,14 +107,15 @@
         <div class="panel" role="tabpanel" id="ip-1" aria-labelledby="i-1" tabindex="0" hidden>
           <h3>Mac</h3>
           <div class="cta"><a class="btn btn-primary" data-download-file="mac-arm64" href="https://github.com/Sergey-Bar/Penny/releases/latest">Apple silicon (M1 and newer)</a><a class="btn btn-ghost" data-download-file="mac-x64" href="https://github.com/Sergey-Bar/Penny/releases/latest">Intel</a></div>
-          <ol><li><b>Download</b> the .dmg that matches your processor. Not sure? <b>About This Mac</b> in the Apple menu names the chip.</li><li><b>Install:</b> open the file and drag Penny to Applications.</li><li><b>Run:</b> on first open, macOS blocks an unsigned app. Go to <b>System Settings, Privacy &amp; Security</b> and choose <b>Open Anyway</b>. Then a short onboarding walks you through it: a profile, a bank or a file, a monthly target and budgets.</li></ol>
-          <h4>If macOS says the app is damaged</h4>
+          <ol><li><b>Download</b> the .tar.gz thin installer that matches your processor. Not sure? <b>About This Mac</b> in the Apple menu names the chip.</li><li><b>Install:</b> extract the archive (<bdi dir="ltr">tar -xzf Penny-…-installer-darwin-….tar.gz</bdi>) and run <bdi dir="ltr">./penny-installer</bdi>. The macOS build is unsigned and not notarized; use source or Docker while it is unverified.</li><li><b>Run:</b> on first open, macOS may block an unsigned app. Go to <b>System Settings, Privacy &amp; Security</b> and choose <b>Open Anyway</b>. Then a short onboarding walks you through it: a profile, a bank or a file, a monthly target and budgets.</li></ol>
+          <h4>Unsigned macOS build</h4>
+          <p>The macOS thin installer is unsigned and unverified until Developer ID signing/notarization and a real-Mac smoke pass. Use source or Docker on macOS until then.</p>
           <p>Run this in Terminal and open Penny again:</p>
           <div class="cmd"><pre tabindex="0">xattr -cr /Applications/Penny.app</pre><button class="copy-btn" type="button" data-copy>Copy</button></div>
           <h4>Good to know</h4>
           <p>Bank sync uses the Chrome or Edge you already have. Your data is kept in <bdi dir="ltr">~/Library/Application Support/Penny/data</bdi>.</p>
           <h4>Updating</h4>
-          <p>When a new version is out, Penny shows a banner. Run the new installer over the old one, and your data stays.</p>
+          <p>The desktop app updates itself on Windows, Linux and macOS and asks to restart. Your data stays.</p>
         </div>
         <div class="panel" role="tabpanel" id="ip-2" aria-labelledby="i-2" tabindex="0" hidden>
           <h3>Docker</h3>

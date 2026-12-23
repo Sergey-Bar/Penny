@@ -52,7 +52,8 @@ describe("launcher control", () => {
     };
     expect(shouldRequestLauncherUpdate(base)).toBe(true);
     expect(shouldRequestLauncherUpdate({ ...base, platform: "linux" })).toBe(true);
-    expect(shouldRequestLauncherUpdate({ ...base, platform: "darwin" })).toBe(false);
+    expect(shouldRequestLauncherUpdate({ ...base, platform: "darwin" })).toBe(true);
+    expect(shouldRequestLauncherUpdate({ ...base, platform: "freebsd" })).toBe(false);
     expect(shouldRequestLauncherUpdate({ ...base, packaged: false })).toBe(false);
     expect(shouldRequestLauncherUpdate({ ...base, envDisabled: true })).toBe(false);
     expect(shouldRequestLauncherUpdate({ ...base, setting: null })).toBe(false);

@@ -55,7 +55,13 @@ export function readPostgresVersion(root) {
 function copyDir(from, to) {
   fs.rmSync(to, { recursive: true, force: true });
   fs.mkdirSync(path.dirname(to), { recursive: true });
-  fs.cpSync(from, to, { recursive: true, dereference: true });
+  // Preserve symlinks: macOS Electron.app frameworks and Linux libraries depend on them.
+  fs.cpSync(from, to, {
+    recursive: true,
+    dereference: false,
+    verbatimSymlinks: true,
+    preserveTimestamps: true,
+  });
 }
 
 /**

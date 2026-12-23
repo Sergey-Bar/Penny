@@ -89,12 +89,13 @@ async function requestLauncherRestart(config) {
 }
 
 /**
- * Pure update policy. With a launcher, updates are allowed on Windows and Linux for a packaged
- * install, only while the setting is known enabled and the launcher is interactive/unlocked. The
- * launcher itself still refuses to touch GitHub when the app is closed or locked.
+ * Pure update policy. With a launcher, updates are allowed on Windows, Linux and macOS for a
+ * packaged install, only while the setting is known enabled and the launcher is
+ * interactive/unlocked. The launcher itself still refuses to touch GitHub when the app is closed or
+ * locked.
  */
 function shouldRequestLauncherUpdate({ platform, packaged, envDisabled, setting, state }) {
-  if (platform !== "win32" && platform !== "linux") return false;
+  if (!["win32", "linux", "darwin"].includes(platform)) return false;
   if (!packaged || envDisabled) return false;
   if (setting == null || setting.enabled === false) return false;
   if (!state || state.interactive !== true || state.unlocked !== true) return false;

@@ -258,9 +258,9 @@ if (downloadFiles.length || versionLabels.length) {
       const asset = (name) => release.assets?.find((a) => a.name === name)?.browser_download_url;
       const files = {
         win: asset(`Penny-${v}-installer-win32-x64.exe`),
-        "mac-arm64": asset(`Penny-${v}-installer-darwin-arm64`),
-        "mac-x64": asset(`Penny-${v}-installer-darwin-x64`),
-        linux: asset(`Penny-${v}-installer-linux-x64`),
+        "mac-arm64": asset(`Penny-${v}-installer-darwin-arm64.tar.gz`),
+        "mac-x64": asset(`Penny-${v}-installer-darwin-x64.tar.gz`),
+        linux: asset(`Penny-${v}-installer-linux-x64.tar.gz`),
         checksums: asset("SHA256SUMS.txt"),
       };
       for (const el of versionLabels) if (release.tag_name) el.textContent = release.tag_name;

@@ -205,10 +205,42 @@ fn copy_dir(from: &Path, to: &Path) -> Result<(), String> {
         let entry = entry.map_err(|error| error.to_string())?;
         let source = entry.path();
         let target = to.join(entry.file_name());
-        if source.is_dir() {
+        let metadata = fs::symlink_metadata(&source).map_err(|error| error.to_string())?;
+        if metadata.file_type().is_symlink() {
+            let link = fs::read_link(&source).map_err(|error| error.to_string())?;
+            let _ = fs::remove_file(&target);
+            let _ = fs::remove_dir_all(&target);
+            #[cfg(unix)]
+            {
+                std::os::unix::fs::symlink(&link, &target).map_err(|error| error.to_string())?;
+            }
+            #[cfg(windows)]
+            {
+                let is_dir = fs::metadata(&source).map(|m| m.is_dir()).unwrap_or(false);
+                let created = if is_dir {
+                    std::os::windows::fs::symlink_dir(&link, &target)
+                } else {
+                    std::os::windows::fs::symlink_file(&link, &target)
+                };
+                if created.is_err() {
+                    // Developer mode / privilege may be off; fall back to copying the target bytes.
+                    if is_dir {
+                        copy_dir(&source, &target)?;
+                    } else {
+                        fs::copy(&source, &target).map_err(|error| error.to_string())?;
+                    }
+                }
+            }
+        } else if metadata.is_dir() {
             copy_dir(&source, &target)?;
         } else {
             fs::copy(&source, &target).map_err(|error| error.to_string())?;
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                let mode = metadata.permissions().mode();
+                let _ = fs::set_permissions(&target, fs::Permissions::from_mode(mode));
+            }
         }
     }
     Ok(())

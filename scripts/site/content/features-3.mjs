@@ -531,13 +531,13 @@ const pages = [
     docs: ["runs-anywhere", "troubleshooting", "remote-access"],
     he: {
       h1: "רצה איפה שנוח לכם.",
-      desc: "אפשר להריץ כאפליקציה ל-Windows, ב-macOS דרך source או Docker עד אימות ה-DMG, כשירות ברקע, ב-Docker על שרת ביתי או נאס, ובטלפון ברשת הביתית או דרך Tailscale. מחוץ לבית, בוט הטלגרם מעדכן.",
+      desc: "אפשר להריץ כאפליקציה ל-Windows, ב-macOS דרך source או Docker עד חתימה/notarization ואימות של המתקין הדק, כשירות ברקע, ב-Docker על שרת ביתי או נאס, ובטלפון ברשת הביתית או דרך Tailscale. מחוץ לבית, בוט הטלגרם מעדכן.",
       intro:
         "אפליקציה למחשב לרוב הבתים, קונטיינר למחשב שתמיד דולק, והטלפון שלכם ברשת הביתית או ב-tailnet פרטי. בכל המקרים הנתונים נשארים אצלכם.",
       sections: [
         {
           h: "אפליקציה למחשב",
-          p: `מתקין Windows, בלי טרמינל, עם עדכון עצמי. ב-macOS עובדים דרך source או Docker עד שה-DMG יעבור בדיקת חומרה אמיתית; ה-DMG מפורסם אבל אינו חתום ואינו מאומת. <a href="install.html">להורדה ולהוראות</a>.`,
+          p: `מתקין דק ל-Windows, Linux ו-macOS, בלי טרמינל, עם עדכון עצמי. ב-macOS עובדים דרך source או Docker עד שהמתקין הדק יחתם, יאושר ויעבור בדיקת חומרה אמיתית; הוא אינו חתום ואינו מאומת. <a href="install.html">להורדה ולהוראות</a>.`,
         },
         {
           h: "עולה עם המחשב",
@@ -575,7 +575,7 @@ const pages = [
         ],
         [
           "צריך להבין במחשבים?",
-          "לא. ב-Windows מורידים קובץ התקנה ומפעילים, בלי טרמינל; ב-macOS משתמשים ב-source או Docker עד אימות ה-DMG.",
+          "לא. מורידים את המתקין הדק ומפעילים, בלי טרמינל; ב-macOS משתמשים ב-source או Docker עד חתימה/notarization ואימות של המתקין הדק.",
         ],
         [
           "מה עדיף, אפליקציה או Docker?",
@@ -589,13 +589,13 @@ const pages = [
     },
     en: {
       h1: "Runs where you want it.",
-      desc: "Penny as a Windows desktop app, on macOS via source or Docker until the DMG is verified, as a background service, in Docker on a home server or NAS, and on your phone on the home network or through Tailscale. Away from home, the Telegram bot keeps you posted.",
+      desc: "Penny as a Windows desktop app, on macOS via source or Docker until the thin installer is signed/notarized, as a background service, in Docker on a home server or NAS, and on your phone on the home network or through Tailscale. Away from home, the Telegram bot keeps you posted.",
       intro:
         "A desktop app for most homes, a container for the always-on computer, and your phone on the home network or in a private tailnet. In every case your data stays with you.",
       sections: [
         {
           h: "A desktop app",
-          p: `Windows installer, no terminal, with self-update. On macOS use source or Docker until the DMG passes a real-Mac smoke; the published DMG is unsigned and unverified. <a href="install.html">Download and instructions</a>.`,
+          p: `Thin installer for Windows, Linux and macOS, no terminal, with self-update. On macOS use source or Docker until the thin installer is signed/notarized and passes a real-Mac smoke; it is unsigned and unverified. <a href="install.html">Download and instructions</a>.`,
         },
         {
           h: "Starts with the computer",
@@ -633,7 +633,7 @@ const pages = [
         ],
         [
           "Do I need to be technical?",
-          "No. On Windows you download an installer and run it, with no terminal; on macOS use source or Docker until the DMG is verified.",
+          "No. Download the thin installer and run it, with no terminal; on macOS use source or Docker until the thin installer is signed/notarized.",
         ],
         [
           "Which is better, the app or Docker?",

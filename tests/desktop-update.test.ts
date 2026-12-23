@@ -26,9 +26,9 @@ describe("desktop release helpers", () => {
 
   it("reads the installer's hash from a sha256sum listing", () => {
     const h = "a".repeat(64);
-    const listing = `${"b".repeat(64)}  Penny-1.0.0-arm64.dmg\r\n${h} *Penny-Setup-1.0.0.exe\n`;
-    expect(checksumFor(listing, "Penny-Setup-1.0.0.exe")).toBe(h);
-    expect(checksumFor(listing, "Penny-Setup-9.9.9.exe")).toBeNull();
+    const listing = `${"b".repeat(64)}  Penny-1.0.0-installer-darwin-arm64.tar.gz\r\n${h} *Penny-1.0.0-installer-win32-x64.exe\n`;
+    expect(checksumFor(listing, "Penny-1.0.0-installer-win32-x64.exe")).toBe(h);
+    expect(checksumFor(listing, "Penny-9.9.9-installer-win32-x64.exe")).toBeNull();
   });
 
   it("never offers a download for a non-version tag, and never downloads bytes itself", async () => {

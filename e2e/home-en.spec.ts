@@ -321,8 +321,8 @@ test("the download sheet leads with this machine's file, in English", async ({ p
   const dl = "https://github.com/Sergey-Bar/Penny/releases/download/v1.2.0/";
   const sizes: Record<string, number> = {
     "Penny-1.2.0-installer-win32-x64.exe": 94371840,
-    "Penny-1.2.0-installer-darwin-arm64": 120586240,
-    "Penny-1.2.0-installer-darwin-x64": 125829120,
+    "Penny-1.2.0-installer-darwin-arm64.tar.gz": 120586240,
+    "Penny-1.2.0-installer-darwin-x64.tar.gz": 125829120,
   };
   await page.route("**/assets/github.json", (r) =>
     r.fulfill({
@@ -334,8 +334,8 @@ test("the download sheet leads with this machine's file, in English", async ({ p
           tag_name: "v1.2.0",
           assets: [
             "Penny-1.2.0-installer-win32-x64.exe",
-            "Penny-1.2.0-installer-darwin-arm64",
-            "Penny-1.2.0-installer-darwin-x64",
+            "Penny-1.2.0-installer-darwin-arm64.tar.gz",
+            "Penny-1.2.0-installer-darwin-x64.tar.gz",
             "SHA256SUMS.txt",
           ].map((name) => ({ name, browser_download_url: dl + name, size: sizes[name] })),
         },
@@ -429,8 +429,8 @@ async function mockLatestRelease(page: Page) {
   const dl = "https://github.com/Sergey-Bar/Penny/releases/download/v1.2.0/";
   const sizes: Record<string, number> = {
     "Penny-1.2.0-installer-win32-x64.exe": 94371840,
-    "Penny-1.2.0-installer-darwin-arm64": 120586240,
-    "Penny-1.2.0-installer-darwin-x64": 125829120,
+    "Penny-1.2.0-installer-darwin-arm64.tar.gz": 120586240,
+    "Penny-1.2.0-installer-darwin-x64.tar.gz": 125829120,
   };
   await page.route("**/assets/github.json", (r) =>
     r.fulfill({
@@ -442,8 +442,8 @@ async function mockLatestRelease(page: Page) {
           tag_name: "v1.2.0",
           assets: [
             "Penny-1.2.0-installer-win32-x64.exe",
-            "Penny-1.2.0-installer-darwin-arm64",
-            "Penny-1.2.0-installer-darwin-x64",
+            "Penny-1.2.0-installer-darwin-arm64.tar.gz",
+            "Penny-1.2.0-installer-darwin-x64.tar.gz",
             "SHA256SUMS.txt",
           ].map((name) => ({ name, browser_download_url: dl + name, size: sizes[name] })),
         },

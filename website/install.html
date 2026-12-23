@@ -81,10 +81,10 @@
   <div class="page-head">
     <div class="wrap">
       <h1>הורדה והתקנה.</h1>
-      <p class="lead">בוחרים מערכת ועוברים על הצעדים לפי הסדר. ב-Windows וב-Mac אין צורך בטרמינל.</p>
+      <p class="lead">בוחרים מערכת ועוברים על הצעדים לפי הסדר. ב-Windows, ב-Linux וב-macOS אין צורך בטרמינל.</p>
       <h2 class="sr">מה צריך לפני שמתחילים</h2>
       <ul class="runs reqs">
-        <li><h3>מחשב</h3><p>Windows או Mac, או לינוקס עם Docker.</p></li>
+        <li><h3>מחשב</h3><p>Windows, Linux או macOS. Docker ומקור נשארים לשרתים.</p></li>
         <li><h3>דפדפן</h3><p>Chrome או Edge מותקן. הסנכרון עם הבנק משתמש בו.</p></li>
         <li><h3>דרך לחבר חשבון</h3><p>אפשר להשתמש בבנק נתמך, בבנקאות פתוחה או בקובץ תנועות. האפליקציה יכולה לבקש קוד חד־פעמי בחיבורים נתמכים; אם הסנכרון לא עובד עם מנגנון האימות של הבנק, השאירו אותו פעיל ובחרו באחת החלופות.</p></li>
       </ul>
@@ -94,11 +94,12 @@
   <section id="install" class="tint">
     <div class="wrap">
       <div class="install">
-        <div class="tabs" role="tablist" aria-label="דרכי התקנה" aria-orientation="vertical"><button type="button" role="tab" id="i-0" aria-controls="ip-0" aria-selected="true">Windows<small>הכי פשוט</small></button><button type="button" role="tab" id="i-1" aria-controls="ip-1" aria-selected="false" tabindex="-1">Mac<small>הכי פשוט</small></button><button type="button" role="tab" id="i-2" aria-controls="ip-2" aria-selected="false" tabindex="-1">Docker<small>לינוקס, שרת או נאס</small></button><button type="button" role="tab" id="i-3" aria-controls="ip-3" aria-selected="false" tabindex="-1">מקוד המקור<small>למפתחים</small></button></div>
+        <div class="tabs" role="tablist" aria-label="דרכי התקנה" aria-orientation="vertical"><button type="button" role="tab" id="i-0" aria-controls="ip-0" aria-selected="true">Windows / Linux<small>הכי פשוט</small></button><button type="button" role="tab" id="i-1" aria-controls="ip-1" aria-selected="false" tabindex="-1">Mac<small>הכי פשוט</small></button><button type="button" role="tab" id="i-2" aria-controls="ip-2" aria-selected="false" tabindex="-1">Docker<small>לינוקס, שרת או נאס</small></button><button type="button" role="tab" id="i-3" aria-controls="ip-3" aria-selected="false" tabindex="-1">מקוד המקור<small>למפתחים</small></button></div>
         <div class="panel" role="tabpanel" id="ip-0" aria-labelledby="i-0" tabindex="0">
           <h3>Windows</h3>
           <a class="btn btn-primary" data-download-file="win" href="https://github.com/Sergey-Bar/Penny/releases/latest">הורדה ל-Windows</a>
-          <ol><li><b>מורידים</b> את <b>קובץ ההתקנה</b>. לא צריך Node.js או שום דבר אחר.</li><li><b>מתקינים:</b> מריצים את הקובץ. אם SmartScreen מזהיר על אפליקציה לא חתומה, לוחצים <b>מידע נוסף</b> ואז <b>הפעל בכל זאת</b>.</li><li><b>מפעילים:</b> פותחים את האפליקציה. בפעם הראשונה, היכרות קצרה מלווה אתכם: פרופיל, בנק או קובץ, אבטחה ויעד חודשי.</li></ol>
+          <a class="btn btn-ghost" data-download-file="linux" href="https://github.com/Sergey-Bar/Penny/releases/latest">הורדה ל-Linux</a>
+          <ol><li><b>מורידים</b> את המתקין הדק. לא צריך Node.js או שום דבר אחר.</li><li><b>מתקינים:</b> ב-Windows מריצים את קובץ ה-.exe; ב-Linux מחלצים את ה-.tar.gz ומריצים <bdi dir="ltr">./penny-installer</bdi>. אם SmartScreen מזהיר על אפליקציה לא חתומה, לוחצים <b>מידע נוסף</b> ואז <b>הפעל בכל זאת</b>.</li><li><b>מפעילים:</b> פותחים את האפליקציה. בפעם הראשונה, היכרות קצרה מלווה אתכם: פרופיל, בנק או קובץ, אבטחה ויעד חודשי.</li></ol>
           <h4>טוב לדעת</h4>
           <p>הסנכרון עם הבנק משתמש ב-Chrome או ב-Edge שכבר יש לכם. הנתונים נשמרים בתיקייה <bdi dir="ltr">%APPDATA%\Penny\data</bdi>.</p>
           <h4>עדכון</h4>
@@ -107,14 +108,15 @@
         <div class="panel" role="tabpanel" id="ip-1" aria-labelledby="i-1" tabindex="0" hidden>
           <h3>Mac</h3>
           <div class="cta"><a class="btn btn-primary" data-download-file="mac-arm64" href="https://github.com/Sergey-Bar/Penny/releases/latest">Apple silicon (M1 ומעלה)</a><a class="btn btn-ghost" data-download-file="mac-x64" href="https://github.com/Sergey-Bar/Penny/releases/latest">Intel</a></div>
-          <ol><li><b>מורידים</b> את קובץ ה-dmg שמתאים למעבד. לא בטוחים? בתפריט התפוח, <b>אודות ה-Mac</b>, כתוב איזה שבב יש לכם.</li><li><b>מתקינים:</b> פותחים את הקובץ וגוררים את האפליקציה ל-Applications.</li><li><b>מפעילים:</b> בפתיחה הראשונה macOS חוסם אפליקציה לא חתומה. נכנסים ל<b>הגדרות המערכת, פרטיות ואבטחה</b>, ולוחצים <b>לפתוח בכל זאת</b>. אחר כך היכרות קצרה מלווה אתכם: פרופיל, בנק או קובץ, יעד חודשי ותקציבים.</li></ol>
-          <h4>אם macOS אומר שהאפליקציה פגומה</h4>
+          <ol><li><b>מורידים</b> את קובץ ה-.tar.gz של המתקין הדק שמתאים למעבד. לא בטוחים? בתפריט התפוח, <b>אודות ה-Mac</b>, כתוב איזה שבב יש לכם.</li><li><b>מתקינים:</b> מחלצים את הארכיון (<bdi dir="ltr">tar -xzf Penny-…-installer-darwin-….tar.gz</bdi>) ומריצים <bdi dir="ltr">./penny-installer</bdi>. הגרסה ל-macOS אינה חתומה ואינה מנוטרת; השתמשו ב-source או ב-Docker כל עוד היא לא מאומתת.</li><li><b>מפעילים:</b> בפתיחה הראשונה macOS עלול לחסום אפליקציה לא חתומה. נכנסים ל<b>הגדרות המערכת, פרטיות ואבטחה</b> ובוחרים <b>לפתוח בכל זאת</b>. אחר כך היכרות קצרה מלווה אתכם: פרופיל, בנק או קובץ, יעד חודשי ותקציבים.</li></ol>
+          <h4>גרסת macOS לא חתומה</h4>
+          <p>המתקין הדק ל-macOS אינו חתום ואינו מאומת עד חתימה/notarization ובדיקת Mac אמיתית. עד אז השתמשו ב-source או ב-Docker.</p>
           <p>מריצים את הפקודה הזאת בטרמינל ופותחים שוב:</p>
           <div class="cmd"><pre tabindex="0">xattr -cr /Applications/Penny.app</pre><button class="copy-btn" type="button" data-copy>העתקה</button></div>
           <h4>טוב לדעת</h4>
           <p>הסנכרון עם הבנק משתמש ב-Chrome או ב-Edge שכבר יש לכם. הנתונים נשמרים בתיקייה <bdi dir="ltr">~/Library/Application Support/Penny/data</bdi>.</p>
           <h4>עדכון</h4>
-          <p>כשיוצאת גרסה חדשה מופיע באנר. מריצים את קובץ ההתקנה החדש מעל הישן, והנתונים נשארים.</p>
+          <p>האפליקציה מתעדכנת לבד ב-Windows, ב-Linux וב-macOS ומבקשת הפעלה מחדש. הנתונים נשארים.</p>
         </div>
         <div class="panel" role="tabpanel" id="ip-2" aria-labelledby="i-2" tabindex="0" hidden>
           <h3>Docker</h3>

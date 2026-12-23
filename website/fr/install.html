@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Téléchargez et installez · Penny</title>
-<meta name="description" content="Comment télécharger, installer et exécuter Penny sur Windows, Mac, Docker ou à partir des sources : configuration requise, étapes, mise à jour, emplacement de vos données et dépannage.">
+<meta name="description" content="Comment télécharger, installer et exécuter Penny sur Windows, Linux, macOS, Docker ou à partir des sources : configuration requise, étapes, mise à jour, emplacement de vos données et dépannage.">
 <meta property="og:title" content="Téléchargez et installez · Penny">
-<meta property="og:description" content="Comment télécharger, installer et exécuter Penny sur Windows, Mac, Docker ou à partir des sources : configuration requise, étapes, mise à jour, emplacement de vos données et dépannage.">
+<meta property="og:description" content="Comment télécharger, installer et exécuter Penny sur Windows, Linux, macOS, Docker ou à partir des sources : configuration requise, étapes, mise à jour, emplacement de vos données et dépannage.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2315141a'/%3E%3Crect x='10' y='11' width='4' height='10' rx='2' fill='white'/%3E%3Crect x='18' y='11' width='4' height='10' rx='2' fill='white'/%3E%3C/svg%3E">
 <link rel="preload" href="../assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme: light)">
@@ -80,10 +80,10 @@
   <div class="page-head">
     <div class="wrap">
       <h1>Téléchargez et installez.</h1>
-      <p class="lead">Choisissez votre système et suivez les étapes dans l'ordre. Windows et Mac n'ont pas besoin de terminal.</p>
+      <p class="lead">Choisissez votre système et suivez les étapes dans l'ordre. Windows, Linux et macOS n'ont pas besoin de terminal.</p>
       <h2 class="sr">Avant de commencer</h2>
       <ul class="runs reqs">
-        <li><h3>Un ordinateur</h3><p>Windows ou Mac, ou Linux avec Docker.</p></li>
+        <li><h3>Un ordinateur</h3><p>Windows, Linux ou macOS. Docker et source restent des options pour les serveurs.</p></li>
         <li><h3>Un navigateur</h3><p>Chrome ou Edge installé. La synchronisation bancaire l'utilise.</p></li>
         <li><h3>Un moyen de connecter un compte</h3><p>Utilisez une banque prise en charge, un système bancaire ouvert ou un fichier de relevé. Penny peut demander un code à usage unique sur les connexions prises en charge ; si la synchronisation ne peut pas fonctionner avec l'authentification de la banque, laissez-la activée et choisissez l'une des alternatives.</p></li>
       </ul>
@@ -93,11 +93,12 @@
   <section id="install" class="tint">
     <div class="wrap">
       <div class="install">
-        <div class="tabs" role="tablist" aria-label="Comment installer" aria-orientation="vertical"><button type="button" role="tab" id="i-0" aria-controls="ip-0" aria-selected="true">Fenêtres<small>Le plus simple</small></button><button type="button" role="tab" id="i-1" aria-controls="ip-1" aria-selected="false" tabindex="-1">Mac<small>Le plus simple</small></button><button type="button" role="tab" id="i-2" aria-controls="ip-2" aria-selected="false" tabindex="-1">Docker<small>Linux, un serveur ou un NAS</small></button><button type="button" role="tab" id="i-3" aria-controls="ip-3" aria-selected="false" tabindex="-1">De la source<small>Pour les développeurs</small></button></div>
+        <div class="tabs" role="tablist" aria-label="Comment installer" aria-orientation="vertical"><button type="button" role="tab" id="i-0" aria-controls="ip-0" aria-selected="true">Windows/Linux<small>Le plus simple</small></button><button type="button" role="tab" id="i-1" aria-controls="ip-1" aria-selected="false" tabindex="-1">Mac<small>Le plus simple</small></button><button type="button" role="tab" id="i-2" aria-controls="ip-2" aria-selected="false" tabindex="-1">Docker<small>Linux, un serveur ou un NAS</small></button><button type="button" role="tab" id="i-3" aria-controls="ip-3" aria-selected="false" tabindex="-1">De la source<small>Pour les développeurs</small></button></div>
         <div class="panel" role="tabpanel" id="ip-0" aria-labelledby="i-0" tabindex="0">
           <h3>Fenêtres</h3>
           <a class="btn btn-primary" data-download-file="win" href="https://github.com/Sergey-Bar/Penny/releases/latest">Télécharger pour Windows</a>
-          <ol><li><b>Télécharger</b> <b>le programme d'installation de Windows</b>. Vous n'avez pas besoin de Node.js ou de quoi que ce soit d'autre.</li><li><b>Installer :</b> exécutez le fichier. Si SmartScreen vous avertit d'une application non signée, choisissez <b>Plus d'informations</b>, alors <b>Courez quand même</b>.</li><li><b>Exécuter :</b> ouvrez Penny. La première fois, un court onboarding vous guide à travers : un profil, une banque ou un dossier, la sécurité et un objectif mensuel.</li></ol>
+          <a class="btn btn-ghost" data-download-file="linux" href="https://github.com/Sergey-Bar/Penny/releases/latest">Télécharger pour Linux</a>
+          <ol><li><b>Télécharger</b> l'installateur léger. Vous n'avez pas besoin de Node.js ou de quoi que ce soit d'autre.</li><li><b>Installer :</b> sous Windows, exécutez le .exe ; sous Linux, extrayez le .tar.gz et exécutez <bdi dir="ltr">./penny-installer</bdi>. Si SmartScreen vous avertit d'une application non signée, choisissez <b>Plus d'informations</b>, alors <b>Courez quand même</b>.</li><li><b>Exécuter :</b> ouvrez Penny. La première fois, un court onboarding vous guide à travers : un profil, une banque ou un dossier, la sécurité et un objectif mensuel.</li></ol>
           <h4>Bon à savoir</h4>
           <p>La synchronisation bancaire utilise Chrome ou Edge que vous possédez déjà. Vos données sont conservées dans <bdi dir="ltr">%APPDATA%\Penny\données</bdi>.</p>
           <h4>Mise à jour</h4>
@@ -106,14 +107,15 @@
         <div class="panel" role="tabpanel" id="ip-1" aria-labelledby="i-1" tabindex="0" hidden>
           <h3>Mac</h3>
           <div class="cta"><a class="btn btn-primary" data-download-file="mac-arm64" href="https://github.com/Sergey-Bar/Penny/releases/latest">Silicium Apple (M1 et plus récent)</a><a class="btn btn-ghost" data-download-file="mac-x64" href="https://github.com/Sergey-Bar/Penny/releases/latest">Intel</a></div>
-          <ol><li><b>Télécharger</b> le .dmg qui correspond à votre processeur. Pas sûr? <b>À propos de ce Mac</b> dans le menu Apple, nomme la puce.</li><li><b>Installer :</b> ouvrez le fichier et faites glisser Penny vers Applications.</li><li><b>Exécuter :</b> lors de la première ouverture, macOS bloque une application non signée. Aller à <b>Paramètres système, confidentialité et sécurité</b> et choisissez <b>Ouvrir quand même</b>. Puis un court onboarding vous guide à travers le tout : un profil, une banque ou un dossier, un objectif mensuel et des budgets.</li></ol>
-          <h4>Si macOS indique que l'application est endommagée</h4>
+          <ol><li><b>Télécharger</b> le programme d'installation léger .tar.gz qui correspond à votre processeur. Pas sûr? <b>À propos de ce Mac</b> dans le menu Apple, nomme la puce.</li><li><b>Installer :</b> extraire l'archive (<bdi dir="ltr">tar -xzf Penny-…-installer-darwin-….tar.gz</bdi>) et exécutez <bdi dir="ltr">./penny-installer</bdi>. La version macOS n'est ni signée ni notariée ; utilisez source ou Docker alors qu'il n'est pas vérifié.</li><li><b>Exécuter :</b> lors de la première ouverture, macOS peut bloquer une application non signée. Aller à <b>Paramètres système, confidentialité et sécurité</b> et choisissez <b>Ouvrir quand même</b>. Puis un court onboarding vous guide à travers le tout : un profil, une banque ou un dossier, un objectif mensuel et des budgets.</li></ol>
+          <h4>Version macOS non signée</h4>
+          <p>Le programme d'installation léger de macOS n'est ni signé ni vérifié jusqu'à la signature/notarisation de l'ID de développeur et un véritable passage de fumée sur Mac. Utilisez source ou Docker sur macOS d’ici là.</p>
           <p>Exécutez ceci dans Terminal et ouvrez à nouveau Penny :</p>
           <div class="cmd"><pre tabindex="0">xattr -cr /Applications/Penny.app</pre><button class="copy-btn" type="button" data-copy>Copier</button></div>
           <h4>Bon à savoir</h4>
           <p>La synchronisation bancaire utilise Chrome ou Edge que vous possédez déjà. Vos données sont conservées dans <bdi dir="ltr">~/Bibliothèque/Application Support/Penny/data</bdi>.</p>
           <h4>Mise à jour</h4>
-          <p>Lorsqu'une nouvelle version sort, Penny affiche une bannière. Exécutez le nouveau programme d'installation sur l'ancien et vos données restent.</p>
+          <p>L'application de bureau se met à jour sous Windows, Linux et macOS et demande à redémarrer. Vos données restent.</p>
         </div>
         <div class="panel" role="tabpanel" id="ip-2" aria-labelledby="i-2" tabindex="0" hidden>
           <h3>Docker</h3>

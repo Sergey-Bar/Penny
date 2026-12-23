@@ -375,8 +375,10 @@ never installed silently. The release workflow fails when the secret is missing.
   atomically. A failed start rolls back only when the database schema still allows it; otherwise the
   pre-update backup is required.
 - Automatic rollback after a schema migration is intentionally disabled; data is never deleted by
-  rollback or by the installer. The Windows installer remains unsigned (SmartScreen warning); the
-  signed manifest protects downloaded components, not the initial installer.
+  rollback or by the installer. The Windows and Linux thin installers remain unsigned (SmartScreen
+  warning); the signed manifest protects downloaded components, not the initial installer. Old full
+  installers/DMGs were removed from published releases; pre-thin installs require a manual upgrade
+  to the thin installer.
 - The companion phone uses native Ed25519 device authentication over Tailscale Serve `proxy` only,
   read-only `companion:read` scope, one-time nonces, locked Core `423 core_locked` without data reads,
   and snapshot responses limited to the closed aggregate contract (no names, ids, merchants,

@@ -23,7 +23,7 @@ const releases = [
     draft: false,
     assets: [
       asset("Penny-1.2.0-installer-win32-x64.exe", 7),
-      asset("Penny-1.2.0-installer-linux-x64", 3),
+      asset("Penny-1.2.0-installer-linux-x64.tar.gz", 3),
       asset("Penny-Setup-1.2.0.exe", 50),
       asset("Penny-1.2.0-arm64.dmg", 40),
       asset("Penny-1.2.0-server-win32-x64.zip", 20),
@@ -71,16 +71,19 @@ describe("the site's GitHub snapshot", () => {
     expect(thinInstallerFileName("1.2.0", "win32", "x64")).toBe(
       "Penny-1.2.0-installer-win32-x64.exe",
     );
-    expect(thinInstallerFileName("1.2.0", "linux", "x64")).toBe("Penny-1.2.0-installer-linux-x64");
+    expect(thinInstallerFileName("1.2.0", "linux", "x64")).toBe(
+      "Penny-1.2.0-installer-linux-x64.tar.gz",
+    );
     expect(thinInstallerFileName("1.2.0", "darwin", "arm64")).toBe(
-      "Penny-1.2.0-installer-darwin-arm64",
+      "Penny-1.2.0-installer-darwin-arm64.tar.gz",
     );
     expect(isThinInstallerAsset("Penny-1.2.0-installer-win32-x64.exe")).toBe(true);
-    expect(isThinInstallerAsset("Penny-1.2.0-installer-linux-x64")).toBe(true);
-    expect(isThinInstallerAsset("Penny-1.2.0-installer-darwin-x64")).toBe(true);
+    expect(isThinInstallerAsset("Penny-1.2.0-installer-linux-x64.tar.gz")).toBe(true);
+    expect(isThinInstallerAsset("Penny-1.2.0-installer-darwin-x64.tar.gz")).toBe(true);
     expect(isThinInstallerAsset("Penny-Setup-1.2.0.exe")).toBe(false);
     expect(isThinInstallerAsset("Penny-1.2.0-x64.dmg")).toBe(false);
     expect(isThinInstallerAsset("Penny-1.2.0-launcher-win32-x64.exe")).toBe(false);
+    expect(isThinInstallerAsset("Penny-1.2.0-installer-linux-x64")).toBe(false);
     expect(isThinInstallerAsset("Penny-1.2.0-server-win32-x64.zip")).toBe(false);
     expect(isThinInstallerAsset("update-manifest.json")).toBe(false);
     expect(isThinInstallerAsset("SHA256SUMS.txt")).toBe(false);
