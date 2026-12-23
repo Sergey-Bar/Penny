@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { PipLocale, PipToolResult } from "@/lib/pip";
-import { dayLabel } from "./labels";
+import { dayLabel, spendingSentence } from "./labels";
 
 interface SpendingData {
   period?: { label?: string };
@@ -48,24 +48,14 @@ interface CalculatorData {
 function spendingAnswer(data: SpendingData, locale: PipLocale): string[] {
   if (!data.spent) return [];
   const sentences: string[] = [];
-  const period = data.period?.label ?? "";
-  sentences.push(
-    data.scope
-      ? locale === "he"
-        ? `על ${data.scope} ${period} יצאו ${data.spent.formatted}.`
-        : locale === "fr"
-          ? `${data.scope} (${period}) : ${data.spent.formatted} de dépenses.`
-          : locale === "ru"
-            ? `${data.scope} (${period}): потрачено ${data.spent.formatted}.`
-            : `Spending on ${data.scope} was ${data.spent.formatted} ${period}.`
-      : locale === "he"
-        ? `${period} יצאו ${data.spent.formatted} ונכנסו ${data.income?.formatted ?? ""}.`
-        : locale === "fr"
-          ? `Période (${period}) : dépenses ${data.spent.formatted}, revenus ${data.income?.formatted ?? ""}.`
-          : locale === "ru"
-            ? `За период (${period}): расходы ${data.spent.formatted}, доходы ${data.income?.formatted ?? ""}.`
-            : `Spending was ${data.spent.formatted} and income was ${data.income?.formatted ?? ""} ${period}.`,
+  const sentence = spendingSentence(
+    locale,
+    data.period?.label ?? "",
+    data.spent.formatted ?? "",
+    data.income?.formatted ?? "",
+    data.scope,
   );
+  sentences.push(`${sentence}.`);
   const previous = data.previous?.spent?.amount;
   const current = data.spent.amount;
   if (previous != null && current != null && previous > 0) {

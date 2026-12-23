@@ -26,3 +26,26 @@ export function dayLabel(day: string, locale: PipLocale): string {
     month: "long",
   });
 }
+
+/** One spending total as a sentence without its full stop; a scoped total has no income. */
+export function spendingSentence(
+  locale: PipLocale,
+  period: string,
+  spent: string,
+  income: string,
+  scope?: string | null,
+): string {
+  if (scope)
+    return {
+      he: `על ${scope} ${period} יצאו ${spent}`,
+      en: `Spending on ${scope} was ${spent} ${period}`,
+      ru: `${scope} (${period}): потрачено ${spent}`,
+      fr: `${scope} (${period}) : ${spent} de dépenses`,
+    }[locale];
+  return {
+    he: `${period} יצאו ${spent} ונכנסו ${income}`,
+    en: `Spending was ${spent} and income was ${income} ${period}`,
+    ru: `За период (${period}): расходы ${spent}, доходы ${income}`,
+    fr: `Période (${period}) : dépenses ${spent}, revenus ${income}`,
+  }[locale];
+}

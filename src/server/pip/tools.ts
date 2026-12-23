@@ -27,7 +27,7 @@ import {
   transactionSearchFact,
 } from "./facts";
 import { calculatorInputSchema, runCalculator, type CalculatorOutput } from "./calculators";
-import { dayLabel } from "./labels";
+import { dayLabel, spendingSentence } from "./labels";
 import { KNOWLEDGE_VERSION, knowledgeCitation, searchKnowledge } from "./knowledge";
 import { addMemory, deleteMemory, readMemory } from "./repository";
 import { getAssetsPayload } from "@/server/markets/portfolio";
@@ -204,21 +204,13 @@ const PIP_TOOLS: PipToolDefinition<unknown, unknown>[] = [
             input.merchant,
           )
         : null;
-      const summary = data.scope
-        ? context.locale === "he"
-          ? `על ${data.scope} ${label} יצאו ${data.spent.formatted}`
-          : context.locale === "fr"
-            ? `${data.scope} (${label}) : ${data.spent.formatted} de dépenses`
-            : context.locale === "ru"
-              ? `${data.scope} (${label}): потрачено ${data.spent.formatted}`
-              : `Spending on ${data.scope} was ${data.spent.formatted} ${label}`
-        : context.locale === "he"
-          ? `${label} יצאו ${data.spent.formatted} ונכנסו ${data.income.formatted}`
-          : context.locale === "fr"
-            ? `Période (${label}) : dépenses ${data.spent.formatted}, revenus ${data.income.formatted}`
-            : context.locale === "ru"
-              ? `За период (${label}): расходы ${data.spent.formatted}, доходы ${data.income.formatted}`
-              : `Spending was ${data.spent.formatted} and income was ${data.income.formatted} ${label}`;
+      const summary = spendingSentence(
+        context.locale,
+        label,
+        data.spent.formatted,
+        data.income.formatted,
+        data.scope,
+      );
       return { data: { ...data, previous }, summary };
     },
   },
