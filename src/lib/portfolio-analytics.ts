@@ -106,7 +106,10 @@ export function portfolioAnalytics(holdings: AnalyticsHolding[]): PortfolioAnaly
   const top3Share = round2(byCurrency.slice(0, 3).reduce((sum, row) => sum + row.share, 0));
   const hhi = round2(byCurrency.reduce((sum, row) => sum + (row.share / 100) ** 2, 0) * 10_000);
   const movers = pricedList
-    .filter((holding) => holding.changeDay != null && Number.isFinite(holding.changeDay))
+    .filter(
+      (holding) =>
+        holding.changeDay != null && Number.isFinite(holding.changeDay) && holding.changeDay > -1,
+    )
     .map((holding) => {
       const value = holding.valueIls ?? 0;
       return {

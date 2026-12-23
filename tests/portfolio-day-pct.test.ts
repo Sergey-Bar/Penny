@@ -19,7 +19,7 @@ describe("portfolio day change percentage", () => {
     expect(result.dayChange.pct).toBe(10);
   });
 
-  it("returns zero when the previous value cannot be derived", () => {
+  it("skips an impossible -100% change instead of dividing by zero", () => {
     const result = portfolioAnalytics([
       {
         id: 1,
@@ -28,9 +28,11 @@ describe("portfolio day change percentage", () => {
         type: "fund",
         currency: "ILS",
         valueIls: 100,
-        changeDay: 1,
+        changeDay: -1,
       },
     ]);
+    expect(result.dayChange.amount).toBe(0);
     expect(result.dayChange.pct).toBe(0);
+    expect(result.dayChange.movers).toEqual([]);
   });
 });
