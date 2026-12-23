@@ -45,7 +45,7 @@ describe("Pip deterministic answers", () => {
       },
     } as PipToolResult;
     const answer = buildDeterministicAnswer({ locale: "en", results: [scoped] });
-    expect(answer).toContain("On Groceries");
+    expect(answer).toContain("Spending on Groceries");
     expect(answer).not.toContain("income was");
   });
 
@@ -85,7 +85,7 @@ describe("Pip deterministic answer coverage", () => {
       ],
     });
     expect(cash).toContain("₪1,200");
-    expect(cash).toContain("2026-12-10");
+    expect(cash).toContain("עד 10 בדצמבר");
     expect(cash).toContain("₪9,000");
   });
 
@@ -296,13 +296,13 @@ describe("Pip answer optional fact branches", () => {
         }),
       ],
     });
-    expect(noPeriodEn).toContain("In , spending was ₪100 and income was .");
+    expect(noPeriodEn).toContain("Spending was ₪100 and income was");
 
     const noPeriodHe = buildDeterministicAnswer({
       locale: "he",
       results: [result("spending.summary", { spent: { amount: 100, formatted: "₪100" } })],
     });
-    expect(noPeriodHe).toContain("בתקופה  יצאו ₪100 ונכנסו .");
+    expect(noPeriodHe).toContain("יצאו ₪100 ונכנסו .");
 
     const noCurrentAmount = buildDeterministicAnswer({
       locale: "en",
@@ -313,7 +313,7 @@ describe("Pip answer optional fact branches", () => {
         }),
       ],
     });
-    expect(noCurrentAmount).toContain("spending was ₪100");
+    expect(noCurrentAmount).toContain("Spending was ₪100");
     expect(noCurrentAmount).not.toContain("previous period");
 
     const tinyDelta = buildDeterministicAnswer({

@@ -9,7 +9,7 @@ by hand. `npm run check:v3:inventory` fails when the committed copy is stale.
 
 | Surface | Count |
 |---|---:|
-| SQL migrations | 130 |
+| SQL migrations | 131 |
 | Tables | 119 |
 | Views | 4 |
 | Triggers | 8 |
@@ -156,6 +156,7 @@ routes that expose more than one method.
 - `130_credential_consent.sql`
 - `131_credential_owner.sql`
 - `132_member_budgets.sql`
+- `133_pip_locales.sql`
 
 ## Tables
 

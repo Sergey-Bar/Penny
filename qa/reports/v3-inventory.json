@@ -1,7 +1,7 @@
 {
   "asOf": "2026-12-13",
   "source": "src/server/db/migrations replayed into in-memory SQLite; src/app routes; src/lib/navigation.ts",
-  "migrations": 130,
+  "migrations": 131,
   "migrationNames": [
     "001_initial.sql",
     "002_recommended_model.sql",
@@ -132,7 +132,8 @@
     "129_insurance_beneficiary.sql",
     "130_credential_consent.sql",
     "131_credential_owner.sql",
-    "132_member_budgets.sql"
+    "132_member_budgets.sql",
+    "133_pip_locales.sql"
   ],
   "schema": {
     "tables": [

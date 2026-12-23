@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { PipLocale, PipToolResult } from "@/lib/pip";
+import { dayLabel } from "./labels";
 
 interface SpendingData {
   period?: { label?: string };
@@ -51,19 +52,19 @@ function spendingAnswer(data: SpendingData, locale: PipLocale): string[] {
   sentences.push(
     data.scope
       ? locale === "he"
-        ? `על ${data.scope} בתקופה ${period} יצאו ${data.spent.formatted}.`
+        ? `על ${data.scope} ${period} יצאו ${data.spent.formatted}.`
         : locale === "fr"
           ? `${data.scope} (${period}) : ${data.spent.formatted} de dépenses.`
           : locale === "ru"
             ? `${data.scope} (${period}): потрачено ${data.spent.formatted}.`
-            : `On ${data.scope} in ${period}, spending was ${data.spent.formatted}.`
+            : `Spending on ${data.scope} was ${data.spent.formatted} ${period}.`
       : locale === "he"
-        ? `בתקופה ${period} יצאו ${data.spent.formatted} ונכנסו ${data.income?.formatted ?? ""}.`
+        ? `${period} יצאו ${data.spent.formatted} ונכנסו ${data.income?.formatted ?? ""}.`
         : locale === "fr"
           ? `Période (${period}) : dépenses ${data.spent.formatted}, revenus ${data.income?.formatted ?? ""}.`
           : locale === "ru"
             ? `За период (${period}): расходы ${data.spent.formatted}, доходы ${data.income?.formatted ?? ""}.`
-            : `In ${period}, spending was ${data.spent.formatted} and income was ${data.income?.formatted ?? ""}.`,
+            : `Spending was ${data.spent.formatted} and income was ${data.income?.formatted ?? ""} ${period}.`,
   );
   const previous = data.previous?.spent?.amount;
   const current = data.spent.amount;
@@ -117,14 +118,15 @@ function cashAnswer(data: CashData, locale: PipLocale): string[] {
             ? "Баланс банковского счёта ещё не синхронизирован, поэтому рассчитать, сколько можно потратить до зарплаты, пока нельзя."
             : "There is no synced bank balance yet, so I cannot calculate what is available until payday.",
     ];
+  const until = data.until ? dayLabel(data.until, locale) : "";
   return [
     locale === "he"
-      ? `פנויים ${data.safeToSpend.formatted} עד ${data.until} (${data.daysLeft} ימים), אחרי ${data.billsDue?.formatted ?? "0"} חיובי כרטיס ופעולות מתוכננות.`
+      ? `פנויים ${data.safeToSpend.formatted} עד ${until} (${data.daysLeft} ימים), אחרי ${data.billsDue?.formatted ?? "0"} חיובי כרטיס ופעולות מתוכננות.`
       : locale === "fr"
-        ? `${data.safeToSpend.formatted} disponibles jusqu’au ${data.until} (${data.daysLeft} j), après ${data.billsDue?.formatted ?? "0"} de factures de carte et de débits connus.`
+        ? `${data.safeToSpend.formatted} disponibles jusqu’au ${until} (${data.daysLeft} j), après ${data.billsDue?.formatted ?? "0"} de factures de carte et de débits connus.`
         : locale === "ru"
-          ? `До ${data.until} (${data.daysLeft} дн.) можно потратить ${data.safeToSpend.formatted}: счета по картам и известные списания (${data.billsDue?.formatted ?? "0"}) уже вычтены.`
-          : `${data.safeToSpend.formatted} is available until ${data.until} (${data.daysLeft} days), after ${data.billsDue?.formatted ?? "0"} in card bills and known debits.`,
+          ? `До ${until} (${data.daysLeft} дн.) можно потратить ${data.safeToSpend.formatted}: счета по картам и известные списания (${data.billsDue?.formatted ?? "0"}) уже вычтены.`
+          : `${data.safeToSpend.formatted} is available until ${until} (${data.daysLeft} days), after ${data.billsDue?.formatted ?? "0"} in card bills and known debits.`,
     ...(data.salaryExpected && (data.salaryExpected.amount ?? 0) > 0
       ? [
           locale === "he"

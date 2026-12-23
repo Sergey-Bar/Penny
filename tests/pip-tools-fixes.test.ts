@@ -119,7 +119,7 @@ beforeEach(() => {
 describe("spending.summary compares like for like", () => {
   it("counts the running month to today and compares the same days of the previous month", async () => {
     const result = await runTool("spending.summary", context(), { compareToPrevious: true });
-    expect(result.summary).toContain("2026-12");
+    expect(result.summary).toContain("between Dec 1 and Dec 5");
     expect(mocks.spendingFact.mock.calls.map((c) => [c[2], c[3]])).toEqual([
       ["2026-12-01", "2026-12-05"],
       ["2026-11-01", "2026-11-05"],

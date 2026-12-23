@@ -73,10 +73,10 @@ describe("v3 diagnostics", () => {
     const bundle = await collectDiagnostics(client, "1", { version: "test", actor: "tester" });
     expect(bundle.format).toBe("penny-diagnostics-v1");
     expect(bundle.schema).toMatchObject({
-      migrations: 21,
+      migrations: 22,
       tables: 139,
       policies: 117,
-      lastMigration: "0021_export_jobs.sql",
+      lastMigration: "0023_pip_locales.sql",
     });
     expect(bundle.schema.rlsTables).toBeGreaterThan(0);
     expect(bundle.schema.forcedRlsTables).toBeGreaterThan(0);
