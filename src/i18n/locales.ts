@@ -18,7 +18,6 @@ export function intlLocale(locale: string): string {
 
 export const ALL_APP_LOCALES = locales;
 export type AppLocale = Locale;
-export const PUBLISHED_APP_LOCALES = locales;
 export type PublishedAppLocale = Locale;
 export interface LocaleMeta {
   code: AppLocale;
@@ -28,7 +27,7 @@ export interface LocaleMeta {
   intlLocale: string;
   desktopLocale: "he" | "en" | "ru" | "fr";
 }
-export const LOCALE_META: Record<AppLocale, LocaleMeta> = {
+const LOCALE_META: Record<AppLocale, LocaleMeta> = {
   he: {
     code: "he",
     name: "עברית",

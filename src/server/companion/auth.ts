@@ -50,24 +50,7 @@ export function bodySha256(body: string): string {
   return crypto.createHash("sha256").update(body, "utf8").digest("hex");
 }
 
-export async function readLimitedJson(request: Request, maxBytes = 16 * 1024): Promise<unknown> {
-  const declared = Number(request.headers.get("content-length") ?? 0);
-  if (Number.isFinite(declared) && declared > maxBytes) {
-    throw new ApiError("Request body is too large", 413, "bad_request");
-  }
-  const text = await request.text().catch(() => "");
-  if (Buffer.byteLength(text, "utf8") > maxBytes) {
-    throw new ApiError("Request body is too large", 413, "bad_request");
-  }
-  if (!text.trim()) return {};
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new ApiError("Invalid JSON", 400, "bad_json");
-  }
-}
-
-export function bearerDeviceToken(request: Request): string | null {
+function bearerDeviceToken(request: Request): string | null {
   const header = request.headers.get("authorization");
   if (!header) return null;
   const match = /^Bearer\s+(.+)$/i.exec(header.trim());

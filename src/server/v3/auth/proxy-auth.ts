@@ -49,7 +49,7 @@ function isAuthOpenPath(path: string): boolean {
  * Native companion routes skip the browser session without being public: snapshot must present an
  * Ed25519 access token (Bearer pna_) and pair/token are POST-only challenge/signature endpoints.
  */
-export function isCompanionNativeOpen(request: NextRequest | Request): boolean {
+function isCompanionNativeOpen(request: NextRequest | Request): boolean {
   const path = new URL(request.url).pathname;
   const method = (request.method || "GET").toUpperCase();
   if (path === "/api/v3/companion/snapshot") {

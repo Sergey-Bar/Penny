@@ -3,7 +3,7 @@
  * cookie workspace only when they belong to it; otherwise fall back to their default workspace.
  * The access-disabled (single-user) mode keeps the configured workspace.
  */
-export interface WorkspaceChoiceInput {
+interface WorkspaceChoiceInput {
   cookie: number;
   env: number;
   defaultWorkspace: number | null;
