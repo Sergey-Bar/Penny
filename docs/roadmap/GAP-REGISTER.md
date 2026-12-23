@@ -92,3 +92,7 @@ new gates below are wired into `qa:all` so later slices cannot regress them.
   prefer-import without deleting anything (`packages/db/src/shared-config.ts`, `/v3/settings/
   shared-config`, `/api/v3/shared-config`), with PostgreSQL and route-role tests and en/he/ru/fr
   copy.
+- Evidence pass (2026-12-23): `bench:v3` at 36k rows, the 10 s HTTP load and 30 s soak scripts and
+  `check:perf` were run on the current tree; results and the nightly/release split are recorded in
+  `docs/qa/perf-evidence.md`. The scheduled `qa-nightly.yml` and release 100k/1M ETL gates remain
+  the authoritative baselines.

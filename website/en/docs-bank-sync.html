@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
-<title>Bank sync — Reference · Penny</title>
+<title>Bank sync — Explanations · Penny</title>
 <meta name="description" content="18 institutions, the daily schedule, one-time codes, open banking XS2A, RiseUp through its official MCP/API, beta status and failures, and duplicate protection.">
-<meta property="og:title" content="Bank sync — Reference · Penny">
+<meta property="og:title" content="Bank sync — Explanations · Penny">
 <meta property="og:description" content="18 institutions, the daily schedule, one-time codes, open banking XS2A, RiseUp through its official MCP/API, beta status and failures, and duplicate protection.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/favicon.png" sizes="96x96">
@@ -32,10 +32,10 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Penny: all your household money, on your computer">
 <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Bank sync — Reference · Penny">
+    <meta name="twitter:title" content="Bank sync — Explanations · Penny">
     <meta name="twitter:description" content="18 institutions, the daily schedule, one-time codes, open banking XS2A, RiseUp through its official MCP/API, beta status and failures, and duplicate protection.">
     <meta name="twitter:image" content="https://sergey-bar.github.io/Penny/assets/og-en.jpg?v=2">
-    <meta name="twitter:image:alt" content="Bank sync — Reference">
+    <meta name="twitter:image:alt" content="Bank sync — Explanations">
 <link rel="alternate" hreflang="ru" href="https://sergey-bar.github.io/Penny/ru/docs-bank-sync.html">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Bank sync","description":"18 institutions, the daily schedule, one-time codes, open banking XS2A, RiseUp through its official MCP/API, beta status and failures, and duplicate protection.","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-bank-sync.html","dateModified":"2026-12-13","author":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"publisher":{"@type":"Organization","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"},"isPartOf":{"@type":"WebSite","name":"Penny","url":"https://sergey-bar.github.io/Penny/en/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knowledge center","item":"https://sergey-bar.github.io/Penny/en/docs.html"},{"@type":"ListItem","position":2,"name":"Data and transactions","item":"https://sergey-bar.github.io/Penny/en/docs.html#data"},{"@type":"ListItem","position":3,"name":"Bank sync","item":"https://sergey-bar.github.io/Penny/en/docs-bank-sync.html"}]},{"@type":"FAQPage","inLanguage":"en","url":"https://sergey-bar.github.io/Penny/en/docs-bank-sync.html","mainEntity":[{"@type":"Question","name":"My bank isn't listed. What now?","acceptedAnswer":{"@type":"Answer","text":"Import a statement file. Any file with a date, description and amount works, and so does the smart sheet."}},{"@type":"Question","name":"Why does it ask for a one-time code?","acceptedAnswer":{"@type":"Answer","text":"The bank requires verification. After the first one a token is kept, so most later syncs need no code."}},{"@type":"Question","name":"Sync broke after the bank changed its site?","acceptedAnswer":{"@type":"Answer","text":"That is a known beta limitation. Import a file until the scraper is updated."}},{"@type":"Question","name":"Can I sync without a password?","acceptedAnswer":{"@type":"Answer","text":"Yes, through an open-banking path when one is available and approved."}},{"@type":"Question","name":"Can I read data from RiseUp?","acceptedAnswer":{"@type":"Answer","text":"Yes, through RiseUp's official MCP/API with your own Personal Access Token, read-only. This is not a partnership or endorsement by RiseUp."}}]}]}</script>
 </head>
@@ -99,7 +99,7 @@
 <a href="docs.html">Knowledge center</a>
 <a href="docs.html#quick">Quick start</a>
 <a href="docs.html#guides">Guides</a>
-<a href="docs.html#reference" aria-current="page">Reference</a>
+<a href="docs.html#reference" aria-current="page">Explanations</a>
 <a href="docs.html#answers">Answers</a>
 <a href="docs.html#learn">Learn</a>
 <a href="docs.html#glossary">Glossary</a>
@@ -207,9 +207,9 @@
         <h2>Related features</h2>
       </div>
       <div class="feat-grid">
-        <a class="feat" href="feature-bank-sync.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></div><h3>Bank and card sync</h3><p>Your accounts and cards in one list, updated every day.</p></a>
-        <a class="feat" href="feature-import-files.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.500l2.500 2.500 2.500-2.500"/></svg></div><h3>Files and import</h3><p>Anything a bank or your old app can export comes in.</p></a>
-        <a class="feat" href="feature-privacy-security.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Privacy and security</h3><p>Your data stays in one file on your computer.</p></a>
+        <a class="feat" href="feature-bank-sync.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></div><h3>Connect banks and cards</h3><p>Every account in one list, updated every day.</p></a>
+        <a class="feat" href="feature-import-files.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.500l2.500 2.500 2.500-2.500"/></svg></div><h3>Import a file</h3><p>Bring in transactions from any bank, or from your old app.</p></a>
+        <a class="feat" href="feature-privacy-security.html"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Privacy and security</h3><p>Your data is stored on your computer.</p></a>
       </div>
     </div>
   </section>

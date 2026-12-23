@@ -38,7 +38,6 @@
 .wn-release h2:focus { outline: none; }
 .wn-release h2:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 4px; }
 .wn-release-date { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
-.wn-latest-badge { padding: 2px 8px; border-radius: var(--r-pill); background: var(--brand-soft); color: var(--brand-fg); font-size: 11px; font-weight: 600; }
 .wn-summary { max-inline-size: 68ch; margin: 0 0 18px; color: var(--ink); font-size: clamp(16px, 1.3vw, 18px); line-height: 1.6; }
 .wn-highlights-title,
 .wn-sub { margin: 18px 0 8px; color: var(--ink-2); font-size: 14px; font-weight: 600; letter-spacing: 0.01em; }
