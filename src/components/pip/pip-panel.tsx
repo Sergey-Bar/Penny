@@ -107,7 +107,18 @@ function toneClass(tone: BriefingItem["tone"]): string {
   return "border-border bg-muted/40";
 }
 
-export function PipPanel({ onClose, page = false }: { onClose?: () => void; page?: boolean }) {
+export function PipPanel({
+  onClose,
+  page = false,
+  request,
+  onBusy,
+}: {
+  onClose?: () => void;
+  page?: boolean;
+  /** Set by the bottom bar, whose own field does the writing: the panel then draws no field and sends each new request. */
+  request?: { id: number; text: string } | null;
+  onBusy?: (busy: boolean) => void;
+}) {
   const t = useTranslations("pip");
   const locale = useLocale();
   const [status, setStatus] = useState<PipStatus | null>(null);
@@ -124,6 +135,7 @@ export function PipPanel({ onClose, page = false }: { onClose?: () => void; page
   const [threads, setThreads] = useState<PipThread[]>([]);
   const [historyOpen, setHistoryOpen] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const sentRequest = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -406,6 +418,16 @@ export function PipPanel({ onClose, page = false }: { onClose?: () => void; page
     }
   }
 
+  useEffect(() => {
+    if (!status?.enabled || !request || sentRequest.current === request.id) return;
+    sentRequest.current = request.id;
+    void send(request.text);
+    // `send` is new on every render; a request goes out once, by its id.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [request, status?.enabled]);
+  const busy = !!stream;
+  useEffect(() => onBusy?.(busy), [busy, onBusy]);
+
   if (!status) {
     return (
       <div
@@ -584,7 +606,7 @@ export function PipPanel({ onClose, page = false }: { onClose?: () => void; page
           <article
             key={message.id}
             className={cn(
-              "max-w-[92%] rounded-2xl px-3 py-2 text-caption",
+              "w-fit max-w-[92%] rounded-2xl px-3 py-2 text-caption",
               message.role === "user"
                 ? "ms-auto bg-primary text-primary-foreground"
                 : "bg-muted text-foreground",
@@ -741,38 +763,40 @@ export function PipPanel({ onClose, page = false }: { onClose?: () => void; page
         </details>
       )}
 
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          void send(input);
-        }}
-        className="flex items-end gap-2 rounded-2xl border border-border bg-popover p-2"
-      >
-        <textarea
-          ref={inputRef}
-          value={input}
-          onChange={(event) => setInput(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.shiftKey) {
-              event.preventDefault();
-              void send(input);
-            }
+      {request === undefined && (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void send(input);
           }}
-          rows={1}
-          maxLength={2000}
-          placeholder={t("placeholder")}
-          aria-label={t("placeholder")}
-          className="max-h-28 min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-caption outline-none placeholder:text-muted-foreground"
-        />
-        <Button
-          type="submit"
-          size="icon-sm"
-          disabled={!input.trim() || !!stream}
-          aria-label={t("send")}
+          className="flex items-end gap-2 rounded-2xl border border-border bg-popover p-2"
         >
-          <Send className="size-4" aria-hidden />
-        </Button>
-      </form>
+          <textarea
+            ref={inputRef}
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                void send(input);
+              }
+            }}
+            rows={1}
+            maxLength={2000}
+            placeholder={t("placeholder")}
+            aria-label={t("placeholder")}
+            className="max-h-28 min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-caption outline-none placeholder:text-muted-foreground"
+          />
+          <Button
+            type="submit"
+            size="icon-sm"
+            disabled={!input.trim() || !!stream}
+            aria-label={t("send")}
+          >
+            <Send className="size-4" aria-hidden />
+          </Button>
+        </form>
+      )}
       <p className="flex items-center gap-1.5 text-caption text-muted-foreground">
         <BookOpen className="size-3.5" aria-hidden />
         {t("disclaimer")}

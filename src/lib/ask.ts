@@ -186,8 +186,16 @@ export function parseQuestion(
         .flatMap(variants),
     ),
   }));
+  // A category called exactly that comes before one that only has the word in its name ("Food" before "Food Delivery").
+  const whole = categories.map((c) => ({
+    id: c.id,
+    // "אוכל" is what people call Food, whose Hebrew name is "מזון".
+    forms: new Set([...c.names, ...(c.names.includes("Food") ? ["אוכל"] : [])].map(normalize)),
+  }));
   for (const w of words) {
-    const hit = catForms.find((c) => variants(w).some((v) => v.length >= 3 && c.forms.has(v)));
+    const named = (c: { forms: Set<string> }) =>
+      variants(w).some((v) => v.length >= 3 && c.forms.has(v));
+    const hit = whole.find(named) ?? catForms.find(named);
     if (hit) {
       result.categoryId = hit.id;
       break;
