@@ -1,7 +1,20 @@
 import { it, expect, vi, afterEach } from "vitest";
-import { formatCurrency, formatLastSync, getMonthRange } from "@/lib/formatters";
+import {
+  formatCurrency,
+  formatDate,
+  formatLastSync,
+  getMonthRange,
+  localCalendarDate,
+} from "@/lib/formatters";
 
 afterEach(() => vi.useRealTimers());
+
+it("formats date-only strings as the same calendar day regardless of timezone", () => {
+  expect(formatDate("2026-12-22")).toBe("22/12/2026");
+  expect(formatDate("2026-01-01")).toBe("01/01/2026");
+  expect(localCalendarDate("2026-12-22").getDate()).toBe(22);
+  expect(localCalendarDate("2026-12-22").getMonth()).toBe(11);
+});
 
 it("shows shekels with two decimals and no sign (the sign is drawn by the caller)", () => {
   expect(formatCurrency(-1234.5)).toBe("₪1,234.50");

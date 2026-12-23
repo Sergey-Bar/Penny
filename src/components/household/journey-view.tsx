@@ -2,6 +2,7 @@
 
 import { intlLocale } from "@/i18n/locales";
 import { israelToday } from "@/lib/dates";
+import { localCalendarDate } from "@/lib/formatters";
 import Link from "next/link";
 import { GoalsHero } from "@/components/ui/page-hero";
 import { Plus } from "lucide-react";
@@ -146,7 +147,7 @@ export function JourneyView() {
                       className={`absolute -start-[1.69rem] top-1 size-3 rounded-full ring-4 ring-card ${it.life ? "bg-muted-foreground" : "bg-primary"}`}
                     />
                     <p className="text-caption font-medium text-muted-foreground">
-                      {it.date ? fmtDate.format(new Date(it.date)) : t("now")}
+                      {it.date ? fmtDate.format(localCalendarDate(it.date)) : t("now")}
                     </p>
                     <h3 className="mt-0.5 font-semibold">{it.title}</h3>
                     <p className="text-footnote text-pretty text-muted-foreground">{it.body}</p>

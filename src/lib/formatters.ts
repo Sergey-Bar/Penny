@@ -10,11 +10,21 @@ function bcp47(locale: string | undefined): string {
 export { formatCurrency } from "./money";
 
 export function formatDate(isoDate: string): string {
+  // A date-only string is UTC midnight if handed to new Date(), which shows the previous day in
+  // negative-offset timezones. Format its calendar parts directly instead.
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+  if (dateOnly) return `${dateOnly[3]}/${dateOnly[2]}/${dateOnly[1]}`;
   const d = new Date(isoDate);
   const day = String(d.getDate()).padStart(2, "0");
   const month = String(d.getMonth() + 1).padStart(2, "0");
   const year = d.getFullYear();
   return `${day}/${month}/${year}`;
+}
+
+/** Date-only values are local calendar days; parse at local noon to avoid a day shift. */
+export function localCalendarDate(value: string): Date {
+  const day = value.slice(0, 10);
+  return new Date(/^\d{4}-\d{2}-\d{2}$/.test(day) ? `${day}T12:00:00` : value);
 }
 
 function toLocalDateString(d: Date): string {

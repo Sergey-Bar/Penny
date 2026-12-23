@@ -7,6 +7,7 @@ import { MerchantMark } from "@/components/transactions/merchant-mark";
 import { CategoryIcon } from "@/components/ui/category-icon";
 import { merchantMark } from "@/lib/merchant-mark";
 import { formatMoney } from "@/lib/money";
+import { localCalendarDate } from "@/lib/formatters";
 import { translateCategoryName } from "@/lib/i18n-data";
 import type { HomeRecentTransaction } from "@/lib/types";
 
@@ -58,7 +59,7 @@ export function RecentTransactionsCard({ items }: Props) {
                     ? translateCategoryName(txn.categoryName, tCat)
                     : t("uncategorized")}
                   {" · "}
-                  {day.format(new Date(txn.date))}
+                  {day.format(localCalendarDate(txn.date))}
                 </span>
               </span>
               {/* Spending is plain; only money coming in takes a colour and a plus. */}
