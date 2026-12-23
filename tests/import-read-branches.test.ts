@@ -29,6 +29,13 @@ describe("HTML table expansion branches", () => {
     expect(rows).toEqual([['A & B < C > D "E" F G A B']]);
   });
 
+  it("keeps out-of-range numeric entities instead of throwing", () => {
+    const rows = parseHtmlTableAdvanced(
+      "<table><tr><td>&#99999999; &#x110000; &#xD800; &#65;</td></tr></table>",
+    );
+    expect(rows).toEqual([["&#99999999; &#x110000; &#xD800; A"]]);
+  });
+
   it("handles self-closing table and row elements", () => {
     const rows = parseHtmlTableAdvanced(
       "<table><tr><td>A</td></tr><tr/><tr><td>B</td></tr></table><table/>",

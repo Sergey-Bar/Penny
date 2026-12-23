@@ -1,6 +1,7 @@
 import { decodeStatementText, parseCsv, sniffFileKind } from "@/lib/csv";
 import { IMPORT_LIMITS, IMPORT_WARN_ROWS, type ImportReason } from "@/lib/import/types";
 import { elements, readXlsxWorkbook } from "@/lib/xlsx";
+import { decodeNumericEntity } from "./entities";
 import { parseOfx } from "./ofx";
 import { parseQif } from "./qif";
 
@@ -52,12 +53,12 @@ export function parseHtmlTableAdvanced(html: string): string[][] {
     s
       .replace(/<br\s*\/?>/gi, " ")
       .replace(/<[^>]*>/g, " ")
-      .replace(/&(nbsp|amp|lt|gt|quot|#\d+|#x[0-9a-f]+);/gi, (_, e: string) => {
+      .replace(/&(nbsp|amp|lt|gt|quot|#\d+|#x[0-9a-f]+);/gi, (whole, e: string) => {
         const key = e.toLowerCase();
-        if (key[0] === "#")
-          return String.fromCodePoint(
-            key[1] === "x" ? Number.parseInt(key.slice(2), 16) : Number(key.slice(1)),
-          );
+        if (key[0] === "#") {
+          const code = key[1] === "x" ? Number.parseInt(key.slice(2), 16) : Number(key.slice(1));
+          return decodeNumericEntity(whole, code);
+        }
         return ({ nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"' } as Record<string, string>)[
           key
         ];
