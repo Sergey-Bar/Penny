@@ -807,6 +807,7 @@ define("src/lib/finance-period", ["require", "exports", "packages/core/src/perio
     exports.calendarMonthRange = calendarMonthRange;
     exports.budgetPeriodRange = budgetPeriodRange;
     exports.resolvePeriod = resolvePeriod;
+    exports.activeBudgetPeriodOf = activeBudgetPeriodOf;
     exports.budgetMonthByKey = budgetMonthByKey;
     exports.budgetMonthRange = budgetMonthRange;
     exports.elapsedPercent = elapsedPercent;
@@ -886,8 +887,20 @@ define("src/lib/finance-period", ["require", "exports", "packages/core/src/perio
         const from = isISODate(input.from) ? input.from : null;
         const to = isISODate(input.to) ? input.to : null;
         if (basis === "budget") {
-            const range = budgetPeriodRange(input.monthStartDay ?? 1, from ?? nowIso);
-            return { ...range, basis, label: monthName(range.from) };
+            const schedule = input.schedule ??
+                normalizeBudgetSchedule({ kind: "monthly", anchorDay: input.monthStartDay ?? 1, weekStart: 0 }, input.monthStartDay ?? 1);
+            if (schedule.kind === "monthly") {
+                const range = budgetPeriodRange(schedule.anchorDay, from ?? nowIso);
+                return { ...range, basis, label: monthName(range.from) };
+            }
+            const period = budgetSchedulePeriod(schedule, from ? from.slice(0, 10) : nowIso, 0);
+            return {
+                key: period.key,
+                from: period.from,
+                to: period.to,
+                basis,
+                label: period.key,
+            };
         }
         let resolvedFrom;
         let resolvedTo;
@@ -917,7 +930,15 @@ define("src/lib/finance-period", ["require", "exports", "packages/core/src/perio
             : `${monthName(resolvedFrom)} - ${monthName(resolvedTo)}`;
         return { key: firstMonth, from: resolvedFrom, to: resolvedTo, basis, label };
     }
-    /** Household-month arithmetic is shared with `@penny/db` through `@penny/core/period`. */
+    /** The active period for a plan at `now` (or `now` shifted by whole periods). */
+    function activeBudgetPeriodOf(plan, now, offset = 0) {
+        const schedule = budgetScheduleOf(plan);
+        const today = typeof now === "string" ? dayOf(now) : dayOf(now);
+        const period = budgetSchedulePeriod(schedule, today, offset);
+        const label = schedule.kind === "monthly" ? monthName(period.from) : period.key;
+        return { schedule, period, basis: "budget", label };
+    }
+    /** The period that starts in the calendar month `key`. */
     exports.shiftBudgetMonthKey = period_1.shiftBudgetMonthKey;
     /** The period that starts in the calendar month `key`. */
     function budgetMonthByKey(startDay, key) {
@@ -2307,6 +2328,8 @@ define("src/lib/tax-benefits", ["require", "exports", "src/lib/il-defaults", "sr
     exports.lossOffset = lossOffset;
     exports.depositCeilingFor = depositCeilingFor;
     exports.depositCeilingProgress = depositCeilingProgress;
+    const annualTax = (annualIncome) => (0, net_salary_1.bracketTax)(Math.max(0, annualIncome) / 12) * 12;
+    const deductionSaving = (annualIncome, deduction) => annualTax(annualIncome) - annualTax(Math.max(0, annualIncome - deduction));
     /** Estimates for an Israeli resident, not tax advice. All money is annual unless named monthly. */
     const POINT_YEAR = il_defaults_4.IL.creditPointMonthly * 12;
     const R = il_defaults_4.IL.creditPointRules;
@@ -2431,17 +2454,23 @@ define("src/lib/tax-benefits", ["require", "exports", "src/lib/il-defaults", "sr
             pension = {
                 max: (se.pensionCreditPct + se.pensionDeductPct) * q,
                 value: (d) => credit * Math.min(d, creditPart) +
-                    m * Math.min(Math.max(0, d - creditPart), se.pensionDeductPct * q),
+                    deductionSaving(annual, Math.min(Math.max(0, d - creditPart), se.pensionDeductPct * q)),
             };
             const sMax = se.studyDeductPct * Math.min(annual, se.studyIncomeCap);
-            study = { max: sMax, value: (d) => m * Math.min(d, sMax) };
+            study = {
+                max: sMax,
+                value: (d) => deductionSaving(annual, Math.min(d, sMax)),
+            };
         }
         else {
             const pMax = il_defaults_4.IL.pensionCredit.ofSalary * Math.min(monthlyIncome, il_defaults_4.IL.pensionCredit.salaryCeiling) * 12;
             pension = { max: pMax, value: (d) => credit * Math.min(d, pMax) };
             // 10% of salary up to the ceiling (7.5% employer + 2.5% you); the employer's three quarters is untaxed income.
             const sMax = 0.1 * Math.min(monthlyIncome, il_defaults_4.IL.studyFundSalaryCeiling) * 12;
-            study = { max: sMax, value: (d) => m * 0.75 * Math.min(d, sMax) };
+            study = {
+                max: sMax,
+                value: (d) => annualTax(annual + 0.75 * Math.min(d, sMax)) - annualTax(annual),
+            };
         }
         const row = (p, monthly) => {
             const now = monthly * 12;
@@ -3316,6 +3345,7 @@ define("src/lib/fi", ["require", "exports"], function (require, exports) {
     exports.coastCheck = coastCheck;
     exports.yearsBySavingsRate = yearsBySavingsRate;
     exports.carCost = carCost;
+    exports.weightedRealReturn = weightedRealReturn;
     exports.yearsToTargetWithEvents = yearsToTargetWithEvents;
     exports.fiOdds = fiOdds;
     exports.fireVariants = fireVariants;
@@ -3377,27 +3407,72 @@ define("src/lib/fi", ["require", "exports"], function (require, exports) {
         return { years, perYear, perKm: perYear / c.kmPerYear };
     }
     /**
-     * Like yearsToTarget, with life events and an optional return per year (for Monte Carlo).
-     * shortcut: monthlyChange moves the saving only, not the FI number; upgrade if events should change the target too.
+     * Real return weighted by the household's assets, with each holding's own management fee removed
+     * once. Cash and deposits keep their real value (0%); a home, a car or a business is not invested
+     * for FI; liabilities are ignored. Keeps a single fee from being subtracted in two places.
      */
-    function yearsToTargetWithEvents(current, monthlySaving, annualReturn, target, events, startYear, maxYears = MAX_YEARS) {
+    function weightedRealReturn(assets, baseRealReturn) {
+        const CASH = new Set(["cash", "deposit"]);
+        const PENSION = new Set(["pension"]);
+        const ILLIQUID = new Set(["real_estate", "vehicle", "business"]);
+        let invested = 0;
+        let investedFee = 0;
+        let pension = 0;
+        let pensionFee = 0;
+        for (const asset of assets) {
+            const value = Math.max(0, Number(asset.valueIls) || 0);
+            if (value <= 0 || CASH.has(asset.type) || ILLIQUID.has(asset.type))
+                continue;
+            const fee = Math.max(0, Number(asset.feeBalance) || 0) / 100;
+            if (PENSION.has(asset.type)) {
+                pension += value;
+                pensionFee += value * fee;
+            }
+            else {
+                invested += value;
+                investedFee += value * fee;
+            }
+        }
+        const total = invested + pension;
+        if (total <= 0)
+            return { realReturn: baseRealReturn, weightedFee: 0, weighted: 0 };
+        const investedNet = baseRealReturn - (invested > 0 ? investedFee / invested : 0);
+        const pensionNet = baseRealReturn - (pension > 0 ? pensionFee / pension : 0);
+        return {
+            realReturn: (invested * investedNet + pension * pensionNet) / total,
+            weightedFee: (investedFee + pensionFee) / total,
+            weighted: total,
+        };
+    }
+    /**
+     * Like yearsToTarget, with life events and an optional return per year (for Monte Carlo).
+     * Events move the balance (one-off amount), the monthly saving, and the FI target itself: a birth or
+     * a home purchase raises ongoing spending, so the household does not get a cheaper FI just because
+     * the same saving stream is compared with the old target.
+     */
+    function yearsToTargetWithEvents(current, monthlySaving, annualReturn, target, events, startYear, maxYears = MAX_YEARS, withdrawalRate = 0.04) {
         let balance = current;
+        const rate = withdrawalRate > 0 ? withdrawalRate : 0.04;
         for (let y = 0; y < maxYears; y++) {
             const year = startYear + y;
             const ret = typeof annualReturn === "number" ? annualReturn : annualReturn[y];
             const r = Math.pow(1 + Math.max(-0.99, ret), 1 / 12) - 1;
             let saving = monthlySaving;
+            let targetDelta = 0;
             for (const e of events) {
                 if (e.year === year)
                     balance += e.amount;
-                if (e.year <= year)
+                if (e.year <= year) {
                     saving -= e.monthlyChange;
+                    targetDelta += e.targetChange ?? (e.monthlyChange * 12) / rate;
+                }
             }
-            if (y === 0 && balance >= target)
+            const effectiveTarget = Math.max(0, target + targetDelta);
+            if (y === 0 && balance >= effectiveTarget)
                 return 0;
             for (let m = 1; m <= 12; m++) {
                 balance = balance * (1 + r) + saving;
-                if (balance >= target)
+                if (balance >= effectiveTarget)
                     return y + m / 12;
             }
         }
@@ -3416,7 +3491,7 @@ define("src/lib/fi", ["require", "exports"], function (require, exports) {
      * Monte Carlo: yearly returns ~ normal(mean, sd). Chance to reach the target within `years`,
      * and the 10th/50th/90th percentile year (null = not within 100 years).
      */
-    function fiOdds(current, monthlySaving, meanReturn, target, years, events = [], startYear = new Date().getFullYear(), runs = 1000, sd = 0.15, seed = 42) {
+    function fiOdds(current, monthlySaving, meanReturn, target, years, events = [], startYear = new Date().getFullYear(), runs = 1000, sd = 0.15, seed = 42, withdrawalRate = 0.04) {
         const rand = mulberry32(seed);
         const results = [];
         for (let i = 0; i < runs; i++) {
@@ -3424,8 +3499,7 @@ define("src/lib/fi", ["require", "exports"], function (require, exports) {
                 const u = 1 - rand();
                 return meanReturn + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand());
             });
-            results.push(yearsToTargetWithEvents(current, monthlySaving, returns, target, events, startYear) ??
-                Infinity);
+            results.push(yearsToTargetWithEvents(current, monthlySaving, returns, target, events, startYear, MAX_YEARS, withdrawalRate) ?? Infinity);
         }
         results.sort((a, b) => a - b);
         const at = (q) => {
