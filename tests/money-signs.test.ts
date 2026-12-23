@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  formatMoney,
   formatNumber,
   formatPercent,
   resetDisplayBase,
@@ -45,4 +46,8 @@ describe("amount fields accept grouped input", () => {
   ])("%s -> %s", (raw, expected) => {
     expect(parseAmount(raw)).toBe(expected);
   });
+});
+
+it("keeps the minus sign on a negative value that is not finite", () => {
+  expect(formatMoney(Number.NEGATIVE_INFINITY)).toContain("\u2212");
 });

@@ -173,6 +173,22 @@ describe("projectAccounts", () => {
     expect(f.warnings.map((w) => w.account)).toEqual(["A", "B"]);
   });
 
+  it("dates the shortfall by the first buffer breach, not a later zero crossing", () => {
+    const f = projectAccounts({
+      today: "2026-11-05",
+      accounts: [{ account: "A", name: "Bank A", provider: "hapoalim", balance: 1_000 }],
+      events: [
+        { date: "2026-11-06", account: "A", name: "rent", amount: -600, kind: "recurring" },
+        { date: "2026-11-07", account: "A", name: "card", amount: -500, kind: "card" },
+      ],
+      days: 3,
+      buffer: 500,
+    });
+    const a = f.accounts[0];
+    expect(a.points.map((p) => p.expected)).toEqual([1_000, 400, -100, -100]);
+    expect(a.shortfall).toEqual({ amount: 600, by: "2026-11-06" });
+  });
+
   it("marks a balance stale when it is more than three days old or never synced", () => {
     const f = projectAccounts({
       today: "2026-11-05",

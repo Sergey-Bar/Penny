@@ -116,12 +116,13 @@ export function listRules(workspaceId: number): Rule[] {
   const invalid = rules.filter((rule) =>
     ruleConditions(rule).some(
       (condition) =>
-        (condition.field === "merchant" || condition.field === "account") &&
-        (condition.op === "contains" ||
-          condition.op === "equals" ||
-          condition.op === "startsWith") &&
         typeof condition.value === "string" &&
-        normalizeMerchant(condition.value) === "",
+        (((condition.field === "merchant" || condition.field === "account") &&
+          (condition.op === "contains" ||
+            condition.op === "equals" ||
+            condition.op === "startsWith") &&
+          normalizeMerchant(condition.value) === "") ||
+          (condition.op === "regex" && condition.value.trim() === "")),
     ),
   );
   if (invalid.length > 0) {

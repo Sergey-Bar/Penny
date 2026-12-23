@@ -115,6 +115,25 @@ describe("month start day", () => {
   it("keeps day and week questions exact", () => {
     expect(askShifted("כמה הוצאתי היום")).toMatchObject({ from: "2026-11-06", to: "2026-11-06" });
   });
+
+  it("uses the calendar month and year for named periods in early January", () => {
+    const jan5 = new Date(2026, 0, 5);
+    const askJan = (q: string) => parseQuestion(q, jan5, cats, descs, 10).period;
+    expect(askJan("כמה הוצאתי בינואר")).toMatchObject({ from: "2026-01-10", to: "2026-02-09" });
+    expect(askJan("כמה הוצאתי שנה שעברה")).toMatchObject({
+      from: "2025-01-10",
+      to: "2026-01-09",
+    });
+    expect(askJan("כמה הוצאתי השנה")).toMatchObject({ from: "2026-01-01", to: "2026-01-05" });
+    expect(askJan("כמה הוצאתי החודש")).toMatchObject({ from: "2025-12-10", to: "2026-01-05" });
+  });
+
+  it("names November in the current calendar year when the budget month is still October", () => {
+    expect(askShifted("כמה הוצאתי בנובמבר")).toMatchObject({
+      from: "2026-11-10",
+      to: "2026-12-09",
+    });
+  });
 });
 
 describe("periodLabel", () => {

@@ -1,4 +1,5 @@
 // Spots likely life-stage changes from transactions. Hints only — Penny never decides, and hard events are never guessed.
+import { addMonths } from "./dates";
 import type { SuggestionTxn } from "./suggestions";
 import type { LifeEventType } from "./household";
 
@@ -19,10 +20,12 @@ export function detectStageChanges(
   knownEvents: LifeEventType[],
   today: string,
 ): StageHint[] {
-  const d = new Date(`${today}T00:00:00`);
-  d.setMonth(d.getMonth() - 6);
-  const since = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  const recent = txns.filter((t) => t.date.slice(0, 10) >= since);
+  const todayDay = today.slice(0, 10);
+  const since = addMonths(todayDay, -6);
+  const recent = txns.filter((t) => {
+    const day = t.date.slice(0, 10);
+    return day >= since && day <= todayDay;
+  });
   const out = recent.filter((t) => t.amount < 0);
   const inc = recent.filter((t) => t.amount > 0);
   const monthsOf = (re: RegExp) =>

@@ -5,16 +5,19 @@
  */
 
 // shortcut: regex XML extraction instead of DOMParser so it also runs in node tests; fine for sheet/sharedStrings XML.
+import { decodeNumericEntity } from "./import/entities";
+
 const decodeXml = (s: string) =>
-  s.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (_, e: string) =>
-    e[0] === "#"
-      ? String.fromCodePoint(
-          e[1] === "x" || e[1] === "X" ? Number.parseInt(e.slice(2), 16) : Number(e.slice(1)),
-        )
-      : ({ amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" } as Record<string, string>)[
-          e.toLowerCase()
-        ],
-  );
+  s.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (whole, e: string) => {
+    if (e[0] === "#") {
+      const code =
+        e[1] === "x" || e[1] === "X" ? Number.parseInt(e.slice(2), 16) : Number(e.slice(1));
+      return decodeNumericEntity(whole, code);
+    }
+    return ({ amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" } as Record<string, string>)[
+      e.toLowerCase()
+    ];
+  });
 
 /** 200MB uncompressed or a 100:1 ratio means a zip bomb, not a statement. */
 const MAX_UNCOMPRESSED = 200 * 1024 * 1024;

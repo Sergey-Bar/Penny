@@ -22,6 +22,18 @@ export function utcDay(d: Date): string {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+/** True only for a real calendar day in YYYY-MM-DD form, so 2026-02-30 is rejected. */
+export function isCalendarDate(value: unknown): value is string {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const instant = new Date(Date.UTC(year, month - 1, day));
+  return (
+    instant.getUTCFullYear() === year &&
+    instant.getUTCMonth() === month - 1 &&
+    instant.getUTCDate() === day
+  );
+}
+
 function parts(date: string): [number, number, number] {
   const [y, m, d] = date.slice(0, 10).split("-").map(Number);
   return [y, m, d];

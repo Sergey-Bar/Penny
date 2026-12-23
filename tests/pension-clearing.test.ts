@@ -49,6 +49,11 @@ describe("clearing house parser", () => {
     expect(report.summary).toMatchObject({ clearingHouse: true, year: 2026 });
   });
 
+  it("rejects non-object JSON rows instead of throwing", () => {
+    expect(parseClearingHouseJson([null])).toContain("every product");
+    expect(parseClearingHouseJson({ products: [null, "x"] })).toContain("every product");
+  });
+
   it("reads JSON with camelCase keys and maps every clearing kind", () => {
     const report = parseClearingHouseJson({
       member: "Dana",
@@ -118,6 +123,8 @@ describe("clearing house parser", () => {
 
   it("splits quoted CSV cells", () => {
     expect(splitCsvLine('a,"b,c","d""e",f')).toEqual(["a", "b,c", 'd"e', "f"]);
+    expect(splitCsvLine('2" pipe,30,next')).toEqual(['2" pipe', "30", "next"]);
+    expect(splitCsvLine('a,"b,c",d')).toEqual(["a", "b,c", "d"]);
   });
 });
 

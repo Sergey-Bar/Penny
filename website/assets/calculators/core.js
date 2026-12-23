@@ -16,6 +16,103 @@ define("src/lib/calculators/types", ["require", "exports"], function (require, e
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
 });
+// Shared by server and client: no server-only imports here.
+define("src/lib/dates", ["require", "exports"], function (require, exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    exports.toLocalISODate = toLocalISODate;
+    exports.utcDay = utcDay;
+    exports.isCalendarDate = isCalendarDate;
+    exports.dayNumber = dayNumber;
+    exports.daysBetween = daysBetween;
+    exports.addDays = addDays;
+    exports.monthDate = monthDate;
+    exports.addMonths = addMonths;
+    exports.monthKey = monthKey;
+    exports.israelToday = israelToday;
+    exports.israelDay = israelDay;
+    exports.israelNoon = israelNoon;
+    /**
+     * Format a Date as YYYY-MM-DD in *local* time.
+     * Using `toISOString().slice(0, 10)` rolls the date back to UTC midnight,
+     * which can shift it by a day in timezones east of UTC (e.g., Asia/Jerusalem).
+     */
+    function toLocalISODate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+    }
+    /** UTC calendar day of an instant. For dates built with Date.UTC; for "today" use israelToday(). */
+    function utcDay(d) {
+        const iso = d.toISOString();
+        return iso.slice(0, 10);
+    }
+    // Calendar arithmetic on YYYY-MM-DD strings, done in UTC so the host timezone never shifts a day.
+    const pad = (n) => String(n).padStart(2, "0");
+    /** True only for a real calendar day in YYYY-MM-DD form, so 2026-02-30 is rejected. */
+    function isCalendarDate(value) {
+        if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value))
+            return false;
+        const [year, month, day] = value.split("-").map(Number);
+        const instant = new Date(Date.UTC(year, month - 1, day));
+        return (instant.getUTCFullYear() === year &&
+            instant.getUTCMonth() === month - 1 &&
+            instant.getUTCDate() === day);
+    }
+    function parts(date) {
+        const [y, m, d] = date.slice(0, 10).split("-").map(Number);
+        return [y, m, d];
+    }
+    /** Day number since the epoch, for day differences. */
+    function dayNumber(date) {
+        const [y, m, d] = parts(date);
+        return Math.round(Date.UTC(y, m - 1, d) / 86_400_000);
+    }
+    function daysBetween(from, to) {
+        return dayNumber(to) - dayNumber(from);
+    }
+    function addDays(date, days) {
+        const [y, m, d] = parts(date);
+        return utcDay(new Date(Date.UTC(y, m - 1, d + days)));
+    }
+    /** Same day of month, clamped to the target month's length. */
+    function monthDate(year, month1, day) {
+        const last = new Date(Date.UTC(year, month1, 0)).getUTCDate();
+        return `${year}-${pad(month1)}-${pad(Math.min(day, last))}`;
+    }
+    function addMonths(date, months) {
+        const [y, m, d] = parts(date);
+        const idx = y * 12 + (m - 1) + months;
+        return monthDate(Math.floor(idx / 12), (idx % 12) + 1, d);
+    }
+    /** YYYY-MM of `date` shifted by whole months. */
+    function monthKey(date, shift = 0) {
+        const [y, m] = parts(date);
+        const idx = y * 12 + (m - 1) + shift;
+        return `${Math.floor(idx / 12)}-${pad((idx % 12) + 1)}`;
+    }
+    const israelFormat = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" });
+    /** Today's date in Israel, whatever time zone the host runs in. */
+    function israelToday(now = new Date()) {
+        return israelFormat.format(now);
+    }
+    /** Israeli calendar day of a date or instant. Scrapers send UTC instants (Israeli midnight reads as 21:00/22:00Z the day before); transactions are stored as the day this returns. */
+    function israelDay(value) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(value))
+            return value;
+        const d = new Date(value);
+        return Number.isNaN(d.getTime()) ? value.slice(0, 10) : israelFormat.format(d);
+    }
+    /**
+     * Israel's calendar day as a host-local Date at noon, for code that does local-calendar arithmetic
+     * (getMonth, toLocalISODate). `new Date()` there answers the host's day, which in Docker is UTC.
+     */
+    function israelNoon(now = new Date()) {
+        const [y, m, d] = israelToday(now).split("-").map(Number);
+        return new Date(y, m - 1, d, 12);
+    }
+});
 define("packages/core/src/il", ["require", "exports"], function (require, exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
@@ -241,7 +338,7 @@ define("src/lib/project-balance", ["require", "exports"], function (require, exp
         return b;
     }
 });
-define("src/lib/kids", ["require", "exports", "src/lib/il-defaults", "src/lib/project-balance"], function (require, exports, il_defaults_1, project_balance_1) {
+define("src/lib/kids", ["require", "exports", "src/lib/dates", "src/lib/il-defaults", "src/lib/project-balance"], function (require, exports, dates_1, il_defaults_1, project_balance_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.KID_TRACKS = exports.STATE_MONTHLY_PER_CHILD = void 0;
@@ -319,13 +416,11 @@ define("src/lib/kids", ["require", "exports", "src/lib/il-defaults", "src/lib/pr
         const n = Number(v);
         return Number.isFinite(n) && n >= 0 && n <= max ? n : 0;
     };
-    const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
     function parseOtherHomeCosts(raw) {
         return (Array.isArray(raw) ? raw : [])
             .filter((c) => !!c &&
             typeof c === "object" &&
-            typeof c.date === "string" &&
-            DATE_RE.test(c.date) &&
+            (0, dates_1.isCalendarDate)(c.date) &&
             Number.isFinite(Number(c.amount)) &&
             Number(c.amount) >= 0)
             .slice(0, 100)
@@ -360,6 +455,7 @@ define("src/lib/kids", ["require", "exports", "src/lib/il-defaults", "src/lib/pr
 define("packages/core/src/dates", ["require", "exports"], function (require, exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
+    exports.isISODate = isISODate;
     exports.toLocalISODate = toLocalISODate;
     exports.utcDay = utcDay;
     exports.dayNumber = dayNumber;
@@ -374,6 +470,14 @@ define("packages/core/src/dates", ["require", "exports"], function (require, exp
     exports.israelToday = israelToday;
     exports.israelDay = israelDay;
     exports.israelNoon = israelNoon;
+    /** True only for a real calendar day written YYYY-MM-DD. */
+    function isISODate(value) {
+        if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value))
+            return false;
+        const [year, month, day] = value.split("-").map(Number);
+        const date = new Date(Date.UTC(year, month - 1, day));
+        return (date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day);
+    }
     function toLocalISODate(date) {
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -438,7 +542,7 @@ define("packages/core/src/dates", ["require", "exports"], function (require, exp
         return new Date(year, month - 1, day, 12);
     }
 });
-define("packages/core/src/period", ["require", "exports", "packages/core/src/dates"], function (require, exports, dates_1) {
+define("packages/core/src/period", ["require", "exports", "packages/core/src/dates"], function (require, exports, dates_2) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.shiftBudgetMonthKey = shiftBudgetMonthKey;
@@ -456,8 +560,8 @@ define("packages/core/src/period", ["require", "exports", "packages/core/src/dat
         const day = clampDay(startDay);
         const [year, month] = key.split("-").map(Number);
         const nextIndex = year * 12 + month;
-        const next = (0, dates_1.monthDate)(Math.floor(nextIndex / 12), (nextIndex % 12) + 1, day);
-        return { key: `${year}-${pad(month)}`, from: (0, dates_1.monthDate)(year, month, day), to: (0, dates_1.addDays)(next, -1) };
+        const next = (0, dates_2.monthDate)(Math.floor(nextIndex / 12), (nextIndex % 12) + 1, day);
+        return { key: `${year}-${pad(month)}`, from: (0, dates_2.monthDate)(year, month, day), to: (0, dates_2.addDays)(next, -1) };
     }
     /** The period containing `today`, shifted back `offset` periods (0 = current). */
     function budgetMonthRange(startDay, today, offset = 0) {
@@ -471,93 +575,7 @@ define("packages/core/src/period", ["require", "exports", "packages/core/src/dat
         return budgetMonthByKey(day, key);
     }
 });
-// Shared by server and client: no server-only imports here.
-define("src/lib/dates", ["require", "exports"], function (require, exports) {
-    "use strict";
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.toLocalISODate = toLocalISODate;
-    exports.utcDay = utcDay;
-    exports.dayNumber = dayNumber;
-    exports.daysBetween = daysBetween;
-    exports.addDays = addDays;
-    exports.monthDate = monthDate;
-    exports.addMonths = addMonths;
-    exports.monthKey = monthKey;
-    exports.israelToday = israelToday;
-    exports.israelDay = israelDay;
-    exports.israelNoon = israelNoon;
-    /**
-     * Format a Date as YYYY-MM-DD in *local* time.
-     * Using `toISOString().slice(0, 10)` rolls the date back to UTC midnight,
-     * which can shift it by a day in timezones east of UTC (e.g., Asia/Jerusalem).
-     */
-    function toLocalISODate(d) {
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, "0");
-        const day = String(d.getDate()).padStart(2, "0");
-        return `${y}-${m}-${day}`;
-    }
-    /** UTC calendar day of an instant. For dates built with Date.UTC; for "today" use israelToday(). */
-    function utcDay(d) {
-        const iso = d.toISOString();
-        return iso.slice(0, 10);
-    }
-    // Calendar arithmetic on YYYY-MM-DD strings, done in UTC so the host timezone never shifts a day.
-    const pad = (n) => String(n).padStart(2, "0");
-    function parts(date) {
-        const [y, m, d] = date.slice(0, 10).split("-").map(Number);
-        return [y, m, d];
-    }
-    /** Day number since the epoch, for day differences. */
-    function dayNumber(date) {
-        const [y, m, d] = parts(date);
-        return Math.round(Date.UTC(y, m - 1, d) / 86_400_000);
-    }
-    function daysBetween(from, to) {
-        return dayNumber(to) - dayNumber(from);
-    }
-    function addDays(date, days) {
-        const [y, m, d] = parts(date);
-        return utcDay(new Date(Date.UTC(y, m - 1, d + days)));
-    }
-    /** Same day of month, clamped to the target month's length. */
-    function monthDate(year, month1, day) {
-        const last = new Date(Date.UTC(year, month1, 0)).getUTCDate();
-        return `${year}-${pad(month1)}-${pad(Math.min(day, last))}`;
-    }
-    function addMonths(date, months) {
-        const [y, m, d] = parts(date);
-        const idx = y * 12 + (m - 1) + months;
-        return monthDate(Math.floor(idx / 12), (idx % 12) + 1, d);
-    }
-    /** YYYY-MM of `date` shifted by whole months. */
-    function monthKey(date, shift = 0) {
-        const [y, m] = parts(date);
-        const idx = y * 12 + (m - 1) + shift;
-        return `${Math.floor(idx / 12)}-${pad((idx % 12) + 1)}`;
-    }
-    const israelFormat = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" });
-    /** Today's date in Israel, whatever time zone the host runs in. */
-    function israelToday(now = new Date()) {
-        return israelFormat.format(now);
-    }
-    /** Israeli calendar day of a date or instant. Scrapers send UTC instants (Israeli midnight reads as 21:00/22:00Z the day before); transactions are stored as the day this returns. */
-    function israelDay(value) {
-        if (/^\d{4}-\d{2}-\d{2}$/.test(value))
-            return value;
-        const d = new Date(value);
-        return Number.isNaN(d.getTime()) ? value.slice(0, 10) : israelFormat.format(d);
-    }
-    /**
-     * Israel's calendar day as a host-local Date at noon, for code that does local-calendar arithmetic
-     * (getMonth, toLocalISODate). `new Date()` there answers the host's day, which in Docker is UTC.
-     */
-    function israelNoon(now = new Date()) {
-        const [y, m, d] = israelToday(now).split("-").map(Number);
-        return new Date(y, m - 1, d, 12);
-    }
-});
-define("src/lib/balance-forecast", ["require", "exports", "src/lib/dates"], function (require, exports, dates_2) {
+define("src/lib/balance-forecast", ["require", "exports", "src/lib/dates"], function (require, exports, dates_3) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.addDays = void 0;
@@ -571,7 +589,7 @@ define("src/lib/balance-forecast", ["require", "exports", "src/lib/dates"], func
     exports.sizeTier = sizeTier;
     // Client-safe date math on YYYY-MM-DD strings, in UTC so the host timezone never shifts a day.
     const pad = (n) => String(n).padStart(2, "0");
-    const ymd = (y, m0, d) => (0, dates_2.utcDay)(new Date(Date.UTC(y, m0, d)));
+    const ymd = (y, m0, d) => (0, dates_3.utcDay)(new Date(Date.UTC(y, m0, d)));
     const parts = (date) => date.split("-").map(Number);
     const addDays = (date, days) => {
         const [y, m, d] = parts(date);
@@ -742,7 +760,7 @@ define("src/lib/balance-forecast", ["require", "exports", "src/lib/dates"], func
                 dailyRate: round2(rate),
                 shortfall: {
                     amount: round2(Math.max(0, buffer - Math.min(lowest.expected, acc.balance))),
-                    by: belowZero ?? belowBuffer,
+                    by: belowBuffer ?? belowZero,
                 },
             };
         });
@@ -890,10 +908,10 @@ define("src/lib/finance-period", ["require", "exports", "packages/core/src/perio
             const schedule = input.schedule ??
                 normalizeBudgetSchedule({ kind: "monthly", anchorDay: input.monthStartDay ?? 1, weekStart: 0 }, input.monthStartDay ?? 1);
             if (schedule.kind === "monthly") {
-                const range = budgetPeriodRange(schedule.anchorDay, from ?? nowIso);
+                const range = budgetPeriodRange(schedule.anchorDay, from ?? to ?? nowIso);
                 return { ...range, basis, label: monthName(range.from) };
             }
-            const period = budgetSchedulePeriod(schedule, from ? from.slice(0, 10) : nowIso, 0);
+            const period = budgetSchedulePeriod(schedule, from ?? to ?? nowIso, 0);
             return {
                 key: period.key,
                 from: period.from,
@@ -1043,21 +1061,45 @@ define("src/lib/finance-period", ["require", "exports", "packages/core/src/perio
             const prefix = schedule.kind === "weekly" ? "W:" : "B:";
             return { key: `${prefix}${weekKey(aligned)}`, from: aligned, to: end };
         }
-        // Semi-monthly: A is anchorDay..anchorDay+13, B is anchorDay+14..end of month.
-        const [y, m, d] = today.split("-").map(Number);
-        const split = schedule.anchorDay + 14;
-        const half = d < split ? 0 : 1;
-        const index = (y * 12 + (m - 1)) * 2 + half + offset;
+        // Semi-monthly: A starts on anchorDay and runs 14 days; B runs from day 15 of that cycle to
+        // the day before the next anchorDay. A can spill into the next calendar month when anchorDay
+        // is late, so classify by date against the neighbouring anchors instead of by day-of-month.
+        const [y, m] = today.split("-").map(Number);
+        const anchorStart = (0, balance_forecast_1.monthDay)(y, m - 1, schedule.anchorDay);
+        const prevStart = (0, balance_forecast_1.monthDay)(y, m - 2, schedule.anchorDay);
+        const prev = new Date(Date.UTC(y, m - 2, 1));
+        const prevYear = prev.getUTCFullYear();
+        const prevMonth0 = prev.getUTCMonth();
+        let baseYear;
+        let baseMonth0;
+        let part;
+        if (today >= anchorStart) {
+            baseYear = y;
+            baseMonth0 = m - 1;
+            part = today < (0, balance_forecast_1.addDays)(anchorStart, 14) ? 0 : 1;
+        }
+        else if (today < (0, balance_forecast_1.addDays)(prevStart, 14)) {
+            baseYear = prevYear;
+            baseMonth0 = prevMonth0;
+            part = 0;
+        }
+        else {
+            baseYear = prevYear;
+            baseMonth0 = prevMonth0;
+            part = 1;
+        }
+        const index = (baseYear * 12 + baseMonth0) * 2 + part + offset;
         const monthIndex = Math.floor(index / 2);
         const year = Math.floor(monthIndex / 12);
         const month0 = ((monthIndex % 12) + 12) % 12;
-        const part = ((index % 2) + 2) % 2;
-        const from = part === 0 ? (0, balance_forecast_1.monthDay)(year, month0, schedule.anchorDay) : (0, balance_forecast_1.monthDay)(year, month0, split);
-        const to = part === 0
-            ? (0, balance_forecast_1.addDays)((0, balance_forecast_1.monthDay)(year, month0, split), -1)
+        const periodPart = ((index % 2) + 2) % 2;
+        const anchor = (0, balance_forecast_1.monthDay)(year, month0, schedule.anchorDay);
+        const from = periodPart === 0 ? anchor : (0, balance_forecast_1.addDays)(anchor, 14);
+        const to = periodPart === 0
+            ? (0, balance_forecast_1.addDays)(from, 13)
             : (0, balance_forecast_1.addDays)((0, balance_forecast_1.monthDay)(year, month0 + 1, schedule.anchorDay), -1);
         return {
-            key: `S:${year}-${String(month0 + 1).padStart(2, "0")}-${part === 0 ? "A" : "B"}`,
+            key: `S:${year}-${String(month0 + 1).padStart(2, "0")}-${periodPart === 0 ? "A" : "B"}`,
             from,
             to,
         };
@@ -1407,7 +1449,7 @@ define("src/lib/pet-skins", ["require", "exports"], function (require, exports) 
     };
 });
 /** Pocket Pal: a small household pet whose mood comes from the finances. Pure. */
-define("src/lib/pet", ["require", "exports", "src/lib/category-colors", "src/lib/pet-skins"], function (require, exports, category_colors_2, pet_skins_1) {
+define("src/lib/pet", ["require", "exports", "src/lib/category-colors", "src/lib/finance-period", "src/lib/pet-skins"], function (require, exports, category_colors_2, finance_period_1, pet_skins_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.PET_ACTION = exports.PET_COLORS = exports.PET_SKINS = exports.PET_SIZES = exports.petToday = exports.petNeedsCare = exports.petTodo = exports.petKey = void 0;
@@ -1541,7 +1583,7 @@ define("src/lib/pet", ["require", "exports", "src/lib/category-colors", "src/lib
                 ? Math.min(100, Math.max(0, Math.round(r.roundness)))
                 : null,
             snooze: Object.fromEntries(Object.entries(r.snooze && typeof r.snooze === "object" ? r.snooze : {})
-                .filter(([k, v]) => /^[a-z]+:[a-zA-Z]+$/.test(k) && typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v))
+                .filter(([k, v]) => /^[a-z]+:[a-zA-Z]+$/.test(k) && (0, finance_period_1.isISODate)(v))
                 .slice(0, 20)),
         };
     }
@@ -1553,7 +1595,7 @@ define("src/lib/pet", ["require", "exports", "src/lib/category-colors", "src/lib
         caring: "inspect",
     };
 });
-define("src/lib/plan", ["require", "exports", "src/lib/kids", "src/lib/finance-period", "src/lib/pet", "src/lib/project-balance"], function (require, exports, kids_1, finance_period_1, pet_1, project_balance_2) {
+define("src/lib/plan", ["require", "exports", "src/lib/kids", "src/lib/finance-period", "src/lib/pet", "src/lib/project-balance"], function (require, exports, kids_1, finance_period_2, pet_1, project_balance_2) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.DEFAULT_PLAN = exports.EMPTY_PROFILE = exports.HOME_STYLES = exports.CLASS_OF = exports.ALLOCATION_CLASSES = exports.GOAL_COLORS = exports.BENCHMARK_FEES = exports.projectBalance = void 0;
@@ -1675,7 +1717,7 @@ define("src/lib/plan", ["require", "exports", "src/lib/kids", "src/lib/finance-p
     const pick = (list, v) => list.includes(v) ? v : null;
     exports.DEFAULT_PLAN = {
         monthStartDay: 1,
-        budgetSchedule: (0, finance_period_1.normalizeBudgetSchedule)(undefined, 1),
+        budgetSchedule: (0, finance_period_2.normalizeBudgetSchedule)(undefined, 1),
         birthYear: null,
         retirementAge: 67,
         emergencyMonths: 6,
@@ -1709,7 +1751,7 @@ define("src/lib/plan", ["require", "exports", "src/lib/kids", "src/lib/finance-p
         const monthStartDay = int(r.monthStartDay, 1, 28, exports.DEFAULT_PLAN.monthStartDay);
         return {
             monthStartDay,
-            budgetSchedule: (0, finance_period_1.normalizeBudgetSchedule)(r.budgetSchedule, monthStartDay),
+            budgetSchedule: (0, finance_period_2.normalizeBudgetSchedule)(r.budgetSchedule, monthStartDay),
             birthYear: r.birthYear == null || r.birthYear === "" ? null : int(r.birthYear, 1920, 2015, 0) || null,
             retirementAge: int(r.retirementAge, 40, 80, exports.DEFAULT_PLAN.retirementAge),
             emergencyMonths: int(r.emergencyMonths, 1, 24, exports.DEFAULT_PLAN.emergencyMonths),
@@ -1998,12 +2040,14 @@ define("src/lib/calculators", ["require", "exports", "src/lib/tools"], function 
         const r = Math.pow(1 + annualReturn, 1 / 12) - 1;
         const yearly = [];
         let balance = initial;
-        for (let m = 1; m <= Math.round(years * 12); m++) {
+        // 100-year cap: a typed 1e9 years would otherwise loop billions of times and freeze the page.
+        const months = Number.isFinite(years) ? Math.min(1200, Math.max(0, Math.round(years * 12))) : 0;
+        for (let m = 1; m <= months; m++) {
             balance = balance * (1 + r) + monthly;
             if (m % 12 === 0)
                 yearly.push({ year: m / 12, deposited: initial + monthly * m, balance });
         }
-        const deposited = initial + monthly * Math.round(years * 12);
+        const deposited = initial + monthly * months;
         return { balance, deposited, earned: balance - deposited, yearly };
     }
     /**
@@ -2129,8 +2173,7 @@ define("src/lib/net-salary", ["require", "exports", "src/lib/il-defaults"], func
         };
     }
 });
-// Household profile and life events — stored as one JSON workspace setting.
-define("packages/core/src/household", ["require", "exports"], function (require, exports) {
+define("packages/core/src/household", ["require", "exports", "packages/core/src/dates"], function (require, exports, dates_4) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.EMPTY_HOUSEHOLD = exports.HARD_EVENTS = exports.LIFE_EVENTS = exports.HOUSEHOLD_STRUCTURES = exports.RELATIONSHIP_STATUSES = exports.MONEY_STYLES = exports.INCOME_SHAPES = exports.MEMBER_ROLES = void 0;
@@ -2206,7 +2249,6 @@ define("packages/core/src/household", ["require", "exports"], function (require,
         welcomeDismissed: false,
         events: [],
     };
-    const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
     const MAX_ITEMS = 100;
     function str(v, max = 80) {
         if (typeof v !== "string" || v.trim() === "" || v.length > max)
@@ -2229,7 +2271,7 @@ define("packages/core/src/household", ["require", "exports"], function (require,
         return v.map((x) => map((x ?? {})));
     }
     function date(v) {
-        if (typeof v !== "string" || !DATE_RE.test(v))
+        if (!(0, dates_4.isISODate)(v))
             throw new Error("invalid date");
         return v;
     }
@@ -2704,7 +2746,7 @@ define("src/lib/calculators/savings", ["require", "exports", "src/lib/calculator
             },
         ],
         labels: {
-            saved: { he: "ההפרש מול עמלות שוק", en: "Difference from benchmark fees" },
+            saved: { he: "עלות דמי הניהול", en: "Fee cost" },
             withFees: { he: "עם העמלות שלך", en: "With your fees" },
             noFees: { he: "בלי עמלות", en: "Without fees" },
             benchmark: { he: "פער מול עמלות שוק", en: "Gap from benchmark" },

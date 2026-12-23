@@ -9,18 +9,14 @@ import React, {
 } from "react";
 import { AppState, Platform, type AppStateStatus } from "react-native";
 import type { CompanionSnapshot } from "@penny/contracts";
-import {
-  ApiFailure,
-  fetchSnapshot,
-  pairWithCore,
-  refreshWithCore,
-} from "./api/client";
+import { ApiFailure, fetchSnapshot, pairWithCore, refreshWithCore } from "./api/client";
 import { DEMO_SNAPSHOT } from "./demo";
 import { DEFAULT_LOCALE, type Locale } from "./i18n";
 import { authenticateLocally, canAuthenticateLocally } from "./security/app-lock";
 import { base64urlDecode } from "./security/encoding";
 import {
   clearAccessTokenInMemory,
+  createNonce,
   generateDeviceKeyPair,
   getAccessTokenInMemory,
   setAccessTokenInMemory,
@@ -85,13 +81,7 @@ export function useSession(): SessionContextValue {
 
 const CLOCK = {
   now: () => Date.now(),
-  nonce: () => {
-    const bytes = new Uint8Array(18);
-    for (let index = 0; index < bytes.length; index += 1) {
-      bytes[index] = Math.floor(Math.random() * 256);
-    }
-    return base64urlEncodeBytes(bytes);
-  },
+  nonce: () => createNonce(),
 };
 
 function base64urlEncodeBytes(bytes: Uint8Array): string {
@@ -338,7 +328,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
             const next =
               current.phase === "ready" && current.failure === null
                 ? 10_000
-                : current.nextDelayMs ?? 10_000;
+                : (current.nextDelayMs ?? 10_000);
             schedule(next);
             return current;
           });
@@ -356,9 +346,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     const result = await authenticateLocally("Déverrouiller Penny");
     if (result.unlocked) {
       setLocked(false);
-      setSnapshotState((state) =>
-        snapshotReducer(state, { type: "foreground", at: Date.now() }),
-      );
+      setSnapshotState((state) => snapshotReducer(state, { type: "foreground", at: Date.now() }));
     }
   }, []);
 

@@ -77,6 +77,7 @@ describe("payslip decoder", () => {
     expect(explained.explanation).toContain("Income tax");
     expect(explained.source).toMatch(/^https:\/\//);
     expect(explained.year).toBe(2026);
+    expect(explainLine(line("tax", "tax", -3_000)).explanationHe).toContain("מס הכנסה");
   });
 
   it("flags a significant month-to-month change", () => {
@@ -150,6 +151,25 @@ describe("equity grants", () => {
     const optionPosition = grantPosition(option, "2026-06-15");
     expect(optionPosition.exerciseCost).toBe(6_800);
     expect(optionPosition.intrinsicValue).toBe(1_700);
+  });
+
+  it("applies the FX rate to both sides of an option and an ESPP purchase", () => {
+    const option: EquityGrant = {
+      ...grant,
+      kind: "option",
+      strike: 40,
+    };
+    const optionPosition = grantPosition(option, "2026-06-15", 3.5);
+    expect(optionPosition.value).toBe(29_750);
+    expect(optionPosition.exerciseCost).toBe(23_800);
+    expect(optionPosition.intrinsicValue).toBe(5_950);
+    expect(optionPosition.totalValue).toBe(5_950);
+    expect(esppValue({ units: 100, marketPrice: 50, discountPct: 15, fxRate: 3.5 })).toEqual({
+      purchasePrice: 42.5,
+      cost: 14_875,
+      value: 17_500,
+      discountValue: 2_625,
+    });
   });
 
   it("prices an ESPP purchase with its discount", () => {

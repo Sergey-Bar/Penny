@@ -1,8 +1,14 @@
 import { ASSET_TYPES, LIABILITY_TYPES, type AssetInput } from "./types";
 import { assertCanonicalAmount } from "./money-contract";
+import { isISODate } from "./finance-period";
 
 const TYPES: readonly string[] = [...ASSET_TYPES, ...LIABILITY_TYPES];
-const num = (v: unknown) => (v === null || v === undefined || v === "" ? null : Number(v));
+const num = (v: unknown) => {
+  if (v === null || v === undefined) return null;
+  if (typeof v === "number") return v;
+  if (typeof v !== "string" || v.trim() === "") return v === "" ? null : NaN;
+  return Number(v);
+};
 
 /** Validate an asset from a request body or CSV row. Returns the clean input, or an error message. */
 export function parseAssetInput(raw: unknown): AssetInput | string {
@@ -21,7 +27,7 @@ export function parseAssetInput(raw: unknown): AssetInput | string {
   const costBasis = num(r.costBasis);
   const costFx = currency === "ILS" ? null : num(r.costFx);
   const rawExpiry = typeof r.expiresOn === "string" ? r.expiresOn.trim() : "";
-  if (rawExpiry && !/^\d{4}-\d{2}-\d{2}$/.test(rawExpiry)) {
+  if (rawExpiry && !isISODate(rawExpiry)) {
     return `expiresOn must be YYYY-MM-DD for ${name}`;
   }
   const expiresOn = rawExpiry || null;

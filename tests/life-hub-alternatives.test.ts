@@ -64,7 +64,16 @@ describe("service, career and couple", () => {
       amount: 3_200,
     });
     expect(serviceGrantStatus(grant, "2027-06-01")).toMatchObject({ eligible: false });
+    expect(serviceGrantStatus(grant, "2027-03-01")).toMatchObject({ eligible: true });
+    expect(serviceGrantStatus(grant, "2027-03-02")).toMatchObject({ eligible: false });
+    expect(serviceGrantStatus(grant, "2026-02-28")).toMatchObject({ eligible: false });
     expect(serviceGrantStatus({ ...grant, claimed: true }, "2026-12-08").eligible).toBe(false);
+  });
+
+  it("uses the calendar day, not the whole month, for the 12-month deadline", () => {
+    const grant = { releaseDate: "2026-01-15", serviceMonths: 12, monthlyGrant: 100 };
+    expect(serviceGrantStatus(grant, "2027-01-15").eligible).toBe(true);
+    expect(serviceGrantStatus(grant, "2027-01-20").eligible).toBe(false);
   });
 
   it("prices a wedding and a birth leave, with checklists", () => {

@@ -58,9 +58,12 @@ export function samePeriodLastYear(r: PeriodRange): PeriodRange {
 
 /** Cut a comparison period to the same number of days already elapsed in the current one, so a part-done period is compared fairly. */
 export function sameElapsed(base: PeriodRange, current: PeriodRange, today: Date): PeriodRange {
-  const start = new Date(`${current.from}T00:00:00`);
-  const elapsedDays = Math.floor((today.getTime() - start.getTime()) / 86_400_000);
-  const end = new Date(`${base.from}T00:00:00`);
+  // Compare calendar days, not elapsed milliseconds: a DST switch between the two local midnights
+  // would otherwise make the difference 23 hours and lose a day.
+  const dayNumber = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / 86_400_000;
+  const todayIso = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+  const elapsedDays = Math.floor(dayNumber(todayIso) - dayNumber(current.from));
+  const end = new Date(`${base.from}T12:00:00`);
   end.setDate(end.getDate() + elapsedDays);
   const to = `${end.getFullYear()}-${pad(end.getMonth() + 1)}-${pad(end.getDate())}`;
   return to < base.to ? { ...base, to } : base;

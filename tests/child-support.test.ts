@@ -36,6 +36,35 @@ describe("child support", () => {
     });
   });
 
+  it("indexes after full years from the start month, not at the calendar year change", () => {
+    const schedule = supportSchedule({
+      baseMonthly: 1000,
+      annualIndexPct: 10,
+      startDate: "2025-07-01",
+      throughDate: "2026-06-30",
+      payments: [],
+    });
+    expect(schedule).toEqual({
+      months: 12,
+      currentMonthly: 1000,
+      expected: 12000,
+      paid: 0,
+      arrears: 12000,
+    });
+    const afterYear = supportSchedule({
+      baseMonthly: 1000,
+      annualIndexPct: 10,
+      startDate: "2025-07-01",
+      throughDate: "2026-07-31",
+      payments: [],
+    });
+    expect(afterYear).toMatchObject({
+      months: 13,
+      currentMonthly: 1100,
+      expected: 13100,
+    });
+  });
+
   it("stores an arrangement and its payments, and computes the schedule", () => {
     const arrangement = support.createChildSupport(ws, {
       payer: "Dana",

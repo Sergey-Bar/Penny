@@ -131,6 +131,7 @@ export async function listRules(client: SqlClient, workspaceId: string): Promise
           typeof condition.value === "string"
         )
           return normalizeMerchant(condition.value) !== "";
+        if (condition.op === "regex") return String(condition.value ?? "").trim() !== "";
         return true;
       }),
     );

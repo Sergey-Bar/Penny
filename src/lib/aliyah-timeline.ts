@@ -3,7 +3,7 @@
  * Every window has a year and an official source; the amounts are not modelled here.
  */
 import { IL } from "./il-defaults";
-import { addDays, utcDay } from "./dates";
+import { addDays, isCalendarDate, utcDay } from "./dates";
 
 interface AliyahLabel {
   he: string;
@@ -37,12 +37,11 @@ export interface AliyahTimelineItem extends AliyahWindow {
   lastDay: string;
 }
 
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const CHECKED_ON = "2026-12-06";
 
 /** Adds calendar months, keeping the day when possible and clamping to the month end. */
 export function addMonths(date: string, months: number): string {
-  if (!DATE_RE.test(date)) throw new Error("invalid date");
+  if (!isCalendarDate(date)) throw new Error("invalid date");
   const [y, m, d] = date.split("-").map(Number);
   const target = new Date(Date.UTC(y, m - 1 + months, 1));
   const lastDay = new Date(
@@ -96,7 +95,7 @@ function offset(date: string, value: string): string {
 
 /** Credit-point windows from the dated `aliyahByYear` table, plus the absorption-rights catalog. */
 export function aliyahWindows(aliyahDate: string, year = IL.year): AliyahWindow[] {
-  if (!DATE_RE.test(aliyahDate)) throw new Error("invalid date");
+  if (!isCalendarDate(aliyahDate)) throw new Error("invalid date");
   const windows: AliyahWindow[] = IL.creditPointRules.aliyahByYear.map((points, index) => ({
     id: `creditYear${index + 1}`,
     kind: "creditPoints" as const,
@@ -124,7 +123,7 @@ export function aliyahWindows(aliyahDate: string, year = IL.year): AliyahWindow[
 
 /** The timeline as of `today`, with each window's status and the last day it is open. */
 export function aliyahTimeline(aliyahDate: string, today: string): AliyahTimelineItem[] {
-  if (!DATE_RE.test(aliyahDate) || !DATE_RE.test(today)) throw new Error("invalid date");
+  if (!isCalendarDate(aliyahDate) || !isCalendarDate(today)) throw new Error("invalid date");
   const months = monthsBetween(aliyahDate, today);
   return aliyahWindows(aliyahDate).map((window) => {
     const status: AliyahStatus =

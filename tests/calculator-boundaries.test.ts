@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { inflation, leaseVsBuy, loan, savingsGoal, split503020 } from "@/lib/calculators";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { growth, inflation, leaseVsBuy, loan, savingsGoal, split503020 } from "@/lib/calculators";
 import { projectBalance, debtPayoff } from "@/lib/plan";
 import { brokerOutcome, gemelVsBroker } from "@/lib/tools";
 
@@ -10,6 +12,8 @@ describe("calculator boundaries", () => {
   it("huge year counts finish fast instead of freezing the page", () => {
     const t = performance.now();
     projectBalance(1000, 100, 1e15, 0.05, 0, 0);
+    expect(growth(1000, 100, 1e15, 0.05)).toEqual(growth(1000, 100, 100, 0.05));
+    expect(growth(1000, 100, 1e9, 0.05).yearly.length).toBe(100);
     gemelVsBroker({
       initial: 1000,
       monthly: 100,
@@ -27,6 +31,35 @@ describe("calculator boundaries", () => {
       1e9,
       0.05,
     );
+    expect(performance.now() - t).toBeLessThan(500);
+  });
+
+  it("site-only formulas cap typed years before looping", async () => {
+    const siteCore = (await import(
+      pathToFileURL(path.join(process.cwd(), "website", "assets", "calc-core.js")).href
+    )) as {
+      growth: (
+        initial: number,
+        monthly: number,
+        years: number,
+        annualPct: number,
+      ) => { balance: number };
+      compute: (
+        id: string,
+        inputs: Record<string, number>,
+        locale?: string,
+      ) => { primary: string; rows: Record<string, number> };
+    };
+    const t = performance.now();
+    expect(siteCore.growth(1000, 100, 1e12, 5).balance).toBe(
+      siteCore.growth(1000, 100, 100, 5).balance,
+    );
+    const fees = siteCore.compute(
+      "fees",
+      { balance: 1000, monthly: 100, years: 1e12, ret: 5, feeDeposit: 1, feeBalance: 0.3 },
+      "en",
+    );
+    expect(Number.isFinite(fees.rows.cost)).toBe(true);
     expect(performance.now() - t).toBeLessThan(500);
   });
 

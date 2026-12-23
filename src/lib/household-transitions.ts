@@ -248,7 +248,10 @@ export function managedPeriodReport(input: {
       ) * 100,
     ) / 100;
   const closingBalance = Math.round((input.openingBalance + income - expenses) * 100) / 100;
-  const escape = (value: string) => `"${value.replace(/"/g, '""')}"`;
+  const escape = (value: string) => {
+    const guarded = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+    return `"${guarded.replace(/"/g, '""')}"`;
+  };
   const csv = [
     "date,description,amount",
     ...entries.map((entry) => [entry.date, escape(entry.description), entry.amount].join(",")),

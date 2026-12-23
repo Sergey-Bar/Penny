@@ -340,8 +340,11 @@ export function validateRuleCondition(condition: RuleCondition): string | null {
     condition.value === null ||
     (typeof condition.value === "string" && condition.value.trim() === "") ||
     (Array.isArray(condition.value) && condition.value.length === 0)
-  )
+  ) {
+    if (condition.field === "amount") return "Amount must be a non-negative number";
+    if (condition.op === "regex") return "Regex pattern must not be empty";
     return "Rule value must contain a merchant name";
+  }
   if (condition.field === "amount") {
     if (condition.op === "in") {
       const items = listFrom(condition.value);
@@ -371,7 +374,10 @@ export function validateRuleCondition(condition: RuleCondition): string | null {
     if (typeof condition.value !== "string" || !isSafeRegex(condition.value))
       return "Unsafe or invalid regex pattern";
   }
-  if (condition.field === "merchant" && typeof condition.value === "string") {
+  if (
+    (condition.field === "merchant" || condition.field === "account") &&
+    typeof condition.value === "string"
+  ) {
     if (
       (condition.op === "contains" || condition.op === "equals" || condition.op === "startsWith") &&
       normalizeMerchant(condition.value) === ""

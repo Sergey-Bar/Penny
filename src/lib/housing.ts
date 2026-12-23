@@ -166,7 +166,7 @@ export function closingCosts(input: ClosingCostInput): ClosingCosts {
   return {
     ...costs,
     total,
-    overheadRate: price > 0 ? round2((total / price) * 100) / 100 : 0,
+    overheadRate: price > 0 ? round2((total / price) * 100) : 0,
   };
 }
 

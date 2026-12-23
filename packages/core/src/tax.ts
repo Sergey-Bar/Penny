@@ -358,9 +358,15 @@ export function taxCenter(input: TaxCenterInput): TaxCenterResult {
   const otherIncome = input.otherAnnualIncome ?? salaryGross + selfGross + rentGross;
   const substantial =
     input.substantialShareholder === true || input.capitalGains?.substantialShareholder === true;
-  const capitalTax =
-    capitalGains(capital, otherIncome, { substantialShareholder: substantial }).totalTax +
-    dividends(dividendAmount, otherIncome, { substantialShareholder: substantial }).totalTax;
+  const capitalRate = substantial ? pack.substantialShareholderRate : pack.capitalGainsRate;
+  const capitalIncome = capital + dividendAmount;
+  const baseCapitalTax = round2(capital * capitalRate) + round2(dividendAmount * capitalRate);
+  const surtaxBase = Math.max(
+    0,
+    Math.min(capitalIncome, otherIncome + capitalIncome - pack.surtaxThresholdAnnual),
+  );
+  const surtax = round2(surtaxBase * pack.surtaxRate);
+  const capitalTax = round2(baseCapitalTax + surtax);
 
   const incomeTax = (salary?.incomeTax ?? 0) * salaryMonths + (self?.incomeTax ?? 0) * selfMonths;
   const nationalInsurance =

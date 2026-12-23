@@ -294,7 +294,7 @@ export function projectAccounts(input: {
       dailyRate: round2(rate),
       shortfall: {
         amount: round2(Math.max(0, buffer - Math.min(lowest.expected, acc.balance))),
-        by: belowZero ?? belowBuffer,
+        by: belowBuffer ?? belowZero,
       },
     };
   });

@@ -3,7 +3,7 @@
  * concentration of employer stock in the portfolio. Estimates only; no trading and no advice.
  */
 
-import { addMonths as addCalendarMonths } from "./dates";
+import { addMonths as addCalendarMonths, isCalendarDate } from "./dates";
 
 type GrantKind = "rsu" | "option" | "espp";
 
@@ -84,12 +84,15 @@ export function grantPosition(grant: EquityGrant, asOf: string, fxRate = 1): Gra
   const vestedUnits = vested.length ? vested[vested.length - 1].cumulative : 0;
   const next = schedule.find((event) => event.date > asOf) ?? null;
   const price = grant.price ?? null;
-  const value = price == null ? null : round2(vestedUnits * price * fxRate);
+  const fx = Number.isFinite(fxRate) && fxRate > 0 ? fxRate : 1;
+  const value = price == null ? null : round2(vestedUnits * price * fx);
   const exerciseCost =
-    grant.kind === "option" && grant.strike != null ? round2(vestedUnits * grant.strike) : null;
+    grant.kind === "option" && grant.strike != null
+      ? round2(vestedUnits * grant.strike * fx)
+      : null;
   const intrinsicValue =
     grant.kind === "option" && price != null && grant.strike != null
-      ? round2(Math.max(0, vestedUnits * (price - grant.strike) * fxRate))
+      ? round2(Math.max(0, vestedUnits * (price - grant.strike) * fx))
       : null;
   return {
     vestedUnits: round4(vestedUnits),
@@ -112,9 +115,11 @@ export function esppValue(input: {
 }) {
   const price = Math.max(0, input.marketPrice);
   const discount = Math.min(100, Math.max(0, input.discountPct)) / 100;
+  const fx =
+    Number.isFinite(input.fxRate) && (input.fxRate as number) > 0 ? (input.fxRate as number) : 1;
   const purchasePrice = round2(price * (1 - discount));
-  const cost = round2(input.units * purchasePrice);
-  const value = round2(input.units * price * (input.fxRate ?? 1));
+  const cost = round2(input.units * purchasePrice * fx);
+  const value = round2(input.units * price * fx);
   return {
     purchasePrice,
     cost,
@@ -144,8 +149,7 @@ export function parseEquityGrant(raw: unknown): Omit<EquityGrant, "id"> | string
     return "kind must be rsu, option or espp";
   const company = text(body.company, 120);
   if (!company) return "company is required";
-  if (typeof body.grantDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(body.grantDate))
-    return "grantDate must be YYYY-MM-DD";
+  if (!isCalendarDate(body.grantDate)) return "grantDate must be YYYY-MM-DD";
   const totalUnits = number(body.totalUnits);
   const vestingMonths = number(body.vestingMonths);
   if (!Number.isFinite(totalUnits) || (totalUnits as number) <= 0)

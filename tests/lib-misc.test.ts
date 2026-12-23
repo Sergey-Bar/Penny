@@ -84,6 +84,11 @@ describe("insurance input", () => {
       "start",
     );
     expect(insuranceInput.parsePolicyInput({ ...valid, endDate: "bad" })).toContain("end");
+    expect(insuranceInput.parsePolicyInput({ ...valid, startDate: "2026-02-30" })).toContain(
+      "start",
+    );
+    expect(insuranceInput.parsePolicyInput({ ...valid, endDate: "2026-04-31" })).toContain("end");
+    expect(insuranceInput.parsePolicyInput({ ...valid, id: true })).toBe("invalid id");
     expect(
       insuranceInput.parsePolicyInput({ ...valid, startDate: "2026-02-01", endDate: "2026-01-01" }),
     ).toContain("before");

@@ -124,15 +124,19 @@ export function estimate161d(input: Form161dInput): Form161dEstimate {
   const conversionReduction = round2(nonNegative(input.pastExemptConversion));
   const remainingBasket = round2(Math.max(0, basket - severanceReduction - conversionReduction));
   const monthlyFromBasket = round2(remainingBasket / parameters.capitalMultiplier);
-  const monthlyExemption = round2(Math.min(parameters.maxMonthlyExemption, monthlyFromBasket));
   const monthlyPension = nonNegative(input.monthlyPension);
+  const qualifyingMonthly = Math.min(monthlyPension, parameters.qualifyingPensionCeiling);
+  const monthlyExemption = round2(
+    Math.min(
+      parameters.maxMonthlyExemption,
+      monthlyFromBasket,
+      qualifyingMonthly * parameters.exemptionRate,
+    ),
+  );
   const monthlyTaxable = round2(Math.max(0, monthlyPension - monthlyExemption));
   const effectiveRate =
-    parameters.qualifyingPensionCeiling > 0
-      ? Math.min(
-          parameters.exemptionRate,
-          monthlyExemption / Math.min(monthlyPension, parameters.qualifyingPensionCeiling || 1),
-        )
+    qualifyingMonthly > 0
+      ? Math.min(parameters.exemptionRate, monthlyExemption / qualifyingMonthly)
       : 0;
   const plannedConversion = round2(nonNegative(input.plannedConversion ?? 0));
   const conversionCapacity = round2(Math.max(0, remainingBasket - plannedConversion));
