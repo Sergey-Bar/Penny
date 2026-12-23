@@ -150,7 +150,7 @@ ${preload}
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js")})()</script>
 <script src="${L.up}lang.js?v=3"></script>
 <link rel="stylesheet" href="${chrome.bundleHref}">
-<link rel="stylesheet" href="${L.up}assets/trust.css?v=2">${dedicatedCss}
+<link rel="stylesheet" href="${L.up}assets/trust.css?v=3">${dedicatedCss}
 <link rel="canonical" href="${url}">
 ${alternates}
 <link rel="alternate" hreflang="x-default" href="${canonical("he", page.slug)}">

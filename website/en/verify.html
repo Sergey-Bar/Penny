@@ -14,8 +14,8 @@
 <meta name="theme-color" content="#13171c" media="(prefers-color-scheme: dark)">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("penny.site.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js")})()</script>
 <script src="../lang.js?v=3"></script>
-<link rel="stylesheet" href="../assets/site.bundle.css?v=170a3cd5">
-<link rel="stylesheet" href="../assets/trust.css?v=2">
+<link rel="stylesheet" href="../assets/site.bundle.css?v=02b81a33">
+<link rel="stylesheet" href="../assets/trust.css?v=3">
 <link rel="canonical" href="https://sergey-bar.github.io/Penny/en/verify.html">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Verify a download · Penny">
@@ -90,11 +90,11 @@
   <p class="lead">The installer is not code-signed. Before running it, verify the SHA-256 and the release source. The commands here are short.</p>
   <p class="trust-meta"><span>Updated: <time datetime="2026-12-16">2026-12-16</time></span><span>Version: <bdi>1.0</bdi></span></p>
   <aside class="trust-short" aria-label="In short"><h2>In short</h2><ul><li>Compare the SHA-256 with SHA256SUMS.txt.</li><li>Check the signature and SLSA provenance.</li><li>The SBOM lists dependencies.</li><li>Do not run a file you could not verify.</li></ul></aside>
-  <nav class="trust-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#s1">1. Download the files</a></li><li><a href="#s2">2. Compute and compare</a></li><li><a href="#s3">3. Signature and provenance</a></li><li><a href="#s4">4. SBOM</a></li><li><a href="#s5">What this means for you</a></li></ol></nav>
-  <div class="trust-body"><section aria-labelledby="s1"><h2 id="s1">1. Download the files</h2><p>Download the installer, <code>SHA256SUMS.txt</code> and the signature from the same release page. Do not use an unofficial mirror.</p></section>
-<section aria-labelledby="s2"><h2 id="s2">2. Compute and compare</h2><pre><code>sha256sum -c SHA256SUMS.txt</code></pre><p>On Windows: <code>certutil -hashfile FILE SHA256</code> and compare manually. If the line does not match, delete the file.</p></section>
-<section aria-labelledby="s3"><h2 id="s3">3. Signature and provenance</h2><pre><code>gh attestation verify FILE --repo Sergey-Bar/Penny</code></pre><p>If the signature or provenance does not match, do not run it. Details in the <a href="security.html">security policy</a>.</p></section>
-<section aria-labelledby="s4"><h2 id="s4">4. SBOM</h2><p>The SBOM lists dependencies and versions. Use it to inspect components before installing in a sensitive environment.</p></section>
+  <nav class="trust-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#s1">Download the files</a></li><li><a href="#s2">Compute and compare</a></li><li><a href="#s3">Signature and provenance</a></li><li><a href="#s4">SBOM</a></li><li><a href="#s5">What this means for you</a></li></ol></nav>
+  <div class="trust-body"><section aria-labelledby="s1"><h2 id="s1">Download the files</h2><p>Download the installer, <code>SHA256SUMS.txt</code> and the signature from the same release page. Do not use an unofficial mirror.</p></section>
+<section aria-labelledby="s2"><h2 id="s2">Compute and compare</h2><pre><code>sha256sum -c SHA256SUMS.txt</code></pre><p>On Windows: <code>certutil -hashfile FILE SHA256</code> and compare manually. If the line does not match, delete the file.</p></section>
+<section aria-labelledby="s3"><h2 id="s3">Signature and provenance</h2><pre><code>gh attestation verify FILE --repo Sergey-Bar/Penny</code></pre><p>If the signature or provenance does not match, do not run it. Details in the <a href="security.html">security policy</a>.</p></section>
+<section aria-labelledby="s4"><h2 id="s4">SBOM</h2><p>The SBOM lists dependencies and versions. Use it to inspect components before installing in a sensitive environment.</p></section>
 <section aria-labelledby="s5"><h2 id="s5">What this means for you</h2><p>Verification takes a minute and reduces the risk of a tampered file. If you cannot verify, use a separate computer or wait for a signed release.</p></section></div>
   <div class="trust-end">
     <a href="https://github.com/Sergey-Bar/Penny/issues/new/choose">Feedback</a>

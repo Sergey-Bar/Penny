@@ -581,6 +581,19 @@
   color: var(--ink-2);
 }
 
+@media (max-width: 640px) {
+  .dx-table table {
+    min-width: 0;
+  }
+  .dx-table :is(th, td) {
+    padding: 10px 12px;
+    overflow-wrap: anywhere;
+  }
+  .dx-table tbody th {
+    width: 36%;
+  }
+}
+
 .dx-callout {
   margin: 20px 0 0;
   padding: 15px 18px;
@@ -713,6 +726,9 @@
   font-size: clamp(22px, 2.2vw, 28px);
   font-weight: 600;
   letter-spacing: -0.02em;
+}
+.dx-related-band > .wrap > .feat-grid + h2 {
+  margin-top: clamp(32px, 4vw, 48px);
 }
 .dx-related-band #related {
   padding-block: 32px 0;
@@ -1350,7 +1366,8 @@ body:has(.fq) .page-head .wrap > * {
   translate: none !important;
 }
 body:has(.dx-layout) .page-head {
-  padding-block: clamp(30px, 3.6vw, 48px) clamp(22px, 2.6vw, 34px);
+  /* The field runs behind the clear top bar, so the bar's height comes first. */
+  padding-block: calc(var(--nav-h) + clamp(30px, 3.6vw, 48px)) clamp(22px, 2.6vw, 34px);
 }
 body:has(.dx-layout) .page-head h1 {
   max-inline-size: 30ch;
