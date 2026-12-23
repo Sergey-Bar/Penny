@@ -355,6 +355,8 @@ html:not(.js) .ox-panel + .ox-panel { margin-top: clamp(48px, 6vw, 88px); }
 .compare .n { color: var(--alert); }
 .compare:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
 .compare.vs table { min-width: 560px; }
+/* Two products fit a phone side by side: the reader sees both without scrolling sideways. */
+@media (max-width: 720px) { .compare.vs table { min-width: 0; table-layout: fixed; } .compare.vs :is(th, td) { padding: 12px 10px; font-size: 14px; hyphens: auto; overflow-wrap: anywhere; } .compare.vs:lang(ru) :is(th, td) { padding-inline: 7px; font-size: 12.5px; } .compare.vs tbody th[scope="row"], .compare.vs thead th:first-child { width: 34%; max-width: none; } .table-scroll-hint.table-scroll-hint-short { display: none; } }
 @media (max-width: 720px) { .table-scroll-hint { display: block; color: var(--ink-3); font-size: 14px; } .compare th, .compare td { padding: 12px 14px; } }
 .choose > div { padding: 28px; border: 0; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); }
 .tint .choose > div { background: var(--surface); box-shadow: none; }

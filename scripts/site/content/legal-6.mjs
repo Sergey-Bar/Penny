@@ -539,19 +539,19 @@ const PAGES = [
       ],
       sections: [
         {
-          h: "1. הורידו את הקבצים",
+          h: "הורידו את הקבצים",
           html: "<p>הורידו את קובץ ההתקנה, <code>SHA256SUMS.txt</code> והחתימה מאותו עמוד גרסה. אל תורידו ממירור לא רשמי.</p>",
         },
         {
-          h: "2. חשבו והשוו",
+          h: "חשבו והשוו",
           html: "<pre><code>sha256sum -c SHA256SUMS.txt</code></pre><p>ב-Windows: <code>certutil -hashfile FILE SHA256</code> והשוו ידנית. אם השורה לא תואמת, מחקו את הקובץ.</p>",
         },
         {
-          h: "3. חתימה ו-provenance",
+          h: "חתימה ו-provenance",
           html: '<pre><code>gh attestation verify FILE --repo Sergey-Bar/Penny</code></pre><p>אם החתימה או ה-provenance לא מתאימים, אל תריצו. פרטים ב-<a href="security.html">מדיניות האבטחה</a>.</p>',
         },
         {
-          h: "4. SBOM",
+          h: "SBOM",
           html: "<p>ה-SBOM מפרט את התלויות והגרסאות. השתמשו בו כדי לבדוק רכיבים לפני התקנה בסביבה רגישה.</p>",
         },
         {
@@ -574,19 +574,19 @@ const PAGES = [
       ],
       sections: [
         {
-          h: "1. Download the files",
+          h: "Download the files",
           html: "<p>Download the installer, <code>SHA256SUMS.txt</code> and the signature from the same release page. Do not use an unofficial mirror.</p>",
         },
         {
-          h: "2. Compute and compare",
+          h: "Compute and compare",
           html: "<pre><code>sha256sum -c SHA256SUMS.txt</code></pre><p>On Windows: <code>certutil -hashfile FILE SHA256</code> and compare manually. If the line does not match, delete the file.</p>",
         },
         {
-          h: "3. Signature and provenance",
+          h: "Signature and provenance",
           html: '<pre><code>gh attestation verify FILE --repo Sergey-Bar/Penny</code></pre><p>If the signature or provenance does not match, do not run it. Details in the <a href="security.html">security policy</a>.</p>',
         },
         {
-          h: "4. SBOM",
+          h: "SBOM",
           html: "<p>The SBOM lists dependencies and versions. Use it to inspect components before installing in a sensitive environment.</p>",
         },
         {
@@ -609,19 +609,19 @@ const PAGES = [
       ],
       sections: [
         {
-          h: "1. Скачайте файлы",
+          h: "Скачайте файлы",
           html: "<p>Скачайте установщик, <code>SHA256SUMS.txt</code> и подпись с той же страницы выпуска. Не используйте неофициальное зеркало.</p>",
         },
         {
-          h: "2. Вычислите и сравните",
+          h: "Вычислите и сравните",
           html: "<pre><code>sha256sum -c SHA256SUMS.txt</code></pre><p>В Windows: <code>certutil -hashfile FILE SHA256</code> и сравните вручную. Если строка не совпадает, удалите файл.</p>",
         },
         {
-          h: "3. Подпись и provenance",
+          h: "Подпись и provenance",
           html: '<pre><code>gh attestation verify FILE --repo Sergey-Bar/Penny</code></pre><p>Если подпись или provenance не совпадают, не запускайте. Подробности — в <a href="security.html">политике безопасности</a>.</p>',
         },
         {
-          h: "4. SBOM",
+          h: "SBOM",
           html: "<p>SBOM перечисляет зависимости и версии. Используйте его для проверки компонентов перед установкой в чувствительной среде.</p>",
         },
         {

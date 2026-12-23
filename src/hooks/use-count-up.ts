@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { motionReduced } from "@/lib/a11y-prefs";
 
 const DURATION_MS = 600;
@@ -11,7 +12,9 @@ const still = () =>
 
 /** A figure that runs to its new value (from zero the first time). With reduced motion it is simply the value. */
 function useCountUp(value: number): number {
-  const [shown, setShown] = useState(() => (still() ? value : 0));
+  // The server cannot know the motion setting, so the first client render must agree with its zero.
+  const hydrated = useIsHydrated();
+  const [shown, setShown] = useState(() => (hydrated && still() ? value : 0));
   const current = useRef(shown);
   useEffect(() => {
     const from = current.current;

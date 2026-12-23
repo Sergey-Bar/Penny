@@ -130,7 +130,9 @@ export function proxy(request: NextRequest) {
     !READ_ONLY_METHODS.has(request.method) &&
     !READ_ONLY_DEMO_SAFE_WRITES.has(`${request.method} ${request.nextUrl.pathname}`)
   )
-    return finish(NextResponse.json({ error: DEMO_BLOCKED_MESSAGE }, { status: 403 }));
+    return finish(
+      NextResponse.json({ error: DEMO_BLOCKED_MESSAGE, code: "demo_read_only" }, { status: 403 }),
+    );
 
   // Phone quick-add: a bearer device token (checked by the route) replaces the session cookie and Origin.
   // A browser cannot attach that header cross-origin without a CORS preflight, which is never answered.

@@ -6,12 +6,15 @@ import { getSummary } from "@/lib/api";
 import { Money } from "@/components/ui/money";
 import { israelToday } from "@/lib/dates";
 import { calendarMonthRange } from "@/lib/finance-period";
+import { useCategoryName } from "@/components/home/board-tile";
+import { monthLabel } from "@/components/reports/month-label";
 import { SettingCard } from "@/components/settings/section-shell";
 import { QueryState } from "@/components/ui/data-state";
 
 export function TrendsReport() {
   const t = useTranslations("reports");
   const locale = useLocale();
+  const categoryName = useCategoryName();
   const range = calendarMonthRange(israelToday());
   const q = useQuery({
     queryKey: ["report-trends", range.from],
@@ -34,8 +37,7 @@ export function TrendsReport() {
   });
   return (
     <div className="space-y-5">
-      <SettingCard title={t("trends")}>
-        <p className="mb-4 text-sm text-muted-foreground">{t("trendsDesc")}</p>
+      <SettingCard card description={t("trendsDesc")}>
         <QueryState
           loading={q.isLoading}
           error={q.isError}
@@ -43,26 +45,26 @@ export function TrendsReport() {
           onRetry={() => void q.refetch()}
         >
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[520px] text-sm">
+            <table className="w-full text-sm">
               <thead>
                 <tr className="text-xs text-muted-foreground">
                   <th className="py-2 text-start font-medium">{t("month")}</th>
-                  <th className="py-2 text-end font-medium">{t("amount")}</th>
-                  <th className="py-2 text-end font-medium">{t("yoy")}</th>
-                  <th className="py-2 text-end font-medium">{t("runningTotal")}</th>
+                  <th className="py-2 ps-3 text-end font-medium">{t("amount")}</th>
+                  <th className="py-2 ps-3 text-end font-medium">{t("yoy")}</th>
+                  <th className="py-2 ps-3 text-end font-medium">{t("runningTotal")}</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((row) => (
                   <tr key={row.month} className="border-t border-border">
-                    <td className="py-2 tabular-nums">{row.month}</td>
-                    <td className="py-2 text-end tabular-nums">
+                    <td className="py-2 tabular-nums">{monthLabel(row.month, locale)}</td>
+                    <td className="py-2 ps-3 text-end tabular-nums">
                       <Money value={row.amount} locale={locale} />
                     </td>
-                    <td className="py-2 text-end tabular-nums">
+                    <td className="py-2 ps-3 text-end tabular-nums">
                       {row.yoy == null ? "—" : <Money value={row.yoy} locale={locale} />}
                     </td>
-                    <td className="py-2 text-end tabular-nums">
+                    <td className="py-2 ps-3 text-end tabular-nums">
                       <Money value={row.running} locale={locale} />
                     </td>
                   </tr>
@@ -72,7 +74,7 @@ export function TrendsReport() {
           </div>
         </QueryState>
       </SettingCard>
-      <SettingCard title={t("category")}>
+      <SettingCard card title={t("category")}>
         {(q.data?.categoryBreakdown ?? []).length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("noData")}</p>
         ) : (
@@ -84,7 +86,7 @@ export function TrendsReport() {
                   style={{ backgroundColor: category.color }}
                   aria-hidden
                 />
-                <span className="min-w-0 flex-1 truncate">{category.name}</span>
+                <span className="min-w-0 flex-1 truncate">{categoryName(category.name)}</span>
                 <span className="tabular-nums">
                   <Money value={category.amount} locale={locale} />
                 </span>

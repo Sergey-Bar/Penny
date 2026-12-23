@@ -45,7 +45,7 @@ function formatTimestamp(ts: string | null, locale: string): string {
 
 export default function SyncLogsPage() {
   const t = useTranslations("settings.syncLogs");
-  const tBanks = useTranslations("settings.bank");
+  const tBanks = useTranslations("banks");
   const locale = useLocale() as Locale;
   const queryClient = useQueryClient();
 

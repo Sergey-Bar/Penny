@@ -1,25 +1,26 @@
+import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { AppShell, PageHeader } from "@/components/layout/app-shell";
 import { ManualTransactionForm } from "@/components/v3/manual-transaction";
 import { parseSharedCharge } from "@/lib/share-target";
+import { v3Database } from "@/server/v3/db";
 
 export default async function SharePage({
   searchParams,
 }: {
   searchParams: Promise<{ title?: string; text?: string; url?: string }>;
 }) {
-  const params = await searchParams;
-  const shared = parseSharedCharge(params);
+  const { description, amount } = parseSharedCharge(await searchParams);
+  // Without PostgreSQL the transaction goes to the local ledger, through its own add form.
+  if (!v3Database())
+    redirect(`/transactions?${new URLSearchParams({ add: "1", description, amount })}`);
   const t = await getTranslations("manualTxn");
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("shareTitle")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t("shareLead")}</p>
+    <AppShell>
+      <PageHeader title={t("shareTitle")} meta={t("shareLead")} />
+      <div className="mx-auto w-full max-w-5xl px-4 pb-8 pt-3 md:px-6 lg:px-8">
+        <ManualTransactionForm initialDescription={description} initialAmount={amount} />
       </div>
-      <ManualTransactionForm
-        initialDescription={shared.description}
-        initialAmount={shared.amount}
-      />
-    </div>
+    </AppShell>
   );
 }

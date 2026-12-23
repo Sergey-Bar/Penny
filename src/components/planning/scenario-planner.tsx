@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDate } from "@/lib/formatters";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -162,8 +163,8 @@ export function ScenarioPlanner() {
           />
         </svg>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          <Result label={t("lowPoint")} value={money(low.balance)} note={low.date} />
-          <Result label={t("endBalance")} value={money(last.balance)} note={end} />
+          <Result label={t("lowPoint")} value={money(low.balance)} note={formatDate(low.date)} />
+          <Result label={t("endBalance")} value={money(last.balance)} note={formatDate(end)} />
           <Result
             label={t("difference")}
             value={shekels(Math.round(last.balance - baseline.balance), locale, "always")}

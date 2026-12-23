@@ -118,7 +118,6 @@ export function RemoteAccessCard() {
   return (
     <SettingCard
       title={t("title")}
-      description={t("description")}
       aside={<StatusChip on={active} label={active ? t("mode") : t("modeOff")} />}
     >
       <div className="space-y-4">

@@ -430,7 +430,7 @@ dialog form { margin: 0; }
   :is(.feat-grid:not(.fx-grid-2), .cards-3) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   :is(.feat-grid:not(.fx-grid-2), .cards-3) > * { grid-column: span 2; }
   :is(.feat-grid:not(.fx-grid-2), .cards-3) > :is(:nth-child(3n+1):nth-last-child(2), :nth-child(3n+2):last-child, :first-child:nth-last-child(4), :first-child:nth-last-child(4) ~ *) { grid-column: span 3; }
-  :is(.feat-grid:not(.fx-grid-2), .cards-3) > :nth-child(3n+1):last-child:not(:first-child) { grid-column: 3 / span 2; }
+  :is(.feat-grid:not(.fx-grid-2), .cards-3) > :nth-child(3n+1):last-child:not(:first-child, :nth-child(4)) { grid-column: 3 / span 2; }
 }
 @media (min-width: 641px) and (max-width: 960px) { :is(.feat-grid, .cards-3) > :nth-child(odd):last-child { grid-column: 1 / -1; } }
 /* Hairline lists: an odd last item takes the full row, four runs read as 2 + 2. */

@@ -71,8 +71,10 @@
 
 /* a command: selectable without JS; the copy button appears with it */
 .gx-cmd { max-width: 420px; margin: 18px 0 0; }
-.gx-cmd pre { padding-block: 14px; font-size: 15px; }
-.gx-cmd .copy-btn { top: 50%; translate: 0 -50%; }
+.gx-cmd pre { margin: 0; padding: 14px 96px 14px 18px; background: light-dark(#191c1f, #0b0e13); color: #eef1f6; font: 15px/1.6 ui-monospace, "Cascadia Code", Consolas, monospace; }
+.gx-cmd .copy-btn { position: absolute; top: 50%; right: 8px; min-height: 36px; padding: 0 14px; border: 0; background: rgb(255 255 255 / 14%); color: #fff; font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; translate: 0 -50%; }
+.gx-cmd .copy-btn:hover { background: rgb(255 255 255 / 24%); }
+.gx-cmd .copy-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* a screenshot: the whole frame, at the article's width; a link opens the full size */
 .gx-shot { margin: 24px 0 0; }

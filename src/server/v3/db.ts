@@ -75,7 +75,7 @@ export function v3OwnerDatabase(): SqlClient | null {
 
 export function requireV3Database(): SqlClient {
   const db = v3Database();
-  if (!db) throw new ApiError("PostgreSQL is not configured", 503, "db_unavailable");
+  if (!db) throw new ApiError("PostgreSQL is not configured", 503, "postgres_not_configured");
   return db;
 }
 
