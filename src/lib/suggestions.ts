@@ -109,11 +109,20 @@ function recurringBy(txns: SuggestionTxn[], match: RegExp, minMonths = 2) {
 /** Sum of matching money-out over the last 12 months, scaled to a year from the months seen. */
 function yearlySum(txns: SuggestionTxn[], match: RegExp, today: string, exclude?: RegExp) {
   const since = `${Number(today.slice(0, 4)) - 1}${today.slice(4)}`;
-  const rows = txns.filter(
-    (t) =>
-      t.amount < 0 && t.date > since && match.test(t.description) && !exclude?.test(t.description),
-  );
-  return { total: rows.reduce((s, t) => s - t.amount, 0), count: rows.length };
+  let total = 0;
+  let count = 0;
+  for (const t of txns) {
+    if (t.amount === 0 || t.date <= since) continue;
+    if (!match.test(t.description) || exclude?.test(t.description)) continue;
+    if (t.amount < 0) {
+      total += -t.amount;
+      count += 1;
+    } else {
+      // A refund of a fee reverses part of the yearly cost instead of being ignored.
+      total -= t.amount;
+    }
+  }
+  return { total: Math.max(0, total), count };
 }
 
 export interface SuggestionContext {
