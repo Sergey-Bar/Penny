@@ -114,6 +114,6 @@ describe("v3 diagnostics", () => {
     expect(response.headers.get("content-disposition")).toContain("penny-diagnostics-");
     const body = (await response.json()) as { format: string; schema: { migrations: number } };
     expect(body.format).toBe("penny-diagnostics-v1");
-    expect(body.schema.migrations).toBe(21);
+    expect(body.schema.migrations).toBe(22);
   });
 });
