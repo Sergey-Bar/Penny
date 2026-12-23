@@ -259,14 +259,14 @@ export function PipMemorySection() {
 
       <SettingCard title={t("consentTitle")}>
         {!activeProvider ? (
-          <p className="px-4 pb-4 text-sm text-muted-foreground">{t("noProvider")}</p>
+          <p className="text-sm text-muted-foreground">{t("noProvider")}</p>
         ) : activeProvider === "ollama" ? (
-          <div className="space-y-3 px-4 pb-4">
+          <div className="space-y-3">
             <p className="text-sm text-muted-foreground">{t("localNoConsent")}</p>
             <ConsentPreview />
           </div>
         ) : (
-          <div className="space-y-3 px-4 pb-4">
+          <div className="space-y-3">
             <p className="text-sm text-pretty text-muted-foreground">
               {t("activeProvider", { provider: activeProvider })}
             </p>

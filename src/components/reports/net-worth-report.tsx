@@ -49,7 +49,7 @@ export function NetWorthReport({ mode }: { mode: "drivers" | "contributions" }) 
           onRetry={() => void q.refetch()}
         >
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm [&_th]:hyphens-auto">
               <thead>
                 <tr className="text-xs text-muted-foreground">
                   <th className="py-2 text-start font-medium">{t("month")}</th>
@@ -78,8 +78,13 @@ export function NetWorthReport({ mode }: { mode: "drivers" | "contributions" }) 
                     </td>
                     {totals && (
                       <td className="py-2 ps-3 text-end tabular-nums">
-                        <Money value={row.cumulativeSaved} locale={locale} /> /{" "}
-                        <Money value={row.cumulativeMarket} locale={locale} />
+                        <span className="max-sm:block">
+                          <Money value={row.cumulativeSaved} locale={locale} />
+                        </span>
+                        <span className="max-sm:hidden"> / </span>
+                        <span className="max-sm:block max-sm:text-muted-foreground">
+                          <Money value={row.cumulativeMarket} locale={locale} />
+                        </span>
                       </td>
                     )}
                   </tr>

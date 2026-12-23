@@ -58,6 +58,12 @@ function patchBodies(fetchMock: ReturnType<typeof goalsFetch>) {
     .map(([, init]) => JSON.parse(String((init as RequestInit).body)));
 }
 
+async function openFood(user: ReturnType<typeof userEvent.setup>) {
+  await screen.findByText("Food");
+  await user.click(screen.getAllByRole("button", { name: "budgetGoals.openGoal" })[0]);
+  return screen.findByRole("dialog");
+}
+
 afterEach(() => {
   vi.restoreAllMocks();
 });
@@ -119,10 +125,9 @@ describe("BudgetGoals", () => {
     const user = userEvent.setup();
     renderWithQuery(<BudgetGoals />);
 
-    const row = (await screen.findByText("Food")).closest("li");
-    expect(row).not.toBeNull();
-    const goal = within(row as HTMLElement).getByLabelText("budgetGoals.goal");
-    const due = within(row as HTMLElement).getByLabelText("budgetGoals.due");
+    const row = await openFood(user);
+    const goal = within(row).getByLabelText("budgetGoals.goal");
+    const due = within(row).getByLabelText("budgetGoals.due");
     expect(goal).toHaveValue("900");
     expect(due).toHaveValue("2026-12-15");
 
@@ -130,7 +135,7 @@ describe("BudgetGoals", () => {
     await user.type(goal, "250");
     await user.clear(due);
     await user.type(due, "2026-12-31");
-    await user.click(within(row as HTMLElement).getByRole("button", { name: "budgetGoals.save" }));
+    await user.click(within(row).getByRole("button", { name: "budgetGoals.save" }));
 
     await waitFor(() => expect(patchBodies(fetchMock)).toHaveLength(1));
     expect(patchBodies(fetchMock)[0]).toEqual({
@@ -148,10 +153,10 @@ describe("BudgetGoals", () => {
     const user = userEvent.setup();
     renderWithQuery(<BudgetGoals />);
 
-    const row = (await screen.findByText("Food")).closest("li");
-    const goal = within(row as HTMLElement).getByLabelText("budgetGoals.goal");
+    const row = await openFood(user);
+    const goal = within(row).getByLabelText("budgetGoals.goal");
     await user.clear(goal);
-    await user.click(within(row as HTMLElement).getByRole("button", { name: "budgetGoals.save" }));
+    await user.click(within(row).getByRole("button", { name: "budgetGoals.save" }));
 
     await waitFor(() => expect(patchBodies(fetchMock)).toHaveLength(1));
     expect(patchBodies(fetchMock)[0]).toMatchObject({
@@ -167,8 +172,8 @@ describe("BudgetGoals", () => {
     const user = userEvent.setup();
     renderWithQuery(<BudgetGoals />);
 
-    const row = (await screen.findByText("Food")).closest("li");
-    const save = within(row as HTMLElement).getByRole("button", { name: "budgetGoals.save" });
+    const row = await openFood(user);
+    const save = within(row).getByRole("button", { name: "budgetGoals.save" });
     await user.click(save);
 
     await waitFor(() => expect(failed).toHaveBeenCalledWith("budgetGoals.saveFailed"));

@@ -97,7 +97,7 @@ export function HousingExtrasCard() {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <CardShell label={t("prepayTitle")}>
-        <div className="grid gap-3 px-4 pb-4 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           {field("balance", t("balance"))}
           {field("rate", t("rate"))}
           {field("term", t("term"), "numeric")}
@@ -127,7 +127,7 @@ export function HousingExtrasCard() {
       </CardShell>
 
       <CardShell label={t("mixTitle")}>
-        <div className="grid gap-3 px-4 pb-4 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           {field("total", t("total"))}
           {field("fixedShare", t("fixedShare"))}
           {field("fixedRate", t("fixedRate"))}
@@ -148,7 +148,7 @@ export function HousingExtrasCard() {
       </CardShell>
 
       <CardShell label={t("propertyTitle")} className="lg:col-span-2">
-        <div className="grid gap-3 px-4 pb-4 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-3">
           {field("price", t("price"))}
           {field("rent", t("rent"))}
           {field("vacancy", t("vacancy"), "numeric")}

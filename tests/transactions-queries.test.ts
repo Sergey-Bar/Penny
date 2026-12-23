@@ -81,6 +81,9 @@ describe("transaction reads", () => {
         .queryTransactions(ws, { from, to, kind: "income", limit: 10 } as never)
         .transactions.some((row) => row.id === txnId),
     ).toBe(true);
+    t.setTransactionKind(ws, txnId, "transfer");
+    const transfers = t.queryTransactions(ws, { from, to, kind: "transfer", limit: 10 });
+    expect(transfers.transactions.map((row) => row.id)).toEqual([txnId]);
     t.setTransactionKind(ws, txnId, "expense");
 
     t.setTransactionNeedsReview(ws, txnId, true);

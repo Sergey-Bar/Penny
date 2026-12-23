@@ -1,7 +1,7 @@
 import type { TransactionWithCategory } from "../types";
 import { ApiError, apiFetch, fetchJSON, friendlyError, jsonBody, jsonInit } from "./core";
 
-export type TransactionKindFilter = "expense" | "income" | "all";
+export type TransactionKindFilter = "expense" | "income" | "transfer" | "all";
 export type TransactionKind = "expense" | "income" | "transfer";
 
 export interface TransactionsSummary {

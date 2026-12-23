@@ -137,7 +137,7 @@ export function DebtCockpit() {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <CardShell label={t("summary")} className="lg:col-span-2">
-        <div className="grid grid-cols-2 gap-4 px-4 pb-4 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div>
             <p className="text-caption text-muted-foreground">{t("total")}</p>
             <p className="text-title tabular-nums">{money(summary.total)}</p>
@@ -158,12 +158,12 @@ export function DebtCockpit() {
           </div>
         </div>
         {summary.count === 0 && (
-          <p className="px-4 pb-4 text-footnote text-muted-foreground">{t("empty")}</p>
+          <p className="mt-4 text-footnote text-muted-foreground">{t("empty")}</p>
         )}
       </CardShell>
 
       <CardShell label={t("addTitle")}>
-        <div className="grid gap-3 px-4 pb-4 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <Label htmlFor="debt-name">{t("name")}</Label>
             <Input
@@ -271,7 +271,7 @@ export function DebtCockpit() {
         label={t("payoffOrder")}
         action={<span className="text-caption">{t("notAdvice")}</span>}
       >
-        <div className="px-4 pb-2">
+        <div className="pb-2">
           <Select value={strategy} onValueChange={(value) => setStrategy(value as typeof strategy)}>
             <SelectTrigger aria-label={t("strategy")}>
               <SelectValue>
@@ -284,7 +284,7 @@ export function DebtCockpit() {
             </SelectContent>
           </Select>
         </div>
-        <ol className="divide-y divide-border/60 px-4 pb-4">
+        <ol className="divide-y divide-border/60 mt-4">
           {order.map((debt, index) => (
             <li key={debt.id} className="flex items-center justify-between gap-3 py-2">
               <span className="flex min-w-0 items-center gap-2">
@@ -319,7 +319,7 @@ export function DebtCockpit() {
 
       <CardShell label={t("refinance")}>
         {main && comparison ? (
-          <div className="grid gap-3 px-4 pb-4 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <Label htmlFor="refi-apr">{t("newApr")}</Label>
               <Input
@@ -370,12 +370,12 @@ export function DebtCockpit() {
             <p className="text-caption text-muted-foreground sm:col-span-3">{t("estimate")}</p>
           </div>
         ) : (
-          <p className="px-4 pb-4 text-footnote text-muted-foreground">{t("refinanceEmpty")}</p>
+          <p className="text-footnote text-muted-foreground">{t("refinanceEmpty")}</p>
         )}
       </CardShell>
 
       <CardShell label={t("resilience")} className="lg:col-span-2">
-        <div className="grid gap-3 px-4 pb-4 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-3">
           <div>
             <Label htmlFor="resilience-income">{t("income")}</Label>
             <Input

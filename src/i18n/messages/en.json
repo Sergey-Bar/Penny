@@ -255,7 +255,8 @@
     "endBalance": "Balance at the end",
     "difference": "Difference",
     "versusBaseline": "versus the baseline",
-    "empty": "Connect an account to project a scenario."
+    "empty": "Connect an account to project a scenario.",
+    "more": "More assumptions: home, retirement and return"
   },
   "nav": {
     "home": "Home",
@@ -840,7 +841,8 @@
     "loading": "Loading budget goals…",
     "loadFailed": "The budget goals could not be loaded.",
     "retry": "Try again",
-    "empty": "No budget lines yet."
+    "empty": "No budget lines yet.",
+    "set": "Set a goal"
   },
   "reports": {
     "title": "Reports",
@@ -8864,7 +8866,9 @@
     "check3": "Check the withholding rate and any surtax for your income level.",
     "check4": "Keep the broker confirmations and the official index printout.",
     "sourceNote": "Figures and links are current as of 2026-12; verify on gov.il before filing. This is not advice.",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "emptyTitle": "No gains or tax here yet",
+    "emptyBody": "Add a security you bought, then a sale or a dividend. The gain and the estimated tax are worked out for you."
   },
   "householdHub": {
     "title": "Household",
@@ -9160,8 +9164,6 @@
     "input": "Payslip",
     "month": "Month",
     "employer": "Employer",
-    "useAsPrevious": "Use as previous",
-    "restorePrevious": "Restore saved",
     "lines": "Payslip lines",
     "decoded": "Decoded",
     "gross": "Gross",
@@ -9192,7 +9194,8 @@
     "kind_study_fund": "Study fund",
     "kind_deduction": "Other deduction",
     "kind_benefit": "Addition or benefit",
-    "kind_net": "Net"
+    "kind_net": "Net",
+    "sampleHint": "These figures are an example. Replace them with the ones on your payslip."
   },
   "budgetInsights": {
     "title": "Safe to spend and tag budgets",
@@ -9450,7 +9453,6 @@
     "from": "From",
     "to": "To",
     "kind": "Kind",
-    "allKinds": "All kinds",
     "expense": "Expenses",
     "income": "Income",
     "transfer": "Transfers",
@@ -9461,13 +9463,11 @@
     "account": "Account",
     "allAccounts": "All accounts",
     "hiddenOnly": "Hidden rows only",
-    "apply": "Apply",
     "reset": "Reset",
     "saveView": "Save view",
     "viewNamePlaceholder": "View name",
     "savedViews": "Saved views",
     "deleteView": "Delete view",
-    "noViews": "No saved views yet",
     "selected": "selected",
     "rows": "rows",
     "of": "of",
@@ -9492,7 +9492,9 @@
     "colFlags": "Flags",
     "excludedFlag": "Hidden",
     "reviewFlag": "Review",
-    "sharedFlag": "Shared"
+    "sharedFlag": "Shared",
+    "all": "All",
+    "selectAll": "Select every row"
   },
   "pwa": {
     "title": "Install Penny",

@@ -283,7 +283,7 @@ function StructureCard() {
         >
           <SelectTrigger id="household-structure" aria-label={t("title")} className="w-56">
             <SelectValue placeholder={t("placeholder")}>
-              {(value: string) => t(`names.${value}`)}
+              {(value: string) => (value ? t(`names.${value}`) : t("placeholder"))}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>

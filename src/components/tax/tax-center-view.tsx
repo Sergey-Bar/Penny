@@ -8,6 +8,8 @@ import { BadgePercent, BookOpenCheck, Plus, ReceiptText, TrendingUp } from "luci
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { EmptyState } from "@/components/ui/empty-state";
+import { formatDate } from "@/lib/formatters";
 import { formatCurrency } from "@/lib/money";
 import { createTaxDividend, createTaxLot, getTaxCenter, sellTaxLots, type TaxLot } from "@/lib/api";
 
@@ -107,7 +109,11 @@ export function TaxCenterView() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label={t("title")}>
+      <div
+        className="-mx-4 [scrollbar-width:none] flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0"
+        role="tablist"
+        aria-label={t("title")}
+      >
         {(
           [
             ["overview", t("tabs.overview")],
@@ -199,6 +205,18 @@ export function TaxCenterView() {
             {t("obligations.disclaimer")}
           </p>
         </section>
+      ) : tab === "overview" && [lots, sales, dividends].every((rows) => !rows.length) ? (
+        <EmptyState
+          icon={<ReceiptText className="size-8 text-accent-c" />}
+          title={t("emptyTitle")}
+          body={t("emptyBody")}
+          action={<Button onClick={() => setTab("lots")}>{t("addLot")}</Button>}
+          secondary={
+            <Button variant="ghost" onClick={() => setTab("checklist")}>
+              {t("tabs.checklist")}
+            </Button>
+          }
+        />
       ) : tab === "overview" && summary ? (
         <Overview summary={summary} money={money} t={t} />
       ) : tab === "lots" ? (
@@ -505,6 +523,7 @@ function LotTable({
   money: (value: number) => string;
   t: ReturnType<typeof useTranslations<"tax">>;
 }) {
+  if (!lots.length) return <p className="px-1 text-sm text-muted-foreground">{t("noLots")}</p>;
   return (
     <div className="overflow-x-auto rounded-3xl bg-card">
       <table className="w-full min-w-[640px] text-sm">
@@ -518,28 +537,20 @@ function LotTable({
           </tr>
         </thead>
         <tbody>
-          {lots.length === 0 ? (
-            <tr>
-              <td colSpan={5} className="p-6 text-center text-muted-foreground">
-                {t("noLots")}
+          {lots.map((lot) => (
+            <tr key={lot.id} className="border-t border-border">
+              <td className="p-3">
+                {lot.name}
+                {lot.symbol ? (
+                  <span className="ms-2 text-muted-foreground">{lot.symbol}</span>
+                ) : null}
               </td>
+              <td className="p-3 tabular-nums">{formatDate(lot.acquiredAt)}</td>
+              <td className="p-3 text-end tabular-nums">{lot.quantity}</td>
+              <td className="p-3 text-end tabular-nums">{lot.remainingQuantity}</td>
+              <td className="p-3 text-end tabular-nums">{money(lot.costIls)}</td>
             </tr>
-          ) : (
-            lots.map((lot) => (
-              <tr key={lot.id} className="border-t border-border">
-                <td className="p-3">
-                  {lot.name}
-                  {lot.symbol ? (
-                    <span className="ms-2 text-muted-foreground">{lot.symbol}</span>
-                  ) : null}
-                </td>
-                <td className="p-3 tabular-nums">{lot.acquiredAt}</td>
-                <td className="p-3 text-end tabular-nums">{lot.quantity}</td>
-                <td className="p-3 text-end tabular-nums">{lot.remainingQuantity}</td>
-                <td className="p-3 text-end tabular-nums">{money(lot.costIls)}</td>
-              </tr>
-            ))
-          )}
+          ))}
         </tbody>
       </table>
     </div>
@@ -555,6 +566,7 @@ function SalesTable({
   money: (value: number) => string;
   t: ReturnType<typeof useTranslations<"tax">>;
 }) {
+  if (!sales.length) return <p className="px-1 text-sm text-muted-foreground">{t("noSales")}</p>;
   return (
     <div className="overflow-x-auto rounded-3xl bg-card">
       <table className="w-full min-w-[760px] text-sm">
@@ -569,24 +581,16 @@ function SalesTable({
           </tr>
         </thead>
         <tbody>
-          {sales.length === 0 ? (
-            <tr>
-              <td colSpan={6} className="p-6 text-center text-muted-foreground">
-                {t("noSales")}
-              </td>
+          {sales.map((sale) => (
+            <tr key={sale.id} className="border-t border-border">
+              <td className="p-3">{sale.name}</td>
+              <td className="p-3 tabular-nums">{formatDate(sale.soldAt)}</td>
+              <td className="p-3 text-end tabular-nums">{sale.quantity}</td>
+              <td className="p-3 text-end tabular-nums">{money(sale.proceedsIls)}</td>
+              <td className="p-3 text-end tabular-nums">{money(sale.gainIls)}</td>
+              <td className="p-3 text-end tabular-nums">{money(sale.taxIls)}</td>
             </tr>
-          ) : (
-            sales.map((sale) => (
-              <tr key={sale.id} className="border-t border-border">
-                <td className="p-3">{sale.name}</td>
-                <td className="p-3 tabular-nums">{sale.soldAt}</td>
-                <td className="p-3 text-end tabular-nums">{sale.quantity}</td>
-                <td className="p-3 text-end tabular-nums">{money(sale.proceedsIls)}</td>
-                <td className="p-3 text-end tabular-nums">{money(sale.gainIls)}</td>
-                <td className="p-3 text-end tabular-nums">{money(sale.taxIls)}</td>
-              </tr>
-            ))
-          )}
+          ))}
         </tbody>
       </table>
     </div>
@@ -602,6 +606,8 @@ function DividendTable({
   money: (value: number) => string;
   t: ReturnType<typeof useTranslations<"tax">>;
 }) {
+  if (!dividends.length)
+    return <p className="px-1 text-sm text-muted-foreground">{t("noDividends")}</p>;
   return (
     <div className="overflow-x-auto rounded-3xl bg-card">
       <table className="w-full min-w-[600px] text-sm">
@@ -614,22 +620,14 @@ function DividendTable({
           </tr>
         </thead>
         <tbody>
-          {dividends.length === 0 ? (
-            <tr>
-              <td colSpan={4} className="p-6 text-center text-muted-foreground">
-                {t("noDividends")}
-              </td>
+          {dividends.map((row) => (
+            <tr key={row.id} className="border-t border-border">
+              <td className="p-3">{row.name}</td>
+              <td className="p-3 tabular-nums">{formatDate(row.paidAt)}</td>
+              <td className="p-3 text-end tabular-nums">{money(row.grossIls)}</td>
+              <td className="p-3 text-end tabular-nums">{money(row.taxWithheldIls)}</td>
             </tr>
-          ) : (
-            dividends.map((row) => (
-              <tr key={row.id} className="border-t border-border">
-                <td className="p-3">{row.name}</td>
-                <td className="p-3 tabular-nums">{row.paidAt}</td>
-                <td className="p-3 text-end tabular-nums">{money(row.grossIls)}</td>
-                <td className="p-3 text-end tabular-nums">{money(row.taxWithheldIls)}</td>
-              </tr>
-            ))
-          )}
+          ))}
         </tbody>
       </table>
     </div>
