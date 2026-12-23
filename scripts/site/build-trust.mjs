@@ -317,10 +317,10 @@ function explainerToc(lang, page) {
   const c = page[lang];
   return [
     ["what-stays", c.local.h],
+    ["controls", c.controls.h],
     ["protection", c.protection.h],
     ["scenarios", c.scenarios.h],
     ["limits", c.limits.h],
-    ["controls", c.controls.h],
     ["policies", c.links.h],
     ["report", c.report.h],
   ];
@@ -415,6 +415,11 @@ function explainerBody(lang, page) {
       </table>
     </div>
   </section>
+  <section class="ps-section" id="controls" aria-labelledby="ps-h-controls">
+    <h2 id="ps-h-controls">${esc(c.controls.h)}</h2>
+    <p class="ps-intro">${esc(c.controls.intro)}</p>
+    <div class="ps-controls">${controls}</div>
+  </section>
   <section class="ps-section" id="protection" aria-labelledby="ps-h-protection">
     <h2 id="ps-h-protection">${esc(c.protection.h)}</h2>
     <p class="ps-intro">${esc(c.protection.intro)}</p>
@@ -429,11 +434,6 @@ function explainerBody(lang, page) {
     <h2 id="ps-h-limits">${esc(c.limits.h)}</h2>
     <p class="ps-intro">${esc(c.limits.intro)}</p>
     <ul>${limits}</ul>
-  </section>
-  <section class="ps-section" id="controls" aria-labelledby="ps-h-controls">
-    <h2 id="ps-h-controls">${esc(c.controls.h)}</h2>
-    <p class="ps-intro">${esc(c.controls.intro)}</p>
-    <div class="ps-controls">${controls}</div>
   </section>
   <section class="ps-section" id="policies" aria-labelledby="ps-h-policies">
     <h2 id="ps-h-policies">${esc(c.links.h)}</h2>
@@ -480,9 +480,9 @@ function whatsNewBody(lang, page) {
         : "";
       return `<section class="wn-release" id="v-${r.version}" role="tabpanel" aria-labelledby="wn-tab-${r.version}" data-wn-release data-version="${r.version}">
         <header class="wn-release-head">
-          <p class="wn-release-kicker">${esc(c.latestLabel)}</p>
+          ${isLatest ? `<p class="wn-release-kicker">${esc(c.latestLabel)}</p>` : ""}
           <h2 id="wn-title-${r.version}" tabindex="-1">Penny ${esc(r.version)}</h2>
-          <p class="wn-release-date"><time datetime="${r.date}">${r.date}</time>${isLatest ? `<span class="wn-latest-badge">${esc(c.latestBadge)}</span>` : ""}</p>
+          <p class="wn-release-date"><time datetime="${r.date}">${r.date}</time></p>
         </header>
         <p class="wn-summary">${esc(r.summary)}</p>
         <h3 class="wn-highlights-title">${esc(c.highlightsTitle).replace("{v}", `<bdi>${r.version}</bdi>`)}</h3>
