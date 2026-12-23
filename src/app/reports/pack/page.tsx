@@ -13,12 +13,10 @@ export default function ReportPackPage() {
   const today = israelToday();
   const [from, setFrom] = useState(`${today.slice(0, 4)}-01-01`);
   const [to, setTo] = useState(today);
+  const packUrl = `/api/reports/pack?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
   const query = useQuery({
     queryKey: ["report-pack", from, to],
-    queryFn: () =>
-      fetchJSON<ReportPack & { views: ReportSavedView[] }>(
-        `/api/reports/pack?from=${from}&to=${to}`,
-      ),
+    queryFn: () => fetchJSON<ReportPack & { views: ReportSavedView[] }>(packUrl),
   });
   const pack = query.data;
   return (
@@ -52,7 +50,7 @@ export default function ReportPackPage() {
         </button>
         <a
           className="h-9 rounded-md border border-border px-3 text-sm leading-9"
-          href={`/api/reports/pack?from=${from}&to=${to}&format=csv`}
+          href={`${packUrl}&format=csv`}
         >
           {t("downloadCsv")}
         </a>
@@ -65,7 +63,7 @@ export default function ReportPackPage() {
             <h2 className="text-title">{section.title}</h2>
             <a
               className="text-caption text-primary underline print:hidden"
-              href={`/api/reports/pack?from=${from}&to=${to}&format=csv&section=${section.id}`}
+              href={`${packUrl}&format=csv&section=${encodeURIComponent(section.id)}`}
             >
               {t("sectionCsv")}
             </a>
