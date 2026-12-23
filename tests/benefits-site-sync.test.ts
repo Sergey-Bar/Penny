@@ -17,6 +17,21 @@ const builder = readFileSync(
 );
 
 describe("website catalog sync", () => {
+  it("keeps the partner names and the referral code untranslated on the French page", () => {
+    const fr = readFileSync(path.join(process.cwd(), "website", "fr", "benefits.html"), "utf8");
+    for (const name of [
+      "ONE ZERO",
+      "Psagot Trade",
+      "IBI Trade",
+      "Meitav Trade",
+      "RiseUp",
+      "COVER",
+      "Wise",
+    ])
+      expect(fr, name).toContain(`<span>${name}</span>`);
+    expect(fr).toContain('class="ox-code">SBRARZA3<');
+  });
+
   it("reads the shared catalog and does not sort by compensation", () => {
     expect(builder).toContain("data', 'benefits.json");
     expect(builder).toContain("apply_catalog");
@@ -92,6 +107,10 @@ describe("website catalog sync", () => {
       expect(tiles, `${lang} tile opens the pension tab`).toMatch(
         /data-tab-target="ot-3"[\s\S]*?assets\/logos\/cover\.co\.il\.png[\s\S]*?COVER/,
       );
+      expect(tiles, `${lang} Wise tile opens the transfers tab`).toMatch(
+        /data-tab-target="ot-4"[\s\S]*?Wise/,
+      );
+      expect(html, `${lang} transfers tab`).toContain('data-tab-hash="transfers"');
       expect(html, `${lang} pension tab`).toContain('data-tab-hash="pension"');
       const panel = html.slice(html.indexOf('id="op-3"'), html.indexOf('class="ox-sources"'));
       expect(panel, `${lang} card in the pension tab`).toContain(`href="${cover!.ctaUrl}"`);
