@@ -28,15 +28,27 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-function mount({ demo = false } = {}) {
+function mount({
+  demo = false,
+  status = Promise.resolve({ enabled: false }) as Promise<object>,
+} = {}) {
   const asked: string[] = [];
-  stubFetch((input, init) => {
+  stubFetch(async (input, init) => {
     const url = String(input);
     if (url.includes("/api/ask")) {
-      asked.push((JSON.parse(String(init?.body)) as { question: string }).question);
-      return jsonResponse({ source: "rules", sentence: "You spent 120.", numbers: [], rows: [] });
+      const { question } = JSON.parse(String(init?.body)) as { question: string };
+      asked.push(question);
+      const sentence = `Answer to ${question}`;
+      return jsonResponse({ source: "rules", sentence, numbers: [], rows: [] });
     }
-    if (url.includes("/api/pip/status")) return jsonResponse({ enabled: false, model: null });
+    if (url.includes("/api/pip/status")) return jsonResponse(await status);
+    if (url.includes("/api/pip/chat")) {
+      asked.push(`pip: ${(JSON.parse(String(init?.body)) as { message: string }).message}`);
+      return new Response("");
+    }
+    if (url.includes("/api/pip/briefing")) return jsonResponse({ items: [] });
+    if (url.includes("/api/pip/what-sees")) return jsonResponse({ tools: [] });
+    if (url.includes("/api/pip/memory")) return jsonResponse({ memory: [] });
     if (url.includes("/api/demo")) return jsonResponse({ active: demo, profiles: [] });
     return jsonResponse({});
   });
@@ -61,14 +73,37 @@ describe("BottomBar", () => {
     const asked = mount();
     type("How much did I spend on food?");
     enter();
-    expect(await screen.findByText("You spent 120.")).toBeInTheDocument();
+    const first = "Answer to How much did I spend on food?";
+    expect(await screen.findByText(first)).toBeInTheDocument();
     // In a chat a word is a follow-up, not a page to jump to.
     type("Budget");
     enter();
-    await waitFor(() => expect(asked).toEqual(["How much did I spend on food?", "Budget"]));
+    expect(await screen.findByText("Answer to Budget")).toBeInTheDocument();
+    expect(screen.getByText(first)).toBeInTheDocument();
+    expect(asked).toEqual(["How much did I spend on food?", "Budget"]);
     expect(push).not.toHaveBeenCalled();
     fireEvent.keyDown(field(), { key: "Escape" });
-    expect(screen.queryByText("You spent 120.")).toBeNull();
+    expect(screen.queryByText(first)).toBeNull();
+  });
+
+  it("waits to learn whether the assistant is on before sending a question anywhere", async () => {
+    let answer = (_: object) => {};
+    const asked = mount({ status: new Promise<object>((resolve) => (answer = resolve)) });
+    type("How much did I spend on food?");
+    enter();
+    enter();
+    await act(() => Promise.resolve());
+    expect(asked).toEqual([]);
+    expect(field()).toHaveValue("How much did I spend on food?");
+    await act(async () => answer({ enabled: true }));
+    await waitFor(() => expect(asked).toEqual(["pip: How much did I spend on food?"]));
+  });
+
+  it("opens the page behind each + item", async () => {
+    mount();
+    fireEvent.click(screen.getByRole("button", { name: en.topBar.addMenu }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: en.topBar.importFile }));
+    expect(push).toHaveBeenCalledWith("/settings/connections?tab=import");
   });
 
   it("jumps to the page that matches, and offers the words as a question under it", () => {

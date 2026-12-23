@@ -425,7 +425,8 @@ export function PipPanel({
     // `send` is new on every render; a request goes out once, by its id.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [request, status?.enabled]);
-  const busy = !!stream;
+  // Until the status is in, a request handed over has not gone out yet: the bar must not take another.
+  const busy = !status || !!stream;
   useEffect(() => onBusy?.(busy), [busy, onBusy]);
 
   if (!status) {
@@ -441,9 +442,19 @@ export function PipPanel({
   }
   if (!status.enabled) {
     return (
-      <p className={cn(page ? "mx-auto max-w-2xl" : "", "p-5 text-footnote text-muted-foreground")}>
-        {t("disabled")}
-      </p>
+      <div
+        className={cn(
+          page ? "mx-auto max-w-2xl" : "",
+          "flex items-start justify-between gap-2 p-5 text-footnote text-muted-foreground",
+        )}
+      >
+        <p>{t("disabled")}</p>
+        {onClose && (
+          <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label={t("close")}>
+            <X className="size-4" aria-hidden />
+          </Button>
+        )}
+      </div>
     );
   }
 

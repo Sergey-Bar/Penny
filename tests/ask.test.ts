@@ -89,6 +89,8 @@ describe("category match", () => {
     const match = (q: string) => parseQuestion(q, today, seeded, []).categoryId;
     expect(match("כמה הוצאתי על אוכל החודש")).toBe(8);
     expect(match("How much did I spend on food")).toBe(8);
+    expect(match("How much did I spend on food delivery")).toBe(7);
+    expect(match("כמה הוצאתי על משלוחי אוכל החודש")).toBe(7);
     expect(match("כמה הוצאתי על משלוחי החודש")).toBe(7);
   });
 });

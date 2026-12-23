@@ -16,7 +16,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { IconButton } from "@/components/ui/icon-button";
 import { useDictation } from "@/hooks/use-dictation";
-import { askQuestion, fetchJSON, getHome } from "@/lib/api";
+import { usePipStatus } from "@/hooks/use-pip-status";
+import { askQuestion, getHome } from "@/lib/api";
 import { looksLikeQuestion, type AskAnswer } from "@/lib/ask";
 import { useDemoState } from "@/lib/demo";
 import { formatLastSync } from "@/lib/formatters";
@@ -89,10 +90,7 @@ export function BottomBar() {
   const onAskPage = usePathname() === "/ask";
   // Demo mode refuses writes and questions: only search is left there.
   const demo = useDemoState().data?.active === true;
-  const ai = useQuery({
-    queryKey: ["pip-status"],
-    queryFn: () => fetchJSON<{ enabled: boolean; model: string | null }>("/api/pip/status"),
-  }).data;
+  const { data: ai, refetch: loadAi } = usePipStatus();
   const pip = ai?.enabled === true;
   const commands = useCommands();
 
@@ -102,6 +100,9 @@ export function BottomBar() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [request, setRequest] = useState<{ id: number; text: string } | null>(null);
   const [pipBusy, setPipBusy] = useState(false);
+  // Who answers is settled by a chat's first question and stays until it closes, so no answer is lost midway.
+  const [chatWith, setChatWith] = useState<"pip" | "ask">("ask");
+  const [checking, setChecking] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -110,7 +111,7 @@ export function BottomBar() {
 
   const text = q.trim();
   const slash = text.startsWith("/");
-  const busy = pipBusy || turns.some((turn) => !turn.answer && !turn.failed);
+  const busy = checking || pipBusy || turns.some((turn) => !turn.answer && !turn.failed);
   // A chat stays on screen while the next question is written; "/" still reaches the actions.
   const panel = view === "chat" && slash ? "list" : view;
 
@@ -136,14 +137,27 @@ export function BottomBar() {
     setPipBusy(false);
   }, []);
 
-  function ask(question: string) {
+  async function ask(question: string) {
     if (!question || busy || demo) return;
+    let backend = chatWith;
+    if (view !== "chat") {
+      // Not known yet is not "off": Pip has a consent of its own that the other path does not ask for.
+      let status = ai;
+      if (!status) {
+        setChecking(true);
+        status = (await loadAi()).data;
+        setChecking(false);
+        if (!status) return void toast.error(tAsk("error"));
+      }
+      backend = status.enabled ? "pip" : "ask";
+      setChatWith(backend);
+    }
     const id = ++nextId.current;
     setQ("");
     setActive(0);
     setView("chat");
     field.current?.focus();
-    if (pip) return setRequest({ id, text: question });
+    if (backend === "pip") return setRequest({ id, text: question });
     setTurns((old) => [...old, { id, q: question, answer: null }]);
     const settle = (result: Partial<Turn>) =>
       setTurns((old) => old.map((turn) => (turn.id === id ? { ...turn, ...result } : turn)));
@@ -173,7 +187,10 @@ export function BottomBar() {
             label: tPip("open"),
             hint: tPip("subtitle"),
             Icon: Sparkles,
-            run: () => setView("chat"),
+            run: () => {
+              setChatWith("pip");
+              setView("chat");
+            },
           },
         ]
       : (tAsk.raw("examples") as string[]).slice(0, 3).map((e) => askRow(e, e));
@@ -190,7 +207,7 @@ export function BottomBar() {
 
   function choose(c: Command | undefined) {
     if (!c) return;
-    if (c.id.startsWith("ask:")) return ask(c.id.slice("ask:".length));
+    if (c.id.startsWith("ask:")) return void ask(c.id.slice("ask:".length));
     if (c.id !== "pip") {
       close();
       field.current?.blur();
@@ -198,9 +215,9 @@ export function BottomBar() {
     c.run();
   }
   function submit() {
-    if (panel === "chat") ask(text);
+    if (panel === "chat") void ask(text);
     else if (panel === "list") choose(results[current]);
-    else if (text) ask(text);
+    else if (text) void ask(text);
     else openList();
   }
 
@@ -275,7 +292,7 @@ export function BottomBar() {
             {/* Kept mounted under the "/" list, so looking for an action does not end the chat. */}
             {view === "chat" && (
               <div className={cn("flex min-h-0 flex-1 flex-col", panel !== "chat" && "hidden")}>
-                {pip ? (
+                {chatWith === "pip" ? (
                   <div className="min-h-0 flex-1 overflow-y-auto p-4">
                     <PipPanel onClose={close} request={request} onBusy={setPipBusy} />
                   </div>
