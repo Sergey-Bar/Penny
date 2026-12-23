@@ -84,25 +84,31 @@ export const PATUR_SOURCE = {
 export function roundCents(value: number): number {
   if (!Number.isFinite(value)) return 0;
   const cents = Math.round(Number((Math.abs(value) * 100).toPrecision(12)));
+  if (cents === 0) return 0;
   return (value < 0 ? -1 : 1) * (cents / 100);
 }
 
-/** VAT is extracted from an inclusive amount, or added to an exclusive one. */
+/** VAT is extracted from an inclusive amount, or added to an exclusive one. Sign is preserved. */
 export function amountWithVat(amount: number, rate: number, inclusive: boolean): VatLine {
+  const sign = amount < 0 ? -1 : 1;
+  const signed = (value: number) => {
+    const rounded = roundCents(value);
+    return rounded === 0 ? 0 : sign * rounded;
+  };
   const grossAmount = Math.abs(amount);
   if (inclusive) {
     const net = grossAmount / (1 + rate);
     return {
-      net: roundCents(net),
-      vat: roundCents(grossAmount - net),
-      gross: roundCents(grossAmount),
+      net: signed(net),
+      vat: signed(grossAmount - net),
+      gross: signed(grossAmount),
     };
   }
   const vat = grossAmount * rate;
   return {
-    net: roundCents(grossAmount),
-    vat: roundCents(vat),
-    gross: roundCents(grossAmount + vat),
+    net: signed(grossAmount),
+    vat: signed(vat),
+    gross: signed(grossAmount + vat),
   };
 }
 
@@ -113,11 +119,12 @@ function sumLines(
   inclusive: boolean,
   include: (row: VatBusinessRow) => boolean = () => true,
 ): VatLine {
-  // Sum signed shares: a refund reverses part of its category instead of increasing it.
+  // Sum signed shares: a refund reverses part of its category instead of increasing it. Expenses
+  // are stored negative, so negate their total to get the VAT-line sign (refunds can flip it).
   const total = rows
     .filter((row) => row.kind === kind && include(row))
     .reduce((sum, row) => sum + row.business, 0);
-  return amountWithVat(total, rate, inclusive);
+  return amountWithVat(kind === "income" ? total : -total, rate, inclusive);
 }
 
 export function currentVatPeriod(
