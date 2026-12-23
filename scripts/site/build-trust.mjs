@@ -141,7 +141,9 @@ function head(lang, page, chrome) {
 <title>${esc(title)} · Penny</title>
 <meta name="description" content="${esc(clip(desc))}">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2315141a'/%3E%3Crect x='10' y='11' width='4' height='10' rx='2' fill='white'/%3E%3Crect x='18' y='11' width='4' height='10' rx='2' fill='white'/%3E%3C/svg%3E">
+<link rel="icon" href="${L.up}assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="${L.up}assets/favicon.png" sizes="96x96">
+<link rel="apple-touch-icon" href="${L.up}assets/apple-touch-icon.png">
 ${preload}
 <meta name="theme-color" content="#f4f6f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171c" media="(prefers-color-scheme: dark)">
