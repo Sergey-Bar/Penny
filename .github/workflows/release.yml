@@ -186,6 +186,8 @@ jobs:
       - run: npm run security:signatures
       # Tests run in the gate job; the desktop job only packages the already-tested commit.
       - run: node scripts/fetch-postgres.mjs
+      # --ignore-scripts skips Electron's own download; its installer checks the pinned checksums.
+      - run: node node_modules/electron/install.js
       - run: npm run desktop:build
         env:
           # Official installers only; forks and local builds leave the variable empty.
@@ -239,9 +241,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9
-        with:
-          toolchain: stable
+      # rustup ships with every runner. A third-party setup action is not on the repository allowlist, and
+      # GitHub then refuses to start the whole run.
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
       - run: cargo test --manifest-path launcher/Cargo.toml
       - run: cargo build --release --manifest-path launcher/Cargo.toml
       - name: Collect the launcher binaries

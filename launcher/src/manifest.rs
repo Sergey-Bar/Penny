@@ -357,7 +357,7 @@ mod tests {
         let parsed = verify_manifest_bytes(&text, &sig_b64, &public_b64).unwrap();
         assert_eq!(parsed.version, "4.1.0");
 
-        let tampered = String::from_utf8(text).unwrap().replace("4.1.0", "4.1.1");
+        let tampered = String::from_utf8(text.clone()).unwrap().replace("4.1.0", "4.1.1");
         assert!(verify_manifest_bytes(tampered.as_bytes(), &sig_b64, &public_b64).is_err());
         assert!(verify_manifest_bytes(&text, "not base64", &public_b64).is_err());
         // The production key must not verify a signature by another key.
