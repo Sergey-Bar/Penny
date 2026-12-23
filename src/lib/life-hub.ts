@@ -124,10 +124,12 @@ export function serviceGrantStatus(
   deadline: string | null;
 } {
   const months = monthsBetween(grant.releaseDate.slice(0, 7), today.slice(0, 7));
-  const deadline = addMonthsIso(grant.releaseDate, 12);
+  const releaseDay = grant.releaseDate.slice(0, 10);
+  const todayDay = today.slice(0, 10);
+  const deadline = addMonthsIso(releaseDay, 12);
   return {
     monthsSince: Math.max(0, months),
-    eligible: !grant.claimed && months >= 0 && months <= 12,
+    eligible: !grant.claimed && todayDay >= releaseDay && todayDay <= deadline,
     amount: round2(positive(grant.monthlyGrant) * Math.max(1, grant.serviceMonths)),
     deadline,
   };
